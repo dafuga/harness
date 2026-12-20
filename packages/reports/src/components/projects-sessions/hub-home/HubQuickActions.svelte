@@ -11,6 +11,7 @@
 	import Modal from '$reports/components/Modal.svelte';
 	let {
 		title,
+		searchAction,
 		meter,
 		scope,
 		scoped,
@@ -22,6 +23,7 @@
 		mockMode
 	}: {
 		title: string;
+		searchAction: Snippet;
 		meter?: Snippet;
 		scope: HubScope;
 		scoped: boolean;
@@ -51,7 +53,9 @@
 			role="status"
 			title="Simulated data: no real calls or charges">MOCK</hx-span
 		>{/if}
-	<hx-div class="oq-phone">{@render meter?.()}</hx-div>
+	{#if pageScope}<hx-span class="hs-phone-title">{title}</hx-span>{/if}<hx-div class="oq-phone"
+		>{@render searchAction()}{@render meter?.()}</hx-div
+	>
 	{#if scoped}<ScopeSwitch value={scope} onChange={onScopeChange} />{/if}
 </PageHeader>
 <hx-div class="oh-actions">

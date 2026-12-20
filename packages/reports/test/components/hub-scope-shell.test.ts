@@ -97,7 +97,7 @@ test('the area tag shows icon and word only in "both", and nothing in work or pe
 test('the navigation combines reminders and scheduled runs and never a Personal page, in the sidebar or the tab bar', () => {
 	const html = shell('home');
 	expect(text(sidebar(html))).toBe(
-		'Harness Hub Search Home Tasks 4 Projects Agents Computers Schedules 2 Plans Settings'
+		'Harness Hub Search ⌘ K Home Tasks 4 Projects Agents Computers Schedules 2 Plans Settings'
 	);
 	expect(text(tabbar(html))).toMatch(/^Home Tasks 4 Projects Agents More 2/);
 	expect(text(sidebar(html)) + text(tabbar(html))).not.toMatch(/\bPersonal\b/);
@@ -114,13 +114,25 @@ test('top alerts and the Tasks and Reminders badges count both areas even in Wor
 	}
 });
 
-test('the scope switch is on Home, Tasks, Reminders and Agents, and absent on Projects and Settings', () => {
+test('only Tasks and Schedules offer scope. The phone header has Search and desktop shows the shortcut', () => {
 	const marker = 'aria-label="Show work, personal or both"';
-	for (const page of ['home', 'tasks', 'reminders', 'agents'] as const) {
-		expect(shell(page)).toContain(marker);
-	}
-	for (const page of ['projects', 'computers', 'settings', 'scheduled', 'plans'] as const) {
-		expect(shell(page)).not.toContain(marker);
+	for (const page of ['tasks', 'reminders'] as const) expect(shell(page)).toContain(marker);
+	for (const page of [
+		'home',
+		'agents',
+		'projects',
+		'computers',
+		'settings',
+		'scheduled',
+		'plans'
+	] as const) {
+		const html = shell(page);
+		expect(html).not.toContain(marker);
+		expect(sidebar(html)).toContain('⌘ K');
+		expect(html).toMatch(/class="oq-phone"[^>]*>.*?data-action="search"/s);
+		expect(html.indexOf('class="page-contracts"')).toBeLessThan(
+			html.indexOf('class="hs-page-head"')
+		);
 	}
 });
 

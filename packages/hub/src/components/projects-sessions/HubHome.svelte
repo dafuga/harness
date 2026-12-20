@@ -206,7 +206,7 @@
 <hx-div class="home-scheme">
 	<hx-div data-harness-component="hub-home">
 		<!-- prettier-ignore -->
-		<hx-div class="hs-alerts" role="status" aria-label="Home data freshness" style="min-block-size: 1lh; justify-content: center">{source.freshness}</hx-div>
+		<hx-div class="hs-freshness" role="status" aria-label="Home data freshness">{source.freshness}</hx-div>
 		<HubPersonalWorkspace accountId={session.actor?.id} accountName={session.actor?.name} bind:this={workspace} {readProject} readExplorer={async () => explorerParts(await api.get('/api/explore'))} {view} personal={personal.snapshot} actions={personal.actions} {open} send={source.send} receipt={source.receipt} {initialPage} pageHeaders={['tasks', 'reminders']} pageOverrides={{ reminders: builtReminders, tasks: builtTasks, settings: builtSettings, computers: builtComputers }}>
 			{#snippet accountPanel()}<AccountMenu />{/snippet}
 			{#snippet settingsPanel()}<HubHomeNotifications /><LinkedComputers />{/snippet}

@@ -31,7 +31,8 @@
 	font-size: 24px;
 	letter-spacing: -0.025em;
 }
-.hs-content {
+.hs-main > .hs-content {
+	padding-top: var(--hx-space-24);
 	padding-bottom: 108px;
 }
 .oh-actions {
@@ -86,32 +87,22 @@
 	font: inherit;
 }
 @media (min-width: 641px) {
-	/* Keep Feedback in the content column so the account button remains clickable. */
-	body:has(.hs-shell[data-page] .hs-sidebar) .hf-dock[data-docked] {
-		left: calc(216px + var(--hx-space-16));
-	}
 	.hs-sidebar {
 		position: sticky;
 		top: 0;
 		box-sizing: border-box;
-		max-height: calc(100dvh - var(--hs-freshness-height, 0px));
+		max-height: 100dvh;
 		overflow: auto;
 	}
 }
 @media (min-width: 641px) and (max-width: 960px) {
-	body:has(.hs-shell[data-page] .hs-sidebar) .hf-dock[data-docked] {
-		left: calc(66px + var(--hx-space-16));
-	}
 	.hs-sidebar .hs-nav-item {
 		justify-content: center;
 	}
 }
 @media (max-width: 640px) {
 	.hs-shell[data-page='home'] .hs-main {
-		max-height: calc(
-			100dvh - var(--hs-freshness-height, 0px) - var(--hs-tabbar-height) - 88px -
-				env(safe-area-inset-top, 0px)
-		);
+		max-height: calc(100dvh - var(--hs-tabbar-height) - 88px - env(safe-area-inset-top, 0px));
 		overflow-y: auto;
 	}
 	.oh-actions {
@@ -148,6 +139,7 @@
 	}
 }
 
+.hs-freshness,
 .oh-summary {
 	position: absolute;
 	clip-path: inset(50%);
@@ -157,8 +149,6 @@
 	white-space: nowrap;
 }
 
-/* In the workspace, Agents opens conversations and Settings owns feedback.
-   Standalone routes still use their dock and feedback launcher. */
 body:has(.hs-shell) {
 	--hh-dock-band: 0px;
 	.hd-band,
@@ -177,7 +167,7 @@ body:has(.hs-shell .opus-tasks) {
 	--hs-actions-bottom: calc(var(--hs-tabbar-height, 0px) + var(--hx-space-16));
 	.hs-shell {
 		box-sizing: border-box;
-		height: calc(100dvh - var(--hs-freshness-height, 0px));
+		height: 100dvh;
 		min-height: 0;
 		padding-bottom: calc(var(--hs-actions-bottom) + var(--hx-space-64));
 	}
@@ -208,11 +198,16 @@ body:has(.hs-shell .opus-tasks) {
 	}
 }
 
-/* Every signed web page shares its viewport with the freshness line above the sidebar. */
-[data-harness-component='hub-home']:has(> .hs-alerts[role='status'] + .hs-shell[data-page]) {
-	--hs-freshness-height: calc(var(--hx-type-size-sm) * var(--hx-style-leading-tight));
+.hs-shortcut {
+	margin-left: auto;
+	color: var(--hx-color-text-muted);
+}
+.hs-content > .hs-page-head {
+	padding: 0;
+}
 
-	> .hs-alerts {
-		line-height: var(--hs-freshness-height);
+@media (max-width: 960px) {
+	.hs-shortcut {
+		display: none;
 	}
 }

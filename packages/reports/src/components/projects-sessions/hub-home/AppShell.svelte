@@ -150,7 +150,7 @@
 		{ id: 'settings', label: 'Settings' }
 	];
 	const TAB_IDS: HubPageId[] = ['home', 'tasks', 'projects', 'agents'];
-	const SCOPED_PAGES: HubPageId[] = ['home', 'tasks', 'reminders', 'agents'];
+	const SCOPED_PAGES: HubPageId[] = ['tasks', 'reminders'];
 	const tabPages = PAGES.filter((p) => TAB_IDS.includes(p.id));
 	const morePages = PAGES.filter(
 		(p) => !TAB_IDS.includes(p.id) && p.id !== 'settings' && p.id !== 'vault'
@@ -246,7 +246,10 @@
 		aria-keyshortcuts="Meta+K Control+K"
 		onclick={(e: Event) => search.show(e.currentTarget)}
 	>
-		{@render icon('search')}<hx-span class="hs-nav-label">Search</hx-span>
+		{@render icon('search')}<hx-span class="hs-nav-label">Search</hx-span><hx-span
+			class="hs-shortcut"
+			aria-hidden="true">⌘ K</hx-span
+		>
 	</hx-button>
 {/snippet}
 <hx-div
@@ -269,20 +272,21 @@
 		<hx-div class="hs-nav-tail">{@render meter?.()}</hx-div>
 	</hx-nav>
 	<hx-div class="hs-main">
-		<HubQuickActions
-			{pageScope}
-			title={activeLabel}
-			{meter}
-			{scope}
-			{scoped}
-			{alerts}
-			{onScopeChange}
-			{onNavigate}
-			{onOpenVault}
-			{mockMode}
-		/>
 		<hx-div class="hs-content">
 			{#key activePage}<PageHeader title={activeLabel} composition={activePage} />{/key}
+			<HubQuickActions
+				{searchAction}
+				pageScope={pageScope || activePage === 'computers'}
+				title={activeLabel}
+				{meter}
+				{scope}
+				{scoped}
+				{alerts}
+				{onScopeChange}
+				{onNavigate}
+				{onOpenVault}
+				{mockMode}
+			/>
 			{#if vaultError}<hx-p class="hs-vault-error" role="alert">{vaultError}</hx-p>{/if}
 			{#if activePage === 'home' && home}{@render home()}
 			{:else if activePage === 'home'}<HubHomeDashboard {scope} {tiles} {computers} {quota} />
@@ -297,7 +301,6 @@
 				{#if moreBadge > 0}<hx-span class="hs-badge">{moreBadge}</hx-span>{/if}
 			</hx-summary>
 			<hx-div class="hs-more-list">
-				{@render searchAction()}
 				{#each morePages as page (page.id)}{@render pageLink(page)}{/each}
 				{#if onOpenVault}{@render vaultAction()}{/if}
 				{#each settingsPages as page (page.id)}{@render pageLink(page)}{/each}
