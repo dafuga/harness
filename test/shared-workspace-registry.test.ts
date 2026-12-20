@@ -35,7 +35,7 @@ const sourceOf = (id: string): string =>
 const hosted = 'packages/hub/src/routes/browserApi.ts';
 /** What the Web workspace imports of the shared workspace, by the unit that owns each file. */
 const shared: Record<string, string> = {
-	'desktop.function.artifact-media': sourceOf('desktop.function.artifact-media'),
+	'desktop.function.artifact-media': 'packages/desktop/src/utils/reports-media/artifactMedia.ts',
 	'desktop.function.hosted-response': sourceOf('desktop.function.hosted-response')
 };
 const indexer = new SourceIndexService();

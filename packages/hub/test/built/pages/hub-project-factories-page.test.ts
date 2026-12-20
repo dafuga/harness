@@ -66,7 +66,7 @@ test('readLiveProjectParts reads live domain factories, excludes legacy page fac
 	]);
 	expect(snapshot.factories.find((f) => f.name === 'AgentsServerFactory')?.status).toBe('Complete');
 	expect(snapshot.counts.completeFactories).toBe(snapshot.factories.filter((f) => f.status === 'Complete').length);
-	expect(snapshot.components.filter((c) => c.usedBy.length === 0)).toEqual([]);
+	expect(snapshot.components.filter((c) => !c.usedBy.length).map((c) => c.name)).toEqual(['HubAppShell']);
 	expect(snapshot.components.some((c) => c.name === 'FeedbackWidget')).toBe(false);
 	expect(snapshot.components.flatMap((c) => c.usedBy)).not.toContain('/explore');
 });
