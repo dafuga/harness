@@ -1,0 +1,67 @@
+{
+	"name": "agents-1ed6vc",
+	"goal": "Show authorized work agents with correct status, plan and scoped controls",
+	"createdAt": "2026-12-20T02:21:17.024Z",
+	"updatedAt": "2026-12-20T02:31:44.333Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T02:22:01.625Z",
+			"evidence": "Agents shows only direct chat targets. Render owner snapshot with 26 agents and one direct session, and restrict chat to direct sessions."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T02:25:10.125Z",
+			"evidence": "agents-page.test.ts only rendered one matching direct row. Exercise the workspace with folded rows, different scopes and a denied owner."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T02:26:09.291Z",
+			"evidence": "e14074139b expected 26 cards but got one. Accessible chat icon assertion failed."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T02:28:44.312Z",
+			"evidence": "Expand owner-only work summaries on Agents after scope filtering. Keep directory-only rows read-only and use the shared chat glyph."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T02:31:44.333Z",
+			"evidence": "The unchanged four Agents page tests passed at 522e461f51 after failing at e14074139b."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -1,3 +1,5 @@
+import type { DirectoryAgent } from './hubPersonalAgentsProjection';
+import type { HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { HomeView } from './hubHomeView.types';
 import type { PersonalWorkspaceSnapshot } from './hubPersonalWorkspace.types';
 import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
@@ -46,6 +48,7 @@ export function homePageData(
 		.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 	const due = entries.filter((e) => Date.parse(e.at) <= view.now).length;
 	const agents = mergedAgentSummaries(view, personal).filter((a) => accepts(a.area));
+	const agentTotal = visibleAgentCards(agents, view.agents).length;
 	const projects = workProjects(live);
 	const running = projects.flatMap((project) =>
 		project.rows
@@ -76,11 +79,37 @@ export function homePageData(
 			unavailable || missingWork,
 			countTasks?.(view, personal, scope) ?? tasks + personalTasks.length
 		),
-		agentCount: visibleCount(unavailable || missingAgents, agents.length),
+		agentCount: visibleCount(unavailable || missingAgents, agentTotal),
 		reminderCount: visibleCount(unavailable || !view.reminders, entries.length),
 		runningCount: visibleCount(
 			missingWork,
 			projects.reduce((sum, p) => sum + p.running, 0)
 		)
 	};
+}
+
+export type AgentSources =
+	| readonly (Pick<HomeAgent, 'id' | 'state' | 'machine' | 'model'> & {
+			itemId?: string | null;
+	  })[]
+	| null;
+
+/** The Home tile and destination use the same filtered rows and direct-session permissions. */
+export function visibleAgentCards(agents: readonly DirectoryAgent[], live: AgentSources) {
+	const directory =
+		agents.find((agent) => agent.area === 'work' && agent.directory)?.directory ?? [];
+	const rows = new Map(directory.map((row) => [row.agent.id, row]));
+	const direct = agents.map((agent) => {
+		const row = rows.get(agent.id);
+		rows.delete(agent.id);
+		const listed = live?.find((entry) => entry.id === agent.id && agent.area === 'work');
+		return {
+			agent: row && listed ? { ...row.agent, name: agent.name } : agent,
+			source: listed ? (row?.source ?? listed) : undefined,
+			actionable: !row || Boolean(listed)
+		};
+	});
+	for (const { id } of live ?? []) rows.delete(id);
+	const folded = [...rows.values()].map((row) => ({ ...row, actionable: false }));
+	return [...direct, ...folded];
 }
