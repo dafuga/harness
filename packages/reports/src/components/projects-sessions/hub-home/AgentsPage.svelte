@@ -11,15 +11,13 @@
 		agents,
 		live,
 		open,
-		chat,
-		add
+		chat
 	}: {
 		maps?: ReadonlyMap<string, MapSummary>;
 		agents: readonly DirectoryAgent[];
 		live: AgentSources;
 		open: (id: string) => void;
 		chat: (id: string, trigger: HTMLElement) => void;
-		add?: () => void;
 	} = $props();
 	const cards = $derived(visibleAgentCards(agents, live));
 	const summary = $derived.by(() => {
@@ -51,12 +49,7 @@
 	data-harness-component="agents-page"
 	aria-label="Agents"
 >
-	<hx-div class="heading"
-		><hx-p role="status">{summary}</hx-p>
-		{#if add}<hx-button type="button" class="hp-primary-btn" aria-haspopup="dialog" onclick={add}
-				>Add agent</hx-button
-			>{/if}</hx-div
-	>
+	<hx-div class="heading"><hx-p role="status">{summary}</hx-p></hx-div>
 	<hx-div class="cards">
 		{#each cards as { agent, source, actionable } (agent.id)}
 			<AgentCard
@@ -78,18 +71,6 @@
 		gap: var(--hx-space-12);
 		justify-content: space-between;
 		flex-wrap: wrap;
-	}
-	.heading button {
-		background: var(--hx-color-primary);
-		color: var(--hx-color-primary-contrast);
-		font: inherit;
-		font-size: var(--hx-type-size-sm);
-		font-weight: var(--hx-style-weight-semibold);
-		padding: 0 var(--hx-space-18);
-		border: 0;
-		border-radius: var(--hx-radius-pill);
-		min-height: var(--hx-space-44);
-		cursor: pointer;
 	}
 	.cards {
 		display: grid;

@@ -120,12 +120,6 @@
 					bind:value={search}
 				/>
 			</hx-div>
-			<hx-button
-				type="button"
-				class="po-action hh-primary hb-new"
-				aria-haspopup="dialog"
-				onclick={(event) => chat?.open(event.currentTarget)}>New task</hx-button
-			>
 		</hx-div>
 	</hx-div>
 	<hx-div class="hb-switch" role="group" aria-label="Show one column">

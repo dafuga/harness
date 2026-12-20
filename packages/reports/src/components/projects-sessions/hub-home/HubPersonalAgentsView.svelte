@@ -16,7 +16,6 @@
 	import { homeCosChat } from './hubHomeChatContext.svelte';
 	import { chiefId } from './hubHomeAgentCards';
 	import HubAgentDetailPage from './HubAgentDetailPage.svelte';
-	import HubNewAgentDialog from './HubNewAgentDialog.svelte';
 	import { defaultChannelOptions } from './hubPersonalWorkspace';
 	import type { PersonalWorkspaceActions } from './hubPersonalWorkspace.types';
 	import type { PersonalAgentDetail, PersonalAgentSummary } from './personalAgents.types';
@@ -26,7 +25,6 @@
 		agents,
 		live = null,
 		openWork,
-		canAdd = true,
 		scope,
 		selectedDetail = null,
 		onOpenChat,
@@ -38,7 +36,6 @@
 		maps?: ReadonlyMap<string, MapSummary>;
 		live?: HomeAgent[] | null;
 		openWork?: (id: string) => void;
-		canAdd?: boolean;
 		scope: HubScope;
 		selectedDetail?: PersonalAgentDetail | null;
 		onOpenChat: (agentId: string, trigger?: HTMLElement) => void;
@@ -47,7 +44,6 @@
 		actions: PersonalWorkspaceActions;
 	} = $props();
 
-	let showNew = $state(false);
 	let showAddTool = $state(false);
 	let showAddChannel = $state(false);
 
@@ -103,31 +99,6 @@
 	/>
 {:else}
 	<hx-section class="hp-section" aria-label="Agents" data-harness-component="personal-agents-view">
-		{#if hubDockRequest.available}
-			<hx-button
-				type="button"
-				class="hp-secondary-btn"
-				aria-haspopup="dialog"
-				onclick={(event) => hubDockRequest.openList(event.currentTarget)}
-				>Agent conversations</hx-button
-			>
-		{/if}
-		<AgentsPage
-			{maps}
-			agents={visible}
-			{live}
-			open={detail}
-			{chat}
-			add={canAdd ? () => (showNew = true) : undefined}
-		/>
+		<AgentsPage {maps} agents={visible} {live} open={detail} {chat} />
 	</hx-section>
-	<HubNewAgentDialog
-		open={showNew}
-		defaultArea={scope === 'work' ? 'work' : 'personal'}
-		onSubmit={async (input) => {
-			await actions.createAgent(input);
-			showNew = false;
-		}}
-		onClose={() => (showNew = false)}
-	/>
 {/if}

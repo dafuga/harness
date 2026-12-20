@@ -7,9 +7,6 @@
 	import { hubHomeSource } from './hubHomeSource.svelte';
 	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import Pill from '$shared/explorer-ui/explorer-kit/Pill.svelte';
-	import TaskBottomInput, {
-		provideTaskDrafts
-	} from '../../built/components/tasks-duet/TaskBottomInput.svelte';
 	import PageHeader from '../shared-primitives/PageHeader.svelte';
 	import ScopeSwitch from '../shared-primitives/ScopeSwitch.svelte';
 	import TaskBoard from '../shared-primitives/TaskBoard.svelte';
@@ -32,8 +29,6 @@
 		onDone,
 		onResume,
 		onReply,
-		onAddTask,
-		addWork,
 		onScopeChange,
 		onUndoDone,
 		layout = 'board'
@@ -43,9 +38,7 @@
 		addWork?: (text: string, project: string) => Promise<boolean>;
 		onResume?: (task: DuetTaskItem) => void;
 	} = $props();
-	provideTaskDrafts();
 	const source = hubHomeSource();
-	let composing = $state(false);
 	let query = $state('');
 	let project = $state<string | null>(null);
 	let selectedId = $state<string | null>(null);
@@ -71,13 +64,6 @@
 		resolveTaskDetail({ tasks, scope: active, selectedId: null, desktopSplit: false }).visibleTasks
 	);
 	const view = $derived(filterTaskBoard(scoped, project, query));
-	const work = $derived(active === 'work' && addWork && !onAddTask);
-	const canCreate = $derived(Boolean(onAddTask || (work && view.selected)));
-	function submitTask(text: string) {
-		if (onAddTask) return onAddTask(text);
-		if (!work || !view.selected || !addWork) return false;
-		return addWork(text, view.selected);
-	}
 	const detail = $derived(
 		resolveTaskDetail({ tasks: view.rows, scope: 'all', selectedId, desktopSplit: false })
 	);
@@ -92,7 +78,6 @@
 			{#if splitWorkPersonal}<ScopeSwitch
 					scope={active}
 					onChange={(s) => {
-						composing = false;
 						chosen = s;
 						onScopeChange?.(s);
 						project = null;
@@ -116,32 +101,14 @@
 					>
 				{/each}
 			</hx-div>
-			{#if canCreate || offerConnection}
+			{#if offerConnection}
 				<hx-div class="tasks-actions">
-					{#if canCreate}
-						<hx-button
-							type="button"
-							class="btn sm pri"
-							aria-expanded={composing}
-							onclick={() => (composing = !composing)}
-							>{composing ? 'Cancel' : 'New task'}</hx-button
-						>
-					{/if}
-					{#if offerConnection}
-						<hx-a class="btn sm pri" href={homeDownloadConfig.mac.path} data-sveltekit-reload
-							>Connect a computer</hx-a
-						>
-					{/if}
+					<hx-a class="btn sm pri" href={homeDownloadConfig.mac.path} data-sveltekit-reload
+						>Connect a computer</hx-a
+					>
 				</hx-div>
 			{/if}
 		</hx-div>
-		{#if canCreate && composing}
-			<TaskBottomInput
-				mode="add"
-				draftKey={JSON.stringify([active, view.selected])}
-				onSubmit={submitTask}
-			/>
-		{/if}
 		<TaskBoard
 			columns={view.columns}
 			{layout}
