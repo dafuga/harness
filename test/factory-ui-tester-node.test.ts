@@ -4,7 +4,13 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { isUiPartTesterHost } from '../src/commands/development-tooling/factory-command/factoryRunUiPartHost';
 import { withTempDir } from './support/temporary';
 
-const os = vi.hoisted(() => ({ homedir: vi.fn(), hostname: vi.fn() }));
+const os = vi.hoisted(() => ({
+	homedir: vi.fn(),
+	hostname: vi.fn(),
+	platform: vi.fn(),
+	arch: vi.fn(),
+	userInfo: vi.fn()
+}));
 vi.mock('node:os', async (original) => ({ ...(await original<object>()), ...os }));
 afterEach(() => vi.unstubAllEnvs());
 
@@ -63,3 +69,32 @@ test('an invalid local profile path cannot enable hostname fallback', async () =
 		expect(isUiPartTesterHost()).toBe(false);
 	});
 });
+
+test.each([
+	['dcnuc3', 'linux', 'x64', 'harness', 'dcnuc3', true],
+	['dcnuc3.local', 'linux', 'x64', 'harness', 'dcnuc3', true],
+	['dcnuc3-copy', 'linux', 'x64', 'harness', 'dcnuc3', false],
+	['daniel-primary-mbp', 'linux', 'x64', 'harness', 'dcnuc3', false],
+	['dcnuc3', 'darwin', 'x64', 'harness', 'dcnuc3', false],
+	['dcnuc3', 'linux', 'arm64', 'harness', 'dcnuc3', false],
+	['dcnuc3', 'linux', 'x64', 'root', 'dcnuc3', false],
+	['dcnuc3', 'linux', 'x64', 'harness', undefined, false],
+	['dcnuc3', 'linux', 'x64', 'harness', 'daniel-primary-mbp', false]
+] as const)(
+	'checks NUC web worker identity %#',
+	async (host, platform, arch, username, node, expected) => {
+		vi.stubEnv('GITHUB_ACTIONS', 'false');
+		await profile(host, (path) => {
+			os.platform.mockReturnValue(platform);
+			os.arch.mockReturnValue(arch);
+			os.userInfo.mockReturnValue({ username, homedir: os.homedir() });
+			if (node) writeFileSync(path, JSON.stringify({ node }));
+			expect(isUiPartTesterHost()).toBe(expected);
+			vi.stubEnv('GITHUB_ACTIONS', 'true');
+			expect(isUiPartTesterHost()).toBe(false);
+			vi.stubEnv('GITHUB_ACTIONS', 'false');
+			os.userInfo.mockReturnValue({ username, homedir: '/wrong-home' });
+			expect(isUiPartTesterHost()).toBe(false);
+		});
+	}
+);

@@ -15,7 +15,10 @@ const { launch, host } = vi.hoisted(() => ({ launch: vi.fn(), host: vi.fn() }));
 vi.mock('node:os', async (original) => ({
 	...(await original<object>()),
 	homedir: () => join(root, 'profile'),
-	hostname: host
+	hostname: host,
+	platform: () => 'linux',
+	arch: () => 'x64',
+	userInfo: () => ({ username: 'harness', homedir: join(root, 'profile') })
 }));
 vi.mock('../src/services/planning-collaboration/design-canvas-service/loadChromium', () => ({
 	loadChromium: async () => ({ launch })
@@ -92,6 +95,7 @@ beforeEach(async () => {
 });
 afterEach(() => {
 	vi.unstubAllGlobals();
+	vi.unstubAllEnvs();
 	rmSync(root, { recursive: true, force: true });
 });
 
@@ -102,48 +106,59 @@ test('refuses the old unconditional pass without generated code', async () => {
 	expect(launch).not.toHaveBeenCalled();
 });
 
-test('binds fresh render proof to compiled target bytes and judge row', async () => {
-	host.mockReturnValue('Daniels-MacBook-Pro.local');
-	configureTestProfile(root);
-	const input = request();
-	const result = await invoke(input);
-	expect(result).toMatchObject({
-		ok: true,
-		passed: true,
-		part: 'Header',
-		target,
-		planSha256,
-		codeSha256: digest(input['ui-part-code']),
-		rowSha256: digest(JSON.stringify(input['judge-rows'][0]))
-	});
-	expect(modules.get(origin + '/' + target)).toContain('My account');
-	expect(modules.get(origin + '/' + target)).not.toContain('Help');
-	expect(modules.get(origin + '/mount.js')).toContain(target);
-	expect(browser.newContext).toHaveBeenCalledWith(
-		expect.objectContaining({ offline: true, serviceWorkers: 'block' })
-	);
-	const abort = vi.fn();
-	const url = () => 'https://external.invalid/';
-	await route.mock.calls[0][1]({ request: () => ({ url }), abort });
-	expect(abort).toHaveBeenCalledOnce();
-	expect(result.screenshots.map((shot: { width: number }) => shot.width)).toEqual([1440, 390]);
-	for (const shot of result.screenshots) {
-		const folder = basename(dirname(shot.path));
-		expect(folder).toMatch(/^part-[a-zA-Z0-9]{6}$/);
-		const index = JSON.parse(readFileSync(join(out, folder, 'Header.json'), 'utf8'));
-		expect(index).toMatchObject({
-			target,
+test.each(['Daniels-MacBook-Pro.local', 'dcnuc3'])(
+	'binds fresh render proof to compiled target bytes and judge row on %s',
+	async (node) => {
+		host.mockReturnValue(node);
+		configureTestProfile(root);
+		if (node === 'dcnuc3') {
+			vi.stubEnv('GITHUB_ACTIONS', 'false');
+			writeFileSync(
+				join(root, 'profile', '.config', 'harness', 'tracker.json'),
+				JSON.stringify({ node })
+			);
+		}
+
+		const input = request();
+		const result = await invoke(input);
+		expect(result).toMatchObject({
+			ok: true,
+			passed: true,
 			part: 'Header',
-			codeSha256: result.codeSha256,
-			screenshots: result.screenshots
+			target,
+			planSha256,
+			codeSha256: digest(input['ui-part-code']),
+			rowSha256: digest(JSON.stringify(input['judge-rows'][0]))
 		});
-		const png = syntheticPng(shot.width, 844);
-		expect(shot.sha256).toBe(digest(png));
-		expect(readFileSync(shot.path)).toEqual(png);
+		expect(modules.get(origin + '/' + target)).toContain('My account');
+		expect(modules.get(origin + '/' + target)).not.toContain('Help');
+		expect(modules.get(origin + '/mount.js')).toContain(target);
+		expect(browser.newContext).toHaveBeenCalledWith(
+			expect.objectContaining({ offline: true, serviceWorkers: 'block' })
+		);
+		const abort = vi.fn();
+		const url = () => 'https://external.invalid/';
+		await route.mock.calls[0][1]({ request: () => ({ url }), abort });
+		expect(abort).toHaveBeenCalledOnce();
+		expect(result.screenshots.map((shot: { width: number }) => shot.width)).toEqual([1440, 390]);
+		for (const shot of result.screenshots) {
+			const folder = basename(dirname(shot.path));
+			expect(folder).toMatch(/^part-[a-zA-Z0-9]{6}$/);
+			const index = JSON.parse(readFileSync(join(out, folder, 'Header.json'), 'utf8'));
+			expect(index).toMatchObject({
+				target,
+				part: 'Header',
+				codeSha256: result.codeSha256,
+				screenshots: result.screenshots
+			});
+			const png = syntheticPng(shot.width, 844);
+			expect(shot.sha256).toBe(digest(png));
+			expect(readFileSync(shot.path)).toEqual(png);
+		}
+		expect(close).toHaveBeenCalledOnce();
+		expect(browser.close).toHaveBeenCalledOnce();
 	}
-	expect(close).toHaveBeenCalledOnce();
-	expect(browser.close).toHaveBeenCalledOnce();
-});
+);
 
 test('allows several planned parts in a single prepared file', async () => {
 	const both = { path: target, content: files.map((file) => file.content).join('') };
