@@ -43,3 +43,27 @@ export function consumersOf(id: string) {
 		)
 		.map((page) => page.name);
 }
+
+export function publishedGroups(id: string) {
+	const route = Object.keys(pages).find((key) => {
+		const name = pages[key].name;
+		return id === (name === 'Sign-in' ? 'SignIn' : name) + 'Page';
+	});
+	if (!route) return [];
+	return pageParts(route).map((group) => ({
+		...group,
+		parts: group.sections.flatMap((section) => section.parts)
+	}));
+}
+
+export interface PageFilter {
+	title: string;
+	ids: string[];
+}
+
+export function pageFilter(id: string): PageFilter {
+	return {
+		title: id.replace(/Page$/, '').replace('SignIn', 'Sign-in'),
+		ids: publishedGroups(id).flatMap((group) => group.parts.map((part) => part.id))
+	};
+}
