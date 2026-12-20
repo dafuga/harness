@@ -38,7 +38,7 @@
 	);
 </script>
 
-<hx-div class="bb-bar" data-harness-component="browser-bar" role="region" aria-label="Browser bar">
+<hx-div class="bb-bar" data-part="BrowserBar" data-harness-component="browser-bar" role="region" aria-label="Browser bar">
 	{#if !environments.length}
 		<EmptyMessage text="No environments available for this project." />
 	{:else}
