@@ -17,8 +17,9 @@ export async function readParts(
 	parseQuery: typeof hubQuery
 ): Promise<Response> {
 	const { actor, projection, projectId, request } = c;
+	if (request.method !== 'GET') return hubHttp({ error: 'method-denied' }, 405);
 	const params = new URL(request.url).searchParams;
-	for (const key of ['commit', 'branch', 'entityId', 'path', 'version', 'sha256']) {
+	for (const key of ['commit', 'branch', 'entityId', 'path', 'version', 'sha256', 'page']) {
 		if (params.getAll(key).length > 1) return hubFail('invalid-input');
 	}
 	if (operation === 'registry') {
@@ -37,6 +38,7 @@ async function readSnapshot(c: Context, params: URLSearchParams) {
 		branch: params.get('branch'),
 		commit
 	});
+	if (commit !== null && snapshot.revision.commit !== commit) return hubFail('revision-mismatch');
 	const timings = await pageTimings(c, snapshot);
 	const project = await api.getProject(actor, projectId),
 		agents = await executable(c, project);
@@ -55,6 +57,13 @@ async function readSnapshot(c: Context, params: URLSearchParams) {
 	});
 }
 
+function parseHistoryPage(raw: string | null): number {
+	if (raw === null) return 1;
+	if (!/^[1-9]\d*$/.test(raw)) return hubFail('invalid-input');
+	const page = Number(raw);
+	return Number.isSafeInteger(page) ? page : hubFail('invalid-input');
+}
+
 async function readEntity(
 	c: Context,
 	operation: string,
@@ -68,7 +77,7 @@ async function readEntity(
 		history: () =>
 			projection.history(actor, projectId, {
 				...q,
-				page: Number(new URL(request.url).searchParams.get('page') ?? '1')
+				page: parseHistoryPage(new URL(request.url).searchParams.get('page'))
 			}),
 		entity: () => projection.entity(actor, projectId, q),
 		source: () => projection.source(actor, projectId, q),
