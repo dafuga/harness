@@ -33,3 +33,11 @@ test('a reported count uses the actual device handoff only if supported', () => 
 	expect(page).not.toContain('Review these requests');
 	expect(page).toContain('Open Vault');
 });
+
+test('the Vault summary never signals that the Home greeting replaces the page title', () => {
+	for (const pending of [undefined, 0, 1, 2]) {
+		const { body } = render(VaultPage, { props: { pending } });
+		expect(body).not.toContain('oh-heading');
+		expect(body).toContain('role="status"');
+	}
+});
