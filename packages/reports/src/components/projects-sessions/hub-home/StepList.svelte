@@ -7,12 +7,14 @@
 		label: string;
 		status: 'done' | 'current' | 'pending';
 		detail?: string;
+		spinning?: boolean;
 	};
 	let {
 		steps,
 		foldDone = false,
+		compact = false,
 		label = 'Steps'
-	}: { steps: readonly Step[]; foldDone?: boolean; label?: string } = $props();
+	}: { steps: readonly Step[]; foldDone?: boolean; compact?: boolean; label?: string } = $props();
 	let expanded = $state(false);
 	const done = $derived(steps.filter((step) => step.status === 'done').length);
 	const visible = $derived(
@@ -22,29 +24,46 @@
 
 {#if steps.length}
 	<hx-section
-		class="steps"
+		class:steps={!compact}
 		aria-label={label}
 		data-harness-component="step-list"
 		data-part="StepList"
 	>
-		<hx-h3 aria-label={done + ' of ' + steps.length + ' complete'}
-			>{done} of {steps.length} steps done</hx-h3
-		>
-		{#if foldDone && done}
-			<hx-button type="button" aria-expanded={expanded} onclick={() => (expanded = !expanded)}>
-				{[expanded ? 'Hide' : 'Show', done, 'completed', done === 1 ? 'step' : 'steps'].join(' ')}
-			</hx-button>
+		{#if !compact}
+			<hx-h3 aria-label={done + ' of ' + steps.length + ' complete'}
+				>{done} of {steps.length} steps done</hx-h3
+			>
+			{#if foldDone && done}
+				<hx-button type="button" aria-expanded={expanded} onclick={() => (expanded = !expanded)}>
+					{[expanded ? 'Hide' : 'Show', done, 'completed', done === 1 ? 'step' : 'steps'].join(' ')}
+				</hx-button>
+			{/if}
 		{/if}
-		<hx-ol data-field="steps">
+		<hx-ol class:cvs={compact} data-field="steps">
 			{#each visible as step (step.id)}
 				<hx-li
+					class:d={compact && step.status === 'done'}
+					class:now={compact && step.status === 'current'}
+					class:sp={compact && step.status === 'current' && !!step.spinning}
 					data-status={step.status}
 					data-done={step.status === 'done' ? 'true' : 'false'}
 					aria-current={step.status === 'current' ? 'step' : undefined}
 				>
-					<hx-span class="mark" aria-hidden="true"
-						>{#if step.status === 'done'}<HarnessIcon name="check" size={11} />{/if}</hx-span
-					>
+					{#if compact}
+						{#if step.status === 'done'}
+							<HarnessIcon name="check" size={18} />
+						{:else}
+							<hx-span
+								class="cv-ring"
+								class:cv-spin={step.status === 'current' && !!step.spinning}
+								aria-hidden="true"
+							></hx-span>
+						{/if}
+					{:else}
+						<hx-span class="mark" aria-hidden="true"
+							>{#if step.status === 'done'}<HarnessIcon name="check" size={11} />{/if}</hx-span
+						>
+					{/if}
 					<hx-span
 						>{step.label}{#if step.detail}<hx-small>{step.detail}</hx-small>{/if}</hx-span
 					>
@@ -66,26 +85,26 @@
 		overflow-wrap: anywhere;
 	}
 	h3,
-	ol {
+	.steps ol {
 		margin: 0;
 		padding: 0;
 	}
 	h3 {
 		font-size: 14.5px;
 	}
-	ol {
+	.steps ol {
 		list-style: none;
 		display: grid;
 		gap: 10px;
 	}
-	li {
+	.steps li {
 		display: flex;
 		align-items: flex-start;
 		gap: 12px;
 		color: var(--hx-color-text-muted);
 		font: 400 14px/1.5 system-ui;
 	}
-	li[data-status='current'] {
+	.steps li[data-status='current'] {
 		color: inherit;
 		font-weight: 650;
 	}

@@ -148,6 +148,7 @@ describe('CompareView rendering', () => {
 			}
 		}).body;
 		expect(html).toContain('Progress of this comment');
+		expect(html).toContain('data-harness-component="step-list"');
 		expect(html).toContain('Compare with the version before');
 		expect(html).toContain('data-part="VersionPicker"');
 		expect(html).toContain('cv-root cmp sh');
