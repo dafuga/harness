@@ -190,18 +190,4 @@
 	.oh-heading h2 {
 		display: none;
 	}
-	.hs-shell:has(.oh-page) .hs-tabbar {
-		inset: auto 12px calc(10px + env(safe-area-inset-bottom, 0px));
-		border-radius: 28px;
-		padding: 5px;
-		height: 58px;
-		border: 1px solid var(--hx-color-border);
-		gap: 2px;
-	}
-	.hs-shell:has(.oh-page) .hs-tabbar .hs-nav-item {
-		padding: 3px 0;
-		gap: 2px;
-		border-radius: 23px;
-		min-height: 44px;
-	}
 }
