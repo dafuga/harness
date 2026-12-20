@@ -9,6 +9,8 @@ import { memoryReserve } from '../../src/services/execution-runtimes/resource-qu
 import { resourceConfig } from '../../src/utils/execution-runtimes/resourceConfig';
 import type { SharedCheck } from './sharedCheck.types';
 
+export const minReserveCores = 4;
+export const minReserveMemoryMiB = 8192;
 export const unsafeShardCleanup = 76;
 export { unitTestCommand } from '../run-checks';
 
@@ -38,26 +40,31 @@ export function unitShard(check: SharedCheck, index: 1 | 2): SharedCheck {
 export async function preferredUnitWorkers(
 	resources: Pick<ResourceQueueService, 'home' | 'snapshot'>,
 	env: Record<string, string | undefined>,
-	cap = 4
+	cap?: number
 ): Promise<number> {
-	const inherited = env.HARNESS_RESOURCE_LEASE ? Number(env.HARNESS_RESOURCE_CPUS) || 1 : 4;
-	const configured = Number(env.HARNESS_SHARED_CHECK_MAX_WORKERS);
-	const ceiling =
-		Number.isInteger(configured) && configured > 0
-			? Math.min(inherited, configured, cap)
-			: Math.min(inherited, cap);
+	const bounds = [
+		cap,
+		env.HARNESS_RESOURCE_LEASE ? Number(env.HARNESS_RESOURCE_CPUS) || 1 : undefined,
+		Number(env.HARNESS_SHARED_CHECK_MAX_WORKERS)
+	].filter((value): value is number => Number.isInteger(value) && value > 0);
+	const ceiling = bounds.length ? Math.min(...bounds) : undefined;
 	return unitWorkerBudget(await resources.snapshot(), resourceConfig(resources.home), ceiling);
 }
 
 export function unitWorkerBudget(
 	sample: ResourceSnapshot,
 	config: ResourceConfig,
-	ceiling: number
+	ceiling?: number
 ): number {
 	if (sample.status !== 'available' || sample.memoryPressure !== 'normal') return 1;
-	const availableCpu =
-		sample.cpuAvailableCores - (sample.usableCores * config.cpuReservePercent) / 100;
-	const availableMemory = sample.memoryAvailableBytes - memoryReserve(sample, config);
-	const limit = Math.min(4, ceiling, availableCpu, availableMemory / (2048 * mib));
+	const cpuReserve = Math.max(
+		(sample.usableCores * config.cpuReservePercent) / 100,
+		minReserveCores
+	);
+	const memReserve = Math.max(memoryReserve(sample, config), minReserveMemoryMiB * mib);
+	const availableCpu = sample.cpuAvailableCores - cpuReserve;
+	const availableMemory = sample.memoryAvailableBytes - memReserve;
+	const cap = ceiling ?? Number.POSITIVE_INFINITY;
+	const limit = Math.min(cap, availableCpu, availableMemory / (2048 * mib));
 	return Number.isFinite(limit) ? Math.max(1, Math.floor(limit)) : 1;
 }
