@@ -1,9 +1,13 @@
+import { projectTaskBoard } from '../../../src/lib/factories/TasksFactory';
+import type { HubBuiltTasksDuetProps } from '../../../src/components/projects-sessions/builtTasksDuetView.types';
 import { render } from 'svelte/server';
 import { expect, test, vi } from 'vitest';
 import type { HomePastDue } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import HubBuiltTasksDuet from '../../../src/components/projects-sessions/HubBuiltTasksDuet.svelte';
 import {
 	choiceSnapshot,
+	createScopedTask,
+	canSendTaskChat,
 	buildAddTaskMessage,
 	buildAnswerMessage,
 	buildDoneMessage,
@@ -85,49 +89,106 @@ test('builtTasksDuetActions builds real HomeChatInput payloads and dispatches th
 	});
 	expect(outcome).toEqual({ ok: true, notice: 'Sent' });
 	expect(send).toHaveBeenCalledTimes(1);
+	const create = vi.fn(async () => true);
+	for (const scope of ['personal', 'work'] as const) {
+		expect(await createScopedTask(' Check build ', scope, create)).toBe(true);
+		expect(create).toHaveBeenLastCalledWith({ text: 'Check build', scope });
+	}
+	expect(await createScopedTask('Private', 'all', create)).toBe(false);
+	expect(await createScopedTask('Private', 'personal', undefined)).toBe(false);
+	expect(create).toHaveBeenCalledTimes(2);
+	expect(canSendTaskChat(task, [task], 'work')).toBe(true);
+	expect(canSendTaskChat(task, [task], 'personal')).toBe(false);
+	expect(canSendTaskChat(task, [], 'all')).toBe(false);
+	const privateTask = { ...task, scope: 'personal' as const };
+	expect(canSendTaskChat(privateTask, [privateTask], 'all')).toBe(false);
 });
 
 test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false', () => {
 	const send = vi.fn(async (msg) => ({ id: msg.id, status: 'sent' as const }));
-	const html = render(HubBuiltTasksDuet, {
-		props: {
-			openAsks: [],
-			pastDue: [workRun('work-1')],
-			schedule: [],
-			replyPairs: [
-				{
+	const props: HubBuiltTasksDuetProps = {
+		openAsks: [
+			{
+				itemId: 'private-ask',
+				agentId: 'personal',
+				agentName: 'Home',
+				title: 'Private choice',
+				question: 'Now?',
+				options: [],
+				since: '2026-12-18T11:55:00.000Z'
+			}
+		],
+		pastDue: [workRun('work-1'), { ...workRun('private-run'), agent: 'Personal' }],
+		schedule: [{ ...workRun('private-job'), agent: 'personal' }],
+		replyPairs: [
+			{
+				area: 'personal',
+				task: {
+					id: 'personal-1',
+					title: 'Call dentist',
 					area: 'personal',
-					task: {
-						id: 'personal-1',
-						title: 'Call dentist',
-						area: 'personal',
-						agent: { id: 'p1', label: 'Assistant' },
-						editedByUser: false,
-						received: { from: 'Clinic', channel: 'sms', at: '10:00', text: 'Confirm slot' },
-						history: []
-					},
-					draft: {
-						id: 'd1',
-						revision: 1,
-						status: 'draft',
-						delivery: 'idle',
-						receipt: null,
-						message: {
-							channel: 'sms',
-							account: 'your sms',
-							to: ['Clinic'],
-							cc: [],
-							body: 'Confirmed'
-						}
+					agent: { id: 'p1', label: 'Assistant' },
+					editedByUser: false,
+					received: { from: 'Clinic', channel: 'sms', at: '10:00', text: 'Confirm slot' },
+					history: []
+				},
+				draft: {
+					id: 'd1',
+					revision: 1,
+					status: 'draft',
+					delivery: 'idle',
+					receipt: null,
+					message: {
+						channel: 'sms',
+						account: 'your sms',
+						to: ['Clinic'],
+						cc: [],
+						body: 'Confirmed'
 					}
 				}
-			],
-			scope: 'personal',
-			splitWorkPersonal: false,
-			now: NOW,
-			send
-		}
+			}
+		],
+		scope: 'personal',
+		splitWorkPersonal: false,
+		now: NOW,
+		send
+	};
+	const html = render(HubBuiltTasksDuet, { props }).body;
+	const work = render(HubBuiltTasksDuet, {
+		props: { ...props, scope: 'work', splitWorkPersonal: true }
 	}).body;
+	expect(work).toContain('Task work-1');
+	for (const title of ['Task private-run', 'Task private-job', 'Private choice', 'Call dentist']) {
+		expect(work, 'work excludes personal tasks').not.toContain(title);
+		expect(html).toContain(title);
+	}
+	const pair = props.replyPairs![0];
+	const projected = projectTaskBoard(props, {
+		answeredIds: ['private-ask'],
+		doneIds: ['private-run'],
+		localReplies: {
+			[pair.task.id]: [
+				{ id: 'work', sender: 'user', author: 'You', text: 'Work only', time: 'now' }
+			]
+		}
+	});
+	expect(projected.map((t) => t.id).sort()).toEqual([
+		'personal-1',
+		'private-ask',
+		'private-job',
+		'private-run'
+	]);
+	expect(projected.find((t) => t.id === pair.task.id)?.messages?.map((m) => m.text)).not.toContain(
+		'Work only'
+	);
+	const mixed = builtTasksDuetView({
+		...props,
+		scope: 'work',
+		replyPairs: [{ ...pair, area: 'work' }]
+	});
+	expect(mixed.map((t) => t.id)).toEqual(['work-1']);
+	const collision = builtTasksDuetView({ ...props, pastDue: [workRun(pair.task.id)] });
+	expect(collision.some((t) => t.id === pair.task.id)).toBe(false);
 
 	expect(html).not.toContain('aria-label="Task scope"');
 	expect(html).toContain('Call dentist');
