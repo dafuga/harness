@@ -3,34 +3,47 @@
 <script lang="ts">
 	import CommentList from './CommentList.svelte';
 	import { onMount } from 'svelte';
-	import Modal from '$reports/components/Modal.svelte';
+	import DetailPanel from './DetailPanel.svelte';
+	import HarnessIcon from '../../explorer-ui/HarnessIcon.svelte';
 	import type {
 		Review,
 		ReviewReader,
 		Selection
 	} from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
-	import PrototypeCanvas from './PrototypeCanvas.svelte';
+	import PrototypeCanvas, { createImageSelector } from './PrototypeCanvas.svelte';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	let { selection, read, close }: { selection: Selection; read: ReviewReader; close: () => void } =
 		$props();
 	let review = $state.raw<Review>();
 	let chosen = $state.raw<Review['images'][number]>();
+	const selectImage = createImageSelector();
+	const images = $derived(review?.images ?? []);
+	const sharedVersion = $derived(images.every((image) => image.state === selection.version));
+	const selected = $derived(selectImage(images, chosen));
 	let replying = $state<string>();
 	let draft = $state('');
 	let sending = $state(false);
 	let notice = $state('');
 	let error = $state(false);
 	let comments = $state(false);
-	async function refresh() {
+	async function refresh(keepCanvas = false) {
 		error = false;
-		review = undefined;
+		if (!keepCanvas) review = undefined;
 		try {
-			review = await read(selection);
+			const next = await read(selection);
+			review =
+				keepCanvas && review?.html && next.html === review.html
+					? { ...next, html: review.html }
+					: next;
+			return true;
 		} catch {
-			error = true;
+			if (!keepCanvas || !review) error = true;
+			return false;
 		}
 	}
+	let dialog: HTMLDialogElement;
 	onMount(() => {
+		dialog.showModal();
 		void refresh();
 	});
 	async function send() {
@@ -43,8 +56,8 @@
 			draft = '';
 			replying = undefined;
 			notice = state === 'shared' ? 'Comment shared.' : 'Saved on this device. Waiting to share.';
-			await refresh();
-			if (error) notice += ' Reload to see the latest discussion.';
+			const refreshed = await refresh(Boolean(review?.html));
+			if (!refreshed) notice += ' Reload to see the latest discussion.';
 		} catch {
 			notice = 'Comment not confirmed. Check the latest comments before sending again.';
 			review = undefined;
@@ -55,44 +68,73 @@
 	}
 </script>
 
-<Modal
-	isOpen
-	title={selection.part}
-	summary={selection.version}
-	variant="section"
-	clampTitle
-	onClose={close}
->
-	{#snippet actions()}{#if review}<hx-button
-				class="toggle"
-				type="button"
-				aria-expanded={comments}
-				onclick={() => (comments = !comments)}>Comments ({review.messages.length})</hx-button
-			>
-		{/if}{/snippet}
-	<hx-section class="oh-page" data-part="PrototypePage" data-harness-component="prototype-page">
-		{#if notice}<hx-p role="status">{notice}</hx-p>{/if}
-		{#if error}
-			<hx-p role="alert">Reload this design to check its current version.</hx-p>
-			<hx-button type="button" onclick={refresh}>Reload</hx-button>
-		{:else if review}
-			<hx-div class="layout" class:comments>
-				<PrototypeCanvas {review} bind:chosen title={selection.part} />
-				{#if comments}
-					<hx-section class="oh-group" aria-label="Comments">
-						{#if review.consumers.length}<hx-p>Used by {review.consumers.join(', ')}</hx-p>{/if}
-						<CommentList {review} bind:replying bind:draft {sending} {send} />
-					</hx-section>
-				{/if}
-			</hx-div>
-		{:else}<hx-p role="status">Loading design…</hx-p>{/if}
-	</hx-section>
-</Modal>
+<hx-dialog class="prototype" bind:this={dialog} aria-label={selection.part} onclose={close}>
+	<DetailPanel
+		kind="part"
+		title={selection.part}
+		subtitle={selection.version}
+		onBack={() => dialog.close()}
+	>
+		{#snippet actions()}
+			{#if images.length > 1}
+				<hx-span class="toggle sizes">
+					<HarnessIcon name="platforms" size={20} />
+					<hx-select
+						aria-label="Screen size"
+						title="Screen size"
+						value={images.indexOf(selected)}
+						onchange={(event) => (chosen = images[event.currentTarget.selectedIndex])}
+					>
+						{#each images as image, index}
+							<hx-option value={index}
+								>{sharedVersion ? image.viewport : image.state + ' · ' + image.viewport}</hx-option
+							>
+						{/each}
+					</hx-select>
+				</hx-span>
+			{/if}
+			{#if review}
+				<hx-button
+					class="toggle"
+					type="button"
+					aria-label={`Comments, ${review.messages.length} open`}
+					aria-expanded={comments}
+					onclick={() => (comments = !comments)}
+				>
+					<HarnessIcon name="message" size={20} />
+					{review.messages.length}
+				</hx-button>
+			{/if}
+		{/snippet}
+		<hx-section class="oh-page" data-part="PrototypePage" data-harness-component="prototype-page">
+			{#if notice}<hx-p role="status">{notice}</hx-p>{/if}
+			{#if error}
+				<hx-p role="alert">Reload this design to check its current version.</hx-p>
+				<hx-button class="toggle" type="button" onclick={() => void refresh()}>Reload</hx-button>
+			{:else if review}
+				<hx-div class="layout" class:comments>
+					<PrototypeCanvas
+						review={selected ? { ...review, images: [selected] } : review}
+						title={selection.part}
+					/>
+					{#if comments}
+						<hx-section class="oh-group" aria-label="Comments">
+							{#if review.consumers.length}<hx-p>Used by {review.consumers.join(', ')}</hx-p>{/if}
+							<CommentList {review} bind:replying bind:draft {sending} {send} />
+						</hx-section>
+					{/if}
+				</hx-div>
+			{:else}<hx-p role="status">Loading design…</hx-p>{/if}
+		</hx-section>
+	</DetailPanel>
+</hx-dialog>
 
 <style>
-	:global(dialog.viewer-dialog[open]:has([data-harness-component='prototype-page'])) {
-		display: flex;
-		flex-direction: column;
+	.prototype {
+		--hx-color-surface: #191919;
+		--hx-color-text: #f5f4f1;
+		--hx-color-text-muted: #a3a19a;
+		--hx-color-border: #31312e;
 		box-sizing: border-box;
 		width: 100vw;
 		max-width: none;
@@ -100,47 +142,60 @@
 		max-height: none;
 		margin: 0;
 		border: 0;
-		border-radius: 0;
 		padding: 0;
-		background: #191919;
-		color: #f5f4f1;
+		background: var(--hx-color-surface);
 	}
-	:global(dialog:has([data-harness-component='prototype-page']) .viewer-header) {
+	.prototype :global(.hx-detail-panel) {
+		width: 100%;
+		border: 0;
+	}
+	.prototype :global(.hx-detail-panel-head) {
 		padding: calc(env(safe-area-inset-top) + 8px) 14px 8px;
-		display: flex;
-		gap: 10px;
-		align-items: center;
 		background: #212121;
-		border-bottom: 1px solid #31312e;
 	}
-	:global(dialog:has([data-harness-component='prototype-page']) .hh-dialog-titles) {
-		min-width: 0;
-		flex: 1;
+	.prototype :global(.hx-detail-panel-title) {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
 	}
-	:global(dialog:has([data-harness-component='prototype-page']) .viewer-header p) {
-		margin: 0;
-		color: #a3a19a;
-		font-size: 13px;
+	.prototype :global(.hx-detail-panel-body) {
+		padding: 10px;
 	}
-	:global(dialog:has([data-harness-component='prototype-page']) .viewer-header button) {
-		background: #31312e;
-		color: inherit;
+	.prototype :global(.hx-detail-panel-icon),
+	.toggle {
+		background: var(--hx-color-border);
 		border: 0;
 		border-radius: 24px;
 		min-height: 44px;
-		cursor: pointer;
-	}
-	:global(dialog:has([data-harness-component='prototype-page']) .viewer-content) {
-		padding: 10px;
-		overflow: auto;
-		min-height: 0;
-		flex: 1;
 	}
 	.toggle {
-		width: auto;
+		display: inline-flex;
+		align-self: start;
+		cursor: pointer;
+		align-items: center;
+		gap: var(--hx-space-8);
 		padding: 0 14px;
-		align-self: center;
 		font-size: 13px;
+		color: var(--hx-color-text);
+	}
+	.sizes {
+		position: relative;
+		justify-content: center;
+		width: var(--hx-space-44);
+		padding: 0;
+	}
+	.sizes select {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		opacity: 0;
+		cursor: pointer;
+	}
+	.sizes:focus-within,
+	.toggle[aria-expanded='true'] {
+		outline: var(--hx-border-thin) solid currentColor;
 	}
 
 	.layout {
@@ -158,22 +213,5 @@
 		.comments section {
 			grid-row: 1;
 		}
-	}
-	button {
-		font: inherit;
-		color: inherit;
-		background: var(--oh-line);
-		border: 0;
-		border-radius: 20px;
-		padding: 10px 16px;
-		min-height: 44px;
-	}
-	button {
-		cursor: pointer;
-		justify-self: start;
-		align-self: start;
-	}
-	button:disabled {
-		opacity: 0.6;
 	}
 </style>

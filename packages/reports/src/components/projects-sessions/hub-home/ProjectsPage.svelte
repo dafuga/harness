@@ -2,18 +2,18 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import {
-		pageFilter,
-		type PageFilter
-	} from '$reports/lib/projects-sessions/hub-home/pageContracts';
+	import * as contracts from '$reports/lib/projects-sessions/hub-home/pageContracts';
 	import * as PF from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 	import * as PO from '$reports/lib/projects-sessions/hub-home/projectOverviewData';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	import '$reports/lib/styles/hub-home/page-contracts.css';
-	import type { HomeView, ReadHomeProject } from './hubHomeView.types';
-	import { readPrototype } from '$reports/lib/projects-sessions/hub-home/prototypeReview';
-	import type { Selection } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
-	import type { AppViewerReader } from '$reports/lib/projects-sessions/hub-home/appViewerAdapter.types';
+	import type { ProjectsPageProps } from './hubHomeView.types';
+	import { PrototypesFactory } from '$reports/lib/projects-sessions/hub-home/PrototypesFactory';
+	import * as reviews from '$reports/lib/projects-sessions/hub-home/prototypeReview';
+	import type {
+		Selection,
+		PrototypeImportSummary
+	} from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import AppPageModal from './AppPageModal.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import PartCard from './PartCard.svelte';
@@ -21,19 +21,12 @@
 	import ProjectOverviewTab from './ProjectOverviewTab.svelte';
 	import ProjectPartsToolbar from './ProjectPartsToolbar.svelte';
 	import PrototypePage from './PrototypePage.svelte';
-	let {
-		view,
-		readProject,
-		readExplorer,
-		readApps,
-		trustedAppHosts
-	}: {
-		view: HomeView;
-		readProject?: ReadHomeProject;
-		readExplorer?: () => Promise<PF.ProjectPart[]>;
-		readApps?: AppViewerReader;
-		trustedAppHosts?: Readonly<Record<string, readonly string[]>>;
-	} = $props();
+	let { view, readProject, readExplorer, readApps, trustedAppHosts }: ProjectsPageProps = $props();
+	const proto = new PrototypesFactory();
+	let imported = $state.raw<PrototypeImportSummary[]>([]);
+	const nativeRequest = $derived(view.native?.prototypeRequest);
+	const canList = $derived(view.native ? !!nativeRequest : view.owner);
+	$effect(() => reviews.observeImports(proto, canList, nativeRequest, (rows) => (imported = rows)));
 	let capture = $state.raw<PF.ProjectPart>();
 	let selection = $state<Selection>();
 	let detailPart = $state.raw<PF.ProjectPart>();
@@ -45,14 +38,16 @@
 	let failed = $state(false);
 	let retry = $state(0);
 	let onlyWork = $state(false);
-	let filter = $state<PageFilter>();
-	const reader = $derived(view.native ? view.native.review : readPrototype);
-	const choices = $derived(PF.projectChoices(view, !!readExplorer));
+	let filter = $state<contracts.PageFilter>();
+	const reader = $derived(view.native ? view.native.review : reviews.readPrototype);
+	const choices = $derived(PF.projectChoices(view, !!readExplorer, imported));
 	const current = $derived(choices.find((row) => row.key === chosen) ?? choices[0]);
+	const plan = $derived(current?.initial);
 	const selected = $derived(current?.project);
 	const tracker = $derived(current?.tracker);
 	const snapshot = $derived(selected ? view.projectSnapshots[selected.id] : undefined);
 	const parts = $derived.by(() => {
+		if (plan) return null;
 		if (selected) return snapshot ? PF.catalogParts(snapshot) : null;
 		return tracker ? null : explorer;
 	});
@@ -72,7 +67,7 @@
 		filter && category !== 'Pages' ? tagged.filter((row) => filter?.ids.includes(row.id)) : tagged
 	);
 	const visible = $derived(PF.filterParts(scoped, category, query, onlyWork && !!work));
-	const projectName = $derived(tracker?.name ?? selected?.name ?? 'Harness');
+	const projectName = $derived(tracker?.name ?? selected?.name ?? current?.label ?? 'Harness');
 	const projectOverview = $derived(PO.buildProjectOverview(view, projectName, tracker?.needsYou));
 	const summary = $derived(PO.projectSummaryText({ projectName, tab: activeTab, parts, tracker }));
 	const emptyText = $derived(PO.partsEmptyMessage(category, query, onlyWork && !!work));
@@ -80,7 +75,7 @@
 		PO.partsPlaceholder({ view, selected, readExplorer: !!readExplorer })
 	);
 	function browse(id: string, nextTab: PF.ProjectPart['category'], search = '') {
-		filter = pageFilter(id);
+		filter = contracts.pageFilter(id);
 		query = search;
 		tab = nextTab;
 		onlyWork = false;
@@ -95,7 +90,7 @@
 		const attempt = retry;
 		let active = true;
 		failed = false;
-		if (tracker) return;
+		if (tracker || plan) return;
 		untrack(() => (id ? readProject?.(id) : readExplorer?.()))?.then(
 			(result) => {
 				if (active && Array.isArray(result)) explorer = result;
@@ -158,8 +153,15 @@
 			onToggleWork={() => (onlyWork = !onlyWork)}
 		/>
 	{/if}
-	{#if activeTab === 'Overview'}
-		<ProjectOverviewTab {projectName} overview={projectOverview} />
+	{#if plan || activeTab === 'Overview'}
+		<ProjectOverviewTab
+			{projectName}
+			overview={projectOverview}
+			initial={plan}
+			onPrototype={() => {
+				if (plan) selection = PF.importSelection(current.key, plan.prototype);
+			}}
+		/>
 	{:else}
 		{#if view.projectsFailed}<hx-p>Shared projects unavailable.</hx-p>{/if}
 		{#if failed}<EmptyMessage
@@ -187,27 +189,28 @@
 		{/if}
 	{/if}
 </hx-section>
-{#if detailPart}
+<!-- Keep the selected row alive while a sheet action closes it and opens the next view. -->
+{#each detailPart ? [detailPart] : [] as part (part.id)}
 	<PartDetailSheet
-		part={detailPart}
+		{part}
 		showGroups={isCatalog}
 		returnFocusTo={detailOrigin}
 		onClose={() => (detailPart = undefined)}
 		onBrowse={isCatalog ? browse : undefined}
 		onOpenPart={openPartById}
-		onReview={reviewPart(detailPart)}
+		onReview={reviewPart(part)}
 	/>
-{/if}
-{#if !tracker && !selected && capture?.published && explorer?.includes(capture)}
+{/each}
+{#if plan && selection && selection.projectId === current.key && selection.commit === plan.prototype.revision}
+	<PrototypePage
+		{selection}
+		read={() => proto.readImport(plan.prototype.project, nativeRequest)}
+		close={() => (selection = undefined)}
+	/>
+{:else if !tracker && !selected && capture?.published && explorer?.includes(capture)}
 	{@const review = capture.published}
 	<PrototypePage
-		selection={{
-			projectId: 'Harness',
-			branch: '',
-			commit: '',
-			version: review.images[0].state,
-			part: capture.id
-		}}
+		selection={reviews.publishedSelection(capture.id, review)}
 		read={async () => review}
 		close={() => (capture = undefined)}
 	/>

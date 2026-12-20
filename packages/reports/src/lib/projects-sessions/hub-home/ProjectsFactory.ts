@@ -1,3 +1,7 @@
+import { initialProjectPlans } from './PlansFactory';
+import { mergeProjects } from './prototypeReview';
+import type { PrototypeImportSummary } from './prototypeReview.types';
+export { mergeProjects, importSelection } from './prototypeReview';
 import type { HomeView } from '../../../components/projects-sessions/hub-home/hubHomeView.types';
 import type { Review } from './prototypeReview.types';
 import type {
@@ -107,7 +111,7 @@ export function filterParts(
 	);
 }
 
-export function projectChoices(view: HomeView, catalog: boolean) {
+function baseChoices(view: HomeView, catalog: boolean) {
 	const linked: { id: string; name: string }[] =
 		(view.native ? view.native.projects : view.projects) ?? [];
 	const names = new Set(linked.map((row) => row.name.trim().toLowerCase()));
@@ -118,7 +122,7 @@ export function projectChoices(view: HomeView, catalog: boolean) {
 	const directory =
 		view.projectDirectory ??
 		cards.map(({ agent, state }) => ({ name: agent, state, needsYou: undefined }));
-	return [
+	const rows = [
 		...(catalog
 			? [{ key: 'catalog', label: 'Harness', project: undefined, tracker: undefined }]
 			: []),
@@ -138,6 +142,28 @@ export function projectChoices(view: HomeView, catalog: boolean) {
 			tracker: { ...row, counts: work.get(row.name) }
 		}))
 	];
+	return rows;
+}
+export function projectChoices(
+	view: HomeView,
+	catalog: boolean,
+	imports: PrototypeImportSummary[] = []
+) {
+	const rows = baseChoices(view, catalog);
+	const plans = initialProjectPlans(imports);
+	const merged = mergeProjects(
+		rows.map((row) => ({ id: row.key, name: row.label })),
+		plans.map((p) => p.prototype)
+	);
+	const attached = new Map(
+		merged.map((row) => [row.id, plans.find((p) => p.prototype.project === row.imported?.project)])
+	);
+	return [
+		...rows,
+		...merged
+			.filter((row) => !row.isBase)
+			.map((row) => ({ key: row.id, label: row.name, tracker: undefined, project: undefined }))
+	].map((row) => ({ ...row, initial: attached.get(row.key) }));
 }
 
 export function partCounts(parts: ProjectPart[]) {
