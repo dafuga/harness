@@ -1,51 +1,11 @@
-import { parseBody } from '../protocol/hubRoutes';
-import { ModelStatusConflictError } from './ModelStatusConflictError';
 import type { ModelStatusSqlStore } from './ModelStatusSqlStore';
-import { modelStatusJobName } from './modelStatusConstants';
 import type { ModelStatusCaller, ModelStatusRouteDeps } from './modelStatus.types';
 import {
-	enforcePublishFence,
 	modelStatusJson,
 	parseFenceRequest,
 	parseOwnerSwitch
 } from './modelStatusFenceEnforcement';
-import { resolveModelRoute } from './resolveModelRoute';
-import { validatePublishInput, validateRouteQuery } from './validateModelStatus';
-
-function canPublish(deps: ModelStatusRouteDeps, caller: ModelStatusCaller): boolean {
-	if (caller.admin || !deps.ingestNodes?.length) return true;
-	return deps.ingestNodes.includes(caller.peer);
-}
-
-function handlePublish(
-	deps: ModelStatusRouteDeps,
-	body: string,
-	caller: ModelStatusCaller
-): Response {
-	if (!canPublish(deps, caller)) {
-		return modelStatusJson(403, { error: 'caller not authorized to publish model-status' });
-	}
-	const input = validatePublishInput(parseBody(body), deps.now());
-	const blocked = enforcePublishFence(deps, input, caller);
-	if (blocked) return blocked;
-	try {
-		const outcome = deps.store.publish(input, caller.peer);
-		if (!outcome.replayed) deps.onPublished?.();
-		return modelStatusJson(200, outcome);
-	} catch (error) {
-		if (error instanceof ModelStatusConflictError) {
-			return modelStatusJson(409, { error: error.message });
-		}
-		throw error;
-	}
-}
-
-function handleRouteQuery(deps: ModelStatusRouteDeps, body: string): Response {
-	const query = validateRouteQuery(parseBody(body));
-	const current = deps.store.current();
-	if (!current) return modelStatusJson(404, { error: 'model-status table not initialized' });
-	return modelStatusJson(200, { ok: true, decision: resolveModelRoute(current, query) });
-}
+import { ModelsServerFactory } from './ModelsServerFactory';
 
 function handleJobFence(
 	deps: ModelStatusRouteDeps,
@@ -80,15 +40,11 @@ export function routeModelStatus(
 ): Response | undefined {
 	switch (`${request.method} ${request.path}`) {
 		case 'GET /sync/model-status':
-			return modelStatusJson(200, {
-				ok: true,
-				record: deps.store.current() ?? null,
-				fence: deps.fence.stateOf(modelStatusJobName)
-			});
+			return new ModelsServerFactory(deps).status();
 		case 'POST /sync/model-status':
-			return handlePublish(deps, request.body, request.caller);
+			return new ModelsServerFactory(deps).publish(request.body, request.caller);
 		case 'POST /sync/model-status/route':
-			return handleRouteQuery(deps, request.body);
+			return new ModelsServerFactory(deps).route(request.body);
 		case 'POST /sync/job-fence':
 			return handleJobFence(deps, request.body, request.caller);
 		case 'POST /admin/job-owner':
