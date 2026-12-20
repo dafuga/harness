@@ -10,6 +10,8 @@ const prefix = 'refs/harness/release-part/v1/';
 const pollMs = 3_000;
 /** A new part needs this long before its work shows in the measured load. */
 const settleMs = 15_000;
+/** One part reserves 2 GiB, and 8 GiB stay free for whoever uses this computer. */
+const roomBytes = 10 * 2 ** 30;
 /** GitHub may be unreachable for a while. Give up only after this many tries in a row. */
 const maxTries = 100;
 
@@ -58,7 +60,8 @@ export function releaseClaims(
 			// Always keep one part going, so a busy computer is slow rather than stuck.
 			if (running === 0) return true;
 			const spare = sample.cpuAvailableCores - sample.usableCores * 0.1;
-			return spare >= 1.5 && running < sample.usableCores * 0.75;
+			const fits = spare >= 1.5 && sample.memoryAvailableBytes >= roomBytes;
+			return fits && running < sample.usableCores * 0.75;
 		}
 	};
 }

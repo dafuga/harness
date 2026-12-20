@@ -1,6 +1,6 @@
 import { checkParts } from '../run-checks';
 import { ExpectedCliError } from '../../src/core/errors';
-import { isDedicatedRunner } from './checkScheduling';
+import { allowsE2e } from './checkScheduling';
 import type { CandidateTree, CheckPlan, SharedCheck } from './sharedCheck.types';
 
 export interface ReleaseStep {
@@ -82,7 +82,7 @@ export function planReleaseShards(
 export function partialRelease(
 	plan: CheckPlan,
 	{ parts: named, share }: Pick<CandidateTree, 'parts' | 'share'>,
-	browser = allowsReleaseBrowser()
+	browser = allowsE2e()
 ): CheckPlan {
 	if (!named && !share) return plan;
 	const allowed = planReleaseShards(plan.checks, named).filter(
@@ -94,11 +94,6 @@ export function partialRelease(
 		parts: allowed.map(({ name }) => name),
 		checks: plan.checks.filter(({ id }) => used.has(id))
 	};
-}
-
-/** The primary Mac runs browser tests only for a run that was explicitly allowed to. */
-function allowsReleaseBrowser(): boolean {
-	return isDedicatedRunner() || process.env.HARNESS_CHECK_ALLOW_LOCAL_E2E === '1';
 }
 
 /** Read a comma-separated list of shard names. */

@@ -44,7 +44,7 @@ function admittedPrimary(primarySelected?: () => boolean) {
 		!primarySelected ||
 		platform() !== 'darwin' ||
 		process.env.GITHUB_ACTIONS === 'true' ||
-		process.env.HARNESS_CHECK_ALLOW_LOCAL_E2E !== '1' ||
+		process.env.HARNESS_CHECK_ALLOW_LOCAL_E2E === '0' ||
 		/^harbor-mbp-2(?:\.|$)/i.test(hostname())
 	)
 		return false;

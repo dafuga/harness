@@ -10,6 +10,7 @@ import {
 } from '../scripts/shared-checks/checkReleaseClaims';
 import { partialRelease, planReleaseShards } from '../scripts/shared-checks/checkReleasePlan';
 import { joinReleaseHosts, type HostResult } from '../scripts/shared-checks/checkReleaseShare';
+import type { ResourceSnapshot } from '../src/core/execution-runtimes/resourceTypes';
 import type { CheckPlan } from '../scripts/shared-checks/sharedCheck.types';
 import { withTempDir } from './support/temporary';
 
@@ -130,4 +131,20 @@ test('a lost answer while looking for free parts does not end the run', async ()
 		signal
 	);
 	expect(ran.sort()).toEqual(names().sort());
+});
+
+test('a busy computer keeps its one part but takes no more', async () => {
+	const free = { status: 'available', memoryPressure: 'normal', usableCores: 18 } as const;
+	const room = async (cores: number, gib: number, running: number) =>
+		await releaseClaims({ repo: '.', base: 'b', commit: 'c', tree: 't', share }, () =>
+			Promise.resolve({
+				...free,
+				cpuAvailableCores: cores,
+				memoryAvailableBytes: gib * 2 ** 30
+			} as ResourceSnapshot)
+		).room(running);
+	expect(await room(10, 16, 4)).toBe(true);
+	expect(await room(10, 9, 4)).toBe(false);
+	expect(await room(2, 16, 4)).toBe(false);
+	expect(await room(2, 9, 0)).toBe(true);
 });
