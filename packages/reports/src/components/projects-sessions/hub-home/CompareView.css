@@ -7,13 +7,12 @@
 	min-height: 480px;
 }
 .cv-root {
-	--c: 0px;
 	position: relative;
 	width: 100%;
 	height: 100%;
 	min-height: 480px;
-	background: var(--inset, #191919);
-	color: var(--ink, #f5f4f1);
+	background: var(--hx-color-background);
+	color: var(--hx-color-text);
 	overflow: hidden;
 }
 .cv-bar {
@@ -22,11 +21,11 @@
 	top: 0;
 	height: 56px;
 	align-items: center;
-	gap: 8px;
-	padding: 0 12px;
-	background: var(--surface, var(--oh-card, #212121));
-	border-bottom: 1px solid var(--line, var(--oh-line, #31312e));
-	z-index: 2;
+	gap: var(--hx-space-8);
+	padding: 0 var(--hx-space-12);
+	background: var(--hx-color-surface);
+	border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+	z-index: var(--hx-layer-raised-top);
 	box-sizing: border-box;
 }
 .cv-pane {
@@ -44,25 +43,25 @@
 .cv-left-bar,
 .cv-left-pane {
 	left: 0;
-	right: calc(50% + var(--c) / 2);
+	right: 50%;
 }
 .cv-right-bar,
 .cv-right-pane,
 .cv-pins {
-	left: calc(50% - var(--c) / 2);
-	right: var(--c);
+	left: 50%;
+	right: 0;
 }
 .cv-right-bar,
 .cv-right-pane {
-	border-left: 2px solid var(--line2, #4a4a44);
+	border-left: var(--hx-border-thick) solid var(--hx-color-border-strong);
 }
 .cv-pins {
 	position: absolute;
 	top: 56px;
 	bottom: 0;
-	margin-left: 2px;
+	margin-left: var(--hx-space-2);
 	pointer-events: none;
-	z-index: 1;
+	z-index: var(--hx-layer-raised);
 }
 .cv-pins :global(*) {
 	pointer-events: auto;
@@ -72,7 +71,7 @@
 	position: relative;
 	width: 100%;
 	min-width: 0;
-	padding: 20px 0 40px;
+	padding: var(--hx-space-20) 0 var(--hx-space-40);
 	box-sizing: border-box;
 }
 .cv-spot-overlay {
@@ -85,11 +84,11 @@
 	border: 0;
 	background: transparent;
 	cursor: crosshair;
-	z-index: 2;
+	z-index: var(--hx-layer-raised-top);
 }
 .cv-spot-overlay:focus-visible {
-	outline: 2px solid var(--accent, var(--oh-warn, #f3ad41));
-	outline-offset: -2px;
+	outline: var(--hx-border-thick) solid var(--hx-color-warning);
+	outline-offset: calc(-1 * var(--hx-border-thick));
 }
 .cv-zoom,
 .cv-frame {
@@ -104,8 +103,8 @@
 	min-width: 0;
 	display: grid;
 	text-align: left;
-	padding: 4px 8px;
-	border-radius: 10px;
+	padding: var(--hx-space-4) var(--hx-space-8);
+	border-radius: var(--hx-radius);
 	border: 0;
 	background: transparent;
 	color: inherit;
@@ -115,14 +114,14 @@ button.cvn {
 	cursor: pointer;
 }
 button.cvn:hover {
-	background: var(--hover, rgba(255, 255, 255, 0.08));
+	background: var(--hx-color-hover);
 }
 .cvn b,
 .cvn strong {
 	display: flex;
 	align-items: center;
-	gap: 5px;
-	font-size: 14.5px;
+	gap: var(--hx-space-5);
+	font-size: var(--hx-type-size-md);
 	min-width: 0;
 }
 .cvn b span,
@@ -136,11 +135,11 @@ button.cvn:hover {
 	width: 15px;
 	height: 15px;
 	transform: rotate(90deg);
-	color: var(--ink3, var(--oh-muted, #a3a19a));
+	color: var(--hx-color-text-muted);
 }
 .cvn .mut {
-	font-size: 13px;
-	color: var(--ink3, var(--oh-muted, #a3a19a));
+	font-size: var(--hx-type-size-compact);
+	color: var(--hx-color-text-muted);
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -148,7 +147,7 @@ button.cvn:hover {
 .cvh0 {
 	display: inline-flex;
 	align-items: center;
-	gap: 6px;
+	gap: var(--hx-space-6);
 	flex: none;
 }
 .cv-chip,
@@ -156,61 +155,61 @@ button.cvn:hover {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	gap: 6px;
+	gap: var(--hx-space-6);
 	min-height: 34px;
-	padding: 0 11px;
-	border-radius: 99px;
-	border: 1px solid var(--line, var(--oh-line, #31312e));
-	background: var(--inset, #191919);
-	color: var(--ink, #f5f4f1);
+	padding: 0 var(--hx-space-11);
+	border-radius: var(--hx-radius-pill);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	background: var(--hx-color-background);
+	color: var(--hx-color-text);
 	font: inherit;
-	font-size: 13px;
-	font-weight: 600;
+	font-size: var(--hx-type-size-compact);
+	font-weight: var(--hx-style-weight-semibold);
 	cursor: pointer;
 	white-space: nowrap;
 	flex: none;
 }
 .cv-chip.on {
-	background: var(--gold-soft, rgba(243, 173, 65, 0.16));
-	border-color: var(--accent, var(--oh-warn, #f3ad41));
-	color: var(--accent, var(--oh-warn, #f3ad41));
+	background: var(--hx-color-warning-soft);
+	border-color: var(--hx-color-warning);
+	color: var(--hx-color-warning-ink);
 }
 .cv-pill {
 	display: inline-flex;
 	align-items: center;
-	padding: 2px 8px;
-	border-radius: 99px;
-	font-size: 12px;
-	font-weight: 600;
-	background: rgba(52, 211, 153, 0.16);
-	color: var(--ok, #34d399);
+	padding: var(--hx-space-2) var(--hx-space-8);
+	border-radius: var(--hx-radius-pill);
+	font-size: var(--hx-type-size-xs);
+	font-weight: var(--hx-style-weight-semibold);
+	background: var(--hx-color-success-soft);
+	color: var(--hx-color-success);
 	flex: none;
 }
 .axoff {
 	margin: auto;
 	width: min(460px, 100%);
-	padding: 32px 16px;
+	padding: var(--hx-space-32) var(--hx-space-16);
 	display: grid;
-	gap: 14px;
+	gap: var(--hx-space-14);
 	text-align: center;
 	justify-items: center;
 	box-sizing: border-box;
 }
 .axoff h2 {
 	margin: 0;
-	font-size: 18px;
-	font-weight: 650;
+	font-size: var(--hx-type-size-lg);
+	font-weight: var(--hx-style-weight-semibold);
 }
 .axoff .mut {
 	margin: 0;
-	color: var(--ink3, var(--oh-muted, #a3a19a));
-	font-size: 14px;
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-sm);
 }
 .axoff .row {
 	display: flex;
 	flex-wrap: wrap;
 	justify-content: center;
-	gap: 8px;
+	gap: var(--hx-space-8);
 }
 .cv-sheet {
 	position: absolute;
@@ -218,7 +217,7 @@ button.cvn:hover {
 	right: 12px;
 	bottom: 12px;
 	max-height: 60%;
-	z-index: 4;
+	z-index: var(--hx-layer-dropdown);
 	display: flex;
 	flex-direction: column;
 	min-height: 0;
@@ -226,15 +225,15 @@ button.cvn:hover {
 .cvsz {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 8px;
-	padding: 12px 16px 8px;
+	gap: var(--hx-space-8);
+	padding: var(--hx-space-12) var(--hx-space-16) var(--hx-space-8);
 }
 .cv-progress-wrap {
 	position: absolute;
 	left: 12px;
-	right: calc(var(--c) + 12px);
+	right: 12px;
 	bottom: 12px;
-	z-index: 3;
+	z-index: var(--hx-layer-tabbar);
 	pointer-events: none;
 }
 .cv-progress-wrap > * {
@@ -243,53 +242,53 @@ button.cvn:hover {
 .cvs {
 	display: grid;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
-	gap: 8px;
+	gap: var(--hx-space-8);
 	margin: 0;
-	padding: 12px;
-	border-radius: 12px;
-	background: var(--inset, #191919);
-	border: 1px solid var(--line, var(--oh-line, #31312e));
-	font-size: 13px;
-	line-height: 1.35;
-	color: var(--ink3, var(--oh-muted, #a3a19a));
+	padding: var(--hx-space-12);
+	border-radius: var(--hx-radius-large);
+	background: var(--hx-color-background);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	font-size: var(--hx-type-size-compact);
+	line-height: var(--hx-style-leading-snug);
+	color: var(--hx-color-text-muted);
 	list-style: none;
 }
 .cvs li {
 	display: grid;
-	gap: 5px;
+	gap: var(--hx-space-5);
 	justify-items: center;
 	text-align: center;
 	align-content: start;
 }
 .cvs .d {
-	color: var(--ink2, #d6d3cb);
+	color: var(--hx-color-text-supporting);
 }
 .cvs .d :global(.hx-icon) {
-	color: var(--ok, #34d399);
+	color: var(--hx-color-success);
 }
 .cvs .now {
-	color: var(--ink, #f5f4f1);
-	font-weight: 600;
+	color: var(--hx-color-text);
+	font-weight: var(--hx-style-weight-semibold);
 }
 .cvs .now :global(.hx-icon) {
-	color: var(--info, #73b7ff);
+	color: var(--hx-color-info);
 }
 .cvs .now.sp .cv-spin {
-	animation: cv-rot 1.2s linear infinite;
+	animation: cv-rot var(--hx-motion-spin) var(--hx-motion-linear) infinite;
 }
 .cv-ring {
 	display: inline-block;
 	width: 17px;
 	height: 17px;
-	border-radius: 99px;
-	border: 2px solid currentColor;
+	border-radius: var(--hx-radius-pill);
+	border: var(--hx-border-thick) solid currentColor;
 	box-sizing: border-box;
 }
 .cv-spin {
 	border-top-color: transparent;
 }
 .cvbf {
-	padding: 10px 0 0;
+	padding: var(--hx-space-10) 0 0;
 	display: flex;
 	justify-content: center;
 }
@@ -299,8 +298,18 @@ button.cvn:hover {
 	}
 }
 @container app (min-width: 1100.1px) {
-	.cv-root.sh {
-		--c: 380px;
+	.cv-root.sh .cv-left-bar,
+	.cv-root.sh .cv-left-pane {
+		right: calc(50% + 190px);
+	}
+	.cv-root.sh .cv-right-bar,
+	.cv-root.sh .cv-right-pane,
+	.cv-root.sh .cv-pins {
+		left: calc(50% - 190px);
+		right: 380px;
+	}
+	.cv-root.sh .cv-progress-wrap {
+		right: 392px;
 	}
 	.cv-sheet {
 		left: auto;
@@ -312,7 +321,7 @@ button.cvn:hover {
 	}
 	.cv-sheet :global(.pvs) {
 		height: 100%;
-		border-width: 0 0 0 1px;
+		border-width: 0 0 0 var(--hx-border-thin);
 		border-radius: 0;
 	}
 }
@@ -337,7 +346,7 @@ button.cvn:hover {
 		right: 0;
 		top: 50%;
 		height: 52px;
-		border-top: 2px solid var(--line2, #4a4a44);
+		border-top: var(--hx-border-thick) solid var(--hx-color-border-strong);
 	}
 	.cv-left-pane {
 		left: 0;
