@@ -174,3 +174,31 @@ test('Compare forwards only bounded motion to the approved frame origin', async 
 	});
 	expect(parseFrameMessage({ type: 'harness:scrolled', scroll: 2 })).toBeNull();
 });
+
+test('retrying an unconfirmed comparison keeps the same request until the target or text changes', async () => {
+	const { AppPageControls } =
+		await import('../../src/components/projects-sessions/hub-home/appPageControls.svelte');
+	const controls = new AppPageControls();
+	const keys: string[] = [];
+	const scope = 'alpha::staging::v2';
+	const reference = { note: 'A vs B', version: 'b:123', page: 'home' };
+	const next = { ...reference, version: 'b:456' };
+	controls.drafts[scope] = 'Adjust the margin';
+	const send = async (_text: string, key: string) => {
+		keys.push(key);
+		if (keys.length < 4) throw new Error('No confirmation');
+		return 'shared' as const;
+	};
+	await controls.submit(send, scope, reference);
+	await controls.submit(send, scope, reference);
+	expect(keys[1]).toBe(keys[0]);
+	await controls.submit(send, scope, next);
+	expect(keys[2]).not.toBe(keys[1]);
+	controls.drafts[scope] = 'Adjust the border';
+	await controls.submit(send, scope, next);
+	expect(keys[3]).not.toBe(keys[2]);
+	expect(controls.drafts[scope]).toBe('');
+	controls.drafts[scope] = 'Adjust the border';
+	await controls.submit(send, scope, next);
+	expect(keys[4]).not.toBe(keys[3]);
+});
