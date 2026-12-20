@@ -42,7 +42,6 @@ for (const viewport of manifest.viewports) {
 				const fullMatrix = showDetails(path);
 				if (fullMatrix) await dialogs(page, path, fixture);
 				if (phoneChat) {
-					// The chat checks below count their own messages, not the scheduled run's.
 					fixture.sent.length = 0;
 					await agentChat(page, path, fixture);
 					await home.navigate(page, 'Home');
@@ -68,7 +67,6 @@ const showDetails = ([size, scheme, mode]: CapturePosition) =>
 
 const asking = (page: Page) => page.getByText('Asking your linked Mac for its tasks…');
 
-/** What the board says while it loads, with nothing to show, and with a question waiting. */
 async function homeState(page: Page, mode: 'default' | 'busy' | 'empty' | 'loading') {
 	if (mode === 'loading') return expect(asking(page)).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Tasks', exact: true })).toBeVisible();
@@ -97,7 +95,7 @@ async function dialogs(page: Page, position: CapturePosition, fixture: HomeFixtu
 	await page.keyboard.press('Escape');
 	await expect(quota).toBeFocused();
 	await home.navigate(page, 'Settings');
-	await quotaHistory(page, position[2]);
+	await quotaHistory(page, position);
 	await home.navigate(page, 'Plans');
 	const plans = page.getByRole('region', { name: 'Plans' });
 	await home.checkFit(page, plans);
@@ -131,12 +129,15 @@ async function dialogs(page: Page, position: CapturePosition, fixture: HomeFixtu
 	await expect(opener).toBeFocused();
 }
 
-async function quotaHistory(page: Page, mode: CapturePosition[2]) {
+async function quotaHistory(page: Page, position: CapturePosition) {
+	const mode = position[2];
 	if (mode === 'default' || mode === 'busy') {
 		const history = page.locator('.hh-q-chart').first();
 		await expect.soft(history.locator('.hh-q-history-col > span').first()).toBeVisible();
 		await expect(history.getByText('0%', { exact: true })).toBeVisible();
 		await expect(history.getByText('Today', { exact: true })).toBeVisible();
+		await history.scrollIntoViewIfNeeded();
+		await capture(page, position, 'settings-quota');
 	}
 
 	if (mode === 'busy') {
@@ -177,7 +178,6 @@ async function agentChat(page: Page, position: CapturePosition, fixture: HomeFix
 	await expect(details).toBeFocused();
 }
 
-/** Option buttons list the recommended choice first; a deploy ask needs its confirm step. */
 async function optionTap(chat: Locator, fixture: HomeFixture) {
 	const choices = chat.getByRole('group', { name: 'Choose an answer' });
 	const buttons = choices.getByRole('button');
