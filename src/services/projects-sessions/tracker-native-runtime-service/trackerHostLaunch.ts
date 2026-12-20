@@ -40,9 +40,9 @@ import {
 	type TrackerWorkerCapabilityProfile
 } from './trackerWorkerCapabilities';
 import {
-	cachedDockerDaemonProbe,
+	createDockerDaemonProbeCache,
 	dockerProbeProfilePatch,
-	probeDockerDaemon,
+	type DockerDaemonProbeCache,
 	type DockerDaemonProbeResult
 } from './trackerDockerDaemonProbe';
 import { approvedRoute, chooseTrackerHost } from './trackerHostRouteApproval';
@@ -82,7 +82,7 @@ export function trackerHostLaunch(
 		effects.hostResources ?? ('managed' in config ? new TrackerHostResourceAdapter() : undefined);
 	const routeFor = (item: TrackerHostRouteItem) =>
 		approvedRoute(item, repositories, node, opsWorkdir);
-	const { dockerProbe, advertisesDocker } = dockerProbeFor(effects, config);
+	const dockerProbe = dockerProbeFor(effects, config);
 	const host = hostRunnerFor({ store, driver, routeFor, config, effects, node, repositories });
 	const adapterDue = effects.adapter?.scheduleDue === true;
 	return {
@@ -91,7 +91,7 @@ export function trackerHostLaunch(
 			hostResources,
 			routeFor,
 			now: effects.now,
-			...(advertisesDocker && { dockerProbe })
+			dockerProbe
 		}),
 		sessions: host.sessions,
 		policy: {
@@ -118,11 +118,9 @@ export function trackerHostLaunch(
 }
 
 function dockerProbeFor(effects: TrackerHostLaunchEffects, config: TrackerHostLaunchConfig) {
-	return {
-		dockerProbe: cachedDockerDaemonProbe(effects.dockerProbe ?? (() => probeDockerDaemon({}))),
-		advertisesDocker:
-			Boolean(effects.dockerProbe) || ('managed' in config && Boolean(config.managed.docker))
-	};
+	const eager =
+		Boolean(effects.dockerProbe) || ('managed' in config && Boolean(config.managed.docker));
+	return createDockerDaemonProbeCache({ syncProbe: effects.dockerProbe, eager });
 }
 
 function hostRunnerFor(input: {
@@ -149,7 +147,7 @@ function hostRunnerFor(input: {
 function hostPreflightCapabilities(
 	effects: TrackerHostLaunchEffects,
 	config: TrackerHostLaunchConfig,
-	dockerProbe: () => DockerDaemonProbeResult
+	dockerProbe: DockerDaemonProbeCache
 ): TrackerDispatchPolicy['preflightCapabilities'] {
 	return (item, target) => {
 		const base = effects.capabilities ?? config.capabilities;
@@ -157,7 +155,7 @@ function hostPreflightCapabilities(
 			return preflightTrackerCapabilities(item, target, base);
 		return preflightTrackerCapabilities(item, target, {
 			...base,
-			...dockerProbeProfilePatch(dockerProbe(), dockerDaemonCapability, base?.hostCapabilities)
+			...dockerProbeProfilePatch(dockerProbe.read(), dockerDaemonCapability, base?.hostCapabilities)
 		});
 	};
 }
@@ -176,7 +174,7 @@ function trackerCapacityRunner(
 		routeFor: TrackerHostRoute;
 		hostResources?: TrackerHostResources;
 		now?: () => number;
-		dockerProbe?: () => DockerDaemonProbeResult;
+		dockerProbe: DockerDaemonProbeCache;
 	}
 ) {
 	const { repositories, hostResources, routeFor, now = Date.now, dockerProbe } = deps;
@@ -189,7 +187,7 @@ function trackerCapacityRunner(
 		...host.runner,
 		start: guardStartResources(host.runner.start, { store, config, routeFor, hostResources, now }),
 		refresh: async (...tick: Parameters<typeof host.runner.refresh>) => {
-			await Promise.all([hostResources?.refresh?.(), refreshQuota(tick[0])]);
+			await Promise.all([hostResources?.refresh?.(), refreshQuota(tick[0]), dockerProbe.refresh()]);
 			await host.runner.refresh(...tick);
 		},
 		capacity: () => ({
@@ -200,7 +198,7 @@ function trackerCapacityRunner(
 			projects: adapterProjectCapacity(config, repositories),
 			capabilities: {
 				museKey: hasLocalMuseKey(),
-				...(dockerProbe && { dockerDaemon: dockerProbe().state === 'ok' })
+				...(dockerProbe.advertises && { dockerDaemon: dockerProbe.read().state === 'ok' })
 			}
 		})
 	};

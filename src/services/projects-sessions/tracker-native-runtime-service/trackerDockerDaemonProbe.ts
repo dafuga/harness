@@ -1,6 +1,9 @@
 // @harness-uid u_bl6xl2h4a3
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { userInfo } from 'node:os';
+import { promisify } from 'node:util';
+
+const execFileAsync = promisify(execFile);
 
 export type DockerDaemonProbeState = 'ok' | 'denied' | 'unreachable' | 'client-missing';
 
@@ -13,12 +16,14 @@ export interface DockerDaemonProbeResult {
 	readonly detail?: string;
 }
 
-export type DockerDaemonExec = (input: {
+export interface DockerDaemonExecInput {
 	readonly executable: string;
 	readonly args: readonly string[];
 	readonly env: Readonly<Record<string, string | undefined>>;
 	readonly timeoutMs: number;
-}) => string;
+}
+
+export type DockerDaemonExec = (input: DockerDaemonExecInput) => string | Promise<string>;
 
 export interface DockerDaemonProbeOptions {
 	readonly executable?: string;
@@ -55,25 +60,32 @@ function errorDetail(error: unknown): string {
 	if (typeof stderr === 'string' && stderr.trim()) return stderr.trim().split('\n').at(-1)!;
 	const message = error instanceof Error ? error.message : String(error);
 	const last = message.split('\n').at(-1)?.trim();
-	if (!last) return 'docker probe failed';
-	return last;
+	return last && last.length > 0 ? last : 'docker probe failed';
 }
 
 function isMissingClient(error: unknown): boolean {
 	return (error as { code?: unknown })?.code === 'ENOENT';
 }
 
-function runDocker(exec: DockerDaemonExec, input: Parameters<DockerDaemonExec>[0]): string {
-	return exec(input).trim();
+export interface DockerDaemonProbeCache {
+	readonly advertises: boolean;
+	read(): DockerDaemonProbeResult;
+	refresh(): Promise<DockerDaemonProbeResult>;
+}
+
+async function runDocker(exec: DockerDaemonExec, input: DockerDaemonExecInput): Promise<string> {
+	return (await exec(input)).trim();
 }
 
 /**
- * Read-only Docker daemon probe as the current worker user with the configured context.
+ * Read-only async Docker daemon probe as the current worker user with the configured context.
  * Runs only `docker version` (client) and `docker info` (daemon identity); no sudo,
  * no pull/run/build, and no daemon mutation. Failures classify as denied, unreachable,
  * or client-missing so dispatch can hold a container proof before launch.
  */
-export function probeDockerDaemon(options: DockerDaemonProbeOptions = {}): DockerDaemonProbeResult {
+export async function probeDockerDaemon(
+	options: DockerDaemonProbeOptions = {}
+): Promise<DockerDaemonProbeResult> {
 	const user = probeUser(options.user);
 	const contextLabel = options.context ?? 'current';
 	if (options.context && !contextPattern.test(options.context))
@@ -89,7 +101,7 @@ export function probeDockerDaemon(options: DockerDaemonProbeOptions = {}): Docke
 	});
 }
 
-function classifyDockerProbe(input: {
+async function classifyDockerProbe(input: {
 	exec: DockerDaemonExec;
 	executable: string;
 	prefix: string[];
@@ -97,10 +109,10 @@ function classifyDockerProbe(input: {
 	timeoutMs: number;
 	user: string;
 	context: string;
-}): DockerDaemonProbeResult {
+}): Promise<DockerDaemonProbeResult> {
 	const { exec, executable, prefix, env, timeoutMs, user, context } = input;
 	try {
-		runDocker(exec, {
+		await runDocker(exec, {
 			executable,
 			args: [...prefix, 'version', '--format', '{{.Client.Version}}'],
 			env,
@@ -110,7 +122,7 @@ function classifyDockerProbe(input: {
 		return clientFailure(error, user, context);
 	}
 	try {
-		const id = runDocker(exec, {
+		const id = await runDocker(exec, {
 			executable,
 			args: [...prefix, 'info', '--format', '{{.ID}}'],
 			env,
@@ -137,14 +149,14 @@ function daemonFailure(error: unknown, user: string, context: string): DockerDae
 	return { state: 'unreachable', user, context, detail };
 }
 
-function defaultDockerExec(input: Parameters<DockerDaemonExec>[0]): string {
-	return execFileSync(input.executable, [...input.args], {
+async function defaultDockerExec(input: DockerDaemonExecInput): Promise<string> {
+	const { stdout } = await execFileAsync(input.executable, [...input.args], {
 		env: input.env,
 		timeout: input.timeoutMs,
 		encoding: 'utf8',
-		stdio: ['ignore', 'pipe', 'pipe'],
 		maxBuffer: 65536
 	});
+	return stdout;
 }
 
 /** Profile patch for a probe verdict; the live verdict wins over a static claim. */
@@ -160,15 +172,54 @@ export function dockerProbeProfilePatch(
 	};
 }
 
-/** Cache a synchronous probe for a short TTL so capacity sampling stays cheap. */
-export function cachedDockerDaemonProbe(
-	probe: () => DockerDaemonProbeResult,
-	ttlMs = 60_000,
-	now: () => number = Date.now
-): () => DockerDaemonProbeResult {
+/** Cache an async probe so synchronous dispatch transactions never block on a subprocess. */
+export function createDockerDaemonProbeCache(options: {
+	syncProbe?: () => DockerDaemonProbeResult;
+	probe?: () => Promise<DockerDaemonProbeResult>;
+	eager?: boolean;
+	ttlMs?: number;
+	now?: () => number;
+}): DockerDaemonProbeCache {
+	const ttlMs = options.ttlMs ?? 60_000;
+	const now = options.now ?? Date.now;
+	const advertises = options.eager ?? Boolean(options.syncProbe);
+	if (options.syncProbe) {
+		let cached: { at: number; result: DockerDaemonProbeResult } | undefined;
+		const read = () => {
+			if (!cached || now() - cached.at >= ttlMs)
+				cached = { at: now(), result: options.syncProbe!() };
+			return cached.result;
+		};
+		return { advertises, read, refresh: async () => read() };
+	}
+	const probe = options.probe ?? (() => probeDockerDaemon({}));
+	return createAsyncDockerProbeCache(probe, { advertises, ttlMs, now });
+}
+
+function createAsyncDockerProbeCache(
+	probe: () => Promise<DockerDaemonProbeResult>,
+	config: { advertises: boolean; ttlMs: number; now: () => number }
+): DockerDaemonProbeCache {
 	let cached: { at: number; result: DockerDaemonProbeResult } | undefined;
-	return () => {
-		if (!cached || now() - cached.at >= ttlMs) cached = { at: now(), result: probe() };
-		return cached.result;
+	let inFlight: Promise<DockerDaemonProbeResult> | undefined;
+	let needed = config.advertises;
+	const pending = (): DockerDaemonProbeResult => ({
+		state: 'unreachable',
+		user: probeUser(),
+		context: 'current',
+		detail: 'Docker daemon probe pending'
+	});
+	const runProbe = () =>
+		probe()
+			.then((result) => ((cached = { at: config.now(), result }), result))
+			.finally(() => (inFlight = undefined));
+	return {
+		advertises: config.advertises,
+		read: () => ((needed = true), cached?.result ?? pending()),
+		refresh: () => {
+			if (!needed) return Promise.resolve(cached?.result ?? pending());
+			if (cached && config.now() - cached.at < config.ttlMs) return Promise.resolve(cached.result);
+			return (inFlight ??= runProbe());
+		}
 	};
 }
