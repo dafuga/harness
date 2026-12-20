@@ -12,7 +12,7 @@ test('readTrackerProjectStatuses avoids full note sorting and skips >16 automate
 	const queries: string[] = [];
 	const wrapped = {
 		get inTransaction() {
-			return db.inTransaction;
+			return db.isTransaction;
 		},
 		get isTransaction() {
 			return db.isTransaction;
@@ -25,18 +25,19 @@ test('readTrackerProjectStatuses avoids full note sorting and skips >16 automate
 		}
 	};
 	db.prepare(
-		"INSERT INTO items(id, title, status, deleted, agent, clocks) VALUES ('p1', 'Item', 'open', 0, 'alpha', '{}')"
+		"INSERT INTO items(id, title, status, deleted, agent, clocks) VALUES ('p1', 'Item', 'open', 0, 'alpha', '{}'), ('p2', 'Item 2', 'open', 0, 'alpha', '{}')"
 	).run();
 	const note = db.prepare('INSERT INTO item_notes(item_id, hlc, node, text) VALUES (?, ?, ?, ?)');
 	const hlc = (n: number) => `${String(1_000_000 + n).padStart(15, '0')}-000000-n`;
-	note.run('p1', hlc(1), 'n', 'Human progress update');
+	note.run('p1', hlc(1), 'n', 'Older human note');
+	note.run('p2', hlc(10), 'n', 'Newer human note on sibling');
 	for (let i = 2; i <= 20; i++) note.run('p1', hlc(i), 'n', `watchdog tick ${i}`);
 	const projects = readTrackerProjectStatuses(
 		wrapped,
 		"deleted = 0 AND title IS NOT NULL AND status NOT IN ('done', 'ignored')",
 		2_000_000
 	);
-	expect(projects[0]?.latest_note).toMatchObject({ id: 'p1', text: 'Human progress update' });
+	expect(projects[0]?.latest_note).toMatchObject({ id: 'p2', text: 'Newer human note on sibling' });
 	const fullSort = queries.find((sql) =>
 		/SELECT item_id, hlc, text FROM item_notes[\s\S]*item_id IN/i.test(sql)
 	);

@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS item_notes(
 CREATE INDEX IF NOT EXISTS item_notes_hlc ON item_notes(hlc);
 CREATE INDEX IF NOT EXISTS item_notes_answer_receipt ON item_notes(item_id, text)
 	WHERE instr(text, 'Tracker answer ') = 1;
+CREATE INDEX IF NOT EXISTS item_notes_ember_pr ON item_notes(text COLLATE NOCASE, item_id)
+	WHERE instr(lower(text), 'ember pull request: https://github.com/') = 1;
 CREATE TABLE IF NOT EXISTS ops(
 	seq INTEGER PRIMARY KEY AUTOINCREMENT,
 	op_id TEXT NOT NULL UNIQUE, item_id TEXT NOT NULL, fields TEXT NOT NULL,

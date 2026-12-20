@@ -25,7 +25,7 @@ test('watchdog caches unchanged item notes_log and invalidates on append or out-
 	let noteLoads = 0;
 	const wrapped: SqliteDatabase = {
 		get inTransaction() {
-			return db.inTransaction;
+			return db.isTransaction;
 		},
 		get isTransaction() {
 			return db.isTransaction;
@@ -52,7 +52,7 @@ test('watchdog caches unchanged item notes_log and invalidates on append or out-
 		itemId: 'item1',
 		fields: { title: 'Active', status: 'open', 'note+': 'first' }
 	});
-	const watchdog = trackerHostWatchdog(store, { chiefOfStaff: false }, { now: () => 2000 });
+	const watchdog = trackerHostWatchdog(store, { transcriptRoots: [] }, { now: () => 2000 });
 	const signal = new AbortController().signal;
 	await watchdog.inspect(null, signal);
 	expect(noteLoads).toBe(1);
