@@ -1,6 +1,7 @@
 import type { BrowserContext } from '@playwright/test';
 import { appendFileSync } from 'node:fs';
-import type { MeasuredPage, PageMetricsRun, PageSample } from './pageMetrics.types';
+import { identifyPage, samplePage, watchPage } from './pageMetricsScripts';
+import type { PageMetricsRun, PageSample } from './pageMetrics.types';
 
 /** Present only when the Harness test engine asked this run to keep page measurements. */
 export function pageMetricsRun(
@@ -23,6 +24,17 @@ export function routeName(path: string): string {
 	return words.join('/') || 'home';
 }
 
+/**
+ * A preview is named by its component and a single-page app by the page it shows, because neither is
+ * in the route. Queries are never read. The test engine keeps only previews of registered units.
+ */
+export function pageIdFor(app: string, { path, page, unit }: PageSample): string {
+	if (unit && /^[a-z][a-z0-9-]*(?:\.[a-z0-9-]+)+$/.test(unit)) return `${app}/unit/${unit}`;
+	const route = routeName(path);
+	if (!page || routeName(page) !== page) return `${app}/${route}`;
+	return `${app}/${route.split('/')[0] === page ? route : page}`;
+}
+
 export function deviceFor(width: number): 'desktop' | 'tablet' | 'mobile' {
 	if (width < 768) return 'mobile';
 	return width < 1100 ? 'tablet' : 'desktop';
@@ -33,11 +45,14 @@ export function historyRow(run: PageMetricsRun, sample: PageSample, now = new Da
 		version: 1 as const,
 		runId: run.runId,
 		commit: run.commit,
-		pageId: `${run.app}/${routeName(sample.path)}`,
+		pageId: pageIdFor(run.app, sample),
 		device: deviceFor(sample.width),
 		width: sample.width,
 		height: sample.height,
 		recordedAt: now.toISOString(),
+		loadMs: sample.loadMs,
+		renderMs: sample.renderMs,
+		bundleBytes: sample.bundleBytes,
 		ttfbMs: sample.ttfbMs,
 		fcpMs: sample.fcpMs,
 		lcpMs: sample.lcpMs,
@@ -54,7 +69,7 @@ export function historyRow(run: PageMetricsRun, sample: PageSample, now = new Da
 }
 
 /**
- * Record every page load in a context. Pages report as they go, because a page that navigates away
+ * Record every page view in a context. Pages report as they go, because a page that navigates away
  * can no longer be asked. Measuring must never change a test's result, so failures are dropped.
  */
 export async function recordPageMetrics(
@@ -68,9 +83,10 @@ export async function recordPageMetrics(
 	try {
 		await context.exposeBinding('__harnessPageSample', ({ page }, sample: PageSample) => {
 			if (!pages.has(page)) pages.set(page, ++count);
-			latest.set(`${pages.get(page)}:${sample.load}`, sample);
+			latest.set(`${pages.get(page)}:${sample.load}:${sample.view}`, sample);
 		});
 		await context.addInitScript(samplePage);
+		await context.addInitScript(identifyPage);
 		await context.addInitScript(watchPage);
 	} catch {
 		return async () => {};
@@ -88,82 +104,4 @@ export async function recordPageMetrics(
 			// The test result matters more than its measurement.
 		}
 	};
-}
-
-/** Runs inside the page, so it cannot use anything outside its own body. */
-function samplePage() {
-	const page = globalThis as unknown as MeasuredPage;
-	const { location, performance } = page;
-	if (page !== page.top || !location.protocol.startsWith('http')) return;
-	performance.setResourceTimingBufferSize(10_000);
-	const readings: NonNullable<MeasuredPage['__harnessReadings']> = {
-		lcpMs: null,
-		interactionMs: null
-	};
-	page.__harnessReadings = readings;
-	page.__harnessSendSample = () => {
-		const load = performance.getEntriesByType('navigation')[0];
-		if (!load) return undefined;
-		const files = performance.getEntriesByType('resource') as PerformanceResourceTiming[];
-		const all = [load as PerformanceNavigationTiming, ...files];
-		const total = (read: (file: PerformanceResourceTiming) => number) =>
-			all.reduce((sum, file) => sum + read(file), 0);
-		const ttfbMs = all[0].responseStart;
-		const calls = files
-			.map((file) => ({ path: new URL(file.name).pathname, durationMs: file.duration }))
-			.filter(({ path }) => path.startsWith('/api/'))
-			.slice(0, 100);
-		return page
-			.__harnessPageSample({
-				load: performance.timeOrigin,
-				path: location.pathname,
-				width: page.innerWidth,
-				height: page.innerHeight,
-				ttfbMs: ttfbMs > 0 ? ttfbMs : null,
-				fcpMs: performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? null,
-				...readings,
-				transferBytes: total((file) => file.transferSize),
-				decodedBytes: total((file) => file.decodedBodySize),
-				requestCount: all.length,
-				calls
-			})
-			.catch(() => {});
-	};
-}
-
-/** Runs inside the page after samplePage, and sends a new sample whenever a reading changes. */
-function watchPage() {
-	const page = globalThis as unknown as MeasuredPage;
-	const readings = page.__harnessReadings;
-	if (!readings) return;
-	// Keep the original timer: a test may replace timers, but these readings need real ones.
-	const later = page.setTimeout.bind(page);
-	let waiting = false;
-	const soon = () => {
-		if (waiting) return;
-		waiting = true;
-		later(() => {
-			waiting = false;
-			void page.__harnessSendSample?.();
-		}, 100);
-	};
-	const watch = (type: string, read: (entry: PerformanceEntry) => void, options = {}) => {
-		try {
-			new PerformanceObserver((list) => {
-				list.getEntries().forEach(read);
-				soon();
-			}).observe({ type, buffered: true, ...options });
-		} catch {
-			// Not every engine reports this reading. It stays null.
-		}
-	};
-	watch('largest-contentful-paint', (entry) => (readings.lcpMs = entry.startTime));
-	const interaction = (entry: PerformanceEntry & { interactionId?: number }) => {
-		if (entry.interactionId)
-			readings.interactionMs = Math.max(readings.interactionMs ?? 0, entry.duration);
-	};
-	watch('event', interaction, { durationThreshold: 16 });
-	watch('resource', () => {});
-	page.addEventListener('load', soon);
-	page.addEventListener('pagehide', () => void page.__harnessSendSample?.());
 }

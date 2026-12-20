@@ -3,6 +3,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { PageMetricsTarget } from './e2eRunner.types';
+import { namePreviewRows } from './namePreviewRows';
 
 const fileName = 'page-metrics.jsonl';
 
@@ -22,7 +23,7 @@ export function pageMetricsTarget(
 	const commit = head.stdout?.trim() ?? '';
 	if (head.status !== 0 || !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(commit)) return undefined;
 	if (git('diff', '--quiet', 'HEAD', '--').status !== 0) return undefined;
-	return { runId, commit, app: suite.replace(/-.*/, '') };
+	return { root: cwd, runId, commit, app: suite.replace(/-.*/, '') };
 }
 
 export function pageMetricsArgs(target: PageMetricsTarget | undefined): string[] {
@@ -44,8 +45,9 @@ export async function savePageHistory(
 ): Promise<string | undefined> {
 	if (!target) return undefined;
 	try {
-		const rows = await readFile(join(artifactsDir, fileName), 'utf8');
-		if (!rows.trim()) return undefined;
+		const recorded = await readFile(join(artifactsDir, fileName), 'utf8');
+		const rows = namePreviewRows(recorded, target.root);
+		if (!rows) return undefined;
 		await mkdir(directory, { recursive: true, mode: 0o700 });
 		const stamp = now.toISOString().replace(/[:.]/g, '-');
 		const path = join(directory, `${stamp}-${target.runId}.jsonl`);

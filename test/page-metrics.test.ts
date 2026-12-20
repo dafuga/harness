@@ -1,6 +1,6 @@
 import type { BrowserContext } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { parsePageSpeedHistoryJsonl } from '../packages/reports/src/lib/projects-sessions/hub-home/pageSpeedProjection';
@@ -9,14 +9,21 @@ import {
 	pageMetricsTarget,
 	savePageHistory
 } from '../src/commands/execution-runtimes/e2e-runner/e2ePageHistory';
+import { namePreviewRows } from '../src/commands/execution-runtimes/e2e-runner/namePreviewRows';
 import { browserTestFiles } from '../src/templates/development-tooling/browserTest';
-import { pageMetricsRun, recordPageMetrics, routeName } from './support/pageMetrics';
+import { pageIdFor, pageMetricsRun, recordPageMetrics, routeName } from './support/pageMetrics';
 import type { PageSample } from './support/pageMetrics.types';
 import { withTempDir, withTempRepo } from './support/temporary';
 
 const commit = 'a'.repeat(40);
 const sample: PageSample = {
 	load: 1,
+	view: 0,
+	page: null,
+	unit: null,
+	loadMs: 300,
+	renderMs: 60,
+	bundleBytes: 9000,
 	path: '/projects/Secret-Name-42',
 	width: 1280,
 	height: 720,
@@ -67,6 +74,9 @@ test('keeps the last sample of every page load in the format the PageSpeed panel
 		expect(rows[0]).toMatchObject({
 			runId: 'run-1',
 			commit,
+			loadMs: 300,
+			renderMs: 60,
+			bundleBytes: 9000,
 			lcpMs: 120,
 			interactionMs: null,
 			transferBytes: 5000,
@@ -86,6 +96,39 @@ test('stays off without the engine and never fails a test it cannot measure', as
 	const finish = await recordPageMetrics(unwritable.context, run);
 	unwritable.send(sample);
 	await expect(finish()).resolves.toBeUndefined();
+});
+
+test('a page is named by what it shows, and never by an unsafe value', () => {
+	const name = (over: Partial<PageSample>) => pageIdFor('hub', { ...sample, path: '/', ...over });
+	expect(name({ page: 'tasks' })).toBe('hub/tasks');
+	expect(name({ page: 'tasks', path: '/tasks/70v4h3' })).toBe('hub/tasks/:id');
+	expect(name({ page: 'Ada Example' })).toBe('hub/home');
+	expect(name({ unit: 'reports.component.footer' })).toBe('hub/unit/reports.component.footer');
+	expect(name({ unit: '../ada@example.com?x=1' })).toBe('hub/home');
+});
+
+test('previews are named by their registered component and unknown ones are dropped', async () => {
+	await withTempDir('page-units-', async (root) => {
+		const units = join(root, 'specification/units');
+		mkdirSync(units, { recursive: true });
+		const add = (id: string, source: string) =>
+			writeFileSync(join(units, id + '.json'), JSON.stringify({ id, owns: { source: [source] } }));
+		add('reports.component.home-footer', 'src/HubFooter.svelte');
+		add('reports.component.a-modal', 'src/a/Modal.svelte');
+		add('reports.component.b-modal', 'src/b/Modal.svelte');
+		add('hub.page.root', 'src/routes/+page.svelte');
+		const ids = ['home', 'unit/reports.component.home-footer', 'unit/reports.component.a-modal'];
+		const rows = [...ids, 'unit/hub.page.root', 'unit/reports.component.unknown']
+			.map((id) => JSON.stringify({ pageId: `reports/${id}` }))
+			.join('\n');
+		const named = namePreviewRows(rows, root).trim().split('\n');
+		expect(named.map((row) => JSON.parse(row).pageId)).toEqual([
+			'reports/home',
+			'reports/modules/hub-footer',
+			'reports/modules/reports-component-a-modal',
+			'reports/modules/hub-page-root'
+		]);
+	});
 });
 
 test('route names hide IDs, names and addresses', () => {
@@ -121,7 +164,12 @@ test('only a clean commit is measured, and each run keeps its own file', async (
 });
 
 test('generated projects receive the same recorder', () => {
-	for (const name of ['pageMetrics.ts', 'pageMetrics.types.ts', 'browserTest.ts'])
+	for (const name of [
+		'pageMetrics.ts',
+		'pageMetrics.types.ts',
+		'pageMetricsScripts.ts',
+		'browserTest.ts'
+	])
 		expect(browserTestFiles().find(({ path }) => path.endsWith('/' + name))?.contents).toBe(
 			readFileSync(join('test/support', name), 'utf8')
 		);

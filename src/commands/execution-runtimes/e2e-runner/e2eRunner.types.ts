@@ -71,6 +71,7 @@ export interface E2eRunResult {
 }
 
 export interface PageMetricsTarget {
+	root: string;
 	runId: string;
 	commit: string;
 	app: string;
