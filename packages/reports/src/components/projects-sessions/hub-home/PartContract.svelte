@@ -1,16 +1,16 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
 	import DetailList from '../../shared-primitives/DetailList.svelte';
-	import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
-	type Contract = NonNullable<ProjectPart['contract']> & { reads?: string[]; saves?: string[] };
+	import type { PartContractData } from './PartContract.types';
 	let {
 		contract,
 		factory = false,
 		usedBy,
 		openPart
 	}: {
-		contract?: Contract;
+		contract?: PartContractData;
 		factory?: boolean;
 		usedBy?: string[];
 		openPart?: (id: string) => void;
@@ -42,17 +42,21 @@
 			{#each contract.errors as error}<hx-div>{error}</hx-div>{/each}
 		{/if}
 	{:else}<hx-p role="status">Contract unavailable.</hx-p>{/if}
-	{#if usedBy?.length}
+	{#if usedBy !== undefined}
 		<hx-h3>Used by</hx-h3>
-		<hx-div class="links">
-			{#each usedBy as name}
-				{#if openPart}<hx-button
-						type="button"
-						data-action="openPart"
-						onclick={() => openPart?.(name)}>{name}</hx-button
-					>{:else}<hx-span>{name}</hx-span>{/if}
-			{/each}
-		</hx-div>
+		{#if usedBy.length}
+			<hx-div class="links">
+				{#each usedBy as name}
+					{#if openPart}<hx-button
+							type="button"
+							data-action="openPart"
+							onclick={() => openPart?.(name)}>{name}</hx-button
+						>{:else}<Pill variant="compact">{name}</Pill>{/if}
+				{/each}
+			</hx-div>
+		{:else}
+			<hx-p class="mut">No page uses this part directly.</hx-p>
+		{/if}
 	{/if}
 </hx-section>
 
@@ -66,6 +70,7 @@
 		margin-top: 12px;
 	}
 	h3,
+	p,
 	.contract :global(dl),
 	.contract :global(dd) {
 		margin: 0;
@@ -79,7 +84,8 @@
 		gap: 8px 12px;
 	}
 	.contract :global(dt),
-	.contract :global(dd span) {
+	.contract :global(dd span),
+	.mut {
 		color: var(--oh-muted, var(--hx-color-text-muted));
 	}
 	.links {
@@ -93,8 +99,11 @@
 		font: inherit;
 		color: inherit;
 		background: var(--oh-line);
-		border: none;
+		border: 1px solid transparent;
 		border-radius: 99px;
 		cursor: pointer;
+	}
+	button:hover {
+		border-color: var(--oh-muted);
 	}
 </style>

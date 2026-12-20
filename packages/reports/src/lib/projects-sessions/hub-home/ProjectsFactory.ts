@@ -1,26 +1,20 @@
 import type { HomeView } from '../../../components/projects-sessions/hub-home/hubHomeView.types';
 import type { Review } from './prototypeReview.types';
-import type { ExplorerUiPartSummary } from '../../../../../hub/src/lib/explorer/readLiveProjectParts.types';
 import type {
-	ExplorerPartContract,
+	ExplorerUiPartSummary,
 	LiveProjectPartsSnapshot
 } from '../../../../../hub/src/lib/explorer/readLiveProjectParts.types';
 import type { ProjectSnapshot } from '../../../../../desktop/src/models/development-tooling/Desktop.types';
+import type {
+	ProjectOverviewData,
+	ProjectOverviewTask,
+	ProjectPart,
+	ProjectTab
+} from './ProjectsFactory.types';
 
+export type { ProjectOverviewData, ProjectOverviewTask, ProjectPart, ProjectTab };
 export const categories = ['Pages', 'Components', 'Factories'] as const;
-export type ProjectPart = {
-	work?: { running: number; queued: number };
-	id: string;
-	version?: string;
-	title: string;
-	category: (typeof categories)[number];
-	status: string;
-	summary: string;
-	usedBy?: string[];
-	image?: string;
-	published?: Review;
-	contract?: ExplorerPartContract & { reads?: string[]; saves?: string[] };
-};
+export const projectTabs = [...categories, 'Overview'] as const;
 
 function partCategory(value: string) {
 	if (value === 'factory') return 'Factories';
@@ -108,7 +102,7 @@ export function filterParts(
 	return parts.filter(
 		(row) =>
 			row.category === category &&
-			(!onlyWork || !!row.work) &&
+			(!onlyWork || partWorkTotal(row) > 0) &&
 			[row.id, row.title, row.summary].some((value) => value.toLowerCase().includes(term))
 	);
 }
@@ -156,10 +150,24 @@ export function partCounts(parts: ProjectPart[]) {
 		.join(', ');
 }
 
+function positiveCount(value: number): number {
+	return Number.isFinite(value) && value > 0 ? Math.trunc(value) : 0;
+}
+
+export function partWorkTotal(part: ProjectPart): number {
+	return positiveCount(part.work?.running ?? 0) + positiveCount(part.work?.queued ?? 0);
+}
+
 export function projectPartWork(directory: HomeView['projectDirectory']) {
 	const projects = directory?.filter((entry) => entry.name === 'harness');
 	if (projects?.length !== 1 || !projects[0].partWork) return;
-	return new Map(projects[0].partWork.map(({ id, running, queued }) => [id, { running, queued }]));
+	const entries = new Map<string, { running: number; queued: number }>();
+	for (const item of projects[0].partWork) {
+		const running = positiveCount(item.running);
+		const queued = positiveCount(item.queued);
+		if (running > 0 || queued > 0) entries.set(item.id, { running, queued });
+	}
+	return entries;
 }
 
 export function partsWithWork(
@@ -167,8 +175,15 @@ export function partsWithWork(
 	work: ReturnType<typeof projectPartWork>
 ): ProjectPart[] {
 	if (!work) return parts;
-	const total = (row: ProjectPart) => (row.work?.running ?? 0) + (row.work?.queued ?? 0);
 	return parts
-		.map((row) => ({ ...row, work: work.get(row.id) }))
-		.sort((a, b) => total(b) - total(a));
+		.map((row) => {
+			const entry = work.get(row.id);
+			if (!entry) return { ...row, work: undefined };
+			const running = positiveCount(entry.running);
+			const queued = positiveCount(entry.queued);
+			return running > 0 || queued > 0
+				? { ...row, work: { running, queued } }
+				: { ...row, work: undefined };
+		})
+		.sort((a, b) => partWorkTotal(b) - partWorkTotal(a));
 }
