@@ -25,7 +25,7 @@ beforeAll(async () => {
 	runs = [];
 	for (let run = 0; run < 4; run += 1) runs.push(await baseline.verify());
 }, 240_000);
-afterAll(() => baseline.dispose());
+afterAll(() => baseline?.dispose());
 
 const media = (outcome: VerifyOutcome) =>
 	outcome.record.scenarios

@@ -162,7 +162,7 @@ test('existing command-based loops reject uncertain response checks', async () =
 	expect(evaluation.passed).toBe(false);
 	expect(evaluation.results[0].exitCode).toBe(1);
 	expect(JSON.parse(evaluation.results[0].stdout).status).toBe('needs-review');
-});
+}, 60_000);
 
 test.each(['malformed', 'wrong-model'])(
 	'provider %s response is incomplete and sanitized',

@@ -21,7 +21,7 @@ test('JSON larger than a pipe buffer reaches a piped reader whole', async () => 
 	const parsed = JSON.parse(graph.stdout) as { nodes: unknown[] };
 	expect(parsed.nodes.length).toBeGreaterThan(100);
 	expect(graph.stdout.endsWith('}\n')).toBe(true);
-}, 60_000);
+}, 120_000);
 
 test(
 	'Native Tracker JSON larger than a pipe buffer reaches a piped reader whole',

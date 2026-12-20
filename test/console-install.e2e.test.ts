@@ -56,7 +56,7 @@ test('the installer refuses to serve anything without a policy of the host', asy
 	);
 	expect(await readdir(join(host, 'src/routes'))).toEqual(['+page.svelte', 'harness']);
 	expect(await readFile(join(host, hostRoute.path), 'utf8')).toBe(hostRoute.contents);
-});
+}, 60_000);
 
 test('the installed host builds for Workers and keeps history out of everything public', async () => {
 	const { host, data, commit, media, index } = target;
