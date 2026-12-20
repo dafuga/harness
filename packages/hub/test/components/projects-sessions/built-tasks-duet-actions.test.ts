@@ -1,3 +1,4 @@
+import * as factory from '../../../src/lib/factories/TasksFactory';
 import { projectTaskBoard } from '../../../src/lib/factories/TasksFactory';
 import type { HubBuiltTasksDuetProps } from '../../../src/components/projects-sessions/builtTasksDuetView.types';
 import { render } from 'svelte/server';
@@ -154,6 +155,12 @@ function mixedSources(): HubBuiltTasksDuetProps {
 	};
 }
 
+test('Home counts only visible open cards once per scope', () => {
+	const props = mixedSources();
+	expect('openTaskCount' in factory).toBe(true);
+	const count = (scope: 'personal' | 'work' | 'both') => factory.openTaskCount({ ...props, scope });
+	expect([count('work'), count('personal'), count('both')]).toEqual([1, 1, 2]);
+});
 test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false', () => {
 	const props = mixedSources();
 	const html = render(HubBuiltTasksDuet, { props }).body;
