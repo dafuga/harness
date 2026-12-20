@@ -208,8 +208,15 @@ test('only the configured Mac owner can reach private tasks and switching accoun
 		read: async () => credential,
 		request
 	};
-	expect(ownerTaskHandler({ ...options, platform: 'linux' })).toBeUndefined();
-	expect(ownerTaskHandler({ ...options, env: {} })).toBeUndefined();
+	for (const off of [
+		{ platform: 'linux' },
+		{ env: {} },
+		{ env: { ...env, HARNESS_HUB_PERSONAL_TASKS_PRIMARY: '0' } },
+		{ env: { ...env, HARNESS_TRACKER_OVERVIEW_PUBLISH: '0' } },
+		{ origin: 'http://insecure.invalid' },
+		{ env: { ...env, HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID: ' ' } }
+	])
+		expect(ownerTaskHandler({ ...options, ...off })).toBeUndefined();
 	const input = { version: 1, action: 'list' };
 	const handle = ownerTaskHandler(options)!;
 	await expect(handle(input)).resolves.toMatchObject({ status: 'ready' });
@@ -217,18 +224,25 @@ test('only the configured Mac owner can reach private tasks and switching accoun
 		JSON.stringify([credential.origin, OWNER_ACTOR_ID]),
 		input
 	);
-	request.mockImplementationOnce(async () => {
-		account = otherActor.principalId;
-		return { version: 1, status: 'ready' };
-	});
+	request.mockImplementationOnce(
+		async () => ((account = otherActor.principalId), { version: 1, status: 'ready' })
+	);
 	await expect(handle(input)).resolves.toMatchObject({ status: 'unavailable' });
 	await expect(handle(input)).resolves.toMatchObject({ status: 'unavailable' });
 	account = OWNER_ACTOR_ID;
-	await expect(
-		ownerTaskHandler({ ...options, read: async () => otherActor })!(input)
-	).resolves.toMatchObject({ status: 'unavailable' });
-	await expect(
-		ownerTaskHandler({ ...options, origin: 'https://elsewhere.invalid' })!(input)
-	).resolves.toMatchObject({ status: 'unavailable' });
+	for (const denied of [
+		{ read: async () => null },
+		{ read: async () => otherActor },
+		{ origin: 'https://elsewhere.invalid' },
+		{
+			request: async () => {
+				throw new Error('store failure');
+			}
+		}
+	])
+		await expect(ownerTaskHandler({ ...options, ...denied })!(input)).resolves.toEqual({
+			version: 1,
+			status: 'unavailable'
+		});
 	expect(request).toHaveBeenCalledTimes(2);
 });

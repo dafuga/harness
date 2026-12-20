@@ -33,16 +33,11 @@ const delivery: FeatureDelivery = {
 	durationSeconds: 24
 };
 
-function authRequest(
-	url: string,
-	init: RequestInit & { cookie?: string; bearer?: string } = {}
-): Request {
+function authRequest(url: string, init: RequestInit & { cookie?: string; bearer?: string } = {}) {
 	const { cookie, bearer, ...rest } = init;
 	const headers = new Headers(rest.headers);
-	if (cookie) {
-		headers.set('cookie', `${SESSION_COOKIE}=${cookie}`);
-		headers.set('origin', ORIGIN);
-	}
+	if (cookie) headers.set('cookie', `${SESSION_COOKIE}=${cookie}`);
+	if (cookie) headers.set('origin', new URL(url).origin);
 	if (bearer) headers.set('authorization', `Bearer ${bearer}`);
 	return new Request(url, { ...rest, headers });
 }
@@ -65,8 +60,8 @@ async function serverFixture() {
 		HARNESS_PUBLIC_ORIGIN: ORIGIN,
 		HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID: OWNER.id
 	};
-	const issue = async (kind: 'browser' | 'native', actor = OWNER) =>
-		(await repository.issue({ kind, actor, resource: 'projects', parentHash: null })).credential;
+	const issue = async (kind: 'browser' | 'native', actor = OWNER, resource = 'projects') =>
+		(await repository.issue({ kind, actor, resource, parentHash: null })).credential;
 	const send = (
 		op: 'default' | 'personal' | 'deliveries',
 		url: string,
@@ -83,8 +78,10 @@ async function serverFixture() {
 		);
 	return {
 		evidence,
+		env,
 		close,
 		send,
+		issue,
 		ownerCookie: await issue('browser', OWNER),
 		ownerBearer: await issue('native', OWNER),
 		otherCookie: await issue('browser', OTHER),
@@ -105,29 +102,27 @@ async function checkOverviewAndPersonal(f: Awaited<ReturnType<typeof serverFixtu
 	expect((await put({ cookie: f.ownerCookie })).status).toBe(403);
 	expect((await put({ bearer: f.ownerBearer })).status).toBe(204);
 	const readOverview = await f.send('default', overviewUrl, { cookie: f.ownerCookie });
-	expect(readOverview.status).toBe(200);
-	expect(readOverview.headers.get('cache-control')).toBe('private, no-store');
+	expect([readOverview.status, readOverview.headers.get('cache-control')]).toEqual([
+		200,
+		'private, no-store'
+	]);
 	expect(await readOverview.json()).toEqual(body);
 	expect((await f.send('default', overviewUrl, { bearer: f.otherBearer })).status).toBe(403);
-
 	const prod = { HARNESS_PERSONAL_MOCK: '1', NODE_ENV: 'production' };
 	const personalUrl = ORIGIN + '/api/hub-personal';
 	const livePersonal = await f.send('personal', personalUrl, { cookie: f.ownerCookie }, prod);
-	expect(livePersonal.status).toBe(200);
-	expect(livePersonal.headers.get('cache-control')).toBe('private, no-store');
+	expect([livePersonal.status, livePersonal.headers.get('cache-control')]).toEqual([
+		200,
+		'private, no-store'
+	]);
 	expect(await livePersonal.json()).toMatchObject({ mock: false, agents: [], replyTasks: [] });
-	const writePersonal = await f.send(
-		'personal',
-		personalUrl,
-		{
-			method: 'POST',
-			cookie: f.ownerCookie,
-			headers: jsonHeaders,
-			body: JSON.stringify({ action: 'set-scope', scope: 'personal' })
-		},
-		prod
-	);
-	expect(writePersonal.status).toBe(503);
+	const setScope = {
+		method: 'POST',
+		cookie: f.ownerCookie,
+		headers: jsonHeaders,
+		body: JSON.stringify({ action: 'set-scope', scope: 'personal' })
+	};
+	expect((await f.send('personal', personalUrl, setScope, prod)).status).toBe(503);
 	expect((await f.send('personal', personalUrl, { cookie: f.otherCookie })).status).toBe(403);
 }
 
@@ -166,7 +161,55 @@ test('dispatches overview, personal and deliveries with owner isolation and priv
 	try {
 		await checkOverviewAndPersonal(f);
 		await checkDeliveries(f);
+		await checkAuthAndReplayGaps(f);
 	} finally {
 		await f.close();
 	}
 }, 30000);
+
+async function checkAuthAndReplayGaps(f: Awaited<ReturnType<typeof serverFixture>>) {
+	const scoped = await f.issue('native', OWNER, 'project:harness');
+	const routes = [
+		['default', '/api/tracker-overview', ['GET', 'PUT']],
+		['personal', '/api/hub-personal', ['GET', 'POST']],
+		['deliveries', `${featureDeliveryApi}?project=harness`, ['GET', 'HEAD']]
+	] as const;
+	for (const [op, path, methods] of routes)
+		for (const method of methods) {
+			expect((await f.send(op, ORIGIN + path, { method })).status).toBe(401);
+			expect((await f.send(op, ORIGIN + path, { method, bearer: scoped })).status).toBe(401);
+		}
+	const body = JSON.stringify(snapshot(false));
+	const put = (method = 'PUT') =>
+		f.send('default', ORIGIN + '/api/tracker-overview', {
+			method,
+			bearer: f.ownerBearer,
+			headers: jsonHeaders,
+			body
+		});
+	expect([(await put('POST')).status, (await put()).status, (await put()).status]).toEqual([
+		403, 204, 204
+	]);
+	const write = JSON.stringify({ action: 'task-create', scope: 'personal', title: 'Private' });
+	const post = (cookie: string, env: Record<string, unknown>, base = ORIGIN, method = 'POST') =>
+		f.send(
+			'personal',
+			base + '/api/hub-personal',
+			{ method, cookie, headers: jsonHeaders, body: method === 'POST' ? write : undefined },
+			env
+		);
+	expect(
+		(await post(f.ownerCookie, { HARNESS_PERSONAL_MOCK: '1', NODE_ENV: 'production' })).status
+	).toBe(503);
+	const mock = {
+		HARNESS_PERSONAL_MOCK: '1',
+		NODE_ENV: 'test',
+		HARNESS_PUBLIC_ORIGIN: 'http://127.0.0.1'
+	};
+	const loop = 'http://127.0.0.1';
+	expect([
+		(await post(f.ownerCookie, mock, loop)).status,
+		(await post(f.ownerCookie, mock, loop, 'PUT')).status,
+		(await post(f.otherCookie, mock, loop)).status
+	]).toEqual([400, 405, 403]);
+}

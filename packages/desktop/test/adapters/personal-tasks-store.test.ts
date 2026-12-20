@@ -163,3 +163,41 @@ test('capacity rejects new tasks but allows completion and rejects larger stores
 	await seed();
 	expect(await store.request(owner, list)).toEqual(unavailable);
 });
+
+test('replay conflict, idempotent writes, UUID casing, NEL titles, keyring and accessor guards', async ({
+	onTestFinished
+}) => {
+	const { root, file, encryption, store } = await fixture(onTestFinished);
+	expect(await store.request(owner, { ...create, title: 'a\u0085b' })).toEqual(refused);
+	expect(await store.request('', create)).toEqual(refused);
+	expect(await store.request('x'.repeat(4097), create)).toEqual(refused);
+	const getterCmd = { version: 1, action: 'list' };
+	Object.defineProperty(getterCmd, 'extra', { enumerable: true, get: () => 'x' });
+	expect(await store.request(owner, getterCmd)).toEqual(refused);
+	expect(await store.request(owner, Object.assign(Object.create({ a: 1 }), list))).toEqual(refused);
+	expect(await store.request(owner, { ...list, action: 'complete', id: randomUUID() })).toEqual(
+		refused
+	);
+	encryption.getSelectedStorageBackend = () => 'basic_text';
+	expect(await store.request(owner, create)).toEqual(unavailable);
+	expect(await readdir(root)).toEqual([]);
+
+	encryption.getSelectedStorageBackend = () => 'gnome_libsecret';
+	const created = await store.request(owner, create);
+	expect(created.status).toBe('ready');
+	const writes = encryption.encryptString.mock.calls.length;
+	const conflict = await store.request(owner, {
+		...create,
+		id: create.id.toUpperCase(),
+		title: 'Overwrite attempt'
+	});
+	expect(conflict).toEqual(created);
+	expect(encryption.encryptString).toHaveBeenCalledTimes(writes);
+	expect(await store.request(owner, { ...list, action: 'reopen', id: create.id })).toEqual(created);
+	expect(encryption.encryptString).toHaveBeenCalledTimes(writes);
+	const before = await readFile(file);
+	expect(await store.request(owner + '2', { ...list, action: 'reopen', id: create.id })).toEqual(
+		refused
+	);
+	expect(await readFile(file)).toEqual(before);
+});
