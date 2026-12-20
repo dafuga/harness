@@ -1,5 +1,6 @@
 // @harness-uid u_sbz3zzk4fx
 import { ExpectedCliError } from '../src/core/errors';
+import { classifyCheckExecutionContext } from '../src/utils/projects-sessions/checkExecutionContext';
 import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { getPriority, setPriority } from 'node:os';
@@ -46,7 +47,18 @@ export async function runSharedChecks(
 		return 0;
 	}
 	parent?.throwIfAborted();
-	const queue = new CheckQueue(deps.home);
+	let queue: CheckQueue;
+	try {
+		queue = new CheckQueue(deps.home);
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error);
+		const context = classifyCheckExecutionContext(message);
+		if (context)
+			throw new ExpectedCliError(
+				`${message} [execution context: ${context.kind}; route: ${context.route}]`
+			);
+		throw error;
+	}
 	const abort = new AbortController();
 	const stop = () => abort.abort();
 
@@ -100,7 +112,10 @@ async function submitAndAwait(
 		const request = submit(queue, values);
 		const result = await waitForResult(queue, request, deps, signal);
 		if (typeof result === 'number') return result;
-		if (attempt < 2 && maybeAutoRebase(process.cwd(), values, result)) continue;
+		// Deterministic execution-context failures are not retried in this context; only a
+		// stale candidate may rebase and resubmit (maybeAutoRebase enforces that itself).
+		const retryable = !result.contextKind || result.contextKind === 'stale-candidate';
+		if (attempt < 2 && retryable && maybeAutoRebase(process.cwd(), values, result)) continue;
 		const payload = json ? { schemaVersion: 1, ...result, commit: request.commit } : result;
 		console.log(JSON.stringify(payload, null, json ? undefined : 2));
 		return result.status === 'passed' ? 0 : 1;
@@ -180,6 +195,12 @@ function submit(queue: CheckQueue, values: ReturnType<typeof checkArguments>): C
 		id = queue.add(request, values.supersede);
 	} catch (error) {
 		unpinCandidate(request);
+		const message = error instanceof Error ? error.message : String(error);
+		const context = classifyCheckExecutionContext(message);
+		if (context)
+			throw new ExpectedCliError(
+				`${message} [execution context: ${context.kind}; route: ${context.route}]`
+			);
 		throw error;
 	}
 	if (id !== request.id) unpinCandidate(request);

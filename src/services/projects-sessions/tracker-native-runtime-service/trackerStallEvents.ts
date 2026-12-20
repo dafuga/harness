@@ -1,4 +1,5 @@
 // @harness-uid u_bl6xl2h4a3
+import { createHash } from 'node:crypto';
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import type {
@@ -150,6 +151,22 @@ export function readTrackerStall(op: TrackerOperation): TrackerStallEvent | unde
 			identity: op.op_id
 		};
 	return undefined;
+}
+
+/** Normalized cause identity: case, whitespace, and run numbers never split one cause. */
+export function stallCause(kind: TrackerStallEvent['kind'], reason: string): string {
+	if (kind === 'idle' || /idle at (?:the|its) composer/i.test(reason))
+		return stallDigest('idle composer');
+	return stallDigest(
+		reason
+			.toLowerCase()
+			.replace(/\brun #\d+\b/g, 'run')
+			.replace(/\s+/g, ' ')
+	);
+}
+
+export function stallDigest(value: string): string {
+	return createHash('sha256').update(value).digest('hex').slice(0, 24);
 }
 
 function isTrackerStall(value: object): value is TrackerStallEvent {
