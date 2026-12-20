@@ -1,0 +1,214 @@
+{
+	"present-platforms:call": {
+		"chosenPlatform": "platformsfactory",
+		"kind": "all",
+		"scope": "all",
+		"searchText": "",
+		"classifiedParts": [
+			{
+				"id": "platformsfactory",
+				"name": "platformsfactory",
+				"placement": "platformsfactory",
+				"projectId": "proj-liquor-store-frontend",
+				"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+				"version": "1.4.2",
+				"classification": "onlyHere",
+				"placementClassification": "onlyHere",
+				"isShared": false,
+				"shared": false,
+				"platformIds": [
+					"platformsfactory"
+				],
+				"runsOn": [
+					"platformsfactory"
+				],
+				"normalizedKind": "unknown"
+			}
+		],
+		"countsByKind": {
+			"pages": 0,
+			"components": 0,
+			"appFactories": 0,
+			"serverFactories": 0,
+			"adapters": 0
+		},
+		"platformVersions": [
+			{
+				"id": "platformsfactory",
+				"platformId": "platformsfactory",
+				"name": "platformsfactory",
+				"projectId": "proj-liquor-store-frontend",
+				"placement": "platformsfactory",
+				"partPlacement": "platformsfactory",
+				"version": "1.4.2",
+				"platformVersion": "1.4.2",
+				"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+				"recordCommit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+				"platformCommit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+				"date": null,
+				"recordedAt": null,
+				"stale": false,
+				"status": "recorded"
+			}
+		]
+	},
+	"present-platforms:failure": {
+		"chosenPlatform": "platformsfactory",
+		"kind": "all",
+		"scope": "all",
+		"searchText": "",
+		"classifiedParts": [
+			{
+				"id": "platformsfactory",
+				"name": "platformsfactory",
+				"placement": "platformsfactory",
+				"projectId": "proj-liquor-store-frontend",
+				"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+				"version": "1.4.2",
+				"classification": "onlyHere",
+				"placementClassification": "onlyHere",
+				"isShared": false,
+				"shared": false,
+				"platformIds": [
+					"platformsfactory"
+				],
+				"runsOn": [
+					"platformsfactory"
+				],
+				"normalizedKind": "unknown"
+			}
+		],
+		"countsByKind": {
+			"pages": 0,
+			"components": 0,
+			"appFactories": 0,
+			"serverFactories": 0,
+			"adapters": 0
+		},
+		"platformVersions": [
+			{
+				"id": "platformsfactory",
+				"platformId": "platformsfactory",
+				"name": "platformsfactory",
+				"projectId": "proj-other-project",
+				"placement": "platformsfactory",
+				"partPlacement": "platformsfactory",
+				"version": "1.4.2",
+				"platformVersion": "1.4.2",
+				"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+				"recordCommit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+				"platformCommit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+				"date": null,
+				"recordedAt": null,
+				"stale": false,
+				"status": "recorded"
+			}
+		]
+	},
+	"present-platforms:transition": {
+		"chosenPlatform": "platformsfactory",
+		"kind": "all",
+		"scope": "all",
+		"searchText": "",
+		"classifiedParts": [
+			{
+				"id": "platformsfactory",
+				"name": "platformsfactory",
+				"placement": "platformsfactory",
+				"projectId": "proj-liquor-store-frontend",
+				"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+				"version": "1.4.2",
+				"classification": "onlyHere",
+				"placementClassification": "onlyHere",
+				"isShared": false,
+				"shared": false,
+				"platformIds": [
+					"platformsfactory"
+				],
+				"runsOn": [
+					"platformsfactory"
+				],
+				"normalizedKind": "unknown"
+			}
+		],
+		"countsByKind": {
+			"pages": 0,
+			"components": 0,
+			"appFactories": 0,
+			"serverFactories": 0,
+			"adapters": 0
+		},
+		"platformVersions": [
+			{
+				"id": "platformsfactory",
+				"platformId": "platformsfactory",
+				"name": "platformsfactory",
+				"projectId": "proj-liquor-store-frontend",
+				"placement": "platformsfactory",
+				"partPlacement": "platformsfactory",
+				"version": "1.4.2",
+				"platformVersion": "1.4.2",
+				"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+				"recordCommit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+				"platformCommit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+				"date": null,
+				"recordedAt": null,
+				"stale": false,
+				"status": "recorded"
+			}
+		]
+	},
+	"present-platforms:flow-replay": {
+		"chosenPlatform": "platformsfactory",
+		"kind": "all",
+		"scope": "all",
+		"searchText": "",
+		"classifiedParts": [
+			{
+				"id": "platformsfactory",
+				"name": "platformsfactory",
+				"placement": "platformsfactory",
+				"projectId": "proj-liquor-store-frontend",
+				"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+				"version": "1.4.2",
+				"classification": "onlyHere",
+				"placementClassification": "onlyHere",
+				"isShared": false,
+				"shared": false,
+				"platformIds": [
+					"platformsfactory"
+				],
+				"runsOn": [
+					"platformsfactory"
+				],
+				"normalizedKind": "unknown"
+			}
+		],
+		"countsByKind": {
+			"pages": 0,
+			"components": 0,
+			"appFactories": 0,
+			"serverFactories": 0,
+			"adapters": 0
+		},
+		"platformVersions": [
+			{
+				"id": "platformsfactory",
+				"platformId": "platformsfactory",
+				"name": "platformsfactory",
+				"projectId": "proj-liquor-store-frontend",
+				"placement": "platformsfactory",
+				"partPlacement": "platformsfactory",
+				"version": "1.4.2",
+				"platformVersion": "1.4.2",
+				"commit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+				"recordCommit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+				"platformCommit": "a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4",
+				"date": null,
+				"recordedAt": null,
+				"stale": false,
+				"status": "recorded"
+			}
+		]
+	}
+}

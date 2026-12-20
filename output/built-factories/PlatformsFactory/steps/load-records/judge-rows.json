@@ -1,0 +1,67 @@
+[
+	{
+		"id": "load-records:call",
+		"lane": "call",
+		"description": "Verify load-records returns declared outputs [platforms, parts, versions] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"verifiedProject"
+		],
+		"expectedOutputFields": [
+			"platforms",
+			"parts",
+			"versions"
+		]
+	},
+	{
+		"id": "load-records:failure",
+		"lane": "failure",
+		"description": "Verify load-records honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"verifiedProject"
+		]
+	},
+	{
+		"id": "load-records:failure-project-mismatch",
+		"lane": "failure",
+		"description": "Verify load-records stops with PROJECT_MISMATCH when verifiedProject does not match the current project.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"verifiedProject"
+		]
+	},
+	{
+		"id": "load-records:failure-platform-not-set-up",
+		"lane": "failure",
+		"description": "Verify load-records stops with PLATFORM_NOT_SET_UP when no platform is set up for the project.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"verifiedProject"
+		]
+	},
+	{
+		"id": "load-records:failure-version-not-recorded",
+		"lane": "failure",
+		"description": "Verify load-records stops with VERSION_NOT_RECORDED when a required version is not recorded.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"verifiedProject"
+		]
+	},
+	{
+		"id": "load-records:failure-part-placement-unknown",
+		"lane": "failure",
+		"description": "Verify load-records stops with PART_PLACEMENT_UNKNOWN when a part placement is unknown.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"verifiedProject"
+		]
+	}
+]

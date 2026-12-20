@@ -1,0 +1,25 @@
+[
+	{
+		"id": "verify-project:call",
+		"lane": "call",
+		"description": "Verify verify-project returns declared outputs [verifiedProject] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project"
+		],
+		"expectedOutputFields": [
+			"verifiedProject"
+		]
+	},
+	{
+		"id": "verify-project:failure",
+		"lane": "failure",
+		"description": "Verify verify-project honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project"
+		]
+	}
+]

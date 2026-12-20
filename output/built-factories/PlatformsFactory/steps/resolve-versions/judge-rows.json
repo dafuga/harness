@@ -1,0 +1,27 @@
+[
+	{
+		"id": "resolve-versions:call",
+		"lane": "call",
+		"description": "Verify resolve-versions returns declared outputs [platformVersions] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"platforms",
+			"versions"
+		],
+		"expectedOutputFields": [
+			"platformVersions"
+		]
+	},
+	{
+		"id": "resolve-versions:failure",
+		"lane": "failure",
+		"description": "Verify resolve-versions honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"platforms",
+			"versions"
+		]
+	}
+]
