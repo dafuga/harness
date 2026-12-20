@@ -201,3 +201,68 @@ test('rejects a project resolver that returns another project owned by the same 
 	const deps = { ...ownerDeps(), resolveProject: async () => trustedHarness };
 	expect((await getPlatforms(deps, 'other')).status).toBe(409);
 });
+
+test('passes stored platform release records to GET list and detail without leaking ownerId', async () => {
+	const releaseStore = {
+		listReleases: async (projectId: string) =>
+			projectId === 'harness'
+				? [
+						{
+							platform: 'ios' as const,
+							version: '1.0.2',
+							build: 'Build 431, TestFlight',
+							recordedAt: '2026-12-20T18:00:00.000Z',
+							status: 'Live'
+						},
+						{
+							platform: 'cli' as const,
+							version: null,
+							build: 'b86e1f5',
+							recordedAt: '2026-12-20T17:00:00.000Z',
+							status: 'Update ready'
+						}
+					]
+				: [],
+		getRelease: async () => null,
+		recordRelease: async () => {
+			throw new Error('unexpected write');
+		}
+	};
+	const deps = { ...ownerDeps(), releaseStore };
+	const listRes = await getPlatforms(deps);
+	expect(listRes.status).toBe(200);
+	const listBody = (await listRes.json()) as {
+		platforms: Array<{
+			id: string;
+			version: string | null;
+			build: string | null;
+			recordedAt: string | null;
+			status: string;
+		}>;
+	};
+	expect(listBody.platforms.find((p) => p.id === 'ios')).toMatchObject({
+		version: '1.0.2',
+		build: 'Build 431, TestFlight',
+		recordedAt: '2026-12-20T18:00:00.000Z',
+		status: 'Live'
+	});
+	expect(listBody.platforms.find((p) => p.id === 'cli')).toMatchObject({
+		version: null,
+		build: 'b86e1f5',
+		recordedAt: '2026-12-20T17:00:00.000Z',
+		status: 'Update ready'
+	});
+	expect(listBody.platforms.find((p) => p.id === 'macos')).toMatchObject({
+		version: null,
+		build: null,
+		recordedAt: null,
+		status: 'Release unknown'
+	});
+	const detailRes = await getDetail(deps, 'harness', 'ios');
+	expect(detailRes.status).toBe(200);
+	const detailBody = (await detailRes.json()) as {
+		platform: { id: string; version: string | null; status: string };
+	};
+	expect(detailBody.platform).toMatchObject({ id: 'ios', version: '1.0.2', status: 'Live' });
+	expect(JSON.stringify(listBody)).not.toContain('owner-1');
+});
