@@ -202,3 +202,14 @@ export async function captureDecision(page: Page, width: number) {
 			animations: 'disabled'
 		});
 }
+
+export async function checkAnswerClearance(page: Page) {
+	const buttons = page.getByRole('button', { name: 'Answer', exact: true });
+	await expect(buttons).toHaveCount(2);
+	const button = buttons.last();
+	await button.evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+	const actions = (await page.locator('.oh-actions').boundingBox())!;
+	const answer = (await button.boundingBox())!;
+	expect(answer.y + answer.height).toBeLessThanOrEqual(actions.y - 6);
+	await button.click({ trial: true });
+}

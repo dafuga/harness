@@ -9,6 +9,7 @@ import {
 	quotaDetails,
 	checkTaskActions,
 	captureDecision,
+	checkAnswerClearance,
 	workspacePage
 } from './hub-workspace-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
@@ -192,10 +193,18 @@ for (const width of [390, 768, 1440]) {
 		agent.task = title;
 		agent.question = question;
 		agent.model = 'Opus';
+		if (width === 390)
+			snapshot.agents.push({
+				...agent,
+				id: 'second',
+				itemId: 'second',
+				task: 'Review the other release'
+			});
 		await page.goto('/');
 		const group = page.getByRole('region', { name: 'Needs you', exact: true });
 		const open = group.getByRole('button', { name: title });
 		await expect(open).toBeVisible({ timeout: 15000 });
+		if (width === 390) await checkAnswerClearance(page);
 		await captureDecision(page, width);
 		await expect(open).toHaveAccessibleName(title + ' ' + agent.name + ' · Opus');
 		await expect(group).not.toContainText(question);
