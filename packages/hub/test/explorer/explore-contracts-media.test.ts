@@ -131,10 +131,14 @@ const revision = 'a'.repeat(40),
 function catalogFixture(root: string, directory: string) {
 	const desktop = readFileSync(join(root, 'design-snapshots/2026-12-18-built/home-desktop.png'));
 	const phone = readFileSync(join(root, 'designs/factories/AccountSyncFactory/sheet.png'));
+	// Synthetic PNG header fixture for the catalog's IHDR size check.
+	const tablet = Buffer.from(desktop);
+	tablet.writeUInt32BE(768, 16);
+	tablet.writeUInt32BE(1024, 20);
 	const images = pages.flatMap((page) =>
-		['desktop', 'phone'].map((viewport) => {
+		(['desktop', 'phone', 'tablet'] as const).map((viewport) => {
 			const file = page + '-' + viewport + '.png';
-			const data = viewport === 'phone' ? phone : desktop;
+			const data = { desktop, phone, tablet }[viewport];
 			writeFileSync(join(directory, file), data);
 			return {
 				page,
@@ -150,7 +154,7 @@ function catalogFixture(root: string, directory: string) {
 	return { version: 1, revision, tree, fixtureSha256: 'c'.repeat(64), images };
 }
 
-test('workspace catalog requires both verified images of the current ten Hub pages', () => {
+test('workspace catalog requires three verified images of the current ten Hub pages', () => {
 	const directory = mkdtempSync(join(tmpdir(), 'hub-catalog-'));
 	try {
 		const root = resolve(import.meta.dirname, '../../../..');
@@ -163,7 +167,8 @@ test('workspace catalog requires both verified images of the current ten Hub pag
 		};
 		const { snapshot, images } = publish(manifest);
 		checkInventory(snapshot);
-		expect(Object.keys(images)).toHaveLength(20);
+		expect(Object.keys(images)).toHaveLength(30);
+		expect(snapshot.pages.every((page) => page.screenshots?.tablet?.endsWith('-tablet.png'))).toBe(true);
 		for (const bad of [
 			{ revision: tree },
 			{ tree: revision },
@@ -206,7 +211,7 @@ function checkInventory(snapshot: ReturnType<typeof readLiveProjectParts>) {
 	const pages = 'Agents Home Plans Projects Prototype Schedules Settings SignIn Tasks Vault';
 	expect(snapshot.pages.map((p) => p.name).sort()).toEqual(pages.split(' ').map((p) => p + 'Page'));
 	expect(snapshot.components.find((p) => p.name === 'AppShell')?.status).toBe('Source');
-	expect(snapshot.pages.every((p) => p.captures?.length === 2 && !p.path.includes('/built/'))).toBe(
+	expect(snapshot.pages.every((p) => p.captures?.length === 3 && !p.path.includes('/built/'))).toBe(
 		true
 	);
 }
