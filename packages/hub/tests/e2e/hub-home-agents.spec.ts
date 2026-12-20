@@ -5,7 +5,7 @@ import { homeClock } from './hub-home-fixture-data';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 
 /**
- * The Agents section on Tasks: one labelled card per agent, above Upcoming reminders, each with its
+ * The Agents page: one labelled card per agent with its
  * status and an Open chat button. TAKE_SCREENSHOT=true keeps the pictures in SCREENSHOT_DIR.
  */
 test.setTimeout(60_000);
@@ -64,7 +64,7 @@ async function shot(page: Page, name: string, fullPage = true) {
 
 for (const size of ['desktop', 'phone'] as const) {
 	for (const scheme of ['dark', 'light'] as const) {
-		test(`Agents are labelled, sorted and above reminders, and each opens its chat (${size}, ${scheme})`, async ({
+		test(`Agents show scoped activity and open the correct chats (${size}, ${scheme})`, async ({
 			page
 		}) => {
 			await page.setViewportSize(sizes[size]);
@@ -90,35 +90,34 @@ for (const size of ['desktop', 'phone'] as const) {
 				}
 			];
 			fixture.snapshot.reminders = [reminder];
-			await page.goto('/?page=tasks');
-			const section = page.getByRole('region', { name: 'Agents', exact: true });
-			await expect(section.getByRole('heading', { name: 'Agents', level: 2 })).toBeVisible();
-			await expect(section.locator('.hh-section-count')).toHaveText('5 · 1 needs you · 2 working');
-			const cards = section.getByRole('listitem');
-			await expect(cards.locator('.hh-agent-name')).toHaveText([
-				'Chief of Staff',
-				'Sample Asker',
-				'Sample Builder',
-				'Sample Idle',
-				'Sample Offline'
-			]);
-			await expect(cards.nth(0)).toContainText('Working');
-			await expect(cards.nth(1)).toContainText('Needs you');
-			await expect(cards.nth(3)).toContainText('Idle');
-			await expect(cards.nth(4)).toContainText('Offline');
-			await expect(cards.nth(2)).toContainText('Building the sample release');
-			// A card is a summary with one button: nothing to type into.
-			await expect(section.locator('input, textarea, select')).toHaveCount(0);
-			await expect(cards.nth(1).getByRole('button')).toHaveCount(1);
-			// The old unlabelled Chief of Staff card is gone.
-			await expect(page.getByRole('region', { name: 'Chief of Staff', exact: true })).toHaveCount(
-				0
+			await page.goto('/');
+			await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible();
+			await page
+				.getByRole('navigation')
+				.getByRole('button', { name: /^Agents( \d+)?$/ })
+				.click();
+			const section = page.locator('[data-harness-component="agents-page"]');
+			await expect(section.getByRole('status')).toHaveText(
+				'2 running · 1 ready · 1 offline · 1 needs you'
 			);
-
-			const reminders = page.getByRole('region', { name: 'Upcoming reminders', exact: true });
-			const [above, below] = [(await section.boundingBox())!, (await reminders.boundingBox())!];
-			expect(above.y + above.height).toBeLessThanOrEqual(below.y);
-			expect(below.y - (above.y + above.height)).toBeGreaterThanOrEqual(16);
+			const cards = section.getByRole('article');
+			await expect(cards).toHaveCount(5);
+			await expect(cards.first()).toContainText('Chief of Staff');
+			for (const [name, status] of [
+				['Chief of Staff', 'running'],
+				['Sample Asker', 'Needs you'],
+				['Sample Builder', 'running'],
+				['Sample Idle', 'ready'],
+				['Sample Offline', 'offline']
+			]) {
+				const card = cards.filter({ hasText: name });
+				await expect(card.locator('[data-status]')).toHaveAttribute('data-status', status);
+				await expect(card.getByRole('button', { name: 'Open chat with ' + name })).toBeVisible();
+			}
+			await expect(cards.filter({ hasText: 'Sample Builder' })).toContainText(
+				'Building the sample release'
+			);
+			await expect(section.locator('input, textarea, select')).toHaveCount(0);
 			const width = await page.evaluate(() => document.documentElement.scrollWidth);
 			expect(width).toBeLessThanOrEqual(sizes[size].width);
 			await section.scrollIntoViewIfNeeded();
