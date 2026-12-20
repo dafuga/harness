@@ -17,6 +17,9 @@ export interface PageSpeedHistoryRow {
 	width: number;
 	height: number;
 	recordedAt: string;
+	loadMs?: number | null;
+	renderMs?: number | null;
+	bundleBytes?: number | null;
 	ttfbMs: number | null;
 	fcpMs: number | null;
 	lcpMs: number | null;

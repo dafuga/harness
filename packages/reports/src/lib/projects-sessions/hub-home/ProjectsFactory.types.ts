@@ -4,13 +4,7 @@ import type { ExplorerPartContract } from '../../../../../hub/src/lib/explorer/r
 export type ProjectCategory = 'Pages' | 'Components' | 'Factories';
 export type ProjectTab = ProjectCategory | 'Overview';
 
-export type PageMeasurements = {
-	sizeKB?: number;
-	budgetKB?: number;
-	loadSeconds?: Partial<Record<'Mac' | 'Web' | 'iPhone', number>>;
-	/** Current opening time minus the previous release, in seconds. */
-	changeSeconds?: number;
-};
+export type PageMeasurements = import('./pageSpeedProjection.types').PageSpeedData;
 
 export type ProjectPart = {
 	pageSpeed?: PageMeasurements;

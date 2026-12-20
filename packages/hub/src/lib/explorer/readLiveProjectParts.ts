@@ -1,3 +1,5 @@
+import { withPageSpeed } from './readPageSpeedMeasures';
+import type { ReadPageSpeedOptions } from './readPageSpeedMeasures.types';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
@@ -193,7 +195,8 @@ function readUiParts(
 export function readLiveProjectParts(
 	startDir = process.cwd(),
 	project = 'Harness',
-	gallery?: WorkspaceGallery
+	gallery?: WorkspaceGallery,
+	speed?: ReadPageSpeedOptions
 ): LiveProjectPartsSnapshot {
 	const root = findRepoRoot(startDir);
 	const specs = readFactories(root);
@@ -210,7 +213,7 @@ export function readLiveProjectParts(
 			factories: factories.length,
 			completeFactories: factories.filter((f) => f.status === 'Complete').length
 		},
-		pages,
+		pages: project === 'Harness' ? withPageSpeed(root, pages, speed) : pages,
 		components,
 		factories
 	};
