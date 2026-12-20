@@ -12,8 +12,6 @@
 	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { HubPageContext } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
-	import FeedbackButton from '$hub/components/projects-sessions/FeedbackButton.svelte';
-	import { nativeFeedbackSender } from '$hub/lib/factories/FeedbackFactory';
 	import HubBuiltReminders from '$hub/components/projects-sessions/HubBuiltReminders.svelte';
 	import HubBuiltTasksDuet from '$hub/components/projects-sessions/HubBuiltTasksDuet.svelte';
 	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
@@ -61,7 +59,6 @@
 			inbox: workspace.bridge?.trackerInbox
 		}));
 	const account = getContext<NativeAccountContext>(nativeAccountContext);
-	const submitFeedback = nativeFeedbackSender(source.send, source.receipt);
 	if (!homeCosChat()) provideHomeCosChat(
 		() => void source.sync(),
 		() => workspace.bridge?.homeOutgoing
@@ -145,7 +142,6 @@
 				pageHeaders={['tasks', 'reminders']}
 				pageOverrides={{ tasks: builtTasks, reminders: builtReminders }}
 			>
-				{#snippet settingsPanel()}<FeedbackButton submit={submitFeedback} />{/snippet}
 				{#snippet accountPanel()}{@render accountMenu()}{/snippet}
 			</HubPersonalWorkspace>
 			{#if source.settled && !source.home}{@render unread?.()}{/if}

@@ -107,7 +107,7 @@ for (const vp of VIEWPORTS) {
 		await expect(page.getByText('Used by: Not recorded')).toHaveCount(0);
 		await expect(
 			page.locator('.exp-card', { has: page.locator('strong', { hasText: /^FeedbackWidget$/ }) })
-		).toContainText('HubFeedbackOverlay');
+		).toHaveCount(0);
 		await assertCleanPage(page, errors);
 		if (SHOT_DIR) {
 			await page.screenshot({ path: `${SHOT_DIR}/explore-components-${vp.name}.png` });

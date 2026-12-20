@@ -48,7 +48,6 @@
 				usedBy: 'HubExplorePartsPage, HubProjectFactoriesPage'
 			},
 			{ name: 'TasksFactory', status: 'Complete', usedBy: 'HubTasksDuetPage' },
-			{ name: 'FeedbackFactory', status: 'Complete', usedBy: 'FeedbackWidget' },
 			{ name: 'UIBuildFactory', status: 'Complete', usedBy: 'Harness CLI' }
 		]
 	};
