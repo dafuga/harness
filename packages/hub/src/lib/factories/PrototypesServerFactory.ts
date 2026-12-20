@@ -40,7 +40,8 @@ async function read(c: Context) {
 	const threads = App.threads(
 		await api.listThreads(actor, { projectId, entityId: part, commit }),
 		part,
-		scope
+		scope,
+		design.images
 	);
 	const { revision } = await projection.snapshot(actor, projectId, { branch, commit });
 	const current =
@@ -58,6 +59,7 @@ async function read(c: Context) {
 			commit,
 			version,
 			design.approval,
+			design.images,
 			consumers,
 			threads
 		])
@@ -65,22 +67,35 @@ async function read(c: Context) {
 	return { part, ...scope, design, consumers, threads, current, canComment, preview };
 }
 
-async function comment(c: Context, action: Extract<Change, { action: 'comment' }>) {
+function commentTarget(
+	view: Awaited<ReturnType<typeof read>>,
+	action: Extract<Change, { action: 'comment' }>
+) {
+	const original = view.threads.find((t) => t.id === action.threadId);
+	if (original && action.target) return hubFail('anchor-conflict');
+	const target = original?.target ?? action.target ?? null;
+	if (target && !App.published(view.design.images, target)) return hubFail('revision-mismatch');
+	return target;
+}
+
+async function comment(
+	c: Context,
+	view: Awaited<ReturnType<typeof read>>,
+	action: Extract<Change, { action: 'comment' }>
+) {
 	const {
 		actor,
 		api,
 		part,
 		scope: { projectId, branch, commit, version }
 	} = c;
+	const target = commentTarget(view, action);
 	const anchor = {
 		branch,
 		commit,
 		entityId: part,
 		version,
-		imageSha256: null,
-		state: null,
-		viewport: null,
-		region: null
+		...(target ?? { imageSha256: null, state: null, viewport: null, region: null })
 	};
 	const result = await api.addComment(actor, {
 		projectId,
@@ -89,9 +104,10 @@ async function comment(c: Context, action: Extract<Change, { action: 'comment' }
 		threadId: action.threadId,
 		text: action.text
 	});
-	const [thread] = App.threads([result], part, c.scope);
+	const [thread] = App.threads([result], part, c.scope, view.design.images);
 	if (
 		!thread ||
+		JSON.stringify(thread.target) !== JSON.stringify(target) ||
 		(action.threadId && thread.id !== action.threadId) ||
 		!result.comments.some(
 			(m) => m.requestId === action.requestId && m.actor.id === actor.id && m.text === action.text
@@ -113,11 +129,14 @@ function agentBody(
 	if (!approval?.current || approval.version !== version) return hubFail('conflict');
 	const thread = threads.find((t) => t.id === action.threadId);
 	if (!thread?.messages.length) return hubFail('conflict');
+	if (thread.target && !approval.imageHashes.includes(thread.target.imageSha256))
+		return hubFail('conflict');
 	const { requestId, provider, model, threadId } = action;
 	const text = JSON.stringify({
 		part,
 		version,
 		consumers,
+		target: thread.target,
 		feedback: thread.messages.map((m) => m.text)
 	});
 	const input = {
@@ -169,7 +188,7 @@ export class PrototypesServerFactory {
 		if (!view.current || view.preview !== action.preview) return hubFail('revision-mismatch');
 		if (action.threadId && !view.threads.some((t) => t.id === action.threadId))
 			return hubFail('anchor-conflict');
-		if (action.action === 'comment') return comment(c, action);
+		if (action.action === 'comment') return comment(c, view, action);
 		const body = agentBody(view, action);
 		if (new TextEncoder().encode(body).length > 20000) return hubFail('invalid-input');
 		const request = new Request(url, {
