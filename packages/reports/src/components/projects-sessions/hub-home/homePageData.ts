@@ -13,7 +13,17 @@ function missingPersonal(scope: HubScope, personal: PersonalWorkspaceSnapshot | 
 	return scope !== 'work' && !personal;
 }
 function visibleCount(missing: boolean, value: number) {
-	return missing ? null : value;
+	return missing || !Number.isSafeInteger(value) || value < 0 ? null : value;
+}
+function combinedTasks(work: number | null, personal: number, missing: boolean) {
+	return work === null ? null : visibleCount(missing, work + personal);
+}
+function total(counts: number[]) {
+	if (counts.some((n) => visibleCount(false, n) === null)) return null;
+	return visibleCount(
+		false,
+		counts.reduce((sum, n) => sum + n, 0)
+	);
 }
 
 function workOverview(view: HomeView, work: boolean) {
@@ -55,9 +65,8 @@ export function homePageData(
 			.filter((row) => row.state === 'running')
 			.map((row) => ({ ...row, project: project.agent }))
 	);
-	const tasks = projects.reduce(
-		(sum, p) => sum + p.counts.open + p.counts.in_progress + p.counts.blocked,
-		0
+	const tasks = total(
+		projects.flatMap((p) => [p.counts?.open, p.counts?.in_progress, p.counts?.blocked])
 	);
 	// Native Both reads its entire board from the linked computer. Private tasks stay in Personal.
 	const unavailable =
@@ -78,17 +87,11 @@ export function homePageData(
 		agents,
 		running,
 		needs: asks.length + replies.length,
-		taskCount: visibleCount(
-			unavailable || missingWork,
-			countTasks?.(view, personal, scope) ?? tasks + personalTasks.length
-		),
+		taskCount: combinedTasks(countTasks?.(view, personal, scope) ?? tasks, countTasks ? 0 : personalTasks.length, unavailable || missingWork),
 		agentCount: visibleCount(missingAgents, cards.length),
 		runningAgentCount: visibleCount(missingAgents, countRunningAgents(cards)),
 		reminderCount: visibleCount(unavailable || !view.reminders, entries.length),
-		runningCount: visibleCount(
-			missingWork,
-			projects.reduce((sum, p) => sum + p.running, 0)
-		)
+		runningCount: missingWork ? null : total(projects.map((p) => p.running))
 	};
 }
 

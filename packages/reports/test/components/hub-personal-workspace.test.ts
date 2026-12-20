@@ -130,6 +130,7 @@ test('Home shows four destination tiles and live scoped sections without sample 
 	])
 		expect(body).toContain(label);
 	expect(body).not.toContain('Car service');
+	expect(body).toContain('data-task-id="item-1"');
 	expect(body).toMatch(/data-harness-component="list-row"[\s\S]*data-action="buttonTapped"/);
 	expect(body).toContain('Unavailable');
 });
