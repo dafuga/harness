@@ -2,7 +2,6 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
 	import { asset } from '$app/paths';
-	import { page } from '$app/state';
 	import { getContext, onMount, setContext, tick } from 'svelte';
 	import { createRemoteHostStore } from '../../lib/stores/networking-security/remoteHost.svelte';
 	import { createRemotePhoneStore } from '../../lib/stores/networking-security/remotePhone.svelte';
@@ -36,7 +35,6 @@
 	const kind = $derived(account.environment?.kind);
 	const phone = $derived(kind === 'capacitor');
 	const native = $derived(phone || (kind === 'electron' && account.signedIn));
-	const needsOnly = $derived(page.url.searchParams.get('view') === 'needs-you');
 	const phoneState = $derived(remote.phone.status?.state);
 	let phoneReady = $state(false);
 	let retrying = $state(false);
@@ -133,9 +131,7 @@
 	><title
 		>Harness{workspace.snapshot
 			? ' · ' + workspace.snapshot.project.name
-			: needsOnly
-				? ' · Needs you'
-				: ''}</title
+			: ''}</title
 	></svelte:head
 >
 {#if workspace.snapshot}
@@ -176,12 +172,9 @@
 {:else if native}
 	<DesktopHome
 		{workspace}
-		{needsOnly}
 		surface={phone ? 'phone' : 'mac'}
-		{overview}
 		accountName={account.accountName}
 		signOut={account.signOut}
-		phone={phone || workspace.remote.host ? connection : undefined}
 	/>
 {:else}
 	<ProjectGate
