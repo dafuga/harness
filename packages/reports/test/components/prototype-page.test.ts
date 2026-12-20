@@ -160,6 +160,8 @@ test('the loading viewer has a single Back action and keeps the part and version
 	expect(html).toContain(selection.part);
 	expect(html).toContain(selection.version);
 	expect(html.match(/<button\b[^>]*>/g)).toEqual([expect.stringContaining('aria-label="Back"')]);
+});
+
 test('published regions stay on the preview, receipt and thread through a reply', async () => {
 	const image = { sha256: 'd'.repeat(64), state: 'Home', viewport: 'mobile', bytes: 100 };
 	const target = {

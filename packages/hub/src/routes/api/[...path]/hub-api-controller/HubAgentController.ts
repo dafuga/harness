@@ -1,5 +1,10 @@
 // @harness-uid u_pxp6bdo5z4
-import { AgentsServerFactory, controlPayload, type AgentAuthority as Authority, type AgentIntent as Intent } from '../../../../lib/factories/AgentsServerFactory';
+import {
+	AgentsServerFactory,
+	controlPayload,
+	type AgentAuthority as Authority,
+	type AgentIntent as Intent
+} from '../../../../lib/factories/AgentsServerFactory';
 import type { Context, HubAgentPort } from './HubAgentController.types';
 import { IpcRequestValidator } from '../../../../../../desktop/src/validators/development-tooling/IpcRequestValidator';
 import { channels } from '../../../../../../desktop/src/models/DesktopBridge.types';

@@ -114,7 +114,12 @@ export async function serveHubApiGateway({
 	if (limitCheck.status === 'rate-limited') return limitCheck.response;
 	const routed = routeGatewayRequest(validated.value, limitCheck);
 	if (!routed.ok) return gatewayUnavailable();
-	const { response, receipt } = await invokeGatewayController(config, bindings.HARNESS_TRACKER_AGENT_GATEWAY, request, routed.value);
+	const { response, receipt } = await invokeGatewayController(
+		config,
+		bindings.HARNESS_TRACKER_AGENT_GATEWAY,
+		request,
+		routed.value
+	);
 	const answered = confirmAnswerReceipt(routed.value, receipt);
 	return answered.ok && response ? response : gatewayUnavailable();
 }

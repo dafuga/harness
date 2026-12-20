@@ -99,7 +99,10 @@ test('the registry tracks the native shell and live web API dependencies', async
 	const wrapper = await showUnit(web);
 	const reused = wrapper.manifest.dependencies.filter((item) => item.unit.startsWith('desktop.'));
 	const derived = Object.keys(shared).map((unit) => ({ unit, via: 'import', origin: 'derived' }));
-	expect(reused).toEqual([...derived, { unit: 'desktop.model.browser-api-types', via: 'reexport', origin: 'derived' }]);
+	expect(reused).toEqual([
+		...derived,
+		{ unit: 'desktop.model.browser-api-types', via: 'reexport', origin: 'derived' }
+	]);
 	expect(wrapper.consumers).toContain(page);
 	// What is stored is what the index derives: no hand-written link stands in for an import.
 	const fresh = loaded.fresh.manifests.find((unit) => unit.id === web);
@@ -116,7 +119,13 @@ test('a change of the shared shell reaches the Web workspace and its page, and t
 	const report = await analysis.compute({ ...head, revision: 'before', entries }, head);
 	expect(report.changed.map((file) => file.path)).toEqual([shell]);
 	expect(report.units.direct).toEqual(['desktop.component.workspace-shell']);
-	expect(report.units.indirect).toEqual(expect.arrayContaining(['hub.component.projects-sessions-hub-home', 'hub.page.root', 'desktop.page.root']));
+	expect(report.units.indirect).toEqual(
+		expect.arrayContaining([
+			'hub.component.projects-sessions-hub-home',
+			'hub.page.root',
+			'desktop.page.root'
+		])
+	);
 }, 60_000);
 
 test('declaring those imports changes them alone: no other reference or uncertainty moves', async () => {

@@ -28,7 +28,11 @@
 
 	const action = $derived.by(() => {
 		if (column === 'paused' && onResume) return { label: 'Resume', run: () => onResume?.(task) };
-		if (task.options?.length) return { label: task.options.length === 1 && task.options[0].id === 'reopen' ? 'Review' : 'Choose', run: () => onOpen(task) };
+		if (task.options?.length)
+			return {
+				label: task.options.length === 1 && task.options[0].id === 'reopen' ? 'Review' : 'Choose',
+				run: () => onOpen(task)
+			};
 		if (canShowTaskDone(task) && onDone)
 			return { label: 'Done', tone: 'ok' as const, run: () => onDone?.(task) };
 		return undefined;

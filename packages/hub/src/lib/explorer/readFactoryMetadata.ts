@@ -191,7 +191,17 @@ export function isWiredCommandFactory(name: string): boolean {
 /** @pure Returns true when a factory is actively wired to a live Hub UI, API route or CLI runner. */
 export function isWiredFactory(name: string): boolean {
 	// hubHomeReads uses the app-side ChatFactory for send, poll and receive.
-	return ['ChatFactory', 'AppsFactory', 'ComputersFactory', 'SchedulesFactory', 'SearchFactory'].includes(name) || isWiredApiFactory(name) || isWiredCommandFactory(name);
+	return (
+		[
+			'ChatFactory',
+			'AppsFactory',
+			'ComputersFactory',
+			'SchedulesFactory',
+			'SearchFactory'
+		].includes(name) ||
+		isWiredApiFactory(name) ||
+		isWiredCommandFactory(name)
+	);
 }
 
 /** @pure Extracts declared inputs, outputs, states, and error codes from a factory.json spec. */

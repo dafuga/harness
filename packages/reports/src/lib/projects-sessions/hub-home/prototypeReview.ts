@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { PrototypesFactory } from './PrototypesFactory';
 import type {
-	Selection, ReviewTarget,
+	Selection,
+	ReviewTarget,
 	Review,
 	MergedProject,
 	PrototypeRequest,

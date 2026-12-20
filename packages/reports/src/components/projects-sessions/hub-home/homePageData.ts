@@ -87,7 +87,11 @@ export function homePageData(
 		agents,
 		running,
 		needs: asks.length + replies.length,
-		taskCount: combinedTasks(countTasks?.(view, personal, scope) ?? tasks, countTasks ? 0 : personalTasks.length, unavailable || missingWork),
+		taskCount: combinedTasks(
+			countTasks?.(view, personal, scope) ?? tasks,
+			countTasks ? 0 : personalTasks.length,
+			unavailable || missingWork
+		),
 		agentCount: visibleCount(missingAgents, cards.length),
 		runningAgentCount: visibleCount(missingAgents, countRunningAgents(cards)),
 		reminderCount: visibleCount(unavailable || !view.reminders, entries.length),

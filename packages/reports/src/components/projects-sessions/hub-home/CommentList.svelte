@@ -94,6 +94,9 @@
 			{#if resolveError?.threadId === thread.id}<hx-p class="error" role="alert"
 					>{resolveError.message}</hx-p
 				>{/if}
+			{#if root.target && !review.comment}
+				<hx-button type="button" onclick={() => pick?.(root.target ?? undefined,thread.id)}>Show {root.target.state} · {root.target.viewport}</hx-button>
+			{/if}
 			{#if review.comment && !isResolved}
 				<hx-div class="row">
 					<hx-button
@@ -101,7 +104,7 @@
 						disabled={sending || resolvingId === thread.id}
 						aria-pressed={replying === thread.id}
 						onclick={() => pick ? pick(replying === thread.id ? undefined : root.target ?? undefined, replying === thread.id ? undefined : thread.id) : (replying = replying === thread.id ? undefined : thread.id)}
-						>Reply</hx-button
+						>{root.target ? 'Reply · ' + root.target.state + ' · ' + root.target.viewport : 'Reply'}</hx-button
 					>
 					{#if allowResolve}<hx-button
 							type="button"
@@ -122,6 +125,10 @@
 					>Cancel reply</hx-button
 				>
 			</hx-div>
+		{/if}
+		{#if target}
+			<hx-p>Selected {target.state} · {target.viewport} · {Math.round(target.region.x * 100)}% from left, {Math.round(target.region.y * 100)}% from top</hx-p>
+			<hx-button type="button" disabled={sending} onclick={() => pick?.()}>Clear selection</hx-button>
 		{/if}
 		<MessageBox
 			bind:value={draft}
