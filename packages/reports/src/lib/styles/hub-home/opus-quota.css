@@ -90,6 +90,16 @@
 	color: #a3a19a;
 	margin: 6px 0;
 }
+.oq-state {
+	border-radius: 99px;
+	padding: 4px 9px;
+	font-size: 13px;
+	color: var(--hx-color-success, #77d9aa);
+	background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.oq-state[data-warning='true'] {
+	color: var(--hx-color-warning, #f2bf3f);
+}
 .oq-reading {
 	border-top: 1px solid #444;
 	margin-top: 16px;
