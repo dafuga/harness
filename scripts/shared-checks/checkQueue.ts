@@ -14,13 +14,14 @@ import type { CandidateTree, CheckPlan, CheckRequest, CheckResult } from './shar
 
 const planVersion = 2;
 export const sharedCheckHome = join(homedir(), '.local', 'state', 'harness', 'shared-checks');
-const schema = `CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, priority INTEGER NOT NULL, base_priority INTEGER, request TEXT NOT NULL, result TEXT, notified INTEGER NOT NULL DEFAULT 0);
-CREATE INDEX IF NOT EXISTS requests_waiting ON requests(priority) WHERE result IS NULL;
-CREATE TABLE IF NOT EXISTS cache (tree TEXT NOT NULL, check_id TEXT NOT NULL, PRIMARY KEY(tree, check_id));
-CREATE TABLE IF NOT EXISTS queue_progress (key TEXT PRIMARY KEY, at INTEGER NOT NULL);
-CREATE TABLE IF NOT EXISTS plans (tree TEXT NOT NULL, base TEXT NOT NULL, version INTEGER NOT NULL, plan TEXT NOT NULL, PRIMARY KEY(tree, base, version));
-CREATE TRIGGER IF NOT EXISTS requests_keep_cancellation BEFORE UPDATE OF result ON requests
-WHEN json_extract(OLD.result, '$.status') = 'cancelled' BEGIN SELECT RAISE(IGNORE); END`;
+const schemaStatements = [
+	`CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, priority INTEGER NOT NULL, base_priority INTEGER, request TEXT NOT NULL, result TEXT, notified INTEGER NOT NULL DEFAULT 0)`,
+	`CREATE INDEX IF NOT EXISTS requests_waiting ON requests(priority) WHERE result IS NULL`,
+	`CREATE TABLE IF NOT EXISTS cache (tree TEXT NOT NULL, check_id TEXT NOT NULL, PRIMARY KEY(tree, check_id))`,
+	`CREATE TABLE IF NOT EXISTS queue_progress (key TEXT PRIMARY KEY, at INTEGER NOT NULL)`,
+	`CREATE TABLE IF NOT EXISTS plans (tree TEXT NOT NULL, base TEXT NOT NULL, version INTEGER NOT NULL, plan TEXT NOT NULL, PRIMARY KEY(tree, base, version))`,
+	`CREATE TRIGGER IF NOT EXISTS requests_keep_cancellation BEFORE UPDATE OF result ON requests WHEN json_extract(OLD.result, '$.status') = 'cancelled' BEGIN SELECT RAISE(IGNORE); END`
+];
 
 /** The queue is durable. A separate SQLite lock elects one worker without blocking submissions. */
 export class CheckQueue {
@@ -30,7 +31,7 @@ export class CheckQueue {
 		mkdirSync(home, { recursive: true, mode: 0o700 });
 		this.db = new Database(join(home, 'queue.sqlite'));
 		this.db.exec('PRAGMA busy_timeout=5000');
-		this.db.exec(schema);
+		for (const statement of schemaStatements) this.db.exec(statement);
 		ensureQueuePrioritySchema(this.db);
 		ensureHeadGuardSchema(this.db);
 	}
