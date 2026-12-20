@@ -54,7 +54,6 @@ test('builtTasksDuetActions builds real HomeChatInput payloads and dispatches th
 	])
 		expect(choiceSnapshot(next)).not.toBe(snapshot);
 	const task = builtTasksDuetView({ openAsks: [ask], pastDue: [], schedule: [], now: NOW })[0];
-
 	expect(
 		buildAnswerMessage({ task, ask, optionNumber: 1, label: 'Yes', confirmed: true })
 	).toMatchObject({
@@ -81,11 +80,8 @@ test('builtTasksDuetActions builds real HomeChatInput payloads and dispatches th
 	expect(buildDoneMessage(task)).toBeNull();
 	expect(buildDoneMessage(task, ask)).toBeNull();
 	const send = vi.fn(async (msg) => ({ id: msg.id, status: 'sent' as const }));
-	const outcome = await dispatchTrackerChat({
-		send,
-		message: buildAddTaskMessage('Test'),
-		doneLabel: 'Sent'
-	});
+	const message = buildAddTaskMessage('Test');
+	const outcome = await dispatchTrackerChat({ send, message, doneLabel: 'Sent' });
 	expect(outcome).toEqual({ ok: true, notice: 'Sent' });
 	expect(send).toHaveBeenCalledTimes(1);
 	await checkScopedActions(task);
