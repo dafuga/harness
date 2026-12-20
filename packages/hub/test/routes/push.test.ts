@@ -151,12 +151,18 @@ test('the Tracker sender reaches a subscribed browser through the real Hub route
 				return new Response(null, { status: 201 });
 			}
 		});
+		const quiet = { enabled: true, start: '07:30', end: '08:01' };
+		expect((await hub.serve(hub.browser('POST', '', owner, { body: { quiet } }))).status).toBe(200);
+		await sender.tick();
+		expect(shown).toEqual([]);
+		hub.advance(60_000);
+		await sender.tick();
 		await sender.tick();
 		expect(shown).toEqual([{ title: 'harbor needs you', body: 'Ship it?', needs: 'item-1' }]);
 		const after = (await (await hub.serve(hub.browser('GET', '', owner))).json()) as {
 			browsers: { deliveredAt: number | null }[];
 		};
-		expect(after.browsers).toEqual([{ id: expect.any(String), deliveredAt: NOW }]);
+		expect(after.browsers).toEqual([{ id: expect.any(String), deliveredAt: hub.clock() }]);
 		const stored = await hub.db.prepare('SELECT * FROM web_push_subscriptions').all();
 		expect(JSON.stringify(stored.results)).not.toContain('Ship it?');
 	} finally {
