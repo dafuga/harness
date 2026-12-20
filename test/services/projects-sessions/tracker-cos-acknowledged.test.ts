@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { ensureTrackerRunSchema } from '../../../src/repositories/projects-sessions/tracker-dispatch-repository/trackerRunSchema';
+import { detachedCheckAlertKind } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerDetachedChecks';
 import { trackerCosRound } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerCosRound';
 import { recordWatchdogAlert } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
@@ -199,4 +200,29 @@ test('stale watchdog alerts expire by TTL, item changes, schedule, new runs, and
 		change(noon + 5 * minute, { deleted: 1 });
 		await cos.run(noon + 6 * minute);
 		expect(cos.sent).toEqual(['Idle once']);
+	}));
+
+test('a detached-check ready alert retires when the merge-owner run starts', () =>
+	withItem(async ({ store }) => {
+		ensureTrackerRunSchema(store.database);
+		const ready = (pr: number) =>
+			`Detached verification for item design is ready: shared check 123e4567-e89b-42d3-a456-426614174000 and GitHub checks for PR #${pr}. Owner: Chief of Staff. Item resumed to wake the merge owner.`;
+		const cos = channel(store);
+		// A run that started before the alert does not retire it.
+		store.database.exec(
+			`INSERT INTO runs (item_id, auto_token, attempt, rung, cli, model, state, queued_at, started_at)
+			 VALUES ('${itemId}', 'tok0', 1, 'sol', 'codex', 'fixture', 'finished', ${noon - 40 * minute}, ${noon - 39 * minute})`
+		);
+		raise(store, ready(2354), noon - 10 * minute, detachedCheckAlertKind);
+		await cos.run(noon - 9 * minute);
+		expect(cos.sent).toEqual([ready(2354)]);
+		// The merge-owner run starting after the alert acknowledges the handoff.
+		store.database.exec(
+			`INSERT INTO runs (item_id, auto_token, attempt, rung, cli, model, state, queued_at, started_at)
+			 VALUES ('${itemId}', 'tok1', 1, 'sol', 'codex', 'fixture', 'running', ${noon - 3 * minute}, ${noon - 2 * minute})`
+		);
+		await cos.run(noon - minute);
+		expect(cos.alerts()).toEqual([]);
+		await cos.run(noon + minute);
+		expect(cos.sent).toEqual([ready(2354)]);
 	}));

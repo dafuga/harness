@@ -11,6 +11,7 @@ import { urgentWorkstreamAlertKind } from '../../../utils/projects-sessions/trac
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { isChiefReviewAlert, staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
 import { chiefReviewEmergency } from './trackerCosDelivery';
+import { detachedCheckAlertKind } from './trackerDetachedChecks';
 import { trackerCosInboxKinds } from './trackerCosInbox';
 import { conditionReceiptKey, cosReceiptReference } from './trackerHostCos';
 import { urgentQueueAlertKind } from './trackerHostWatchdogAlerts';
@@ -23,7 +24,7 @@ const slotKinds = new Set(['orphan', 'finished', ...slotAlertKinds]);
 const closed = new Set<string | null>(['done', 'ignored']);
 const hour = 60 * 60_000;
 const lisbonClock = trackerDateFormatter(trackerTimeZone);
-const resumeRequest = /\b(?:resume|restart|retry|relaunch)\b/i;
+const resumeRequest = /\b(?:resum(?:e|ed|es|ing)|restart|retry|relaunch)\b/i;
 const clearingNote =
 	/^(?:\[[^\]]+\]\s*)?(?:resolved\b|unflagged\b|test(?: drill)? complete\b|(?:issue|alert|flag|drill) (?:cleared|resolved)\b)/i;
 
@@ -110,6 +111,7 @@ function supersedingActivity(store: TrackerPersistenceService, alert: TrackerWat
 function watchesRunRestart({ kind, reason, session }: TrackerWatchdogAlert): boolean {
 	return (
 		Boolean(session) ||
+		kind === detachedCheckAlertKind ||
 		kind === 'answer-delivery' ||
 		resumeRequest.test(reason) ||
 		kind.includes('launch') ||
