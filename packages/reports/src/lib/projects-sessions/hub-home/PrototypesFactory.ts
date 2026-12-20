@@ -11,10 +11,25 @@ const scope = z.strictObject({
 	version: z.string().regex(/^v\d{3,}$/)
 });
 const write = scope.extend({ requestId: z.uuid(), preview: z.string().regex(/^[a-f0-9]{64}$/) });
+const fraction = z.number().min(0).max(1);
+const target = z.strictObject({
+	imageSha256: z.string().regex(/^[a-f0-9]{64}$/),
+	state: z.string().trim().min(1).max(200),
+	viewport: z.enum(['desktop', 'tablet', 'mobile', 'diagram']),
+	region: z
+		.strictObject({
+			x: fraction,
+			y: fraction,
+			width: fraction.positive(),
+			height: fraction.positive()
+		})
+		.refine((r) => r.x + r.width <= 1 && r.y + r.height <= 1)
+});
 const action = z.discriminatedUnion('action', [
 	write.extend({
 		action: z.literal('comment'),
 		threadId: z.uuid().optional(),
+		target: target.optional(),
 		text: z.string().trim().min(1).max(12000)
 	}),
 	write.extend({
@@ -28,6 +43,7 @@ const action = z.discriminatedUnion('action', [
 
 /** The selected reusable part is the plan's registered unit, never its display name. */
 export class PrototypesFactory {
+	static readonly target = target;
 	static readonly scope = scope;
 	static readonly action = action;
 	static readonly part = z
