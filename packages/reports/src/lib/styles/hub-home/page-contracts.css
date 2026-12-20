@@ -94,6 +94,18 @@
 		flex-wrap: wrap;
 		gap: 10px 14px;
 	}
+	.proj-head [data-action='open-app'] {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		padding: 0 16px;
+		min-height: 36px;
+		border: 0;
+		border-radius: 22px;
+		color: var(--oh-on-gold, #191919);
+		background: var(--oh-gold, #f3c33b);
+		font-weight: 600;
+	}
 	.proj-summary {
 		margin: 0;
 		overflow-wrap: anywhere;
@@ -199,8 +211,24 @@
 	min-width: 0;
 	padding: 16px;
 	border: 1px solid var(--hx-color-border);
-	background: var(--hx-color-surface);
+	background: var(--oh-card, var(--hx-color-surface));
 	border-radius: 16px;
+}
+.pf-box .pd-pill {
+	padding: 4px 8px;
+	background: var(--hx-color-surface-raised);
+	font-size: 12px;
+	font-weight: 600;
+	border-radius: 20px;
+}
+[data-part='PlatformCard'] {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+[data-part='PlatformCard'] > :is(p, .pf-row) {
+	margin: 0;
+	gap: 6px 14px;
 }
 .pf-box p,
 .pf-box .pf-row {

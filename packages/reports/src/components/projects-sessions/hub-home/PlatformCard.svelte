@@ -70,19 +70,27 @@
 	.pf-head {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: 12px;
 	}
 	.pf-icon {
 		display: grid;
 		place-items: center;
 		background: var(--hx-color-surface-raised);
-		width: 38px;
-		height: 38px;
+		flex: 0 0 40px;
+		height: 40px;
 		border-radius: 12px;
 	}
 	.pf-head :is(h2, button) {
 		flex: 1;
 		text-align: left;
+	}
+	.pf-head .pf-link {
+		padding: 0;
+		border: 0;
+		background: transparent;
+		min-width: 0;
+		color: inherit;
+		line-height: 1.25;
 	}
 	.pf-link strong {
 		display: block;

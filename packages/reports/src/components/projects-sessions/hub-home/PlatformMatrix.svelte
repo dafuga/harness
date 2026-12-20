@@ -52,12 +52,13 @@
 <style>
 	.pf-box :global(.pf-matrix table) {
 		width: 100%;
+		min-width: 560px;
 		border-collapse: collapse;
-		font-size: 13px;
+		font-size: 14px;
 		white-space: nowrap;
 	}
 	.pf-box :is(th, td) {
-		padding: 7px;
+		padding: 4px;
 		text-align: center;
 		border-top: 1px solid var(--hx-color-border);
 	}
@@ -65,13 +66,21 @@
 		text-align: left;
 		position: sticky;
 		left: 0;
-		background: var(--hx-color-surface);
+		background: var(--oh-card, var(--hx-color-surface));
 	}
-	.pf-box button {
+	.pf-box td button {
+		display: block;
+		margin: auto;
+		border: 0;
+		color: inherit;
+		background: transparent;
+		cursor: pointer;
 		font-weight: 650;
-		min-width: 38px;
+		min-width: 44px;
 		min-height: 34px;
-		background: var(--hx-color-surface-raised);
 		border-radius: 9px;
+	}
+	.pf-box td button:hover {
+		background: var(--hx-color-surface-raised);
 	}
 </style>

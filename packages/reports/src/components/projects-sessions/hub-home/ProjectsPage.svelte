@@ -95,7 +95,7 @@
 	const visible = $derived(PF.filterParts(scoped, category, query, onlyWork && !!work));
 	const projectName = $derived(tracker?.name ?? selected?.name ?? current?.label ?? 'Harness');
 	const projectOverview = $derived(PO.buildProjectOverview(view, projectName, tracker?.needsYou));
-	const summary = $derived(PO.projectSummaryText({ projectName, tab: activeTab, parts, tracker }));
+	const summary = $derived(PO.projectSummaryText({ projectName, tab: activeTab, parts, tracker, platformCount: info?.list.filter(platforms.enabled).length }));
 	const emptyText = $derived(PO.partsEmptyMessage(category, query, onlyWork && !!work));
 	const placeholder = $derived(
 		PO.partsPlaceholder({ view, selected, readExplorer: !!(readExplorer||nativeCatalog) })
