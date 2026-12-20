@@ -1,0 +1,11 @@
+#[total]
+pub fn always_zero() -> u8
+    ensures { result ≡ 42 }
+{
+    0
+}
+
+#[total]
+fn main() -> () {
+    let _ = always_zero();
+}
