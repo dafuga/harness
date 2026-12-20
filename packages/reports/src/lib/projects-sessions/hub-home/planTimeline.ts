@@ -1,6 +1,21 @@
 import { z } from 'zod';
 import { timelineVersion, timelinePlayer, type TimelineScene } from './TimelinesFactory';
+import type { TrackerArtifact } from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
 import type { HomePlan } from './hubHome.types';
+
+function publishedUrl(address: string) {
+	if (!URL.canParse(address)) return null;
+	const url = new URL(address);
+	if (url.protocol !== 'https:' || url.origin !== globalThis.location?.origin) return null;
+	return address === url.origin + url.pathname + url.search ? url : null;
+}
+
+function attachmentLinks(artifact: TrackerArtifact) {
+	return [
+		...(artifact.links ?? []),
+		...(artifact.pages ?? []).flatMap((page) => page.links ?? [])
+	].filter((link) => link.kind !== 'image');
+}
 
 export function timelineLink(plan: HomePlan) {
 	const artifacts = plan.planning?.artifacts;
@@ -8,13 +23,8 @@ export function timelineLink(plan: HomePlan) {
 	for (const stage of ['build', 'design', 'detail', 'idea'] as const) {
 		const artifact = artifacts[stage];
 		if (!artifact) continue;
-		const links = [
-			...(artifact.links ?? []),
-			...(artifact.pages ?? []).flatMap((page) => page.links ?? [])
-		];
 		let selected = null;
-		for (const link of links) {
-			if (link.kind === 'image' || !URL.canParse(link.url)) continue;
+		for (const link of attachmentLinks(artifact)) {
 			const target = timelineAddress(link.url);
 			if (!target) continue;
 			if (selected && selected.path !== target.path) return null;
@@ -26,19 +36,12 @@ export function timelineLink(plan: HomePlan) {
 }
 
 function timelineAddress(address: string) {
-	const url = new URL(address);
-	if (
-		url.origin !== globalThis.location?.origin ||
-		address !== url.origin + url.pathname + url.search
-	)
-		return null;
+	const url = publishedUrl(address);
+	if (!url) return null;
 	const revision = url.pathname.match(/^\/api\/timelines\/([a-f0-9]{64})$/)?.[1];
 	const projectId = z.uuid().safeParse(url.searchParams.get('projectId')).data;
 	const commit = url.searchParams.get('commit');
 	if (
-		url.protocol !== 'https:' ||
-		url.username ||
-		url.password ||
 		!revision ||
 		!projectId ||
 		!commit ||
