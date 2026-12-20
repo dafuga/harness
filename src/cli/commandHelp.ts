@@ -6,7 +6,7 @@ export const commandHelp = [
 	plainHelp('harbor', 'Use Harbor capabilities from its installed CLI and SDK.'),
 	plainHelp('plan', 'Plan a page, component, feature or factory from its approved designs.'),
 	plainHelp('build', 'Design, review and build a page, component or feature.'),
-	plainHelp('test', 'Check a generated UI bundle or replay a trusted local factory offline.'),
+	plainHelp('test', 'Shared E2E and offline tests.'),
 	plainHelp('benchmark', 'Compare subagents against fixed component contracts.'),
 	plainHelp('resources', 'Shared CPU and memory admission for managed work.'),
 	plainHelp('jobs', 'Record job durations and estimate queued work.'),
@@ -191,11 +191,7 @@ export const commandHelp = [
 		'Run a private browser in a local container.',
 		'container-browser [options] <action> [value]'
 	),
-	plainHelp(
-		'e2e',
-		'Run containerized E2E suites with network shaping and budget gates.',
-		'e2e [options]'
-	),
+	plainHelp('e2e', 'Run containerized E2E suites with network shaping and budget gates.', 'e2e'),
 	plainHelp(
 		'mythos',
 		'Run Claude Code Mythos inside an isolated Canada VPN container.',
