@@ -1,6 +1,9 @@
 import { render } from 'svelte/server';
 import { test, expect } from 'vitest';
-import TaskBoard from '../../../src/components/shared-primitives/TaskBoard.svelte';
+import TaskBoard, {
+	TASK_WINDOW_MAX,
+	computeTaskWindow
+} from '../../../src/components/shared-primitives/TaskBoard.svelte';
 import {
 	filterTaskBoard,
 	personalTaskSession,
@@ -152,4 +155,26 @@ test('TaskBoard keeps a selected task id intact on an initial bounded window', (
 	}).body;
 	expect(countRenderedCards(html)).toBeLessThan(22);
 	expect(html).toMatch(/class="tc sel[^"]*"[^>]*data-task-id="todo-2"/);
+});
+
+test('computeTaskWindow keeps variable heights, bottom reach and huge viewports bounded', () => {
+	const tasks = makeTodoTasks(1202);
+	const heights: Record<string, number> = { 'todo-0': 160, 'todo-1201': 180 };
+	const top = computeTaskWindow(tasks, heights, { top: 0, height: 700 });
+	expect(top.start).toBe(0);
+	expect(top.end - top.start).toBeLessThan(22);
+	expect(top.style).toMatch(/^--tb-top:0px;--tb-bottom:\d+px$/);
+	const mid = computeTaskWindow(tasks, heights, { top: 60000, height: 700 });
+	expect(mid.start).toBeGreaterThan(400);
+	expect(mid.end - mid.start).toBeLessThanOrEqual(TASK_WINDOW_MAX);
+	const huge = computeTaskWindow(tasks, heights, { top: 20000, height: 5000 });
+	expect(huge.end - huge.start).toBe(TASK_WINDOW_MAX);
+	const end = computeTaskWindow(tasks, heights, { top: 999999, height: 700 });
+	expect(end.end).toBe(1202);
+	expect(end.end - end.start).toBeLessThanOrEqual(TASK_WINDOW_MAX);
+	expect(end.style).toMatch(/--tb-bottom:0px$/);
+	const pinned = computeTaskWindow(tasks, heights, { top: 1000, height: 700, bottom: true });
+	expect(pinned.end).toBe(1202);
+	expect(pinned.style).toMatch(/--tb-bottom:0px$/);
+	expect(computeTaskWindow(makeTodoTasks(18), {}, { top: 500, height: 700 }).style).toBeUndefined();
 });
