@@ -45,7 +45,7 @@
 		min-width: 0;
 		padding: 38px 28px;
 		text-align: center;
-		background: #212121;
+		background: #303030;
 		border: 1px solid #5c5b55;
 		border-radius: 20px;
 		box-shadow: 0 8px 28px #00000080;
@@ -72,7 +72,11 @@
 		font-size: 13.5px;
 		line-height: 1.5;
 	}
+	.card :global(.google-button iframe) {
+		color-scheme: normal;
+	}
 	.card :global(.google-button) {
+		color-scheme: normal;
 		display: grid;
 		align-items: center;
 		min-height: 40px;

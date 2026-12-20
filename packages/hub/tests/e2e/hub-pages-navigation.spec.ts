@@ -131,6 +131,7 @@ for (const size of sizes) {
 			const gate = page.getByRole('main', { name: 'Sign in to Harness' });
 			await expect(gate.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
 			await page.evaluate(() => document.fonts.ready);
+			await expect(gate.locator('.google-button')).toHaveCSS('color-scheme', 'normal');
 			const box = await gate.locator('.card').boundingBox();
 			const phone = size.width === 390;
 			const top = phone ? 137 : size.width === 768 ? 183 : 152;

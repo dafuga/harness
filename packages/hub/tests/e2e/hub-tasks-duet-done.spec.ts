@@ -89,7 +89,7 @@ async function checkScopedBoard(page: Page, viewport: string) {
 	await board.locator('[data-scope="work"]').click();
 	await expect(board.getByText(title)).toHaveCount(0);
 	await expect(board.getByText(work).first()).toBeVisible();
-	await expect(board.getByPlaceholder(/Add a task/)).toBeDisabled();
+	await expect(board.getByPlaceholder(/Add a task/)).toHaveCount(0);
 	await checkBoardSizing(page, viewport === 'mobile');
 	await captureScope(page, 'work-' + viewport);
 	if (viewport === 'mobile') {
@@ -101,15 +101,13 @@ async function checkScopedBoard(page: Page, viewport: string) {
 	}
 	await board.locator('[data-scope="personal"]').click();
 	await expect(board.getByText(work)).toHaveCount(0);
-	await expect(board.getByPlaceholder(/Add a task/)).toBeDisabled();
+	await expect(board.getByPlaceholder(/Add a task/)).toHaveCount(0);
 	await expect(board.getByText(title).first()).toBeVisible();
 	await captureScope(page, 'personal-' + viewport);
 	await board.getByRole('button', { name: title }).click();
 	const reply = board.getByPlaceholder('Reply to task');
-	await reply.fill('Private draft');
-	await reply.press('Enter');
-	await expect(page.getByText('Tracker actions are unavailable for this task.')).toBeVisible();
-	await expect(reply).toHaveValue('Private draft');
+	await expect(board.getByRole('heading', { name: title })).toBeVisible();
+	await expect(reply).toHaveCount(0);
 	await board.getByRole('button', { name: 'Back to tasks' }).click();
 	await expect(reply).toHaveCount(0);
 	await board.locator('[data-scope="work"]').click();
@@ -198,8 +196,10 @@ for (const { width, height } of VIEWPORTS) {
 		const garden = projects.getByRole('button', { name: 'garden-app', exact: true });
 		await expect(garden).toBeVisible({ timeout: 30000 });
 		const compose = board.getByPlaceholder(/Add a task/);
-		await expect(compose).toBeDisabled();
+		await expect(compose).toHaveCount(0);
 		await garden.click();
+		await expect(compose).toHaveCount(0);
+		await board.getByRole('button', { name: 'New task', exact: true }).click();
 		await compose.fill('Review the watering calendar');
 		await projects.getByRole('button', { name: 'recipe-site', exact: true }).click();
 		await expect(compose).toHaveValue('');
