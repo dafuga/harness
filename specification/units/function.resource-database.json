@@ -36,7 +36,7 @@
 				"description": "For a user_version other than 0 or 1, the function throws UnsupportedResourceQueueSchemaError with the message Unsupported resource queue schema. It closes the connection when initialization fails."
 			},
 			{
-				"name": "Error",
+				"name": "ResourceQueueWalTimeoutError",
 				"type": "thrown",
 				"description": "Filesystem, module loading, and SQLite errors propagate. WAL promotion retries declined mode changes and SQLite busy errors within a three-second retry window. If SQLite still declines WAL, the function throws Timed out enabling WAL for the resource queue."
 			}
@@ -68,7 +68,7 @@
 						"description": "For a user_version other than 0 or 1, the function throws UnsupportedResourceQueueSchemaError with the message Unsupported resource queue schema. It closes the connection when initialization fails."
 					},
 					{
-						"name": "Error",
+						"name": "ResourceQueueWalTimeoutError",
 						"type": "thrown",
 						"description": "Filesystem, module loading, and SQLite errors propagate. WAL promotion retries declined mode changes and SQLite busy errors within a three-second retry window. If SQLite still declines WAL, the function throws Timed out enabling WAL for the resource queue."
 					}

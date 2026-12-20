@@ -2,7 +2,10 @@
 import { chmodSync, mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
-import { UnsupportedResourceQueueSchemaError } from './resourceDatabase.types';
+import {
+	ResourceQueueWalTimeoutError,
+	UnsupportedResourceQueueSchemaError
+} from './resourceDatabase.types';
 import type { ResourceDatabase, Statement } from './resourceDatabase.types';
 export type { ResourceDatabase, Statement } from './resourceDatabase.types';
 
@@ -59,7 +62,8 @@ function enableWal(db: ResourceDatabase) {
 			if (!isBusy(error) || performance.now() >= deadline) throw error;
 		}
 		const remaining = deadline - performance.now();
-		if (remaining <= 0) throw new Error('Timed out enabling WAL for the resource queue.');
+		if (remaining <= 0)
+			throw new ResourceQueueWalTimeoutError('Timed out enabling WAL for the resource queue.');
 		Atomics.wait(pause, 0, 0, Math.min(25, remaining));
 	}
 }
