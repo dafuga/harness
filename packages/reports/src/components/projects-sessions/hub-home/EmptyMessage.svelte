@@ -1,0 +1,32 @@
+<!-- @harness-tier organism -->
+<!-- @harness-atoms ../../shared-primitives/atoms -->
+<script lang="ts">
+	let {
+		kind = 'empty',
+		text,
+		retry
+	}: { kind?: 'empty' | 'loading' | 'error'; text: string; retry?: () => void } = $props();
+</script>
+
+<hx-div data-harness-component="empty-message" role={kind === 'error' ? 'alert' : 'status'}>
+	{text}
+	{#if retry}<hx-button type="button" onclick={retry}>Try again</hx-button>{/if}
+</hx-div>
+
+<style>
+	div {
+		padding: 16px;
+		color: inherit;
+		text-align: center;
+		overflow-wrap: anywhere;
+	}
+	button {
+		font: inherit;
+		background: transparent;
+		color: inherit;
+		text-decoration: underline;
+		min-height: 44px;
+		border: 0;
+		cursor: pointer;
+	}
+</style>
