@@ -2,7 +2,7 @@
 	"name": "retire-hub-page-switch",
 	"goal": "Tasks and Schedules must always render approved pages, with no query string switch to obsolete builds",
 	"createdAt": "2026-12-20T19:38:07.047Z",
-	"updatedAt": "2026-12-20T19:38:07.047Z",
+	"updatedAt": "2026-12-20T19:39:43.902Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,27 +13,37 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T19:38:59.314Z",
+			"evidence": "Two URL switches still loaded earlier Tasks and Schedules implementations after hydration. The approved design is the only target."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T19:39:00.109Z",
+			"evidence": "Server render tests exercise only the initial branch and missed the onMount switch."
 		},
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T19:39:02.278Z",
+			"evidence": "The isolated source check at 5a1d8d18d27 detected the old Tasks import."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T19:39:39.147Z",
+			"evidence": "Remove both mount-time query branches, unused legacy page imports and the retired reminder row adapter."
 		},
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T19:39:43.902Z",
+			"evidence": "The same regression passed at 58c88fb1d5d. Ten focused suites passed 36 tests and Hub Svelte check found zero errors."
 		},
 		{
 			"id": "siblings",
