@@ -9,7 +9,10 @@ test('a close picks up the unblocked ticket and closes the finished item', async
 	const { database, feed, rows, poll } = wayfinderFixture();
 	try {
 		const first = wayfinderTicket(2, 'task');
-		const next = wayfinderTicket(3, 'research', blocked);
+		const next = wayfinderTicket(3, 'research', {
+			...blocked,
+			title: 'Investigate display scaling'
+		});
 		const claimed = wayfinderTicket(4, 'task', { assignees: [{ login: 'someone' }] });
 		const unknown = wayfinderTicket(5, 'task', { issue_dependencies_summary: undefined });
 		feed.maps = [wayfinderMap([first, next, claimed, unknown], '- **Model:** sonnet')];
@@ -25,7 +28,9 @@ test('a close picks up the unblocked ticket and closes the finished item', async
 		Object.assign(first, { state: 'closed', closed_at: new Date(50_000).toISOString() });
 		next.issue_dependencies_summary = { blocked_by: 0 };
 		await expect(poll()).resolves.toMatchObject({
-			actions: [{ action: 'create', title: 'widgets#3: Ticket 3', auto_launch: true }],
+			actions: [
+				{ action: 'create', title: 'widgets#3: Investigate display scaling', auto_launch: true }
+			],
 			events: 1
 		});
 		expect(rows()).toMatchObject([{ status: 'done', due: null }, { status: 'open' }]);
@@ -43,7 +48,10 @@ test('human tickets go to Chief of Staff without a launch and manual items are l
 			fields: { title: 'widgets#8: by hand', status: 'open' }
 		});
 		const talk = wayfinderTicket(6, 'grilling');
-		const hands = wayfinderTicket(7, 'task', { body: 'HITL: sign up for the service.' });
+		const hands = wayfinderTicket(7, 'task', {
+			title: 'Enroll the service account',
+			body: 'HITL: sign up for the service.'
+		});
 		feed.maps = [wayfinderMap([talk, hands, wayfinderTicket(8, 'task')])];
 		await expect(poll()).resolves.toMatchObject({
 			actions: [
@@ -185,6 +193,22 @@ test('existing different map link is preserved with one note and unknown chartin
 			reason.includes('missing999')
 		);
 		expect(alerts).toHaveLength(1);
+	} finally {
+		database.close();
+	}
+});
+
+test('near-identical Wayfinder titles hold the second ticket for duplicate review', async () => {
+	const { database, feed, rows, poll } = wayfinderFixture();
+	try {
+		feed.maps = [wayfinderMap([wayfinderTicket(6, 'task'), wayfinderTicket(7, 'task')])];
+		await expect(poll()).resolves.toMatchObject({
+			actions: [
+				{ action: 'create', title: 'widgets#6: Ticket 6' },
+				{ action: 'duplicate', title: 'widgets#7: Ticket 7', auto_launch: false }
+			]
+		});
+		expect(rows()).toHaveLength(1);
 	} finally {
 		database.close();
 	}
