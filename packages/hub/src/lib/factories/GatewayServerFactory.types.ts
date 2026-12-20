@@ -59,6 +59,12 @@ export interface RateLimitHostReceipt {
 	correlationId: string;
 }
 
+export type GatewayRateLimitOutcome =
+	| { status: 'verified'; receipt: RateLimitHostReceipt }
+	| { status: 'skipped'; reason: 'non-post' | 'unlisted-route' }
+	| { status: 'rate-limited'; retryAfterSeconds: number }
+	| { status: 'unavailable'; reason: 'missing-store' | 'missing-secret' | 'store-error' };
+
 export interface RoutedRequestIntent {
 	kind: 'routedRequestIntent';
 	route: '/api/[...path]';
@@ -68,6 +74,7 @@ export interface RoutedRequestIntent {
 	actor: string;
 	authorizedScope: string;
 	correlationId: string;
+	rateLimitStatus: 'verified' | 'skipped';
 }
 
 export interface AnswerHostReceipt {

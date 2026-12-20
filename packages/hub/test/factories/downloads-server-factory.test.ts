@@ -171,3 +171,41 @@ test('serveDownloadAsset connects DownloadsServerFactory to storage for GET and 
 	expect(badRes.headers.get('cache-control')).toBe('no-store');
 	expect(get).not.toHaveBeenCalled();
 });
+
+test('serveDownloadAsset rejects empty GET body as 404 and storage errors as opaque 503', async () => {
+	const head = vi.fn(async () => ({ size: 3 }));
+	const url = new URL(`https://hub.example${DOWNLOAD_PATH}`);
+	const emptyBody = vi.fn(async () => ({ size: 3, body: null }));
+	const emptyRes = await serveDownloadAsset(
+		{
+			request: new Request(url, { method: 'GET' }),
+			url,
+			params: { asset: DOWNLOAD_ARCHIVE },
+			platform: {
+				env: { DOWNLOADS: { get: emptyBody, head }, HARNESS_MAC_DOWNLOAD_KEY: KEY }
+			} as unknown as App.Platform
+		},
+		'GET'
+	);
+	expect(emptyRes.status).toBe(404);
+	expect(emptyRes.headers.get('cache-control')).toBe('no-store');
+
+	const failingGet = vi.fn(async () => {
+		throw new Error(`boom ${KEY}`);
+	});
+	const errRes = await serveDownloadAsset(
+		{
+			request: new Request(url, { method: 'GET' }),
+			url,
+			params: { asset: DOWNLOAD_ARCHIVE },
+			platform: {
+				env: { DOWNLOADS: { get: failingGet, head }, HARNESS_MAC_DOWNLOAD_KEY: KEY }
+			} as unknown as App.Platform
+		},
+		'GET'
+	);
+	expect(errRes.status).toBe(503);
+	expect(errRes.headers.get('cache-control')).toBe('no-store');
+	expect(errRes.headers.get('x-content-type-options')).toBe('nosniff');
+	expect(await errRes.text()).not.toContain(KEY);
+});

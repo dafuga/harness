@@ -54,6 +54,7 @@ export interface SyncIntent {
 
 export interface SyncHostReceipt {
 	trusted: boolean;
+	storeVerified: boolean;
 	correlationId: string;
 	accountId: string;
 	syncPath: string;

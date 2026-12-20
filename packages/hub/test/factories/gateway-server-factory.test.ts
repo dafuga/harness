@@ -58,11 +58,7 @@ test('evaluates rate limit, emits retry guidance, and refuses when store is down
 	const settings = { maxRequests: 10, windowSeconds: 60 };
 	expect(
 		evaluateRateLimit({ validated: validated.value, serverSettings: settings, record: null })
-	).toMatchObject({
-		ok: false,
-		state: 'refused',
-		code: 'LIMIT_STORE_DOWN'
-	});
+	).toMatchObject({ ok: false, state: 'refused', code: 'LIMIT_STORE_DOWN' });
 	expect(
 		evaluateRateLimit({
 			validated: validated.value,
@@ -92,7 +88,7 @@ test('evaluates rate limit, emits retry guidance, and refuses when store is down
 	});
 });
 
-test('requires matching trusted host receipts before routing and answering', () => {
+test('distinguishes verified, skipped, rate-limited, and unavailable rate-limit outcomes', () => {
 	const validated = validateGatewayRequest(baseInput);
 	expect(validated.ok).toBe(true);
 	if (!validated.ok) return;
@@ -107,19 +103,38 @@ test('requires matching trusted host receipts before routing and answering', () 
 		code: 'HOST_RECEIPT_MISSING'
 	});
 	expect(
-		confirmRateLimitReceipt(rateIntent, { ...rateIntent, trusted: false, confirmed: true })
+		routeGatewayRequest(validated.value, { status: 'unavailable', reason: 'missing-store' })
+	).toMatchObject({ ok: false, state: 'refused', code: 'LIMIT_STORE_DOWN' });
+	expect(
+		routeGatewayRequest(validated.value, { status: 'rate-limited', retryAfterSeconds: 60 })
+	).toMatchObject({ ok: false, state: 'rateLimited', code: 'RATE_LIMITED' });
+	expect(
+		routeGatewayRequest(validated.value, {
+			status: 'verified',
+			receipt: { ...rateIntent, trusted: false, confirmed: true }
+		})
 	).toMatchObject({ ok: false, code: 'HOST_RECEIPT_MISSING' });
 	expect(
-		confirmRateLimitReceipt(rateIntent, { ...rateIntent, trusted: true, confirmed: true })
-	).toMatchObject({ ok: true, value: { rateLimitConfirmed: true } });
+		routeGatewayRequest(validated.value, { status: 'skipped', reason: 'non-post' })
+	).toMatchObject({ ok: true, state: 'routed', value: { rateLimitStatus: 'skipped' } });
+});
 
-	expect(routeGatewayRequest(validated.value, false)).toMatchObject({
-		ok: false,
-		code: 'HOST_RECEIPT_MISSING'
-	});
-	const routed = routeGatewayRequest(validated.value, true);
+test('requires matching trusted downstream answer receipt after verified rate-limit receipt', () => {
+	const validated = validateGatewayRequest(baseInput);
+	expect(validated.ok).toBe(true);
+	if (!validated.ok) return;
+	const receipt = {
+		table: 'hub_rate_limits' as const,
+		actor: 'actor-1',
+		authorizedScope: 'api:gateway',
+		correlationId: 'corr-gw-1',
+		trusted: true,
+		confirmed: true
+	};
+	const routed = routeGatewayRequest(validated.value, { status: 'verified', receipt });
 	expect(routed.ok).toBe(true);
 	if (!routed.ok) return;
+	expect(routed.value.rateLimitStatus).toBe('verified');
 	expect(confirmAnswerReceipt(routed.value, null)).toMatchObject({
 		ok: false,
 		code: 'HOST_RECEIPT_MISSING'
@@ -155,7 +170,6 @@ test('serveHubApiGateway rejects malformed escapes before rate limit and keeps 4
 		.mockRejectedValueOnce(new Error('down'));
 	const DB = { prepare: () => ({ bind: () => ({ first }) }) };
 	const platform = { env: { DB, HARNESS_SESSION_SECRET: 'fixture' } } as unknown as App.Platform;
-
 	const badEscape = await serveHubApiGateway({
 		request: new Request('https://hub.example/api/projects/%E0%A4%A', { method: 'GET' }),
 		platform
@@ -171,7 +185,6 @@ test('serveHubApiGateway rejects malformed escapes before rate limit and keeps 4
 	const limited = await serveHubApiGateway(challenge);
 	expect(limited.status).toBe(429);
 	expect(limited.headers.get('retry-after')).toBe('60');
-
 	const down = await serveHubApiGateway(challenge);
 	expect(down.status).toBe(503);
 	expect(down.headers.get('cache-control')).toBe('no-store');

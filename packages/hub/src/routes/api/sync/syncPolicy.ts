@@ -60,11 +60,16 @@ function namedRoute(method: string, parts: string[]) {
 	return route;
 }
 
+function isConfirmedHttpStatus(status: number): boolean {
+	return status === 101 || (status >= 200 && status < 300);
+}
+
 async function runConfirmedSync(
 	call: SyncCall,
 	handler: Handler,
 	authorizedScope: string
 ): Promise<Response> {
+	if (!call.deps.db) return syncProblem(503, 'unavailable');
 	const validated = validateSyncRequest({
 		actor: call.account,
 		accountId: call.account,
@@ -82,18 +87,18 @@ async function runConfirmedSync(
 	if (!prepared.ok) return syncProblem(404, 'not-found');
 	const intent = prepared.value;
 	const response = await handler(call);
-	if (response.status !== 101 && (response.status < 200 || response.status >= 300)) {
-		return response;
-	}
+	const isResponse = response instanceof Response;
+	if (isResponse && !isConfirmedHttpStatus(response.status)) return response;
 	const confirmed = confirmSyncReceipt(intent, {
-		trusted: true,
+		trusted: isResponse,
+		storeVerified: Boolean(call.deps.db),
 		correlationId: intent.correlationId,
 		accountId: intent.accountId,
 		syncPath: intent.syncPath,
 		operation: intent.operation,
-		status: response.status
+		status: isResponse ? response.status : 0
 	});
-	return confirmed.ok ? response : syncProblem(503, 'unavailable');
+	return confirmed.ok && isResponse ? response : syncProblem(503, 'unavailable');
 }
 
 async function dispatch(request: Request, deps: SyncDeps): Promise<Response> {

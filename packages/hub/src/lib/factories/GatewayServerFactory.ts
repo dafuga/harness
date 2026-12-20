@@ -3,6 +3,7 @@ import type {
 	GatewayErrorCode,
 	GatewayMethod,
 	GatewayRateLimitInput,
+	GatewayRateLimitOutcome,
 	GatewayRequestInput,
 	GatewayResult,
 	GatewayState,
@@ -55,37 +56,28 @@ export function hasUnsafeGatewayPath(pathname: string): boolean {
 
 function resolveTarget(pathname: string): GatewayTarget {
 	const segment = pathname.slice(API_PREFIX.length).split('/')[0];
-	if (segment === 'auth' || segment === 'remote' || segment === 'projects') return segment;
-	return 'unknown';
+	return segment === 'auth' || segment === 'remote' || segment === 'projects' ? segment : 'unknown';
 }
 
-/**
- * Validates method, path safety, actor, authorizedScope, and correlationId before any settings
- * read, rate-limit check, or downstream factory route.
- */
+/** Validates method, path safety, actor, scope, and correlationId before any store read or route. */
 export function validateGatewayRequest(
 	input: GatewayRequestInput
 ): GatewayResult<ValidatedGatewayRequest> {
 	const actor = input.actor.trim();
-	const scope = input.authorizedScope.trim();
+	const authorizedScope = input.authorizedScope.trim();
 	const correlationId = input.correlationId.trim();
-	if (!actor || !scope || !correlationId) {
+	if (!actor || !authorizedScope || !correlationId) {
 		return refuse('refused', 'UNAUTHORIZED', 'Actor, scope, or correlation id is missing.');
 	}
 	if (!ALLOWED_METHODS.has(input.method) || hasUnsafeGatewayPath(input.pathname)) {
 		return refuse('refused', 'UNAUTHORIZED', 'Request method or path is not allowed.');
 	}
+	const method = input.method as GatewayMethod;
+	const target = resolveTarget(input.pathname);
 	return {
 		ok: true,
 		state: 'checkingRateLimit',
-		value: {
-			method: input.method as GatewayMethod,
-			pathname: input.pathname,
-			actor,
-			authorizedScope: scope,
-			correlationId,
-			target: resolveTarget(input.pathname)
-		}
+		value: { method, pathname: input.pathname, actor, authorizedScope, correlationId, target }
 	};
 }
 
@@ -100,10 +92,7 @@ function hasValidLimitNumbers(max: number, windowSec: number, count: number): bo
 	);
 }
 
-/**
- * Decides allow, wait with retryAfterSeconds, or refuse (LIMIT_STORE_DOWN) using server settings
- * and the current hub_rate_limits record; never falls back to sample data.
- */
+/** Decides allow, wait with retryAfterSeconds, or LIMIT_STORE_DOWN; never uses sample fallback. */
 export function evaluateRateLimit(
 	input: GatewayRateLimitInput
 ): GatewayResult<{ decision: 'allow'; rateLimitIntent: RateLimitIntent }> {
@@ -120,57 +109,55 @@ export function evaluateRateLimit(
 		const retry = record.retryAfterSeconds ?? windowSeconds;
 		return refuse('rateLimited', 'RATE_LIMITED', 'Too many requests; wait and retry.', retry);
 	}
-	return {
-		ok: true,
-		state: 'checkingRateLimit',
-		value: {
-			decision: 'allow',
-			rateLimitIntent: {
-				table: 'hub_rate_limits',
-				actor: validated.actor,
-				authorizedScope: validated.authorizedScope,
-				correlationId: validated.correlationId,
-				pathname: validated.pathname,
-				nextCount: currentCount + 1,
-				maxRequests,
-				windowSeconds
-			}
-		}
+	const { actor, authorizedScope, correlationId, pathname } = validated;
+	const rateLimitIntent: RateLimitIntent = {
+		table: 'hub_rate_limits',
+		actor,
+		authorizedScope,
+		correlationId,
+		pathname,
+		nextCount: currentCount + 1,
+		maxRequests,
+		windowSeconds
 	};
+	return { ok: true, state: 'checkingRateLimit', value: { decision: 'allow', rateLimitIntent } };
 }
 
-function matchesRateReceipt(
-	intent: Pick<RateLimitIntent, 'table' | 'actor' | 'authorizedScope' | 'correlationId'>,
-	receipt: RateLimitHostReceipt
-): boolean {
-	return (
-		receipt.trusted === true &&
-		receipt.confirmed === true &&
-		receipt.table === intent.table &&
-		receipt.actor === intent.actor &&
-		receipt.authorizedScope === intent.authorizedScope &&
-		receipt.correlationId === intent.correlationId
-	);
-}
-
-/** Requires a matching trusted host receipt before treating the rate-limit check as confirmed. */
+/** Requires a matching trusted host receipt before treating a rate-limit check as confirmed. */
 export function confirmRateLimitReceipt(
 	intent: Pick<RateLimitIntent, 'table' | 'actor' | 'authorizedScope' | 'correlationId'>,
 	receipt: RateLimitHostReceipt | null | undefined
 ): GatewayResult<{ rateLimitConfirmed: true }> {
-	if (!receipt || !matchesRateReceipt(intent, receipt)) {
-		return refuse('refused', 'HOST_RECEIPT_MISSING', 'Rate-limit host receipt is missing.');
-	}
+	const ok =
+		receipt?.trusted === true &&
+		receipt.confirmed === true &&
+		receipt.table === intent.table &&
+		receipt.actor === intent.actor &&
+		receipt.authorizedScope === intent.authorizedScope &&
+		receipt.correlationId === intent.correlationId;
+	if (!ok) return refuse('refused', 'HOST_RECEIPT_MISSING', 'Rate-limit host receipt is missing.');
 	return { ok: true, state: 'checkingRateLimit', value: { rateLimitConfirmed: true } };
 }
 
-/** Emits a scoped typed routing intent only after the rate-limit receipt is confirmed. */
+/**
+ * Emits a routed intent from an explicit rate-limit outcome: verifies a real receipt when limited,
+ * records skipped honestly when unconfigured, and refuses rate-limited or unavailable outcomes.
+ */
 export function routeGatewayRequest(
 	validated: ValidatedGatewayRequest,
-	rateLimitConfirmed: boolean
+	outcome: GatewayRateLimitOutcome
 ): GatewayResult<RoutedRequestIntent> {
-	if (rateLimitConfirmed !== true) {
-		return refuse('refused', 'HOST_RECEIPT_MISSING', 'Rate-limit check was not confirmed.');
+	if (outcome.status === 'rate-limited') {
+		return refuse('rateLimited', 'RATE_LIMITED', 'Too many requests.', outcome.retryAfterSeconds);
+	}
+	if (outcome.status === 'unavailable') {
+		return refuse('refused', 'LIMIT_STORE_DOWN', 'Rate-limit store is unavailable.');
+	}
+	const { actor, authorizedScope, correlationId, pathname, method, target } = validated;
+	if (outcome.status === 'verified') {
+		const intent = { table: 'hub_rate_limits' as const, actor, authorizedScope, correlationId };
+		const confirmed = confirmRateLimitReceipt(intent, outcome.receipt);
+		if (!confirmed.ok) return confirmed;
 	}
 	return {
 		ok: true,
@@ -178,12 +165,13 @@ export function routeGatewayRequest(
 		value: {
 			kind: 'routedRequestIntent',
 			route: '/api/[...path]',
-			pathname: validated.pathname,
-			method: validated.method,
-			target: validated.target,
-			actor: validated.actor,
-			authorizedScope: validated.authorizedScope,
-			correlationId: validated.correlationId
+			pathname,
+			method,
+			target,
+			actor,
+			authorizedScope,
+			correlationId,
+			rateLimitStatus: outcome.status
 		}
 	};
 }
@@ -194,17 +182,18 @@ function isValidStatus(status: unknown): status is number {
 	);
 }
 
-/** Requires a matching trusted downstream answer receipt before reporting success; leaks no secrets. */
+/** Requires a matching trusted downstream answer receipt before reporting success. */
 export function confirmAnswerReceipt(
 	intent: RoutedRequestIntent,
 	receipt: AnswerHostReceipt | null | undefined
 ): GatewayResult<{ correlationId: string; target: GatewayTarget; status: number }> {
-	const matches =
+	const ok =
 		receipt?.trusted === true &&
 		receipt.correlationId === intent.correlationId &&
 		receipt.target === intent.target &&
-		receipt.authorizedScope === intent.authorizedScope;
-	if (!receipt || !matches || !isValidStatus(receipt.status)) {
+		receipt.authorizedScope === intent.authorizedScope &&
+		isValidStatus(receipt.status);
+	if (!ok) {
 		return refuse('refused', 'HOST_RECEIPT_MISSING', 'Downstream answer host receipt is missing.');
 	}
 	return {

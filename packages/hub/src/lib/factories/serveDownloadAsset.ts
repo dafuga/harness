@@ -30,14 +30,25 @@ function archiveHeaders(size: number): Headers {
 	});
 }
 
-function confirmObjectReceipt(intent: DownloadIntent, size: number | undefined): number | null {
+function unavailable(): Response {
+	return new Response('Unavailable', {
+		status: 503,
+		headers: {
+			'content-type': 'text/plain; charset=utf-8',
+			'cache-control': 'no-store',
+			'x-content-type-options': 'nosniff'
+		}
+	});
+}
+
+function confirmObjectReceipt(intent: DownloadIntent, size: number): number | null {
 	const verified = verifyDownloadReceipt(intent, {
 		trusted: true,
 		correlationId: intent.correlationId,
 		asset: intent.asset,
 		method: intent.method,
 		key: intent.key,
-		found: size !== undefined,
+		found: true,
 		size
 	});
 	return verified.ok ? verified.value.size : null;
@@ -47,15 +58,21 @@ async function fetchDownload(
 	bucket: NonNullable<App.Platform['env']['DOWNLOADS']>,
 	intent: DownloadIntent
 ): Promise<Response> {
-	if (intent.method === 'HEAD') {
-		const object = await bucket.head(intent.key);
-		const size = confirmObjectReceipt(intent, object?.size);
-		return size === null ? notFound() : new Response(null, { headers: archiveHeaders(size) });
+	try {
+		if (intent.method === 'HEAD') {
+			const object = await bucket.head(intent.key);
+			if (!object) return notFound();
+			const size = confirmObjectReceipt(intent, object.size);
+			return size === null ? notFound() : new Response(null, { headers: archiveHeaders(size) });
+		}
+		const object = await bucket.get(intent.key);
+		if (!object || object.body === null || object.body === undefined) return notFound();
+		const size = confirmObjectReceipt(intent, object.size);
+		if (size === null) return notFound();
+		return new Response(object.body as unknown as BodyInit, { headers: archiveHeaders(size) });
+	} catch {
+		return unavailable();
 	}
-	const object = await bucket.get(intent.key);
-	const size = confirmObjectReceipt(intent, object?.size);
-	if (size === null || !object) return notFound();
-	return new Response(object.body as unknown as BodyInit, { headers: archiveHeaders(size) });
 }
 
 /** DownloadsServerFactory handler: streams ZIP archive bytes on GET or metadata headers only on HEAD. */

@@ -143,6 +143,7 @@ export function confirmSyncReceipt(
 ): SyncResult<{ correlationId: string; status: number }> {
 	const matches =
 		receipt?.trusted === true &&
+		receipt.storeVerified === true &&
 		receipt.correlationId === intent.correlationId &&
 		receipt.accountId === intent.accountId &&
 		receipt.syncPath === intent.syncPath &&

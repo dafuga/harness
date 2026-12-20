@@ -1,7 +1,7 @@
 import { env } from '$env/dynamic/private';
 import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
 import { HubApiController } from '../../routes/api/[...path]/hub-api-controller/HubApiController';
-import { hubRateLimit } from '../../routes/api/[...path]/hubRateLimit';
+import { checkHubRateLimit } from '../../routes/api/[...path]/hubRateLimit';
 import { hubRuntime } from '../../routes/api/[...path]/hubRuntime';
 import {
 	personalStoreFor,
@@ -18,7 +18,6 @@ import { outgoingGateway } from '../../routes/(projects-sessions)/api/outgoing-d
 import { serveOutgoingDrafts } from '../../routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts';
 import {
 	confirmAnswerReceipt,
-	confirmRateLimitReceipt,
 	routeGatewayRequest,
 	validateGatewayRequest
 } from './GatewayServerFactory';
@@ -51,18 +50,32 @@ function gatewayBadRequest(): Response {
 	);
 }
 
-function confirmGatewayLimit(validated: {
-	actor: string;
-	authorizedScope: string;
-	correlationId: string;
-}): boolean {
-	const intent = {
-		table: 'hub_rate_limits' as const,
-		actor: validated.actor,
-		authorizedScope: validated.authorizedScope,
-		correlationId: validated.correlationId
+async function invokeGatewayController(
+	config: ReturnType<typeof hubEnvConfig>,
+	request: Request,
+	intent: Extract<ReturnType<typeof routeGatewayRequest>, { ok: true }>['value']
+): Promise<{
+	response: Response | null;
+	receipt: {
+		trusted: boolean;
+		correlationId: string;
+		target: typeof intent.target;
+		authorizedScope: string;
+		status: number;
 	};
-	return confirmRateLimitReceipt(intent, { trusted: true, confirmed: true, ...intent }).ok;
+}> {
+	const result = await new HubApiController(hubRuntime(config)).handle(request);
+	const isResponse = result instanceof Response;
+	return {
+		response: isResponse ? result : null,
+		receipt: {
+			trusted: isResponse,
+			correlationId: intent.correlationId,
+			target: intent.target,
+			authorizedScope: intent.authorizedScope,
+			status: isResponse ? result.status : 0
+		}
+	};
 }
 
 /** GatewayServerFactory handler for /api/[...path]. */
@@ -79,29 +92,25 @@ export async function serveHubApiGateway({
 	});
 	if (!validated.ok) return gatewayBadRequest();
 	const config = hubEnvConfig(mergeEnv(platform));
-	let limited: Response | null;
-	try {
-		limited = await hubRateLimit({
+	const limitCheck = await checkHubRateLimit(
+		{
 			request,
 			db: config.DB,
 			secret: config.HARNESS_SESSION_SECRET,
 			ip: request.headers.get('CF-Connecting-IP') ?? undefined
-		});
-	} catch {
-		return gatewayUnavailable();
-	}
-	if (limited) return limited;
-	const routed = routeGatewayRequest(validated.value, confirmGatewayLimit(validated.value));
+		},
+		{
+			actor: validated.value.actor,
+			authorizedScope: validated.value.authorizedScope,
+			correlationId: validated.value.correlationId
+		}
+	);
+	if (limitCheck.status === 'rate-limited') return limitCheck.response;
+	const routed = routeGatewayRequest(validated.value, limitCheck);
 	if (!routed.ok) return gatewayUnavailable();
-	const response = await new HubApiController(hubRuntime(config)).handle(request);
-	const answered = confirmAnswerReceipt(routed.value, {
-		trusted: true,
-		correlationId: routed.value.correlationId,
-		target: routed.value.target,
-		authorizedScope: routed.value.authorizedScope,
-		status: response.status
-	});
-	return answered.ok ? response : gatewayUnavailable();
+	const { response, receipt } = await invokeGatewayController(config, request, routed.value);
+	const answered = confirmAnswerReceipt(routed.value, receipt);
+	return answered.ok && response ? response : gatewayUnavailable();
 }
 
 /** PersonalApiFactory handler for /api/hub-personal. */

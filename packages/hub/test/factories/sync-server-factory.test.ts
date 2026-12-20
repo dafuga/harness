@@ -120,6 +120,7 @@ test('requires a matching trusted host receipt before completing sync', () => {
 	const intent = prepared.value;
 	const receipt = {
 		trusted: true,
+		storeVerified: true,
 		correlationId: intent.correlationId,
 		accountId: intent.accountId,
 		syncPath: intent.syncPath,
@@ -131,6 +132,10 @@ test('requires a matching trusted host receipt before completing sync', () => {
 		code: 'HOST_RECEIPT_MISSING'
 	});
 	expect(confirmSyncReceipt(intent, { ...receipt, trusted: false })).toMatchObject({
+		ok: false,
+		code: 'HOST_RECEIPT_MISSING'
+	});
+	expect(confirmSyncReceipt(intent, { ...receipt, storeVerified: false })).toMatchObject({
 		ok: false,
 		code: 'HOST_RECEIPT_MISSING'
 	});
