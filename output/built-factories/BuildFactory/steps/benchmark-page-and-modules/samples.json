@@ -1,0 +1,52 @@
+{
+	"benchmark-page-and-modules:call": {
+		"requeued-children": {
+			"requeued": []
+		},
+		"landed-wave-parts": {
+			"parts": [
+				"Header"
+			]
+		},
+		"build-receipt": {
+			"item": "demo",
+			"branch": "build/demo"
+		},
+		"item": "demo",
+		"kind": "page",
+		"$actions": {
+			"benchmark:run": {
+				"reply": {
+					"ok": true,
+					"passed": true,
+					"benchmark": {
+						"version": 1,
+						"passed": true,
+						"violations": []
+					}
+				}
+			}
+		}
+	},
+	"benchmark-page-and-modules:budget-exceeded": {
+		"requeued-children": {
+			"requeued": []
+		},
+		"landed-wave-parts": {
+			"parts": [
+				"Header"
+			]
+		},
+		"build-receipt": {
+			"item": "demo",
+			"branch": "build/demo"
+		},
+		"item": "demo",
+		"kind": "page",
+		"$actions": {
+			"benchmark:run": {
+				"error": "BENCHMARK_BUDGET_EXCEEDED"
+			}
+		}
+	}
+}

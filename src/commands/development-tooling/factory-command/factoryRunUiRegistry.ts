@@ -88,9 +88,21 @@ function landWave(fn: FactoryStepFn): FactoryStepFn {
 	};
 }
 
+function checkBenchmark(input: FactoryJsonRecord) {
+	if (input['benchmark-result'] === undefined) return;
+	const bench = record.parse(input['benchmark-result']);
+	const inner = bench.benchmark ? record.parse(bench.benchmark) : bench;
+	if (bench.ok === false || bench.passed === false || inner.passed !== true) {
+		throw Object.assign(new Error('BENCHMARK_BUDGET_EXCEEDED: benchmark gate did not pass'), {
+			code: 'BENCHMARK_BUDGET_EXCEEDED'
+		});
+	}
+}
+
 // TestFactory checks actual file paths. The final receipt names the original build target.
 function finishBuild(fn: FactoryStepFn): FactoryStepFn {
 	return async (input, deps) => {
+		checkBenchmark(input);
 		const initial = record.parse(input['initial-receipt']);
 		const landed = record.parse(input['landed-parts']);
 		const tests = record.parse(input['module-test-result']);

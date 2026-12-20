@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { resolveOptionalBuildBudgets } from './buildBenchmark';
 import { loadSharedShell } from '../build-command/designSharedShell';
 import { factoryCommandModel } from './registerFactoryRun';
 import { join, resolve } from 'node:path';
@@ -86,7 +87,8 @@ function buildInputs(
 		parts: options.parts ?? supplied.parts ?? [name],
 		mode: options.mode ?? supplied.mode ?? 'create',
 		target: options.target ?? supplied.target ?? kind,
-		concurrency: supplied.concurrency ?? 1
+		concurrency: supplied.concurrency ?? 1,
+		...resolveOptionalBuildBudgets(options.budget, supplied)
 	};
 }
 

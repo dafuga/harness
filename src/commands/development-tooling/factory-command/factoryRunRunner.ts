@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { bindBenchmarkStep, recordFactoryStepTiming } from './factoryRunUiBenchmark';
 import { buildStepAdapter } from './factoryRunUiBuildPush';
 import { ensureInitialLiveBuildReceipt } from './uiInitialBuildReceipt';
 import { wireStep } from './uiWiringRun';
@@ -143,14 +144,13 @@ async function runFlowStep(
 	const calls = stepFactoryCalls(cfg, ctx, options, runFactory);
 	const stepInput = factoryStepInput(ctx.bag, step, ctx.receipts);
 	const first = cfg.modelLadder?.[0];
-	const adapter = buildStepAdapter(
-		{ cfg, root: options.uiProjectRoot },
+	const adapter = bindBenchmarkStep(
 		ctx,
-		step.id,
-		calls.outsideAdapter
+		buildStepAdapter({ cfg, root: options.uiProjectRoot }, ctx, step.id, calls.outsideAdapter)
 	);
 	const operation = cfg.spec.name + '/' + step.id;
 	const bindModule = !cfg.mock && operation === 'UIBuildFactory/run-module-unit-tests';
+	const startedAt = performance.now();
 	const result = await runFactoryRunStep({
 		loaded: { ...loaded, model: options.fixture?.[step.id] ?? loaded.model },
 		deps: {
@@ -170,6 +170,7 @@ async function runFlowStep(
 		sleep: ctx.sleep
 	});
 	await finishFactoryCalls(calls, step, stepInput, result);
+	recordFactoryStepTiming(ctx, operation, Math.max(0, performance.now() - startedAt));
 	checkGateExit(cfg.spec.name, step, result);
 	ctx.receipts.push(result.receipt);
 	mergeStepOutputs(ctx.bag, result.outputs);

@@ -36,6 +36,12 @@ function checkedParts(bag: Row, parts: Row[]) {
 	return proof;
 }
 
+function checkBenchmarkGate(ctx: FactoryRunContext) {
+	if (ctx.receipts.some((row) => row.stepId === 'benchmark-page-and-modules')) {
+		requireWave(passed(ctx, 'benchmark-page-and-modules'));
+	}
+}
+
 async function commit(root: string, ctx: FactoryRunContext, step: string) {
 	const { bag } = ctx;
 	const build = builds.get(ctx);
@@ -58,6 +64,7 @@ async function commit(root: string, ctx: FactoryRunContext, step: string) {
 	}
 	requireWave(step === 'finish-build' && build.wave);
 	requireWave(passed(ctx, 'land-wave') && passed(ctx, 'run-test-factory'));
+	checkBenchmarkGate(ctx);
 	requireWave(
 		build.code === proof.codeSha256 &&
 			build.child?.codeSha256 === build.code &&

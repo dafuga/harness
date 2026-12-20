@@ -1,0 +1,54 @@
+{
+	"benchmark-page-and-modules:call": {
+		"landed-parts": {
+			"target": "src/Card.svelte",
+			"parts": [
+				"Card"
+			]
+		},
+		"ui-part-code": "{\"files\":[{\"path\":\"src/Card.svelte\",\"content\":\"<div data-part=\\\"Card\\\">ok</div>\"}]}",
+		"initial-receipt": {
+			"item": "demo",
+			"branch": "build/demo",
+			"target": "component",
+			"parts": [
+				"Card"
+			]
+		},
+		"$actions": {
+			"benchmark:run": {
+				"reply": {
+					"ok": true,
+					"passed": true,
+					"benchmark": {
+						"version": 1,
+						"passed": true,
+						"violations": []
+					}
+				}
+			}
+		}
+	},
+	"benchmark-page-and-modules:budget-exceeded": {
+		"landed-parts": {
+			"target": "src/Card.svelte",
+			"parts": [
+				"Card"
+			]
+		},
+		"ui-part-code": "{\"files\":[{\"path\":\"src/Card.svelte\",\"content\":\"<div data-part=\\\"Card\\\">ok</div>\"}]}",
+		"initial-receipt": {
+			"item": "demo",
+			"branch": "build/demo",
+			"target": "component",
+			"parts": [
+				"Card"
+			]
+		},
+		"$actions": {
+			"benchmark:run": {
+				"error": "BENCHMARK_BUDGET_EXCEEDED"
+			}
+		}
+	}
+}
