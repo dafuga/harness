@@ -2,7 +2,7 @@
 	"name": "ty0kb3-task-create",
 	"goal": "Only a shown work project can receive a task via the linked writer. Replays return one receipt and duplicates stay blocked.",
 	"createdAt": "2026-12-20T03:12:32.001Z",
-	"updatedAt": "2026-12-20T03:15:53.615Z",
+	"updatedAt": "2026-12-20T03:18:40.022Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -34,7 +34,9 @@
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T03:18:40.022Z",
+			"evidence": "3c079143e2 validates work scope and shown projects, rechecks privacy, preserves duplicate guards, and shares pending and recent receipts."
 		},
 		{
 			"id": "green",

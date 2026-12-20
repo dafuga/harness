@@ -1,4 +1,5 @@
 // @harness-uid u_zjp5ubofwd
+import { legacyTaskPrompt } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
 import { z } from 'zod';
 import { showsWorkProject } from './createHomeReads';
 import type {
@@ -22,7 +23,8 @@ export async function deliverHomeMessage(
 	const { id } = input;
 	const target = messageTarget(input, home);
 	const text = sanitizeText(input.text).trim();
-	if (!target || !text || text.length > 2000) return { id, status: 'refused' };
+	if (legacyTaskPrompt(input) || !target || !text || text.length > 2000)
+		return { id, status: 'refused' };
 	try {
 		const response = await fetcher(messagesUrl, {
 			method: 'POST',
