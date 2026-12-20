@@ -24,7 +24,6 @@ test('TaskBoard renders its supplied data and controls', () => {
 	])
 		expect(html).toContain(expected);
 });
-
 test('The shared feed excludes signed-in tasks even when Personal rows survive a scope change', async () => {
 	const row = {
 		id: '60750c76-9cd7-40db-bb94-752ebbe9c588',
@@ -56,7 +55,6 @@ test('The shared feed excludes signed-in tasks even when Personal rows survive a
 		expect(snapshots.get(scope)).not.toContain(row.id);
 	}
 });
-
 test('TaskBoard column chips show matching status dots, tabular counts and fall back to the first column', () => {
 	const custom = [
 		{ id: 'todo' as const, label: 'To do' as const, tone: '' as const, tasks: [] },
@@ -70,7 +68,6 @@ test('TaskBoard column chips show matching status dots, tabular counts and fall 
 	expect(html).toMatch(/class="dot ok[^"]*"[^>]*aria-hidden="true"/);
 	expect(html).toContain('class="col-count');
 });
-
 test('TaskBoard renders Resume only on paused tasks when onResume is supplied', () => {
 	const paused = {
 		id: 'paused-task',
@@ -94,7 +91,6 @@ test('TaskBoard renders Resume only on paused tasks when onResume is supplied', 
 		render(TaskBoard, { props: { columns, onOpen: () => {}, onResume: () => {} } }).body
 	).toContain('>Resume<');
 });
-
 function makeTodoTasks(count: number) {
 	return Array.from({ length: count }, (_, index) => ({
 		id: `todo-${index}`,
@@ -110,11 +106,9 @@ function makeTodoTasks(count: number) {
 		section: 'important' as const
 	}));
 }
-
 function countRenderedCards(html: string) {
 	return (html.match(/data-part="TaskCard"/g) ?? []).length;
 }
-
 test('TaskBoard bounds a 1,202-card column while preserving its full count and list layout', () => {
 	const columns = filterTaskBoard(makeTodoTasks(1202), null, '').columns;
 	for (const layout of ['board', 'list'] as const) {
@@ -128,7 +122,6 @@ test('TaskBoard bounds a 1,202-card column while preserving its full count and l
 		expect(html).toContain('Check sample bed 0');
 	}
 });
-
 test('TaskBoard renders every card directly when a column has 18 tasks', () => {
 	const columns = filterTaskBoard(makeTodoTasks(18), null, '').columns;
 	const html = render(TaskBoard, { props: { columns, layout: 'board', onOpen: () => {} } }).body;
@@ -177,4 +170,50 @@ test('computeTaskWindow keeps variable heights, bottom reach and huge viewports 
 	expect(pinned.end).toBe(1202);
 	expect(pinned.style).toMatch(/--tb-bottom:0px$/);
 	expect(computeTaskWindow(makeTodoTasks(18), {}, { top: 500, height: 700 }).style).toBeUndefined();
+});
+test('Personal task IDs are case insensitive and titles reject next-line separators', async () => {
+	const row = {
+		id: '60750c76-9cd7-40db-bb94-752ebbe9c588',
+		title: 'Example',
+		done: false,
+		createdAt: '2026-12-20T08:00:00.000Z'
+	};
+	let calls = 0;
+	const session = personalTaskSession(
+		'personal',
+		async () => {
+			calls++;
+			return { version: 1, status: 'ready', tasks: [row, { ...row, id: row.id.toUpperCase() }] };
+		},
+		() => {}
+	)!;
+	expect(await session.load()).toBe(false);
+	expect(await session.create('first\u0085second')).toBe(false);
+	expect(calls).toBe(1);
+});
+test('A confirmed ID collision allows a fresh retry without duplicating an ambiguous request', async () => {
+	const ids: string[] = [];
+	const session = personalTaskSession(
+		'personal',
+		async ({ id }) => {
+			ids.push(String(id));
+			const title = ids.length === 1 ? 'Unrelated' : 'Chosen';
+			return {
+				version: 1,
+				status: 'ready',
+				tasks: [
+					{
+						title,
+						id: String(id).toUpperCase(),
+						done: false,
+						createdAt: '2026-12-20T08:00:00.000Z'
+					}
+				]
+			};
+		},
+		() => {}
+	)!;
+	expect(await session.create('Chosen')).toBe(false);
+	expect(await session.create('Chosen')).toBe(true);
+	expect(ids[0]).not.toBe(ids[1]);
 });

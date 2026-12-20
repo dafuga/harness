@@ -1,0 +1,67 @@
+{
+	"name": "hub-personal-identity",
+	"goal": "Match Personal task title and UUID rules with the encrypted Mac store and distinguish conflicting receipts from offline retries",
+	"createdAt": "2026-12-20T19:46:02.939Z",
+	"updatedAt": "2026-12-20T19:48:11.303Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:47:00.852Z",
+			"evidence": "The Mac rejects NEL and compares UUIDs without case. A conflicting returned ID must not trap the user in an endless replay."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:47:03.154Z",
+			"evidence": "Existing tests cover retries after network failure but omit positive evidence of an ID conflict and duplicate mixed case snapshots."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:47:06.303Z",
+			"evidence": "The isolated suite on 6d5c46e7acf incorrectly accepted duplicate rows and reused a conflicting create ID."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:48:04.980Z",
+			"evidence": "Normalize incoming UUIDs and reject next-line separators at the same boundary as the encrypted Mac store. Keep uncertain request IDs unless the store already has that ID."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:48:11.303Z",
+			"evidence": "Unchanged regression passed at 4cc72b8fb28. 48 tests and Hub Svelte check passed."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
