@@ -1,3 +1,3 @@
-import { handleComputers } from '../../../lib/factories/ComputersServerFactory';
+import { createFactoryRouteHandler } from '../../../lib/factories/hubApiFactoryDispatch';
 
-export const GET = handleComputers;
+export const GET = createFactoryRouteHandler('ComputersServerFactory');
