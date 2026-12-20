@@ -8,9 +8,13 @@ const confirmation = z.strictObject({
 	confirmed: z.literal(true),
 	revision: z.string().regex(/^[a-f0-9]{64}$/)
 });
-const reply = confirmation.extend({ answer: z.string().trim().min(1).max(8000) });
+const reply = confirmation.extend({
+	close: z.literal(true),
+	answer: z.string().trim().min(1).max(8000)
+});
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
+export const denied = () => json({ error: 'denied' }, 403);
 export const missing = () => json({ error: 'not-found' }, 404);
 export const unavailable = () => json({ error: 'unavailable' }, 503);
 type Scope = {
@@ -59,7 +63,7 @@ async function write(
 	target: { id?: number; key: string }
 ) {
 	const { id } = target;
-	if (!b.write) return json({ error: 'denied' }, 403);
+	if (!b.write) return denied();
 	const data = await input(request, id !== undefined);
 	if (!data) return json({ error: 'invalid-input' }, 400);
 	const map = await readMap(b, scope.updatedAt);

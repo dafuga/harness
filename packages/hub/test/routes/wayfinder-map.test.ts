@@ -92,8 +92,9 @@ function setup() {
 		write: true,
 		token: 'synthetic'
 	};
-	const bucket = storage();
+
 	const { map, child, host, fetcher } = githubFixture();
+	const bucket = storage();
 	function event(path = '', data?: unknown) {
 		const request = new Request(
 			root + path,
@@ -101,12 +102,13 @@ function setup() {
 				? {}
 				: {
 						method: 'POST',
-						headers: { 'content-type': 'application/json' },
+						headers: { origin: 'https://hub.example', 'content-type': 'application/json' },
 						body: JSON.stringify(data)
 					}
 		);
 		const env = {
 			CACHE: bucket,
+			HARNESS_PUBLIC_ORIGIN: 'https://hub.example',
 			HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID: 'owner',
 			HARNESS_WAYFINDER_MAPS: JSON.stringify([binding])
 		};
@@ -161,17 +163,15 @@ test('requires explicit write scope, confirmation, revision and an open child', 
 	for (const extra of [{ confirmed: false }, { actor: 'owner' }, { repo: 'x/y' }]) {
 		expect((await approve(event('/approve', { ...data, ...extra }))).status).toBe(400);
 	}
-	expect((await answer(event('/tickets/3/answer', { ...data, answer: 'yes' }))).status).toBe(409);
+	expect(
+		(await answer(event('/tickets/3/answer', { ...data, close: true, answer: 'yes' }))).status
+	).toBe(409);
+	expect((await answer(event('/tickets/2/answer', { ...data, answer: 'yes' }))).status).toBe(400);
 	child.title = 'Changed';
 	expect((await approve(event('/approve', data))).status).toBe(409);
 	child.state = 'closed';
-	expect(
-		(
-			await answer(
-				event('/tickets/2/answer', { ...data, revision: (await read()).revision, answer: 'yes' })
-			)
-		).status
-	).toBe(409);
+	const closed = { ...data, revision: (await read()).revision, close: true, answer: 'yes' };
+	expect((await answer(event('/tickets/2/answer', closed))).status).toBe(409);
 	expect(fetcher.mock.calls.every(([, init]) => init.method === 'GET')).toBe(true);
 });
 test('one concurrent approval wins with a verified GitHub receipt', async () => {
@@ -193,6 +193,7 @@ test('answers and verifies both the comment and completed state', async () => {
 		event('/tickets/2/answer', {
 			revision: (await read()).revision,
 			confirmed: true,
+			close: true,
 			answer: 'Yes'
 		})
 	);
@@ -207,7 +208,7 @@ test.each(['wrongReceipt', 'failClose'] as const)(
 	async (fault) => {
 		const { read, event, host } = setup();
 		host[fault] = true;
-		const data = { revision: (await read()).revision, confirmed: true, answer: 'Yes' };
+		const data = { revision: (await read()).revision, confirmed: true, close: true, answer: 'Yes' };
 		const send = () => answer(event('/tickets/2/answer', data));
 		expect((await send()).status).toBe(503);
 		expect(host.closed).toBe(false);

@@ -2,7 +2,7 @@ import { env } from '$env/dynamic/private';
 import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
 import { readPublishedHome } from '../../routes/api/hub-home/homeStore';
 import { overviewSessions } from '../../routes/api/tracker-overview/trackerOverviewPolicy';
-import { missing, serveMap, unavailable } from '../../routes/api/maps/mapPolicy';
+import { denied, missing, serveMap, unavailable } from '../../routes/api/maps/mapPolicy';
 import type { HubApiFactoryHandler } from './hubApiFactoryDispatch.types';
 
 const routes = {
@@ -27,6 +27,7 @@ export function createFactoryRouteHandler(
 				request.method !== (operation === 'read' ? 'GET' : 'POST')
 			)
 				return missing();
+			if (!trustedOrigin(request, platform)) return denied();
 			const privateEnv: Record<string, unknown> = { ...env, ...platform?.env };
 			return await resolveMap(
 				request,
@@ -79,4 +80,16 @@ async function ownerSession(config: ReturnType<typeof hubEnvConfig>, request: Re
 		session.actor.id === config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID
 		? session
 		: null;
+}
+
+function trustedOrigin(request: Request, platform?: App.Platform) {
+	if (request.method === 'GET') return true;
+	const configured = platform?.env.HARNESS_PUBLIC_ORIGIN ?? env.HARNESS_PUBLIC_ORIGIN;
+	if (!configured) return false;
+	const origin = new URL(configured).origin;
+	return (
+		origin !== 'null' &&
+		new URL(request.url).origin === origin &&
+		request.headers.get('origin') === origin
+	);
 }
