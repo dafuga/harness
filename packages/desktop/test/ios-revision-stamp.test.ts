@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -88,4 +88,22 @@ test.runIf(process.platform === 'darwin')('a Release build refuses a modified tr
 	expect(result.status).not.toBe(0);
 	expect(result.stderr).toContain('clean tracked worktree');
 	expect(revisionOf()).toBeNull();
+});
+
+test('every Xcode object has one identity and build phases reference build files', () => {
+	const raw = readFileSync(project, 'utf8');
+	// plutil silently drops collisions. Check the raw keys before decoding.
+	const keys = [...raw.matchAll(/^\t\t([\dA-F]{24}) (?:\/\*.*?\*\/ )?= \{/gim)].map(
+		(match) => match[1]
+	);
+	expect(keys.length).toBeGreaterThan(0);
+	expect(keys.filter((key, i) => keys.indexOf(key) !== i)).toEqual([]);
+	const { objects } = JSON.parse(
+		execFileSync('/usr/bin/plutil', ['-convert', 'json', '-o', '-', project], { encoding: 'utf8' })
+	) as { objects: Record<string, { isa: string; files?: string[] }> };
+	expect(keys.length).toBe(Object.keys(objects).length);
+	for (const phase of Object.values(objects)) {
+		if (!phase.isa.endsWith('BuildPhase')) continue;
+		for (const id of phase.files ?? []) expect(objects[id]?.isa, id).toBe('PBXBuildFile');
+	}
 });
