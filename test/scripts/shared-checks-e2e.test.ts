@@ -36,3 +36,73 @@ test('planContainerE2eCheck plans container suites, rejects macOS suites, and ke
 	expect(checkKey(check!)).not.toBe(checkKey(altSeed!));
 	expect(checkKey(check!)).not.toBe(checkKey(altImage));
 });
+
+test.each(['module', 'page', 'factory', 'component'])(
+	'TestFactory %s uses the same configured engine',
+	async (kind) => {
+		const { execFileSync } = await import('node:child_process');
+		const command = ['src/index.ts', 'test', 'e2e', kind, '--suite', 'reports-web', '--dry-run'];
+		const plan = JSON.parse(execFileSync('bun', command, { encoding: 'utf8' }));
+		expect(plan).toMatchObject({
+			kind,
+			hosts: ['dcnuc3', 'harbor-mbp-2'],
+			runtime: 'container',
+			executed: false
+		});
+		expect(isContainerizedLinuxCheck(plan.check)).toBe(true);
+		expect(plan.check.e2eContainer).toMatchObject({ cpus: 2, memoryMiB: 4096 });
+		expect(
+			isContainerizedLinuxCheck({ ...plan.check, command: [...plan.check.command, '--other'] })
+		).toBe(false);
+		expect(
+			isContainerizedLinuxCheck({
+				...plan.check,
+				command: ['bun', 'wrong.ts', ...plan.check.command.slice(2)]
+			})
+		).toBe(false);
+	}
+);
+test('Mac suites never use the Linux runner and ambiguous configuration cannot widen a focused command', async () => {
+	const { configuredSuiteCheck, runTestFactoryE2e } =
+		await import('../../scripts/shared-checks/e2eContainerPlan');
+	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.e2e.json'));
+	const match = () => configuredSuiteCheck(config, 'packages/hub', 'bun run test:e2e');
+	expect(match()?.e2eContainer?.suite).toBe('hub-web');
+	expect(configuredSuiteCheck(config, 'packages/hub', 'bun run test:e2e --filter one')).toBeNull();
+	config.suites.copy = config.suites['hub-web'];
+	expect(match()).toBeNull();
+	await expect(runTestFactoryE2e('page', { suite: 'desktop-electron' })).rejects.toThrow(
+		'macos-vm'
+	);
+	await expect(runTestFactoryE2e('factory', { suite: 'reports-web', cases: 'a' })).rejects.toThrow(
+		'exactly one'
+	);
+	await expect(
+		runTestFactoryE2e('page', { suite: 'hub-web', dryRun: true, seed: '0' })
+	).rejects.toThrow('Invalid');
+});
+test('containerized browser checks can use the NUC when MB2 is unavailable', async () => {
+	const { testFactoryPlacement } = await import('../../scripts/shared-checks/checkTestFactory');
+	const check = (await planContainerE2eCheck(REPO_ROOT, 'hub-web'))!;
+	const placement = {
+		kind: 'build' as const,
+		needs_ram_gb: 4,
+		needs_cores: 2,
+		recommended: 'dcnuc3',
+		ranked: [
+			{
+				node: 'dcnuc3',
+				role: 'other' as const,
+				status: 'ok' as const,
+				fits: true,
+				score: 1,
+				reasons: []
+			}
+		]
+	};
+	const place = () =>
+		testFactoryPlacement({ mode: 'focused', checks: [check] }, 'harbor-mbp-2', placement);
+	expect(place()?.partKey).toBe('e2e:container:hub-web');
+	placement.ranked[0].fits = false;
+	expect(place()).toBeUndefined();
+});

@@ -166,7 +166,11 @@ async function runPlan(
 ): Promise<CheckFailure | undefined> {
 	// GitHub Actions provisions the locked browser on its isolated runner before starting checks.
 	const provisionChromium =
-		snapshot.env.GITHUB_ACTIONS !== 'true' && hasPendingBrowserWork(plan, satisfied);
+		snapshot.env.GITHUB_ACTIONS !== 'true' &&
+		hasPendingBrowserWork(
+			{ ...plan, checks: plan.checks.filter((check) => !check.e2eContainer) },
+			satisfied
+		);
 	const checkSnapshot = provisionChromium
 		? {
 				...snapshot,

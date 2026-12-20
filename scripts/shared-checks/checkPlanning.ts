@@ -18,6 +18,8 @@ import {
 	deferredLiteCheck,
 	verifyPlan
 } from '../../src/workflows/verification-evidence/run-verify/verification-service/verifyPlan';
+import { parseE2eConfig } from '../../packages/e2e-gate/src';
+import { configuredSuiteCheck } from './e2eContainerPlan';
 import { planCheck } from '../run-checks';
 import { scopeCheckImpact } from './checkImpactScope';
 import { packageChecksFor, withoutCheckedPackages } from './checkPackages';
@@ -198,6 +200,9 @@ async function selectedPlan(
 		.filter(({ status }) => status !== 'removed')
 		.map(({ path }) => path);
 	const headPaths = new Set(head.entries.map(({ path }) => path));
+	const suites = headPaths.has('harness.e2e.json')
+		? parseE2eConfig(JSON.parse(await head.tree!.read('harness.e2e.json')))
+		: undefined;
 	return {
 		mode: 'focused',
 		importsChecked: true,
@@ -214,13 +219,16 @@ async function selectedPlan(
 			...packageChecksFor(impact.changed.map(({ path }) => path)),
 			...changedStaticFiles(changedPaths, head.config),
 			...candidateTestFactoryChecks(candidate, headPaths),
-			...planned.map((check) => ({
-				id: check.id,
-				cwd: check.cwd,
-				command: ['/bin/sh', '-c', check.command],
-				timeoutMs: check.timeoutMs,
-				browser: deferredLiteCheck(check)
-			}))
+			...planned.map(
+				(check) =>
+					(suites && configuredSuiteCheck(suites, check.cwd ?? '.', check.command)) || {
+						id: check.id,
+						cwd: check.cwd,
+						command: ['/bin/sh', '-c', check.command],
+						timeoutMs: check.timeoutMs,
+						browser: deferredLiteCheck(check)
+					}
+			)
 		]
 	};
 }

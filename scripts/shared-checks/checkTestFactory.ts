@@ -2,6 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { isContainerizedLinuxCheck } from './e2eContainerPlan';
 import { codePartAffinityKey } from './checkPrimaryHostCapacity';
 import { HostLeaseTracker, selectCheckHost } from './checkPrimaryHostLeases';
 import type { TrackerPlacement } from '../../src/utils/projects-sessions/trackerMachine.types';
@@ -22,7 +23,11 @@ export function testFactoryPlacement(plan: CheckPlan, local: string, placement?:
 		placement,
 		activeLeases: offers.activeCounts(),
 		browserRequired: plan.checks.some((check) => check.browser),
-		allowedBrowserHosts: ['harbor-mbp-2']
+		allowedBrowserHosts: plan.checks.every(
+			(check) => !check.browser || isContainerizedLinuxCheck(check)
+		)
+			? ['harbor-mbp-2', 'dcnuc3']
+			: ['harbor-mbp-2']
 	});
 	if (choice.host !== 'dcnuc3') return undefined;
 	return { partKey, hosts, placement, leases: offers };
