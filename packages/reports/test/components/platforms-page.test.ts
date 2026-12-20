@@ -184,3 +184,27 @@ test('a platform spot is sent only with an explicit intent and a matching tracke
 	await expect(send({ ...receipt, projectId: 'other' })).rejects.toThrow('Tracker receipt');
 	await expect(send(receipt)).resolves.toMatchObject({ state: 'shared', commentId: requestId });
 });
+
+import CommentList from '../../src/components/projects-sessions/hub-home/CommentList.svelte';
+test('part comments reuse grouped threads with an external spot composer and no duplicate input', () => {
+	const messages = ['Review iOS', 'On it'].map((text, i) => ({
+		text,
+		id: String(i),
+		threadId: 'ios-review'
+	}));
+	const html = render(CommentList, {
+		props: {
+			review: { messages },
+			draft: '',
+			sending: false,
+			send: async () => {},
+			onThread: () => {}
+		}
+	}).body;
+	expect(html).toContain('1 reply');
+	expect(html).toContain('Review iOS');
+	expect(html).toContain('On it');
+	expect(html).not.toContain('This design is read-only');
+	expect(html).not.toContain('<textarea');
+	expect(html).toContain('Reply');
+});
