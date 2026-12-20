@@ -41,9 +41,6 @@ export function homePageData(
 	const due = entries.filter((e) => Date.parse(e.at) <= view.now).length;
 	const agents = mergedAgentSummaries(view, personal).filter((a) => accepts(a.area));
 	const cards = visibleAgentCards(agents, view.agents);
-	const runningAgents = cards.filter(
-		({ agent, source }) => source?.state !== 'offline' && agent.status.tone === 'working'
-	).length;
 	const projects = workProjects(live);
 	const running = projects.flatMap((project) =>
 		project.rows
@@ -72,7 +69,7 @@ export function homePageData(
 		needs: asks.length + replies.length,
 		taskCount: visibleCount(unavailable || missingWork, tasks + personalTasks.length),
 		agentCount: visibleCount(missingAgents, cards.length),
-		runningAgentCount: visibleCount(missingAgents, runningAgents),
+		runningAgentCount: visibleCount(missingAgents, countRunningAgents(cards)),
 		reminderCount: visibleCount(unavailable || !view.reminders, entries.length),
 		runningCount: visibleCount(
 			missingWork,
@@ -105,4 +102,10 @@ export function visibleAgentCards(agents: readonly DirectoryAgent[], live: Agent
 	for (const { id } of live ?? []) rows.delete(id);
 	const folded = [...rows.values()].map((row) => ({ ...row, actionable: false }));
 	return [...direct, ...folded];
+}
+
+function countRunningAgents(cards: ReturnType<typeof visibleAgentCards>) {
+	return cards.filter(
+		({ agent, source }) => source?.state !== 'offline' && agent.status.tone === 'working'
+	).length;
 }
