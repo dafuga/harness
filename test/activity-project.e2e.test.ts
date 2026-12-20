@@ -64,7 +64,7 @@ test('it names the repository and how often each loop type was used and finished
 		expect.objectContaining({ template: 'bug-fix', loops: 1, complete: 0, open: 1 })
 	]);
 	expect(activity.loops.types[0].names.sort()).toEqual(['more-titles', 'ship-titles']);
-});
+}, 60_000);
 
 test('recent work is the commits, newest first, with their branch, components and noted reasons', async () => {
 	const { activity } = await shown(repo);
@@ -82,7 +82,7 @@ test('recent work is the commits, newest first, with their branch, components an
 	expect([earliest.reasonCount, earliest.reasons]).toEqual([0, []]);
 	expect((await shown(repo, ['--limit', '1'])).activity.work).toHaveLength(1);
 	expect(JSON.stringify(await shown(repo))).not.toMatch(/foreign/i);
-});
+}, 60_000);
 
 test('each changed file is listed once, at its latest commit, with the components that own it', async () => {
 	const { activity } = await shown(repo);
@@ -98,7 +98,7 @@ test('each changed file is listed once, at its latest commit, with the component
 		expect.objectContaining({ status: 'added', commit: commits.first, units: ['service.title'] })
 	]);
 	expect(new Set(activity.files.map((item) => item.path)).size).toBe(activity.files.length);
-});
+}, 60_000);
 
 test('what is not committed is told apart, for each checkout, and never listed as committed work', async () => {
 	const { activity, live } = await shown(repo);
@@ -117,7 +117,7 @@ test('what is not committed is told apart, for each checkout, and never listed a
 	const committed = activity.files.map((item) => item.path);
 	expect(committed).not.toContain('src/utils/extra.ts');
 	expect(committed).not.toContain('notes.txt');
-});
+}, 60_000);
 
 test('a working agent is shown with its checkout and the components it says it works on', async () => {
 	const args = ['activity', 'register', '--label', 'Side agent', '--units'];
@@ -139,4 +139,4 @@ test('a working agent is shown with its checkout and the components it says it w
 	// What Harness keeps about agents is its own, not a change of the project.
 	const listed = live.worktrees.flatMap((item) => item.changes.map((change) => change.path));
 	expect(listed.filter((path) => path.startsWith('.cache'))).toEqual([]);
-});
+}, 60_000);

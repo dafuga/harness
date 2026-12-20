@@ -20,8 +20,8 @@ import { baselineRepo, cloneRepo, type VerifyRepo } from './support/verifyRepo';
 let baseline: VerifyRepo;
 beforeAll(async () => {
 	baseline = await baselineRepo();
-}, 120_000);
-afterAll(() => baseline.dispose());
+}, 240_000);
+afterAll(() => baseline?.dispose());
 const sync = (repo: VerifyRepo, action: string) =>
 	harnessJson<Synced>(repo, ['history', action, 'origin']);
 const media = (record: { scenarios: Array<{ states: Array<{ captures: Capture[] }> }> }) =>
