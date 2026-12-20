@@ -101,7 +101,7 @@ test('dispatches DownloadsFactory, HubApiGatewayFactory, and ExplorerFactory thr
 	});
 	expect(unauthGateway.status).toBe(401);
 
-	const exploreRes = exploreGet();
+	const exploreRes = await exploreGet({ request: new Request('http://localhost/api/explore') });
 	expect(exploreRes.status).toBe(200);
 	const payload = (await exploreRes.json()) as ReturnType<typeof readLiveProjectParts>;
 	expect(payload.source).toBe('live');
