@@ -6,19 +6,28 @@
 		help,
 		value,
 		options = [],
+		control = 'segmented',
+		selectId,
+		status,
+		disabled = false,
 		changed
 	}: {
 		name: string;
 		help: string;
 		value: boolean | string | null;
 		options?: { value: string; label: string }[];
-		changed: (value: string | boolean) => void;
+		control?: 'segmented' | 'select';
+		selectId?: string;
+		status?: string;
+		disabled?: boolean;
+		changed?: (value: string | boolean) => void;
 	} = $props();
 </script>
 
-<hx-div class="setting">
-	<hx-div><hx-strong>{name}</hx-strong><hx-p>{help}</hx-p></hx-div>
-	{#if value === null}<hx-span>Unavailable</hx-span>
+<hx-div class="setting" data-harness-component="setting-row">
+	<hx-div class="copy"><hx-strong>{name}</hx-strong><hx-p>{help}</hx-p></hx-div>
+	{#if value === null}
+		<hx-span class="status">{status ?? 'Unavailable'}</hx-span>
 	{:else if typeof value === 'boolean'}
 		<hx-button
 			type="button"
@@ -26,18 +35,36 @@
 			role="switch"
 			aria-label={name}
 			aria-checked={value}
-			onclick={() => changed(!value)}><hx-span></hx-span></hx-button
+			disabled={disabled || !changed}
+			onclick={() => changed?.(!value)}
+			><hx-span class="track" aria-hidden="true"></hx-span></hx-button
 		>
-	{:else}
-		<hx-div role="group" aria-label={name}>
+	{:else if control === 'select' && options.length > 0}
+		<hx-select
+			class="inp"
+			id={selectId}
+			aria-label={name}
+			{value}
+			disabled={disabled || !changed}
+			onchange={(event: Event) => changed?.((event.currentTarget as HTMLSelectElement).value)}
+		>
+			{#each options as option (option.value)}
+				<hx-option value={option.value}>{option.label}</hx-option>
+			{/each}
+		</hx-select>
+	{:else if options.length > 0}
+		<hx-div class="choices" role="group" aria-label={name}>
 			{#each options as option (option.value)}
 				<hx-button
 					type="button"
 					aria-pressed={option.value === value}
-					onclick={() => changed(option.value)}>{option.label}</hx-button
+					disabled={disabled || !changed}
+					onclick={() => changed?.(option.value)}>{option.label}</hx-button
 				>
 			{/each}
 		</hx-div>
+	{:else}
+		<hx-span class="status">{value || status || 'Unavailable'}</hx-span>
 	{/if}
 </hx-div>
 
@@ -46,63 +73,138 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		gap: 12px;
+		gap: var(--hx-space-12);
 		flex-wrap: wrap;
-		padding-block: 12px;
+		padding-block: var(--hx-space-12);
 	}
-	.setting > div:first-child {
-		flex: 1 1 150px;
+	.copy {
+		flex: 1 1 160px;
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}
 	:global(.setting) + .setting {
-		border-top: 1px solid var(--oh-line);
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	}
+	strong {
+		font-size: 14.5px;
+		font-weight: var(--hx-style-weight-semibold);
 	}
 	p {
-		margin: 4px 0 0;
-		color: var(--oh-muted);
+		margin: var(--hx-space-2) 0 0;
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-sm);
+		line-height: 1.4;
+	}
+	.status {
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-sm);
+		font-weight: var(--hx-style-weight-medium);
 	}
 	button {
 		font: inherit;
 		background: none;
-		border: none;
+		border: 0;
 		cursor: pointer;
-		color: inherit;
+		color: var(--hx-color-text-muted);
 		min-height: 44px;
-		padding: 0 15px;
-		border-radius: 24px;
+		padding: 0 var(--hx-space-14);
+		border-radius: var(--hx-radius-pill);
+		font-size: var(--hx-type-size-sm);
+		font-weight: var(--hx-style-weight-medium);
+		white-space: nowrap;
 	}
-	[role='group'] {
-		display: flex;
-		border: 1px solid var(--oh-line);
-		border-radius: 24px;
+	button:disabled {
+		opacity: var(--hx-opacity-disabled);
+		cursor: not-allowed;
+	}
+	button:focus-visible,
+	.inp:focus-visible {
+		outline: var(--hx-border-thick) solid var(--hx-color-primary);
+		outline-offset: var(--hx-space-2);
+	}
+	.choices {
+		display: inline-flex;
+		flex-wrap: wrap;
+		gap: var(--hx-space-2);
+		max-width: 100%;
+		padding: var(--hx-space-3);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		border-radius: var(--hx-radius-pill);
+		background: var(--hx-color-surface);
 	}
 	[aria-pressed='true'] {
-		background: var(--oh-line);
-		font-weight: 600;
+		background: var(--hx-color-surface-raised);
+		color: var(--hx-color-text);
+		font-weight: var(--hx-style-weight-semibold);
+	}
+	.inp {
+		min-height: 44px;
+		max-width: 100%;
+		padding: var(--hx-space-8) var(--hx-space-12);
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+		border-radius: var(--hx-radius-compact);
+		background: var(--hx-color-inset);
+		color: var(--hx-color-text);
+		font: inherit;
+		font-size: var(--hx-type-size-sm);
+	}
+	.inp:disabled {
+		opacity: var(--hx-opacity-disabled);
+		cursor: not-allowed;
 	}
 	.switch {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 48px;
 		padding: 0;
 	}
-	.switch span {
+	.track {
 		display: block;
-		background: var(--oh-muted);
-		border-radius: 20px;
+		box-sizing: border-box;
+		background: color-mix(in srgb, var(--hx-color-text) 14%, var(--hx-color-surface));
+		box-shadow: inset 0 0 0 var(--hx-border-thin) var(--hx-color-border);
+		border-radius: var(--hx-radius-pill);
 		width: 46px;
-		padding: 3px;
+		height: 27px;
+		padding: var(--hx-space-3);
+		transition: background 0.15s ease;
 	}
-	.switch span::before {
+	.track::before {
 		content: '';
 		display: block;
-		width: 22px;
-		height: 22px;
-		background: #191919;
-		border-radius: 50%;
+		width: 21px;
+		height: 21px;
+		background: var(--hx-color-text-muted);
+		border-radius: var(--hx-radius-round);
+		transition:
+			transform 0.15s ease,
+			background 0.15s ease;
 	}
-	[aria-checked='true'] span {
-		background: #f2bf3f;
+	[aria-checked='true'] .track {
+		background: var(--oh-gold, var(--hx-color-primary));
+		box-shadow: none;
 	}
-	[aria-checked='true'] span::before {
-		margin-left: auto;
+	[aria-checked='true'] .track::before {
+		background: var(--oh-on-gold, var(--hx-color-primary-contrast));
+		transform: translateX(19px);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.track,
+		.track::before {
+			transition: none;
+		}
+	}
+	@media (max-width: 640px) {
+		.choices {
+			display: flex;
+			flex: 1 0 100%;
+		}
+		.choices button {
+			flex: 1 0 auto;
+		}
+		.inp {
+			flex: 1 0 100%;
+		}
 	}
 </style>
