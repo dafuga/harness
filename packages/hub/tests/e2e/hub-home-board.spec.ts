@@ -1,63 +1,50 @@
-import { expect, test } from '../../../../test/support/browserTest';
+import { expect, test, type Locator } from '../../../../test/support/browserTest';
 import { cardPanel, column, needCards, showColumn } from './hub-home-click-through';
 import { pullLink } from './hub-home-board-fixture';
-import { boardHome, columns, noSidewaysScroll, sizes, titles } from './hub-home-board-page';
+import * as board from './hub-home-board-page';
 import { measureLargeHomeBoard } from '../../../../test/support/measureLargeHomeBoard';
 import { captureNeedsYou } from './hub-home-capture';
-import { backgroundLightness } from './hosted-home';
+const { boardHome, columns, noSidewaysScroll, sizes, titles } = board;
 
 /** The Home board, drawn from made-up Tracker records that a synthetic linked Mac answers with. */
 test.setTimeout(60000);
 
 for (const scheme of ['light', 'dark'] as const) {
-	test(`five columns with their counts sit side by side (desktop, ${scheme})`, async ({ page }) => {
+	test(`six columns with their counts sit side by side (desktop, ${scheme})`, async ({ page }) => {
 		await boardHome(page, 'desktop', scheme);
 		const boxes = [];
 		for (const [name, total] of columns) {
-			await expect(column(page, name).getByRole('heading', { name })).toBeVisible();
-			await expect(column(page, name).locator('.hb-column-head .hb-count')).toHaveText(
-				name === 'Done' ? `${total} this week` : String(total)
-			);
-			boxes.push((await column(page, name).boundingBox())!);
+			const header = board.taskColumn(page, name).locator('header');
+			await expect(header).toBeVisible();
+			await expect(header).toHaveText(name + total);
+			await expect(titles(page, name)).toHaveCount(total);
+			boxes.push((await board.taskColumn(page, name).boundingBox())!);
 		}
 		expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(1);
 		for (let index = 1; index < boxes.length; index++)
 			expect(boxes[index].x).toBeGreaterThan(boxes[index - 1].x + boxes[index - 1].width);
-		await expect(page.getByRole('group', { name: 'Show one column' })).toBeHidden();
-		const lightness = await backgroundLightness(page);
-		if (scheme === 'light') expect(lightness).toBeGreaterThan(0.85);
-		else expect(lightness).toBeLessThan(0.2);
+		await expect(page.getByRole('group', { name: 'Task columns' })).toBeHidden();
 		if (scheme === 'dark') await captureNeedsYou(page, 'failed-retest-desktop');
-		await expect(titles(page, 'Done')).toContainText([
-			'Failed retest · Publish the sample seed list'
-		]);
+		await board.checkBoard(page, scheme);
 		await noSidewaysScroll(page, 1440);
 	});
 
-	test(`an iPhone switches between the five columns (${scheme})`, async ({ page }) => {
+	test(`an iPhone switches between the six columns (${scheme})`, async ({ page }) => {
 		await boardHome(page, 'phone', scheme);
-		const picker = page.getByRole('group', { name: 'Show one column' });
+		const picker = page.getByRole('group', { name: 'Task columns' });
 		const segments = picker.getByRole('button');
-		await expect(segments).toHaveText(
-			columns.map(([name, total]) => new RegExp(`^\\s*${total}[\\s\\S]*${name}`))
-		);
-		// An open question is what the phone opens on, and its segment is the first one.
+		await expect(segments).toHaveText(columns.map(([name, total]) => `${name} ${total}`));
 		await expect(segments.nth(0)).toHaveAttribute('aria-pressed', 'true');
 		for (const [name, total] of columns) {
 			await segments.filter({ hasText: name }).click();
 			await expect(segments.filter({ hasText: name })).toHaveAttribute('aria-pressed', 'true');
-			await expect(column(page, name)).toBeVisible();
-			await expect(page.locator('.hb-column').filter({ visible: true })).toHaveCount(1);
+			await expect(board.taskColumn(page, name)).toBeVisible();
+			await expect(board.visibleColumns(page)).toHaveCount(1);
 			await expect(titles(page, name)).toHaveCount(total);
 			await noSidewaysScroll(page, 390);
 		}
 		if (scheme === 'dark') await captureNeedsYou(page, 'failed-retest-phone');
-		await expect(titles(page, 'Done')).toContainText([
-			'Failed retest · Publish the sample seed list'
-		]);
-		const lightness = await backgroundLightness(page);
-		if (scheme === 'light') expect(lightness).toBeGreaterThan(0.85);
-		else expect(lightness).toBeLessThan(0.2);
+		await board.checkBoard(page, scheme);
 	});
 }
 
@@ -93,12 +80,7 @@ for (const size of ['desktop', 'phone'] as const)
 		await expect(heading).toHaveCSS('-webkit-line-clamp', '2');
 		await close.click();
 		await expect(trigger).toBeFocused();
-		for (const key of ['Enter', 'Space']) {
-			await trigger.press(key);
-			await expect(panel).toBeVisible();
-			await close.click();
-			await expect(trigger).toBeFocused();
-		}
+		await checkKeys(trigger, panel, close);
 		const question = card.getByText('Which layout should the catalogue open with?');
 		await question.evaluate((text) => text.scrollIntoView({ block: 'center' }));
 		const text = (await question.boundingBox())!;
@@ -222,3 +204,12 @@ for (const size of ['desktop', 'phone'] as const)
 		await measureLargeHomeBoard(page, `web-${size}`);
 		await captureNeedsYou(page, `board-window-${size}-last`);
 	});
+
+async function checkKeys(trigger: Locator, panel: Locator, close: Locator) {
+	for (const key of ['Enter', 'Space']) {
+		await trigger.press(key);
+		await expect(panel).toBeVisible();
+		await close.click();
+		await expect(trigger).toBeFocused();
+	}
+}
