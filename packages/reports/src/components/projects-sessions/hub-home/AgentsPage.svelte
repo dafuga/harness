@@ -3,7 +3,7 @@
 <script lang="ts">
 	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import AgentCard from './AgentCard.svelte';
-	import type { PersonalAgentSummary } from './personalAgents.types';
+	import type { DirectoryAgent } from './hubPersonalAgentsProjection';
 	import type { HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	let {
@@ -15,7 +15,7 @@
 		add
 	}: {
 		maps?: ReadonlyMap<string, MapSummary>;
-		agents: readonly PersonalAgentSummary[];
+		agents: readonly DirectoryAgent[];
 		live:
 			| readonly (Pick<HomeAgent, 'id' | 'state' | 'machine' | 'model'> & {
 					itemId?: string | null;
@@ -25,12 +25,24 @@
 		chat: (id: string, trigger: HTMLElement) => void;
 		add?: () => void;
 	} = $props();
-	const cards = $derived(
-		agents.map((agent) => ({
-			agent,
-			source: live?.find((row) => row.id === agent.id && agent.area === 'work')
-		}))
-	);
+	const cards = $derived.by(() => {
+		const directory =
+			agents.find((agent) => agent.area === 'work' && agent.directory)?.directory ?? [];
+		const rows = new Map(directory.map((row) => [row.agent.id, row]));
+		const direct = agents.map((agent) => {
+			const row = rows.get(agent.id);
+			rows.delete(agent.id);
+			const listed = live?.find((entry) => entry.id === agent.id && agent.area === 'work');
+			return {
+				agent: row && listed ? { ...row.agent, name: agent.name } : agent,
+				source: listed ? (row?.source ?? listed) : undefined,
+				actionable: !row || Boolean(listed)
+			};
+		});
+		for (const { id } of live ?? []) rows.delete(id);
+		const folded = [...rows.values()].map((row) => ({ ...row, actionable: false }));
+		return [...direct, ...folded];
+	});
 	const summary = $derived.by(() => {
 		if (!cards.length && live === null) return '';
 		let running = 0,
@@ -47,7 +59,7 @@
 			running + ' running',
 			ready + ' ready',
 			offline + ' offline',
-			needs ? needs + ' need you' : ''
+			needs === 1 ? '1 needs you' : needs ? needs + ' need you' : ''
 		]
 			.filter(Boolean)
 			.join(' · ');
@@ -62,13 +74,13 @@
 			>{/if}</hx-div
 	>
 	<hx-div class="cards">
-		{#each cards as { agent, source } (agent.id)}
+		{#each cards as { agent, source, actionable } (agent.id)}
 			<AgentCard
 				map={source?.itemId ? maps?.get(source.itemId) : undefined}
 				{agent}
 				{source}
-				open={() => open(agent.id)}
-				chat={(trigger) => chat(agent.id, trigger)}
+				open={actionable ? () => open(agent.id) : undefined}
+				chat={actionable ? (trigger) => chat(agent.id, trigger) : undefined}
 			/>
 		{:else}<hx-p>{live === null ? 'Agents unavailable.' : 'No agents in this view.'}</hx-p>
 		{/each}
