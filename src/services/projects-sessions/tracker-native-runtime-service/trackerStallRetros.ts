@@ -226,7 +226,7 @@ function eligibleParent(
 		return false;
 	// A verified dependency wait owns both the block and the run-exit report (see the waits
 	// module). A closed item (done) never retros, duplicate or canonical.
-	if (dependencyWaitHandlesReport(store, item, store.now())) return false;
+	if (dependencyWaitHandlesReport(store, item, store.now(), event.reason)) return false;
 	// A detached-verification handoff (shared check + GitHub checks, then merge owner) is an
 	// expected wait while active; failed or superseded handoffs alert once via the monitor.
 	if (detachedCheckHandlesReport(store, item, store.now())) return false;
