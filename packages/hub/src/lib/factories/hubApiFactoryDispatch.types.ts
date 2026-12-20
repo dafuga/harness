@@ -65,7 +65,8 @@ export type HubApiFactoryOperation =
 	| 'comments-reply'
 	| 'comments-resolve'
 	| 'platforms-list'
-	| 'platforms-detail';
+	| 'platforms-detail'
+	| 'platforms-release';
 
 /** Minimal SvelteKit RequestEvent shape accepted by Hub backend factory handlers and tests. */
 export interface HubApiFactoryEvent {
