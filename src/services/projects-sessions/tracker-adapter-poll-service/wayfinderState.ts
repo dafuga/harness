@@ -166,3 +166,42 @@ export function commitWayfinderPickUp(
 		raiseWayfinderAsk(context, link.item_id, { url: record.url, reason: plan.reason ?? '' });
 	return { ...action, item_id: link.item_id };
 }
+
+export function holdAction(
+	context: TrackerAdapterIntakeContext,
+	source: TrackerAdapterSource,
+	input: {
+		planned: TrackerAdapterAction;
+		plan: TrackerWayfinderPlan;
+		now: number;
+		budget: { active: number; cap: number };
+	}
+): TrackerAdapterAction | undefined {
+	const { planned, plan, now, budget } = input;
+	if (planned.action === 'link' && planned.item_id) {
+		const existing = readWayfinderItemState(context, planned.item_id);
+		if (isFutureStartDate(existing?.start, now))
+			return { ...planned, action: 'held', reason: 'tracker item start date is in the future' };
+	}
+	const action = routedAction(planned, plan);
+	if (action.action === 'held') return action;
+	if (plan.route === 'launch' && source.auto_launch === 'frontier' && budget.active >= budget.cap)
+		return {
+			...action,
+			action: 'held',
+			reason: `map concurrency cap reached (${budget.active}/${budget.cap})`
+		};
+	return undefined;
+}
+
+export function routedAction(
+	planned: TrackerAdapterAction,
+	plan: TrackerWayfinderPlan
+): TrackerAdapterAction {
+	if (planned.action !== 'create' || plan.route === 'launch') return planned;
+	return {
+		...planned,
+		reason: plan.reason,
+		...(plan.route === 'held' ? { action: 'held' } : { chief: true })
+	};
+}
