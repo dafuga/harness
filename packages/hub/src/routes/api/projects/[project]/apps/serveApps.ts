@@ -5,7 +5,6 @@ import {
 	deployedHubProject,
 	deriveReleaseIdempotencyKey,
 	listProjectEnvironments,
-	normAppsEnv,
 	prepareReleaseIntent,
 	recordReleaseOutcome
 } from '../../../../../lib/factories/AppsServerFactory';
@@ -21,6 +20,12 @@ import { overviewSessions } from '../../../tracker-overview/trackerOverviewPolic
 import { createAppsBucketStore } from './appsStore';
 import type { AppsServerReceipt } from './appsStore.types';
 import {
+	APPS_OP_MAP,
+	appsReceiptMatches,
+	handleBuildOpen,
+	handleBuildsList
+} from './serveAppsBuilds';
+import {
 	appsActorId,
 	appsErrorResponse,
 	appsJson,
@@ -30,24 +35,6 @@ import {
 	type AppsActionBody
 } from './serveAppsGuard';
 import type { AppsRouteAction, AppsServerDeps } from './serveApps.types';
-
-const OP_MAP: Record<string, AppsRouteAction> = {
-	default: 'list',
-	'apps-list': 'list',
-	'apps-open': 'open',
-	'apps-start': 'start',
-	'apps-release': 'release'
-};
-
-function receiptMatches(receipt: AppsServerReceipt | null, intent: AppsReleaseIntent): boolean {
-	if (!receipt) return false;
-	return (
-		receipt.projectId === intent.projectId &&
-		normAppsEnv(receipt.environment) === intent.environment &&
-		receipt.versionToRelease === intent.versionToRelease &&
-		receipt.idempotencyKey === intent.idempotencyKey
-	);
-}
 
 async function applyReceipt(
 	intent: AppsReleaseIntent,
@@ -88,7 +75,7 @@ async function recordOutcome(
 			: appsErrorResponse(replayed);
 	}
 	const receipt = (await store.getReceipt?.(intent.projectId, intent.idempotencyKey)) ?? null;
-	if (!receiptMatches(receipt, intent)) {
+	if (!appsReceiptMatches(receipt, intent)) {
 		if (!intent.replayed) await store.saveIntent?.(intent);
 		return appsJson(
 			{
@@ -103,7 +90,7 @@ async function recordOutcome(
 }
 
 async function finishMutation(
-	action: Exclude<AppsRouteAction, 'list'>,
+	action: 'open' | 'start' | 'release',
 	intent: AppsReleaseIntent,
 	store: NonNullable<AppsServerDeps['store']>
 ): Promise<Response> {
@@ -113,7 +100,7 @@ async function finishMutation(
 }
 
 async function handleMutation(
-	action: Exclude<AppsRouteAction, 'list'>,
+	action: 'open' | 'start' | 'release',
 	body: AppsActionBody,
 	ctx: {
 		actorId: string;
@@ -175,6 +162,16 @@ export async function serveAppsServer(
 			);
 			return listed.ok ? appsJson(listed.data) : appsErrorResponse(listed);
 		}
+		if (action === 'builds') return await handleBuildsList(target.projectId, actorId, deps.store);
+		if (action === 'build-open') {
+			const ctx = {
+				actorId,
+				projectId: target.projectId,
+				version: target.version!,
+				store: deps.store
+			};
+			return await handleBuildOpen(request, ctx);
+		}
 		const body = await readAppsActionBody(request);
 		if (!body) return appsJson({ error: 'invalid-input' }, 400);
 		return await handleMutation(action, body, {
@@ -193,7 +190,7 @@ export function handleAppsOperation(
 	event: HubApiFactoryEvent,
 	operation: HubApiFactoryOperation = 'default'
 ): Promise<Response> {
-	const action = OP_MAP[operation];
+	const action = APPS_OP_MAP[operation];
 	if (!action) return Promise.resolve(new Response(null, { status: 404 }));
 	const config = hubEnvConfig({ ...env, ...event.platform?.env });
 	const ownerId = config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID?.trim() || '';

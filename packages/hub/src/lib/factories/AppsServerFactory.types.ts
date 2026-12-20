@@ -1,9 +1,21 @@
+import type { AppsBuildSource } from './AppsServerFactory.builds.types';
+
+export type {
+	AppsBuildOpenIntent,
+	AppsBuildOpenIntentInput,
+	AppsBuildSource,
+	AppsBuildsList,
+	AppsBuildSummary
+} from './AppsServerFactory.builds.types';
+
 /** Error codes declared by the approved AppsServerFactory contract. */
 export type AppsServerErrorCode =
 	| 'PRODUCTION_APPROVAL_REQUIRED'
 	| 'NEW_VERSION_DOES_NOT_START'
 	| 'PROJECT_NOT_FOUND'
 	| 'REVISION_CONFLICT'
+	| 'BUILD_NOT_FOUND'
+	| 'BUILD_UNAVAILABLE'
 	| 'ENVIRONMENT_ASLEEP'
 	| 'APP_NOT_SHOWN_IN_HUB'
 	| 'NOT_LIVE';
@@ -45,6 +57,7 @@ export interface AppsProjectRecord {
 	readonly shownInHub?: boolean;
 	readonly revision: string;
 	readonly environments: readonly AppsEnvironmentSource[];
+	readonly builds?: readonly AppsBuildSource[];
 }
 
 export interface AppsEnvironmentSummary {
@@ -161,4 +174,5 @@ export type AppsServerResult<T> =
 			readonly code: AppsServerErrorCode;
 			readonly message: string;
 			readonly outcome?: AppsReleaseOutcome;
+			readonly nearestOpenableVersion?: string | null;
 	  };

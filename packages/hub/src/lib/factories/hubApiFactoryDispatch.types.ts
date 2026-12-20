@@ -57,6 +57,8 @@ export type HubApiFactoryOperation =
 	| 'apps-open'
 	| 'apps-start'
 	| 'apps-release'
+	| 'apps-builds'
+	| 'apps-build-open'
 	| 'comments-list'
 	| 'comments-create'
 	| 'comments-reply'

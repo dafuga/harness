@@ -100,6 +100,8 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	SecureBrowserServerFactory: ['/api/protected-browser'],
 	AppsServerFactory: [
 		'/api/projects/[project]/apps',
+		'/api/projects/[project]/apps/builds',
+		'/api/projects/[project]/apps/builds/[version]/open',
 		'/api/projects/[project]/apps/[env]/open',
 		'/api/projects/[project]/apps/[env]/start',
 		'/api/projects/[project]/apps/[env]/release'
