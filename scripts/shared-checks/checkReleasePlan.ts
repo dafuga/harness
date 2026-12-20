@@ -1,18 +1,8 @@
+import type { ReleaseShard, ReleaseStep } from './checkRelease.types';
 import { checkParts } from '../run-checks';
 import { ExpectedCliError } from '../../src/core/errors';
 import { allowsE2e } from './checkScheduling';
 import type { CandidateTree, CheckPlan, SharedCheck } from './sharedCheck.types';
-
-export interface ReleaseStep {
-	check: SharedCheck;
-	/** False when this shard only repeats a build that another shard reports. */
-	reported: boolean;
-}
-
-export interface ReleaseShard {
-	name: string;
-	steps: ReleaseStep[];
-}
 
 const builds = new Set(['build:kernel', 'build']);
 // The two long suites take most of the time, so they get most slices. A timed-out test reruns its

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { ResourceSnapshot } from '../../src/core/execution-runtimes/resourceTypes';
 import { checkGit, emptyCheckCommit } from './checkGit';
-import type { ReleaseShard } from './checkReleasePlan';
+import type { ReleaseClaims, ReleaseShard } from './checkRelease.types';
 import { localCheckNode } from './checkScheduling';
 import type { CandidateTree } from './sharedCheck.types';
 
@@ -14,16 +14,6 @@ const settleMs = 15_000;
 const roomBytes = 10 * 2 ** 30;
 /** GitHub may be unreachable for a while. Give up only after this many tries in a row. */
 const maxTries = 100;
-
-export interface ReleaseClaims {
-	/** Names of parts that some computer already runs. */
-	taken: () => Set<string>;
-	/** Win one part. Only one computer can create its ref. */
-	claim: (part: string) => boolean | Promise<boolean>;
-	/** Whether this computer can start one more part next to the ones it runs. */
-	room: (running: number) => Promise<boolean>;
-	pollMs?: number;
-}
 
 export function releaseClaims(
 	{ repo, share }: CandidateTree,

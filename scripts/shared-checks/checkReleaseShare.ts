@@ -8,6 +8,7 @@ import { checkGit } from './checkGit';
 import { checkPlan } from './checkPlanning';
 import { clearReleaseClaims } from './checkReleaseClaims';
 import { planReleaseShards } from './checkReleasePlan';
+import type { HostResult, ReleasePeer, ShareInput } from './checkRelease.types';
 import { localCheckNode } from './checkScheduling';
 import type { CheckObservation, CheckRequest, CheckResult, SharedCheck } from './sharedCheck.types';
 
@@ -16,13 +17,6 @@ const peerSchema = z.strictObject({
 	/** Runs the shared-check client of the other computer with the arguments added to it. */
 	command: z.array(z.string().min(1)).min(1)
 });
-type ReleasePeer = z.infer<typeof peerSchema>;
-
-export interface HostResult {
-	host: string;
-	result: CheckResult;
-}
-
 /** The other computer that shares this one's releases. The file is local, never in the project. */
 export function releasePeer(home: string): ReleasePeer {
 	try {
@@ -103,14 +97,6 @@ function runPeer(peer: ReleasePeer, args: string[], signal: AbortSignal): Promis
 		child.once('error', (error) => finish(`${peer.node} could not start: ${error.message}`));
 		child.once('close', (code) => finish(`${peer.node} gave no result (exit ${code}).`));
 	});
-}
-
-export interface ShareInput {
-	peer: ReleasePeer;
-	request: CheckRequest;
-	signal: AbortSignal;
-	/** Queue the shared release on this computer. A number means its client stopped early. */
-	local: (share: string) => Promise<CheckResult | number>;
 }
 
 /** Give one release to both computers at once and report a single result. */
