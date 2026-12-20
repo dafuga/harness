@@ -1,4 +1,5 @@
 // @harness-uid u_sbz3zzk4fx
+import { executeSelectTestHost } from '../../output/built-factories/TestFactory/steps/select-test-host/select-test-host';
 import { randomUUID } from 'node:crypto';
 import type {
 	TrackerPlacement,
@@ -27,8 +28,7 @@ function candidateFailure(
 ): { available: boolean; reason: string } | undefined {
 	if (!placement) return { available: false, reason: 'placement unavailable' };
 	if (!entry) return { available: false, reason: 'host not reported' };
-	if (entry.status === 'offline' || entry.status === 'overloaded')
-		return { available: false, reason: `host ${entry.status}` };
+	if (entry.status !== 'ok') return { available: false, reason: `host ${entry.status}` };
 	if (!entry.fits) {
 		const detail = entry.reasons[0]
 			? `capacity insufficient (${entry.reasons[0]})`
@@ -40,7 +40,7 @@ function candidateFailure(
 	return undefined;
 }
 
-function evaluateCandidate(
+export function evaluateCandidate(
 	host: string,
 	affinityRank: number,
 	entry: TrackerPlacementCandidate | undefined,
@@ -75,7 +75,7 @@ export function selectCheckHost(req: HostSelectionRequest): HostSelectionDecisio
 		evaluateCandidate(host, rank, byNode.get(host), req)
 	);
 	const preferred = candidates[0]!;
-	const chosen = candidates.find((entry) => entry.fits);
+	const chosen = affineCandidate(req.partKey, candidates);
 	if (!chosen) {
 		return {
 			host: undefined,
@@ -162,4 +162,24 @@ export async function acquireHostGateLease(
 	const maxLeases = gate.maxLeases?.get(host) ?? gate.defaultMaxLeases ?? 1;
 	const lease = gate.leases.acquire(host, partKey, maxLeases);
 	return lease ? { ok: true, release: lease.release } : { ok: false, release: () => {} };
+}
+
+function affineCandidate(partKey: string, candidates: HostCandidateStatus[]) {
+	if (!candidates.every((c) => ['dcnuc3', 'harbor-mbp-2', 'daniel-primary-mbp'].includes(c.host)))
+		return candidates.find((c) => c.fits);
+	const { placementDecision } = executeSelectTestHost({
+		placementRequest: {
+			partKey,
+			kind: 'factory',
+			runtime: 'contract',
+			candidates: candidates.map((c) => ({
+				node: c.host,
+				allowed: c.available,
+				status: c.fits ? 'ok' : 'busy',
+				fits: c.fits,
+				freeSlots: Math.max(0, c.maxLeases - c.activeLeases)
+			}))
+		}
+	});
+	return candidates.find((c) => c.host === placementDecision.host);
 }

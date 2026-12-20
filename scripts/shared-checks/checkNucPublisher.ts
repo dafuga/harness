@@ -33,7 +33,7 @@ function checkHost(host: ReturnType<typeof machine>) {
 	const { home, repo, node, platform, ci } = host;
 	if (
 		platform !== 'darwin' ||
-		node !== 'harbor-mbp-2' ||
+		!['harbor-mbp-2', 'daniel-primary-mbp'].includes(node) ||
 		ci ||
 		!trustedCheckRemote(repo) ||
 		checkGit(repo, ['remote', 'get-url', '--push', '--all', 'origin']) !==
@@ -65,7 +65,7 @@ function reserve(state: string, enable: boolean) {
 	}
 }
 
-// Latch only during admission. The ordinary MB2 drainer remains the sole queue authority.
+// Latch only during admission. The ordinary Mac drainer remains the sole queue authority.
 export async function publisher(
 	host: ReturnType<typeof machine>,
 	enable: boolean,
@@ -76,7 +76,7 @@ export async function publisher(
 	const release = reserve(checkHost(host), enable);
 	if (!release) return;
 	try {
-		console.log('MB2 NUC offers enabled. Interrupt this process to withdraw.');
+		console.log('Mac NUC offers enabled. Interrupt this process to withdraw.');
 		if (serve) {
 			await serve();
 			return;
@@ -118,7 +118,7 @@ if (import.meta.main) {
 		await main(process.argv.slice(2));
 	} catch {
 		console.error(
-			'MB2 publisher refused. Check queue latch, markers, host and integrated checkout.'
+			'Mac publisher refused. Check queue latch, markers, host and integrated checkout.'
 		);
 		process.exitCode = 75;
 	}

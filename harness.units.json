@@ -40,6 +40,10 @@
 		{
 			"name": "factory-runtime",
 			"root": "packages/factory-runtime"
+		},
+		{
+			"name": "e2e-gate",
+			"root": "packages/e2e-gate"
 		}
 	],
 	"tests": ["test/", "tests/"],

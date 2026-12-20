@@ -2,7 +2,7 @@
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import { captureUiPart } from './factoryRunUiPartCapture';
 import type { uiPartMount } from './factoryRunUiFixtureMount';
-import { isUiPartTesterHost } from './factoryRunUiPartHost';
+import { canRunWebReview } from './factoryRunUiPartHost';
 import { uiStage, withUiResource } from './factoryRunUiStage';
 
 const origin = 'https://candidate.invalid';
@@ -58,8 +58,8 @@ export async function renderPart(
 // the receipt writer alive, and never serialize raw Playwright or candidate errors.
 async function main() {
 	try {
-		if (!isUiPartTesterHost()) throw Error();
 		const { root, modules, part, mounted } = await Bun.stdin.json();
+		if (!(await canRunWebReview(part))) throw Error();
 		const shots = await renderPart(root, new Map(modules), part, mounted);
 		return { shots: shots.map((s) => ({ ...s, bytes: s.bytes.toString('base64') })) };
 	} catch (error) {

@@ -7,7 +7,7 @@ import { checkGit, checkMain, combineCandidates } from './checkGit';
 
 import { checkPlan } from './checkPlanning';
 import { markChecking } from './checkProgressAlert';
-import { nucSelection, candidateOutcome } from './checkScheduling';
+import { candidateOutcome } from './checkScheduling';
 import { Database } from 'bun:sqlite';
 import { spawn } from 'node:child_process';
 import { closeSync, mkdirSync, openSync } from 'node:fs';
@@ -159,8 +159,10 @@ async function dispatchNuc(
 	const work = await prepareNuc(primary, batch);
 	if (!work) return false;
 	const { started, candidate, plan } = work;
-	const input = { candidate, plan, queue };
-	if (!nucSelection(plan)) return false;
+	const { candidateHostGate } = await import('./checkExecution');
+	const hostGate = candidateHostGate(plan);
+	if (!hostGate) return false;
+	const input = { candidate, plan, queue, hostGate };
 	const { repo, commit } = candidate;
 	const cancelled = new AbortController();
 	const inspect = () => {

@@ -39,6 +39,7 @@ export const checkSteps = [
 	'check:remote',
 	'check:relay',
 	'check:factory-runtime',
+	'check:e2e-gate',
 	'check:game'
 ];
 
@@ -88,6 +89,7 @@ export const checkParts: Record<string, CheckPart> = {
 			'check:remote',
 			'check:relay',
 			'check:factory-runtime',
+			'check:e2e-gate',
 			'check:game'
 		]
 	}

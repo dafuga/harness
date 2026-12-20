@@ -2,10 +2,48 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { isContainerizedLinuxCheck } from './e2eContainerPlan';
+import { codePartAffinityKey } from './checkPrimaryHostCapacity';
+import { HostLeaseTracker, selectCheckHost } from './checkPrimaryHostLeases';
+import type { TrackerPlacement } from '../../src/utils/projects-sessions/trackerMachine.types';
+import type { CheckPlan } from './sharedCheck.types';
 import { checkGit } from './checkGit';
 import type { FactoryRunReceipt } from '../../src/commands/development-tooling/factory-command/factoryRun.types';
 import type { GateMode, TestFactoryPlanOptions } from './checkTestFactory.types';
 import type { CandidateTree, SharedCheck } from './sharedCheck.types';
+
+const offers = new HostLeaseTracker();
+export function testFactoryPlacement(plan: CheckPlan, local: string, placement?: TrackerPlacement) {
+	const partKey = codePartAffinityKey({
+		...plan,
+		checks: plan.checks.map((check) => {
+			const suite = check.e2eContainer?.suite;
+			if (!suite) return check;
+			const id =
+				suite === 'reports-web'
+					? 'packages/reports'
+					: suite === 'hub-web'
+						? 'packages/hub'
+						: 'e2e:container:' + suite;
+			return { ...check, id };
+		})
+	});
+	if (!placement) return undefined;
+	placement = { ...placement, ranked: placement.ranked.filter((row) => row.status === 'ok') };
+	const browser = plan.checks.some((check) => check.browser);
+	if (browser && plan.checks.some((check) => check.browser && !isContainerizedLinuxCheck(check)))
+		return undefined;
+	// This is an offer, not permission to execute. The worker probes its own local engine.
+	const hosts = browser ? ['dcnuc3'] : [local, 'dcnuc3'];
+	const choice = selectCheckHost({
+		partKey,
+		hosts,
+		placement,
+		activeLeases: offers.activeCounts()
+	});
+	if (choice.host !== 'dcnuc3') return undefined;
+	return { partKey, hosts, placement, leases: offers };
+}
 
 export const DEFAULT_TEST_FACTORY_MAX_MODEL = 'muse-ember-1.1';
 export const DEFAULT_TEST_FACTORY_BUDGET_USD = 0.25;
@@ -70,7 +108,7 @@ export function testFactoryChecks(
 		const checks: SharedCheck[] = [
 			{
 				id: `test-factory:${name}:mock`,
-				command: ['bun', 'scripts/check-test-factory.ts', '--factory', name, '--mode', 'mock']
+				command: ['bun', 'src/index.ts', 'test', 'gate', '--factory', name, '--mode', 'mock']
 			}
 		];
 		if (includeLive) {
@@ -78,7 +116,9 @@ export function testFactoryChecks(
 				id: `test-factory:${name}:live`,
 				command: [
 					'bun',
-					'scripts/check-test-factory.ts',
+					'src/index.ts',
+					'test',
+					'gate',
 					'--factory',
 					name,
 					'--mode',

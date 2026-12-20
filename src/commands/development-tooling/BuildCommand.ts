@@ -164,9 +164,8 @@ async function testUiBundle(
 }
 
 function registerOfflineTests(program: Command, print: (result: object) => void) {
-	const test = program
-		.command('test')
-		.description('Check a generated UI bundle or replay a trusted local factory offline.');
+	const test = program.command('test').description('Shared E2E and offline tests.');
+	registerSharedTests(test);
 	for (const kind of ['page', 'component', 'factory'] as const) {
 		const target = test
 			.command(kind + (kind === 'factory' ? ' <name>' : ' <path>'))
@@ -205,4 +204,31 @@ function printLegacyUiAliasHint(
 	console.error(
 		`Hint: \`harness ${mode} ${kind} <name>\` is an alias for \`harness ${mode} ui <name>${suffix}\`.`
 	);
+}
+
+function registerSharedTests(test: Command) {
+	test
+		.command('e2e <kind>')
+		.description('Test a module, page, component or factory.')
+		.option('--suite <name>', 'Suite from harness.tester.json')
+		.option('--cases <file>', 'Reviewed contract-tester cases')
+		.option('--focus <selector>', 'Workspace Playwright spec or reviewed config selector')
+		.option('--profile <name>', 'Network profile')
+		.option('--seed <integer>', 'Network seed')
+		.option('--dry-run', 'Inspect the target and eligible hosts without executing tests')
+		.action(async (kind: string, options) => {
+			const { runTestFactoryE2e } = await import('../../../scripts/shared-checks/e2eContainerPlan');
+			process.exitCode = await runTestFactoryE2e(kind, options);
+		});
+	test
+		.command('gate')
+		.description('Run TestFactory gates.')
+		.allowUnknownOption()
+		.allowExcessArguments()
+		.action(async (_options, command: Command) => {
+			const { runTestGateCli } = await import('../../../scripts/check-test-factory');
+			if (!command.args.includes('--mode'))
+				throw new ExpectedCliError('Specify --mode mock, live or both.');
+			process.exitCode = await runTestGateCli(command.args);
+		});
 }
