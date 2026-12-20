@@ -1,4 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { withTempDir } from './support/temporary';
 import { expect, test } from 'vitest';
 
 const verify = readFileSync('.github/workflows/harness-verify.yml', 'utf8');
@@ -57,4 +60,99 @@ test('no workflow establishes, approves or relaxes a budget', () => {
 			/budget (establish|approve)|HARNESS_PROFILE_LABEL|--force|force-with-lease/
 		);
 	}
+});
+
+function selectScope(cwd: string, event: string, { base = '', commit = '', release = false } = {}) {
+	const script = verify.split('      - id: scope')[1].split('        run: |\n')[1].split('\n\n')[0];
+	const output = join(cwd, 'result');
+	writeFileSync(output, '');
+	execFileSync('bash', ['-c', script], {
+		cwd,
+		env: {
+			...process.env,
+			GITHUB_EVENT_NAME: event,
+			BASE: base,
+			COMMIT: commit,
+			RELEASE: String(release),
+			RUNNER_TEMP: cwd,
+			GITHUB_OUTPUT: output
+		}
+	});
+	return readFileSync(output, 'utf8').trim();
+}
+
+test('PR coverage uses the merge base and catches deleted infrastructure across renames', async () => {
+	await withTempDir('check-routing-', (cwd) => {
+		const git = (...args: string[]) =>
+			execFileSync(
+				'git',
+				['-C', cwd, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', ...args],
+				{ encoding: 'utf8' }
+			).trim();
+		const add = (path: string) => {
+			mkdirSync(dirname(join(cwd, path)), { recursive: true });
+			writeFileSync(join(cwd, path), path);
+			git('add', '--', path);
+			git('commit', '-qm', 'fixture');
+			return git('rev-parse', 'HEAD');
+		};
+		git('init', '-q');
+		const root = add('bun.lock');
+		const main = add('package.json');
+		git('checkout', '-q', '--detach', root);
+		const feature = add('packages/hub/src/My component\nname.svelte');
+		expect(selectScope(cwd, 'pull_request', { base: main, commit: feature })).toBe(
+			'base=' + root + '\nfull=false'
+		);
+		renameSync(join(cwd, 'bun.lock'), join(cwd, 'moved'));
+		git('add', '-A');
+		git('commit', '-qm', 'rename');
+		expect(selectScope(cwd, 'pull_request', { base: main, commit: 'HEAD' })).toContain('full=true');
+	});
+});
+
+test('only shared infrastructure widens a PR, while main and nightly run the complete matrix', async () => {
+	await withTempDir('check-events-', (cwd) => {
+		const git = (...args: string[]) =>
+			execFileSync('git', [
+				'-C',
+				cwd,
+				'-c',
+				'user.name=Test',
+				'-c',
+				'user.email=test@example.invalid',
+				...args
+			]);
+		git('init', '-q');
+		git('commit', '--allow-empty', '-qm', 'base');
+		for (const path of [
+			'scripts/shared-checks/checkWorker.ts',
+			'packages/hub/package.json',
+			'packages/hub/vite.config.ts',
+			'scripts/run-checks.ts',
+			'output/built-factories/X/steps/y/y.ts',
+			'src/Page.svelte',
+			'test/contract.test.ts'
+		]) {
+			mkdirSync(dirname(join(cwd, path)), { recursive: true });
+			writeFileSync(join(cwd, path), 'fixture');
+			git('add', '--', path);
+			git('commit', '-qm', 'change');
+			const full =
+				!path.startsWith('src/') && !path.startsWith('output/') && !path.startsWith('test/');
+			expect(selectScope(cwd, 'pull_request', { base: 'HEAD^', commit: 'HEAD' }), path).toContain(
+				'full=' + String(full)
+			);
+		}
+		for (const event of ['push', 'schedule']) expect(selectScope(cwd, event)).toBe('full=true');
+		for (const release of [false, true])
+			expect(selectScope(cwd, 'workflow_dispatch', { release })).toBe('full=' + String(release));
+	});
+	expect(verify).toContain('schedule:\n    - cron:');
+	expect(verify).toContain(
+		"name: Verify the exact commit\n    needs: coverage\n    if: needs.coverage.outputs.full == 'true'"
+	);
+	expect(publish).toContain(
+		'contains(fromJSON(\'["push","schedule","workflow_dispatch"]\'), github.event.workflow_run.event)'
+	);
 });
