@@ -27,16 +27,15 @@
 					"scoped-project"
 				],
 				"errors": [
-					"PRODUCTION_APPROVAL_REQUIRED",
-					"NEW_VERSION_DOES_NOT_START",
-					"PROJECT_NOT_FOUND",
-					"REVISION_CONFLICT"
+					"PROJECT_NOT_FOUND"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:authorize-scoped-access",
 				"flow:list-and-check-environments",
+				"flow:list-published-builds",
+				"flow:open-published-build",
 				"flow:release-approved-version"
 			],
 			"judgeRows": [
@@ -56,7 +55,7 @@
 				{
 					"id": "authorize-scoped-access:failure",
 					"lane": "failure",
-					"description": "Verify authorize-scoped-access honors failurePolicy (stop) on error.",
+					"description": "Verify authorize-scoped-access fails with PROJECT_NOT_FOUND when the requester is not a member of the project.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
@@ -84,7 +83,9 @@
 					"PRODUCTION_APPROVAL_REQUIRED",
 					"NEW_VERSION_DOES_NOT_START",
 					"PROJECT_NOT_FOUND",
-					"REVISION_CONFLICT"
+					"REVISION_CONFLICT",
+					"BUILD_NOT_FOUND",
+					"BUILD_UNAVAILABLE"
 				]
 			},
 			"dependsOn": [
@@ -110,39 +111,9 @@
 					]
 				},
 				{
-					"id": "check-each-environment:failure:PRODUCTION_APPROVAL_REQUIRED",
+					"id": "check-each-environment:failure",
 					"lane": "failure",
-					"description": "Verify check-each-environment honors failurePolicy (stop) on PRODUCTION_APPROVAL_REQUIRED error.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"address-version-and-health"
-					]
-				},
-				{
-					"id": "check-each-environment:failure:NEW_VERSION_DOES_NOT_START",
-					"lane": "failure",
-					"description": "Verify check-each-environment honors failurePolicy (stop) on NEW_VERSION_DOES_NOT_START error.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"address-version-and-health"
-					]
-				},
-				{
-					"id": "check-each-environment:failure:PROJECT_NOT_FOUND",
-					"lane": "failure",
-					"description": "Verify check-each-environment honors failurePolicy (stop) on PROJECT_NOT_FOUND error.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"address-version-and-health"
-					]
-				},
-				{
-					"id": "check-each-environment:failure:REVISION_CONFLICT",
-					"lane": "failure",
-					"description": "Verify check-each-environment honors failurePolicy (stop) on REVISION_CONFLICT error.",
+					"description": "Verify check-each-environment honors failurePolicy (stop) on error.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
@@ -171,7 +142,9 @@
 					"PRODUCTION_APPROVAL_REQUIRED",
 					"NEW_VERSION_DOES_NOT_START",
 					"PROJECT_NOT_FOUND",
-					"REVISION_CONFLICT"
+					"REVISION_CONFLICT",
+					"BUILD_NOT_FOUND",
+					"BUILD_UNAVAILABLE"
 				]
 			},
 			"dependsOn": [
@@ -211,6 +184,176 @@
 			"proof": "call, failure"
 		},
 		{
+			"name": "ListPublishedBuilds",
+			"stepId": "list-published-builds",
+			"unitId": "service.appsserverfactory-list-published-builds",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "List actual published builds and commits newest-first from owner-scoped project data, marking matching environments, safe HTTPS openability, and nearestOpenableVersion when a build cannot start, for GET /api/projects/[project]/apps/builds.",
+				"inputs": [
+					"scoped-project"
+				],
+				"outputs": [
+					"build-list"
+				],
+				"errors": [
+					"PRODUCTION_APPROVAL_REQUIRED",
+					"NEW_VERSION_DOES_NOT_START",
+					"PROJECT_NOT_FOUND",
+					"REVISION_CONFLICT",
+					"BUILD_NOT_FOUND",
+					"BUILD_UNAVAILABLE"
+				]
+			},
+			"dependsOn": [
+				"authorize-scoped-access"
+			],
+			"designRowsCovered": [
+				"step:list-published-builds",
+				"flow:list-published-builds",
+				"flow:open-published-build"
+			],
+			"judgeRows": [
+				{
+					"id": "list-published-builds:call",
+					"lane": "call",
+					"description": "Verify list-published-builds returns build-list newest-first from owner-scoped project data, marking matching environments and safe HTTPS openability.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"scoped-project"
+					],
+					"expectedOutputFields": [
+						"build-list"
+					]
+				},
+				{
+					"id": "list-published-builds:call-unopenable",
+					"lane": "call",
+					"description": "Verify list-published-builds still returns build-list when a build cannot start, marking it unopenable with nearestOpenableVersion.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"scoped-project"
+					],
+					"expectedOutputFields": [
+						"build-list"
+					]
+				},
+				{
+					"id": "list-published-builds:failure",
+					"lane": "failure",
+					"description": "Verify list-published-builds honors failurePolicy (stop) on error such as PROJECT_NOT_FOUND and returns no build-list.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"scoped-project"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "PrepareBuildOpenIntent",
+			"stepId": "prepare-build-open-intent",
+			"unitId": "service.appsserverfactory-prepare-build-open-intent",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Prepare typed open intent for an authorized, published, openable build with revision check, idempotent retry, shownInHub check, and BUILD_NOT_FOUND / BUILD_UNAVAILABLE (with nearestOpenableVersion) errors, for POST /api/projects/[project]/apps/builds/[version]/open.",
+				"inputs": [
+					"scoped-project",
+					"build-list",
+					"version-to-open"
+				],
+				"outputs": [
+					"build-open-intent"
+				],
+				"errors": [
+					"PRODUCTION_APPROVAL_REQUIRED",
+					"NEW_VERSION_DOES_NOT_START",
+					"PROJECT_NOT_FOUND",
+					"REVISION_CONFLICT",
+					"BUILD_NOT_FOUND",
+					"BUILD_UNAVAILABLE"
+				]
+			},
+			"dependsOn": [
+				"list-published-builds"
+			],
+			"designRowsCovered": [
+				"step:prepare-build-open-intent",
+				"flow:open-published-build"
+			],
+			"judgeRows": [
+				{
+					"id": "prepare-build-open-intent:call",
+					"lane": "call",
+					"description": "Verify prepare-build-open-intent returns declared outputs [build-open-intent] for an authorized, published, openable build.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"scoped-project",
+						"build-list",
+						"version-to-open"
+					],
+					"expectedOutputFields": [
+						"build-open-intent"
+					]
+				},
+				{
+					"id": "prepare-build-open-intent:failure:build-not-found",
+					"lane": "failure",
+					"description": "Verify prepare-build-open-intent fails on error (stop) with BUILD_NOT_FOUND when version-to-open is not in build-list.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"scoped-project",
+						"build-list",
+						"version-to-open"
+					]
+				},
+				{
+					"id": "prepare-build-open-intent:failure:build-unavailable",
+					"lane": "failure",
+					"description": "Verify prepare-build-open-intent fails on error (stop) with BUILD_UNAVAILABLE (with nearestOpenableVersion) when the build fails the shownInHub/openable check.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"scoped-project",
+						"build-list",
+						"version-to-open"
+					]
+				},
+				{
+					"id": "prepare-build-open-intent:failure:revision-conflict",
+					"lane": "failure",
+					"description": "Verify prepare-build-open-intent fails on error (stop) with REVISION_CONFLICT when the revision check fails, subject to idempotent retry.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"scoped-project",
+						"build-list",
+						"version-to-open"
+					]
+				},
+				{
+					"id": "prepare-build-open-intent:failure:refused-action",
+					"lane": "failure",
+					"description": "Verify prepare-build-open-intent refuses on error (stop) with PRODUCTION_APPROVAL_REQUIRED, PROJECT_NOT_FOUND, or NEW_VERSION_DOES_NOT_START for the scoped project or version.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"scoped-project",
+						"build-list",
+						"version-to-open"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
 			"name": "PrepareReleaseIntent",
 			"stepId": "prepare-release-intent",
 			"unitId": "service.appsserverfactory-prepare-release-intent",
@@ -231,7 +374,9 @@
 					"PRODUCTION_APPROVAL_REQUIRED",
 					"NEW_VERSION_DOES_NOT_START",
 					"PROJECT_NOT_FOUND",
-					"REVISION_CONFLICT"
+					"REVISION_CONFLICT",
+					"BUILD_NOT_FOUND",
+					"BUILD_UNAVAILABLE"
 				]
 			},
 			"dependsOn": [
@@ -260,9 +405,9 @@
 					]
 				},
 				{
-					"id": "prepare-release-intent:failure",
-					"lane": "failure",
-					"description": "Verify prepare-release-intent refuses production without approval with PRODUCTION_APPROVAL_REQUIRED and honors failurePolicy (stop) on error.",
+					"id": "prepare-release-intent:production-approval-required",
+					"lane": "call",
+					"description": "Verify prepare-release-intent refuses production without approval with PRODUCTION_APPROVAL_REQUIRED.",
 					"scenario": "refused-action",
 					"checkMode": "contract",
 					"inputs": [
@@ -273,9 +418,9 @@
 					]
 				},
 				{
-					"id": "prepare-release-intent:failure:new-version-does-not-start",
-					"lane": "failure",
-					"description": "Verify prepare-release-intent fails with NEW_VERSION_DOES_NOT_START when the version to release does not start.",
+					"id": "prepare-release-intent:new-version-does-not-start",
+					"lane": "call",
+					"description": "Verify prepare-release-intent returns NEW_VERSION_DOES_NOT_START when the new version does not start.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
@@ -286,9 +431,9 @@
 					]
 				},
 				{
-					"id": "prepare-release-intent:failure:project-not-found",
+					"id": "prepare-release-intent:project-not-found",
 					"lane": "failure",
-					"description": "Verify prepare-release-intent fails with PROJECT_NOT_FOUND when the project is not found.",
+					"description": "Verify prepare-release-intent returns PROJECT_NOT_FOUND for an unknown project.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
@@ -299,9 +444,35 @@
 					]
 				},
 				{
-					"id": "prepare-release-intent:failure:revision-conflict",
+					"id": "prepare-release-intent:revision-conflict",
 					"lane": "failure",
-					"description": "Verify prepare-release-intent fails with REVISION_CONFLICT when the revision check for a write fails.",
+					"description": "Verify prepare-release-intent returns REVISION_CONFLICT when the revision check fails for a write.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"environment",
+						"version-to-release",
+						"environment-health-checks"
+					]
+				},
+				{
+					"id": "prepare-release-intent:build-not-found",
+					"lane": "failure",
+					"description": "Verify prepare-release-intent returns BUILD_NOT_FOUND when the version to release has no build.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"environment",
+						"version-to-release",
+						"environment-health-checks"
+					]
+				},
+				{
+					"id": "prepare-release-intent:build-unavailable",
+					"lane": "failure",
+					"description": "Verify prepare-release-intent returns BUILD_UNAVAILABLE when the build is not available.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
@@ -332,7 +503,9 @@
 					"PRODUCTION_APPROVAL_REQUIRED",
 					"NEW_VERSION_DOES_NOT_START",
 					"PROJECT_NOT_FOUND",
-					"REVISION_CONFLICT"
+					"REVISION_CONFLICT",
+					"BUILD_NOT_FOUND",
+					"BUILD_UNAVAILABLE"
 				]
 			},
 			"dependsOn": [
@@ -350,7 +523,8 @@
 				"transition:preparing-release->refused",
 				"failure:release",
 				"failure:start",
-				"failure:access"
+				"failure:access",
+				"failure:build-open"
 			],
 			"judgeRows": [
 				{
@@ -425,7 +599,9 @@
 		"requiredRows": [
 			"step:authorize-scoped-access",
 			"step:list-environments",
+			"step:list-published-builds",
 			"step:check-each-environment",
+			"step:prepare-build-open-intent",
 			"step:prepare-release-intent",
 			"step:record-release-outcome",
 			"transition:checking-environments->preparing-release",
@@ -435,16 +611,21 @@
 			"transition:preparing-release->rolled-back",
 			"transition:preparing-release->refused",
 			"flow:list-and-check-environments",
+			"flow:list-published-builds",
+			"flow:open-published-build",
 			"flow:release-approved-version",
 			"flow:put-back-last-version",
 			"failure:release",
 			"failure:start",
-			"failure:access"
+			"failure:access",
+			"failure:build-open"
 		],
 		"coveredRows": [
 			"step:authorize-scoped-access",
 			"step:list-environments",
+			"step:list-published-builds",
 			"step:check-each-environment",
+			"step:prepare-build-open-intent",
 			"step:prepare-release-intent",
 			"step:record-release-outcome",
 			"transition:checking-environments->preparing-release",
@@ -454,25 +635,28 @@
 			"transition:preparing-release->rolled-back",
 			"transition:preparing-release->refused",
 			"flow:list-and-check-environments",
+			"flow:list-published-builds",
+			"flow:open-published-build",
 			"flow:release-approved-version",
 			"flow:put-back-last-version",
 			"failure:release",
 			"failure:start",
-			"failure:access"
+			"failure:access",
+			"failure:build-open"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "9b5b64663fce5e3b08c5f00cde567f769c5b8824182cecf4173fa069412226e7",
-	"judgeContentHash": "983032b435aa698a7a32023959f1043f8f71b841d6f8d2967a56124250a8b196",
+	"approvalHash": "e40e202da346d39978ee28e2942a6aa7097cbab43b7db4ea55bb3de866f8dc85",
+	"judgeContentHash": "d03be5e9669e4124d74b9c4acea4e8f6c2b5cd98da328c4b52e548800bbd4a03",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| AuthorizeScopedAccess | service | factory-specific | Verify authorized access to the scoped project and host from adapter-passed results, answering as if the project does not exist when the requester is not a member of the project. | — | step:authorize-scoped-access, flow:list-and-check-environments, flow:release-approved-version | call, failure |\n| CheckEachEnvironment | service | factory-specific | Check each environment as a typed health projection of adapter-passed health checks, for Job: check each environment. | list-environments | step:check-each-environment, flow:list-and-check-environments, flow:release-approved-version | call, failure |\n| ListEnvironments | service | factory-specific | Project the environments in order with address, version and health from scoped releases, health checks and project settings, for GET /api/projects/[project]/apps. | authorize-scoped-access | step:list-environments, flow:list-and-check-environments, flow:release-approved-version | call, failure |\n| PrepareReleaseIntent | service | factory-specific | Prepare typed open and start release intents for the next environment, for POST /api/projects/[project]/apps/[env]/open and POST /api/projects/[project]/apps/[env]/start, refusing production without your approval, with revision checks for writes and idempotent retry, and no live calls by this factory. | check-each-environment | step:prepare-release-intent, flow:release-approved-version, flow:put-back-last-version | call, failure |\n| RecordReleaseOutcome | service | factory-specific | Record the release outcome released, refused or put back and who approved each release, putting the last version back and saying so when the new version does not start, for POST /api/projects/[project]/apps/[env]/release as a typed intent only. | prepare-release-intent | step:record-release-outcome, flow:release-approved-version, flow:put-back-last-version, transition:checking-environments->preparing-release, transition:checking-environments->refused, transition:checking-environments->not-found, transition:preparing-release->released, transition:preparing-release->rolled-back, transition:preparing-release->refused, failure:release, failure:start, failure:access | call, failure, transition, flow-replay |",
-	"planPath": "output/build-plans/factories/AppsServerFactory/plan.json",
-	"tableHtmlPath": "output/build-plans/factories/AppsServerFactory/plan-table.html",
-	"tablePngPath": "output/build-plans/factories/AppsServerFactory/plan-table.png",
-	"phonePngPath": "output/build-plans/factories/AppsServerFactory/plan-table.phone.png",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| AuthorizeScopedAccess | service | factory-specific | Verify authorized access to the scoped project and host from adapter-passed results, answering as if the project does not exist when the requester is not a member of the project. | — | step:authorize-scoped-access, flow:list-and-check-environments, flow:list-published-builds, flow:open-published-build, flow:release-approved-version | call, failure |\n| CheckEachEnvironment | service | factory-specific | Check each environment as a typed health projection of adapter-passed health checks, for Job: check each environment. | list-environments | step:check-each-environment, flow:list-and-check-environments, flow:release-approved-version | call, failure |\n| ListEnvironments | service | factory-specific | Project the environments in order with address, version and health from scoped releases, health checks and project settings, for GET /api/projects/[project]/apps. | authorize-scoped-access | step:list-environments, flow:list-and-check-environments, flow:release-approved-version | call, failure |\n| ListPublishedBuilds | service | factory-specific | List actual published builds and commits newest-first from owner-scoped project data, marking matching environments, safe HTTPS openability, and nearestOpenableVersion when a build cannot start, for GET /api/projects/[project]/apps/builds. | authorize-scoped-access | step:list-published-builds, flow:list-published-builds, flow:open-published-build | call, failure |\n| PrepareBuildOpenIntent | service | factory-specific | Prepare typed open intent for an authorized, published, openable build with revision check, idempotent retry, shownInHub check, and BUILD_NOT_FOUND / BUILD_UNAVAILABLE (with nearestOpenableVersion) errors, for POST /api/projects/[project]/apps/builds/[version]/open. | list-published-builds | step:prepare-build-open-intent, flow:open-published-build | call, failure |\n| PrepareReleaseIntent | service | factory-specific | Prepare typed open and start release intents for the next environment, for POST /api/projects/[project]/apps/[env]/open and POST /api/projects/[project]/apps/[env]/start, refusing production without your approval, with revision checks for writes and idempotent retry, and no live calls by this factory. | check-each-environment | step:prepare-release-intent, flow:release-approved-version, flow:put-back-last-version | call, failure |\n| RecordReleaseOutcome | service | factory-specific | Record the release outcome released, refused or put back and who approved each release, putting the last version back and saying so when the new version does not start, for POST /api/projects/[project]/apps/[env]/release as a typed intent only. | prepare-release-intent | step:record-release-outcome, flow:release-approved-version, flow:put-back-last-version, transition:checking-environments->preparing-release, transition:checking-environments->refused, transition:checking-environments->not-found, transition:preparing-release->released, transition:preparing-release->rolled-back, transition:preparing-release->refused, failure:release, failure:start, failure:access, failure:build-open | call, failure, transition, flow-replay |",
+	"planPath": "/Users/danielfugere/.gemini/antigravity-cli/brain/7c39b180-e4b9-4fee-9c85-cd021b453ac6/scratch/ember-design-repo/output/build-plans/factories/AppsServerFactory/plan.json",
+	"tableHtmlPath": "/Users/danielfugere/.gemini/antigravity-cli/brain/7c39b180-e4b9-4fee-9c85-cd021b453ac6/scratch/ember-design-repo/output/build-plans/factories/AppsServerFactory/plan-table.html",
+	"tablePngPath": "/Users/danielfugere/.gemini/antigravity-cli/brain/7c39b180-e4b9-4fee-9c85-cd021b453ac6/scratch/ember-design-repo/output/build-plans/factories/AppsServerFactory/plan-table.png",
+	"phonePngPath": "/Users/danielfugere/.gemini/antigravity-cli/brain/7c39b180-e4b9-4fee-9c85-cd021b453ac6/scratch/ember-design-repo/output/build-plans/factories/AppsServerFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (9b5b64663fce)?",
-		"approvalHash": "9b5b64663fce5e3b08c5f00cde567f769c5b8824182cecf4173fa069412226e7",
+		"question": "Review the plan (e40e202da346)?",
+		"approvalHash": "e40e202da346d39978ee28e2942a6aa7097cbab43b7db4ea55bb3de866f8dc85",
 		"mode": "LIVE"
 	},
 	"modelCalls": [
@@ -494,7 +678,23 @@
 		},
 		{
 			"role": "part-contract",
+			"unitId": "service.appsserverfactory-list-published-builds",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
 			"unitId": "service.appsserverfactory-check-each-environment",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.appsserverfactory-prepare-build-open-intent",
 			"model": "muse-ember-1.1",
 			"effort": "max",
 			"costUsd": 0,
@@ -517,5 +717,5 @@
 			"paid": true
 		}
 	],
-	"paidCalls": 5
+	"paidCalls": 7
 }

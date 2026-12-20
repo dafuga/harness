@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { normAppsEnv } from '../../../../../lib/factories/AppsServerFactory';
 import type {
 	AppsApprovalRecord,
+	AppsBuildOpenIntent,
 	AppsProjectRecord,
 	AppsReleaseIntent,
 	AppsReleaseOutcome
@@ -21,46 +22,55 @@ const HEALTH_VALUES = [
 	'unknown'
 ] as const;
 
+const text = (min = 1, max = 128) => z.string().trim().min(min).max(max);
+const buildSchema = z.strictObject({
+	version: text(1, 64),
+	commit: text(4, 64),
+	builtAt: text(1, 64),
+	note: text(0, 240),
+	address: text(0, 512).nullable().optional(),
+	openable: z.boolean().optional(),
+	unavailableReason: text(0, 240).optional()
+});
 const projectSchema = z.strictObject({
-	id: z.string().trim().min(1).max(128),
-	name: z.string().trim().min(1).max(128),
-	ownerId: z.string().trim().min(1).max(128),
-	memberIds: z.array(z.string().trim().min(1).max(128)),
-	allowedHosts: z.array(z.string().trim().min(1).max(255)).optional(),
+	id: text(),
+	name: text(),
+	ownerId: text(),
+	memberIds: z.array(text()),
+	allowedHosts: z.array(text(1, 255)).optional(),
 	shownInHub: z.boolean().optional(),
-	revision: z.string().trim().min(1).max(64),
+	revision: text(1, 64),
 	environments: z.array(
 		z.strictObject({
-			environment: z.string().trim().min(1).max(64),
-			address: z.string().trim().min(1).max(512),
-			version: z.string().trim().min(1).max(64),
+			environment: text(1, 64),
+			address: text(1, 512),
+			version: text(1, 64),
 			health: z.enum(HEALTH_VALUES),
 			live: z.boolean().optional(),
 			asleep: z.boolean().optional(),
 			secureBrowser: z.boolean().optional()
 		})
-	)
+	),
+	builds: z.array(buildSchema).optional()
 });
-
 const approvalSchema = z.strictObject({
-	projectId: z.string().trim().min(1).max(128),
+	projectId: text(),
 	approved: z.boolean(),
-	approvedBy: z.string().trim().min(1).max(120),
-	environment: z.string().trim().min(1).max(64),
-	version: z.string().trim().min(1).max(64),
-	approvedAt: z.string().trim().max(64).optional(),
-	expiresAt: z.string().trim().max(64).optional()
+	approvedBy: text(1, 120),
+	environment: text(1, 64),
+	version: text(1, 64),
+	approvedAt: text(0, 64).optional(),
+	expiresAt: text(0, 64).optional()
 });
-
 const receiptSchema = z.strictObject({
-	projectId: z.string().trim().min(1).max(128),
-	environment: z.string().trim().min(1).max(64),
-	versionToRelease: z.string().trim().min(1).max(64),
-	idempotencyKey: z.string().trim().min(8).max(128),
+	projectId: text(),
+	environment: text(1, 64),
+	versionToRelease: text(1, 64),
+	idempotencyKey: text(8, 128),
 	newVersionStarts: z.boolean().optional(),
 	refused: z.boolean().optional(),
-	refusedBy: z.string().trim().min(1).max(120).optional(),
-	recordedAt: z.string().trim().min(1).max(64)
+	refusedBy: text(0, 120).optional(),
+	recordedAt: text(1, 64)
 });
 
 async function digestHex(value: string): Promise<string> {
@@ -159,9 +169,19 @@ async function readStoredReceipt(
 	return { ...data, environment: normAppsEnv(data.environment) };
 }
 
+const readByKey = async <T extends { idempotencyKey: string }>(
+	bucket: OverviewBucket,
+	owner: string,
+	section: string,
+	key: string
+): Promise<T | null> => {
+	const raw = await readJson<T>(bucket, await appsKeyFor(owner, section, key));
+	return raw?.idempotencyKey === key ? raw : null;
+};
+
 /**
  * Owner-isolated R2 store adapter using the existing Hub CACHE bucket and overviewKey namespace.
- * Reads server-authoritative project environments, approvals and receipts; fails closed on gaps.
+ * Reads server-authoritative project environments, builds, approvals and receipts; fails closed.
  */
 export function createAppsBucketStore(
 	bucket: OverviewBucket,
@@ -169,43 +189,22 @@ export function createAppsBucketStore(
 	now = Date.now()
 ): AppsRouteStore {
 	const owner = ownerId.trim();
+	const save = (section: string) => async (item: { idempotencyKey: string }) =>
+		writeJson(bucket, await appsKeyFor(owner, section, item.idempotencyKey), item);
 	return {
 		getProject: (projectId) => readStoredProject(bucket, owner, projectId),
 		getApproval: async (projectId, env, version) => {
-			const normalizedEnv = normAppsEnv(env);
-			const key = await appsKeyFor(
-				owner,
-				'approvals',
-				projectId.trim(),
-				normalizedEnv,
-				version.trim()
-			);
-			const raw = await readJson<unknown>(bucket, key);
-			return validApproval(
-				raw,
-				{ projectId: projectId.trim(), env: normalizedEnv, version: version.trim() },
-				now
-			);
+			const norm = normAppsEnv(env);
+			const key = await appsKeyFor(owner, 'approvals', projectId.trim(), norm, version.trim());
+			const match = { projectId: projectId.trim(), env: norm, version: version.trim() };
+			return validApproval(await readJson<unknown>(bucket, key), match, now);
 		},
-		getReceipt: (projectId, idempotencyKey) =>
-			readStoredReceipt(bucket, owner, projectId, idempotencyKey),
-		getIntent: async (key) => {
-			const raw = await readJson<AppsReleaseIntent>(
-				bucket,
-				await appsKeyFor(owner, 'intents', key)
-			);
-			return raw?.idempotencyKey === key ? raw : null;
-		},
-		getOutcome: async (key) => {
-			const raw = await readJson<AppsReleaseOutcome>(
-				bucket,
-				await appsKeyFor(owner, 'outcomes', key)
-			);
-			return raw?.idempotencyKey === key ? raw : null;
-		},
-		saveIntent: async (intent) =>
-			writeJson(bucket, await appsKeyFor(owner, 'intents', intent.idempotencyKey), intent),
-		saveOutcome: async (outcome) =>
-			writeJson(bucket, await appsKeyFor(owner, 'outcomes', outcome.idempotencyKey), outcome)
+		getReceipt: (projectId, key) => readStoredReceipt(bucket, owner, projectId, key),
+		getIntent: (key) => readByKey<AppsReleaseIntent>(bucket, owner, 'intents', key),
+		getOutcome: (key) => readByKey<AppsReleaseOutcome>(bucket, owner, 'outcomes', key),
+		getBuildIntent: (key) => readByKey<AppsBuildOpenIntent>(bucket, owner, 'build-intents', key),
+		saveIntent: save('intents'),
+		saveOutcome: save('outcomes'),
+		saveBuildIntent: save('build-intents')
 	};
 }
