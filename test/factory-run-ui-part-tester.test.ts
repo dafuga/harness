@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { pinUiPartTestRepo, configureTestProfile } from './support/uiPartTesterRepo';
+import { pinUiPartTestRepo, configureTestProfile, partFixture } from './support/uiPartTesterRepo';
 import { syntheticPng } from './support/syntheticPng';
 import { createTempDirectory } from './support/temporary';
 
@@ -24,19 +24,7 @@ vi.mock('../src/services/planning-collaboration/design-canvas-service/loadChromi
 	loadChromium: async () => ({ launch })
 }));
 
-const target = 'packages/reports/src/Header.svelte';
-const planSha256 = 'a'.repeat(64);
-const section = { part: 'Header', componentName: 'Header', content: 'Show account actions' };
-const header = { ...section, target, path: target, sharedDependencies: [], planSha256 };
-const path = 'src/Footer.svelte';
-const footer = { ...header, part: 'Footer', componentName: 'Footer', target: path, path };
-const markup = '<footer data-part="Footer">Help</footer>';
-const footerMarkup =
-	`<script lang="ts">let {label='Help'}:{label:string}=$props();</script>` + markup;
-const files = [
-	{ path, content: footerMarkup },
-	{ path: target, content: '<header data-part="Header">My account</header>' }
-];
+const { target, header, footer, path, files, planSha256, markup } = partFixture;
 const digest = (text: string | Buffer) => createHash('sha256').update(text).digest('hex');
 function request(code = JSON.stringify({ files }, null, 2), prepared = [header, footer]) {
 	return {
@@ -110,15 +98,8 @@ test.each(['Daniels-MacBook-Pro.local', 'dcnuc3'])(
 	'binds fresh render proof to compiled target bytes and judge row on %s',
 	async (node) => {
 		host.mockReturnValue(node);
-		configureTestProfile(root);
-		if (node === 'dcnuc3') {
-			vi.stubEnv('GITHUB_ACTIONS', 'false');
-			writeFileSync(
-				join(root, 'profile', '.config', 'harness', 'tracker.json'),
-				JSON.stringify({ node })
-			);
-		}
-
+		configureTestProfile(root, node === 'dcnuc3' ? node : undefined);
+		vi.stubEnv('GITHUB_ACTIONS', 'false');
 		const input = request();
 		const result = await invoke(input);
 		expect(result).toMatchObject({

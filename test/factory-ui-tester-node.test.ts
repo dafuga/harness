@@ -80,21 +80,19 @@ test.each([
 	['dcnuc3', 'linux', 'x64', 'root', 'dcnuc3', false],
 	['dcnuc3', 'linux', 'x64', 'harness', undefined, false],
 	['dcnuc3', 'linux', 'x64', 'harness', 'daniel-primary-mbp', false]
-] as const)(
-	'checks NUC web worker identity %#',
-	async (host, platform, arch, username, node, expected) => {
+] as const)('checks NUC web worker identity %#', async (...identity) => {
+	const [host, platform, arch, username, node, expected] = identity;
+	vi.stubEnv('GITHUB_ACTIONS', 'false');
+	await profile(host, (path) => {
+		os.platform.mockReturnValue(platform);
+		os.arch.mockReturnValue(arch);
+		os.userInfo.mockReturnValue({ username, homedir: os.homedir() });
+		if (node) writeFileSync(path, JSON.stringify({ node }));
+		expect(isUiPartTesterHost()).toBe(expected);
+		vi.stubEnv('GITHUB_ACTIONS', 'true');
+		expect(isUiPartTesterHost()).toBe(false);
 		vi.stubEnv('GITHUB_ACTIONS', 'false');
-		await profile(host, (path) => {
-			os.platform.mockReturnValue(platform);
-			os.arch.mockReturnValue(arch);
-			os.userInfo.mockReturnValue({ username, homedir: os.homedir() });
-			if (node) writeFileSync(path, JSON.stringify({ node }));
-			expect(isUiPartTesterHost()).toBe(expected);
-			vi.stubEnv('GITHUB_ACTIONS', 'true');
-			expect(isUiPartTesterHost()).toBe(false);
-			vi.stubEnv('GITHUB_ACTIONS', 'false');
-			os.userInfo.mockReturnValue({ username, homedir: '/wrong-home' });
-			expect(isUiPartTesterHost()).toBe(false);
-		});
-	}
-);
+		os.userInfo.mockReturnValue({ username, homedir: '/wrong-home' });
+		expect(isUiPartTesterHost()).toBe(false);
+	});
+});
