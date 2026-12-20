@@ -8,6 +8,7 @@
 	import ListGroup from './ListGroup.svelte';
 	import { getContext } from 'svelte';
 	import { homePageData, homeTaskCounter, type HomeTaskCounter } from './homePageData';
+	import { formatModelName } from '$reports/lib/projects-sessions/hub-home/modelDisplayName';
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 	import { homeCosChat } from './hubHomeChatContext.svelte';
 	import type { HomeView } from './hubHomeView.types';
@@ -123,7 +124,7 @@
 				id={ask.itemId}
 				title={ask.title}
 				project={formatProjectName(ask.agentName)}
-				status={models.get(ask.itemId) ?? ''}
+				status={formatModelName(models.get(ask.itemId)) ?? ''}
 				open={(event) => answer(event, ask.itemId)}
 				action={{
 					label: chat ? (ask.options.length ? 'Choose' : 'Answer') : 'Open board',

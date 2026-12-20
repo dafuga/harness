@@ -167,7 +167,7 @@
 	.vp-status-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 8px 0; }
 	.vp-note { margin: 8px 0 0; }
 	.vp-open, .vp-tabs button { font: inherit; font-weight: 600; cursor: pointer; border-radius: 24px; min-height: 44px; padding: 0 16px; }
-	.vp-open { margin-top: 8px; background: var(--oh-warn); color: #241905; border: none; }
+	.vp-open { margin-top: 8px; background: var(--hx-color-primary); color: var(--hx-color-primary-contrast); border: none; }
 	.vp-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
 	.vp-tabs button { background: transparent; color: inherit; border: 1px solid var(--oh-line); }
 	.vp-tabs button[aria-selected='true'] { background: var(--oh-line); }
