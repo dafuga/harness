@@ -20,6 +20,8 @@ export interface SearchResultItem {
 	subtitle?: string;
 	snippet?: string;
 	route?: string;
+	/** Exact prototype sopen action token (e.g. `task:<id>`, `plan:<id>`, `srem:<id>`, `sjob:<id>`). */
+	action?: string;
 	status?: string;
 	updatedAt?: string;
 	score?: number;
@@ -37,6 +39,7 @@ export interface SearchOpenedItem {
 	title: string;
 	project?: string;
 	route?: string;
+	action?: string;
 	openedAt: string;
 }
 
@@ -78,6 +81,8 @@ export interface SearchFactoryDeps {
 	searchRemote?: (input: SearchQueryInput) => Promise<SearchRemoteResponse>;
 	cachedEntries?: () => readonly SearchResultItem[];
 	storage?: SearchStorage | null;
+	/** Account scope for device-local opened-last history; missing disables cross-session persistence. */
+	accountId?: string | null;
 	now?: () => number;
 	limitPerKind?: number;
 }

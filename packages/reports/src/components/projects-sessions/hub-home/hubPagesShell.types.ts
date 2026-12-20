@@ -3,9 +3,10 @@
 export type HubPageId =
 	| 'home'
 	| 'tasks'
-	| 'reminders'
-	| 'agents'
 	| 'projects'
+	| 'agents'
+	| 'computers'
+	| 'reminders'
 	| 'scheduled'
 	| 'plans'
 	| 'settings';

@@ -89,13 +89,7 @@ test('dark is the default and Settings keeps the chosen theme on this device', a
 	await page.reload();
 	await expect(darkChoice).toHaveAttribute('aria-pressed', 'true');
 	expect(await firstPaint(page)).toEqual(['dark', dark]);
-
-	// System follows the device scheme, before the first paint as well as after.
-	await page.emulateMedia({ colorScheme: 'light' });
-	await page.getByRole('button', { name: 'System', exact: true }).click();
-	await expect(page.locator('html')).toHaveCSS('background-color', light);
-	await page.reload();
-	expect(await firstPaint(page)).toEqual(['light', light]);
+	await expect(page.getByRole('button', { name: 'System', exact: true })).toHaveCount(0);
 });
 
 for (const theme of ['dark', 'light'] as const)
@@ -121,7 +115,7 @@ for (const theme of ['dark', 'light'] as const)
 				.last()
 				.click();
 			await check('dock');
-			for (const path of ['settings', 'devices', 'projects', 'about']) {
+			for (const path of ['settings', 'projects', 'about']) {
 				await page.goto(`/${path}`);
 				await expect(page.locator('h1').first()).toBeVisible();
 				await page.waitForLoadState('networkidle');

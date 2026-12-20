@@ -24,8 +24,8 @@
 	font-weight: 600;
 }
 .hs-sidebar .hs-nav-item[aria-current='page'] .hs-badge {
-	background: #f3c33b;
-	color: #191919;
+	background: var(--hx-color-primary);
+	color: var(--hx-color-primary-contrast);
 }
 .hs-page-title {
 	font-size: 24px;
@@ -105,9 +105,6 @@
 	.hs-sidebar .hs-nav-item {
 		justify-content: center;
 	}
-	.hs-sidebar .hs-badge {
-		margin-left: 24px;
-	}
 }
 @media (max-width: 640px) {
 	.hs-shell[data-page='home'] .hs-main {
@@ -144,7 +141,8 @@
 		font-weight: 550;
 		color: var(--hx-color-text-muted);
 	}
-	.hs-shell .hs-tabbar > .hs-nav-item[aria-current='page'] {
+	.hs-shell .hs-tabbar > .hs-nav-item[aria-current='page'],
+	.hs-shell .hs-tabbar .hs-more > summary[aria-current='page'] {
 		background: var(--hx-color-selected);
 		color: var(--hx-color-primary);
 	}

@@ -7,16 +7,14 @@
 		type PageFilter
 	} from '$reports/lib/projects-sessions/hub-home/pageContracts';
 	import * as PF from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
-	import type {
-		ProjectPart,
-		ProjectTab
-	} from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 	import * as PO from '$reports/lib/projects-sessions/hub-home/projectOverviewData';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	import '$reports/lib/styles/hub-home/page-contracts.css';
 	import type { HomeView, ReadHomeProject } from './hubHomeView.types';
 	import { readPrototype } from '$reports/lib/projects-sessions/hub-home/prototypeReview';
 	import type { Selection } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
+	import type { AppViewerReader } from '$reports/lib/projects-sessions/hub-home/appViewerAdapter.types';
+	import AppPageModal from './AppPageModal.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import PartCard from './PartCard.svelte';
 	import PartDetailSheet from './PartDetailSheet.svelte';
@@ -26,20 +24,24 @@
 	let {
 		view,
 		readProject,
-		readExplorer
+		readExplorer,
+		readApps,
+		trustedAppHosts
 	}: {
 		view: HomeView;
 		readProject?: ReadHomeProject;
-		readExplorer?: () => Promise<ProjectPart[]>;
+		readExplorer?: () => Promise<PF.ProjectPart[]>;
+		readApps?: AppViewerReader;
+		trustedAppHosts?: Readonly<Record<string, readonly string[]>>;
 	} = $props();
-	let capture = $state.raw<ProjectPart>();
+	let capture = $state.raw<PF.ProjectPart>();
 	let selection = $state<Selection>();
-	let detailPart = $state.raw<ProjectPart>();
+	let detailPart = $state.raw<PF.ProjectPart>();
 	let detailOrigin = $state<HTMLElement>();
 	let chosen = $state<string>();
-	let tab = $state<ProjectTab>('Pages');
+	let tab = $state<PF.ProjectTab>('Pages');
 	let query = $state('');
-	let explorer = $state<ProjectPart[] | null>(null);
+	let explorer = $state<PF.ProjectPart[] | null>(null);
 	let failed = $state(false);
 	let retry = $state(0);
 	let onlyWork = $state(false);
@@ -54,8 +56,8 @@
 		if (selected) return snapshot ? PF.catalogParts(snapshot) : null;
 		return tracker ? null : explorer;
 	});
-	const activeTab = $derived<ProjectTab>(!parts?.length && tracker ? 'Overview' : tab);
-	const category = $derived<ProjectPart['category']>(
+	const activeTab = $derived<PF.ProjectTab>(!parts?.length && tracker ? 'Overview' : tab);
+	const category = $derived<PF.ProjectPart['category']>(
 		activeTab === 'Overview' ? 'Pages' : activeTab
 	);
 	const isCatalog = $derived(current?.key === 'catalog');
@@ -77,7 +79,7 @@
 	const placeholder = $derived(
 		PO.partsPlaceholder({ view, selected, readExplorer: !!readExplorer })
 	);
-	function browse(id: string, nextTab: ProjectPart['category'], search = '') {
+	function browse(id: string, nextTab: PF.ProjectPart['category'], search = '') {
 		filter = pageFilter(id);
 		query = search;
 		tab = nextTab;
@@ -102,24 +104,23 @@
 				if (active && attempt === retry) failed = true;
 			}
 		);
-		return () => {
-			active = false;
-		};
+		return () => (active = false);
 	});
-	function reviewPart(part: ProjectPart) {
+	function reviewPart(part: PF.ProjectPart) {
 		if (!selected && part.published)
 			return () => (capture = explorer?.find((r) => r.published === part.published));
-		if (!selected || !snapshot || !reader || !part.version) return;
+		const version = part.version;
+		if (!selected || !snapshot || !reader || !version) return;
 		const { branch, commit } = snapshot.revision;
-		const target = { projectId: selected.id, part: part.id, version: part.version, branch, commit };
-		return () => (selection = target);
+		const { id: projectId } = selected;
+		return () => (selection = { projectId, part: part.id, version, branch, commit });
 	}
 	function select(id: string) {
 		capture = selection = detailPart = filter = undefined;
 		chosen = id;
-		onlyWork = false;
-		query = '';
 		tab = 'Pages';
+		query = '';
+		onlyWork = false;
 	}
 </script>
 
@@ -131,6 +132,12 @@
 >
 	<hx-div class="proj-head">
 		<hx-p class="proj-summary">{summary}</hx-p>
+		{#if selected}{#key selected.id}<AppPageModal
+					projectId={selected.id}
+					projectName={selected.name}
+					allowedHosts={trustedAppHosts?.[selected.id]}
+					{readApps}
+				/>{/key}{/if}
 	</hx-div>
 	<hx-div class="strip" role="group" aria-label="Choose a project">
 		{#each choices as row (row.key)}

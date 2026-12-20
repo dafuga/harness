@@ -47,3 +47,50 @@
 		grid-template-columns: minmax(0, 1fr) minmax(300px, 340px);
 	}
 }
+dialog.viewer-dialog[open]:has([data-harness-component='app-page']) {
+	display: flex;
+	flex-direction: column;
+	box-sizing: border-box;
+	width: 100vw;
+	max-width: none;
+	height: 100dvh;
+	max-height: none;
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	padding: 0;
+	background: #191919;
+	color: #f5f4f1;
+}
+dialog:has([data-harness-component='app-page']) .viewer-header {
+	padding: calc(env(safe-area-inset-top) + 8px) 14px 8px;
+	display: flex;
+	gap: 10px;
+	align-items: center;
+	background: #212121;
+	border-bottom: 1px solid #31312e;
+}
+dialog:has([data-harness-component='app-page']) .hh-dialog-titles {
+	min-width: 0;
+	flex: 1;
+}
+dialog:has([data-harness-component='app-page']) .viewer-header p {
+	margin: 0;
+	color: #a3a19a;
+	font-size: 13px;
+}
+dialog:has([data-harness-component='app-page']) .viewer-header button {
+	background: #31312e;
+	color: inherit;
+	border: 0;
+	border-radius: 24px;
+	min-height: 44px;
+	min-width: 44px;
+	cursor: pointer;
+}
+dialog:has([data-harness-component='app-page']) .viewer-content {
+	padding: 14px;
+	overflow: auto;
+	min-height: 0;
+	flex: 1;
+}

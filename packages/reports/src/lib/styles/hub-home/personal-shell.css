@@ -73,15 +73,26 @@
 }
 
 .hs-badge {
-	min-width: 24px;
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 20px;
+	height: 20px;
 	padding: 0 var(--hx-space-6);
 	border-radius: var(--hx-radius-pill);
-	background: var(--hx-color-primary);
-	color: var(--hx-color-surface);
+	background: var(--hx-color-selected);
+	color: var(--hx-color-text-supporting);
 	font-size: var(--hx-type-size-2xs);
 	font-weight: var(--hx-style-weight-semibold);
-	line-height: var(--hx-style-leading-tab);
+	font-variant-numeric: var(--hx-style-numeric-tabular);
+	line-height: var(--hx-style-leading-none);
 	text-align: center;
+}
+
+.hs-nav-item[aria-current='page'] .hs-badge {
+	background: var(--hx-color-primary);
+	color: var(--hx-color-primary-contrast);
 }
 
 .hs-main {
