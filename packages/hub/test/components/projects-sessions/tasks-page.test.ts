@@ -23,7 +23,7 @@ test('TasksPage renders its supplied data and controls', () => {
 	expect(html).toMatch(/class="project-filter"[^>]*aria-pressed="true"[^>]*>.*class="chip on"/s);
 	expect(styles).toMatch(/\.head:has\(\.ics\) \.find\s*\{[^}]*flex:\s*1 1 16ch/);
 	expect(styles).toMatch(
-		/@container app \(max-width:340px\)[\s\S]*?\.head:has\(\.ics\) \.find\s*\{order:-1;flex-basis:100%/
+		/@container app \(max-width:340px\)[\s\S]*?\.head:has\(\.ics\) \.find\s*\{\s*order:\s*-1;\s*flex-basis:\s*100%/
 	);
 	expect(styles).toMatch(/\.head \.ics button\s*\{[^}]*min-width:\s*var\(--hx-space-44\)/);
 	for (const expected of ['Find a task', 'Harness', '1 open across 1 project', 'Read &amp; review'])

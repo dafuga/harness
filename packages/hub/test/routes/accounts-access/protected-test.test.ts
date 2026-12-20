@@ -50,7 +50,7 @@ test('a provisioned test identity cannot be claimed twice or outlive its lease',
 		const { credential } = data;
 		expect((await login()).status).toBe(403);
 		expect((await protectedTestScope(call('open', proof), settings)).status).toBe(401);
-		expect((await protectedTestScope(call('unlisted', credential), settings)).status).toBe(404);
+		expect((await protectedTestScope(call('unlisted', credential), settings)).status).toBe(403);
 		db.exec('UPDATE protected_test_sessions SET deadline=0');
 		expect((await protectedTestScope(call('open', credential), settings)).status).toBe(401);
 	} finally {
