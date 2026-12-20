@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { PrototypeImportSummary, PrototypeRequest, Review } from './prototypeReview.types';
 
-const MAX_IMPORT_BYTES = 1_048_576;
+const MAX_IMPORT_BYTES = 5 * 1_048_576;
 const IMPORTS_PATH = '/api/prototypes/imports';
 const slug = z.string().regex(/^[a-z][a-z0-9-]{0,62}$/);
 const revision = z.string().regex(/^[a-f0-9]{64}$/);

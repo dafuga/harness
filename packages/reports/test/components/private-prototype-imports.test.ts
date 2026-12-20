@@ -118,7 +118,11 @@ test('PrototypesFactory rejects tampered HTML, wrong project, oversized HTML, an
 	await expect(factory.readImport('elan', detail({ revision: '0'.repeat(64) }))).rejects.toThrow(
 		'revision mismatch'
 	);
-	const big = 'a'.repeat(1_048_577);
+	const bundle = 'a'.repeat(4_700_000);
+	await expect(
+		factory.readImport('elan', detail({ html: bundle, revision: await sha256Hex(bundle) }))
+	).resolves.toHaveProperty('html');
+	const big = 'a'.repeat(5_242_881);
 	const bigPatch = { html: big, revision: await sha256Hex(big) };
 	await expect(factory.readImport('elan', detail(bigPatch))).rejects.toThrow('size limit');
 	const note = { project: 'elan', revision, text: 'note', requestId: crypto.randomUUID() };
