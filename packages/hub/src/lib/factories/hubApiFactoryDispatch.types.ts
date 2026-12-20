@@ -7,7 +7,7 @@ export type HubWorkerApiFactoryName =
 	| 'PrototypesServerFactory'
 	| 'SchedulesServerFactory'
 	| 'QuotaServerFactory'
-	| 'HubApiGatewayFactory'
+	| 'GatewayServerFactory'
 	| 'HomeFactory'
 	| 'ChatServerFactory'
 	| 'AgentsFactory'
@@ -18,12 +18,15 @@ export type HubWorkerApiFactoryName =
 	| 'TrackerOverviewFactory'
 	| 'MessagesServerFactory'
 	| 'VaultServerFactory'
-	| 'DownloadsFactory'
-	| 'AccountSyncFactory'
+	| 'DownloadsServerFactory'
+	| 'SyncServerFactory'
 	| 'SecureBrowserServerFactory'
 	| 'FeedbackServerFactory';
 
 export type LegacyServerFactoryName =
+	| 'HubApiGatewayFactory'
+	| 'AccountSyncFactory'
+	| 'DownloadsFactory'
 	| 'CloudGrantsFactory'
 	| 'OutgoingDraftsFactory'
 	| 'ProtectedBrowserFactory'

@@ -1,0 +1,67 @@
+{
+	"name": "hub-server-routes",
+	"goal": "Canonical Hub gateway, sync and download routes use real handlers, preserve old calls and refuse invalid downloads before storage.",
+	"createdAt": "2026-12-20T00:29:15.118Z",
+	"updatedAt": "2026-12-20T00:39:01.396Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T00:30:00.995Z",
+			"evidence": "Route names differ from arch.js. POST falls through to archive GET and limiter errors escape."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T00:30:02.361Z",
+			"evidence": "Existing route tests only use matching methods and do not simulate limiter rejection."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T00:38:51.182Z",
+			"evidence": "Recorded ebe46c6a039. POST fetched a synthetic archive with status 200 instead of 404."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T00:38:56.220Z",
+			"evidence": "17347e88441, 71613077d0e and 47f8d842c5a bind reviewed names to handlers, reject mismatched operations and contain limiter outages."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T00:39:01.396Z",
+			"evidence": "Recorded green 47f8d842c5a with frozen test inputs and identical runtime."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

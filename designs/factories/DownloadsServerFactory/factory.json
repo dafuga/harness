@@ -1,0 +1,276 @@
+{
+	"schemaVersion": 1,
+	"name": "DownloadsServerFactory",
+	"summary": "Gives the checked Mac app to people who ask for it on the Server side of Harness Hub via GET and HEAD /downloads/[asset].",
+	"context": {
+		"app": "harness-hub",
+		"environment": "live",
+		"actsFor": "requester",
+		"readableData": [
+			"released-apps"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0.1
+	},
+	"permissions": [],
+	"steps": [
+		{
+			"id": "check-scope-and-resolve-asset",
+			"summary": "Check the actor account and authorized scope, then resolve the file name to a released app without arbitrary paths. Honor the existing allowed public release download policy and allowlist. Reject unknown names, user paths and unsupported methods.",
+			"kind": "code",
+			"inputs": [
+				"actor",
+				"authorizedScope",
+				"fileName",
+				"correlationId",
+				"inputRecord"
+			],
+			"outputs": [
+				"resolvedAsset"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"outsideActions": []
+		},
+		{
+			"id": "emit-download-intent",
+			"summary": "Emit a scoped typed intent for GET or HEAD /downloads/[asset] for the calling handler to perform.",
+			"kind": "code",
+			"inputs": [
+				"resolvedAsset",
+				"correlationId"
+			],
+			"outputs": [
+				"downloadIntent"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"check-scope-and-resolve-asset"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "verify-host-receipt-and-return-app",
+			"summary": "Consume the trusted host receipt matching the correlation id and return the app only after that receipt, without outputting secrets.",
+			"kind": "code",
+			"inputs": [
+				"downloadIntent",
+				"hostReceipt"
+			],
+			"outputs": [
+				"app"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"emit-download-intent"
+			],
+			"outsideActions": []
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "fileName",
+				"type": "string",
+				"description": "File name of the requested released Mac app asset."
+			},
+			{
+				"name": "actor",
+				"type": "string",
+				"description": "Account identity requesting the app; checked before every read."
+			},
+			{
+				"name": "authorizedScope",
+				"type": "string",
+				"description": "Authorized scope for the actor; access is denied when the scope does not allow the read."
+			},
+			{
+				"name": "correlationId",
+				"type": "string",
+				"description": "Correlation id that must match the scoped typed intent and the trusted host receipt."
+			},
+			{
+				"name": "inputRecord",
+				"type": "object",
+				"description": "Typed input record carrying actor, authorizedScope, fileName and correlationId; no arbitrary paths or command execution."
+			},
+			{
+				"name": "hostReceipt",
+				"type": "object",
+				"description": "Trusted host receipt for the handler-performed GET or HEAD /downloads/[asset] operation, matching correlationId; required before success is reported. Never contains secrets."
+			}
+		],
+		"outputs": [
+			{
+				"name": "app",
+				"type": "binary",
+				"description": "The checked released Mac app file for the resolved asset."
+			},
+			{
+				"name": "downloadIntent",
+				"type": "object",
+				"description": "Scoped typed intent for GET or HEAD /downloads/[asset] emitted to the calling handler, which owns all real IO."
+			}
+		],
+		"errors": [
+			{
+				"code": "NOT_FOUND",
+				"when": "The file name is not a released app."
+			},
+			{
+				"code": "FORBIDDEN",
+				"when": "The actor is not authorized for the requested scope."
+			},
+			{
+				"code": "MISSING_OR_MISMATCHED_HOST_RECEIPT",
+				"when": "No trusted host receipt matching the correlationId has been received."
+			}
+		]
+	},
+	"states": {
+		"initial": "waiting",
+		"terminal": [
+			"completed",
+			"not-found",
+			"denied"
+		],
+		"nodes": [
+			{
+				"id": "waiting",
+				"description": "Waiting for a file name request."
+			},
+			{
+				"id": "checking-scope",
+				"description": "Checking actor account and authorized scope before any read."
+			},
+			{
+				"id": "resolving-asset",
+				"description": "Resolving the file name to a released app asset."
+			},
+			{
+				"id": "intent-emitted",
+				"description": "Scoped typed download intent emitted to the calling handler."
+			},
+			{
+				"id": "completed",
+				"description": "App returned after a matching trusted host receipt."
+			},
+			{
+				"id": "not-found",
+				"description": "The file name is not a released app."
+			},
+			{
+				"id": "denied",
+				"description": "Actor or scope check failed, or the host receipt did not match."
+			}
+		],
+		"transitions": [
+			{
+				"from": "waiting",
+				"to": "checking-scope",
+				"on": "request-received"
+			},
+			{
+				"from": "checking-scope",
+				"to": "resolving-asset",
+				"on": "scope-check-passed"
+			},
+			{
+				"from": "checking-scope",
+				"to": "denied",
+				"on": "scope-check-failed"
+			},
+			{
+				"from": "resolving-asset",
+				"to": "intent-emitted",
+				"on": "released-app-resolved"
+			},
+			{
+				"from": "resolving-asset",
+				"to": "not-found",
+				"on": "asset-not-found"
+			},
+			{
+				"from": "intent-emitted",
+				"to": "completed",
+				"on": "matching-host-receipt-received"
+			},
+			{
+				"from": "intent-emitted",
+				"to": "denied",
+				"on": "host-receipt-missing-or-mismatched"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "serve-checked-app",
+			"steps": [
+				"check-scope-and-resolve-asset",
+				"emit-download-intent",
+				"verify-host-receipt-and-return-app"
+			],
+			"description": "Check actor and scope, resolve a released app by file name, emit a scoped typed GET or HEAD /downloads/[asset] intent, and return the app only after a matching trusted host receipt."
+		}
+	],
+	"failures": [
+		{
+			"action": "check-scope-and-resolve-asset",
+			"failure": "The file name is not a released app.",
+			"handling": "Answer not found, return no app, and use no fallback sample data."
+		},
+		{
+			"action": "check-scope-and-resolve-asset",
+			"failure": "The actor is not authorized for the requested scope.",
+			"handling": "Deny the read before resolving or returning any asset."
+		},
+		{
+			"action": "verify-host-receipt-and-return-app",
+			"failure": "The trusted host receipt is missing or its correlationId does not match.",
+			"handling": "Do not report success or return the app until a matching trusted host receipt is received."
+		}
+	],
+	"data": [
+		{
+			"name": "released-apps",
+			"owner": "harness-hub",
+			"fields": [
+				"fileName",
+				"asset",
+				"app"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "download-intent",
+			"owner": "harness-hub",
+			"fields": [
+				"correlationId",
+				"authorizedScope",
+				"asset",
+				"method"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "host-receipt",
+			"owner": "harness-hub",
+			"fields": [
+				"correlationId",
+				"asset",
+				"method"
+			],
+			"persistence": "memory"
+		}
+	]
+}

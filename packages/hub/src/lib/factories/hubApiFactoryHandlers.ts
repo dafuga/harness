@@ -28,7 +28,7 @@ function eventHostname(event: HubApiFactoryEvent): string {
 	return (event.url ?? new URL(event.request.url)).hostname;
 }
 
-/** HubApiGatewayFactory handler for /api/[...path]. */
+/** GatewayServerFactory handler for /api/[...path]. */
 export async function serveHubApiGateway({
 	request,
 	platform
@@ -39,7 +39,15 @@ export async function serveHubApiGateway({
 		db: config.DB,
 		secret: config.HARNESS_SESSION_SECRET,
 		ip: request.headers.get('CF-Connecting-IP') ?? undefined
-	});
+	}).catch(() =>
+		Response.json(
+			{ error: 'unavailable' },
+			{
+				status: 503,
+				headers: { 'cache-control': 'no-store' }
+			}
+		)
+	);
 	return limited ?? new HubApiController(hubRuntime(config)).handle(request);
 }
 
@@ -99,7 +107,7 @@ export function serveOutgoingDraftsRoute(event: HubApiFactoryEvent): Promise<Res
 	});
 }
 
-/** AccountSyncFactory handler for /api/sync/v1/[...path]. */
+/** SyncServerFactory handler for /api/sync/v1/[...path]. */
 export function serveAccountSyncRoute({
 	request,
 	platform

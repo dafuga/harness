@@ -50,11 +50,14 @@ function resolveDownloadTarget(event: HubApiFactoryEvent): {
 	return { bucket, key };
 }
 
-/** DownloadsFactory handler: streams ZIP archive bytes on GET or metadata headers only on HEAD. */
+/** DownloadsServerFactory handler: streams ZIP archive bytes on GET or metadata headers only on HEAD. */
 export async function serveDownloadAsset(
 	event: HubApiFactoryEvent,
-	mode: 'GET' | 'HEAD'
+	expectedMethod?: 'GET' | 'HEAD'
 ): Promise<Response> {
+	const mode = event.request.method;
+	if (mode !== 'GET' && mode !== 'HEAD') return notFound();
+	if (expectedMethod && mode !== expectedMethod) return notFound();
 	const target = resolveDownloadTarget(event);
 	if (!target) return notFound();
 	if (mode === 'HEAD') {
