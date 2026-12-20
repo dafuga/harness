@@ -24,6 +24,7 @@ test('initialize creates compatible tables and keeps the database identity on re
 		.all();
 	expect(tables.map(({ name }) => name)).toEqual([
 		'agents',
+		'chat_sessions',
 		'deliveries',
 		'item_notes',
 		'items',
@@ -31,6 +32,7 @@ test('initialize creates compatible tables and keeps the database identity on re
 		'ops',
 		'reminders',
 		'sqlite_sequence',
+		'tracker_item_area_labels',
 		'tracker_item_map_progress'
 	]);
 	expect(schema.initialize()).toEqual({ createdAt: 2600, dbId: 'fixture-db-id' });
@@ -86,10 +88,17 @@ test('initialize restores the previous schema if operation replay fails', () => 
 });
 
 test.each(['a new store', 'an older store'])(
-	'reading claimed areas in %s never scans the whole journal for each claim',
+	'reading claimed areas in %s reads the maintained table without scanning ops',
 	(store) => {
 		if (store === 'an older store') {
 			seedOlderStore();
+			seedOp(
+				'grant-old',
+				early,
+				JSON.stringify({
+					area_claim: { label: 'Area claim: src/a', node: 'n1', token: 't1', attempt: 1 }
+				})
+			);
 			database.exec(`CREATE VIEW tracker_item_areas AS
 				SELECT g.item_id AS area_item_id, json_extract(g.fields,'$.area_claim.label') AS area_claim
 				FROM ops g WHERE json_type(g.fields,'$.area_claim')='object' AND NOT EXISTS (
@@ -107,14 +116,22 @@ test.each(['a new store', 'an older store'])(
 			)
 			.all()
 			.map(({ detail }) => String(detail));
-		// Looking up a grant should skip the much larger set of unrelated operations.
-		expect(steps.filter((step) => /^(SCAN|SEARCH) g\b/u.test(step))).toEqual([
-			expect.stringContaining('USING INDEX ops_tracker_grants')
-		]);
-		// Alias e is the lookup, run once per claim, for the event that ended it.
-		expect(steps.filter((step) => /^(SCAN|SEARCH) e\b/u.test(step))).toEqual([
-			expect.stringMatching(/^SEARCH e USING INDEX ops_tracker_area \(item_id=\? AND hlc>\?\)$/u)
-		]);
+		expect(steps.some((step) => step.includes('tracker_item_area_labels'))).toBe(true);
+		expect(steps.some((step) => /\bops\b/u.test(step))).toBe(false);
+		if (store === 'an older store') {
+			expect(
+				database.prepare("SELECT area_claim FROM tracker_item_areas WHERE area_item_id='f'").get()
+			).toEqual({ area_claim: 'Area claim: src/a' });
+			seedOp('close-late', later, JSON.stringify({ status: 'done' }));
+			seedOp(
+				'stale-grant',
+				'000000000001500-000000-gamma',
+				JSON.stringify({ area_claim: { label: 'Stale', node: 'n1', token: 't2', attempt: 1 } })
+			);
+			expect(
+				database.prepare("SELECT area_claim FROM tracker_item_areas WHERE area_item_id='f'").get()
+			).toBeUndefined();
+		}
 	}
 );
 
@@ -154,6 +171,17 @@ function seedOp(id: string, hlc: string, fields: string): void {
 		.prepare("INSERT INTO ops(op_id, item_id, fields, hlc, node) VALUES (?, 'f', ?, ?, 'fixture')")
 		.run(id, fields, hlc);
 }
+
+test('upgrading a journal indexes answer delivery receipts with a partial covering index', () => {
+	schema.initialize();
+	const query = `SELECT 1 FROM item_notes n WHERE n.item_id = ?
+		AND instr(n.text, 'Tracker answer ') = 1
+		AND instr(n.text, 'Tracker answer ' || ? || ' delivered to ') = 1`;
+	const plan = database.prepare('EXPLAIN QUERY PLAN ' + query).all('a', later);
+	expect(plan.map(({ detail }) => detail)).toEqual([
+		expect.stringMatching(/COVERING INDEX item_notes_answer_receipt/)
+	]);
+});
 
 test('upgrading a journal lets Hub message polling seek recent notes in clock order', () => {
 	schema.initialize();
