@@ -12,7 +12,9 @@ const receipt = z.discriminatedUnion('kind', [
 		target: z
 			.string()
 			.regex(/^[a-f0-9]{32}$/i)
-			.optional()
+			.optional(),
+		pid: z.int().positive().optional(),
+		start: z.string().optional()
 	}),
 	z.object({ kind: z.literal('simulator'), udid: z.string().uuid().optional() }),
 	z.object({

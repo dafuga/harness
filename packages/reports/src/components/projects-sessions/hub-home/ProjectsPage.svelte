@@ -2,6 +2,10 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import { stateLabel } from '../project-overview/projectOverviewPresentation';
+	import {
+		pageFilter,
+		type PageFilter
+	} from '$reports/lib/projects-sessions/hub-home/pageContracts';
 	import { untrack } from 'svelte';
 	import {
 		catalogParts,
@@ -57,7 +61,17 @@
 	);
 	const tagged = $derived(partsWithWork(parts ?? [], work));
 	const count = $derived(tagged.filter((row) => row.category === category && row.work).length);
-	const visible = $derived(filterParts(tagged, category, query, onlyWork && !!work));
+	let filter = $state<PageFilter>();
+	const scoped = $derived(
+		filter && category !== 'Pages' ? tagged.filter((row) => filter?.ids.includes(row.id)) : tagged
+	);
+	function browse(id: string, tab: ProjectPart['category'], search = '') {
+		filter = pageFilter(id);
+		query = search;
+		category = tab;
+		onlyWork = false;
+	}
+	const visible = $derived(filterParts(scoped, category, query, onlyWork && !!work));
 	$effect(() => {
 		const id = selected?.id;
 		const attempt = retry;
@@ -91,6 +105,7 @@
 		capture = undefined;
 		selection = undefined;
 		chosen = id;
+		filter = undefined;
 		onlyWork = false;
 		query = '';
 		category = 'Pages';
@@ -131,6 +146,13 @@
 				{/each}
 				<hx-button type="button" onclick={overview}>Overview</hx-button>
 			</hx-div>
+			{#if filter && category !== 'Pages'}
+				<hx-button
+					type="button"
+					aria-label={'Show all, not only ' + filter.title}
+					onclick={() => (filter = undefined)}>On {filter.title} ×</hx-button
+				>
+			{/if}
 			{#if work}
 				<hx-button type="button" aria-pressed={onlyWork} onclick={() => (onlyWork = !onlyWork)}
 					>Has work: {count}</hx-button
@@ -151,7 +173,11 @@
 		{/if}
 		{#if parts}
 			<hx-div class="cards">
-				{#each visible as part (part.id)}<PartCard {part} review={reviewPart(part)} />{:else}<hx-p
+				{#each visible as part (part.id)}<PartCard
+						{part}
+						browse={current?.key === 'catalog' ? browse : undefined}
+						review={reviewPart(part)}
+					/>{:else}<hx-p
 						>{query.trim() || (work && onlyWork)
 							? 'No matching parts.'
 							: 'No ' + category.toLowerCase() + ' published.'}</hx-p

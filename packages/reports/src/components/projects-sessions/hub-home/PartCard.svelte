@@ -4,7 +4,17 @@
 	import PartContract from './PartContract.svelte';
 	import StatusLabel from './StatusLabel.svelte';
 	import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
-	let { part, review }: { part: ProjectPart; review?: () => void } = $props();
+	import { publishedGroups } from '$reports/lib/projects-sessions/hub-home/pageContracts';
+	let {
+		part,
+		review,
+		browse
+	}: {
+		part: ProjectPart;
+		review?: () => void;
+		browse?: (page: string, tab: ProjectPart['category'], query?: string) => void;
+	} = $props();
+	const groups = $derived(browse && part.category === 'Pages' ? publishedGroups(part.id) : []);
 	let failed = $state(false);
 </script>
 
@@ -35,10 +45,35 @@
 	{/if}
 	{#if !part.summary && !part.usedBy && !part.contract}<hx-p>No additional details published.</hx-p
 		>{/if}
+	{#each groups as group}
+		{@const tab = group.id === 'c' ? 'Components' : 'Factories'}
+		{#if group.count}
+			<hx-section aria-label={group.title}>
+				<hx-h3>{group.title}</hx-h3>
+				<hx-p>{group.hint}</hx-p>
+				{#each group.parts.slice(0, 4) as item}
+					<hx-button type="button" onclick={() => browse?.(part.id, tab, item.id)}
+						>{item.name}</hx-button
+					>
+				{/each}
+				{#if group.count > 4}
+					<hx-button type="button" onclick={() => browse?.(part.id, tab)}
+						>See all {group.count}</hx-button
+					>
+				{/if}
+			</hx-section>
+		{/if}
+	{/each}
 	{#if review}<hx-button type="button" onclick={review}>Open prototype</hx-button>{/if}
 </hx-details>
 
 <style>
+	section {
+		margin-top: 16px;
+	}
+	section button {
+		margin-right: 6px;
+	}
 	.queued {
 		color: var(--oh-warn);
 	}

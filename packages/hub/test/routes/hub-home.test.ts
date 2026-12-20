@@ -1,3 +1,5 @@
+import { deliverHomeChat } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/homeTrackerChat';
+import { createWorkTask } from '../support/liveTracker';
 import { expect, test } from 'vitest';
 import type { HomeChatInput } from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 import { serveHubHome } from '../../src/routes/api/hub-home/homePolicy';
@@ -26,6 +28,7 @@ test('the browser owner queues one scoped message, only native claims it, and a 
 		const denied = await serve(homeRequest('GET', { cookie: other }));
 		expect(await denied.json()).toEqual({ granted: false, snapshot: null });
 		expect(denied.headers.get('cache-control')).toBe('private, no-store');
+		await checkTaskRefusal(serve, cookie, other);
 		const stale = await serve(
 			homeRequest('POST', { cookie }, '/chat', { ...message, question: 'An earlier question' })
 		);
@@ -55,6 +58,28 @@ test('the browser owner queues one scoped message, only native claims it, and a 
 		await close();
 	}
 });
+
+async function checkTaskRefusal(
+	serve: (request: Request) => Promise<Response>,
+	cookie: string,
+	other: string
+) {
+	const task = createWorkTask();
+	const legacy = {
+		...task,
+		project: undefined,
+		itemId: 'cos',
+		kind: 'message' as const,
+		text: 'Add task: Check build'
+	};
+	expect((await serve(homeRequest('POST', { cookie }, '/chat', legacy))).status).toBe(400);
+	const delivered = await deliverHomeChat(legacy, { agents: [] }, (async () =>
+		Response.json({ id: 'unexpected-chat' })) as typeof fetch);
+	expect(delivered.status).toBe('refused');
+	const create = await serve(homeRequest('POST', { cookie }, '/chat', task));
+	expect(await create.json()).toEqual({ id: task.id, status: 'refused' });
+	expect((await serve(homeRequest('POST', { cookie: other }, '/chat', task))).status).toBe(404);
+}
 
 test('an owner-disabled route is neutral and never stores or reads a projection', async () => {
 	const fixture = overviewFixture({ owner: null });

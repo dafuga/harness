@@ -15,6 +15,7 @@ import { stallAlertKind } from './trackerStallEvents';
 import { readTrackerWatchdogPeer } from './trackerWatchdogPeer';
 import { urgentWorkstreamAlertKind } from '../../../utils/projects-sessions/trackerWorkstream';
 import { cosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindow';
+import type { TrackerTmuxWindow } from '../../../utils/projects-sessions/trackerSessionNames.types';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
@@ -29,6 +30,20 @@ import {
 } from './trackerChiefWatchdogDelivery';
 
 const panes = new WatchdogPaneService();
+
+/** Hand-session names are supporting evidence: a failed listing reads as unknown, never as empty. */
+export async function trackerWatchdogWindows(
+	driver: TrackerWatchdogPort,
+	signal: AbortSignal
+): Promise<readonly TrackerTmuxWindow[] | undefined> {
+	try {
+		return await driver.windows?.(signal);
+	} catch {
+		return undefined;
+	} finally {
+		signal.throwIfAborted();
+	}
+}
 
 const transcriptOnlyPort: TrackerWatchdogPort = {
 	scan: async () => null,
@@ -87,6 +102,7 @@ function tmuxPort(
 		scan: (signal) => tmux.scan(signal),
 		recoverIdleDraft: (pane, signal) => tmux.recoverIdleDraft(pane, signal),
 		inventory: (signal) => tmux.inventory(signal),
+		windows: (signal) => tmux.windows(signal),
 		nudge: (input, signal) => tmux.nudge(input, signal),
 		deliver: (input, signal) => deliverToSession(tmux, input, signal),
 		async receipts(alerts, signal) {

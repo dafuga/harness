@@ -1,3 +1,8 @@
+import { createHomeChatWriter } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter';
+import { createHomeReads } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads';
+import { LinkedReadsService } from '../../src/services/networking-security/LinkedReadsService';
+import type { BrowserComputerService } from '../../src/services/networking-security/BrowserComputerService';
+import type { BrowserApi } from '../../src/utils/browserApi';
 import { DatabaseSync } from 'node:sqlite';
 import { expect } from 'vitest';
 import {
@@ -54,3 +59,38 @@ export async function askedAgent(tracker: ReturnType<typeof liveTracker>, confir
 	const sources = await readTrackerSources(tracker.fetcher, true);
 	return buildHomeSnapshot(sources, noProviders, now);
 }
+
+/** The page's client and the Mac's own handlers, with JSON between them as on the wire. */
+export function linkedPage(fetcher: typeof fetch) {
+	const reads = createHomeReads(fetcher);
+	const write = createHomeChatWriter(fetcher);
+	const wire = (value: unknown) => JSON.parse(JSON.stringify(value));
+	const link = {
+		request: async (_host: string, method: keyof typeof reads, input: Record<string, unknown>) =>
+			wire(await reads[method](wire(input))),
+		chat: async (message: object) => wire(await write(wire(message), 'web')),
+		close: () => undefined
+	} as unknown as BrowserComputerService;
+	const api = {
+		get: async () => ({ computers: [{ hostId: 'a'.repeat(64), name: 'Mac', online: true }] })
+	} as unknown as BrowserApi;
+	return new LinkedReadsService(api, 'actor', () => link);
+}
+
+export const artwork = {
+	title: 'Check artwork',
+	agent: 'harness',
+	kind: 'task',
+	owner: 'Daniel',
+	status: 'open'
+} as const;
+
+export const createWorkTask = () => ({
+	id: crypto.randomUUID(),
+	kind: 'task-create',
+	agentId: 'cos',
+	itemId: 'new:work',
+	project: 'harness',
+	question: null,
+	text: 'Audit package dependencies'
+});

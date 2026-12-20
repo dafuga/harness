@@ -16,6 +16,7 @@ import type {
 	HomeChatReceipt,
 	HomeChatInput
 } from '$reports/lib/projects-sessions/hub-home/homeChat.types';
+import { deliverWorkTask } from './homeTrackerMessage';
 import { deliverHomeChat } from './homeTrackerChat';
 
 /**
@@ -38,10 +39,12 @@ async function sourcesFor(
  * connection: the message is checked against the Tracker as it is now, then written as Daniel's.
  */
 export function createHomeChatWriter(fetcher: typeof fetch = fetch) {
+	const create = taskCreator(fetcher);
 	const completed = new Map<string, Completion>();
 	return async (input: unknown, origin: HomeAnswerOrigin = 'mac') => {
 		const message = homeChatInput.safeParse(input);
 		if (!message.success) throw new RemoteFailure('invalid-message');
+		if (message.data.kind === 'task-create') return create(message.data);
 		if (message.data.kind === 'feedback') return saveFeedback(message.data, fetcher);
 		const sources = await sourcesFor(message.data, fetcher).catch(() => null);
 		if (message.data.taskVersion) {
@@ -49,6 +52,26 @@ export function createHomeChatWriter(fetcher: typeof fetch = fetch) {
 		}
 		const home = buildHomeSnapshot(sources, noProviders, Date.now());
 		return deliverHomeChat(message.data, home, fetcher, origin);
+	};
+}
+
+/* Share in-flight writes and keep recent receipts for retries on this linked writer. */
+function taskCreator(fetcher: typeof fetch) {
+	const pending = new Map<string, { key: string; result: Promise<HomeChatReceipt> }>();
+	const recent = new Map<string, { key: string; result: Promise<HomeChatReceipt> }>();
+	return ({ id, project, text }: HomeChatInput): Promise<HomeChatReceipt> => {
+		const key = JSON.stringify([project, text]);
+		const prior = pending.get(id) ?? recent.get(id);
+		if (prior?.key === key) return prior.result;
+		if (prior || !project) return Promise.resolve({ id, status: 'refused' });
+		const result = deliverWorkTask(fetcher, id, project, text.trim()).finally(() => {
+			pending.delete(id);
+			const first = recent.keys().next().value;
+			if (first && recent.size >= 50) recent.delete(first);
+			recent.set(id, { key, result });
+		});
+		pending.set(id, { key, result });
+		return result;
 	};
 }
 

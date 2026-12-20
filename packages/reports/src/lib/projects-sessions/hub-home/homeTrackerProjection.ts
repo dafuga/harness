@@ -1,6 +1,6 @@
 // @harness-uid u_3fnmp7mnr4
 import { trackerPersonalAgent } from '../../../../../../src/utils/projects-sessions/trackerUnattendedHold';
-import design from './hubContracts.json';
+import design from './hubContracts.json' with { type: 'json' };
 import { listHomeReminders } from './homeReminders';
 import { homeText, openQuestion } from './homeTrackerText';
 import { projectOverviewSnapshot } from '../project-overview/projectOverviewSnapshot';

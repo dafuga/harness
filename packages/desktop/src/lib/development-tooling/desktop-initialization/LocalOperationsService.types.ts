@@ -16,6 +16,7 @@ export interface LocalOperationsOptions {
 	home?: DesktopBridge['homeSnapshot'];
 	homeAskDesign?: DesktopBridge['homeAskDesign'];
 	homeChat?: (input: unknown) => ReturnType<NonNullable<DesktopBridge['homeChat']>>;
+	personalTasks?: DesktopBridge['personalTasks'];
 }
 
 export type Fields = Record<string, unknown>;

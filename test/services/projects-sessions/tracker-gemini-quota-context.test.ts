@@ -1,7 +1,8 @@
+import * as fs from 'node:fs/promises';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { trackerGeminiCommand } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedGeminiCommand';
 import { trackerManagedGeminiUsage } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedGeminiUsage';
 import { trackerManagedToken } from '../../../src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedLaunchReceipt';
@@ -21,6 +22,11 @@ import {
 	ladderFrom,
 	parseTrackerModelSpec
 } from '../../../src/utils/agents-providers/parseTrackerModelSpec';
+
+vi.mock(import('node:fs/promises'), async (original) => {
+	const actual = await original();
+	return { ...actual, opendir: vi.fn(actual.opendir) };
+});
 
 const tempDirs: string[] = [];
 afterEach(async () => {
@@ -150,6 +156,7 @@ test('samples agy context tokens against 150k/170k limits', async () => {
 		}
 	]);
 
+	const walk = vi.mocked(fs.opendir).mockClear();
 	const [sampled] = await sampleTrackerContexts(
 		[
 			{
@@ -169,8 +176,10 @@ test('samples agy context tokens against 150k/170k limits', async () => {
 			}
 		],
 		[root],
-		new AbortController().signal
+		new AbortController().signal,
+		root
 	);
+	expect(walk).not.toHaveBeenCalled();
 	expect(sampled).toMatchObject({
 		contextTokens: 84_500,
 		model: 'gemini-4-neon-medium',

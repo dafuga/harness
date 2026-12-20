@@ -47,6 +47,7 @@ export interface Environment extends RemotePorts {
 	/** Capacitor only: local Tracker reads and an independent app refresh control. */
 	tracker?: PhoneTrackerTools;
 	trackerHome?: TrackerHomeSource;
+	personalTasks?: DesktopBridge['personalTasks'];
 }
 
 /** What a page can see of its host besides the document. */

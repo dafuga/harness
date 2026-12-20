@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-20T10:07:54.193Z","name":"vb5yep-quota","goal":"Stop quota I/O on lost leases","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T10:08:08.578Z","loop":"vb5yep-quota","step":"spec","evidence":"Revoked lease must stop scanning before the replacement runtime starts its own refresh."}
+{"event":"step.completed","timestamp":"2026-12-20T10:08:10.307Z","loop":"vb5yep-quota","step":"coverage","evidence":"Existing wide-root test checks concurrency within one scan only. Abort during first listing and check child calls."}

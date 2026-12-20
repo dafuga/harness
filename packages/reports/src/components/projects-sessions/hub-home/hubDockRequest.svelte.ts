@@ -1,7 +1,7 @@
 // @harness-uid u_bbsaendiij
 let requested = $state<string | null>(null);
-/** Mounted docks. Read only on a click, so it is not reactive state. */
-let docks = 0;
+type ShowList = (trigger: HTMLElement) => void;
+let showList = $state.raw<ShowList>();
 
 /**
  * Lets a page ask the agent dock to open one agent's chat. The dock is mounted by the app shell,
@@ -14,7 +14,10 @@ export const hubDockRequest = {
 	},
 	/** False on a page without a dock, where the caller opens its own agent view. */
 	get available() {
-		return docks > 0;
+		return Boolean(showList);
+	},
+	openList(trigger: HTMLElement) {
+		showList?.(trigger);
 	},
 	open(agentId: string) {
 		requested = agentId;
@@ -23,10 +26,10 @@ export const hubDockRequest = {
 		requested = null;
 	},
 	/** Called by a mounted dock; the returned function is called when it leaves. */
-	attach() {
-		docks += 1;
+	attach(openList: ShowList) {
+		showList = openList;
 		return () => {
-			docks -= 1;
+			if (showList === openList) showList = undefined;
 		};
 	}
 };

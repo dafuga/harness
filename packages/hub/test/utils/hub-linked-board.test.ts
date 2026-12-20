@@ -1,3 +1,5 @@
+import { createHomeChatWriter } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter';
+import { artwork, createWorkTask, liveTracker } from '../support/liveTracker';
 import type { Board, Row } from '../support/linkedReadsMac.types';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { readTrackerSources } from '../../../reports/src/lib/projects-sessions/project-overview/projectOverviewTracker';
@@ -162,4 +164,56 @@ test.each([1, 2])('a page retries once when its selected card moves %i time(s)',
 			columns: [{ total: 2, cards: [{ row: { itemId: 'second' } }] }]
 		});
 	else expect(page).toEqual({ version: 1, status: 'unavailable' });
+});
+
+test.each([
+	{ owner: 'Agent' },
+	{ status: 'in_progress' },
+	{ kind: 'reminder' },
+	{ sensitive: true },
+	{ needs_daniel: true, question: 'Ready?' }
+])('current Mac refuses completion after a change to %o', async (fields) => {
+	const tracker = liveTracker();
+	try {
+		const itemId = 'owned2';
+		tracker.store.appendLocal({
+			itemId,
+			fields: { ...artwork, ...fields }
+		});
+		const write = createHomeChatWriter(tracker.fetcher);
+		const result = await write({
+			id: crypto.randomUUID(),
+			kind: 'task-done',
+			agentId: 'cos',
+			itemId,
+			question: null,
+			text: 'Done',
+			taskVersion: tracker.items.getStored(itemId).updated_at
+		});
+		expect(result.status).toBe('refused');
+		expect(tracker.asked).not.toContain('/items/owned2/done');
+	} finally {
+		tracker.close();
+	}
+});
+
+test('native creation rechecks visible projects independently of the sender', async () => {
+	const tracker = liveTracker();
+	try {
+		const write = createHomeChatWriter(tracker.fetcher);
+		for (const fields of [
+			{ sensitive: true },
+			{ sensitive: false, agent: 'personal', project: 'harness' },
+			{ agent: 'another', project: 'other' }
+		]) {
+			tracker.store.appendLocal({ itemId: 'owned1', fields: { ...artwork, ...fields } });
+			expect(await write(createWorkTask(), 'web')).toMatchObject({
+				status: 'refused'
+			});
+		}
+		expect(tracker.asked).not.toContain('/messages');
+		expect((await readTrackerSources(tracker.fetcher, true)).items).toHaveLength(1);
+	} finally {
+		tracker.close();
+	}
 });

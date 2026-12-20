@@ -1,4 +1,4 @@
-import { afterEach, expect, test, vi } from 'vitest';
+import { beforeEach, afterEach, expect, test, vi } from 'vitest';
 import {
 	timelineScenes,
 	timelinePlayer,
@@ -29,6 +29,10 @@ const scenes = timelineScenes({ pages: [{ id: 'call', timeline: [scene] }] });
 function plan(url: string) {
 	return { planning: { artifacts: { design: { pages: [{ links: [{ url }] }] } } } } as HomePlan;
 }
+const origin = 'https://fixture.invalid';
+beforeEach(() => {
+	vi.stubGlobal('location', new URL(origin));
+});
 afterEach(() => vi.unstubAllGlobals());
 test('only requests a scoped same-origin timeline from a design link', async () => {
 	const link = timelineLink(plan('https://fixture.invalid' + path));
@@ -70,4 +74,47 @@ test.each(['wrong revision', 'newer player', 'invalid path'])('refuses %s', asyn
 		})
 	);
 	await expect(readTimeline({ revision, path }, new AbortController().signal)).rejects.toThrow();
+});
+
+test.each(['idea', 'detail', 'design', 'build'] as const)(
+	'resolves a published %s attachment without inferring source from the plan',
+	(stage) => {
+		const attached = plan('bad');
+		attached.planning = {
+			promotions: [],
+			artifacts: { [stage]: { links: [{ label: 'Timeline', url: origin + path }] } }
+		};
+		expect(timelineLink(attached)).toEqual({ revision, path });
+	}
+);
+
+test('prefers the latest published stage and ignores image links', () => {
+	const attached = plan(origin + path.replace(revision, 'b'.repeat(64)));
+	attached.planning!.artifacts.build = {
+		links: [
+			{ label: 'Image', kind: 'image', url: origin + path.replace(revision, 'd'.repeat(64)) }
+		],
+		pages: [{ name: 'Call', links: [{ label: 'Conversation', url: origin + path }] }]
+	};
+	expect(timelineLink(attached)).toEqual({ revision, path });
+});
+
+test.each([
+	'https://elsewhere.invalid' + path,
+	origin + ':8443' + path,
+	origin + path + '#another',
+	origin + path.replace('/api/', '/unrelated/../api/'),
+	origin + path.slice(0, -1),
+	origin + path.replace('timelines', 'prototypes'),
+	origin + path.replace(revision, 'latest')
+])('rejects unrelated or incomplete attachment %s', (url) => {
+	expect(timelineLink(plan(url))).toBeNull();
+});
+
+test('does not choose between conflicting revisions in a single stage', () => {
+	const attached = plan(origin + path);
+	attached.planning!.artifacts.design!.links = [
+		{ label: 'Another', url: origin + path.replace(revision, 'b'.repeat(64)) }
+	];
+	expect(timelineLink(attached)).toBeNull();
 });

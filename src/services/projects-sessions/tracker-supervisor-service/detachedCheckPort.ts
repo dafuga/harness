@@ -24,13 +24,27 @@ export function defaultSharedCheckHome(): string {
 
 /** Default monitor: read this host's shared queue DB and the PR's GitHub checks via gh. */
 export function defaultDetachedCheckPort(node: string): DetachedCheckPort {
+	const github = recentGitHub();
 	return {
 		async inspect(record) {
 			const shared = inspectSharedQueue(node, record);
-			const github =
-				record.pr && record.repo ? await inspectGitHub(record).catch(() => undefined) : undefined;
-			return { shared, ...(github && { github }) };
+			const pull =
+				record.pr && record.repo ? await github(record).catch(() => undefined) : undefined;
+			return { shared, ...(pull && { github: pull }) };
 		}
+	};
+}
+
+/** The monitor ticks every few seconds, so each PR is read from GitHub at most every two minutes. */
+function recentGitHub(): typeof inspectGitHub {
+	const reads = new Map<string, { at: number; result: ReturnType<typeof inspectGitHub> }>();
+	return (record) => {
+		const key = `${record.repo}#${record.pr}`;
+		const recent = reads.get(key);
+		if (recent && Date.now() - recent.at < 120_000) return recent.result;
+		const result = inspectGitHub(record);
+		reads.set(key, { at: Date.now(), result });
+		return result;
 	};
 }
 

@@ -103,6 +103,8 @@ export class CapacitorEnvironmentAdapter {
 			...local,
 			trackerHome: { ...local.trackerHome, outgoing: account.outgoing },
 			bridge,
+			personalTasks: async (input) =>
+				(await plugin.request({ method: 'personalTasks', input })).value,
 			account: true
 		};
 	}

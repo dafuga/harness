@@ -86,6 +86,8 @@ export class LocalOperationsService {
 		return method === 'image' ? binaryAnswer(value as Uint8Array) : value;
 	}
 	private home(method: RemoteMethod, input: Fields) {
+		if (method === 'personalTasks')
+			return this.options.personalTasks?.(input) ?? { version: 1, status: 'unavailable' };
 		if (method === 'homeChat' && this.options.homeChat) return this.options.homeChat(input);
 		if (method === 'homeSnapshot' && this.options.home && !Object.keys(input).length)
 			return this.options.home();

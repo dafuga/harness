@@ -5,6 +5,7 @@ import type { HomeAnswerOrigin } from '$reports/lib/projects-sessions/hub-home/h
 import type { DesktopRemoteOptions } from './desktopRemote.types';
 import { RemoteHostService } from '../../../../services/networking-security/remote-host-service/RemoteHostService';
 import { RemoteLifecycleService } from '../RemoteLifecycleService';
+import { PersonalTasksStoreAdapter } from '../../../../adapters/networking-security/PersonalTasksStoreAdapter';
 import { NativeSessionAdapter } from '../../../../adapters/networking-security/NativeSessionAdapter';
 import { RelaySocketAdapter } from '../../../../adapters/networking-security/RelaySocketAdapter';
 import { RemoteHostStoreAdapter } from '../../../../adapters/networking-security/RemoteHostStoreAdapter';
@@ -36,7 +37,19 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 	const writeChat = createHomeChatWriter();
 	const homeChat: typeof writeChat = (input, origin) =>
 		writeChat(input, origin).finally(() => shared.expire());
-	const remote = new RemoteHostService({
+	const store = new PersonalTasksStoreAdapter(
+		resolve(directory, 'personal-tasks.enc'),
+		safeStorage
+	);
+	const personalTasks = ownerTaskHandler({
+		env: process.env,
+		platform: process.platform,
+		origin,
+		active: (): string | undefined => remote.account.ownerId,
+		read: () => hosted.read(),
+		request: (owner, input) => store.request(owner, input)
+	});
+	const remote: RemoteHostService = new RemoteHostService({
 		store: new RemoteHostStoreAdapter({
 			file: resolve(directory, 'remote.enc'),
 			encryption: safeStorage
@@ -48,6 +61,7 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 		shared: {
 			...stores,
 			home,
+			personalTasks,
 			homeReads: createHomeReads(fetch, shared),
 			homeChat: (input, platform) => homeChat(input, linkedAnswerOrigin(platform)),
 			homeDocument: ({ itemId, id }) => readLocalAttachment({ itemId, id }, fetch, 'open-ask'),
@@ -70,10 +84,45 @@ export function desktopRemote(options: DesktopRemoteOptions) {
 		}
 	});
 	lifecycle.start();
-	return { remote, lifecycle, home, homeChat };
+	return { remote, lifecycle, home, homeChat, personalTasks };
 }
 
 function linkedAnswerOrigin(platform: string): HomeAnswerOrigin {
 	if (platform === 'ios') return 'iphone';
 	return platform === 'web' ? 'web' : 'paired-device';
+}
+
+/** Only an explicitly designated publisher may offer the private device method. */
+export function ownerTaskHandler(options: {
+	env: NodeJS.ProcessEnv;
+	platform: string;
+	origin?: string;
+	active: () => string | undefined;
+	read: () => Promise<{ origin: string; principalId: string } | null>;
+	request: (owner: string, input: unknown) => Promise<unknown>;
+}) {
+	const { env, origin, platform, active, read, request } = options;
+	const owner = env.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID?.trim();
+	if (
+		platform !== 'darwin' ||
+		env.HARNESS_HUB_PERSONAL_TASKS_PRIMARY !== '1' ||
+		env.HARNESS_TRACKER_OVERVIEW_PUBLISH !== '1' ||
+		!owner ||
+		!origin?.startsWith('https://')
+	)
+		return;
+	const authorized = async () => {
+		const current = await read();
+		return active() === owner && current?.origin === origin && current.principalId === owner;
+	};
+	return async (input: Record<string, unknown>) => {
+		const unavailable = { version: 1, status: 'unavailable' };
+		try {
+			if (!(await authorized())) return unavailable;
+			const result = await request(JSON.stringify([origin, owner]), input);
+			return (await authorized()) ? result : unavailable;
+		} catch {
+			return unavailable;
+		}
+	};
 }

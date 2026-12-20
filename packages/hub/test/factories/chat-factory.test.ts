@@ -122,3 +122,32 @@ test('the browser sends and polls the same scoped draft and rejects a changed ac
 		reads.close();
 	}
 });
+
+test('Work creation refuses a missing encrypted link without contacting the hosted queue', async () => {
+	let requests = 0;
+	const reads = hubHomeReads({
+		api: browserApi(async () => {
+			requests++;
+			return Response.json({ id, status: 'queued' });
+		}),
+		actor: () => 'owner',
+		linked: () => {},
+		home: () => {},
+		refresh: () => {}
+	});
+	try {
+		const result = await reads.send({
+			id,
+			kind: 'task-create',
+			itemId: 'new:work',
+			agentId: 'cos',
+			project: 'harness',
+			question: null,
+			text: 'Review navigation'
+		});
+		expect(requests).toBe(0);
+		expect(result).toEqual({ id, status: 'refused' });
+	} finally {
+		reads.close();
+	}
+});

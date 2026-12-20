@@ -11,7 +11,7 @@ description: Use whenever a session (or Chief of Staff) opens, drives or manages
 
 Use the launcher’s resource commands on the host. They create and record ownership together and print the resource ID for early cleanup.
 
-- `harness hygiene tab [URL]` and `harness hygiene window [URL]` create a target in automation Chrome on loopback port 9333. A window closes when its last tab closes. Leave any window with independently opened tabs intact.
+- `harness hygiene tab [--persistent] [URL]` and `harness hygiene window [--persistent] [URL]` create a hidden target in automation Chrome on loopback port 9333. Pass `--persistent` to keep the managed target attached until `harness hygiene close RESOURCE-ID` or run cleanup. Leave any window with independently opened tabs intact.
 - `harness hygiene simulator SOURCE-UDID` clones the source before booting it. Use the returned UDID for tests. Keep existing devices untouched.
 - `harness hygiene container IMAGE-ID [COMMAND...]` starts a run-owned container from a local image. Supply its full sha256 ID.
 - `harness hygiene process -- EXECUTABLE [ARGS...]` starts a run-owned process group. Use a foreground command that keeps its children in that group. This applies to disposable test dev servers and watchers. Reuse shared app previews according to their project rules.

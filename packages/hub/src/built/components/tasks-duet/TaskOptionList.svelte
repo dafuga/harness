@@ -38,11 +38,23 @@
 </script>
 
 <div class="duet-options">
-	<ChoiceList
-		{choices}
-		busy={busy || !onChoose}
-		onpick={(number) => onChoose?.(options[number - 1].id)}
-	/>
+	{#if options.length === 1 && options[0].id === 'reopen'}
+		<button
+			type="button"
+			class="hh-choice"
+			disabled={busy || !onChoose}
+			onclick={() => onChoose?.('reopen')}
+		>
+			{options[0].label}
+			<span class="hh-choice-effect">{options[0].explanation}</span>
+		</button>
+	{:else}
+		<ChoiceList
+			{choices}
+			busy={busy || !onChoose}
+			onpick={(number) => onChoose?.(options[number - 1].id)}
+		/>
+	{/if}
 </div>
 
 <style>

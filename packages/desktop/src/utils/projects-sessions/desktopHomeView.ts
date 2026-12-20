@@ -1,4 +1,6 @@
 // @harness-uid u_xxjw7sfoen
+import { openTaskCount } from '$hub/lib/factories/TasksFactory';
+import type { HomeTaskCounter } from '$reports/components/projects-sessions/hub-home/homePageData';
 import { nativePrototypeReview } from '$reports/lib/projects-sessions/hub-home/nativePrototypeReview';
 import { workOverview } from '$reports/components/projects-sessions/hub-home/hubHomeStatusText';
 import type { OwnerHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
@@ -124,3 +126,16 @@ function trackerHome(home: OwnerHomeSnapshot | null, settled: boolean, now: numb
 		quotaUsage: home.quotaUsage
 	};
 }
+
+export const nativeTaskCount: HomeTaskCounter = (view, _personal, scope) =>
+	openTaskCount({
+		scope,
+		openAsks: view.openAsks,
+		pastDue: view.pastDue,
+		agents: view.agents,
+		plans: view.plans,
+		schedule: view.schedule,
+		now: view.now,
+		liveOverview: view.computers?.snapshot?.liveOverview,
+		replyPairs: []
+	});
