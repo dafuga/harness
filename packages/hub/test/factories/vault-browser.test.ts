@@ -3,6 +3,8 @@ import { VaultDeviceRepository } from '../../../../src/repositories/accounts-acc
 import { afterEach, expect, test, vi } from 'vitest';
 import { fixture } from '../cloudGrantFixture';
 import { relay } from '../../src/routes/(accounts-access)/api/protected-browser/relay';
+import { SecureBrowserServerFactory } from '../../src/lib/factories/SecureBrowserServerFactory';
+import { VaultServerFactory } from '../../src/lib/factories/VaultServerFactory';
 
 afterEach(() => {
 	vi.useRealTimers();
@@ -178,4 +180,49 @@ test('MOCK fixed broker verifies the decision key and consumes a browser nonce o
 	const decision = phone.proveDecision(origin, route, nonce(), code);
 	expect((await relay(request(decision), owner, settings, broker)).status).toBe(200);
 	expect((await relay(request(decision), owner, settings, broker)).status).toBe(403);
+});
+
+test('MOCK VaultServerFactory fails closed on equal or malformed keys and non-UUID revoke id', async () => {
+	const db = {
+		prepare: () => {
+			throw new Error('unused');
+		}
+	} as unknown as Parameters<typeof VaultServerFactory>[0];
+	const sig = 'A'.repeat(86);
+	const keyA = 'A'.repeat(87);
+	const keyB = 'B'.repeat(87);
+	const call = (action: string, body: unknown, phone: string, device: string) =>
+		VaultServerFactory(db, action, body as Record<string, unknown>, {
+			HARNESS_CLOUD_PHONE_KEY: phone,
+			HARNESS_CLOUD_DEVICE_KEY: device
+		});
+	expect((await call('list', { timestamp: Date.now(), signature: sig }, keyA, keyA)).status).toBe(
+		403
+	);
+	expect(
+		(await call('list', { timestamp: Date.now(), signature: sig }, 'short', 'other')).status
+	).toBe(403);
+	expect((await call('revoke', { id: 'not-a-uuid', signature: sig }, keyA, keyB)).status).toBe(400);
+	expect((await call('approve', null, keyA, keyB)).status).toBe(400);
+});
+
+test('MOCK SecureBrowserServerFactory enforces path allowlist and post-creation revocation', () => {
+	const live = { ...owner, expiresAt: Date.now() + 60000, revokedAt: null as number | null };
+	const policy = SecureBrowserServerFactory(live, actor.id)!;
+	const ok = [
+		['/v1/device/requests', '{}'],
+		['/api/cloud-grants/list', '{}'],
+		['/v1/private-browser/viewer-grant', JSON.stringify(proof)]
+	];
+	const bad = [
+		['/api/cloud-grants/request', '{}'],
+		['/api/cloud-grants/status', '{}'],
+		['/api/cloud-grants/start', '{}'],
+		['/v1/device/../agent', '{}'],
+		['/v1/private-browser/viewer-grant', '{"approved":true}']
+	];
+	for (const [path, body] of ok) expect(policy.permits(path, body)).toBe(true);
+	for (const [path, body] of bad) expect(policy.permits(path, body)).toBe(false);
+	live.revokedAt = Date.now();
+	expect(policy.permits('/v1/device/requests', '{}')).toBe(false);
 });

@@ -1,30 +1,36 @@
 import type { D1Database } from '@cloudflare/workers-types';
+import { z } from 'zod';
 import type { GrantEnv } from '../../routes/api/cloud-grants/cloudGrant.types';
 import { fromBase64Url } from '../../routes/api/sync/syncBase64';
 import { syncJson, syncProblem } from '../../routes/api/sync/syncHttp';
 import { VaultFactory, projectRequests } from './VaultFactory';
 const encoder = new TextEncoder();
 const refused = () => syncProblem(403, 'refused');
+const uuid = z.uuid();
 
 async function signed(key: string, signature: unknown, fields: unknown[]) {
 	if (typeof signature !== 'string') return false;
 	const bytes = fromBase64Url(key);
 	const proof = fromBase64Url(signature);
-	if (!bytes || proof?.length !== 64) return false;
-	const device = await crypto.subtle.importKey(
-		'raw',
-		new Uint8Array(bytes),
-		{ name: 'ECDSA', namedCurve: 'P-256' },
-		false,
-		['verify']
-	);
-	const message = encoder.encode(JSON.stringify(['cloud-grants-v1', ...fields]));
-	return crypto.subtle.verify(
-		{ name: 'ECDSA', hash: 'SHA-256' },
-		device,
-		new Uint8Array(proof),
-		message
-	);
+	if (bytes?.length !== 65 || bytes[0] !== 4 || proof?.length !== 64) return false;
+	try {
+		const device = await crypto.subtle.importKey(
+			'raw',
+			new Uint8Array(bytes),
+			{ name: 'ECDSA', namedCurve: 'P-256' },
+			false,
+			['verify']
+		);
+		const message = encoder.encode(JSON.stringify(['cloud-grants-v1', ...fields]));
+		return await crypto.subtle.verify(
+			{ name: 'ECDSA', hash: 'SHA-256' },
+			device,
+			new Uint8Array(proof),
+			message
+		);
+	} catch {
+		return false;
+	}
 }
 
 async function list(db: D1Database, body: Record<string, unknown>, key: string, now: number) {
@@ -47,16 +53,28 @@ async function list(db: D1Database, body: Record<string, unknown>, key: string, 
 	return syncJson({ requests: projectRequests(results, Date.now()) });
 }
 
-/** The pinned phone signs the exact intent. Only a matching atomic write confirms it. */
-export async function VaultServerFactory(
+function hasDistinctKeys(
+	env: Pick<GrantEnv, 'HARNESS_CLOUD_PHONE_KEY' | 'HARNESS_CLOUD_DEVICE_KEY'>
+) {
+	return Boolean(
+		env.HARNESS_CLOUD_PHONE_KEY &&
+		env.HARNESS_CLOUD_DEVICE_KEY &&
+		env.HARNESS_CLOUD_PHONE_KEY !== env.HARNESS_CLOUD_DEVICE_KEY
+	);
+}
+
+function isObjectBody(body: unknown): body is Record<string, unknown> {
+	return Boolean(body && typeof body === 'object' && !Array.isArray(body));
+}
+
+async function applyDecision(
 	db: D1Database,
 	action: string,
 	body: Record<string, unknown>,
-	env: Pick<GrantEnv, 'HARNESS_CLOUD_PHONE_KEY' | 'HARNESS_CLOUD_DEVICE_KEY'>
+	key: string
 ) {
-	if (action === 'list') return list(db, body, env.HARNESS_CLOUD_DEVICE_KEY, Date.now());
-	const key = env.HARNESS_CLOUD_PHONE_KEY;
-	if (typeof body.id !== 'string') return syncProblem(400, 'invalid-input');
+	if (typeof body.id !== 'string' || !uuid.safeParse(body.id).success)
+		return syncProblem(400, 'invalid-input');
 	if (action === 'revoke') return revoke(db, key, body.id, body.signature);
 	if (action !== 'approve' && action !== 'deny') return syncProblem(400, 'invalid-input');
 	const intent = VaultFactory(action, body, Date.now());
@@ -64,6 +82,19 @@ export async function VaultServerFactory(
 	const { id, code, expiresAt } = intent;
 	if (!(await signed(key, body.signature, [action, id, code, expiresAt]))) return refused();
 	return recordDecision(db, intent);
+}
+
+/** The pinned phone signs the exact intent. Only a matching atomic write confirms it. */
+export async function VaultServerFactory(
+	db: D1Database,
+	action: string,
+	body: Record<string, unknown>,
+	env: Pick<GrantEnv, 'HARNESS_CLOUD_PHONE_KEY' | 'HARNESS_CLOUD_DEVICE_KEY'>
+) {
+	if (!hasDistinctKeys(env)) return refused();
+	if (!isObjectBody(body)) return syncProblem(400, 'invalid-input');
+	if (action === 'list') return list(db, body, env.HARNESS_CLOUD_DEVICE_KEY, Date.now());
+	return applyDecision(db, action, body, env.HARNESS_CLOUD_PHONE_KEY);
 }
 
 async function recordDecision(
