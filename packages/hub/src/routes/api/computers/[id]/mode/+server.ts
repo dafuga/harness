@@ -1,3 +1,3 @@
-import { handleComputerMode } from '../../../../../lib/factories/ComputersServerFactory';
+import { createFactoryRouteHandler } from '../../../../../lib/factories/hubApiFactoryDispatch';
 
-export const POST = handleComputerMode;
+export const POST = createFactoryRouteHandler('ComputersServerFactory', 'computer-mode');
