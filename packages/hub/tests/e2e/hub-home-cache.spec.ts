@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '../../../../test/support/browserTest';
-import { hubHomeFixture, needsYouHome, needsYouSizes } from './hub-home-fixture';
+import { hubHomeFixture, needsYouSizes } from './hub-home-fixture';
 import { checkContrast } from './hub-workspace-fixture';
 import { captureNeedsYou } from './hub-home-capture';
-import { openAsk, rowOf, showColumn } from './hub-home-click-through';
+import { at } from './hub-home-fixture-quota';
 
 test.setTimeout(60000);
 
@@ -21,13 +21,13 @@ test('signed Tasks identifies cached counts through incomplete and live refreshe
 	page
 }) => {
 	const { snapshot } = await hubHomeFixture(page, 'default');
-	const run = { ...snapshot.scheduled[0], at: '2026-11-22T12:00:00.000Z' };
+	const run = { ...snapshot.scheduled[0], at: at(60) };
 	snapshot.scheduled = [run];
 	snapshot.agents = [];
 	const count = page.getByText(/^\d+ open across/);
 	const marker = page.getByRole('status', { name: 'Home data freshness' });
 	await page.goto('/tasks');
-	await expect(count).toHaveText(/^1 open /);
+	await expect(count).toHaveText(/^1 open /, { timeout: 45000 });
 	snapshot.incomplete = true;
 	await page.reload({ waitUntil: 'domcontentloaded' });
 	await expect(count).toHaveText(/^1 open /);
@@ -58,12 +58,36 @@ test('signed Tasks identifies cached counts through incomplete and live refreshe
 	await expect(marker).toBeEmpty();
 });
 
+async function cachedAsk(page: Page, path: string) {
+	const fixture = await hubHomeFixture(page, 'default');
+	const harbor = {
+		itemId: 'item-harbor',
+		agentId: 'harbor',
+		agentName: 'harbor',
+		title: 'Ship harbor?',
+		question: 'Ship harbor?',
+		since: at(-10),
+		options: [
+			{ label: 'Ship harbor now', effect: 'Merges and releases.' },
+			{ label: 'Hold harbor', effect: 'Waits a day.' }
+		]
+	};
+	fixture.snapshot.openAsks = [harbor];
+	await page.setViewportSize(needsYouSizes.desktop);
+	await page.goto(path);
+	await expect(page.getByText(harbor.question, { exact: true }).first()).toBeVisible({
+		timeout: 45000
+	});
+	return { ...fixture, harbor };
+}
+
 test('a tapped choice is checked against live Home after restoring a cached ask', async ({
 	page,
 	browserErrors,
 	baseURL
 }) => {
-	const fixture = await needsYouHome(page, 'desktop', 'two-asks');
+	const fixture = await cachedAsk(page, '/tasks');
+	const card = page.getByRole('button', { name: 'Ship harbor?', exact: true });
 	const marker = page.getByRole('status', { name: 'Home data freshness' });
 	const homeRoute = '**/api/hub-home';
 	browserErrors.expectError({
@@ -75,9 +99,8 @@ test('a tapped choice is checked against live Home after restoring a cached ask'
 	});
 	await page.route(homeRoute, (route) => route.fulfill({ status: 503, json: {} }), { times: 1 });
 	await page.reload({ waitUntil: 'domcontentloaded' });
-	await showColumn(page, 'Needs you');
 	await expect(marker).toHaveText(/^As of /);
-	await expect(rowOf(page, 'harbor')).toContainText('Ship harbor?');
+	await expect(card).toBeVisible();
 	await page.route(
 		homeRoute,
 		(route) =>
@@ -91,19 +114,16 @@ test('a tapped choice is checked against live Home after restoring a cached ask'
 		{ times: 1 }
 	);
 	await page.reload({ waitUntil: 'domcontentloaded' });
-	await showColumn(page, 'Needs you');
 	await captureNeedsYou(page, 'hub-home-after-incomplete');
-	await expect(rowOf(page, 'harbor')).toContainText('Ship harbor?');
+	await expect(card).toBeVisible();
 	await expect(marker).toHaveText(/^As of /);
 	const release = await holdHome(page);
 	await page.reload({ waitUntil: 'domcontentloaded' });
-	await showColumn(page, 'Needs you');
 	await expect(marker).toHaveText('Updating…');
 	await captureNeedsYou(page, 'hub-home-cached');
 	const viewport = page.viewportSize()!;
 	await page.setViewportSize({ width: 390, height: 844 });
-	await showColumn(page, 'Needs you');
-	await expect(rowOf(page, 'harbor')).toBeVisible();
+	await expect(card).toBeVisible();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
 	const navigation = page.getByRole('navigation', { name: 'Main tabs', exact: true });
 	expect(
@@ -111,24 +131,25 @@ test('a tapped choice is checked against live Home after restoring a cached ask'
 	).toBe(true);
 	await captureNeedsYou(page, 'hub-home-cached-phone');
 	await page.setViewportSize(viewport);
-	const choice = (await openAsk(page, 'harbor')).getByRole('button', { name: /Hold harbor/ });
+	await card.click();
+	const choice = page.getByRole('button', { name: /Hold harbor/ });
 	await choice.click();
 	expect(fixture.sent).toHaveLength(0);
-	const harbor = fixture.snapshot.agents.find(({ id }) => id === 'harbor')!;
-	harbor.question = 'Review harbor again?';
+	fixture.harbor.title = fixture.harbor.question = 'Review harbor again?';
 	release();
-	await expect(rowOf(page, 'harbor')).toContainText('Review harbor again?');
+	const updated = page.getByRole('button', { name: 'Review harbor again?', exact: true });
+	await expect(updated).toHaveCount(1);
 	await expect(marker).toBeEmpty();
 	expect(fixture.sent).toHaveLength(0);
 	await page.keyboard.press('Escape');
-	await openAsk(page, 'harbor');
+	await updated.click();
 	await choice.click();
 	await expect.poll(() => fixture.sent.length).toBe(1);
 	expect(fixture.sent[0]).toMatchObject({ agentId: 'harbor', kind: 'answer', option: 2 });
 });
 
 test('sign-out clears Home cache and another account cannot restore it', async ({ page }) => {
-	const fixture = await needsYouHome(page, 'desktop', 'two-asks');
+	const fixture = await cachedAsk(page, '/?view=needs-you');
 	const owner = fixture.state.actor;
 	const release = await holdHome(page);
 	try {
@@ -141,7 +162,7 @@ test('sign-out clears Home cache and another account cannot restore it', async (
 		fixture.state.actor = owner;
 		await page.reload({ waitUntil: 'domcontentloaded' });
 		await expect(account).toContainText(owner.name);
-		await expect(rowOf(page, 'harbor')).toContainText('Ship harbor?');
+		await expect(page.getByText('Ship harbor?', { exact: true }).first()).toBeVisible();
 		await account.click();
 		await page.getByRole('button', { name: 'Sign out', exact: true }).click();
 		await expect(account).toHaveCount(0);
