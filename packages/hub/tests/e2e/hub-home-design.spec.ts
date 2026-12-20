@@ -17,7 +17,11 @@ async function home(page: Page, mode: 'default' | 'busy' | 'empty', width = 1440
 	await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
 	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
 	const fixture = await hubHomeFixture(page, mode);
-	if (mode === 'default') fixture.snapshot.plans[0].project = 'Chief of Staff';
+	if (mode === 'default') {
+		const chief = fixture.snapshot.agents.find((agent) => agent.id === 'cos');
+		if (!chief?.itemId) throw new Error('Expected an assigned Chief of Staff session');
+		fixture.snapshot.plans[0].id = chief.itemId;
+	}
 	// The shell reads the session and weekly limits by provider ID.
 	for (const subscription of fixture.snapshot.providers.quota ?? []) {
 		subscription.limits[0].id = 'session';
@@ -176,30 +180,8 @@ test('the main page buttons fit the phone tab bar', async ({ page }) => {
 	expect(await nav.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
 });
 
-test('an iPhone shows each computer name whole, with no hole above the numbers', async ({
-	page
-}) => {
-	const fixture = await home(page, 'default', 390);
-	const { overview } = fixture.snapshot;
-	if (overview.status !== 'ready') throw new Error('Expected Tracker work');
-	const [machine] = overview.machines;
-	const nodes = ['daniel-primary-mbp', 'harbor-mbp-2', 'grok-box'];
-	overview.machines = nodes.map((name) => ({ ...machine, name }));
-	await page.reload();
-	await openTasks(page);
-	const computers = page.getByRole('list', { name: 'Computers' });
-	await expect(computers).toBeVisible();
-	const names = computers.locator('[data-field="title"]');
-	await expect(names).toHaveCount(3);
-	const cut = (all: Element[]) =>
-		all.filter((name) => name.scrollWidth > name.clientWidth).map((name) => name.textContent);
-	expect(await names.evaluateAll(cut)).toEqual([]);
-	const heading = await page.getByRole('banner').boundingBox();
-	const strip = page.getByRole('region', { name: 'Overall numbers' });
-	const numbers = await strip.getByRole('button', { name: /Sessions/ }).boundingBox();
-	expect(numbers!.y - heading!.y - heading!.height).toBeLessThanOrEqual(32);
-});
-
+// Phone Home spacing and whole linked computer names are covered on Home and Settings
+// by account-access.spec.ts. Tasks no longer owns the linked computer list.
 test('Daniel can add a session he created so it is listed under Agents', async ({ page }) => {
 	const fixture = await home(page, 'default');
 	const [chief] = fixture.snapshot.agents;
