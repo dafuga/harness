@@ -78,7 +78,10 @@
 		};
 	});
 	function reviewPart(part: ProjectPart) {
-		if (!selected && part.published) return () => (capture = part);
+		if (!selected && part.published) {
+			// Work badges decorate the card. Retain the source row for the stale-review guard.
+			return () => (capture = explorer?.find((row) => row.published === part.published));
+		}
 		if (!selected || !snapshot || !reader || !part.version) return;
 		const { branch, commit } = snapshot.revision;
 		const target = { projectId: selected.id, part: part.id, version: part.version, branch, commit };
