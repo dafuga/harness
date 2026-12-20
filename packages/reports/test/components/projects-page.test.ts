@@ -2,9 +2,13 @@ import { expect, test } from 'vitest';
 import { render } from 'svelte/server';
 import {
 	explorerParts,
-	filterParts
+	filterParts,
+	importSelection,
+	mergeProjects
 } from '../../src/lib/projects-sessions/hub-home/ProjectsFactory';
 import PartCard from '../../src/components/projects-sessions/hub-home/PartCard.svelte';
+import ProjectsPage from '../../src/components/projects-sessions/hub-home/ProjectsPage.svelte';
+import { view } from './hub-personal-workspace.fixture';
 
 function parts(
 	desktop: string,
@@ -92,4 +96,54 @@ test('explorer parts preserve published reads and saves, including an empty list
 	const part = parts('', contract)[1];
 	expect(part.contract?.reads).toEqual(['plans']);
 	expect(part.contract?.saves).toEqual([]);
+});
+
+test('mergeProjects deduplicates accented and plain names without dropping imported prototypes', () => {
+	const revA = 'a'.repeat(64);
+	const revB = 'b'.repeat(64);
+	const revC = 'c'.repeat(64);
+	const merged = mergeProjects(
+		[
+			{ id: 'base-nudge', name: 'Nudge' },
+			{ id: 'base-elan', name: 'Élan' }
+		],
+		[
+			{ project: 'nudge', name: 'nudge', revision: revA },
+			{ project: 'elan', name: 'E\u0301lan', revision: revB },
+			{ project: 'fluora', name: 'Fluora', revision: revC }
+		]
+	);
+	expect(merged.map((p) => [p.id, p.name, p.isBase, p.imported?.project])).toEqual([
+		['base-nudge', 'Nudge', true, 'nudge'],
+		['base-elan', 'Élan', true, 'elan'],
+		['import:fluora', 'Fluora', false, 'fluora']
+	]);
+	expect(importSelection('import:fluora', merged[2].imported!)).toEqual({
+		projectId: 'import:fluora',
+		branch: '',
+		commit: revC,
+		version: revC.slice(0, 8),
+		part: 'Fluora'
+	});
+});
+
+test('ProjectsPage renders without upload controls and accepts optional native prototypeRequest', () => {
+	const html = render(ProjectsPage, {
+		props: {
+			view: {
+				...view,
+				projects: [{ id: 'p1', name: 'Élan' } as never],
+				native: {
+					projects: [{ id: 'p1', name: 'Élan' } as never],
+					openProject: () => {},
+					projectBusy: false,
+					notices: [],
+					prototypeRequest: async () => ({ projects: [] })
+				}
+			},
+			overview: () => {}
+		}
+	}).body;
+	expect(html).toContain('Élan');
+	expect(html).not.toMatch(/type="file"|Upload/i);
 });

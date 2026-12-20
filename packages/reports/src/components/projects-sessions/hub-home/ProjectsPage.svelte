@@ -2,73 +2,90 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import {
-		catalogParts,
-		categories,
-		filterParts,
-		type ProjectPart
-	} from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
+	import * as pf from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
+	import { PrototypesFactory } from '$reports/lib/projects-sessions/hub-home/PrototypesFactory';
 	import '$reports/lib/styles/hub-home/opus-home.css';
-	import type { HomeView, ReadHomeProject } from './hubHomeView.types';
+	import type { ProjectsPageProps } from './hubHomeView.types';
 	import { readPrototype } from '$reports/lib/projects-sessions/hub-home/prototypeReview';
-	import type { Selection } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
+	import type {
+		ActivePrototypeModal,
+		PrototypeImportSummary
+	} from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import PrototypePage from './PrototypePage.svelte';
 	import PartCard from './PartCard.svelte';
-	let {
-		view,
-		readProject,
-		readExplorer,
-		overview
-	}: {
-		view: HomeView;
-		readProject?: ReadHomeProject;
-		readExplorer?: () => Promise<ProjectPart[]>;
-		overview: () => void;
-	} = $props();
-	let capture = $state.raw<ProjectPart>();
-	let selection = $state<Selection>();
+	let { view, readProject, readExplorer, overview }: ProjectsPageProps = $props();
+	let modal = $state.raw<ActivePrototypeModal>();
+	let imported = $state<PrototypeImportSummary[]>([]);
+	const proto = new PrototypesFactory();
 	const reader = $derived(view.native ? view.native.review : readPrototype);
+	const nativeProto = $derived(view.native?.prototypeRequest);
 	let chosen = $state<string>();
-	let category = $state<ProjectPart['category']>('Pages');
+	let category = $state<pf.ProjectPart['category']>('Pages');
 	let query = $state('');
-	let explorer = $state<ProjectPart[] | null>(null);
+	let explorer = $state<pf.ProjectPart[] | null>(null);
 	let failed = $state(false);
 	let retry = $state(0);
-	const projects = $derived((view.native ? view.native.projects : view.projects) ?? []);
+	const projects = $derived(
+		pf.mergeProjects((view.native ? view.native.projects : view.projects) ?? [], imported)
+	);
 	const selected = $derived(
 		projects.find((row) => row.id === chosen) ?? (readExplorer ? undefined : projects[0])
 	);
-	const snapshot = $derived(selected ? view.projectSnapshots[selected.id] : undefined);
-	const parts = $derived(selected ? (snapshot ? catalogParts(snapshot) : null) : explorer);
-	const visible = $derived(filterParts(parts ?? [], category, query));
+	const snapshot = $derived(selected?.isBase ? view.projectSnapshots[selected.id] : undefined);
+	const parts = $derived(selected ? (snapshot ? pf.catalogParts(snapshot) : null) : explorer);
+	const visible = $derived(pf.filterParts(parts ?? [], category, query));
 	$effect(() => {
-		const id = selected?.id;
+		const request = nativeProto;
+		if (!request && (view.native || !view.owner)) return void (imported = []);
+		let active = true;
+		void proto.listImports(request).then(
+			(list) => active && (imported = list),
+			() => active && (imported = [])
+		);
+		return () => void (active = false);
+	});
+	$effect(() => {
+		const id = selected?.isBase ? selected.id : undefined;
+		if (selected && !selected.isBase) return void (failed = false);
 		const attempt = retry;
 		let active = true;
 		failed = false;
-		const request = untrack(() => (id ? readProject?.(id) : readExplorer?.()));
-		request?.then(
-			(result) => {
-				if (active && Array.isArray(result)) explorer = result;
-			},
-			() => {
-				if (active && attempt === retry) failed = true;
-			}
+		untrack(() => (id ? readProject?.(id) : readExplorer?.()))?.then(
+			(result) => active && Array.isArray(result) && (explorer = result),
+			() => active && attempt === retry && (failed = true)
 		);
-		return () => {
-			active = false;
-		};
+		return () => void (active = false);
 	});
-	function reviewPart(part: ProjectPart) {
-		if (!selected && part.published) return () => (capture = part);
-		if (!selected || !snapshot || !reader || !part.version) return;
-		const { branch, commit } = snapshot.revision;
-		const target = { projectId: selected.id, part: part.id, version: part.version, branch, commit };
-		return () => (selection = target);
+	function reviewPart(part: pf.ProjectPart) {
+		if (!selected && part.published) {
+			const review = part.published;
+			const selection = pf.publishedSelection(part, review);
+			return () =>
+				(modal = {
+					selection,
+					read: async () => review,
+					ok: () => !selected && Boolean(explorer?.includes(part))
+				});
+		}
+		if (!selected?.isBase || !snapshot || !reader || !part.version) return;
+		const s = pf.partSelection(selected.id, snapshot, part);
+		const ok = () =>
+			selected?.id === s.projectId &&
+			snapshot?.revision.commit === s.commit &&
+			snapshot.revision.branch === s.branch;
+		return () => (modal = { selection: s, read: reader, ok });
+	}
+	function openImport() {
+		const t = selected?.imported;
+		if (!selected || !t) return;
+		modal = {
+			selection: pf.importSelection(selected.id, t),
+			read: () => proto.readImport(t.project, nativeProto),
+			ok: () => selected?.imported?.project === t.project
+		};
 	}
 	function select(id?: string) {
-		capture = undefined;
-		selection = undefined;
+		modal = undefined;
 		chosen = id;
 		query = '';
 		category = 'Pages';
@@ -77,11 +94,13 @@
 
 <hx-section class="oh-page" aria-label="Projects" data-harness-component="projects-page">
 	{#if parts}<hx-p
-			>{selected?.name ?? 'Harness'} · {categories
+			>{selected?.name ?? 'Harness'} · {pf.categories
 				.map((c) => parts.filter((row) => row.category === c).length + ' ' + c.toLowerCase())
 				.join(', ')}</hx-p
 		>{/if}
-	<hx-input type="search" placeholder="Find a part" aria-label="Find a part" bind:value={query} />
+	{#if !selected || selected.isBase}
+		<hx-input type="search" placeholder="Find a part" aria-label="Find a part" bind:value={query} />
+	{/if}
 	<hx-div class="strip">
 		{#if readExplorer}<hx-button type="button" aria-pressed={!selected} onclick={() => select()}
 				>Harness catalog</hx-button
@@ -95,18 +114,23 @@
 		{/each}
 	</hx-div>
 	<hx-div class="strip tabs">
-		{#each categories as tab}
-			<hx-button type="button" aria-pressed={category === tab} onclick={() => (category = tab)}
-				>{tab}</hx-button
-			>
-		{/each}
+		{#if !selected || selected.isBase}
+			{#each pf.categories as tab}
+				<hx-button type="button" aria-pressed={category === tab} onclick={() => (category = tab)}
+					>{tab}</hx-button
+				>
+			{/each}
+		{/if}
 		<hx-button type="button" onclick={overview}>Overview</hx-button>
 	</hx-div>
 	{#if view.projectsFailed}<hx-p>Shared projects unavailable.</hx-p>{/if}
 	{#if failed}<hx-p role="status"
 			>{parts ? 'Showing the last available snapshot.' : 'Parts unavailable.'}</hx-p
 		><hx-button type="button" onclick={() => retry++}>Retry</hx-button>{/if}
-	{#if selected && view.native}
+	{#if selected?.imported}
+		<hx-button type="button" onclick={openImport}>Prototype</hx-button>
+	{/if}
+	{#if selected?.isBase && view.native}
 		<hx-button
 			type="button"
 			disabled={view.native.projectBusy}
@@ -122,6 +146,8 @@
 						: 'No ' + category.toLowerCase() + ' published.'}</hx-p
 				>{/each}
 		</hx-div>
+	{:else if selected?.imported && !selected.isBase}
+		<hx-p>Interactive prototype · {selected.imported.revision.slice(0, 8)}</hx-p>
 	{:else if !failed}
 		{#if view.native && selected}<hx-p>Open the project to load its parts.</hx-p>
 		{:else if !selected && !readExplorer && (view.native ? view.native.projects : view.projects) !== null}<hx-p
@@ -130,21 +156,8 @@
 		{:else}<hx-p role="status">Loading parts…</hx-p>{/if}
 	{/if}
 </hx-section>
-{#if !selected && capture?.published && explorer?.includes(capture)}
-	{@const review = capture.published}
-	<PrototypePage
-		selection={{
-			projectId: 'Harness',
-			branch: '',
-			commit: '',
-			version: review.images[0].state,
-			part: capture.id
-		}}
-		read={async () => review}
-		close={() => (capture = undefined)}
-	/>
-{:else if selection && reader && selected?.id === selection.projectId && snapshot?.revision.commit === selection.commit && snapshot.revision.branch === selection.branch}
-	<PrototypePage {selection} read={reader} close={() => (selection = undefined)} />
+{#if modal?.ok()}
+	<PrototypePage selection={modal.selection} read={modal.read} close={() => (modal = undefined)} />
 {/if}
 
 <style>

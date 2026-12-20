@@ -1,4 +1,4 @@
-import type { Review } from './prototypeReview.types';
+import type { MergedProject, PrototypeImportSummary, Review } from './prototypeReview.types';
 import type { ExplorerUiPartSummary } from '../../../../../hub/src/lib/explorer/readLiveProjectParts.types';
 import type {
 	ExplorerPartContract,
@@ -94,6 +94,74 @@ export function explorerParts(snapshot: LiveProjectPartsSnapshot): ProjectPart[]
 				image && /^\/api\/explore\/screenshot\/[a-z0-9-]+\.png$/.test(image) ? image : undefined
 		};
 	});
+}
+
+export type { MergedProject };
+
+export function partSelection(projectId: string, snapshot: ProjectSnapshot, part: ProjectPart) {
+	const { branch, commit } = snapshot.revision;
+	return { projectId, branch, commit, version: part.version!, part: part.id };
+}
+
+export function importSelection(projectId: string, target: PrototypeImportSummary) {
+	return {
+		projectId,
+		branch: '',
+		commit: target.revision,
+		version: target.revision.slice(0, 8),
+		part: target.name
+	};
+}
+
+export function publishedSelection(part: ProjectPart, review: Review) {
+	return {
+		projectId: 'Harness',
+		branch: '',
+		commit: '',
+		version: review.images[0].state,
+		part: part.id
+	};
+}
+
+function projectKey(name: string): string {
+	return name
+		.trim()
+		.normalize('NFD')
+		.replace(/\p{Diacritic}/gu, '')
+		.toLowerCase();
+}
+
+export function mergeProjects(
+	base: ReadonlyArray<{ id: string; name: string }>,
+	imports: ReadonlyArray<PrototypeImportSummary>
+): MergedProject[] {
+	const merged: MergedProject[] = [];
+	const byKey = new Map<string, MergedProject>();
+	for (const row of base) {
+		const key = projectKey(row.name);
+		if (!key || byKey.has(key)) continue;
+		const entry: MergedProject = { id: row.id, name: row.name, isBase: true };
+		byKey.set(key, entry);
+		merged.push(entry);
+	}
+	for (const imp of imports) {
+		const key = projectKey(imp.name) || projectKey(imp.project);
+		if (!key) continue;
+		const existing = byKey.get(key);
+		if (existing) {
+			if (!existing.imported) existing.imported = imp;
+			continue;
+		}
+		const entry: MergedProject = {
+			id: 'import:' + imp.project,
+			name: imp.name,
+			isBase: false,
+			imported: imp
+		};
+		byKey.set(key, entry);
+		merged.push(entry);
+	}
+	return merged;
 }
 
 export function filterParts(

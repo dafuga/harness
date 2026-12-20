@@ -20,13 +20,19 @@
 	let notice = $state('');
 	let error = $state(false);
 	let comments = $state(false);
-	async function refresh() {
+	async function refresh(keepCanvas = false) {
 		error = false;
-		review = undefined;
+		if (!keepCanvas) review = undefined;
 		try {
-			review = await read(selection);
+			const next = await read(selection);
+			review =
+				keepCanvas && review?.html && next.html === review.html
+					? { ...next, html: review.html }
+					: next;
+			return true;
 		} catch {
-			error = true;
+			if (!keepCanvas || !review) error = true;
+			return false;
 		}
 	}
 	onMount(() => {
@@ -42,8 +48,8 @@
 			draft = '';
 			replying = undefined;
 			notice = state === 'shared' ? 'Comment shared.' : 'Saved on this device. Waiting to share.';
-			await refresh();
-			if (error) notice += ' Reload to see the latest discussion.';
+			const refreshed = await refresh(Boolean(review?.html));
+			if (!refreshed) notice += ' Reload to see the latest discussion.';
 		} catch {
 			notice = 'Comment not confirmed. Check the latest comments before sending again.';
 			review = undefined;
@@ -73,7 +79,7 @@
 		{#if notice}<hx-p role="status">{notice}</hx-p>{/if}
 		{#if error}
 			<hx-p role="alert">Reload this design to check its current version.</hx-p>
-			<hx-button type="button" onclick={refresh}>Reload</hx-button>
+			<hx-button type="button" onclick={() => void refresh()}>Reload</hx-button>
 		{:else if review}
 			<hx-div class="layout" class:comments>
 				<PrototypeCanvas {review} title={selection.part} />

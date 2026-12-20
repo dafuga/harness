@@ -1,5 +1,9 @@
 import type { Snippet } from 'svelte';
-import type { ReviewReader } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
+import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
+import type {
+	PrototypeRequest,
+	ReviewReader
+} from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 // @harness-uid u_u3mne4fgyr
 import type { FleetQuotaUsageEntry } from '../../../../../../src/utils/projects-sessions/trackerQuotaUsage.types';
 import type { HomeProviderPreference } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
@@ -47,6 +51,7 @@ export interface HomeView {
 	projectDirectory?: HomeTrackerProject[];
 	native?: {
 		review?: ReviewReader;
+		prototypeRequest?: PrototypeRequest;
 		projects: DesktopProject[] | null;
 		openProject: (id: string) => void;
 		projectBusy: boolean;
@@ -75,6 +80,12 @@ export interface HomeView {
 /** Adds or removes a session Daniel created himself, so it is listed under Agents. */
 export type ChangeSession = (id: string, add: boolean) => Promise<void>;
 export type ReadHomeProject = (projectId: string) => Promise<ProjectSnapshot>;
+export type ProjectsPageProps = {
+	view: HomeView;
+	readProject?: ReadHomeProject;
+	readExplorer?: () => Promise<ProjectPart[]>;
+	overview: () => void;
+};
 
 export interface HomeCardsProps {
 	view: HomeView;
