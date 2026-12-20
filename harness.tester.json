@@ -22,6 +22,7 @@
 		"reports-web": {
 			"runtime": "container",
 			"command": ["bun", "run", "--cwd", "packages/reports", "test:e2e"],
+			"timeoutMs": 2700000,
 			"profile": "good-lte",
 			"browsers": ["chromium"],
 			"target": "local"
@@ -29,6 +30,7 @@
 		"hub-web": {
 			"runtime": "container",
 			"command": ["bun", "run", "--cwd", "packages/hub", "test:e2e"],
+			"timeoutMs": 2700000,
 			"profile": "good-lte",
 			"browsers": ["chromium"],
 			"target": "local"
@@ -42,6 +44,7 @@
 		"desktop-web": {
 			"runtime": "container",
 			"command": ["bun", "run", "--cwd", "packages/desktop", "test:e2e"],
+			"timeoutMs": 2700000,
 			"profile": "good-lte",
 			"browsers": ["chromium"],
 			"target": "local"

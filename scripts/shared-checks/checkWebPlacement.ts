@@ -71,6 +71,9 @@ export async function admitWebSuite(suite: string, kind: string, memoryMiB: numb
 	if (endpoint.engine !== 'podman') return;
 	const rootless = localRootlessPodman(endpoint);
 	if (!rootless) throw new Error('Container admission requires local rootless Podman on dcnuc3.');
+	// A held lease already reserved local CPU and memory. Asking for free capacity again would
+	// refuse the suite because of the very run that started it.
+	if (process.env.HARNESS_RESOURCE_LEASE) return;
 	const placement = currentCheckPlacement(memoryMiB, true);
 	if (selectWebHost(suite, placement, 'container', kind, { rootless }) !== 'dcnuc3')
 		throw new Error('Container admission requires available NUC capacity.');
