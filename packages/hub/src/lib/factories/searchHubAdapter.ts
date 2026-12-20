@@ -1,5 +1,5 @@
 import type { OwnerHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-import { readPublishedHome } from '../../routes/api/hub-home/homeStore';
+import { readHomeSnapshot } from '../../routes/api/hub-home/homeStore';
 import { sanitizeIndexEntry } from './SearchServerFactory';
 import type { SearchIndexEntry, SearchIndexStore } from './SearchServerFactory.types';
 import type {
@@ -27,38 +27,76 @@ function addTask(tasks: Map<string, HubSearchTaskCandidate>, item: HubSearchTask
 }
 function addOverviewTasks(s: OwnerHomeSnapshot, tasks: Map<string, HubSearchTaskCandidate>): void {
 	if (s.overview.status !== 'ready') return;
-	for (const card of s.overview.projects)
-		for (const i of card.items)
-			addTask(tasks, { id: i.id, title: i.title, project: card.agent, subtitle: i.workLabel, status: i.status, updatedAt: i.updatedAt, route: itemRoute('/tasks', i.id) });
+	for (const card of s.overview.projects) {
+		for (const i of card.items) {
+			addTask(tasks, {
+				id: i.id,
+				title: i.title,
+				project: card.agent,
+				subtitle: i.workLabel,
+				status: i.status,
+				updatedAt: i.updatedAt,
+				route: itemRoute('/tasks', i.id)
+			});
+		}
+	}
 }
-function collectTasks(snapshot: OwnerHomeSnapshot): HubSearchTaskCandidate[] {
+function collectTasks(s: OwnerHomeSnapshot): HubSearchTaskCandidate[] {
 	const tasks = new Map<string, HubSearchTaskCandidate>();
-	addOverviewTasks(snapshot, tasks);
-	for (const p of snapshot.liveOverview?.projects ?? [])
-		for (const r of p.rows)
-			addTask(tasks, { id: r.itemId, title: r.title, project: p.agent, subtitle: r.now ?? undefined, status: r.state, updatedAt: r.updatedAt, route: itemRoute('/tasks', r.itemId) });
-	for (const a of snapshot.openAsks ?? [])
-		addTask(tasks, { id: a.itemId, title: a.title, project: a.agentName, subtitle: a.question, status: undefined, updatedAt: a.since, route: itemRoute('/tasks', a.itemId) });
+	addOverviewTasks(s, tasks);
+	for (const p of s.liveOverview?.projects ?? []) {
+		for (const r of p.rows) {
+			addTask(tasks, {
+				id: r.itemId,
+				title: r.title,
+				project: p.agent,
+				subtitle: r.now ?? undefined,
+				status: r.state,
+				updatedAt: r.updatedAt,
+				route: itemRoute('/tasks', r.itemId)
+			});
+		}
+	}
+	for (const a of s.openAsks ?? []) {
+		addTask(tasks, {
+			id: a.itemId,
+			title: a.title,
+			project: a.agentName,
+			subtitle: a.question,
+			status: undefined,
+			updatedAt: a.since,
+			route: itemRoute('/tasks', a.itemId)
+		});
+	}
 	return [...tasks.values()];
 }
-function collectPlansAndAgents(s: OwnerHomeSnapshot, ownerId: string, nowIso: string) {
-	return [
-		...s.plans.flatMap((p) => toEntry('plans', p.id, { title: p.title, project: p.project ?? undefined, status: p.state, updatedAt: p.updatedAt, route: itemRoute('/plans', p.id), ownerId }, nowIso)),
-		...s.agents.flatMap((a) => toEntry('agents', a.id, { title: a.name, project: a.name, subtitle: a.task || undefined, status: a.state, updatedAt: a.since, route: itemRoute('/agents', a.id), ownerId }, nowIso))
-	];
-}
-function collectSchedules(s: OwnerHomeSnapshot, ownerId: string, nowIso: string) {
-	return [
-		...(s.reminders ?? []).flatMap((r) => toEntry('schedules', r.itemId, { title: r.title, project: r.project ?? undefined, subtitle: r.repeats ?? undefined, updatedAt: r.updatedAt, route: itemRoute('/reminders', r.itemId), ownerId }, nowIso)),
-		...[...s.scheduled, ...(s.overdue ?? [])].flatMap((r) => toEntry('schedules', r.id, { title: r.title, project: r.agent ?? undefined, subtitle: r.scheduleText ?? undefined, updatedAt: r.at, route: itemRoute('/reminders', r.id), ownerId }, nowIso))
-	];
+function projectItem(
+	kind: SearchIndexEntry['kind'],
+	id: string,
+	routeBase: string,
+	fields: Record<string, unknown>
+): { kind: SearchIndexEntry['kind']; id: string; entry: Record<string, unknown> } {
+	return { kind, id, entry: { ...fields, route: itemRoute(routeBase, id) } };
 }
 function collectEntries(s: OwnerHomeSnapshot, ownerId: string, nowIso: string): SearchIndexEntry[] {
-	const tasks = collectTasks(s).flatMap((t) => toEntry('tasks', t.id, { ...t, ownerId }, nowIso));
-	const prefs = toEntry('settings', 'settings-preferences', { title: 'Settings', subtitle: 'Task layout and preferences', route: '/settings', ownerId, updatedAt: nowIso }, nowIso);
-	return [...tasks, ...collectPlansAndAgents(s, ownerId, nowIso), ...collectSchedules(s, ownerId, nowIso), ...prefs];
+	const rows = [
+		...collectTasks(s).map((t) => ({ kind: 'tasks' as const, id: t.id, entry: { ...t, ownerId } })),
+		...s.plans.map((p) =>
+			projectItem('plans', p.id, '/plans', { title: p.title, project: p.project ?? undefined, status: p.state, updatedAt: p.updatedAt, ownerId })
+		),
+		...s.agents.map((a) =>
+			projectItem('agents', a.id, '/agents', { title: a.name, project: a.name, subtitle: a.task || undefined, status: a.state, updatedAt: a.since, ownerId })
+		),
+		...(s.reminders ?? []).map((r) =>
+			projectItem('schedules', r.itemId, '/reminders', { title: r.title, project: r.project ?? undefined, subtitle: r.repeats ?? undefined, updatedAt: r.updatedAt, ownerId })
+		),
+		...[...s.scheduled, ...(s.overdue ?? [])].map((r) =>
+			projectItem('schedules', r.id, '/reminders', { title: r.title, project: r.agent ?? undefined, subtitle: r.scheduleText ?? undefined, updatedAt: r.at, ownerId })
+		),
+		{ kind: 'settings' as const, id: 'settings-preferences', entry: { title: 'Settings', subtitle: 'Task layout and preferences', route: '/settings', ownerId, updatedAt: nowIso } }
+	];
+	return rows.flatMap((row) => toEntry(row.kind, row.id, row.entry, nowIso));
 }
-
 /** Projects real approved Hub snapshot data strictly scoped to ownerId; skips private chat bodies. */
 export function projectHomeSnapshotToSearchEntries(
 	snapshot: OwnerHomeSnapshot,
@@ -67,7 +105,6 @@ export function projectHomeSnapshotToSearchEntries(
 ): SearchIndexEntry[] {
 	return ownerId.trim() ? collectEntries(snapshot, ownerId, nowIso) : [];
 }
-
 /** Projects Vault entries by name and safe metadata only; never secrets, URLs, or notes. */
 export function projectVaultNamesToSearchEntries(
 	vaultNames: readonly HubSearchVaultName[],
@@ -76,39 +113,24 @@ export function projectVaultNamesToSearchEntries(
 ): SearchIndexEntry[] {
 	if (!ownerId.trim()) return [];
 	return vaultNames.flatMap((v) =>
-		toEntry(
-			'vault',
-			v.id,
-			{
-				name: v.name,
-				project: v.project,
-				ownerId,
-				updatedAt: v.updatedAt ?? nowIso,
-				route: itemRoute('/vault', v.id)
-			},
-			nowIso
-		)
+		toEntry('vault', v.id, { name: v.name, project: v.project, ownerId, updatedAt: v.updatedAt ?? nowIso, route: itemRoute('/vault', v.id) }, nowIso)
 	);
 }
-
 async function readHubSearchIndex(
 	options: HubSearchAdapterOptions
 ): ReturnType<SearchIndexStore['read']> {
 	const ownerId = options.ownerId?.trim();
 	if (!ownerId || !options.bucket) return null;
 	const nowIso = new Date(options.now).toISOString();
-	const snapshot = await readPublishedHome(options.bucket, ownerId, options.now);
+	const snapshot = await readHomeSnapshot(options.bucket, ownerId, options.now);
 	if (!snapshot) return null;
 	const entries = projectHomeSnapshotToSearchEntries(snapshot, ownerId, nowIso);
 	if (options.readVaultNames) {
-		entries.push(
-			...projectVaultNamesToSearchEntries(await options.readVaultNames(), ownerId, nowIso)
-		);
+		entries.push(...projectVaultNamesToSearchEntries(await options.readVaultNames(), ownerId, nowIso));
 	}
-	return { version: 1, updatedAt: nowIso, entries };
+	return { version: snapshot.incomplete ? 0 : 1, updatedAt: nowIso, entries };
 }
-
-/** Read-only SearchIndexStore backed by the owner's published Hub Home snapshot. */
+/** Read-only SearchIndexStore backed by the owner's live Hub Home snapshot (version 0 when overview-only). */
 export function createHubSearchIndexStore(options: HubSearchAdapterOptions): SearchIndexStore {
 	return {
 		read: () => readHubSearchIndex(options),

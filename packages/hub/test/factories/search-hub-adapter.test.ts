@@ -198,3 +198,23 @@ test('enforces owner isolation before reading the Hub bucket and serves exact hi
 	const otherOwnerIndex = createHubSearchIndexStore({ bucket, ownerId: 'owner-2', now: NOW });
 	expect(await otherOwnerIndex.read()).toBeNull();
 });
+
+test('marks overview-only fallback snapshot as version 0 (indexBehind with latestSourceVersion: 1)', async () => {
+	const { overviewKey } = await import('../../src/routes/api/tracker-overview/trackerOverviewCache');
+	const key = await overviewKey('owner-1');
+	const { bucket } = memoryBucket({
+		[key]: JSON.stringify({ snapshot: snapshot.overview, receivedAt: NOW })
+	});
+	const index = createHubSearchIndexStore({ bucket, ownerId: 'owner-1', now: NOW });
+	const res = await serveSearch(new Request('https://hub.test/api/search?q=ship'), {
+		ownerId: 'owner-1',
+		sessions: { resolve: async () => ({ actor: { id: 'owner-1' }, kind: 'browser' }) },
+		index,
+		latestSourceVersion: 1,
+		now: NOW
+	});
+	expect(res.status).toBe(200);
+	const body = (await res.json()) as { indexBehind: boolean; results: Array<{ id: string }> };
+	expect(body.indexBehind).toBe(true);
+	expect(body.results.map((r) => r.id)).toContain('t-101');
+});

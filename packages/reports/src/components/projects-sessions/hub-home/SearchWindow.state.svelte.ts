@@ -1,5 +1,6 @@
 import {
 	createSearchFactory,
+	isSafeSearchRoute,
 	sanitizeSearchResultItem
 } from '$reports/lib/projects-sessions/hub-home/SearchFactory';
 import type {
@@ -110,7 +111,7 @@ export class SearchShellState {
 		this.selectedItem = safe;
 		this.close();
 		const target = navigateSearchResult(safe, this.#options.getCallbacks());
-		if (typeof window !== 'undefined' && /^\/(?!\/)/.test(target.route)) {
+		if (typeof window !== 'undefined' && isSafeSearchRoute(target.route)) {
 			window.history?.replaceState?.(window.history.state, '', target.route);
 		}
 		return target;

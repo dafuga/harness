@@ -14,6 +14,7 @@ export function handleSearch({ request, platform }: HubApiFactoryEvent): Promise
 		ownerId,
 		sessions: overviewSessions(config),
 		index: createHubSearchIndexStore({ bucket: config.CACHE, ownerId, now }),
+		latestSourceVersion: 1,
 		now
 	});
 }
