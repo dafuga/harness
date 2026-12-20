@@ -178,3 +178,49 @@ test('computeTaskWindow keeps variable heights, bottom reach and huge viewports 
 	expect(pinned.style).toMatch(/--tb-bottom:0px$/);
 	expect(computeTaskWindow(makeTodoTasks(18), {}, { top: 500, height: 700 }).style).toBeUndefined();
 });
+test('Personal task IDs are case insensitive and titles reject next-line separators', async () => {
+	const row = {
+		id: '60750c76-9cd7-40db-bb94-752ebbe9c588',
+		title: 'Example',
+		done: false,
+		createdAt: '2026-12-20T08:00:00.000Z'
+	};
+	let calls = 0;
+	const session = personalTaskSession(
+		'personal',
+		async () => {
+			calls++;
+			return { version: 1, status: 'ready', tasks: [row, { ...row, id: row.id.toUpperCase() }] };
+		},
+		() => {}
+	)!;
+	expect(await session.load()).toBe(false);
+	expect(await session.create('first\u0085second')).toBe(false);
+	expect(calls).toBe(1);
+});
+test('A confirmed ID collision allows a fresh retry without duplicating an ambiguous request', async () => {
+	const ids: string[] = [];
+	const session = personalTaskSession(
+		'personal',
+		async ({ id }) => {
+			ids.push(String(id));
+			const title = ids.length === 1 ? 'Unrelated' : 'Chosen';
+			return {
+				version: 1,
+				status: 'ready',
+				tasks: [
+					{
+						title,
+						id: String(id).toUpperCase(),
+						done: false,
+						createdAt: '2026-12-20T08:00:00.000Z'
+					}
+				]
+			};
+		},
+		() => {}
+	)!;
+	expect(await session.create('Chosen')).toBe(false);
+	expect(await session.create('Chosen')).toBe(true);
+	expect(ids[0]).not.toBe(ids[1]);
+});

@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-20T19:46:02.939Z","name":"hub-personal-identity","goal":"Match Personal task title and UUID rules with the encrypted Mac store and distinguish conflicting receipts from offline retries","template":"bug-fix","templateLineage":["bug-fix"]}
