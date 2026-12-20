@@ -179,3 +179,35 @@ test('Only current private rows can complete and reopen, and rejected reads clea
 		expect(publish.mock.calls.at(-1)?.[0]).toEqual([]);
 	}
 });
+
+test('TasksPage wires Resume only for paused tasks when onResume is provided and keeps actions outside Projects', () => {
+	const paused = { ...taskData, id: 'paused-1', paused: true };
+	const withoutResume = render(TasksPage, {
+		props: { tasks: [taskData, paused], onAddTask: () => {} }
+	}).body;
+	expect(withoutResume).not.toContain('>Resume<');
+	expect(withoutResume).not.toContain('placeholder="Add a task');
+	expect(withoutResume).toContain('aria-label="Show work, personal or both"');
+	expect(withoutResume).toContain('>All<');
+	expect(withoutResume).toMatch(
+		/aria-label="Projects"[\s\S]*?<\/div>\s*(?:<!--[^>]*-->\s*)*<div class="tasks-actions/
+	);
+	expect(withoutResume).toContain('>New task<');
+	const projectsBlock =
+		withoutResume.match(/<div[^>]*aria-label="Projects"[\s\S]*?<\/div>/)?.[0] ?? '';
+	expect(projectsBlock).not.toContain('New task');
+
+	const withResume = render(TasksPage, {
+		props: { tasks: [taskData, paused], onResume: () => {} }
+	}).body;
+	expect(withResume.match(/>Resume</g)).toHaveLength(1);
+});
+
+test('Connect a computer sits in tasks-actions outside the Projects filter group', () => {
+	home.mockReturnValueOnce({ home: { granted: true }, live: { linked: 0 } });
+	const html = render(TasksPage, { props: { tasks: [] } }).body;
+	const projectsBlock = html.match(/<div[^>]*aria-label="Projects"[\s\S]*?<\/div>/)?.[0] ?? '';
+	expect(projectsBlock).not.toContain('Connect a computer');
+	expect(html).toContain('class="tasks-actions');
+	expect(html).toContain('Connect a computer');
+});

@@ -23,6 +23,7 @@
 		onResume?: (task: DuetTaskItem) => void;
 	} = $props();
 	let active = $state('needs');
+	const current = $derived(columns.some((c) => c.id === active) ? active : (columns[0]?.id ?? ''));
 </script>
 
 {#if layout === 'board'}
@@ -30,9 +31,11 @@
 		{#each columns as col (col.id)}
 			<hx-button
 				type="button"
-				class={active === col.id ? 'chip on' : 'chip'}
-				aria-pressed={active === col.id}
-				onclick={() => (active = col.id)}>{col.label} {col.tasks.length}</hx-button
+				class={current === col.id ? 'chip on' : 'chip'}
+				aria-pressed={current === col.id}
+				onclick={() => (active = col.id)}
+				><hx-i class={'dot ' + col.tone} aria-hidden="true"></hx-i>{col.label}
+				<hx-span class="col-count">{col.tasks.length}</hx-span></hx-button
 			>
 		{/each}
 	</hx-div>
@@ -40,7 +43,7 @@
 <hx-div class={layout === 'board' ? 'board' : 'tlist'} data-harness-component="task-board">
 	{#each columns as col (col.id)}
 		{#if layout === 'board' || col.tasks.length}
-			<hx-section class={active === col.id ? 'col cur' : 'col'} aria-label={col.label}>
+			<hx-section class={current === col.id ? 'col cur' : 'col'} aria-label={col.label}>
 				<hx-header
 					><hx-i class={'dot ' + col.tone}></hx-i>{col.label}<hx-span class="n"
 						>{col.tasks.length}</hx-span
@@ -77,3 +80,17 @@
 			>No match.</hx-div
 		>{/if}
 </hx-div>
+
+<style>
+	.chips.only-p {
+		touch-action: pan-x;
+	}
+	.chips.only-p .chip {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--hx-space-6);
+	}
+	.col-count {
+		font-variant-numeric: tabular-nums;
+	}
+</style>
