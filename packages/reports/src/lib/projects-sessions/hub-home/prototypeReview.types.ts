@@ -17,6 +17,7 @@ export type ReviewMessage = {
 	threadId: string;
 	target?: ReviewTarget | null;
 	id: string;
+	revision?: string;
 	authorName?: string | null;
 	text: string;
 	at?: string;
@@ -24,6 +25,9 @@ export type ReviewMessage = {
 export type Review = {
 	images: DesignImage[];
 	html?: string;
+	revision?: string;
+	latestRevision?: string;
+	latest?: boolean;
 	canTarget?: boolean;
 	messages: ReviewMessage[];
 	consumers: string[];
@@ -41,6 +45,20 @@ export type PrototypeImportSummary = {
 	name: string;
 	revision: string;
 };
+export type PrototypeImportRevisionEntry = {
+	revision: string;
+	name: string;
+	importedAt: string | null;
+	bytes?: number;
+	latest: boolean;
+	commentCount: number;
+};
+export type PrototypeImportHistory = {
+	project: string;
+	name: string;
+	latestRevision: string;
+	revisions: PrototypeImportRevisionEntry[];
+};
 export type MergedProject = {
 	id: string;
 	name: string;
@@ -55,5 +73,12 @@ export type ActivePrototypeModal = {
 export type PrototypeRequest = (input: {
 	method: 'GET' | 'POST';
 	project?: string;
+	body?: string;
+}) => Promise<unknown>;
+export type PrototypeRevisionRequest = (input: {
+	method: 'GET' | 'POST';
+	project?: string;
+	revision?: string;
+	history?: boolean;
 	body?: string;
 }) => Promise<unknown>;
