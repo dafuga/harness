@@ -28,13 +28,12 @@ test(
 			const proof = join(root, 'gemini-proof.json');
 			writeFileSync(agy, `#!${process.execPath}\n${mockProgram(proof)}`, { mode: 0o700 });
 			const node = 'daniel-primary-mbp';
-			const client = { node, role: 'hub' as const, apiPort: 49281 };
-			const launcher = trackerManagedHostLauncher(
-				{ ...config, native: { ...config.native, agy } },
-				{ client, platform: 'darwin' }
-			);
 			const itemId = 'gemini0001';
 			const key = JSON.stringify([itemId, 'mock-gemini', 1]);
+			const launcher = trackerManagedHostLauncher(
+				{ ...config, native: { ...config.native, agy } },
+				{ client: { node, role: 'hub' as const, apiPort: 49281 }, platform: 'darwin' }
+			);
 			const signal = new AbortController().signal;
 			const input = {
 				node,
@@ -48,8 +47,7 @@ test(
 				queuedAt: Date.now(),
 				selection: { provider: 'gemini', model: 'gemini-4-hydrogen', intelligence: 'low' }
 			} as const;
-			const started = await launcher.start(input, signal);
-			expect(started).toMatchObject({
+			expect(await launcher.start(input, signal)).toMatchObject({
 				status: 'started',
 				session: { key, itemId, tmux: 'auto-gemini-r1' }
 			});
@@ -65,7 +63,11 @@ test(
 				'gemini-4-hydrogen-low',
 				'--settings'
 			]);
-			expect(JSON.parse(result.args[4])).toEqual({ useG1Credits: false, modelProvider: '', trustedWorkspaces: [result.cwd] });
+			expect(JSON.parse(result.args[4])).toEqual({
+				useG1Credits: false,
+				modelProvider: '',
+				trustedWorkspaces: [result.cwd]
+			});
 			expect(result.args[5]).toBe('--prompt-interactive');
 			expect(result.args[6]).toContain('Your tracker item is gemini0001.');
 			await expectPartnerModelStarted(launcher, input, proof, signal);
@@ -184,9 +186,7 @@ function verifyLostPaneTail(root: string) {
 	writeFileSync(
 		join(attempt, 'pane-tail'),
 		'Bearer sk-secret-token-value\nfatal OOM killed pane\n',
-		{
-			mode: 0o600
-		}
+		{ mode: 0o600 }
 	);
 	const lost = trackerManagedEvidence(attempt, receipt, 'absent');
 	expect(lost).toMatchObject({
@@ -206,6 +206,8 @@ function verifyLostPaneTail(root: string) {
 			{
 				env: {
 					...process.env,
+					HARNESS_EXECUTABLE: '/bin/true',
+					HARNESS_TRACKER_MAX_RUN_MINUTES: '15',
 					HARNESS_TRACKER_TMUX: fakeTmux,
 					HARNESS_TRACKER_SOCKET: 'default',
 					HARNESS_TRACKER_PANE: receipt.tmux
