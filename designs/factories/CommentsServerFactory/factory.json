@@ -1,0 +1,339 @@
+{
+  "schemaVersion": 1,
+  "name": "CommentsServerFactory",
+  "summary": "Keeps the comments on designs and real apps, makes a task from each request, and wakes the agent of that project.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "test",
+    "actsFor": "requester",
+    "readableData": [
+      "comments",
+      "version-parts"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "check-scoped-access",
+      "summary": "Verify the requester is authorized for the scoped project and host and check the revision for any write.",
+      "kind": "code",
+      "inputs": [
+        "requester",
+        "subject",
+        "selection"
+      ],
+      "outputs": [
+        "scoped-access"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "outsideActions": []
+    },
+    {
+      "id": "project-comments",
+      "summary": "Project the visible comments and replies for the picked part, page and version, showing no comments when access is denied.",
+      "kind": "code",
+      "inputs": [
+        "scoped-access",
+        "comments",
+        "version-parts"
+      ],
+      "outputs": [
+        "comments",
+        "replies"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "check-scoped-access"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "make-task-intent",
+      "summary": "Turn each request comment into an idempotent task intent through the Tasks server factory and an agent-wake intent for that project's agent.",
+      "kind": "code",
+      "inputs": [
+        "scoped-access",
+        "selection",
+        "content",
+        "comments"
+      ],
+      "outputs": [
+        "task-intent",
+        "agent-wake-intent"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "project-comments"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "apply-status-intent",
+      "summary": "Project the working, updated or answered status intent for a comment, refusing resolution by an agent because only people resolve.",
+      "kind": "code",
+      "inputs": [
+        "agent-wake-intent",
+        "replies"
+      ],
+      "outputs": [
+        "status"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "make-task-intent"
+      ],
+      "outsideActions": []
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "requester",
+        "type": "string",
+        "description": "Who is asking."
+      },
+      {
+        "name": "subject",
+        "type": "string",
+        "description": "The design or real app the comment is on."
+      },
+      {
+        "name": "selection",
+        "type": "string",
+        "description": "The picked part, page and version of the subject."
+      },
+      {
+        "name": "content",
+        "type": "string",
+        "description": "The comment text and its files."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "comments",
+        "type": "array",
+        "description": "The comments visible to the requester on the picked part, page and version."
+      },
+      {
+        "name": "replies",
+        "type": "array",
+        "description": "The replies projected on those comments."
+      },
+      {
+        "name": "status",
+        "type": "string",
+        "description": "The comment status: working, updated, answered or resolved."
+      }
+    ],
+    "errors": [
+      {
+        "code": "PROJECT_FORBIDDEN",
+        "when": "The requester may not open the project; no comments are shown and none are saved."
+      },
+      {
+        "code": "SCOPE_UNAUTHORIZED",
+        "when": "Authorized access to the scoped project and host is missing."
+      },
+      {
+        "code": "REVISION_CONFLICT",
+        "when": "A write does not match the current revision of the scoped version part."
+      },
+      {
+        "code": "NO_AGENT_FREE",
+        "when": "No agent is free; the comment is kept as waiting and that is reported."
+      },
+      {
+        "code": "AGENT_RESOLVE_FORBIDDEN",
+        "when": "An agent tries to resolve a comment; only people resolve comments."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "resolved"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "The comment is waiting, including when no agent is free."
+      },
+      {
+        "id": "working",
+        "description": "The project's agent is working on the comment's task."
+      },
+      {
+        "id": "updated",
+        "description": "The agent has posted an update on the comment."
+      },
+      {
+        "id": "answered",
+        "description": "The agent has answered the comment."
+      },
+      {
+        "id": "resolved",
+        "description": "A person has resolved the comment."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "working",
+        "on": "An agent is free and takes the task intent in order."
+      },
+      {
+        "from": "working",
+        "to": "updated",
+        "on": "The agent posts an update on the comment."
+      },
+      {
+        "from": "working",
+        "to": "answered",
+        "on": "The agent answers the comment."
+      },
+      {
+        "from": "updated",
+        "to": "working",
+        "on": "More work is requested on the comment."
+      },
+      {
+        "from": "updated",
+        "to": "answered",
+        "on": "The agent answers the comment."
+      },
+      {
+        "from": "answered",
+        "to": "working",
+        "on": "A new reply asks for more work on the comment."
+      },
+      {
+        "from": "answered",
+        "to": "resolved",
+        "on": "A person resolves the comment."
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "handle-new-comment",
+      "steps": [
+        "check-scoped-access",
+        "project-comments",
+        "make-task-intent",
+        "apply-status-intent"
+      ],
+      "description": "Intake a new comment on a design or real app, project its scoped comments and replies, create the task and agent-wake intents, and project its status."
+    },
+    {
+      "name": "reply-to-comment",
+      "steps": [
+        "check-scoped-access",
+        "project-comments",
+        "apply-status-intent"
+      ],
+      "description": "Project a reply intent on an existing comment within the authorized scope and current revision."
+    },
+    {
+      "name": "resolve-comment",
+      "steps": [
+        "check-scoped-access",
+        "project-comments",
+        "apply-status-intent"
+      ],
+      "description": "Record a person's resolution of a comment; an agent's resolution intent is refused."
+    }
+  ],
+  "failures": [
+    {
+      "action": "open-project",
+      "failure": "The requester may not open the project.",
+      "handling": "Shows no comments and saves none."
+    },
+    {
+      "action": "handle-simultaneous-comments",
+      "failure": "Two comments change the same part.",
+      "handling": "One agent takes both, in order."
+    },
+    {
+      "action": "start-agent",
+      "failure": "No agent is free.",
+      "handling": "Keeps the comment as waiting and says so."
+    },
+    {
+      "action": "resolve-comment",
+      "failure": "An agent tries to resolve a comment.",
+      "handling": "Refuses. Only people resolve."
+    },
+    {
+      "action": "write-comment",
+      "failure": "A write is based on a stale revision or is retried.",
+      "handling": "Rejects the intent until it matches the current revision; retries are idempotent so no duplicate comment, reply or task intent is created."
+    }
+  ],
+  "data": [
+    {
+      "name": "comments",
+      "owner": "CommentsServerFactory",
+      "fields": [
+        "id",
+        "subject",
+        "selection",
+        "requester",
+        "text",
+        "files",
+        "revision",
+        "status"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "version-parts",
+      "owner": "CommentsServerFactory",
+      "fields": [
+        "subject",
+        "part",
+        "page",
+        "version",
+        "revision"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "files",
+      "owner": "CommentsServerFactory",
+      "fields": [
+        "commentId",
+        "name",
+        "contentRef"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "task-intent",
+      "owner": "Tasks server factory",
+      "fields": [
+        "commentId",
+        "subject",
+        "selection",
+        "idempotencyKey"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

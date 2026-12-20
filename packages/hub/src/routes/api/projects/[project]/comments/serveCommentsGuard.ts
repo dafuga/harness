@@ -65,22 +65,36 @@ export const commentsErrorResponse = (
 		COMMENTS_STATUS_BY_CODE[result.code]
 	);
 
+const ownerMatches = (actorId: string, ownerId?: string) =>
+	ownerId === undefined || (ownerId.trim().length > 0 && actorId === ownerId.trim());
+
+const sessionKindAllowed = (session: { kind: string; resource?: string }) =>
+	session.kind === 'browser' || (session.kind === 'native' && session.resource === 'projects');
+
+const actorFromSession = (actor: { id: string; kind?: string; roles?: readonly string[] }) => ({
+	id: actor.id,
+	kind: actor.kind === 'agent' ? ('agent' as const) : ('person' as const),
+	...(actor.roles ? { roles: actor.roles } : {})
+});
+
 export async function resolveCommentsActor(
 	request: Request,
 	deps: CommentsServerDeps
 ): Promise<CommentsActorContext | null> {
+	if (deps.ownerId !== undefined && !deps.ownerId.trim()) return null;
 	const session = await deps.sessions?.resolve(request);
-	if (!session?.actor.id) return null;
-	const ok =
-		session.kind === 'browser' || (session.kind === 'native' && session.resource === 'projects');
-	if (!ok) return null;
-	const rawKind = (session.actor as { kind?: string }).kind;
-	const rawRoles = (session.actor as { roles?: readonly string[] }).roles;
-	return {
-		id: session.actor.id,
-		kind: rawKind === 'agent' ? 'agent' : 'person',
-		...(rawRoles ? { roles: rawRoles } : {})
-	};
+	const actorId = session?.actor.id;
+	if (
+		!session ||
+		!actorId ||
+		!ownerMatches(actorId, deps.ownerId) ||
+		!sessionKindAllowed(session)
+	) {
+		return null;
+	}
+	return actorFromSession(
+		session.actor as { id: string; kind?: string; roles?: readonly string[] }
+	);
 }
 
 function checkCommentMutation(

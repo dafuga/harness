@@ -1,0 +1,66 @@
+[
+	{
+		"id": "apply-status-intent:call",
+		"lane": "call",
+		"description": "Verify apply-status-intent returns declared outputs [status] projecting working, updated or answered intent for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"agent-wake-intent",
+			"replies"
+		],
+		"expectedOutputFields": [
+			"status"
+		]
+	},
+	{
+		"id": "apply-status-intent:refused-action",
+		"lane": "call",
+		"description": "Verify apply-status-intent refuses resolution by an agent with AGENT_RESOLVE_FORBIDDEN because only people resolve.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"agent-wake-intent",
+			"replies"
+		]
+	},
+	{
+		"id": "apply-status-intent:failure",
+		"lane": "failure",
+		"description": "Verify apply-status-intent honors failurePolicy (stop) on error such as PROJECT_FORBIDDEN, SCOPE_UNAUTHORIZED, REVISION_CONFLICT or NO_AGENT_FREE.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"agent-wake-intent",
+			"replies"
+		]
+	},
+	{
+		"id": "apply-status-intent:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions project working, updated or answered status and do not reach resolved by an agent.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"agent-wake-intent",
+			"replies"
+		],
+		"expectedOutputFields": [
+			"status"
+		]
+	},
+	{
+		"id": "apply-status-intent:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against CommentsServerFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"agent-wake-intent",
+			"replies"
+		],
+		"expectedOutputFields": [
+			"status"
+		]
+	}
+]

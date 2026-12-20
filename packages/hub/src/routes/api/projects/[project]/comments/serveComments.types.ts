@@ -23,6 +23,31 @@ export interface CommentsSessionResolver {
 export interface CommentsServerDeps {
 	sessions: CommentsSessionResolver | null;
 	store: CommentsRouteStore | null;
+	ownerId?: string;
+}
+
+export interface CommentsBucketObject {
+	text(): Promise<string>;
+	etag?: string;
+}
+
+export interface CommentsBucket {
+	get(key: string): Promise<CommentsBucketObject | null>;
+	put(
+		key: string,
+		value: string,
+		options?: {
+			httpMetadata?: { contentType?: string };
+			onlyIf?: { etagMatches?: string; etagDoesNotMatch?: string };
+		}
+	): Promise<unknown>;
+}
+
+export interface StoredCommentsDocument {
+	schemaVersion: 1;
+	project: CommentProjectRecord;
+	comments: readonly StoredCommentRecord[];
+	bundles: Readonly<Record<string, CommentTaskBundle>>;
 }
 
 export interface CommentsActorContext {

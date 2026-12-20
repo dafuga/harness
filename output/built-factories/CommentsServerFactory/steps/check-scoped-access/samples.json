@@ -1,0 +1,56 @@
+{
+	"check-scoped-access:call": {
+		"requester": {
+			"id": "user-42",
+			"email": "maya@example.com",
+			"roles": [
+				"editor"
+			],
+			"allowedProjects": [
+				"proj-harbor"
+			],
+			"allowedHosts": [
+				"host-1"
+			]
+		},
+		"subject": {
+			"projectId": "proj-harbor",
+			"host": "host-1",
+			"revision": "rev-128",
+			"write": true
+		},
+		"selection": {
+			"projectId": "proj-harbor",
+			"host": "host-1",
+			"expectedRevision": "rev-128",
+			"write": true
+		}
+	},
+	"check-scoped-access:failure": {
+		"requester": {
+			"id": "user-42",
+			"email": "maya@example.com",
+			"roles": [
+				"editor"
+			],
+			"allowedProjects": [
+				"proj-harbor"
+			],
+			"allowedHosts": [
+				"host-1"
+			]
+		},
+		"subject": {
+			"projectId": "proj-other",
+			"host": "host-1",
+			"revision": "rev-9",
+			"write": true
+		},
+		"selection": {
+			"projectId": "proj-other",
+			"host": "host-1",
+			"expectedRevision": "rev-9",
+			"write": true
+		}
+	}
+}

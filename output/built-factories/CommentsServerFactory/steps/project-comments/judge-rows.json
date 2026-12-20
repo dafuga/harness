@@ -1,0 +1,46 @@
+[
+	{
+		"id": "project-comments:call",
+		"lane": "call",
+		"description": "Verify project-comments returns declared outputs [comments, replies] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-access",
+			"comments",
+			"version-parts"
+		],
+		"expectedOutputFields": [
+			"comments",
+			"replies"
+		]
+	},
+	{
+		"id": "project-comments:refused-access",
+		"lane": "call",
+		"description": "Verify project-comments returns empty comments and replies when scoped access is denied.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-access",
+			"comments",
+			"version-parts"
+		],
+		"expectedOutputFields": [
+			"comments",
+			"replies"
+		]
+	},
+	{
+		"id": "project-comments:failure",
+		"lane": "failure",
+		"description": "Verify project-comments honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-access",
+			"comments",
+			"version-parts"
+		]
+	}
+]

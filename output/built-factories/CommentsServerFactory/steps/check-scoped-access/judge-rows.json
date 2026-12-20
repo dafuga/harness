@@ -1,0 +1,29 @@
+[
+	{
+		"id": "check-scoped-access:call",
+		"lane": "call",
+		"description": "Verify check-scoped-access returns declared outputs [scoped-access] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"requester",
+			"subject",
+			"selection"
+		],
+		"expectedOutputFields": [
+			"scoped-access"
+		]
+	},
+	{
+		"id": "check-scoped-access:failure",
+		"lane": "failure",
+		"description": "Verify check-scoped-access honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"requester",
+			"subject",
+			"selection"
+		]
+	}
+]

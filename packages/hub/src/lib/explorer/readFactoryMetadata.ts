@@ -47,7 +47,12 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	VaultServerFactory: ['/api/cloud-grants/[action]'],
 	DownloadsServerFactory: ['/downloads/[asset]'],
 	SyncServerFactory: ['/api/sync/v1/[...path]'],
-	SecureBrowserServerFactory: ['/api/protected-browser']
+	SecureBrowserServerFactory: ['/api/protected-browser'],
+	CommentsServerFactory: [
+		'/api/projects/[project]/comments',
+		'/api/projects/[project]/comments/[comment]/reply',
+		'/api/projects/[project]/comments/[comment]/resolve'
+	]
 };
 
 const WIRED_API_FACTORY_NAMES = new Set([
@@ -68,7 +73,8 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'SyncServerFactory',
 	'SecureBrowserServerFactory',
 	'FeedbackServerFactory',
-	'ExplorerFactory'
+	'ExplorerFactory',
+	'CommentsServerFactory'
 ]);
 
 const WIRED_CLI_FACTORY_NAMES = new Set(['FactoryBuildFactory', 'FactoryPlanFactory']);

@@ -20,6 +20,7 @@ import {
 	readResolveBody,
 	resolveCommentsActor
 } from './serveCommentsGuard';
+import { CommentsStoreConflictError, createOwnerCommentsStore } from './serveCommentsStore';
 import type {
 	CommentsRouteAction,
 	CommentsRouteCtx,
@@ -189,12 +190,15 @@ export async function serveCommentsServer(
 		if (action === 'list') return await handleList(request, ctx);
 		if (action === 'create') return await handleCreate(request, ctx);
 		return await handleStatusAction(request, action, target.commentId!, ctx);
-	} catch {
+	} catch (err) {
+		if (err instanceof CommentsStoreConflictError) {
+			return commentsJson({ error: 'REVISION_CONFLICT', message: err.message }, 409);
+		}
 		return commentsJson({ error: 'unavailable' }, 503);
 	}
 }
 
-/** Dispatches a registered Hub factory operation to CommentsServerFactory (intent-only without a store). */
+/** Dispatches a registered Hub factory operation to CommentsServerFactory with an owner-scoped R2 store. */
 export function handleCommentsOperation(
 	event: HubApiFactoryEvent,
 	operation = 'default'
@@ -202,10 +206,13 @@ export function handleCommentsOperation(
 	const action = OP_MAP[operation];
 	if (!action) return Promise.resolve(new Response(null, { status: 404 }));
 	const config = hubEnvConfig({ ...env, ...event.platform?.env });
+	const ownerId = config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID?.trim() ?? '';
+	if (!ownerId) return Promise.resolve(commentsJson({ error: 'not-found' }, 404));
+	const store = config.CACHE ? createOwnerCommentsStore(config.CACHE, ownerId) : null;
 	return serveCommentsServer(
 		event.request,
 		action,
-		{ sessions: overviewSessions(config), store: null },
+		{ ownerId, sessions: overviewSessions(config), store },
 		event.params
 	);
 }
