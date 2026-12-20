@@ -27,6 +27,8 @@ export interface E2eRunOptions {
 }
 
 export interface E2eContainerArgInput {
+	/** Where page measurements go. Absent when the checkout does not match a commit. */
+	pageMetrics?: PageMetricsTarget;
 	focusedFile?: string;
 	config: E2eConfig;
 	containerName: string;
@@ -66,4 +68,11 @@ export interface E2eRunResult {
 	runtimeUsed: 'container';
 	dockerArgs: string[];
 	videos: E2eVideoValidationResult[];
+}
+
+export interface PageMetricsTarget {
+	root: string;
+	runId: string;
+	commit: string;
+	app: string;
 }

@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import type { E2eConfig } from '../../../../packages/e2e-gate/src';
 import type { E2eRunOptions } from './e2eRunner.types';
 import type { E2eContainerArgInput } from './e2eRunner.types';
+import { pageMetricsArgs } from './e2ePageHistory';
 
 const BUN_CACHE_VOLUME = 'harness-e2e-bun-cache';
 
@@ -55,7 +56,7 @@ export function buildContainerRunArgs(input: E2eContainerArgInput): string[] {
 	if (input.secretEnvFile) {
 		args.push('-v', `${input.secretEnvFile}:/run/secrets/e2e.env:ro`);
 	}
-	args.push(input.config.image);
+	args.push(...pageMetricsArgs(input.pageMetrics), input.config.image);
 	return args;
 }
 

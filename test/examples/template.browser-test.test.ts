@@ -5,7 +5,11 @@ import { browserTestFiles } from '../../src/templates/development-tooling/browse
 
 const expectedPaths = [
 	'tests/e2e/support/browserTest.ts',
-	'tests/e2e/support/browserTest.types.ts'
+	'tests/e2e/support/browserTest.types.ts',
+	'tests/e2e/support/pageMetrics.ts',
+	'tests/e2e/support/pageMetrics.types.ts',
+	'tests/e2e/support/pageMetricsScripts.ts',
+	'tests/e2e/support/pageMetricsRoutes.ts'
 ];
 
 function exportLines(contents: string): string[] {
@@ -29,7 +33,7 @@ test('Plans the browser-test scaffold files in order', () => {
 		},
 		[
 			{
-				name: 'browserTestFiles plans the two scaffold files in fixed order',
+				name: 'browserTestFiles plans the six scaffold files in fixed order',
 				input: {},
 				output: {
 					paths: files.map((file) => file.path),

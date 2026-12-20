@@ -3,6 +3,7 @@ import { test as base, expect } from '@playwright/test';
 import type { BrowserContext, ConsoleMessage, WebError } from '@playwright/test';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { recordPageMetrics } from './pageMetrics';
 
 export * from '@playwright/test';
 
@@ -10,7 +11,9 @@ export * from '@playwright/test';
 export const test = base.extend<{ browserErrors: ReturnType<typeof browserErrorCollector> }>({
 	context: async ({ context, browserErrors }, use) => {
 		browserErrors.watch(context);
+		const finishMetrics = await recordPageMetrics(context);
 		await use(context);
+		await finishMetrics();
 	},
 	browserErrors: [
 		async ({ browserName }, use, testInfo) => {

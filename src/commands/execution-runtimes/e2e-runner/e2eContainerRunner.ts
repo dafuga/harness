@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import { loadE2eConfigFile, type E2eConfig } from '../../../../packages/e2e-gate/src';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import { findAndValidateVideos } from './e2eArtifactCheck';
+import { pageMetricsTarget, savePageHistory } from './e2ePageHistory';
 import { buildContainerRunArgs, writeFocusedConfig } from './e2eContainerArgs';
 import { containerEnv, containerInvocation, resolveE2eDockerEndpoint } from './e2eDockerEndpoint';
 import type {
@@ -152,6 +153,7 @@ async function prepareContainerLaunch(options: E2eRunOptions) {
 	const focusedFile = await writeFocusedConfig(config, options, artifactsDir, containerName);
 	const secretEnvFile = await writeSecretEnvFile(config, artifactsDir);
 	const overrides = resolveSuiteOverrides(config, options);
+	const pageMetrics = pageMetricsTarget(cwd, options.suite, containerName);
 	const ownerLabel = options.taskId ?? process.env.HARNESS_TRACKER_ITEM ?? 'local';
 	const dockerArgs = buildContainerRunArgs({
 		config,
@@ -162,9 +164,10 @@ async function prepareContainerLaunch(options: E2eRunOptions) {
 		suiteName: options.suite,
 		focusedFile,
 		secretEnvFile,
+		pageMetrics,
 		...overrides
 	});
-	return { config, suite, containerName, artifactsDir, secretEnvFile, dockerArgs };
+	return { config, suite, containerName, artifactsDir, secretEnvFile, dockerArgs, pageMetrics };
 }
 
 /** Run one containerized E2E suite from harness.tester.json with hardened flags and cleanup. */
@@ -194,6 +197,7 @@ export async function runE2eContainerSuite(
 			prep.dockerArgs,
 			prep.suite.timeoutMs ?? prep.config.resources.timeoutMs
 		);
+		await savePageHistory(prep.artifactsDir, prep.pageMetrics);
 		const videos = await findAndValidateVideos(prep.artifactsDir, probe);
 		return {
 			exitCode: finalRunExitCode(containerCode, videos),
