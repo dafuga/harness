@@ -2,12 +2,14 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
-	import type { Review } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
+	import type { Review, ReviewTarget } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import MessageBox from './MessageBox.svelte';
 
 	let {
 		review,
 		replying = $bindable(),
+		target,
+		pick,
 		draft = $bindable(),
 		sending,
 		send,
@@ -17,6 +19,8 @@
 	}: {
 		review: Review;
 		replying?: string;
+		target?: ReviewTarget;
+		pick?: (next?: ReviewTarget, threadId?: string) => void;
 		draft: string;
 		sending: boolean;
 		send: () => Promise<void>;
@@ -96,7 +100,7 @@
 						type="button"
 						disabled={sending || resolvingId === thread.id}
 						aria-pressed={replying === thread.id}
-						onclick={() => (replying = replying === thread.id ? undefined : thread.id)}
+						onclick={() => pick ? pick(replying === thread.id ? undefined : root.target ?? undefined, replying === thread.id ? undefined : thread.id) : (replying = replying === thread.id ? undefined : thread.id)}
 						>Reply</hx-button
 					>
 					{#if allowResolve}<hx-button
@@ -114,7 +118,7 @@
 		{#if replying}
 			<hx-div class="row">
 				<hx-span class="meta" role="status">{replyBanner}</hx-span>
-				<hx-button type="button" disabled={replyBusy} onclick={() => (replying = undefined)}
+				<hx-button type="button" disabled={replyBusy} onclick={() => pick ? pick() : (replying = undefined)}
 					>Cancel reply</hx-button
 				>
 			</hx-div>
@@ -123,7 +127,7 @@
 			bind:value={draft}
 			{sending}
 			{send}
-			label="Comment on this part"
+			label={target ? 'Comment on selected region' : 'Comment on this part'}
 			placeholder="What should change?"
 			action={replying ? 'Send reply' : 'Send comment'}
 			maxlength={12000}
