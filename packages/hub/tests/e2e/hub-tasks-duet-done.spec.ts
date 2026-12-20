@@ -1,4 +1,8 @@
-import { expect, test } from '../../../../test/support/browserTest';
+import { hubHomeFixture } from './hub-home-fixture';
+import { PersonalMockStore } from '../../src/lib/projects-sessions/personalMockStore';
+import { expect, test, type Page } from '../../../../test/support/browserTest';
+
+test.setTimeout(90_000);
 
 const SHOT_DIR = process.env.TASKS_DONE_SHOT_DIR;
 
@@ -7,6 +11,60 @@ const VIEWPORTS = [
 	{ name: 'tablet', width: 768, height: 1024, split: false },
 	{ name: 'mobile', width: 390, height: 844, split: false }
 ] as const;
+
+async function captureScope(page: Page, name: string) {
+	if (!SHOT_DIR) return;
+	await page.evaluate(async () => {
+		await document.fonts.ready;
+		await Promise.all(
+			[...document.images].filter((img) => img.getClientRects().length).map((img) => img.decode())
+		);
+	});
+	await page.screenshot({
+		path: `${SHOT_DIR}/tasks-${name}.png`,
+		animations: 'disabled',
+		fullPage: true
+	});
+}
+
+async function checkScopedBoard(page: Page, viewport: string) {
+	const fixture = await hubHomeFixture(page, 'default');
+	const snapshot = new PersonalMockStore().snapshot();
+	const title = 'Reply to Camille about the January visit';
+	const work = 'Review the Atlas build';
+	const workReply = snapshot.replyTasks[1];
+	workReply.agentId = 'atlas';
+	workReply.title = work;
+	snapshot.drafts.find((d) => d.id === workReply.draftId)!.agentId = 'atlas';
+	await page.route('**/api/hub-personal', (route) => route.fulfill({ json: snapshot }));
+	await page.goto('/tasks');
+	const board = page.locator('[data-harness-component="tasks-page"]');
+	await expect(page.getByText('MOCK', { exact: true })).toBeVisible({ timeout: 15000 });
+	await expect(board.getByText(title).first()).toBeVisible({ timeout: 15000 });
+	await expect(board.getByText(work).first()).toBeVisible();
+	await board.locator('[data-scope="work"]').click();
+	await expect(board.getByText(title)).toHaveCount(0);
+	await expect(board.getByText(work).first()).toBeVisible();
+	await expect(board.getByPlaceholder(/Add a task/)).toBeDisabled();
+	await captureScope(page, 'work-' + viewport);
+	await board.locator('[data-scope="personal"]').click();
+	await expect(board.getByText(work)).toHaveCount(0);
+	await expect(board.getByPlaceholder(/Add a task/)).toBeDisabled();
+	await expect(board.getByText(title).first()).toBeVisible();
+	await captureScope(page, 'personal-' + viewport);
+	await board.getByRole('button', { name: title }).click();
+	const reply = board.getByPlaceholder('Reply to task');
+	await reply.fill('Private draft');
+	await reply.press('Enter');
+	await expect(page.getByText('Tracker actions are unavailable for this task.')).toBeVisible();
+	await expect(reply).toHaveValue('Private draft');
+	await board.getByRole('button', { name: 'Back to tasks' }).click();
+	await expect(reply).toHaveCount(0);
+	await board.locator('[data-scope="work"]').click();
+	await expect(board.getByText(title)).toHaveCount(0);
+	await expect(board.getByText(work).first()).toBeVisible();
+	expect(fixture.sent).toEqual([]);
+}
 
 for (const vp of VIEWPORTS) {
 	test(`Tasks shows Done only on Ready-for-you rows and keeps Reply (${vp.name})`, async ({
@@ -20,7 +78,9 @@ for (const vp of VIEWPORTS) {
 
 		await page.setViewportSize({ width: vp.width, height: vp.height });
 		await page.goto('/tasks?demo=1');
-		await expect(page.getByRole('heading', { name: 'All tasks', exact: true })).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'All tasks', exact: true })).toBeVisible({
+			timeout: 45000
+		});
 
 		// Done button shows only on the two "Ready for you" tasks.
 		await expect(page.locator('.duet-done-btn')).toHaveCount(2);
@@ -46,9 +106,7 @@ for (const vp of VIEWPORTS) {
 		);
 		expect(overflow).toBeLessThanOrEqual(1);
 
-		if (SHOT_DIR) {
-			await page.screenshot({ path: `${SHOT_DIR}/tasks-duet-done-${vp.name}.png` });
-		}
+		await captureScope(page, 'duet-done-' + vp.name);
 
 		// Open a Working task: no Done button in detail pane, Reply to task stays visible.
 		await page
@@ -57,6 +115,7 @@ for (const vp of VIEWPORTS) {
 		await expect(page.locator('.duet-detail-done')).toHaveCount(0);
 		await expect(page.getByPlaceholder('Reply to task')).toBeVisible();
 
+		await checkScopedBoard(page, vp.name);
 		expect(errors).toEqual([]);
 	});
 }
