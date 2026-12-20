@@ -1,12 +1,14 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
- import {watchThumbnail} from '$reports/lib/projects-sessions/hub-home/nativeProjectCatalog';
+	import { watchThumbnail } from '$reports/lib/projects-sessions/hub-home/nativeProjectCatalog';
 	import ImageCard from './ImageCard.svelte';
+	import type { ImageCardItem } from './ImageCard.types';
 	import PartContract from './PartContract.svelte';
 	import StatusLabel from './StatusLabel.svelte';
 	import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 	import { publishedGroups } from '$reports/lib/projects-sessions/hub-home/pageContracts';
+	import { formatPartRevision } from '$reports/lib/projects-sessions/hub-home/partHistory';
 	let {
 		part,
 		selected = false,
@@ -26,10 +28,15 @@
 	);
 	const queued = $derived(Math.max(0, Math.trunc(Number(part.work?.queued) || 0)));
 	const running = $derived(Math.max(0, Math.trunc(Number(part.work?.running) || 0)));
-	let preview=$state<string>();
- $effect(()=>watchThumbnail(part,value=>preview=value));
- const image=$derived(part.image??preview);
- const showImage = $derived(part.category !== 'Factories' && Boolean(image));
+	let preview = $state<string>();
+	$effect(() => watchThumbnail(part, (value) => (preview = value)));
+	const image = $derived(part.image ?? preview);
+	const showImage = $derived(part.category !== 'Factories' && Boolean(image));
+	const revision = $derived(formatPartRevision(part));
+	function inspect(_image: ImageCardItem, trigger: HTMLElement): boolean {
+		onOpen?.(trigger);
+		return Boolean(onOpen);
+	}
 </script>
 
 {#snippet face()}
@@ -42,6 +49,7 @@
 	</hx-span>
 	<hx-strong class="title">{part.title}</hx-strong>
 	<hx-span class="sub mono">{part.id}</hx-span>
+	{#if revision}<hx-span class="sub mono rev">{revision}</hx-span>{/if}
 	{#if part.category === 'Factories' && part.summary}
 		<hx-span class="sub summary">{part.summary}</hx-span>
 	{/if}
@@ -60,7 +68,7 @@
 >
 	{#if showImage}
 		<hx-div class="pc-media">
-			<ImageCard src={image} alt={'Picture of ' + part.title} />
+			<ImageCard src={image} alt={'Picture of ' + part.title} onInspect={inspect} />
 		</hx-div>
 	{/if}
 	{#if onOpen}

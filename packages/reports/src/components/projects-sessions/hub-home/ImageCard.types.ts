@@ -20,4 +20,8 @@ export interface ImageCardProps {
 	open?: (image: ImageCardItem) => void;
 	next?: (image: ImageCardItem) => void;
 	previous?: (image: ImageCardItem) => void;
+	/** Hides the per-card label lines; accessible names are unchanged. Defaults to shown. */
+	showLabels?: boolean;
+	/** Handles a tap by inspecting the card; return true to skip the zoom lightbox. */
+	onInspect?: (image: ImageCardItem, trigger: HTMLElement) => boolean;
 }

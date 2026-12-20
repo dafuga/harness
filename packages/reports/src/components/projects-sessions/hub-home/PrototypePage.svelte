@@ -34,15 +34,29 @@
 		Selection
 	} from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import PrototypeCanvas, { createImageSelector } from './PrototypeCanvas.svelte';
+	import PrototypeHistory from './PrototypeHistory.svelte';
+	import { formatPartRevision } from '$reports/lib/projects-sessions/hub-home/partHistory';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 
 	let size = $state<'desktop' | 'tablet' | 'phone'>('desktop');
-	let { selection, read, close, prototypeSlug, nativeRequest, allowedHosts }: {
-		prototypeSlug?: string; nativeRequest?: PrototypeRevisionRequest; allowedHosts?: readonly string[];
-		selection: Selection; read: ReviewReader; close: () => void;
+	let {
+		selection,
+		read,
+		close,
+		prototypeSlug,
+		nativeRequest,
+		allowedHosts
+	}: {
+		prototypeSlug?: string;
+		nativeRequest?: PrototypeRevisionRequest;
+		allowedHosts?: readonly string[];
+		selection: Selection;
+		read: ReviewReader;
+		close: () => void;
 	} = $props();
 
 	let chosen = $state.raw<Review['images'][number]>();
+	const subtitle = $derived(formatPartRevision(selection) ?? selection.version);
 	const selectImage = createImageSelector();
 	const images = $derived(viewer.review?.images ?? []);
 	const sharedVersion = $derived(images.every((image) => image.state === selection.version));
@@ -84,12 +98,7 @@
 </script>
 
 <hx-dialog class="prototype" bind:this={dialog} aria-label={selection.part} onclose={close}>
-	<DetailPanel
-		kind="part"
-		title={selection.part}
-		subtitle={selection.version}
-		onBack={() => dialog.close()}
-	>
+	<DetailPanel kind="part" title={selection.part} {subtitle} onBack={() => dialog.close()}>
 		{#snippet actions()}
 			{#if viewer.review}
 				<hx-button
@@ -204,6 +213,7 @@
 						</hx-section>
 					{/if}
 				</hx-div>
+				{#if prototypeSlug}<PrototypeHistory slug={prototypeSlug} {nativeRequest} />{/if}
 			{:else}<hx-p role="status">Loading design…</hx-p>{/if}
 		</hx-section>
 	</DetailPanel>
