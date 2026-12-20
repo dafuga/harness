@@ -1,0 +1,67 @@
+{
+	"name": "compact-hub-headers",
+	"goal": "Fit Projects summary and Open app together on phones and align the breakdown and action sizes to the approved phone header",
+	"createdAt": "2026-12-20T19:34:20.826Z",
+	"updatedAt": "2026-12-20T19:36:22.235Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:34:58.099Z",
+			"evidence": "Signed-in 390px Projects had the summary at y137 and the button below at y167. The reference places them together beneath the breakdown."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:34:58.872Z",
+			"evidence": "Existing phone tests checked badges but missed the intrinsic width that breaks the summary row and the doubled title clearance."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:35:01.161Z",
+			"evidence": "Captured missing summary sizing at fa6dfb22a9b in the isolated snapshot."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:36:14.909Z",
+			"evidence": "Give the project summary a flexible basis and preserve the Open app tap target. Use compact header padding on phones."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:36:22.235Z",
+			"evidence": "Unchanged regression passed at 1446cb9686f. Manual local CSS overlay showed project summary y116.75 next to Open app y116 on 390px preview. Deployed proof pending."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

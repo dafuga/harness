@@ -66,6 +66,7 @@
 	}
 	.page-contracts summary {
 		min-height: 36px;
+		padding-block: var(--hx-space-2);
 	}
 }
 .contract-sheet {
@@ -93,7 +94,7 @@
 		align-items: center;
 		justify-content: space-between;
 		flex-wrap: wrap;
-		gap: var(--hx-space-10) var(--hx-space-14);
+		gap: var(--hx-space-12);
 	}
 	.proj-head [data-action='open-app'] {
 		display: inline-flex;
@@ -108,11 +109,9 @@
 		font-weight: var(--hx-style-weight-semibold);
 	}
 	.proj-summary {
-		margin: 0;
 		overflow-wrap: anywhere;
 	}
 	.strip {
-		min-width: 0;
 		display: flex;
 		gap: var(--hx-space-8);
 		overflow-x: auto;
@@ -142,6 +141,14 @@
 		outline-offset: var(--hx-space-1);
 	}
 	@media (max-width: 719px) {
+		.proj-summary {
+			flex: 1 1 120px;
+			min-width: 0;
+		}
+		.proj-head [data-action='open-app'] {
+			min-height: 42px;
+			flex: none;
+		}
 		.proj-find {
 			order: -1;
 			flex: 1 1 100%;
@@ -175,9 +182,11 @@
 		background: var(--oh-card);
 	}
 	.tabs button {
-		font-size: var(--hx-type-size-personal-caption);
-		padding: 0 clamp(var(--hx-space-6), 1vw, var(--hx-space-12));
-		min-height: 40px;
+		font-size: clamp(var(--hx-type-size-xs), 2vw, var(--hx-type-size-personal-caption));
+		font-weight: var(--hx-style-weight-medium);
+		color: var(--oh-muted);
+		padding: 0 clamp(var(--hx-space-5), 1vw, var(--hx-space-12));
+		min-height: 42px;
 		border: none;
 		flex-grow: 1;
 	}

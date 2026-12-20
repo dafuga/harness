@@ -190,8 +190,11 @@
 }
 @media (max-width: 640px) {
 	.hs-shell .hs-main > .hs-content {
-		padding-top: var(--hx-space-16);
-		gap: 16px;
+		padding-top: var(--hx-space-8);
+		gap: var(--hx-space-10);
+	}
+	.hs-content > .oh-page {
+		gap: var(--hx-space-14);
 	}
 	.hs-page-head {
 		order: -1;
