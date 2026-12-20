@@ -24,6 +24,7 @@ test('every named contract resolves once on its page, with no invented Home serv
 		'reminders',
 		'agents',
 		'projects',
+		'platforms',
 		'plans',
 		'prototype',
 		'app',
@@ -68,7 +69,7 @@ test('published page links separate app, server and component groups without gue
 	expect(card('HomePage', false)).not.toContain('App factories');
 });
 
-// Version 1797780265-9439 plus Daniel’s static ImageCard substitution and removal of FeedbackButton.
+// Version 1797787060-1198 plus Daniel’s static ImageCard substitution and removal of FeedbackButton.
 // Pin section boundaries, order and identity. Counts alone miss one-for-one swaps.
 test('approved page panels resolve every part in the right section and order', () => {
 	const expected = {
@@ -77,7 +78,8 @@ test('approved page panels resolve every part in the right section and order', (
 		reminders: '4aab24eb1cd7aeb34c48d6077eb9fb520a282ee5353edb60d720b9e5aa6d1a23',
 		agents: '098cd4cc542cdcd0809430681bf3fc11d5c4919bf5a21ab8b8c78235de706c27',
 		computers: '88269d031fdb96bdd7f52c08c4c884e81c24f13c676c4592865a4c14c0e83617',
-		projects: 'c37715e08bd4622eeb8459dc63f5cd7dd0f31c2e57131be4ddc33c211ac49757',
+		projects: 'd9cf5ad90ef42001e03a2ff9c2dd69c199dedbaaf41813f5ed2f81211d35d2eb',
+		platforms: '5d37e2ea8cbad2f896183cfeaccd6171dc80783d7c2d4dbf6447d667e3c2695b',
 		plans: 'fb544ac794754d628fa11233709f85f3b340a7f552c93bbf210a9476632dfb3d',
 		prototype: '85e97e0627548bbc79a660e6a58ddc81ceb867568a4ccfe95732b30301dcc578',
 		app: '124d53568b628a647067b72d8b3b850df6dea3644ab5ac19206ba088fc337513',
