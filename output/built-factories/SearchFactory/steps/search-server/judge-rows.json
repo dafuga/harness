@@ -1,0 +1,29 @@
+[
+	{
+		"id": "search-server:call",
+		"lane": "call",
+		"description": "Verify search-server (calls SearchServerFactory) returns declared outputs [results] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"text",
+			"kind"
+		],
+		"expectedOutputFields": [
+			"results"
+		],
+		"fixture": "fixtures/search-results.json"
+	},
+	{
+		"id": "search-server:failure",
+		"lane": "failure",
+		"description": "Verify search-server (calls SearchServerFactory) honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"text",
+			"kind"
+		],
+		"fixture": "fixtures/search-results.json"
+	}
+]

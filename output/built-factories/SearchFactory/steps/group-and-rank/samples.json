@@ -1,0 +1,76 @@
+{
+	"group-and-rank:call": {
+		"results": [
+			{
+				"rank": 1,
+				"group": "documents",
+				"kind": "documents",
+				"title": "quarterly revenue report",
+				"text": "quarterly revenue report",
+				"score": 1
+			},
+			{
+				"rank": 2,
+				"group": "people",
+				"kind": "people",
+				"title": "Quarterly Revenue Team",
+				"text": "Quarterly Revenue Team",
+				"score": 0.7
+			},
+			{
+				"rank": 3,
+				"group": "documents",
+				"kind": "documents",
+				"title": "quarterly revenue report (documents)",
+				"text": "Results for quarterly revenue report in documents",
+				"score": 0.5
+			}
+		],
+		"cachedEntries": [
+			{
+				"rank": 1,
+				"group": "documents",
+				"kind": "documents",
+				"title": "quarterly revenue report",
+				"text": "quarterly revenue report",
+				"score": 1
+			}
+		],
+		"offline": false
+	},
+	"group-and-rank:offline-fallback": {
+		"results": [],
+		"cachedEntries": [
+			{
+				"rank": 2,
+				"group": "documents",
+				"kind": "documents",
+				"title": "quarterly revenue report (documents)",
+				"text": "Results for quarterly revenue report in documents",
+				"score": 0.5
+			},
+			{
+				"rank": 1,
+				"group": "documents",
+				"kind": "documents",
+				"title": "quarterly revenue report",
+				"text": "quarterly revenue report",
+				"score": 1
+			},
+			{
+				"rank": 3,
+				"group": "people",
+				"kind": "people",
+				"title": "Quarterly Revenue Team",
+				"text": "Quarterly Revenue Team",
+				"score": 0.7
+			}
+		],
+		"offline": true
+	},
+	"group-and-rank:failure": {
+		"results": [],
+		"cachedEntries": [],
+		"offline": true
+	}
+}

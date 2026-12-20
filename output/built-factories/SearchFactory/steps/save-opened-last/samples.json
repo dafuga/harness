@@ -1,0 +1,94 @@
+{
+	"save-opened-last:call": {
+		"openedItem": {
+			"id": "search-result-42",
+			"title": "Quarterly Sales Report",
+			"url": "https://example.com/reports/q3"
+		},
+		"openedLast": [
+			{
+				"id": "search-result-10",
+				"title": "Marketing Plan",
+				"url": "https://example.com/reports/marketing"
+			},
+			{
+				"id": "search-result-42",
+				"title": "Quarterly Sales Report",
+				"url": "https://example.com/reports/q3"
+			},
+			{
+				"id": "search-result-7",
+				"title": "Product Roadmap",
+				"url": "https://example.com/reports/roadmap"
+			}
+		]
+	},
+	"save-opened-last:failure": {
+		"openedItem": "",
+		"openedLast": [
+			{
+				"id": "search-result-10",
+				"title": "Marketing Plan",
+				"url": "https://example.com/reports/marketing"
+			}
+		]
+	},
+	"save-opened-last:transition": {
+		"openedItem": {
+			"id": "search-result-7",
+			"title": "Product Roadmap",
+			"url": "https://example.com/reports/roadmap"
+		},
+		"openedLast": [
+			{
+				"id": "search-result-10",
+				"title": "Marketing Plan",
+				"url": "https://example.com/reports/marketing"
+			},
+			{
+				"id": "search-result-42",
+				"title": "Quarterly Sales Report",
+				"url": "https://example.com/reports/q3"
+			}
+		]
+	},
+	"save-opened-last:flow-replay": {
+		"openedItem": {
+			"id": "search-result-99",
+			"title": "Customer Feedback Summary",
+			"url": "https://example.com/reports/feedback"
+		},
+		"openedLast": [
+			{
+				"id": "search-result-10",
+				"title": "Marketing Plan",
+				"url": "https://example.com/reports/marketing"
+			},
+			{
+				"id": "search-result-99",
+				"title": "Customer Feedback Summary",
+				"url": "https://example.com/reports/feedback"
+			},
+			{
+				"id": "search-result-7",
+				"title": "Product Roadmap",
+				"url": "https://example.com/reports/roadmap"
+			},
+			{
+				"id": "search-result-42",
+				"title": "Quarterly Sales Report",
+				"url": "https://example.com/reports/q3"
+			},
+			{
+				"id": "search-result-21",
+				"title": "Budget Review",
+				"url": "https://example.com/reports/budget"
+			},
+			{
+				"id": "search-result-33",
+				"title": "Supportparse Summary",
+				"url": "https://example.com/reports/support"
+			}
+		]
+	}
+}
