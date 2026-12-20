@@ -45,6 +45,33 @@ export async function openTasks(page: Page) {
 	await page.getByRole('button', { name: /^Tasks(?: \d+)?$/ }).click();
 }
 
+export async function workspacePage(
+	page: Page,
+	name: 'Plans' | 'Projects' | 'Schedules' | 'Settings'
+) {
+	const tabs = page.getByRole('navigation', { name: 'Main tabs' });
+	if (name !== 'Schedules' && (await tabs.isVisible()))
+		await tabs.getByText('More', { exact: true }).click();
+	await page.getByRole('navigation').getByRole('button', { name, exact: true }).click();
+	await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+}
+
+export async function discussPlanCard(page: Page, fixture: HomeFixture) {
+	await workspacePage(page, 'Plans');
+	const title = fixture.snapshot.plans[0].title;
+	const card = page
+		.getByRole('region', { name: 'Plans' })
+		.getByRole('button')
+		.filter({ hasText: title });
+	await card.click();
+	const plan = page.getByRole('dialog', { name: title });
+	await expect(plan).toBeVisible();
+	const discuss = plan.getByRole('button', { name: 'Discuss', exact: true });
+	await expect(discuss).toBeVisible();
+	await discuss.click();
+	return card;
+}
+
 /** The page never scrolls sideways; a phone shows one board column, wider screens all five. */
 export async function fit(page: Page, width: number) {
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
