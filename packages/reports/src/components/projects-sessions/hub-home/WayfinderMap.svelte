@@ -1,11 +1,42 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
+	import {
+		buildMapSegments,
+		formatMapReadAt,
+		isValidMapProgress,
+		type MapSummary
+	} from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	let { map }: { map: MapSummary } = $props();
 	const progress = $derived(map.progress);
-	const done = $derived(progress?.done);
-	const total = $derived(progress?.total);
+	const valid = $derived(isValidMapProgress(progress));
+	const segments = $derived(
+		isValidMapProgress(progress)
+			? buildMapSegments({
+					total: progress.total,
+					done: progress.done,
+					working: progress.working,
+					blocked: progress.blocked
+				})
+			: []
+	);
+	const readAt = $derived(formatMapReadAt(progress?.checkedAt));
+	const countsText = $derived(
+		isValidMapProgress(progress)
+			? [
+					`${progress.done} of ${progress.total} tickets done`,
+					progress.working != null ? `${progress.working} working` : null,
+					progress.blocked != null ? `${progress.blocked} blocked` : null
+				]
+					.filter(Boolean)
+					.join(' · ')
+			: ''
+	);
+	const staleText = $derived(
+		['Last known counts', readAt ? `read ${readAt}` : null, 'update unavailable']
+			.filter(Boolean)
+			.join(' · ')
+	);
 </script>
 
 <hx-a
@@ -16,50 +47,67 @@
 >
 	<hx-span>Wayfinder map</hx-span>
 	<hx-strong>{map.title}</hx-strong>
-	{#if progress && done != null && total != null && done >= 0 && total >= done}
-		{#if total > 0}<hx-span class="track"
-				><hx-span class="fill" style:width={(100 * done) / total + '%'}></hx-span></hx-span
-			>{/if}
-		<hx-span
-			>{done} of {total} tickets done{#if progress.working != null}
-				· {progress.working} working{/if}{#if progress.blocked != null}
-				· {progress.blocked} blocked{/if}</hx-span
-		>
-		{#if progress.error || progress.failedAt}<hx-span
-				>Last known counts · update unavailable</hx-span
-			>{/if}
+	{#if valid && progress}
+		{#if segments.length}
+			<hx-span
+				class="track"
+				data-field="map-progress"
+				role="img"
+				aria-label={`${progress.done} of ${progress.total} tickets done`}
+			>
+				{#each segments as state, index (index)}
+					<hx-span class="segment" data-segment={state}></hx-span>
+				{/each}
+			</hx-span>
+		{/if}
+		<hx-span>{countsText}</hx-span>
+		{#if progress.error || progress.failedAt}
+			<hx-span class="stale">{staleText}</hx-span>
+		{/if}
 	{:else}<hx-span>Ticket counts unavailable</hx-span>{/if}
 </hx-a>
 
 <style>
 	a {
 		display: grid;
-		gap: 8px;
+		gap: var(--hx-space-8);
 		min-width: 0;
 		overflow-wrap: anywhere;
 		text-decoration: none;
 		color: inherit;
-		border-radius: 12px;
-		border: 1px solid var(--oh-line);
-		padding: 12px;
-		background: var(--oh-card);
-		margin-bottom: 10px;
+		border-radius: var(--hx-radius-large);
+		border: var(--hx-border-thin) solid var(--oh-line, var(--hx-color-border));
+		padding: var(--hx-space-12);
+		background: var(--oh-card, var(--hx-color-surface));
 	}
 	a:hover {
-		border-color: var(--oh-warn);
+		border-color: var(--oh-warn, var(--hx-color-warning));
 	}
 	span {
-		font-size: 13px;
-		color: var(--oh-muted);
+		font-size: var(--hx-type-size-compact);
+		color: var(--oh-muted, var(--hx-color-text-muted));
 	}
-	.track,
-	.fill {
-		display: block;
-		height: 6px;
-		border-radius: 8px;
-		background: var(--oh-line);
+	.track {
+		display: flex;
+		gap: var(--hx-space-3);
 	}
-	.fill {
-		background: var(--oh-ok);
+	.segment {
+		flex: 1;
+		min-width: 0;
+		height: var(--hx-space-6);
+		border-radius: var(--hx-radius-pill);
+		background: var(--oh-line, var(--hx-color-border));
+	}
+	.segment[data-segment='done'] {
+		background: var(--oh-ok, var(--hx-color-success));
+	}
+	.segment[data-segment='working'] {
+		background: var(--oh-info, var(--hx-color-info));
+	}
+	.segment[data-segment='you'] {
+		background: var(--hx-color-primary);
+	}
+	.segment[data-segment='blocked'] {
+		background: var(--oh-warn, var(--hx-color-warning));
 	}
 </style>

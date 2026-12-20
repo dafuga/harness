@@ -3,6 +3,7 @@ import { test, expect, vi } from 'vitest';
 import { view } from './hub-personal-workspace.fixture';
 import PlansPage from '../../src/components/projects-sessions/hub-home/PlansPage.svelte';
 import type { HomeAgent, HomePlan } from '../../src/lib/projects-sessions/hub-home/hubHome.types';
+import type { MapSummary } from '../../src/lib/projects-sessions/hub-home/PlansFactory';
 const link = { kind: 'image' as const, label: 'Page', url: 'https://example.org/view.png' };
 const plan: HomePlan = {
 	id: 'p',
@@ -132,4 +133,73 @@ test('malformed, credentialed and plain links never become screenshot previews',
 	expect(
 		planPictures({ ...plan, planning: { promotions: [], artifacts: { design: { links } } } })
 	).toEqual([links[3]]);
+});
+
+test('linked Wayfinder maps use segmented bars when active and omit bars when draft', () => {
+	const progress = {
+		total: 5,
+		done: 2,
+		working: 1,
+		blocked: 1,
+		checkedAt: '2026-12-20T10:00:00Z',
+		error: null,
+		failedAt: null
+	};
+	const url = 'https://github.com/example/hub/issues/42';
+	const maps = new Map<string, MapSummary>([
+		['active-map', { itemId: 'active-map', title: 'Ship Hub', url, progress }],
+		['draft-map', { itemId: 'draft-map', title: 'Explore ideas', url, progress }]
+	]);
+	const base = { ...plan, planning: undefined, steps: [], total: 4, done: 1 };
+	const html = render(PlansPage, {
+		props: {
+			plans: [
+				{ ...base, id: 'active-map', title: 'Ship Hub', state: 'in-progress' },
+				{ ...base, id: 'draft-map', title: 'Explore ideas', state: 'draft' },
+				{ ...base, id: 'ordinary-draft', title: 'Ordinary draft', state: 'draft' }
+			],
+			agents: [],
+			maps,
+			open: vi.fn()
+		}
+	}).body;
+	const cards = [
+		...html.matchAll(/<button[^>]*data-harness-component="plan-card"[\s\S]*?<\/button>/g)
+	].map((match) => match[0]);
+	expect(cards[0]).toContain('aria-label="2 of 5 tickets done"');
+	expect(cards[0]).toContain('2 of 5 tickets');
+	expect(cards[0]).toContain('Wayfinder map');
+	expect(cards[0]).not.toContain('data-field="step-progress"');
+	expect([...cards[0].matchAll(/data-segment="([^"]+)"/g)].map((m) => m[1])).toEqual([
+		'done',
+		'done',
+		'working',
+		'blocked',
+		'open'
+	]);
+	expect(cards[1]).toContain('Map with 5 tickets, waiting for you');
+	expect(cards[1]).not.toMatch(/data-field="(map|step)-progress"/);
+	expect(cards[2]).toContain('data-field="step-progress"');
+	expect(cards[2]).toContain('1 of 4 steps');
+	expect(html).toContain(url);
+	expect(html.toLowerCase()).not.toContain('feedback');
+});
+
+test('active linked map with unavailable counts omits progress bar', () => {
+	const map: MapSummary = {
+		itemId: 'missing-counts',
+		title: 'Pending map',
+		url: 'https://github.com/example/hub/issues/99'
+	};
+	const html = render(PlansPage, {
+		props: {
+			plans: [{ ...plan, id: 'missing-counts', title: 'Pending map', state: 'in-progress' }],
+			agents: [],
+			maps: new Map([[map.itemId, map]]),
+			open: vi.fn()
+		}
+	}).body;
+	const card = html.match(/<button[^>]*data-harness-component="plan-card"[\s\S]*?<\/button>/)![0];
+	expect(card).toContain('Ticket counts unavailable');
+	expect(card).not.toMatch(/data-field="(map|step)-progress"/);
 });

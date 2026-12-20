@@ -36,7 +36,113 @@ export function planOwner(plan: HomePlan, agents: readonly HomeAgent[]) {
 	);
 }
 
-export function planCard(plan: HomePlan, agents: readonly HomeAgent[]) {
+export type MapSegmentState = 'done' | 'working' | 'you' | 'blocked' | 'open';
+export type ValidMapProgress = NonNullable<HomeWorkRow['mapProgress']> & {
+	done: number;
+	total: number;
+};
+const MAX_MAP_SEGMENTS = 32;
+
+function allocateSlots(room: number, count: number, size: number, total: number) {
+	return room > 0 && count > 0
+		? Math.min(room, Math.max(1, Math.floor((count * size) / total)))
+		: 0;
+}
+
+export function isValidMapProgress(
+	progress: HomeWorkRow['mapProgress']
+): progress is ValidMapProgress {
+	return (
+		progress != null &&
+		progress.done != null &&
+		progress.total != null &&
+		progress.done >= 0 &&
+		progress.total >= progress.done
+	);
+}
+
+export function buildMapSegments(counts: {
+	total: number;
+	done: number;
+	working?: number | null;
+	you?: number | null;
+	blocked?: number | null;
+}): MapSegmentState[] {
+	const { total, done } = counts;
+	if (total <= 0) return [];
+	const size = Math.min(total, MAX_MAP_SEGMENTS);
+	const doneSlots = done >= total ? size : Math.min(size - 1, Math.floor((done * size) / total));
+	const openTotal = total - done;
+	const openSlots = size - doneSlots;
+	const blockedCount = Math.min(openTotal, Math.max(0, counts.blocked ?? 0));
+	const youCount = Math.min(openTotal - blockedCount, Math.max(0, counts.you ?? 0));
+	const workingCount = Math.min(
+		openTotal - blockedCount - youCount,
+		Math.max(0, counts.working ?? 0)
+	);
+	const blockedSlots = allocateSlots(openSlots, blockedCount, size, total);
+	const youSlots = allocateSlots(openSlots - blockedSlots, youCount, size, total);
+	const workingSlots = allocateSlots(
+		openSlots - blockedSlots - youSlots,
+		workingCount,
+		size,
+		total
+	);
+	const openSlotsLeft = size - doneSlots - blockedSlots - youSlots - workingSlots;
+	return [
+		...Array<MapSegmentState>(doneSlots).fill('done'),
+		...Array<MapSegmentState>(workingSlots).fill('working'),
+		...Array<MapSegmentState>(youSlots).fill('you'),
+		...Array<MapSegmentState>(blockedSlots).fill('blocked'),
+		...Array<MapSegmentState>(openSlotsLeft).fill('open')
+	];
+}
+
+export function formatMapReadAt(value: string | null | undefined): string | null {
+	const trimmed = value?.trim();
+	if (!trimmed) return null;
+	const utc = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::\d{2}(?:\.\d+)?)?Z$/i.exec(trimmed);
+	return utc ? `${utc[1]} ${utc[2]} UTC` : trimmed;
+}
+
+export function planProgress(plan: HomePlan, map?: MapSummary) {
+	if (map) {
+		const draft = plan.state === 'draft';
+		if (!isValidMapProgress(map.progress)) {
+			return {
+				kind: 'map' as const,
+				draft,
+				done: null,
+				total: null,
+				segments: [] as MapSegmentState[],
+				text: 'Ticket counts unavailable'
+			};
+		}
+		const { done, total, working, blocked } = map.progress;
+		const noun = total === 1 ? 'ticket' : 'tickets';
+		return {
+			kind: 'map' as const,
+			draft,
+			done,
+			total,
+			segments: draft
+				? ([] as MapSegmentState[])
+				: buildMapSegments({ total, done, working, blocked }),
+			text: draft ? `Map with ${total} ${noun}, waiting for you` : `${done} of ${total} ${noun}`
+		};
+	}
+	const noun = plan.total === 1 ? 'step' : 'steps';
+	return {
+		kind: 'steps' as const,
+		draft: false,
+		done: plan.done,
+		total: plan.total,
+		segments: [] as MapSegmentState[],
+		text: `${plan.done} of ${plan.total} ${noun}`
+	};
+}
+
+export function planCard(plan: HomePlan, agents: readonly HomeAgent[], map?: MapSummary) {
 	const owner = planOwner(plan, agents);
 	const waiting =
 		plan.state === 'in-review' || (plan.state !== 'done' && owner?.state === 'needs-you');
@@ -49,11 +155,23 @@ export function planCard(plan: HomePlan, agents: readonly HomeAgent[]) {
 				done: 'done',
 				'in-review': 'in review'
 			}[plan.state];
-	return { plan, waiting, status, model: owner?.model, images: planPictures(plan).length };
+	return {
+		plan,
+		map,
+		progress: planProgress(plan, map),
+		waiting,
+		status,
+		model: owner?.model,
+		images: planPictures(plan).length
+	};
 }
 
-export function planCards(plans: readonly HomePlan[], agents: readonly HomeAgent[]) {
-	const cards = plans.map((plan) => planCard(plan, agents));
+export function planCards(
+	plans: readonly HomePlan[],
+	agents: readonly HomeAgent[],
+	maps?: ReadonlyMap<string, MapSummary>
+) {
+	const cards = plans.map((plan) => planCard(plan, agents, maps?.get(plan.id)));
 	return { cards, waiting: cards.filter((card) => card.waiting).length };
 }
 

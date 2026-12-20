@@ -18,7 +18,7 @@
 		agents: HomeAgent[] | null;
 		open: (id: string) => void;
 	} = $props();
-	const summary = $derived(planCards(plans ?? [], agents ?? []));
+	const summary = $derived(planCards(plans ?? [], agents ?? [], maps));
 	const ordered = $derived(summary.cards.toSorted((a, b) => Number(b.waiting) - Number(a.waiting)));
 </script>
 
