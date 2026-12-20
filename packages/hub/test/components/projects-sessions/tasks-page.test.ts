@@ -30,15 +30,17 @@ test('TasksPage renders its supplied data and controls', () => {
 		expect(html).toContain(expected);
 });
 
-test('Tasks separates paused from waiting work, filters by project and searches notes', async () => {
+test('Tasks separates paused from waiting work, formats project names, filters and searches notes', async () => {
 	const { filterTaskBoard } = await import('../../../src/lib/factories/TasksFactory');
 	const tasks = [
 		taskData,
 		{ ...taskData, id: 'p', project: 'Two', paused: true, summary: 'Later' },
-		{ ...taskData, id: 'w', state: 'waiting' as const, stateLabel: 'Blocked' }
+		{ ...taskData, id: 'w', project: 'harness', state: 'waiting' as const, stateLabel: 'Blocked' },
+		{ ...taskData, id: 'e', project: 'elan', state: 'done' as const, stateLabel: 'Done' }
 	];
 	const all = filterTaskBoard(tasks, null, '');
-	expect(all.columns.map((column) => column.tasks.length)).toEqual([1, 0, 0, 1, 1, 0]);
+	expect(all.projects).toEqual(['Harness', 'Two', 'Élan']);
+	expect(all.columns.map((column) => column.tasks.length)).toEqual([1, 0, 0, 1, 1, 1]);
 	expect(filterTaskBoard(tasks, 'Harness', 'later').rows).toEqual([]);
 	expect(filterTaskBoard(tasks, 'Two', 'LATER').rows).toEqual([tasks[1]]);
 	expect(filterTaskBoard([], 'Two', '').summary).toBe('0 open across 0 projects');

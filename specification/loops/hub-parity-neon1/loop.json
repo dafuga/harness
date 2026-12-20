@@ -1,0 +1,61 @@
+{
+	"name": "hub-parity-neon1",
+	"goal": "Fix Home, Schedules, Tasks, Projects and Platforms parity gaps against Opus 1797787060-1198",
+	"createdAt": "2026-12-20T19:54:14.597Z",
+	"updatedAt": "2026-12-20T19:55:10.834Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:55:09.067Z",
+			"evidence": "Signed sheets 482fe8f7 and iPhone proof 5193 found concrete Opus 1797787060-1198 parity gaps: HomePage missing space before middot (due· 6), SchedulesPage extra New reminder button and unstyled .pill.warn count badge, Tasks phone status chips showing colored dots, lowercase project names across Projects summary / Tasks / Schedules, PlatformMatrix missing space after period (components.Adapters), PlatformCard plain status text lacking tinted tone pills, and Projects phone tab bar width."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:55:10.834Z",
+			"evidence": "Existing unit tests missed middot spacing in HomePage, asserted the retired New reminder button on SchedulesPage, asserted dots inside TaskBoard phone chips, omitted .pill.warn CSS and PlatformCard tone pills, omitted PlatformMatrix sentence spacing, and missed project display-name normalization across Projects, Tasks, and Schedules."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "pending"
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "pending"
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "pending"
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
