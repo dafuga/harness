@@ -153,3 +153,38 @@ test.each([
 		context.mockRestore();
 	}
 });
+
+test.each([
+	[true, undefined, '—'],
+	[true, 0, '0'],
+	[true, 3, '3'],
+	[false, 3, '—'],
+	[false, 0, '—'],
+	[true, -1, '—'],
+	[true, 1.5, '—'],
+	[true, Number.MAX_SAFE_INTEGER + 1, '—']
+] as const)(
+	'Home Vault count for owner=%s and provider=%s is %s',
+	(owner, vaultPending, expected) => {
+		const { body } = render(HubPersonalWorkspace, {
+			props: {
+				...sharedProps,
+				view: { ...view, owner },
+				accountId: 'fixture',
+				onOpenVault: () => {},
+				vaultPending
+			}
+		});
+		const html = body.replace(/<!--.*?-->/g, '');
+		const tile = html.match(/data-home-tile="vault"[^>]*>(.*?)<\/button>/s)?.[1];
+		expect(
+			tile
+				?.replace(/<[^>]+>/g, '')
+				.replace(/\s+/g, ' ')
+				.trim()
+		).toBe('Vault ' + expected + (expected === '—' ? ' Unavailable' : ' waiting for approval'));
+		const navigation = html.match(/data-action="vault"[^>]*>(.*?)<\/button>/s)?.[1];
+		expect(navigation).toContain('Vault');
+		expect(navigation?.includes('hs-badge')).toBe(expected === '3');
+	}
+);
