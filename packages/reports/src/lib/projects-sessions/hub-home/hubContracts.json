@@ -14,7 +14,7 @@
 					"DraftCard",
 					"WayfinderMap",
 					"ScreenGallery",
-					"ChessBoard",
+					"ImageCard",
 					"MessageBubble",
 					"MessageBox"
 				],
@@ -41,6 +41,7 @@
 			"all": {
 				"c": [
 					"AppShell",
+					"SearchWindow",
 					"PageHeader",
 					"StatusLabel",
 					"EmptyMessage",
@@ -50,12 +51,13 @@
 					"NotificationList",
 					"QuotaMeter"
 				],
-				"a": ["ChatFactory", "NotificationsFactory", "QuotaFactory"],
+				"a": ["ChatFactory", "SearchFactory", "NotificationsFactory", "QuotaFactory"],
 				"s": [
 					"GatewayServerFactory",
 					"SignInServerFactory",
 					"ChatServerFactory",
 					"QuotaServerFactory",
+					"SearchServerFactory",
 					"SyncServerFactory",
 					"NotificationsServerFactory",
 					"SpeechServerFactory"
@@ -81,7 +83,7 @@
 					"DraftCard",
 					"WayfinderMap",
 					"ScreenGallery",
-					"ChessBoard",
+					"ImageCard",
 					"MessageBubble",
 					"MessageBox"
 				],
@@ -97,6 +99,7 @@
 			"all": {
 				"c": [
 					"AppShell",
+					"SearchWindow",
 					"PageHeader",
 					"StatusLabel",
 					"EmptyMessage",
@@ -107,12 +110,13 @@
 					"ListRow",
 					"QuotaMeter"
 				],
-				"a": ["ChatFactory", "NotificationsFactory", "QuotaFactory"],
+				"a": ["ChatFactory", "SearchFactory", "NotificationsFactory", "QuotaFactory"],
 				"s": [
 					"GatewayServerFactory",
 					"SignInServerFactory",
 					"ChatServerFactory",
 					"QuotaServerFactory",
+					"SearchServerFactory",
 					"SyncServerFactory",
 					"NotificationsServerFactory",
 					"SpeechServerFactory",
@@ -139,7 +143,7 @@
 					"DraftCard",
 					"WayfinderMap",
 					"ScreenGallery",
-					"ChessBoard",
+					"ImageCard",
 					"MessageBubble",
 					"MessageBox"
 				],
@@ -156,6 +160,7 @@
 			"all": {
 				"c": [
 					"AppShell",
+					"SearchWindow",
 					"PageHeader",
 					"StatusLabel",
 					"EmptyMessage",
@@ -165,12 +170,13 @@
 					"NotificationList",
 					"QuotaMeter"
 				],
-				"a": ["ChatFactory", "NotificationsFactory", "QuotaFactory"],
+				"a": ["ChatFactory", "SearchFactory", "NotificationsFactory", "QuotaFactory"],
 				"s": [
 					"GatewayServerFactory",
 					"SignInServerFactory",
 					"ChatServerFactory",
 					"QuotaServerFactory",
+					"SearchServerFactory",
 					"SyncServerFactory",
 					"NotificationsServerFactory",
 					"SpeechServerFactory",
@@ -202,7 +208,7 @@
 					"DraftCard",
 					"WayfinderMap",
 					"ScreenGallery",
-					"ChessBoard",
+					"ImageCard",
 					"MessageBubble",
 					"MessageBox"
 				],
@@ -219,6 +225,7 @@
 			"all": {
 				"c": [
 					"AppShell",
+					"SearchWindow",
 					"PageHeader",
 					"StatusLabel",
 					"EmptyMessage",
@@ -229,12 +236,75 @@
 					"ListRow",
 					"QuotaMeter"
 				],
-				"a": ["ChatFactory", "NotificationsFactory", "QuotaFactory"],
+				"a": ["ChatFactory", "SearchFactory", "NotificationsFactory", "QuotaFactory"],
 				"s": [
 					"GatewayServerFactory",
 					"SignInServerFactory",
 					"ChatServerFactory",
 					"QuotaServerFactory",
+					"SearchServerFactory",
+					"SyncServerFactory",
+					"NotificationsServerFactory",
+					"SpeechServerFactory",
+					"VaultServerFactory"
+				]
+			},
+			"via": {
+				"c": ["TimelineCard", "TimelinePlayer", "VaultRequest", "SecretForm", "SecureBrowser"],
+				"a": ["TimelinesFactory", "VaultFactory"],
+				"s": ["TimelinesServerFactory", "SecureBrowserServerFactory"]
+			}
+		},
+		"computers": {
+			"name": "Computers",
+			"own": {
+				"c": [
+					"LoadMeter",
+					"ListGroup",
+					"DetailPanel",
+					"TaskCard",
+					"StepList",
+					"ChoiceList",
+					"DraftCard",
+					"WayfinderMap",
+					"ScreenGallery",
+					"ImageCard",
+					"MessageBubble",
+					"MessageBox"
+				],
+				"a": ["ComputersFactory", "AgentsFactory", "TasksFactory", "PlansFactory"],
+				"s": [
+					"ComputersServerFactory",
+					"AgentsServerFactory",
+					"TasksServerFactory",
+					"SchedulesServerFactory",
+					"ModelsServerFactory",
+					"MessagesServerFactory",
+					"DecisionsServerFactory",
+					"PlansServerFactory"
+				]
+			},
+			"all": {
+				"c": [
+					"AppShell",
+					"SearchWindow",
+					"PageHeader",
+					"StatusLabel",
+					"EmptyMessage",
+					"UndoMessage",
+					"ChatWindow",
+					"SpeakButton",
+					"NotificationList",
+					"ListRow",
+					"QuotaMeter"
+				],
+				"a": ["ChatFactory", "SearchFactory", "NotificationsFactory", "QuotaFactory"],
+				"s": [
+					"GatewayServerFactory",
+					"SignInServerFactory",
+					"ChatServerFactory",
+					"QuotaServerFactory",
+					"SearchServerFactory",
 					"SyncServerFactory",
 					"NotificationsServerFactory",
 					"SpeechServerFactory",
@@ -265,12 +335,14 @@
 					"DraftCard",
 					"WayfinderMap",
 					"ScreenGallery",
-					"ChessBoard",
+					"ImageCard",
 					"MessageBubble",
 					"MessageBox"
 				],
 				"a": [
 					"ProjectsFactory",
+					"AppsFactory",
+					"CommentsFactory",
 					"TasksFactory",
 					"PlansFactory",
 					"TimelinesFactory",
@@ -281,10 +353,14 @@
 					"ProjectsServerFactory",
 					"PartsServerFactory",
 					"TasksServerFactory",
+					"AppsServerFactory",
+					"SecureBrowserServerFactory",
+					"CommentsServerFactory",
+					"AgentsServerFactory",
+					"SpeechServerFactory",
 					"MessagesServerFactory",
 					"DecisionsServerFactory",
 					"PlansServerFactory",
-					"AgentsServerFactory",
 					"TimelinesServerFactory",
 					"ModelsServerFactory",
 					"SchedulesServerFactory"
@@ -293,6 +369,7 @@
 			"all": {
 				"c": [
 					"AppShell",
+					"SearchWindow",
 					"PageHeader",
 					"StatusLabel",
 					"EmptyMessage",
@@ -302,22 +379,22 @@
 					"NotificationList",
 					"QuotaMeter"
 				],
-				"a": ["ChatFactory", "NotificationsFactory", "QuotaFactory"],
+				"a": ["ChatFactory", "SearchFactory", "NotificationsFactory", "QuotaFactory"],
 				"s": [
 					"GatewayServerFactory",
 					"SignInServerFactory",
 					"ChatServerFactory",
 					"QuotaServerFactory",
+					"SearchServerFactory",
 					"SyncServerFactory",
 					"NotificationsServerFactory",
-					"SpeechServerFactory",
 					"VaultServerFactory"
 				]
 			},
 			"via": {
 				"c": ["TimelinePlayer", "VaultRequest", "SecretForm", "SecureBrowser"],
 				"a": ["VaultFactory"],
-				"s": ["SecureBrowserServerFactory"]
+				"s": []
 			}
 		},
 		"plans": {
@@ -333,7 +410,7 @@
 					"DraftCard",
 					"WayfinderMap",
 					"ScreenGallery",
-					"ChessBoard",
+					"ImageCard",
 					"MessageBubble",
 					"MessageBox"
 				],
@@ -350,6 +427,7 @@
 			"all": {
 				"c": [
 					"AppShell",
+					"SearchWindow",
 					"PageHeader",
 					"StatusLabel",
 					"EmptyMessage",
@@ -360,12 +438,13 @@
 					"ListRow",
 					"QuotaMeter"
 				],
-				"a": ["ChatFactory", "NotificationsFactory", "QuotaFactory"],
+				"a": ["ChatFactory", "SearchFactory", "NotificationsFactory", "QuotaFactory"],
 				"s": [
 					"GatewayServerFactory",
 					"SignInServerFactory",
 					"ChatServerFactory",
 					"QuotaServerFactory",
+					"SearchServerFactory",
 					"SyncServerFactory",
 					"NotificationsServerFactory",
 					"SpeechServerFactory",
@@ -385,6 +464,7 @@
 					"PrototypeCanvas",
 					"TimelinePlayer",
 					"CommentList",
+					"SettingRow",
 					"ListRow",
 					"MessageBubble",
 					"MessageBox",
@@ -393,12 +473,55 @@
 					"EmptyMessage",
 					"UndoMessage"
 				],
-				"a": ["PrototypesFactory", "TimelinesFactory"],
+				"a": ["PrototypesFactory", "CommentsFactory", "TimelinesFactory"],
 				"s": [
 					"PrototypesServerFactory",
+					"CommentsServerFactory",
 					"TimelinesServerFactory",
+					"PlansServerFactory",
+					"TasksServerFactory",
 					"AgentsServerFactory",
-					"PlansServerFactory"
+					"SpeechServerFactory"
+				]
+			},
+			"all": {
+				"c": [],
+				"a": [],
+				"s": []
+			},
+			"via": {
+				"c": [],
+				"a": [],
+				"s": []
+			}
+		},
+		"app": {
+			"name": "App",
+			"own": {
+				"c": [
+					"AppWindow",
+					"BrowserBar",
+					"CommentList",
+					"SettingRow",
+					"ChoiceList",
+					"ListRow",
+					"MessageBubble",
+					"MessageBox",
+					"SpeakButton",
+					"StatusLabel",
+					"EmptyMessage",
+					"UndoMessage"
+				],
+				"a": ["AppsFactory", "CommentsFactory", "TasksFactory"],
+				"s": [
+					"AppsServerFactory",
+					"CommentsServerFactory",
+					"TasksServerFactory",
+					"SecureBrowserServerFactory",
+					"AgentsServerFactory",
+					"SpeechServerFactory",
+					"MessagesServerFactory",
+					"DecisionsServerFactory"
 				]
 			},
 			"all": {
@@ -422,6 +545,7 @@
 			"all": {
 				"c": [
 					"AppShell",
+					"SearchWindow",
 					"PageHeader",
 					"StatusLabel",
 					"EmptyMessage",
@@ -433,12 +557,13 @@
 					"NotificationList",
 					"QuotaMeter"
 				],
-				"a": ["ChatFactory", "NotificationsFactory", "QuotaFactory"],
+				"a": ["ChatFactory", "SearchFactory", "NotificationsFactory", "QuotaFactory"],
 				"s": [
 					"GatewayServerFactory",
 					"SignInServerFactory",
 					"ChatServerFactory",
 					"QuotaServerFactory",
+					"SearchServerFactory",
 					"SyncServerFactory",
 					"NotificationsServerFactory",
 					"SpeechServerFactory",
@@ -453,7 +578,7 @@
 					"DraftCard",
 					"WayfinderMap",
 					"ScreenGallery",
-					"ChessBoard",
+					"ImageCard",
 					"TimelineCard",
 					"TimelinePlayer"
 				],
@@ -485,6 +610,7 @@
 			"all": {
 				"c": [
 					"AppShell",
+					"SearchWindow",
 					"PageHeader",
 					"StatusLabel",
 					"EmptyMessage",
@@ -496,11 +622,12 @@
 					"NotificationList",
 					"QuotaMeter"
 				],
-				"a": ["ChatFactory", "NotificationsFactory", "QuotaFactory"],
+				"a": ["ChatFactory", "SearchFactory", "NotificationsFactory", "QuotaFactory"],
 				"s": [
 					"GatewayServerFactory",
 					"ChatServerFactory",
 					"QuotaServerFactory",
+					"SearchServerFactory",
 					"SpeechServerFactory",
 					"TasksServerFactory",
 					"VaultServerFactory"
@@ -515,7 +642,7 @@
 					"DraftCard",
 					"WayfinderMap",
 					"ScreenGallery",
-					"ChessBoard",
+					"ImageCard",
 					"TimelineCard",
 					"TimelinePlayer",
 					"VaultRequest",
@@ -572,6 +699,19 @@
 			"contract": {
 				"inputs": ["title", "summary", "search text"],
 				"outputs": ["search changed"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"SearchWindow": {
+			"id": "SearchWindow",
+			"name": "Search everything",
+			"description": "One search over every project: tasks, pages and parts, plans, agents, comments, schedules, Vault names and settings. Opens from the top of every page, or with the keyboard.",
+			"contract": {
+				"inputs": ["text", "results by kind", "opened last"],
+				"outputs": ["text changed", "kind picked", "result opened"],
 				"reads": [],
 				"saves": [],
 				"states": [],
@@ -747,13 +887,13 @@
 				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
 			}
 		},
-		"ChessBoard": {
-			"id": "ChessBoard",
-			"name": "Chess board",
-			"description": "Draws a position, the last move and the move you picked.",
+		"ImageCard": {
+			"id": "ImageCard",
+			"name": "Image card",
+			"description": "Shows a single image or a list of images, including the current chess position.",
 			"contract": {
-				"inputs": ["position", "last move", "your move", "suggested moves"],
-				"outputs": ["move picked"],
+				"inputs": ["image or list of images", "description"],
+				"outputs": [],
 				"reads": [],
 				"saves": [],
 				"states": [],
@@ -877,6 +1017,19 @@
 				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
 			}
 		},
+		"LoadMeter": {
+			"id": "LoadMeter",
+			"name": "Load",
+			"description": "How much of the CPU, memory and disk a computer is using. It turns orange from 85%.",
+			"contract": {
+				"inputs": ["CPU", "memory", "disk"],
+				"outputs": [],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
 		"AgentCard": {
 			"id": "AgentCard",
 			"name": "Agent card",
@@ -958,10 +1111,10 @@
 		"PrototypeCanvas": {
 			"id": "PrototypeCanvas",
 			"name": "Design you can point at",
-			"description": "The design of a plan, almost full screen. Play with it, or tap a part to comment on it.",
+			"description": "The design of a plan, almost full screen. Play with it, or hold a part to comment on it.",
 			"contract": {
 				"inputs": ["design", "version", "selected part"],
-				"outputs": ["part picked", "screen changed"],
+				"outputs": ["part tapped or held", "screen changed"],
 				"reads": [],
 				"saves": [],
 				"states": [],
@@ -971,10 +1124,41 @@
 		"CommentList": {
 			"id": "CommentList",
 			"name": "Comments",
-			"description": "Comments on a design, opening from the bottom. Each one has replies and says whether an agent has updated it.",
+			"description": "Comments on a design or on the real app, opening from the bottom. Each one has replies and says whether an agent has updated it. With Talk right away on, holding a part starts dictation by itself.",
 			"contract": {
-				"inputs": ["comments", "selected part"],
+				"inputs": [
+					"comments",
+					"selected part",
+					"talk right away: on or off",
+					"environment and version, for an app"
+				],
 				"outputs": ["comment added", "reply sent", "resolved"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"AppWindow": {
+			"id": "AppWindow",
+			"name": "The running app",
+			"description": "The real app of a project, inside the Hub. Use it as normal, or hold a part to comment on it.",
+			"contract": {
+				"inputs": ["address", "environment", "screen size"],
+				"outputs": ["page changed", "part tapped or held", "could not open"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"BrowserBar": {
+			"id": "BrowserBar",
+			"name": "Browser bar",
+			"description": "Which environment is open, its address and its version. Each project has its own list.",
+			"contract": {
+				"inputs": ["environments", "address", "version", "open comments per environment"],
+				"outputs": ["environment picked", "load again"],
 				"reads": [],
 				"saves": [],
 				"states": [],
@@ -1124,14 +1308,52 @@
 		"PrototypesFactory": {
 			"id": "PrototypesFactory",
 			"name": "Prototypes",
-			"description": "Shows the design of a plan and turns each comment into work on the right component.",
+			"description": "Shows the design of a plan, version by version.",
 			"contract": {
-				"inputs": ["plan", "design version", "comments", "picked part"],
-				"outputs": ["design to show", "comment threads", "parts to change"],
-				"reads": ["plans", "designs", "comments"],
+				"inputs": ["plan", "design version"],
+				"outputs": ["design to show", "screens"],
+				"reads": ["plans", "designs"],
 				"saves": ["Nothing directly. It asks the server."],
 				"states": [],
+				"errors": ["A version cannot be drawn — Shows the last one that worked."]
+			}
+		},
+		"AppsFactory": {
+			"id": "AppsFactory",
+			"name": "Apps",
+			"description": "Prepares a built app for the viewer: its environments, the address to open and the version you are looking at.",
+			"contract": {
+				"inputs": ["project", "environments", "chosen environment"],
+				"outputs": [
+					"address to show",
+					"environment list",
+					"can be opened: yes, asleep or not live"
+				],
+				"reads": ["environments and versions"],
+				"saves": ["The environment you used last, on this device"],
+				"states": [],
 				"errors": [
+					"The environment is asleep — Offers to start it.",
+					"The app may not be shown inside the Hub — Opens it in the secure browser, with the same comments."
+				]
+			}
+		},
+		"CommentsFactory": {
+			"id": "CommentsFactory",
+			"name": "Comments",
+			"description": "One set of comments for designs and real apps. Turns each comment into work on the right component.",
+			"contract": {
+				"inputs": [
+					"picked part",
+					"text, photos and files",
+					"design version, or environment and app version"
+				],
+				"outputs": ["comment threads", "markers", "what waits for you"],
+				"reads": ["comments", "tasks made from them"],
+				"saves": ["Unsent text, on this device"],
+				"states": [],
+				"errors": [
+					"The microphone is not allowed — Opens the comment with the keyboard instead.",
 					"The part you picked is gone in the new version — Keeps the comment and points at its page.",
 					"An agent cannot make the change — Says why in the thread and leaves it open."
 				]
@@ -1239,6 +1461,22 @@
 				"errors": ["A message did not send — Keeps your text and offers Try again."]
 			}
 		},
+		"SearchFactory": {
+			"id": "SearchFactory",
+			"name": "Search",
+			"description": "Finds things in every project and puts the best match first.",
+			"contract": {
+				"inputs": ["text", "kind"],
+				"outputs": ["results by kind", "opened last"],
+				"reads": ["results"],
+				"saves": ["Last five opened, on this device"],
+				"states": [],
+				"errors": [
+					"The server is offline — Searches what is already on this device and says so.",
+					"Nothing matches — Says so and suggests fewer words."
+				]
+			}
+		},
 		"NotificationsFactory": {
 			"id": "NotificationsFactory",
 			"name": "Notifications",
@@ -1250,6 +1488,22 @@
 				"saves": [],
 				"states": [],
 				"errors": ["One source is offline — Shows the rest and says what is missing."]
+			}
+		},
+		"ComputersFactory": {
+			"id": "ComputersFactory",
+			"name": "Computers",
+			"description": "Puts each computer together with its agents, tests and repeating jobs, and says in plain words whether it takes work.",
+			"contract": {
+				"inputs": ["computers", "agents", "tests running", "pause, drain or resume"],
+				"outputs": ["computer cards", "what runs on each", "online, draining, paused or offline"],
+				"reads": ["computers", "agents", "repeating jobs"],
+				"saves": ["Nothing directly. It asks the server."],
+				"states": [],
+				"errors": [
+					"A computer stops answering — Shows Offline and when it was last seen, never old readings.",
+					"A pause does not reach the computer — Says so and keeps showing its real state."
+				]
 			}
 		},
 		"QuotaFactory": {
@@ -1431,16 +1685,57 @@
 		"PrototypesServerFactory": {
 			"id": "PrototypesServerFactory",
 			"name": "Prototypes",
-			"description": "Keeps every version of a design and its comments, and wakes an agent when you comment.",
+			"description": "Keeps every version of a design.",
 			"contract": {
-				"inputs": ["plan", "comment with the picked part"],
-				"outputs": ["design versions", "comments", "which parts changed"],
-				"reads": ["designs in git", "comments"],
-				"saves": ["comments", "new design versions, made by the agent"],
+				"inputs": ["plan"],
+				"outputs": ["design versions", "which parts changed"],
+				"reads": ["designs in git"],
+				"saves": ["new design versions, made by the agent"],
+				"states": [],
+				"errors": ["The design does not build — Keeps the last version and tells the agent."]
+			}
+		},
+		"AppsServerFactory": {
+			"id": "AppsServerFactory",
+			"name": "Apps",
+			"description": "Knows where each project runs: its environments, their addresses, versions and health. Puts an approved version on the next one.",
+			"contract": {
+				"inputs": ["project", "environment", "version to release"],
+				"outputs": [
+					"environments in order",
+					"address, version and health",
+					"released, refused or put back"
+				],
+				"reads": ["releases", "health checks", "project settings"],
+				"saves": ["releases", "who approved each one"],
 				"states": [],
 				"errors": [
+					"Production has no approval from you — Refuses the release.",
+					"The new version does not start — Puts the last one back and says so.",
+					"You are not a member of the project — Answers as if it does not exist."
+				]
+			}
+		},
+		"CommentsServerFactory": {
+			"id": "CommentsServerFactory",
+			"name": "Comments",
+			"description": "Keeps the comments on designs and real apps, makes a task from each request, and wakes the agent of that project.",
+			"contract": {
+				"inputs": [
+					"who is asking",
+					"design or app",
+					"picked part, page and version",
+					"text and files"
+				],
+				"outputs": ["comments", "replies", "working, updated, answered or resolved"],
+				"reads": ["comments", "parts of that version"],
+				"saves": ["comments", "files", "a task, through the Tasks server factory"],
+				"states": [],
+				"errors": [
+					"You may not open the project — Shows no comments and saves none.",
 					"Two comments change the same part — One agent takes both, in order.",
-					"No agent is free — Keeps the comment as waiting and says so."
+					"No agent is free — Keeps the comment as waiting and says so.",
+					"An agent tries to resolve a comment — Refuses. Only people resolve."
 				]
 			}
 		},
@@ -1521,6 +1816,22 @@
 				"states": [],
 				"errors": [
 					"A change is missing from the chain — Refuses it and asks the device to catch up."
+				]
+			}
+		},
+		"SearchServerFactory": {
+			"id": "SearchServerFactory",
+			"name": "Search",
+			"description": "Keeps one index of every project and answers a search. Vault entries are indexed by name only.",
+			"contract": {
+				"inputs": ["text", "kind", "who is asking"],
+				"outputs": ["results the person may open"],
+				"reads": ["search index"],
+				"saves": ["tasks", "parts", "plans", "agents", "comments", "schedules", "Vault names"],
+				"states": [],
+				"errors": [
+					"The index is behind — Answers from what it has and catches up.",
+					"You may not open a result — Leaves it out."
 				]
 			}
 		},
@@ -1611,10 +1922,17 @@
 		"ComputersServerFactory": {
 			"id": "ComputersServerFactory",
 			"name": "Computers",
-			"description": "Knows every computer, checks its key, and decides which one runs each timer.",
+			"description": "Knows every computer, how busy it is and what runs there. Checks its key, decides which one runs each timer, and pauses or drains it.",
 			"contract": {
-				"inputs": ["signed message from a computer"],
-				"outputs": ["accepted or refused", "which computer runs a timer"],
+				"inputs": [
+					"signed message from a computer: load, agents, test slots and the parts each test owns",
+					"pause, drain or resume"
+				],
+				"outputs": [
+					"accepted or refused",
+					"every computer and what runs there",
+					"which computer runs a timer"
+				],
 				"reads": [
 					"computers (machines, machine_state)",
 					"keys (revoked_keys)",
@@ -1624,7 +1942,8 @@
 				"states": [],
 				"errors": [
 					"A key was cancelled — Refuses it on the next request.",
-					"A computer stops while it runs a timer — Another one can take over, and nothing runs twice."
+					"A computer stops while it runs a timer — Another one can take over, and nothing runs twice.",
+					"A computer is draining — Gives it no new agents or tests, and pauses it when the last one ends."
 				]
 			}
 		},
@@ -1748,8 +2067,8 @@
 		},
 		{
 			"group": "Use one part for each idea",
-			"title": "Keep the chess board you already have",
-			"reason": "The Hub already has a chess board part. The prototype draws its own, but the real app should use the existing one."
+			"title": "Show the current chess position as a picture",
+			"reason": "Use ImageCard for the position and DraftCard for the reply."
 		},
 		{
 			"group": "Join things people see as one",
@@ -1764,7 +2083,12 @@
 		{
 			"group": "Join things people see as one",
 			"title": "A prototype page for plans",
-			"reason": "The only new page. You point at a part of the design and comment, and an agent changes that component everywhere it is used."
+			"reason": "You point at a part of the design and comment, and an agent changes that component everywhere it is used."
+		},
+		{
+			"group": "Join things people see as one",
+			"title": "Open the real app from its project",
+			"reason": "You open the running app in the Hub, switch environment, and comment on it with the same markers and threads as a prototype. One comments factory serves both."
 		},
 		{
 			"group": "Join things people see as one",
