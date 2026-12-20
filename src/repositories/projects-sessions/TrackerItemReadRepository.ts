@@ -31,9 +31,8 @@ const itemChases =
 // Native adapter creation journals the source ID as actor. A manual source stays manual
 // even when an older replica supplied its creation before reason fields existed.
 export const trackerManualIntakeProjection = `CASE WHEN i.schedule_off = '1' AND EXISTS (
-	SELECT 1 FROM ops o WHERE o.op_id = json_extract(i.clocks, '$.created_at')
-	AND o.item_id = i.id AND o.actor LIKE 'github:%'
-	AND json_extract(o.fields, '$.schedule_off') IN (1, '1')
+	SELECT 1 FROM tracker_legacy_adapter_manual m
+	WHERE m.op_id = json_extract(i.clocks, '$.created_at') AND m.item_id = i.id
 ) THEN 1 ELSE 0 END AS legacy_adapter_manual`;
 
 const itemProjection = `*, ${trackerManualIntakeProjection}`;
