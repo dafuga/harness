@@ -5,7 +5,6 @@ import { setTimeout as delay } from 'node:timers/promises';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 import { createTrackerSpokeRequester } from '../TrackerSpokeSyncService';
-
 import { jobDecision as decision } from './trackerMacStartPermits';
 export { recordTrackerStart } from './trackerMacStartPermits';
 
@@ -28,6 +27,22 @@ type Link = NonNullable<TrackerNativeRuntimeOptions['links']>[number];
 type Term = ReturnType<typeof incarnation>;
 type Grant = { job: string; generation: number; expiresAt: number };
 
+const wake = (link: Link, store: TrackerNativeRuntimeService['store'], cursor: number) =>
+	store.getMeta('pull_cursor') === String(cursor) && link.interruptPull?.();
+const cursorWaits = [50, 150, 300, 500, 1000];
+
+function readCursor(store: TrackerNativeRuntimeService['store'], db_id: string) {
+	const value = store.getMeta('pull_cursor');
+	if (value === null || store.getMeta('hub_db_id') !== db_id)
+		throw new Error('Tracker journal changed');
+	return Number(value);
+}
+
+const waitCursor = (ms: number, signal: AbortSignal, term?: Term) =>
+	delay(ms, undefined, { signal: term?.signal ?? signal }).catch((error: unknown) => {
+		if (signal.aborted || !term || term.valid()) throw error;
+	});
+
 // A push can beat any request to the hub. Retry cursor denials only after new ops.
 async function* cursors(
 	store: TrackerNativeRuntimeService['store'],
@@ -35,17 +50,16 @@ async function* cursors(
 	signal: AbortSignal,
 	term?: Term
 ) {
-	let previous = -1;
-	for (const wait of [0, 50, 150, 300, 500, 1000]) {
-		if (wait) await delay(wait, undefined, { signal });
+	let [previous, idle, attempts] = [-1, 0, 0];
+	const limit = term ? 18 : cursorWaits.length + 1;
+	while (attempts < limit && idle < cursorWaits.length) {
+		if (attempts || idle) await waitCursor(cursorWaits[idle], signal, term);
 		if (term && !term.valid()) return;
-		const value = store.getMeta('pull_cursor');
-		if (value === null || store.getMeta('hub_db_id') !== db_id)
-			throw new Error('Tracker journal changed');
-		const cursor = Number(value);
-		if (cursor <= previous) continue;
-		previous = cursor;
-		yield cursor;
+		const cursor = readCursor(store, db_id);
+		if (cursor > previous) {
+			[previous, idle, attempts] = [cursor, 0, attempts + 1];
+			yield cursor;
+		} else idle++;
 	}
 }
 
@@ -57,15 +71,13 @@ function fenceClient(
 	owner: string
 ) {
 	const known = new Map<string, number>();
-	const lastGeneration = (job: string) => known.get(job) ?? 0;
-
 	return async (signal: AbortSignal, term: Term | undefined, db_id: string) => {
 		const transport = (request: Parameters<typeof link.transport>[0]) =>
 			link.transport(request, term?.signal ?? signal);
 		const send = createTrackerSpokeRequester({ ...link, store, transport });
 		const post = async (job: string) => {
 			const held = term?.grants.get(job);
-			const generation = held ?? lastGeneration(job);
+			const generation = held ?? known.get(job) ?? 0;
 			const action = held === undefined ? 'acquire' : 'renew';
 			const attempt = (cursor: number) => {
 				const operation = randomUUID();
@@ -85,7 +97,7 @@ function fenceClient(
 				if (!reply.allowed) {
 					if (reply.generation !== held || !reply.expiresAt) return undefined;
 					// A stranded 25s poll can outlive the cursor retry window.
-					wakeStalledPull(link, store, cursor);
+					wake(link, store, cursor);
 					continue;
 				}
 				if (reply.generation !== generation + Number(action === 'acquire'))
@@ -98,10 +110,6 @@ function fenceClient(
 		if (!primary) return [];
 		return [primary, ...(await Promise.all(jobs.map(post))).filter((g) => g !== undefined)];
 	};
-}
-
-function wakeStalledPull(link: Link, store: TrackerNativeRuntimeService['store'], cursor: number) {
-	if (store.getMeta('pull_cursor') === String(cursor)) link.interruptPull?.();
 }
 
 function sameGrants(held: ReadonlyMap<string, number>, grants: Grant[]) {
@@ -119,13 +127,7 @@ export function trackerJobsLease(
 	const request = fenceClient(runtime, link, jobs, owner);
 	let current: Term | undefined;
 	function connected(db: string, signal: AbortSignal) {
-		const status = runtime.spokeStatus();
-		return (
-			!signal.aborted &&
-			'connected' in status &&
-			status.connected &&
-			store.getMeta('hub_db_id') === db
-		);
+		return !signal.aborted && runtime.spokeConnected() && store.getMeta('hub_db_id') === db;
 	}
 	function stop() {
 		current?.abort();
@@ -144,8 +146,7 @@ export function trackerJobsLease(
 		} catch (error) {
 			if (!signal.aborted)
 				console.error(
-					'tracker:',
-					'jobs refresh failed',
+					'tracker: jobs refresh failed',
 					renewalFailure(error).reason,
 					now() - started
 				);

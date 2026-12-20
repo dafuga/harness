@@ -18,7 +18,8 @@ export function createTrackerOverviewPublisher(
 	const publisher = new TrackerOverviewPublisher({
 		authority: input.authority,
 		ownerActorId,
-		read: input.read ?? (() => readProjectOverview()),
+		// The full local list needs the same budget as Home, within a 20-second flight.
+		read: input.read ?? (() => readProjectOverview(fetch, Date.now(), 8000)),
 		publishHome:
 			input.env.HARNESS_HUB_HOME_PUBLISH === '1'
 				? createHubHomePublisher(input.env.HARNESS_HUB_HOME_PROVIDER_FILE, liveQuotaSources())

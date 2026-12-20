@@ -1,3 +1,4 @@
+import { readTrackerSources } from '../../../reports/src/lib/projects-sessions/project-overview/projectOverviewTracker';
 import { showsHomeChatTarget } from '../../src/services/networking-security/linkedHomeChat';
 import {
 	buildDoneMessage,
@@ -6,29 +7,15 @@ import {
 import { boardCardToDuetTask } from '../../src/components/projects-sessions/builtTasksDuetBoard';
 import { expect, test } from 'vitest';
 import { createHomeChatWriter } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter';
-import { createHomeReads } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads';
 import { chatInput } from '../../src/routes/api/hub-home/homePayload';
-import { LinkedReadsService } from '../../src/services/networking-security/LinkedReadsService';
-import type { BrowserComputerService } from '../../src/services/networking-security/BrowserComputerService';
-import type { BrowserApi } from '../../src/utils/browserApi';
-import { askedAgent, liveTracker, options } from '../support/liveTracker';
-
-/** The page's client and the Mac's own handlers, with JSON between them as on the wire. */
-function linkedPage(fetcher: typeof fetch) {
-	const reads = createHomeReads(fetcher);
-	const write = createHomeChatWriter(fetcher);
-	const wire = (value: unknown) => JSON.parse(JSON.stringify(value));
-	const link = {
-		request: async (_host: string, method: keyof typeof reads, input: Record<string, unknown>) =>
-			wire(await reads[method](wire(input))),
-		chat: async (message: object) => wire(await write(wire(message), 'web')),
-		close: () => undefined
-	} as unknown as BrowserComputerService;
-	const api = {
-		get: async () => ({ computers: [{ hostId: 'a'.repeat(64), name: 'Mac', online: true }] })
-	} as unknown as BrowserApi;
-	return new LinkedReadsService(api, 'actor', () => link);
-}
+import {
+	artwork,
+	createWorkTask,
+	linkedPage,
+	askedAgent,
+	liveTracker,
+	options
+} from '../support/liveTracker';
 
 test.each([
 	['a tap', undefined, { text: 'Ship it', option: 1 }, { answer: 'Ship it', answer_option: 1 }],
@@ -135,14 +122,6 @@ test('the Mac answers the exact item only, and a Chief of Staff message reads no
 	}
 });
 
-const artwork = {
-	title: 'Check artwork',
-	agent: 'harness',
-	kind: 'task',
-	owner: 'Daniel',
-	status: 'open'
-} as const;
-
 test('an explicitly owned task can be completed from a linked board and undone', async () => {
 	const tracker = liveTracker();
 	try {
@@ -184,35 +163,44 @@ test('an explicitly owned task can be completed from a linked board and undone',
 	}
 });
 
-test.each([
-	{ owner: 'Agent' },
-	{ status: 'in_progress' },
-	{ kind: 'reminder' },
-	{ sensitive: true },
-	{ needs_daniel: true, question: 'Ready?' }
-])('current Mac refuses completion after a change to %o', async (fields) => {
+test('the linked board creates once in an explicit work project without sending chat', async () => {
 	const tracker = liveTracker();
 	try {
-		const itemId = 'owned2';
-		tracker.store.appendLocal({
-			itemId,
-			fields: {
-				...artwork,
-				...fields
-			}
+		tracker.store.appendLocal({ itemId: 'owned1', fields: artwork });
+		const page = linkedPage(tracker.fetcher);
+		const input = createWorkTask();
+		for (const bad of [
+			{ itemId: 'new:personal' },
+			{ project: undefined },
+			{ project: 'family' },
+			{ project: 'No project' },
+			{ project: ' harness' },
+			{ agentId: 'other' },
+			{ text: 'two\nlines' },
+			{ taskVersion: new Date().toISOString() },
+			{ kind: 'message', itemId: 'cos' }
+		])
+			expect(chatInput.safeParse({ ...input, ...bad }).success).toBe(false);
+		const message = chatInput.parse(input);
+		expect(await page.send(message)).toMatchObject({ status: 'refused' });
+		await page.tasksBoard();
+		const sent = { id: input.id, status: 'sent' };
+		expect(await Promise.all([page.send(message), page.send(message)])).toEqual([sent, sent]);
+		expect(await page.send(message)).toEqual(sent);
+		expect(await page.send({ ...message, text: 'Changed request' })).toMatchObject({
+			status: 'refused'
 		});
-		const write = createHomeChatWriter(tracker.fetcher);
-		const result = await write({
-			id: crypto.randomUUID(),
-			kind: 'task-done',
-			agentId: 'cos',
-			itemId,
-			question: null,
-			text: 'Done',
-			taskVersion: tracker.items.getStored(itemId).updated_at
+		expect(await page.send({ ...message, id: crypto.randomUUID() })).toMatchObject({
+			status: 'refused'
 		});
-		expect(result.status).toBe('refused');
-		expect(tracker.asked).not.toContain('/items/owned2/done');
+		expect(tracker.asked).not.toContain('/messages');
+		const { items } = await readTrackerSources(tracker.fetcher, true);
+		expect(items).toHaveLength(2);
+		expect(items.find((item) => item.title === input.text)).toMatchObject({
+			...artwork,
+			title: input.text,
+			project: input.project
+		});
 	} finally {
 		tracker.close();
 	}

@@ -5,7 +5,8 @@
 	import NumberTile from './NumberTile.svelte';
 	import ListRow from './ListRow.svelte';
 	import ListGroup from './ListGroup.svelte';
-	import { homePageData } from './homePageData';
+	import { getContext } from 'svelte';
+	import { homePageData, homeTaskCounter, type HomeTaskCounter } from './homePageData';
 	import { homeCosChat } from './hubHomeChatContext.svelte';
 	import type { HomeView } from './hubHomeView.types';
 	import type { PersonalWorkspaceSnapshot } from './hubPersonalWorkspace.types';
@@ -32,7 +33,20 @@
 		openReply: (id: string) => void;
 	} = $props();
 	const chat = homeCosChat();
-	const data = $derived(homePageData(view, personal, scope));
+	const countTasks = getContext<HomeTaskCounter | undefined>(homeTaskCounter);
+	const data = $derived(homePageData(view, personal, scope, countTasks));
+	const models = $derived.by(() => {
+		const byItem = new Map<string, string>();
+		if (scope === 'personal') return byItem;
+		const live = view.trackerConnected && view.computers?.snapshot?.liveOverview;
+		if (live) {
+			for (const project of live.projects)
+				for (const row of project.rows) if (row.model) byItem.set(row.itemId, row.model);
+		}
+		for (const agent of view.agents ?? [])
+			if (agent.itemId && agent.model) byItem.set(agent.itemId, agent.model);
+		return byItem;
+	});
 	const tasks = () => navigate('tasks');
 	const agents = () => navigate('agents');
 	const reminders = () => navigate('reminders');
@@ -40,6 +54,16 @@
 		if (chat) chat.openAsk(event.currentTarget as HTMLElement, id);
 		else tasks();
 	}
+	// Work lists Tracker tasks. A single agent may have multiple runs or be waiting on a decision.
+	const agentActivity = $derived.by(() => {
+		if (scope === 'personal') {
+			return data.runningAgentCount === null
+				? 'Status unavailable'
+				: data.runningAgentCount + ' running';
+		}
+		if (data.runningCount === null) return 'Runs unavailable';
+		return data.runningCount === 1 ? '1 running task' : data.runningCount + ' running tasks';
+	});
 	const hour = $derived(new Date(view.now).getHours());
 	const time = new Intl.DateTimeFormat(undefined, {
 		month: 'short',
@@ -82,7 +106,7 @@
 			id="agents"
 			label="Agents"
 			number={data.agentCount}
-			status={data.runningCount === null ? 'Status unavailable' : data.runningCount + ' running'}
+			status={agentActivity}
 			open={agents}
 		/>
 		<NumberTile
@@ -97,7 +121,7 @@
 		{#each data.asks as ask (ask.itemId)}
 			<ListRow
 				title={ask.title}
-				quietLine={ask.agentName + ' · ' + ask.question}
+				quietLine={[ask.agentName, models.get(ask.itemId)].filter(Boolean).join(' · ')}
 				dotColor="warn"
 				open={(event) => answer(event, ask.itemId)}
 				buttons={[{ label: chat ? 'Answer' : 'Open board' }]}
@@ -153,3 +177,26 @@
 		</ListGroup>
 	</hx-div>
 </hx-div>
+
+<style>
+	.oh-page :global(.oh-group .li:has(.actions)) {
+		flex-wrap: nowrap;
+	}
+	.oh-page :global(.oh-group .actions) {
+		flex: none;
+		width: auto;
+		padding-left: 0;
+	}
+	.oh-page :global(.oh-group .li:has(.actions) strong) {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+	}
+	.oh-page :global(.oh-group .li:has(.actions) .sub) {
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+</style>

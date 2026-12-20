@@ -1,0 +1,227 @@
+{
+	"schemaVersion": 1,
+	"revision": "6f88ee692a247a0da392742a1c4a25a16e65bc08",
+	"bugClass": {
+		"id": "premature-access-check",
+		"title": "Read-only action checks access before initialization completes",
+		"cause": "A linked read-only action treats an uninitialized or partially populated approval set as authoritative while the initial asynchronous access check is still pending, producing a false unavailable result.",
+		"criteria": "Flag a linked read-only action when it can evaluate membership or availability before the initial access read completes and interpret missing approval data as a definitive denial. Confirm that the same action would be available once initialization completes. Include independently triggered reads and reactive checks that run against initial state. Exclude confirmed denials, checks gated on completed initialization, and mutation retries.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "approvedMacs.has(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "approvedDevices.has(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "approvedHosts.has(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "approvedMacs.includes(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "approvedDevices.includes(",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "isApproved",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "checkAccess",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "loadApprovals",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "getApprovedDevices",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "readHome",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "loadHome",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "isAvailable",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "approvedMacs = new Set",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "approvedDevices = []",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "?.has(",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "?? false",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "?? []",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "has",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "includes",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "some",
+				"weight": 1
+			},
+			{
+				"kind": "construct",
+				"value": "Set",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "Promise.all",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "onMount",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "$effect",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "$derived",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "$derived.by",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "$:",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{#if",
+				"weight": 1
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"approved",
+			"approval",
+			"access",
+			"linked",
+			"mac",
+			"device",
+			"host",
+			"home",
+			"personal",
+			"list",
+			"read",
+			"readonly",
+			"available",
+			"unavailable",
+			"loading",
+			"pending",
+			"ready",
+			"initialized"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/desktop/",
+				"weight": 1
+			},
+			{
+				"contains": "packages/hub/",
+				"weight": 1
+			},
+			{
+				"contains": "src/services/",
+				"weight": 1
+			},
+			{
+				"contains": "src/adapters/",
+				"weight": 1
+			},
+			{
+				"contains": ".svelte",
+				"weight": 1
+			},
+			{
+				"contains": "test/",
+				"weight": -1
+			},
+			{
+				"contains": ".test.ts",
+				"weight": -1
+			},
+			{
+				"contains": ".spec.ts",
+				"weight": -1
+			},
+			{
+				"contains": "specification/",
+				"weight": -1
+			},
+			{
+				"contains": "output/built-factories/",
+				"weight": -1
+			},
+			{
+				"contains": "/server/",
+				"weight": -1
+			},
+			{
+				"contains": "/workers/",
+				"weight": -1
+			}
+		]
+	}
+}

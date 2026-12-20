@@ -1,6 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
-import { test, expect } from 'vitest';
+import { test, expect, vi } from 'vitest';
+import { personalTaskSession, taskColumn } from '../../../src/lib/factories/TasksFactory';
 import TasksPage from '../../../src/components/projects-sessions/TasksPage.svelte';
+const styles = readFileSync('src/components/shared-primitives/tasks.css', 'utf8');
 const taskData = {
 	id: 'real-id',
 	project: 'Harness',
@@ -16,6 +19,13 @@ const taskData = {
 } as const;
 test('TasksPage renders its supplied data and controls', () => {
 	const html = render(TasksPage, { props: { tasks: [taskData] } }).body;
+	expect(html).toMatch(/class="find".*class="seg ics".*aria-label="Projects"/s);
+	expect(html).toMatch(/class="project-filter"[^>]*aria-pressed="true"[^>]*>.*class="chip on"/s);
+	expect(styles).toMatch(/\.head:has\(\.ics\) \.find\s*\{[^}]*flex:\s*1 1 16ch/);
+	expect(styles).toMatch(
+		/@container app \(max-width:340px\)[\s\S]*?\.head:has\(\.ics\) \.find\s*\{order:-1;flex-basis:100%/
+	);
+	expect(styles).toMatch(/\.head \.ics button\s*\{[^}]*min-width:\s*var\(--hx-space-44\)/);
 	for (const expected of ['Find a task', 'Harness', '1 open across 1 project', 'Read &amp; review'])
 		expect(html).toContain(expected);
 });
@@ -44,7 +54,6 @@ test('Undo is offered only with an available undo handler', () => {
 });
 
 test('Undo expires at five seconds even if callbacks are delayed and cleans up on replacement', async () => {
-	const { vi } = await import('vitest');
 	const { taskUndoWindow } = await import('../../../src/lib/factories/taskUndoWindow');
 	vi.useFakeTimers();
 	try {
@@ -66,5 +75,107 @@ test('Undo expires at five seconds even if callbacks are delayed and cleans up o
 		expect(next.active()).toBe(false);
 	} finally {
 		vi.useRealTimers();
+	}
+});
+
+const home = vi.hoisted(() => vi.fn());
+vi.mock('../../../src/components/projects-sessions/hubHomeSource.svelte', () => ({
+	hubHomeSource: home
+}));
+
+test('only an empty unfiltered Tasks board with no linked computer offers the Mac download', () => {
+	const props = { tasks: [] };
+	const label = 'Connect a computer';
+	for (const live of [null, { linked: 1 }, { linked: 0, unlisted: true }]) {
+		home.mockReturnValueOnce({ home: { granted: true }, live });
+		expect(render(TasksPage, { props }).body).not.toContain(label);
+	}
+	home.mockReturnValueOnce({ home: { granted: false }, live: { linked: 0 } });
+	expect(render(TasksPage, { props }).body).not.toContain(label);
+	const disconnected = { home: { granted: true }, live: { linked: 0 } };
+	home.mockReturnValueOnce(disconnected);
+	expect(render(TasksPage, { props: { tasks: [taskData] } }).body).not.toContain(label);
+	home.mockReturnValueOnce(disconnected);
+	expect(render(TasksPage, { props: { ...props, scope: 'personal' } }).body).not.toContain(label);
+	home.mockReturnValueOnce(disconnected);
+	const html = render(TasksPage, { props }).body;
+	expect(html).toContain(label);
+	expect(html).toContain('href="/downloads/Harness-mac-arm64.zip"');
+});
+
+const row = {
+	id: 'd8c00e69-ea42-42c1-941c-d964582f4920',
+	title: 'Private errand',
+	createdAt: '2026-12-20T08:15:00.000Z',
+	done: false
+};
+const ready = { version: 1, status: 'ready', tasks: [row] };
+
+test('Personal tasks never load in Work or All and ignore disconnected replies', async () => {
+	const publish = vi.fn();
+	const call = vi.fn().mockResolvedValue(ready);
+	for (const scope of ['work', 'all'] as const)
+		expect(personalTaskSession(scope, call, publish)).toBeNull();
+	expect(personalTaskSession('personal', undefined, publish)).toBeNull();
+	expect(call).not.toHaveBeenCalled();
+	const session = personalTaskSession('personal', call, publish)!;
+	const pending = session.load();
+	session.close();
+	await pending;
+	expect(await session.create(row.title)).toBe(false);
+	expect(call.mock.calls).toEqual([[{ version: 1, action: 'list' }]]);
+	expect(publish).not.toHaveBeenCalled();
+});
+
+test('Personal creation validates titles, serializes requests and retries with the same UUID', async () => {
+	const publish = vi.fn();
+	const call = vi
+		.fn()
+		.mockResolvedValueOnce({ ...ready, tasks: [] })
+		.mockRejectedValueOnce(new Error('offline'))
+		.mockImplementation(async ({ id }) => ({ ...ready, tasks: [{ ...row, id }] }));
+	const session = personalTaskSession('personal', call, publish)!;
+	await session.load();
+	for (const title of [' ', 'two\nlines', 'two\rlines', 'a'.repeat(301)])
+		expect(await session.create(title)).toBe(false);
+	const first = session.create('  Private errand ');
+	expect(await session.create(row.title)).toBe(false);
+	expect(await first).toBe(false);
+	expect(await session.create(row.title)).toBe(true);
+	const id = call.mock.calls[1][0].id;
+	expect(id).toMatch(/^[0-9a-f-]{36}$/);
+	const request = { version: 1, action: 'create', id, title: row.title };
+	expect(call.mock.calls.slice(1)).toEqual([[request], [request]]);
+	expect(publish.mock.calls.at(-1)?.[0]).toMatchObject([{ scope: 'personal', title: row.title }]);
+});
+
+test('Only current private rows can complete and reopen, and rejected reads clear the board', async () => {
+	const publish = vi.fn();
+	const call = vi
+		.fn()
+		.mockResolvedValueOnce(ready)
+		.mockResolvedValueOnce({ ...ready, tasks: [{ ...row, done: true }] })
+		.mockResolvedValueOnce(ready)
+		.mockResolvedValueOnce({ version: 1, status: 'refused' })
+		.mockResolvedValueOnce({ ...ready, tasks: [{ ...row, id: 'invalid' }] });
+	const session = personalTaskSession('personal', call, publish)!;
+	await session.load();
+	const task = publish.mock.calls[0][0][0];
+	expect(taskColumn(task)).toBe('todo');
+	expect(taskColumn(taskData)).toBe('needs');
+	expect(await session.change({ ...task }, 'complete')).toBe(false);
+	expect(await session.change(task, 'complete')).toBe(true);
+	const done = publish.mock.calls[1][0][0];
+	expect(taskColumn(done)).toBe('done');
+	expect(done).toMatchObject({ state: 'done', options: [{ id: 'reopen' }] });
+	expect(await session.change(task, 'complete')).toBe(false);
+	expect(await session.change(done, 'reopen')).toBe(true);
+	expect(taskColumn(publish.mock.calls[2][0][0])).toBe('todo');
+	expect(call.mock.calls.slice(1)).toEqual(
+		['complete', 'reopen'].map((action) => [{ version: 1, action, id: row.id }])
+	);
+	for (let i = 0; i < 2; i++) {
+		expect(await session.load()).toBe(false);
+		expect(publish.mock.calls.at(-1)?.[0]).toEqual([]);
 	}
 });

@@ -12,6 +12,7 @@ export interface HomeChatInput {
 		| 'job-resume'
 		| 'job-run'
 		| 'feedback'
+		| 'task-create'
 		| 'task-done'
 		| 'task-reopen'
 		| 'note'
@@ -25,6 +26,8 @@ export interface HomeChatInput {
 	question: string | null;
 	reminderVersion?: string;
 	jobVersion?: string;
+	/** Exact linked work project, required only for task-create. */
+	project?: string;
 	taskVersion?: string;
 	undoOf?: string;
 	text: string;

@@ -105,6 +105,21 @@ test('a session idle with a final report finishes its run and is not relaunched'
 		expect(hub.runs('report0001')).toEqual([finished('abandoned')]);
 	}));
 
+test('a session idle after the check-in with no new output is released at the idle limit', () =>
+	slotCase('idle-check-in-no-output', async (hub) => {
+		hub.queue('silent0001');
+		await hub.advance(0);
+		await hub.request('/items/silent0001/start');
+		hub.screen('auto-silent-r1', composer());
+		await hub.advance(11 * minute);
+		expect(hub.runs('silent0001')).toEqual([running]);
+		// No further output: the pane stays quiet after the watchdog check-in.
+		await hub.advance(6 * minute + 5_000);
+		expect(hub.runs('silent0001')).toEqual([finished('abandoned')]);
+		await hub.advance(35_000);
+		expect(hub.panes()).toEqual([]);
+	}));
+
 async function verifyAnsweredPaneRetained(hub: TrackerSlotFixture) {
 	const id = 'resumetest';
 	hub.queue(id);

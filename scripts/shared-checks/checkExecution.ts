@@ -65,7 +65,8 @@ export async function executeCandidate(
 				[...satisfied.values()],
 				'This batch needs automated E2E or a full check. Submit the exact candidates on harbor-mbp-2.'
 			),
-			requiredHost: 'harbor-mbp-2'
+			requiredHost: 'harbor-mbp-2',
+			contextKind: 'host-routing'
 		};
 	}
 	if (cache.remote === 'origin' && nucEnabled(queue.home)) {

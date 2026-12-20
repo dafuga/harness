@@ -90,3 +90,34 @@ test('native sign-in uses the Hub card and keeps both native sign-in paths', asy
 	expect(body).toContain('Sign in with Google');
 	expect(body).toContain('Use a one-time code');
 });
+
+test('Personal needs an online opted-in device and discards a response after changing computers', async () => {
+	const { environment } = phone('online');
+	const current = {
+		state: 'online',
+		host: { id: 'one' },
+		device: { id: 'device' },
+		methods: ['personalTasks']
+	};
+	const call = vi.fn(async () => ({ version: 1, status: 'ready' }));
+	Object.assign(environment, {
+		account: true,
+		personalTasks: call,
+		phone: { status: async () => current }
+	});
+	const reader = nativeHomeReader(environment);
+	const list = () => reader.personalTasks!({ version: 1, action: 'list' });
+	expect(await list()).toMatchObject({ status: 'ready' });
+	current.state = 'offline';
+	expect(await list()).toMatchObject({ status: 'unavailable' });
+	current.state = 'online';
+	current.methods = [];
+	expect(await list()).toMatchObject({ status: 'unavailable' });
+	current.methods = ['personalTasks'];
+	call.mockImplementationOnce(async () => {
+		current.host.id = 'two';
+		return { version: 1, status: 'ready' };
+	});
+	expect(await list()).toMatchObject({ status: 'unavailable' });
+	expect(call).toHaveBeenCalledTimes(2);
+});

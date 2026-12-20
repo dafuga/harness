@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_jz3ojqls6h -->
 <script lang="ts">
+	import { planOwner } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import EmptyState from '$reports/components/explorer-ui/explorer-kit/EmptyState.svelte';
 	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
@@ -76,7 +77,7 @@
 			>No plans match this status.</EmptyState
 		>{/if}
 	{#snippet planCard(plan: HomePlan)}
-		{@const agent = agents.find((entry) => entry.name === plan.project && entry.itemId)}
+		{@const agent = planOwner(plan, agents)}
 		{@const tone = planTones[plan.state]}
 		<hx-article class={`po-card po-${tone} hh-plan hh-row-target`}>
 			<hx-div class="po-card-head">

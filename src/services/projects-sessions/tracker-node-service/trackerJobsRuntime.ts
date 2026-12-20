@@ -3,6 +3,7 @@ import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTyp
 import { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 import { TrackerSupervisorService } from '../TrackerSupervisorService';
+import { defaultDetachedCheckPort } from '../tracker-supervisor-service/detachedCheckPort';
 import { recordTrackerStart, runTrackerJobs, trackerJobsLease } from './trackerJobsLease';
 import { runMacStartPermits } from './trackerMacStartPermits';
 
@@ -26,6 +27,7 @@ export function trackerJobsRuntime(
 	// This connection-local target grows on demand and leaves durability unchanged.
 	data.store.database.exec('PRAGMA cache_size = -65536');
 	const lease = trackerJobsLease(data, link, data.now, options.requestedJobs);
+	const detachedChecks = defaultDetachedCheckPort(data.store.node);
 	let active: ((path: string) => TrackerNativeRuntimeService | undefined) | undefined;
 	const start: Parameters<typeof runTrackerJobs>[2] = async (term) => {
 		const db = fencedDatabase(data.store.database, term.valid);
@@ -35,6 +37,7 @@ export function trackerJobsRuntime(
 			guardDispatch: (dispatch) => guardStarts(dispatch, record)
 		});
 		const supervisor = new TrackerSupervisorService(runtime, {
+			detachedChecks,
 			onError,
 			admitted: term.valid,
 			ownsJob: (job) => term.grants.has(job)

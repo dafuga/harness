@@ -1,3 +1,4 @@
+import { LinkedHomeService } from '../../../src/services/networking-security/LinkedHomeService';
 import { expect, test, vi } from 'vitest';
 import { remoteIdentity, remoteKeys, toBase64Url } from '../../../../remote/src/index';
 import { BrowserComputerService } from '../../../src/services/networking-security/BrowserComputerService';
@@ -127,4 +128,69 @@ test('computer connection observes host identity, pairing approval, cancellation
 	} finally {
 		vi.useRealTimers();
 	}
+});
+
+test('personal tasks require exactly one opted-in Mac and never fan out', async () => {
+	const computers = ['a', 'b'].map((hostId) => ({ hostId, name: hostId, online: true }));
+	const api = { get: async () => ({ computers }) } as unknown as BrowserApi;
+	const home = async () => ({
+		overview: { status: 'ready', projects: [], machines: [], liveSessions: 0 },
+		agents: [],
+		plans: [],
+		scheduled: [],
+		providers: { routines: null, quota: null }
+	});
+	const make = () => ({ home, offersPersonalTasks: false, personalTasks: vi.fn(async () => 'ok') });
+	const a = make(),
+		b = make();
+	const linked = new LinkedHomeService(
+		api,
+		'actor',
+		(id) => (id === 'a' ? a : b) as unknown as BrowserComputerService
+	);
+	await linked.read();
+	const send = () => linked.personalTasks({ version: 1, action: 'list' });
+	expect(await send()).toMatchObject({ status: 'unavailable' });
+	a.offersPersonalTasks = true;
+	expect(await send()).toBe('ok');
+	b.offersPersonalTasks = true;
+	expect(await send()).toMatchObject({ status: 'unavailable' });
+	expect(a.personalTasks).toHaveBeenCalledTimes(1);
+	expect(b.personalTasks).not.toHaveBeenCalled();
+});
+
+test('opening Personal during the first Home read waits for approval without queuing writes', async () => {
+	const { promise, resolve } = Promise.withResolvers<void>();
+	const computer = {
+		home: async () => {
+			await promise;
+			return {
+				overview: { status: 'ready', projects: [], machines: [], liveSessions: 0 },
+				agents: [],
+				plans: [],
+				scheduled: [],
+				providers: { routines: null, quota: null }
+			};
+		},
+		offersPersonalTasks: true,
+		personalTasks: vi.fn(async () => 'listed')
+	};
+	const computers = [{ hostId: 'one', name: 'Mac', online: true }];
+	const api = { get: async () => ({ computers }) } as unknown as BrowserApi;
+	const linked = new LinkedHomeService(
+		api,
+		'actor',
+		() => computer as unknown as BrowserComputerService
+	);
+	const first = linked.read();
+	const list = { version: 1, action: 'list' };
+	const pending = linked.personalTasks(list);
+	expect(await linked.personalTasks({ version: 1, action: 'create' })).toMatchObject({
+		status: 'unavailable'
+	});
+	expect(computer.personalTasks).not.toHaveBeenCalled();
+	resolve();
+	await first;
+	expect(await pending).toBe('listed');
+	expect(computer.personalTasks).toHaveBeenCalledExactlyOnceWith(list);
 });

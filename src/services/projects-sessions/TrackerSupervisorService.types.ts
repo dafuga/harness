@@ -5,6 +5,7 @@ import type { SharedCheckDependencyRecheckPort } from './tracker-supervisor-serv
 export type TrackerSupervisorWorker =
 	| 'adapter'
 	| 'backup'
+	| 'check-handoff'
 	| 'chief-review'
 	| 'dependency-release'
 	| 'detached-check'

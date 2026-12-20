@@ -29,3 +29,16 @@ test('busy and read-only lists disable every choice', () => {
 		expect(render(TaskOptionList, { props }).body.match(/ disabled/g)).toHaveLength(2);
 	}
 });
+
+test('completed private tasks expose one explicit Reopen button', () => {
+	const options = [{ id: 'reopen', label: 'Reopen', explanation: 'Move back to To do' }];
+	const onChoose = vi.fn();
+	const { body } = render(TaskOptionList, { props: { options, onChoose } });
+	expect(body).toContain('Reopen');
+	expect(body).toContain('Move back to To do');
+	expect(body).not.toContain(' disabled');
+	expect(onChoose).not.toHaveBeenCalled();
+	for (const props of [{ options }, { options, busy: true, onChoose }]) {
+		expect(render(TaskOptionList, { props }).body).toContain(' disabled');
+	}
+});

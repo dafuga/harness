@@ -190,7 +190,8 @@ for (const size of sizes) {
 		await page.goto('/?page=tasks');
 		await expect(page.getByRole('region', { name: 'Overall numbers' })).toBeVisible();
 		await overview(page);
-		await page.getByRole('button', { name: /^Agents,/ }).click();
+		await page.locator('[data-page="agents"]:visible').click();
+		await page.getByRole('button', { name: 'Agent conversations' }).click();
 		const dock = page.locator('dialog.hd-panel');
 		await expect(dock.getByRole('textbox')).toHaveCount(0);
 		await dock.getByRole('button', { name: /Chief of Staff/ }).click();

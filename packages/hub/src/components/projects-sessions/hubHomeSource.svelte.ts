@@ -48,6 +48,18 @@ function sourceActions(browser: HostedBrowser, state: Readings, reading: Reading
 			}
 			return reads.send(message);
 		},
+		async personalTasks(input: Record<string, unknown>) {
+			const { reads } = reading;
+			const { account } = state;
+			const unavailable = { version: 1, status: 'unavailable' };
+			const current = () =>
+				reads === reading.reads &&
+				account === state.account &&
+				account === browser.session.actor?.id;
+			if (!account || !reads || !current()) return unavailable;
+			const result = await reads.personalTasks(input);
+			return current() ? result : unavailable;
+		},
 		receipt: async (id: string): Promise<HomeChatReceipt> => {
 			if (!reading.reads || browser.session.actor?.id !== state.account)
 				return { id, status: 'refused' };
@@ -131,7 +143,8 @@ export function provideHubHomeSource(
 		},
 		get live() {
 			if (!mine) return null;
-			return raw ? { linked: 0, answered: 0, ...state.live, snapshot: raw } : state.live;
+			const computers = state.live ?? { linked: 0, answered: 0, unlisted: true as const };
+			return raw ? { ...computers, snapshot: raw } : state.live;
 		},
 		get link() {
 			return state.link;

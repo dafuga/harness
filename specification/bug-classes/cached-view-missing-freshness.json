@@ -1,0 +1,102 @@
+{
+	"schemaVersion": 1,
+	"revision": "14b9dcdb0844d490f7a82a9bfd1ce9904ea38214",
+	"bugClass": {
+		"id": "cached-view-missing-freshness",
+		"title": "Cached readings lack freshness labels in some view branches",
+		"cause": "A view restores or consumes cached data, but freshness metadata is rendered only in selected branches or consumers, leaving other cached readings displayed without indicating that they may be stale.",
+		"criteria": "Include sites where cached or restored data is shown while its freshness/source metadata is omitted in one or more view branches or consumers. The omission can occur in conditional rendering or in a separate consumer of the same cached state; do not require every branch to be affected.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "source.freshness",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "{#if",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 2
+			},
+			{
+				"kind": "text",
+				"value": "$state",
+				"weight": 1
+			},
+			{
+				"kind": "call",
+				"value": "localStorage.getItem",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "sessionStorage.getItem",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "getItem",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "restore",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "hydrate",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "derived",
+				"weight": 1
+			}
+		],
+		"contextTerms": [
+			"cache",
+			"cached",
+			"freshness",
+			"source",
+			"restored",
+			"home",
+			"reading",
+			"count"
+		],
+		"pathHints": [
+			{
+				"contains": "packages/desktop/src/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/hub/src/",
+				"weight": 4
+			},
+			{
+				"contains": "src/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -3
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -2
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -2
+			}
+		]
+	}
+}

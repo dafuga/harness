@@ -26,9 +26,18 @@ export function planPictures(plan: HomePlan) {
 	return pictures;
 }
 
+// A project can have several agents. Only an item assignment identifies the relevant chat.
+export function planOwner(plan: HomePlan, agents: readonly HomeAgent[]) {
+	const ids = new Set(plan.steps.filter((step) => !step.done).map((step) => step.id));
+	const online = agents.filter((agent) => agent.state !== 'offline' && agent.itemId);
+	return (
+		online.find((agent) => agent.itemId === plan.id) ??
+		online.find((agent) => agent.itemId && ids.has(agent.itemId))
+	);
+}
+
 export function planCard(plan: HomePlan, agents: readonly HomeAgent[]) {
-	const ids = new Set([plan.id, ...plan.steps.filter((step) => !step.done).map((step) => step.id)]);
-	const owner = agents.find((agent) => agent.itemId && ids.has(agent.itemId));
+	const owner = planOwner(plan, agents);
 	const waiting =
 		plan.state === 'in-review' || (plan.state !== 'done' && owner?.state === 'needs-you');
 	const status = waiting

@@ -31,23 +31,28 @@ export interface DetachedCheckAlertInput {
 	at: number;
 	detail: string;
 	counted?: string;
+	/** The hold that keeps a fully verified item blocked. */
+	hold?: string;
 }
 
-/** Raise at most one watchdog alert per detached-check identity (request, state, head, run). */
+/** Raise at most one watchdog alert per detached-check identity (request and state). */
 export function alertDetachedCheck(
 	store: TrackerPersistenceService,
 	input: DetachedCheckAlertInput
 ): string {
 	const { record, at, detail } = input;
 	const counted = input.counted ?? detail;
-	const alertKey = `${record.item_id}:${detachedCheckAlertKind}:${record.request_id}:${counted}:${record.head ?? ''}:${record.github_run ?? ''}`;
+	const cause = `${record.item_id}:${detachedCheckAlertKind}:${record.request_id}:${counted}:`;
+	// Pinning a head or rewording the hold later is the same news to the owner.
+	if (record.last_alert_key?.startsWith(cause)) return record.last_alert_key;
+	const alertKey = `${cause}${record.head ?? ''}:${record.github_run ?? ''}`;
 	recordWatchdogAlert(
 		store,
 		{
 			itemId: record.item_id,
 			kind: detachedCheckAlertKind,
 			key: `${record.item_id}:${detachedCheckAlertKind}`,
-			reason: alertReason(record, detail),
+			reason: alertReason(record, detail, input.hold),
 			identity: alertKey,
 			localOnly: true
 		},
@@ -62,16 +67,20 @@ export function alertDetachedCheck(
 	return alertKey;
 }
 
-function alertReason(record: DetachedCheckRecord, detail: string): string {
+function alertReason(record: DetachedCheckRecord, detail: string, hold?: string): string {
 	const checks = [
 		`shared check ${record.request_id}`,
 		record.pr ? ` and GitHub checks for PR #${record.pr}` : '',
 		record.head ? ` at ${record.head}` : '',
-		record.github_run ? ` (${record.github_run})` : ''
+		record.github_run ? ` (${record.github_run})` : '',
+		record.reviewer ? ` and ${record.reviewer} review` : ''
 	].join('');
+	const ready = hold
+		? `Item stays blocked: ${hold}. It resumes once that clears.`
+		: 'Item resumed to wake the merge owner.';
 	const suffix =
 		detail === 'ready'
-			? 'Item resumed to wake the merge owner.'
+			? `${ready} This grants no merge permission.`
 			: 'Item stays blocked; check the shared request and PR, then update the blocker or relaunch the owner. Never relaunch or land a failed or superseded head.';
 	return `Detached verification for item ${record.item_id.slice(0, 6)} is ${detail}: ${checks}. Owner: ${record.owner}. ${suffix}`;
 }

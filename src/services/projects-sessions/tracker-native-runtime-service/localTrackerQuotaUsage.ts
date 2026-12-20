@@ -24,7 +24,10 @@ export function localTrackerQuotaUsage(
 			next = at + refreshMs;
 			pending = true;
 			void Promise.resolve()
-				.then(() => readQuotaTranscriptUsage(roots, attemptOwners(runs, at), at))
+				.then(() => {
+					signal.throwIfAborted();
+					return readQuotaTranscriptUsage(roots, attemptOwners(runs, at), at, signal);
+				})
 				.then((reading) => {
 					if (!signal.aborted) latest = reading;
 				})

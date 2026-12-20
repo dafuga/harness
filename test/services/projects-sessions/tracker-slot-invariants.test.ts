@@ -145,27 +145,14 @@ for (const provider of providers) {
 			expect(slotAlerts(hub).map(({ kind }) => kind)).toEqual(['finished-run-pane']);
 		}));
 
-	test(`${provider.cli}: a running run idle at its composer is flagged after 15 min`, () =>
+	test(`${provider.cli}: a running run idle at its composer is released after 15 min`, () =>
 		slotCase(`idle-running-run-${provider.cli}`, async (hub) => {
 			await start(hub, provider);
 			hub.screen(pane, provider.idle);
 			await hub.advance(14 * minute);
 			expect(slotAlerts(hub)).toEqual([]);
-			await hub.advance(2 * minute);
 			expect(hub.runs(item)).toEqual([{ state: 'running', outcome: null }]);
-			const [first] = slotAlerts(hub);
-			expect(first).toMatchObject({ kind: 'idle-run', item_id: item });
-			expect(first.slots).toMatch(/^1\/1 launcher slots held: #1 leak00 idle at the composer 16m/);
-			for (const status of ['open', 'ignored', 'in_progress']) {
-				hub.runtime.store.appendLocal({ itemId: item, fields: { status } });
-				await hub.advance(2 * minute);
-				expect(slotAlerts(hub).map(({ id }) => id)).toEqual([first.id]);
-			}
-			const report = await dryRun(hub);
-			expect(report).toMatchObject({ computer: 'daniel-primary-mbp', cap: 1 });
-			expect(report.held).toMatchObject([{ run: 1, item, state: 'running', session: pane }]);
-			expect(report.violations.map(({ kind }) => kind)).toEqual(['idle-run']);
-			// Attached, working and background sessions are not idle leaks.
+			// Attached, working and background sessions are never released as idle.
 			for (const fields of [
 				{ attached: true },
 				{ attached: false, screen: provider.background },
@@ -173,8 +160,18 @@ for (const provider of providers) {
 			]) {
 				hub.change(pane, fields);
 				await hub.advance(2 * minute);
+				expect(hub.runs(item)).toEqual([{ state: 'running', outcome: null }]);
 				expect(slotAlerts(hub)).toEqual([]);
 			}
+			// Back at the idle composer, the check-in already sent releases the run
+			// at the 15-minute limit instead of flagging it and holding the slot.
+			hub.screen(pane, provider.idle);
+			await hub.advance(16 * minute);
+			await hub.advance(5_000);
+			expect(hub.runs(item)).toEqual([{ state: 'finished', outcome: 'abandoned' }]);
+			expect(slotAlerts(hub)).toEqual([]);
+			await hub.advance(35_000);
+			expect(hub.panes()).not.toContain(pane);
 		}));
 }
 

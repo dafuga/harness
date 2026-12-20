@@ -59,6 +59,7 @@ export const homeMethods = [
 	'homeSnapshot',
 	'homeDocument',
 	'homeChat',
+	'personalTasks',
 	...homeReadMethods
 ] as const;
 /** A person's own comment, and the thread it needs. No planning, approval or run comes with it. */
@@ -134,6 +135,7 @@ export const projectlessMethods: readonly RemoteMethod[] = [
 export const mutationMethods: readonly RemoteMethod[] = [
 	'trackerReplicaPush',
 	'homeChat',
+	'personalTasks',
 	'trackerInboxWrite',
 	'outgoingDrafts',
 	...commentMethods,

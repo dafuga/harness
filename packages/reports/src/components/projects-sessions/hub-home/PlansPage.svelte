@@ -19,12 +19,10 @@
 		open: (id: string) => void;
 	} = $props();
 	const summary = $derived(planCards(plans ?? [], agents ?? []));
+	const ordered = $derived(summary.cards.toSorted((a, b) => Number(b.waiting) - Number(a.waiting)));
 </script>
 
 <hx-section class="oh-page" aria-label="Plans" data-harness-component="plans-page">
-	{#if maps?.size}<hx-div class="cards"
-			>{#each [...maps.values()] as map (map.itemId)}<WayfinderMap {map} />{/each}</hx-div
-		>{/if}
 	{#if !plans}<hx-p role="status">Plans unavailable.</hx-p>
 	{:else if !plans.length}<hx-p>No plans yet.</hx-p>
 	{:else}
@@ -33,16 +31,19 @@
 			{plans.length === 1 ? 'plan' : 'plans'} · {summary.waiting} waiting for you</hx-p
 		>
 		<hx-div class="cards">
-			{#each summary.cards as card (card.plan.id)}<PlanCard {card} {open} />{/each}
+			{#each ordered as card (card.plan.id)}<PlanCard {card} {open} />{/each}
 		</hx-div>
 	{/if}
+	{#if maps?.size}<hx-div class="cards"
+			>{#each [...maps.values()] as map (map.itemId)}<WayfinderMap {map} />{/each}</hx-div
+		>{/if}
 </hx-section>
 
 <style>
 	.cards {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
-		gap: 14px;
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--hx-space-14);
 		align-items: start;
 	}
 </style>

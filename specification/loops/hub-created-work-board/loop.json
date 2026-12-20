@@ -1,0 +1,67 @@
+{
+	"name": "hub-created-work-board",
+	"goal": "Keep Hub-created scoped Work tasks on the Tasks board without including reminders or private tasks",
+	"createdAt": "2026-12-20T07:43:17.032Z",
+	"updatedAt": "2026-12-20T07:49:01.254Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T07:44:02.422Z",
+			"evidence": "A Work composer submission to a selected project must appear once after the next linked Home read. The Mac reports sent, yet TasksFactory receives no card."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T07:44:03.362Z",
+			"evidence": "Composer tests stop at delivery. Writer tests inspect storage. Neither read the saved task back through Home into TasksFactory. Extend the linked overview tests with a real in-memory Tracker and duplicate retry."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T07:46:45.568Z",
+			"evidence": "Harness recorded 2ee170d62d7, expected [] to match object. Reproduced on dcnuc3 and primary with both sent receipts."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T07:46:48.566Z",
+			"evidence": "Keep undated tasks with matching work project and agent. Preserve existing decisions for private, scheduled, reminder and recurring items."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T07:49:01.254Z",
+			"evidence": "Harness recorded f499a4bec9d against 2ee170d62d7 in the same isolated environment. NUC 59/59 across seven suites including privacy, reminders and retry. Mac 47/47 before helper extraction. Hub and Reports typecheck clean with existing warnings, scoped ESLint and Prettier clean."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
