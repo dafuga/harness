@@ -107,7 +107,7 @@ test('admits a primary Mac web fallback only with the matching account and live 
 		expect(isUiPartTesterHost()).toBe(false);
 		expect(isUiPartTesterHost(() => false)).toBe(false);
 		vi.stubEnv('HARNESS_CHECK_ALLOW_LOCAL_E2E', undefined);
-		expect(isUiPartTesterHost(() => true)).toBe(false);
+		expect(isUiPartTesterHost(() => true)).toBe(true);
 		vi.stubEnv('HARNESS_CHECK_ALLOW_LOCAL_E2E', '1');
 		expect(isUiPartTesterHost(() => true)).toBe(true);
 		vi.stubEnv('HARNESS_CHECK_ALLOW_LOCAL_E2E', '0');

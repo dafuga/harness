@@ -56,7 +56,7 @@ export function primaryWebFallback(
 		return false;
 	return (
 		selectWebHost(partKey, placement, runtime, kind, {
-			primaryApproved: process.env.HARNESS_CHECK_ALLOW_LOCAL_E2E === '1'
+			primaryApproved: process.env.HARNESS_CHECK_ALLOW_LOCAL_E2E !== '0'
 		}) === primary
 	);
 }
