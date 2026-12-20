@@ -6,7 +6,7 @@ import type {
 	TrackerReplayOperation,
 	TrackerSchemaAdapterConfig
 } from './TrackerSchemaAdapter.types';
-import { trackerAreaProjection } from './tracker-schema-adapter/trackerAreaProjection';
+import { initTrackerAreaProjection } from './tracker-schema-adapter/trackerAreaProjection';
 import {
 	trackerPlanningArtifactFields,
 	trackerPlanningPromotionFields
@@ -104,6 +104,8 @@ CREATE TABLE IF NOT EXISTS item_notes(
 	PRIMARY KEY(item_id, hlc)
 );
 CREATE INDEX IF NOT EXISTS item_notes_hlc ON item_notes(hlc);
+CREATE INDEX IF NOT EXISTS item_notes_answer_receipt ON item_notes(item_id, text)
+	WHERE instr(text, 'Tracker answer ') = 1;
 CREATE TABLE IF NOT EXISTS ops(
 	seq INTEGER PRIMARY KEY AUTOINCREMENT,
 	op_id TEXT NOT NULL UNIQUE, item_id TEXT NOT NULL, fields TEXT NOT NULL,
@@ -139,9 +141,8 @@ export class TrackerSchemaAdapter {
 		try {
 			this.database.exec(trackerSchema);
 			this.migrateColumns();
-			this.database.exec(
-				chaseProjection + trackerAreaProjection + trackerMapProgressTable + trackerChatSessionsTable
-			);
+			this.database.exec(chaseProjection + trackerMapProgressTable + trackerChatSessionsTable);
+			initTrackerAreaProjection(this.database);
 			const now = this.config.now ?? Date.now;
 			const createdAt = Number(this.metadata('created_at', () => String(now())));
 			const dbId = this.metadata('db_id', this.config.databaseId ?? randomUUID);

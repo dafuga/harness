@@ -86,7 +86,7 @@ function pendingAnswers(store: TrackerPersistenceService, itemId: string | null 
 				AND json_extract(i.clocks,'$.answer') = json_extract(i.clocks,'$.answered_at')
 				AND json_extract(i.clocks,'$.answer') > coalesce(json_extract(i.clocks,'$.question'),'')
 				AND NOT EXISTS (SELECT 1 FROM item_notes n WHERE n.item_id = i.id
-					AND instr(n.text, ?2 || json_extract(i.clocks,'$.answer') || ' delivered to ') = 1)`
+					AND instr(n.text, 'Tracker answer ') = 1 AND instr(n.text, ?2 || json_extract(i.clocks,'$.answer') || ' delivered to ') = 1)`
 		)
 		.all(itemId, receiptPrefix) as PendingTrackerAnswer[];
 }
