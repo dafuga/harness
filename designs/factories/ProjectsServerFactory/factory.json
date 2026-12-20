@@ -1,0 +1,481 @@
+{
+	"schemaVersion": 1,
+	"name": "ProjectsServerFactory",
+	"summary": "Server-side Projects factory for Harness Hub: returns the projects the requesting actor may open, their members, and each project's GitHub repository, hiding non-member projects as if they do not exist.",
+	"context": {
+		"app": "harness-hub",
+		"environment": "live",
+		"actsFor": "actor",
+		"readableData": [
+			"projects",
+			"members",
+			"github-repositories"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0.1
+	},
+	"permissions": [],
+	"steps": [
+		{
+			"id": "check-actor-and-scope",
+			"summary": "Check the requesting actor account, authorized scope, and correlation id before any read or write.",
+			"kind": "code",
+			"inputs": [
+				"actor",
+				"authorizedScope",
+				"correlationId",
+				"request"
+			],
+			"outputs": [
+				"authorized-request"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"outsideActions": []
+		},
+		{
+			"id": "emit-read-intents",
+			"summary": "Emit scoped typed read intents for GET /api/projects, GET /api/github/repositories, and GET /api/github/status; the calling handler owns all real IO.",
+			"kind": "code",
+			"inputs": [
+				"authorized-request"
+			],
+			"outputs": [
+				"read-intents"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"check-actor-and-scope"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "verify-read-receipts",
+			"summary": "Require matching trusted host receipts for the correlation id, re-check scope and membership, and treat non-members as if the project does not exist. Bind every receipt to this operation, actor, project and correlation id before returning data.",
+			"kind": "code",
+			"inputs": [
+				"read-intents",
+				"projectsReceipt",
+				"membersReceipt",
+				"githubRepositoriesReceipt",
+				"githubStatusReceipt"
+			],
+			"outputs": [
+				"scoped-read-data"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"emit-read-intents"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "build-projects-response",
+			"summary": "Build the scoped projects, members, and repository response from verified read data, with no sample-data fallback.",
+			"kind": "code",
+			"inputs": [
+				"scoped-read-data"
+			],
+			"outputs": [
+				"projects",
+				"members",
+				"repository"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"verify-read-receipts"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "emit-scoped-write-intents",
+			"summary": "Emit scoped typed write intents for POST /api/projects and project invitations, with no arbitrary paths or command execution and no secrets.",
+			"kind": "code",
+			"inputs": [
+				"authorized-request"
+			],
+			"outputs": [
+				"write-intents"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"check-actor-and-scope"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "verify-write-receipts",
+			"summary": "Require matching trusted host receipts for the correlation id and authorized scope before reporting any project or invitation write as successful. Bind every receipt to this operation, actor, project and correlation id before returning data.",
+			"kind": "code",
+			"inputs": [
+				"write-intents",
+				"projectWriteReceipt",
+				"invitationWriteReceipt"
+			],
+			"outputs": [
+				"verified-write-data"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"emit-scoped-write-intents"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "build-write-response",
+			"summary": "Report the written project, members, and repository only after verified write receipts match the emitted intents.",
+			"kind": "code",
+			"inputs": [
+				"verified-write-data"
+			],
+			"outputs": [
+				"projects",
+				"members",
+				"repository"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"verify-write-receipts"
+			],
+			"outsideActions": []
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "actor",
+				"type": "string",
+				"description": "The authenticated requesting user account (who is asking)."
+			},
+			{
+				"name": "authorizedScope",
+				"type": "string",
+				"description": "The authorized scope for this actor, checked before every read and write."
+			},
+			{
+				"name": "correlationId",
+				"type": "string",
+				"description": "Correlation id that matches emitted typed intents to trusted host receipts."
+			},
+			{
+				"name": "request",
+				"type": "object",
+				"description": "Discriminated operation with one read or mutation, project id, optional member, repository or invitation id and expected version."
+			},
+			{
+				"name": "projectsReceipt",
+				"type": "object",
+				"description": "Required trusted host receipt for the scoped projects read intent, matching the correlation id."
+			},
+			{
+				"name": "membersReceipt",
+				"type": "object",
+				"description": "Required trusted host receipt for the scoped members read intent, matching the correlation id."
+			},
+			{
+				"name": "githubRepositoriesReceipt",
+				"type": "object",
+				"description": "Required trusted host receipt for the GET /api/github/repositories read intent, matching the correlation id."
+			},
+			{
+				"name": "githubStatusReceipt",
+				"type": "object",
+				"description": "Required trusted host receipt for the GET /api/github/status read intent, matching the correlation id."
+			},
+			{
+				"name": "projectWriteReceipt",
+				"type": "object",
+				"description": "Required trusted host receipt for the POST /api/projects write intent, matching the correlation id and authorized scope."
+			},
+			{
+				"name": "invitationWriteReceipt",
+				"type": "object",
+				"description": "Required trusted host receipt for the scoped invitation write intent, matching the correlation id and authorized scope."
+			}
+		],
+		"outputs": [
+			{
+				"name": "projects",
+				"type": "array",
+				"description": "Projects in the authorized scope that the actor may open; a project the actor is not a member of is omitted as if it does not exist."
+			},
+			{
+				"name": "members",
+				"type": "array",
+				"description": "Members who may open the returned projects."
+			},
+			{
+				"name": "repository",
+				"type": "object",
+				"description": "The GitHub repository used by each returned project."
+			}
+		],
+		"errors": [
+			{
+				"code": "NOT_MEMBER",
+				"when": "The actor is not a member of the project; answer as if the project does not exist."
+			},
+			{
+				"code": "FORBIDDEN_SCOPE",
+				"when": "The actor account or authorized scope does not permit the requested read or write."
+			},
+			{
+				"code": "MISSING_RECEIPT",
+				"when": "A required trusted host receipt for an emitted intent is absent."
+			},
+			{
+				"code": "RECEIPT_MISMATCH",
+				"when": "A host receipt correlation id or scope does not match the emitted intent."
+			},
+			{
+				"code": "HOST_READ_FAILED",
+				"when": "The calling handler's projects, members, GitHub repositories, or GitHub status read fails; no sample-data fallback is used."
+			}
+		]
+	},
+	"states": {
+		"initial": "waiting",
+		"terminal": [
+			"answered",
+			"not-found",
+			"failed"
+		],
+		"nodes": [
+			{
+				"id": "waiting",
+				"description": "Waiting for a typed request with actor, authorized scope, and correlation id."
+			},
+			{
+				"id": "checking-access",
+				"description": "Checking the actor account, authorized scope, and project membership before any read or write."
+			},
+			{
+				"id": "reading",
+				"description": "Emitting scoped typed read intents and awaiting matching trusted host receipts."
+			},
+			{
+				"id": "writing",
+				"description": "Emitting scoped typed write intents for project creation or invitations and awaiting matching trusted host receipts."
+			},
+			{
+				"id": "answered",
+				"description": "Returning projects, members, and repository only after scope checks and matching host receipts."
+			},
+			{
+				"id": "not-found",
+				"description": "The actor is not a member, so the project is answered as if it does not exist."
+			},
+			{
+				"id": "failed",
+				"description": "Scope check, receipt matching, or handler IO failed; no success is reported and no sample data is substituted."
+			}
+		],
+		"transitions": [
+			{
+				"from": "waiting",
+				"to": "checking-access",
+				"on": "request-received"
+			},
+			{
+				"from": "checking-access",
+				"to": "not-found",
+				"on": "actor-not-a-member"
+			},
+			{
+				"from": "checking-access",
+				"to": "reading",
+				"on": "scope-authorized-for-read"
+			},
+			{
+				"from": "checking-access",
+				"to": "writing",
+				"on": "scope-authorized-for-write"
+			},
+			{
+				"from": "checking-access",
+				"to": "failed",
+				"on": "account-or-scope-check-failed"
+			},
+			{
+				"from": "reading",
+				"to": "answered",
+				"on": "matching-trusted-read-receipts"
+			},
+			{
+				"from": "writing",
+				"to": "answered",
+				"on": "matching-trusted-write-receipts"
+			},
+			{
+				"from": "reading",
+				"to": "failed",
+				"on": "missing-or-mismatched-receipt-or-read-failure"
+			},
+			{
+				"from": "writing",
+				"to": "failed",
+				"on": "missing-or-mismatched-receipt-or-write-failure"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "list-projects",
+			"steps": [
+				"check-actor-and-scope",
+				"emit-read-intents",
+				"verify-read-receipts",
+				"build-projects-response"
+			],
+			"description": "GET /api/projects: check actor and scope, consume matching handler receipts, and return only projects the actor may open with their members and repository."
+		},
+		{
+			"name": "list-github-repositories",
+			"steps": [
+				"check-actor-and-scope",
+				"emit-read-intents",
+				"verify-read-receipts",
+				"build-projects-response"
+			],
+			"description": "GET /api/github/repositories and GET /api/github/status: return the repository for each returned project after matching trusted receipts."
+		},
+		{
+			"name": "create-project",
+			"steps": [
+				"check-actor-and-scope",
+				"emit-scoped-write-intents",
+				"verify-write-receipts",
+				"build-write-response"
+			],
+			"description": "POST /api/projects: emit a scoped typed write intent and report success only after a matching trusted host receipt."
+		},
+		{
+			"name": "invite-member",
+			"steps": [
+				"check-actor-and-scope",
+				"emit-scoped-write-intents",
+				"verify-write-receipts",
+				"build-write-response"
+			],
+			"description": "Emit a scoped typed invitation write intent and report success only after a matching trusted host receipt."
+		},
+		{
+			"name": "hide-from-non-member",
+			"steps": [
+				"check-actor-and-scope",
+				"emit-read-intents",
+				"verify-read-receipts",
+				"build-projects-response"
+			],
+			"description": "When the actor is not a member, omit the project entirely so it is answered as if it does not exist."
+		}
+	],
+	"failures": [
+		{
+			"action": "check-actor-and-scope",
+			"failure": "Actor is not a member of the project.",
+			"handling": "Answer as if the project does not exist and return no projects, members, or repository data for it."
+		},
+		{
+			"action": "check-actor-and-scope",
+			"failure": "Actor account cannot be checked or actor lacks the authorized scope.",
+			"handling": "Stop before any read or write and return FORBIDDEN_SCOPE."
+		},
+		{
+			"action": "verify-read-receipts",
+			"failure": "A required host receipt is missing or its correlation id or scope does not match the read intent.",
+			"handling": "Stop, do not report success, and surface MISSING_RECEIPT or RECEIPT_MISMATCH."
+		},
+		{
+			"action": "verify-read-receipts",
+			"failure": "The calling handler's projects, members, GitHub repositories, or GitHub status read fails.",
+			"handling": "Stop with HOST_READ_FAILED and never fall back to sample data."
+		},
+		{
+			"action": "verify-write-receipts",
+			"failure": "A project or invitation write receipt is missing or does not match the write intent.",
+			"handling": "Stop and do not report the creation or invitation as successful."
+		},
+		{
+			"action": "emit-scoped-write-intents",
+			"failure": "An intent would require an arbitrary path, command execution, or disclosure of a secret.",
+			"handling": "Reject the intent; the factory emits only scoped typed intents and never outputs secrets."
+		}
+	],
+	"data": [
+		{
+			"name": "projects",
+			"owner": "harness-hub",
+			"fields": [
+				"id",
+				"name",
+				"memberIds",
+				"repositoryId"
+			],
+			"persistence": "database"
+		},
+		{
+			"name": "members",
+			"owner": "harness-hub",
+			"fields": [
+				"projectId",
+				"userId",
+				"role"
+			],
+			"persistence": "database"
+		},
+		{
+			"name": "invitations",
+			"owner": "harness-hub",
+			"fields": [
+				"projectId",
+				"inviteeUserId",
+				"status"
+			],
+			"persistence": "database"
+		},
+		{
+			"name": "github-repositories",
+			"owner": "GitHub",
+			"fields": [
+				"id",
+				"fullName",
+				"url"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "host-receipts",
+			"owner": "calling-handler",
+			"fields": [
+				"correlationId",
+				"authorizedScope",
+				"intent",
+				"status"
+			],
+			"persistence": "memory"
+		}
+	]
+}

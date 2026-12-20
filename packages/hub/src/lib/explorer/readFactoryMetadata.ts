@@ -47,7 +47,24 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	VaultServerFactory: ['/api/cloud-grants/[action]'],
 	DownloadsServerFactory: ['/downloads/[asset]'],
 	SyncServerFactory: ['/api/sync/v1/[...path]'],
-	SecureBrowserServerFactory: ['/api/protected-browser']
+	SecureBrowserServerFactory: ['/api/protected-browser'],
+	ProjectsServerFactory: [
+		'/api/projects',
+		'/api/projects/[projectId]',
+		'/api/projects/[projectId]/members',
+		'/api/projects/[projectId]/invitations'
+	],
+	PlansServerFactory: ['/api/hub-home/doc', '/api/hub-home/design'],
+	PartsServerFactory: [
+		'/api/projects/[projectId]/snapshot',
+		'/api/projects/[projectId]/registry',
+		'/api/projects/[projectId]/entity',
+		'/api/projects/[projectId]/history',
+		'/api/projects/[projectId]/source',
+		'/api/projects/[projectId]/messages',
+		'/api/projects/[projectId]/threads',
+		'/api/projects/[projectId]/image'
+	]
 };
 
 const WIRED_API_FACTORY_NAMES = new Set([
@@ -68,7 +85,10 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'SyncServerFactory',
 	'SecureBrowserServerFactory',
 	'FeedbackServerFactory',
-	'ExplorerFactory'
+	'ExplorerFactory',
+	'ProjectsServerFactory',
+	'PlansServerFactory',
+	'PartsServerFactory'
 ]);
 
 const WIRED_CLI_FACTORY_NAMES = new Set(['FactoryBuildFactory', 'FactoryPlanFactory']);

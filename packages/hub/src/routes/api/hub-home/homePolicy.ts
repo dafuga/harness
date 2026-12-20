@@ -9,8 +9,11 @@ import type { Actor } from 'collaboration';
 import { ZodError } from 'zod';
 import { reviewScreenshotMax } from '../../../../../../src/utils/projects-sessions/trackerDeliveryReview';
 import { hubHttpFailure } from '../[...path]/hub-api-controller/hubHttp';
-import { browseHomeDocument, uploadHomeDocument } from './homeDocumentPolicy';
-import { browseHomeDesign } from './homeDesignPolicy';
+import {
+	readPlanDesign,
+	readPlanDocument,
+	uploadPlanDocument
+} from '../../../lib/factories/PlansServerFactory';
 import { reconcileHomeDocuments } from './homeDocumentStore';
 import { readOverviewText } from '../tracker-overview/trackerOverviewInput';
 import { chatId, chatInput, chatOutcome, controlledChange, parseHomePayload } from './homePayload';
@@ -68,7 +71,7 @@ async function dispatchHome(
 		request.method === 'GET' &&
 		(native || owner.kind === 'browser')
 	) {
-		const found = await browseHomeDesign(url, deps, owner.actor);
+		const found = await readPlanDesign(url, deps, owner.actor);
 		return json(found.body, found.status);
 	}
 	if (native) return await nativeHome(request, url, deps, actor);
@@ -81,7 +84,7 @@ async function browserHome(request: Request, url: URL, deps: HomeDeps, actor: Ac
 		return await browserSnapshot(url, deps, actor.id);
 	if (url.pathname === chat) return await browserChat(request, url, deps, actor.id);
 	if (url.pathname === documentPath && request.method === 'GET') {
-		const found = await browseHomeDocument(url, deps, actor);
+		const found = await readPlanDocument(url, deps, actor);
 		return json(found.body, found.status);
 	}
 	if (url.pathname === agentsPath) return await browserAgents(request, url, deps, actor.id);
@@ -109,7 +112,7 @@ async function nativeHome(
 	if (url.search || request.method !== 'PUT') return json({ error: 'not-found' }, 404);
 	if (!deps.db || !deps.bucket) return json({ error: 'unavailable' }, 503);
 	if (url.pathname === documentPath) {
-		const stored = await uploadHomeDocument(request, deps, actor);
+		const stored = await uploadPlanDocument(request, url, deps, actor);
 		return json(stored.body, stored.status);
 	}
 	const body: unknown = JSON.parse(
