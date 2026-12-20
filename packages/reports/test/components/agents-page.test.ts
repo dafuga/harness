@@ -40,7 +40,11 @@ test('unavailable agent data differs from an empty list', () => {
 	);
 });
 
-function directory(owner: boolean, scope: 'work' | 'personal' | 'both') {
+function directory(
+	owner: boolean,
+	scope: 'work' | 'personal' | 'both',
+	initialPage: 'agents' | 'home' = 'agents'
+) {
 	const direct = { ...view.agents![0], id: 'cos', name: 'Chief of Staff' };
 	const others = Array.from({ length: 25 }, (_, i) => ({
 		...direct,
@@ -68,7 +72,7 @@ function directory(owner: boolean, scope: 'work' | 'personal' | 'both') {
 		computers: { linked: 1, answered: 1, snapshot }
 	};
 	return render(HubPersonalWorkspace, {
-		props: { ...sharedProps, initialPage: 'agents', personal: { ...personal, scope }, view: home }
+		props: { ...sharedProps, initialPage, personal: { ...personal, scope }, view: home }
 	}).body;
 }
 
@@ -124,4 +128,14 @@ test('chat uses an accessible icon and progress belongs to the matching item', (
 	expect(body.replace(/<!--.*?-->/g, '')).toMatch(
 		/aria-label="Open chat with Reviewer"[^>]*> *<svg/
 	);
+});
+
+test('Home counts the same agents as the scoped directory', () => {
+	for (const scope of ['work', 'personal', 'both'] as const) {
+		const cards = directory(true, scope).match(/data-harness-component="agent-card"/g) ?? [];
+		const tile = directory(true, scope, 'home')
+			.split('data-home-tile="agents"')[1]
+			?.split('</button>')[0];
+		expect(tile?.includes('>' + cards.length + '<')).toBe(true);
+	}
 });
