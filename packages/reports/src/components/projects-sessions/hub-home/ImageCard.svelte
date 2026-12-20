@@ -19,7 +19,9 @@
 		maxWidth,
 		open,
 		next,
-		previous
+		previous,
+		showLabels = true,
+		onInspect
 	}: ImageCardProps = $props();
 
 	let selected = $state<string>();
@@ -49,6 +51,11 @@
 		if (!image) return;
 		selected = image.src;
 		notify?.(image);
+	}
+
+	function tap(image: ImageCardItem, index: number, event: MouseEvent): void {
+		if (onInspect?.(image, event.currentTarget as HTMLElement)) return;
+		choose(index, open);
 	}
 
 	function handleError(badSrc: string): void {
@@ -101,7 +108,7 @@
 						class="ic-trigger"
 						data-action="open"
 						aria-label={`Open image: ${image.label ?? image.alt}`}
-						onclick={() => choose(itemIndex, open)}
+						onclick={(event: MouseEvent) => tap(image, itemIndex, event)}
 					>
 						<hx-img
 							class="ic-img"
@@ -111,7 +118,7 @@
 							referrerpolicy="no-referrer"
 							onerror={() => handleError(image.src)}
 						/>
-						{#if image.label}
+						{#if image.label && showLabels}
 							<hx-span class="ic-label">{image.label}</hx-span>
 						{/if}
 					</hx-button>
