@@ -8,7 +8,7 @@ import { runCommand } from './support/cli';
 import { harnessJson } from './support/historyRepo';
 import { baselineRepo, cloneRepo, repoAt, type VerifyRepo } from './support/verifyRepo';
 
-const cli = resolve(dirname(fileURLToPath(import.meta.url)), '../src/index.ts');
+const cli = resolve(dirname(fileURLToPath(import.meta.url)), '../src/cli/index.ts');
 const command = ['--command', `bun ${cli}`];
 const identity = ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@harness.invalid'];
 const words = (count: number) => Array.from({ length: count }, () => 'word').join(' ');

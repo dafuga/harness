@@ -144,7 +144,7 @@ test('existing command-based loops reject uncertain response checks', async () =
 	expect(created.exitCode, created.stderr).toBe(0);
 	const command = [
 		'TEST_JEV_SCENARIO=uncertain HARNESS_JEV_API_KEY=synthetic-test-key',
-		`bun --preload "${join(process.cwd(), 'test/support/jevPreload.ts')}" "${join(process.cwd(), 'src/index.ts')}"`,
+		`bun --preload "${join(process.cwd(), 'test/support/jevPreload.ts')}" "${join(process.cwd(), 'src/cli/index.ts')}"`,
 		'response-check --request request.txt --response answer.txt --gate --json'
 	].join(' ');
 	const loop = join(root, 'specification/loops/answer/loop.json');

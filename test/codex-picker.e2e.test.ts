@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 
 test('MCP CLI persists session queues across processes without changing native config', async () => {
 	const { root, config, panel, model } = await createFixture();
-	const entry = process.env.HARNESS_PICKER_CLI_ENTRY ?? resolve('src/index.ts');
+	const entry = process.env.HARNESS_PICKER_CLI_ENTRY ?? resolve('src/cli/index.ts');
 	const connect = async () => {
 		const client = new Client({ name: 'fixture', version: '1' });
 		await client.connect(

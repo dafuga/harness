@@ -23,7 +23,7 @@ export function gameCommand(command: string[], cwd: string, scope: Scope): Obser
 	const reported: Reported = JSON.parse(
 		execFileSync('bun', ['-e', driver, JSON.stringify({ command, cwd })], {
 			encoding: 'utf8',
-			env: { ...process.env, HARNESS_CLI_PATH: scope.cli ?? resolve('src/index.ts') }
+			env: { ...process.env, HARNESS_CLI_PATH: scope.cli ?? resolve('src/cli/index.ts') }
 		})
 	);
 	const output: Observed = {
