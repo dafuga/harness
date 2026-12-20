@@ -46,7 +46,7 @@ export async function preferredUnitWorkers(
 		cap,
 		env.HARNESS_RESOURCE_LEASE ? Number(env.HARNESS_RESOURCE_CPUS) || 1 : undefined,
 		Number(env.HARNESS_SHARED_CHECK_MAX_WORKERS)
-	].filter((value): value is number => Number.isInteger(value) && value > 0);
+	].filter((value): value is number => value !== undefined && Number.isInteger(value) && value > 0);
 	const ceiling = bounds.length ? Math.min(...bounds) : undefined;
 	return unitWorkerBudget(await resources.snapshot(), resourceConfig(resources.home), ceiling);
 }
