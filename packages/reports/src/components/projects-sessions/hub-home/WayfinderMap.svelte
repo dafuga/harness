@@ -44,6 +44,7 @@
 	target="_blank"
 	rel="noopener noreferrer"
 	data-harness-component="wayfinder-map"
+	data-part="WayfinderMap"
 >
 	<hx-span>Wayfinder map</hx-span>
 	<hx-strong>{map.title}</hx-strong>

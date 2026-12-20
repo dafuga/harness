@@ -24,6 +24,7 @@
 	type="button"
 	class="oh-group"
 	data-harness-component="plan-card"
+	data-part="PlanCard"
 	onclick={() => open(plan.id)}
 >
 	<hx-span class="heading">
