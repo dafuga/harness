@@ -122,8 +122,10 @@ async function checkTaskActions(page: Page, width: number, height: number) {
 		await Promise.all(Array.from(document.images, (image) => image.decode()));
 	});
 	await composer.evaluate((element) => element.scrollIntoView({ block: 'nearest' }));
-	const actions = page.locator('.oh-actions button, .hd-launch, .hx-feedback-trigger');
-	await expect(actions).toHaveCount(4);
+	const actions = page.locator(
+		'.oh-actions button:visible, .hd-launch:visible, .hx-feedback-trigger:visible'
+	);
+	await expect(actions).toHaveCount(2);
 	const tabs = page.locator('.hs-tabbar');
 	const bottom = (await tabs.boundingBox())?.y ?? height;
 	const field = (await composer.boundingBox())!;
@@ -137,8 +139,8 @@ async function checkTaskActions(page: Page, width: number, height: number) {
 		await expect(button).toBeInViewport({ ratio: 1 });
 		await button.click({ trial: true });
 	}
-	await expect(page.locator('.hd-bar')).toHaveCount(1);
-	expect((await page.locator('.hd-bar').boundingBox())!.width).toBeLessThan(width);
+	await expect(page.locator('.hd-bar')).toBeHidden();
+	await expect(page.locator('.hx-feedback-trigger')).toBeHidden();
 	if (process.env.TASKS_DONE_SHOT_DIR)
 		await page.screenshot({ path: `${process.env.TASKS_DONE_SHOT_DIR}/tasks-shell-${width}.png` });
 }
@@ -147,7 +149,7 @@ test('the main page buttons fit the phone tab bar', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await hubHomeFixture(page, 'default');
 	await page.goto('/tasks');
-	await expect(page.locator('.hd-launch')).toBeVisible({ timeout: 45000 });
+	await expect(page.locator('.oh-actions')).toBeVisible({ timeout: 45000 });
 	await checkTaskActions(page, 390, 844);
 	await checkTaskActions(page, 768, 1024);
 	await checkTaskActions(page, 1440, 900);

@@ -14,29 +14,37 @@ async function phoneHome(page: Page, scheme: 'light' | 'dark') {
 	await page.route('**/api/hub-personal', (route) => route.fulfill({ json: store.snapshot() }));
 	await page.goto('/');
 	await expect(page.locator('.hs-tabbar')).toBeVisible();
-	await expect(page.locator('.hd-launch')).toBeVisible();
+	await expect(page.locator('.oh-actions button')).toHaveCount(2);
+	await expect(
+		page.locator('.hd-launch, .hx-feedback-trigger').filter({ visible: true })
+	).toHaveCount(0);
 }
 
 const boxOf = async (page: Page, selector: string) => (await page.locator(selector).boundingBox())!;
 
 for (const scheme of ['light', 'dark'] as const) {
-	test(`phone Home keeps the agents dock above the tab bar (${scheme})`, async ({ page }) => {
+	test(`phone Home keeps notifications and chat above the tab bar (${scheme})`, async ({
+		page
+	}) => {
 		await phoneHome(page, scheme);
-		const bar = await boxOf(page, '.hd-bar');
+		const bar = await boxOf(page, '.oh-actions');
 		const tabs = await boxOf(page, '.hs-tabbar');
 		expect(bar.y + bar.height).toBeLessThanOrEqual(tabs.y + 0.5);
 
 		// Scrolled to the end, the last of the page stays clear of the dock.
 		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-		const content = await boxOf(page, '.hs-content');
-		expect(content.y + content.height).toBeLessThanOrEqual((await boxOf(page, '.hd-bar')).y + 0.5);
+		const content = await boxOf(page, '.hs-content > :last-child');
+		expect(content.y + content.height).toBeLessThanOrEqual(
+			(await boxOf(page, '.oh-actions')).y + 0.5
+		);
 
 		if (process.env.TAKE_SCREENSHOT === 'true') {
 			const dir = process.env.SCREENSHOT_DIR ?? 'test-results/dock-tabbar';
 			mkdirSync(dir, { recursive: true });
 			await page.screenshot({ path: `${dir}/phone-home-${scheme}.png` });
 		}
-		await page.locator('.hd-launch').click({ timeout: 5_000 });
+		await page.locator('[data-page="agents"]:visible').click();
+		await page.getByRole('button', { name: 'Agent conversations' }).click();
 		await expect(page.locator('dialog.hd-panel')).toBeVisible();
 	});
 }
