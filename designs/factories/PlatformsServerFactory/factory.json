@@ -1,0 +1,314 @@
+{
+  "schemaVersion": 1,
+  "name": "PlatformsServerFactory",
+  "summary": "Reads from the code which platforms a project has and which adapters belong to each one, and from releases which version each one has.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "platform settings in the code",
+      "releases",
+      "app store and deploy records"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "verify-project-and-commit",
+      "summary": "Verify project identity and commit match before showing any data, using authorized typed projections only.",
+      "kind": "code",
+      "inputs": [
+        "project",
+        "commit"
+      ],
+      "outputs": [
+        "verified-project-commit"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "read-platforms-and-adapters",
+      "summary": "Read supplied project code for which platforms a project has and which adapters belong to each platform, including counts by kind for pages, components, app factories, server factories and adapters, distinguishing shared, only here, unknown and not set up.",
+      "kind": "code",
+      "inputs": [
+        "verified-project-commit"
+      ],
+      "outputs": [
+        "platforms-with-status",
+        "adapters-per-platform",
+        "counts-by-kind"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "verify-project-and-commit"
+      ]
+    },
+    {
+      "id": "read-version-on-each-platform",
+      "summary": "Job: read the version and build on each platform from supplied release, app store and deploy records, retaining the date on stale data and never guessing a missing version.",
+      "kind": "code",
+      "inputs": [
+        "verified-project-commit",
+        "platforms-with-status"
+      ],
+      "outputs": [
+        "version-and-build-per-platform"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "read-platforms-and-adapters"
+      ]
+    },
+    {
+      "id": "assemble-platforms-response",
+      "summary": "Assemble platforms with status, adapters per platform, and version and build per platform for GET /api/projects/[project]/platforms and GET /api/projects/[project]/platforms/[platform], using Harness shared contracts for PartsServerFactory integration and reusing existing patterns.",
+      "kind": "code",
+      "inputs": [
+        "platforms-with-status",
+        "adapters-per-platform",
+        "counts-by-kind",
+        "version-and-build-per-platform"
+      ],
+      "outputs": [
+        "platforms",
+        "adapters-per-platform",
+        "version-and-build-per-platform"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "read-platforms-and-adapters",
+        "read-version-on-each-platform"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "project",
+        "type": "string",
+        "description": "Project identity; must match before showing any data."
+      },
+      {
+        "name": "commit",
+        "type": "string",
+        "description": "Commit; must match the project before showing any data."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "platforms",
+        "type": "object",
+        "description": "Platforms, with status, including counts by kind for pages, components, app factories, server factories and adapters, distinguishing shared, only here, unknown and not set up."
+      },
+      {
+        "name": "adapters-per-platform",
+        "type": "object",
+        "description": "Adapters per platform from the supplied project code and adapter records."
+      },
+      {
+        "name": "version-and-build-per-platform",
+        "type": "object",
+        "description": "Version and build per platform from supplied release, app store and deploy records; a missing version is not recorded and is never guessed, and stale data retains its date."
+      }
+    ],
+    "errors": [
+      {
+        "code": "PROJECT_COMMIT_MISMATCH",
+        "when": "Project identity or commit does not match; no data is shown."
+      },
+      {
+        "code": "PLATFORM_NEVER_RELEASED",
+        "when": "A platform has settings but no release; it is set up and never released."
+      },
+      {
+        "code": "VERSION_NOT_RECORDED",
+        "when": "A version is missing; it is not recorded and is never guessed."
+      },
+      {
+        "code": "APP_STORE_UNAVAILABLE",
+        "when": "The app store does not answer; the last version is kept and says when it was read."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a platforms request."
+      },
+      {
+        "id": "verifying",
+        "description": "Verifying that project identity and commit match."
+      },
+      {
+        "id": "reading",
+        "description": "Reading platform settings in the code, adapter records and release records."
+      },
+      {
+        "id": "ready",
+        "description": "Platforms with status, adapters per platform, and version and build per platform are ready."
+      },
+      {
+        "id": "failed",
+        "description": "Project identity or commit did not match, so no data is shown."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "verifying",
+        "on": "request received"
+      },
+      {
+        "from": "verifying",
+        "to": "reading",
+        "on": "project and commit match"
+      },
+      {
+        "from": "verifying",
+        "to": "failed",
+        "on": "project or commit mismatch"
+      },
+      {
+        "from": "reading",
+        "to": "ready",
+        "on": "platforms assembled"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "list-platforms",
+      "steps": [
+        "verify-project-and-commit",
+        "read-platforms-and-adapters",
+        "read-version-on-each-platform",
+        "assemble-platforms-response"
+      ],
+      "description": "GET /api/projects/[project]/platforms returns platforms with status, adapters per platform, and version and build per platform."
+    },
+    {
+      "name": "get-platform",
+      "steps": [
+        "verify-project-and-commit",
+        "read-platforms-and-adapters",
+        "read-version-on-each-platform",
+        "assemble-platforms-response"
+      ],
+      "description": "GET /api/projects/[project]/platforms/[platform] returns one platform with its adapters, version and build."
+    },
+    {
+      "name": "read-versions-job",
+      "steps": [
+        "verify-project-and-commit",
+        "read-platforms-and-adapters",
+        "read-version-on-each-platform"
+      ],
+      "description": "Job: read the version on each platform from supplied release, app store and deploy records."
+    }
+  ],
+  "failures": [
+    {
+      "action": "read-version-on-each-platform",
+      "failure": "The app store does not answer",
+      "handling": "Keeps the last version and says when it was read."
+    },
+    {
+      "action": "show-platform-status",
+      "failure": "A platform has settings but no release",
+      "handling": "Says it is set up and never released."
+    },
+    {
+      "action": "verify-project-and-commit",
+      "failure": "Project identity or commit does not match",
+      "handling": "Show no data."
+    },
+    {
+      "action": "read-version-on-each-platform",
+      "failure": "Version is missing or stale",
+      "handling": "Missing version is not recorded and is never guessed; retain the date on stale data."
+    }
+  ],
+  "data": [
+    {
+      "name": "platform-settings",
+      "owner": "project code",
+      "fields": [
+        "platform",
+        "status",
+        "shared-or-only-here-or-unknown-or-not-set-up",
+        "page-count",
+        "component-count",
+        "app-factory-count",
+        "server-factory-count",
+        "adapter-count"
+      ],
+      "persistence": "git"
+    },
+    {
+      "name": "adapters-per-platform",
+      "owner": "project code",
+      "fields": [
+        "platform",
+        "adapter",
+        "kind",
+        "shared-or-only-here-or-unknown"
+      ],
+      "persistence": "git"
+    },
+    {
+      "name": "releases",
+      "owner": "releases",
+      "fields": [
+        "platform",
+        "version",
+        "build",
+        "read-at"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "app-store-and-deploy-records",
+      "owner": "app store and deploy records",
+      "fields": [
+        "platform",
+        "version",
+        "build",
+        "read-at"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "platforms-response",
+      "owner": "PlatformsServerFactory",
+      "fields": [
+        "platforms-with-status",
+        "adapters-per-platform",
+        "version-and-build-per-platform"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
