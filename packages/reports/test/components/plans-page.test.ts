@@ -1,7 +1,7 @@
 import { render } from 'svelte/server';
 import { test, expect, vi } from 'vitest';
 import PlansPage from '../../src/components/projects-sessions/hub-home/PlansPage.svelte';
-import type { HomePlan } from '../../src/lib/projects-sessions/hub-home/hubHome.types';
+import type { HomeAgent, HomePlan } from '../../src/lib/projects-sessions/hub-home/hubHome.types';
 const link = { kind: 'image' as const, label: 'Page', url: 'https://example.org/view.png' };
 const plan: HomePlan = {
 	id: 'p',
@@ -17,13 +17,40 @@ const plan: HomePlan = {
 		artifacts: { design: { links: [link], pages: [{ name: 'Home', links: [link] }] } }
 	}
 };
-function page(plans: HomePlan[] | null) {
-	return render(PlansPage, { props: { plans, agents: null, open: vi.fn() } }).body;
+function page(plans: HomePlan[] | null, agents: HomeAgent[] | null = null) {
+	return render(PlansPage, { props: { plans, agents, open: vi.fn() } }).body;
 }
 test('review count, progress and unique screenshots come from published plans', () => {
-	const html = page([plan]);
+	const running: HomePlan = {
+		...plan,
+		id: 'running',
+		title: 'Publish updates',
+		state: 'in-progress',
+		project: null,
+		planning: undefined,
+		total: 0,
+		done: 0
+	};
+	const owner: HomeAgent = {
+		id: 'hub',
+		name: 'Hub',
+		state: 'working',
+		sessions: 1,
+		tasks: [],
+		subAgents: { sessions: 0, tasks: [] },
+		itemId: plan.id,
+		task: plan.title,
+		machine: null,
+		model: 'Opus',
+		since: plan.updatedAt,
+		question: null,
+		messages: []
+	};
+	const html = page([running, plan], [owner]);
 	for (const value of [
 		'1 waiting for you',
+		'Opus',
+		'Publish updates',
 		'Harness',
 		'Build the Hub',
 		'needs you',
@@ -32,6 +59,10 @@ test('review count, progress and unique screenshots come from published plans', 
 	])
 		expect(html).toContain(value);
 	expect(html).not.toContain('example.org');
+	expect(html.indexOf('Build the Hub')).toBeLessThan(html.indexOf('Publish updates'));
+	expect(html.indexOf('Build the Hub')).toBeLessThan(html.indexOf('Harness'));
+	expect(html.match(/data-complete="true"/g)).toHaveLength(1);
+	expect(html.match(/data-complete="false"/g)).toHaveLength(2);
 });
 test('zero-step plans omit the meter and empty data differs from unavailable', () => {
 	expect(page([{ ...plan, total: 0, done: 0, state: 'done' }])).not.toContain('0 of 0');
