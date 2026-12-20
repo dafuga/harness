@@ -1,3 +1,8 @@
+import { DatabaseSync } from 'node:sqlite';
+import { TrackerPersistenceService } from '../../../../src/services/projects-sessions/TrackerPersistenceService';
+import { TrackerLocalApiService } from '../../../../src/services/projects-sessions/TrackerLocalApiService';
+import { TrackerItemReadRepository } from '../../../../src/repositories/projects-sessions/TrackerItemReadRepository';
+import { createHomeChatWriter } from '../../src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter';
 import { expect, test, vi } from 'vitest';
 import { remoteIdentity, remoteKeys } from '../../../remote/src/index';
 import { homeReadMethods } from '../../../remote/src/models/networking-security/RemoteValues';
@@ -116,4 +121,48 @@ test('a browser this Mac never approved, as of another account, reads nothing', 
 	expect(s.sent.map(({ packet }) => packet.type)).toEqual(['reject', 'accept']);
 	expect(read).not.toHaveBeenCalled();
 	expect(homeChat).not.toHaveBeenCalled();
+}, 30000);
+
+test('an approved encrypted session creates one work task and rejects a conflicting replay', async () => {
+	const db = new DatabaseSync(':memory:');
+	try {
+		const now = () => Date.UTC(2026, 10, 25, 12);
+		const store = new TrackerPersistenceService(db, 'fixture-mac', { now });
+		const items = new TrackerItemReadRepository(db, now);
+		const api = new TrackerLocalApiService(store, items, { now });
+		store.appendLocal({
+			itemId: 'owned1',
+			fields: { title: 'Review artwork', agent: 'harness', status: 'open', kind: 'task' }
+		});
+		const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) =>
+			api.handle(new Request(input, init))
+		);
+		const write = createHomeChatWriter(fetcher as unknown as typeof fetch);
+		const device = await setup(false, false, async () => snapshot, {
+			homeChat: (input) => write(input, 'web')
+		});
+		const phone = device.phone();
+		await phone.attach();
+		const request = {
+			id: crypto.randomUUID(),
+			kind: 'task-create',
+			agentId: 'cos',
+			itemId: 'new:work',
+			project: 'harness',
+			question: null,
+			text: 'Audit package dependencies'
+		};
+		const send = (fields: object) => phone.client.request('homeChat', { ...request, ...fields });
+		const sent = { id: request.id, status: 'sent' };
+		expect(await send({})).toEqual(sent);
+		expect(await send({})).toEqual(sent);
+		expect(await send({ text: 'Other title' })).toEqual({ id: request.id, status: 'refused' });
+		expect(await send({ id: crypto.randomUUID(), project: 'unknown-project' })).toMatchObject({
+			status: 'refused'
+		});
+		expect(fetcher.mock.calls.filter(([, init]) => init?.method === 'POST')).toHaveLength(1);
+		expect(items.list({ agent: 'harness' }, now())).toHaveLength(2);
+	} finally {
+		db.close();
+	}
 }, 30000);
