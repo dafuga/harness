@@ -1,7 +1,9 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
-	import Modal from '$reports/components/Modal.svelte';
+	import { untrack } from 'svelte';
+	import { workspaceHost } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspaceNavigation.svelte';
+	const host = workspaceHost();
 	import SettingsPage from '$reports/components/projects-sessions/hub-home/SettingsPage.svelte';
 	import {
 		readAgentPreferences,
@@ -24,7 +26,7 @@
 	} from '../../lib/networking-security/hubPush';
 	import type { HubPushReading } from '../../lib/networking-security/hubPush.types';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
-	import LinkedComputers from '../accounts-access/LinkedComputers.svelte';
+
 	import {
 		loadSettingsComputers,
 		loadSettingsDevices,
@@ -36,7 +38,9 @@
 	const { api, session } = browserContext();
 	const accountId = $derived(session.actor?.id);
 
-	let taskPrefs = $state<TaskPreferences>({ split: true, layout: 'board' });
+	let taskPrefs = $state<TaskPreferences>(
+		untrack(() => preferences) ?? { split: true, layout: 'board' }
+	);
 	let taskSaved = $state(true);
 	let localDigest = $state(false);
 	let notificationSaved = $state(true);
@@ -49,11 +53,10 @@
 	let computers = $state<{ total: number; online: number } | null>(null);
 	let error = $state('');
 	let busy = $state(false);
-	let computersOpen = $state(false);
 
 	$effect(() => {
 		const actor = accountId;
-		taskPrefs = preferences ?? readTaskPreferences(actor);
+		taskPrefs = readTaskPreferences(actor);
 		localDigest = readNotificationPreferences(actor).digest;
 		agentPrefs = readAgentPreferences(actor);
 		taskSaved = notificationSaved = agentSaved = true;
@@ -77,7 +80,7 @@
 
 	function changeTasks(next: TaskPreferences) {
 		taskPrefs = next;
-		taskSaved = saveTaskPreferences(accountId, next);
+		taskSaved = host ? host.change(next) : saveTaskPreferences(accountId, next);
 		onPreferencesChange?.(next);
 	}
 
@@ -180,18 +183,9 @@
 	agentChange={changeAgents}
 	{devices}
 	onRemoveDevice={devices?.length ? (id) => void removeDevice(id) : undefined}
-	onOpenComputers={computers ? () => (computersOpen = true) : undefined}
+	onOpenComputers={computers && host ? () => host.navigate('computers') : undefined}
 	onLogout={session.actor ? logout : undefined}
 />
-
-<Modal
-	isOpen={computersOpen}
-	title="Your computers"
-	variant="section"
-	onClose={() => (computersOpen = false)}
->
-	{#if computersOpen}<LinkedComputers />{/if}
-</Modal>
 
 <style>
 	.settings-host-error {

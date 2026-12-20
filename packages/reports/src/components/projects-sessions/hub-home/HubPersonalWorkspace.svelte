@@ -24,7 +24,10 @@
 	import ChatWindow from './ChatWindow.svelte';
 	import HubReplyDetail from './HubReplyDetail.svelte';
 
-	import { hubPersonalWorkspaceNavigation } from './hubPersonalWorkspaceNavigation.svelte';
+	import {
+		hubPersonalWorkspaceNavigation,
+		provideWorkspace
+	} from './hubPersonalWorkspaceNavigation.svelte';
 	import {
 		buildAgentDetail,
 		buildDashboardTiles,
@@ -59,6 +62,7 @@
 		state: navigation,
 		changeScope,
 		navigate,
+		searchActions,
 		openAgentDetail
 	} = hubPersonalWorkspaceNavigation(
 		() => (personal?.mock ? personal.scope : undefined),
@@ -74,7 +78,9 @@
 	function change(next: TaskPreferences) {
 		preferences = next;
 		saved = saveTaskPreferences(accountId, next);
+		return saved;
 	}
+	provideWorkspace({ target: () => navigation.target, navigate, change });
 	let profileOpen = $state(false);
 	const names = $derived(accountName?.trim().split(/\s+/).filter(Boolean) ?? []);
 	const initials = $derived(
@@ -132,6 +138,13 @@
 	alerts={(vaultPending ?? 0) > 0 ? { ...alerts, vaultPending } : alerts}
 	mockMode={Boolean(personal?.mock)}
 	{tiles}
+	searchActions={{
+		...searchActions,
+		openPlan: (id) => {
+			navigate('plans');
+			open('plans', id);
+		}
+	}}
 	onNavigate={navigate}
 	onScopeChange={changeScope}
 	onOpenVault={openVault}
@@ -201,11 +214,7 @@
 			{actions}
 		/>
 	{:else if activePage === 'projects'}
-		{#key accountId}<ProjectsPage
-				{view}
-				{readProject}
-				{readExplorer}
-			/>{/key}
+		{#key accountId}<ProjectsPage {view} {readProject} {readExplorer} />{/key}
 	{:else if activePage === 'plans'}
 		<PlansPage {maps} plans={view.plans} agents={view.agents} open={(id) => open('plans', id)} />
 	{:else if activePage === 'settings'}
@@ -260,7 +269,7 @@
 {/if}
 
 <Modal isOpen={profileOpen} title="Profile" variant="text" onClose={() => (profileOpen = false)}>
- {#if profileOpen}{@render accountPanel?.()}{/if}
+	{#if profileOpen}{@render accountPanel?.()}{/if}
 </Modal>
 
 <Modal

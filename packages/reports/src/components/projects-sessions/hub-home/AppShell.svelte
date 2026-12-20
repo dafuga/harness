@@ -8,30 +8,74 @@
 	import '$reports/lib/styles/hub-home/personal-shell-responsive.css';
 	import '$reports/lib/styles/hub-home/opus-shell.css';
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
-	import type { SearchOpenedItem, SearchResultItem } from '$reports/lib/projects-sessions/hub-home/SearchFactory.types';
-	import DetailPanel from './DetailPanel.svelte';
+	import type {
+		SearchOpenedItem,
+		SearchResultItem
+	} from '$reports/lib/projects-sessions/hub-home/SearchFactory.types';
+
 	import HubHomeDashboard from './HubHomeDashboard.svelte';
 	import HubQuickActions from './HubQuickActions.svelte';
 	import PageHeader from './PageHeader.svelte';
-	import { formatSearchRowMeta } from './SearchWindow';
+
 	import SearchWindow from './SearchWindow.svelte';
 	import { SearchShellState } from './SearchWindow.state.svelte';
-	import type { SearchClient, SearchNavigationTarget } from './SearchWindow.types';
-	import type { HubDashboardTile, HubGlobalAlerts, HubPageId, HubPageLink } from './hubPagesShell.types';
+	import type {
+		SearchClient,
+		SearchOpenHandlers,
+		SearchNavigationTarget
+	} from './SearchWindow.types';
+	import type {
+		HubDashboardTile,
+		HubGlobalAlerts,
+		HubPageId,
+		HubPageLink
+	} from './hubPagesShell.types';
 
 	let {
-		activePage, scope, alerts, pageScope = false, mockMode = false, tiles = [],
-		onNavigate, onScopeChange, onOpenVault, vaultError = '',
-		accountId, searchFactory, searchOpen = false, onOpenSearchItem,
-		children, home, computers, meter, quota
+		activePage,
+		scope,
+		alerts,
+		pageScope = false,
+		mockMode = false,
+		tiles = [],
+		onNavigate,
+		onScopeChange,
+		onOpenVault,
+		vaultError = '',
+		accountId,
+		searchActions,
+		searchFactory,
+		searchOpen = false,
+		onOpenSearchItem,
+		children,
+		home,
+		computers,
+		meter,
+		quota
 	}: {
-		activePage: HubPageId; scope: HubScope; alerts: HubGlobalAlerts;
-		pageScope?: boolean; mockMode?: boolean; tiles?: HubDashboardTile[];
-		onNavigate: (page: HubPageId) => void; onScopeChange: (next: HubScope) => void;
-		onOpenVault?: () => void; vaultError?: string; accountId?: string;
-		searchFactory?: SearchClient; searchOpen?: boolean;
-		onOpenSearchItem?: (target: SearchNavigationTarget, item: SearchResultItem | SearchOpenedItem) => void;
-		children?: Snippet; home?: Snippet; computers?: Snippet; meter?: Snippet; quota?: Snippet;
+		activePage: HubPageId;
+		scope: HubScope;
+		alerts: HubGlobalAlerts;
+		pageScope?: boolean;
+		mockMode?: boolean;
+		tiles?: HubDashboardTile[];
+		onNavigate: (page: HubPageId) => void;
+		onScopeChange: (next: HubScope) => void;
+		onOpenVault?: () => void;
+		vaultError?: string;
+		accountId?: string;
+		searchActions?: Omit<SearchOpenHandlers, 'onNavigate' | 'onOpenVault' | 'onOpenItem'>;
+		searchFactory?: SearchClient;
+		searchOpen?: boolean;
+		onOpenSearchItem?: (
+			target: SearchNavigationTarget,
+			item: SearchResultItem | SearchOpenedItem
+		) => void;
+		children?: Snippet;
+		home?: Snippet;
+		computers?: Snippet;
+		meter?: Snippet;
+		quota?: Snippet;
 	} = $props();
 
 	type IconShape =
@@ -39,24 +83,70 @@
 		| readonly ['r', number, number, number, number, number]
 		| readonly ['c', number, number, number];
 	const icons: Record<HubPageId | 'vault' | 'search' | 'more', readonly IconShape[]> = {
-		home: [['p', 'M3 10.5 12 3l9 7.5'], ['p', 'M5.5 9.5V20h13V9.5']],
-		tasks: [['r', 3.5, 4.5, 5, 15, 1.2], ['r', 9.5, 4.5, 5, 10.5, 1.2], ['r', 15.5, 4.5, 5, 13, 1.2]],
-		projects: [['p', 'M3.5 7.5a2 2 0 0 1 2-2h4.2l2 2.2h6.8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z']],
-		agents: [['c', 9, 8.5, 3.2], ['p', 'M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5'], ['c', 16.8, 9.5, 2.3], ['p', 'M16.5 14.3c2 .4 3.5 1.8 4 4.2']],
-		computers: [['r', 5, 5, 14, 10, 1.6], ['p', 'M2.5 18.500h19']],
-		reminders: [['c', 12, 13, 7.2], ['p', 'M12 9v4l2.6 1.8M4 6.5 6.8 4M20 6.5 17.2 4']],
-		scheduled: [['r', 3, 5, 18, 16, 0], ['p', 'M3 10h18M8 3v4M16 3v4']],
-		plans: [['r', 4.5, 4.5, 15, 15, 1.5], ['p', 'M8.5 9h7M8.5 12.5h7M8.5 16h4.5']],
-		vault: [['r', 5, 10.5, 14, 9.5, 2], ['p', 'M8 10.5V7.8a4 4 0 0 1 8 0v2.7'], ['c', 12, 15.2, 1.2]],
-		settings: [['p', 'M4 7h9M17 7h3M4 17h3M11 17h9'], ['c', 15, 7, 2], ['c', 9, 17, 2]],
-		search: [['c', 11, 11, 6.5], ['p', 'm16 16 4.2 4.2']],
-		more: [['r', 4, 4, 6.5, 6.5, 1.5], ['r', 13.5, 4, 6.5, 6.5, 1.5], ['r', 4, 13.5, 6.5, 6.5, 1.5], ['r', 13.5, 13.5, 6.5, 6.5, 1.5]]
+		home: [
+			['p', 'M3 10.5 12 3l9 7.5'],
+			['p', 'M5.5 9.5V20h13V9.5']
+		],
+		tasks: [
+			['r', 3.5, 4.5, 5, 15, 1.2],
+			['r', 9.5, 4.5, 5, 10.5, 1.2],
+			['r', 15.5, 4.5, 5, 13, 1.2]
+		],
+		projects: [
+			['p', 'M3.5 7.5a2 2 0 0 1 2-2h4.2l2 2.2h6.8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z']
+		],
+		agents: [
+			['c', 9, 8.5, 3.2],
+			['p', 'M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5'],
+			['c', 16.8, 9.5, 2.3],
+			['p', 'M16.5 14.3c2 .4 3.5 1.8 4 4.2']
+		],
+		computers: [
+			['r', 5, 5, 14, 10, 1.6],
+			['p', 'M2.5 18.500h19']
+		],
+		reminders: [
+			['c', 12, 13, 7.2],
+			['p', 'M12 9v4l2.6 1.8M4 6.5 6.8 4M20 6.5 17.2 4']
+		],
+		scheduled: [
+			['r', 3, 5, 18, 16, 0],
+			['p', 'M3 10h18M8 3v4M16 3v4']
+		],
+		plans: [
+			['r', 4.5, 4.5, 15, 15, 1.5],
+			['p', 'M8.5 9h7M8.5 12.5h7M8.5 16h4.5']
+		],
+		vault: [
+			['r', 5, 10.5, 14, 9.5, 2],
+			['p', 'M8 10.5V7.8a4 4 0 0 1 8 0v2.7'],
+			['c', 12, 15.2, 1.2]
+		],
+		settings: [
+			['p', 'M4 7h9M17 7h3M4 17h3M11 17h9'],
+			['c', 15, 7, 2],
+			['c', 9, 17, 2]
+		],
+		search: [
+			['c', 11, 11, 6.5],
+			['p', 'm16 16 4.2 4.2']
+		],
+		more: [
+			['r', 4, 4, 6.5, 6.5, 1.5],
+			['r', 13.5, 4, 6.5, 6.5, 1.5],
+			['r', 4, 13.5, 6.5, 6.5, 1.5],
+			['r', 13.5, 13.5, 6.5, 6.5, 1.5]
+		]
 	};
 	const PAGES: HubPageLink[] = [
-		{ id: 'home', label: 'Home' }, { id: 'tasks', label: 'Tasks' },
-		{ id: 'projects', label: 'Projects' }, { id: 'agents', label: 'Agents' },
-		{ id: 'computers', label: 'Computers' }, { id: 'reminders', label: 'Schedules' },
-		{ id: 'plans', label: 'Plans' }, { id: 'settings', label: 'Settings' }
+		{ id: 'home', label: 'Home' },
+		{ id: 'tasks', label: 'Tasks' },
+		{ id: 'projects', label: 'Projects' },
+		{ id: 'agents', label: 'Agents' },
+		{ id: 'computers', label: 'Computers' },
+		{ id: 'reminders', label: 'Schedules' },
+		{ id: 'plans', label: 'Plans' },
+		{ id: 'settings', label: 'Settings' }
 	];
 	const TAB_IDS: HubPageId[] = ['home', 'tasks', 'projects', 'agents'];
 	const SCOPED_PAGES: HubPageId[] = ['home', 'tasks', 'reminders', 'agents'];
@@ -74,7 +164,12 @@
 		getAccountId: () => accountId,
 		getMockMode: () => mockMode,
 		getInitialOpen: () => searchOpen,
-		getCallbacks: () => ({ onNavigate, onOpenVault, onOpenItem: onOpenSearchItem })
+		getCallbacks: () => ({
+			...searchActions,
+			onNavigate,
+			onOpenVault,
+			onOpenItem: onOpenSearchItem
+		})
 	});
 	let prevAccountKey = $state<string | null>(null);
 	$effect(() => {
@@ -92,8 +187,27 @@
 
 <svelte:window onkeydown={(event) => search.handleKeydown(event)} />
 {#snippet icon(id: keyof typeof icons)}
-	<hx-svg class="oh-icon" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-		{#each icons[id] as s, i (i)}{#if s[0] === 'p'}<hx-svg-path d={s[1]} />{:else if s[0] === 'r'}<hx-svg-rect x={s[1]} y={s[2]} width={s[3]} height={s[4]} rx={s[5]} />{:else}<hx-svg-circle cx={s[1]} cy={s[2]} r={s[3]} />{/if}{/each}
+	<hx-svg
+		class="oh-icon"
+		viewBox="0 0 24 24"
+		width="19"
+		height="19"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="1.65"
+		stroke-linecap="round"
+		stroke-linejoin="round"
+		aria-hidden="true"
+	>
+		{#each icons[id] as s, i (i)}{#if s[0] === 'p'}<hx-svg-path
+					d={s[1]}
+				/>{:else if s[0] === 'r'}<hx-svg-rect
+					x={s[1]}
+					y={s[2]}
+					width={s[3]}
+					height={s[4]}
+					rx={s[5]}
+				/>{:else}<hx-svg-circle cx={s[1]} cy={s[2]} r={s[3]} />{/if}{/each}
 	</hx-svg>
 {/snippet}
 {#snippet pageLink(page: HubPageLink)}
@@ -197,17 +311,4 @@
 		onClose={() => search.close()}
 		onRetry={() => void search.run(search.text, search.kind)}
 	/>
-	{#if !onOpenSearchItem && search.selectedItem}
-		<DetailPanel
-			title={search.selectedItem.title}
-			subtitle={formatSearchRowMeta(search.selectedItem)}
-			kind={search.selectedItem.kind === 'parts' ? 'part' : search.selectedItem.kind === 'plans' ? 'plan' : search.selectedItem.kind === 'agents' ? 'agent' : search.selectedItem.kind === 'schedules' ? 'reminder' : search.selectedItem.kind === 'tasks' ? 'task' : undefined}
-			returnFocusTo={search.returnFocusTo}
-			onClose={() => (search.selectedItem = null)}
-		>
-			{#if search.selectedItem.kind !== 'vault' && search.selectedItem.snippet}
-				<hx-p>{search.selectedItem.snippet}</hx-p>
-			{/if}
-		</DetailPanel>
-	{/if}
 </hx-div>
