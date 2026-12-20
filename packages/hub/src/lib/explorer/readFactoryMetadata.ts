@@ -5,6 +5,11 @@ import type {
 } from './readLiveProjectParts.types';
 
 const FACTORY_CONSUMERS: Record<string, string[]> = {
+	TimelinesServerFactory: [
+		'/api/timelines/[design]',
+		'/api/timelines/[design]/play',
+		'/api/timelines/[design]/compare'
+	],
 	PrototypesServerFactory: ['/api/prototypes/[plan]'],
 	SchedulesServerFactory: ['/api/schedules'],
 	QuotaServerFactory: ['/api/quota'],
@@ -47,6 +52,7 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 
 const WIRED_API_FACTORY_NAMES = new Set([
 	'HubApiGatewayFactory',
+	'TimelinesServerFactory',
 	'PrototypesServerFactory',
 	'SchedulesServerFactory',
 	'QuotaServerFactory',

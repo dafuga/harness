@@ -1,0 +1,421 @@
+{
+  "schemaVersion": 1,
+  "name": "TimelinesServerFactory",
+  "summary": "Reads the conversations a prototype declares without running the page, checks every path, and records check results with one picture per state.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "prototype files in git",
+      "declared conversations"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "git:read",
+      "scope": "prototype-files",
+      "limits": {
+        "maxPerRun": 100,
+        "readOnly": true
+      }
+    },
+    {
+      "action": "check:write",
+      "scope": "check-results",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "picture:write",
+      "scope": "state-pictures",
+      "limits": {
+        "maxPerRun": 100
+      }
+    },
+    {
+      "action": "test:write",
+      "scope": "path-tests",
+      "limits": {
+        "maxPerRun": 100
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "read-prototype-files",
+      "summary": "Read prototype files in git and the declared conversations (data-temporal-design) for the prototype version, without running the page.",
+      "kind": "code",
+      "inputs": [
+        "prototype-version",
+        "declared-conversations"
+      ],
+      "outputs": [
+        "temporal-design"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "outsideActions": [
+        "git:read"
+      ]
+    },
+    {
+      "id": "check-conversations",
+      "summary": "Check every conversation, state, overlay and path in the temporal-design and write check results.",
+      "kind": "code",
+      "inputs": [
+        "temporal-design"
+      ],
+      "outputs": [
+        "check-results"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "read-prototype-files"
+      ],
+      "outsideActions": [
+        "check:write"
+      ]
+    },
+    {
+      "id": "render-state-pictures",
+      "summary": "Produce one picture per state and write the state pictures.",
+      "kind": "code",
+      "inputs": [
+        "temporal-design"
+      ],
+      "outputs": [
+        "state-pictures"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "check-conversations"
+      ],
+      "outsideActions": [
+        "picture:write"
+      ]
+    },
+    {
+      "id": "turn-paths-into-tests",
+      "summary": "Turn each path in every conversation into a test.",
+      "kind": "code",
+      "inputs": [
+        "temporal-design"
+      ],
+      "outputs": [
+        "path-tests"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "render-state-pictures"
+      ],
+      "outsideActions": [
+        "test:write"
+      ]
+    },
+    {
+      "id": "compare-with-last-version",
+      "summary": "Report what changed since the last version of the design.",
+      "kind": "code",
+      "inputs": [
+        "temporal-design",
+        "check-results"
+      ],
+      "outputs": [
+        "changes-since-last-version"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "check-conversations"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "prototype-version",
+        "type": "string",
+        "description": "Prototype version to check."
+      },
+      {
+        "name": "declared-conversations",
+        "type": "array",
+        "description": "Conversations declared by the prototype (data-temporal-design)."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "temporal-design",
+        "type": "object",
+        "description": "kind: temporal-design, with name and player version."
+      },
+      {
+        "name": "conversations",
+        "type": "array",
+        "description": "Every conversation declared by the prototype."
+      },
+      {
+        "name": "states-overlays-paths",
+        "type": "array",
+        "description": "Every state, overlay and path in every conversation."
+      },
+      {
+        "name": "check-results",
+        "type": "object",
+        "description": "Check results for this version, including any named path failures and listed missing drawings."
+      },
+      {
+        "name": "state-pictures",
+        "type": "array",
+        "description": "One picture per state."
+      },
+      {
+        "name": "path-tests",
+        "type": "array",
+        "description": "One test for each path."
+      },
+      {
+        "name": "changes-since-last-version",
+        "type": "object",
+        "description": "What changed since the last version."
+      }
+    ],
+    "errors": [
+      {
+        "code": "PATH_LOOP",
+        "when": "A path loops."
+      },
+      {
+        "code": "MISSING_PATH_TARGET",
+        "when": "A path points to something missing."
+      },
+      {
+        "code": "MISSING_DRAWING",
+        "when": "A state or overlay has no drawing."
+      },
+      {
+        "code": "UNSUPPORTED_FORMAT_VERSION",
+        "when": "The format is newer than the player."
+      },
+      {
+        "code": "SCOPE_DENIED",
+        "when": "The account or scope check fails before a read or write."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "passed",
+      "failed"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a new prototype version."
+      },
+      {
+        "id": "reading",
+        "description": "Reading prototype files in git and the declared conversations, without running the page."
+      },
+      {
+        "id": "checking",
+        "description": "Checking every state, overlay and path in every conversation."
+      },
+      {
+        "id": "rendering-pictures",
+        "description": "Producing one picture per state."
+      },
+      {
+        "id": "turning-paths-into-tests",
+        "description": "Turning each path into a test."
+      },
+      {
+        "id": "passed",
+        "description": "Check passed for this version; results are accepted for delivery with stable message ids."
+      },
+      {
+        "id": "failed",
+        "description": "Check failed; the failure names the place or lists the missing drawing."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "reading",
+        "on": "new-version"
+      },
+      {
+        "from": "reading",
+        "to": "checking",
+        "on": "prototype-loaded"
+      },
+      {
+        "from": "checking",
+        "to": "rendering-pictures",
+        "on": "paths-valid"
+      },
+      {
+        "from": "rendering-pictures",
+        "to": "turning-paths-into-tests",
+        "on": "pictures-created"
+      },
+      {
+        "from": "turning-paths-into-tests",
+        "to": "passed",
+        "on": "tests-created"
+      },
+      {
+        "from": "checking",
+        "to": "failed",
+        "on": "path-loop-or-missing-target"
+      },
+      {
+        "from": "checking",
+        "to": "failed",
+        "on": "missing-drawing"
+      },
+      {
+        "from": "reading",
+        "to": "failed",
+        "on": "scope-check-failed"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "check-new-version",
+      "steps": [
+        "read-prototype-files",
+        "check-conversations",
+        "render-state-pictures",
+        "turn-paths-into-tests",
+        "compare-with-last-version"
+      ],
+      "description": "Check each new version: reads the declared conversations without running the page, checks every path, writes check results and one picture per state, turns each path into a test, and reports what changed since the last version."
+    },
+    {
+      "name": "compare-versions",
+      "steps": [
+        "read-prototype-files",
+        "check-conversations",
+        "compare-with-last-version"
+      ],
+      "description": "Compare this version with the last version using GET /api/timelines/[design]/compare."
+    }
+  ],
+  "failures": [
+    {
+      "action": "check-conversations",
+      "failure": "A path loops.",
+      "handling": "Fails the check and names the place."
+    },
+    {
+      "action": "check-conversations",
+      "failure": "A path points to something missing.",
+      "handling": "Fails the check and names the place."
+    },
+    {
+      "action": "check-conversations",
+      "failure": "A state or overlay has no drawing.",
+      "handling": "Fails the check and lists it."
+    },
+    {
+      "action": "check-conversations",
+      "failure": "The format is newer than the player.",
+      "handling": "Keeps the older player for designs already approved."
+    },
+    {
+      "action": "read-prototype-files",
+      "failure": "The account or scope check fails before a read or write.",
+      "handling": "Check account and scope before every read and write; no fallback to sample data."
+    },
+    {
+      "action": "check:write",
+      "failure": "A result would relay to a different account, agent, item or instance.",
+      "handling": "Never relay to a different account, agent, item or instance; keep stable message ids for idempotency, preserve unsent text and distinguish accepted for delivery from sent."
+    },
+    {
+      "action": "git:read",
+      "failure": "The account or scope check fails before a read or the prototype files cannot be read.",
+      "handling": "Check account and scope before every read; fail the check and name the place, with no fallback to sample data."
+    },
+    {
+      "action": "picture:write",
+      "failure": "A state picture cannot be written or a state has no picture.",
+      "handling": "Fail the run and list the state whose picture is missing; do not mark the version passed."
+    },
+    {
+      "action": "test:write",
+      "failure": "A path test cannot be written.",
+      "handling": "Fail the run and name the path whose test was not written; do not mark the version passed."
+    }
+  ],
+  "data": [
+    {
+      "name": "temporal-design",
+      "owner": "TimelinesServerFactory",
+      "fields": [
+        "kind",
+        "name",
+        "playerVersion",
+        "conversations",
+        "states",
+        "overlays",
+        "paths"
+      ],
+      "persistence": "git"
+    },
+    {
+      "name": "check-results",
+      "owner": "TimelinesServerFactory",
+      "fields": [
+        "prototypeVersion",
+        "passed",
+        "pathIssues",
+        "missingDrawings",
+        "changesSinceLastVersion"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "state-pictures",
+      "owner": "TimelinesServerFactory",
+      "fields": [
+        "prototypeVersion",
+        "state",
+        "picture"
+      ],
+      "persistence": "git"
+    },
+    {
+      "name": "path-tests",
+      "owner": "TimelinesServerFactory",
+      "fields": [
+        "prototypeVersion",
+        "path",
+        "test"
+      ],
+      "persistence": "git"
+    }
+  ]
+}

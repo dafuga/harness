@@ -1,3 +1,4 @@
+import { serveTimelines } from './TimelinesServerFactory';
 import { serveChat } from './chatServerFactory';
 import { handleHome } from '../../routes/api/hub-home/handleHome';
 import { servePrototypes } from '../../routes/api/prototypes/servePrototypes';
@@ -32,6 +33,15 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 		factory: 'HubApiGatewayFactory',
 		routes: ['/api/[...path]'],
 		methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
+	},
+	{
+		factory: 'TimelinesServerFactory',
+		routes: [
+			'/api/timelines/[design]',
+			'/api/timelines/[design]/play',
+			'/api/timelines/[design]/compare'
+		],
+		methods: ['GET']
 	},
 	{
 		factory: 'PrototypesServerFactory',
@@ -124,6 +134,7 @@ const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	QuotaServerFactory: handleQuota,
 	HomeFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
 	ChatServerFactory: serveChat,
+	TimelinesServerFactory: serveTimelines,
 	AgentsFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
 	TasksServerFactory: serveTrackerOverviewRoute,
 	PersonalApiFactory: serveHubPersonal,

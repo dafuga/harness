@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_rwyjhp4g5i -->
 <script lang="ts">
+	import TimelineCard from './TimelineCard.svelte';
 	import StepList from './StepList.svelte';
 	import ScreenGallery from './ScreenGallery.svelte';
 	import { planPictures } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
@@ -56,6 +57,7 @@
 				/>
 				<ScreenGallery pictures={planPictures(plan)} />
 			{/key}
+			<TimelineCard {plan} />
 			<TrackerPlanningDetails
 				inlineImages={false}
 				stage={plan.stage}

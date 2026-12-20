@@ -57,7 +57,7 @@ export class HubProjectionService {
 	): Promise<EvidenceArtifactResult> {
 		return this.recorded.artifact(actor, projectId, query);
 	}
-	private async load(actor: Actor, projectId: string, ref: string) {
+	async load(actor: Actor, projectId: string, ref: string) {
 		const project = await this.context.api.getProject(actor, projectId);
 		const context = await hubSource({ ...this.context, actor, project, ref });
 		return context.commit === ref ? context : hubFail('revision-mismatch');
