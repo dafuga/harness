@@ -1,3 +1,8 @@
+import { canonicalJson } from '../../../../src/utils/development-tooling/canonicalJson';
+import { regressionHash } from '../../../../src/utils/regressionHistory';
+import { evidenceFixture, project as recordedProject } from '../support/evidenceFixture';
+import { json, page, sha256 } from '../support/evidenceRecords';
+import { evidenceRef } from '../support/evidenceHistory';
 import type { Invitation } from 'collaboration';
 import { expect, test } from 'vitest';
 import {
@@ -123,4 +128,90 @@ test('snapshot and registry preserve revision controls and refuse missing branch
 		commit,
 		units: [{ id: unit.id }]
 	});
+});
+
+function focusedDraft(tip: string, changed: string, tree: string, log: Uint8Array) {
+	return {
+		schemaVersion: 1,
+		phase: 'capture',
+		loop: 'navigation',
+		status: 'passed',
+		exitCode: 0,
+		source: { commit: tip, tree, parent: changed },
+		units: [page],
+		tests: ['titles'],
+		inputs: [{ path: 'titles.test.ts', hash: changed }],
+		command: 'test titles',
+		assertion: 'renders',
+		profile: 'fixture',
+		startedAt: '2026-10-12T08:00:00Z',
+		finishedAt: '2026-10-12T08:01:00Z',
+		log: { path: 'output.log', sha256: sha256(log), bytes: log.length },
+		measurements: [
+			{
+				unit: page,
+				metric: 'browser-navigation-ms',
+				unitOfMeasure: 'ms',
+				value: 375,
+				method:
+					'Whole route Chromium NavigationTiming through loadEventEnd, including shared units without isolated attribution; 1440x900; build fixture.',
+				profile: 'fixture',
+				workload: 'titles-1440x900',
+				target: 'http',
+				samples: 1,
+				testedRevision: tip,
+				artifacts: []
+			}
+		]
+	};
+}
+
+function focusedPage() {
+	const f = evidenceFixture();
+	const { tip, changed } = f.commits;
+	const log = new TextEncoder().encode('passed');
+	const draft = focusedDraft(tip, changed, f.git.tree(tip), log);
+	const id = regressionHash(canonicalJson(draft));
+	const record = json({ ...draft, id });
+	const manifest = json({ record: sha256(record), log: sha256(log) });
+	const path = 'regressions/' + tip + '/' + id;
+	const files = new Map([
+		[path + '/manifest.json', manifest],
+		[path + '/record.json', record],
+		[path + '/output.log', log]
+	]);
+	const head = f.git.commit('focused', files, [f.pins.evidenceRevision]);
+	f.git.refs.set(evidenceRef, head);
+	const note = {
+		schemaVersion: 1,
+		kind: 'regression',
+		phase: 'capture',
+		commit: tip,
+		loop: draft.loop,
+		record: id,
+		evidence: { commit: head, path, manifest: sha256(manifest) }
+	} as const;
+	f.store.note(tip, [note]);
+	return { f, note };
+}
+
+test('a focused capture supplies a page reading only while its manifest verifies', async () => {
+	const { f, note } = focusedPage();
+	async function timing() {
+		const response = await f.controller.handle(
+			new Request(base + '/' + recordedProject.id + '/snapshot')
+		);
+		expect(response.status).toBe(200);
+		const { entities } = (await response.json()) as {
+			entities: { id: string; pageSpeed?: unknown }[];
+		};
+		return entities.find((row) => row.id === page)?.pageSpeed;
+	}
+	expect(await timing()).toEqual({ loadSeconds: { Web: 0.375 } });
+	f.store.note(
+		note.commit,
+		[{ ...note, evidence: { ...note.evidence, manifest: '0'.repeat(64) } }],
+		true
+	);
+	expect(await timing()).toBeNull();
 });
