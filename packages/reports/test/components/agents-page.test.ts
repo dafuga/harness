@@ -176,7 +176,11 @@ test('Home counts directory agents and shows the running task total separately',
 			expect(tile).toContain('>' + cards.length + '<');
 			expect(activity).toBeDefined();
 			if (scope === 'personal') expect(tile).toContain('>' + activity + '<');
-			else expect(tile).toContain('>4 running tasks<');
+			else {
+				expect(tile).toContain('>4 running tasks<');
+				expect(page).toContain('4 running tasks');
+			}
+			if (scope === 'personal') expect(page).not.toContain('4 running tasks');
 			if (scope === 'work') expect(home.split('data-home-tile')[0]).toContain('4 running');
 		}
 	}
