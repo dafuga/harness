@@ -66,7 +66,9 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 		'/api/tracker-overview',
 		'/api/tracker-overview/deliveries'
 	],
+	NotificationsFactory: ['NotificationList'],
 	PushNotificationsFactory: ['/api/push', '/api/push/sender', '/api/push/subscription'],
+	NotificationsServerFactory: ['/api/push', '/api/push/sender', '/api/push/subscription'],
 	SpeechServerFactory: ['/api/speech'],
 	MessagesServerFactory: ['/api/outgoing-drafts'],
 	VaultServerFactory: ['/api/cloud-grants/[action]'],
@@ -146,6 +148,7 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'AgentsFactory',
 	'TasksServerFactory',
 	'PushNotificationsFactory',
+	'NotificationsServerFactory',
 	'SpeechServerFactory',
 	'MessagesServerFactory',
 	'VaultServerFactory',
