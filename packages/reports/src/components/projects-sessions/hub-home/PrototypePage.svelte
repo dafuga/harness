@@ -14,6 +14,7 @@
 	let { selection, read, close }: { selection: Selection; read: ReviewReader; close: () => void } =
 		$props();
 	let review = $state.raw<Review>();
+	let chosen = $state.raw<Review['images'][number]>();
 	let replying = $state<string>();
 	let draft = $state('');
 	let sending = $state(false);
@@ -76,7 +77,7 @@
 			<hx-button type="button" onclick={refresh}>Reload</hx-button>
 		{:else if review}
 			<hx-div class="layout" class:comments>
-				<PrototypeCanvas {review} title={selection.part} />
+				<PrototypeCanvas {review} bind:chosen title={selection.part} />
 				{#if comments}
 					<hx-section class="oh-group" aria-label="Comments">
 						{#if review.consumers.length}<hx-p>Used by {review.consumers.join(', ')}</hx-p>{/if}

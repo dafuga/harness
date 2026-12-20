@@ -1,0 +1,67 @@
+{
+	"name": "prototype-phone-viewport",
+	"goal": "Phone opens its published image with readable controls, manual choice and missing images preserved.",
+	"createdAt": "2026-12-20T03:50:01.477Z",
+	"updatedAt": "2026-12-20T03:55:40.633Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T03:50:41.498Z",
+			"evidence": "Open desktop-first 2026-12-18-built images on a phone. Show phone when present and both full labels. Keep manual choice and empty/error states."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T03:55:00.223Z",
+			"evidence": "Existing review tests assert data identity and comments. Hub navigation uses no images. Exercise desktop-first pairs, absent phone and empty images in the component suite."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T03:55:19.231Z",
+			"evidence": "1d77c0f74f observed desktop pressed on phone instead of phone in prototype-page.test.ts. At 375px the controls reached 467px."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T03:55:29.802Z",
+			"evidence": "f5a21ddc20 wraps viewport controls, uses Hub phone breakpoint and retains the chosen published image across refresh."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T03:55:40.633Z",
+			"evidence": "Unchanged regression passed at f5a21ddc20. Chromium rendered both labels inside 320, 375, 719, 720 and 1024px screens with the matching Home PNG."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
