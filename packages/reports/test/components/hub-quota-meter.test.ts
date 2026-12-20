@@ -1,12 +1,21 @@
 import { expect, test } from 'vitest';
-import { quotaSummary } from '../../src/lib/projects-sessions/hub-home/QuotaFactory';
-import type { HomeSubscription } from '../../src/lib/projects-sessions/hub-home/hubHome.types';
+import {
+	QUOTA_PROVIDERS,
+	quotaSummary,
+	type QuotaProvider,
+	type QuotaReading
+} from '../../src/lib/projects-sessions/hub-home/QuotaFactory';
 
 const now = Date.parse('2026-12-19T18:00:00Z');
-function reading(id: string, left: number, age = 0): HomeSubscription {
+function reading(
+	id: string,
+	left: number,
+	age = 0,
+	provider: QuotaProvider = 'codex'
+): QuotaReading {
 	return {
 		id,
-		provider: 'codex',
+		provider,
 		plan: null,
 		account: 'not-for-display',
 		credits: null,
@@ -25,6 +34,7 @@ test('the headline rounds the mean of newest valid weekly readings per subscript
 	expect(summary.left).toBe(34);
 	expect(summary.rows.map((r) => r.weekly)).toEqual([16, 51]);
 	expect(summary.low).toBe(true);
+	expect(summary.missing).toEqual(['claude', 'gemini', 'meta']);
 	expect(JSON.stringify(summary)).not.toContain('not-for-display');
 });
 
@@ -42,8 +52,35 @@ test('session, stale, future, expired and malformed readings never become weekly
 		reading('broken', 101)
 	];
 	expect(quotaSummary(rows, now).left).toBeNull();
+	expect(quotaSummary(rows, now).rows.map((r) => r.status)).toEqual([
+		'available',
+		'stale',
+		'stale',
+		'not-measured',
+		'not-measured'
+	]);
 	expect(quotaSummary(rows, now).rows[0].session).toBe(78);
 	expect(quotaSummary([...rows, reading('zero', 0)], now).left).toBe(0);
 	expect(quotaSummary(null, now).left).toBeNull();
 	expect(quotaSummary([reading('boundary', 20)], now).low).toBe(false);
+});
+
+test('missing providers including Meta stay explicit and unknown providers are dropped', () => {
+	expect(quotaSummary(null, now).missing).toEqual([...QUOTA_PROVIDERS]);
+	expect(quotaSummary([], now).missing).toEqual([...QUOTA_PROVIDERS]);
+	const all = QUOTA_PROVIDERS.map((provider) => ({
+		...reading(`${provider}-sub`, 60, 0, provider),
+		extraSecret: 'must-not-leak'
+	}));
+	const full = quotaSummary(all, now);
+	expect(full.left).toBe(60);
+	expect(full.missing).toEqual([]);
+	expect(full.rows.map((r) => r.provider)).toEqual([...QUOTA_PROVIDERS]);
+	expect(JSON.stringify(full)).not.toContain('must-not-leak');
+
+	const unknown = { ...reading('u', 42), provider: 'openai' } as unknown as QuotaReading;
+	const filtered = quotaSummary([reading('m', 80, 0, 'meta'), unknown], now);
+	expect(filtered.left).toBe(80);
+	expect(filtered.rows.map((r) => r.provider)).toEqual(['meta']);
+	expect(filtered.missing).toEqual(['claude', 'codex', 'gemini']);
 });
