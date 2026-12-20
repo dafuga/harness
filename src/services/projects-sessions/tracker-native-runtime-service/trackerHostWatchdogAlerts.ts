@@ -130,6 +130,9 @@ export function contextAlert(
 	);
 }
 
+/** Time Chief of Staff has to acknowledge a live-overdue alert before one escalation. */
+export const overdueRecheckMs = 30 * 60_000;
+
 export function recordOverdueAlert(
 	store: TrackerPersistenceService,
 	run: TrackerRunReceipt,
@@ -141,7 +144,7 @@ export function recordOverdueAlert(
 		{
 			itemId: run.item_id,
 			kind: 'overdue',
-			reason: `Run #${run.id} ${reason}. No retry is queued. Check the session, or end it with \`${stop}\`.`,
+			reason: `Run #${run.id} ${reason}. Owner: Chief of Staff. Recheck deadline: ${new Date(at + overdueRecheckMs).toISOString()}. No retry is queued. Check the session, or end it with \`${stop}\`.`,
 			identity: attemptKey(run),
 			session: run.tmux
 		},

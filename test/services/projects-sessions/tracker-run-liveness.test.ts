@@ -149,7 +149,7 @@ test('the host raises one Chief of Staff alert for an overdue run', async () => 
 			runtime.store.database.prepare('SELECT text FROM item_notes WHERE item_id = ?').all(itemId)
 		).toEqual([
 			{
-				text: `watchdog overdue: Run #${run.id} fixture is overdue. No retry is queued. Check the session, or end it with \`tracker stop live00\`.`
+				text: `watchdog overdue: Run #${run.id} fixture is overdue. Owner: Chief of Staff. Recheck deadline: ${new Date(noon + 30 * 60_000).toISOString()}. No retry is queued. Check the session, or end it with \`tracker stop live00\`.`
 			}
 		]);
 	} finally {
