@@ -61,7 +61,7 @@ export function computeElementPath(element: Element | null, root: Element | null
 	const path: number[] = [];
 	let current: Element | null = element;
 	while (current && current !== root) {
-		const parent = current.parentElement;
+		const parent: Element | null = current.parentElement;
 		if (!parent) return null;
 		path.unshift(Array.prototype.indexOf.call(parent.children, current));
 		current = parent;
