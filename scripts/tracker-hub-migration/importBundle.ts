@@ -16,20 +16,9 @@ import type {
 	TrackerHubBundleChunk,
 	TrackerHubBundleManifest
 } from './exportBundle.types';
+import type { ExportedOpRecord } from './importBundle.types';
 
 const ITEM_FIELDS = new Set<string>(trackerItemFields);
-
-interface ExportedOpRecord {
-	rawFields?: string;
-	seq: number;
-	op_id: string;
-	item_id: string;
-	fields: Record<string, unknown>;
-	hlc: string;
-	node: string;
-	received_at: number | null;
-	actor?: string | null;
-}
 
 /** Verify a bundle's manifest and every chunk file's SHA-256 checksum and line count. */
 export function verifyTrackerHubBundle(bundleDir: string): TrackerHubBundleManifest {

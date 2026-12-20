@@ -12,6 +12,7 @@ import ts from 'typescript';
 import { isHeavyTestCommand } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
 import { isContainerizedLinuxCheck } from './e2eContainerPlan';
 import type { CheckOutcome } from './checkExecution.types';
+import type { SyncRunner } from './checkScheduling.types';
 import type {
 	CandidateTree,
 	CheckObservation,
@@ -87,13 +88,6 @@ export function needsSvelteKitSync(cwd: string): boolean {
 		!existsSync(join(cwd, '.svelte-kit', 'ambient.d.ts'))
 	);
 }
-
-type SyncRunner = (cwd: string) => {
-	status: number | null;
-	stderr?: string;
-	stdout?: string;
-	error?: Error;
-};
 
 export function ensureSvelteKitSync(
 	cwd: string,

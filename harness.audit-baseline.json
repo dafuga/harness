@@ -1,5 +1,5 @@
 {
-	"seal": "43ea1848f30a88aae078348ffed28d289de4c0a3dd6d48f42976232657acdb82",
+	"seal": "673fe30a64c7c217f9da830f15750af6f3c23e6bccd52b3d25c16a71467cb893",
 	"entries": [
 		{
 			"path": "deploy/container-browser/install-linux.sh",
@@ -4161,60 +4161,10 @@
 			"subject": "Shell scripts should use set -euo pipefail."
 		},
 		{
-			"path": "scripts/contract-tester/callable.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move PreparedTarget to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/contract-tester/executeLaneCase.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move LaneContext to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/contract-tester/fakeClock.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move ClockLogEntry to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/contract-tester/fakeClock.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move FakeClock to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/contract-tester/fakeClock.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move ScheduledTimer to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "scripts/contract-tester/fakeClock.ts",
 			"rule": "small-function",
 			"subject": "createFakeClock",
 			"value": 72
-		},
-		{
-			"path": "scripts/contract-tester/fakeProvider.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move BuiltInErrorConstructor to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/contract-tester/fakeProvider.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move FakeCallLogEntry to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/contract-tester/fakeProvider.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move FakeProviderMemberSpec to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/contract-tester/fakeProvider.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move FakeProviderOutcome to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/contract-tester/fakeProvider.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move FakeProviderStep to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "scripts/nuc-offline-worker.ts",
@@ -4227,16 +4177,6 @@
 			"rule": "small-file",
 			"subject": "file",
 			"value": 227
-		},
-		{
-			"path": "scripts/runtime-ownership-inventory.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move ScanTarget to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/runtime-ownership-inventory.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move UnitRecord to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "scripts/shared-checks.ts",
@@ -4275,16 +4215,6 @@
 			"value": 71
 		},
 		{
-			"path": "scripts/shared-checks/checkHeadGuard.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move DemotedRequest to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/shared-checks/checkImpactScope.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move OwnedContext to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "scripts/shared-checks/checkNucActivation.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -4307,17 +4237,6 @@
 			"rule": "max-complexity",
 			"subject": "selectOwnedPrCoverage",
 			"value": 12
-		},
-		{
-			"path": "scripts/shared-checks/checkOwnershipSelection.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move OwnedPrSelection to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/shared-checks/checkOwnershipSelection.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 225
 		},
 		{
 			"path": "scripts/shared-checks/checkPlanning.ts",
@@ -4345,14 +4264,9 @@
 		},
 		{
 			"path": "scripts/shared-checks/checkScheduling.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move SyncRunner to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/shared-checks/checkScheduling.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 295
+			"value": 289
 		},
 		{
 			"path": "scripts/shared-checks/checkWorker.ts",
@@ -4379,22 +4293,6 @@
 			"value": 12
 		},
 		{
-			"path": "scripts/shared-checks/runTestFactoryTarget.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move GateCase to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/shared-checks/runTestFactoryTarget.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move TestTarget to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/shared-checks/runTestFactoryTarget.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 238
-		},
-		{
 			"path": "scripts/tracker-hub-export.ts",
 			"rule": "max-complexity",
 			"subject": "main",
@@ -4407,50 +4305,10 @@
 			"value": 84
 		},
 		{
-			"path": "scripts/tracker-hub-migration/exportBundle.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move RawOpRow to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/tracker-hub-migration/importBundle.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move ExportedOpRecord to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/tracker-hub-migration/snapshot.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Column to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/tracker-hub-migration/snapshot.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Row to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/tracker-hub-migration/uploadBundle.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move RemoteStatusPayload to a sibling .types.ts file and import its type."
-		},
-		{
 			"path": "scripts/tracker-hub-migration/uploadSnapshot.ts",
 			"rule": "max-complexity",
 			"subject": "uploadSnapshot",
 			"value": 14
-		},
-		{
-			"path": "scripts/tracker-hub-migration/uploadSnapshot.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Receipt to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/tracker-hub-migration/uploadSnapshot.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Report to a sibling .types.ts file and import its type."
-		},
-		{
-			"path": "scripts/tracker-hub-migration/uploadSnapshot.ts",
-			"rule": "separate-type-declarations",
-			"subject": "Move Row to a sibling .types.ts file and import its type."
 		},
 		{
 			"path": "scripts/tracker-hub-migration/uploadSnapshot.ts",

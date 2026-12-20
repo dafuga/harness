@@ -4,16 +4,7 @@ import { join } from 'node:path';
 import { splitNdjsonLines } from './bundleHelpers';
 import { verifyTrackerHubBundle } from './importBundle';
 import type { TrackerHubBundleChunk, UploadTrackerHubOptions } from './exportBundle.types';
-
-type Row = Record<string, unknown>;
-interface Receipt {
-	count: number;
-	columns: Record<string, string>;
-}
-interface Report {
-	rows: number;
-	columns: Record<string, number>;
-}
+import type { Receipt, Report, Row } from './uploadSnapshot.types';
 
 function decode(root: string, chunk: TrackerHubBundleChunk) {
 	const lines = splitNdjsonLines(readFileSync(join(root, chunk.file), 'utf8'));

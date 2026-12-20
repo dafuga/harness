@@ -7,6 +7,7 @@ import { queryNumber, writeNdjsonChunk, writePrivateAtomic } from './bundleHelpe
 import type {
 	ExportTrackerHubOptions,
 	ExportTrackerHubResult,
+	RawOpRow,
 	TrackerHubBundleChunk,
 	TrackerHubBundleManifest
 } from './exportBundle.types';
@@ -23,17 +24,6 @@ export const SPOKE_CURSOR_META_KEYS = new Set([
 	'peer_pushed_seq',
 	'peer_push_all'
 ]);
-
-interface RawOpRow {
-	seq: number;
-	op_id: string;
-	item_id: string;
-	fields: string;
-	hlc: string;
-	node: string;
-	received_at: number | null;
-	actor?: string | null;
-}
 
 /** Export a Tracker SQLite database into a chunked, checksummed Durable Object import bundle. */
 export function exportTrackerHubBundle(options: ExportTrackerHubOptions): ExportTrackerHubResult {

@@ -10,8 +10,7 @@ import { impactSeeds } from '../../src/services/reports-media/impact-service/imp
 import { treeChanges } from '../../src/services/reports-media/impact-service/treeChanges';
 import { classifyPath } from '../../src/utils/accounts-access/classify-path/classifyPath';
 import type { RevisionSide } from '../../src/workflows/development-tooling/loadRevisions';
-
-type OwnedContext = { paths: string[]; nodes: Set<string> };
+import type { OwnedContext } from './checkImpactScope.types';
 
 export function scopeCheckImpact(base: RevisionSide, head: RevisionSide) {
 	const initial = [base, head].map(addTrackedDirectoryEdges);

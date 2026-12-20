@@ -6,19 +6,10 @@ import type {
 	RuntimeEntry,
 	RuntimeOwnershipReport,
 	RuntimeOwnershipSummary,
-	RuntimeOwnershipViolations
+	RuntimeOwnershipViolations,
+	ScanTarget,
+	UnitRecord
 } from './runtime-ownership-inventory.types';
-
-interface ScanTarget {
-	dir: string;
-	category: RuntimeCategory;
-	extensions: readonly string[];
-}
-
-interface UnitRecord {
-	id: string;
-	kind: string;
-}
 
 const SCAN_TARGETS: readonly ScanTarget[] = [
 	{ dir: 'packages/hub/src/routes', category: 'route', extensions: ['.svelte', '.ts'] },

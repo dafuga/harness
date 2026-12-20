@@ -13,25 +13,11 @@ import {
 import { liveModelCaller } from '../../src/commands/development-tooling/factory-command/factoryRunModel';
 import { runFactory } from '../../src/commands/development-tooling/factory-command/factoryRunRunner';
 
-import type {
-	GateMode,
-	TestFactoryGateEntry,
-	TestFactoryGateOptions
-} from './checkTestFactory.types';
+import type { TestFactoryGateEntry, TestFactoryGateOptions } from './checkTestFactory.types';
+import type { GateCase, TestTarget } from './runTestFactoryTarget.types';
 import { validateTargetFactoryFile, verifyTestFactoryReceipt } from './checkTestFactory';
 
 const testFactoryLocalActions = new Set(['read-target-files:read', 'run-target-factory:run']);
-
-interface TestTarget {
-	root: string;
-	outDir: string;
-	name: string;
-	path: string;
-	mock: boolean;
-	budgetUsd: number;
-	model: string;
-	modelCaller: FactoryRunModelCaller;
-}
 
 function readJson(path: string) {
 	return existsSync(path) ? JSON.parse(readFileSync(path, 'utf8')) : undefined;
@@ -179,12 +165,6 @@ function testFactoryTarget(target: TestTarget): FactoryOutsideAdapter {
 		throw new Error(`Unexpected TestFactory action: ${family}:${action}`);
 	};
 }
-
-type GateCase = Pick<TestTarget, 'root' | 'outDir' | 'budgetUsd'> & {
-	factory: string;
-	mode: GateMode;
-	maxModel: string;
-};
 
 export async function runOneGateCase(
 	ctx: GateCase,
