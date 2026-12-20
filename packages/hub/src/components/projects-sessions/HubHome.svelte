@@ -31,6 +31,7 @@
 	import { createHubPersonalClient } from './hubPersonalClient.svelte';
 	import { followNeedsLink } from './followNeedsLink.svelte';
 	import HubBuiltReminders from './HubBuiltReminders.svelte';
+	import HubBuiltSettings from './HubBuiltSettings.svelte';
 	import HubBuiltTasksDuet from './HubBuiltTasksDuet.svelte';
 	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import '$reports/lib/styles/home-scheme.css';
@@ -172,6 +173,8 @@
 {#snippet builtReminders({ scope }: { scope: HubScope })}<HubBuiltReminders runs={snapshot ? [...snapshot.scheduled, ...(snapshot.overdue ?? []).filter(job=>job.recurring)] : null} reminders={view.reminders} stored={personal.snapshot?.reminders ?? []} {scope} now={view.now} send={source.send} receipt={source.receipt} createReminder={personal.actions.createReminder} />{/snippet}
 <!-- prettier-ignore -->
 {#snippet builtTasks({ scope,preferences }: { scope: HubScope;preferences:TaskPreferences })}{#key session.actor?.id}<HubBuiltTasksDuet personalTasks={session.actor?.id && home?.granted ? source.personalTasks : undefined} openAsks={view.openAsks} pastDue={view.pastDue} schedule={view.schedule} agents={view.agents} plans={view.plans} liveOverview={snapshot?.liveOverview} replyPairs={buildReplyPairs(personal.snapshot)} {scope} splitWorkPersonal={preferences.split} layout={preferences.layout} now={view.now} send={source.send} receipt={source.receipt} />{/key}{/snippet}
+<!-- prettier-ignore -->
+{#snippet builtSettings({ preferences }: { scope: HubScope; preferences: TaskPreferences })}<HubBuiltSettings agents={view.agents} {preferences} />{/snippet}
 <hx-div class="home-scheme">
 	<hx-div data-harness-component="hub-home">
 		<!-- prettier-ignore -->
@@ -190,7 +193,7 @@
 			receipt={source.receipt}
 			{initialPage}
 			pageHeaders={['tasks', 'reminders']}
-			pageOverrides={{ reminders: builtReminders, tasks: builtTasks }}
+			pageOverrides={{ reminders: builtReminders, tasks: builtTasks, settings: builtSettings }}
 		>
 			{#snippet accountPanel()}<AccountMenu />{/snippet}
 			{#snippet settingsPanel()}<HubHomeNotifications /><LinkedComputers />{/snippet}
