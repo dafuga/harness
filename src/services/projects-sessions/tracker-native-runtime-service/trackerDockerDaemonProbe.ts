@@ -1,33 +1,20 @@
 // @harness-uid u_bl6xl2h4a3
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { userInfo } from 'node:os';
+import type {
+	CachedDockerDaemonProbe,
+	DockerDaemonExec,
+	DockerDaemonProbeOptions,
+	DockerDaemonProbeResult
+} from './trackerDockerDaemonProbe.types';
 
-export type DockerDaemonProbeState = 'ok' | 'denied' | 'unreachable' | 'client-missing';
-
-export interface DockerDaemonProbeResult {
-	readonly state: DockerDaemonProbeState;
-	/** Worker account the probe ran as; never elevated. */
-	readonly user: string;
-	/** Configured Docker context label (`current` when the worker's own context applies). */
-	readonly context: string;
-	readonly detail?: string;
-}
-
-export type DockerDaemonExec = (input: {
-	readonly executable: string;
-	readonly args: readonly string[];
-	readonly env: Readonly<Record<string, string | undefined>>;
-	readonly timeoutMs: number;
-}) => string;
-
-export interface DockerDaemonProbeOptions {
-	readonly executable?: string;
-	readonly context?: string;
-	readonly user?: string;
-	readonly timeoutMs?: number;
-	readonly env?: Readonly<Record<string, string | undefined>>;
-	readonly exec?: DockerDaemonExec;
-}
+export type {
+	CachedDockerDaemonProbe,
+	DockerDaemonExec,
+	DockerDaemonProbeOptions,
+	DockerDaemonProbeResult,
+	DockerDaemonProbeState
+} from './trackerDockerDaemonProbe.types';
 
 const contextPattern = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/;
 const deniedPattern = /permission denied/i;
@@ -63,8 +50,11 @@ function isMissingClient(error: unknown): boolean {
 	return (error as { code?: unknown })?.code === 'ENOENT';
 }
 
-function runDocker(exec: DockerDaemonExec, input: Parameters<DockerDaemonExec>[0]): string {
-	return exec(input).trim();
+async function runDocker(
+	exec: DockerDaemonExec,
+	input: Parameters<DockerDaemonExec>[0]
+): Promise<string> {
+	return (await exec(input)).trim();
 }
 
 /**
@@ -73,7 +63,9 @@ function runDocker(exec: DockerDaemonExec, input: Parameters<DockerDaemonExec>[0
  * no pull/run/build, and no daemon mutation. Failures classify as denied, unreachable,
  * or client-missing so dispatch can hold a container proof before launch.
  */
-export function probeDockerDaemon(options: DockerDaemonProbeOptions = {}): DockerDaemonProbeResult {
+export async function probeDockerDaemon(
+	options: DockerDaemonProbeOptions = {}
+): Promise<DockerDaemonProbeResult> {
 	const user = probeUser(options.user);
 	const contextLabel = options.context ?? 'current';
 	if (options.context && !contextPattern.test(options.context))
@@ -89,7 +81,7 @@ export function probeDockerDaemon(options: DockerDaemonProbeOptions = {}): Docke
 	});
 }
 
-function classifyDockerProbe(input: {
+async function classifyDockerProbe(input: {
 	exec: DockerDaemonExec;
 	executable: string;
 	prefix: string[];
@@ -97,10 +89,10 @@ function classifyDockerProbe(input: {
 	timeoutMs: number;
 	user: string;
 	context: string;
-}): DockerDaemonProbeResult {
+}): Promise<DockerDaemonProbeResult> {
 	const { exec, executable, prefix, env, timeoutMs, user, context } = input;
 	try {
-		runDocker(exec, {
+		await runDocker(exec, {
 			executable,
 			args: [...prefix, 'version', '--format', '{{.Client.Version}}'],
 			env,
@@ -110,7 +102,7 @@ function classifyDockerProbe(input: {
 		return clientFailure(error, user, context);
 	}
 	try {
-		const id = runDocker(exec, {
+		const id = await runDocker(exec, {
 			executable,
 			args: [...prefix, 'info', '--format', '{{.ID}}'],
 			env,
@@ -137,13 +129,17 @@ function daemonFailure(error: unknown, user: string, context: string): DockerDae
 	return { state: 'unreachable', user, context, detail };
 }
 
-function defaultDockerExec(input: Parameters<DockerDaemonExec>[0]): string {
-	return execFileSync(input.executable, [...input.args], {
-		env: input.env,
-		timeout: input.timeoutMs,
-		encoding: 'utf8',
-		stdio: ['ignore', 'pipe', 'pipe'],
-		maxBuffer: 65536
+function defaultDockerExec(input: Parameters<DockerDaemonExec>[0]): Promise<string> {
+	return new Promise((resolve, reject) => {
+		execFile(
+			input.executable,
+			[...input.args],
+			{ env: input.env, timeout: input.timeoutMs, encoding: 'utf8', maxBuffer: 65536 },
+			(error, stdout, stderr) => {
+				if (error) reject(Object.assign(error, stderr ? { stderr } : {}));
+				else resolve(stdout);
+			}
+		);
 	});
 }
 
@@ -160,15 +156,50 @@ export function dockerProbeProfilePatch(
 	};
 }
 
-/** Cache a synchronous probe for a short TTL so capacity sampling stays cheap. */
+function fallbackProbeResult(detail: string): DockerDaemonProbeResult {
+	return { state: 'unreachable', user: probeUser(), context: 'current', detail };
+}
+
+function isPromiseLike<T>(value: T | Promise<T>): value is Promise<T> {
+	return typeof value === 'object' && value !== null && 'then' in value;
+}
+
+/** Cache a probe for a short TTL so capacity sampling and preflight never block the event loop. */
 export function cachedDockerDaemonProbe(
-	probe: () => DockerDaemonProbeResult,
+	probe: () => DockerDaemonProbeResult | Promise<DockerDaemonProbeResult>,
 	ttlMs = 60_000,
 	now: () => number = Date.now
-): () => DockerDaemonProbeResult {
+): CachedDockerDaemonProbe {
 	let cached: { at: number; result: DockerDaemonProbeResult } | undefined;
-	return () => {
-		if (!cached || now() - cached.at >= ttlMs) cached = { at: now(), result: probe() };
-		return cached.result;
+	let refreshing: Promise<void> | undefined;
+	const isFresh = () => Boolean(cached && now() - cached.at < ttlMs);
+	const refresh = (): Promise<void> => {
+		if (isFresh()) return Promise.resolve();
+		if (refreshing) return refreshing;
+		const next = probe();
+		if (!isPromiseLike(next)) {
+			cached = { at: now(), result: next };
+			return Promise.resolve();
+		}
+		refreshing = next
+			.then(
+				(result) => {
+					cached = { at: now(), result };
+				},
+				(error: unknown) => {
+					cached = { at: now(), result: fallbackProbeResult(errorDetail(error)) };
+				}
+			)
+			.finally(() => {
+				refreshing = undefined;
+			});
+		return refreshing;
+	};
+	return {
+		read: () => {
+			if (!isFresh()) void refresh();
+			return cached?.result ?? fallbackProbeResult('docker daemon probe pending');
+		},
+		refresh
 	};
 }

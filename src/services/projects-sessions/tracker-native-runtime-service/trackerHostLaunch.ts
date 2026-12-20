@@ -10,19 +10,15 @@ import { TrackerHostResourceAdapter } from '../../../adapters/projects-sessions/
 import { trackerHostLaunchPort } from './trackerHostLaunchPort';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
-import type { TrackerLadderConfig } from '../../../utils/agents-providers/parseTrackerModelSpec.types';
-import { trackerHostModelPolicy } from './trackerHostModelPick';
-import type { TrackerDispatchPolicy } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import type {
 	TrackerHostLaunchConfig,
-	TrackerHostAdapterConfig,
-	TrackerHostRepository,
-	TrackerWorkerClient
+	TrackerHostRepository
 } from './nativeTrackerHostEffects.types';
 import type {
 	TrackerHostDispatchSettings,
+	TrackerHostLaunchEffects,
 	TrackerHostRoute,
 	TrackerHostRouteItem
 } from './trackerHostLaunch.types';
@@ -33,39 +29,24 @@ import { guardStartResources } from './trackerStartResourceGuard';
 import { antigravityClaudePool, trackerAntigravityQuotaRefresh } from './trackerQuotaReading';
 import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
 import { hasLocalMuseKey } from '../../../utils/projects-sessions/trackerMuseKey';
+import { trackerHostModelPolicy } from './trackerHostModelPick';
+import type { TrackerDispatchPolicy } from '../../agents-providers/TrackerDispatcherService.types';
 import {
 	dockerDaemonCapability,
 	preflightTrackerCapabilities,
-	trackerTaskNeedsDockerDaemon,
-	type TrackerWorkerCapabilityProfile
+	trackerTaskNeedsDockerDaemon
 } from './trackerWorkerCapabilities';
 import {
 	cachedDockerDaemonProbe,
 	dockerProbeProfilePatch,
-	probeDockerDaemon,
-	type DockerDaemonProbeResult
+	probeDockerDaemon
 } from './trackerDockerDaemonProbe';
+import type { CachedDockerDaemonProbe } from './trackerDockerDaemonProbe.types';
 import { approvedRoute, chooseTrackerHost } from './trackerHostRouteApproval';
 const verifyFor =
 	(repositories: ReadonlyMap<string, TrackerHostRepository>) =>
 	(run: { source_repo?: string | null }) =>
 		[...repositories.values()].find(({ repo }) => repo === run.source_repo)?.verify;
-
-type TrackerHostLaunchEffects = {
-	tmuxExecutable?: string;
-	recoverDroppedSessions?: boolean;
-	automaticEnabled?(): boolean;
-	paused?(): boolean;
-	adapter?: TrackerHostAdapterConfig;
-	workerClient?: TrackerWorkerClient;
-	transcriptRoots?: readonly string[];
-	now?: () => number;
-	ladderConfig?: TrackerLadderConfig;
-	hostResources?: TrackerHostResources;
-	capabilities?: TrackerWorkerCapabilityProfile;
-	/** Read-only Docker daemon probe override (tests inject simulated outcomes). */
-	dockerProbe?: () => DockerDaemonProbeResult;
-};
 
 export function trackerHostLaunch(
 	store: TrackerPersistenceService,
@@ -149,7 +130,7 @@ function hostRunnerFor(input: {
 function hostPreflightCapabilities(
 	effects: TrackerHostLaunchEffects,
 	config: TrackerHostLaunchConfig,
-	dockerProbe: () => DockerDaemonProbeResult
+	dockerProbe: CachedDockerDaemonProbe
 ): TrackerDispatchPolicy['preflightCapabilities'] {
 	return (item, target) => {
 		const base = effects.capabilities ?? config.capabilities;
@@ -157,7 +138,7 @@ function hostPreflightCapabilities(
 			return preflightTrackerCapabilities(item, target, base);
 		return preflightTrackerCapabilities(item, target, {
 			...base,
-			...dockerProbeProfilePatch(dockerProbe(), dockerDaemonCapability, base?.hostCapabilities)
+			...dockerProbeProfilePatch(dockerProbe.read(), dockerDaemonCapability, base?.hostCapabilities)
 		});
 	};
 }
@@ -176,7 +157,7 @@ function trackerCapacityRunner(
 		routeFor: TrackerHostRoute;
 		hostResources?: TrackerHostResources;
 		now?: () => number;
-		dockerProbe?: () => DockerDaemonProbeResult;
+		dockerProbe?: CachedDockerDaemonProbe;
 	}
 ) {
 	const { repositories, hostResources, routeFor, now = Date.now, dockerProbe } = deps;
@@ -189,7 +170,11 @@ function trackerCapacityRunner(
 		...host.runner,
 		start: guardStartResources(host.runner.start, { store, config, routeFor, hostResources, now }),
 		refresh: async (...tick: Parameters<typeof host.runner.refresh>) => {
-			await Promise.all([hostResources?.refresh?.(), refreshQuota(tick[0])]);
+			await Promise.all([
+				hostResources?.refresh?.(),
+				dockerProbe?.refresh(),
+				refreshQuota(tick[0])
+			]);
 			await host.runner.refresh(...tick);
 		},
 		capacity: () => ({
@@ -200,7 +185,7 @@ function trackerCapacityRunner(
 			projects: adapterProjectCapacity(config, repositories),
 			capabilities: {
 				museKey: hasLocalMuseKey(),
-				...(dockerProbe && { dockerDaemon: dockerProbe().state === 'ok' })
+				...(dockerProbe && { dockerDaemon: dockerProbe.read().state === 'ok' })
 			}
 		})
 	};

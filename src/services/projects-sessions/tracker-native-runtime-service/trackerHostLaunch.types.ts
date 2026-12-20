@@ -12,7 +12,14 @@ import type {
 	TrackerReceiptUsage
 } from '../../agents-providers/TrackerDispatcherService.types';
 import type { TrackerTmuxAdapter } from '../../../adapters/projects-sessions/TrackerTmuxAdapter';
-import type { TrackerHostRepository } from './nativeTrackerHostEffects.types';
+import type {
+	TrackerHostAdapterConfig,
+	TrackerHostRepository,
+	TrackerWorkerClient
+} from './nativeTrackerHostEffects.types';
+import type { TrackerHostResources } from '../../../utils/projects-sessions/trackerHostResources.types';
+import type { TrackerWorkerCapabilityProfile } from './trackerWorkerCapabilities';
+import type { DockerDaemonProbeResult } from './trackerDockerDaemonProbe.types';
 import type { TrackerCheckoutSpec } from '../../../utils/projects-sessions/trackerCheckout.types';
 import type { claudeStartupFailure, hostSession, hostStart } from './trackerHostLaunchSchema';
 
@@ -134,4 +141,20 @@ export interface TrackerSessionSweep {
 	panes: readonly WatchdogPane[];
 	node: string;
 	now: number;
+}
+
+export interface TrackerHostLaunchEffects {
+	tmuxExecutable?: string;
+	recoverDroppedSessions?: boolean;
+	automaticEnabled?(): boolean;
+	paused?(): boolean;
+	adapter?: TrackerHostAdapterConfig;
+	workerClient?: TrackerWorkerClient;
+	transcriptRoots?: readonly string[];
+	now?: () => number;
+	ladderConfig?: TrackerLadderConfig;
+	hostResources?: TrackerHostResources;
+	capabilities?: TrackerWorkerCapabilityProfile;
+	/** Read-only Docker daemon probe override (tests inject simulated outcomes). */
+	dockerProbe?: () => DockerDaemonProbeResult | Promise<DockerDaemonProbeResult>;
 }
