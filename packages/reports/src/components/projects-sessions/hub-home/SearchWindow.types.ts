@@ -1,3 +1,4 @@
+import type { createSearchFactory } from '$reports/lib/projects-sessions/hub-home/SearchFactory';
 import type {
 	SearchKind,
 	SearchKindFilter,
@@ -5,6 +6,18 @@ import type {
 	SearchResultGroup,
 	SearchResultItem
 } from '$reports/lib/projects-sessions/hub-home/SearchFactory.types';
+import type { HubPageId } from './hubPagesShell.types';
+
+export type SearchNavigationTarget = { action: 'navigate'; page: HubPageId } | { action: 'vault' };
+
+export type SearchClient = ReturnType<typeof createSearchFactory>;
+
+export interface SearchShellOptions {
+	getFactory: () => SearchClient | undefined;
+	getMockMode: () => boolean;
+	getInitialOpen: () => boolean;
+	getCallbacks: () => { onNavigate: (page: HubPageId) => void; onOpenVault?: () => void };
+}
 
 export interface SearchWindowProps {
 	/** Controls whether the search window is rendered. Defaults to true. */
