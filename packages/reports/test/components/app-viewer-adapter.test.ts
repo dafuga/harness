@@ -1,5 +1,11 @@
+import { render } from 'svelte/server';
 import { describe, expect, test, vi } from 'vitest';
-import { readProjectApps } from '../../src/lib/projects-sessions/hub-home/appViewerAdapter';
+import AppPageModal from '../../src/components/projects-sessions/hub-home/AppPageModal.svelte';
+import {
+	readProjectAppComments,
+	readProjectApps,
+	submitProjectAppComment
+} from '../../src/lib/projects-sessions/hub-home/appViewerAdapter';
 
 function jsonResponse(body: unknown, status = 200): Response {
 	return new Response(JSON.stringify(body), {
@@ -126,4 +132,84 @@ describe('readProjectApps isolation and failures', () => {
 		});
 		expect(badJson).toMatchObject({ ok: false, reason: 'invalid-response' });
 	});
+});
+
+const STAGING_ITEM = {
+	id: 'staging',
+	name: 'Staging',
+	version: 'v1.3.0',
+	revision: 'rev-7',
+	address: 'https://staging.example.test/app',
+	health: 'healthy' as const,
+	state: 'ready' as const,
+	canBeOpened: 'yes' as const
+};
+const COMMENT_ROW = {
+	id: 'req-bad-receipt-1',
+	projectId: 'proj-alpha',
+	partId: 'part-hero',
+	pageId: 'page-home',
+	versionId: 'staging::v1.3.0',
+	authorId: 'owner-1',
+	body: 'Test',
+	revision: 'rev-7',
+	status: 'waiting',
+	visible: true,
+	createdAt: '2026-12-20T15:00:00.000Z'
+};
+test('rejects tampered receipts and mismatched readback scope', async () => {
+	const bundle = {
+		idempotencyKey: COMMENT_ROW.id,
+		projectId: 'proj-other',
+		revision: 'rev-7',
+		commentIds: [COMMENT_ROW.id],
+		replayed: false,
+		typedIntentOnly: true,
+		liveCall: false,
+		taskIntents: []
+	};
+	const tampered = async () => Response.json({ comment: COMMENT_ROW, bundle }, { status: 202 });
+	const submission = {
+		projectId: 'proj-alpha',
+		environmentId: 'staging',
+		version: 'v1.3.0',
+		text: 'Test',
+		requestId: COMMENT_ROW.id,
+		part: 'part-hero',
+		page: 'page-home'
+	};
+	await expect(
+		submitProjectAppComment({
+			submission,
+			environment: STAGING_ITEM,
+			allowedHosts: ['staging.example.test'],
+			fetcher: tampered
+		})
+	).rejects.toThrow('receipt verification failed');
+	const leaked = await readProjectAppComments({
+		projectId: 'proj-alpha',
+		environment: STAGING_ITEM,
+		allowedHosts: ['staging.example.test'],
+		fetcher: async () =>
+			Response.json({ comments: [{ ...COMMENT_ROW, projectId: 'proj-other' }], replies: [] })
+	});
+	expect(leaked).toMatchObject({
+		ok: false,
+		reason: 'invalid-response',
+		comments: { canComment: false, messages: [] }
+	});
+});
+
+test('AppPageModal renders cleanly without fake comments before load', () => {
+	const props = {
+		projectId: 'proj-alpha',
+		projectName: 'Alpha',
+		allowedHosts: ['staging.example.test'],
+		initialOpen: true,
+		onClose: () => {}
+	};
+	const html = render(AppPageModal, { props }).body;
+	expect(html).toContain('Alpha');
+	expect(html).toContain('Loading environments…');
+	expect(html).not.toContain('<iframe');
 });

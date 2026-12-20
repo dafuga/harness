@@ -182,3 +182,9 @@ export async function readProjectApps(options: AppViewerLoadOptions): Promise<Ap
 		return fail('invalid-response', 'Environment response could not be read.');
 	}
 }
+
+export {
+	appCommentVersionId,
+	readProjectAppComments,
+	submitProjectAppComment
+} from './appViewerComments';
