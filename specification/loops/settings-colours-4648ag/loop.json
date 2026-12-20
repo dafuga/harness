@@ -1,0 +1,67 @@
+{
+	"name": "settings-colours-4648ag",
+	"goal": "Show a Colours row with device-local guidance and the existing three theme choices.",
+	"createdAt": "2026-12-20T07:35:13.329Z",
+	"updatedAt": "2026-12-20T07:43:17.042Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T07:36:21.253Z",
+			"evidence": "Opus Appearance row, adjusted to the localStorage scope of harness.theme. Keep Dark, Light and System."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T07:37:58.305Z",
+			"evidence": "Workspace tests only checked Theme width and card order. Assert the visible label, local scope, choice placement and persisted System selection."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T07:39:36.971Z",
+			"evidence": "40dc12f6a4 failed on missing Appearance region in Reports and missing Colours in Firefox at all three widths."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T07:39:41.503Z",
+			"evidence": "feddf8c284 supplies the workspace title and device copy around the same picker, retaining its save alert."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T07:43:17.042Z",
+			"evidence": "Matched Reports test passed at feddf8c284. All three Firefox widths passed, including the System reload check."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
