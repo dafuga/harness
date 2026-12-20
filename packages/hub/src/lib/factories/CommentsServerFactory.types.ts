@@ -1,3 +1,9 @@
+import type {
+	CommentProgressStage,
+	CommentTaskReceipt,
+	CommentVersionEvidence
+} from './CommentsServerFactory.relay.types';
+
 /** Error codes declared by the approved CommentsServerFactory contract. */
 export type CommentsServerErrorCode =
 	| 'PROJECT_FORBIDDEN'
@@ -100,6 +106,10 @@ export interface StoredCommentRecord {
 	createdAt: string;
 	sequence?: number;
 	replies?: readonly StoredCommentReply[];
+	taskReceipt?: CommentTaskReceipt;
+	updatedVersion?: string;
+	verifiedEvidence?: CommentVersionEvidence;
+	progressStage?: CommentProgressStage;
 }
 
 export interface ProjectCommentsInput {
@@ -176,6 +186,9 @@ export interface ApplyStatusIntentInput {
 	desiredStatus?: CommentServerStatus;
 	expectedRevision?: string;
 	noAgentFree?: boolean;
+	updatedVersion?: string;
+	verifiedEvidence?: CommentVersionEvidence;
+	taskReceipt?: CommentTaskReceipt;
 }
 
 export interface AppliedCommentStatus {

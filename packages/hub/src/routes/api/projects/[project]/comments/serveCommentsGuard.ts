@@ -35,7 +35,9 @@ const createBodySchema = z.strictObject({
 	body: z.string().trim().min(1).max(4000),
 	expectedRevision: z.string().trim().min(1).max(64),
 	host: z.string().trim().max(160).optional(),
-	idempotencyKey: z.string().trim().min(8).max(128).optional()
+	idempotencyKey: z.string().trim().min(8).max(128).optional(),
+	sendToSession: z.boolean().optional(),
+	compareVersion: z.string().trim().min(1).max(80).optional()
 });
 
 const replyBodySchema = z.strictObject({
@@ -149,6 +151,38 @@ export async function readResolveBody(request: Request): Promise<ResolveCommentB
 	} catch {
 		return null;
 	}
+}
+
+export function readListSelection(url: URL) {
+	const opt = (key: string) => url.searchParams.get(key) ?? undefined;
+	return {
+		partId: opt('part'),
+		pageId: opt('page'),
+		versionId: opt('version'),
+		host: opt('host'),
+		refresh: url.searchParams.get('refresh') === '1'
+	};
+}
+
+export function toCommentRecord(
+	body: CreateCommentBody,
+	ctx: { actor: CommentsActorContext; project: { id: string; revision: string } }
+): StoredCommentRecord {
+	return {
+		id: body.commentId,
+		projectId: ctx.project.id,
+		partId: body.partId,
+		pageId: body.pageId,
+		versionId: body.versionId,
+		authorId: ctx.actor.id,
+		authorKind: ctx.actor.kind,
+		title: body.title,
+		body: body.body,
+		revision: ctx.project.revision,
+		status: 'waiting',
+		visible: true,
+		createdAt: new Date().toISOString()
+	};
 }
 
 export function applyReplyIfNeeded(

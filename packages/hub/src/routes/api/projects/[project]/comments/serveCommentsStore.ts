@@ -1,3 +1,4 @@
+import type { CommentTaskReceipt } from '../../../../../lib/factories/CommentsServerFactory.relay.types';
 import type {
 	CommentProjectRecord,
 	CommentTaskBundle,
@@ -36,18 +37,26 @@ export async function commentsObjectKey(ownerId: string, projectId: string): Pro
 	return `${NAMESPACE}${ownerHash}/${projectHash}.json`;
 }
 
+const isRecordMap = (value: unknown): boolean =>
+	value !== null && typeof value === 'object' && !Array.isArray(value);
+
+const isValidDocument = (
+	parsed: Partial<StoredCommentsDocument>,
+	expectedProjectId: string
+): boolean =>
+	parsed.schemaVersion === 1 &&
+	parsed.project?.id === expectedProjectId &&
+	Array.isArray(parsed.comments) &&
+	isRecordMap(parsed.bundles) &&
+	(parsed.receipts === undefined || isRecordMap(parsed.receipts));
+
 function parseDocument(raw: string, expectedProjectId: string): StoredCommentsDocument | null {
 	if (encoder.encode(raw).byteLength > MAX_DOCUMENT_BYTES) return null;
 	try {
 		const parsed = JSON.parse(raw) as Partial<StoredCommentsDocument>;
-		const valid =
-			parsed.schemaVersion === 1 &&
-			parsed.project?.id === expectedProjectId &&
-			Array.isArray(parsed.comments) &&
-			parsed.bundles !== null &&
-			typeof parsed.bundles === 'object' &&
-			!Array.isArray(parsed.bundles);
-		return valid ? (parsed as StoredCommentsDocument) : null;
+		return isValidDocument(parsed, expectedProjectId)
+			? ({ ...parsed, receipts: parsed.receipts ?? {} } as StoredCommentsDocument)
+			: null;
 	} catch {
 		return null;
 	}
@@ -123,6 +132,18 @@ function upsertBundle(
 	return { ...doc, bundles: { ...doc.bundles, [bundle.idempotencyKey]: bundle } };
 }
 
+function upsertReceipt(
+	doc: StoredCommentsDocument,
+	receipt: CommentTaskReceipt
+): StoredCommentsDocument {
+	const receipts = doc.receipts ?? {};
+	const hasKey = Object.hasOwn(receipts, receipt.idempotencyKey);
+	if (!hasKey && Object.keys(receipts).length >= MAX_ITEMS) {
+		throw new CommentsStoreConflictError('Maximum receipt limit reached.');
+	}
+	return { ...doc, receipts: { ...receipts, [receipt.idempotencyKey]: receipt } };
+}
+
 /** Seeds an owner-scoped project comments record without overwriting an existing one. */
 export async function seedOwnerCommentsProject(
 	bucket: CommentsBucket,
@@ -131,7 +152,13 @@ export async function seedOwnerCommentsProject(
 ): Promise<boolean> {
 	if (project.ownerId !== ownerId.trim()) return false;
 	const key = await commentsObjectKey(ownerId, project.id);
-	const doc: StoredCommentsDocument = { schemaVersion: 1, project, comments: [], bundles: {} };
+	const doc: StoredCommentsDocument = {
+		schemaVersion: 1,
+		project,
+		comments: [],
+		bundles: {},
+		receipts: {}
+	};
 	const result = await bucket.put(key, JSON.stringify(doc), {
 		httpMetadata: { contentType: 'application/json' },
 		onlyIf: { etagDoesNotMatch: '*' }
@@ -167,9 +194,18 @@ export function createOwnerCommentsStore(
 			const record = await readDocument(bucket, ownerId, lastProjectId);
 			return record?.doc.bundles[key] ?? null;
 		},
+		async getReceipt(key) {
+			if (!lastProjectId) return null;
+			const record = await readDocument(bucket, ownerId, lastProjectId);
+			return record?.doc.receipts?.[key] ?? null;
+		},
 		saveBundle: (bundle) =>
 			mutateDocument(bucket, ownerId, requireProjectId(bundle.projectId), (doc) =>
 				upsertBundle(doc, bundle)
+			),
+		saveReceipt: (receipt) =>
+			mutateDocument(bucket, ownerId, requireProjectId(receipt.projectId), (doc) =>
+				upsertReceipt(doc, receipt)
 			),
 		saveComment: (comment) =>
 			mutateDocument(bucket, ownerId, requireProjectId(comment.projectId), (doc) =>

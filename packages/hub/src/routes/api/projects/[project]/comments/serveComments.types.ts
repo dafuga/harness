@@ -1,4 +1,8 @@
 import type {
+	CommentsRelayDeps,
+	CommentTaskReceipt
+} from '../../../../../lib/factories/CommentsServerFactory.relay.types';
+import type {
 	CommentActorKind,
 	CommentProjectRecord,
 	CommentTaskBundle,
@@ -14,6 +18,8 @@ export interface CommentsRouteStore {
 	getBundle?(key: string): Promise<CommentTaskBundle | null>;
 	saveBundle?(bundle: CommentTaskBundle): Promise<void>;
 	saveComment?(comment: StoredCommentRecord): Promise<void>;
+	getReceipt?(key: string): Promise<CommentTaskReceipt | null>;
+	saveReceipt?(receipt: CommentTaskReceipt): Promise<void>;
 }
 
 export interface CommentsSessionResolver {
@@ -24,6 +30,7 @@ export interface CommentsServerDeps {
 	sessions: CommentsSessionResolver | null;
 	store: CommentsRouteStore | null;
 	ownerId?: string;
+	relay?: CommentsRelayDeps;
 }
 
 export interface CommentsBucketObject {
@@ -48,6 +55,7 @@ export interface StoredCommentsDocument {
 	project: CommentProjectRecord;
 	comments: readonly StoredCommentRecord[];
 	bundles: Readonly<Record<string, CommentTaskBundle>>;
+	receipts?: Readonly<Record<string, CommentTaskReceipt>>;
 }
 
 export interface CommentsActorContext {
@@ -60,6 +68,7 @@ export interface CommentsRouteCtx {
 	actor: CommentsActorContext;
 	project: CommentProjectRecord;
 	store: CommentsRouteStore;
+	relay?: CommentsRelayDeps;
 }
 
 export interface CreateCommentBody {
@@ -72,6 +81,8 @@ export interface CreateCommentBody {
 	expectedRevision: string;
 	host?: string;
 	idempotencyKey?: string;
+	sendToSession?: boolean;
+	compareVersion?: string;
 }
 
 export interface ReplyCommentBody {
