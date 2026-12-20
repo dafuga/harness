@@ -1,17 +1,25 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import { quotaSummary } from '$reports/lib/projects-sessions/hub-home/QuotaFactory';
-	import type { HomeSubscription } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import {
+		quotaSummary,
+		type QuotaProvider,
+		type QuotaReading
+	} from '$reports/lib/projects-sessions/hub-home/QuotaFactory';
 	import '$reports/lib/styles/hub-home/opus-quota.css';
 	let {
 		quota,
 		now,
 		disconnected = false
-	}: { quota: HomeSubscription[] | null; now: number; disconnected?: boolean } = $props();
+	}: { quota: QuotaReading[] | null; now: number; disconnected?: boolean } = $props();
 	let dialog: HTMLDialogElement;
 	const summary = $derived(quotaSummary(quota, now));
-	const names = { claude: 'Claude', codex: 'Codex', gemini: 'Gemini' };
+	const names: Record<QuotaProvider, string> = {
+		claude: 'Claude',
+		codex: 'Codex',
+		gemini: 'Gemini',
+		meta: 'Meta'
+	};
 	const value = (n: number | null) => (n === null ? 'Not measured' : n + '%');
 	const label = $derived(summary.left === null ? 'Not measured' : summary.left + '% left');
 	const date = new Intl.DateTimeFormat(undefined, {
@@ -47,8 +55,14 @@
 	>
 	<hx-p>The average of what is left this week.</hx-p>
 	{#each summary.rows as row}
-		<hx-section class="oq-reading">
-			<hx-strong>{names[row.provider]}{row.stale ? ' · Stale' : ''}</hx-strong>
+		<hx-section class="oq-reading" data-status={row.status}>
+			<hx-strong
+				>{names[row.provider]}{row.status === 'stale'
+					? ' · Stale'
+					: row.status === 'not-measured'
+						? ' · Not measured'
+						: ''}</hx-strong
+			>
 			{#each [{ name: 'Week', left: row.weekly, reset: row.weeklyReset }, { name: 'Session', left: row.session, reset: row.sessionReset }] as limit}
 				<hx-div class="oq-line"
 					><hx-span>{limit.name}</hx-span><hx-strong>{value(limit.left)}</hx-strong>
@@ -67,5 +81,11 @@
 				? 'Connect subscriptions in the Harness Mac app.'
 				: 'No subscription readings available.'}</hx-p
 		>
+	{/each}
+	{#each summary.missing as provider (provider)}
+		<hx-section class="oq-reading" data-status="not-measured">
+			<hx-strong>{names[provider]} · Not measured</hx-strong>
+			<hx-p>No reading available for {names[provider]}.</hx-p>
+		</hx-section>
 	{/each}
 </hx-dialog>
