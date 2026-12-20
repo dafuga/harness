@@ -75,3 +75,11 @@ export function quotaSummary(readings: QuotaReading[] | null, now: number) {
 	const missing = QUOTA_PROVIDERS.filter((provider) => !seen.has(provider));
 	return { left, low: weekly.some((n) => n < 20), rows, missing };
 }
+
+export function quotaForHome(
+	local: HomeSubscription[] | null | undefined,
+	_published: HomeSubscription[] | null | undefined,
+	_now: number
+): HomeSubscription[] | null {
+	return local ?? null;
+}

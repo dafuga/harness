@@ -12,6 +12,7 @@
 	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import { onMount, tick, untrack } from 'svelte';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
+	import { quotaForHome } from '$reports/lib/projects-sessions/hub-home/QuotaFactory';
 	import { homeSnapshot } from './hubHomeClient';
 	import { hubHomeSource } from './hubHomeSource.svelte';
 	import { provideHubSpecDocuments } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
@@ -81,6 +82,9 @@
 	const live = $derived(source.live);
 	const now = $derived(source.now);
 	const snapshot = $derived(source.snapshot);
+	const quota = $derived(
+		quotaForHome(snapshot?.providers.quota, homeSnapshot(home)?.providers.quota, now)
+	);
 	const settled = $derived(Boolean(snapshot) || (home !== null && live !== null));
 	const routinesConnected = $derived(
 		Array.isArray(snapshot?.providers.routines) &&
@@ -103,7 +107,7 @@
 		plans: snapshot?.plans ?? (settled ? [] : null),
 		schedule: board?.upcoming ?? (settled ? [] : null),
 		pastDue,
-		quota: snapshot?.providers.quota ?? (settled ? [] : null),
+		quota: quota ?? (settled ? [] : null),
 		projects: list,
 		projectsFailed,
 		projectDirectory: snapshot?.projectDirectory ?? homeSnapshot(home)?.projectDirectory,
@@ -116,7 +120,7 @@
 		connectMacHref: homeDownloadConfig.mac.path,
 		computers: live,
 		trackerConnected: overview?.status === 'ready',
-		quotaConnected: Array.isArray(snapshot?.providers.quota),
+		quotaConnected: Array.isArray(quota),
 		providerPreference: snapshot?.providerPreference,
 		quotaUsage: snapshot?.quotaUsage,
 		now
