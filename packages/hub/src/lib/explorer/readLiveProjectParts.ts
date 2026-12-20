@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
 import {
@@ -111,6 +112,16 @@ function readFactories(root: string): ExplorerFactorySummary[] {
 	return items.sort((a, b) => a.name.localeCompare(b.name));
 }
 
+function publishedCaptures(root: string, files: Record<string, string>) {
+	return Object.entries(files).map(([viewport, path]) => {
+		const file = basename(path);
+		const state = '2026-12-18-built';
+		const data = readFileSync(join(root, 'design-snapshots', state, file));
+		const sha256 = createHash('sha256').update(data).digest('hex');
+		return { viewport, path, state, bytes: data.length, sha256 };
+	});
+}
+
 function readUiParts(root: string): {
 	pages: ExplorerUiPartSummary[];
 	components: ExplorerUiPartSummary[];
@@ -136,7 +147,7 @@ function readUiParts(root: string): {
 			status: 'Live',
 			usedBy: usedBy.get(name) ?? [],
 			contract,
-			...(screenshots ? { screenshots } : {})
+			...(screenshots ? { screenshots, captures: publishedCaptures(root, { ...screenshots }) } : {})
 		};
 	};
 	return {

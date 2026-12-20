@@ -25,6 +25,7 @@
 		readExplorer?: () => Promise<ProjectPart[]>;
 		overview: () => void;
 	} = $props();
+	let capture = $state.raw<ProjectPart>();
 	let selection = $state<Selection>();
 	const reader = $derived(view.native ? view.native.review : readPrototype);
 	let chosen = $state<string>();
@@ -59,12 +60,15 @@
 		};
 	});
 	function reviewPart(part: ProjectPart) {
+		if (!selected && part.published) return () => (capture = part);
 		if (!selected || !snapshot || !reader || !part.version) return;
 		const { branch, commit } = snapshot.revision;
 		const target = { projectId: selected.id, part: part.id, version: part.version, branch, commit };
 		return () => (selection = target);
 	}
 	function select(id?: string) {
+		capture = undefined;
+		selection = undefined;
 		chosen = id;
 		query = '';
 		category = 'Pages';
@@ -126,7 +130,20 @@
 		{:else}<hx-p role="status">Loading parts…</hx-p>{/if}
 	{/if}
 </hx-section>
-{#if selection && reader && selected?.id === selection.projectId && snapshot?.revision.commit === selection.commit && snapshot.revision.branch === selection.branch}
+{#if !selected && capture?.published && explorer?.includes(capture)}
+	{@const review = capture.published}
+	<PrototypePage
+		selection={{
+			projectId: 'Harness',
+			branch: '',
+			commit: '',
+			version: review.images[0].state,
+			part: capture.id
+		}}
+		read={async () => review}
+		close={() => (capture = undefined)}
+	/>
+{:else if selection && reader && selected?.id === selection.projectId && snapshot?.revision.commit === selection.commit && snapshot.revision.branch === selection.branch}
 	<PrototypePage {selection} read={reader} close={() => (selection = undefined)} />
 {/if}
 

@@ -94,3 +94,17 @@ test('GET /api/explore/screenshot/[file] rejects invalid paths and returns 404 w
 	const missing = await GET({ params: { file: 'does-not-exist.png' } } as never);
 	expect(missing.status).toBe(404);
 });
+
+test('the hosted catalog and screenshot are private even if owner setup is missing', async () => {
+	const { GET: parts } = await import('../../src/routes/api/explore/+server');
+	for (const get of [parts, GET]) {
+		const event = {
+			request: new Request('https://preview.example/api/explore'),
+			params: { file: 'tasks-desktop.png' },
+			platform: { env: { HARNESS_ENVIRONMENT: 'staging' } }
+		};
+		const result = await get(event as never);
+		expect(result.status).toBe(404);
+		expect(result.headers.get('cache-control')).toContain('no-store');
+	}
+});

@@ -32,6 +32,7 @@ export interface ExplorerUiPartSummary {
 	usedBy: string[];
 	contract?: ExplorerPartContract;
 	screenshots?: ExplorerPartScreenshots;
+	captures?: { viewport: string; path: string; bytes: number; sha256: string; state: string }[];
 }
 
 export interface FactorySpecJson {
