@@ -1,0 +1,59 @@
+[
+	{
+		"id": "emit-scoped-work-intents:call",
+		"lane": "call",
+		"description": "Verify emit-scoped-work-intents returns declared outputs [typedIntents] for valid inputs and performs no IO itself.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"commentThreads",
+			"partsToChange",
+			"authorizedScope",
+			"correlationId",
+			"selection"
+		],
+		"expectedOutputFields": [
+			"typedIntents"
+		]
+	},
+	{
+		"id": "emit-scoped-work-intents:failure-scope-denied",
+		"lane": "failure",
+		"description": "Verify emit-scoped-work-intents fails with SCOPE_DENIED and honors failurePolicy (stop) when authorizedScope does not cover partsToChange.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"partsToChange",
+			"authorizedScope",
+			"correlationId"
+		]
+	},
+	{
+		"id": "emit-scoped-work-intents:failure-unresolved-comment",
+		"lane": "failure",
+		"description": "Verify emit-scoped-work-intents fails with UNRESOLVED_COMMENT and honors failurePolicy (stop) when a commentThread cannot be resolved to a part in partsToChange.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"commentThreads",
+			"partsToChange",
+			"authorizedScope",
+			"correlationId",
+			"selection"
+		]
+	},
+	{
+		"id": "emit-scoped-work-intents:failure-missing-host-receipt",
+		"lane": "failure",
+		"description": "Verify emit-scoped-work-intents fails with MISSING_HOST_RECEIPT and honors failurePolicy (stop) when no host receipt is present for the correlationId.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"commentThreads",
+			"partsToChange",
+			"authorizedScope",
+			"correlationId",
+			"selection"
+		]
+	}
+]

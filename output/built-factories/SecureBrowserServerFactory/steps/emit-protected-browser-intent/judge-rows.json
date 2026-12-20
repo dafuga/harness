@@ -1,0 +1,47 @@
+[
+	{
+		"id": "emit-protected-browser-intent:call",
+		"lane": "call",
+		"description": "Verify emit-protected-browser-intent returns declared output [protected-browser-intent] carrying actor, account, authorized scope and correlation id only, with no secrets, arbitrary paths or command execution, for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-approval",
+			"actor",
+			"account",
+			"authorized-scope",
+			"correlation-id"
+		],
+		"expectedOutputFields": [
+			"protected-browser-intent"
+		]
+	},
+	{
+		"id": "emit-protected-browser-intent:failure",
+		"lane": "failure",
+		"description": "Verify emit-protected-browser-intent honors failurePolicy (stop) and emits no protected-browser-intent on INVALID_APPROVAL when validated-approval is invalid.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-approval",
+			"actor",
+			"account",
+			"authorized-scope",
+			"correlation-id"
+		]
+	},
+	{
+		"id": "emit-protected-browser-intent:refused-action",
+		"lane": "failure",
+		"description": "Verify emit-protected-browser-intent honors failurePolicy (stop) and emits no protected-browser-intent on OUT_OF_SCOPE when authorized-scope exceeds the validated approval.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-approval",
+			"actor",
+			"account",
+			"authorized-scope",
+			"correlation-id"
+		]
+	}
+]

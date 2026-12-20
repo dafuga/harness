@@ -1,0 +1,91 @@
+{
+	"resolve-comments-to-parts:call": {
+		"designToShow": {
+			"id": "dv-1",
+			"designVersionId": "dv-1",
+			"version": "v1",
+			"title": "Launch design v1",
+			"status": "ready",
+			"projectId": "project-1",
+			"tenantId": "tenant-1",
+			"planId": "plan-1",
+			"scopedPlanId": "plan-1",
+			"source": "PrototypesServerFactory",
+			"scope": "plans:read",
+			"url": null,
+			"hostReceiptId": "receipt-1",
+			"hostReceipt": {
+				"id": "receipt-1",
+				"designVersionId": "dv-1",
+				"status": "received",
+				"correlationId": "corr-001"
+			},
+			"correlationId": "corr-001"
+		},
+		"comments": [
+			{
+				"id": "comment-1",
+				"text": "Make the primary button label clearer",
+				"partId": "hero",
+				"authorId": "reviewer-1",
+				"status": "open"
+			},
+			{
+				"id": "comment-2",
+				"text": "Increase the spacing above the headline",
+				"authorId": "reviewer-2",
+				"status": "open"
+			},
+			{
+				"id": "comment-3",
+				"text": "Review the copy on the legacy banner",
+				"partId": "legacy-banner",
+				"partStatus": "removed",
+				"authorId": "reviewer-1",
+				"status": "open"
+			}
+		],
+		"pickedPart": {
+			"id": "hero",
+			"partId": "hero",
+			"componentId": "hero-section",
+			"name": "Hero section",
+			"status": "active"
+		},
+		"correlationId": "corr-001"
+	},
+	"resolve-comments-to-parts:failure": {
+		"designToShow": {
+			"id": "dv-1",
+			"designVersionId": "dv-1",
+			"version": "v1",
+			"title": "Launch design v1",
+			"status": "ready",
+			"projectId": "project-1",
+			"tenantId": "tenant-1",
+			"planId": "plan-1",
+			"scopedPlanId": "plan-1",
+			"source": "PrototypesServerFactory",
+			"scope": "plans:read",
+			"url": null,
+			"correlationId": "corr-001"
+		},
+		"comments": [
+			{
+				"id": "comment-1",
+				"text": "Make the primary button label clearer",
+				"partId": "hero",
+				"authorId": "reviewer-1",
+				"status": "open"
+			}
+		],
+		"pickedPart": {
+			"id": "hero",
+			"partId": "hero",
+			"componentId": "hero-section",
+			"name": "Hero section",
+			"status": "active"
+		},
+		"correlationId": "corr-001"
+	}
+}

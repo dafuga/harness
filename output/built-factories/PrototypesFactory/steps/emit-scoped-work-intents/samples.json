@@ -1,0 +1,318 @@
+{
+	"emit-scoped-work-intents:call": {
+		"commentThreads": [
+			{
+				"id": "comment-1",
+				"commentId": "comment-1",
+				"text": "Make the primary button label clearer",
+				"body": "Make the primary button label clearer",
+				"content": "Make the primary button label clearer",
+				"partId": "hero",
+				"targetPartId": "hero",
+				"pickedPartId": "hero",
+				"componentId": "hero-section",
+				"authorId": "reviewer-1",
+				"status": "resolved",
+				"resolutionStatus": "resolved",
+				"resolved": true,
+				"unresolved": false,
+				"removed": false,
+				"partRemoved": false,
+				"resolutionReason": "matches target part",
+				"designVersionId": "dv-1",
+				"correlationId": "corr-001"
+			},
+			{
+				"id": "comment-2",
+				"commentId": "comment-2",
+				"text": "Increase spacing between the hero heading and the primary button",
+				"body": "Increase spacing between the hero heading and the primary button",
+				"content": "Increase spacing between the hero heading and the primary button",
+				"partId": "hero",
+				"targetPartId": "hero",
+				"pickedPartId": "hero",
+				"componentId": "hero-section",
+				"authorId": "reviewer-2",
+				"status": "resolved",
+				"resolutionStatus": "resolved",
+				"resolved": true,
+				"unresolved": false,
+				"removed": false,
+				"partRemoved": false,
+				"resolutionReason": "matches target part",
+				"designVersionId": "dv-1",
+				"correlationId": "corr-001"
+			}
+		],
+		"partsToChange": [
+			{
+				"id": "hero",
+				"partId": "hero",
+				"componentId": "hero-section",
+				"name": "Hero section",
+				"status": "active",
+				"title": "Hero section",
+				"commentIds": [
+					"comment-1",
+					"comment-2"
+				],
+				"threadIds": [
+					"comment-1",
+					"comment-2"
+				],
+				"designVersionId": "dv-1",
+				"correlationId": "corr-001"
+			}
+		],
+		"authorizedScope": {
+			"partIds": [
+				"hero"
+			],
+			"componentIds": [
+				"hero-section"
+			],
+			"correlationId": "corr-001",
+			"hostReceipt": {
+				"id": "host-receipt-001",
+				"receiptId": "host-receipt-001",
+				"correlationId": "corr-001",
+				"status": "received"
+			}
+		},
+		"correlationId": "corr-001",
+		"selection": {
+			"partIds": [
+				"hero"
+			],
+			"componentIds": [
+				"hero-section"
+			],
+			"commentIds": [
+				"comment-1",
+				"comment-2"
+			],
+			"threadIds": [
+				"comment-1",
+				"comment-2"
+			],
+			"correlationId": "corr-001"
+		}
+	},
+	"emit-scoped-work-intents:failure-scope-denied": {
+		"partsToChange": [
+			{
+				"id": "hero",
+				"partId": "hero",
+				"componentId": "hero-section",
+				"name": "Hero section",
+				"status": "active",
+				"title": "Hero section",
+				"commentIds": [
+					"comment-1",
+					"comment-2"
+				],
+				"threadIds": [
+					"comment-1",
+					"comment-2"
+				],
+				"designVersionId": "dv-1",
+				"correlationId": "corr-001"
+			}
+		],
+		"authorizedScope": {
+			"partIds": [
+				"sidebar"
+			],
+			"componentIds": [
+				"sidebar-section"
+			],
+			"correlationId": "corr-001"
+		},
+		"correlationId": "corr-001"
+	},
+	"emit-scoped-work-intents:failure-unresolved-comment": {
+		"commentThreads": [
+			{
+				"id": "comment-1",
+				"commentId": "comment-1",
+				"text": "Make the primary button label clearer",
+				"body": "Make the primary button label clearer",
+				"content": "Make the primary button label clearer",
+				"partId": "hero",
+				"targetPartId": "hero",
+				"pickedPartId": "hero",
+				"componentId": "hero-section",
+				"authorId": "reviewer-1",
+				"status": "resolved",
+				"resolutionStatus": "resolved",
+				"resolved": true,
+				"unresolved": false,
+				"removed": false,
+				"partRemoved": false,
+				"resolutionReason": "matches target part",
+				"designVersionId": "dv-1",
+				"correlationId": "corr-001"
+			},
+			{
+				"id": "comment-99",
+				"commentId": "comment-99",
+				"text": "Make the pricing heading larger",
+				"body": "Make the pricing heading larger",
+				"content": "Make the pricing heading larger",
+				"partId": "pricing-hero",
+				"targetPartId": "pricing-hero",
+				"pickedPartId": "pricing-hero",
+				"componentId": "pricing-section",
+				"authorId": "reviewer-2",
+				"status": "open",
+				"resolutionStatus": "unresolved",
+				"resolved": false,
+				"unresolved": true,
+				"removed": false,
+				"partRemoved": false,
+				"designVersionId": "dv-1",
+				"correlationId": "corr-001"
+			}
+		],
+		"partsToChange": [
+			{
+				"id": "hero",
+				"partId": "hero",
+				"componentId": "hero-section",
+				"name": "Hero section",
+				"status": "active",
+				"title": "Hero section",
+				"commentIds": [
+					"comment-1",
+					"comment-2"
+				],
+				"threadIds": [
+					"comment-1",
+					"comment-2"
+				],
+				"designVersionId": "dv-1",
+				"correlationId": "corr-001"
+			}
+		],
+		"authorizedScope": {
+			"partIds": [
+				"hero"
+			],
+			"componentIds": [
+				"hero-section"
+			],
+			"correlationId": "corr-001",
+			"hostReceipt": {
+				"id": "host-receipt-001",
+				"receiptId": "host-receipt-001",
+				"correlationId": "corr-001",
+				"status": "received"
+			}
+		},
+		"correlationId": "corr-001",
+		"selection": {
+			"partIds": [
+				"hero",
+				"pricing-hero"
+			],
+			"commentIds": [
+				"comment-1",
+				"comment-99"
+			],
+			"correlationId": "corr-001"
+		}
+	},
+	"emit-scoped-work-intents:failure-missing-host-receipt": {
+		"commentThreads": [
+			{
+				"id": "comment-1",
+				"commentId": "comment-1",
+				"text": "Make the primary button label clearer",
+				"body": "Make the primary button label clearer",
+				"content": "Make the primary button label clearer",
+				"partId": "hero",
+				"targetPartId": "hero",
+				"pickedPartId": "hero",
+				"componentId": "hero-section",
+				"authorId": "reviewer-1",
+				"status": "resolved",
+				"resolutionStatus": "resolved",
+				"resolved": true,
+				"unresolved": false,
+				"removed": false,
+				"partRemoved": false,
+				"resolutionReason": "matches target part",
+				"designVersionId": "dv-1",
+				"correlationId": "corr-001"
+			},
+			{
+				"id": "comment-2",
+				"commentId": "comment-2",
+				"text": "Increase spacing between the hero heading and the primary button",
+				"body": "Increase spacing between the hero heading and the primary button",
+				"content": "Increase spacing between the hero heading and the primary button",
+				"partId": "hero",
+				"targetPartId": "hero",
+				"pickedPartId": "hero",
+				"componentId": "hero-section",
+				"authorId": "reviewer-2",
+				"status": "resolved",
+				"resolutionStatus": "resolved",
+				"resolved": true,
+				"unresolved": false,
+				"removed": false,
+				"partRemoved": false,
+				"resolutionReason": "matches target part",
+				"designVersionId": "dv-1",
+				"correlationId": "corr-001"
+			}
+		],
+		"partsToChange": [
+			{
+				"id": "hero",
+				"partId": "hero",
+				"componentId": "hero-section",
+				"name": "Hero section",
+				"status": "active",
+				"title": "Hero section",
+				"commentIds": [
+					"comment-1",
+					"comment-2"
+				],
+				"threadIds": [
+					"comment-1",
+					"comment-2"
+				],
+				"designVersionId": "dv-1",
+				"correlationId": "corr-001"
+			}
+		],
+		"authorizedScope": {
+			"partIds": [
+				"hero"
+			],
+			"componentIds": [
+				"hero-section"
+			],
+			"correlationId": "corr-999"
+		},
+		"correlationId": "corr-999",
+		"selection": {
+			"partIds": [
+				"hero"
+			],
+			"componentIds": [
+				"hero-section"
+			],
+			"commentIds": [
+				"comment-1",
+				"comment-2"
+			],
+			"threadIds": [
+				"comment-1",
+				"comment-2"
+			],
+			"correlationId": "corr-999"
+		}
+	}
+}

@@ -1,0 +1,96 @@
+{
+	"check-scope-and-project-plan:call": {
+		"actor": {
+			"id": "actor-1",
+			"tenantId": "tenant-1"
+		},
+		"authorizedScope": {
+			"scopes": [
+				"plans:read"
+			],
+			"tenantId": "tenant-1",
+			"projectId": "project-1",
+			"partIds": [
+				"hero"
+			],
+			"componentIds": [
+				"hero-section"
+			],
+			"correlationId": "corr-001",
+			"hostReceipt": {
+				"id": "host-receipt-001",
+				"receiptId": "host-receipt-001",
+				"correlationId": "corr-001",
+				"status": "received"
+			}
+		},
+		"correlationId": "corr-001",
+		"plan": {
+			"id": "plan-1",
+			"projectId": "project-1",
+			"tenantId": "tenant-1",
+			"scope": "plans:read",
+			"title": "Launch plan",
+			"status": "draft",
+			"comments": [
+				{
+					"id": "c1",
+					"status": "resolved",
+					"text": "Looks good"
+				}
+			]
+		}
+	},
+	"check-scope-and-project-plan:refused-action": {
+		"actor": {
+			"id": "actor-1",
+			"tenantId": "tenant-1"
+		},
+		"authorizedScope": {
+			"scopes": [
+				"plans:read"
+			],
+			"tenantId": "tenant-1",
+			"projectId": "project-1"
+		},
+		"correlationId": "corr-002",
+		"plan": {
+			"id": "plan-2",
+			"projectId": "project-2",
+			"tenantId": "tenant-2",
+			"scope": "plans:delete",
+			"title": "Other tenant plan",
+			"status": "draft"
+		}
+	},
+	"check-scope-and-project-plan:failure": {
+		"actor": {
+			"id": "actor-1",
+			"tenantId": "tenant-1"
+		},
+		"authorizedScope": {
+			"scopes": [
+				"plans:read"
+			],
+			"tenantId": "tenant-1",
+			"projectId": "project-1"
+		},
+		"correlationId": "corr-003",
+		"plan": {
+			"id": "plan-3",
+			"projectId": "project-1",
+			"tenantId": "tenant-1",
+			"scope": "plans:read",
+			"title": "Plan with open comment",
+			"status": "draft",
+			"comments": [
+				{
+					"id": "c2",
+					"status": "unresolved",
+					"blocking": true,
+					"text": "Scope unclear"
+				}
+			]
+		}
+	}
+}
