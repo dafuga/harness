@@ -40,7 +40,7 @@ export async function runBatchedChecks(
 	return undefined;
 }
 
-function groupChecks(checks: SharedCheck[]): CheckGroup[] {
+export function groupChecks(checks: SharedCheck[]): CheckGroup[] {
 	const groups: CheckGroup[] = [];
 	const openByKey = new Map<string, CheckGroup>();
 	for (const check of checks) {

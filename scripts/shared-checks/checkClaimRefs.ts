@@ -1,0 +1,139 @@
+import { setTimeout as delay } from 'node:timers/promises';
+import { checkGit, emptyCheckCommit } from './checkGit';
+import type { ClaimLease } from './checkRelease.types';
+
+export const claimRefPrefix = 'refs/harness/release-part/v1/';
+/** GitHub may be unreachable for a while. Give up only after this many tries in a row. */
+const maxTries = 100;
+
+export function activeClaimMessage(node: string, owner: string, expires: number): string {
+	return `Harness release part\n${node} ${owner} ${expires}\n`;
+}
+
+export function doneClaimMessage(node: string, owner: string): string {
+	return `Harness release part done\n${node} ${owner}\n`;
+}
+
+export function parseClaimMessage(message: string): { done: boolean; expires: number } {
+	const [header, body = ''] = message.split('\n');
+	if (header === 'Harness release part done') return { done: true, expires: Infinity };
+	const expires = Number(body.trim().split(/\s+/)[2]);
+	return {
+		done: false,
+		expires: Number.isSafeInteger(expires) && expires > 0 ? expires : Infinity
+	};
+}
+
+/** One lost answer from GitHub must not end a long run, so ask again. */
+export async function patiently<T>(
+	read: () => T | Promise<T>,
+	waitMs = 3_000,
+	signal?: AbortSignal
+): Promise<T> {
+	for (let tries = 1; ; tries++) {
+		try {
+			return await read();
+		} catch (error) {
+			if (tries >= maxTries || signal?.aborted) throw error;
+			await delay(waitMs);
+		}
+	}
+}
+
+export async function pushClaim(
+	repo: string,
+	ref: string,
+	expected: string,
+	message: string
+): Promise<string | undefined> {
+	const oid = emptyCheckCommit(repo, message, true);
+	try {
+		const lease = `--force-with-lease=${ref}:${expected}`;
+		checkGit(repo, ['push', '--quiet', '--no-verify', lease, 'origin', `${oid}:${ref}`]);
+		return oid;
+	} catch {
+		// Another computer won it, or the push reached origin and only its answer was lost.
+		const held = await patiently(() => checkGit(repo, ['ls-remote', '--refs', 'origin', ref]));
+		return held.split('\t')[0] === oid ? oid : undefined;
+	}
+}
+
+export function readClaimEntries(
+	repo: string,
+	refs: string,
+	parsed: Map<string, { done: boolean; expires: number }>
+): [string, string][] {
+	const listed = checkGit(repo, ['ls-remote', '--refs', 'origin', refs + '*']);
+	const entries = listed
+		.split('\n')
+		.map((line) => line.split('\t'))
+		.filter((pair): pair is [string, string] => Boolean(pair[0] && pair[1]));
+	const missing = entries.filter(([oid]) => !parsed.has(oid)).map(([, ref]) => ref);
+	if (!missing.length) return entries;
+	try {
+		checkGit(repo, [
+			'fetch',
+			'--no-tags',
+			'--no-auto-gc',
+			'--no-write-fetch-head',
+			'origin',
+			...missing
+		]);
+	} catch {
+		// A ref moved or vanished mid-fetch; treat unknown OIDs as taken until the next poll.
+	}
+	for (const [oid] of entries) {
+		if (parsed.has(oid)) continue;
+		try {
+			parsed.set(oid, parseClaimMessage(checkGit(repo, ['show', '-s', '--format=%B', oid])));
+		} catch {
+			// Leave unparsed until the next poll reads the updated ref.
+		}
+	}
+	return entries;
+}
+
+export function makeClaimLease(
+	repo: string,
+	ref: string,
+	initialOid: string,
+	ctx: {
+		node: string;
+		owner: string;
+		leaseMs: number;
+		renewMs: number;
+		now: () => number;
+		parsed: Map<string, { done: boolean; expires: number }>;
+	}
+): ClaimLease {
+	let currentOid = initialOid;
+	return {
+		renewMs: ctx.renewMs,
+		renew: async () => {
+			const expires = ctx.now() + ctx.leaseMs;
+			const msg = activeClaimMessage(ctx.node, ctx.owner, expires);
+			const nextOid = await pushClaim(repo, ref, currentOid, msg);
+			if (nextOid) {
+				currentOid = nextOid;
+				ctx.parsed.set(nextOid, { done: false, expires });
+				return true;
+			}
+			const held = checkGit(repo, ['ls-remote', '--refs', 'origin', ref]).split('\t')[0];
+			return held === currentOid;
+		},
+		finish: async () => {
+			const doneOid = await pushClaim(repo, ref, currentOid, doneClaimMessage(ctx.node, ctx.owner));
+			if (!doneOid) return;
+			currentOid = doneOid;
+			ctx.parsed.set(doneOid, { done: true, expires: Infinity });
+		}
+	};
+}
+
+/** Remove the claims once every computer has reported. */
+export function clearReleaseClaims(repo: string, share: string): void {
+	const listed = checkGit(repo, ['ls-remote', '--refs', 'origin', `${claimRefPrefix}${share}/*`]);
+	const refs = listed.split('\n').flatMap((line) => line.split('\t')[1] ?? []);
+	if (refs.length)
+		checkGit(repo, ['push', '--quiet', '--no-verify', 'origin', ...refs.map((ref) => ':' + ref)]);
+}

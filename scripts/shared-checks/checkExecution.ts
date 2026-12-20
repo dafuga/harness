@@ -8,7 +8,8 @@ import { currentCheckPlacement, nucEnabled } from './checkPrimaryDispatch';
 import { inCheckWorktree } from './checkGit';
 import { withSharedCheckLease } from './checkLease';
 import { checkPlan } from './checkPlanning';
-import { partialRelease } from './checkReleasePlan';
+import { partialSharedPlan } from './checkSharedPlan';
+import { gateFocusedObservations } from './checkReleaseJoin';
 import { releaseClaims } from './checkReleaseClaims';
 import { runReleaseShards } from './checkReleaseShards';
 import { hasPendingBrowserWork, prepareSnapshot } from './checkSnapshot';
@@ -89,7 +90,7 @@ export async function executeCandidate(
 			`${plan.reason} Include this candidate in the combined release check.`
 		);
 	}
-	if (!plan.parts && cache.remote === 'origin' && nucEnabled(queue.home)) {
+	if (!plan.parts && !candidate.share && cache.remote === 'origin' && nucEnabled(queue.home)) {
 		const hostGate = candidateHostGate(plan);
 		const proof =
 			hostGate && (await routeNucCandidate({ queue, candidate, plan, hostGate }, signal));
@@ -137,10 +138,10 @@ async function loadCandidatePlan(
 		!candidateTestFactoryChecks(candidate).length
 			? saved
 			: undefined;
-	const plan = previous ?? partialRelease(await checkPlan(candidate, release), candidate);
+	const full = previous ?? (await checkPlan(candidate, release));
 	signal.throwIfAborted();
-	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
-	return plan;
+	if (!previous && full.mode === 'focused') queue.storePlan(candidate, full);
+	return partialSharedPlan(full, candidate);
 }
 async function runCandidateChecks(
 	{ queue, candidate, plan, cache }: CandidateRun,
@@ -155,7 +156,7 @@ async function runCandidateChecks(
 			async (env, beforeStart) => {
 				await beforeStart();
 				const base = { candidate, queue, signal, env, resources, beforeStart };
-				if (plan.mode === 'release')
+				if (plan.mode === 'release' || candidate.share || candidate.parts)
 					return await runShardedPlan({ plan, satisfied }, base, cache, observed);
 				return await inCheckWorktree(candidate, queue.home, (directory) =>
 					runPlan({ plan, satisfied }, { ...base, directory }, cache, observed)
@@ -214,12 +215,10 @@ async function runPlan(
 	if (prepared.failed) return prepared.failed;
 	let failed: CheckFailure | undefined;
 	try {
-		failed = await runBatchedChecks(
-			{ checks: plan.checks, satisfied },
-			prepared.snapshot,
-			cache,
-			observed
-		);
+		const run = { checks: plan.checks, satisfied };
+		failed =
+			(await runBatchedChecks(run, prepared.snapshot, cache, observed)) ??
+			(await gateFocusedObservations(plan.checks, observed));
 		return failed;
 	} finally {
 		publishChecks(cache, plan, observed, failed);

@@ -5,8 +5,8 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { getPriority, setPriority } from 'node:os';
-import { parseArgs } from 'node:util';
 import {
+	checkBase,
 	checkCommit,
 	checkRepository,
 	maybeAutoRebase,
@@ -18,6 +18,7 @@ import { drainCheckQueue, startCheckDrainer } from './shared-checks/checkDrainer
 import { CheckQueue, sharedCheckHome } from './shared-checks/checkQueue';
 import { watchCheckRequest } from './shared-checks/checkProgressAlert';
 import { releasePartNames } from './shared-checks/checkReleasePlan';
+import { focusedPartNames, parseSharedCheckArgs } from './shared-checks/checkSharedPlan';
 import { releasePeer, shareRelease } from './shared-checks/checkReleaseShare';
 import { tolerateReadErrors } from './shared-checks/checkResultWait';
 import { checkHousekeeping } from './shared-checks/checkHousekeeping';
@@ -30,7 +31,7 @@ import type {
 } from './shared-checks/sharedCheck.types';
 
 const usage =
-	'bun run check [--commit SHA] [--item ID] [--priority urgent|normal|low] [--release [--parts NAMES | --share all]] [--exact] [--supersede REQUEST_ID] [--json]';
+	'bun run check [--commit SHA] [--item ID] [--priority urgent|normal|low] [--release [--parts NAMES]] [--share all] [--exact] [--supersede REQUEST_ID] [--json]';
 
 export async function runSharedChecks(
 	deps: CheckCliDependencies = {
@@ -42,7 +43,7 @@ export async function runSharedChecks(
 	parent?: AbortSignal
 ): Promise<number> {
 	if (args[0] === '--part') return runCiPart(args);
-	const values = checkArguments(args);
+	const values = parseSharedCheckArgs(args);
 	if (values['ci-base'] && process.env.GITHUB_ACTIONS !== 'true')
 		throw new ExpectedCliError('Only GitHub Actions can submit a hosted check base.');
 	if (values.help) {
@@ -113,21 +114,34 @@ const shareAll = 'all';
 
 async function submitShared(
 	queue: CheckQueue,
-	values: ReturnType<typeof checkArguments>,
+	values: ReturnType<typeof parseSharedCheckArgs>,
 	deps: CheckCliDependencies,
 	signal: AbortSignal
 ): Promise<number> {
-	const local = async (share: string) =>
-		await waitForResult(queue, submit(queue, { ...values, share }), deps, signal);
-	const peer = releasePeer(deps.home);
-	const result = await shareRelease({ peer, request: buildCheckRequest(values), signal, local });
+	const request = buildCheckRequest(values);
+	const base = checkBase(request);
+	const shareBase = values.release ? undefined : base;
+	const run = (extra: Partial<ReturnType<typeof parseSharedCheckArgs>>) =>
+		waitForResult(
+			queue,
+			submit(queue, { ...values, 'share-base': shareBase, ...extra }),
+			deps,
+			signal
+		);
+	const result = await shareRelease({
+		peer: releasePeer(deps.home),
+		request: { ...request, base },
+		signal,
+		local: (share) => run({ share }),
+		recover: (parts) => run({ share: undefined, parts: parts.join(',') })
+	});
 	console.log(JSON.stringify(result, null, values.json ? undefined : 2));
 	return result.status === 'passed' ? 0 : 1;
 }
 
 async function submitAndAwait(
 	queue: CheckQueue,
-	values: ReturnType<typeof checkArguments>,
+	values: ReturnType<typeof parseSharedCheckArgs>,
 	deps: CheckCliDependencies,
 	{ json, signal }: { json?: boolean; signal: AbortSignal }
 ): Promise<number> {
@@ -180,46 +194,7 @@ async function waitForResult(
 	return 130;
 }
 
-function checkArguments(args: string[]) {
-	const { values } = parseArgs({
-		args,
-		options: {
-			commit: { type: 'string' },
-			item: { type: 'string' },
-			release: { type: 'boolean' },
-			parts: { type: 'string' },
-			share: { type: 'string' },
-			exact: { type: 'boolean' },
-			priority: { type: 'string' },
-			json: { type: 'boolean' },
-			help: { type: 'boolean' },
-			serve: { type: 'boolean' },
-			drain: { type: 'boolean' },
-			cancel: { type: 'string' },
-			supersede: { type: 'string' },
-			'ci-base': { type: 'string' }
-		}
-	});
-	if (
-		values.cancel !== undefined &&
-		Object.keys(values).some((key) => !['cancel', 'json'].includes(key))
-	)
-		throw new ExpectedCliError('--cancel can only be combined with --json.');
-	if (values.drain && Object.keys(values).length > 1)
-		throw new ExpectedCliError('--drain runs the queue worker alone.');
-	if (values.supersede !== undefined && values.serve)
-		throw new ExpectedCliError('--supersede requires a candidate submission.');
-	if (values.share !== undefined && (!values.release || !values.exact || values.parts))
-		throw new ExpectedCliError('--share needs --release and --exact, and cannot use --parts.');
-	const shareId = values.share === shareAll ? undefined : values.share;
-	for (const id of [values.cancel, values.supersede, shareId]) {
-		if (id !== undefined && !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id))
-			throw new ExpectedCliError('Expected a shared check request ID.');
-	}
-	return values;
-}
-
-function submit(queue: CheckQueue, values: ReturnType<typeof checkArguments>): CheckRequest {
+function submit(queue: CheckQueue, values: ReturnType<typeof parseSharedCheckArgs>): CheckRequest {
 	const request = buildCheckRequest(values);
 	pinCandidate(request);
 	let id: string;
@@ -242,29 +217,34 @@ function submit(queue: CheckQueue, values: ReturnType<typeof checkArguments>): C
 	return { ...request, id };
 }
 
-function buildCheckRequest(values: ReturnType<typeof checkArguments>): CheckRequest {
+function buildCheckRequest(values: ReturnType<typeof parseSharedCheckArgs>): CheckRequest {
 	const repo = checkRepository(process.cwd());
 	const item = values.item ?? process.env.TRACKER_ITEM_ID;
 	if (item && !/^[a-z0-9]{6,12}$/.test(item))
 		throw new ExpectedCliError('Expected a Tracker item ID.');
 	if (!values.commit) requireCleanCandidate(process.cwd());
+	const baseRef = values['ci-base'] ?? values['share-base'];
+	const parts =
+		values.parts === undefined
+			? undefined
+			: !values.release && values['share-base']
+				? focusedPartNames(values.parts)
+				: releasePartNames(values.parts, values.release);
 	return {
 		id: randomUUID(),
 		repo,
 		commit: checkCommit(process.cwd(), values.commit ?? 'HEAD'),
 		item,
-		base: values['ci-base'] ? checkCommit(process.cwd(), values['ci-base']) : undefined,
+		base: baseRef ? checkCommit(process.cwd(), baseRef) : undefined,
 		...requestPriority(values),
 		release: values.release ?? false,
-		...(values.parts !== undefined && {
-			parts: releasePartNames(values.parts, values.release)
-		}),
+		...(parts !== undefined && { parts }),
 		...(values.share !== undefined && values.share !== shareAll && { share: values.share }),
 		exact: values.exact
 	};
 }
 
-function requestPriority(values: ReturnType<typeof checkArguments>) {
+function requestPriority(values: ReturnType<typeof parseSharedCheckArgs>) {
 	const value = values.priority ?? (values.release ? 'urgent' : 'normal');
 	if (value !== 'urgent' && value !== 'normal' && value !== 'low')
 		throw new ExpectedCliError('Expected urgent, normal, or low check priority.');

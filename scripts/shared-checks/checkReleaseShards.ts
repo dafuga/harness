@@ -1,17 +1,18 @@
 import { executeGateExit } from '../../output/built-factories/TestFactory/steps/gate-exit/gate-exit';
-import { formatCheckFailure } from './checkBatching';
-import { checkKey } from './checkCache';
+import { formatCheckFailure, runBatchedChecks } from './checkBatching';
+import { checkKey, type SharedCheckCache } from './checkCache';
 import type { CheckAttempt, CheckFailure, CheckSnapshot } from './checkExecution.types';
 import { checkGit } from './checkGit';
 import { runCheck } from './checkInvocation';
-import { isBuildStep, pendingShards, planReleaseShards } from './checkReleasePlan';
+import { isBuildStep, pendingShards } from './checkReleasePlan';
+import { planSharedShards } from './checkSharedPlan';
 import { runClaimedShards } from './checkReleaseClaims';
 import type { Piece, ReleaseRun, ReleaseShard } from './checkRelease.types';
 import type { CheckObservation, CheckPlan, SharedCheck } from './sharedCheck.types';
 
 /** Run every release shard at once. A failure never hides the verdict of an unrelated check. */
 export async function runReleaseShards(run: ReleaseRun): Promise<CheckFailure | undefined> {
-	const shards = pendingShards(planReleaseShards(run.plan.checks, run.plan.parts), run.satisfied);
+	const shards = pendingShards(planSharedShards(run.plan, run.plan.parts), run.satisfied);
 	const pieces = new Map<string, Piece[]>();
 	const record = (id: string, piece: Piece) => pieces.set(id, [...(pieces.get(id) ?? []), piece]);
 	// Every shard settles before its checkout is removed, even when a sibling throws.
@@ -39,6 +40,64 @@ function endsShard(check: SharedCheck, { status, failure }: Piece): boolean {
 	return isBuildStep(check) || status === 'blocked' || failure?.kind === 'unsafe-cleanup';
 }
 
+async function runFocusedBatch(
+	run: ReleaseRun,
+	shard: ReleaseShard,
+	snapshot: CheckSnapshot,
+	record: (id: string, piece: Piece) => void
+) {
+	const checks = shard.steps.map(({ check }) => check);
+	const localObserved: CheckObservation[] = [];
+	const failed = await runBatchedChecks(
+		{ checks, satisfied: run.satisfied },
+		snapshot,
+		run.cache as SharedCheckCache,
+		localObserved
+	);
+	const byId = new Map(localObserved.map((obs) => [obs.id, obs]));
+	for (const { check } of shard.steps) {
+		const obs = byId.get(check.id);
+		const isFailed = failed?.check?.id === check.id;
+		const status = isFailed ? 'failed' : obs ? 'passed' : 'blocked';
+		record(check.id, {
+			status,
+			shard: shard.name,
+			...(isFailed && { detail: failed.detail, failure: failed }),
+			...(obs?.log && {
+				attempt: {
+					status: isFailed ? 'failed' : 'passed',
+					durationMs: obs.ms ?? 0,
+					survivors: [],
+					log: { path: obs.log },
+					shardLogs: obs.shardLogs,
+					timeoutRetry: obs.timeoutRetry
+				} as unknown as CheckAttempt
+			}),
+			startedAt: obs?.startedAt ?? Date.now()
+		});
+	}
+}
+
+async function runReleaseSteps(
+	run: ReleaseRun,
+	shard: ReleaseShard,
+	snapshot: CheckSnapshot,
+	record: (id: string, piece: Piece) => void
+): Promise<{ next: number; blocked?: string }> {
+	if (run.plan.mode === 'focused' && !run.invoke) {
+		await runFocusedBatch(run, shard, snapshot, record);
+		return { next: shard.steps.length };
+	}
+	for (let next = 0; next < shard.steps.length; next++) {
+		const { check, reported } = shard.steps[next]!;
+		const piece = await runStep(run, snapshot, shard.name, check);
+		if (reported) record(check.id, piece);
+		if (piece.status !== 'passed' && endsShard(check, piece))
+			return { next: next + 1, blocked: piece.detail };
+	}
+	return { next: shard.steps.length };
+}
+
 async function runShard(
 	run: ReleaseRun,
 	shard: ReleaseShard,
@@ -50,17 +109,9 @@ async function runShard(
 		await run.open(
 			shard.steps.map(({ check }) => check),
 			async (snapshot) => {
-				for (; next < shard.steps.length; next++) {
-					const { check, reported } = shard.steps[next]!;
-					const piece = await runStep(run, snapshot, shard.name, check);
-					if (reported) record(check.id, piece);
-					if (piece.status === 'passed') continue;
-					if (endsShard(check, piece)) {
-						blocked = piece.detail;
-						next++;
-						return;
-					}
-				}
+				const out = await runReleaseSteps(run, shard, snapshot, record);
+				next = out.next;
+				blocked = out.blocked;
 			}
 		);
 	} catch (error) {

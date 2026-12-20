@@ -148,7 +148,7 @@ function landingCommands(runner: ReturnType<typeof landingRunner>, options?: Lan
 		async checkFactories(base: string, head: string) {
 			const output = await runner.command(
 				'bun',
-				['scripts/check-test-factory.ts', '--base', base, '--head', head],
+				['src/index.ts', 'test', 'gate', '--mode', 'auto', '--base', base, '--head', head],
 				options?.checkTimeoutMs ?? 3_600_000
 			);
 			if (output) console.log(output);
