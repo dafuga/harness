@@ -1,4 +1,5 @@
 // @harness-uid u_sl4rsq3jhi
+import { scheduleTarget } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
 import type {
 	HomeChatInput,
 	HomeChatReceipt,
@@ -8,12 +9,8 @@ import type {
 /** Whether this computer reported what the write targets: an ask, an item, a run or a reminder. */
 export function showsHomeChatTarget(snapshot: OwnerHomeSnapshot, message: HomeChatInput) {
 	if (message.taskVersion) return showsTask(snapshot, message);
-	if (message.armed)
-		return Boolean(
-			snapshot.reminders?.some(
-				(entry) => entry.itemId === message.itemId && entry.at === message.armed
-			)
-		);
+	const scheduled = scheduleTarget(snapshot, message);
+	if (scheduled !== undefined) return scheduled;
 	// Any computer's Tracker can take a Chief of Staff message; sync carries it to that pane.
 	if (message.kind === 'message')
 		return (

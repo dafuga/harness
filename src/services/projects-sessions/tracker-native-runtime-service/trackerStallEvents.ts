@@ -1,19 +1,125 @@
 // @harness-uid u_bl6xl2h4a3
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
-import type { TrackerOperation } from '../../../repositories/projects-sessions/TrackerOperationRepository.types';
+import type { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
+import type {
+	TrackerOperation,
+	TrackerSequencedOperation
+} from '../../../repositories/projects-sessions/TrackerOperationRepository.types';
+import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
+import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import type { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
+import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import type { TrackerStallEvent } from './trackerStallRetros.types';
 
 const incidentField = 'session_stall';
+const deliveryAlertField = 'pane_delivery_alert';
+const deliveryDedupeMs = 60 * 60_000;
 export const stallAlertKind = 'session-stall';
 export const stallAlertWake = 'tracker_stall_alert_wake';
 const plannedEnds =
 	/^(?:launch cancelled|automatic launch (?:no longer permitted|paused)|stopped by operator|item (?:deleted|inactive|missing)|linked source closed|managed tmux session ended for context handoff|handed off at the context limit)/i;
 
+export function isPlannedTrackerEnd(reason: string): boolean {
+	return plannedEnds.test(reason.trim());
+}
+
 /** Journal host observations with the same replication and retry semantics as the item. */
 export function trackerStallFields(kind: string, reason: string, identity: string) {
 	const event = { kind, reason: sanitizeTrackerText(reason).slice(0, 1000), identity };
 	return { [incidentField]: event };
+}
+
+export function watchdogAlertJournalFields(
+	kind: string,
+	reason: string,
+	identity: string,
+	session?: string | null
+) {
+	if (kind === 'pane-delivery' && session)
+		return trackerPaneDeliveryFields(session, reason, identity);
+	return kind === 'idle' || kind === 'overdue' ? trackerStallFields(kind, reason, identity) : {};
+}
+
+export function trackerPaneDeliveryFields(session: string, reason: string, identity: string) {
+	return {
+		[deliveryAlertField]: {
+			session: sanitizeTrackerText(session).slice(0, 200),
+			reason: sanitizeTrackerText(reason).slice(0, 1000),
+			identity: sanitizeTrackerText(identity).slice(0, 200)
+		}
+	};
+}
+
+export function recordReplicatedPaneDeliveryAlert(
+	store: TrackerPersistenceService,
+	items: TrackerItemReadRepository,
+	op: TrackerSequencedOperation,
+	recordAlert: typeof recordWatchdogAlert
+): boolean {
+	const event = readPaneDeliveryAlert(op);
+	if (!event) return false;
+	if (op.node === store.node || !activeAlertItem(items, op.item_id)) return true;
+	const now = store.now();
+	const at = Math.min(trackerClockMilliseconds(op.hlc) || now, now);
+	const key = `${op.item_id}:pane-delivery:${event.session}`;
+	if (recentPaneDeliveryAlert(store, op.item_id, event.session, at)) return true;
+	recordAlert(
+		store,
+		{
+			itemId: op.item_id,
+			kind: 'pane-delivery',
+			key,
+			host: op.node,
+			session: event.session,
+			identity: event.identity,
+			reason: event.reason,
+			localOnly: true
+		},
+		at
+	);
+	return true;
+}
+
+function readPaneDeliveryAlert(op: TrackerSequencedOperation) {
+	const event = op.fields[deliveryAlertField];
+	return event && typeof event === 'object' && isPaneDeliveryAlert(event) ? event : undefined;
+}
+
+function activeAlertItem(items: TrackerItemReadRepository, itemId: string) {
+	const parent = items.getStored(itemId);
+	return Boolean(
+		parent.title && !parent.deleted && parent.status !== 'done' && parent.status !== 'ignored'
+	);
+}
+
+function recentPaneDeliveryAlert(
+	store: TrackerPersistenceService,
+	itemId: string,
+	session: string,
+	at: number
+) {
+	const alerts = readWatchdogAlerts(store);
+	const previous =
+		alerts[`${itemId}:pane-delivery:${session}`] ?? alerts[`${itemId}:pane-delivery`];
+	return previous?.session === session && Math.abs(at - previous.at) < deliveryDedupeMs;
+}
+
+function isPaneDeliveryAlert(
+	value: object
+): value is { session: string; reason: string; identity: string } {
+	return (
+		'session' in value &&
+		typeof value.session === 'string' &&
+		value.session.length > 0 &&
+		value.session.length <= 200 &&
+		'reason' in value &&
+		typeof value.reason === 'string' &&
+		value.reason.length <= 1000 &&
+		'identity' in value &&
+		typeof value.identity === 'string' &&
+		value.identity.length <= 200
+	);
 }
 
 export function trackerTerminalStall(run: TrackerRunReceipt) {

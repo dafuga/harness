@@ -103,7 +103,17 @@ test('dispatches DownloadsFactory, HubApiGatewayFactory, and ExplorerFactory thr
 
 	const exploreRes = exploreGet();
 	expect(exploreRes.status).toBe(200);
-	const payload = (await exploreRes.json()) as { factories: { name: string }[] };
+	const payload = (await exploreRes.json()) as ReturnType<typeof readLiveProjectParts>;
+	expect(payload.source).toBe('live');
+	for (const [name, route] of [
+		['GatewayServerFactory', '/api/[...path]'],
+		['SyncServerFactory', '/api/sync/v1/[...path]'],
+		['DownloadsServerFactory', '/downloads/[asset]']
+	] as const) {
+		const owners = payload.factories.filter((factory) => factory.usedBy.includes(route));
+		expect(owners.map((factory) => factory.name)).toEqual([name]);
+		expect(owners[0].status).toBe('Complete');
+	}
 	expect(payload.factories.some((f) => f.name === 'HubApiGatewayFactory')).toBe(true);
 });
 
@@ -147,4 +157,18 @@ test('Tasks routes preserve unauthenticated denial before reading or writing', a
 			expect((await handle({ request, platform })).status, method + ' ' + path).toBe(401);
 		}
 	}
+});
+
+test('Schedules exposes only the owner-scoped read and no public alarm', async () => {
+	const binding = HUB_API_FACTORY_BINDINGS.find((b) => b.routes.includes('/api/schedules'));
+	expect(binding).toEqual({
+		factory: 'SchedulesServerFactory',
+		methods: ['GET'],
+		routes: ['/api/schedules']
+	});
+	const route = await import('../../src/routes/api/schedules/+server');
+	expect(Object.keys(route)).toEqual(['GET']);
+	const response = await route.GET({ request: new Request('https://hub.example/api/schedules') });
+	expect(response.status).toBe(404);
+	expect(response.headers.get('cache-control')).toContain('no-store');
 });

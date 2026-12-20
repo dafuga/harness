@@ -1,3 +1,4 @@
+import { timelinePart } from './prototypeTemporal';
 import { z } from 'zod';
 import { prototypeInventory } from './prototypeSources';
 import { executeInferData } from '../../../../output/built-factories/UIPlanFactory/steps/infer-data/infer-data';
@@ -47,9 +48,10 @@ export async function planPrototypePage(
 ) {
 	const call = liveModelCaller(root);
 	const pool = sharedCandidates(plans, page.id);
+	pool.delete('Timeline');
 	const otherPages = [...pool.values()];
 	const library = prototypeInventory(root);
-	const names = new Set([...library.factories, ...library.components.map((item) => item.name)]);
+
 	const dom = { 'DOM element inventory': page };
 	const deny = async (): Promise<never> => {
 		throw new Error('No external actions');
@@ -65,7 +67,13 @@ export async function planPrototypePage(
 				stepId: 'infer-data',
 				schema,
 				maxBudgetUsd: 0,
-				prompt: instructions + '\n' + JSON.stringify({ facts, viewer, otherPages, library })
+				prompt:
+					instructions +
+					(page.timeline
+						? ' The pinned Timeline player handles playback, choices and seeking. Plan the host screens, each branch and recovery only. Do not duplicate Timeline.'
+						: '') +
+					'\n' +
+					JSON.stringify({ facts, viewer, otherPages, library })
 			});
 			result = schema.parse(reply.data);
 			return { output: result.needs };
@@ -73,6 +81,8 @@ export async function planPrototypePage(
 	});
 	if (!result) throw new Error('Missing page plan.');
 	const plan = resolveComponents(result.plan, pool);
+	if (page.timeline)
+		plan.components = [timelinePart, ...plan.components.filter((c) => c.name !== 'Timeline')];
 	await executePlanSections(
 		{ ...dom, 'artboard context': page, 'infer-data output': Object.values(inferred)[0] },
 		{
@@ -81,6 +91,15 @@ export async function planPrototypePage(
 			model: async () => ({ 'plan-sections output: page main sections': plan.components })
 		}
 	);
+	return withEvidence(plan, library);
+}
+
+function withEvidence(
+	plan: ReturnType<typeof resolveComponents>,
+	library: ReturnType<typeof prototypeInventory>
+) {
+	if (plan.components.length > 40) throw new Error('Too many components including Timeline.');
+	const names = new Set([...library.factories, ...library.components.map((item) => item.name)]);
 	for (const group of Object.values(plan)) {
 		if (new Set(group.map((part) => part.name)).size !== group.length)
 			throw new Error('Duplicate part name.');

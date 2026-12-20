@@ -1,7 +1,7 @@
 // @harness-uid u_fmcqhqvyi2
 import { createFactoryRouteHandler } from '../../../../../lib/factories/hubApiFactoryDispatch';
 
-const handler = createFactoryRouteHandler('AccountSyncFactory');
+const handler = createFactoryRouteHandler('SyncServerFactory');
 
 export const GET = handler;
 export const POST = handler;

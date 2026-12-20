@@ -1,6 +1,7 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import StatusLabel from './StatusLabel.svelte';
 	import type { planCard } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	let { card, open }: { card: ReturnType<typeof planCard>; open: (id: string) => void } = $props();
 	const plan = $derived(card.plan);
@@ -14,9 +15,10 @@
 >
 	<hx-span class="tags">
 		{#if plan.project}<hx-span>{plan.project}</hx-span>{/if}
-		<hx-span data-status={card.status}
-			>{[card.model, card.status].filter(Boolean).join(' · ')}</hx-span
-		>
+		<StatusLabel
+			state={card.status}
+			label={[card.model, card.status].filter(Boolean).join(' · ')}
+		/>
 	</hx-span>
 	<hx-strong>{plan.title}</hx-strong>
 	{#if plan.total > 0}
@@ -60,14 +62,6 @@
 		background: var(--oh-line);
 		padding: 4px 9px;
 		border-radius: 24px;
-	}
-	.tags [data-status='needs you'] {
-		color: var(--oh-warn);
-		background: color-mix(in srgb, var(--oh-warn) 14%, transparent);
-	}
-	.tags [data-status='running'] {
-		color: var(--oh-info);
-		background: color-mix(in srgb, var(--oh-info) 14%, transparent);
 	}
 	.meter {
 		color: var(--oh-muted);

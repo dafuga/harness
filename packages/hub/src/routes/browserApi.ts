@@ -34,14 +34,23 @@ export function browserApi(
 	fetcher: typeof fetch = fetch,
 	failed: (failure: ApiFailure) => void = () => {}
 ): BrowserApi {
-	async function call(method: string, url: string, body?: unknown): Promise<Response> {
+	async function call(
+		method: string,
+		url: string,
+		body?: unknown,
+		chat?: string
+	): Promise<Response> {
 		const write = method !== 'GET';
 		const response = await fetcher(url, {
 			method,
 			credentials: 'same-origin',
 			cache: 'no-store',
 			headers: write
-				? { Accept: 'application/json', 'Content-Type': 'application/json' }
+				? {
+						Accept: 'application/json',
+						'Content-Type': 'application/json',
+						...(chat && { 'x-hub-chat': chat })
+					}
 				: { Accept: 'application/json' },
 			body: write ? JSON.stringify(body ?? {}) : undefined,
 			signal: AbortSignal.timeout(patience)
@@ -57,6 +66,8 @@ export function browserApi(
 		throw refused;
 	}
 	return {
+		scopedChat: async <T>(mode: 'scoped' | 'receipt', body: unknown) =>
+			(await (await call('POST', address('/api/hub-home/chat'), body, mode)).json()) as T,
 		get: async <T>(path: string, query?: Query) =>
 			(await (await call('GET', address(path, query))).json()) as T,
 		send: async <T>(method: 'POST' | 'DELETE', path: string, body?: unknown) =>

@@ -5,6 +5,8 @@ import { ResourceQueueService } from '../../src/services/execution-runtimes/Reso
 import { checkKey, SharedCheckCache } from './checkCache';
 import { formatCheckFailure, runBatchedChecks } from './checkBatching';
 import { finalizeCandidateOutcome } from './checkDefaultBranchFailure';
+import { routeNucCandidate } from './checkNucPublisher';
+import { nucEnabled } from './checkPrimaryDispatch';
 import { checkGit, inCheckWorktree } from './checkGit';
 import { runCheck } from './checkInvocation';
 import { withSharedCheckLease } from './checkLease';
@@ -66,6 +68,10 @@ export async function executeCandidate(
 			requiredHost: 'harbor-mbp-2'
 		};
 	}
+	if (cache.remote === 'origin' && nucEnabled(queue.home)) {
+		const proof = await routeNucCandidate({ queue, candidate, plan }, signal);
+		if (proof) return finish('passed', proof.checks, proof.detail);
+	}
 	return await withSharedCheckLease(candidate, cache.remote, signal, async (leaseSignal) => {
 		refreshSharedProof(cache, plan.checks, satisfied);
 		if (satisfied.size === plan.checks.length) return finish('passed', [...satisfied.values()]);
@@ -100,7 +106,6 @@ async function loadCandidatePlan(
 	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
 	return plan;
 }
-
 function hasPendingBrowserWork(
 	plan: CheckPlan,
 	satisfied: ReadonlyMap<string, CheckObservation>
@@ -110,7 +115,6 @@ function hasPendingBrowserWork(
 		Boolean(plan.setup?.some((check) => check.browser))
 	);
 }
-
 async function runCandidateChecks(
 	{ queue, candidate, plan, cache }: CandidateRun,
 	satisfied: ReadonlyMap<string, CheckObservation>,

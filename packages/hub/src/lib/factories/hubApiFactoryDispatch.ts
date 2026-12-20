@@ -1,5 +1,8 @@
+import { serveTimelines } from './TimelinesServerFactory';
+import { serveChat } from './chatServerFactory';
 import { handleHome } from '../../routes/api/hub-home/handleHome';
 import { servePrototypes } from '../../routes/api/prototypes/servePrototypes';
+import { handleSchedules } from './SchedulesServerFactory';
 import { handleQuota } from './QuotaServerFactory';
 import { handlePush } from '../../routes/api/push/handlePush';
 import { handleSpeech } from '../../routes/api/speech/handleSpeech';
@@ -27,19 +30,34 @@ import { serveFeedback } from './serveFeedback';
 /** Authoritative route-to-factory manifest used by Explore and route-thinness checks. */
 export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 	{
-		factory: 'HubApiGatewayFactory',
+		factory: 'GatewayServerFactory',
 		routes: ['/api/[...path]'],
 		methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
+	},
+	{
+		factory: 'TimelinesServerFactory',
+		routes: [
+			'/api/timelines/[design]',
+			'/api/timelines/[design]/play',
+			'/api/timelines/[design]/compare'
+		],
+		methods: ['GET']
 	},
 	{
 		factory: 'PrototypesServerFactory',
 		routes: ['/api/prototypes/[plan]'],
 		methods: ['GET', 'POST']
 	},
+	{ factory: 'SchedulesServerFactory', routes: ['/api/schedules'], methods: ['GET'] },
 	{ factory: 'QuotaServerFactory', routes: ['/api/quota'], methods: ['GET'] },
 	{
 		factory: 'HomeFactory',
-		routes: ['/api/hub-home', '/api/hub-home/chat', '/api/hub-home/design', '/api/hub-home/doc'],
+		routes: ['/api/hub-home', '/api/hub-home/design', '/api/hub-home/doc'],
+		methods: ['GET', 'POST', 'PUT']
+	},
+	{
+		factory: 'ChatServerFactory',
+		routes: ['/api/hub-home/chat'],
 		methods: ['GET', 'POST', 'PUT']
 	},
 	{
@@ -83,12 +101,12 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 		methods: ['POST']
 	},
 	{
-		factory: 'DownloadsFactory',
+		factory: 'DownloadsServerFactory',
 		routes: ['/downloads/[asset]'],
 		methods: ['GET', 'HEAD']
 	},
 	{
-		factory: 'AccountSyncFactory',
+		factory: 'SyncServerFactory',
 		routes: ['/api/sync/v1/[...path]'],
 		methods: ['GET', 'POST', 'PUT']
 	},
@@ -110,10 +128,13 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 ];
 
 const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
-	HubApiGatewayFactory: serveHubApiGateway,
+	GatewayServerFactory: serveHubApiGateway,
 	PrototypesServerFactory: servePrototypes,
+	SchedulesServerFactory: handleSchedules,
 	QuotaServerFactory: handleQuota,
 	HomeFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
+	ChatServerFactory: serveChat,
+	TimelinesServerFactory: serveTimelines,
 	AgentsFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
 	TasksServerFactory: serveTrackerOverviewRoute,
 	PersonalApiFactory: serveHubPersonal,
@@ -124,14 +145,16 @@ const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	TrackerOverviewFactory: serveTrackerOverviewRoute,
 	MessagesServerFactory: serveOutgoingDraftsRoute,
 	VaultServerFactory: serveCloudGrant,
-	DownloadsFactory: (event) =>
-		serveDownloadAsset(event, event.request.method === 'HEAD' ? 'HEAD' : 'GET'),
-	AccountSyncFactory: serveAccountSyncRoute,
+	DownloadsServerFactory: serveDownloadAsset,
+	SyncServerFactory: serveAccountSyncRoute,
 	SecureBrowserServerFactory: serveProtectedBrowserRoute,
 	FeedbackServerFactory: serveFeedback
 };
 
 const priorNames: Record<LegacyServerFactoryName, HubWorkerApiFactoryName> = {
+	HubApiGatewayFactory: 'GatewayServerFactory',
+	AccountSyncFactory: 'SyncServerFactory',
+	DownloadsFactory: 'DownloadsServerFactory',
 	CloudGrantsFactory: 'VaultServerFactory',
 	OutgoingDraftsFactory: 'MessagesServerFactory',
 	ProtectedBrowserFactory: 'SecureBrowserServerFactory',
@@ -143,27 +166,39 @@ function currentName(name: HubWorkerApiFactoryName | LegacyServerFactoryName) {
 		: (name as HubWorkerApiFactoryName);
 }
 
+function taskOperation(event: HubApiFactoryEvent, operation: HubApiFactoryOperation) {
+	if (operation === 'personal') return serveHubPersonal(event);
+	if (operation === 'deliveries') return serveTrackerDeliveriesRoute(event);
+	if (operation === 'default') return WORKER_HANDLERS.TasksServerFactory(event);
+	return new Response(null, { status: 404 });
+}
+
+function downloadOperation(event: HubApiFactoryEvent, operation: HubApiFactoryOperation) {
+	if (operation === 'download-get') return serveDownloadAsset(event, 'GET');
+	if (operation === 'download-head') return serveDownloadAsset(event, 'HEAD');
+	if (operation === 'default') return WORKER_HANDLERS.DownloadsServerFactory(event);
+	return new Response(null, { status: 404 });
+}
+
 /** Dispatches a SvelteKit API event through its registered Harness factory. */
 export async function dispatchHubApiFactory(
 	factory: HubWorkerApiFactoryName | LegacyServerFactoryName,
 	event: HubApiFactoryEvent,
 	operation: HubApiFactoryOperation = 'default'
 ): Promise<Response> {
-	if (factory === 'TasksServerFactory') {
-		if (operation === 'personal') return serveHubPersonal(event);
-		if (operation === 'deliveries') return serveTrackerDeliveriesRoute(event);
-		if (operation !== 'default') return new Response(null, { status: 404 });
-	}
+	if (factory === 'TasksServerFactory') return taskOperation(event, operation);
 	if (factory === 'TrackerOverviewFactory' && operation === 'deliveries') {
 		return serveTrackerDeliveriesRoute(event);
 	}
-	if (factory === 'DownloadsFactory' && operation === 'download-get') {
-		return serveDownloadAsset(event, 'GET');
+	const name = currentName(factory);
+	if (name === 'DownloadsServerFactory') return downloadOperation(event, operation);
+	if (
+		(name === 'GatewayServerFactory' || name === 'SyncServerFactory') &&
+		operation !== 'default'
+	) {
+		return new Response(null, { status: 404 });
 	}
-	if (factory === 'DownloadsFactory' && operation === 'download-head') {
-		return serveDownloadAsset(event, 'HEAD');
-	}
-	return WORKER_HANDLERS[currentName(factory)](event);
+	return WORKER_HANDLERS[name](event);
 }
 
 /** Creates a thin bare-bones SvelteKit RequestHandler bound to a registered Harness factory. */

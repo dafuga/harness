@@ -1,14 +1,13 @@
 // @harness-uid u_sbz3zzk4fx
-import { randomUUID } from 'node:crypto';
+import { routeNucCandidate } from './checkNucPublisher';
 import { setInterval, clearInterval } from 'node:timers';
 import { setTimeout as delay } from 'node:timers/promises';
 import { trustedCheckRemote } from './checkCache';
 import { checkGit, checkMain, combineCandidates } from './checkGit';
-import { withSharedCheckLease } from './checkLease';
+
 import { checkPlan } from './checkPlanning';
 import { markChecking } from './checkProgressAlert';
-import { runNuc } from './checkPrimaryDispatch';
-import { nucSelection, nucKey, nucReceipt, candidateOutcome } from './checkScheduling';
+import { nucSelection, candidateOutcome } from './checkScheduling';
 import { Database } from 'bun:sqlite';
 import { spawn } from 'node:child_process';
 import { closeSync, mkdirSync, openSync } from 'node:fs';
@@ -16,7 +15,7 @@ import { homedir } from 'node:os';
 import { delimiter, isAbsolute, join, resolve } from 'node:path';
 import type { CheckQueue } from './checkQueue';
 import { reportCompleted, workCheckQueue } from './checkWorker';
-import type { CheckWorkerDependencies, CheckRequest, CheckObservation } from './sharedCheck.types';
+import type { CheckWorkerDependencies, CheckRequest } from './sharedCheck.types';
 
 /** Run queued batches in this detached process until the queue is empty or another worker holds it. */
 export async function drainCheckQueue(
@@ -148,19 +147,7 @@ async function prepareNuc(primary: CheckRequest, batch: CheckRequest[]) {
 	if (candidate.tree === checkGit(repo, ['rev-parse', primary.commit + '^{tree}']))
 		return undefined;
 	const plan = await checkPlan(candidate, false);
-	const selected = nucSelection(plan);
-	if (!selected) return undefined;
-	const linux: CheckObservation[] = selected.checks.map((check) => ({
-		id: check.id,
-		key: nucKey(check),
-		source: 'executed'
-	}));
-	const nonce = randomUUID();
-	const expected = nucReceipt(candidate, plan, nonce);
-	const signature = nucReceipt(candidate, plan, 'plan');
-	const detail =
-		'Executed on dcnuc3: ' + linux.map((c) => c.id).join(', ') + '. Receipt ' + expected;
-	return { started, candidate, plan, selected, linux, nonce, expected, signature, detail };
+	return { started, candidate, plan };
 }
 
 async function dispatchNuc(
@@ -171,8 +158,10 @@ async function dispatchNuc(
 ) {
 	const work = await prepareNuc(primary, batch);
 	if (!work) return false;
-	const { started, candidate, plan, selected, linux, nonce, expected, signature } = work;
-	const { repo, commit, base } = candidate;
+	const { started, candidate, plan } = work;
+	const input = { candidate, plan, queue };
+	if (!nucSelection(plan)) return false;
+	const { repo, commit } = candidate;
 	const cancelled = new AbortController();
 	const inspect = () => {
 		if (queue.interrupted(batch)) cancelled.abort();
@@ -183,32 +172,21 @@ async function dispatchNuc(
 		inspect();
 		const bounded = AbortSignal.any([signal, cancelled.signal, AbortSignal.timeout(960_000)]);
 		const claim = setTimeout(() => cancelled.abort(), 15_000);
-		const proof = await withSharedCheckLease(
-			candidate,
-			'origin',
-			bounded,
-			async (lease, owner) => {
-				clearTimeout(claim);
-				lease.throwIfAborted();
-				const job = { ...candidate, signature, owner, expected };
-				const receipt = await runNuc(queue.home, job, nonce, lease);
-				if (receipt !== expected) return undefined;
-				if (selected === plan) return linux;
-				await active;
-				lease.throwIfAborted();
-				const { completeNucPlan } = await import('./checkExecution');
-				return completeNucPlan({ queue, candidate, plan }, linux, lease);
-			},
-			true
+		const resultProof = await routeNucCandidate(input, bounded, active, () =>
+			clearTimeout(claim)
 		).finally(() => clearTimeout(claim));
-		if (!proof || bounded.aborted || checkMain(repo) !== base) return true;
+		if (!resultProof) return true;
 		bounded.throwIfAborted();
 		const matching = queue
 			.pending()
 			.filter((r) => r.repo === repo && r.commit === commit && r.exact && !r.base && !r.release);
 		if (queue.interrupted(batch)) return true;
 		const result = {
-			...candidateOutcome(candidate, plan, started)('passed', proof, work.detail),
+			...candidateOutcome(candidate, plan, started)(
+				'passed',
+				resultProof.checks,
+				resultProof.detail
+			),
 			batch: matching.map((r) => r.commit)
 		};
 		queue.finish(new Map(matching.map((r) => [r.id, result])), matching);

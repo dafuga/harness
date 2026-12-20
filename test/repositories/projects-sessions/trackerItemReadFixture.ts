@@ -176,6 +176,7 @@ export function publicItem(
 		title,
 		status: 'open',
 		stage: 'idea',
+		start: null,
 		planning: { artifacts: {}, promotions: [] },
 		blocked_reason: null,
 		due: null,

@@ -23,7 +23,7 @@
 	import AppShell from './AppShell.svelte';
 	import HubPersonalAgentsView from './HubPersonalAgentsView.svelte';
 	import HubPersonalBoardView from './HubPersonalBoardView.svelte';
-	import HubPersonalChatOverlay from './HubPersonalChatOverlay.svelte';
+	import ChatWindow from './ChatWindow.svelte';
 	import HubReplyDetail from './HubReplyDetail.svelte';
 
 	import { hubPersonalWorkspaceNavigation } from './hubPersonalWorkspaceNavigation.svelte';
@@ -33,8 +33,7 @@
 		buildGlobalAlerts,
 		buildReplyPairs,
 		mergedAgentSummaries,
-		mergedCalendarEntries,
-		toOutgoingDraft
+		mergedCalendarEntries
 	} from './hubPersonalWorkspace';
 	import type { PersonalWorkspaceProps } from './hubPersonalWorkspace.types';
 	let {
@@ -64,8 +63,9 @@
 		navigate,
 		openAgentDetail
 	} = hubPersonalWorkspaceNavigation(
-		() => personal?.scope,
-		(next) => actions.setScope(next)
+		() => (personal?.mock ? personal.scope : undefined),
+		(next) => actions.setScope(next),
+		() => accountId
 	);
 	let preferences = $state<TaskPreferences>({ split: true, layout: 'board' });
 	let saved = $state(true);
@@ -87,6 +87,13 @@
 	);
 	const activePage = $derived(navigation.chosenPage ?? initialPage);
 	const scope = $derived(navigation.scope);
+	// The original work board mounts its own Chief of Staff dialog.
+	const boardHostsChat = $derived(
+		activePage === 'tasks' &&
+			!pageOverrides?.tasks &&
+			scope !== 'personal' &&
+			(view.owner || view.linkedComputers > 0)
+	);
 	const alerts = $derived(buildGlobalAlerts(view, personal));
 	const tiles = $derived(buildDashboardTiles(view, personal));
 	const agents = $derived(mergedAgentSummaries(view, personal));
@@ -96,14 +103,6 @@
 	const maps = $derived(linkedMaps(view.computers?.snapshot?.liveOverview));
 	const openVault = $derived(onOpenVault ?? (() => (navigation.vaultOpen = true)));
 	const chatAgent = $derived(agents.find((agent) => agent.id === navigation.chatAgentId) ?? null);
-	const chatDrafts = $derived(
-		(personal?.drafts ?? [])
-			.filter((draft) => draft.agentId === navigation.chatAgentId)
-			.map(toOutgoingDraft)
-	);
-	const chatMessages = $derived(
-		(personal?.messages ?? []).filter((msg) => msg.agentId === navigation.chatAgentId)
-	);
 	const selectedDetail = $derived(
 		navigation.detailAgentId ? buildAgentDetail(navigation.detailAgentId, view, personal) : null
 	);
@@ -215,7 +214,7 @@
 	{/if}
 </AppShell>
 
-{#if !view.native && view.agents && (activePage !== 'tasks' || scope === 'personal')}
+{#if view.agents && !boardHostsChat}
 	<HubHomeAgentsSection agents={view.agents} {view} {open} {send} {receipt} cards={false} />
 {/if}
 
@@ -240,19 +239,18 @@
 {/if}
 
 {#if chatAgent}
-	<HubPersonalChatOverlay
+	<ChatWindow
 		agent={chatAgent}
-		drafts={chatDrafts}
-		chess={personal?.chess ?? null}
-		messages={chatMessages}
-		onSendMessage={(agentId, text) => actions.sendChat(agentId, text)}
+		{agents}
+		{scope}
+		{view}
+		{actions}
+		{personal}
+		{send}
+		{receipt}
 		onOpenDetail={openAgentDetail}
+		onSwitch={(id) => (navigation.chatAgentId = id)}
 		onClose={() => (navigation.chatAgentId = null)}
-		draftActions={{
-			send: (version) => actions.sendDraft(version.id, version.revision),
-			discard: (version) => actions.discardDraft(version.id, version.revision),
-			edit: (version, fields) => actions.editDraft(version.id, version.revision, fields.body)
-		}}
 	/>
 {/if}
 

@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-19T18:36:34.417Z","name":"hub-pending-run","goal":"Prove a pending Hub chat cannot appear on a different item or replacement run of the same agent.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-19T18:37:59.670Z","loop":"hub-pending-run","step":"spec","evidence":"Only show a pending live message on the same item and computer run. Chief inbox stays account-wide."}
+{"event":"step.completed","timestamp":"2026-12-19T18:38:01.381Z","loop":"hub-pending-run","step":"coverage","evidence":"Tests keep the agent constant while varying item, run and no active run."}
+{"event":"step.completed","timestamp":"2026-12-19T18:38:03.523Z","loop":"hub-pending-run","step":"red","evidence":"Clean snapshot d5806106aeb, replacement run showed a pending message from its predecessor. 1 failed and 8 passed."}
+{"event":"step.completed","timestamp":"2026-12-19T18:38:05.340Z","loop":"hub-pending-run","step":"implement","evidence":"Require original item and exact run when matching pending direct messages."}
+{"event":"step.completed","timestamp":"2026-12-19T18:39:57.357Z","loop":"hub-pending-run","step":"green","evidence":"Unchanged clean snapshot test passed on exact item and replacement run."}

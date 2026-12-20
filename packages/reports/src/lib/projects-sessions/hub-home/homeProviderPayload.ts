@@ -22,6 +22,9 @@ export const homeRunPayload = z.object({
 	source: z.enum(['tracker', 'claude']),
 	recurring: z.boolean(),
 	paused: z.boolean(),
+	jobVersion: time.optional(),
+	lastRunAt: time.optional(),
+	scheduleText: short.optional(),
 	whenDue: z
 		.object({
 			state: z.enum(['running', 'queued', 'blocked', 'due']),

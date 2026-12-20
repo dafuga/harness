@@ -1,4 +1,5 @@
 // @harness-uid u_xh5ezxybkq
+import { zonedWallClock } from '../../../../../../src/helpers/attention-timing/zonedWallClock';
 import { wallClockToEpochMs } from '../../../../../../src/helpers/attention-timing/wallClockToEpochMs';
 import {
 	trackerDateFormatter,
@@ -70,4 +71,30 @@ export function snoozeChoices(now: number): { label: string; until: string }[] {
 		{ label: 'Tomorrow 09:00', until: morning(now, 1).toISOString() },
 		{ label: 'Next week', until: morning(now, 7).toISOString() }
 	];
+}
+
+/** A whole-day reminder expires at 23:59 in Lisbon, like Tracker's date-only deadlines. */
+export function reminderAt(date: string, time: string | null) {
+	const [year, month, day] = date.split('-').map(Number);
+	const [hour, minute] = (time ?? '23:59').split(':').map(Number);
+	const wall = { year, month, day, hour, minute };
+	const at = wallClockToEpochMs(wall, trackerTimeZone);
+	const actual = zonedWallClock(at, trackerTimeZone);
+	if (Object.entries(wall).some(([key, value]) => actual[key as keyof typeof wall] !== value))
+		throw new Error('Invalid Lisbon time');
+	return new Date(at).toISOString();
+}
+
+export function reminderDraft(reminder: HomeReminder) {
+	const { year, month, day, hour, minute } = zonedWallClock(
+		Date.parse(reminder.at),
+		trackerTimeZone
+	);
+	const pad = (n: number) => String(n).padStart(2, '0');
+	return {
+		title: reminder.title,
+		area: reminder.group ?? 'personal',
+		date: [year, pad(month), pad(day)].join('-'),
+		time: reminder.allDay ? null : pad(hour) + ':' + pad(minute)
+	};
 }

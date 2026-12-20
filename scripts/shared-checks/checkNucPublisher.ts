@@ -5,7 +5,11 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { trustedCheckRemote } from './checkCache';
-import { checkGit } from './checkGit';
+import { randomUUID } from 'node:crypto';
+import { withSharedCheckLease } from './checkLease';
+import { runNuc } from './checkPrimaryDispatch';
+import type { CheckObservation, CandidateRun } from './sharedCheck.types';
+import { checkGit, checkMain } from './checkGit';
 import { workerMarker } from './checkNucActivation';
 import * as scheduling from './checkScheduling';
 
@@ -63,13 +67,18 @@ function reserve(state: string, enable: boolean) {
 export async function publisher(
 	host: ReturnType<typeof machine>,
 	enable: boolean,
-	signal: AbortSignal
+	signal: AbortSignal,
+	serve?: () => Promise<number>
 ) {
 	signal.throwIfAborted();
 	const release = reserve(checkHost(host), enable);
 	if (!release) return;
 	try {
 		console.log('MB2 NUC offers enabled. Interrupt this process to withdraw.');
+		if (serve) {
+			await serve();
+			return;
+		}
 		while (!signal.aborted) await sleep(60000, undefined, { signal }).catch(() => undefined);
 	} finally {
 		release();
@@ -90,7 +99,12 @@ async function main(args: string[]) {
 	const signals = ['SIGHUP', 'SIGINT', 'SIGTERM'] as const;
 	for (const signal of signals) process.on(signal, cancel);
 	try {
-		await publisher(host, args.length === 1, stop.signal);
+		if (args.length && !(Number(process.env.TRACKER_RUN_ID) > 0))
+			throw new Error('Tracker context required');
+		const { runSharedChecks } = await import('../shared-checks');
+		await publisher(host, args.length === 1, stop.signal, () =>
+			runSharedChecks(undefined, ['--serve'], stop.signal)
+		);
 		if (!args.length) console.log('MB2 local preflight passed. No remote checks performed.');
 	} finally {
 		for (const signal of signals) process.off(signal, cancel);
@@ -106,4 +120,64 @@ if (import.meta.main) {
 		);
 		process.exitCode = 75;
 	}
+}
+
+function offerDetails({ candidate, plan }: Omit<CandidateRun, 'cache'>) {
+	const selected = scheduling.nucSelection(plan);
+	if (!selected) return undefined;
+	const linux: CheckObservation[] = selected.checks.map((check) => ({
+		id: check.id,
+		key: scheduling.nucKey(check),
+		source: 'executed'
+	}));
+	const nonce = randomUUID();
+	const expected = scheduling.nucReceipt(candidate, plan, nonce);
+	const signature = scheduling.nucReceipt(candidate, plan, 'plan');
+	const detail =
+		'Executed on dcnuc3: ' +
+		linux.length +
+		' (' +
+		linux
+			.slice(0, 4)
+			.map((c) => c.id)
+			.join(', ') +
+		'). Receipt ' +
+		expected;
+	return { selected, linux, nonce, expected, signature, detail };
+}
+
+export async function routeNucCandidate(
+	input: Omit<CandidateRun, 'cache'>,
+	signal: AbortSignal,
+	active = Promise.resolve(),
+	claimed = () => {}
+) {
+	const { candidate, queue, plan } = input;
+	const work = offerDetails(input);
+	if (!work || !trustedCheckRemote(candidate.repo)) return;
+	const { selected, linux, nonce, expected, signature } = work;
+	const proof = await withSharedCheckLease(
+		candidate,
+		'origin',
+		signal,
+		async (lease, owner) => {
+			claimed();
+			lease.throwIfAborted();
+			const job = { ...candidate, signature, owner, expected };
+			const receipt = await runNuc(queue.home, job, nonce, lease);
+			if (receipt !== expected) return undefined;
+			if (selected === plan) return linux;
+			await active;
+			lease.throwIfAborted();
+			const { completeNucPlan } = await import('./checkExecution');
+			return completeNucPlan({ queue, candidate, plan }, linux, lease);
+		},
+		true
+	);
+
+	signal.throwIfAborted();
+	if (!proof) return;
+	if (checkMain(candidate.repo) !== candidate.base)
+		throw new Error('Base changed during NUC checks.');
+	return { checks: proof, detail: work.detail };
 }

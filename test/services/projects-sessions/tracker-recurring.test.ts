@@ -1,3 +1,5 @@
+import { TrackerLocalApiService } from '../../../src/services/projects-sessions/TrackerLocalApiService';
+import { TrackerItemReadRepository } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository';
 import { DatabaseSync } from 'node:sqlite';
 import { onTestFinished, test, vi } from 'vitest';
 import { TrackerRecurringRepository } from '../../../src/repositories/projects-sessions/TrackerRecurringRepository';
@@ -121,3 +123,83 @@ async function proveJobReceipt() {
 	]);
 	expect(repo.jobStatus()).toEqual({ jobs: 1, running: [], queued: 0 });
 }
+
+test('a permanent pause suppresses due jobs until the schedule resumes', async () => {
+	const { store, now, advance } = fixture();
+	const repo = new TrackerRecurringRepository(store);
+	const enqueue = vi.fn();
+	const service = new TrackerRecurringService(repo, { now, enqueue });
+	const signal = new AbortController().signal;
+	await service.tick(signal);
+	store.appendLocal({ itemId: id, fields: { schedule_never: '1', schedule_off: 1 } });
+	advance(hour);
+	await service.tick(signal);
+	expect(enqueue).not.toHaveBeenCalled();
+	store.appendLocal({ itemId: id, fields: { schedule_never: '0', schedule_off: 0 } });
+	await service.tick(signal);
+	expect(enqueue).toHaveBeenCalledTimes(1);
+});
+
+test('schedule taps bind to the exact open job and cannot replay or change its command', async () => {
+	const { db, store, now, advance } = fixture();
+	const items = new TrackerItemReadRepository(db, now);
+	const api = new TrackerLocalApiService(store, items, { now });
+	const post = async (verb: string, version = items.getStored(id).updated_at) => {
+		advance(1000);
+		return api.handle(
+			new Request('http://127.0.0.1:7700/items/' + id + '/' + verb, {
+				method: 'POST',
+				body: JSON.stringify({ expected_updated_at: version, every: '@daily' })
+			})
+		);
+	};
+	const original = items.getStored(id).updated_at;
+	expect((await post('job-pause')).status).toBe(200);
+	expect(items.getStored(id).schedule_off).toBe(true);
+	expect((await post('job-resume', original)).status).toBe(409);
+	expect((await post('job-run')).status).toBe(409);
+	expect((await post('job-resume')).status).toBe(200);
+	expect((await post('job-run')).status).toBe(200);
+	expect(items.getStored(id)).toMatchObject({ due: iso(now()), every: '@hourly' });
+	store.appendLocal({ itemId: id, fields: { kind: 'reminder' } });
+	expect((await post('job-run')).status).toBe(409);
+});
+
+test('editing and cancelling a reminder preserves other work and refuses a stale version', async () => {
+	const { db, store, now, advance } = fixture();
+	const items = new TrackerItemReadRepository(db, now);
+	const api = new TrackerLocalApiService(store, items, { now });
+	const edit = (verb: string, version = items.getStored(id).updated_at) => {
+		advance(1000);
+		return api.handle(
+			new Request('http://127.0.0.1:7700/items/' + id + '/' + verb, {
+				method: 'POST',
+				body: JSON.stringify({
+					expected_updated_at: version,
+					title: 'Travel plans',
+					remind_at: iso(epoch + hour),
+					agent: 'unexpected',
+					auto: true
+				})
+			})
+		);
+	};
+	expect((await edit('reminder-edit')).status).toBe(409);
+	store.appendLocal({
+		itemId: id,
+		fields: { kind: 'reminder', agent: 'personal', remind_at: iso(epoch + 2 * hour) }
+	});
+	const original = items.getStored(id).updated_at;
+	expect((await edit('reminder-edit')).status).toBe(200);
+	expect(items.getStored(id)).toMatchObject({
+		kind: 'reminder',
+		title: 'Travel plans',
+		remind_at: iso(epoch + hour),
+		agent: 'personal',
+		auto: null,
+		every: '@hourly'
+	});
+	expect((await edit('reminder-cancel', original)).status).toBe(409);
+	expect((await edit('reminder-cancel')).status).toBe(200);
+	expect(items.getStored(id)).toMatchObject({ status: 'ignored', remind_at: null });
+});

@@ -3,7 +3,7 @@ import { runIgnoreExpiryJob } from './ignoreExpiryJob';
 import { runRecurringJob } from './recurringJob';
 import { runRemindersJob } from './remindersJob';
 import type { TimerJobFence } from './timerFence.types';
-import type { ItemSqlRow, TimerDispatcherOptions } from './timerInternals.types';
+import type { ItemSqlRow, RecurringJobDeps, TimerDispatcherOptions } from './timerInternals.types';
 import { initializeTimerTables } from './timerSchema';
 import type {
 	TimerAlarmPort,
@@ -72,11 +72,7 @@ export class TrackerHubTimerDispatcher {
 	private async runJobs(now: number): Promise<Record<TimerJobName, TimerJobOutcome>> {
 		const deps = { sql: this.#sql, store: this.#store, fence: this.#fence, now };
 		const ignoreExpiry = runIgnoreExpiryJob({ ...deps, timeZone: this.#timeZone });
-		const recurring = await runRecurringJob(
-			{ ...deps, sink: this.#sinks.process },
-			ignoreExpiry.effects
-		);
-		const reminders = await runRemindersJob({ ...deps, sink: this.#sinks.reminders });
+		const { recurring, reminders } = await runScheduleJobs(deps, this.#sinks, ignoreExpiry.effects);
 		const webPush = await runWebPushJob({ ...deps, sink: this.#sinks.webPush });
 		return {
 			'web-push': webPush,
@@ -85,6 +81,17 @@ export class TrackerHubTimerDispatcher {
 			recurring
 		};
 	}
+}
+
+/** Shared schedule execution for the authorized alarm and the account-bound server factory. */
+export async function runScheduleJobs(
+	deps: Omit<RecurringJobDeps, 'sink'>,
+	sinks: Pick<TimerDispatcherOptions['sinks'], 'process' | 'reminders'>,
+	firstCounter: number
+) {
+	const recurring = await runRecurringJob({ ...deps, sink: sinks.process }, firstCounter);
+	const reminders = await runRemindersJob({ ...deps, sink: sinks.reminders });
+	return { recurring, reminders };
 }
 
 /** Adapt a Durable Object SQLite storage and TrackerHubStore into TimerStorePort. */

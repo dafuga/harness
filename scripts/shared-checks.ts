@@ -31,9 +31,10 @@ export async function runSharedChecks(
 	deps: CheckCliDependencies = {
 		home: sharedCheckHome,
 		...trackerDefaultDeps(sharedCheckHome, checkHousekeeping)
-	}
+	},
+	args = process.argv.slice(2),
+	parent?: AbortSignal
 ): Promise<number> {
-	const args = process.argv.slice(2);
 	if (args[0] === '--part') return runCiPart(args);
 	const values = checkArguments(args);
 	if (values['ci-base'] && process.env.GITHUB_ACTIONS !== 'true')
@@ -44,9 +45,12 @@ export async function runSharedChecks(
 		);
 		return 0;
 	}
+	parent?.throwIfAborted();
 	const queue = new CheckQueue(deps.home);
 	const abort = new AbortController();
 	const stop = () => abort.abort();
+
+	parent?.addEventListener('abort', stop, { once: true });
 	try {
 		if (values.cancel) {
 			const result = queue.cancel(checkRepository(process.cwd()), values.cancel);
@@ -65,6 +69,7 @@ export async function runSharedChecks(
 		if (getPriority() < 10) setPriority(10);
 		const worker = {
 			...deps,
+			routeCandidate: true,
 			run: (candidate: CandidateTree, release: boolean, signal: AbortSignal) =>
 				executeCandidate(queue, candidate, release, signal),
 			signal: abort.signal
@@ -78,6 +83,7 @@ export async function runSharedChecks(
 		}
 		return 130;
 	} finally {
+		parent?.removeEventListener('abort', stop);
 		process.off('SIGTERM', stop);
 		process.off('SIGINT', stop);
 		queue.close();

@@ -1,7 +1,7 @@
 // @harness-uid u_27vk6z5cua
 import { createFactoryRouteHandler } from '../../../lib/factories/hubApiFactoryDispatch';
 
-const handler = createFactoryRouteHandler('HubApiGatewayFactory');
+const handler = createFactoryRouteHandler('GatewayServerFactory');
 
 export const GET = handler;
 export const POST = handler;

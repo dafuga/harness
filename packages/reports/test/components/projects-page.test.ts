@@ -6,7 +6,10 @@ import {
 } from '../../src/lib/projects-sessions/hub-home/ProjectsFactory';
 import PartCard from '../../src/components/projects-sessions/hub-home/PartCard.svelte';
 
-function parts(desktop: string) {
+function parts(
+	desktop: string,
+	contract?: Parameters<typeof explorerParts>[0]['factories'][number]['contract']
+) {
 	return explorerParts({
 		project: 'Harness',
 		source: 'live',
@@ -30,7 +33,8 @@ function parts(desktop: string) {
 				summary: 'Build progress cards',
 				stepCount: 3,
 				group: 'hub-operations',
-				usedBy: ['PlansPage']
+				usedBy: ['PlansPage'],
+				contract
 			}
 		]
 	});
@@ -50,4 +54,42 @@ test('cards show consumers and accept only local explorer screenshots', () => {
 	expect(html).toContain('AppShell');
 	for (const url of ['https://example.org/view.png', '/api/explore/screenshot/../private.png'])
 		expect(parts(url)[0].image).toBeUndefined();
+});
+
+test('part details distinguish unpublished reads and writes from declared inputs and failures', () => {
+	const contract = {
+		inputs: ['planId'],
+		outputs: ['steps'],
+		states: ['ready'],
+		errors: ['PLAN_GONE']
+	};
+	const part = parts('', contract)[1];
+	expect(part.contract).toStrictEqual(contract);
+	const html = render(PartCard, { props: { part } }).body;
+	for (const text of [
+		'Takes in',
+		'planId',
+		'Gives back',
+		'steps',
+		'Reads',
+		'Saves',
+		'Not published',
+		'PLAN_GONE',
+		'If something goes wrong'
+	])
+		expect(html).toContain(text);
+});
+
+test('explorer parts preserve published reads and saves, including an empty list', () => {
+	const contract = {
+		inputs: [],
+		outputs: [],
+		states: [],
+		errors: [],
+		reads: ['plans'],
+		saves: []
+	};
+	const part = parts('', contract)[1];
+	expect(part.contract?.reads).toEqual(['plans']);
+	expect(part.contract?.saves).toEqual([]);
 });

@@ -1,4 +1,7 @@
-import type { LiveProjectPartsSnapshot } from '../../../../../hub/src/lib/explorer/readLiveProjectParts.types';
+import type {
+	ExplorerPartContract,
+	LiveProjectPartsSnapshot
+} from '../../../../../hub/src/lib/explorer/readLiveProjectParts.types';
 import type { ProjectSnapshot } from '../../../../../desktop/src/models/development-tooling/Desktop.types';
 
 export const categories = ['Pages', 'Components', 'Factories'] as const;
@@ -11,7 +14,7 @@ export type ProjectPart = {
 	summary: string;
 	usedBy?: string[];
 	image?: string;
-	contract?: { inputs: string[]; outputs: string[]; states: string[]; errors: string[] };
+	contract?: ExplorerPartContract & { reads?: string[]; saves?: string[] };
 };
 
 function partCategory(value: string) {

@@ -18,6 +18,10 @@ import {
 } from './trackerLocalItemMutation';
 import { trackerResponse } from './trackerLocalResponse';
 import {
+	actionableSchedule,
+	reminderChange,
+	scheduleActions,
+	jobActionFields,
 	guardTrackerLaunchOverlap,
 	isTrackerLaunchCancellation,
 	isTrackerManualLaunch,
@@ -31,6 +35,8 @@ export async function writeTrackerItem(
 	[, id, verb]: string[],
 	ports: TrackerLocalApiDependencies
 ): Promise<Response | undefined> {
+	if (scheduleActions.has(request.method + '/' + verb))
+		return writeSchedule(request, id, verb, ports);
 	const route = itemRoute(request.method, { id, verb }, ports);
 	if (!route) return undefined;
 	const input = await readItemBody(request);
@@ -171,4 +177,40 @@ function itemWriteResponse(
 			notices.dependencyWarning.replace(/[\r\n]+/g, ' ')
 		);
 	return response;
+}
+
+async function writeSchedule(
+	request: Request,
+	id: string,
+	verb: string,
+	ports: TrackerLocalApiDependencies
+) {
+	const input = await readItemBody(request);
+	request.signal.throwIfAborted();
+	const { store, items, options } = ports;
+	if (verb.startsWith('reminder-')) {
+		const action = verb === 'reminder-edit' ? 'update' : 'ignore';
+		const route: TrackerItemRoute = { id, verb, action, manual: false, release: false };
+		return applyItemWrite(ports, route, {
+			actor: readActor(request.headers),
+			input: reminderChange(items, id, verb, input)
+		});
+	}
+	const job = items.getStored(id);
+	const resume = verb === 'job-resume';
+	if (
+		job.id !== id ||
+		!job.updated_at ||
+		job.updated_at !== input.expected_updated_at ||
+		!actionableSchedule(job, resume)
+	)
+		return trackerResponse(409, { error: 'job-changed' });
+	const now = (options.now ?? store.now)();
+	const fields = jobActionFields(verb, now);
+	store.appendLocal({
+		itemId: id,
+		actor: readActor(request.headers),
+		fields: { ...fields, 'note+': 'Hub schedule ' + verb.slice(4) }
+	});
+	return trackerResponse(200, { id, updated_at: items.getStored(id).updated_at });
 }

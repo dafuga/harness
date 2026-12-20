@@ -1,3 +1,4 @@
+import { controlRoot, routeAgentControl } from './agentControlRoutes';
 import { importSnapshot } from '../store/importSnapshot';
 import type {
 	TrackerHubEnv,
@@ -26,6 +27,7 @@ import { workerAdapters } from './workerAdapters';
 import { backupDeps, jobsEnabled } from './workerSchedule';
 
 function jobFor(path: string) {
+	if (path.startsWith(controlRoot)) return 'starts';
 	if (path.startsWith('/admin/backup/')) return 'backup';
 	if (path === '/sync/model-status' || path === '/sync/model-status/route') return 'model-status';
 	if (path === '/phone-replica/v1' || path === '/phone-replica/v1/write') return 'phone-replica';
@@ -95,6 +97,7 @@ async function dispatch(
 ) {
 	const { request, path, body, peer, job } = input;
 	const { method } = request;
+	if (job === 'starts') return routeAgentControl(storage, env, { method, path, peer, body });
 	if (job === 'backup') {
 		const deps = backupDeps(storage, store, env);
 		return deps

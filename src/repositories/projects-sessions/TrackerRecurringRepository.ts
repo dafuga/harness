@@ -20,7 +20,7 @@ import { trackerBoxJobStore } from './tracker-recurring-repository/boxJobs';
 const workPrefix = 'harness_recurring_work:';
 /** Repeating reminders are armed by `tracker done`; only repeating jobs are scheduled here. */
 const active =
-	"deleted = 0 AND title IS NOT NULL AND every IS NOT NULL AND coalesce(kind, '') <> 'reminder' AND status NOT IN ('done','ignored')";
+	"deleted = 0 AND title IS NOT NULL AND every IS NOT NULL AND coalesce(schedule_never, '0') <> '1' AND coalesce(kind, '') <> 'reminder' AND status NOT IN ('done','ignored')";
 
 /** Shares legacy occurrence history and commits its native job or wake intent with the item journal. */
 export class TrackerRecurringRepository {

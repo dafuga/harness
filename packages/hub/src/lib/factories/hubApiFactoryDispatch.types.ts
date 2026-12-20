@@ -3,10 +3,13 @@
  * Every SvelteKit +server.ts route in packages/hub delegates to one of these factories.
  */
 export type HubWorkerApiFactoryName =
+	| 'TimelinesServerFactory'
 	| 'PrototypesServerFactory'
+	| 'SchedulesServerFactory'
 	| 'QuotaServerFactory'
-	| 'HubApiGatewayFactory'
+	| 'GatewayServerFactory'
 	| 'HomeFactory'
+	| 'ChatServerFactory'
 	| 'AgentsFactory'
 	| 'TasksServerFactory'
 	| 'PersonalApiFactory'
@@ -15,12 +18,15 @@ export type HubWorkerApiFactoryName =
 	| 'TrackerOverviewFactory'
 	| 'MessagesServerFactory'
 	| 'VaultServerFactory'
-	| 'DownloadsFactory'
-	| 'AccountSyncFactory'
+	| 'DownloadsServerFactory'
+	| 'SyncServerFactory'
 	| 'SecureBrowserServerFactory'
 	| 'FeedbackServerFactory';
 
 export type LegacyServerFactoryName =
+	| 'HubApiGatewayFactory'
+	| 'AccountSyncFactory'
+	| 'DownloadsFactory'
 	| 'CloudGrantsFactory'
 	| 'OutgoingDraftsFactory'
 	| 'ProtectedBrowserFactory'

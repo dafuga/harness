@@ -1,6 +1,7 @@
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
 import HubChessBoard from '../../src/components/projects-sessions/hub-home/HubChessBoard.svelte';
+import HubPersonalChatOverlay from '../../src/components/projects-sessions/hub-home/HubPersonalChatOverlay.svelte';
 import HubSendCard from '../../src/components/projects-sessions/hub-home/HubSendCard.svelte';
 import type { HomeOutgoingDraft } from '../../src/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 import { parseFen } from '../../src/components/projects-sessions/hub-home/hubChessFen';
@@ -113,6 +114,44 @@ describe('HubSendCard sending and chess', () => {
 		expect(html).toContain('Sending…');
 		expect(html).toMatch(/<button[^>]*disabled/);
 	});
+});
+
+test('personal chat renders one board only for the agent who owns the position', () => {
+	const chat = (agentId: string, legalMoves?: readonly string[]) =>
+		render(HubPersonalChatOverlay, {
+			props: {
+				agent: {
+					id: 'dad',
+					name: 'Dad',
+					area: 'personal',
+					status: { label: 'Your move', tone: 'needs' },
+					activity: 'Chess',
+					followsLabel: 'Dad'
+				},
+				chess: {
+					agentId,
+					fen: fenAfterBf5,
+					lastMove: { from: 'c8', to: 'f5', san: 'Bf5' },
+					legalMoves
+				},
+				drafts: [],
+				onSendMessage: noop,
+				onOpenDetail: noop,
+				onClose: noop,
+				draftActions: { send: noop, discard: noop, edit: noop }
+			}
+		}).body;
+	const html = chat('dad');
+	expect(html.match(/class="chess-square"/g)).toHaveLength(64);
+	expect(html).toContain('Chess board, white to move, after Bf5.');
+	expect(html).not.toContain('data-move-san');
+	const choices = chat('dad', ['Nc3', 'e5']);
+	expect(choices.match(/class="chess-square"/g)).toHaveLength(64);
+	expect(choices).toContain('data-move-san="Nc3"');
+	expect(choices).not.toContain('data-move-san="e5"');
+	const other = chat('other', ['Nc3']);
+	expect(other).not.toContain('chess-figure');
+	expect(other).not.toContain('data-move-san');
 });
 
 describe('HubChessBoard', () => {

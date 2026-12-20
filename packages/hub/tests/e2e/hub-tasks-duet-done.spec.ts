@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../../test/support/browserTest';
 
 const SHOT_DIR = process.env.TASKS_DONE_SHOT_DIR;
 

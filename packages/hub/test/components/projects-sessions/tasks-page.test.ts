@@ -33,3 +33,38 @@ test('Tasks separates paused from waiting work, filters by project and searches 
 	expect(filterTaskBoard(tasks, 'Two', 'LATER').rows).toEqual([tasks[1]]);
 	expect(filterTaskBoard([], 'Two', '').summary).toBe('0 open across 0 projects');
 });
+
+test('Undo is offered only with an available undo handler', () => {
+	const props = { tasks: [], undoBanner: { taskId: 't', title: 'Finished' } };
+	expect(render(TasksPage, { props }).body).not.toContain('>Undo<');
+	const html = render(TasksPage, { props: { ...props, onUndoDone: () => {} } }).body;
+	expect(html).toContain('data-harness-component="undo-message"');
+	expect(html).toContain('Task completed');
+	expect(html).toContain('>Undo<');
+});
+
+test('Undo expires at five seconds even if callbacks are delayed and cleans up on replacement', async () => {
+	const { vi } = await import('vitest');
+	const { taskUndoWindow } = await import('../../../src/lib/factories/taskUndoWindow');
+	vi.useFakeTimers();
+	try {
+		const offer = taskUndoWindow();
+		const expire = vi.fn();
+		const cancel = offer.expire(expire);
+		vi.advanceTimersByTime(4999);
+		expect(offer.active()).toBe(true);
+		expect(expire).not.toHaveBeenCalled();
+		cancel();
+		const next = taskUndoWindow();
+		next.expire(expire);
+		vi.advanceTimersByTime(1);
+		expect(offer.active()).toBe(false);
+		expect(next.active()).toBe(true);
+		expect(expire).not.toHaveBeenCalled();
+		vi.advanceTimersByTime(4999);
+		expect(expire).toHaveBeenCalledTimes(1);
+		expect(next.active()).toBe(false);
+	} finally {
+		vi.useRealTimers();
+	}
+});

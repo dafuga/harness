@@ -1,4 +1,10 @@
 // @harness-uid u_zjp5ubofwd
+import {
+	homeChatInput,
+	listedJob,
+	listedEdit
+} from '$reports/lib/projects-sessions/hub-home/homeChatInput';
+import { z } from 'zod';
 import type {
 	HomeChatInput,
 	HomeChatReceipt,
@@ -17,14 +23,16 @@ const trackerOrigin = 'http://127.0.0.1:7701';
 /** Checks the fresh projected item, including the question, before one fixed Tracker write. */
 export async function deliverHomeChat(
 	input: HomeChatInput,
-	home: Pick<OwnerHomeSnapshot, 'agents' | 'openAsks' | 'reminders'>,
+	home: Pick<OwnerHomeSnapshot, 'agents' | 'openAsks' | 'reminders'> &
+		Partial<Pick<OwnerHomeSnapshot, 'scheduled' | 'overdue'>>,
 	fetcher: typeof fetch = fetch,
 	origin?: HomeAnswerOrigin
 ): Promise<HomeChatReceipt> {
 	if (input.kind.startsWith('task-')) return { id: input.id, status: 'refused' };
+	if (input.kind === 'reminder-create') return saveReminder(input, fetcher);
 	if (input.kind === 'message') return deliverHomeMessage(input, home, fetcher);
 	const id = input.id;
-	const write = input.armed ? reminderWrite(input, home.reminders) : chatWrite(input, home, origin);
+	const write = homeWrite(input, home, origin);
 	if (!write) return { id, status: 'refused' };
 	const { path, body } = write;
 	try {
@@ -41,6 +49,25 @@ export async function deliverHomeChat(
 	} catch {
 		return { id, status: 'unconfirmed' };
 	}
+}
+
+function homeWrite(
+	input: HomeChatInput,
+	home: Parameters<typeof deliverHomeChat>[1],
+	origin?: HomeAnswerOrigin
+) {
+	if (input.reminderVersion) return reminderEdit(input, home.reminders);
+	if (input.kind.startsWith('job-'))
+		return jobWrite(input, [...(home.scheduled ?? []), ...(home.overdue ?? [])]);
+	return input.armed ? reminderWrite(input, home.reminders) : chatWrite(input, home, origin);
+}
+
+function jobWrite(input: HomeChatInput, jobs?: OwnerHomeSnapshot['scheduled']) {
+	if (!listedJob(input, jobs) || !/^[a-z0-9-]+$/i.test(input.itemId)) return null;
+	return {
+		path: '/items/' + input.itemId + '/' + input.kind,
+		body: { expected_updated_at: input.jobVersion }
+	};
 }
 
 function chatWrite(
@@ -122,4 +149,44 @@ function chatPath(input: HomeChatInput, agents: HomeAgent[], ask: HomeOpenAsk | 
 			: input.kind === 'note' &&
 				agents.some((entry) => entry.id === input.agentId && entry.itemId === input.itemId);
 	return open ? `/items/${input.itemId}/${input.kind}` : null;
+}
+
+async function saveReminder(input: HomeChatInput, fetcher: typeof fetch): Promise<HomeChatReceipt> {
+	const { id } = input;
+	const parsed = homeChatInput.safeParse(input);
+	if (!parsed.success) return { id, status: 'refused' };
+	const { text, armed, itemId } = parsed.data;
+	const agent = itemId === 'new:personal' ? 'personal' : 'harness';
+	try {
+		const res = await fetcher(trackerOrigin + '/items', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			credentials: 'omit',
+			redirect: 'error',
+			signal: AbortSignal.timeout(4000),
+			body: JSON.stringify({ kind: 'reminder', agent, title: text, remind_at: armed })
+		});
+		if (res.status !== 201) return { id, status: res.ok ? 'unconfirmed' : deliveryStatus(res) };
+		const saved = z
+			.object({
+				kind: z.literal('reminder'),
+				agent: z.literal(agent),
+				remind_at: z.literal(armed),
+				title: z.literal(text),
+				id: z.string().min(1)
+			})
+			.safeParse(await res.json());
+		if (saved.success) return { id, status: 'sent', messageId: saved.data.id };
+	} catch {
+		/* Unknown writes must not be reported as saved. */
+	}
+	return { id, status: 'unconfirmed' };
+}
+
+function reminderEdit(input: HomeChatInput, reminders?: HomeReminder[]) {
+	if (!listedEdit(input, reminders) || !homeChatInput.safeParse(input).success) return null;
+	return {
+		path: '/items/' + input.itemId + '/' + input.kind,
+		body: { expected_updated_at: input.reminderVersion, title: input.text, remind_at: input.until }
+	};
 }

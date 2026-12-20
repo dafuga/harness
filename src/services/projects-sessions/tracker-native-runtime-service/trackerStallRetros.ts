@@ -7,11 +7,16 @@ import { hubMessageLine } from '../../../utils/projects-sessions/hubSessionMessa
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { dependencyWaitHandlesReport } from './trackerDependencyWaits';
+import { dependencyWaitFor, dependencyWaitHandlesReport } from './trackerDependencyWaits';
 import { detachedCheckHandlesReport } from './trackerDetachedCheckAlerts';
 import { expectedWait } from './trackerExpectedWait';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
-import { readTrackerStall, stallAlertKind, stallAlertWake } from './trackerStallEvents';
+import {
+	readTrackerStall,
+	recordReplicatedPaneDeliveryAlert,
+	stallAlertKind,
+	stallAlertWake
+} from './trackerStallEvents';
 import type { TrackerRetroLaunch, TrackerStallEvent } from './trackerStallRetros.types';
 
 const day = 24 * 60 * 60_000;
@@ -59,6 +64,7 @@ function applyStallOperation(
 	launch: TrackerRetroLaunch,
 	op: TrackerSequencedOperation
 ) {
+	if (recordReplicatedPaneDeliveryAlert(store, items, op, recordWatchdogAlert)) return;
 	const event = readTrackerStall(op);
 	if (!event) return;
 	const parent = items.getStored(op.item_id);
@@ -85,6 +91,7 @@ function applyStallOperation(
 		)
 			return { result: undefined };
 		const retro = matchingRetro(retros, cause, now);
+		if (linksExistingPrerequisite(store, parent, retro, event)) return { result: undefined };
 		const itemId = retro?.id ?? randomUUID().replace(/-/g, '').slice(0, 10);
 		const creation = retro
 			? {}
@@ -98,6 +105,26 @@ function applyStallOperation(
 			operation: { itemId, fields: { ...creation, 'note+': note }, actor: retroActor }
 		};
 	});
+}
+
+/**
+ * Linking an existing prerequisite to an already-reported stall is bookkeeping, not a new
+ * stall: a pending wait without a recheck checkpoint still escapes the gate above, so the
+ * duplicate report is suppressed here instead of appending a second cause to the retro.
+ */
+function linksExistingPrerequisite(
+	store: TrackerPersistenceService,
+	parent: TrackerItem,
+	retro: TrackerItem | undefined,
+	event: TrackerStallEvent
+): boolean {
+	return Boolean(
+		retro &&
+		retro.status !== 'done' &&
+		retro.status !== 'ignored' &&
+		event.kind === 'blocked' &&
+		dependencyWaitFor(store.database, parent)?.upstreamId
+	);
 }
 
 function eligibleParent(

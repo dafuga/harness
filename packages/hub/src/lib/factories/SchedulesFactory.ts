@@ -95,3 +95,43 @@ export function projectSchedules(input: ScheduleInput) {
 		}))
 	};
 }
+
+export function jobSummary(job: HomeRun, timeZone: string) {
+	const local = (date: string) =>
+		new Date(date).toLocaleString('en-GB', { timeZone, dateStyle: 'medium', timeStyle: 'short' });
+	return [
+		job.agent,
+		job.scheduleText,
+		job.machine,
+		job.paused ? 'Paused' : 'Next: ' + local(job.at),
+		'Last: ' +
+			(job.lastRunAt && Number.isFinite(Date.parse(job.lastRunAt))
+				? local(job.lastRunAt)
+				: 'Not reported')
+	]
+		.filter(Boolean)
+		.join(' · ');
+}
+
+export function jobCommand(job: HomeRun, index: number, id: string) {
+	if (
+		job.source !== 'tracker' ||
+		!job.recurring ||
+		!job.jobVersion ||
+		!Number.isFinite(Date.parse(job.jobVersion))
+	)
+		return null;
+	if (index !== 1 && (index !== 0 || job.paused)) return null;
+	const change = job.paused
+		? ({ kind: 'job-resume', text: 'Resume' } as const)
+		: ({ kind: 'job-pause', text: 'Pause' } as const);
+	const action = index === 0 ? ({ kind: 'job-run', text: 'Run now' } as const) : change;
+	return {
+		id,
+		itemId: job.id,
+		agentId: 'cos',
+		question: null,
+		jobVersion: job.jobVersion,
+		...action
+	};
+}

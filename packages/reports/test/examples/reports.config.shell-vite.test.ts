@@ -132,6 +132,7 @@ test('Resolves the selected fixture page and output', async () => {
 			'$app/paths',
 			'$app/state',
 			'$desktop',
+			'$hub',
 			'$reports',
 			'$shared'
 		].sort()

@@ -1,16 +1,29 @@
 import type { HomeLiveOverview, HomeWorkRow } from './homeLive.types';
 import type { HomeAgent, HomePlan } from './hubHome.types';
 
-function imageCount(plan: HomePlan) {
+import { trackerArtifactUrlSchema } from '../../../../../../src/utils/projects-sessions/trackerPlanning';
+
+function isPicture(kind: string | undefined, url: string) {
+	return kind ? kind === 'image' : /[.](png|webp|jpe?g|avif|gif)$/i.test(new URL(url).pathname);
+}
+
+export function planPictures(plan: HomePlan) {
+	const pictures: { url: string; label: string }[] = [];
 	const urls = new Set<string>();
 	for (const artifact of Object.values(plan.planning?.artifacts ?? {})) {
 		const links = [
 			...(artifact.links ?? []),
 			...(artifact.pages ?? []).flatMap((page) => page.links ?? [])
 		];
-		for (const link of links) if (link.kind === 'image') urls.add(link.url);
+		for (const link of links) {
+			const safe = trackerArtifactUrlSchema.safeParse(link.url);
+			if (!safe.success || urls.has(safe.data)) continue;
+			if (!isPicture(link.kind, safe.data)) continue;
+			urls.add(safe.data);
+			pictures.push({ label: link.label, url: safe.data });
+		}
 	}
-	return urls.size;
+	return pictures;
 }
 
 export function planCard(plan: HomePlan, agents: readonly HomeAgent[]) {
@@ -27,7 +40,7 @@ export function planCard(plan: HomePlan, agents: readonly HomeAgent[]) {
 				done: 'done',
 				'in-review': 'in review'
 			}[plan.state];
-	return { plan, waiting, status, model: owner?.model, images: imageCount(plan) };
+	return { plan, waiting, status, model: owner?.model, images: planPictures(plan).length };
 }
 
 export function planCards(plans: readonly HomePlan[], agents: readonly HomeAgent[]) {

@@ -64,7 +64,7 @@
 		if (!work(id)) onOpenChat(id, trigger);
 		else if (id === chiefId && cos) cos.open(trigger);
 		else if (hubDockRequest.available) hubDockRequest.open(id);
-		else detail(id);
+		else onOpenChat(id, trigger);
 	}
 	const availableChannels = $derived(
 		defaultChannelOptions((selectedDetail?.channels ?? []).map((ch) => ch.title))

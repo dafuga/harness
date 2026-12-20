@@ -74,9 +74,37 @@ function whenDue(item: TrackerItemRecord, live: boolean, queued: boolean): HomeW
 	return { state: queued || item.launchRequested ? 'queued' : 'due', reason: null, urgency };
 }
 
-function itemRun(item: TrackerItemRecord, live: boolean, queued: boolean): HomeRun[] {
-	const at = item.recurring ? (item.occurrence ?? item.due) : item.due;
-	if (!at || item.status === 'done') return [];
+function jobDetails(item: TrackerItemRecord, busy: boolean, lastRunAt?: number) {
+	if (!item.recurring) return {};
+	const held = [
+		busy,
+		item.launchRequested,
+		item.sensitive,
+		item.deleted,
+		item.heldForReview,
+		item.needs_daniel,
+		item.confirm,
+		item.unknownStatus,
+		item.question,
+		!item.every,
+		item.status !== 'open'
+	];
+	const eligible =
+		!held.some(Boolean) && (!item.scheduleOff || item.scheduleHold?.reason === 'Never auto-launch');
+	return {
+		...(eligible && { jobVersion: item.updated_at }),
+		...(lastRunAt && { lastRunAt: new Date(lastRunAt).toISOString() }),
+		...(item.every && { scheduleText: homeText(item.every, 200) ?? undefined })
+	};
+}
+function itemRun(
+	item: TrackerItemRecord,
+	live: boolean,
+	queued: boolean,
+	lastRunAt?: number
+): HomeRun[] {
+	const at = item.due ?? (item.recurring ? item.occurrence : null);
+	if (!at || item.status === 'done' || (item.recurring && item.kind === 'reminder')) return [];
 	return [
 		{
 			id: item.id,
@@ -87,6 +115,7 @@ function itemRun(item: TrackerItemRecord, live: boolean, queued: boolean): HomeR
 			source: 'tracker',
 			recurring: Boolean(item.recurring),
 			paused: Boolean(item.scheduleOff),
+			...jobDetails(item, live || queued, lastRunAt),
 			whenDue: whenDue(item, live, queued)
 		}
 	];
@@ -101,6 +130,14 @@ export function listHomeSchedule(
 	routines: HomeRun[],
 	now: number
 ) {
+	const latest = new Map<string, number>();
+	for (const run of runs)
+		if (
+			run.started_at &&
+			Number.isFinite(new Date(run.started_at).valueOf()) &&
+			run.started_at <= now
+		)
+			latest.set(run.item_id, Math.max(latest.get(run.item_id) ?? 0, run.started_at));
 	const live = new Set(
 		runs.filter((run) => run.state === 'running' && run.ended_at === null).map((run) => run.item_id)
 	);
@@ -112,11 +149,13 @@ export function listHomeSchedule(
 	// Only work that has not started yet is still scheduled; the rest is already Work in progress.
 	const upcoming = shown.flatMap((item) =>
 		item.status === 'open'
-			? itemRun(item, false, queued.has(item.id)).filter((run) => isUpcoming(run, now))
+			? itemRun(item, live.has(item.id), queued.has(item.id), latest.get(item.id)).filter((run) =>
+					isUpcoming(run, now)
+				)
 			: []
 	);
 	const passed = shown
-		.flatMap((item) => itemRun(item, live.has(item.id), queued.has(item.id)))
+		.flatMap((item) => itemRun(item, live.has(item.id), queued.has(item.id), latest.get(item.id)))
 		.filter((run) => !isUpcoming(run, now));
 	return {
 		scheduled: [...upcoming, ...routines.filter((run) => isUpcoming(run, now))]

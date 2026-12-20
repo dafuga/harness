@@ -18,6 +18,7 @@ function reminder(item: TrackerItemRecord, now: number): HomeReminder[] {
 	return [
 		{
 			itemId: item.id,
+			...(editable(item) && { editable: true as const }),
 			title: work ? trackerReminderName(title) : trackerPersonalName(title),
 			...upcoming,
 			project: work ? homeText(item.project || item.agent, 200) : null,
@@ -40,4 +41,15 @@ export function homeReminderList(items: TrackerItemRecord[], now: number) {
 		.flatMap((item) => reminder(item, now))
 		.sort((a, b) => a.at.localeCompare(b.at) || a.itemId.localeCompare(b.itemId));
 	return { reminders: all.slice(0, listed), total: all.length };
+}
+
+function editable(item: TrackerItemRecord) {
+	return (
+		item.kind === 'reminder' &&
+		item.status === 'open' &&
+		!item.needs_daniel &&
+		!item.confirm &&
+		!item.launchRequested &&
+		!item.heldForReview
+	);
 }

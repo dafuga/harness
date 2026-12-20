@@ -1,5 +1,6 @@
 // @harness-uid u_be2o27agf7
-import { expect, test } from 'vitest';
+import { hubPersonalWorkspaceNavigation } from '../../../src/components/projects-sessions/hub-home/hubPersonalWorkspaceNavigation.svelte';
+import { expect, test, vi } from 'vitest';
 import {
 	defaultItemArea,
 	filterByScope,
@@ -121,4 +122,49 @@ test('missing or blocked storage falls back to "both" without throwing', () => {
 test('a corrupted stored value is sanitized to "both"', () => {
 	const store = fakeStore({ 'harness.hub.scope.user-a': 'banana' });
 	expect(readStoredScope(store, 'user-a')).toBe('both');
+});
+
+test('workspace scope follows the signed-in account across switches and reloads', () => {
+	const store = fakeStore({ 'harness.hub.scope.owner': 'work' });
+	vi.stubGlobal('localStorage', store);
+	try {
+		let account = 'a';
+		let snapshot: 'both' | undefined;
+		const mount = () =>
+			hubPersonalWorkspaceNavigation(
+				() => snapshot,
+				async () => {},
+				() => account
+			);
+		const workspace = mount();
+		expect(workspace.state.scope).toBe('both');
+		workspace.changeScope('personal');
+		snapshot = 'both';
+		expect(workspace.state.scope).toBe('personal');
+		expect(mount().state.scope).toBe('personal');
+		account = 'b';
+		expect(workspace.state.scope).toBe('both');
+		workspace.changeScope('work');
+		account = 'a';
+		expect(workspace.state.scope).toBe('personal');
+		expect(readStoredScope(store, 'b')).toBe('work');
+	} finally {
+		vi.unstubAllGlobals();
+	}
+});
+
+test('switching scope dismisses details, chat and replies from the previous area', () => {
+	const workspace = hubPersonalWorkspaceNavigation(
+		() => undefined,
+		async () => {}
+	);
+	workspace.openAgentDetail('personal-agent');
+	workspace.changeScope('work');
+	expect(workspace.state.detailAgentId).toBeNull();
+	workspace.state.chatAgentId = 'work-agent';
+	workspace.state.homeReplyId = 'work-reply';
+	workspace.changeScope('personal');
+	expect(workspace.state.chatAgentId).toBeNull();
+	expect(workspace.state.homeReplyId).toBeNull();
+	expect(workspace.state.chosenPage).toBe('agents');
 });

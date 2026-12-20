@@ -104,3 +104,48 @@ describe('a Hub option tap reaches the tracker as one structured answer', () => 
 		expect(calls[1].body).toEqual({ option: 2, confirmed: false, by: 'QA automation via Hub' });
 	});
 });
+
+test('a schedule tap posts only the listed action and version, once per current job', async () => {
+	const jobVersion = '2026-12-19T22:00:00.000Z';
+	const job = {
+		id: 'job001',
+		title: 'Sample',
+		source: 'tracker' as const,
+		at: jobVersion,
+		jobVersion,
+		recurring: true,
+		paused: false,
+		agent: null,
+		machine: null
+	};
+	const message: HomeChatInput = {
+		id: 'abc',
+		kind: 'job-pause',
+		agentId: 'cos',
+		itemId: job.id,
+		question: null,
+		text: 'Ignored',
+		jobVersion
+	};
+	const calls: unknown[] = [];
+	const post = (async (url: string, opts: RequestInit) => {
+		calls.push([url, JSON.parse(String(opts.body))]);
+		return new Response('{}');
+	}) as unknown as typeof fetch;
+	const home = { agents: [], scheduled: [job] };
+	expect(await deliverHomeChat(message, home, post)).toMatchObject({ status: 'sent' });
+	for (const changed of [
+		{ jobVersion: undefined },
+		{ jobVersion: '2026-12-20T00:00:00Z' },
+		{ paused: true },
+		{ source: 'claude' as const },
+		{ recurring: false }
+	]) {
+		expect(
+			await deliverHomeChat(message, { agents: [], scheduled: [{ ...job, ...changed }] }, post)
+		).toMatchObject({ status: 'refused' });
+	}
+	expect(calls).toEqual([
+		['http://127.0.0.1:7701/items/job001/job-pause', { expected_updated_at: jobVersion }]
+	]);
+});

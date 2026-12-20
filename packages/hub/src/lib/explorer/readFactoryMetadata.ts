@@ -5,7 +5,13 @@ import type {
 } from './readLiveProjectParts.types';
 
 const FACTORY_CONSUMERS: Record<string, string[]> = {
+	TimelinesServerFactory: [
+		'/api/timelines/[design]',
+		'/api/timelines/[design]/play',
+		'/api/timelines/[design]/compare'
+	],
 	PrototypesServerFactory: ['/api/prototypes/[plan]'],
+	SchedulesServerFactory: ['/api/schedules'],
 	QuotaServerFactory: ['/api/quota'],
 	ExplorerFactory: [
 		'HubProjectFactoriesPage',
@@ -19,13 +25,9 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	ProjectDetailFactory: ['HubProjectDetailPage', 'HubProjectFactoriesPage'],
 	FeedbackFactory: ['FeedbackWidget'],
 	FeedbackServerFactory: ['/api/feedback'],
-	HomeFactory: [
-		'HubHomePage',
-		'/api/hub-home',
-		'/api/hub-home/chat',
-		'/api/hub-home/design',
-		'/api/hub-home/doc'
-	],
+	HomeFactory: ['HubHomePage', '/api/hub-home', '/api/hub-home/design', '/api/hub-home/doc'],
+	ChatServerFactory: ['/api/hub-home/chat'],
+	ChatFactory: ['HubAgentsPage', 'HubHomePage'],
 	AgentsFactory: ['HubAgentsPage', '/api/hub-home/agents'],
 	PlansFactory: ['HubPlansPage'],
 	RemindersFactory: ['HubRemindersPage'],
@@ -33,7 +35,7 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	SettingsFactory: ['HubSettingsPage'],
 	VaultRequestsFactory: ['HubVaultPage'],
 	AuthDevicesFactory: ['HubDevicesPage', 'HubSignInGate'],
-	HubApiGatewayFactory: ['/api/[...path]'],
+	GatewayServerFactory: ['/api/[...path]'],
 	TasksServerFactory: [
 		'/api/hub-personal',
 		'/api/tracker-overview',
@@ -43,24 +45,27 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	SpeechServerFactory: ['/api/speech'],
 	MessagesServerFactory: ['/api/outgoing-drafts'],
 	VaultServerFactory: ['/api/cloud-grants/[action]'],
-	DownloadsFactory: ['/downloads/[asset]'],
-	AccountSyncFactory: ['/api/sync/v1/[...path]'],
+	DownloadsServerFactory: ['/downloads/[asset]'],
+	SyncServerFactory: ['/api/sync/v1/[...path]'],
 	SecureBrowserServerFactory: ['/api/protected-browser']
 };
 
 const WIRED_API_FACTORY_NAMES = new Set([
-	'HubApiGatewayFactory',
+	'GatewayServerFactory',
+	'TimelinesServerFactory',
 	'PrototypesServerFactory',
+	'SchedulesServerFactory',
 	'QuotaServerFactory',
 	'HomeFactory',
+	'ChatServerFactory',
 	'AgentsFactory',
 	'TasksServerFactory',
 	'PushNotificationsFactory',
 	'SpeechServerFactory',
 	'MessagesServerFactory',
 	'VaultServerFactory',
-	'DownloadsFactory',
-	'AccountSyncFactory',
+	'DownloadsServerFactory',
+	'SyncServerFactory',
 	'SecureBrowserServerFactory',
 	'FeedbackServerFactory',
 	'ExplorerFactory'

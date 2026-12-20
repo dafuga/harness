@@ -151,6 +151,7 @@ function applyRecurringOp(
 function activeRecurring(
 	item: TimerItem
 ): { every: string; zone: string; spec: string } | undefined {
+	if (item.state.kind === 'reminder' || Number(item.state.schedule_never) === 1) return undefined;
 	const status = String(item.state.status ?? 'open');
 	if (status === 'done' || status === 'ignored') return undefined;
 	const every = typeof item.state.every === 'string' ? item.state.every.trim() : '';

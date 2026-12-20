@@ -58,7 +58,7 @@ const workerProof = `
 	const steps = [];
 	mock.module('./scripts/shared-checks/checkCache', () => ({trustedCheckRemote: () => mode !== 'origin'}));
 	mock.module('./scripts/shared-checks/checkPlanning', () => ({
-		checkPlan: async () => plan, installCheckDependencies: {id: 'mock-install'}
+		checkPlan: async () => plan, installCheckDependencies: {id: 'mock-install'}, installCheckChromium: {id: 'mock-browser'}
 	}));
 	mock.module('./scripts/shared-checks/checkInvocation', () => ({
 		runCheck: async ({directory}, step) => {
@@ -122,23 +122,27 @@ const transportProof = String.raw`
 	]};
 	let attempted = false, offered = false;
 	const local = [];
-	if(mode.startsWith('split')) {
+	const single=mode==='single';
+ if(single)plan.checks.push({id:'packages/desktop/tests/e2e/project-overview-electron.spec.ts',cwd:'packages/desktop',browser:true,timeoutMs:600000,command:['/bin/sh','-c','bun x playwright test tests/e2e/project-overview-electron.spec.ts']});
+ if(mode.startsWith('split')) {
 		plan.checks.unshift({id:'static:types:.',cwd:'.',command:['tsc-files','src/other.ts']});
 		plan.checks.push({id:'test/other.test.ts',cwd:'.',timeoutMs:600000,command:['/bin/sh','-c','bun x vitest run test/other.test.ts']});
 	}
 	const cache = await import('./scripts/shared-checks/checkCache');
 	mock.module('./src/services/execution-runtimes/ResourceQueueService',()=>({ResourceQueueService:class {close(){}}}));
+	mock.module('./src/utils/execution-runtimes/withMacHeavyTestLane',()=>({withMacHeavyTestLane:async(_o,run)=>run(process.env,async()=>{})}));
 	mock.module('./scripts/shared-checks/checkInvocation',()=>({runCheck:async(snapshot,step)=>{
-		if (!queue.result('primary') || queue.result('peer')) throw Error('competing MB2 work');
+		if ((!single && !queue.result('primary')) || queue.result('peer')) throw Error('competing MB2 work');
 		local.push(step.id);
 		return {status:mode==='split-fail'?'failed':'passed',durationMs:1,log:{path:'MOCK'}};
 	}}));
 	mock.module('./src/utils/reports-media/run-isolated/runIsolated',()=>({
 		runIsolated: async () => { attempted = true; throw Error('unexpected command'); }
 	}));
-	mock.module('./scripts/shared-checks/checkCache',()=>({ ...cache, trustedCheckRemote: r => r === repo }));
+	mock.module('./scripts/shared-checks/checkCache',()=>({ ...cache, trustedCheckRemote: r => r === repo, SharedCheckCache:class extends cache.SharedCheckCache {constructor(q,c,r){super(q,c,r??'origin')} hasCandidateReceipt(){return false}} }));
 	mock.module('./scripts/shared-checks/checkPlanning',()=>({ checkPlan: async () => plan,installCheckDependencies:{id:"mock-install"},installCheckChromium:{id:"mock-browser"} }));
-	const { workCheckQueue } = await import('./scripts/shared-checks/checkWorker');
+	if(single)mock.module('./scripts/shared-checks/checkProof',()=>({existingProof:()=>new Map(),refreshSharedProof:()=>{}}));
+ const { workCheckQueue } = await import('./scripts/shared-checks/checkWorker');
 	const prefix = 'refs/harness/nuc/v1/';
 	const git = (...args) => checkGit(remote,args);
 	const put = (ref,data) => {
@@ -169,12 +173,12 @@ const transportProof = String.raw`
 		if (mode==='cancel') queue.cancel(repo,'peer');
 		put('results/'+job.nonce,{offer,claim:mode==='mismatch'?first:claim,receipt});
 	};
-	for (const [id,commit] of [['primary',first],['peer',second]])
-		queue.add({id,repo,commit,exact:true,release:false,priority:'normal'});
+	for (const [id,commit] of (single?[['peer',second]]:[['primary',first],['peer',second]]))
+		queue.add({id,repo,commit,exact:!single,release:false,priority:'normal'});
 	const timer = setInterval(fakeWorker,50);
 	try {
 		await workCheckQueue(queue,{signal:AbortSignal.timeout(6000),note:async()=>{},
-			run:async()=>{await Bun.sleep(200);return {status:'passed',checks:[],elapsedMs:200}}});
+			routeCandidate:single,run:single?async(...args)=>(await import('./scripts/shared-checks/checkExecution')).executeCandidate(queue,...args):async()=>{await Bun.sleep(200);return {status:'passed',checks:[],elapsedMs:200}}});
 		console.log(JSON.stringify({attempted,offered,local,result:queue.result('peer'),status:queue.result('peer')?.status,
 			pending:queue.pending().map(r=>r.id),refs:git('for-each-ref','--format=%(refname)','refs/harness')}));
 	} finally { clearInterval(timer); queue.close(); }

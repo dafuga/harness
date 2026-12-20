@@ -87,7 +87,7 @@ function failHubDelivery(
 		at
 	}: { itemId: string; messageId: string; session: string; at: number }
 ) {
-	const reason = `Tracker could not confirm this Hub message for item ${itemId} after retrying. Chief of Staff, check the composer in ${session}.`;
+	const reason = `Unconfirmed Hub message delivery (${messageId}) on ${store.node} in ${session}; run is not confirmed stopped. Check the composer or run tracker stop ${itemId.slice(0, 6)}.`;
 	recordHubReceipt(store, itemId, formatHubRefusedNote(messageId, reason));
 	const key = `${itemId}:pane-delivery:${session}`;
 	const alerts = readWatchdogAlerts(store);
@@ -146,7 +146,7 @@ function deliverySession(
 	itemId: string,
 	{ target }: HubThreadMessage
 ): Destination | { refused: string; endedRun?: EndedRun } | null {
-	if (target.kind === 'cos' || target.node !== store.node) return null;
+	if (target.kind !== 'run' || target.node !== store.node) return null;
 	const run = store.database
 		.prepare('SELECT item_id, state, ended_at, tmux, cli, started_at FROM runs WHERE id = ?')
 		.get(target.runId) as LocalRun | undefined;

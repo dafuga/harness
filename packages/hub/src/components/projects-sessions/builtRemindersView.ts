@@ -1,11 +1,16 @@
 // @harness-uid u_hfjobvacay
 import type {
 	HomeChatInput,
+	HomeChatReceipt,
 	HomeReminder
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { reminderGroups } from '$reports/lib/projects-sessions/hub-home/reminderGroups';
 import { reminderShortTitle } from '$reports/lib/projects-sessions/hub-home/reminderShortTitle';
-import { reminderNextTime } from '$reports/lib/projects-sessions/hub-home/reminderTimes';
+import type { NewReminderInput } from '$reports/lib/projects-sessions/hub-home/hubCalendarModel.types';
+import {
+	reminderAt,
+	reminderNextTime
+} from '$reports/lib/projects-sessions/hub-home/reminderTimes';
 import type { PersonalWorkspaceReminder } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
 import type {
 	BuiltReminderGroupView,
@@ -103,4 +108,71 @@ export function scheduleReminders(
 		.filter((item) => Date.parse(item.reminder.at) <= end)
 		.filter((item) => scope === 'both' || (item.reminder.group ?? 'personal') === scope)
 		.sort((a, b) => Date.parse(a.reminder.at) - Date.parse(b.reminder.at));
+}
+
+/** An ambiguous write can only be checked again, never submitted as a second reminder. */
+export function reminderCreator(
+	send: (input: HomeChatInput) => Promise<HomeChatReceipt>,
+	receipt: (id: string) => Promise<HomeChatReceipt>
+) {
+	async function confirm(result: HomeChatReceipt, id: string) {
+		for (let attempt = 0; attempt < 10 && result.status === 'queued'; attempt++) {
+			await new Promise((done) => setTimeout(done, 1200));
+			result = await receipt(id);
+		}
+		if (result.id !== id) throw new Error('Unknown reminder receipt');
+		return result;
+	}
+	let pending: { key: string; id: string } | undefined;
+	return async (draft: NewReminderInput, existingItem?: HomeReminder, cancel = false) => {
+		const armed = reminderAt(draft.date, draft.time);
+		const key = reminderKey(draft, existingItem, cancel);
+		const existing = pending?.key === key ? pending : null;
+		const id = existing?.id ?? crypto.randomUUID();
+		pending = { key, id };
+		const input: HomeChatInput = existingItem
+			? reminderChange(id, existingItem, { title: draft.title, until: armed, cancel })
+			: {
+					id,
+					agentId: 'cos',
+					itemId: 'new:' + draft.area,
+					kind: 'reminder-create',
+					question: null,
+					text: draft.title,
+					armed
+				};
+		const result = await confirm(existing ? await receipt(id) : await send(input), id);
+		if (result.status === 'refused') pending = undefined;
+		if (result.status !== 'sent') throw new Error('Reminder not confirmed');
+		pending = undefined;
+	};
+}
+
+function reminderChange(
+	id: string,
+	item: HomeReminder,
+	{ title, until, cancel }: { title: string; until: string; cancel: boolean }
+): HomeChatInput {
+	if (!item.editable) throw new Error('Read-only reminder');
+	const target = {
+		id,
+		agentId: 'cos',
+		itemId: item.itemId,
+		question: null,
+		reminderVersion: item.updatedAt
+	};
+	if (cancel) return { ...target, kind: 'reminder-cancel', text: 'Cancel' };
+	return { ...target, kind: 'reminder-edit', text: title, until };
+}
+
+function reminderKey(draft: NewReminderInput, item: HomeReminder | undefined, cancel: boolean) {
+	return JSON.stringify([
+		draft.title,
+		draft.area,
+		draft.date,
+		draft.time,
+		item?.itemId,
+		item?.updatedAt,
+		cancel
+	]);
 }

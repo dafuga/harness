@@ -1,4 +1,6 @@
 // @harness-uid u_evpsejqo7k
+import { ChatFactory } from '../../lib/factories/chatFactory';
+import type { ChatDelivery, ChatDraft } from '../../lib/factories/chatFactory.types';
 import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import { coalesced } from '$reports/lib/projects-sessions/realtime/coalesced';
 import { LinkedHomeService } from '../../services/networking-security/LinkedHomeService';
@@ -51,13 +53,56 @@ function homeDocumentReader(
 	};
 }
 
+/** Only browser sessions use scoped HTTP. A linked computer keeps its existing delivery path. */
+function chatQueue({ api, actor }: HubHomeReadOptions, closed: () => boolean) {
+	const waiting = new Map<string, ChatDraft>();
+	const current = () => (closed() ? undefined : actor());
+	function accept(sent: ChatDraft, result: ChatDelivery & HomeChatReceipt): HomeChatReceipt {
+		const { id } = sent;
+		if (current() !== sent.scope.accountId || !result?.scope) return { id, status: 'refused' };
+		const next = ChatFactory.receive(sent, result);
+		if (next === sent) return { id, status: 'refused' };
+		if (next?.state === 'accepted') waiting.set(id, next);
+		else waiting.delete(id);
+		return { id, status: result.status, messageId: result.messageId };
+	}
+	async function submit(draft: ChatDraft, mode: 'scoped' | 'receipt'): Promise<HomeChatReceipt> {
+		const { id, scope } = draft;
+		const refused = { id, status: 'refused' } as const;
+		if (current() !== scope.accountId || !api.scopedChat) return refused;
+		const sending = mode === 'scoped' ? ChatFactory.send(draft) : null;
+		const request = mode === 'scoped' ? sending : ChatFactory.poll(draft);
+		if (!request) return refused;
+		const sent = sending?.draft ?? draft;
+		const result = await api.scopedChat<ChatDelivery & HomeChatReceipt>(mode, request.intent);
+		return accept(sent, result);
+	}
+	return {
+		current,
+		async send(message: Parameters<HubHomeReads['send']>[0], accountId: string) {
+			if (!api.scopedChat || message.kind !== 'message' || message.reviewScreenshot)
+				return api.send<HomeChatReceipt>('POST', '/api/hub-home/chat', message);
+			const { id, text, agentId, itemId } = message;
+			const instanceId = agentId === 'cos' ? 'cos' : message.runId;
+			if (!instanceId) return { id, status: 'refused' } as const;
+			const scope = { accountId, agentId, itemId, instanceId, target: 'agent' as const };
+			return submit({ id, text, scope, state: 'editing' }, 'scoped');
+		},
+		async receipt(id: string) {
+			const draft = waiting.get(id);
+			return draft
+				? submit(draft, 'receipt')
+				: api.get<HomeChatReceipt>('/api/hub-home/chat', { id });
+		}
+	};
+}
+
 function homeSender(
-	{ api, actor }: HubHomeReadOptions,
+	queue: ReturnType<typeof chatQueue>,
 	session: () => LinkedHomeSession | undefined,
-	closed: () => boolean,
 	follower: ReturnType<typeof freshFollower>
 ): HubHomeReads['send'] {
-	const current = () => (closed() ? undefined : actor());
+	const { current } = queue;
 	return async (message) => {
 		const reader = current();
 		const refused = { id: message.id, status: 'refused' } as const;
@@ -66,9 +111,7 @@ function homeSender(
 		const sent = linked?.actor === reader ? await linked.service.chat(message) : null;
 		const receipt =
 			sent ??
-			(reader !== current() || message.taskVersion
-				? refused
-				: await api.send<HomeChatReceipt>('POST', '/api/hub-home/chat', message));
+			(reader !== current() || message.taskVersion ? refused : await queue.send(message, reader));
 		if (message.kind !== 'note' && ['sent', 'queued'].includes(receipt.status)) follower.start();
 		if (message.kind === 'answer') follower.read();
 		return receipt;
@@ -101,17 +144,14 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 		const result = await linkedHome.service.read();
 		if (!closed && reader === actor()) options.linked(result);
 	});
+	const queue = chatQueue(options, () => closed);
 	const follower = freshFollower(() => closed, options.refresh);
 	return {
 		async read() {
 			await Promise.all([stored(), linked()]);
 		},
-		send: homeSender(
-			options,
-			() => linkedHome,
-			() => closed,
-			follower
-		),
+		receipt: queue.receipt,
+		send: homeSender(queue, () => linkedHome, follower),
 		readDocument: homeDocumentReader(
 			options,
 			() => linkedHome,

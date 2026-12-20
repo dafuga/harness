@@ -1,0 +1,323 @@
+{
+  "schemaVersion": 1,
+  "name": "SyncServerFactory",
+  "summary": "Keeps settings and private data the same across devices by syncing sealed changes on the server without reading them.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "sealed_objects",
+      "sealed_ops"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "validate-actor-and-scope",
+      "summary": "Check the actor, account, authorized scope, correlation id and allowed sync path before any read or write.",
+      "kind": "code",
+      "inputs": [
+        "actor",
+        "accountId",
+        "authorizedScope",
+        "correlationId",
+        "method",
+        "syncPath",
+        "sealedChange",
+        "sinceOrder",
+        "expectedPredecessor"
+      ],
+      "outputs": [
+        "validatedRequest"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "outsideActions": []
+    },
+    {
+      "id": "read-or-append-sealed-data",
+      "summary": "Read sealed_objects and sealed_ops for GET, or append the sealed change and the order of changes for POST and PUT, refusing a change missing from the chain.",
+      "kind": "code",
+      "inputs": [
+        "validatedRequest"
+      ],
+      "outputs": [
+        "sealedResult",
+        "typedIntent"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "validate-actor-and-scope"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "confirm-host-receipt-and-respond",
+      "summary": "Emit the scoped typed intent for the calling handler to own real IO and require a matching trusted host receipt before reporting success.",
+      "kind": "code",
+      "inputs": [
+        "sealedResult",
+        "typedIntent",
+        "hostReceipts"
+      ],
+      "outputs": [
+        "sealedChangesSince",
+        "syncResponse"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "read-or-append-sealed-data"
+      ],
+      "outsideActions": []
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "actor",
+        "type": "string",
+        "description": "Authenticated device actor requesting the sync operation."
+      },
+      {
+        "name": "accountId",
+        "type": "string",
+        "description": "Account that owns the sealed data; account and scope are checked before every read and write."
+      },
+      {
+        "name": "authorizedScope",
+        "type": "string",
+        "description": "Authorized scope for this actor and account; checked before every read and write."
+      },
+      {
+        "name": "correlationId",
+        "type": "string",
+        "description": "Correlation id tying the request, the scoped typed intent and the host receipt together."
+      },
+      {
+        "name": "method",
+        "type": "string",
+        "description": "Sync contract method: GET, POST or PUT on /api/sync/v1/[...path]."
+      },
+      {
+        "name": "syncPath",
+        "type": "string",
+        "description": "Requested sync path under /api/sync/v1; arbitrary paths are refused and no command execution is allowed."
+      },
+      {
+        "name": "sealedChange",
+        "type": "string",
+        "description": "Typed sealed change record supplied on POST or PUT; the server cannot read its contents and never outputs secrets."
+      },
+      {
+        "name": "sinceOrder",
+        "type": "number",
+        "description": "Change order position; GET returns sealed changes since this order."
+      },
+      {
+        "name": "expectedPredecessor",
+        "type": "string",
+        "description": "Expected predecessor change used to detect a change missing from the chain."
+      },
+      {
+        "name": "hostReceipts",
+        "type": "object",
+        "description": "Trusted host receipts from the calling handler matching the correlation id and scoped typed intent; success is reported only after a matching receipt."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "sealedChangesSince",
+        "type": "object",
+        "description": "Sealed changes since the requested order returned for GET, without exposing their contents."
+      },
+      {
+        "name": "typedIntent",
+        "type": "object",
+        "description": "Scoped typed intent emitted for the calling handler, which owns all real IO; this factory declares no external adapter call."
+      },
+      {
+        "name": "syncResponse",
+        "type": "object",
+        "description": "Sync response for GET, POST or PUT /api/sync/v1/[...path] after a matching host receipt, or a refusal asking the device to catch up."
+      }
+    ],
+    "errors": [
+      {
+        "code": "MISSING_CHANGE_IN_CHAIN",
+        "when": "A change is missing from the chain; the change is refused and the device is asked to catch up."
+      },
+      {
+        "code": "SCOPE_CHECK_FAILED",
+        "when": "The actor, account or authorized scope does not allow the requested read or write."
+      },
+      {
+        "code": "HOST_RECEIPT_MISSING",
+        "when": "No matching trusted host receipt is available for the correlation id and typed intent."
+      },
+      {
+        "code": "DISALLOWED_PATH",
+        "when": "The requested path is not an allowed /api/sync/v1 path."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "completed",
+      "refused"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for a sync request on GET, POST or PUT /api/sync/v1/[...path]."
+      },
+      {
+        "id": "validating",
+        "description": "Checking actor, account, authorized scope, correlation id and allowed path."
+      },
+      {
+        "id": "reading-sealed-data",
+        "description": "Reading sealed_objects and sealed_ops, or appending a sealed change and its order after checking chain continuity."
+      },
+      {
+        "id": "awaiting-host-receipt",
+        "description": "Waiting for a matching trusted host receipt from the calling handler for the scoped typed intent."
+      },
+      {
+        "id": "completed",
+        "description": "Returning sealed changes since the requested order or confirming the appended sealed change after a matching receipt."
+      },
+      {
+        "id": "refused",
+        "description": "Refusing the request and asking the device to catch up when a change is missing from the chain or scope checks fail."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "validating",
+        "on": "sync-request-received"
+      },
+      {
+        "from": "validating",
+        "to": "reading-sealed-data",
+        "on": "scope-check-passed"
+      },
+      {
+        "from": "validating",
+        "to": "refused",
+        "on": "scope-check-failed"
+      },
+      {
+        "from": "reading-sealed-data",
+        "to": "awaiting-host-receipt",
+        "on": "sealed-result-ready"
+      },
+      {
+        "from": "reading-sealed-data",
+        "to": "refused",
+        "on": "missing-change-in-chain"
+      },
+      {
+        "from": "awaiting-host-receipt",
+        "to": "completed",
+        "on": "matching-host-receipt-received"
+      },
+      {
+        "from": "awaiting-host-receipt",
+        "to": "refused",
+        "on": "host-receipt-missing-or-mismatched"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "get-sealed-changes-since",
+      "steps": [
+        "validate-actor-and-scope",
+        "read-or-append-sealed-data",
+        "confirm-host-receipt-and-respond"
+      ],
+      "description": "GET /api/sync/v1/[...path] checks scope, reads sealed_objects and sealed_ops, emits a typed intent and returns sealed changes since the requested order only after a matching receipt."
+    },
+    {
+      "name": "append-sealed-change",
+      "steps": [
+        "validate-actor-and-scope",
+        "read-or-append-sealed-data",
+        "confirm-host-receipt-and-respond"
+      ],
+      "description": "POST or PUT /api/sync/v1/[...path] checks scope and chain continuity, writes sealed data and the order of changes, emits a scoped typed intent and succeeds only after a matching receipt."
+    },
+    {
+      "name": "refuse-missing-change",
+      "steps": [
+        "validate-actor-and-scope",
+        "read-or-append-sealed-data"
+      ],
+      "description": "Refuses a change missing from the chain, does not append it, and asks the device to catch up."
+    }
+  ],
+  "failures": [
+    {
+      "action": "validate-actor-and-scope",
+      "failure": "The actor, account or authorized scope does not allow the requested read or write, or the path is arbitrary or outside /api/sync/v1.",
+      "handling": "Refuse before any read or write; no arbitrary paths or command execution are allowed."
+    },
+    {
+      "action": "read-or-append-sealed-data",
+      "failure": "A change is missing from the chain.",
+      "handling": "Refuse the change, do not write it, and ask the device to catch up."
+    },
+    {
+      "action": "confirm-host-receipt-and-respond",
+      "failure": "No matching trusted host receipt for the correlation id and typed intent.",
+      "handling": "Do not report success; wait for the calling handler to supply a matching receipt."
+    },
+    {
+      "action": "read-or-append-sealed-data",
+      "failure": "Sealed contents would be exposed in the result or an error.",
+      "handling": "Return only opaque sealed records and never output secrets."
+    }
+  ],
+  "data": [
+    {
+      "name": "sealed_objects",
+      "owner": "harness-hub",
+      "fields": [
+        "id",
+        "accountId",
+        "order",
+        "sealedPayload",
+        "correlationId"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "sealed_ops",
+      "owner": "harness-hub",
+      "fields": [
+        "id",
+        "accountId",
+        "changeId",
+        "predecessorId",
+        "order",
+        "correlationId"
+      ],
+      "persistence": "database"
+    }
+  ]
+}

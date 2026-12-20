@@ -65,3 +65,95 @@ test.each(['dry', 'publish', 'busy', 'wrong', 'trust', 'conflict', 'existing'])(
 		}
 	}
 );
+
+test('admits installed scenarios and rejects shell changes and native spot tests', async () => {
+	const { nucSelection } = await import('../scripts/shared-checks/checkScheduling');
+	const name = 'adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-usage';
+	const portable = {
+		id: 'examples-' + name + ':examples',
+		cwd: '.',
+		timeoutMs: 180000,
+		command: [
+			'/bin/sh',
+			'-c',
+			'bun test/verification-output.ts vitest test/examples/' + name + '.test.ts'
+		]
+	};
+	const mac = {
+		id: 'mac-tracker-inbox:mac-tracker-inbox',
+		cwd: 'packages/desktop',
+		timeoutMs: 180000,
+		browser: true,
+		command: [
+			'/bin/sh',
+			'-c',
+			'bun ../../test/verification-output.ts playwright tests/e2e/mac-tracker-inbox.spec.ts'
+		]
+	};
+	const plan = { mode: 'focused' as const, importsChecked: true as const, checks: [mac, portable] };
+	expect(nucSelection(plan)?.checks).toEqual([portable]);
+	portable.command[2] += ' && false';
+	expect(nucSelection(plan)).toBeUndefined();
+});
+
+test('admits only the installed ordered release commands', async () => {
+	const { nucSelection } = await import('../scripts/shared-checks/checkScheduling');
+	const { planCheck, unitTestCommand } = await import('../scripts/run-checks');
+	const release = planCheck([]);
+	const checks = release.steps.map((id) => ({
+		id,
+		command: id === 'test:unit' ? unitTestCommand : ['bun', ...release.command(id)],
+		timeoutMs: 3600000
+	}));
+	const plan = { mode: 'release' as const, checks };
+	expect(nucSelection(plan)).toBe(plan);
+	checks.reverse();
+	expect(nucSelection(plan)).toBeUndefined();
+});
+
+test('routes nested browser, video and kernel checks from a shared plan', async () => {
+	const { nucSelection } = await import('../scripts/shared-checks/checkScheduling');
+	const checks = [
+		{
+			id: 'component-catalog-previews:previews',
+			cwd: 'packages/reports/tests/e2e',
+			browser: true,
+			timeoutMs: 5400000,
+			command: ['/bin/sh', '-c', 'bun x playwright test explorer-shell-component-catalog.spec.ts']
+		},
+		{
+			id: 'kernel-build:cargo',
+			cwd: '.',
+			browser: false,
+			timeoutMs: 600000,
+			command: ['/bin/sh', '-c', 'bun run check:kernel']
+		},
+		{
+			id: 'invocation-boundary:boundary',
+			cwd: '.',
+			browser: false,
+			timeoutMs: 600000,
+			command: ['/bin/sh', '-c', 'bun run src/index.ts kernel bench --boundary']
+		},
+		...['interaction', 'search'].map((feature) => {
+			const name = 'platform-' + feature + '-video-pilot';
+			return {
+				id: name + ':record-video-pilot',
+				cwd: '.',
+				browser: true,
+				timeoutMs: feature === 'search' ? 900000 : 600000,
+				command: [
+					'/bin/sh',
+					'-c',
+					'bun packages/reports/tests/e2e/record-video-pilot.ts ' +
+						name +
+						' --focused-platform-check'
+				]
+			};
+		})
+	];
+	const plan = { mode: 'focused' as const, importsChecked: true as const, checks };
+	expect(nucSelection(plan)).toBe(plan);
+	checks[0].cwd = '../outside';
+	expect(nucSelection(plan)?.checks).toEqual(checks.slice(1));
+});

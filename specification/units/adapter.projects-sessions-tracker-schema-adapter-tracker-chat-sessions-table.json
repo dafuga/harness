@@ -1,0 +1,46 @@
+{
+	"schemaVersion": 1,
+	"id": "adapter.projects-sessions-tracker-schema-adapter-tracker-chat-sessions-table",
+	"uid": "u_chattblaaa",
+	"kind": "adapter",
+	"title": "trackerChatSessionsTable",
+	"responsibility": "Defines the SQLite chat_sessions table and indexes for standalone and CoS model chat sessions.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/adapters/projects-sessions/tracker-schema-adapter/trackerChatSessionsTable.ts"],
+		"symbols": ["trackerChatSessionsTable"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "trackerChatSessionsTable",
+				"type": "string",
+				"description": "SQL DDL creating the chat_sessions table and its node/state and item indexes."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/adapters/projects-sessions/tracker-schema-adapter/trackerChatSessionsTable.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/adapters/projects-sessions/tracker-schema-adapter/trackerChatSessionsTable.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
