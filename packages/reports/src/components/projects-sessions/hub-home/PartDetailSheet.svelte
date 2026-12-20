@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+ import {watchThumbnail} from '$reports/lib/projects-sessions/hub-home/nativeProjectCatalog';
 	import PlatformBadges from './PlatformBadges.svelte';
  import SpotPicker from './SpotPicker.svelte';
  import type {Platform} from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
@@ -31,6 +32,9 @@
 		onReview?: () => void;
 	} = $props();
 	let body=$state<HTMLElement>();
+ let preview=$state<string>();
+ $effect(()=>watchThumbnail(part,value=>preview=value));
+ const image=$derived(part.image??preview);
  let dialog = $state<HTMLDialogElement>();
 	const kindLabel = $derived(
 		part.category === 'Factories' ? 'Factory' : part.category.slice(0, -1)
@@ -58,8 +62,8 @@
 			</hx-div>
 			<PlatformBadges {platforms} choose={(id)=>{close();onPlatform?.(id)}}/>
  {#if part.summary}<hx-p>{part.summary}</hx-p>{/if}
-			{#if part.category !== 'Factories' && part.image}
-				<ImageCard src={part.image} alt={'Picture of ' + part.title} />
+			{#if part.category !== 'Factories' && image}
+				<ImageCard src={image} alt={'Picture of ' + part.title} />
 			{/if}
 			{#if part.category === 'Pages'}<PageSpeed measurements={part.pageSpeed} />{/if}
 			{#each groups as group}

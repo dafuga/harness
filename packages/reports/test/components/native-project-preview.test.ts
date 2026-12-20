@@ -88,3 +88,63 @@ test('stamped builds fit the comment scope without losing commit, timestamp or e
 	expect(key('staging', 'v1.0')).toBe('staging::v1.0');
 	expect(key('production', 'z'.repeat(65))).toBeNull();
 });
+
+test('only the owner Harness catalog and simple PNG filenames have a project-scoped read', async () => {
+	const projectPreviewRequest = vi.fn(async () => ({ status: 200, data: {} }));
+	const get = previewFetcher({ projectPreviewRequest }, 'harness')!;
+	const root = '/api/projects/harness/catalog';
+	for (const path of [root, root + '/home-phone.png']) expect((await get(path)).ok).toBe(true);
+	for (const suffix of ['?q=1', '/../image.png', '/%2e.png', '/image.svg', '/a.png?raw'])
+		await expect(get(root + suffix)).rejects.toThrow();
+	await expect(get(root, { method: 'POST', body: '{}' })).rejects.toThrow();
+	await expect(
+		previewFetcher({ projectPreviewRequest }, 'other')!('/api/projects/other/catalog')
+	).rejects.toThrow();
+	expect(projectPreviewRequest).toHaveBeenCalledTimes(2);
+});
+
+import { readNativeCatalog } from '../../src/lib/projects-sessions/hub-home/nativeProjectCatalog';
+
+test('native catalog thumbnails and published reviews share a verified PNG and reject changed bytes', async () => {
+	const png = 'iVBORw0KGgo=';
+	const bytes = Uint8Array.from(atob(png), (c) => c.charCodeAt(0));
+	const hash = await crypto.subtle.digest('SHA-256', bytes);
+	const sha256 = Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
+	const path = '/api/explore/screenshot/home-phone.png';
+	const capture = { path, viewport: 'phone', state: 'Default', sha256, bytes: bytes.length };
+	const row = {
+		name: 'HomePage',
+		kind: 'page',
+		usedBy: [],
+		status: 'Live',
+		screenshots: { phone: path },
+		captures: [capture]
+	};
+	const snapshot = {
+		project: 'Harness',
+		source: 'live',
+		pages: [row],
+		components: [],
+		factories: []
+	};
+	const calls: string[] = [];
+	const load = () =>
+		readNativeCatalog(async (request) => {
+			calls.push(request.path);
+			return {
+				status: 200,
+				data: request.path.endsWith('/catalog') ? snapshot : { file: 'home-phone.png', png }
+			};
+		});
+	const [home] = await load();
+	expect(home.image).toBeUndefined();
+	expect(await home.thumbnail?.()).toBe('data:image/png;base64,' + png);
+	await expect(home.published?.image(capture)).resolves.toBe('data:image/png;base64,' + png);
+	expect(calls).toEqual([
+		'/api/projects/harness/catalog',
+		'/api/projects/harness/catalog/home-phone.png'
+	]);
+	capture.sha256 = 'f'.repeat(64);
+	const [changed] = await load();
+	await expect(changed.thumbnail?.()).rejects.toThrow('Published image changed');
+});

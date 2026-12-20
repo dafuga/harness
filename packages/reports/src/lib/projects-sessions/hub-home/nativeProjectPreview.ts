@@ -44,6 +44,13 @@ function allowedWrite(route: string) {
 	);
 }
 
+function catalogRoute(base: string, route: string) {
+	return (
+		base === '/api/projects/harness/' &&
+		/^catalog(?:\/[a-z0-9-]{1,100}\.png)?$/.test(route) &&
+		!/[\r\n]/.test(route)
+	);
+}
 function requestFor(
 	base: string,
 	path: string,
@@ -52,7 +59,8 @@ function requestFor(
 ): Parameters<ProjectPreviewRequest>[0] {
 	if (!path.startsWith(base)) throw Error('Project mismatch');
 	const route = path.slice(base.length);
-	if (method === 'GET' && body == null && allowedRead(route)) return { method, path };
+	if (method === 'GET' && body == null && (catalogRoute(base, route) || allowedRead(route)))
+		return { method, path };
 	if (method === 'POST' && typeof body === 'string' && allowedWrite(route))
 		return { method, path, body };
 	throw Error('Invalid preview request');

@@ -18,6 +18,7 @@ export type ProjectPart = {
 	summary: string;
 	usedBy?: string[];
 	image?: string;
+	thumbnail?: () => Promise<string>;
 	published?: Review;
 	contract?: ExplorerPartContract & { reads?: string[]; saves?: string[] };
 };

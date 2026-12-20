@@ -1,6 +1,7 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+ import {watchThumbnail} from '$reports/lib/projects-sessions/hub-home/nativeProjectCatalog';
 	import ImageCard from './ImageCard.svelte';
 	import PartContract from './PartContract.svelte';
 	import StatusLabel from './StatusLabel.svelte';
@@ -25,7 +26,10 @@
 	);
 	const queued = $derived(Math.max(0, Math.trunc(Number(part.work?.queued) || 0)));
 	const running = $derived(Math.max(0, Math.trunc(Number(part.work?.running) || 0)));
-	const showImage = $derived(part.category !== 'Factories' && Boolean(part.image));
+	let preview=$state<string>();
+ $effect(()=>watchThumbnail(part,value=>preview=value));
+ const image=$derived(part.image??preview);
+ const showImage = $derived(part.category !== 'Factories' && Boolean(image));
 </script>
 
 {#snippet face()}
@@ -56,7 +60,7 @@
 >
 	{#if showImage}
 		<hx-div class="pc-media">
-			<ImageCard src={part.image} alt={'Picture of ' + part.title} />
+			<ImageCard src={image} alt={'Picture of ' + part.title} />
 		</hx-div>
 	{/if}
 	{#if onOpen}
