@@ -32,6 +32,8 @@ const gitRepoSetup = `
 	git('config', 'user.email', 'test@example.com');
 	writeFileSync(join(repo, 'app.txt'), 'base\\n');
 	git('add', '.');
+	mkdirSync(join(repo, 'packages/desktop/tests/e2e'), { recursive: true });
+	writeFileSync(join(repo, 'packages/desktop/tests/e2e/project-overview-native.spec.ts'), '');
 	mkdirSync(join(repo, 'packages/hub'), { recursive: true });
 	for (const file of ['first.ts', 'second.ts', 'third.ts']) writeFileSync(join(repo, 'packages/hub', file), '');
 	git('add', '.');
@@ -155,6 +157,7 @@ test('base confirmation requires all candidate files and caches each file list s
 			}
 		});
 		const missing = 'NotificationsServerFactory.ts';
+		const missingTest = await compare(['bun', 'test', 'new.test.ts'], 'packages/hub/new.test.ts');
 		const mixed = await compare(['tsc-files', 'first.ts', missing]);
 		const lint = await compare(['bun', 'x', '--no-install', 'eslint', '--no-warn-ignored', '--', missing], 'static:lint:packages/hub');
 		const first = await compare(['tsc-files', 'first.ts']);
@@ -162,9 +165,10 @@ test('base confirmation requires all candidate files and caches each file list s
 		const second = await compare(['tsc-files', 'second.ts']);
 		const third = await compare(['tsc-files', 'third.ts']);
 		queue.close();
-		console.log(JSON.stringify({ calls, mixed, lint, first, repeat, second, third }));
+		console.log(JSON.stringify({ calls, missingTest, mixed, lint, first, repeat, second, third }));
 	`);
 	expect(result.mixed, 'missing base file must not be confirmed').toBeUndefined();
+	expect(result.missingTest).toBeUndefined();
 	expect(result.lint).toBeUndefined();
 	expect(result.calls).toEqual(['first.ts', 'second.ts', 'third.ts']);
 	expect(result.first).toMatchObject({ checkId: 'static:types:packages/hub', log: 'first.ts' });
@@ -172,3 +176,17 @@ test('base confirmation requires all candidate files and caches each file list s
 	expect(result.second).toBeUndefined();
 	expect(result.third.log).toBe('third.ts');
 });
+
+test('failed base setup cannot establish failure of a check that never ran', async () => {
+	const result = await runBun(`${gitRepoSetup}
+		const smoke = { id: 'smoke', command: ['true'] };
+		const outcome = await confirmDefaultBranchFailure({
+			queue, candidate, signal: new AbortController().signal,
+			plan: { checks: [smoke], setup: [{ id: 'setup:1', command: ['false'] }] },
+			failed: { check: smoke, detail: 'candidate failed' }
+		});
+		queue.close();
+		console.log(JSON.stringify({ outcome }));
+	`);
+	expect(result.outcome).toBeUndefined();
+}, 35_000);
