@@ -74,6 +74,13 @@ async function mountPersonalMock(page: Page) {
 	return store;
 }
 
+async function assertPageTitle(page: Page, name: string) {
+	const title = page.getByRole('heading', { level: 1, name, exact: true });
+	await expect(title).toHaveCount(1);
+	await expect(title).toBeInViewport({ ratio: 1 });
+	await expect(title).toHaveCSS('clip-path', 'none');
+}
+
 async function assertNoOverflow(page: Page) {
 	const overflow = await page.evaluate(
 		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
@@ -119,6 +126,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			).toBeVisible();
 			await assertNoOverflow(page);
 			await shot(page, `board-both-${size}-${scheme}`);
+			await assertPageTitle(page, 'Tasks');
 
 			await page.getByRole('button', { name: 'Reply to Camille about the January visit' }).click();
 			await expect(page.getByPlaceholder('Reply to task')).toBeVisible();
@@ -137,6 +145,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			).toBeVisible();
 			await assertNoOverflow(page);
 			await shot(page, `calendar-both-${size}-${scheme}`);
+			await assertPageTitle(page, 'Schedules');
 
 			// Navigate to Agents page.
 			await nav.getByRole('button', { name: /^Agents/ }).click();

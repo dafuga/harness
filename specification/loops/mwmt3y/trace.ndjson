@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-20T02:51:43.568Z","name":"mwmt3y","goal":"Exactly one visible Tasks or Schedules title at every width with unchanged controls","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T02:52:51.413Z","loop":"mwmt3y","step":"spec","evidence":"With #2468 open Tasks and Schedules at 390px. Each should show one title while retaining its controls."}
+{"event":"step.completed","timestamp":"2026-12-20T02:52:53.055Z","loop":"mwmt3y","step":"coverage","evidence":"hub-personal-work-switch checks navigation and overflow but misses a fully clipped h1. Check exact heading count, viewport intersection and clip path at both checkpoints."}
