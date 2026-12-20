@@ -92,7 +92,7 @@ function mount(el, input, opts = {}) {
   const list = Array.isArray(input) ? input : [input];
   for (const c of list) { const bad = validate(c); if (bad.length) console.warn(`TimelinePlayer: "${c.id}"`, bad); }
   let conv, L, T, picks = [], t = 0, high = 0, playing = false, speed = 1, raf = 0, last = 0, follow = 0, dead = false;
-  let shown = -1, lastOv = '', tab = opts.tab || 'transcript';
+  let lastOv = '', tab = opts.tab || 'transcript';
   const heard = {}; // conversation id -> Set of path keys started; endings are stored with a trailing "."
   const L_ = {transcript: 'Transcript', paths: 'Paths', ...opts.labels};
 
