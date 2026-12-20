@@ -101,7 +101,7 @@ describe('CPU, RAM and availability gating', () => {
 		const check = (sample: typeof healthy, cpus: number, memoryMiB: number) =>
 			evaluateLocalCapacity(sample, config, { cpus, memoryMiB }, now).admitted;
 		expect(check(healthy, 2, 4096)).toBe(true);
-		expect(check({ ...healthy, memoryPressure: 'warn' }, 1, 512)).toBe(false);
+		expect(check({ ...healthy, memoryPressure: 'warning' }, 1, 512)).toBe(false);
 		expect(check({ ...healthy, sampledAt: now - config.staleSampleMs - 1 }, 1, 512)).toBe(false);
 		expect(check(healthy, 10, 512)).toBe(false);
 		expect(check(healthy, 1, 30_000)).toBe(false);

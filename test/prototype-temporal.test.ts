@@ -7,7 +7,7 @@ vi.mock(
 	'../src/commands/development-tooling/factory-command/factoryRunModel',
 	async (original) => ({ ...(await original<object>()), liveModelCaller: () => call })
 );
-const line = { state: 'Calling', who: 'host', text: 'Ready for the morning walk?' };
+const line = { state: 'Calling', who: 'host' as const, text: 'Ready for the morning walk?' };
 const scenario = {
 	kind: 'call',
 	title: 'Morning',
@@ -32,7 +32,7 @@ const page = {
 	id: 'calls',
 	title: 'Sample calls',
 	subtitle: 'Today',
-	layout: 'list',
+	layout: 'list' as const,
 	sections: [{ title: 'Walk', records: [card] }],
 	timeline: [scenario]
 };

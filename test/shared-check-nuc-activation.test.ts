@@ -159,7 +159,13 @@ describe('MOCK NUC lifecycle', () => {
 	test('default CLI refuses an unconfigured home without starting a worker', () => {
 		const attempt = spawnSync('bun', ['scripts/shared-checks/checkNucActivation.ts'], {
 			encoding: 'utf8',
-			env: { HOME: home, PATH: process.env.PATH, GIT_ALLOW_PROTOCOL: 'file' },
+			env: {
+				HOME: home,
+				PATH: process.env.PATH,
+				GIT_ALLOW_PROTOCOL: 'file',
+				// Bun otherwise writes its compile cache to HOME/Library on macOS.
+				BUN_RUNTIME_TRANSPILER_CACHE_PATH: '0'
+			},
 			timeout: 5000
 		});
 		expect(attempt.stderr).toContain('NUC preflight refused');
