@@ -16,7 +16,7 @@ const sizes = {
 	phone: { width: 390, height: 844 }
 };
 const pages =
-	'home tasks reminders agents computers projects prototype app plans vault settings signin'.split(
+	'home tasks reminders agents computers projects platforms prototype app plans vault settings signin'.split(
 		' '
 	);
 const account = {
@@ -133,19 +133,20 @@ async function publishHome(page: Page, home: Capture, previous: Capture[]) {
 	);
 }
 
-async function checkPlatforms(page: Page, viewport: string) {
+async function enterPlatforms(page: Page) {
 	const tabs = page.getByRole('group', { name: 'Project sections' });
 	await tabs.getByRole('button', { name: 'Platforms' }).click();
 	const area = page.locator('[data-part="PlatformsPage"]');
 	await expect(area.locator('[data-part="PlatformCard"]')).toHaveCount(6);
- const counts=page.locator('.page-contracts summary');
- await expect(counts).toContainText('34 components · 11 app factories · 20 server factories');
+	const counts = page.locator('.page-contracts summary');
+	await expect(counts).toContainText('34 components · 11 app factories · 20 server factories');
 	await expect(area.getByText('What runs where', { exact: true })).toBeVisible();
-	await page.screenshot({
-		path: test.info().outputPath('platforms-' + viewport + '.png'),
-		animations: 'disabled',
-		fullPage: true
-	});
+	return area;
+}
+async function checkPlatforms(page: Page) {
+	const area = page.locator('[data-part="PlatformsPage"]');
+	const tabs = page.getByRole('group', { name: 'Project sections' });
+	const counts = page.locator('.page-contracts summary');
 	await area.getByRole('button', { name: '4 adapters on iOS' }).click();
 	await area.getByRole('button', { name: 'Only here' }).click();
 	await area.getByText('iPhone Vault', { exact: true }).click();
@@ -154,10 +155,11 @@ async function checkPlatforms(page: Page, viewport: string) {
 	await sheet.getByRole('button', { name: 'iOS', exact: true }).click();
 	await expect(sheet).toHaveCount(0);
 	await tabs.getByRole('button', { name: 'Pages', exact: true }).click();
- await expect(counts).toContainText('35 components · 14 app factories · 23 server factories');
+	await expect(counts).toContainText('35 components · 14 app factories · 23 server factories');
 }
 
 async function enter(page: Page, slug: string) {
+	if (slug === 'platforms') return enterPlatforms(page);
 	if (slug === 'app') {
 		await page.goto('/?page=projects');
 		await page.getByRole('button', { name: 'Harness · Shared', exact: true }).click();
@@ -263,7 +265,7 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 			await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 			await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 			const image = await catalog.save(page, slug, viewport, size);
-			if (slug === 'projects') await checkPlatforms(page, viewport);
+			if (slug === 'platforms') await checkPlatforms(page);
 			if (slug === 'home') await publishHome(page, image, captures);
 		}
 	}

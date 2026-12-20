@@ -121,6 +121,7 @@ const pages = [
 	'agents',
 	'computers',
 	'projects',
+	'platforms',
 	'plans',
 	'prototype',
 	'app',
@@ -157,7 +158,7 @@ function catalogFixture(root: string, directory: string) {
 	return { version: 1, revision, tree, fixtureSha256: 'c'.repeat(64), images };
 }
 
-test('workspace catalog requires three verified images of the current twelve Hub pages', () => {
+test('workspace catalog requires three verified images of the current thirteen Hub pages', () => {
 	const directory = mkdtempSync(join(tmpdir(), 'hub-catalog-'));
 	try {
 		const root = resolve(import.meta.dirname, '../../../..');
@@ -180,7 +181,7 @@ test('workspace catalog requires three verified images of the current twelve Hub
 		expect
 			.soft(snapshot.factories.find((c) => c.name === 'NotificationsServerFactory')?.usedBy)
 			.toContain('/api/push');
-		expect(Object.keys(images)).toHaveLength(36);
+		expect(Object.keys(images)).toHaveLength(39);
 		expect(snapshot.pages.every((page) => page.screenshots?.tablet?.endsWith('-tablet.png'))).toBe(
 			true
 		);

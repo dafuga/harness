@@ -6,6 +6,14 @@ import {
 	type Platform
 } from '../../src/lib/projects-sessions/hub-home/PlatformsFactory';
 import type { ProjectPart } from '../../src/lib/projects-sessions/hub-home/ProjectsFactory';
+import { render } from 'svelte/server';
+import PlatformsPage from '../../src/components/projects-sessions/hub-home/PlatformsPage.svelte';
+import PlatformBadges from '../../src/components/projects-sessions/hub-home/PlatformBadges.svelte';
+import SpotPicker from '../../src/components/projects-sessions/hub-home/SpotPicker.svelte';
+import CommentBadge from '../../src/components/projects-sessions/hub-home/CommentBadge.svelte';
+import { previewFetcher } from '../../src/lib/projects-sessions/hub-home/nativeProjectPreview';
+import { submitProjectAppComment } from '../../src/lib/projects-sessions/hub-home/appViewerAdapter';
+import CommentList from '../../src/components/projects-sessions/hub-home/CommentList.svelte';
 
 const part = (id: string, category: ProjectPart['category']): ProjectPart => ({
 	id,
@@ -60,13 +68,6 @@ test('no platform projection crosses a project boundary', async () => {
 	).rejects.toThrow();
 });
 
-import { render } from 'svelte/server';
-import PlatformsPage from '../../src/components/projects-sessions/hub-home/PlatformsPage.svelte';
-import PlatformBadges from '../../src/components/projects-sessions/hub-home/PlatformBadges.svelte';
-import SpotPicker from '../../src/components/projects-sessions/hub-home/SpotPicker.svelte';
-import CommentBadge from '../../src/components/projects-sessions/hub-home/CommentBadge.svelte';
-import { previewFetcher } from '../../src/lib/projects-sessions/hub-home/nativeProjectPreview';
-
 test('cards and matrix reflect the same active screens and adapters', async () => {
 	const rows = await projectPlatforms(platforms, parts);
 	const props = { platforms, rows, onOpen: () => {} };
@@ -109,7 +110,6 @@ test('native transport grants a project scoped platforms GET only', async () => 
 	expect(calls).toHaveLength(1);
 });
 
-import { submitProjectAppComment } from '../../src/lib/projects-sessions/hub-home/appViewerAdapter';
 function proofFixture() {
 	const requestId = 'request-ios-001',
 		projectId = 'harness',
@@ -185,7 +185,6 @@ test('a platform spot is sent only with an explicit intent and a matching tracke
 	await expect(send(receipt)).resolves.toMatchObject({ state: 'shared', commentId: requestId });
 });
 
-import CommentList from '../../src/components/projects-sessions/hub-home/CommentList.svelte';
 test('part comments reuse grouped threads with an external spot composer and no duplicate input', () => {
 	const messages = ['Review iOS', 'On it'].map((text, i) => ({
 		text,
@@ -207,4 +206,15 @@ test('part comments reuse grouped threads with an external spot composer and no 
 	expect(html).not.toContain('This design is read-only');
 	expect(html).not.toContain('<textarea');
 	expect(html).toContain('Reply');
+});
+
+test('the command line shares exactly the two services in the published matrix', async () => {
+	const servers = ['Quota', 'Agents', 'Computers', 'Apps'].map((name) =>
+		part(name + 'ServerFactory', 'Factories')
+	);
+	const rows = await projectPlatforms(platforms, servers);
+	expect(rows.filter((r) => r.on.includes('cli')).map((r) => r.part.id)).toEqual([
+		'AgentsServerFactory',
+		'AppsServerFactory'
+	]);
 });
