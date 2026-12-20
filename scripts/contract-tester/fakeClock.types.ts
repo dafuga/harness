@@ -20,3 +20,10 @@ export interface ScheduledTimer {
 	dueAt: number;
 	callback: () => unknown;
 }
+
+export interface ClockState {
+	currentMs: number;
+	nextId: number;
+	timers: Map<number, ScheduledTimer>;
+	entries: ClockLogEntry[];
+}

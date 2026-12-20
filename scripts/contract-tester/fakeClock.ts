@@ -1,4 +1,4 @@
-import type { ClockLogEntry, FakeClock, ScheduledTimer } from './fakeClock.types';
+import type { ClockLogEntry, ClockState, FakeClock, ScheduledTimer } from './fakeClock.types';
 
 export type { ClockLogEntry, FakeClock };
 
@@ -26,75 +26,87 @@ function nextDueTimer(
 	return chosen;
 }
 
+function takeDueTimer(
+	timers: Map<number, ScheduledTimer>,
+	targetMs: number,
+	entries: ClockLogEntry[]
+): ScheduledTimer | undefined {
+	const timer = nextDueTimer(timers, targetMs);
+	if (!timer) return undefined;
+	timers.delete(timer.id);
+	entries.push({ kind: 'fire', atMs: timer.dueAt, detail: `timer#${timer.id}` });
+	return timer;
+}
+
+function beginAdvance(state: ClockState, ms: number): number {
+	assertNonNegativeFinite(ms, 'advance ms');
+	const targetMs = state.currentMs + ms;
+	state.entries.push({ kind: 'advance', atMs: targetMs, detail: `+${ms}ms` });
+	return targetMs;
+}
+
+function scheduleTimer(state: ClockState, callback: () => unknown, delayMs: number): number {
+	assertNonNegativeFinite(delayMs, 'delayMs');
+	const id = state.nextId++;
+	const dueAt = state.currentMs + delayMs;
+	state.timers.set(id, { id, dueAt, callback });
+	state.entries.push({ kind: 'schedule', atMs: state.currentMs, detail: `timer#${id}@${dueAt}` });
+	return id;
+}
+
+function cancelTimer(state: ClockState, id: number): void {
+	if (!state.timers.delete(id)) return;
+	state.entries.push({ kind: 'cancel', atMs: state.currentMs, detail: `timer#${id}` });
+}
+
+function runSyncAdvance(state: ClockState, ms: number): number {
+	const targetMs = beginAdvance(state, ms);
+	let fired = 0;
+	for (
+		let timer = takeDueTimer(state.timers, targetMs, state.entries);
+		timer;
+		timer = takeDueTimer(state.timers, targetMs, state.entries)
+	) {
+		state.currentMs = timer.dueAt;
+		timer.callback();
+		fired++;
+	}
+	state.currentMs = targetMs;
+	return fired;
+}
+
+async function runAsyncAdvance(state: ClockState, ms: number): Promise<number> {
+	const targetMs = beginAdvance(state, ms);
+	let fired = 0;
+	for (
+		let timer = takeDueTimer(state.timers, targetMs, state.entries);
+		timer;
+		timer = takeDueTimer(state.timers, targetMs, state.entries)
+	) {
+		state.currentMs = timer.dueAt;
+		await timer.callback();
+		fired++;
+	}
+	state.currentMs = targetMs;
+	return fired;
+}
+
 export function createFakeClock(initialMs = 0): FakeClock {
 	assertNonNegativeFinite(initialMs, 'initialMs');
-	let currentMs = initialMs;
-	let nextId = 1;
-	const timers = new Map<number, ScheduledTimer>();
-	const entries: ClockLogEntry[] = [];
-
-	function setTimeout(callback: () => unknown, delayMs: number): number {
-		assertNonNegativeFinite(delayMs, 'delayMs');
-		const id = nextId++;
-		const dueAt = currentMs + delayMs;
-		timers.set(id, { id, dueAt, callback });
-		entries.push({ kind: 'schedule', atMs: currentMs, detail: `timer#${id}@${dueAt}` });
-		return id;
-	}
-
-	function clearTimeout(id: number): void {
-		if (!timers.delete(id)) return;
-		entries.push({ kind: 'cancel', atMs: currentMs, detail: `timer#${id}` });
-	}
-
-	function advance(ms: number): number {
-		assertNonNegativeFinite(ms, 'advance ms');
-		const targetMs = currentMs + ms;
-		entries.push({ kind: 'advance', atMs: targetMs, detail: `+${ms}ms` });
-		let fired = 0;
-		for (
-			let timer = nextDueTimer(timers, targetMs);
-			timer;
-			timer = nextDueTimer(timers, targetMs)
-		) {
-			timers.delete(timer.id);
-			currentMs = timer.dueAt;
-			entries.push({ kind: 'fire', atMs: currentMs, detail: `timer#${timer.id}` });
-			timer.callback();
-			fired++;
-		}
-		currentMs = targetMs;
-		return fired;
-	}
-
-	async function advanceAsync(ms: number): Promise<number> {
-		assertNonNegativeFinite(ms, 'advance ms');
-		const targetMs = currentMs + ms;
-		entries.push({ kind: 'advance', atMs: targetMs, detail: `+${ms}ms` });
-		let fired = 0;
-		for (
-			let timer = nextDueTimer(timers, targetMs);
-			timer;
-			timer = nextDueTimer(timers, targetMs)
-		) {
-			timers.delete(timer.id);
-			currentMs = timer.dueAt;
-			entries.push({ kind: 'fire', atMs: currentMs, detail: `timer#${timer.id}` });
-			await timer.callback();
-			fired++;
-		}
-		currentMs = targetMs;
-		return fired;
-	}
-
+	const state: ClockState = {
+		currentMs: initialMs,
+		nextId: 1,
+		timers: new Map<number, ScheduledTimer>(),
+		entries: []
+	};
 	return {
-		now: () => currentMs,
-		date: () => new Date(currentMs),
-		setTimeout,
-		clearTimeout,
-		advance,
-		advanceAsync,
-		pending: () => timers.size,
-		log: () => entries.map((entry) => ({ ...entry }))
+		now: () => state.currentMs,
+		date: () => new Date(state.currentMs),
+		setTimeout: (callback, delayMs) => scheduleTimer(state, callback, delayMs),
+		clearTimeout: (id) => cancelTimer(state, id),
+		advance: (ms) => runSyncAdvance(state, ms),
+		advanceAsync: (ms) => runAsyncAdvance(state, ms),
+		pending: () => state.timers.size,
+		log: () => state.entries.map((entry) => ({ ...entry }))
 	};
 }

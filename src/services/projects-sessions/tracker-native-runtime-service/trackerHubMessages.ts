@@ -31,56 +31,72 @@ export function trackerHubMessageDelivery(input: HubMessageDelivery) {
 	const now = input.now ?? Date.now;
 	return async (signal: AbortSignal) => {
 		for (const { itemId, message } of pendingHubMessages(store, now())) {
-			const session = deliverySession(store, itemId, message);
-			if (!session) continue;
-			if ('refused' in session) {
-				recordHubReceipt(store, itemId, formatHubRefusedNote(message.id, session.refused));
-				if (session.endedRun)
-					surfaceUndeliveredHubMessage(store, {
-						itemId,
-						message,
-						endedRun: session.endedRun,
-						at: now()
-					});
-				continue;
-			}
-			if (!driver.deliver) return;
-			const result = await trackerPaneDeliveryAttempt(
+			const shouldStop = await deliverOneHubMessage(
 				store,
-				driver.deliver,
-				{
-					at: now(),
-					identity: `hub:${message.id}`,
-					session: session.name,
-					message: hubPaneMessage(message.id, message.text),
-					waitForIdle: session.expected.cli === 'codex',
-					expected: session.expected
-				},
+				driver,
+				{ itemId, message, now },
 				signal
 			);
-			const endedDuringDelivery =
-				result === 'delivered'
-					? endedTargetAfterDelivery(store, message.target, session.name)
-					: undefined;
-			if (endedDuringDelivery) {
-				// The run ended between send and confirmation: never receipt a terminal run as
-				// delivered. The refused receipt plus the brief preserve the handoff instead.
-				const reason = `run ${endedDuringDelivery.runId} on ${endedDuringDelivery.node} has ended; it was not sent to any other session`;
-				recordHubReceipt(store, itemId, formatHubRefusedNote(message.id, reason));
-				surfaceUndeliveredHubMessage(store, {
-					itemId,
-					message,
-					endedRun: endedDuringDelivery,
-					at: now()
-				});
-				continue;
-			}
-			if (result === 'delivered')
-				recordHubReceipt(store, itemId, formatHubDeliveredNote(message.id, session.name));
-			if (result === 'failed')
-				failHubDelivery(store, { itemId, messageId: message.id, session: session.name, at: now() });
+			if (shouldStop) return;
 		}
 	};
+}
+
+async function deliverOneHubMessage(
+	store: TrackerPersistenceService,
+	driver: HubMessageDelivery['driver'],
+	{ itemId, message, now }: { itemId: string; message: HubThreadMessage; now: () => number },
+	signal: AbortSignal
+): Promise<boolean> {
+	const session = deliverySession(store, itemId, message);
+	if (!session) return false;
+	if ('refused' in session) {
+		recordHubReceipt(store, itemId, formatHubRefusedNote(message.id, session.refused));
+		if (session.endedRun)
+			surfaceUndeliveredHubMessage(store, {
+				itemId,
+				message,
+				endedRun: session.endedRun,
+				at: now()
+			});
+		return false;
+	}
+	if (!driver.deliver) return true;
+	const result = await trackerPaneDeliveryAttempt(
+		store,
+		driver.deliver,
+		{
+			at: now(),
+			identity: `hub:${message.id}`,
+			session: session.name,
+			message: hubPaneMessage(message.id, message.text),
+			waitForIdle: session.expected.cli === 'codex',
+			expected: session.expected
+		},
+		signal
+	);
+	const endedDuringDelivery =
+		result === 'delivered'
+			? endedTargetAfterDelivery(store, message.target, session.name)
+			: undefined;
+	if (endedDuringDelivery) {
+		// The run ended between send and confirmation: never receipt a terminal run as
+		// delivered. The refused receipt plus the brief preserve the handoff instead.
+		const reason = `run ${endedDuringDelivery.runId} on ${endedDuringDelivery.node} has ended; it was not sent to any other session`;
+		recordHubReceipt(store, itemId, formatHubRefusedNote(message.id, reason));
+		surfaceUndeliveredHubMessage(store, {
+			itemId,
+			message,
+			endedRun: endedDuringDelivery,
+			at: now()
+		});
+		return false;
+	}
+	if (result === 'delivered')
+		recordHubReceipt(store, itemId, formatHubDeliveredNote(message.id, session.name));
+	if (result === 'failed')
+		failHubDelivery(store, { itemId, messageId: message.id, session: session.name, at: now() });
+	return false;
 }
 
 function failHubDelivery(
