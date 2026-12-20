@@ -1,0 +1,48 @@
+[
+	{
+		"id": "sanitize-quota-result:call",
+		"lane": "call",
+		"description": "Verify sanitize-quota-result returns declared outputs [sanitized-result] for valid inputs, containing only sanitized remaining week and five-hour percentages and reset times or Not measured for missing, invalid, stale or changed formats, with no secret, raw usage record or guessed number.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"quota-decision"
+		],
+		"expectedOutputFields": [
+			"sanitized-result"
+		]
+	},
+	{
+		"id": "sanitize-quota-result:failure",
+		"lane": "failure",
+		"description": "Verify sanitize-quota-result honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"quota-decision"
+		]
+	},
+	{
+		"id": "sanitize-quota-result:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, not-measured, rejected].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"quota-decision"
+		]
+	},
+	{
+		"id": "sanitize-quota-result:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against QuotaServerFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"quota-decision"
+		],
+		"expectedOutputFields": [
+			"sanitized-result"
+		]
+	}
+]
