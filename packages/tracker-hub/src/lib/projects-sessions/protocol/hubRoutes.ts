@@ -12,7 +12,8 @@ export function receiveJournalPush(
 	scopedNode?: string
 ): Response {
 	const { node, ops } = parseBody(body);
-	const operations = Array.isArray(ops) ? ops.map(parseOperation) : [];
+	if (!Array.isArray(ops)) throw new TrackerHubInputError(400, 'invalid operations');
+	const operations = ops.map(parseOperation);
 	if (
 		scopedNode &&
 		(node !== scopedNode || operations.some((op) => !belongsToNode(op, scopedNode)))

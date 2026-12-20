@@ -8,7 +8,7 @@ import type { JobStore } from '../store/jobFence.types';
 import { routeAdminBackup } from '../backup/backupRoutes';
 import { ModelStatusSqlStore } from '../model-status/ModelStatusSqlStore';
 import { routeModelStatus, modelStatusPullPolicy } from '../model-status/modelStatusRoutes';
-import { routePhoneReplica } from '../phone-replica/phoneReplicaRoutes';
+import { TasksServerFactory } from './TrackerHubRouter';
 import { OutgoingDraftJob } from '../reviews-drafts/OutgoingDraftJob';
 import {
 	handleAgentDraftRoute,
@@ -105,10 +105,13 @@ async function dispatch(
 			: trackerHubResponse(503, { error: 'backup binding missing' });
 	}
 	if (job === 'phone-replica')
-		return routePhoneReplica(
-			{ ...input, caller: { peer, scoped: true } },
-			{ storage, dbId: store.dbId, hubNode: store.node, now: Date.now, fence: store.jobs }
-		);
+		return TasksServerFactory(store, { peer, scoped: true }).phone(input, {
+			storage,
+			dbId: store.dbId,
+			hubNode: store.node,
+			now: Date.now,
+			fence: store.jobs
+		});
 	const adapters = workerAdapters(store, storage.sql);
 	if (job === 'model-status') {
 		const primary = typeof env.TRACKER_JOBS_NODE === 'string' ? env.TRACKER_JOBS_NODE : '';

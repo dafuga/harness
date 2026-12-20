@@ -10,7 +10,8 @@ import {
 	readTrackerHubBody,
 	trackerHubResponse
 } from './hubHttp';
-import { parseBody, receiveJournalPush, recordFleetTelemetry } from './hubRoutes';
+import { TasksServerFactory } from './TrackerHubRouter';
+import { parseBody, recordFleetTelemetry } from './hubRoutes';
 
 const paths = new Set([
 	'/sync/area-claim',
@@ -151,7 +152,7 @@ function dispatch(
 ) {
 	if (req.path === '/sync/machine') return machine(store, req.body, req.peer, key);
 	if (req.path === '/sync/push') {
-		const response = receiveJournalPush(store, req.body, req.peer);
+		const response = TasksServerFactory(store, { peer: req.peer, scoped: true }).push(req.body);
 		if (response.ok) placeStarts(store);
 		return response;
 	}
