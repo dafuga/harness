@@ -2,7 +2,7 @@
 	"name": "shared-check-base-inputs",
 	"goal": "Only confirm failures for matching check inputs available on the exact base.",
 	"createdAt": "2026-12-20T10:19:21.455Z",
-	"updatedAt": "2026-12-20T10:19:24.722Z",
+	"updatedAt": "2026-12-20T10:21:26.415Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,12 +27,16 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T10:21:23.855Z",
+			"evidence": "f23f84eda71 failed for missing candidate input and failed setup, both wrongly confirmed."
 		},
 		{
 			"id": "implement",
 			"title": "Implement the smallest repair without weakening the regression test.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T10:21:26.415Z",
+			"evidence": "Require complete base file sets, key by command and skip unexecuted checks."
 		},
 		{
 			"id": "green",
