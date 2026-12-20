@@ -1,4 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { render } from 'svelte/server';
+import { compile, preprocess } from 'svelte/compiler';
+import { atomicComponents } from '../../../../src/templates/development-tooling/atomicPreprocess.js';
 import { test, expect, vi } from 'vitest';
 import { view } from './hub-personal-workspace.fixture';
 import PlansPage from '../../src/components/projects-sessions/hub-home/PlansPage.svelte';
@@ -19,8 +23,12 @@ const plan: HomePlan = {
 		artifacts: { design: { links: [link], pages: [{ name: 'Home', links: [link] }] } }
 	}
 };
-function page(plans: HomePlan[] | null, agents: HomeAgent[] | null = null) {
-	return render(PlansPage, { props: { plans, agents, open: vi.fn() } }).body;
+function page(
+	plans: HomePlan[] | null,
+	agents: HomeAgent[] | null = null,
+	maps?: ReadonlyMap<string, MapSummary>
+) {
+	return render(PlansPage, { props: { plans, agents, maps, open: vi.fn() } }).body;
 }
 test('review count, progress and unique screenshots come from published plans', () => {
 	const running: HomePlan = {
@@ -34,31 +42,21 @@ test('review count, progress and unique screenshots come from published plans', 
 		done: 0
 	};
 	const owner: HomeAgent = {
+		...view.agents![0],
 		id: 'hub',
 		name: 'Hub',
 		state: 'working',
-		sessions: 1,
-		tasks: [],
-		subAgents: { sessions: 0, tasks: [] },
 		itemId: plan.id,
 		task: plan.title,
 		machine: null,
 		model: 'Opus',
 		since: plan.updatedAt,
-		question: null,
-		messages: []
+		question: null
 	};
 	const html = page([running, plan], [owner]);
-	for (const value of [
-		'1 waiting for you',
-		'Opus',
-		'Publish updates',
-		'Harness',
-		'Build the Hub',
-		'needs you',
-		'1 of 3',
-		'1 screenshot'
-	])
+	for (const value of '1 waiting for you|Opus|Publish updates|Harness|Build the Hub|needs you|1 of 3|1 screenshot'.split(
+		'|'
+	))
 		expect(html).toContain(value);
 	expect(html).not.toContain('example.org');
 	expect(html.indexOf('Publish updates')).toBeLessThan(html.indexOf('Build the Hub'));
@@ -155,18 +153,15 @@ test('linked Wayfinder maps use segmented bars when active and omit bars when dr
 		['unlinked-map', { itemId: 'unlinked-map', title: 'Standalone map', url, progress }]
 	]);
 	const base = { ...plan, planning: undefined, steps: [], total: 4, done: 1 };
-	const html = render(PlansPage, {
-		props: {
-			plans: [
-				{ ...base, id: 'active-map', title: 'Ship Hub', state: 'in-progress' },
-				{ ...base, id: 'draft-map', title: 'Explore ideas', state: 'draft' },
-				{ ...base, id: 'ordinary-draft', title: 'Ordinary draft', state: 'draft' }
-			],
-			agents: [],
-			maps,
-			open: vi.fn()
-		}
-	}).body;
+	const html = page(
+		[
+			{ ...base, id: 'active-map', title: 'Ship Hub', state: 'in-progress' },
+			{ ...base, id: 'draft-map', title: 'Explore ideas', state: 'draft' },
+			{ ...base, id: 'ordinary-draft', title: 'Ordinary draft', state: 'draft' }
+		],
+		[],
+		maps
+	);
 	const cards = [
 		...html.matchAll(/<button[^>]*data-harness-component="plan-card"[\s\S]*?<\/button>/g)
 	].map((match) => match[0]);
@@ -195,20 +190,33 @@ test('linked Wayfinder maps use segmented bars when active and omit bars when dr
 });
 
 test('active linked map with unavailable counts omits progress bar', () => {
-	const map: MapSummary = {
-		itemId: 'missing-counts',
-		title: 'Pending map',
-		url: 'https://github.com/example/hub/issues/99'
+	const map = { itemId: 'm', title: 'Pending', url: 'https://github.com/example/hub/issues/99' };
+	const html = page([{ ...plan, id: 'm', state: 'in-progress' }], [], new Map([['m', map]]));
+	expect(
+		html.match(/<button[^>]*data-harness-component="plan-card"[\s\S]*?<\/button>/)![0]
+	).toContain('Ticket counts unavailable');
+	expect(html).not.toMatch(/data-field="(map|step)-progress"/);
+});
+
+test('PlansPage and PlanCard match Opus mock typography, spacing and token hooks', async () => {
+	const css = async (f: string) => {
+		const x = resolve(import.meta.dirname, '../../src/components/projects-sessions/hub-home', f);
+		const pre = await preprocess(readFileSync(x, 'utf8'), [atomicComponents()], { filename: x });
+		const out = compile(pre.code, { filename: x, generate: 'server' }).css?.code ?? '';
+		return out.replace(/\/\*[\s\S]*?\*\//g, '');
 	};
-	const html = render(PlansPage, {
-		props: {
-			plans: [{ ...plan, id: 'missing-counts', title: 'Pending map', state: 'in-progress' }],
-			agents: [],
-			maps: new Map([[map.itemId, map]]),
-			open: vi.fn()
-		}
-	}).body;
-	const card = html.match(/<button[^>]*data-harness-component="plan-card"[\s\S]*?<\/button>/)![0];
-	expect(card).toContain('Ticket counts unavailable');
-	expect(card).not.toMatch(/data-field="(map|step)-progress"/);
+	const c = await css('PlanCard.svelte');
+	const p = await css('PlansPage.svelte');
+	const cardPats =
+		'button\\.oh-group[^}]*gap:\\s*var\\(--hx-space-12\\)|button\\.oh-group[^}]*padding:\\s*var\\(--hx-space-16\\)|max-width:\\s*760px\\)[\\s\\S]*button\\.oh-group[^}]*padding:\\s*var\\(--hx-space-14\\)|\\.title[^}]*font-size:\\s*var\\(--hx-type-size-base\\)|\\.title[^}]*font-weight:\\s*var\\(--hx-style-weight-bold\\)|\\.title[^}]*line-height:\\s*var\\(--hx-style-leading-snug\\)|\\.meter(?:\\.svelte-\\w+)?\\s*\\{[^}]*gap:\\s*var\\(--hx-space-10\\)|\\.secondary[^{]*\\{[^}]*font-size:\\s*var\\(--hx-type-size-compact\\)|\\.secondary[^{]*\\{[^}]*line-height:\\s*var\\(--hx-style-leading-snug\\)|\\.track[^}]*min-width:\\s*0|\\.track[^}]*height:\\s*var\\(--hx-space-7\\)|\\.segment[^}]*height:\\s*var\\(--hx-space-8\\)|\\.meter-text[^}]*white-space:\\s*nowrap|\\.meter-text[^}]*font-variant-numeric:\\s*var\\(--hx-style-numeric-tabular\\)|\\.metadata[^}]*line-height:\\s*var\\(--hx-style-leading-normal\\)';
+	const pagePats =
+		'\\.summary[^}]*font-size:\\s*var\\(--hx-type-size-compact\\)|\\.summary[^}]*line-height:\\s*var\\(--hx-style-leading-snug\\)|\\.cards[^}]*gap:\\s*var\\(--hx-space-18\\)|max-width:\\s*760px\\)[\\s\\S]*\\.cards[^}]*gap:\\s*var\\(--hx-space-14\\)';
+	for (const r of cardPats.split('|')) expect(c).toMatch(new RegExp(r));
+	for (const r of pagePats.split('|')) expect(p).toMatch(new RegExp(r));
+	expect(c + p).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+	expect(page([plan], [])).toMatch(
+		/class="summary[^"]*"[^>]*>[\s\S]*class="title[^"]*"[^>]*>Build the Hub<\/strong>[\s\S]*class="meter-text[^"]*"[^>]*>1 of 3 steps<\/span>/
+	);
+	expect(page([])).toMatch(/<p[^>]*class="summary[^"]*"[^>]*>No plans yet\.<\/p>/);
+	expect(page(null)).toMatch(/<p[^>]*class="summary[^"]*"[^>]*>Plans unavailable\.<\/p>/);
 });

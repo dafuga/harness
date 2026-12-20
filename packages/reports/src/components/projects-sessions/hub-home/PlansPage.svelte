@@ -26,10 +26,10 @@
 	data-harness-component="plans-page"
 	data-part="PlansPage"
 >
-	{#if !plans}<hx-p role="status">Plans unavailable.</hx-p>
-	{:else if !plans.length}<hx-p>No plans yet.</hx-p>
+	{#if !plans}<hx-p role="status" class="summary">Plans unavailable.</hx-p>
+	{:else if !plans.length}<hx-p class="summary">No plans yet.</hx-p>
 	{:else}
-		<hx-p role="status"
+		<hx-p role="status" class="summary"
 			>{plans.length}
 			{plans.length === 1 ? 'plan' : 'plans'} · {summary.waiting} waiting for you</hx-p
 		>
@@ -40,10 +40,20 @@
 </hx-section>
 
 <style>
+	section.oh-page .summary {
+		font-size: var(--hx-type-size-compact);
+		line-height: var(--hx-style-leading-snug);
+		color: var(--oh-muted, var(--hx-color-text-muted));
+	}
 	.cards {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: var(--hx-space-14);
+		gap: var(--hx-space-18);
 		align-items: start;
+	}
+	@media (max-width: 760px) {
+		.cards {
+			gap: var(--hx-space-14);
+		}
 	}
 </style>
