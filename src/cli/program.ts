@@ -55,6 +55,13 @@ export function buildProgram(): Command {
 		.description('Opinionated Rails-inspired coding harnesses for humans and agents.')
 		.version(sdkPackage.version);
 
+	registerCoreCommands(program);
+	registerOperationalCommands(program);
+
+	return program;
+}
+
+function registerCoreCommands(program: Command): void {
 	registerCodexCommand(program);
 	new ProviderSignInCommand().register(program);
 	new HarborInspectionCommand().register(program);
@@ -81,6 +88,9 @@ export function buildProgram(): Command {
 	registerExplainCommand(program);
 	registerBudgetCommand(program);
 	registerVerifyCommand(program);
+}
+
+function registerOperationalCommands(program: Command): void {
 	registerTaskCommand(program);
 	new TrackerCommand().register(program);
 	new DeployCommand().register(program);
@@ -102,6 +112,4 @@ export function buildProgram(): Command {
 	new MythosCommand().register(program);
 	new XDigestCommand().register(program);
 	registerResponseCheckCommand(program);
-
-	return program;
 }

@@ -4,8 +4,7 @@ import { submittedTitleSql } from '../../../repositories/projects-sessions/track
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { trackerPullLandingWork } from '../../../utils/agents-providers/trackerMapEmberRoute';
 import type { LandingRequest } from './trackerLandingQueue.types';
-
-type LandingHead = { id: string; repo: string; pr: number; head: string };
+import type { LandingHead } from './trackerEmberLandingReview.types';
 
 /** Check the exact rebased head against independent, completed Sol review run history. */
 export function trackerEmberLandingReview(
