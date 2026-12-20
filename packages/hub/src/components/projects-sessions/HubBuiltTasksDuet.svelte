@@ -5,9 +5,8 @@
 	import type { HomeChatInput as Chat } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import * as duet from '../../built/components/tasks-duet/duetTasks.types';
 	import TasksPage from './TasksPage.svelte';
-	import { MediaQuery, SvelteSet } from 'svelte/reactivity';
-	import { onMount, untrack } from 'svelte';
-	import HubTasksDuetPage from '../../built/pages/HubTasksDuetPage.svelte';
+	import { SvelteSet } from 'svelte/reactivity';
+	import { untrack } from 'svelte';
 	import * as actions from './builtTasksDuetActions';
 	import { personalTaskSession, projectTaskBoard } from '../../lib/factories/TasksFactory';
 	import type { HubBuiltTasksDuetProps, PendingTaskChoice } from './builtTasksDuetView.types';
@@ -22,11 +21,6 @@
 		splitWorkPersonal = true,
 		...sources
 	}: HubBuiltTasksDuetProps = $props();
-	let legacy = $state(false);
-	onMount(() => {
-		legacy = new URLSearchParams(window.location.search).get('hub') === 'legacy';
-	});
-	const desktop = new MediaQuery('(min-width: 900px)', true);
 	let doneIds = $state<string[]>([]);
 	let answered = $state<string[]>([]);
 	const asks = $derived(
@@ -208,9 +202,5 @@
 	<hx-p class="duet-status-notice" role="status">{statusNotice}</hx-p>
 {/if}
 {#key personal ?? scope + splitWorkPersonal}
-	{#if legacy}
-		<HubTasksDuetPage {...pageProps} desktopSplit={desktop.current} />
-	{:else}
-		<TasksPage {...pageProps} {addWork} busy={inFlight} {layout} />
-	{/if}
+	<TasksPage {...pageProps} {addWork} busy={inFlight} {layout} />
 {/key}

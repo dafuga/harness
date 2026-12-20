@@ -5,7 +5,7 @@
 	import { reminderDraft } from '$reports/lib/projects-sessions/hub-home/reminderTimes';
 	import { SvelteMap } from 'svelte/reactivity';
 	import SchedulesPage from './SchedulesPage.svelte';
-	import { onMount, tick } from 'svelte';
+	import { tick } from 'svelte';
 	import HubHomeReminderDetail from '$reports/components/projects-sessions/hub-home/HubHomeReminderDetail.svelte';
 	import HubNewReminderDialog from '$reports/components/projects-sessions/hub-home/HubNewReminderDialog.svelte';
 	import { todayIso } from '$reports/lib/projects-sessions/hub-home/hubCalendarModel';
@@ -14,8 +14,6 @@
 		HomeRun,
 		HomeChatReceipt
 	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-	import HubRemindersPage from '../../built/pages/HubRemindersPage.svelte';
-	import type { HubRemindersRow } from '../../built/pages/HubRemindersPage.types';
 	import * as views from './builtRemindersView';
 	import type { BuiltReminderItem } from './builtRemindersView.types';
 	import type { HubBuiltRemindersProps } from './HubBuiltReminders.types';
@@ -30,11 +28,6 @@
 		receipt,
 		createReminder
 	}: HubBuiltRemindersProps = $props();
-	let useSchedules = $state(true);
-	onMount(() => {
-		useSchedules = new URLSearchParams(window.location.search).get('hub') !== 'legacy';
-	});
-	const view = $derived(views.builtRemindersView({ live: reminders, stored, scope, now }));
 	const allItems = $derived(views.scheduleReminders({ live: reminders, stored, scope, now }));
 	let detail = $state.raw<BuiltReminderItem | null>(null);
 	let trigger: HTMLElement | null = null;
@@ -65,17 +58,6 @@
 	function show(item: BuiltReminderItem, event: MouseEvent) {
 		trigger = event.currentTarget as HTMLElement;
 		detail = item;
-	}
-	function rows(items: BuiltReminderItem[]): HubRemindersRow[] {
-		return items.map((item) => ({
-			title: item.title,
-			dueLabel: item.dueLabel,
-			sourceLabel: item.sourceLabel,
-			showActions: actionable(item),
-			onOpen: (event) => show(item, event),
-			onDone: () => void tap(item),
-			onSnooze: (event) => show(item, event)
-		}));
 	}
 	async function closeDetail() {
 		detail = null;
@@ -159,28 +141,16 @@
 	}
 </script>
 
-{#if useSchedules}
-	<SchedulesPage
-		input={{ live: reminders, stored, scope, now }}
-		{runs}
-		{jobTapped}
-		{jobDisabled}
-		open={show}
-		onNewReminder={createReminder || reminders !== null ? newReminder : undefined}
-		{actionable}
-		done={(item) => void tap(item)}
-	/>
-{:else}
-	<HubRemindersPage
-		desktopChips={view.desktopChips}
-		phoneChips={view.phoneChips}
-		summary={view.summary}
-		work={{ ...view.work, rows: rows(view.work.items) }}
-		personal={{ ...view.personal, rows: rows(view.personal.items) }}
-		helperText="Due first, then by time. A title opens its details, with Done and Snooze until."
-		onNewReminder={newReminder}
-	/>
-{/if}
+<SchedulesPage
+	input={{ live: reminders, stored, scope, now }}
+	{runs}
+	{jobTapped}
+	{jobDisabled}
+	open={show}
+	onNewReminder={createReminder || reminders !== null ? newReminder : undefined}
+	{actionable}
+	done={(item) => void tap(item)}
+/>
 
 {#if status && !detail}
 	<hx-p class="hbr-status" role="status">{statusTitle ? `${statusTitle}: ` : ''}{status.text}</hx-p>
