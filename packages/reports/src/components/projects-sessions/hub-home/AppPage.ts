@@ -78,14 +78,14 @@ export async function runCommentSubmit(
 	draft: string,
 	replying?: string,
 	requestId: string = crypto.randomUUID()
-): Promise<{ ok: boolean; notice: string }> {
+): Promise<{ ok: boolean; notice: string; confirmed?: boolean }> {
 	const text = draft.trim();
 	if (!text || !send) return { ok: false, notice: '' };
 	try {
 		const state = await send(text, requestId, replying);
 		const notice =
 			state === 'shared' ? 'Comment shared.' : 'Saved on this device. Waiting to share.';
-		return { ok: true, notice };
+		return { ok: true, notice, confirmed: state === 'shared' };
 	} catch {
 		return {
 			ok: false,

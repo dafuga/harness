@@ -192,11 +192,14 @@ test('retrying an unconfirmed comparison keeps the same request until the target
 	await controls.submit(send, scope, reference);
 	await controls.submit(send, scope, reference);
 	expect(keys[1]).toBe(keys[0]);
+	expect(controls.activeComparison[scope]).toBeUndefined();
 	await controls.submit(send, scope, next);
 	expect(keys[2]).not.toBe(keys[1]);
 	controls.drafts[scope] = 'Adjust the border';
 	await controls.submit(send, scope, next);
 	expect(keys[3]).not.toBe(keys[2]);
+	expect(controls.activeComparison[scope]).toBe(keys[3]);
+	expect(controls.activeComparison['another::staging::v2']).toBeUndefined();
 	expect(controls.drafts[scope]).toBe('');
 	controls.drafts[scope] = 'Adjust the border';
 	await controls.submit(send, scope, next);

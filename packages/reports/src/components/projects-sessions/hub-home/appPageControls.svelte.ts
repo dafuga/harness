@@ -9,6 +9,7 @@ import {
 } from './AppPage';
 import type { Review } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 export class AppPageControls {
+	activeComparison = $state<Record<string, string>>({});
 	drafts = $state<Record<string, string>>({});
 	sending = $state(false);
 	private project?: string;
@@ -54,6 +55,11 @@ export class AppPageControls {
 		this.pending.set(scope, { signature, id });
 		return id;
 	}
+	private acknowledge(scope: string, text: string, id?: string) {
+		if (id) this.activeComparison[scope] = id;
+		this.pending.delete(scope);
+		if (this.drafts[scope]?.trim() === text) this.drafts[scope] = '';
+	}
 	async submit(
 		post: Review['comment'] | undefined,
 		scope: string,
@@ -67,10 +73,7 @@ export class AppPageControls {
 			const id = context ? this.requestId(scope, JSON.stringify([context, text])) : undefined;
 			const body = context ? context.note + '\n' + text : text;
 			const result = await runCommentSubmit(post, body, replying, id);
-			if (result.ok) {
-				this.pending.delete(scope);
-				if (this.drafts[scope].trim() === text) this.drafts[scope] = '';
-			}
+			if (result.ok) this.acknowledge(scope, text, result.confirmed ? id : undefined);
 			return result;
 		} finally {
 			this.sending = false;

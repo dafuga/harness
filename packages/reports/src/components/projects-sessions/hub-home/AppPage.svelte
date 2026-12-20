@@ -167,6 +167,7 @@
 			{#if comparing && activeEnv}
 				{#key activeEnv.id + activeEnv.version}
 					<ComparePreview
+						activeCommentId={controls.activeComparison[scopeKey]}
 						projectId={p.projectId}
 						projectName={p.projectName}
 						rightKey={`e:${activeEnv.id}`}
