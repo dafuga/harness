@@ -37,6 +37,9 @@ export default defineConfig(async (): Promise<UserConfig> => {
 		resolve: ['components', 'catalog', 'outgoing'].includes(page)
 			? {
 					alias: {
+						'$app/environment': fileURLToPath(
+							new URL('../../../tests/e2e/support/shell/hubEnvironment.ts', import.meta.url)
+						),
 						'$app/forms': fileURLToPath(
 							new URL('../../../tests/e2e/support/shell/hubForms.ts', import.meta.url)
 						),
