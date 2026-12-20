@@ -29,7 +29,7 @@
 		{#if project}<hx-span class="metadata" data-field="project">{project}</hx-span>{/if}
 		<StatusLabel state={card.status} {label} />
 	</hx-span>
-	<hx-strong>{plan.title}</hx-strong>
+	<hx-strong class="title">{plan.title}</hx-strong>
 	{#if progress.kind === 'map'}
 		<hx-span class="meter">
 			{#if !progress.draft && progress.segments.length}
@@ -44,7 +44,7 @@
 					{/each}
 				</hx-span>
 			{/if}
-			{progress.text}
+			<hx-span class="meter-text">{progress.text}</hx-span>
 		</hx-span>
 	{:else if plan.total > 0}
 		<hx-span class="meter">
@@ -54,7 +54,7 @@
 					style:width={Math.min(100, (100 * plan.done) / plan.total) + '%'}
 				></hx-span>
 			</hx-span>
-			{progress.text}
+			<hx-span class="meter-text">{progress.text}</hx-span>
 		</hx-span>
 	{/if}
 	{#if secondary}
@@ -63,11 +63,12 @@
 </hx-button>
 
 <style>
-	button {
+	button.oh-group {
 		text-align: left;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: var(--hx-space-8);
+		gap: var(--hx-space-12);
+		padding: var(--hx-space-16);
 		width: 100%;
 		min-width: 0;
 		color: inherit;
@@ -75,17 +76,26 @@
 		cursor: pointer;
 		overflow-wrap: anywhere;
 	}
-	button:hover {
+	button.oh-group:hover {
 		border-color: var(--oh-muted);
+	}
+	button.oh-group .title {
+		font-size: var(--hx-type-size-base);
+		font-weight: var(--hx-style-weight-bold);
+		line-height: var(--hx-style-leading-snug);
+		min-width: 0;
 	}
 	.heading,
 	.meter {
 		display: flex;
-		gap: var(--hx-space-8);
 		align-items: center;
 	}
 	.heading {
+		gap: var(--hx-space-8);
 		flex-wrap: wrap;
+	}
+	.meter {
+		gap: var(--hx-space-10);
 	}
 	.metadata {
 		padding: var(--hx-space-2) var(--hx-space-10);
@@ -93,17 +103,25 @@
 		background: var(--raised, var(--oh-line, var(--hx-color-border)));
 		font-size: var(--hx-type-size-xs);
 		font-weight: var(--hx-style-weight-semibold);
-		line-height: 1.5;
+		line-height: var(--hx-style-leading-normal);
 		min-width: 0;
 	}
 	.secondary,
 	.meter {
-		font-size: var(--hx-type-size-sm);
+		font-size: var(--hx-type-size-compact);
+		line-height: var(--hx-style-leading-snug);
 		color: var(--oh-muted, var(--hx-color-text-muted));
+	}
+	.track + .meter-text,
+	.mbar + .meter-text {
+		flex: none;
+		white-space: nowrap;
+		font-variant-numeric: var(--hx-style-numeric-tabular);
 	}
 	.track {
 		flex: 1;
-		height: var(--hx-space-6);
+		min-width: 0;
+		height: var(--hx-space-7);
 		border-radius: var(--hx-radius-pill);
 		background: var(--raised, var(--oh-line, var(--hx-color-border)));
 		overflow: hidden;
@@ -123,7 +141,7 @@
 	.segment {
 		flex: 1;
 		min-width: 0;
-		height: var(--hx-space-6);
+		height: var(--hx-space-8);
 		border-radius: var(--hx-radius-pill);
 		background: var(--oh-line, var(--hx-color-border));
 	}
@@ -138,5 +156,10 @@
 	}
 	.segment[data-segment='blocked'] {
 		background: var(--oh-warn, var(--hx-color-warning));
+	}
+	@media (max-width: 760px) {
+		button.oh-group {
+			padding: var(--hx-space-14);
+		}
 	}
 </style>
