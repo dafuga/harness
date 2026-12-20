@@ -83,7 +83,7 @@ test('Records the wait and the thrown cause for a failed start', async () => {
 	);
 });
 
-test('Only records the wait when nothing was thrown', async () => {
+test('Records startup progress on the receipt when nothing was thrown', async () => {
 	const waits = new Map<string, { token: string; reason: string }>();
 	const dispatcher = { record: vi.fn(async () => undefined) };
 	const run = { item_id: 'it1', auto_token: 'tok' } as unknown as TrackerRunReceipt;
@@ -94,18 +94,18 @@ test('Only records the wait when nothing was thrown', async () => {
 	);
 	expect(result).toBe(false);
 	expect(waits.get('it1')?.reason).toEqual('waiting for host startup evidence');
-	expect(dispatcher.record.mock.calls).toEqual([]);
+	expect(dispatcher.record.mock.calls).toEqual([['it1', run, { type: 'startup-progress' }]]);
 	recordExampleCases(
 		{
 			unitId,
 			symbol: 'awaitStartEvidence',
-			state: 'no-thrown-cause-only-waits',
+			state: 'no-thrown-records-startup-progress',
 			evidence: 'examples-cases',
-			file: 'no-thrown-cause-only-waits.json'
+			file: 'no-thrown-records-startup-progress.json'
 		},
 		[
 			{
-				name: 'nothing thrown waits without a cause and does not record',
+				name: 'nothing thrown records progress without a cause',
 				input: { itemId: 'it1', run, thrownPresent: false },
 				output: {
 					returned: result,

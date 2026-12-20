@@ -10,14 +10,8 @@ import type {
 	TrackerReceiptUsage,
 	TrackerRunReceipt
 } from '../TrackerDispatcherService.types';
-import {
-	automaticRequestHold,
-	canonicalNode,
-	inactive,
-	matchesRequest,
-	minute,
-	schedulingHold
-} from './launchEligibility';
+import { canonicalNode, minute } from './launchEligibility';
+import { retryHeld } from './runRetryHold';
 import {
 	failedRunOutcome,
 	giveUp,
@@ -61,6 +55,8 @@ export function queueRun(
 		state: 'queued',
 		outcome: null,
 		failure_reason: null,
+		startup_phase: 'queued',
+		startup_phase_at: now,
 		queued_at: now,
 		started_at: null,
 		ended_at: null,
@@ -119,13 +115,17 @@ export function finishRun(
 		reason,
 		now,
 		exitCode,
-		usage
+		usage,
+		startupPhase,
+		startupPhaseAt
 	}: {
 		outcome: TrackerDispatchOutcome;
 		reason: string | null;
 		now: number;
 		exitCode?: number | null;
 		usage?: TrackerReceiptUsage;
+		startupPhase?: TrackerRunReceipt['startup_phase'];
+		startupPhaseAt?: number;
 	}
 ) {
 	return reviseRun(run, {
@@ -134,7 +134,11 @@ export function finishRun(
 		outcome,
 		failure_reason: reason,
 		ended_at: now,
-		...(exitCode != null && { exit_code: exitCode })
+		...(exitCode != null && { exit_code: exitCode }),
+		...(startupPhase !== undefined && {
+			startup_phase: startupPhase,
+			startup_phase_at: startupPhaseAt ?? now
+		})
 	});
 }
 function receiptUsage(usage: TrackerReceiptUsage = {}) {
@@ -159,6 +163,8 @@ export function failRun(
 		reason: string;
 		exitCode?: number | null;
 		startup?: boolean;
+		startupPhase?: TrackerRunReceipt['startup_phase'];
+		startupPhaseAt?: number;
 		reopen?: boolean;
 		note?: string;
 		usage?: TrackerReceiptUsage;
@@ -188,39 +194,7 @@ export function failRun(
 	};
 }
 
-function retryHeld(
-	item: TrackerDispatchItem,
-	run: TrackerRunReceipt,
-	{ reopen, mapped }: { reopen?: TrackerDispatchWrites['item']; mapped: boolean },
-	{ policy, now }: { policy: TrackerDispatchPolicy; now: number }
-) {
-	// The watchdog owns retries across recovery tokens except for the bounded map fallback.
-	if (run.launch_source === 'recovery' && !mapped) return true;
-	if (
-		!item ||
-		!matchesRequest(item, run, policy) ||
-		unavailableRetry(item, reopen?.status === 'open')
-	)
-		return true;
-	return retryLaunchHold({ ...item, ...reopen }, run, mapped, { policy, now });
-}
-
-function retryLaunchHold(
-	item: TrackerDispatchItem,
-	run: TrackerRunReceipt,
-	mapped: boolean,
-	{ policy, now }: { policy: TrackerDispatchPolicy; now: number }
-) {
-	if (mapped && run.launch_source === 'manual') return Boolean(schedulingHold(item, now));
-	const continuing = run.started_at === null && item.status === 'open';
-	return Boolean(automaticRequestHold(item, policy, now, continuing || mapped));
-}
-
 function recordFailedRun(run: TrackerRunReceipt, item?: TrackerDispatchWrites['item']) {
 	const { result, writes } = recordRun(run, item);
 	return { result, writes: { ...writes, failedRunId: run.id } };
-}
-
-function unavailableRetry(item: TrackerDispatchItem, reopen?: boolean) {
-	return inactive(item) && !reopen;
 }

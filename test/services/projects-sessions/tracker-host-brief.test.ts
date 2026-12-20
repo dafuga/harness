@@ -91,6 +91,12 @@ test.each([
 	}
 );
 
+test('briefs teach structured dependency blocks for waits on other items', () => {
+	const brief = formatTrackerHostBrief(item, 'Finish by running tracker done.');
+	expect(brief).toContain('--on <item-id> --owner "<name>" --recheck <ISO time>');
+	expect(brief).not.toContain('"waiting on <item-id>" --note');
+});
+
 test('every session brief says to fix a broken in-house command instead of blocking on it', () => {
 	const brief = formatTrackerHostBrief(item, 'Finish by running tracker done.');
 	expect(brief).toContain('## Broken in-house commands');

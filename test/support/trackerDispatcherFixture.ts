@@ -34,6 +34,7 @@ function readJson<T>(row: Record<string, unknown>): T {
 class DispatcherLedger implements TrackerDispatchStore {
 	private readonly db = new DatabaseSync(':memory:');
 	readonly failure = { commit: false };
+	readonly cosAlerts: (TrackerDispatchWrites['cosAlert'] & { itemId: string })[] = [];
 
 	constructor(
 		private readonly node: string,
@@ -93,6 +94,7 @@ class DispatcherLedger implements TrackerDispatchStore {
 		if (!writes) return;
 		if (writes.item) this.changeItem({ ...writes.item, id });
 		for (const run of writes.runs ?? []) this.writeRun(run);
+		if (writes.cosAlert) this.cosAlerts.push({ ...writes.cosAlert, itemId: id });
 		if (writes.lastDueStartAt !== undefined)
 			this.db.prepare('UPDATE due_start SET at = ?').run(writes.lastDueStartAt);
 	}
@@ -133,6 +135,7 @@ export function dispatcherFixture(options: DispatcherFixtureOptions = {}) {
 		policy,
 		conditions,
 		failure: store.failure,
+		cosAlerts: () => store.cosAlerts,
 		item: store.item,
 		runs: store.runs,
 		writeRun: store.writeRun,

@@ -16,19 +16,18 @@ import {
 	hasOpenSession,
 	inactive,
 	matchesRequest,
-	minute,
 	ownsLaunch,
 	schedulingHold,
 	skip,
 	startable
 } from './launchEligibility';
 import { dueGrantHold } from './dueGrantHold';
+import { cancelledBeforeStart, expiredStart, launchStartupGrace } from './runStartupProgress';
 import { manualMapFallback } from './runGiveUp';
 import { currentPick, museAdmissionFallback, retryStart } from './providerRedirect';
 import { etaFor, failRun, finishRun, queueRun, recordRun, reviseRun } from './runReceipt';
 
-// Give an interrupted host start time to publish its session evidence.
-export const launchStartupGrace = 5 * minute;
+export { launchStartupGrace, launchStartupWarningAfter } from './runStartupProgress';
 
 export function claimLaunch(
 	snapshot: TrackerDispatchSnapshot,
@@ -98,7 +97,12 @@ export function retireUnstartedRun(
 		return skip('ignored', 'attempt is no longer an unstarted launch');
 	if (cancelledBeforeStart(item, run))
 		return recordRun(
-			finishRun(run, { outcome: 'abandoned', reason: 'launch cancelled before startup', now })
+			finishRun(run, {
+				outcome: 'abandoned',
+				reason: 'launch cancelled before startup',
+				now,
+				startupPhase: 'cancelled'
+			})
 		);
 	if (
 		!item ||
@@ -110,15 +114,6 @@ export function retireUnstartedRun(
 	if (run.dispatch_at !== undefined && startable(item))
 		return failRun(snapshot, run, { ...failure, startup: true }, clock);
 	return recordRun(finishRun(run, failure), { launch: null });
-}
-
-function cancelledBeforeStart(item: TrackerDispatchItem | null, run: TrackerRunReceipt) {
-	return !item || inactive(item) || item.launch?.token !== run.auto_token;
-}
-
-function expiredStart({ failure_reason: cause }: TrackerRunReceipt, now: number) {
-	const reason = `launch expired before startup${cause ? `: ${cause}` : ''}`;
-	return { outcome: 'abandoned', reason, now } as const;
 }
 
 function unstartedRun({ activeSessionKeys }: TrackerDispatchSnapshot, run: TrackerRunReceipt) {
@@ -204,6 +199,8 @@ function reserveStart(
 		model,
 		failure_reason: null,
 		dispatch_at: now,
+		startup_phase: 'dispatched',
+		startup_phase_at: now,
 		eta_at: etaFor(item, policy, now)
 	});
 	return {

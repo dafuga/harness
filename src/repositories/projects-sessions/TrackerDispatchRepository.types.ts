@@ -39,6 +39,8 @@ export interface TrackerRunReservation {
 	revision: number;
 	launch_source: TrackerRunReceipt['launch_source'];
 	dispatch_at?: number;
+	startupPhase?: TrackerRunReceipt['startup_phase'];
+	startupPhaseAt?: number | null;
 	verificationFor?: string;
 	hostSessionId?: string;
 }
