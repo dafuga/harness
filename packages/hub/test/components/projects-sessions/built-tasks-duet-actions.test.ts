@@ -71,16 +71,25 @@ test('builtTasksDuetActions builds real HomeChatInput payloads and dispatches th
 		kind: 'answer',
 		text: 'Wait 10m'
 	});
-	expect(buildAddTaskMessage('Check build')).toMatchObject({
+	expect(
+		buildAddTaskMessage('Check build', 'harness', 'work'),
+		'Expected scoped task'
+	).toMatchObject({
+		project: 'harness',
 		agentId: 'cos',
-		itemId: 'cos',
-		kind: 'message',
-		text: 'Add task: Check build'
+		itemId: 'new:work',
+		kind: 'task-create',
+		text: 'Check build'
 	});
 	expect(buildDoneMessage(task)).toBeNull();
 	expect(buildDoneMessage(task, ask)).toBeNull();
 	const send = vi.fn(async (msg) => ({ id: msg.id, status: 'sent' as const }));
-	const message = buildAddTaskMessage('Test');
+	for (const name of ['', 'Personal', 'Unknown', ' Family '])
+		expect(buildAddTaskMessage('Private', name, 'work')).toBeNull();
+	expect(buildAddTaskMessage('Private', 'harness', 'all')).toBeNull();
+	expect(buildAddTaskMessage('Private', 'harness', 'personal')).toBeNull();
+	expect(buildAddTaskMessage('one\ntwo', 'harness', 'work')).toBeNull();
+	const message = buildAddTaskMessage('Test', 'harness', 'work')!;
 	const outcome = await dispatchTrackerChat({ send, message, doneLabel: 'Sent' });
 	expect(outcome).toEqual({ ok: true, notice: 'Sent' });
 	expect(send).toHaveBeenCalledTimes(1);
@@ -201,7 +210,7 @@ test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false',
 test.each(['queued', 'refused', 'unconfirmed', 'unrelated'] as const)(
 	'Tasks never commits a %s receipt',
 	async (status) => {
-		const message = buildAddTaskMessage('Review work');
+		const message = buildAddTaskMessage('Review work', 'harness', 'work')!;
 		const send = vi.fn(async () =>
 			status === 'unrelated' ? { id: 'other', status: 'sent' as const } : { id: message.id, status }
 		);
