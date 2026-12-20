@@ -36,7 +36,6 @@
 	let notice = $state('');
 	let draftsByScope = $state<Record<string, string>>({});
 	let lastProjectId: string | null = null;
-
 	$effect(() => {
 		const nextProjectId = p.projectId;
 		if (lastProjectId === null) {
@@ -45,13 +44,9 @@
 		}
 		if (nextProjectId === lastProjectId) return;
 		lastProjectId = nextProjectId;
-		selectedEnvId = null;
-		previousEnvId = null;
-		screenSizeOverride = null;
+		selectedEnvId = previousEnvId = screenSizeOverride = selectedPart = null;
 		replying = undefined;
-		selectedPart = null;
-		currentPage = '';
-		notice = '';
+		currentPage = notice = '';
 	});
 
 	const screenSize = $derived<AppScreenSize>(
@@ -155,20 +150,24 @@
 			/>
 		</hx-section>
 	{/if}
-	<BrowserBar
-		environments={p.environments}
-		selectedEnvironmentId={activeEnv?.id}
-		openCommentsByEnvironment={openCounts}
-		allowedHosts={p.allowedHosts}
-		loading={p.loading}
-		onPickEnvironment={pickEnv}
-		onReload={reload}
-	/>
 	{#if p.error}<EmptyMessage kind="error" text={p.error} retry={reload} />
+	{:else if p.loading && !p.environments.length}<EmptyMessage
+			kind="loading"
+			text="Loading environments…"
+		/>
 	{:else if !p.environments.length}<EmptyMessage
 			text="No environments configured for this project."
 		/>
 	{:else}
+		<BrowserBar
+			environments={p.environments}
+			selectedEnvironmentId={activeEnv?.id}
+			openCommentsByEnvironment={openCounts}
+			allowedHosts={p.allowedHosts}
+			loading={p.loading}
+			onPickEnvironment={pickEnv}
+			onReload={reload}
+		/>
 		<hx-div class="ap-layout" class:ap-with-comments={commentsOpen}>
 			<AppWindow
 				environment={activeEnv}

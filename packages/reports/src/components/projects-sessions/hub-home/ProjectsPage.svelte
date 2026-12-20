@@ -23,16 +23,22 @@
 	import { readPrototype } from '$reports/lib/projects-sessions/hub-home/prototypeReview';
 	import type { Selection } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import PrototypePage from './PrototypePage.svelte';
+	import AppPageModal from './AppPageModal.svelte';
+	import type { AppViewerReader } from '$reports/lib/projects-sessions/hub-home/appViewerAdapter.types';
 	import PartCard from './PartCard.svelte';
 	let {
 		view,
 		readProject,
 		readExplorer,
+		readApps,
+		trustedAppHosts,
 		overview
 	}: {
 		view: HomeView;
 		readProject?: ReadHomeProject;
 		readExplorer?: () => Promise<ProjectPart[]>;
+		readApps?: AppViewerReader;
+		trustedAppHosts?: Readonly<Record<string, readonly string[]>>;
 		overview: () => void;
 	} = $props();
 	let capture = $state.raw<ProjectPart>();
@@ -170,6 +176,16 @@
 				onclick={() => selected && view.native?.openProject(selected.id)}
 				>Open {selected.name}</hx-button
 			>
+		{/if}
+		{#if selected}
+			{#key selected.id}
+				<AppPageModal
+					projectId={selected.id}
+					projectName={selected.name}
+					allowedHosts={trustedAppHosts?.[selected.id]}
+					{readApps}
+				/>
+			{/key}
 		{/if}
 		{#if parts}
 			<hx-div class="cards">
