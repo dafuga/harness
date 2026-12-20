@@ -1,6 +1,8 @@
 import { render } from 'svelte/server';
 import { expect, test, vi } from 'vitest';
+import ChoiceList from '../../../src/components/projects-sessions/hub-home/ChoiceList.svelte';
 import HubHomeChoices from '../../../src/components/projects-sessions/hub-home/HubHomeChoices.svelte';
+import type { HomeChoice } from '../../../src/components/projects-sessions/hub-home/hubHomeChoices.types';
 import type { HomeAskOption } from '../../../src/lib/projects-sessions/hub-home/hubHome.types';
 
 function chat(count: number, busy = false, compact = false) {
@@ -53,6 +55,89 @@ test('compact confirmation and Other launch dialogs without inline descriptions'
 
 test.each([0, 1, 5])('unavailable for %i answers', (count) => {
 	const body = chat(count);
+	expect(body).toContain('Answer choices unavailable');
+	expect(body).not.toContain('<button');
+});
+
+function directChoices(choices: HomeChoice[], options: { busy?: boolean; selected?: number } = {}) {
+	const onpick = vi.fn();
+	const { body } = render(ChoiceList, {
+		props: { choices, busy: options.busy, selected: options.selected, onpick }
+	});
+	expect(onpick).not.toHaveBeenCalled();
+	return body;
+}
+
+test('ChoiceList places only the first recommended choice first without pre-sorting', () => {
+	const body = directChoices([
+		{ number: 3, option: { label: 'Wait', effect: 'Hold' } },
+		{ number: 1, option: { label: 'Approve', effect: 'Ship', recommended: true } },
+		{ number: 2, option: { label: 'Defer', effect: 'Later', recommended: true } }
+	]);
+	expect(body.indexOf('Approve')).toBeLessThan(body.indexOf('Wait'));
+	expect(body.indexOf('Wait')).toBeLessThan(body.indexOf('Defer'));
+	expect(body.match(/Recommended/g)).toHaveLength(1);
+	expect(body.match(/data-recommended/g)).toHaveLength(1);
+});
+
+test('ChoiceList preserves order and omits Recommended when none is recommended', () => {
+	const body = directChoices([
+		{ number: 1, option: { label: 'First', effect: 'One' } },
+		{ number: 2, option: { label: 'Second', effect: 'Two' } }
+	]);
+	expect(body.indexOf('First')).toBeLessThan(body.indexOf('Second'));
+	expect(body).not.toContain('Recommended');
+	expect(body).not.toContain('data-recommended');
+});
+
+test('ChoiceList marks a linked selected choice busy once and keeps links outside buttons', () => {
+	const body = directChoices(
+		[
+			{
+				number: 1,
+				option: {
+					label: 'Open https://example.org/plan',
+					effect: 'Check https://example.org/details',
+					recommended: true
+				}
+			},
+			{ number: 2, option: { label: 'Hold', effect: 'Wait' } }
+		],
+		{ busy: true, selected: 1 }
+	);
+	expect(body.match(/data-chosen/g)).toHaveLength(1);
+	expect(body.match(/data-recommended/g)).toHaveLength(1);
+	expect(body.match(/Recommended/g)).toHaveLength(1);
+	expect(body.match(/ disabled/g)).toHaveLength(2);
+	for (const button of body.match(/<button[^]*?<\/button>/g) ?? []) {
+		expect(button).not.toContain('<a ');
+	}
+});
+
+test.each([
+	[
+		'blank label',
+		[
+			{ number: 1, option: { label: '   ', effect: 'Empty' } },
+			{ number: 2, option: { label: 'Valid', effect: 'Ok' } }
+		]
+	],
+	[
+		'duplicate numbers',
+		[
+			{ number: 1, option: { label: 'One', effect: 'First' } },
+			{ number: 1, option: { label: 'Two', effect: 'Second' } }
+		]
+	],
+	[
+		'invalid number',
+		[
+			{ number: 0, option: { label: 'Zero', effect: 'Invalid' } },
+			{ number: 2, option: { label: 'Two', effect: 'Valid' } }
+		]
+	]
+])('ChoiceList is unavailable for %s', (_label, choices) => {
+	const body = directChoices(choices);
 	expect(body).toContain('Answer choices unavailable');
 	expect(body).not.toContain('<button');
 });
