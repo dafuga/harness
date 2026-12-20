@@ -172,7 +172,7 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 		throw new ExpectedCliError('Budget must be a positive finite number.');
 	const mode = uiMode(options);
 	const factory = factories[mode];
-	const inputs = request(kind, name, options, { mock, budget: budgetUsd });
+	const inputs: Record<string, unknown> = request(kind, name, options, { mock, budget: budgetUsd });
 	checkHubDesign(mode, options, inputs);
 	const flow = options.flow ?? selectFlow(options, mock);
 	const outDir = resolve(options.out ?? join('output', 'factory-runs', factory, randomUUID()));
