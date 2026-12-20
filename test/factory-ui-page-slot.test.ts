@@ -1,11 +1,23 @@
 import { createHash } from 'node:crypto';
+import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import { runUiPartTester } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTester';
 import { hubStyles } from '../src/commands/development-tooling/factory-command/factoryUiHubCss';
 import { withTempRepo } from './support/temporary';
 import type { TemporaryRepo } from './support/temporary.types';
-import { browser, hub, pin, planPath, put, reports, setup, shared } from './support/uiHubCss';
+import {
+	browser,
+	pageViews,
+	eyeStep,
+	hub,
+	pin,
+	planPath,
+	put,
+	reports,
+	setup,
+	shared
+} from './support/uiHubCss';
 
 const { load } = vi.hoisted(() => ({ load: vi.fn() }));
 vi.mock('../src/services/planning-collaboration/design-canvas-service/loadChromium', () => ({
@@ -76,11 +88,16 @@ function prepare(repo: TemporaryRepo, name: string, path: string, asShared = fal
 	const section = (i: number) => ({
 		id: targets[i].part,
 		path: targets[i].path,
+		content: targets[i].content,
 		componentName: targets[i].componentName
 	});
 	const plan = JSON.stringify({
 		name,
 		schemaVersion: 1,
+		uiWiring: {
+			target: name,
+			views: pageViews
+		},
 		sections: asShared ? [section(1)] : [section(1), section(0)],
 		shared: asShared ? [{ name: req.part, path }] : []
 	});
@@ -89,9 +106,9 @@ function prepare(repo: TemporaryRepo, name: string, path: string, asShared = fal
 	for (const row of [...targets, ...req['judge-rows']]) row.planSha256 = planSha256;
 	return { ...req, planSha256, planCommit: pin(repo) };
 }
-async function documentFor(repo: TemporaryRepo, req: ReturnType<typeof setup>) {
+async function documentFor(repo: TemporaryRepo, req: ReturnType<typeof setup>, wrongWidth = 0) {
 	const html: string[] = [];
-	load.mockResolvedValue(browser(html));
+	load.mockResolvedValue(browser(html, wrongWidth));
 	vi.stubGlobal('Bun', {
 		build: async () => ({
 			success: true,
@@ -155,3 +172,39 @@ test.each([workspace, shell, overview + '-responsive.css'])(
 			expect(() => hubStyles(repo.root, info, req)).toThrow('Cannot verify');
 		})
 );
+
+test.each([1440, 768, 390])('checks the pinned page pixels at %i before eye review', (width) =>
+	withTempRepo(async (repo) => {
+		const req = prepare(repo, 'Tasks', page);
+		await expect(documentFor(repo, req, width)).rejects.toThrow('Design mismatch at ' + width);
+		const out = join(repo.root, 'out');
+		const dir = readdirSync(out).find((name) => name.startsWith('part-'))!;
+		expect(readdirSync(join(out, dir))).toEqual(
+			expect.arrayContaining(['1440.png', '768.png', '390.png'])
+		);
+	})
+);
+
+test('checks committed instructions even when prepared and judge rows agree', () =>
+	withTempRepo(async (repo) => {
+		const req = prepare(repo, 'Tasks', page);
+		for (const row of [req['prepared-targets'][0], req['judge-rows'][0]])
+			row.content = 'Different instructions';
+		await expect(documentFor(repo, req)).rejects.toMatchObject({ code: 'PART_REVIEW_FAILED' });
+	}));
+
+test('the built UIBuildFactory review sends the pinned candidate to the tester before calling the model', () =>
+	withTempRepo(async (repo) => {
+		const inputs = prepare(repo, 'Tasks', page);
+		await documentFor(repo, inputs);
+		const modelCaller = vi.fn(async () => {
+			throw Error('unexpected model call');
+		});
+		load.mockResolvedValue(browser([], 768));
+		const step = await eyeStep(repo, inputs, modelCaller);
+		expect(step).toMatchObject({
+			status: 'failed',
+			error: expect.stringContaining('Design mismatch at 768')
+		});
+		expect(modelCaller).not.toHaveBeenCalled();
+	}));
