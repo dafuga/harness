@@ -5,7 +5,7 @@
 	import TimelineCard from './TimelineCard.svelte';
 	import StepList from './StepList.svelte';
 	import ScreenGallery from './ScreenGallery.svelte';
-	import { planPictures } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
+	import { planOwner, planPictures } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import DetailPanel from './DetailPanel.svelte';
 	import TrackerPlanningDetails from '$reports/components/projects-sessions/TrackerPlanningDetails.svelte';
 	import type { HomeAgent, HomePlan } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
@@ -24,7 +24,7 @@
 		agents?: HomeAgent[] | null;
 		discuss?: (id: string) => void;
 	} = $props();
-	const agent = $derived(agents?.find((entry) => entry.name === plan.project && entry.itemId));
+	const agent = $derived(planOwner(plan, agents ?? []));
 	const active = $derived(
 		plan.state === 'in-progress' ? plan.steps.findIndex((step) => !step.done) : -1
 	);
