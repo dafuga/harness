@@ -1,5 +1,26 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
+<script module lang="ts">
+	// Keep drafts across window closes only for the lifetime of this workspace.
+	import { conversationKey } from './hubHomeMessages';
+
+	class RunDraft {
+		text = $state('');
+	}
+
+	const byWorkspace = new WeakMap<object, Map<string, RunDraft>>();
+	export function runDraft(workspace: object, agent: Parameters<typeof conversationKey>[0]) {
+		const key = conversationKey(agent);
+		const drafts = byWorkspace.get(workspace) ?? new Map<string, RunDraft>();
+		const existing = drafts.get(key);
+		if (existing) return existing;
+		const draft = new RunDraft();
+		drafts.set(key, draft);
+		byWorkspace.set(workspace, drafts);
+		return draft;
+	}
+</script>
+
 <script lang="ts">
 	import HubPersonalChatOverlay from './HubPersonalChatOverlay.svelte';
 	import HubDockChat from './HubDockChat.svelte';
@@ -56,11 +77,16 @@
 />
 
 {#snippet thread()}
-	{#if live}{#key JSON.stringify([agent.id, live?.itemId, live?.runId])}<HubDockChat
+	{#if live}
+		{#each [runDraft(actions, live)] as local (local)}
+			<HubDockChat
+				bind:draft={local.text}
 				agent={live}
 				asks={view.openAsks}
 				now={view.now}
 				{send}
 				{receipt}
-			/>{/key}{/if}
+			/>
+		{/each}
+	{/if}
 {/snippet}

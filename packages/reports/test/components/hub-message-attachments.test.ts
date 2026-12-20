@@ -1,3 +1,5 @@
+import { runDraft } from '../../src/components/projects-sessions/hub-home/ChatWindow.svelte';
+import { ReviewScreenshot } from '../../src/components/projects-sessions/DeliveryReviewActions.svelte';
 import { render } from 'svelte/server';
 import { expect, test, vi } from 'vitest';
 import MessageBox from '../../src/components/projects-sessions/hub-home/MessageBox.svelte';
@@ -52,7 +54,7 @@ function reviewBox(name: string, blocked = false) {
 			action: 'Send request',
 			sending: false,
 			send: vi.fn(),
-			screenshot: { name, blocked, status: '', select: vi.fn(), remove: vi.fn() }
+			screenshot: { name, blocked, processing: false, status: '', select: vi.fn(), remove: vi.fn() }
 		}
 	}).body;
 }
@@ -66,4 +68,43 @@ test('review requests offer one image and removal only when attached', () => {
 	expect(filled).toContain('Remove screenshot');
 	expect(filled).not.toMatch(/type="submit"[^>]*disabled/);
 	expect(reviewBox('', true)).toMatch(/type="submit"[^>]*disabled/);
+});
+
+test('a failed replacement blocks sending until removal or a successful retry', async () => {
+	const encode = vi
+		.fn()
+		.mockResolvedValueOnce(reviewScreenshot)
+		.mockRejectedValueOnce(new Error())
+		.mockResolvedValueOnce(reviewScreenshot);
+	const photo = new ReviewScreenshot(encode);
+	const first = new File([], 'first.png');
+	const pending = photo.select(first);
+	expect(photo.blocked).toBe(true);
+	await pending;
+	expect(photo.blocked).toBe(false);
+	await photo.select(new File([], 'broken.jpg'));
+	expect(photo.data).toBe(reviewScreenshot);
+	expect(photo.name).toBe(first.name);
+	expect(photo.blocked).toBe(true);
+	expect(photo.status).toContain('previous screenshot');
+	photo.remove();
+	expect(photo.data).toBeUndefined();
+	expect(photo.name).toBe('');
+	expect(photo.blocked).toBe(false);
+	await photo.select(first);
+	expect(photo.data).toBe(reviewScreenshot);
+});
+
+test('reopening restores the exact run and late completion cannot clear a different run', () => {
+	const workspace = {};
+	const agent = { id: 'agent', itemId: 'wh13p3', runId: 'mac#15' };
+	const original = runDraft(workspace, agent);
+	original.text = 'Same text';
+	const next = runDraft(workspace, { ...agent, runId: 'mac#16' });
+	expect(next.text).toBe('');
+	next.text = original.text;
+	expect(runDraft(workspace, { ...agent }).text).toBe('Same text');
+	expect(runDraft({}, agent).text).toBe('');
+	original.text = '';
+	expect(next.text).toBe('Same text');
 });
