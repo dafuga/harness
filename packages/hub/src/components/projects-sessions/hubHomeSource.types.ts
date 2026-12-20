@@ -25,6 +25,7 @@ export interface HubHomeSource {
 	readonly freshness: string;
 	send: SendHomeChat;
 	receipt: (id: string) => Promise<HomeChatReceipt>;
+	personalTasks?: HubHomeReads['personalTasks'];
 	readDocument: HubHomeReads['readDocument'];
 	/** Reads the Home and the linked computers again. */
 	refresh: () => void;
