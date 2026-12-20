@@ -160,10 +160,12 @@ test('workspace catalog requires both verified images of the current ten Hub pag
 		const manifest = catalogFixture(root, directory);
 		const publish = (value: unknown) => {
 			writeFileSync(join(directory, 'manifest.json'), JSON.stringify(value));
-			return readWorkspaceCatalog(root, { directory, revision, tree });
+			const images: Record<string, string> = {};
+			const snapshot = readLiveProjectParts(root, 'Harness', { directory, revision, tree, images });
+			return { snapshot, images };
 		};
 		const { snapshot, images } = publish(manifest);
-		expect(snapshot.counts.pages).toBe(10);
+		expect(snapshot.counts.pages, 'Current Hub page count').toBe(10);
 		expect(snapshot.pages.map((p) => p.name).sort()).toEqual([
 			'AgentsPage',
 			'HomePage',
