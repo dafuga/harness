@@ -1,0 +1,164 @@
+{
+	"match-synced-page:call": {
+		"comparison-targets": {
+			"left": {
+				"kind": "prototype-version",
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"buildId": null,
+				"environmentId": null,
+				"selection": "explicit",
+				"pages": [
+					"home",
+					"pricing",
+					"features",
+					"checkout",
+					"contact"
+				]
+			},
+			"right": {
+				"kind": "prototype-version",
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"buildId": "build-30",
+				"environmentId": "env-prod",
+				"selection": "selected",
+				"page": "home"
+			},
+			"page": "home"
+		},
+		"current-page": "home",
+		"sync-mode": "on",
+		"left-page-override": null,
+		"left-device-override": "iphone-15"
+	},
+	"match-synced-page:call:not-in-version": {
+		"comparison-targets": {
+			"left": {
+				"kind": "prototype-version",
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"buildId": null,
+				"environmentId": null,
+				"selection": "explicit",
+				"pages": [
+					"home",
+					"pricing",
+					"features",
+					"contact"
+				]
+			},
+			"right": {
+				"kind": "prototype-version",
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"buildId": "build-30",
+				"environmentId": "env-prod",
+				"selection": "selected",
+				"page": "checkout"
+			},
+			"page": "checkout"
+		},
+		"current-page": "checkout",
+		"sync-mode": "on",
+		"left-page-override": null,
+		"left-device-override": "iphone-15"
+	},
+	"match-synced-page:call:sync-off": {
+		"comparison-targets": {
+			"left": {
+				"kind": "prototype-version",
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"buildId": null,
+				"environmentId": null,
+				"selection": "explicit",
+				"pages": [
+					"home",
+					"pricing",
+					"features",
+					"checkout",
+					"contact"
+				]
+			},
+			"right": {
+				"kind": "prototype-version",
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"buildId": "build-30",
+				"environmentId": "env-prod",
+				"selection": "selected",
+				"page": "home"
+			},
+			"page": "home"
+		},
+		"current-page": "home",
+		"sync-mode": "off",
+		"left-page-override": "pricing",
+		"left-device-override": "iphone-15"
+	},
+	"match-synced-page:transition": {
+		"comparison-targets": {
+			"left": {
+				"kind": "prototype-version",
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"buildId": null,
+				"environmentId": null,
+				"selection": "explicit",
+				"pages": [
+					"home",
+					"pricing",
+					"features",
+					"checkout",
+					"contact"
+				]
+			},
+			"right": {
+				"kind": "prototype-version",
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"buildId": "build-30",
+				"environmentId": "env-prod",
+				"selection": "selected",
+				"page": "home"
+			},
+			"page": "home"
+		},
+		"current-page": "home",
+		"sync-mode": "off",
+		"left-page-override": "features",
+		"left-device-override": "iphone-15"
+	},
+	"match-synced-page:failure": {
+		"comparison-targets": "invalid-comparison-targets",
+		"current-page": "home",
+		"sync-mode": "on",
+		"left-page-override": null,
+		"left-device-override": "iphone-15"
+	}
+}

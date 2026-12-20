@@ -1,0 +1,2254 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 5,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "PrepareComparison",
+			"stepId": "prepare-comparison",
+			"unitId": "adapter.comparefactory-prepare-comparison",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797781583525,
+			"finishedAt": 1797781673545,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "prepare-comparison:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [comparison-targets, pickable-version-groups] for success.",
+					"sample": {
+						"project": {
+							"id": "project-acme",
+							"name": "Acme app",
+							"authorized": true,
+							"access": "granted",
+							"page": "home",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"right-version": {
+							"key": "v3",
+							"id": "pv-3",
+							"version": "3.0.0",
+							"label": "Version 3",
+							"kind": "prototype-version",
+							"revision": 3,
+							"createdAt": "2026-12-10T09:00:00.000Z",
+							"buildId": "build-30",
+							"environmentId": "env-prod",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"left-version-key": "v2",
+						"environments": [
+							{
+								"key": "env-prod",
+								"id": "env-prod",
+								"name": "Production",
+								"type": "app",
+								"status": "live",
+								"version": "3.0.0",
+								"updatedAt": "2026-12-10T09:00:00.000Z"
+							},
+							{
+								"key": "env-staging",
+								"id": "env-staging",
+								"name": "Staging",
+								"type": "app",
+								"status": "live",
+								"version": "2.0.0",
+								"updatedAt": "2026-12-01T09:00:00.000Z"
+							},
+							{
+								"key": "env-legacy",
+								"id": "env-legacy",
+								"name": "Legacy",
+								"type": "app",
+								"status": "off",
+								"version": "1.0.0",
+								"updatedAt": "2026-10-01T09:00:00.000Z"
+							}
+						],
+						"builds": [
+							{
+								"key": "build-30",
+								"id": "build-30",
+								"version": "3.0.0",
+								"label": "Build 30",
+								"createdAt": "2026-12-09T09:00:00.000Z",
+								"revision": 3
+							},
+							{
+								"key": "build-20",
+								"id": "build-20",
+								"version": "2.0.0",
+								"label": "Build 20",
+								"createdAt": "2026-11-19T09:00:00.000Z",
+								"revision": 2
+							},
+							{
+								"key": "build-10",
+								"id": "build-10",
+								"version": "1.0.0",
+								"label": "Build 10",
+								"createdAt": "2026-10-19T09:00:00.000Z",
+								"revision": 1
+							}
+						],
+						"prototype-versions": [
+							{
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"createdAt": "2026-12-10T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							},
+							{
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"createdAt": "2026-11-20T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							},
+							{
+								"key": "v1",
+								"id": "pv-1",
+								"version": "1.0.0",
+								"label": "Version 1",
+								"revision": 1,
+								"createdAt": "2026-10-20T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							}
+						]
+					}
+				},
+				{
+					"rowId": "prepare-comparison:call:previous-prototype",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [comparison-targets, pickable-version-groups] for success.",
+					"sample": {
+						"project": {
+							"id": "project-acme",
+							"name": "Acme app",
+							"authorized": true,
+							"access": "granted",
+							"page": "home",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"right-version": {
+							"key": "v3",
+							"id": "pv-3",
+							"version": "3.0.0",
+							"label": "Version 3",
+							"kind": "prototype-version",
+							"revision": 3,
+							"createdAt": "2026-12-10T09:00:00.000Z",
+							"buildId": "build-30",
+							"environmentId": "env-prod",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"left-version-key": null,
+						"environments": [
+							{
+								"key": "env-prod",
+								"id": "env-prod",
+								"name": "Production",
+								"type": "app",
+								"status": "live",
+								"version": "3.0.0",
+								"updatedAt": "2026-12-10T09:00:00.000Z"
+							},
+							{
+								"key": "env-staging",
+								"id": "env-staging",
+								"name": "Staging",
+								"type": "app",
+								"status": "live",
+								"version": "2.0.0",
+								"updatedAt": "2026-12-01T09:00:00.000Z"
+							},
+							{
+								"key": "env-legacy",
+								"id": "env-legacy",
+								"name": "Legacy",
+								"type": "app",
+								"status": "off",
+								"version": "1.0.0",
+								"updatedAt": "2026-10-01T09:00:00.000Z"
+							}
+						],
+						"builds": [
+							{
+								"key": "build-30",
+								"id": "build-30",
+								"version": "3.0.0",
+								"label": "Build 30",
+								"createdAt": "2026-12-09T09:00:00.000Z",
+								"revision": 3
+							},
+							{
+								"key": "build-20",
+								"id": "build-20",
+								"version": "2.0.0",
+								"label": "Build 20",
+								"createdAt": "2026-11-19T09:00:00.000Z",
+								"revision": 2
+							},
+							{
+								"key": "build-10",
+								"id": "build-10",
+								"version": "1.0.0",
+								"label": "Build 10",
+								"createdAt": "2026-10-19T09:00:00.000Z",
+								"revision": 1
+							}
+						],
+						"prototype-versions": [
+							{
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"createdAt": "2026-12-10T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							},
+							{
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"createdAt": "2026-11-20T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							},
+							{
+								"key": "v1",
+								"id": "pv-1",
+								"version": "1.0.0",
+								"label": "Version 1",
+								"revision": 1,
+								"createdAt": "2026-10-20T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							}
+						]
+					}
+				},
+				{
+					"rowId": "prepare-comparison:call:live-environment-fallback",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [comparison-targets, pickable-version-groups] for success.",
+					"sample": {
+						"project": {
+							"id": "project-acme",
+							"name": "Acme app",
+							"authorized": true,
+							"access": "granted",
+							"page": "home",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"right-version": {
+							"key": "v3",
+							"id": "pv-3",
+							"version": "3.0.0",
+							"label": "Version 3",
+							"kind": "prototype-version",
+							"revision": 3,
+							"createdAt": "2026-12-10T09:00:00.000Z",
+							"buildId": "build-30",
+							"environmentId": "env-prod",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"left-version-key": null,
+						"environments": [
+							{
+								"key": "env-prod",
+								"id": "env-prod",
+								"name": "Production",
+								"type": "app",
+								"status": "live",
+								"version": "3.0.0",
+								"updatedAt": "2026-12-10T09:00:00.000Z"
+							},
+							{
+								"key": "env-staging",
+								"id": "env-staging",
+								"name": "Staging",
+								"type": "app",
+								"status": "live",
+								"version": "2.1.0",
+								"updatedAt": "2026-12-05T09:00:00.000Z"
+							},
+							{
+								"key": "env-legacy",
+								"id": "env-legacy",
+								"name": "Legacy",
+								"type": "app",
+								"status": "off",
+								"version": "1.0.0",
+								"updatedAt": "2026-10-01T09:00:00.000Z"
+							},
+							{
+								"key": "env-docs",
+								"id": "env-docs",
+								"name": "Docs",
+								"type": "docs",
+								"status": "live",
+								"version": "0.9.0",
+								"updatedAt": "2026-12-05T09:00:00.000Z"
+							}
+						],
+						"builds": [
+							{
+								"key": "build-30",
+								"id": "build-30",
+								"version": "3.0.0",
+								"label": "Build 30",
+								"createdAt": "2026-12-09T09:00:00.000Z",
+								"revision": 3
+							},
+							{
+								"key": "build-20",
+								"id": "build-20",
+								"version": "2.0.0",
+								"label": "Build 20",
+								"createdAt": "2026-11-19T09:00:00.000Z",
+								"revision": 2
+							},
+							{
+								"key": "build-10",
+								"id": "build-10",
+								"version": "1.0.0",
+								"label": "Build 10",
+								"createdAt": "2026-10-19T09:00:00.000Z",
+								"revision": 1
+							}
+						],
+						"prototype-versions": [
+							{
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"createdAt": "2026-12-10T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							}
+						]
+					}
+				},
+				{
+					"rowId": "prepare-comparison:call:older-build-fallback",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [comparison-targets, pickable-version-groups] for success.",
+					"sample": {
+						"project": {
+							"id": "project-acme",
+							"name": "Acme app",
+							"authorized": true,
+							"access": "granted",
+							"page": "home",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"right-version": {
+							"key": "v3",
+							"id": "pv-3",
+							"version": "3.0.0",
+							"label": "Version 3",
+							"kind": "prototype-version",
+							"revision": 3,
+							"createdAt": "2026-12-10T09:00:00.000Z",
+							"buildId": "build-30",
+							"environmentId": "env-prod",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"left-version-key": null,
+						"environments": [
+							{
+								"key": "env-prod",
+								"id": "env-prod",
+								"name": "Production",
+								"type": "app",
+								"status": "live",
+								"version": "3.0.0",
+								"updatedAt": "2026-12-10T09:00:00.000Z"
+							},
+							{
+								"key": "env-staging",
+								"id": "env-staging",
+								"name": "Staging",
+								"type": "app",
+								"status": "off",
+								"version": "2.0.0",
+								"updatedAt": "2026-12-01T09:00:00.000Z"
+							},
+							{
+								"key": "env-docs",
+								"id": "env-docs",
+								"name": "Docs",
+								"type": "docs",
+								"status": "live",
+								"version": "2.0.0",
+								"updatedAt": "2026-12-05T09:00:00.000Z"
+							}
+						],
+						"builds": [
+							{
+								"key": "build-30",
+								"id": "build-30",
+								"version": "3.0.0",
+								"label": "Build 30",
+								"createdAt": "2026-12-09T09:00:00.000Z",
+								"revision": 3
+							},
+							{
+								"key": "build-25",
+								"id": "build-25",
+								"version": "2.5.0",
+								"label": "Build 25",
+								"createdAt": "2026-12-01T09:00:00.000Z",
+								"revision": 2
+							},
+							{
+								"key": "build-20",
+								"id": "build-20",
+								"version": "2.0.0",
+								"label": "Build 20",
+								"createdAt": "2026-11-19T09:00:00.000Z",
+								"revision": 2
+							}
+						],
+						"prototype-versions": [
+							{
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"createdAt": "2026-12-10T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							}
+						]
+					}
+				},
+				{
+					"rowId": "prepare-comparison:failure:same-version",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with SAME_VERSION.",
+					"sample": {
+						"project": {
+							"id": "project-acme",
+							"name": "Acme app",
+							"authorized": true,
+							"access": "granted",
+							"page": "home",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"right-version": {
+							"key": "v3",
+							"id": "pv-3",
+							"version": "3.0.0",
+							"label": "Version 3",
+							"kind": "prototype-version",
+							"revision": 3,
+							"createdAt": "2026-12-10T09:00:00.000Z",
+							"buildId": "build-30",
+							"environmentId": "env-prod",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"left-version-key": "v3",
+						"environments": [
+							{
+								"key": "env-prod",
+								"id": "env-prod",
+								"name": "Production",
+								"type": "app",
+								"status": "live",
+								"version": "3.0.0",
+								"updatedAt": "2026-12-10T09:00:00.000Z"
+							},
+							{
+								"key": "env-staging",
+								"id": "env-staging",
+								"name": "Staging",
+								"type": "app",
+								"status": "live",
+								"version": "2.0.0",
+								"updatedAt": "2026-12-01T09:00:00.000Z"
+							}
+						],
+						"builds": [
+							{
+								"key": "build-30",
+								"id": "build-30",
+								"version": "3.0.0",
+								"label": "Build 30",
+								"createdAt": "2026-12-09T09:00:00.000Z",
+								"revision": 3
+							},
+							{
+								"key": "build-20",
+								"id": "build-20",
+								"version": "2.0.0",
+								"label": "Build 20",
+								"createdAt": "2026-11-19T09:00:00.000Z",
+								"revision": 2
+							}
+						],
+						"prototype-versions": [
+							{
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"createdAt": "2026-12-10T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							},
+							{
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"createdAt": "2026-11-20T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							}
+						]
+					}
+				},
+				{
+					"rowId": "prepare-comparison:failure:old-build-unavailable",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with OLD_BUILD_UNAVAILABLE.",
+					"sample": {
+						"project": {
+							"id": "project-acme",
+							"name": "Acme app",
+							"authorized": true,
+							"access": "granted",
+							"page": "home",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"right-version": {
+							"key": "v3",
+							"id": "pv-3",
+							"version": "3.0.0",
+							"label": "Version 3",
+							"kind": "prototype-version",
+							"revision": 3,
+							"createdAt": "2026-12-10T09:00:00.000Z",
+							"buildId": "build-30",
+							"environmentId": "env-prod",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"left-version-key": null,
+						"environments": [
+							{
+								"key": "env-prod",
+								"id": "env-prod",
+								"name": "Production",
+								"type": "app",
+								"status": "live",
+								"version": "3.0.0",
+								"updatedAt": "2026-12-10T09:00:00.000Z"
+							},
+							{
+								"key": "env-staging",
+								"id": "env-staging",
+								"name": "Staging",
+								"type": "app",
+								"status": "off",
+								"version": "2.0.0",
+								"updatedAt": "2026-12-01T09:00:00.000Z"
+							}
+						],
+						"builds": [
+							{
+								"key": "build-30",
+								"id": "build-30",
+								"version": "3.0.0",
+								"label": "Build 30",
+								"createdAt": "2026-12-09T09:00:00.000Z",
+								"revision": 3
+							}
+						],
+						"prototype-versions": [
+							{
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"createdAt": "2026-12-10T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							}
+						]
+					}
+				},
+				{
+					"rowId": "prepare-comparison:failure:page-not-in-version",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with PAGE_NOT_IN_VERSION.",
+					"sample": {
+						"project": {
+							"id": "project-acme",
+							"name": "Acme app",
+							"authorized": true,
+							"access": "granted",
+							"page": "billing",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings",
+								"billing"
+							]
+						},
+						"right-version": {
+							"key": "v3",
+							"id": "pv-3",
+							"version": "3.0.0",
+							"label": "Version 3",
+							"kind": "prototype-version",
+							"revision": 3,
+							"createdAt": "2026-12-10T09:00:00.000Z",
+							"buildId": "build-30",
+							"environmentId": "env-prod",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"left-version-key": "v2",
+						"environments": [
+							{
+								"key": "env-prod",
+								"id": "env-prod",
+								"name": "Production",
+								"type": "app",
+								"status": "live",
+								"version": "3.0.0",
+								"updatedAt": "2026-12-10T09:00:00.000Z"
+							},
+							{
+								"key": "env-staging",
+								"id": "env-staging",
+								"name": "Staging",
+								"type": "app",
+								"status": "live",
+								"version": "2.0.0",
+								"updatedAt": "2026-12-01T09:00:00.000Z"
+							}
+						],
+						"builds": [
+							{
+								"key": "build-30",
+								"id": "build-30",
+								"version": "3.0.0",
+								"label": "Build 30",
+								"createdAt": "2026-12-09T09:00:00.000Z",
+								"revision": 3
+							},
+							{
+								"key": "build-20",
+								"id": "build-20",
+								"version": "2.0.0",
+								"label": "Build 20",
+								"createdAt": "2026-11-19T09:00:00.000Z",
+								"revision": 2
+							}
+						],
+						"prototype-versions": [
+							{
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"createdAt": "2026-12-10T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							},
+							{
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"createdAt": "2026-11-20T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							}
+						]
+					}
+				},
+				{
+					"rowId": "prepare-comparison:failure:unauthorized-access",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with UNAUTHORIZED_ACCESS.",
+					"sample": {
+						"project": {
+							"id": "project-acme",
+							"name": "Acme app",
+							"authorized": false,
+							"access": "denied",
+							"page": "home",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"right-version": {
+							"key": "v3",
+							"id": "pv-3",
+							"version": "3.0.0",
+							"label": "Version 3",
+							"kind": "prototype-version",
+							"revision": 3,
+							"createdAt": "2026-12-10T09:00:00.000Z",
+							"buildId": "build-30",
+							"environmentId": "env-prod",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"left-version-key": "v2",
+						"environments": [
+							{
+								"key": "env-prod",
+								"id": "env-prod",
+								"name": "Production",
+								"type": "app",
+								"status": "live",
+								"version": "3.0.0",
+								"updatedAt": "2026-12-10T09:00:00.000Z"
+							},
+							{
+								"key": "env-staging",
+								"id": "env-staging",
+								"name": "Staging",
+								"type": "app",
+								"status": "live",
+								"version": "2.0.0",
+								"updatedAt": "2026-12-01T09:00:00.000Z"
+							}
+						],
+						"builds": [
+							{
+								"key": "build-30",
+								"id": "build-30",
+								"version": "3.0.0",
+								"label": "Build 30",
+								"createdAt": "2026-12-09T09:00:00.000Z",
+								"revision": 3
+							},
+							{
+								"key": "build-20",
+								"id": "build-20",
+								"version": "2.0.0",
+								"label": "Build 20",
+								"createdAt": "2026-11-19T09:00:00.000Z",
+								"revision": 2
+							}
+						],
+						"prototype-versions": [
+							{
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"createdAt": "2026-12-10T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							},
+							{
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"createdAt": "2026-11-20T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							}
+						]
+					}
+				},
+				{
+					"rowId": "prepare-comparison:failure:revision-conflict",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with REVISION_CONFLICT.",
+					"sample": {
+						"project": {
+							"id": "project-acme",
+							"name": "Acme app",
+							"authorized": true,
+							"access": "granted",
+							"page": "home",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"right-version": {
+							"key": "v3",
+							"id": "pv-3",
+							"version": "3.0.0",
+							"label": "Version 3",
+							"kind": "prototype-version",
+							"revision": 3,
+							"createdAt": "2026-12-10T09:00:00.000Z",
+							"buildId": "build-30",
+							"environmentId": "env-prod",
+							"pages": [
+								"home",
+								"dashboard",
+								"settings"
+							]
+						},
+						"left-version-key": "v2",
+						"environments": [
+							{
+								"key": "env-prod",
+								"id": "env-prod",
+								"name": "Production",
+								"type": "app",
+								"status": "live",
+								"version": "3.0.0",
+								"updatedAt": "2026-12-10T09:00:00.000Z"
+							},
+							{
+								"key": "env-staging",
+								"id": "env-staging",
+								"name": "Staging",
+								"type": "app",
+								"status": "live",
+								"version": "2.0.0",
+								"updatedAt": "2026-12-01T09:00:00.000Z"
+							}
+						],
+						"builds": [
+							{
+								"key": "build-30",
+								"id": "build-30",
+								"version": "3.0.0",
+								"label": "Build 30",
+								"createdAt": "2026-12-09T09:00:00.000Z",
+								"revision": 3
+							},
+							{
+								"key": "build-20",
+								"id": "build-20",
+								"version": "2.0.0",
+								"label": "Build 20",
+								"createdAt": "2026-11-19T09:00:00.000Z",
+								"revision": 2
+							}
+						],
+						"prototype-versions": [
+							{
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 4,
+								"createdAt": "2026-12-10T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							},
+							{
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"createdAt": "2026-11-20T09:00:00.000Z",
+								"pages": [
+									"home",
+									"dashboard",
+									"settings"
+								]
+							}
+						]
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 45.4,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/steps/prepare-comparison/prepare-comparison.ts",
+			"codeSha256": "05bd71df2d1bd266c8a1075392cf4c5eff5d556cd253985d649070f2b266bf73",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/steps/prepare-comparison/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/steps/prepare-comparison/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "MatchSyncedPage",
+			"stepId": "match-synced-page",
+			"unitId": "adapter.comparefactory-match-synced-page",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797781673545,
+			"finishedAt": 1797781749481,
+			"lanes": [
+				"call",
+				"transition",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "match-synced-page:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [matching-page] for success.",
+					"sample": {
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"buildId": null,
+								"environmentId": null,
+								"selection": "explicit",
+								"pages": [
+									"home",
+									"pricing",
+									"features",
+									"checkout",
+									"contact"
+								]
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected",
+								"page": "home"
+							},
+							"page": "home"
+						},
+						"current-page": "home",
+						"sync-mode": "on",
+						"left-page-override": null,
+						"left-device-override": "iphone-15"
+					}
+				},
+				{
+					"rowId": "match-synced-page:call:not-in-version",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [not-in-version-fallback] for success.",
+					"sample": {
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"buildId": null,
+								"environmentId": null,
+								"selection": "explicit",
+								"pages": [
+									"home",
+									"pricing",
+									"features",
+									"contact"
+								]
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected",
+								"page": "checkout"
+							},
+							"page": "checkout"
+						},
+						"current-page": "checkout",
+						"sync-mode": "on",
+						"left-page-override": null,
+						"left-device-override": "iphone-15"
+					}
+				},
+				{
+					"rowId": "match-synced-page:call:sync-off",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [matching-page] for success.",
+					"sample": {
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"buildId": null,
+								"environmentId": null,
+								"selection": "explicit",
+								"pages": [
+									"home",
+									"pricing",
+									"features",
+									"checkout",
+									"contact"
+								]
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected",
+								"page": "home"
+							},
+							"page": "home"
+						},
+						"current-page": "home",
+						"sync-mode": "off",
+						"left-page-override": "pricing",
+						"left-device-override": "iphone-15"
+					}
+				},
+				{
+					"rowId": "match-synced-page:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [matching-page, not-in-version-fallback] for transition.",
+					"sample": {
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"buildId": null,
+								"environmentId": null,
+								"selection": "explicit",
+								"pages": [
+									"home",
+									"pricing",
+									"features",
+									"checkout",
+									"contact"
+								]
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected",
+								"page": "home"
+							},
+							"page": "home"
+						},
+						"current-page": "home",
+						"sync-mode": "off",
+						"left-page-override": "features",
+						"left-device-override": "iphone-15"
+					}
+				},
+				{
+					"rowId": "match-synced-page:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with PAGE_NOT_IN_VERSION.",
+					"sample": {
+						"comparison-targets": "invalid-comparison-targets",
+						"current-page": "home",
+						"sync-mode": "on",
+						"left-page-override": null,
+						"left-device-override": "iphone-15"
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 11.585,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/steps/match-synced-page/match-synced-page.ts",
+			"codeSha256": "200a00c10219e862ae179ba3d60fc3a66fdd2b2fb34b55522d7f96c721c3c846",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/steps/match-synced-page/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/steps/match-synced-page/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "FallbackUnavailableVersion",
+			"stepId": "fallback-unavailable-version",
+			"unitId": "adapter.comparefactory-fallback-unavailable-version",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797781749481,
+			"finishedAt": 1797781786487,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "fallback-unavailable-version:call-off",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [unavailable-fallback] for success.",
+					"sample": {
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"buildId": "build-20",
+								"environmentId": "env-old",
+								"selection": "explicit"
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected"
+							},
+							"page": "home"
+						},
+						"environments": [
+							{
+								"id": "env-old",
+								"name": "Old environment",
+								"status": "off"
+							},
+							{
+								"id": "env-prod",
+								"name": "Production",
+								"status": "live"
+							}
+						],
+						"builds": [
+							{
+								"id": "build-20",
+								"version": "2.0.0",
+								"revision": 2,
+								"environmentId": "env-old",
+								"status": "off",
+								"pages": [
+									"home",
+									"about"
+								]
+							},
+							{
+								"id": "build-25",
+								"version": "2.1.0",
+								"revision": 25,
+								"environmentId": "env-prod",
+								"status": "live",
+								"pages": [
+									"home",
+									"about"
+								]
+							},
+							{
+								"id": "build-30",
+								"version": "3.0.0",
+								"revision": 3,
+								"environmentId": "env-prod",
+								"status": "live",
+								"pages": [
+									"home",
+									"about"
+								]
+							}
+						]
+					}
+				},
+				{
+					"rowId": "fallback-unavailable-version:call-soon",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [unavailable-fallback] for success.",
+					"sample": {
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"buildId": "build-20",
+								"environmentId": "env-old",
+								"selection": "explicit"
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected"
+							},
+							"page": "home"
+						},
+						"environments": [
+							{
+								"id": "env-old",
+								"name": "Old environment",
+								"status": "soon"
+							},
+							{
+								"id": "env-prod",
+								"name": "Production",
+								"status": "live"
+							}
+						],
+						"builds": [
+							{
+								"id": "build-20",
+								"version": "2.0.0",
+								"revision": 2,
+								"environmentId": "env-old",
+								"status": "soon",
+								"pages": [
+									"home",
+									"about"
+								]
+							},
+							{
+								"id": "build-25",
+								"version": "2.1.0",
+								"revision": 25,
+								"environmentId": "env-prod",
+								"status": "live",
+								"pages": [
+									"home",
+									"about"
+								]
+							},
+							{
+								"id": "build-30",
+								"version": "3.0.0",
+								"revision": 3,
+								"environmentId": "env-prod",
+								"status": "live",
+								"pages": [
+									"home",
+									"about"
+								]
+							}
+						]
+					}
+				},
+				{
+					"rowId": "fallback-unavailable-version:call-asleep",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [unavailable-fallback] for success.",
+					"sample": {
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"buildId": "build-20",
+								"environmentId": "env-old",
+								"selection": "explicit"
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected"
+							},
+							"page": "home"
+						},
+						"environments": [
+							{
+								"id": "env-old",
+								"name": "Old environment",
+								"status": "asleep"
+							},
+							{
+								"id": "env-prod",
+								"name": "Production",
+								"status": "live"
+							}
+						],
+						"builds": [
+							{
+								"id": "build-20",
+								"version": "2.0.0",
+								"revision": 2,
+								"environmentId": "env-old",
+								"status": "asleep",
+								"pages": [
+									"home",
+									"about"
+								]
+							},
+							{
+								"id": "build-25",
+								"version": "2.1.0",
+								"revision": 25,
+								"environmentId": "env-prod",
+								"status": "live",
+								"pages": [
+									"home",
+									"about"
+								]
+							},
+							{
+								"id": "build-30",
+								"version": "3.0.0",
+								"revision": 3,
+								"environmentId": "env-prod",
+								"status": "live",
+								"pages": [
+									"home",
+									"about"
+								]
+							}
+						]
+					}
+				},
+				{
+					"rowId": "fallback-unavailable-version:call-not-live",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [unavailable-fallback] for success.",
+					"sample": {
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"buildId": "build-20",
+								"environmentId": "env-old",
+								"selection": "explicit"
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected"
+							},
+							"page": "home"
+						},
+						"environments": [
+							{
+								"id": "env-old",
+								"name": "Old environment",
+								"status": "not-live"
+							},
+							{
+								"id": "env-prod",
+								"name": "Production",
+								"status": "live"
+							}
+						],
+						"builds": [
+							{
+								"id": "build-20",
+								"version": "2.0.0",
+								"revision": 2,
+								"environmentId": "env-old",
+								"status": "not-live",
+								"pages": [
+									"home",
+									"about"
+								]
+							},
+							{
+								"id": "build-25",
+								"version": "2.1.0",
+								"revision": 25,
+								"environmentId": "env-prod",
+								"status": "live",
+								"pages": [
+									"home",
+									"about"
+								]
+							},
+							{
+								"id": "build-30",
+								"version": "3.0.0",
+								"revision": 3,
+								"environmentId": "env-prod",
+								"status": "live",
+								"pages": [
+									"home",
+									"about"
+								]
+							}
+						]
+					}
+				},
+				{
+					"rowId": "fallback-unavailable-version:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [unavailable-fallback] for success.",
+					"sample": {
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"buildId": null,
+								"environmentId": null,
+								"selection": "explicit"
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected"
+							},
+							"page": "home"
+						},
+						"environments": [
+							{
+								"id": "env-old",
+								"name": "Old environment",
+								"status": "off"
+							},
+							{
+								"id": "env-prod",
+								"name": "Production",
+								"status": "live"
+							}
+						],
+						"builds": [
+							{
+								"id": "build-20",
+								"version": "2.0.0",
+								"revision": 2,
+								"environmentId": "env-old",
+								"status": "off",
+								"pages": [
+									"home",
+									"about"
+								]
+							},
+							{
+								"id": "build-25",
+								"version": "2.1.0",
+								"revision": 25,
+								"environmentId": "env-prod",
+								"status": "live",
+								"pages": [
+									"home",
+									"about"
+								]
+							},
+							{
+								"id": "build-30",
+								"version": "3.0.0",
+								"revision": 3,
+								"environmentId": "env-prod",
+								"status": "live",
+								"pages": [
+									"home",
+									"about"
+								]
+							}
+						]
+					}
+				},
+				{
+					"rowId": "fallback-unavailable-version:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with OLD_BUILD_UNAVAILABLE.",
+					"sample": {
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"buildId": "build-20",
+								"environmentId": "env-old",
+								"selection": "explicit"
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected"
+							},
+							"page": "home"
+						},
+						"environments": [
+							{
+								"id": "env-old",
+								"name": "Old environment",
+								"status": "off"
+							},
+							{
+								"id": "env-prod",
+								"name": "Production",
+								"status": "live"
+							}
+						]
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 15.434,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/steps/fallback-unavailable-version/fallback-unavailable-version.ts",
+			"codeSha256": "a61c1f3ea2b09b58015f19aed3ed1c6852f6bd51e3e05fd9fe7e8f39deff52a9",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/steps/fallback-unavailable-version/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/steps/fallback-unavailable-version/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 3,
+			"name": "RecordLastComparison",
+			"stepId": "record-last-comparison",
+			"unitId": "adapter.comparefactory-record-last-comparison",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797781786487,
+			"finishedAt": 1797781834577,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "record-last-comparison:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [last-comparison-record] for success.",
+					"sample": {
+						"project": "project-1",
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"buildId": null,
+								"environmentId": null,
+								"selection": "explicit"
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected"
+							},
+							"page": "home"
+						}
+					}
+				},
+				{
+					"rowId": "record-last-comparison:call-tools-inputs-shape",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [last-comparison-record] for success.",
+					"sample": {
+						"project": "project-1",
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"buildId": null,
+								"environmentId": null,
+								"selection": "explicit"
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected"
+							},
+							"page": "home"
+						}
+					}
+				},
+				{
+					"rowId": "record-last-comparison:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with REVISION_CONFLICT.",
+					"sample": {
+						"project": "project-1",
+						"expected-revision": 99,
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 1,
+								"buildId": null,
+								"environmentId": null,
+								"selection": "explicit"
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 1,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected"
+							},
+							"page": "home"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 50.83,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/steps/record-last-comparison/record-last-comparison.ts",
+			"codeSha256": "a713d662d56fae8833a458cf58cba19ec3dbd2c517a10462cfb364891652f21e",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/steps/record-last-comparison/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/steps/record-last-comparison/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 4,
+			"name": "TrackCommentProgress",
+			"stepId": "track-comment-progress",
+			"unitId": "adapter.comparefactory-track-comment-progress",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797781834578,
+			"finishedAt": 1797781946690,
+			"lanes": [
+				"call",
+				"failure",
+				"transition",
+				"flow-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "track-comment-progress:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [comment-progress] for success.",
+					"sample": {
+						"comments": [
+							{
+								"id": "comment-1",
+								"page": "home",
+								"status": "comparison-ready",
+								"state": "comparison-ready",
+								"body": "Please make the hero heading larger.",
+								"versionId": "pv-2",
+								"prototypeVersionId": "pv-2",
+								"baseVersionId": "pv-2",
+								"baseVersionKey": "v2",
+								"newVersionId": "pv-3",
+								"newVersionKey": "v3",
+								"newVersionLabel": "Version 3",
+								"sessionWorking": true,
+								"sessionChanged": true,
+								"newVersionReady": true,
+								"shownInCompare": true,
+								"waitsForYourOk": true,
+								"createdAt": "2026-12-20T09:00:00.000Z",
+								"sessionChangedAt": "2026-12-20T09:04:00.000Z",
+								"newVersionReadyAt": "2026-12-20T09:07:00.000Z",
+								"shownInCompareAt": "2026-12-20T09:08:00.000Z"
+							}
+						],
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"buildId": null,
+								"environmentId": null,
+								"selection": "explicit"
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected"
+							},
+							"page": "home"
+						}
+					}
+				},
+				{
+					"rowId": "track-comment-progress:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with SAME_VERSION.",
+					"sample": {
+						"comments": [
+							{
+								"id": "comment-1",
+								"page": "home",
+								"status": "comparison-ready",
+								"state": "comparison-ready",
+								"body": "Please make the hero heading larger.",
+								"versionId": "pv-3",
+								"prototypeVersionId": "pv-3",
+								"baseVersionId": "pv-3",
+								"baseVersionKey": "v3",
+								"newVersionId": "pv-3",
+								"newVersionKey": "v3",
+								"newVersionLabel": "Version 3",
+								"sessionWorking": true,
+								"sessionChanged": true,
+								"newVersionReady": true,
+								"shownInCompare": true,
+								"waitsForYourOk": true,
+								"createdAt": "2026-12-20T09:00:00.000Z",
+								"sessionChangedAt": "2026-12-20T09:04:00.000Z",
+								"newVersionReadyAt": "2026-12-20T09:07:00.000Z",
+								"shownInCompareAt": "2026-12-20T09:08:00.000Z"
+							}
+						],
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "explicit"
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected"
+							},
+							"page": "home"
+						}
+					}
+				},
+				{
+					"rowId": "track-comment-progress:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [comment-progress] for transition.",
+					"sample": {
+						"comments": [
+							{
+								"id": "comment-2",
+								"page": "home",
+								"status": "shown-in-compare",
+								"state": "shown-in-compare",
+								"body": "Please make the hero heading larger.",
+								"versionId": "pv-2",
+								"prototypeVersionId": "pv-2",
+								"baseVersionId": "pv-2",
+								"baseVersionKey": "v2",
+								"newVersionId": "pv-3",
+								"newVersionKey": "v3",
+								"newVersionLabel": "Version 3",
+								"sessionWorking": true,
+								"sessionChanged": true,
+								"newVersionReady": true,
+								"shownInCompare": true,
+								"waitsForYourOk": true,
+								"createdAt": "2026-12-20T09:00:00.000Z",
+								"sessionChangedAt": "2026-12-20T09:04:00.000Z",
+								"newVersionReadyAt": "2026-12-20T09:07:00.000Z",
+								"shownInCompareAt": "2026-12-20T09:08:00.000Z"
+							}
+						],
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"buildId": null,
+								"environmentId": null,
+								"selection": "explicit"
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected"
+							},
+							"page": "home"
+						}
+					}
+				},
+				{
+					"rowId": "track-comment-progress:flow-replay",
+					"lane": "flow-replay",
+					"passed": true,
+					"reason": "Returned [comment-progress] for success.",
+					"sample": {
+						"comments": [
+							{
+								"id": "comment-3",
+								"page": "home",
+								"status": "comparison-ready",
+								"state": "comparison-ready",
+								"body": "Please make the hero heading larger.",
+								"versionId": "pv-2",
+								"prototypeVersionId": "pv-2",
+								"baseVersionId": "pv-2",
+								"baseVersionKey": "v2",
+								"newVersionId": "pv-3",
+								"newVersionKey": "v3",
+								"newVersionLabel": "Version 3",
+								"sessionWorking": true,
+								"sessionChanged": true,
+								"newVersionReady": true,
+								"shownInCompare": true,
+								"waitsForYourOk": true,
+								"createdAt": "2026-12-20T09:00:00.000Z",
+								"sessionChangedAt": "2026-12-20T09:04:00.000Z",
+								"newVersionReadyAt": "2026-12-20T09:07:00.000Z",
+								"shownInCompareAt": "2026-12-20T09:08:00.000Z"
+							}
+						],
+						"comparison-targets": {
+							"left": {
+								"kind": "prototype-version",
+								"key": "v2",
+								"id": "pv-2",
+								"version": "2.0.0",
+								"label": "Version 2",
+								"revision": 2,
+								"buildId": null,
+								"environmentId": null,
+								"selection": "explicit"
+							},
+							"right": {
+								"kind": "prototype-version",
+								"key": "v3",
+								"id": "pv-3",
+								"version": "3.0.0",
+								"label": "Version 3",
+								"revision": 3,
+								"buildId": "build-30",
+								"environmentId": "env-prod",
+								"selection": "selected"
+							},
+							"page": "home"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 12.927,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/steps/track-comment-progress/track-comment-progress.ts",
+			"codeSha256": "ec1a2d1e588304076f7424d62974f141f025830ed9811e0d4c0e63e7723fb45c",
+			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/steps/track-comment-progress/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/steps/track-comment-progress/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "CompareFactory",
+	"model": "muse-ember-1.1",
+	"effort": "max",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "adapter.comparefactory-prepare-comparison",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.comparefactory-match-synced-page",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.comparefactory-fallback-unavailable-version",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.comparefactory-record-last-comparison",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.comparefactory-track-comment-progress",
+			"model": "muse-ember-1.1",
+			"effort": "max",
+			"costUsd": 0,
+			"paid": true
+		}
+	],
+	"judgeHash": "d0b82bd6eafca5df1782b622f5e87fdebcb3add16a88afb13047550b9de2ec12",
+	"waves": [
+		[
+			"prepare-comparison"
+		],
+		[
+			"match-synced-page"
+		],
+		[
+			"fallback-unavailable-version"
+		],
+		[
+			"record-last-comparison"
+		],
+		[
+			"track-comment-progress"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 1,
+	"run": {
+		"factory": "CompareFactory",
+		"runId": "build-mxw0yc05",
+		"mode": "live",
+		"commit": "9e8330f233e3b7c33ab5a361e984b872530d6e98",
+		"recordedAt": "2026-12-20T15:52:26.704Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "prepare-comparison",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 90020
+			},
+			{
+				"stepId": "match-synced-page",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 75936
+			},
+			{
+				"stepId": "fallback-unavailable-version",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 37006
+			},
+			{
+				"stepId": "record-last-comparison",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 48090
+			},
+			{
+				"stepId": "track-comment-progress",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 112112
+			}
+		]
+	},
+	"pr": {
+		"opened": true,
+		"branch": "factory/CompareFactory",
+		"title": "feat: build factory CompareFactory",
+		"body": "Factory CompareFactory built from its approved plan.\n- prepare-comparison: 9 rows passed, 1 attempt(s)\n- match-synced-page: 5 rows passed, 1 attempt(s)\n- fallback-unavailable-version: 6 rows passed, 1 attempt(s)\n- record-last-comparison: 3 rows passed, 1 attempt(s)\n- track-comment-progress: 4 rows passed, 1 attempt(s)",
+		"files": [
+			"output/built-factories/CompareFactory/steps/prepare-comparison/prepare-comparison.ts",
+			"output/built-factories/CompareFactory/steps/prepare-comparison/judge-rows.json",
+			"output/built-factories/CompareFactory/steps/prepare-comparison/samples.json",
+			"output/built-factories/CompareFactory/steps/match-synced-page/match-synced-page.ts",
+			"output/built-factories/CompareFactory/steps/match-synced-page/judge-rows.json",
+			"output/built-factories/CompareFactory/steps/match-synced-page/samples.json",
+			"output/built-factories/CompareFactory/steps/fallback-unavailable-version/fallback-unavailable-version.ts",
+			"output/built-factories/CompareFactory/steps/fallback-unavailable-version/judge-rows.json",
+			"output/built-factories/CompareFactory/steps/fallback-unavailable-version/samples.json",
+			"output/built-factories/CompareFactory/steps/record-last-comparison/record-last-comparison.ts",
+			"output/built-factories/CompareFactory/steps/record-last-comparison/judge-rows.json",
+			"output/built-factories/CompareFactory/steps/record-last-comparison/samples.json",
+			"output/built-factories/CompareFactory/steps/track-comment-progress/track-comment-progress.ts",
+			"output/built-factories/CompareFactory/steps/track-comment-progress/judge-rows.json",
+			"output/built-factories/CompareFactory/steps/track-comment-progress/samples.json"
+		],
+		"commit": "a429f056153f267efda78291f2a9066f7c4c7d8e",
+		"url": "https://github.com/dafuga/harness/pull/2708"
+	},
+	"receiptPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/d2766e13c74d1fc2dfd345c79bc19255d9d31fa00b0a0f44615a249356cc9311/worktree/output/built-factories/CompareFactory/receipt.json"
+}

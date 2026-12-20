@@ -1,0 +1,210 @@
+{
+	"track-comment-progress:call": {
+		"comments": [
+			{
+				"id": "comment-1",
+				"page": "home",
+				"status": "comparison-ready",
+				"state": "comparison-ready",
+				"body": "Please make the hero heading larger.",
+				"versionId": "pv-2",
+				"prototypeVersionId": "pv-2",
+				"baseVersionId": "pv-2",
+				"baseVersionKey": "v2",
+				"newVersionId": "pv-3",
+				"newVersionKey": "v3",
+				"newVersionLabel": "Version 3",
+				"sessionWorking": true,
+				"sessionChanged": true,
+				"newVersionReady": true,
+				"shownInCompare": true,
+				"waitsForYourOk": true,
+				"createdAt": "2026-12-20T09:00:00.000Z",
+				"sessionChangedAt": "2026-12-20T09:04:00.000Z",
+				"newVersionReadyAt": "2026-12-20T09:07:00.000Z",
+				"shownInCompareAt": "2026-12-20T09:08:00.000Z"
+			}
+		],
+		"comparison-targets": {
+			"left": {
+				"kind": "prototype-version",
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"buildId": null,
+				"environmentId": null,
+				"selection": "explicit"
+			},
+			"right": {
+				"kind": "prototype-version",
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"buildId": "build-30",
+				"environmentId": "env-prod",
+				"selection": "selected"
+			},
+			"page": "home"
+		}
+	},
+	"track-comment-progress:failure": {
+		"comments": [
+			{
+				"id": "comment-1",
+				"page": "home",
+				"status": "comparison-ready",
+				"state": "comparison-ready",
+				"body": "Please make the hero heading larger.",
+				"versionId": "pv-3",
+				"prototypeVersionId": "pv-3",
+				"baseVersionId": "pv-3",
+				"baseVersionKey": "v3",
+				"newVersionId": "pv-3",
+				"newVersionKey": "v3",
+				"newVersionLabel": "Version 3",
+				"sessionWorking": true,
+				"sessionChanged": true,
+				"newVersionReady": true,
+				"shownInCompare": true,
+				"waitsForYourOk": true,
+				"createdAt": "2026-12-20T09:00:00.000Z",
+				"sessionChangedAt": "2026-12-20T09:04:00.000Z",
+				"newVersionReadyAt": "2026-12-20T09:07:00.000Z",
+				"shownInCompareAt": "2026-12-20T09:08:00.000Z"
+			}
+		],
+		"comparison-targets": {
+			"left": {
+				"kind": "prototype-version",
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"buildId": "build-30",
+				"environmentId": "env-prod",
+				"selection": "explicit"
+			},
+			"right": {
+				"kind": "prototype-version",
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"buildId": "build-30",
+				"environmentId": "env-prod",
+				"selection": "selected"
+			},
+			"page": "home"
+		}
+	},
+	"track-comment-progress:transition": {
+		"comments": [
+			{
+				"id": "comment-2",
+				"page": "home",
+				"status": "shown-in-compare",
+				"state": "shown-in-compare",
+				"body": "Please make the hero heading larger.",
+				"versionId": "pv-2",
+				"prototypeVersionId": "pv-2",
+				"baseVersionId": "pv-2",
+				"baseVersionKey": "v2",
+				"newVersionId": "pv-3",
+				"newVersionKey": "v3",
+				"newVersionLabel": "Version 3",
+				"sessionWorking": true,
+				"sessionChanged": true,
+				"newVersionReady": true,
+				"shownInCompare": true,
+				"waitsForYourOk": true,
+				"createdAt": "2026-12-20T09:00:00.000Z",
+				"sessionChangedAt": "2026-12-20T09:04:00.000Z",
+				"newVersionReadyAt": "2026-12-20T09:07:00.000Z",
+				"shownInCompareAt": "2026-12-20T09:08:00.000Z"
+			}
+		],
+		"comparison-targets": {
+			"left": {
+				"kind": "prototype-version",
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"buildId": null,
+				"environmentId": null,
+				"selection": "explicit"
+			},
+			"right": {
+				"kind": "prototype-version",
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"buildId": "build-30",
+				"environmentId": "env-prod",
+				"selection": "selected"
+			},
+			"page": "home"
+		}
+	},
+	"track-comment-progress:flow-replay": {
+		"comments": [
+			{
+				"id": "comment-3",
+				"page": "home",
+				"status": "comparison-ready",
+				"state": "comparison-ready",
+				"body": "Please make the hero heading larger.",
+				"versionId": "pv-2",
+				"prototypeVersionId": "pv-2",
+				"baseVersionId": "pv-2",
+				"baseVersionKey": "v2",
+				"newVersionId": "pv-3",
+				"newVersionKey": "v3",
+				"newVersionLabel": "Version 3",
+				"sessionWorking": true,
+				"sessionChanged": true,
+				"newVersionReady": true,
+				"shownInCompare": true,
+				"waitsForYourOk": true,
+				"createdAt": "2026-12-20T09:00:00.000Z",
+				"sessionChangedAt": "2026-12-20T09:04:00.000Z",
+				"newVersionReadyAt": "2026-12-20T09:07:00.000Z",
+				"shownInCompareAt": "2026-12-20T09:08:00.000Z"
+			}
+		],
+		"comparison-targets": {
+			"left": {
+				"kind": "prototype-version",
+				"key": "v2",
+				"id": "pv-2",
+				"version": "2.0.0",
+				"label": "Version 2",
+				"revision": 2,
+				"buildId": null,
+				"environmentId": null,
+				"selection": "explicit"
+			},
+			"right": {
+				"kind": "prototype-version",
+				"key": "v3",
+				"id": "pv-3",
+				"version": "3.0.0",
+				"label": "Version 3",
+				"revision": 3,
+				"buildId": "build-30",
+				"environmentId": "env-prod",
+				"selection": "selected"
+			},
+			"page": "home"
+		}
+	}
+}
