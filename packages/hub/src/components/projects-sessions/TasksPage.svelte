@@ -35,7 +35,6 @@
 	}: HubTasksDuetPageProps & {
 		layout?: 'board' | 'list';
 		busy?: ReadonlySet<string>;
-		addWork?: (text: string, project: string) => Promise<boolean>;
 		onResume?: (task: DuetTaskItem) => void;
 	} = $props();
 	const source = hubHomeSource();

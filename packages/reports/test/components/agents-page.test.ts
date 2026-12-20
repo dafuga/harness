@@ -14,24 +14,13 @@ const agent = {
 	status: { tone: 'working' as const, label: 'Working' },
 	followsLabel: ''
 };
-const props = {
-	agents: [agent],
-	live: [{ id: 'work', state: 'working' as const, machine: 'Laptop', model: 'Sample model' }],
-	open: vi.fn(),
-	chat: vi.fn()
-};
+const live = [{ id: 'work', state: 'working' as const, machine: 'Laptop', model: 'Sample model' }];
+const props = { agents: [agent], live, open: vi.fn(), chat: vi.fn() };
+const has = (body: string, ...list: string[]) => list.forEach((t) => expect(body).toContain(t));
 test('agent cards expose detail and chat separately with the current model and machine', () => {
 	const { body } = render(AgentsPage, { props });
-	for (const text of [
-		'1 running',
-		'Reviewer',
-		'Reviewing a change',
-		'Sample model',
-		'Laptop',
-		'Open chat',
-		'Details for Reviewer'
-	])
-		expect(body).toContain(text);
+	has(body, '1 running', 'Reviewer', 'Reviewing a change', 'Sample model', 'Laptop', 'Open chat');
+	has(body, 'Details for Reviewer');
 	expect(body).not.toContain('Add agent');
 	expect(body).not.toContain('Show more');
 	const activity = 'Asked: ' + 'Can we ship the release? '.repeat(30) + 'Final detail';
@@ -69,7 +58,7 @@ function directory(
 		question: null,
 		messages: [{ id: 'private', text: 'Private thread', from: 'agent' as const, at: direct.since }]
 	}));
-	const snapshot = {
+	const snap = {
 		overview: { status: 'unavailable' as const },
 		agents: [direct, ...others],
 		liveOverview: {
@@ -95,7 +84,7 @@ function directory(
 		...view,
 		owner,
 		agents: missingAgents ? null : [direct],
-		computers: { linked: 1, answered: 1, snapshot }
+		computers: { linked: 1, answered: 1, snapshot: snap }
 	};
 	return render(HubPersonalWorkspace, {
 		props: { ...sharedProps, initialPage, personal: { ...personal, scope }, view: home }
@@ -104,7 +93,7 @@ function directory(
 
 test('work directory includes folded agents without adding chat or detail targets', () => {
 	const detach = hubDockRequest.attach(() => {});
-	let work: string;
+	let work = '';
 	try {
 		work = directory(true, 'work');
 	} finally {
@@ -114,11 +103,9 @@ test('work directory includes folded agents without adding chat or detail target
 	expect(work).not.toContain('Add agent');
 	expect(work.replace(/<!--.*?-->/g, '').match(/>\s*Open chat\s*<\/button>/g)).toHaveLength(1);
 	expect(work.match(/data-harness-component="agent-card"/g)).toHaveLength(26);
+	for (const text of ['24 running', '1 offline', '1 needs you', 'Project 24'])
+		expect(work).toContain(text);
 	for (const text of [
-		'24 running',
-		'1 offline',
-		'1 needs you',
-		'Project 24',
 		'Directory model',
 		'Workstation',
 		'Review changes',

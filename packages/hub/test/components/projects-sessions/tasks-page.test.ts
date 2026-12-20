@@ -195,7 +195,7 @@ test('TasksPage wires Resume only for paused tasks when onResume is provided and
 	expect(withoutResume).toContain('>All<');
 
 	const work = render(TasksPage, {
-		props: { tasks: [taskData, paused], scope: 'work', addWork: async () => true }
+		props: { tasks: [taskData, paused], scope: 'work' }
 	}).body;
 	expect(work).not.toContain('New task');
 	expect(work).not.toContain('placeholder="Add a task');
