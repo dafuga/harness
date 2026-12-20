@@ -144,7 +144,10 @@ export function buildReleaseUrl(hubOrigin: string, project: string, platform: st
 export async function recordPlatformRelease(
 	opts: RecorderOptions,
 	env: Record<string, string | undefined> = process.env,
-	fetcher: typeof fetch = fetch
+	fetcher: (
+		input: Parameters<typeof fetch>[0],
+		init?: Parameters<typeof fetch>[1]
+	) => ReturnType<typeof fetch> = fetch
 ): Promise<{ url: string; payload: ReleasePayload; status: number; dryRun: boolean }> {
 	const payload = buildReleasePayload(opts);
 	const origin = opts.hubOrigin?.trim() || env.HARNESS_HUB_ORIGIN?.trim();

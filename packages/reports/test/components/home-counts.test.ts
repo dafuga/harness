@@ -139,6 +139,7 @@ test('PlanCard and AgentCard format lowercase project and agent slugs for displa
 				name: 'buildflexity',
 				area: 'work',
 				activity: '',
+				followsLabel: '',
 				status: { tone: 'needs', label: 'Needs you' }
 			},
 			source: { model: 'gemini-helium:high', machine: 'mac', state: 'needs-you' }
