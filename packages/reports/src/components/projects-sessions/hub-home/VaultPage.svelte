@@ -6,7 +6,7 @@
 </script>
 
 <hx-section class="oh-page" data-harness-component="vault-page" aria-label="Vault requests">
-	<hx-header class="oh-heading">
+	<hx-header class="vault-summary">
 		<hx-p role="status">
 			{#if pending === undefined}Request count unavailable.
 			{:else if pending === 0}Nothing is waiting.
@@ -31,6 +31,9 @@
 </hx-section>
 
 <style>
+	.vault-summary p {
+		margin-top: var(--hx-space-4);
+	}
 	h2 {
 		font-size: 17px;
 		font-weight: 600;
