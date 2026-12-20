@@ -110,7 +110,7 @@
 		height: 60px;
 		border: 1px solid var(--hx-color-border);
 		gap: 0;
-		background: var(--hx-color-surface);
+		background: var(--hx-color-surface-raised);
 		box-shadow: 0 8px 28px #0004;
 	}
 	.hs-shell .hs-tabbar > .hs-nav-item,
@@ -121,8 +121,10 @@
 		height: 48px;
 		font-size: 12px;
 		font-weight: 550;
+		color: var(--hx-color-text-muted);
 	}
-	.hs-tabbar .hs-nav-item[aria-current='page'] {
+	.hs-shell .hs-tabbar > .hs-nav-item[aria-current='page'] {
+		background: var(--hx-color-selected);
 		color: var(--hx-color-primary);
 	}
 }
