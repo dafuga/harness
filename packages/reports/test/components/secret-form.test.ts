@@ -17,7 +17,35 @@ test('missing or invalid requirement shows unavailable state with no sample data
 	}
 });
 
-test('renders masked password input and rejects unsafe site URLs and secret props', () => {
+test('unverified web view never renders secret input or exposes secret props', () => {
+	const { body } = render(SecretForm, {
+		props: {
+			requirement: {
+				id: 'sec-web',
+				kind: 'password',
+				label: 'Staging login',
+				site: 'https://user:pass@example.test/login?token=leak',
+				value: 'SHOULD-NOT-APPEAR',
+				secret: 'SECRET-FIXTURE-VALUE'
+			} as never,
+			onSave: () => {},
+			onScanCard: () => {},
+			onOpenNative: () => {}
+		}
+	});
+	expect(body).toContain('Staging login');
+	expect(body).toContain('Secrets stay on your paired iPhone.');
+	expect(body).toContain('Open Vault on iPhone');
+	expect(body).not.toContain('<input');
+	expect(body).not.toContain('Save to Vault');
+	expect(body).not.toContain('Scan card');
+	expect(body).not.toContain('user:pass@');
+	expect(body).not.toContain('token=leak');
+	expect(body).not.toContain('SHOULD-NOT-APPEAR');
+	expect(body).not.toContain('SECRET-FIXTURE-VALUE');
+});
+
+test('verified native view renders masked password input and rejects unsafe site URLs', () => {
 	const { body } = render(SecretForm, {
 		props: {
 			requirement: {
@@ -30,6 +58,7 @@ test('renders masked password input and rejects unsafe site URLs and secret prop
 				value: 'SHOULD-NOT-APPEAR',
 				secret: 'SECRET-FIXTURE-VALUE'
 			} as never,
+			verifiedDevice: true,
 			onSave: () => {}
 		}
 	});
@@ -44,7 +73,7 @@ test('renders masked password input and rejects unsafe site URLs and secret prop
 	expect(body).not.toContain('SECRET-FIXTURE-VALUE');
 });
 
-test('card requirement shows Scan card only with handler and saved state omits value', () => {
+test('card requirement shows Scan card only on verified native device and saved state omits value', () => {
 	const form = render(SecretForm, {
 		props: {
 			requirement: {
@@ -53,6 +82,7 @@ test('card requirement shows Scan card only with handler and saved state omits v
 				label: 'Synthetic test card',
 				site: 'https://billing.example.test/checkout'
 			},
+			verifiedDevice: true,
 			onSave: () => {},
 			onScanCard: () => {}
 		}
