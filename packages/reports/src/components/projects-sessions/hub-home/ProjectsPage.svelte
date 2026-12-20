@@ -5,7 +5,7 @@
  import PlatformsPage from './PlatformsPage.svelte';
  import * as platforms from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
  import { providePreview, previewFetcher } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
-	import { untrack } from 'svelte';
+	import { getContext, untrack } from 'svelte';
 	import * as contracts from '$reports/lib/projects-sessions/hub-home/pageContracts';
 	import * as PF from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 	import * as PO from '$reports/lib/projects-sessions/hub-home/projectOverviewData';
@@ -71,6 +71,9 @@
  let startingComment=$state(false);
  let info=$state.raw<{list:platforms.Platform[];rows:platforms.Placement[]}>();
  let unavailable=$state(false);
+ const header=getContext<contracts.ProjectComposition|undefined>(contracts.projectComposition);
+ $effect(()=>{if(!header)return;header.platforms=activeTab==='Platforms'&&!!info?.list.length;
+ return ()=>{header.platforms=false};});
  const needPlatforms=$derived(activeTab==='Platforms'||!!detailPart);
  $effect(()=>{
  const id=projectId, data=tagged; let active=true;

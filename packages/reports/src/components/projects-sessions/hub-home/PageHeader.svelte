@@ -1,11 +1,11 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import type { Snippet } from 'svelte';
+	import { getContext,type Snippet } from 'svelte';
 	import DetailPanel from './DetailPanel.svelte';
 	import PartContract from './PartContract.svelte';
 	import {
-		pageParts,
+		projectComposition,type ProjectComposition,pageParts,
 		consumersOf,
 		recommendations,
 		type PagePart
@@ -32,7 +32,9 @@
 		placeholder?: string;
 		children?: Snippet;
 	} = $props();
-	const groups = $derived(composition ? pageParts(composition) : []);
+	const project=getContext<ProjectComposition|undefined>(projectComposition);
+ const route=$derived(composition==='projects'&&project?.platforms?'platforms':composition);
+ const groups=$derived(route?pageParts(route):[]);
 	let selected = $state<PagePart>();
 	let ideas = $state(false);
 	let origin = $state<HTMLElement>();

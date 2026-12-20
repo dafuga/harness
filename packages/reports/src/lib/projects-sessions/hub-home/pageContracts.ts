@@ -67,3 +67,9 @@ export function pageFilter(id: string): PageFilter {
 		ids: publishedGroups(id).flatMap((group) => group.parts.map((part) => part.id))
 	};
 }
+
+// The nested tab and its shell header share a workspace-scoped selection.
+export const projectComposition = Symbol('project composition');
+export interface ProjectComposition {
+	platforms: boolean;
+}

@@ -138,6 +138,8 @@ async function checkPlatforms(page: Page, viewport: string) {
 	await tabs.getByRole('button', { name: 'Platforms' }).click();
 	const area = page.locator('[data-part="PlatformsPage"]');
 	await expect(area.locator('[data-part="PlatformCard"]')).toHaveCount(6);
+ const counts=page.locator('.page-contracts summary');
+ await expect(counts).toContainText('34 components · 11 app factories · 20 server factories');
 	await expect(area.getByText('What runs where', { exact: true })).toBeVisible();
 	await page.screenshot({
 		path: test.info().outputPath('platforms-' + viewport + '.png'),
@@ -152,6 +154,7 @@ async function checkPlatforms(page: Page, viewport: string) {
 	await sheet.getByRole('button', { name: 'iOS', exact: true }).click();
 	await expect(sheet).toHaveCount(0);
 	await tabs.getByRole('button', { name: 'Pages', exact: true }).click();
+ await expect(counts).toContainText('35 components · 14 app factories · 23 server factories');
 }
 
 async function enter(page: Page, slug: string) {
