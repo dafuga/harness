@@ -7,26 +7,18 @@ import { homeClock } from './hub-home-fixture-data';
 import { ada, atlas } from './hosted-fixture';
 import { catalogCapture, catalogDirectory } from './hub-home-capture';
 
+import { listProjectPlatforms } from '../../src/lib/factories/PlatformsServerFactory';
+
 const directory = catalogDirectory();
 const sizes = {
 	desktop: { width: 1440, height: 900 },
 	tablet: { width: 768, height: 1024 },
 	phone: { width: 390, height: 844 }
 };
-const pages = [
-	'home',
-	'tasks',
-	'reminders',
-	'agents',
-	'computers',
-	'projects',
-	'prototype',
-	'app',
-	'plans',
-	'vault',
-	'settings',
-	'signin'
-];
+const pages =
+	'home tasks reminders agents computers projects prototype app plans vault settings signin'.split(
+		' '
+	);
 const account = {
 	currentDeviceId: 'Phone',
 	devices: ['Phone', 'Laptop'].map((name) => ({
@@ -141,6 +133,27 @@ async function publishHome(page: Page, home: Capture, previous: Capture[]) {
 	);
 }
 
+async function checkPlatforms(page: Page, viewport: string) {
+	const tabs = page.getByRole('group', { name: 'Project sections' });
+	await tabs.getByRole('button', { name: 'Platforms' }).click();
+	const area = page.locator('[data-part="PlatformsPage"]');
+	await expect(area.locator('[data-part="PlatformCard"]')).toHaveCount(6);
+	await expect(area.getByText('What runs where', { exact: true })).toBeVisible();
+	await page.screenshot({
+		path: test.info().outputPath('platforms-' + viewport + '.png'),
+		animations: 'disabled',
+		fullPage: true
+	});
+	await area.getByRole('button', { name: '4 adapters on iOS' }).click();
+	await area.getByRole('button', { name: 'Only here' }).click();
+	await area.getByText('iPhone Vault', { exact: true }).click();
+	const sheet = page.getByRole('dialog', { name: 'iPhone Vault' });
+	await expect(sheet.locator('[data-part="PlatformBadges"]')).toContainText('Only here');
+	await sheet.getByRole('button', { name: 'iOS', exact: true }).click();
+	await expect(sheet).toHaveCount(0);
+	await tabs.getByRole('button', { name: 'Pages', exact: true }).click();
+}
+
 async function enter(page: Page, slug: string) {
 	if (slug === 'app') {
 		await page.goto('/?page=projects');
@@ -212,7 +225,13 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 }) => {
 	test.setTimeout(180000);
 	const { state, snapshot } = await fixture(page, baseURL!);
+	const projection = listProjectPlatforms({ projectId: 'harness', revision: 'sample' });
+	if (!projection.ok) throw Error(projection.message);
+	await page.route('**/api/projects/harness/platforms', (route) =>
+		route.fulfill({ json: projection.data })
+	);
 	const catalog = catalogCapture(directory!, {
+		platforms: projection.data,
 		homeClock,
 		snapshot,
 		actor: ada,
@@ -241,6 +260,7 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 			await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 			await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 			const image = await catalog.save(page, slug, viewport, size);
+			if (slug === 'projects') await checkPlatforms(page, viewport);
 			if (slug === 'home') await publishHome(page, image, captures);
 		}
 	}
