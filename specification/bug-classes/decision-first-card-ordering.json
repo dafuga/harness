@@ -1,0 +1,69 @@
+{
+	"schemaVersion": 1,
+	"revision": "11b7f9e4653b1c4de2aca8c1de89c7b5fc192534",
+	"bugClass": {
+		"id": "decision-first-card-ordering",
+		"title": "Decision cards are rendered in input order",
+		"cause": "A decision-oriented card list renders its source collection without sorting or prioritizing items that require a decision, so those items can appear after less urgent cards. This applies to relevant decision lists, not unrelated grids or menus.",
+		"criteria": "A site exhibits this cause if a decision-oriented list renders cards from an input collection in its existing order and does not prioritize cards with a waiting or pending decision state. The issue may occur in either the collection-building logic or the list's rendering logic; unrelated collections are out of scope.",
+		"patterns": [
+			{
+				"kind": "text",
+				"value": "summary.cards",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "planCards",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "card.waiting",
+				"weight": 5
+			},
+			{
+				"kind": "text",
+				"value": "{#each",
+				"weight": 3
+			},
+			{
+				"kind": "call",
+				"value": "sort",
+				"weight": 2
+			},
+			{
+				"kind": "call",
+				"value": "filter",
+				"weight": 1
+			}
+		],
+		"contextTerms": ["cards", "waiting", "summary", "plans"],
+		"pathHints": [
+			{
+				"contains": "packages/hub/",
+				"weight": 5
+			},
+			{
+				"contains": "packages/desktop/",
+				"weight": 2
+			},
+			{
+				"contains": "test/",
+				"weight": -2
+			},
+			{
+				"contains": "specification/",
+				"weight": -2
+			},
+			{
+				"contains": "src/services/",
+				"weight": -1
+			},
+			{
+				"contains": "src/workflows/",
+				"weight": -1
+			}
+		]
+	}
+}

@@ -2,7 +2,7 @@
 	"name": "plans-card-parity-z0qq61",
 	"goal": "Show single-column plans with decisions first, model and state, secondary metadata and segmented progress",
 	"createdAt": "2026-12-20T02:20:13.236Z",
-	"updatedAt": "2026-12-20T02:24:46.886Z",
+	"updatedAt": "2026-12-20T02:30:30.073Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -48,7 +48,9 @@
 		{
 			"id": "siblings",
 			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T02:30:30.073Z",
+			"evidence": "siblings-49774131-22fb-436c-b8d8-9514066807da.json"
 		},
 		{
 			"id": "verify",
