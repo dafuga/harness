@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-20T19:11:09.094Z","name":"hub-published-quota","goal":"Use newer verified owner quota readings when a linked snapshot is stale without treating cached work as fresh.","template":"bug-fix","templateLineage":["bug-fix"]}
