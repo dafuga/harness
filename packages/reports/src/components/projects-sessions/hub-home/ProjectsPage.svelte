@@ -131,15 +131,6 @@
 >
 	<hx-div class="proj-head">
 		<hx-p class="proj-summary">{summary}</hx-p>
-		{#if selected && view.native}
-			<hx-button
-				type="button"
-				class="proj-open-btn"
-				disabled={view.native.projectBusy}
-				onclick={() => selected && view.native?.openProject(selected.id)}
-				>Open {selected.name}</hx-button
-			>
-		{/if}
 	</hx-div>
 	<hx-div class="strip" role="group" aria-label="Choose a project">
 		{#each choices as row (row.key)}

@@ -98,22 +98,6 @@
 		margin: 0;
 		overflow-wrap: anywhere;
 	}
-	.proj-open-btn {
-		min-height: 44px;
-		padding: 0 16px;
-		border: 0;
-		border-radius: 24px;
-		background: #f3c33b;
-		color: #1b1503;
-		font: inherit;
-		font-size: 14px;
-		font-weight: 650;
-		cursor: pointer;
-	}
-	.proj-open-btn:disabled {
-		opacity: 0.6;
-		cursor: default;
-	}
 	.strip {
 		min-width: 0;
 		display: flex;

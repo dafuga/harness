@@ -129,12 +129,13 @@ test('Projects renders summary above project chips and lists real Tracker choice
 	expect(html).not.toContain('Has work');
 });
 
-test('Projects keeps native IDs separate from a Tracker name even on collision', () => {
+test('Projects keeps native IDs separate from a Tracker name even on collision without old Open project action', () => {
 	const html = page({
 		projectDirectory,
 		native: { ...native!, projects: [{ id: 'Orion', name: 'Local', kind: 'local' }] }
 	});
-	expect(html).toContain('Open Local');
+	expect(html).not.toContain('Open Local');
+	expect(html).toContain('Local');
 	expect(html).toContain('Orion');
 	expect(html).not.toContain('2 need you');
 });
