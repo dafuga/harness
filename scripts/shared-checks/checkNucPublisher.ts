@@ -202,7 +202,9 @@ export async function routeNucCandidate(
 
 	signal.throwIfAborted();
 	if (!proof) return;
-	if (checkMain(candidate.repo) !== candidate.base)
+	// A release of a landed commit is its own base, so a later merge does not change what it proved.
+	const landed = plan.mode === 'release' && candidate.commit === candidate.base;
+	if (!landed && checkMain(candidate.repo) !== candidate.base)
 		throw new Error('Base changed during NUC checks.');
 	return { checks: proof, detail: work.detail };
 }

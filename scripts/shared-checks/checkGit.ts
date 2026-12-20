@@ -57,6 +57,17 @@ export function checkMain(repo: string): string {
 	return defaultLocalBase(repo);
 }
 
+/**
+ * The commit a request is checked against. An exact release of a commit that already landed is
+ * checked against itself, so a later merge cannot make it stale.
+ */
+export function checkBase({ repo, base, release, exact, commit }: CheckRequest): string {
+	if (base) return base;
+	const main = checkMain(repo);
+	const landed = release && exact && checkGit(repo, ['merge-base', main, commit]) === commit;
+	return landed ? commit : main;
+}
+
 function defaultLocalBase(repo: string): string {
 	for (const ref of ['refs/heads/main', 'refs/heads/dev', 'HEAD']) {
 		try {
