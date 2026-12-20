@@ -3,8 +3,8 @@
 <script lang="ts">
 	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import AgentCard from './AgentCard.svelte';
-	import type { PersonalAgentSummary } from './personalAgents.types';
-	import type { HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import type { DirectoryAgent } from './hubPersonalAgentsProjection';
+	import { visibleAgentCards, type AgentSources } from './homePageData';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	let {
 		maps,
@@ -15,22 +15,13 @@
 		add
 	}: {
 		maps?: ReadonlyMap<string, MapSummary>;
-		agents: readonly PersonalAgentSummary[];
-		live:
-			| readonly (Pick<HomeAgent, 'id' | 'state' | 'machine' | 'model'> & {
-					itemId?: string | null;
-			  })[]
-			| null;
+		agents: readonly DirectoryAgent[];
+		live: AgentSources;
 		open: (id: string) => void;
 		chat: (id: string, trigger: HTMLElement) => void;
 		add?: () => void;
 	} = $props();
-	const cards = $derived(
-		agents.map((agent) => ({
-			agent,
-			source: live?.find((row) => row.id === agent.id && agent.area === 'work')
-		}))
-	);
+	const cards = $derived(visibleAgentCards(agents, live));
 	const summary = $derived.by(() => {
 		if (!cards.length && live === null) return '';
 		let running = 0,
@@ -47,7 +38,7 @@
 			running + ' running',
 			ready + ' ready',
 			offline + ' offline',
-			needs ? needs + ' need you' : ''
+			needs === 1 ? '1 needs you' : needs ? needs + ' need you' : ''
 		]
 			.filter(Boolean)
 			.join(' · ');
@@ -62,13 +53,13 @@
 			>{/if}</hx-div
 	>
 	<hx-div class="cards">
-		{#each cards as { agent, source } (agent.id)}
+		{#each cards as { agent, source, actionable } (agent.id)}
 			<AgentCard
 				map={source?.itemId ? maps?.get(source.itemId) : undefined}
 				{agent}
 				{source}
-				open={() => open(agent.id)}
-				chat={(trigger) => chat(agent.id, trigger)}
+				open={actionable ? () => open(agent.id) : undefined}
+				chat={actionable ? (trigger) => chat(agent.id, trigger) : undefined}
 			/>
 		{:else}<hx-p>{live === null ? 'Agents unavailable.' : 'No agents in this view.'}</hx-p>
 		{/each}
