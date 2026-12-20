@@ -3,7 +3,9 @@
 <!-- @harness-uid u_z6rmao5242 -->
 <script lang="ts">
 	import Pill from '$shared/explorer-ui/explorer-kit/Pill.svelte';
-	import TaskBottomInput from '../../built/components/tasks-duet/TaskBottomInput.svelte';
+	import TaskBottomInput, {
+		provideTaskDrafts
+	} from '../../built/components/tasks-duet/TaskBottomInput.svelte';
 	import PageHeader from '../shared-primitives/PageHeader.svelte';
 	import ScopeSwitch from '../shared-primitives/ScopeSwitch.svelte';
 	import TaskBoard from '../shared-primitives/TaskBoard.svelte';
@@ -15,6 +17,7 @@
 	import '../shared-primitives/tasks.css';
 	let {
 		tasks,
+		busy,
 		scope = 'all',
 		splitWorkPersonal = true,
 		undoBanner,
@@ -24,7 +27,8 @@
 		onAddTask,
 		onUndoDone,
 		layout = 'board'
-	}: HubTasksDuetPageProps & { layout?: 'board' | 'list' } = $props();
+	}: HubTasksDuetPageProps & { layout?: 'board' | 'list'; busy?: ReadonlySet<string> } = $props();
+	provideTaskDrafts();
 	let query = $state('');
 	let project = $state<string | null>(null);
 	let selectedId = $state<string | null>(null);
@@ -80,20 +84,19 @@
 		{#if onAddTask}<TaskBottomInput mode="add" onSubmit={onAddTask} />{/if}
 	</hx-main>
 	{#if detail.selectedTask}
-		<hx-aside class="task-panel" aria-label="Task details">
-			<TaskDetailPane
-				task={detail.selectedTask}
-				showBack={true}
-				onBack={() => (selectedId = null)}
-				onPrev={() => step(-1)}
-				onNext={() => step(1)}
-				canPrev={detail.selectedIndex > 0}
-				canNext={detail.selectedIndex < view.rows.length - 1}
-				{onChooseOption}
-				{onDone}
-				{onReply}
-			/>
-		</hx-aside>
+		<TaskDetailPane
+			task={detail.selectedTask}
+			panel={true}
+			positionLabel={`${detail.selectedIndex + 1} of ${view.rows.length}`}
+			onBack={() => (selectedId = null)}
+			onPrev={() => step(-1)}
+			onNext={() => step(1)}
+			canPrev={detail.selectedIndex > 0}
+			canNext={detail.selectedIndex < view.rows.length - 1}
+			onChooseOption={busy?.has(detail.selectedTask.id) ? undefined : onChooseOption}
+			{onDone}
+			{onReply}
+		/>
 	{/if}
 	{#if undoBanner}
 		{@const id = undoBanner.taskId}

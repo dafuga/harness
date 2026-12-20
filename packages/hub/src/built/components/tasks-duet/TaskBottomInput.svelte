@@ -1,4 +1,32 @@
 <script module lang="ts">
+	import { getContext, setContext } from 'svelte';
+	class Draft {
+		text = $state('');
+		pending = $state(false);
+	}
+	const drafts = Symbol('Task drafts');
+	export function provideTaskDrafts() {
+		setContext(drafts, new Map<string, Draft>());
+	}
+	function taskDraft(cache: Map<string, Draft> | undefined, key?: string) {
+		if (!key || !cache) return new Draft();
+		const draft = cache.get(key) ?? new Draft();
+		cache.set(key, draft);
+		return draft;
+	}
+	export async function sendTaskDraft(draft: Draft, submit?: (text: string) => unknown) {
+		const original = draft.text;
+		if (!submit || draft.pending || !original.trim()) return;
+		draft.pending = true;
+		try {
+			const result = await submit(original.trim());
+			if (result !== false && draft.text === original) draft.text = '';
+		} catch {
+			// Leave the draft available for retry. The host owns delivery notices.
+		} finally {
+			draft.pending = false;
+		}
+	}
 	export const example = {
 		mode: 'add' as const,
 		placeholder: 'Add a task…'
@@ -8,12 +36,14 @@
 <script lang="ts">
 	let {
 		mode = 'add',
+		draftKey,
 		placeholder,
 		disabled = false,
 		onSubmit,
 		onAttach,
 		onVoice
 	}: {
+		draftKey?: string;
 		mode?: 'add' | 'reply';
 		placeholder?: string;
 		disabled?: boolean;
@@ -22,17 +52,15 @@
 		onVoice?: () => void;
 	} = $props();
 
-	let value = $state('');
+	const cache = getContext<Map<string, Draft> | undefined>(drafts);
+	const draft = $derived(taskDraft(cache, draftKey));
 	let resolvedPlaceholder = $derived(
 		placeholder ?? (mode === 'reply' ? 'Reply to task' : 'Add a task…')
 	);
 
 	function submit(event: SubmitEvent) {
 		event.preventDefault();
-		const text = value.trim();
-		if (!text || disabled) return;
-		onSubmit?.(text);
-		value = '';
+		if (!disabled) void sendTaskDraft(draft, onSubmit);
 	}
 </script>
 
@@ -53,13 +81,18 @@
 	<input
 		type="text"
 		class="duet-composer-input"
-		bind:value
+		bind:value={draft.text}
 		placeholder={resolvedPlaceholder}
 		aria-label={resolvedPlaceholder}
 		{disabled}
 	/>
-	{#if value.trim().length > 0}
-		<button type="submit" class="duet-composer-send" aria-label="Send" {disabled}>
+	{#if draft.text.trim().length > 0}
+		<button
+			type="submit"
+			class="duet-composer-send"
+			aria-label="Send"
+			disabled={disabled || draft.pending}
+		>
 			<svg viewBox="0 0 24 24" aria-hidden="true">
 				<path d="M12 19V5M6 11l6-6 6 6" />
 			</svg>

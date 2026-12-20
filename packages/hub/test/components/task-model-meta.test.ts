@@ -31,8 +31,22 @@ test('builtTasksDuetView resolves active running model and planned board model o
 	const items = builtTasksDuetView({
 		openAsks: [],
 		pastDue: [
-			{ ...BASE_RUN, id: 'run-1', title: 'Rebuild search index', at: '2026-12-19T04:00:00Z', state: 'running', reason: 'Indexing routes' },
-			{ ...BASE_RUN, id: 'todo-1', title: 'Audit mobile shell', at: '2026-12-19T03:00:00Z', state: 'queued', reason: 'Queued' }
+			{
+				...BASE_RUN,
+				id: 'run-1',
+				title: 'Rebuild search index',
+				at: '2026-12-19T04:00:00Z',
+				state: 'running',
+				reason: 'Indexing routes'
+			},
+			{
+				...BASE_RUN,
+				id: 'todo-1',
+				title: 'Audit mobile shell',
+				at: '2026-12-19T03:00:00Z',
+				state: 'queued',
+				reason: 'Queued'
+			}
 		],
 		schedule: [],
 		agents: [
@@ -88,6 +102,15 @@ test('TaskRow and TaskDetailPane render modelLabel in meta line and hide Done on
 	const detailHtml = render(TaskDetailPane, { props: { task, onDone: () => {} } }).body;
 	expect(detailHtml).toContain('Astra · planned');
 	expect(detailHtml).not.toContain('✓ Done');
+	const panel = render(TaskDetailPane, {
+		props: { task, panel: true, onBack: () => {}, onNext: () => {}, canNext: true }
+	}).body;
+	expect(panel).toContain('data-panel-kind="task"');
+	expect(panel).toContain('aria-label="Back to tasks"');
+	expect(panel).toContain('aria-label="Close"');
+	expect(panel).toContain('aria-label="Next task"');
+	expect(panel).toContain('Astra · planned');
+	expect(panel).not.toContain('Reply to task');
 });
 
 test('TasksFactory format-task-rows step emits modelLabel for running and planned tasks', async () => {
@@ -103,7 +126,37 @@ test('TasksFactory format-task-rows step emits modelLabel for running and planne
 			}
 		]
 	});
-	const rows = result['formatted-rows'] as Array<{ id: string; modelLabel?: string; showDone: boolean }>;
+	const rows = result['formatted-rows'] as Array<{
+		id: string;
+		modelLabel?: string;
+		showDone: boolean;
+	}>;
 	expect(rows[0]).toMatchObject({ id: 't1', modelLabel: 'Gemini Neon · running', showDone: false });
 	expect(rows[1]).toMatchObject({ id: 't2', modelLabel: 'Astra · planned', showDone: false });
+});
+
+test('a declined or failed task send keeps the draft and a late receipt cannot clear newer text', async () => {
+	const { sendTaskDraft } =
+		await import('../../src/built/components/tasks-duet/TaskBottomInput.svelte');
+	const draft = { text: '  check this  ', pending: false };
+	await sendTaskDraft(draft, async () => false);
+	expect(draft.text).toBe('  check this  ');
+	await sendTaskDraft(draft, async () => {
+		throw new Error('Offline');
+	});
+	expect(draft.text).toBe('  check this  ');
+	const pending = sendTaskDraft(draft, async (text) => text === 'check this');
+	expect(draft.pending).toBe(true);
+	let duplicate = false;
+	await sendTaskDraft(draft, () => {
+		duplicate = true;
+	});
+	expect(duplicate).toBe(false);
+	await pending;
+	const late = sendTaskDraft(Object.assign(draft, { text: 'first' }), async () => true);
+	draft.text = 'second';
+	await late;
+	expect(draft.text).toBe('second');
+	await sendTaskDraft(draft, async () => true);
+	expect(draft).toEqual({ text: '', pending: false });
 });
