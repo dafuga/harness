@@ -22,7 +22,8 @@ export function isContextCheckpoint(text: string): boolean {
 export async function sampleTrackerContexts(
 	panes: readonly WatchdogPane[],
 	roots: readonly string[],
-	signal: AbortSignal
+	signal: AbortSignal,
+	brain?: string
 ): Promise<WatchdogPane[]> {
 	const candidates = panes.filter(
 		({ live, cwd, contextTokens }) => live && cwd && contextTokens === undefined
@@ -31,7 +32,7 @@ export async function sampleTrackerContexts(
 	const activeSince = Math.min(...candidates.map(({ createdAt }) => createdAt - 1000));
 	const samples = new Map<string, TrackerContextSample[]>();
 	for (const root of new Set(roots)) {
-		for await (const file of contextTranscriptFiles(root)) {
+		for await (const file of contextTranscriptFiles(root, brain)) {
 			signal.throwIfAborted();
 			const sample = await contextSample(file, activeSince, candidates);
 			if (sample) {
@@ -44,8 +45,9 @@ export async function sampleTrackerContexts(
 	return panes.map((pane) => withContext(pane, samples));
 }
 
-async function* contextTranscriptFiles(root: string): AsyncGenerator<string> {
-	yield* transcriptFiles(root);
+async function* contextTranscriptFiles(root: string, brain?: string) {
+	// The managed Gemini root has fixed transcript paths, never UUID rollouts.
+	if (root !== brain) yield* transcriptFiles(root);
 	for (const entry of await readdir(root).catch(() => [] as string[]))
 		yield join(root, entry, '.system_generated', 'logs', 'transcript.jsonl');
 }
