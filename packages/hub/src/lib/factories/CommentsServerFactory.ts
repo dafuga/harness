@@ -1,3 +1,4 @@
+import { verifyCommentVersionEvidence } from './CommentsServerFactory.relay';
 import type {
 	AppliedCommentStatus,
 	ApplyStatusIntentInput,
@@ -147,6 +148,19 @@ function inferStatus(replies: readonly StoredCommentReply[]): CommentServerStatu
 	return visible.length > 0 ? 'updated' : 'working';
 }
 
+function checkVersionClaim(input: ApplyStatusIntentInput): CommentsServerResult<true> {
+	if (input.updatedVersion === undefined) return { ok: true, data: true };
+	const taskId = input.taskReceipt?.taskId ?? input.comment.taskReceipt?.taskId;
+	const ev = verifyCommentVersionEvidence(input.verifiedEvidence, {
+		projectId: input.comment.projectId,
+		commentId: input.comment.id,
+		revision: input.scopedAccess.revision,
+		taskId,
+		version: input.updatedVersion
+	});
+	return ev.ok ? { ok: true, data: true } : commentsServerFail('REVISION_CONFLICT', ev.message);
+}
+
 function checkStatusRules(
 	input: ApplyStatusIntentInput,
 	target: CommentServerStatus
@@ -163,7 +177,7 @@ function checkStatusRules(
 			'waiting'
 		);
 	}
-	return { ok: true, data: true };
+	return checkVersionClaim(input);
 }
 
 function checkStatusAccess(input: ApplyStatusIntentInput): CommentsServerResult<true> {
@@ -201,3 +215,4 @@ export function applyStatusIntent(
 }
 
 export { deriveCommentIntentKey, makeTaskIntent } from './CommentsServerFactory.intents';
+export * from './CommentsServerFactory.relay';

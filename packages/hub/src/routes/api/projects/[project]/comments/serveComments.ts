@@ -3,7 +3,9 @@ import { hubEnvConfig } from '../../../../../configs/development-tooling/hubEnvC
 import {
 	applyStatusIntent,
 	checkScopedAccess,
+	commentsGateway,
 	deriveCommentIntentKey,
+	deriveProgressStage,
 	makeTaskIntent,
 	projectComments
 } from '../../../../../lib/factories/CommentsServerFactory';
@@ -16,16 +18,23 @@ import {
 	commentsErrorResponse,
 	commentsJson,
 	readCreateBody,
+	readListSelection,
 	readReplyBody,
 	readResolveBody,
-	resolveCommentsActor
+	resolveCommentsActor,
+	toCommentRecord
 } from './serveCommentsGuard';
+import {
+	collectCommentReceipts,
+	refreshCommentReceipts,
+	sendCommentBundleToTracker
+} from './serveCommentsRelay';
 import { CommentsStoreConflictError, createOwnerCommentsStore } from './serveCommentsStore';
 import type {
 	CommentsRouteAction,
 	CommentsRouteCtx,
-	CommentsRouteStore,
 	CommentsServerDeps,
+	CreateCommentBody,
 	ReplyCommentBody
 } from './serveComments.types';
 
@@ -38,64 +47,43 @@ const OP_MAP: Record<string, CommentsRouteAction> = {
 };
 
 async function handleList(request: Request, ctx: CommentsRouteCtx): Promise<Response> {
-	const url = new URL(request.url);
+	const { partId, pageId, versionId, host, refresh } = readListSelection(new URL(request.url));
 	const access = checkScopedAccess({
 		requester: ctx.actor,
 		project: ctx.project,
-		selection: {
-			partId: url.searchParams.get('part') ?? undefined,
-			pageId: url.searchParams.get('page') ?? undefined,
-			versionId: url.searchParams.get('version') ?? undefined,
-			host: url.searchParams.get('host') ?? undefined,
-			write: false
-		}
+		selection: { partId, pageId, versionId, host, write: false }
 	});
 	if (!access.ok) return commentsErrorResponse(access);
+	const stored = await ctx.store.listComments(ctx.project.id);
+	const comments = refresh ? await refreshCommentReceipts(stored, ctx) : stored;
 	const projected = projectComments({
 		scopedAccess: access.data,
-		comments: await ctx.store.listComments(ctx.project.id),
-		selection: {
-			partId: url.searchParams.get('part') ?? undefined,
-			pageId: url.searchParams.get('page') ?? undefined,
-			versionId: url.searchParams.get('version') ?? undefined
-		}
+		comments,
+		selection: { partId, pageId, versionId }
 	});
-	return projected.ok ? commentsJson(projected.data) : commentsErrorResponse(projected);
-}
-
-function toCommentRecord(
-	body: NonNullable<Awaited<ReturnType<typeof readCreateBody>>>,
-	ctx: CommentsRouteCtx
-): StoredCommentRecord {
-	return {
-		id: body.commentId,
-		projectId: ctx.project.id,
-		partId: body.partId,
-		pageId: body.pageId,
-		versionId: body.versionId,
-		authorId: ctx.actor.id,
-		authorKind: ctx.actor.kind,
-		title: body.title,
-		body: body.body,
-		revision: ctx.project.revision,
-		status: 'waiting',
-		visible: true,
-		createdAt: new Date().toISOString()
-	};
+	if (!projected.ok) return commentsErrorResponse(projected);
+	const receipts = collectCommentReceipts(projected.data.comments);
+	return commentsJson(
+		Object.keys(receipts).length ? { ...projected.data, receipts } : projected.data
+	);
 }
 
 async function persistBundle(
 	record: StoredCommentRecord,
 	bundle: Awaited<ReturnType<typeof makeTaskIntent>>,
-	store: CommentsRouteStore
+	body: Pick<CreateCommentBody, 'sendToSession' | 'compareVersion'>,
+	ctx: CommentsRouteCtx
 ): Promise<Response> {
 	if (!bundle.ok) {
-		if (bundle.code === 'NO_AGENT_FREE') await store.saveComment?.(record);
+		if (bundle.code === 'NO_AGENT_FREE') await ctx.store.saveComment?.(record);
 		return commentsErrorResponse(bundle);
 	}
+	if (body.sendToSession === true) {
+		return sendCommentBundleToTracker(record, bundle.data, body.compareVersion, ctx);
+	}
 	if (!bundle.data.replayed) {
-		await store.saveComment?.(record);
-		await store.saveBundle?.(bundle.data);
+		await ctx.store.saveComment?.(record);
+		await ctx.store.saveBundle?.(bundle.data);
 	}
 	return commentsJson({ comment: record, bundle: bundle.data }, bundle.data.replayed ? 200 : 202);
 }
@@ -126,7 +114,7 @@ async function handleCreate(request: Request, ctx: CommentsRouteCtx): Promise<Re
 		idempotencyKey: key,
 		existingBundles: prior ? { [prior.idempotencyKey]: prior } : undefined
 	});
-	return persistBundle(record, bundle, ctx.store);
+	return persistBundle(record, bundle, body, ctx);
 }
 
 function resolveDesiredStatus(
@@ -164,11 +152,10 @@ async function handleStatusAction(
 	const replyPayload: Partial<ReplyCommentBody> =
 		action === 'reply' ? (body as ReplyCommentBody) : {};
 	const updated = applyReplyIfNeeded(existing, ctx.actor, replyPayload, result.data.status);
-	await ctx.store.saveComment?.(updated.comment);
-	return commentsJson(
-		{ comment: updated.comment, status: result.data, replayed: updated.replayed },
-		200
-	);
+	const stage = deriveProgressStage(updated.comment, updated.comment.taskReceipt);
+	const saved = stage ? { ...updated.comment, progressStage: stage } : updated.comment;
+	await ctx.store.saveComment?.(saved);
+	return commentsJson({ comment: saved, status: result.data, replayed: updated.replayed }, 200);
 }
 
 /** Serves CommentsServerFactory routes with private-no-store, same-origin POST, and 404 masking. */
@@ -186,7 +173,7 @@ export async function serveCommentsServer(
 		if (!deps.store) return commentsJson({ error: 'unavailable' }, 503);
 		const project = await deps.store.getProject(target.projectId);
 		if (!project) return commentsJson({ error: 'not-found' }, 404);
-		const ctx: CommentsRouteCtx = { actor, project, store: deps.store };
+		const ctx: CommentsRouteCtx = { actor, project, store: deps.store, relay: deps.relay };
 		if (action === 'list') return await handleList(request, ctx);
 		if (action === 'create') return await handleCreate(request, ctx);
 		return await handleStatusAction(request, action, target.commentId!, ctx);
@@ -205,14 +192,20 @@ export function handleCommentsOperation(
 ): Promise<Response> {
 	const action = OP_MAP[operation];
 	if (!action) return Promise.resolve(new Response(null, { status: 404 }));
-	const config = hubEnvConfig({ ...env, ...event.platform?.env });
+	const privateEnv: Record<string, unknown> = { ...env, ...event.platform?.env };
+	const config = hubEnvConfig(privateEnv);
 	const ownerId = config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID?.trim() ?? '';
 	if (!ownerId) return Promise.resolve(commentsJson({ error: 'not-found' }, 404));
 	const store = config.CACHE ? createOwnerCommentsStore(config.CACHE, ownerId) : null;
+	const relay = {
+		gateway: commentsGateway(privateEnv.HARNESS_TRACKER_COMMENTS_GATEWAY),
+		fetcher: fetch,
+		now: Date.now()
+	};
 	return serveCommentsServer(
 		event.request,
 		action,
-		{ ownerId, sessions: overviewSessions(config), store },
+		{ ownerId, sessions: overviewSessions(config), store, relay },
 		event.params
 	);
 }
