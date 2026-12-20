@@ -1,3 +1,4 @@
+import * as factory from '../../../src/lib/factories/TasksFactory';
 import { projectTaskBoard } from '../../../src/lib/factories/TasksFactory';
 import type { HubBuiltTasksDuetProps } from '../../../src/components/projects-sessions/builtTasksDuetView.types';
 import { render } from 'svelte/server';
@@ -160,6 +161,12 @@ function mixedSources(): HubBuiltTasksDuetProps {
 	};
 }
 
+test('Home counts only visible open cards once per scope', () => {
+	const props = mixedSources();
+	expect('openTaskCount' in factory).toBe(true);
+	const count = (scope: 'personal' | 'work' | 'both') => factory.openTaskCount({ ...props, scope });
+	expect([count('work'), count('personal'), count('both')]).toEqual([1, 1, 2]);
+});
 test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false', () => {
 	const props = mixedSources();
 	const html = render(HubBuiltTasksDuet, { props }).body;
@@ -172,7 +179,7 @@ test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false',
 		expect(html).not.toContain(title);
 	}
 	expect(work).not.toContain('Call dentist');
-	expect(html).toContain('unavailable');
+	expect(html).not.toContain('New task');
 	const pair = props.replyPairs![0];
 	const projected = projectTaskBoard(props, {
 		answeredIds: ['private-ask'],
@@ -200,7 +207,7 @@ test('HubBuiltTasksDuet filters by shell scope when splitWorkPersonal is false',
 	expect(html).toContain('Call dentist');
 	expect(html).toContain('data-harness-component="tasks-page"');
 	expect(html).toContain('Find a task');
-	expect(html).toContain('Add a task…');
+	expect(html).not.toContain('Add a task…');
 	expect(html).not.toContain('Task work-1');
 });
 
