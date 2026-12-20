@@ -98,7 +98,11 @@
 		{/each}
 	</hx-section>
 {/snippet}
-<hx-div class="opus-tasks schedules" data-harness-component="schedules-page">
+<hx-div
+	class="opus-tasks schedules"
+	data-part="SchedulesPage"
+	data-harness-component="schedules-page"
+>
 	<hx-main class="page">
 		<PageHeader title="Schedules" {summary}
 			><ScopeSwitch

@@ -69,7 +69,7 @@
 				onclick={() => (comments = !comments)}>Comments ({review.messages.length})</hx-button
 			>
 		{/if}{/snippet}
-	<hx-section class="oh-page" data-harness-component="prototype-page">
+	<hx-section class="oh-page" data-part="PrototypePage" data-harness-component="prototype-page">
 		{#if notice}<hx-p role="status">{notice}</hx-p>{/if}
 		{#if error}
 			<hx-p role="alert">Reload this design to check its current version.</hx-p>

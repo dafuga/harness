@@ -71,7 +71,7 @@
 	}
 </script>
 
-<hx-div class="opus-tasks" data-harness-component="tasks-page">
+<hx-div class="opus-tasks" data-part="TasksPage" data-harness-component="tasks-page">
 	<hx-main class="page fit">
 		<PageHeader title="Tasks" summary={view.summary} bind:search={query} placeholder="Find a task">
 			{#if splitWorkPersonal}<ScopeSwitch
