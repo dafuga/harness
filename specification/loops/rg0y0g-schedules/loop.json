@@ -1,0 +1,49 @@
+{
+	"name": "rg0y0g-schedules",
+	"goal": "Authorize scoped scheduled occurrences and verify replay receipts",
+	"createdAt": "2026-12-19T22:31:48.802Z",
+	"updatedAt": "2026-12-19T22:35:50.624Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-19T22:32:37.774Z",
+			"evidence": "Issue 2307 and Ember SchedulesServerFactory design. Prove owner/database isolation, worker fences, replay and timezone catch-up using real timer jobs."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-19T22:35:47.166Z",
+			"evidence": "Owner-only published view and scoped timer adapter reuse Dispatcher job order, SQL fences and production sinks."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-19T22:35:49.511Z",
+			"evidence": "Hub Vitest schedules and quota, 8 passed including owner scope, held fence, DST, SQLite inbox and restart replay."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "complete",
+			"completedAt": "2026-12-19T22:35:50.624Z",
+			"evidence": "Focused Hub TypeScript and ESLint pass. Shared dispatch, alarm wiring, device proof and landing belong to 2dc1pv."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
