@@ -80,3 +80,16 @@ export function previewFetcher(
 		return Response.json(data, { status });
 	};
 }
+
+/** App previews inherit both grants. An imported prototype may also provide its own reader. */
+export function comparisonAccess(
+	native: Bridges | undefined,
+	project: string,
+	slug = project,
+	reader?: PrototypeRevisionRequest
+) {
+	const nativeRequest = reader ?? native?.prototypeRequest;
+	if (nativeRequest && !native?.projectPreviewRequest) return { nativeRequest, fetcher: undefined };
+	const grants = nativeRequest ? { ...native, prototypeRequest: nativeRequest } : native;
+	return { nativeRequest, fetcher: previewFetcher(grants, project, slug) };
+}
