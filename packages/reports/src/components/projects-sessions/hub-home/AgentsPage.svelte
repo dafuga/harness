@@ -109,8 +109,8 @@
 	}
 	.cards {
 		display: grid;
-		gap: 14px;
+		gap: var(--hx-space-16);
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
-		align-items: start;
+		align-items: stretch;
 	}
 </style>

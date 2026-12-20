@@ -46,17 +46,8 @@
 				class="chat"
 				aria-label={'Open chat with ' + agent.name}
 				onclick={(event) => chat?.(event.currentTarget)}
+				>Open chat</hx-button
 			>
-				<hx-svg
-					viewBox="0 0 24 24"
-					width="22"
-					height="22"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.8"
-					aria-hidden="true"><hx-svg-path d="M4 4h16v13h-9l-5 4v-4H4z" /></hx-svg
-				>
-			</hx-button>
 		{/if}
 	</hx-div>
 	<hx-div class="meta">
@@ -74,6 +65,7 @@
 <style>
 	article.oh-group {
 		display: grid;
+		align-content: start;
 		gap: var(--hx-space-12);
 		overflow-wrap: anywhere;
 	}
@@ -112,11 +104,12 @@
 		border-radius: var(--hx-radius-round);
 	}
 	.chat {
-		display: grid;
-		place-items: center;
-		margin-left: auto;
-		flex: 0 0 var(--hx-space-44);
-		border-radius: var(--hx-radius-round);
+		margin-inline-start: auto;
+		flex: none;
+		padding-inline: var(--hx-space-16);
+		font-size: var(--hx-type-size-compact);
+		font-weight: var(--hx-style-weight-semibold);
+		border-radius: var(--hx-radius-pill);
 		background: var(--oh-line);
 	}
 	.badge {
