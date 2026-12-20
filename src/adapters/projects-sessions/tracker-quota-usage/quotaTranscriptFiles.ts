@@ -8,6 +8,13 @@ import type { FileHandle } from 'node:fs/promises';
 const maxBytes = 256 * 1024 * 1024;
 const chunkBytes = 64 * 1024;
 
+async function listEntries(root: string, signal?: AbortSignal) {
+	signal?.throwIfAborted();
+	const entries = await readdir(root, { withFileTypes: true });
+	signal?.throwIfAborted();
+	return entries;
+}
+
 export async function quotaTranscriptFiles(
 	root: string,
 	depth = 0,
@@ -15,9 +22,7 @@ export async function quotaTranscriptFiles(
 ): Promise<string[]> {
 	// Large provider roots can contain hundreds of thousands of directories.
 	// Walk depth first so the scan never floods the host I/O queue.
-	signal?.throwIfAborted();
-	const entries = await readdir(root, { withFileTypes: true });
-	signal?.throwIfAborted();
+	const entries = await listEntries(root, signal);
 	const files: string[] = [];
 	for (const entry of entries) {
 		const path = join(root, entry.name);
