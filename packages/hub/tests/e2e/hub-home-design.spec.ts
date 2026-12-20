@@ -162,3 +162,50 @@ test('Daniel can add a session he created so it is listed under Agents', async (
 	await page.keyboard.press('Escape');
 	await expect(page.getByRole('button', { name: 'Open plans', exact: true })).toBeFocused();
 });
+
+for (const width of [390, 768, 1440]) {
+	test(`Home Needs you keeps the action beside long asks at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 844 });
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		const { snapshot } = await hubHomeFixture(page, 'default');
+		const agent = snapshot.agents[0];
+		const title =
+			'Review the release plan for ' + 'all supported devices and browsers '.repeat(6) + 'today';
+		const question =
+			'Can we proceed after reviewing ' +
+			'the outstanding checks and their results '.repeat(9) +
+			'on Friday?';
+		agent.task = title;
+		agent.question = question;
+		agent.model = 'Opus';
+		await page.goto('/');
+		const group = page.getByRole('region', { name: 'Needs you', exact: true });
+		const open = group.getByRole('button', { name: title });
+		await expect(open).toBeVisible({ timeout: 15000 });
+		await page.evaluate(async () => {
+			await document.fonts.ready;
+			await Promise.all(
+				[...document.images].filter((i) => i.getClientRects().length).map((i) => i.decode())
+			);
+			await new Promise<void>((resolve) =>
+				requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+			);
+		});
+		if (process.env.HOME_ROW_SHOTS)
+			await page.screenshot({
+				path: `${process.env.HOME_ROW_SHOTS}/home-${width}.png`,
+				animations: 'disabled'
+			});
+		await expect(open).toHaveAccessibleName(title + ' ' + agent.name + ' · Opus');
+		await expect(group).not.toContainText(question);
+		const answer = group.getByRole('button', { name: 'Answer', exact: true }).first();
+		const caption = (await open.boundingBox())!;
+		const action = (await answer.boundingBox())!;
+		expect(caption.height).toBeLessThan(80);
+		expect(action.x).toBeGreaterThanOrEqual(caption.x + caption.width);
+		expect(action.x + action.width).toBeLessThanOrEqual(width);
+		expect(Math.abs(action.y + action.height / 2 - caption.y - caption.height / 2)).toBeLessThan(2);
+		await open.press('Enter');
+		await expect(page.getByText(question, { exact: true }).first()).toBeVisible();
+	});
+}

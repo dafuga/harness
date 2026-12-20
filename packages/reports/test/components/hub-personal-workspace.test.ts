@@ -89,6 +89,15 @@ test('Home shows four destination tiles and live scoped sections without sample 
 	])
 		expect(body).toContain(label);
 	expect(body).not.toContain('Car service');
+	const needs = body.split('aria-label="Needs you"')[1].split('</section>')[0];
+	expect(needs).toContain('Atlas · claude');
+	expect(needs).not.toContain('Approve?');
+	const other = { ...view.openAsks[0], itemId: 'another' };
+	const { body: unmatched } = render(HubPersonalWorkspace, {
+		props: { ...sharedProps, view: { ...view, openAsks: [other] } }
+	});
+	expect(unmatched).toContain('data-field="quietLine">Atlas<');
+	expect(unmatched).not.toContain('Atlas · claude');
 	expect(body).toMatch(/data-harness-component="list-row"[\s\S]*data-action="buttonTapped"/);
 	expect(body).toContain('Unavailable');
 });
