@@ -8,6 +8,19 @@ import type {
 } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 import type { PersonalWorkspaceActions } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
 
+function validVaultCount(result?: {
+	count?: unknown;
+	paired?: unknown;
+	verified?: unknown;
+	stale?: unknown;
+}): number | undefined {
+	if (result?.paired !== true || result.verified !== true || result.stale === true)
+		return undefined;
+	return typeof result.count === 'number' && Number.isSafeInteger(result.count) && result.count >= 0
+		? result.count
+		: undefined;
+}
+
 /** Reads the pending-request count only when the native Vault confirms verified paired data. */
 export async function readVaultPendingCount(): Promise<number | undefined> {
 	if (!Capacitor.isPluginAvailable('HarnessVault')) return undefined;
@@ -20,14 +33,7 @@ export async function readVaultPendingCount(): Promise<number | undefined> {
 				stale?: unknown;
 			}>;
 		}>('HarnessVault');
-		const result = await vault.pendingCount?.();
-		if (result?.paired !== true || result.verified !== true || result.stale === true) {
-			return undefined;
-		}
-		const count = result.count;
-		return typeof count === 'number' && Number.isSafeInteger(count) && count >= 0
-			? count
-			: undefined;
+		return validVaultCount(await vault.pendingCount?.());
 	} catch {
 		return undefined;
 	}

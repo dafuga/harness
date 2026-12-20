@@ -99,6 +99,18 @@ function checkStepLadderBudgets(
 	}
 }
 
+function checkStepOutsideActions(step: FactoryStep, index: number, ctx: SemanticCheckContext) {
+	for (const action of step.outsideActions ?? []) {
+		if (!ctx.permittedActions.has(action)) {
+			ctx.issues.push({
+				rule: 'missing-permission',
+				path: `steps[${index}].outsideActions`,
+				message: `Step "${step.id}" outside action "${action}" has no declared permission.`
+			});
+		}
+	}
+}
+
 function checkStepToolsAndPermissions(
 	step: FactoryStep,
 	index: number,
@@ -117,26 +129,14 @@ function checkStepToolsAndPermissions(
 		}
 		checkStepLadderBudgets(step, index, ctx);
 	}
-	if (
-		step.kind === 'call-factory' &&
-		step.callFactory.budgetUsd !== undefined &&
-		step.callFactory.budgetUsd > ctx.maxRunUsd
-	) {
+	if (step.kind === 'call-factory' && (step.callFactory.budgetUsd ?? 0) > ctx.maxRunUsd) {
 		ctx.issues.push({
 			rule: 'call-factory-budget',
 			path: `steps[${index}].callFactory.budgetUsd`,
 			message: `Call-factory step "${step.id}" budgetUsd cannot exceed budget.maxRunUsd.`
 		});
 	}
-	for (const action of step.outsideActions ?? []) {
-		if (!ctx.permittedActions.has(action)) {
-			ctx.issues.push({
-				rule: 'missing-permission',
-				path: `steps[${index}].outsideActions`,
-				message: `Step "${step.id}" outside action "${action}" has no declared permission.`
-			});
-		}
-	}
+	checkStepOutsideActions(step, index, ctx);
 }
 
 function addGroupJoinEdges(spec: FactorySpec, adj: Map<string, Set<string>>): void {
