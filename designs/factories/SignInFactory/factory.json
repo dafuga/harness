@@ -4,7 +4,7 @@
   "summary": "Pure client helper in packages/hub/src/lib/factories/SignInFactory.ts projecting the next sign-in screen from status and email-proof state and normalizing device approval codes for LoginPanel.svelte and NativeApproval.svelte, with no network IO, storage writes, or outside actions.",
   "context": {
     "app": "hub",
-    "environment": "test",
+    "environment": "live",
     "actsFor": "owner",
     "readableData": [
       "status",
