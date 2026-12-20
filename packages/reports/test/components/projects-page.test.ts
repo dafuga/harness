@@ -173,15 +173,36 @@ test('Projects counts the selected shared snapshot with singular labels', () => 
 			sourceRepository: { id: 1, name: 'Shared', owner: 'a', private: true, installationId: 1 }
 		}
 	];
-	const entities = ['page', 'component', 'factory'].map((kind) => ({
-		kind,
-		category: kind + 's',
-		id: kind,
-		title: kind,
-		summary: '',
-		verification: 'Built'
-	}));
-	const projectSnapshots = { Orion: { entities } } as typeof view.projectSnapshots;
+	const kinds = { page: 'pages', component: 'components', factory: 'functions' } as const;
+	const entities: (typeof view.projectSnapshots)[string]['entities'] = Object.entries(kinds).map(
+		([kind, category]) => ({
+			kind,
+			category,
+			id: kind,
+			title: kind,
+			summary: '',
+			verification: 'verified',
+			changed: false,
+			planned: false,
+			hasPlan: false,
+			lifecycle: null,
+			verificationNote: '',
+			latestVersion: null,
+			approvedVersion: null,
+			threadCount: 0,
+			thumbnail: null
+		})
+	);
+	const projectSnapshots: typeof view.projectSnapshots = {
+		Orion: {
+			entities,
+			project: { name: 'Shared', root: '' },
+			revision: { branch: 'main', commit: 'abc', tip: 'abc', atTip: true },
+			branches: [],
+			commits: [],
+			writable: false
+		}
+	};
 	const html = page({ projects, projectSnapshots, projectDirectory });
 	expect(html).toContain('Shared · 1 page, 1 component, 1 factory');
 	expect(html).toContain('Orion');
