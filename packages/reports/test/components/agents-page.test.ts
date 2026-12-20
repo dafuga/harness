@@ -121,7 +121,15 @@ test('chat has a visible label and progress belongs to the matching item', () =>
 			maps: new Map([[map.itemId, map]])
 		}
 	});
-	expect(body).toContain('3 of 7 tickets done');
+	const card = body
+		.split('data-harness-component="agent-card"')[1]
+		.split('</article>')[0]
+		.replace(/<!--.*?-->/gs, '');
+	const header = card.split('</div>')[0];
+	expect(header).toContain('Details for Reviewer');
+	expect(header).toContain('Sample model');
+	expect(header).toMatch(/data-status="running"[^>]*>\s*running\s*<\/span>/);
+	expect(card).toMatch(/Reviewing a change.*Laptop.*3 of 7 tickets done.*Open chat with Reviewer/s);
 	expect(body.replace(/<!--.*?-->/g, '')).toMatch(
 		/aria-label="Open chat with Reviewer"[^>]*>\s*Open chat\s*<\/button>/
 	);
