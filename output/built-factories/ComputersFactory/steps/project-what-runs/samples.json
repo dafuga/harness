@@ -1,0 +1,87 @@
+{
+	"project-what-runs:call": {
+		"agents": [
+			{
+				"id": "agent-mac-studio-1",
+				"name": "builder",
+				"computer": "mac-studio",
+				"status": "running",
+				"role": "build"
+			},
+			{
+				"id": "agent-mac-studio-2",
+				"name": "qa",
+				"computer": "mac-studio",
+				"status": "running",
+				"role": "test"
+			},
+			{
+				"id": "agent-linux-ci-1",
+				"name": "ci-runner",
+				"computer": "linux-ci-01",
+				"status": "running",
+				"role": "ci"
+			}
+		],
+		"tests running": [
+			{
+				"id": "test-101",
+				"name": "checkout-flow",
+				"computer": "mac-studio",
+				"status": "running",
+				"suite": "e2e"
+			},
+			{
+				"id": "test-102",
+				"name": "payments-unit",
+				"computer": "linux-ci-01",
+				"status": "running",
+				"suite": "unit"
+			}
+		],
+		"repeating jobs": [
+			{
+				"id": "job-1",
+				"name": "nightly-cleanup",
+				"computer": "mac-studio",
+				"schedule": "0 2 * * *",
+				"status": "scheduled"
+			},
+			{
+				"id": "job-2",
+				"name": "dependency-scan",
+				"computer": "linux-ci-01",
+				"schedule": "0 */6 * * *",
+				"status": "scheduled"
+			}
+		]
+	},
+	"project-what-runs:failure": {
+		"agents": [
+			{
+				"id": "agent-offline-1",
+				"name": "builder",
+				"computer": "offline-mac",
+				"status": "offline"
+			}
+		],
+		"tests running": [
+			{
+				"id": "test-offline-1",
+				"name": "checkout-flow",
+				"computer": "offline-mac",
+				"status": "queued"
+			}
+		],
+		"repeating jobs": [
+			{
+				"id": "job-offline-1",
+				"name": "nightly-cleanup",
+				"computer": "offline-mac",
+				"schedule": "0 2 * * *",
+				"status": "scheduled"
+			}
+		],
+		"computerStatus": "offline"
+	}
+}

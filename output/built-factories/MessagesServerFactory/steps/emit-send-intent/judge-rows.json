@@ -1,0 +1,95 @@
+[
+	{
+		"id": "emit-send-intent:call",
+		"lane": "call",
+		"description": "Verify emit-send-intent returns declared outputs [sendIntent] for valid inputs, emitting a scoped typed intent to send approved drafts through the POST /api/outgoing-drafts contract only after tap Send approval.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"updatedDraft",
+			"send",
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"approval"
+		],
+		"expectedOutputFields": [
+			"sendIntent"
+		]
+	},
+	{
+		"id": "emit-send-intent:failure-not-approved",
+		"lane": "failure",
+		"description": "Verify emit-send-intent refuses with NOT_APPROVED when approval is missing or tap Send was not approved, and emits no sendIntent.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"updatedDraft",
+			"send",
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"approval"
+		]
+	},
+	{
+		"id": "emit-send-intent:failure-unconfirmed",
+		"lane": "failure",
+		"description": "Verify emit-send-intent refuses with UNCONFIRMED when approval is not confirmed, and emits no sendIntent.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"updatedDraft",
+			"send",
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"approval"
+		]
+	},
+	{
+		"id": "emit-send-intent:failure-scope-denied",
+		"lane": "failure",
+		"description": "Verify emit-send-intent refuses with SCOPE_DENIED when actor is outside authorizedScope, and emits no sendIntent.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"updatedDraft",
+			"send",
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"approval"
+		]
+	},
+	{
+		"id": "emit-send-intent:failure-host-receipt",
+		"lane": "failure",
+		"description": "Verify emit-send-intent refuses with MISSING_OR_MISMATCHED_HOST_RECEIPT when the host receipt for correlationId is missing or mismatched, and emits no sendIntent.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"updatedDraft",
+			"send",
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"approval"
+		]
+	},
+	{
+		"id": "emit-send-intent:failure-duplicate-correlation",
+		"lane": "failure",
+		"description": "Verify emit-send-intent never sends twice for the same correlationId and refuses a duplicate emit for that correlationId.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"updatedDraft",
+			"send",
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"approval"
+		]
+	}
+]

@@ -1,0 +1,186 @@
+{
+	"check-each-environment:call": {
+		"address-version-and-health": {
+			"environments": [
+				{
+					"environment": "development",
+					"address": "https://atlas-dashboard.dev.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				},
+				{
+					"environment": "staging",
+					"address": "https://atlas-dashboard.staging.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				},
+				{
+					"environment": "production",
+					"address": "https://atlas-dashboard.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				}
+			],
+			"byEnvironment": {
+				"development": {
+					"environment": "development",
+					"address": "https://atlas-dashboard.dev.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				},
+				"staging": {
+					"environment": "staging",
+					"address": "https://atlas-dashboard.staging.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				},
+				"production": {
+					"environment": "production",
+					"address": "https://atlas-dashboard.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				}
+			}
+		}
+	},
+	"check-each-environment:failure:PRODUCTION_APPROVAL_REQUIRED": {
+		"address-version-and-health": {
+			"environments": [
+				{
+					"environment": "development",
+					"address": "https://atlas-dashboard.dev.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				},
+				{
+					"environment": "staging",
+					"address": "https://atlas-dashboard.staging.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				},
+				{
+					"environment": "production",
+					"address": "https://atlas-dashboard.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				}
+			],
+			"byEnvironment": {
+				"development": {
+					"environment": "development",
+					"address": "https://atlas-dashboard.dev.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				},
+				"staging": {
+					"environment": "staging",
+					"address": "https://atlas-dashboard.staging.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				},
+				"production": {
+					"environment": "production",
+					"address": "https://atlas-dashboard.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				}
+			},
+			"productionApprovalRequired": true,
+			"productionApproved": false
+		}
+	},
+	"check-each-environment:failure:NEW_VERSION_DOES_NOT_START": {
+		"address-version-and-health": {
+			"environments": [
+				{
+					"environment": "development",
+					"address": "https://atlas-dashboard.dev.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				},
+				{
+					"environment": "staging",
+					"address": "https://atlas-dashboard.staging.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "unhealthy"
+				},
+				{
+					"environment": "production",
+					"address": "https://atlas-dashboard.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				}
+			],
+			"byEnvironment": {
+				"development": {
+					"environment": "development",
+					"address": "https://atlas-dashboard.dev.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				},
+				"staging": {
+					"environment": "staging",
+					"address": "https://atlas-dashboard.staging.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "unhealthy"
+				},
+				"production": {
+					"environment": "production",
+					"address": "https://atlas-dashboard.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				}
+			}
+		}
+	},
+	"check-each-environment:failure:PROJECT_NOT_FOUND": {
+		"address-version-and-health": {
+			"environments": [],
+			"byEnvironment": {}
+		}
+	},
+	"check-each-environment:failure:REVISION_CONFLICT": {
+		"address-version-and-health": {
+			"environments": [
+				{
+					"environment": "development",
+					"address": "https://atlas-dashboard.dev.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				},
+				{
+					"environment": "staging",
+					"address": "https://atlas-dashboard.staging.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				},
+				{
+					"environment": "production",
+					"address": "https://atlas-dashboard.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				}
+			],
+			"byEnvironment": {
+				"development": {
+					"environment": "development",
+					"address": "https://atlas-dashboard.dev.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				},
+				"staging": {
+					"environment": "staging",
+					"address": "https://atlas-dashboard.staging.atlas-prod.apps.example.com",
+					"version": "v3",
+					"health": "healthy"
+				},
+				"production": {
+					"environment": "production",
+					"address": "https://atlas-dashboard.atlas-prod.apps.example.com",
+					"version": "v2",
+					"health": "healthy"
+				}
+			}
+		}
+	}
+}

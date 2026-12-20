@@ -1,0 +1,49 @@
+[
+	{
+		"id": "determine-availability:call",
+		"lane": "call",
+		"description": "Verify determine-availability returns declared output availability for valid computer-cards and what-runs-on-each inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"computer-cards",
+			"what-runs-on-each"
+		],
+		"expectedOutputFields": [
+			"availability"
+		]
+	},
+	{
+		"id": "determine-availability:failure-computer-offline",
+		"lane": "failure",
+		"description": "Verify determine-availability honors failurePolicy stop and surfaces COMPUTER_OFFLINE when a computer stops answering instead of returning old readings.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"computer-cards",
+			"what-runs-on-each"
+		]
+	},
+	{
+		"id": "determine-availability:failure-pause-not-delivered",
+		"lane": "failure",
+		"description": "Verify determine-availability honors failurePolicy stop and surfaces PAUSE_NOT_DELIVERED when a pause is not delivered.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"computer-cards",
+			"what-runs-on-each"
+		]
+	},
+	{
+		"id": "determine-availability:failure-unauthorized-scoped-access",
+		"lane": "failure",
+		"description": "Verify determine-availability honors failurePolicy stop and surfaces UNAUTHORIZED_SCOPED_ACCESS for unauthorized scoped access.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"computer-cards",
+			"what-runs-on-each"
+		]
+	}
+]

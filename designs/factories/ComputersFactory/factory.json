@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "name": "ComputersFactory",
+  "summary": "Puts each computer together with its agents, tests and repeating jobs, and says in plain words whether it takes work.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "test",
+    "actsFor": "owner of the scoped project and host",
+    "readableData": [
+      "computers",
+      "agents",
+      "repeating jobs"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "assemble-computer-cards",
+      "summary": "Puts each computer together with its scoped record to form computer cards.",
+      "kind": "code",
+      "inputs": [
+        "computers"
+      ],
+      "outputs": [
+        "computer-cards"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "outsideActions": []
+    },
+    {
+      "id": "project-what-runs",
+      "summary": "Puts each computer together with its agents, tests running and repeating jobs to show what runs on each.",
+      "kind": "code",
+      "inputs": [
+        "agents",
+        "tests running",
+        "repeating jobs"
+      ],
+      "outputs": [
+        "what-runs-on-each"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "assemble-computer-cards"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "determine-availability",
+      "summary": "Says in plain words whether each computer takes work: online, draining, paused or offline, never old readings for a computer that stops answering.",
+      "kind": "code",
+      "inputs": [
+        "computer-cards",
+        "what-runs-on-each"
+      ],
+      "outputs": [
+        "availability"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "project-what-runs"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "prepare-control-intents",
+      "summary": "Produces typed pause, drain or resume intents only, with revision checks and idempotent retry; existing authenticated adapters own all real IO and pass in scoped results.",
+      "kind": "code",
+      "inputs": [
+        "pause, drain or resume",
+        "availability"
+      ],
+      "outputs": [
+        "control-intents"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "determine-availability"
+      ],
+      "outsideActions": []
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "computers",
+        "type": "array",
+        "description": "Scoped computers passed in by existing authenticated adapters for the scoped project and host."
+      },
+      {
+        "name": "agents",
+        "type": "array",
+        "description": "Scoped agents passed in by existing authenticated adapters."
+      },
+      {
+        "name": "tests running",
+        "type": "array",
+        "description": "Tests running on each computer."
+      },
+      {
+        "name": "pause, drain or resume",
+        "type": "string",
+        "description": "Typed pause, drain or resume intent only, with revision check and idempotent retry; no direct IO, secrets or live calls."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "computer cards",
+        "type": "array",
+        "description": "Computer cards putting each computer together with its agents, tests and repeating jobs."
+      },
+      {
+        "name": "what runs on each",
+        "type": "array",
+        "description": "What runs on each computer: its agents, tests running and repeating jobs."
+      },
+      {
+        "name": "online, draining, paused or offline",
+        "type": "string",
+        "description": "Plain-words availability for each computer: online, draining, paused or offline."
+      }
+    ],
+    "errors": [
+      {
+        "code": "COMPUTER_OFFLINE",
+        "when": "A computer stops answering; shows Offline and when it was last seen, never old readings."
+      },
+      {
+        "code": "PAUSE_NOT_DELIVERED",
+        "when": "A pause does not reach the computer; says so and keeps showing its real state."
+      },
+      {
+        "code": "UNAUTHORIZED_SCOPED_ACCESS",
+        "when": "Access to the scoped project and host is not authorized."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "online",
+      "draining",
+      "paused",
+      "offline"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for scoped computers, agents and repeating jobs."
+      },
+      {
+        "id": "projecting",
+        "description": "Putting each computer together with its agents, tests and repeating jobs."
+      },
+      {
+        "id": "online",
+        "description": "Computer is online and takes work."
+      },
+      {
+        "id": "draining",
+        "description": "Computer is draining."
+      },
+      {
+        "id": "paused",
+        "description": "Computer is paused."
+      },
+      {
+        "id": "offline",
+        "description": "Computer is offline; it stopped answering and shows when it was last seen, never old readings."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "projecting",
+        "on": "Scoped results received"
+      },
+      {
+        "from": "projecting",
+        "to": "online",
+        "on": "Computer takes work"
+      },
+      {
+        "from": "projecting",
+        "to": "draining",
+        "on": "Computer is draining"
+      },
+      {
+        "from": "projecting",
+        "to": "paused",
+        "on": "Computer is paused"
+      },
+      {
+        "from": "projecting",
+        "to": "offline",
+        "on": "A computer stops answering"
+      },
+      {
+        "from": "online",
+        "to": "draining",
+        "on": "pause, drain or resume: drain"
+      },
+      {
+        "from": "online",
+        "to": "paused",
+        "on": "pause, drain or resume: pause"
+      },
+      {
+        "from": "online",
+        "to": "offline",
+        "on": "A computer stops answering"
+      },
+      {
+        "from": "draining",
+        "to": "paused",
+        "on": "pause, drain or resume: pause"
+      },
+      {
+        "from": "paused",
+        "to": "online",
+        "on": "pause, drain or resume: resume"
+      },
+      {
+        "from": "paused",
+        "to": "offline",
+        "on": "A computer stops answering"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "project-computers",
+      "steps": [
+        "assemble-computer-cards",
+        "project-what-runs",
+        "determine-availability"
+      ],
+      "description": "Puts each computer together with its agents, tests and repeating jobs, and says in plain words whether it takes work."
+    },
+    {
+      "name": "pause-drain-resume",
+      "steps": [
+        "determine-availability",
+        "prepare-control-intents"
+      ],
+      "description": "Produces typed pause, drain or resume intents only with revision checks and idempotent retry; saves nothing directly and asks the server through existing authenticated adapters."
+    }
+  ],
+  "failures": [
+    {
+      "action": "determine-availability",
+      "failure": "A computer stops answering",
+      "handling": "Shows Offline and when it was last seen, never old readings."
+    },
+    {
+      "action": "pause, drain or resume",
+      "failure": "A pause does not reach the computer",
+      "handling": "Says so and keeps showing its real state."
+    }
+  ],
+  "data": [
+    {
+      "name": "computers",
+      "owner": "ComputersServerFactory",
+      "fields": [
+        "computer",
+        "status",
+        "last seen"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "agents",
+      "owner": "AgentsServerFactory",
+      "fields": [
+        "agent",
+        "computer"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "repeating jobs",
+      "owner": "SchedulesServerFactory",
+      "fields": [
+        "repeating job",
+        "tests running",
+        "computer"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

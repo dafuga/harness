@@ -1,0 +1,26 @@
+[
+	{
+		"id": "prepare-feedback-intent:call",
+		"lane": "call",
+		"description": "Verify prepare-feedback-intent returns declared outputs [feedback-intent, draft] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"checked-feedback"
+		],
+		"expectedOutputFields": [
+			"feedback-intent",
+			"draft"
+		]
+	},
+	{
+		"id": "prepare-feedback-intent:failure",
+		"lane": "failure",
+		"description": "Verify prepare-feedback-intent honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"checked-feedback"
+		]
+	}
+]

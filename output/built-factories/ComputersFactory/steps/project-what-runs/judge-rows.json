@@ -1,0 +1,29 @@
+[
+	{
+		"id": "project-what-runs:call",
+		"lane": "call",
+		"description": "Verify project-what-runs returns declared outputs [what-runs-on-each] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"agents",
+			"tests running",
+			"repeating jobs"
+		],
+		"expectedOutputFields": [
+			"what-runs-on-each"
+		]
+	},
+	{
+		"id": "project-what-runs:failure",
+		"lane": "failure",
+		"description": "Verify project-what-runs honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"agents",
+			"tests running",
+			"repeating jobs"
+		]
+	}
+]

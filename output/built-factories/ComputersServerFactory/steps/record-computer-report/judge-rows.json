@@ -1,0 +1,26 @@
+[
+	{
+		"id": "record-computer-report:call",
+		"lane": "call",
+		"description": "Verify record-computer-report returns declared outputs [computer-report, accepted-or-refused] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"computer-report",
+			"accepted-or-refused"
+		]
+	},
+	{
+		"id": "record-computer-report:failure",
+		"lane": "failure",
+		"description": "Verify record-computer-report honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		]
+	}
+]

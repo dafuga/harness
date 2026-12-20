@@ -1,0 +1,132 @@
+{
+	"project-computers-and-workloads:call": {
+		"computer-report": {
+			"keyId": "key-computer-001",
+			"signedBy": "key-computer-001",
+			"signerKey": "key-computer-001",
+			"signature": "sig-computer-001",
+			"signed": true,
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"status": "running",
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3,
+			"mode": "normal",
+			"storedRevision": 3,
+			"load": null,
+			"agents": [],
+			"testSlots": [],
+			"slots": [],
+			"tests": [],
+			"parts": [],
+			"partsByTest": {},
+			"reportedAt": null
+		},
+		"timer-owner": {
+			"computerId": "computer-01",
+			"ownerComputerId": "computer-01",
+			"hostId": "host-01",
+			"projectId": "project-alpha",
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3,
+			"fenceRevision": 3,
+			"previousComputerId": "computer-01",
+			"takenOver": false,
+			"reason": "running",
+			"timers": {
+				"timer-sync-jobs": "computer-01",
+				"timer-cleanup": "computer-01"
+			},
+			"ownerByTimer": {
+				"timer-sync-jobs": "computer-01",
+				"timer-cleanup": "computer-01"
+			},
+			"assignments": [
+				{
+					"timerId": "timer-sync-jobs",
+					"jobId": "job-sync",
+					"computerId": "computer-01",
+					"ownerComputerId": "computer-01",
+					"hostId": "host-01",
+					"projectId": "project-alpha"
+				},
+				{
+					"timerId": "timer-cleanup",
+					"jobId": "job-cleanup",
+					"computerId": "computer-01",
+					"ownerComputerId": "computer-01",
+					"hostId": "host-01",
+					"projectId": "project-alpha"
+				}
+			]
+		}
+	},
+	"project-computers-and-workloads:failure": {
+		"computer-report": {
+			"keyId": "key-computer-001",
+			"signedBy": "key-computer-001",
+			"signerKey": "key-computer-001",
+			"signature": "sig-computer-001",
+			"signed": true,
+			"projectId": "project-alpha",
+			"hostId": "host-01",
+			"computerId": "computer-01",
+			"status": "stopped",
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3,
+			"mode": "normal",
+			"storedRevision": 3,
+			"load": null,
+			"agents": [],
+			"testSlots": [],
+			"slots": [],
+			"tests": [],
+			"parts": [],
+			"partsByTest": {},
+			"reportedAt": null
+		},
+		"timer-owner": {
+			"computerId": "computer-01",
+			"ownerComputerId": "computer-01",
+			"hostId": "host-01",
+			"projectId": "project-alpha",
+			"revision": 3,
+			"currentRevision": 3,
+			"writeRevision": 3,
+			"fenceRevision": 3,
+			"previousComputerId": "computer-01",
+			"takenOver": false,
+			"reason": "stopped",
+			"timers": {
+				"timer-sync-jobs": "computer-01",
+				"timer-cleanup": "computer-01"
+			},
+			"ownerByTimer": {
+				"timer-sync-jobs": "computer-01",
+				"timer-cleanup": "computer-01"
+			},
+			"assignments": [
+				{
+					"timerId": "timer-sync-jobs",
+					"jobId": "job-sync",
+					"computerId": "computer-01",
+					"ownerComputerId": "computer-01",
+					"hostId": "host-01",
+					"projectId": "project-alpha"
+				},
+				{
+					"timerId": "timer-cleanup",
+					"jobId": "job-cleanup",
+					"computerId": "computer-01",
+					"ownerComputerId": "computer-01",
+					"hostId": "host-01",
+					"projectId": "project-alpha"
+				}
+			]
+		}
+	}
+}

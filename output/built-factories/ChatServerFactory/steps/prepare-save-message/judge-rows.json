@@ -1,0 +1,75 @@
+[
+	{
+		"id": "prepare-save-message:call",
+		"lane": "call",
+		"description": "Verify prepare-save-message returns declared outputs [save-intent] for valid inputs with an authenticated actor, stable messageId, and exact agent-or-task target.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"message",
+			"messageId",
+			"agent",
+			"task"
+		],
+		"expectedOutputFields": [
+			"save-intent"
+		]
+	},
+	{
+		"id": "prepare-save-message:failure-unauthenticated",
+		"lane": "failure",
+		"description": "Verify prepare-save-message rejects with UNAUTHENTICATED when actor is not authenticated and honors failurePolicy retry:3.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"message",
+			"messageId",
+			"agent",
+			"task"
+		]
+	},
+	{
+		"id": "prepare-save-message:failure-scope-mismatch",
+		"lane": "failure",
+		"description": "Verify prepare-save-message rejects with SCOPE_MISMATCH when the agent-or-task target does not exactly match the authenticated actor scope and honors failurePolicy retry:3.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"message",
+			"messageId",
+			"agent",
+			"task"
+		]
+	},
+	{
+		"id": "prepare-save-message:failure-missing-stable-id",
+		"lane": "failure",
+		"description": "Verify prepare-save-message rejects with MISSING_STABLE_ID when messageId is missing or empty and honors failurePolicy retry:3.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"message",
+			"messageId",
+			"agent",
+			"task"
+		]
+	},
+	{
+		"id": "prepare-save-message:failure-not-sent",
+		"lane": "failure",
+		"description": "Verify prepare-save-message rejects with NOT_SENT when message is not in a sent state and honors failurePolicy retry:3.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"message",
+			"messageId",
+			"agent",
+			"task"
+		]
+	}
+]
