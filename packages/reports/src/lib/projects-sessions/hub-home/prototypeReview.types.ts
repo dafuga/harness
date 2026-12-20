@@ -22,6 +22,11 @@ export type ReviewMessage = {
 	text: string;
 	at?: string;
 };
+export type CompareCommentTarget = {
+	version: string;
+	page: string;
+	part?: string;
+};
 export type Review = {
 	images: DesignImage[];
 	html?: string;
@@ -38,6 +43,11 @@ export type Review = {
 		threadId?: string,
 		target?: ReviewTarget
 	) => Promise<'shared' | 'pending'>;
+	sendToSession?: (
+		text: string,
+		requestId: string,
+		compare: CompareCommentTarget
+	) => Promise<'shared'>;
 };
 export type ReviewReader = (selection: Selection) => Promise<Review>;
 export type PrototypeImportSummary = {

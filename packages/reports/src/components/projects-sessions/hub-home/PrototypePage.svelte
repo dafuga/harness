@@ -2,8 +2,20 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import './PrototypePage.css';
+	import {
+		comparisonAccess,
+		usePreview
+	} from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
+	import { attachImportSessionSender } from '$reports/lib/projects-sessions/hub-home/prototypeSessionComment';
 	import { PrototypePageReview } from './prototypePageReview.svelte';
-	const viewer = new PrototypePageReview(() => read(selection));
+	const bridges = usePreview();
+	const viewer = new PrototypePageReview(async () =>
+		attachImportSessionSender(await read(selection), {
+			slug: prototypeSlug,
+			access: () => comparisonAccess(bridges(), prototypeSlug!, prototypeSlug, nativeRequest),
+			host: allowedHosts?.[0]
+		})
+	);
 	import ComparePreview from './ComparePreview.svelte';
 	import type { CompareLastUsedStore } from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
 	import type { PreviewMotion } from './AppWindow.types';
@@ -25,18 +37,9 @@
 	import '$reports/lib/styles/hub-home/opus-home.css';
 
 	let size = $state<'desktop' | 'tablet' | 'phone'>('desktop');
-	let {
-		selection,
-		read,
-		close,
-		prototypeSlug,
-		nativeRequest
-	}: {
-		prototypeSlug?: string;
-		nativeRequest?: PrototypeRevisionRequest;
-		selection: Selection;
-		read: ReviewReader;
-		close: () => void;
+	let { selection, read, close, prototypeSlug, nativeRequest, allowedHosts }: {
+		prototypeSlug?: string; nativeRequest?: PrototypeRevisionRequest; allowedHosts?: readonly string[];
+		selection: Selection; read: ReviewReader; close: () => void;
 	} = $props();
 
 	let chosen = $state.raw<Review['images'][number]>();
@@ -50,7 +53,7 @@
 			chosen = images[next];
 			viewer.target = undefined;
 			viewer.replying = undefined;
-			viewer.context = '';
+			viewer.clearComparison();
 		}
 	}
 	function pick(next?: ReviewTarget, threadId?: string) {
@@ -68,7 +71,8 @@
 		viewer.replying = threadId;
 		viewer.target = next;
 		comments = true;
-		viewer.notice = viewer.context = '';
+		viewer.notice = '';
+		viewer.clearComparison();
 	}
 
 	let comments = $state(false);
@@ -95,8 +99,7 @@
 					aria-pressed={comparing}
 					onclick={() => {
 						comparing = !comparing;
-						viewer.context = '';
-						viewer.commentMode = false;
+						viewer.clearComparison();
 					}}>Compare</hx-button
 				>
 				{#if comparing}
@@ -162,10 +165,12 @@
 					{/snippet}
 					{#if comparing}
 						<ComparePreview
+							activeCommentId={viewer.activeCommentId}
 							projectId={prototypeSlug ??
 								(selection.projectId === 'Harness' ? 'harness' : selection.projectId)}
 							prototypeSlug={slug}
 							{nativeRequest}
+							{allowedHosts}
 							projectName={selection.part}
 							rightKey={`p:${slug}:${selection.commit || selection.version}`}
 							bind:stored
@@ -173,12 +178,9 @@
 							size={selected?.viewport === 'tablet' || selected?.viewport === 'phone'
 								? selected.viewport
 								: size}
-							onComment={(value) => {
-								viewer.context = value;
+							onComment={(value, version, page) => {
+								viewer.selectComparison(value, version, page, selection.part);
 								comments = true;
-								viewer.commentMode = value.endsWith('whole page');
-								viewer.target = undefined;
-								viewer.replying = undefined;
 							}}
 						>
 							{#snippet children(motion, report)}{@render canvas(motion, report)}{/snippet}
@@ -196,6 +198,7 @@
 								bind:replying={viewer.replying}
 								bind:draft={viewer.draft}
 								sending={viewer.sending}
+								sendToSession={viewer.sendToSession}
 								send={() => viewer.send()}
 							/>
 						</hx-section>
