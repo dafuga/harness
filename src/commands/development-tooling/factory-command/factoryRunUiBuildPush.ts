@@ -15,6 +15,12 @@ const builds = new WeakMap<
 	FactoryRunContext,
 	{ initial: string; parts: Row[]; wave?: string; code?: unknown; child?: Row }
 >();
+const waveCommits = new WeakMap<FactoryRunContext, string>();
+
+/** Return the trusted wave commit created by `land-wave` for this run, if any. */
+export function uiBuildWaveCommit(ctx: FactoryRunContext): string | undefined {
+	return waveCommits.get(ctx) ?? builds.get(ctx)?.wave;
+}
 
 function passed(ctx: FactoryRunContext, step: string) {
 	return ctx.receipts.some((row) => row.stepId === step && row.status === 'passed');
@@ -60,6 +66,7 @@ async function commit(root: string, ctx: FactoryRunContext, step: string) {
 		requireWave(!build.wave);
 		build.code = proof.codeSha256;
 		build.wave = commitWave(root, bag, build.initial);
+		waveCommits.set(ctx, build.wave);
 		return build.wave;
 	}
 	requireWave(step === 'finish-build' && build.wave);

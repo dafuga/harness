@@ -5,10 +5,10 @@ import {
 	buildBenchmarkBudgetsSchema,
 	COMMIT_SHA_RE,
 	dedupeCalls,
-	DEFAULT_BUILD_BUDGETS,
 	mergeBuildBudgets,
 	normalizeTargetMetrics,
 	safeIdSchema,
+	safePageIdSchema,
 	safeRelativePathSchema
 } from './buildBenchmarkSchema';
 import {
@@ -23,7 +23,12 @@ import {
 	type PerformanceBudget
 } from './buildBenchmark.types';
 
-export { aggregateHistoryRows, buildBenchmarkBudgetsSchema, buildBenchmarkModuleInputSchema, buildCallTimingSchema, buildTargetMetricsSchema, dedupeCalls, DEFAULT_BUILD_BUDGETS, e2eHistoryRowV1Schema, medianNullable, mergeBuildBudgets, normalizeTargetMetrics, performanceBudgetSchema } from './buildBenchmarkSchema';
+export * from './buildBenchmarkSchema';
+export {
+	benchmarkManifestModuleSchema,
+	benchmarkMeasurementRequestV1Schema,
+	benchmarkTelemetryV1Schema
+} from './buildBenchmarkTelemetry';
 
 function sumNullable(values: Array<number | null>): number | null {
 	const present = values.filter((v): v is number => v !== null);
@@ -125,10 +130,7 @@ function evaluateModules(
 export function evaluateBuildBenchmark(
 	input: BuildBenchmarkEvaluationInput
 ): BuildBenchmarkResultV1 {
-	const budgets =
-		input.budgets === undefined
-			? DEFAULT_BUILD_BUDGETS
-			: buildBenchmarkBudgetsSchema.parse(input.budgets);
+	const budgets = mergeBuildBudgets(input.budgets);
 	const commit = input.commit ?? null;
 	if (commit !== null && !COMMIT_SHA_RE.test(commit)) {
 		throw Object.assign(new Error('Invalid benchmark commit SHA'), {
@@ -140,8 +142,9 @@ export function evaluateBuildBenchmark(
 		moduleResults.map((m) => m.metrics),
 		input.pageMetrics
 	);
+	const pageId = safePageIdSchema.parse(input.pageId);
 	const pageResult = evaluateTargetBudget(
-		{ scope: 'page', targetId: safeIdSchema.parse(input.pageId) },
+		{ scope: 'page', targetId: pageId },
 		pageMetrics,
 		budgets.page ?? {}
 	);
@@ -150,7 +153,7 @@ export function evaluateBuildBenchmark(
 		version: 1,
 		runId: safeIdSchema.parse(input.runId),
 		commit,
-		pageId: safeIdSchema.parse(input.pageId),
+		pageId,
 		recordedAt: input.recordedAt ?? new Date().toISOString(),
 		device: input.device ?? 'build',
 		source: input.source ?? 'unmeasured',
@@ -158,7 +161,8 @@ export function evaluateBuildBenchmark(
 		modules: moduleResults,
 		budgets,
 		violations,
-		passed: violations.length === 0
+		passed: violations.length === 0,
+		...(input.invocation ? { invocation: input.invocation } : {})
 	};
 }
 
