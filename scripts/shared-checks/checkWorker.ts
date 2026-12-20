@@ -10,7 +10,7 @@ import { hostname } from 'node:os';
 import {
 	CandidateConflict,
 	checkGit,
-	checkMain,
+	checkBase,
 	combineCandidates,
 	unpinCandidate
 } from './checkGit';
@@ -124,7 +124,7 @@ async function runBatch(batch: CheckRequest[], deps: CheckWorkerDependencies) {
 	try {
 		deps.signal.throwIfAborted();
 		const first = batch[0]!;
-		const base = first.base ?? checkMain(first.repo);
+		const base = checkBase(first);
 		await bisectBatch(batch, { base, deps, results, trees: new Map() });
 	} catch (error) {
 		deps.signal.throwIfAborted();
