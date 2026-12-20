@@ -203,3 +203,29 @@ test('App submits only to the selected part and does not retry an uncertain writ
 	]);
 	expect(JSON.parse(send.mock.calls[1][1].body)).toEqual(change);
 });
+
+test('published region survives replies and approval without allowing a different image', async () => {
+	const f = await fixture();
+	const target = {
+		imageSha256: f.hash,
+		state: 'default',
+		viewport: 'desktop',
+		region: { x: 0.2, y: 0.2, width: 0.4, height: 0.4 }
+	};
+	const post = async (data: object) => f.post({ ...comment, preview: await f.preview(), ...data });
+	expect((await post({ target: { ...target, viewport: 'mobile' } })).status).toBe(409);
+	expect((await post({ target: { ...target, region: { ...target.region, x: 0.9 } } })).status).toBe(
+		400
+	);
+	expect(f.records.threads).toHaveLength(0);
+	expect((await post({ target })).status).toBe(201);
+	const threadId = f.records.threads[0].id;
+	expect(
+		(await post({ threadId, target: { ...target, region: { ...target.region, x: 0 } } })).status
+	).toBe(409);
+	expect((await post({ threadId, text: 'Same spot' })).status).toBe(201);
+	expect(f.records.threads[0].anchor).toMatchObject(target);
+	expect(await (await f.get()).json()).toMatchObject({ threads: [{ id: threadId, target }] });
+	expect((await f.post({ ...apply, threadId, preview: await f.preview() })).status).toBe(202);
+	expect(JSON.parse(f.execute.mock.calls[0][0].payload.input.text)).toMatchObject({ target });
+});
