@@ -158,3 +158,20 @@ test('apps/builds open reports nearestOpenableVersion and replays idempotent int
 	expect((await open()).status).toBe(202);
 	expect(await (await open()).json()).toMatchObject({ intent: { replayed: true } });
 });
+
+test('only a verified native project grant can open a build without a browser origin', async () => {
+	const { deps, owner } = await setupRouteFixture();
+	const open = () => {
+		const request = postOpen('2.15.1', { expectedRevision: 'rev-9' }, owner);
+		request.headers.delete('origin');
+		return request;
+	};
+	const params = { project: 'proj-atlas', version: '2.15.1' };
+	const mixed = open();
+	mixed.headers.set('cookie', 'unrelated=1');
+	expect((await serveAppsServer(mixed, 'build-open', deps, params)).status).toBe(403);
+	const foreign = open();
+	foreign.headers.set('origin', 'https://other.example');
+	expect((await serveAppsServer(foreign, 'build-open', deps, params)).status).toBe(403);
+	expect((await serveAppsServer(open(), 'build-open', deps, params)).status).toBe(202);
+});

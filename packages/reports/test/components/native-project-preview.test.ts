@@ -1,3 +1,4 @@
+import { appCommentVersionId } from '../../src/lib/projects-sessions/hub-home/appViewerComments';
 import { expect, test, vi } from 'vitest';
 import {
 	comparisonAccess,
@@ -74,4 +75,16 @@ test('AppPage Compare inherits the revision bridge even without a PrototypePage 
 	expect(projectPreviewRequest).toHaveBeenCalledWith({ method: 'GET', path: base + 'apps' });
 	expect(comparisonAccess({ prototypeRequest }, 'nudge').fetcher).toBeUndefined();
 	expect(comparisonAccess(undefined, 'nudge').nativeRequest).toBeUndefined();
+});
+
+test('stamped builds fit the comment scope without losing commit, timestamp or environment', () => {
+	const commit = 'a'.repeat(40);
+	const version = '0.1.0-' + commit + '.1797787416437';
+	const key = (id: string, v = version) => appCommentVersionId({ id, version: v });
+	expect(key('production')).toContain(commit);
+	expect(key('production')!.length).toBeLessThanOrEqual(64);
+	expect(key('production')).not.toEqual(key('staging'));
+	expect(key('production')).not.toEqual(key('production', version.slice(0, -1) + '8'));
+	expect(key('staging', 'v1.0')).toBe('staging::v1.0');
+	expect(key('production', 'z'.repeat(65))).toBeNull();
 });

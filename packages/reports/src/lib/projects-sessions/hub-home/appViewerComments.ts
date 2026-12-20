@@ -17,12 +17,9 @@ import {
 	verifyCreateCommentReceipt,
 	verifyReplyCommentReceipt
 } from './appViewerCommentsSchema';
-
 const KEY_RE = /^[A-Za-z0-9._:-]{8,128}$/;
-
 const normalizeHosts = (hosts?: readonly string[]) =>
 	hosts?.map((entry) => entry.trim().toLowerCase()).filter(Boolean);
-
 const failComments = (
 	env: AppEnvironmentItem,
 	reason: AppCommentsFailureReason,
@@ -42,16 +39,20 @@ const failComments = (
 	},
 	...(status === undefined ? {} : { status })
 });
-
-/** Builds the stable server versionId key isolating comments by environment and version. */
+// A deployed build uses the full commit and base-36 build time to fit the 64-character scope.
 export function appCommentVersionId(
 	env: Pick<AppEnvironmentItem, 'id' | 'version'>
 ): string | null {
 	const id = env.id.trim();
-	const key = id ? `${id}::${env.version.trim() || 'unversioned'}` : '';
+	const version = env.version
+		.trim()
+		.replace(
+			/^\d+\.\d+\.\d+-([a-f0-9]{40})\.(\d{13})$/,
+			(_, sha, ms) => sha + '.' + Number(ms).toString(36)
+		);
+	const key = id ? `${id}::${version || 'unversioned'}` : '';
 	return key && key.length <= 64 ? key : null;
 }
-
 function resolveHost(
 	address: string | null | undefined,
 	hosts?: readonly string[]

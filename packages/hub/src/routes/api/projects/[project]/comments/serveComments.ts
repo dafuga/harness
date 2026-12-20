@@ -168,9 +168,10 @@ export async function serveCommentsServer(
 	params?: Record<string, string | undefined>
 ): Promise<Response> {
 	try {
-		const actor = await resolveCommentsActor(request, deps);
-		if (!actor) return commentsJson({ error: 'not-found' }, 404);
-		const target = checkCommentsRequest(request, action, params);
+		const resolved = await resolveCommentsActor(request, deps);
+		if (!resolved) return commentsJson({ error: 'not-found' }, 404);
+		const { actor, native } = resolved;
+		const target = checkCommentsRequest(request, action, params, native);
 		if (target instanceof Response) return target;
 		if (!deps.store) return commentsJson({ error: 'unavailable' }, 503);
 		const project = await deps.store.getProject(target.projectId);

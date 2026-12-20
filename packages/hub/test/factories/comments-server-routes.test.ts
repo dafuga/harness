@@ -1,18 +1,13 @@
 import { expect, test } from 'vitest';
-import type {
-	CommentProjectRecord,
-	CommentTaskBundle,
-	StoredCommentRecord
-} from '../../src/lib/factories/CommentsServerFactory.types';
+import type * as Comments from '../../src/lib/factories/CommentsServerFactory.types';
 import type { SessionRecord } from '../../src/models/accounts-access/HubAuthStore.types';
 import {
 	handleCommentsOperation,
 	serveCommentsServer
 } from '../../src/routes/api/projects/[project]/comments/serveComments';
 import type { CommentsRouteStore } from '../../src/routes/api/projects/[project]/comments/serveComments.types';
-
 const ORIGIN = 'https://hub.example';
-const baseProject: CommentProjectRecord = {
+const baseProject: Comments.CommentProjectRecord = {
 	id: 'proj-harbor',
 	ownerId: 'owner-1',
 	memberIds: ['member-1'],
@@ -20,7 +15,6 @@ const baseProject: CommentProjectRecord = {
 	revision: 'rev-10',
 	agents: [{ id: 'agent-harbor-1', projectId: 'proj-harbor', available: true }]
 };
-
 const makeSession = (
 	actorId: string,
 	kind: 'browser' | 'native' = 'browser',
@@ -36,10 +30,11 @@ const makeSession = (
 		expiresAt: Date.now() + 60_000,
 		revokedAt: null
 	}) as unknown as SessionRecord;
-
-function makeStore(project: CommentProjectRecord | null = baseProject): CommentsRouteStore {
-	const comments = new Map<string, StoredCommentRecord>();
-	const bundles = new Map<string, CommentTaskBundle>();
+function makeStore(
+	project: Comments.CommentProjectRecord | null = baseProject
+): CommentsRouteStore {
+	const comments = new Map<string, Comments.StoredCommentRecord>();
+	const bundles = new Map<string, Comments.CommentTaskBundle>();
 	return {
 		getProject: async (id) => (project && project.id === id ? project : null),
 		listComments: async (projectId) =>
@@ -49,7 +44,6 @@ function makeStore(project: CommentProjectRecord | null = baseProject): Comments
 		saveComment: async (comment) => void comments.set(comment.id, comment)
 	};
 }
-
 const sessionsFor = (session: SessionRecord | null) => ({ resolve: async () => session });
 const post = (path: string, body: unknown, origin = ORIGIN) =>
 	new Request(`${ORIGIN}${path}`, {
@@ -67,7 +61,6 @@ const createPayload = (commentId: string, idempotencyKey?: string) => ({
 	host: 'hub.harbor.example',
 	...(idempotencyKey ? { idempotencyKey } : {})
 });
-
 test('masks unauthenticated, wrong-resource and non-member callers as 404 private no-store', async () => {
 	const store = makeStore();
 	const cases = [
@@ -91,7 +84,6 @@ test('masks unauthenticated, wrong-resource and non-member callers as 404 privat
 	);
 	expect(badOp.status).toBe(404);
 });
-
 test('enforces same-origin, HTTP method, body validation and unavailable store', async () => {
 	const deps = { sessions: sessionsFor(makeSession('owner-1')), store: makeStore() };
 	const url = `${ORIGIN}/api/projects/proj-harbor/comments`;
@@ -106,7 +98,6 @@ test('enforces same-origin, HTTP method, body validation and unavailable store',
 		expect((await serveCommentsServer(req, action, d, params)).status).toBe(expected);
 	}
 });
-
 test('creates idempotent comments and lists scoped items for members', async () => {
 	const store = makeStore();
 	const ownerDeps = { sessions: sessionsFor(makeSession('owner-1')), store };
@@ -141,7 +132,6 @@ test('creates idempotent comments and lists scoped items for members', async () 
 	expect(listed.status).toBe(200);
 	expect(await listed.json()).toMatchObject({ comments: [{ id: 'c-100' }], replies: [] });
 });
-
 test('keeps comment waiting when no agent is free', async () => {
 	const busyStore = makeStore({
 		...baseProject,
@@ -159,7 +149,6 @@ test('keeps comment waiting when no agent is free', async () => {
 		['c-101', 'waiting']
 	]);
 });
-
 test('deduplicates replies, refuses agent resolution, and allows person resolution', async () => {
 	const store = makeStore();
 	const ownerDeps = { sessions: sessionsFor(makeSession('owner-1')), store };
@@ -214,4 +203,18 @@ test('deduplicates replies, refuses agent resolution, and allows person resoluti
 		params
 	);
 	expect(await personResolve.json()).toMatchObject({ status: { status: 'resolved' } });
+});
+test('originless project comments require a native bearer session without cookies', async () => {
+	const send = (kind: 'browser' | 'native', headers: Record<string, string>) => {
+		const req = post('/api/projects/proj-harbor/comments', createPayload('c-102', 'http-cmt-002'));
+		req.headers.delete('origin');
+		for (const [k, v] of Object.entries(headers)) req.headers.set(k, v);
+		const deps = { sessions: sessionsFor(makeSession('owner-1', kind)), store: makeStore() };
+		return serveCommentsServer(req, 'create', deps, { project: 'proj-harbor' });
+	};
+	const auth = { authorization: 'Bearer fixture' };
+	expect((await send('browser', auth)).status).toBe(403);
+	expect((await send('native', {})).status).toBe(403);
+	expect((await send('native', { ...auth, cookie: 'other=1' })).status).toBe(403);
+	expect((await send('native', auth)).ok).toBe(true);
 });
