@@ -22,6 +22,7 @@ export async function reportDefaultBranchOutcome(
 ): Promise<void> {
 	if (
 		result.status === 'passed' &&
+		!result.parts &&
 		(result.mode === 'focused' || result.mode === 'release') &&
 		result.base &&
 		result.tree &&

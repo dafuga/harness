@@ -113,6 +113,7 @@ export function batchCompatible(first: CheckRequest, request: CheckRequest): boo
 	return (
 		first.repo === request.repo &&
 		first.release === request.release &&
+		String(first.parts) === String(request.parts) &&
 		first.base === request.base &&
 		Boolean(first.exact) === Boolean(request.exact) &&
 		(!first.exact || first.commit === request.commit)
@@ -189,7 +190,10 @@ async function tryBatch(batch: CheckRequest[], { base, deps, trees }: CheckBatch
 				contextKind: 'stale-candidate' as const
 			};
 		}
-		const candidate = combineCandidates(base, batch);
+		const candidate = {
+			...combineCandidates(base, batch),
+			...(first.parts && { parts: first.parts })
+		};
 		const prior = trees.get(candidate.tree);
 		if (prior) return prior;
 		const outcome = await deps.run(candidate, first.release, deps.signal);

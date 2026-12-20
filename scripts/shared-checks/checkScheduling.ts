@@ -242,6 +242,7 @@ export function candidateOutcome(candidate: CandidateTree, plan: CheckPlan, star
 	): CheckOutcome => ({
 		status,
 		mode: plan.mode,
+		...(plan.parts && { parts: plan.parts }),
 		base: candidate.base,
 		testedCommit: candidate.commit,
 		workerRssBytes: process.memoryUsage().rss,

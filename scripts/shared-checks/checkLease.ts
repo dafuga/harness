@@ -21,8 +21,9 @@ export async function withSharedCheckLease<T>(
 	const [check, requireOwnership = false] = operation;
 	if (!remote && requireOwnership) throw new ExpectedCliError('A peer needs a shared check lease.');
 	if (!remote) return await check(signal);
-	const { repo, tree } = candidate;
-	const ref = `refs/harness/check-inflight/v1/${tree}`;
+	const { repo, tree, parts } = candidate;
+	// Two computers may each run their own part of the same release.
+	const ref = `refs/harness/check-inflight/v1/${tree}${parts ? `-${parts.join('-')}` : ''}`;
 	const lost = new AbortController();
 	const target = { repo, remote, ref, owner: randomUUID() };
 	let held = await claimCheckLease(target, signal);

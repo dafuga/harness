@@ -8,6 +8,7 @@ import { currentCheckPlacement, nucEnabled } from './checkPrimaryDispatch';
 import { inCheckWorktree } from './checkGit';
 import { withSharedCheckLease } from './checkLease';
 import { checkPlan } from './checkPlanning';
+import { partialRelease } from './checkReleasePlan';
 import { runReleaseShards } from './checkReleaseShards';
 import { hasPendingBrowserWork, prepareSnapshot } from './checkSnapshot';
 import type { CheckQueue } from './checkQueue';
@@ -65,6 +66,7 @@ export async function executeCandidate(
 
 	if (satisfied.size === plan.checks.length) return finish('passed', [...satisfied.values()]);
 	if (
+		!plan.parts &&
 		(plan.mode === 'focused' || plan.mode === 'release') &&
 		// Old or CI-produced candidate receipts can omit live TestFactory checks.
 		!plan.checks.some((check) => isTestFactoryCheck(check) && !satisfied.has(check.id)) &&
@@ -86,7 +88,7 @@ export async function executeCandidate(
 			`${plan.reason} Include this candidate in the combined release check.`
 		);
 	}
-	if (cache.remote === 'origin' && nucEnabled(queue.home)) {
+	if (!plan.parts && cache.remote === 'origin' && nucEnabled(queue.home)) {
 		const hostGate = candidateHostGate(plan);
 		const proof =
 			hostGate && (await routeNucCandidate({ queue, candidate, plan, hostGate }, signal));
@@ -132,7 +134,7 @@ async function loadCandidatePlan(
 		!candidateTestFactoryChecks(candidate).length
 			? saved
 			: undefined;
-	const plan = previous ?? (await checkPlan(candidate, release));
+	const plan = previous ?? partialRelease(await checkPlan(candidate, release), candidate.parts);
 	signal.throwIfAborted();
 	if (!previous && plan.mode === 'focused') queue.storePlan(candidate, plan);
 	return plan;
@@ -229,6 +231,7 @@ function publishChecks(
 	cache.publish(plan.checks.filter((check) => executed.has(check.id) && cache.source(check)));
 	if (
 		!failed &&
+		!plan.parts &&
 		observed.length === plan.checks.length &&
 		(plan.mode === 'focused' || plan.mode === 'release')
 	)

@@ -31,7 +31,7 @@ export interface ReleaseRun {
 
 /** Run every release shard at once. A failure never hides the verdict of an unrelated check. */
 export async function runReleaseShards(run: ReleaseRun): Promise<CheckFailure | undefined> {
-	const shards = pendingShards(planReleaseShards(run.plan.checks), run.satisfied);
+	const shards = pendingShards(planReleaseShards(run.plan.checks, run.plan.parts), run.satisfied);
 	const pieces = new Map<string, Piece[]>();
 	const record = (id: string, piece: Piece) => pieces.set(id, [...(pieces.get(id) ?? []), piece]);
 	// Every shard settles before its checkout is removed, even when a sibling throws.
