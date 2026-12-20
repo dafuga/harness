@@ -7,6 +7,7 @@ import { homedir, getPriority, setPriority } from 'node:os';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
 import { withMacHeavyTestLane } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
 import { checkCommit, checkGit, checkRepository, inCheckWorktree } from './checkGit';
+import { nucBatches } from './checkBatching';
 import { runCheck, runCheckAttempt } from './checkInvocation';
 import { checkPlan, installCheckDependencies } from './checkPlanning';
 import { CheckQueue, sharedCheckHome } from './checkQueue';
@@ -114,7 +115,8 @@ export async function nucWorker(
 	)
 		return 75;
 	const candidate = { repo, base, commit, tree };
-	const plan = await checkPlan(candidate, false);
+	let plan = await checkPlan(candidate, false);
+	if (nucReceipt(candidate, plan, 'plan') !== signature) plan = await checkPlan(candidate, true);
 	const selected = nucSelection(plan);
 	if (!selected || nucReceipt(candidate, plan, 'plan') !== signature) return 75;
 	if (!(await executeNuc(candidate, selected, signal))) return 75;
@@ -138,7 +140,11 @@ async function executeNuc(candidate: CandidateTree, plan: CheckPlan, signal: Abo
 				beforeStart: async () => signal.throwIfAborted(),
 				waitTimeoutMs: 5000
 			};
-			for (const step of [installCheckDependencies, ...(plan.setup ?? []), ...plan.checks]) {
+			for (const step of [
+				installCheckDependencies,
+				...(plan.setup ?? []),
+				...nucBatches(plan.checks)
+			]) {
 				const result = await runCheck(snapshot, step);
 				if (result.status !== 'passed' || checkCommit(directory, 'HEAD') !== commit) return false;
 				checkGit(directory, ['diff', '--quiet', commit, '--']);

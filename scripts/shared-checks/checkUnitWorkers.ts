@@ -10,15 +10,7 @@ import { resourceConfig } from '../../src/utils/execution-runtimes/resourceConfi
 import type { SharedCheck } from './sharedCheck.types';
 
 export const unsafeShardCleanup = 76;
-export const unitTestCommand = [
-	'bun',
-	'x',
-	'--no-install',
-	'vitest',
-	'run',
-	'--exclude',
-	'test/**/*.e2e.test.ts'
-];
+export { unitTestCommand } from '../run-checks';
 
 export function isRootUnitCheck(check: SharedCheck): boolean {
 	return check.id === 'test:unit' && check.command[3] === 'vitest';

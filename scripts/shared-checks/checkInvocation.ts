@@ -138,6 +138,8 @@ function displayArguments(
 	env: Record<string, string | undefined>
 ): string[] {
 	if (!browser || process.platform !== 'linux' || env.DISPLAY) return args;
+	const runner = findExecutable('headless-run', env);
+	if (runner) return [runner, '--', ...args];
 	const xvfbRun = findExecutable('xvfb-run', env);
 	if (!xvfbRun) return args;
 	return [xvfbRun, '-a', '-s', '-screen 0 1920x1080x24', '--', ...args];

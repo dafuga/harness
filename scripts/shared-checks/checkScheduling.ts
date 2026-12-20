@@ -1,4 +1,7 @@
 // @harness-uid u_sbz3zzk4fx
+import type { VerifyConfig } from '../../src/core/verification-evidence/verifyTypes.types';
+import { isMacSpot, linuxScenario, releaseSelection } from '../run-checks';
+import rawVerify from '../../harness.verify.json';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { getPriority, homedir, hostname } from 'node:os';
@@ -77,64 +80,84 @@ export function checkTypeConfig(root: string, cwd: string, files: string[]): str
 	return config;
 }
 
-// Only reviewed, network-free root tests. A new runner or setup shape needs a separate review.
-const linuxTests = new Set([
-	'test/resource-scripts.test.ts',
-	'test/cli/render-unit.test.ts',
-	'test/tracker-ember-routing.test.ts',
-	'test/commands/projects-sessions/tracker-ask-options-cli.test.ts'
-]);
-const linuxSources = new Set([
-	...linuxTests,
-	'src/cli/program/renderUnit.ts',
-	'src/utils/agents-providers/redirectTrackerRung.ts',
-	'src/commands/projects-sessions/tracker-command/nativeTrackerRequest.ts'
-]);
-const sync = ['reports', 'desktop', 'hub']
-	.map((name) => 'bun run --cwd packages/' + name + ' svelte-kit sync')
-	.join(' && ');
-
-function linuxCheck({ id, command, cwd, timeoutMs }: SharedCheck): boolean {
-	if (cwd !== '.') return false;
-	if (linuxTests.has(id))
-		return (
-			timeoutMs === 600_000 &&
-			command.length === 3 &&
-			command[0] === '/bin/sh' &&
-			command[1] === '-c' &&
-			command[2] === 'bun x vitest run ' + id
-		);
-	return timeoutMs === undefined && linuxStatic(id, command);
+const profiles: VerifyConfig['profiles'] = rawVerify.profiles;
+const verify = {
+	...rawVerify,
+	checks: rawVerify.checks.map((check) => ({ ...profiles[check.profile ?? ''], ...check }))
+};
+function installed(path: string) {
+	return (
+		/^(?:[\w@][\w.@-]*\/)*[\w@][\w.@-]*\.[cm]?[jt]sx?$/.test(path) &&
+		existsSync(new URL('../../' + path, import.meta.url))
+	);
 }
 
-function linuxStatic(id: string, command: string[]): boolean {
+function linuxCheck(check: SharedCheck): boolean {
+	if (isMacSpot(check)) return false;
+	const { id, command, cwd, timeoutMs, browser } = check;
+	if (!cwd)
+		return (
+			id === 'test/resource-scripts.test.ts' &&
+			!browser &&
+			JSON.stringify(command) === JSON.stringify(['bun', 'x', '--no-install', 'vitest', 'run', id])
+		);
+	if (id.includes(':') && !id.startsWith('static:')) return linuxScenario(check);
+	if (cwd !== '.' && !/^packages\/[\w-]+$/.test(cwd)) return false;
+	if (id.startsWith('static:'))
+		return !browser && timeoutMs === undefined && linuxStatic(id, command, cwd);
+
+	if (!installed(id) || !id.startsWith(cwd === '.' ? '' : cwd + '/')) return false;
+	const target = cwd === '.' ? id : id.slice(cwd.length + 1);
+	const spec = /\.spec\./.test(target);
+	const own = verify.checks.find((entry) => entry.path === id);
+	const template = own?.command ?? (spec ? verify.runners.playwright : verify.runners.vitest);
+	const expected = template.replace('{target}', target);
+	const graphical = spec || /\.e2e\.|tests\/e2e\//.test(id) || expected.includes('playwright');
+	return (
+		graphical === Boolean(browser) &&
+		timeoutMs === (own?.timeoutMs ?? verify.timeouts.test) &&
+		command.length === 3 &&
+		command[0] === '/bin/sh' &&
+		command[1] === '-c' &&
+		command[2] === expected
+	);
+}
+
+function linuxStatic(id: string, command: string[], cwd: string) {
 	const prefix =
-		id === 'static:lint:.'
+		id === 'static:lint:' + cwd
 			? ['bun', 'x', '--no-install', 'eslint', '--no-warn-ignored', '--']
 			: ['tsc-files'];
-	if (id !== 'static:lint:.' && id !== 'static:types:.') return false;
+	if (id !== 'static:lint:' + cwd && id !== 'static:types:' + cwd) return false;
 	return (
 		command.length > prefix.length &&
 		prefix.every((arg, i) => command[i] === arg) &&
-		command.slice(prefix.length).every((path) => linuxSources.has(path))
+		command.slice(prefix.length).every((path) => installed(cwd === '.' ? path : cwd + '/' + path))
+	);
+}
+
+function reviewedSetup(step: SharedCheck, index: number) {
+	return (
+		step.id === 'setup:' + (index + 1) &&
+		step.cwd === undefined &&
+		!step.browser &&
+		verify.setup
+			.slice(1)
+			.some(
+				({ command, timeoutMs }) =>
+					timeoutMs === step.timeoutMs &&
+					JSON.stringify(step.command) === JSON.stringify(['/bin/sh', '-c', command])
+			)
 	);
 }
 
 export function allowsNuc(plan: CheckPlan): boolean {
-	const setup = plan.setup ?? [];
 	return (
+		plan.mode === 'focused' &&
 		plan.importsChecked === true &&
-		!checkNeedsHeavyLane(plan) &&
-		setup.length <= 1 &&
-		setup.every(
-			(step) =>
-				step.id === 'setup:1' &&
-				step.cwd === undefined &&
-				step.timeoutMs === 300_000 &&
-				JSON.stringify(step.command) === JSON.stringify(['/bin/sh', '-c', sync])
-		) &&
-		plan.checks.some((check) => linuxTests.has(check.id)) &&
-		new Set(plan.checks.map((check) => check.id)).size === plan.checks.length &&
+		(plan.setup ?? []).every(reviewedSetup) &&
+		plan.checks.length > 0 &&
+		new Set(plan.checks.map((c) => c.id)).size === plan.checks.length &&
 		plan.checks.every(linuxCheck)
 	);
 }
@@ -149,14 +172,12 @@ export function nucKey(check: SharedCheck): string {
 
 // Both peers derive the same ordered projection. Never send a partial static command.
 export function nucSelection(plan: CheckPlan): CheckPlan | undefined {
+	if (plan.mode === 'release') return releaseSelection(plan);
 	if (allowsNuc(plan)) return plan;
-	if (
-		checkNeedsHeavyLane(plan) ||
-		!plan.checks.some((c) => c.id.startsWith('static:')) ||
-		new Set(plan.checks.map((c) => c.id)).size !== plan.checks.length
-	)
-		return undefined;
-	const selected = { ...plan, checks: plan.checks.filter((c) => linuxTests.has(c.id)) };
+	if (new Set(plan.checks.map((c) => c.id)).size !== plan.checks.length) return undefined;
+	const checks = plan.checks.filter(linuxCheck);
+	if (!plan.checks.some((c) => isMacSpot(c) || c.id.includes(':'))) return undefined;
+	const selected = { ...plan, checks };
 	return allowsNuc(selected) ? selected : undefined;
 }
 
