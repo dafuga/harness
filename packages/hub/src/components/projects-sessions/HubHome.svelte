@@ -58,9 +58,7 @@
 	let opener: HTMLElement | null = null;
 	const home = $derived(source.home);
 	const live = $derived(source.live);
-	const link = $derived(source.link);
 	const now = $derived(source.now);
-	const controlled = $derived(source.controlled);
 	const snapshot = $derived(source.snapshot);
 	const settled = $derived(Boolean(snapshot) || (home !== null && live !== null));
 	const routinesConnected = $derived(
@@ -80,7 +78,7 @@
 		agents: snapshot?.agents ?? (settled ? [] : null),
 		openAsks: snapshot?.openAsks ?? [],
 		reminders: snapshot?.reminders ?? null,
-		controlled,
+		controlled: source.controlled,
 		plans: snapshot?.plans ?? (settled ? [] : null),
 		schedule: board?.upcoming ?? (settled ? [] : null),
 		pastDue,
@@ -177,12 +175,12 @@
 <!-- prettier-ignore -->
 {#snippet builtReminders({ scope }: { scope: HubScope })}<HubBuiltReminders runs={snapshot ? [...snapshot.scheduled, ...(snapshot.overdue ?? []).filter(job=>job.recurring)] : null} reminders={view.reminders} stored={personal.snapshot?.reminders ?? []} {scope} now={view.now} send={source.send} receipt={source.receipt} createReminder={personal.actions.createReminder} />{/snippet}
 <!-- prettier-ignore -->
-{#snippet builtTasks({ scope,preferences }: { scope: HubScope;preferences:TaskPreferences })}<HubBuiltTasksDuet openAsks={view.openAsks} pastDue={view.pastDue} schedule={view.schedule} agents={view.agents} plans={view.plans} liveOverview={snapshot?.liveOverview} replyPairs={buildReplyPairs(personal.snapshot)} {scope} splitWorkPersonal={preferences.split} layout={preferences.layout} now={view.now} send={source.send} receipt={source.receipt} />{/snippet}
+{#snippet builtTasks({ scope,preferences }: { scope: HubScope;preferences:TaskPreferences })}{#key session.actor?.id}<HubBuiltTasksDuet personalTasks={session.actor?.id && home?.granted ? source.personalTasks : undefined} openAsks={view.openAsks} pastDue={view.pastDue} schedule={view.schedule} agents={view.agents} plans={view.plans} liveOverview={snapshot?.liveOverview} replyPairs={buildReplyPairs(personal.snapshot)} {scope} splitWorkPersonal={preferences.split} layout={preferences.layout} now={view.now} send={source.send} receipt={source.receipt} />{/key}{/snippet}
 <hx-div class="home-scheme">
 	{#if needsOnly}
 		<hx-div class="home-page hh-home">
 			<!-- prettier-ignore -->
-			<HubHomeHeader {view} {link} {needsOnly} {open} board={false} freshness={source.freshness} accountName={session.actor?.name}>
+			<HubHomeHeader {view} link={source.link} {needsOnly} {open} board={false} freshness={source.freshness} accountName={session.actor?.name}>
 				{#snippet accountMenu()}<AccountMenu />{/snippet}
 				{#snippet notifications()}<HubHomeNotifications />{/snippet}
 			</HubHomeHeader>
@@ -192,6 +190,8 @@
 		</hx-div>
 	{:else}
 		<hx-div data-harness-component="hub-home">
+			<!-- prettier-ignore -->
+			<hx-div class="hs-alerts" role="status" aria-label="Home data freshness" style="min-block-size: 1lh; justify-content: center">{source.freshness}</hx-div>
 			<HubPersonalWorkspace
 				accountId={session.actor?.id}
 				accountName={session.actor?.name}

@@ -7,6 +7,7 @@ import {
 	updateDetachedCheckState
 } from '../tracker-native-runtime-service/trackerDetachedCheckAlerts';
 import { getDetachedCheck } from '../tracker-native-runtime-service/trackerDetachedChecks';
+import { pendingReview } from '../tracker-native-runtime-service/trackerDetachedReview';
 import type { DetachedCheckRecord } from '../tracker-native-runtime-service/trackerDetachedChecks.types';
 import { evaluateResumeHold } from './sharedCheckDependencyCommit';
 import type { DetachedCheckOutcome } from './detachedCheck.types';
@@ -61,8 +62,16 @@ export function commitDetachedWake(
 				}
 			};
 		}
+		const review = pendingReview(store.database, fresh);
+		if (review)
+			return heldWake(store, fresh, {
+				...ctx,
+				wakeupKey: `${ctx.wakeupKey}:review`,
+				hold: review,
+				action: 'review'
+			});
 		const hold = evaluateResumeHold(row, runs, ctx.at, ctx.autoLaunchPaused);
-		if (hold) return heldWake(store, fresh, row, { ...ctx, hold });
+		if (hold) return heldWake(store, fresh, { ...ctx, hold, action: 'held' });
 		return resumedWake(store, fresh, row, ctx);
 	});
 }
@@ -81,8 +90,13 @@ function dedup(itemId: string, wakeupKey: string): { result: DetachedCheckOutcom
 function heldWake(
 	store: TrackerPersistenceService,
 	record: DetachedCheckRecord,
-	_row: SharedCheckBlockedItemRow,
-	ctx: { wakeupKey: string; at: number; hold: string; githubRun?: string }
+	ctx: {
+		wakeupKey: string;
+		at: number;
+		hold: string;
+		action: 'held' | 'review';
+		githubRun?: string;
+	}
 ): {
 	result: DetachedCheckOutcome;
 	operation?: { itemId: string; fields: Record<string, unknown> };
@@ -91,7 +105,7 @@ function heldWake(
 		return {
 			result: {
 				itemId: record.item_id,
-				action: 'held',
+				action: ctx.action,
 				wakeupKey: ctx.wakeupKey,
 				reason: ctx.hold
 			}
@@ -102,10 +116,14 @@ function heldWake(
 		wakeupKey: ctx.wakeupKey,
 		githubRun: ctx.githubRun
 	});
+	if (ctx.action === 'held') {
+		const fresh = getDetachedCheck(store.database, record.item_id) ?? record;
+		alertDetachedCheck(store, { record: fresh, at: ctx.at, detail: 'ready', hold: ctx.hold });
+	}
 	return {
 		result: {
 			itemId: record.item_id,
-			action: 'held',
+			action: ctx.action,
 			wakeupKey: ctx.wakeupKey,
 			reason: ctx.hold
 		},
@@ -151,7 +169,7 @@ function resumedWake(
 				launch_source: 'automatic',
 				launch_target: row.launch_target ?? row.computer,
 				launch_pick: null,
-				'note+': `Detached verification passed: shared check ${record.request_id}${record.pr ? ` and GitHub checks for PR #${record.pr}` : ''} passed${record.head ? ` at ${record.head}` : ''}${ctx.githubRun ? ` (${ctx.githubRun})` : ''}; resuming for ${record.owner} merge.`
+				'note+': `Detached verification passed: shared check ${record.request_id}${record.pr ? ` and GitHub checks for PR #${record.pr}` : ''} passed${record.head ? ` at ${record.head}` : ''}${ctx.githubRun ? ` (${ctx.githubRun})` : ''}${record.reviewer ? `; ${record.reviewer} review verified` : ''}; resuming for ${record.owner}. This grants no merge permission.`
 			}
 		}
 	};

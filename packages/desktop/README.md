@@ -22,6 +22,33 @@ stays local, and Google approval opens in the system
 browser. Native credentials remain in OS-protected storage, outside renderer messages;
 the iOS account uses a separate device-only Keychain entry from Mac pairing.
 
+### Signed-in parity gate
+
+Native signed-in parity (iOS simulator or Mac) launches only against a verified
+isolated test Hub. Before launching, record credential-free evidence (named
+environment owner, native build revision pinned to an approved isolated HTTPS
+origin, migrated isolated database, verified owner sign-in, supported handoff
+route for the platform, and an authorized populated `/api/tracker-overview`)
+and run the gate from this package:
+
+```sh
+bun scripts/hub-parity-gate-cli.ts --evidence <evidence.json> --mode signed-in-ios
+bun scripts/hub-parity-gate-cli.ts --evidence <evidence.json> --mode signed-in-mac
+bun scripts/hub-parity-gate-cli.ts --evidence <evidence.json> --mode signed-out
+```
+
+Exit 0 means ready, 2 means blocked (each missing prerequisite is printed with
+its dependency), 1 means invalid evidence. Evidence must never carry tokens,
+codes or other credential-shaped fields; the gate rejects them without echoing
+values. Production origins, fixture account replies and auth bypasses never
+satisfy the gate. Signed-out checks always run. Pin an isolated iOS parity
+build with `bun scripts/build-ios-simulator.ts --hub-origin <https://isolated>`
+(Debug only; Release keeps the production pin). Publish the gate verdict JSON
+(`--json` output plus an `items` map keyed by tracker item id) and set
+`HUB_PARITY_VERDICT_FILE` so tracker launch waits name the missing prerequisite
+instead of launching blind. The `ios:acceptance` signed-in phase remains a
+TEST ONLY layout proof with synthetic replies; it is never parity evidence.
+
 ## Run locally
 
 Install workspace dependencies with `bun install` from the repository root. Then, from `packages/desktop`:

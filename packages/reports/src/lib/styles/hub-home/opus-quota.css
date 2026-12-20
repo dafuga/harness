@@ -113,12 +113,12 @@
 .oq-phone {
 	display: none;
 }
-@media (max-width: 1099px) {
+@media (max-width: 960px) {
 	.oq-label {
 		display: none;
 	}
 }
-@media (min-width: 720px) and (max-width: 1099px) {
+@media (min-width: 641px) and (max-width: 960px) {
 	.oq-button {
 		padding: 0;
 		flex-direction: column;
@@ -126,7 +126,7 @@
 		font-size: 11px;
 	}
 }
-@media (max-width: 719px) {
+@media (max-width: 640px) {
 	.oq-phone {
 		display: flex;
 		margin-left: auto;
@@ -160,7 +160,7 @@
 	overflow: hidden;
 	text-overflow: ellipsis;
 }
-@media (max-width: 719px) {
+@media (max-width: 640px) {
 	.hs-shell:has(.oq-phone) .hs-page-head {
 		display: grid;
 		grid-template-columns: 1fr auto;

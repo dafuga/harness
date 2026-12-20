@@ -1,0 +1,67 @@
+{
+	"name": "home-agents-xhnq15",
+	"goal": "Home Agents activity matches the scoped directory independently of task activity",
+	"createdAt": "2026-12-20T05:19:58.972Z",
+	"updatedAt": "2026-12-20T05:26:29.753Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T05:20:40.292Z",
+			"evidence": "With four task runs, the Agents tile must report only working visible directory cards, including zero."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T05:21:18.063Z",
+			"evidence": "agents-page.test.ts compared only totals. Compare activity in all scopes with four task runs, including restricted access and missing data."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T05:22:47.012Z",
+			"evidence": "Recorded 566962420c with agents-page.test.ts showing 4 running where the directory reports 24."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T05:23:57.371Z",
+			"evidence": "fb6392124e and 4f8c914a38 count working, non-offline visible cards under the same availability rule as agent totals."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T05:26:29.753Z",
+			"evidence": "Harness recorded the same five tests passing at 4f8c914a38. All 35 focused tests, changed-file lint and formatting and both Reports typechecks passed."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

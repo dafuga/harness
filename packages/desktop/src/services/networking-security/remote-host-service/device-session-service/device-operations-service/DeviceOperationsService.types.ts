@@ -13,6 +13,7 @@ export interface DeviceOperationsOptions {
 	grant: () => RemoteGrant;
 	home?: () => Promise<unknown>;
 	homeChat?: (input: Fields) => Promise<unknown>;
+	personalTasks?: (input: Fields) => Promise<unknown>;
 	homeDocument?: (input: Fields) => Promise<unknown>;
 	/** The single Home operations this computer answers, by wire method. */
 	homeReads?: HomeReads;

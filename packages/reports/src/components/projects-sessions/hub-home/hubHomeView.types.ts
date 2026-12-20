@@ -1,3 +1,4 @@
+import type { Snippet } from 'svelte';
 import type { ReviewReader } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 // @harness-uid u_u3mne4fgyr
 import type { FleetQuotaUsageEntry } from '../../../../../../src/utils/projects-sessions/trackerQuotaUsage.types';
@@ -8,6 +9,7 @@ import type { OwnerHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/
 import type {
 	HomeAgent,
 	HomeChatReceipt,
+	HomeSection,
 	HomeOpenAsk,
 	HomePlan,
 	HomeReminder,
@@ -99,3 +101,18 @@ export type {
 	OpenHomeSection,
 	SendHomeChat
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+
+export type HomeDialogProps = {
+	selected: HomeSection;
+	view: HomeView;
+	agentId?: string;
+	open: OpenHomeSection;
+	send: SendHomeChat;
+	changeSession?: ChangeSession;
+	receipt: (id: string) => Promise<HomeChatReceipt>;
+	readProject?: ReadHomeProject;
+	reload: () => void;
+	close: () => void;
+	/** The Mac and iPhone apps' own ways to open or add a project. */
+	projectActions?: Snippet;
+};

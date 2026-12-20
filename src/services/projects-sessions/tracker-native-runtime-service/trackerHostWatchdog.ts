@@ -25,7 +25,7 @@ import { withSlotSummary } from './trackerSlotAlerts';
 import { trackerTranscriptScan } from './trackerTranscriptScan';
 import { trackerCosInboxKinds, trackerCosInboxRetention } from './trackerCosInbox';
 import { stallAlertKind } from './trackerStallEvents';
-import { trackerWatchdogPort } from './trackerWatchdogPort';
+import { trackerWatchdogPort, trackerWatchdogWindows } from './trackerWatchdogPort';
 import { trackerHostWatchdogConfig } from './trackerHostWatchdogConfig';
 import { trackerContextLimits } from './trackerHandoffTarget';
 import { trackerReplayFreezeAlerts } from '../tracker-hub-sync/trackerLandingQueue';
@@ -196,6 +196,7 @@ function inspectHostWatchdog(
 	return async (id: string | null, signal: AbortSignal) => {
 		const panes = await driver.scan(signal);
 		if (!panes) return { computer: store.node, available: false, sessions: [], recovery: [] };
+		const windows = await trackerWatchdogWindows(driver, signal);
 		const rows = readItems();
 		const snapshot = watchdogSnapshot(store, rows, panes, now());
 		const automaticHold = watchdogLaunchHold(automaticEnabled, autolaunchPaused);
@@ -209,7 +210,7 @@ function inspectHostWatchdog(
 			slots: { ...slots.report, violations: slots.violations },
 			sessions: new WatchdogIdleService().plan({ ...snapshot, itemId }).actions,
 			startup: new WatchdogStartupService().plan({ ...snapshot, itemId }).actions,
-			recovery: readTrackerSessionHealth(store, rows, panes, snapshot.now)
+			recovery: readTrackerSessionHealth(store, rows, { panes, now: snapshot.now, windows })
 				.filter((issue) => !itemId || itemId === issue.item_id)
 				.map((issue) =>
 					issue.recover && automaticHold

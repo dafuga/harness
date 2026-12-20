@@ -42,7 +42,11 @@
 	{#if column === 'paused' && onResume}
 		<hx-button type="button" class="btn sm" onclick={() => onResume?.(task)}>Resume</hx-button>
 	{:else if task.options?.length}
-		<hx-button type="button" class="btn sm" onclick={() => onOpen(task)}>Choose</hx-button>
+		<hx-button type="button" class="btn sm" onclick={() => onOpen(task)}
+			>{task.options.length === 1 && task.options[0].id === 'reopen'
+				? 'Review'
+				: 'Choose'}</hx-button
+		>
 	{:else if canShowTaskDone(task) && onDone}
 		<hx-button type="button" class="btn sm ok" onclick={() => onDone?.(task)}>Done</hx-button>
 	{/if}

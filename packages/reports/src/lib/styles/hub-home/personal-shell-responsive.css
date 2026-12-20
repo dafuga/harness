@@ -1,13 +1,28 @@
 /* @harness-uid u_5wq7ybd3nk */
-/* Responsive shell: tablet rail (720 to 1099px) and phone bottom tab bar (719px and down). */
+/* Responsive shell: tablet rail (641 to 960px) and phone bottom tab bar (640px and down). */
 
 /* Tablet rail: icons only, the words stay for screen readers. */
-@media (min-width: 720px) and (max-width: 1099px) {
+@media (min-width: 641px) and (max-width: 960px) {
 	.hs-shell {
-		grid-template-columns: 72px minmax(0, 1fr);
+		grid-template-columns: 66px minmax(0, 1fr);
 	}
 
-	.hs-brand,
+	.hs-sidebar {
+		padding-inline: 10px;
+	}
+
+	.hs-sidebar .hs-brand {
+		justify-content: center;
+		padding: 2px 0;
+		font-size: 0;
+		gap: 0;
+	}
+
+	.hs-sidebar .oq-profile {
+		justify-content: center;
+		padding-inline: 0;
+	}
+
 	.hs-nav-label,
 	.hs-nav-group-label {
 		position: absolute;
@@ -37,7 +52,7 @@
 }
 
 /* Phone: no sidebar; the bottom tab bar holds Home, Tasks, Reminders, Agents and More. */
-@media (max-width: 719px) {
+@media (max-width: 640px) {
 	:root {
 		--hs-tabbar-height: calc(var(--hx-layout-personal-tabbar) + env(safe-area-inset-bottom, 0px));
 	}

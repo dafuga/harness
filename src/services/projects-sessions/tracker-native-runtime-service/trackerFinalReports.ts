@@ -93,13 +93,18 @@ function finalReport(
 	return stop ? stopReport(stop.text) : checkInReport(notes, session);
 }
 
-/** A session that answered the one check-in and went quiet again has said all it will say. */
+/**
+ * A session still at its composer after the one check-in has said all it will say.
+ * waitingSince already required the full quiet wait, so a check-in the session
+ * never answered — delivered or unverified — releases the run the same way.
+ */
 function checkInReport(
 	notes: readonly WatchdogNote[],
 	{ pane, host }: TrackerReportSession
 ): TrackerFinalReport | undefined {
-	const nudge = `watchdog nudge 1/1 sent to ${pane.name} on ${host}`;
-	if (!notes.some(({ text, at }) => text === nudge && pane.activity > at + 1000)) return undefined;
+	const sent = `watchdog nudge 1/1 sent to ${pane.name} on ${host}`;
+	const unverified = `watchdog idle: Could not verify submission of the watchdog check-in in ${pane.name}.`;
+	if (!notes.some(({ text }) => text === sent || text === unverified)) return undefined;
 	return {
 		outcome: 'abandoned',
 		reason: `${finalReportPrefix} idle at the composer again after the watchdog check-in`

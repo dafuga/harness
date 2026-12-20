@@ -8,6 +8,8 @@ import type {
 
 /** Whether this computer reported what the write targets: an ask, an item, a run or a reminder. */
 export function showsHomeChatTarget(snapshot: OwnerHomeSnapshot, message: HomeChatInput) {
+	if (message.kind === 'task-create')
+		return !!snapshot.projectDirectory?.some(({ name }) => name === message.project);
 	if (message.taskVersion) return showsTask(snapshot, message);
 	const scheduled = scheduleTarget(snapshot, message);
 	if (scheduled !== undefined) return scheduled;
@@ -34,10 +36,9 @@ export function showsHomeChatTarget(snapshot: OwnerHomeSnapshot, message: HomeCh
 }
 
 /** A computer's reply, read as untrusted: anything but a plain outcome is unconfirmed. */
-export function homeChatReceipt(
-	id: string,
-	reply: Partial<HomeChatReceipt> | null
-): HomeChatReceipt {
+export function homeChatReceipt({ id, kind }: HomeChatInput, value: unknown): HomeChatReceipt {
+	const reply = value as Partial<HomeChatReceipt> | null;
+	if (kind === 'task-create' && reply?.id !== id) return { id, status: 'unconfirmed' };
 	const { status, messageId } = reply ?? {};
 	if (status !== 'sent' && status !== 'refused') return { id, status: 'unconfirmed' };
 	return typeof messageId === 'string' && /^[0-9a-z]{10}-[0-9a-f]{8}$/.test(messageId)

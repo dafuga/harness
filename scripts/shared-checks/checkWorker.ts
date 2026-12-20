@@ -1,4 +1,8 @@
 // @harness-uid u_sbz3zzk4fx
+import {
+	checkExecutionRoute,
+	classifyCheckExecutionContext
+} from '../../src/utils/projects-sessions/checkExecutionContext';
 import { markChecking } from './checkProgressAlert';
 import { reportDefaultBranchOutcome } from './checkDefaultBranchFailure';
 import { nucEnabled } from './checkPrimaryDispatch';
@@ -30,7 +34,10 @@ export async function workCheckQueue(
 			const waiting = queue.pending();
 			const first = waiting[0];
 			if (first) {
-				const batch = waiting.filter((request) => batchCompatible(first, request)).slice(0, 24);
+				// Results commit atomically after bisection. A failed pair costs at most three runs.
+				const batch = waiting
+					.filter((request) => batchCompatible(first, request))
+					.slice(0, first.exact ? 24 : 2);
 				const local = () => finishBatch(queue, batch, deps);
 				if (!deps.routeCandidate && first.exact && nucEnabled(queue.home)) {
 					const { alongsideNuc } = await import('./checkDrainer');
@@ -95,12 +102,15 @@ async function runBatch(batch: CheckRequest[], deps: CheckWorkerDependencies) {
 		await bisectBatch(batch, { base, deps, results, trees: new Map() });
 	} catch (error) {
 		deps.signal.throwIfAborted();
+		const detail =
+			error instanceof Error ? error.message : 'The shared worker could not complete the batch.';
+		const context = classifyCheckExecutionContext(detail);
 		remember(batch, results, {
 			status: 'blocked',
 			checks: [],
 			elapsedMs: 0,
-			detail:
-				error instanceof Error ? error.message : 'The shared worker could not complete the batch.'
+			detail,
+			...(context && { contextKind: context.kind })
 		});
 	}
 	return results;
@@ -149,7 +159,8 @@ async function tryBatch(batch: CheckRequest[], { base, deps, trees }: CheckBatch
 				checks: [],
 				elapsedMs: 0,
 				detail:
-					'The exact candidate is behind the default branch. Rebase the candidate and resubmit.'
+					'The exact candidate is behind the default branch. Rebase the candidate and resubmit.',
+				contextKind: 'stale-candidate' as const
 			};
 		}
 		const candidate = combineCandidates(base, batch);
@@ -197,7 +208,7 @@ export async function reportCompleted(
 }
 
 function trackerResult(request: CheckRequest, result: CheckResult): string {
-	const { status, mode, base, tree, batch, elapsedMs, checks, detail } = result;
+	const { status, mode, base, tree, batch, elapsedMs, checks, detail, contextKind } = result;
 	const executed = checks.filter(({ source }) => source === 'executed').length;
 	const reused = checks.length - executed;
 	const selection = checks.map(({ id }) => id).join(', ');
@@ -211,7 +222,10 @@ function trackerResult(request: CheckRequest, result: CheckResult): string {
 			: `Batch ${batch.map((commit) => commit.slice(0, 12)).join(', ')}. Elapsed ${elapsedMs} ms. ${executed} executed, ${reused} reused.`,
 		selection ? `Checks: ${selection.slice(0, 700)}.` : '',
 		ci ? `GitHub CI: ${ci}.` : '',
-		detail ?? ''
+		detail ?? '',
+		contextKind
+			? `Execution context: ${contextKind}. Route: ${checkExecutionRoute(contextKind)}.`
+			: ''
 	]
 		.filter(Boolean)
 		.join(' ');

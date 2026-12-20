@@ -31,7 +31,7 @@ export async function verifyRecoveryRetryAlerts({
 		const rows = items.list();
 		return applyTrackerSessionHealth(
 			store,
-			readTrackerSessionHealth(store, rows, [], at),
+			readTrackerSessionHealth(store, rows, { panes: [], now: at }),
 			{ now: at, items: rows, launch },
 			signal
 		);

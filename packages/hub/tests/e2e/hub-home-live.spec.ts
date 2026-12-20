@@ -62,7 +62,8 @@ test('a signed-in account sees its linked Mac streaming sessions without connect
 	const computers = page.getByRole('list', { name: 'Computers' }).getByRole('listitem');
 	await expect(computers).toHaveCount(mac.overview.machines.length);
 	await expect(page.getByText('Connect your Mac')).toHaveCount(0);
-	await page.getByRole('button', { name: /^Agents,/ }).click();
+	await page.locator('[data-page="agents"]:visible').click();
+	await page.getByRole('button', { name: 'Agent conversations' }).click();
 	await expect(page.locator('dialog.hd-panel .hd-row').first()).toBeVisible();
 	await expect(page.getByText('Unknown')).toHaveCount(0);
 	if (process.env.TAKE_SCREENSHOT)
