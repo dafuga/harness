@@ -11,4 +11,5 @@ export interface ResourceDatabase {
 	close(): void;
 }
 
+export { ResourceQueueWalTimeoutError } from './ResourceQueueWalTimeoutError';
 export { UnsupportedResourceQueueSchemaError } from './UnsupportedResourceQueueSchemaError';
