@@ -14,9 +14,16 @@ export interface TrackerWatchAddInput {
 	oneShot?: boolean;
 }
 
+export interface TrackerWatchAccountSummary {
+	channel: TrackerWatchChannel;
+	account: string;
+	label?: string;
+}
+
 export interface TrackerWatchServiceOptions {
 	now?: () => number;
 	createId?: () => string;
+	accounts?: readonly TrackerWatchAccountSummary[];
 }
 
 export interface TrackerWatchApplyResult {

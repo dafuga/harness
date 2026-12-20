@@ -141,12 +141,15 @@ if mode == "status" {
 print(json(output))
 `;
 
-export function nativeAccountResult(mode: 'status' | 'request'): Record<string, unknown> {
+export function nativeAccountResult(
+	mode: 'status' | 'request',
+	checks = ''
+): Record<string, unknown> {
 	const directory = mkdtempSync(join(tmpdir(), 'harness-ios-account-'));
 	temporaryDirectories.add(directory);
 	const source = join(directory, 'main.swift');
 	const executable = join(directory, 'account-example');
-	writeFileSync(source, nativeRunner);
+	writeFileSync(source, nativeRunner + checks);
 	execFileSync(
 		'xcrun',
 		[

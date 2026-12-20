@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import PageSpeed from './PageSpeed.svelte';
 	import DetailPanel from './DetailPanel.svelte';
 	import ImageCard from './ImageCard.svelte';
 	import PartContract from './PartContract.svelte';
@@ -53,6 +54,7 @@
 			{#if part.category !== 'Factories' && part.image}
 				<ImageCard src={part.image} alt={'Picture of ' + part.title} />
 			{/if}
+			{#if part.category === 'Pages'}<PageSpeed measurements={part.pageSpeed} />{/if}
 			{#each groups as group}
 				{@const tab = group.id === 'c' ? 'Components' : 'Factories'}
 				{#if group.count}

@@ -60,6 +60,7 @@ export class LocalOperationsService {
 		if (method === 'projectOverview') return overview(input, this.options.hubOverview);
 		if (method === 'outgoingDrafts' || method === 'homeAskDesign')
 			return this.accountRead(method, input);
+		if (method === 'prototypeRequest') return this.prototype(input);
 		if (homeMethods.some((name) => name === method)) return this.home(method, input);
 		if (method === 'trackerInboxRead') return this.tracker.read(input);
 		if (method === 'trackerInboxWrite') return this.tracker.write(input);
@@ -74,6 +75,13 @@ export class LocalOperationsService {
 		}
 		if (typeof input.id !== 'string' || Object.keys(input).length !== 1) return null;
 		return (await this.options.homeAskDesign?.({ id: input.id })) ?? null;
+	}
+	private prototype(input: Fields) {
+		if (!this.options.prototypeRequest)
+			throw new DesktopOperationUnavailableError('Prototype imports are unavailable.');
+		return this.options.prototypeRequest(
+			input as Parameters<NonNullable<LocalOperationsOptions['prototypeRequest']>>[0]
+		);
 	}
 	private async bridge(method: RemoteMethod, input: Fields) {
 		const payload = this.payloads.parse(channels[method as keyof typeof channels], input),

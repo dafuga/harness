@@ -3,6 +3,7 @@ import { loadSharedShell } from '../build-command/designSharedShell';
 import { factoryCommandModel } from './registerFactoryRun';
 import { join, resolve } from 'node:path';
 import { builtinFactoryRoot } from './factoryRunLoad';
+import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { ExpectedCliError } from '../../../core/errors';
 import type { BuildKind, BuildOptions } from '../build-command/buildStages.types';
@@ -81,7 +82,7 @@ function buildInputs(
 	kind: BuildKind
 ) {
 	return {
-		from: supplied.from ?? 'HEAD',
+		from: supplied.from ?? supplied.planCommit ?? 'HEAD',
 		parts: options.parts ?? supplied.parts ?? [name],
 		mode: options.mode ?? supplied.mode ?? 'create',
 		target: options.target ?? supplied.target ?? kind,
@@ -89,9 +90,64 @@ function buildInputs(
 	};
 }
 
-function uiHost(outDir: string, local: boolean): FactoryOutsideAdapter {
-	const host = hostOutsideAdapter(process.cwd(), outDir);
-	if (!local) return host;
+// Only exit 2 proves absence. An unreadable ref or repository must still fail closed.
+function missingRef(cwd: string, ref: string) {
+	const result = spawnSync('git', ['--git-dir=.git', 'show-ref', '--exists', ref], {
+		cwd,
+		env: { ...process.env, GIT_ALLOW_PROTOCOL: '', GIT_NO_LAZY_FETCH: '1' },
+		stdio: 'ignore',
+		timeout: 5000
+	});
+	return result.status === 2;
+}
+
+function freshStart(
+	cwd: string,
+	inputs: Record<string, unknown>,
+	request: Record<string, unknown>
+) {
+	const { item, branch } = request;
+	return (
+		typeof item === 'string' &&
+		/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/.test(item) &&
+		item === inputs.item &&
+		typeof branch === 'string' &&
+		branch === inputs.from &&
+		!branch.startsWith('build/') &&
+		missingRef(cwd, 'refs/remotes/origin/build/' + item) &&
+		missingRef(cwd, 'refs/heads/build/' + item)
+	);
+}
+
+function uiHost(
+	outDir: string,
+	mode: string,
+	inputs: Record<string, unknown>
+): FactoryOutsideAdapter {
+	const cwd = process.cwd();
+	const host = hostOutsideAdapter(cwd, outDir);
+	const adapter = inputs['no-publish'] ? localHost(host) : host;
+	if (mode !== 'build') return adapter;
+	const { item, name: buildName, planPath, planCommit, planSha256, approvedPlan } = inputs;
+	const pins = { item, buildName, planPath, planCommit, planSha256, approvedPlan };
+	return async (family, action, request) => {
+		if (family === 'target' && action === 'prepare') {
+			const { targets, plan } = request;
+			return adapter(family, action, { targets, plan, ...pins });
+		}
+		// The validator sends only item and source. Report fresh status without inventing a receipt.
+		if (
+			inputs.mode === 'create' &&
+			family === 'receipt' &&
+			action === 'read' &&
+			freshStart(cwd, inputs, request)
+		)
+			return { ok: true, status: 'fresh' };
+		return adapter(family, action, request);
+	};
+}
+
+function localHost(host: FactoryOutsideAdapter): FactoryOutsideAdapter {
 	return async (family, action, request) => {
 		const [target, operation] = FAMILY_ALIASES[family] ?? [family, action];
 		if (
@@ -116,12 +172,13 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 		throw new ExpectedCliError('Budget must be a positive finite number.');
 	const mode = uiMode(options);
 	const factory = factories[mode];
-	const inputs = request(kind, name, options, { mock, budget: budgetUsd });
+	const inputs: Record<string, unknown> = request(kind, name, options, { mock, budget: budgetUsd });
 	checkHubDesign(mode, options, inputs);
 	const flow = options.flow ?? selectFlow(options, mock);
 	const outDir = resolve(options.out ?? join('output', 'factory-runs', factory, randomUUID()));
 	const receipt = await runFactory(factory, {
 		uiProjectRoot: process.cwd(),
+		deferInitialReceipt: inputs.mode === 'create',
 		root,
 		outDir,
 		flow,
@@ -131,7 +188,7 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 		model: factoryCommandModel(options),
 		maxModel: options.maxModel,
 		fixture: readJsonFile(options.fixture) as FactoryRunOptions['fixture'],
-		outsideAdapter: mock ? undefined : uiHost(outDir, inputs['no-publish'])
+		outsideAdapter: mock ? undefined : uiHost(outDir, mode, inputs)
 	});
 	if (receipt.status === 'failed') process.exitCode = 1;
 	return mode === 'build'

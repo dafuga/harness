@@ -68,3 +68,23 @@ test('standalone reminder Open delegates by literal action, while the page can b
 			example
 		);
 	}));
+
+test('live build instructions isolate direct props by file and explain unsupported local state', () =>
+	withTempRepo(({ root }) => {
+		const bindings = [
+			binding(tile, 'onOpen', 'action'),
+			binding(tile, 'openLabel', 'field'),
+			binding(page, 'work', 'field')
+		];
+		const plan = planUi(root, 'Reminders', [], { bindings, states });
+		const text = buildInstructions(plan, false);
+		expect(text).toContain('let { onOpen, openLabel } = $props();');
+		expect(text).toContain('let { work } = $props();');
+		expect(text).not.toContain('let { onOpen, openLabel, work }');
+		const content =
+			'<script lang="ts">let { onOpen, openLabel } = $props(); let secretLocal = $state(0);</script>';
+		const issues = verifyUi(plan, JSON.stringify({ files: [{ path: tile, content }] })).join();
+		expect(issues).toContain('Only type declarations and direct $props() destructuring');
+		expect(issues).not.toContain('secretLocal');
+		expect(buildInstructions(plan, true)).not.toContain('let { onOpen, openLabel } = $props();');
+	}));

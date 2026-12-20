@@ -1,11 +1,11 @@
 // @harness-uid u_rbd4esrkps
+import { matchesWatchAccount } from '../../adapters/projects-sessions/MockInboundWatchAdapter';
 import type {
 	InboundWatchAdapter,
 	InboundWatchMatch
 } from '../../adapters/projects-sessions/MockInboundWatchAdapter.types';
 import type { TrackerWatchRepository } from '../../repositories/projects-sessions/TrackerWatchRepository';
 import type { TrackerWatch } from '../../repositories/projects-sessions/TrackerWatchRepository.types';
-import type { TrackerWatchChannel } from '../../utils/projects-sessions/redactInboundWatchSummary.types';
 import type { TrackerWatchService } from './TrackerWatchService';
 import type {
 	TrackerWatchBackoffState,
@@ -18,10 +18,40 @@ import type {
 const DEFAULT_BASE_BACKOFF_MS = 15_000;
 const DEFAULT_MAX_BACKOFF_MS = 15 * 60_000;
 
-/** Polls active inbound watches on the hub under an exclusive lease with per-channel backoff. */
+function adapterBackoffKey(adapter: InboundWatchAdapter): string {
+	return adapter.account ? `${adapter.channel}:${adapter.account.toLowerCase()}` : adapter.channel;
+}
+
+function watchesForAdapter(
+	active: readonly TrackerWatch[],
+	adapter: InboundWatchAdapter
+): TrackerWatch[] {
+	return active.filter(
+		(w) =>
+			w.channel === adapter.channel &&
+			(!adapter.account || matchesWatchAccount(w.account, adapter.account, adapter.label))
+	);
+}
+
+function buildChannelError(
+	adapter: InboundWatchAdapter,
+	error: { retryable: boolean; message: string },
+	nextAllowedAt: number
+): TrackerWatchChannelError {
+	return {
+		channel: adapter.channel,
+		...(adapter.account && { account: adapter.account }),
+		...(adapter.label && { label: adapter.label }),
+		retryable: error.retryable,
+		message: error.message,
+		nextAllowedAt
+	};
+}
+
+/** Polls active inbound watches on the hub under an exclusive lease with per-account backoff. */
 export class TrackerWatchPollService {
 	private readonly now: () => number;
-	private readonly backoff = new Map<TrackerWatchChannel, TrackerWatchBackoffState>();
+	private readonly backoff = new Map<string, TrackerWatchBackoffState>();
 
 	constructor(
 		private readonly repository: TrackerWatchRepository,
@@ -49,9 +79,9 @@ export class TrackerWatchPollService {
 		const result: TrackerWatchPollRun = { leased: true, delivered: 0, duplicates: 0, errors: [] };
 		for (const adapter of this.options.adapters) {
 			signal?.throwIfAborted();
-			const channelWatches = active.filter((w) => w.channel === adapter.channel);
-			if (!channelWatches.length || this.isBackedOff(adapter.channel)) continue;
-			await this.pollOneChannel(adapter, channelWatches, result, signal);
+			const adapterWatches = watchesForAdapter(active, adapter);
+			if (!adapterWatches.length || this.isBackedOff(adapterBackoffKey(adapter))) continue;
+			await this.pollOneChannel(adapter, adapterWatches, result, signal);
 		}
 		return result;
 	}
@@ -62,12 +92,13 @@ export class TrackerWatchPollService {
 		run: TrackerWatchPollRun,
 		signal?: AbortSignal
 	): Promise<void> {
+		const key = adapterBackoffKey(adapter);
 		const polled = await this.safePoll(adapter, channelWatches, signal);
 		if (polled.error) {
-			run.errors.push(this.recordFailure(adapter.channel, polled.error, polled.retryAfterMs));
+			run.errors.push(this.recordFailure(adapter, polled.error, polled.retryAfterMs));
 			return;
 		}
-		this.backoff.delete(adapter.channel);
+		this.backoff.delete(key);
 		for (const match of polled.events) await this.deliverMatch(match, run);
 		const at = this.now();
 		for (const [watchId, cursor] of Object.entries(polled.cursors))
@@ -114,23 +145,22 @@ export class TrackerWatchPollService {
 		}
 	}
 
-	private isBackedOff(channel: TrackerWatchChannel): boolean {
-		const state = this.backoff.get(channel);
+	private isBackedOff(key: string): boolean {
+		const state = this.backoff.get(key);
 		return Boolean(state && this.now() < state.nextAllowedAt);
 	}
 
 	private recordFailure(
-		channel: TrackerWatchChannel,
+		adapter: InboundWatchAdapter,
 		error: { retryable: boolean; message: string },
 		retryAfterMs?: number
 	): TrackerWatchChannelError {
-		const prev = this.backoff.get(channel)?.failures ?? 0;
-		const failures = prev + 1;
+		const key = adapterBackoffKey(adapter);
+		const failures = (this.backoff.get(key)?.failures ?? 0) + 1;
 		const base = this.options.baseBackoffMs ?? DEFAULT_BASE_BACKOFF_MS;
 		const max = this.options.maxBackoffMs ?? DEFAULT_MAX_BACKOFF_MS;
-		const delay = retryAfterMs ?? Math.min(max, base * 2 ** (failures - 1));
-		const nextAllowedAt = this.now() + delay;
-		this.backoff.set(channel, { failures, nextAllowedAt });
-		return { channel, retryable: error.retryable, message: error.message, nextAllowedAt };
+		const nextAllowedAt = this.now() + (retryAfterMs ?? Math.min(max, base * 2 ** (failures - 1)));
+		this.backoff.set(key, { failures, nextAllowedAt });
+		return buildChannelError(adapter, error, nextAllowedAt);
 	}
 }

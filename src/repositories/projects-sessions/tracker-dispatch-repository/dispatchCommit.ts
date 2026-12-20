@@ -102,7 +102,8 @@ export function retireLegacyRun(
 	now: number
 ) {
 	store.commitLocal(() => {
-		const reason = 'legacy launch expired before startup';
+		const waited = Math.max(0, Math.round((now - run.queued_at) / 60_000));
+		const reason = `legacy launch expired before startup (phase: queued, waited ${waited}m)`;
 		const { changes } = store.database
 			.prepare(
 				`UPDATE runs AS r SET state = 'finished', outcome = 'abandoned',

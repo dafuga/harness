@@ -117,3 +117,52 @@ it('TrackerWatchRepository, MockInboundWatchAdapter, and TrackerWatchService pol
 	expect(polled.events[0]?.event.externalEventId).toBe('m-in');
 	expect(polled.events[0]?.redacted.summary).not.toContain('778899');
 });
+
+it('TrackerWatchService lists configured accounts and matches multi-account label selectors', () => {
+	const { store, items, watches } = createFixture();
+	const now = () => Date.UTC(2026, 11, 6, 12, 0, 0);
+	const service = new TrackerWatchService(store, items, watches, {
+		now,
+		accounts: [
+			{ channel: 'gmail', account: 'daniel@example.com', label: 'personal' },
+			{ channel: 'gmail', account: 'daniel@greymass.com', label: 'greymass' },
+			{ channel: 'gmail', account: 'admin@example.com', label: 'admin' }
+		]
+	});
+
+	expect(service.accounts()).toHaveLength(3);
+	expect(service.accounts('gmail').map((a) => a.label)).toEqual(['personal', 'greymass', 'admin']);
+	expect(service.accounts('slack')).toEqual([]);
+
+	const watch = service.add({
+		itemId: 'xbzn1r0000',
+		channel: 'gmail',
+		account: 'personal,greymass',
+		criteria: { subject: 'Contract' },
+		oneShot: false
+	});
+	const matched = service.applyEvent(watch.id, {
+		externalEventId: 'gm-1',
+		channel: 'gmail',
+		account: 'daniel@greymass.com',
+		accountLabel: 'greymass',
+		sender: 'legal@partner.com',
+		subject: 'Contract signed',
+		body: 'All signed.',
+		receivedAt: now()
+	});
+	expect(matched.matched).toBe(true);
+	expect(matched.summary).toContain('daniel@greymass.com');
+
+	const excluded = service.applyEvent(watch.id, {
+		externalEventId: 'adm-1',
+		channel: 'gmail',
+		account: 'admin@example.com',
+		accountLabel: 'admin',
+		sender: 'legal@partner.com',
+		subject: 'Contract signed',
+		body: 'Admin copy.',
+		receivedAt: now()
+	});
+	expect(excluded.matched).toBe(false);
+});

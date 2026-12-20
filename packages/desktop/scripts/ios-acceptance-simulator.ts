@@ -6,7 +6,18 @@ import {
 } from './ios-acceptance-simulator.types';
 import { homedir } from 'node:os';
 import { resolve } from 'node:path';
-import { tool, tried } from './ios-products';
+import { randomUUID } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { constants, existsSync, openSync, closeSync, unlinkSync } from 'node:fs';
+import {
+	activeReceipt,
+	preparePreview,
+	approveInPreview,
+	packet,
+	managedPreview,
+	privatePreview
+} from './ios-acceptance-guards';
+import { builtProduct, tool, tried } from './ios-products';
 
 /**
  * TEST ONLY. The simulator of the native acceptance run: one device of its own, by name, so
@@ -106,3 +117,99 @@ export function keychainGroups(udid: string): string[] {
 export function shutdown(udid: string): void {
 	tried(['xcrun', 'simctl', 'shutdown', udid]);
 }
+
+// Opt-in only: bun scripts/ios-acceptance-simulator.ts --preview-owner <hygiene resource UUID>
+function checked(ok: unknown): asserts ok {
+	if (!ok) throw new IosAcceptanceSimulatorError('Preview approval refused.');
+}
+function command(tool: string, ...args: string[]) {
+	return execFileSync(tool, args, {
+		encoding: 'utf8',
+		stdio: ['ignore', 'pipe', 'pipe'],
+		timeout: 15000
+	}).trim();
+}
+function managedDevice(resource: string) {
+	checked(
+		process.platform === 'darwin' &&
+			process.env.HARNESS_TRACKER_NODE === 'daniel-primary-mbp' &&
+			/^[a-f0-9-]{36}$/.test(resource)
+	);
+	const receipt = activeReceipt(resource);
+	checked(receipt.kind === 'simulator' && receipt.udid);
+	const { devices } = JSON.parse(simctl('list', 'devices', '-j'));
+	checked(
+		managedPreview(
+			process.env.HARNESS_TRACKER_NODE,
+			resource,
+			receipt.udid,
+			Object.values(devices).flat() as (Device & { state: string })[]
+		)
+	);
+	return receipt.udid;
+}
+function signedPreview(udid: string) {
+	checked(!running(udid));
+	const installed = simctl('get_app_container', udid, bundleId, 'app');
+	const debug = builtProduct('Debug');
+	for (const app of [debug, installed]) {
+		command('/usr/bin/codesign', '--verify', '--deep', '--strict', app);
+		const field = (key: string) =>
+			command('/usr/bin/plutil', '-extract', key, 'raw', '-o', '-', app + '/Info.plist');
+		checked(
+			field('HarnessHubOrigin') === privatePreview &&
+				field('CFBundleIdentifier') === bundleId &&
+				field('DTPlatformName') === 'iphonesimulator'
+		);
+	}
+	command('/usr/bin/cmp', '-s', debug + '/App', installed + '/App');
+	return simctl('get_app_container', udid, bundleId, 'data');
+}
+async function approveSimulator(resource: string, target: string) {
+	const udid = managedDevice(resource);
+	const nonce = randomUUID();
+	const pipe = resolve(signedPreview(udid), 'tmp', nonce);
+	command('/usr/bin/mkfifo', '-m', '600', pipe);
+	let fd: number | undefined;
+	try {
+		fd = openSync(pipe, constants.O_RDONLY | constants.O_NONBLOCK | constants.O_NOFOLLOW);
+		const launched = simctl('launch', udid, bundleId, '-HarnessPreviewOwner', nonce);
+		const { pid, handoffId, userCode, expiresAt } = await packet(fd);
+		checked(
+			Number.isSafeInteger(pid) &&
+				pid > 0 &&
+				launched === bundleId + ': ' + pid &&
+				!existsSync(pipe)
+		);
+		checked(managedDevice(resource) === udid);
+		checked(await approveInPreview(target, { handoffId, userCode, expiresAt }));
+		checked((await packet(fd)).signedIn === true);
+	} finally {
+		if (fd !== undefined) closeSync(fd);
+		if (existsSync(pipe)) unlinkSync(pipe);
+	}
+}
+export async function previewMain([flag, resource, ...extra]: string[]) {
+	checked(flag === '--preview-owner' && !!resource && extra.length === 0);
+	managedDevice(resource);
+	const tab = JSON.parse(command('harness', 'hygiene', 'tab', '--persistent', 'about:blank'));
+	const receipt = activeReceipt(tab.resource);
+	checked(receipt.kind === 'tab');
+	try {
+		checked(receipt.target && receipt.target === tab.target);
+		checked(await preparePreview(receipt.target, tab.resource));
+		await approveSimulator(resource, receipt.target);
+	} finally {
+		checked(
+			JSON.parse(command('harness', 'hygiene', 'close', tab.resource)).closed === tab.resource
+		);
+	}
+}
+if (import.meta.main)
+	void previewMain(process.argv.slice(2)).then(
+		() => console.log('Private preview simulator signed in.'),
+		() => {
+			console.error('Private preview simulator approval incomplete.');
+			process.exitCode = 1;
+		}
+	);

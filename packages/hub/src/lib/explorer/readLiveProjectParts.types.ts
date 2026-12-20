@@ -1,8 +1,16 @@
 export type ExplorerFactoryGroup = 'hub-operations' | 'build-pipeline';
-export type ExplorerPartStatus = 'Live' | 'Complete' | 'Built' | 'Design only';
+export type ExplorerPartStatus =
+	| 'Live'
+	| 'Complete'
+	| 'Built'
+	| 'Design only'
+	| 'Contract'
+	| 'Source';
 
 export interface ExplorerPartContract {
 	inputs: string[];
+	reads?: string[];
+	saves?: string[];
 	outputs: string[];
 	states: string[];
 	errors: string[];
@@ -62,4 +70,12 @@ export interface LiveProjectPartsSnapshot {
 	pages: ExplorerUiPartSummary[];
 	components: ExplorerUiPartSummary[];
 	factories: ExplorerFactorySummary[];
+}
+
+/** Local build inputs. Only the verified images are copied into the private server bundle. */
+export interface WorkspaceGallery {
+	directory: string;
+	revision: string;
+	tree: string;
+	images: Record<string, string>;
 }

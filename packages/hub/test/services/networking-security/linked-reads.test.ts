@@ -77,6 +77,55 @@ test('a connection is kept for the next read, replaced after a failure and close
 	expect(create).toHaveBeenCalledTimes(2);
 });
 
+test('overlapping open-question refreshes share a failed read and recover cleanly on the next refresh', async () => {
+	let entered!: () => void;
+	const firstStarted = new Promise<void>((resolve) => {
+		entered = resolve;
+	});
+	let failFirst!: (error: Error) => void;
+	const firstRead = new Promise<unknown>((_, reject) => {
+		failFirst = reject;
+	});
+	let attempt = 0;
+	const { service, made, create, get } = links([
+		() => {
+			attempt += 1;
+			if (attempt === 1) {
+				entered();
+				return firstRead;
+			}
+			return Promise.resolve(answer([ask('recovered')]));
+		}
+	]);
+
+	const first = service.openAsks();
+	await firstStarted;
+	const second = service.openAsks();
+
+	expect(get).toHaveBeenCalledTimes(1);
+	expect(create).toHaveBeenCalledTimes(1);
+	expect(made[0].request).toHaveBeenCalledTimes(1);
+
+	failFirst(new RemoteFailure('offline'));
+	const [firstResult, secondResult] = await Promise.all([first, second]);
+	expect(firstResult).toEqual({ state: 'no-answer' });
+	expect(secondResult).toEqual(firstResult);
+	expect(get).toHaveBeenCalledTimes(1);
+	expect(made[0].request).toHaveBeenCalledTimes(1);
+	expect(made[0].close).toHaveBeenCalledTimes(1);
+
+	const next = await service.openAsks();
+	expect(next).toEqual({
+		state: 'ready',
+		linked: 1,
+		answered: 1,
+		value: { asks: [ask('recovered')], total: 1, unreadable: 0, readAt: at }
+	});
+	expect(get).toHaveBeenCalledTimes(2);
+	expect(create).toHaveBeenCalledTimes(2);
+	expect(made[0].request).toHaveBeenCalledTimes(2);
+});
+
 test('an answer goes only to a computer that showed the question', async () => {
 	const { service, made } = links([async () => answer([ask('a')]), async () => answer([ask('b')])]);
 	expect(await service.send(message('b'))).toBeNull();

@@ -5,7 +5,7 @@ import type {
 	TrackerRunReceipt,
 	TrackerSessionEvidence
 } from '../../../services/agents-providers/TrackerDispatcherService.types';
-import { attemptKey } from '../../../services/agents-providers/tracker-dispatcher-service/launchEligibility';
+import { validLegacySession } from './dispatchLegacySession';
 import type { TrackerPersistenceService } from '../../../services/projects-sessions/TrackerPersistenceService';
 import type {
 	TrackerRunReservation,
@@ -122,18 +122,6 @@ export function adoptLegacyDispatchRun(
 	});
 }
 
-function validLegacySession(run: TrackerRunReceipt, session: TrackerSessionEvidence): boolean {
-	return (
-		(run.state === 'running' || run.state === 'verifying') &&
-		run.started_at !== null &&
-		session.key === attemptKey(run) &&
-		Boolean(session.id) &&
-		session.tmux === run.tmux &&
-		session.startedAt >= run.started_at - 60_000 &&
-		session.startedAt <= run.started_at + 1_000
-	);
-}
-
 function localRows(database: SqliteDatabase, where: string, ...bindings: SqliteValue[]) {
 	return database
 		.prepare(
@@ -146,16 +134,32 @@ function localRows(database: SqliteDatabase, where: string, ...bindings: SqliteV
 function receipt(row: TrackerStoredDispatchRun, node: string): TrackerRunReceipt {
 	const fields = { ...row };
 	delete fields.reservation;
-	const metadata = readReservation(row);
 	return {
 		...fields,
 		node,
 		pinned: Boolean(row.pinned),
-		launch_source: metadata?.launch_source ?? 'manual',
-		dispatch_at: metadata?.dispatch_at,
-		verificationFor: metadata?.verificationFor,
-		host_session_id: metadata?.hostSessionId,
-		revision: metadata?.revision ?? -1
+		...reservationFields(row)
+	};
+}
+
+function reservationFields(row: TrackerStoredDispatchRun) {
+	const {
+		launch_source = 'manual',
+		dispatch_at,
+		startupPhase = null,
+		startupPhaseAt = null,
+		verificationFor,
+		hostSessionId,
+		revision = -1
+	} = readReservation(row) ?? ({} as TrackerRunReservation);
+	return {
+		launch_source,
+		dispatch_at,
+		startup_phase: startupPhase,
+		startup_phase_at: startupPhaseAt,
+		verificationFor,
+		host_session_id: hostSessionId,
+		revision
 	};
 }
 
@@ -183,11 +187,14 @@ export function persistDispatchRun(
 }
 
 function writeReservation(store: TrackerPersistenceService, run: TrackerRunReceipt): void {
-	const { revision, launch_source, dispatch_at, verificationFor } = run;
+	const { revision, launch_source, dispatch_at, startup_phase, startup_phase_at, verificationFor } =
+		run;
 	const metadata = {
 		revision,
 		launch_source,
 		dispatch_at,
+		startupPhase: startup_phase ?? undefined,
+		startupPhaseAt: startup_phase_at ?? undefined,
 		verificationFor,
 		hostSessionId: run.host_session_id,
 		signature: signature(run)

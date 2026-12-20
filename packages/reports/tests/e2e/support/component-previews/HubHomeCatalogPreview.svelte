@@ -23,7 +23,7 @@
 	const view = $derived({ ...catalogHomeView, projects: list, projectSnapshots: snapshots });
 	const name = $derived(
 		id.replace(
-			/^(hub\.component\.projects-sessions|reports\.component\.projects-sessions-hub-home)-hub-/,
+			/^(hub\.component\.projects-sessions-hub-|reports\.component\.projects-sessions-hub-home-(?:hub-)?)/,
 			''
 		)
 	);
@@ -79,6 +79,10 @@
 		'home-agents': { agents: view.agents, send, receipt },
 		'home-ask': { ask, send, receipt },
 		'home-cards': { view, open: noop, send },
+		'choice-list': {
+			choices: previewAnswerOptions.map((option, index) => ({ option, number: index + 1 })),
+			onpick: noop
+		},
 		'home-choices': { agent: { options: previewAnswerOptions }, onpick: noop },
 		'home-composer': { agents: view.agents, send },
 		'home-cos-chat': {

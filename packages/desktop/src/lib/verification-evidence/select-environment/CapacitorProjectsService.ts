@@ -111,7 +111,8 @@ export class CapacitorProjectsService {
 		return {
 			...Object.fromEntries(optional.map((key) => [key, descriptor(key)])),
 			projectOverview: { enumerable: true, get: () => this.config.cloud.projectOverview },
-			homeAskDesign: { enumerable: true, get: () => this.config.cloud.homeAskDesign }
+			homeAskDesign: { enumerable: true, get: () => this.config.cloud.homeAskDesign },
+			prototypeRequest: { enumerable: true, get: () => this.config.cloud.prototypeRequest }
 		};
 	}
 

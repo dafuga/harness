@@ -1,0 +1,499 @@
+{
+	"schemaVersion": 1,
+	"name": "PlansServerFactory",
+	"summary": "Reads plans, the Wayfinder map and tickets kept as GitHub issues on the Server side of Harness Hub, claims tickets first-claim-wins, and emits scoped typed intents for approve, answer and plan writes for the calling Hub handler to execute.",
+	"context": {
+		"app": "harness-hub",
+		"environment": "live",
+		"actsFor": "owner",
+		"readableData": [
+			"github-issues",
+			"plan-documents",
+			"design-pictures"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 2,
+		"reserveBeforeCallUsd": 0
+	},
+	"permissions": [],
+	"steps": [
+		{
+			"id": "validate-actor-scope",
+			"summary": "Check actor account, authorized scope and correlation id for the project before every read and write; reject arbitrary paths, command execution and any secret output.",
+			"kind": "code",
+			"inputs": [
+				"actor",
+				"authorizedScope",
+				"project",
+				"correlationId",
+				"request"
+			],
+			"outputs": [
+				"validatedRequest"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"outsideActions": []
+		},
+		{
+			"id": "read-plans-and-design",
+			"summary": "Transform validatedRequest and matched host receipts into plans using GET, POST, PUT /api/hub-home/doc and GET /api/hub-home/design.",
+			"kind": "code",
+			"inputs": [
+				"validatedRequest",
+				"planDocumentReceipt",
+				"designReceipt"
+			],
+			"outputs": [
+				"plans"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"validate-actor-scope"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "read-map-and-tickets",
+			"summary": "Transform validatedRequest and githubIssuesReceipt into the Wayfinder map, tickets and assignees via GET /api/maps/[task]; when GitHub is down return the last copy with its time and no sample-data fallback.",
+			"kind": "code",
+			"inputs": [
+				"validatedRequest",
+				"githubIssuesReceipt"
+			],
+			"outputs": [
+				"map",
+				"tickets",
+				"assignees",
+				"lastCopy"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"validate-actor-scope"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "claim-ticket",
+			"summary": "Assign one ticket per agent: the first claim wins and the other agent takes the next available ticket, recording who has each ticket. Do not claim on reads, take no action without explicit authorization. Do not report claim without the exact host receipt.",
+			"kind": "code",
+			"inputs": [
+				"validatedRequest",
+				"tickets",
+				"claimReceipt"
+			],
+			"outputs": [
+				"claimedTicket",
+				"assignees"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"read-map-and-tickets"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "approve-or-answer",
+			"summary": "When supplied, emit scoped typed intents for POST /api/maps/[task]/approve, POST /api/maps/[task]/tickets/[id]/answer, answering and closing tickets on GitHub, and writing plan documents via POST and PUT /api/hub-home/doc; the calling Hub handler owns all real IO.",
+			"kind": "code",
+			"inputs": [
+				"validatedRequest",
+				"plans",
+				"claimedTicket",
+				"approve",
+				"answer"
+			],
+			"outputs": [
+				"typedIntents"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"read-plans-and-design",
+				"claim-ticket"
+			],
+			"outsideActions": []
+		},
+		{
+			"id": "confirm-host-receipts",
+			"summary": "Require a matching trusted writeReceipt for the correlation id before reporting success; report no success on missing or mismatched receipts and never output secrets.",
+			"kind": "code",
+			"inputs": [
+				"validatedRequest",
+				"typedIntents",
+				"writeReceipt"
+			],
+			"outputs": [
+				"plans",
+				"map",
+				"tickets",
+				"assignees"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop"
+			},
+			"after": [
+				"approve-or-answer",
+				"read-map-and-tickets"
+			],
+			"outsideActions": []
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "actor",
+				"type": "string",
+				"description": "Authenticated actor account supplied by the calling Hub handler."
+			},
+			{
+				"name": "authorizedScope",
+				"type": "string",
+				"description": "Scope the actor is authorized for; checked before every read and write."
+			},
+			{
+				"name": "project",
+				"type": "string",
+				"description": "Project whose plans, Wayfinder map and tickets are read."
+			},
+			{
+				"name": "correlationId",
+				"type": "string",
+				"description": "Correlation id tying typed intents to trusted host receipts."
+			},
+			{
+				"name": "approve",
+				"type": "object",
+				"description": "Typed approve record for POST /api/maps/[task]/approve, when an approval is requested."
+			},
+			{
+				"name": "answer",
+				"type": "object",
+				"description": "Typed answer record for POST /api/maps/[task]/tickets/[id]/answer, when a ticket answer is supplied."
+			},
+			{
+				"name": "planDocumentReceipt",
+				"type": "string",
+				"description": "Trusted host receipt for GET, POST, PUT /api/hub-home/doc records."
+			},
+			{
+				"name": "designReceipt",
+				"type": "string",
+				"description": "Trusted host receipt for GET /api/hub-home/design records."
+			},
+			{
+				"name": "githubIssuesReceipt",
+				"type": "string",
+				"description": "Trusted host receipt for GitHub issues and GET /api/maps/[task] records, including the last copy with its time when GitHub is down."
+			},
+			{
+				"name": "writeReceipt",
+				"type": "string",
+				"description": "Matching trusted host receipt required before reporting approve, answer, closed-ticket, or plan-write success."
+			},
+			{
+				"name": "request",
+				"type": "object",
+				"description": "Operation (read, claim, approve or answer), repository, project, ticket id, expected issue revision, and agent when claiming."
+			},
+			{
+				"name": "claimReceipt",
+				"type": "object",
+				"description": "Trusted host receipt for an atomic claim of this issue revision by this agent. Missing means not claimed."
+			}
+		],
+		"outputs": [
+			{
+				"name": "plans",
+				"type": "array",
+				"description": "Plan documents for the project."
+			},
+			{
+				"name": "map",
+				"type": "object",
+				"description": "Wayfinder map for the task via GET /api/maps/[task]."
+			},
+			{
+				"name": "tickets",
+				"type": "array",
+				"description": "Tickets kept as GitHub issues."
+			},
+			{
+				"name": "assignees",
+				"type": "array",
+				"description": "Who has each ticket after first-claim-wins assignment."
+			},
+			{
+				"name": "typedIntents",
+				"type": "array",
+				"description": "Scoped typed intents for the calling Hub handler to execute; this factory performs no real IO, arbitrary paths, or command execution."
+			},
+			{
+				"name": "lastCopy",
+				"type": "object",
+				"description": "Last copy of the map and tickets with its time when GitHub is down; never sample data."
+			}
+		],
+		"errors": [
+			{
+				"code": "SCOPE_DENIED",
+				"when": "Actor account lacks authorized scope for the project."
+			},
+			{
+				"code": "MISSING_HOST_RECEIPT",
+				"when": "A required trusted host receipt is missing or does not match the correlation id."
+			},
+			{
+				"code": "NO_AVAILABLE_TICKET",
+				"when": "No unclaimed ticket remains after the first claim wins."
+			},
+			{
+				"code": "INVALID_REQUEST",
+				"when": "Actor, authorized scope, project, or correlation id is missing."
+			},
+			{
+				"code": "NO_LAST_COPY",
+				"when": "GitHub is down and no last copy with its time is available."
+			}
+		]
+	},
+	"states": {
+		"initial": "waiting",
+		"terminal": [
+			"completed",
+			"failed"
+		],
+		"nodes": [
+			{
+				"id": "waiting",
+				"description": "Waiting for a validated project request."
+			},
+			{
+				"id": "validating-scope",
+				"description": "Checking actor account and authorized scope."
+			},
+			{
+				"id": "reading",
+				"description": "Emitting scoped read intents and consuming host receipts for plans, design pictures, map and tickets."
+			},
+			{
+				"id": "github-down",
+				"description": "GitHub unavailable; serving the last copy with its time and never sample data."
+			},
+			{
+				"id": "claiming",
+				"description": "First ticket claim wins; the other agent takes the next available ticket."
+			},
+			{
+				"id": "acting",
+				"description": "Emitting scoped typed intents for approve, answer, close ticket, or plan document write."
+			},
+			{
+				"id": "awaiting-receipt",
+				"description": "Waiting for a matching trusted host receipt before reporting success."
+			},
+			{
+				"id": "completed",
+				"description": "Plans, map, tickets and assignees returned after matched receipts."
+			},
+			{
+				"id": "failed",
+				"description": "Scope, request validation, or host receipt check failed."
+			}
+		],
+		"transitions": [
+			{
+				"from": "waiting",
+				"to": "validating-scope",
+				"on": "request-received"
+			},
+			{
+				"from": "validating-scope",
+				"to": "reading",
+				"on": "scope-validated"
+			},
+			{
+				"from": "validating-scope",
+				"to": "failed",
+				"on": "scope-check-failed"
+			},
+			{
+				"from": "reading",
+				"to": "github-down",
+				"on": "github-unavailable"
+			},
+			{
+				"from": "github-down",
+				"to": "completed",
+				"on": "last-copy-with-time-returned"
+			},
+			{
+				"from": "github-down",
+				"to": "failed",
+				"on": "no-last-copy-available"
+			},
+			{
+				"from": "reading",
+				"to": "claiming",
+				"on": "host-receipts-matched"
+			},
+			{
+				"from": "claiming",
+				"to": "acting",
+				"on": "ticket-claimed-first-wins"
+			},
+			{
+				"from": "acting",
+				"to": "awaiting-receipt",
+				"on": "typed-intents-emitted"
+			},
+			{
+				"from": "awaiting-receipt",
+				"to": "completed",
+				"on": "matching-write-receipt-received"
+			},
+			{
+				"from": "awaiting-receipt",
+				"to": "failed",
+				"on": "missing-or-mismatched-receipt"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "read-plans-flow",
+			"steps": [
+				"validate-actor-scope",
+				"read-plans-and-design",
+				"read-map-and-tickets"
+			],
+			"description": "Validate scope, then return plans, map, tickets and assignees from matched host receipts."
+		},
+		{
+			"name": "claim-ticket-flow",
+			"steps": [
+				"validate-actor-scope",
+				"read-map-and-tickets",
+				"claim-ticket"
+			],
+			"description": "First claim wins one ticket; the other agent takes the next available ticket."
+		},
+		{
+			"name": "approve-or-answer-flow",
+			"steps": [
+				"validate-actor-scope",
+				"claim-ticket",
+				"approve-or-answer",
+				"confirm-host-receipts"
+			],
+			"description": "Emit scoped approve, answer and write intents and report success only after a matching trusted host receipt."
+		},
+		{
+			"name": "github-down-flow",
+			"steps": [
+				"validate-actor-scope",
+				"read-map-and-tickets"
+			],
+			"description": "When GitHub is down, return the last copy with its time; never fall back to sample data."
+		}
+	],
+	"failures": [
+		{
+			"action": "validate-actor-scope",
+			"failure": "Actor lacks authorized scope or account check fails.",
+			"handling": "Stop before emitting any read or write intent and report SCOPE_DENIED."
+		},
+		{
+			"action": "read-map-and-tickets",
+			"failure": "GitHub is down.",
+			"handling": "Return the last copy with its time from the host receipt; never use sample data, and fail with NO_LAST_COPY when no last copy exists."
+		},
+		{
+			"action": "claim-ticket",
+			"failure": "Two agents claim the same ticket.",
+			"handling": "First claim wins; the other agent is assigned the next available ticket."
+		},
+		{
+			"action": "approve-or-answer",
+			"failure": "Missing or mismatched trusted host receipt.",
+			"handling": "Do not report success; require a matching writeReceipt for the correlation id."
+		},
+		{
+			"action": "read-plans-and-design",
+			"failure": "Plan or design host receipt missing.",
+			"handling": "Stop without fallback to sample data and report MISSING_HOST_RECEIPT."
+		}
+	],
+	"data": [
+		{
+			"name": "plans",
+			"owner": "harness-hub",
+			"fields": [
+				"project",
+				"content",
+				"updatedAt"
+			],
+			"persistence": "database"
+		},
+		{
+			"name": "design-pictures",
+			"owner": "harness-hub",
+			"fields": [
+				"project",
+				"content",
+				"updatedAt"
+			],
+			"persistence": "database"
+		},
+		{
+			"name": "wayfinder-map",
+			"owner": "github-issues",
+			"fields": [
+				"task",
+				"project",
+				"status",
+				"updatedAt"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "tickets",
+			"owner": "github-issues",
+			"fields": [
+				"id",
+				"task",
+				"title",
+				"status",
+				"assignee",
+				"answer"
+			],
+			"persistence": "external"
+		},
+		{
+			"name": "host-receipts",
+			"owner": "hub-handler",
+			"fields": [
+				"correlationId",
+				"intentType",
+				"status",
+				"recordedAt"
+			],
+			"persistence": "memory"
+		}
+	]
+}

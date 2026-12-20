@@ -18,5 +18,6 @@ test('TaskCard renders its supplied data and controls', () => {
 	const html = render(TaskCard, {
 		props: { task: taskData, onOpen: () => {}, onDone: () => {} }
 	}).body;
-	for (const expected of ['Read &amp; review', 'Harness', 'Done']) expect(html).toContain(expected);
+	for (const expected of ['data-task-id="real-id"', 'Read &amp; review', 'Harness', 'Done'])
+		expect(html).toContain(expected);
 });

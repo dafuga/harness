@@ -23,6 +23,7 @@ import {
 	fields,
 	json,
 	plain,
+	prototypeImportCall,
 	publicStatus,
 	refusal,
 	refused,
@@ -32,8 +33,6 @@ import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-ov
 import { homeOutgoingPath } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft';
 import type { HomeOutgoingSource } from '$reports/components/projects-sessions/hub-home/hubHomeOutgoingDraft.types';
 const changed = 'The account on this phone changed. Reload and try again.';
-const notMade = 'This request is not made from this phone.';
-const overviewPath = '/api/tracker-overview';
 const unavailableOverview: OverviewSnapshot = { status: 'unavailable' };
 /** The Hub's answers that deny this account the overview: not signed in, not the owner, or not found. */
 const denying = [401, 403, 404];
@@ -60,7 +59,8 @@ function browserApiOf(send: (call: AccountNativeCall) => Promise<AccountNativeRe
 	return {
 		get: async <T>(path: string, query?: Query) => json<T>(await read(path, query)),
 		send: async <T>(method: 'POST' | 'DELETE', path: string, body?: unknown) => {
-			if (method !== 'POST') throw failure(400, 'request-refused', notMade);
+			if (method !== 'POST')
+				throw failure(400, 'request-refused', 'This request is not made from this phone.');
 			return json<T>(await send({ method, path, body: plain(body) }));
 		},
 		media: async (path: string, query?: Query) => {
@@ -77,7 +77,8 @@ function accountBrowserBridge(
 	return {
 		...browserBridge(browserApiOf(send)),
 		homeAskDesign: async ({ id }) =>
-			json(await send({ method: 'GET', path: '/api/hub-home/design', query: { id } }))
+			json(await send({ method: 'GET', path: '/api/hub-home/design', query: { id } })),
+		prototypeRequest: async (input) => json(await send(prototypeImportCall(input)))
 	};
 }
 async function listAccountProjects(shared: DesktopBridge): Promise<DesktopProject[]> {
@@ -109,7 +110,6 @@ export class CapacitorAccountAdapter {
 		read: async () => json(await this.send({ method: 'GET', path: homeOutgoingPath })),
 		write: async (body) => json(await this.send({ method: 'POST', path: homeOutgoingPath, body }))
 	};
-
 	connect(): DesktopBridge {
 		const shared = accountBrowserBridge((call) => this.send(call));
 		const bridge: DesktopBridge = {
@@ -141,7 +141,7 @@ export class CapacitorAccountAdapter {
 		const asked = this.generation;
 		try {
 			return readableOverview(
-				json<unknown>(await this.send({ method: 'GET', path: overviewPath }))
+				json<unknown>(await this.send({ method: 'GET', path: '/api/tracker-overview' }))
 			);
 		} catch (cause) {
 			if (asked === this.generation && deniedBy(cause)) this.refusedAt = asked;

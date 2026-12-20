@@ -4,7 +4,16 @@ import type { ExplorerPartContract } from '../../../../../hub/src/lib/explorer/r
 export type ProjectCategory = 'Pages' | 'Components' | 'Factories';
 export type ProjectTab = ProjectCategory | 'Overview';
 
+export type PageMeasurements = {
+	sizeKB?: number;
+	budgetKB?: number;
+	loadSeconds?: Partial<Record<'Mac' | 'Web' | 'iPhone', number>>;
+	/** Current opening time minus the previous release, in seconds. */
+	changeSeconds?: number;
+};
+
 export type ProjectPart = {
+	pageSpeed?: PageMeasurements;
 	work?: { running: number; queued: number };
 	id: string;
 	version?: string;
@@ -36,4 +45,12 @@ export interface ProjectOverviewData {
 	tasks: ProjectOverviewTask[];
 	plansAndJobs: ProjectOverviewTask[];
 	agents: ProjectOverviewTask[];
+}
+export function measurements(
+	row: object,
+	category: ProjectPart['category']
+): PageMeasurements | undefined {
+	if (category !== 'Pages') return;
+	if (!('pageSpeed' in row) || !row.pageSpeed || typeof row.pageSpeed !== 'object') return;
+	return row.pageSpeed as PageMeasurements;
 }

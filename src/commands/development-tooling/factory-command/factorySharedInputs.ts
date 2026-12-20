@@ -1,5 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryJsonRecord } from './factoryBuild.types';
+import type { FactoryRunStepReceipt, FactoryRunStepSpec } from './factoryRun.types';
 import { z } from 'zod';
 import { factorySpecSchema } from '../../../../packages/factory-runtime/src';
 import type { FactoryJudgeRow } from './factoryPlan.types';
@@ -49,4 +50,38 @@ export function sharedInputLines(inputs: string[]): string[] {
 			(name) =>
 				`${name} is supplied by the factory runner and the judge, never invented: it is ${WHAT[name]}. Samples may name it with any placeholder; finishing rows run with the real value.`
 		);
+}
+
+/**
+ * A step's input: the run inputs merged with every earlier step's outputs (later outputs win),
+ * plus `step-receipts` (the receipts so far). A declared input `a|b|c` gets the first present one.
+ * @pure
+ */
+export function factoryStepInput(
+	bag: FactoryJsonRecord,
+	step: FactoryRunStepSpec,
+	receipts: FactoryRunStepReceipt[]
+): FactoryJsonRecord {
+	const input: Record<string, unknown> = { ...bag, 'step-receipts': receipts };
+	const declaredInputs = step.inputs ?? [];
+	const declaresMock = declaredInputs.some((name) => name.split('|').includes('mock'));
+	if (!declaresMock) delete input.mock;
+	for (const name of declaredInputs) {
+		if (!name.includes('|') || input[name] !== undefined) continue;
+		const first = name.split('|').find((alt) => input[alt] !== undefined);
+		if (first) input[name] = input[first];
+	}
+	if (step.id === 'publish-and-post-review' && declaredInputs.includes('shared component marks'))
+		supplyPlanMarks(input);
+	return input;
+}
+
+// plan-shared returns component records. The publisher interprets strings as
+// additional git paths and a top-level object as registry settings.
+function supplyPlanMarks(input: FactoryJsonRecord) {
+	if (input['shared component marks'] !== undefined) return;
+	const components = input['plan-shared output: shared components'];
+	if (!Array.isArray(components) || !components.length) return;
+	if (components.every((part) => part && typeof part === 'object' && !Array.isArray(part)))
+		input['shared component marks'] = components;
 }
