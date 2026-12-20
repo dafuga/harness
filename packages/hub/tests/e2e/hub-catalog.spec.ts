@@ -21,6 +21,14 @@ const pages = [
 	'settings',
 	'signin'
 ];
+const account = {
+	currentDeviceId: 'Phone',
+	devices: ['Phone', 'Laptop'].map((name) => ({
+		id: name,
+		name,
+		lastSeenAt: new Date(homeClock).toISOString()
+	}))
+};
 const reminder = {
 	itemId: 'demo',
 	title: 'Review the sample release',
@@ -41,6 +49,7 @@ async function fixture(page: Page, baseURL: string) {
 	});
 	await chooseTheme(page, 'dark');
 	const { state, snapshot } = await hubHomeFixture(page, 'default');
+	await page.route('**/api/account/devices', (route) => route.fulfill({ json: account }));
 	state.actor = ada;
 	snapshot.reminders = [reminder];
 	return { state, snapshot };
@@ -132,6 +141,7 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 		homeClock,
 		snapshot,
 		actor: ada,
+		account,
 		projects: state.data.projects
 	});
 	for (const [viewport, size] of Object.entries(sizes)) {
