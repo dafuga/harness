@@ -113,10 +113,47 @@ test('the phone chat step names the agent in the dialog header', async ({ page }
 	await expect(page.getByRole('dialog', { name: 'Agents', exact: true })).toBeVisible();
 });
 
+async function checkTaskActions(page: Page, width: number, height: number) {
+	await page.setViewportSize({ width, height });
+	const composer = page.locator('.opus-tasks .duet-composer:not(.reply)');
+	await expect(composer.getByPlaceholder(/Add a task/)).toBeVisible();
+	await page.evaluate(async () => {
+		await document.fonts.ready;
+		await Promise.all(Array.from(document.images, (image) => image.decode()));
+	});
+	await composer.evaluate((element) => element.scrollIntoView({ block: 'nearest' }));
+	const actions = page.locator('.oh-actions button, .hd-launch, .hx-feedback-trigger');
+	await expect(actions).toHaveCount(4);
+	const tabs = page.locator('.hs-tabbar');
+	const bottom = (await tabs.boundingBox())?.y ?? height;
+	const field = (await composer.boundingBox())!;
+	await expect(composer).toBeInViewport({ ratio: 1 });
+	for (const button of await actions.all()) {
+		const bounds = (await button.boundingBox())!;
+		expect(bounds.y, 'Floating actions clear Add a task').toBeGreaterThanOrEqual(
+			field.y + field.height
+		);
+		expect(bounds.y + bounds.height).toBeLessThanOrEqual(bottom);
+		await expect(button).toBeInViewport({ ratio: 1 });
+		await button.click({ trial: true });
+	}
+	await expect(page.locator('.hd-bar')).toHaveCount(1);
+	expect((await page.locator('.hd-bar').boundingBox())!.width).toBeLessThan(width);
+	if (process.env.TASKS_DONE_SHOT_DIR)
+		await page.screenshot({ path: `${process.env.TASKS_DONE_SHOT_DIR}/tasks-shell-${width}.png` });
+}
+
 test('the main page buttons fit the phone tab bar', async ({ page }) => {
-	await home(page, 'default', 390);
+	await page.setViewportSize({ width: 390, height: 844 });
+	await hubHomeFixture(page, 'default');
+	await page.goto('/tasks');
+	await expect(page.locator('.hd-launch')).toBeVisible({ timeout: 45000 });
+	await checkTaskActions(page, 390, 844);
+	await checkTaskActions(page, 768, 1024);
+	await checkTaskActions(page, 1440, 900);
+	await page.setViewportSize({ width: 390, height: 844 });
 	const nav = page.getByRole('navigation', { name: 'Main tabs' });
-	for (const name of [/^Home$/, /^Tasks/, /^Reminders/, /^Agents$/])
+	for (const name of [/^Home$/, /^Tasks/, /^Schedules/, /^Agents$/])
 		await expect(nav.getByRole('button', { name })).toBeInViewport({ ratio: 1 });
 	await expect(nav.getByText('More', { exact: true })).toBeInViewport({ ratio: 1 });
 	expect(await nav.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);

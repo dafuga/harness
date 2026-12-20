@@ -1,0 +1,3 @@
+{"event":"loop.created","timestamp":"2026-12-20T02:39:02.759Z","name":"hub-task-actions-b9b0ta","goal":"Keep the signed-in task composer, four launchers and phone tabs independently usable on phone and tablet.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T02:39:25.094Z","loop":"hub-task-actions-b9b0ta","step":"spec","evidence":"Signed /tasks at 390x844 and tablet must keep Add a task, tabs and four floating actions clear. See Hub Tasks acceptance criteria."}
+{"event":"step.completed","timestamp":"2026-12-20T02:41:51.557Z","loop":"hub-task-actions-b9b0ta","step":"coverage","evidence":"hub-home-design tests tab width only. Exercise the signed Tasks route and check composer, tabs and all action bounds together."}
