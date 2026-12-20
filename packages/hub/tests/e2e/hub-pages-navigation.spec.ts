@@ -1,3 +1,4 @@
+import { checkContrast } from './hub-workspace-fixture';
 import { expect, test, type Page, type Locator } from '../../../../test/support/browserTest';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { atlas, hostedFixture } from './hosted-fixture';
@@ -9,30 +10,6 @@ const sizes = [
 	{ width: 768, height: 1024 },
 	{ width: 1440, height: 900 }
 ];
-
-async function checkContrast(label: Locator) {
-	const ratio = await label.evaluate((element) => {
-		const luminance = (css: string) => {
-			const channels = css
-				.match(/\d+/g)!
-				.slice(0, 3)
-				.map((value) => {
-					const c = Number(value) / 255;
-					return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-				});
-			return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
-		};
-		const foreground = luminance(getComputedStyle(element).color);
-		for (let node: Element | null = element; node; node = node.parentElement) {
-			const color = getComputedStyle(node).backgroundColor;
-			if (!color.startsWith('rgb(')) continue;
-			const background = luminance(color);
-			return (Math.max(foreground, background) + 0.05) / (Math.min(foreground, background) + 0.05);
-		}
-		throw Error('Expected an opaque surface');
-	});
-	expect(ratio).toBeGreaterThanOrEqual(4.5);
-}
 
 async function capture(page: Page, name: string) {
 	if (process.env.TAKE_SCREENSHOT !== 'true') return;

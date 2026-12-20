@@ -1,3 +1,4 @@
+import { checkContrast } from './hub-workspace-fixture';
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
@@ -7,6 +8,7 @@ import { hubHomeFixture } from './hub-home-fixture';
 test.setTimeout(90_000);
 
 const SIZES = {
+	tablet: { width: 768, height: 1024 },
 	desktop: { width: 1440, height: 900 },
 	phone: { width: 390, height: 844 }
 } as const;
@@ -79,7 +81,7 @@ async function assertNoOverflow(page: Page) {
 	expect(overflow).toBeLessThanOrEqual(2);
 }
 
-for (const size of ['desktop', 'phone'] as const) {
+for (const size of ['desktop', 'tablet', 'phone'] as const) {
 	for (const scheme of ['light', 'dark'] as const) {
 		test(`Hub Work/Personal/Both switch, calendar, agents, chess and editable Send card (${size}, ${scheme})`, async ({
 			page
@@ -98,6 +100,7 @@ for (const size of ['desktop', 'phone'] as const) {
 			// No Personal page exists in sidebar or phone tab bar.
 			await expect(page.locator('[data-page="personal"]')).toHaveCount(0);
 			await assertNoOverflow(page);
+			await checkContrast(page.locator('.oq-button strong:visible').first());
 			await shot(page, `home-both-${size}-${scheme}`);
 
 			// Switch to Personal on Home and verify counts follow while alerts stay both.
@@ -148,6 +151,7 @@ for (const size of ['desktop', 'phone'] as const) {
 			await expect(overlay).toBeVisible();
 			await expect(overlay.locator('.chess-square')).toHaveCount(64);
 			await expect(overlay.locator('[data-move-san="Ke4"]')).toHaveCount(0);
+			await checkContrast(overlay.locator('.cb-pill').first());
 			await shot(page, `chat-chess-${size}-${scheme}`, false);
 
 			await overlay.locator('[data-move-san="Nf3"]').click();
