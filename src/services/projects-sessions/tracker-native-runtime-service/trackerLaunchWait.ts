@@ -16,6 +16,7 @@ import {
 import { trackerDueItemPreview } from './readTrackerDuePreview';
 import { trackerTaskTable } from './trackerTaskTable';
 import type { TrackerDispatchPolicy } from '../../agents-providers/TrackerDispatcherService.types';
+import type { ParityEntry, ParityVerdictFile } from './trackerLaunchWait.types';
 
 const machineSample = z.object({ node: z.string().min(1), at: z.string(), runner: z.unknown() });
 
@@ -95,11 +96,6 @@ export function machineOffline(sampledAt: string | undefined, now: number) {
 	return !sampledAt || now - Date.parse(sampledAt) > 300_000;
 }
 
-type ParityVerdictFile = {
-	checkedAt?: string;
-	items?: Record<string, { mode?: string; ready?: boolean; blockers?: string[] }>;
-};
-
 /**
  * Signed-in Hub parity launches wait on the verified isolated Hub gate when the
  * operator publishes a credential-free verdict file (HUB_PARITY_VERDICT_FILE,
@@ -113,8 +109,6 @@ function readParityVerdict(file: string): ParityVerdictFile | undefined {
 		return undefined;
 	}
 }
-
-type ParityEntry = NonNullable<ParityVerdictFile['items']>[string];
 
 function blockedParityReason(entry: ParityEntry): string {
 	const reasons = (entry.blockers ?? []).filter((text) => typeof text === 'string' && text);

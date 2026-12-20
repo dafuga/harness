@@ -10,14 +10,9 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { dependencyWaitFor } from './trackerDependencyWaits';
 import type { TrackerDependencyWait, TrackerDependencyWaitItem } from './trackerDependencyWaits';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
+import type { TrackerApproval } from './trackerApprovalWaits.types';
 
 export const approvalReleasedAlertKind = 'approval-released';
-
-interface TrackerApproval {
-	answered_at: string;
-	answered_by: string | null;
-	actor: string | null;
-}
 
 /**
  * The decision Daniel or Chief of Staff recorded on the upstream since the wait began. The

@@ -12,13 +12,11 @@ import { trackerAlertAcknowledged } from './trackerCosAcknowledged';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import { stallAlertWake } from './trackerStallEvents';
+import type { CheckHandoffSweepOutcome } from './trackerCheckHandoffSweep.types';
+
+export type { CheckHandoffSweepOutcome };
 
 const handoffOwner = 'Chief of Staff';
-
-export interface CheckHandoffSweepOutcome {
-	itemId: string;
-	action: 'waiting' | 'escalated' | 'acknowledged' | 'cleared';
-}
 
 /**
  * Keep handoffs owned after recording: clear silently once the item leaves blocked (or is

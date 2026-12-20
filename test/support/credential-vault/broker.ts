@@ -1,5 +1,5 @@
-import type { PrivateBrowserExecutorOptions } from '../../../src/workflows/accounts-access/serveCredentialBroker.types';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import type { ExecutorIngress } from './broker.types';
 import { agentRequest } from './protected-flow/disposable/agent';
 import { join } from 'node:path';
 import { afterAll } from 'vitest';
@@ -138,12 +138,6 @@ function fixtureField(fields?: string[]) {
 		action: 'submit-code',
 		recipeDigest: 'd'.repeat(64)
 	};
-}
-
-interface ExecutorIngress extends Pick<PrivateBrowserExecutorOptions, 'phonePort' | 'container'> {
-	origin: string;
-	reviewedRead?: PrivateBrowserExecutorOptions['agent']['reviewedRead'];
-	cardDriver?: Pick<PrivateBrowserExecutorOptions, 'reviewedField' | 'submitField' | 'cleanup'>;
 }
 
 export async function privateBrowserExecutorFixture(

@@ -5,14 +5,9 @@ import { overdueRecheckMs, recordWatchdogAlert } from './trackerHostWatchdogAler
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import { stallAlertKind } from './trackerStallEvents';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
+import type { EscalationSource } from './trackerOverdueRecheckEscalation.types';
 
 const escalationSuffix = ':recheck-missed';
-
-interface EscalationSource {
-	alert: TrackerWatchdogAlert;
-	key: string;
-	deadline: number;
-}
 
 /**
  * Escalate exactly once when a live-overdue alert's recheck deadline passes with no Chief of

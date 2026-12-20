@@ -7,3 +7,8 @@ export type LeaseTerm = {
 	signal: AbortSignal;
 	valid: () => boolean;
 };
+
+export type TrackerStartRecordOutcome =
+	| { status: 'allowed'; generation: number; result: string }
+	| { status: 'duplicate'; generation: number; recordedBy: string }
+	| { status: 'denied'; reason: string };

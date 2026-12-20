@@ -8,7 +8,6 @@ import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTr
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { checkHandoffOperation, executionContextForItem } from './trackerCheckHandoffs';
 import { retroBrief, retroFields, writeStallAlert } from './trackerRetroCreation';
-import type { CheckHandoffInfo } from './trackerCheckHandoffs.types';
 import { dependencyWaitFor, dependencyWaitHandlesReport } from './trackerDependencyWaits';
 import { detachedCheckHandlesReport } from './trackerDetachedCheckAlerts';
 import { expectedWait } from './trackerExpectedWait';
@@ -19,7 +18,11 @@ import {
 	stallCause,
 	stallDigest
 } from './trackerStallEvents';
-import type { TrackerRetroLaunch, TrackerStallEvent } from './trackerStallRetros.types';
+import type {
+	StallReportContext,
+	TrackerRetroLaunch,
+	TrackerStallEvent
+} from './trackerStallRetros.types';
 
 const day = 24 * 60 * 60_000;
 const cursorKey = 'tracker_stall_retro_cursor';
@@ -89,22 +92,6 @@ function applyStallOperation(
 			handoffInfo
 		})
 	);
-}
-
-interface StallReportContext {
-	store: TrackerPersistenceService;
-	items: TrackerItemReadRepository;
-	launch: TrackerRetroLaunch;
-	op: TrackerSequencedOperation;
-	parent: TrackerItem;
-	event: TrackerStallEvent;
-	now: number;
-	cause: string;
-	receipt: string;
-	summary: string;
-	note: string;
-	reason: string;
-	handoffInfo: CheckHandoffInfo | undefined;
 }
 
 function applyStallReport(context: StallReportContext) {

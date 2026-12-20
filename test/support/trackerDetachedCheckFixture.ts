@@ -69,7 +69,7 @@ export function detachedWorld(start = Date.parse('2026-12-19T19:05:00Z')) {
 	};
 }
 
-export type DetachedWorld = ReturnType<typeof detachedWorld>;
+export type { DetachedWorld } from './trackerDetachedCheckFixture.types';
 
 export function portReturning(
 	inspect: DetachedCheckPort['inspect'],

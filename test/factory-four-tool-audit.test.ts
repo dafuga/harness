@@ -4,11 +4,10 @@ import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { validateFactorySpec, type FactorySpec } from '../packages/factory-runtime/src';
 import type { FactoryPlanReceipt } from '../src/commands/development-tooling/factory-command/factoryPlan.types';
+import type { ApprovalRecord } from './factory-four-tool-audit.types';
 
 const ROOT = process.cwd();
 const FOUR_FACTORIES = ['DesignFactory', 'PlanFactory', 'BuildFactory', 'TestFactory'] as const;
-
-type ApprovalRecord = { commit: string; path: string; sha256: string; planHash?: string };
 
 function readJson<T>(relPath: string): T {
 	return JSON.parse(readFileSync(join(ROOT, relPath), 'utf8')) as T;

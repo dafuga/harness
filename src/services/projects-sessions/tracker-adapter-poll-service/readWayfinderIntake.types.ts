@@ -1,4 +1,8 @@
 // @harness-uid u_wlip653voz
+import type { TrackerAdapterIntakeContext } from '../TrackerAdapterPollService.types';
+
+export type LinkRow = NonNullable<ReturnType<TrackerAdapterIntakeContext['repository']['link']>>;
+
 export interface TrackerWayfinderTicket {
 	id: number;
 	number: number;
