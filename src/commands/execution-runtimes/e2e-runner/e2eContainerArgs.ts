@@ -91,14 +91,19 @@ export function focusedPlaywright(command: readonly string[], focus: string) {
 		'x',
 		'playwright',
 		'test',
-		...focus.split(' ')
+		...focus.split(' '),
+		...(!focus.startsWith('--config') && focus.includes(' ') ? ['--workers=1'] : [])
 	];
 }
 
+function validSpecs(selectors: string[], spec: RegExp) {
+	return selectors.length <= 20 && selectors.every((path) => spec.test(path));
+}
 export function validFocus(focus: string) {
 	if (typeof focus !== 'string' || !focus || focus.length > 512) return false;
 	const spec = /^(?:[A-Za-z0-9_][\w.-]*\/)*[A-Za-z0-9_][\w.-]*\.spec\.[jt]s$/;
-	if (spec.test(focus)) return true;
+	const selectors = focus.split(' ', 21);
+	if (!focus.startsWith('--config')) return validSpecs(selectors, spec);
 	if (focus.startsWith(previewConfig)) return spec.test(focus.slice(previewConfig.length));
 	const args = focus.split(' ');
 	return (

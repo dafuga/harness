@@ -1,5 +1,6 @@
 // @harness-uid u_sbz3zzk4fx
 import type { BatchDescriptor, CheckGroup } from './checkBatching.types';
+import { isContainerizedLinuxCheck } from './e2eContainerPlan';
 import * as keys from './checkCache';
 import type { SharedCheckCache } from './checkCache';
 import type { CheckAttempt, CheckFailure, CheckSnapshot } from './checkExecution.types';
@@ -48,8 +49,12 @@ function groupChecks(checks: SharedCheck[]): CheckGroup[] {
 			groups.push({ targets: [], checks: [check] });
 			continue;
 		}
-		const current = openByKey.get(desc.key);
-		if (current && current.checks.length < desc.limit) {
+		const current = check.e2eContainer ? groups.at(-1) : openByKey.get(desc.key);
+		if (
+			current?.descriptor?.key === desc.key &&
+			current.checks.length < desc.limit &&
+			(!check.e2eContainer || current.targets.join(' ').length + desc.target.length < 512)
+		) {
 			current.checks.push(check);
 			current.targets.push(desc.target);
 			continue;
@@ -72,6 +77,25 @@ function groupChecks(checks: SharedCheck[]): CheckGroup[] {
 }
 
 function describeBatchable(check: SharedCheck): BatchDescriptor | undefined {
+	if (check.e2eContainer) {
+		const { focus, ...lane } = check.e2eContainer;
+		if (
+			!focus ||
+			focus.includes(' ') ||
+			/crash|permission|native|clean[-_]?process|persistent|launch|profile/i.test(focus) ||
+			!isContainerizedLinuxCheck(check)
+		)
+			return;
+		const prefix = check.command.slice(0, -1);
+		return {
+			key: JSON.stringify([lane, prefix, check.timeoutMs]),
+			limit: playwrightBatchLimit,
+			prefix,
+			target: focus,
+			cwd: '.',
+			browser: true
+		};
+	}
 	if (check.command[0] !== '/bin/sh' || check.command[1] !== '-c' || check.command.length !== 3)
 		return undefined;
 	const shell = check.command[2].trim();
@@ -183,6 +207,16 @@ export function formatCheckFailure(check: SharedCheck, result: CheckAttempt): Ch
 
 function combinedCheck(group: CheckGroup): SharedCheck {
 	if (group.checks.length === 1 || !group.descriptor) return group.checks[0];
+	const first = group.checks[0];
+	if (first.e2eContainer) {
+		const focus = group.targets.join(' ');
+		return {
+			...first,
+			id: 'e2e:container:' + first.e2eContainer.suite + ':' + focus,
+			command: [...group.descriptor.prefix, focus],
+			e2eContainer: { ...first.e2eContainer, focus }
+		};
+	}
 	return {
 		id: `batch:${group.descriptor.key}:${group.checks.length}`,
 		cwd: group.descriptor.cwd,
