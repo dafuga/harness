@@ -59,7 +59,10 @@ export function homePageData(
 		(sum, p) => sum + p.counts.open + p.counts.in_progress + p.counts.blocked,
 		0
 	);
-	const unavailable = missingPersonal(scope, personal);
+	// Native Both reads its entire board from the linked computer. Private tasks stay in Personal.
+	const unavailable =
+		missingPersonal(scope, personal) &&
+		!(view.native && view.computers?.snapshot && scope === 'both');
 	const missingWork = work && !live;
 	const missingAgents = unavailable || (work && !view.agents);
 	const personalTasks = (personal?.replyTasks ?? []).filter(

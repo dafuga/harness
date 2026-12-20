@@ -1,5 +1,9 @@
+import { homePageData } from '$reports/components/projects-sessions/hub-home/homePageData';
 import { expect, test, vi } from 'vitest';
-import { desktopHomeView } from '../../../src/utils/projects-sessions/desktopHomeView';
+import {
+	desktopHomeView,
+	nativeTaskCount
+} from '../../../src/utils/projects-sessions/desktopHomeView';
 import { boardNotice } from '$reports/components/projects-sessions/hub-home/hubHomeBoardText';
 import { buildHomeSnapshot } from '$reports/lib/projects-sessions/hub-home/homeTrackerProjection';
 
@@ -67,4 +71,29 @@ test('the board reads this computer as its one source, and says when it did not 
 	).toEqual({
 		text: 'No tasks received. Open Connection in the account menu to check your Mac.'
 	});
+});
+
+test('native Both counts use the linked reading without a second web workspace', () => {
+	const at = '2026-12-20T00:00:00.000Z';
+	const providers = { quota: null, routines: null, routinesReadAt: null };
+	const home = {
+		...buildHomeSnapshot(null, providers, 0),
+		reminders: [{ itemId: 'one', title: 'Review', at, repeats: null, updatedAt: at }],
+		liveOverview: { readAt: at, hiddenRuns: 0, omittedRows: 0, machines: [], projects: [] }
+	};
+	for (const surface of ['mac', 'phone'] as const) {
+		const native = desktopHomeView(home, idleWorkspace, { settled: true, now: 0, surface });
+		const view = { ...native, trackerConnected: true };
+		const totals = homePageData(view, null, 'both', () => 2);
+		expect(totals).toMatchObject({ reminderCount: 1, agentCount: 0, taskCount: 2 });
+		expect(homePageData(view, null, 'personal').taskCount).toBeNull();
+		expect(homePageData({ ...view, native: undefined }, null, 'both').taskCount).toBeNull();
+		expect(homePageData(native, null, 'both').taskCount).toBeNull();
+	}
+});
+
+test('native Home does not substitute an empty agent list for a failed computer read', () => {
+	const failed = desktopHomeView(null, idleWorkspace, { settled: true, now: 0 });
+	const totals = homePageData(failed, null, 'both', nativeTaskCount);
+	expect(totals).toMatchObject({ taskCount: null, agentCount: null, reminderCount: null });
 });
