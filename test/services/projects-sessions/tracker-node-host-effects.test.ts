@@ -129,7 +129,7 @@ function request(runtime: TrackerNativeRuntimeService, id: string, action: strin
 	return runtime.items.handle(
 		new Request(`http://tracker-fixture.invalid/items/${id}/${action}`, {
 			method: 'POST',
-			body: '{}'
+			body: action === 'launch' ? '{"model":"claude-sonnet-5-5"}' : '{}'
 		})
 	);
 }

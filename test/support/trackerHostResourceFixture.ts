@@ -49,6 +49,7 @@ export function trackerResourceHost(root: string, node: string, limits: object =
 					kind: 'task',
 					status: 'open',
 					project,
+					model: 'claude-sonnet-5-5',
 					auto: `${id}-token`,
 					launch_source: 'manual',
 					'note+': `auto-launch requested on ${node}`,
