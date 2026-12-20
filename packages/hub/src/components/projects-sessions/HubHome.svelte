@@ -19,7 +19,6 @@
 	import * as presentation from '$reports/components/projects-sessions/hub-home/hubHomePresentation';
 	import type * as Home from '$reports/components/projects-sessions/hub-home/hubHomeView.types';
 	import HubHomeHeader from '$reports/components/projects-sessions/hub-home/HubHomeHeader.svelte';
-	import FeedbackButton from './FeedbackButton.svelte';
 	import AccountMenu from '../accounts-access/AccountMenu.svelte';
 	import HubHomeNotifications from './HubHomeNotifications.svelte';
 	import LinkedComputers from '../accounts-access/LinkedComputers.svelte';
@@ -209,8 +208,7 @@
 				pageOverrides={{ reminders: builtReminders, tasks: builtTasks }}
 			>
 				{#snippet accountPanel()}<AccountMenu />{/snippet}
-				{#snippet settingsPanel()}<HubHomeNotifications /><LinkedComputers /><FeedbackButton
-					/>{/snippet}
+				{#snippet settingsPanel()}<HubHomeNotifications /><LinkedComputers />{/snippet}
 			</HubPersonalWorkspace>
 		</hx-div>
 	{/if}

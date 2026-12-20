@@ -66,6 +66,17 @@ test('an empty Home explains itself and offers one next step', async ({ page }) 
 	await expect(quota.getByRole('button', { name: /connect/i })).toHaveCount(0);
 });
 
+for (const width of [390, 1440]) {
+	test('Home and Settings have no feedback control at ' + width, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await home(page, 'default');
+		const feedback = page.getByRole('button', { name: /feedback/i, includeHidden: true });
+		await expect(feedback).toHaveCount(0);
+		await expect(await quotaDetails(page)).toBeVisible();
+		await expect(feedback).toHaveCount(0);
+	});
+}
+
 test('quota warnings and dialog summaries follow the design', async ({ page }) => {
 	await home(page, 'default');
 	await expect(

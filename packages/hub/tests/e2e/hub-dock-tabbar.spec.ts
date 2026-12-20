@@ -15,9 +15,7 @@ async function phoneHome(page: Page, scheme: 'light' | 'dark') {
 	await page.goto('/');
 	await expect(page.locator('.hs-tabbar')).toBeVisible({ timeout: 30000 });
 	await expect(page.locator('.oh-actions button')).toHaveCount(2);
-	await expect(
-		page.locator('.hd-launch, .hx-feedback-trigger').filter({ visible: true })
-	).toHaveCount(0);
+	await expect(page.locator('.hd-launch').filter({ visible: true })).toHaveCount(0);
 }
 
 const boxOf = async (page: Page, selector: string) => (await page.locator(selector).boundingBox())!;

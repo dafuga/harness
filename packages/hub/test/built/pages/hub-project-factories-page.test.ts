@@ -20,9 +20,7 @@ test('readLiveProjectParts reads live domain factories, excludes legacy page fac
 	expect(snapshot.factories.filter((f) => f.status !== 'Complete')).toEqual([]);
 	expect(snapshot.counts.completeFactories).toBe(snapshot.counts.factories);
 	expect(snapshot.components.filter((c) => c.usedBy.length === 0)).toEqual([]);
-	expect(snapshot.components.find((c) => c.name === 'FeedbackWidget')?.usedBy).toContain(
-		'HubFeedbackOverlay'
-	);
+	expect(snapshot.components.some((c) => c.name === 'FeedbackWidget')).toBe(false);
 	expect(snapshot.components.find((c) => c.name === 'HubAppShell')?.usedBy).toEqual(
 		expect.arrayContaining(['/explore', '/tasks'])
 	);

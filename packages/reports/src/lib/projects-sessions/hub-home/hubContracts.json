@@ -470,7 +470,7 @@
 		"settings": {
 			"name": "Settings",
 			"own": {
-				"c": ["ListGroup", "ListRow", "SettingRow", "FeedbackButton"],
+				"c": ["ListGroup", "ListRow", "SettingRow"],
 				"a": ["SettingsFactory", "SignInFactory", "FeedbackFactory"],
 				"s": [
 					"NotificationsServerFactory",
@@ -1040,19 +1040,6 @@
 			"contract": {
 				"inputs": ["microphone allowed"],
 				"outputs": ["text ready"],
-				"reads": [],
-				"saves": [],
-				"states": [],
-				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
-			}
-		},
-		"FeedbackButton": {
-			"id": "FeedbackButton",
-			"name": "Feedback",
-			"description": "Opens your agent with the Hub as the subject. What you write becomes a task. It sits in Settings.",
-			"contract": {
-				"inputs": ["what it is about", "text"],
-				"outputs": ["sent"],
 				"reads": [],
 				"saves": [],
 				"states": [],
