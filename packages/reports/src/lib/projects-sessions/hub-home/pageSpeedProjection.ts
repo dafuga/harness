@@ -43,28 +43,38 @@ function parseCalls(raw: unknown): PageSpeedCallSample[] | null {
 	return out;
 }
 
+function safeCommit(value: unknown): string {
+	return typeof value === 'string' && FULL_SHA_RE.test(value) ? value : '';
+}
+
+function safeUtcIso(value: unknown): string {
+	return typeof value === 'string' && ISO_UTC_RE.test(value) && !Number.isNaN(Date.parse(value))
+		? value
+		: '';
+}
+
+function parseRowHeader(raw: Record<string, unknown>) {
+	const runId = safePageSpeedName(raw.runId);
+	const pageId = safePageSpeedName(raw.pageId);
+	const commit = safeCommit(raw.commit);
+	const recordedAt = safeUtcIso(raw.recordedAt);
+	const width = safePositiveInt(raw.width);
+	const height = safePositiveInt(raw.height);
+	if (!runId || !pageId || !commit || !recordedAt || !isDevice(raw.device) || !width || !height) {
+		return null;
+	}
+	return { runId, pageId, commit, recordedAt, device: raw.device, width, height };
+}
+
 /** @pure Validate one E2E history v1 row, rejecting raw URLs, credentials and short SHAs. */
 export function parsePageSpeedHistoryRow(raw: unknown): PageSpeedHistoryRow | null {
 	if (!isRecord(raw) || raw.version !== 1) return null;
-	const runId = safePageSpeedName(raw.runId);
-	const pageId = safePageSpeedName(raw.pageId);
-	const commit = typeof raw.commit === 'string' ? raw.commit : '';
-	const recordedAt = typeof raw.recordedAt === 'string' ? raw.recordedAt : '';
-	const width = safePositiveInt(raw.width);
-	const height = safePositiveInt(raw.height);
+	const header = parseRowHeader(raw);
 	const calls = parseCalls(raw.calls ?? []);
-	if (!runId || !pageId || !FULL_SHA_RE.test(commit) || !ISO_UTC_RE.test(recordedAt)) return null;
-	if (!isDevice(raw.device) || !width || !height || !calls) return null;
-	if (Number.isNaN(Date.parse(recordedAt))) return null;
+	if (!header || !calls) return null;
 	return {
 		version: 1,
-		runId,
-		commit,
-		pageId,
-		device: raw.device,
-		width,
-		height,
-		recordedAt,
+		...header,
 		ttfbMs: safeMetric(raw.ttfbMs),
 		fcpMs: safeMetric(raw.fcpMs),
 		lcpMs: safeMetric(raw.lcpMs),

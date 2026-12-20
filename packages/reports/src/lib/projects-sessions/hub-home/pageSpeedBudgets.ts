@@ -31,6 +31,12 @@ function metricNumber(value: unknown): number | null {
 	return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
 }
 
+function budgetLimit(metric: PageBudgetMetric, value: unknown): number | null {
+	if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return null;
+	if (metric === 'requestCount' && !Number.isInteger(value)) return null;
+	return value;
+}
+
 /** @pure Return a sanitized operation/id name or null when unsafe or a host path/URL. */
 export function safePageSpeedName(value: unknown): string | null {
 	if (typeof value !== 'string') return null;
@@ -64,7 +70,7 @@ function checkDeviceRow(
 	warnings: PageBudgetWarning[]
 ): void {
 	for (const [metric, label, unit, field] of BUDGET_CHECKS) {
-		const limit = metricNumber(budgets[metric as keyof PagePerformanceBudgets]);
+		const limit = budgetLimit(metric, budgets[metric as keyof PagePerformanceBudgets]);
 		const measured = metricNumber(row[field]);
 		if (limit !== null && measured !== null && measured > limit) {
 			warnings.push({
@@ -78,7 +84,7 @@ function checkDeviceRow(
 			});
 		}
 	}
-	const callLimit = metricNumber(budgets.callMs);
+	const callLimit = budgetLimit('callMs', budgets.callMs);
 	if (callLimit === null) return;
 	for (const call of row.calls) {
 		const duration = metricNumber(call.durationMs);
@@ -97,12 +103,9 @@ function checkDeviceRow(
 	}
 }
 
-/** @pure Evaluate declared budgets against real current measurements; absent values never warn. */
-export function evaluatePageBudgets(data?: PageSpeedData): PageBudgetWarning[] {
-	if (!data) return [];
-	const warnings: PageBudgetWarning[] = [];
+function checkSizeAndBundle(data: PageSpeedData, warnings: PageBudgetWarning[]): void {
 	const sizeKB = metricNumber(data.sizeKB);
-	const budgetKB = metricNumber(data.budgetKB);
+	const budgetKB = budgetLimit('sizeKB', data.budgetKB);
 	if (sizeKB !== null && budgetKB !== null && sizeKB > budgetKB) {
 		warnings.push({
 			metric: 'sizeKB',
@@ -113,10 +116,8 @@ export function evaluatePageBudgets(data?: PageSpeedData): PageBudgetWarning[] {
 			label: 'Page size'
 		});
 	}
-	const budgets = data.budgets;
-	if (!budgets) return warnings;
 	const bundleBytes = metricNumber(data.bundleBytes);
-	const bundleLimit = metricNumber(budgets.bundleBytes);
+	const bundleLimit = budgetLimit('bundleBytes', data.budgets?.bundleBytes);
 	if (bundleBytes !== null && bundleLimit !== null && bundleBytes > bundleLimit) {
 		warnings.push({
 			metric: 'bundleBytes',
@@ -127,7 +128,16 @@ export function evaluatePageBudgets(data?: PageSpeedData): PageBudgetWarning[] {
 			label: 'Bundle size'
 		});
 	}
-	const loadLimit = metricNumber(budgets.loadMs);
+}
+
+/** @pure Evaluate declared budgets against real current measurements; absent values never warn. */
+export function evaluatePageBudgets(data?: PageSpeedData): PageBudgetWarning[] {
+	if (!data) return [];
+	const warnings: PageBudgetWarning[] = [];
+	checkSizeAndBundle(data, warnings);
+	const budgets = data.budgets;
+	if (!budgets) return warnings;
+	const loadLimit = budgetLimit('loadMs', budgets.loadMs);
 	if (!data.current?.length && loadLimit !== null) checkLegacyLoad(data, loadLimit, warnings);
 	for (const row of data.current ?? []) checkDeviceRow(row, budgets, warnings);
 	return warnings;

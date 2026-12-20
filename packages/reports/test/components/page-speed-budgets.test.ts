@@ -129,3 +129,16 @@ test('evaluatePageBudgets flags renderMs and falls back to legacy loadSeconds on
 	]);
 	expect(evaluatePageBudgets(undefined)).toEqual([]);
 });
+
+test('evaluatePageBudgets ignores zero, negative or fractional requestCount budgets', () => {
+	const rows = aggregatePageSpeedHistory([
+		makeRow({ transferBytes: 100, requestCount: 2, lcpMs: 500 })
+	]).get('ProjectsPage')!;
+	const warnings = evaluatePageBudgets({
+		sizeKB: 10,
+		budgetKB: 0,
+		current: rows.current,
+		budgets: { transferBytes: 0, requestCount: 1.5, lcpMs: -1 }
+	});
+	expect(warnings).toEqual([]);
+});

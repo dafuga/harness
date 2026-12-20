@@ -119,3 +119,30 @@ test('strips prototype pollution keys from budget files', () => {
 	const budgets = readPageSpeedBudgets(file);
 	expect([...budgets.keys()]).toEqual(['Safe']);
 });
+
+test('enforces positive limits, integer requestCount, and reads BuildBenchmarkBudgetsV1 format', () => {
+	const dir = makeTempDir();
+	const mapFile = join(dir, 'map-budgets.json');
+	writeFileSync(
+		mapFile,
+		JSON.stringify({
+			ProjectsPage: { transferBytes: 0, requestCount: 1.5, lcpMs: 2500 },
+			IgnoredPage: { loadMs: 0, requestCount: 0 }
+		})
+	);
+	const map = readPageSpeedBudgets(mapFile);
+	expect(map.get('ProjectsPage')).toEqual({ lcpMs: 2500 });
+	expect(map.has('IgnoredPage')).toBe(false);
+
+	const v1File = join(dir, 'v1-budgets.json');
+	writeFileSync(
+		v1File,
+		JSON.stringify({
+			schemaVersion: 1,
+			page: { transferBytes: 350_000, requestCount: 25, callMs: 0 }
+		})
+	);
+	const v1 = readPageSpeedBudgets(v1File, undefined, 'ProjectsPage');
+	expect(v1.get('ProjectsPage')).toEqual({ transferBytes: 350_000, requestCount: 25 });
+	expect(readPageSpeedBudgets(v1File).size).toBe(0);
+});

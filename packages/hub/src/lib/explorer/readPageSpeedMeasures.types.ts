@@ -1,5 +1,3 @@
-import type { PagePerformanceBudgets } from '$reports/lib/projects-sessions/hub-home/pageSpeedProjection.types';
-
 export interface ReadPageSpeedOptions {
 	/** Directory containing JSONL E2E history files (`*.jsonl`). */
 	historyDir: string;

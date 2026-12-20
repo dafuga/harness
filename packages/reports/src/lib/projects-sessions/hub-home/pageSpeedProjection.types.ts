@@ -121,3 +121,24 @@ export interface AggregatedPageSpeed {
 	current: PageDeviceMeasures[];
 	history: PageSpeedTrendPoint[];
 }
+
+export interface TrendBar {
+	commit: string;
+	shortCommit: string;
+	heightPct: number;
+	warn: boolean;
+	title: string;
+}
+
+export interface DeviceTrendSeries {
+	device: PageSpeedDevice;
+	viewport: string;
+	metricLabel: string;
+	commitCount: number;
+	bars: TrendBar[];
+}
+
+export interface FormattedWarning {
+	key: string;
+	text: string;
+}
