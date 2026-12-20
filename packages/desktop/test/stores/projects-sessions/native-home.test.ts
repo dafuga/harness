@@ -89,6 +89,8 @@ test('native sign-in uses the Hub card and keeps both native sign-in paths', asy
 	expect(body).toContain('See what your agents are doing');
 	expect(body).toContain('Sign in with Google');
 	expect(body).toContain('Use a one-time code');
+	expect(body).not.toContain('Cancel');
+	expect(body).not.toContain('Try again');
 });
 
 test('Personal needs an online opted-in device and discards a response after changing computers', async () => {
