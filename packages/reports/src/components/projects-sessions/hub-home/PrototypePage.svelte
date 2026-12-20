@@ -17,6 +17,7 @@
 	import type {
 		Review,
 		ReviewReader,
+		PrototypeRevisionRequest,
 		ReviewTarget,
 		Selection
 	} from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
@@ -28,9 +29,15 @@
 		selection,
 		read,
 		close,
-		prototypeSlug
-	}: { prototypeSlug?: string; selection: Selection; read: ReviewReader; close: () => void } =
-		$props();
+		prototypeSlug,
+		nativeRequest
+	}: {
+		prototypeSlug?: string;
+		nativeRequest?: PrototypeRevisionRequest;
+		selection: Selection;
+		read: ReviewReader;
+		close: () => void;
+	} = $props();
 
 	let chosen = $state.raw<Review['images'][number]>();
 	const selectImage = createImageSelector();
@@ -158,6 +165,7 @@
 							projectId={prototypeSlug ??
 								(selection.projectId === 'Harness' ? 'harness' : selection.projectId)}
 							prototypeSlug={slug}
+							{nativeRequest}
 							projectName={selection.part}
 							rightKey={`p:${slug}:${selection.commit || selection.version}`}
 							bind:stored

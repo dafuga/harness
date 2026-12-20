@@ -206,6 +206,7 @@
 	<PrototypePage
 		{selection}
 		prototypeSlug={plan.prototype.project}
+		{nativeRequest}
 		read={() => proto.readImport(plan.prototype.project, nativeRequest)}
 		close={() => (selection = undefined)}
 	/>

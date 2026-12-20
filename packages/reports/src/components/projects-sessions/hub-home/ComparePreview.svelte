@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import { type Snippet, onMount } from 'svelte';
-	import { readCompareSources } from '$reports/lib/projects-sessions/hub-home/CompareFactory.adapter';
+	import type { PrototypeRevisionRequest } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import {
 		readLastComparison,
 		recordLastComparison
@@ -11,7 +11,14 @@
 		CompareKey,
 		CompareLastUsedStore
 	} from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
-	import { projectComparison, openReference, type Sources, type Reference } from './comparePreview';
+	import {
+		compareNote,
+		loadComparison,
+		projectComparison,
+		openReference,
+		type Sources,
+		type Reference
+	} from './comparePreview';
 	import type { AppScreenSize, PreviewMotion } from './AppWindow.types';
 	import type { CompareScreenSize } from './CompareView.types';
 	import type { VersionPickerTab } from './VersionPicker.types';
@@ -24,6 +31,7 @@
 		projectName,
 		rightKey,
 		prototypeSlug,
+		nativeRequest,
 		allowedHosts,
 		size = 'desktop',
 		onComment,
@@ -35,6 +43,7 @@
 		projectName?: string;
 		rightKey: CompareKey;
 		prototypeSlug?: string;
+		nativeRequest?: PrototypeRevisionRequest;
 		allowedHosts?: readonly string[];
 		size?: AppScreenSize;
 		stored?: CompareLastUsedStore;
@@ -64,11 +73,8 @@
 	const device = $derived(sync || leftSize === 'auto' ? size : leftSize);
 	async function load() {
 		failed = false;
-		const result = await readCompareSources({
-			projectId,
-			prototypeProjectSlug: prototypeSlug ?? projectId
-		});
-		if (!result.ok) {
+		const result = await loadComparison(projectId, prototypeSlug, nativeRequest);
+		if (!result) {
 			failed = true;
 			return;
 		}
@@ -84,7 +90,7 @@
 		unavailable = false;
 		if (!key || !source || !canOpen) return;
 		let live = true;
-		void openReference(source, key, allowedHosts).then(
+		void openReference(source, key, allowedHosts, nativeRequest).then(
 			(value) => {
 				if (live) reference = value;
 			},
@@ -118,20 +124,7 @@
 	}
 	function comment(spot?: { side: string; x?: number; y?: number }) {
 		if (!projection) return;
-		const coordinates =
-			spot?.x != null && spot.y != null
-				? ' ' + Math.round(spot.x * 100) + '%, ' + Math.round(spot.y * 100) + '%'
-				: '';
-		onComment(
-			[
-				'Compare',
-				projection.left.key,
-				'vs',
-				rightKey,
-				page,
-				spot ? spot.side + coordinates : 'whole page'
-			].join(' · ')
-		);
+		onComment(compareNote(projection, page, spot));
 	}
 </script>
 

@@ -81,3 +81,40 @@ test('never fetches an unlisted revision or a build marked unavailable', async (
 	).rejects.toThrow();
 	expect(request).not.toHaveBeenCalled();
 });
+
+test('native prototype comparison uses only the project bridge, including historical content', async () => {
+	const { loadComparison } =
+		await import('../../src/components/projects-sessions/hub-home/comparePreview');
+	const html = '<html><body>Older prototype</body></html>';
+	const { createHash } = await import('node:crypto');
+	const revision = createHash('sha256').update(html).digest('hex');
+	const project = 'elan',
+		name = 'Élan';
+	const get = vi.fn(async (input: { history?: boolean }) =>
+		input.history
+			? {
+					project,
+					name,
+					latestRevision: one,
+					revisions: [one, revision].map((hash) => ({
+						name,
+						revision: hash,
+						latest: hash === one,
+						commentCount: 0,
+						importedAt: null
+					}))
+				}
+			: { project, name, revision, html, latest: false, latestRevision: one, messages: [] }
+	);
+	const network = vi.fn();
+	vi.stubGlobal('fetch', network);
+	const sources = await loadComparison(project, project, get);
+	expect(sources?.prototypeVersions[1]?.revision).toBe(revision);
+	const older = await openReference(sources!, `p:elan:${revision}`, undefined, get);
+	expect(older).toMatchObject({ review: { html, revision, latest: false } });
+	expect(get.mock.calls).toEqual([
+		[{ method: 'GET', project, history: true }],
+		[{ method: 'GET', project, revision }]
+	]);
+	expect(network).not.toHaveBeenCalled();
+});
