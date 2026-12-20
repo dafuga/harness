@@ -17,7 +17,7 @@ export interface TrackerDispatchRunner {
 	capacity?(): {
 		freeSlots: number;
 		projects: Record<string, { freePct: number; freeGB: number }>;
-		capabilities?: { museKey?: boolean };
+		capabilities?: { museKey?: boolean; dockerDaemon?: boolean };
 		museReady?: boolean;
 	};
 	stop?(run: TrackerRunReceipt, signal: AbortSignal): Promise<boolean>;

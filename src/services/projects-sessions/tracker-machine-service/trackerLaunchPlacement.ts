@@ -16,6 +16,7 @@ import { trackerTaskType } from '../../../utils/agents-providers/trackerTaskType
 import type { TrackerModelItem } from '../../../utils/agents-providers/classifyTrackerTask.types';
 import type { TrackerWorkKind } from '../../../utils/projects-sessions/trackerMachine.types';
 import { trackerTaskNeedsMuseKey } from '../../../utils/projects-sessions/trackerMuseKey';
+import { trackerTaskNeedsDockerDaemon } from '../tracker-native-runtime-service/trackerWorkerCapabilities';
 import { trackerMachineSample } from '../tracker-native-runtime-service/trackerFleetSampleSchema';
 
 const runnerAge = 120_000;
@@ -85,6 +86,7 @@ function launcherCapacity(
 		project,
 		onlyNode: trackerDesktopLaunchHost(item),
 		requiresMuseKey: trackerTaskNeedsMuseKey(item),
+		requiresDockerDaemon: trackerTaskNeedsDockerDaemon(item),
 		muse: cli === 'muse'
 	};
 	const slots = launcherNodes(view, requirements, reserved);
@@ -115,12 +117,11 @@ function pickedCli(item: TrackerModelItem, view: TrackerFleetView): string | und
 	}
 }
 
-function museCapabilityReady(capacity: {
-	capabilities?: { museKey?: boolean };
-	museReady?: boolean;
-}): boolean {
-	if (capacity.museReady === false || capacity.capabilities?.museKey === false) return false;
-	return capacity.museReady === true || capacity.capabilities?.museKey === true;
+type PlacementCapacity = Parameters<typeof runnerAcceptsPlacement>[0]['capacity'];
+
+function museCapabilityReady(capacity: PlacementCapacity): boolean {
+	if (capacity?.museReady === false || capacity?.capabilities?.museKey === false) return false;
+	return capacity?.museReady === true || capacity?.capabilities?.museKey === true;
 }
 
 function runnerAcceptsPlacement(
@@ -132,20 +133,37 @@ function runnerAcceptsPlacement(
 			freeSlots: number;
 			projects: Record<string, unknown>;
 			generalWorkspace?: boolean;
-			capabilities?: { museKey?: boolean };
+			capabilities?: { museKey?: boolean; dockerDaemon?: boolean };
 			museReady?: boolean;
 		} | null;
 	},
-	requirements: { project?: string; requiresMuseKey?: boolean; muse?: boolean },
+	requirements: {
+		project?: string;
+		requiresMuseKey?: boolean;
+		requiresDockerDaemon?: boolean;
+		muse?: boolean;
+	},
 	fresh: (at?: string | null) => boolean
 ): boolean {
 	const { enabled, last_error, last_tick_at, capacity } = runner;
-	const hasWorkspace = requirements.project
-		? Boolean(capacity?.projects[requirements.project])
-		: Boolean(capacity?.generalWorkspace);
-	if (!hasWorkspace || !enabled || last_error || !fresh(last_tick_at)) return false;
+	if (
+		!runnerHasWorkspace(capacity, requirements.project) ||
+		!enabled ||
+		last_error ||
+		!fresh(last_tick_at)
+	)
+		return false;
+	if (!dockerCapabilityReady(capacity, requirements.requiresDockerDaemon)) return false;
 	if (!requirements.requiresMuseKey && !requirements.muse) return true;
-	return museCapabilityReady(capacity!);
+	return museCapabilityReady(capacity);
+}
+
+function runnerHasWorkspace(capacity: PlacementCapacity, project?: string): boolean {
+	return project ? Boolean(capacity?.projects[project]) : Boolean(capacity?.generalWorkspace);
+}
+
+function dockerCapabilityReady(capacity: PlacementCapacity, requires?: boolean): boolean {
+	return !requires || capacity?.capabilities?.dockerDaemon === true;
 }
 
 function launcherNodes(
@@ -154,8 +172,15 @@ function launcherNodes(
 		project,
 		onlyNode,
 		requiresMuseKey,
+		requiresDockerDaemon,
 		muse
-	}: { project?: string; onlyNode?: string; requiresMuseKey?: boolean; muse?: boolean },
+	}: {
+		project?: string;
+		onlyNode?: string;
+		requiresMuseKey?: boolean;
+		requiresDockerDaemon?: boolean;
+		muse?: boolean;
+	},
 	reserved?: ReadonlyMap<string, TrackerPlacementReservation>
 ): Map<string, number> {
 	const now = view.now();
@@ -167,7 +192,14 @@ function launcherNodes(
 			.filter((sample) => sample !== undefined)
 			.filter(({ node, at }) => fresh(at) && (!onlyNode || node === onlyNode))
 			.flatMap(({ node, runner }) => {
-				if (!runnerAcceptsPlacement(runner, { project, requiresMuseKey, muse }, fresh)) return [];
+				if (
+					!runnerAcceptsPlacement(
+						runner,
+						{ project, requiresMuseKey, requiresDockerDaemon, muse },
+						fresh
+					)
+				)
+					return [];
 				const slots = runner.capacity!.freeSlots - (reserved?.get(node)?.sessions ?? 0);
 				return slots > 0 ? [[node, slots] as const] : [];
 			})
