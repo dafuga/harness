@@ -29,7 +29,10 @@ function expectServerConsumers(factories: ReturnType<typeof readLiveProjectParts
 	];
 	for (const [name, server, route] of bindings) {
 		const owners = factories.filter((f) => f.usedBy.includes(route));
-		expect(owners.map((f) => f.name), route).toEqual([server]);
+		expect(
+			owners.map((f) => f.name),
+			route
+		).toEqual([server]);
 		expect(factories.find((f) => f.name === name)?.usedBy, name).toEqual([server]);
 		expect(isWiredApiFactory(name), name).toBe(true);
 	}
