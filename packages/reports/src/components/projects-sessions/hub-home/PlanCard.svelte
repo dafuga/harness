@@ -24,7 +24,9 @@
 	{#if plan.total > 0}
 		<hx-span class="meter">
 			<hx-span class="track" aria-hidden="true">
-				<hx-span data-field="step-progress" style:width={Math.min(100, (100 * plan.done) / plan.total) + '%'}
+				<hx-span
+					data-field="step-progress"
+					style:width={Math.min(100, (100 * plan.done) / plan.total) + '%'}
 				></hx-span>
 			</hx-span>
 			{plan.done} of {plan.total}

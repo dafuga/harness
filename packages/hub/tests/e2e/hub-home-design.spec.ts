@@ -5,7 +5,10 @@ import {
 	discussPlanCard,
 	openDialog,
 	openChiefDetails,
-	openTasks,
+	home,
+	quotaDetails,
+	checkTaskActions,
+	captureDecision,
 	workspacePage
 } from './hub-workspace-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
@@ -40,30 +43,6 @@ for (const width of [320, 390, 430]) {
 		expect(text.width).toBeGreaterThan(100);
 		expect(text.x + text.width).toBeLessThanOrEqual(dock.x - 6);
 	});
-}
-
-async function home(page: Page, mode: 'default' | 'busy' | 'empty', width = 1440) {
-	await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
-	await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
-	const fixture = await hubHomeFixture(page, mode);
-	if (mode === 'default') {
-		const chief = fixture.snapshot.agents.find((agent) => agent.id === 'cos');
-		if (!chief?.itemId) throw new Error('Expected an assigned Chief of Staff session');
-		fixture.snapshot.plans[0].id = chief.itemId;
-	}
-	// The shell reads the session and weekly limits by provider ID.
-	for (const subscription of fixture.snapshot.providers.quota ?? []) {
-		subscription.limits[0].id = 'session';
-		subscription.limits[1].id = 'weekly';
-	}
-	await page.goto('/');
-	await openTasks(page);
-	return fixture;
-}
-
-async function quotaDetails(page: Page) {
-	await workspacePage(page, 'Settings');
-	return page.locator('[data-harness-component="settings-page"]');
 }
 
 test('an empty Home explains itself and offers one next step', async ({ page }) => {
@@ -163,32 +142,6 @@ test('the phone chat step names the agent in the dialog header', async ({ page }
 	await expect(page.getByRole('dialog', { name: 'Agents', exact: true })).toBeVisible();
 });
 
-async function checkTaskActions(page: Page, width: number, height: number) {
-	await page.setViewportSize({ width, height });
-	const composer = page.locator('.opus-tasks .duet-composer:not(.reply)');
-	await expect(composer).toHaveCount(0);
-	await page.evaluate(async () => {
-		await document.fonts.ready;
-		await Promise.all(Array.from(document.images, (image) => image.decode()));
-	});
-	const actions = page.locator(
-		'.oh-actions button:visible, .hd-launch:visible, .hx-feedback-trigger:visible'
-	);
-	await expect(actions).toHaveCount(2);
-	const tabs = page.locator('.hs-tabbar');
-	const bottom = (await tabs.boundingBox())?.y ?? height;
-	for (const button of await actions.all()) {
-		const bounds = (await button.boundingBox())!;
-		expect(bounds.y + bounds.height).toBeLessThanOrEqual(bottom);
-		await expect(button).toBeInViewport({ ratio: 1 });
-		await button.click({ trial: true });
-	}
-	await expect(page.locator('.hd-bar')).toBeHidden();
-	await expect(page.locator('.hx-feedback-trigger')).toBeHidden();
-	if (process.env.TASKS_DONE_SHOT_DIR)
-		await page.screenshot({ path: `${process.env.TASKS_DONE_SHOT_DIR}/tasks-shell-${width}.png` });
-}
-
 test('the main page buttons fit the phone tab bar', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await hubHomeFixture(page, 'default');
@@ -243,20 +196,7 @@ for (const width of [390, 768, 1440]) {
 		const group = page.getByRole('region', { name: 'Needs you', exact: true });
 		const open = group.getByRole('button', { name: title });
 		await expect(open).toBeVisible({ timeout: 15000 });
-		await page.evaluate(async () => {
-			await document.fonts.ready;
-			await Promise.all(
-				[...document.images].filter((i) => i.getClientRects().length).map((i) => i.decode())
-			);
-			await new Promise<void>((resolve) =>
-				requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
-			);
-		});
-		if (process.env.HOME_ROW_SHOTS)
-			await page.screenshot({
-				path: `${process.env.HOME_ROW_SHOTS}/home-${width}.png`,
-				animations: 'disabled'
-			});
+		await captureDecision(page, width);
 		await expect(open).toHaveAccessibleName(title + ' ' + agent.name + ' · Opus');
 		await expect(group).not.toContainText(question);
 		const answer = group.getByRole('button', { name: 'Answer', exact: true }).first();

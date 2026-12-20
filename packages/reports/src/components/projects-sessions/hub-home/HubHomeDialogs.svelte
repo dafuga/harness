@@ -2,26 +2,16 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_6kpzjxqlbp -->
 <script lang="ts">
-	import { tick, type Snippet } from 'svelte';
+	import { tick } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Modal from '$reports/components/Modal.svelte';
 	import EmptyState from '$reports/components/explorer-ui/explorer-kit/EmptyState.svelte';
 	import ProjectOverview from '$reports/components/projects-sessions/project-overview/ProjectOverview.svelte';
 	import HarnessIcon from '$reports/components/explorer-ui/HarnessIcon.svelte';
-	import type {
-		HomeChatReceipt,
-		HomeSection
-	} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { sections, workSummary, count, quotaSummary } from './hubHomePresentation';
 	import { projectInventory } from './hubHomeProjects';
-	import type {
-		HomeView,
-		OpenHomeSection,
-		ChangeSession,
-		ReadHomeProject,
-		SendHomeChat
-	} from './hubHomeView.types';
+	import type { HomeDialogProps } from './hubHomeView.types';
 	import HubHomeAgents from './HubHomeAgents.svelte';
 	import HubHomePlanDetail from './HubHomePlanDetail.svelte';
 	import HubHomePlans from './HubHomePlans.svelte';
@@ -42,20 +32,7 @@
 		reload,
 		close,
 		projectActions
-	}: {
-		selected: HomeSection;
-		view: HomeView;
-		agentId?: string;
-		open: OpenHomeSection;
-		send: SendHomeChat;
-		changeSession?: ChangeSession;
-		receipt: (id: string) => Promise<HomeChatReceipt>;
-		readProject?: ReadHomeProject;
-		reload: () => void;
-		close: () => void;
-		/** The Mac and iPhone apps' own ways to open or add a project. */
-		projectActions?: Snippet;
-	} = $props();
+	}: HomeDialogProps = $props();
 	let chatOpen = $derived(Boolean(agentId));
 	let chatName = $state('');
 	const phone = new MediaQuery('max-width: 560px');
