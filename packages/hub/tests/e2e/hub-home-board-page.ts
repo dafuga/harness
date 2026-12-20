@@ -1,64 +1,21 @@
-import { capture } from './hub-home-capture';
+import { capture, captureNeedsYou } from './hub-home-capture';
 import type { CapturePosition, HomeFixture } from './hub-home-fixture.types';
 import { widget } from './hub-home-click-through';
 import { expect, type Locator, type Page } from '../../../../test/support/browserTest';
-import { buildHomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLiveOverview';
-import type { PersonalWorkspaceSnapshot } from '../../../reports/src/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
-import {
-	buildHomeSnapshot,
-	noProviders
-} from '../../../reports/src/lib/projects-sessions/hub-home/homeTrackerProjection';
-import { boardClock, boardSample, extraQuestions } from './hub-home-board-fixture';
+import { boardClock, boardAnswer, workScope } from './hub-home-board-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
 import { openTasks } from './hub-workspace-fixture';
 import { linkedComputersFixture } from './linked-computers-fixture';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
-import type { CanaryAsk } from '../../../../scripts/needs-you-canary/canary.types';
 
 export const chiefScope = { agentId: 'cos', itemId: 'cos', instanceId: 'cos', target: 'agent' };
 export const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } };
-const workScope: PersonalWorkspaceSnapshot = {
-	mock: true,
-	scope: 'work',
-	agents: [],
-	drafts: [],
-	replyTasks: [],
-	reminders: [],
-	calendarItems: [],
-	chess: null
-};
-
-function applyCanary(sources: ReturnType<typeof boardSample>, recentCanary: CanaryAsk) {
-	const item = sources.items.find(({ id }) => id === 'catalogue')!;
-	Object.assign(item, {
-		title: recentCanary.title,
-		question: recentCanary.question,
-		askedAt: new Date(boardClock).toISOString(),
-		options: recentCanary.labels.map((label, index) => ({
-			label,
-			effect: 'Synthetic answer',
-			...(index === recentCanary.expected % recentCanary.labels.length && { recommended: true })
-		}))
-	});
-}
 
 export async function boardHome(
 	page: Page,
 	size: keyof typeof sizes,
 	scheme: 'light' | 'dark' = 'dark',
-	{
-		older,
-		questions = 0,
-		extraTasks = 0,
-		legacyAskTitle,
-		recentCanary
-	}: {
-		older?: boolean;
-		questions?: number;
-		extraTasks?: number;
-		legacyAskTitle?: string;
-		recentCanary?: CanaryAsk;
-	} = {}
+	options: Parameters<typeof boardAnswer>[0] = {}
 ) {
 	await page.setViewportSize(sizes[size]);
 	await chooseTheme(page, scheme);
@@ -70,27 +27,12 @@ export async function boardHome(
 		route.fulfill({ json: { granted: false, snapshot: null } })
 	);
 	await page.route('**/api/hub-personal', (route) => route.fulfill({ json: workScope }));
-	const sources = boardSample();
-	if (legacyAskTitle) sources.items.find(({ id }) => id === 'catalogue')!.title = legacyAskTitle;
-	sources.items.push(...extraQuestions(questions));
-	if (recentCanary) applyCanary(sources, recentCanary);
-	const template = sources.items[0];
-	for (let index = 1; index <= extraTasks; index++) {
-		sources.items.push({
-			...template,
-			id: `extra-${index}`,
-			title: `Check sample bed ${index}`,
-			due: undefined
-		});
-	}
-	const liveOverview = buildHomeLiveOverview(sources, boardClock);
-	if (older) delete liveOverview.board;
-	const answer = { ...buildHomeSnapshot(sources, noProviders, boardClock), liveOverview };
+	const answer = boardAnswer(options);
 	const chats: unknown[] = [];
 	await linkedComputersFixture(page, answer, chats);
 	await page.goto('/');
 	await openTasks(page);
-	await expect(choices(page)).toHaveCount(1 + questions);
+	await expect(choices(page)).toHaveCount(1 + (options.questions ?? 0));
 	return chats;
 }
 
@@ -214,4 +156,62 @@ export async function checkFit(page: Page, dialog: Locator) {
 	expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(
 		true
 	);
+}
+
+export async function showColumn(page: Page, name: (typeof columns)[number][0]) {
+	const picker = page.getByRole('group', { name: 'Task columns' });
+	if (await picker.isVisible()) await picker.getByRole('button').filter({ hasText: name }).click();
+	const region = taskColumn(page, name);
+	await expect(region).toBeVisible();
+	return region;
+}
+
+export const panel = (page: Page) =>
+	page.getByRole('complementary', { name: 'garden-app', exact: true });
+export const search = (page: Page) => page.getByRole('searchbox', { name: 'Find a task' });
+
+export async function checkAnswerPanel(
+	trigger: Locator,
+	panel: Locator,
+	title: string,
+	size: string
+) {
+	const page = trigger.page();
+	const close = panel.getByRole('button', { name: 'Close', exact: true });
+	const border = () => trigger.evaluate((e) => getComputedStyle(e).borderColor);
+	const resting = await border();
+	await trigger.hover();
+	await expect.poll(border).not.toBe(resting);
+	await page.mouse.down();
+	await expect(trigger).not.toHaveCSS('transform', 'none');
+	await page.mouse.up();
+	await expect(panel).toBeVisible();
+	await captureNeedsYou(page, `answer-panel-${size}`);
+	const heading = panel.getByRole('heading', { name: title, exact: true });
+	await expect(heading).toBeVisible();
+	await expect.soft(heading).toHaveAttribute('title', title);
+	await expect.soft(heading).toHaveCSS('-webkit-line-clamp', '2');
+	await close.click();
+	await expect(trigger).toBeFocused();
+	await checkKeys(trigger, panel, close);
+}
+
+async function checkKeys(trigger: Locator, panel: Locator, close: Locator) {
+	for (const key of ['Enter', 'Space']) {
+		await trigger.press(key);
+		await expect(panel).toBeVisible();
+		await close.click();
+		await expect(trigger).toBeFocused();
+	}
+}
+
+// Exercise the stretched title button over non-button text even if the question preview is missing.
+export async function clickCardText(card: Locator, question: string) {
+	const preview = card.getByText(question, { exact: true });
+	const text = (await preview.isVisible())
+		? preview
+		: card.getByText('Needs input', { exact: true });
+	await text.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+	const bounds = (await text.boundingBox())!;
+	await card.page().mouse.click(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
 }
