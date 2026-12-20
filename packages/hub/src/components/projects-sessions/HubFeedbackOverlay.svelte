@@ -74,4 +74,14 @@
 		bottom: var(--hub-action-bottom);
 		left: 10px;
 	}
+	@media (min-width: 720px) {
+		:global(body:has(.hs-shell .oh-actions)) .hf-dock[data-docked] {
+			left: calc(72px + 16px);
+		}
+	}
+	@media (min-width: 1100px) {
+		:global(body:has(.hs-shell .oh-actions)) .hf-dock[data-docked] {
+			left: calc(216px + 16px);
+		}
+	}
 </style>
