@@ -1,8 +1,12 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import type { RecorderOptions, ReleasePayload } from './record-platform-release.types';
+import type {
+	RecorderOptions,
+	ReleasePayload,
+	TryRecordResult
+} from './record-platform-release.types';
 
-export type { RecorderOptions, ReleasePayload };
+export type { RecorderOptions, ReleasePayload, TryRecordResult };
 
 const PLATFORM_IDS = ['ios', 'macos', 'web', 'worker', 'cli', 'android'] as const;
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -164,6 +168,25 @@ export async function recordPlatformRelease(
 		throw new Error(`Hub rejected release record (${response.status}).`);
 	}
 	return { url, payload, status: response.status, dryRun: false };
+}
+
+/** Records a release when Hub env is set, returning skip or failure without throwing. */
+export async function tryRecordPlatformRelease(
+	opts: RecorderOptions,
+	env: Record<string, string | undefined> = process.env,
+	fetcher?: Parameters<typeof recordPlatformRelease>[2]
+): Promise<TryRecordResult> {
+	const origin = opts.hubOrigin?.trim() || env.HARNESS_HUB_ORIGIN?.trim();
+	const missingToken = !opts.dryRun && !env[opts.tokenEnv]?.trim();
+	if (!origin || missingToken) {
+		return { skipped: true, reason: `HARNESS_HUB_ORIGIN or ${opts.tokenEnv} is not set.` };
+	}
+	try {
+		return { skipped: false, ok: true, result: await recordPlatformRelease(opts, env, fetcher) };
+	} catch (error) {
+		const fallback = 'Failed to record platform release.';
+		return { skipped: false, ok: false, error: error instanceof Error ? error.message : fallback };
+	}
 }
 
 async function main(): Promise<void> {
