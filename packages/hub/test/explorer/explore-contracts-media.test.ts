@@ -210,9 +210,9 @@ test('workspace catalog requires three verified images of the current twelve Hub
 });
 
 function checkInventory(snapshot: ReturnType<typeof readLiveProjectParts>) {
-	expect(snapshot.counts.components, 'Current Hub component count').toBe(42);
+	expect(snapshot.counts.components, 'Current Hub component count').toBe(44);
 	expect(snapshot.components.some((part) => part.name === 'FeedbackButton')).toBe(false);
-	expect(snapshot.counts.factories).toBe(51);
+	expect(snapshot.counts.factories).toBe(52);
 	expect(snapshot.components.find((p) => p.name === 'AppShell')?.path).toContain('hub-home/');
 	expect(
 		snapshot.components.find((p) => p.name === 'TaskCard')?.contract?.inputs.length

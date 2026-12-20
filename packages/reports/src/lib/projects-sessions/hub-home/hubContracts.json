@@ -462,8 +462,11 @@
 			"own": {
 				"c": [
 					"PrototypeCanvas",
+					"CompareView",
+					"VersionPicker",
 					"TimelinePlayer",
 					"CommentList",
+					"StepList",
 					"SettingRow",
 					"ListRow",
 					"MessageBubble",
@@ -473,12 +476,13 @@
 					"EmptyMessage",
 					"UndoMessage"
 				],
-				"a": ["PrototypesFactory", "CommentsFactory", "TimelinesFactory"],
+				"a": ["PrototypesFactory", "CompareFactory", "CommentsFactory", "TimelinesFactory"],
 				"s": [
 					"PrototypesServerFactory",
 					"CommentsServerFactory",
 					"TimelinesServerFactory",
 					"PlansServerFactory",
+					"AppsServerFactory",
 					"TasksServerFactory",
 					"AgentsServerFactory",
 					"SpeechServerFactory"
@@ -501,7 +505,10 @@
 				"c": [
 					"AppWindow",
 					"BrowserBar",
+					"CompareView",
+					"VersionPicker",
 					"CommentList",
+					"StepList",
 					"SettingRow",
 					"ChoiceList",
 					"ListRow",
@@ -512,12 +519,13 @@
 					"EmptyMessage",
 					"UndoMessage"
 				],
-				"a": ["AppsFactory", "CommentsFactory", "TasksFactory"],
+				"a": ["AppsFactory", "CompareFactory", "CommentsFactory", "TasksFactory"],
 				"s": [
 					"AppsServerFactory",
 					"CommentsServerFactory",
 					"TasksServerFactory",
 					"SecureBrowserServerFactory",
+					"PrototypesServerFactory",
 					"AgentsServerFactory",
 					"SpeechServerFactory",
 					"MessagesServerFactory",
@@ -2019,6 +2027,76 @@
 				"states": [],
 				"errors": ["The result is not approved — Stops before the next step."]
 			}
+		},
+		"CompareView": {
+			"id": "CompareView",
+			"name": "Two versions side by side",
+			"description": "Two versions of the same app next to each other, so you compare by eye. Page, scroll and screen size move together, or each side on its own. You comment on the side you are working on, and a new version appears there by itself.",
+			"contract": {
+				"inputs": [
+					"left version",
+					"right version",
+					"move together: on or off",
+					"screen size",
+					"comment progress"
+				],
+				"outputs": [
+					"part tapped or held on either side",
+					"page changed",
+					"move together changed",
+					"closed"
+				],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"VersionPicker": {
+			"id": "VersionPicker",
+			"name": "Version picker",
+			"description": "Pick what to compare with: an environment, an earlier build or a version of the prototype.",
+			"contract": {
+				"inputs": [
+					"environments",
+					"builds, with commit and date",
+					"prototype versions",
+					"chosen version"
+				],
+				"outputs": ["version picked"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"CompareFactory": {
+			"id": "CompareFactory",
+			"name": "Compare",
+			"description": "Prepares the two sides of a comparison. Finds every version you can pick, matches the page on both sides, and shows a new version as soon as it is ready.",
+			"contract": {
+				"inputs": [
+					"project",
+					"version on the right",
+					"version picked for the left",
+					"page",
+					"move together: on or off"
+				],
+				"outputs": [
+					"two versions to show",
+					"versions to pick from",
+					"matching page, or not in this version",
+					"where a comment has got to"
+				],
+				"reads": ["environments", "builds", "prototype versions", "progress of your comments"],
+				"saves": ["The version you compared with last, on this device"],
+				"states": [],
+				"errors": [
+					"The page is not in the other version — Says so and offers the pages it has.",
+					"An old build no longer starts — Says so and offers the nearest one that does.",
+					"Both sides are the same version — Says so above them."
+				]
+			}
 		}
 	},
 	"recommendations": [
@@ -2076,6 +2154,11 @@
 			"group": "Join things people see as one",
 			"title": "Open the real app from its project",
 			"reason": "You open the running app in the Hub, switch environment, and comment on it with the same markers and threads as a prototype. One comments factory serves both."
+		},
+		{
+			"group": "Join things people see as one",
+			"title": "Two versions side by side",
+			"reason": "One Compare view serves prototypes and real apps. It shows the normal preview twice and uses the same comments, so only the view, the version picker and one factory are new."
 		},
 		{
 			"group": "Join things people see as one",
