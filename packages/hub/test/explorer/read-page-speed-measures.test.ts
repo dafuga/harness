@@ -181,3 +181,29 @@ test('catalog passes measured history and build warnings only to the matching pa
 		true
 	);
 });
+
+test('TestFactory Hub routes map to catalog pages without mixing apps or losing recent runs', () => {
+	const historyDir = makeTempDir();
+	const sample = historyLine({ pageId: 'hub/projects/:id', commit: SHA_B });
+	writeFileSync(join(historyDir, '2026-12-20T15-31-new.jsonl'), sample);
+	writeFileSync(
+		join(historyDir, '2026-12-19T15-31-old.jsonl'),
+		historyLine({ pageId: 'hub/projects/:id' })
+	);
+	const result = readPageSpeedMeasures({
+		historyDir,
+		pageId: 'ProjectsPage',
+		maxTotalBytes: Buffer.byteLength(sample)
+	});
+	expect(result.get('ProjectsPage')?.current?.[0].commit).toBe(SHA_B);
+	writeFileSync(
+		join(historyDir, 'routes.jsonl'),
+		['hub/tasks', 'hub/home', 'hub/reminders', 'hub/sign-in', 'another/tasks']
+			.map((pageId) => historyLine({ pageId }))
+			.join('\n')
+	);
+	const pages = readPageSpeedMeasures({ historyDir });
+	expect(pages.get('TasksPage')?.current?.[0].samples).toBe(1);
+	for (const name of ['HomePage', 'SchedulesPage', 'SignInPage'])
+		expect(pages.has(name)).toBe(true);
+});
