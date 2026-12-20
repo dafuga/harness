@@ -1,5 +1,8 @@
 import { expect, test, vi } from 'vitest';
-import { previewFetcher } from '../../src/lib/projects-sessions/hub-home/nativeProjectPreview';
+import {
+	comparisonAccess,
+	previewFetcher
+} from '../../src/lib/projects-sessions/hub-home/nativeProjectPreview';
 import { loadComparison } from '../../src/components/projects-sessions/hub-home/comparePreview';
 
 const base = '/api/projects/nudge/';
@@ -53,4 +56,22 @@ test('comment reads stay version-scoped and cancellation discards a late bridge 
 	const path = base + 'comments?version=v1&host=preview.example.test&page=Home&part=Card';
 	await expect(send(path, { signal: controller.signal })).rejects.toThrow();
 	expect(projectPreviewRequest).toHaveBeenCalledWith({ method: 'GET', path });
+});
+test('AppPage Compare inherits the revision bridge even without a PrototypePage prop', async () => {
+	const prototypeRequest = vi.fn(async () => ({ revision: 'r1' }));
+	const projectPreviewRequest = vi.fn(async () => ({ status: 200, data: {} }));
+	const { nativeRequest, fetcher } = comparisonAccess(
+		{ prototypeRequest, projectPreviewRequest },
+		'nudge'
+	);
+	await nativeRequest!({ method: 'GET', project: 'nudge', revision: 'r1' });
+	expect(prototypeRequest).toHaveBeenCalledWith({
+		method: 'GET',
+		project: 'nudge',
+		revision: 'r1'
+	});
+	await fetcher!(base + 'apps');
+	expect(projectPreviewRequest).toHaveBeenCalledWith({ method: 'GET', path: base + 'apps' });
+	expect(comparisonAccess({ prototypeRequest }, 'nudge').fetcher).toBeUndefined();
+	expect(comparisonAccess(undefined, 'nudge').nativeRequest).toBeUndefined();
 });

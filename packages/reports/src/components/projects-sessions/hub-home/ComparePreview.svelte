@@ -1,7 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import { previewFetcher, usePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
+	import { comparisonAccess, usePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import { type Snippet, onMount, untrack } from 'svelte';
 	import type { PrototypeRevisionRequest } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import { readLastComparison, recordLastComparison } from '$reports/lib/projects-sessions/hub-home/CompareFactory';
@@ -29,7 +29,7 @@
 		projectName,
 		rightKey,
 		prototypeSlug, activeCommentId,
-		nativeRequest,
+		nativeRequest: reader,
 		allowedHosts,
 		size = 'desktop',
 		onComment,
@@ -64,7 +64,7 @@
 	let leftMotion = $state<PreviewMotion>();
 	let rightMotion = $state<PreviewMotion>();
 	const bridges = usePreview();
-	const fetcher = $derived(nativeRequest && !bridges()?.projectPreviewRequest ? undefined : previewFetcher(bridges(), projectId, prototypeSlug));
+	const { nativeRequest, fetcher } = $derived(comparisonAccess(bridges(), projectId, prototypeSlug, reader));
 	let reference = $state.raw<Reference>();
 	let failed = $state(false);
 	let unavailable = $state(false);
@@ -87,7 +87,7 @@
 	}
 	onMount(() => void load());
 	$effect(() => {
-		if (!initial || (nativeRequest && !bridges()?.projectPreviewRequest)) return;
+		if (!initial || (nativeRequest && !fetcher)) return;
 		return watchComparisonRefresh(untrack(() => latest) ?? initial, {
 			fetcher, slug: prototypeSlug, refreshFirst: !!activeCommentId,
 			onUpdate: ({ source }) => { latest = source; }
