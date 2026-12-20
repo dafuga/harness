@@ -36,7 +36,7 @@ Total offline replay coverage: **48/48 built steps**, **163/163 judge-row verdic
 
 ## Proof Commands Run
 
-- `bun run dev -- test factory <Name> --mock --json` for all four factories (48/48 parts, 163/163 verdicts, `paidCalls: 0`, `costUsd: 0`).
+- `harness test factory <Name> --mock --json` for all four factories (48/48 parts, 163/163 verdicts, `paidCalls: 0`, `costUsd: 0`).
 - `bun scripts/check-test-factory.ts --factory <Name> --mode mock --json` for all four factories (`passed: true`, `paidCalls: 0`, `costUsd: 0`).
 - `bun run test:unit -- test/factory-design.test.ts`: **14/14 passed**.
 - `bun run test:unit -- test/factory-plan.test.ts`: **9/9 passed**.

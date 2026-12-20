@@ -49,7 +49,7 @@ Audited on `origin/main` (`68578229ab4`). Refs `dafuga/harness#2293`.
 
 ## Proof Results
 
-- `bun run dev -- test factory BuildFactory --mock --json`: **passed** (`16/16` parts, `42/42` verdicts: call:16, cli:1, failure:14, ai-replay:6, transition:4, flow-replay:1; `paidCalls: 0`, `costUsd: 0`).
+- `harness test factory BuildFactory --mock --json`: **passed** (`16/16` parts, `42/42` verdicts: call:16, cli:1, failure:14, ai-replay:6, transition:4, flow-replay:1; `paidCalls: 0`, `costUsd: 0`).
 - `bun scripts/check-test-factory.ts --factory BuildFactory --mode mock --json`: **passed** (`paidCalls: 0`, `costUsd: 0`).
 - `bun run test:unit -- test/factory-build.test.ts`: **9/9 passed**.
 - `bun run test:unit -- test/factory-four-tool-audit.test.ts`: **10/10 passed** (includes `BuildFactory` spec, 1:1 plan parts, built step files, approval hashes, and `FactoryBuildFactory` separation).

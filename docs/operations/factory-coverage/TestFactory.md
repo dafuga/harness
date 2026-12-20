@@ -44,7 +44,7 @@ Read-only audit on `origin/main` (`68578229ab4`). Refs `dafuga/harness#2293`.
 
 ## Proof Results
 
-- `bun run dev -- test factory TestFactory --mock --json`: **passed** (`8/8` parts, `28/28` verdicts: call:13, failure:9, ai-replay:3, transition:2, flow-replay:1; `paidCalls: 0`, `costUsd: 0`).
+- `harness test factory TestFactory --mock --json`: **passed** (`8/8` parts, `28/28` verdicts: call:13, failure:9, ai-replay:3, transition:2, flow-replay:1; `paidCalls: 0`, `costUsd: 0`).
 - `bun scripts/check-test-factory.ts --factory TestFactory --mode mock --json`: **passed** (`paidCalls: 0`, `costUsd: 0`).
 - `bun run test:unit -- test/shared-check-test-factory.test.ts`: **4/5 passed** (`changedFactories`, `testFactoryChecks`, `checkPlan`, `runTestFactoryGate`); `CLI exits 0 for passing factory and 1 for missing factory` timed out at the default 5000ms timeout (10758ms under load; two `bun` subprocess spawns without an explicit timeout).
 

@@ -27,5 +27,5 @@ The launcher uses `--userns=keep-id:uid=10001,gid=10001` to give the image user 
 ```bash
 podman --remote=false build --jobs=1 -f deploy/e2e-container/Dockerfile -t ghcr.io/dafuga/harness-tester:1.0.0 .
 bash deploy/e2e-container/smoke-test.sh ghcr.io/dafuga/harness-tester:1.0.0
-bun src/index.ts test e2e page --suite hub-web --dry-run
+harness test e2e page --suite hub-web --dry-run
 ```
