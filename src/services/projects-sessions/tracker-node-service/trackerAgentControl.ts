@@ -2,21 +2,11 @@
 import { z } from 'zod';
 import { createTrackerSpokeRequester } from '../TrackerSpokeSyncService';
 import type { AgentControlCommand, TrackerAgentControlOptions } from './trackerAgentControl.types';
+import { agentControlCommand, pollAgentControls } from './trackerAgentControlPoll';
+
+export { agentControlCommand };
 
 const identity = z.string().refine((value) => !!value.trim());
-export const agentControlCommand = z.strictObject({
-	actor: identity,
-	project: identity,
-	requestId: identity,
-	host: identity,
-	run: z.union([z.int().positive(), identity]),
-	action: z.enum(['pause', 'resume']),
-	position: z.int().nonnegative()
-});
-const pending = agentControlCommand
-	.extend({ status: z.literal('pending').optional() })
-	.transform(({ status: _status, ...command }) => command);
-const poll = z.strictObject({ commands: z.array(pending) });
 const result = z.strictObject({ accepted: z.boolean() });
 const receipt = agentControlCommand.extend({ status: z.enum(['failed', 'applied']) });
 
@@ -30,6 +20,17 @@ const running = z.object({
 	revision: z.int().nonnegative().optional()
 });
 
+function matchesRun(row: z.infer<typeof running>, command: AgentControlCommand) {
+	// activeLocal reads the local runs table, whose rows normally omit node.
+	return (
+		row.item_id === command.itemId &&
+		row.started_at === command.startedAt &&
+		(row.node ?? command.host) === command.host &&
+		row.project === command.project &&
+		(row.revision ?? command.position) === command.position
+	);
+}
+
 function localTarget({ runs }: TrackerAgentControlOptions, command: AgentControlCommand) {
 	const id = Number(command.run);
 	if (!z.int().positive().safeParse(id).success || String(id) !== String(command.run))
@@ -38,12 +39,8 @@ function localTarget({ runs }: TrackerAgentControlOptions, command: AgentControl
 	if (matches.length !== 1) return undefined;
 	const parsed = running.safeParse(matches[0]);
 	if (!parsed.success) return undefined;
-	const row = parsed.data;
-	// activeLocal reads the local runs table, whose rows normally omit node.
-	if ((row.node ?? command.host) !== command.host || row.project !== command.project)
-		return undefined;
-	if ((row.revision ?? command.position) !== command.position) return undefined;
-	return { id, itemId: row.item_id, startedAt: row.started_at };
+	if (!matchesRun(parsed.data, command)) return undefined;
+	return { id, itemId: parsed.data.item_id, startedAt: parsed.data.started_at };
 }
 
 function uniqueCommands(commands: AgentControlCommand[], node: string) {
@@ -138,7 +135,7 @@ export function trackerAgentControl(options: TrackerAgentControlOptions) {
 					10_000
 				);
 			};
-			const { commands } = poll.parse(await post('poll', {}));
+			const commands = await pollAgentControls(options, post);
 			const local = uniqueCommands(commands, store.node);
 			for (const command of local) {
 				signal.throwIfAborted();
