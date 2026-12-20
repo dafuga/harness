@@ -57,7 +57,8 @@ async function fixture(page: Page, baseURL: string) {
 		projectDirectory: [
 			{
 				name: 'harness',
-				counts: { open: 1, in_progress: 0, blocked: 0, done: 0 },
+				state: 'ready',
+				needsYou: 0,
 				partWork: [{ id: 'HomePage', queued: 1, running: 0 }]
 			}
 		]
