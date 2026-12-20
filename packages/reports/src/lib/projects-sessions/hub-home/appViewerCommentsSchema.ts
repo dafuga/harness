@@ -7,7 +7,6 @@ import type {
 	ResolvedCommentScope,
 	VerifiedCommentTarget
 } from './appViewerAdapter.types';
-
 const str = z.string().min(1);
 const SCOPE_FIELDS = { projectId: str, partId: str, pageId: str, versionId: str, revision: str };
 const STATUS_SCHEMA = z.enum(['waiting', 'working', 'updated', 'answered', 'resolved']);
@@ -33,12 +32,10 @@ const COMMENT_SCHEMA = z.object({
 	replies: z.array(REPLY_SCHEMA).optional()
 });
 const TASK_INTENT_SCHEMA = z.object({ id: str, commentId: str, ...SCOPE_FIELDS });
-
 export const LIST_COMMENTS_SCHEMA = z.object({
 	comments: z.array(COMMENT_SCHEMA),
 	replies: z.array(REPLY_SCHEMA)
 });
-
 const CREATE_RECEIPT_SCHEMA = z.object({
 	receipt: z.unknown().optional(),
 	comment: COMMENT_SCHEMA,
@@ -53,19 +50,16 @@ const CREATE_RECEIPT_SCHEMA = z.object({
 		taskIntents: z.array(TASK_INTENT_SCHEMA)
 	})
 });
-
 const REPLY_RECEIPT_SCHEMA = z.object({
 	comment: COMMENT_SCHEMA,
 	status: z.object({ commentId: str, revision: str }),
 	replayed: z.boolean()
 });
-
 const toMsg = (
 	row: { id: string; authorId: string; createdAt: string },
 	threadId: string,
 	text: string
 ): ReviewMessage => ({ id: row.id, threadId, authorName: row.authorId, text, at: row.createdAt });
-
 function rowsMatchScope(
 	data: z.infer<typeof LIST_COMMENTS_SCHEMA>,
 	scope: ResolvedCommentScope
@@ -74,13 +68,12 @@ function rowsMatchScope(
 		row.projectId !== scope.projectId || row.versionId !== scope.versionId;
 	return !data.comments.some(bad) && !data.replies.some(bad);
 }
-
 /** Projects verified server comment rows and replies via CommentsFactory into ReviewMessages. */
 export function projectAppCommentMessages(
 	data: z.infer<typeof LIST_COMMENTS_SCHEMA>,
 	scope: ResolvedCommentScope,
 	options: AppCommentsLoadOptions
-): { messages: ReviewMessage[]; openCount: number } | null {
+): { messages: ReviewMessage[]; openCount: number; openByPart: Map<string, number> } | null {
 	if (!rowsMatchScope(data, scope)) return null;
 	const env = options.environment;
 	const pageId = options.pageId?.trim() || 'app';
@@ -107,7 +100,16 @@ export function projectAppCommentMessages(
 		const replies = (repliesBy.get(root.id) ?? []).map((r) => toMsg(r, root.id, r.body));
 		return [toMsg(root, root.id, t.text), ...replies];
 	});
-	return { messages, openCount: data.comments.filter((c) => c.status !== 'resolved').length };
+	const openByPart = new Map<string, number>();
+	const open = data.comments.filter(
+		(c) =>
+			c.visible &&
+			c.status !== 'resolved' &&
+			(!options.pageId || c.pageId === options.pageId) &&
+			(!options.partId || c.partId === options.partId)
+	);
+	for (const row of open) openByPart.set(row.partId, (openByPart.get(row.partId) ?? 0) + 1);
+	return { messages, openCount: open.length, openByPart };
 }
 
 function matchesScope(

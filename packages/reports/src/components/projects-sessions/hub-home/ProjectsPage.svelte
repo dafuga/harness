@@ -162,7 +162,7 @@
 		<ProjectPartsToolbar {activeTab} {filter} workCount={work ? count : undefined} {onlyWork} bind:query onTab={(next) => (tab = next)} onClearFilter={() => (filter = undefined)} onToggleWork={() => (onlyWork = !onlyWork)} />
 	{/if}
 	{#if activeTab==='Platforms'}
- {#if info}<PlatformsPage platforms={info.list} rows={info.rows} bind:selected={platform} onOpen={showPart}/>
+ {#if info}<PlatformsPage {projectId} allowedHosts={projectId?trustedAppHosts?.[projectId]:undefined} platforms={info.list} rows={info.rows} bind:selected={platform} onOpen={showPart}/>
  {:else}<EmptyMessage text={unavailable||!projectId?'Platforms unavailable.':'Loading platforms…'}/>{/if}
  {:else if plan || activeTab === 'Overview'}
 		<ProjectOverviewTab {projectName} overview={projectOverview} initial={plan} onPrototype={() => { if (plan) selection = PF.importSelection(current.key, plan.prototype); }} />

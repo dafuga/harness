@@ -199,6 +199,7 @@ test('sends comment, verifies typed receipt, isolates env/version, reads reply',
 		taskIntentId: 'task-intent:proj-alpha:req-comment-1'
 	});
 	expect((await send(SUB)).replayed).toBe(true);
+	expect((await read(STAGING)).comments.openByPart?.get('part-hero')).toBe(1);
 	expect((await read(STAGING)).comments).toMatchObject({ canComment: true, openCount: 1 });
 	expect((await read(PROD)).comments).toMatchObject({ messages: [], openCount: 0 });
 	expect(

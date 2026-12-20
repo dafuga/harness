@@ -1,0 +1,67 @@
+{
+	"name": "platform-comment-counts",
+	"goal": "Surface scoped open platform threads on the gallery cards and restore release separator spacing",
+	"createdAt": "2026-12-20T19:27:32.639Z",
+	"updatedAt": "2026-12-20T19:29:51.247Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:28:01.112Z",
+			"evidence": "Opus Platforms cards include the open discussion count where a part has open comments."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:28:02.506Z",
+			"evidence": "The existing isolated CommentBadge test did not cover gallery rendering or count projection."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:28:04.918Z",
+			"evidence": "The isolated page test at f91bba019a0 failed to find 2 open comments on the iOS card."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:29:45.790Z",
+			"evidence": "Project visible open threads by part for the authorized environment on Projects. Render CommentBadge as a sibling of the platform selector and open details from it."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:29:51.247Z",
+			"evidence": "Unchanged page regression passed at cd080eecc5c. Five suites passed 29 tests. Four related UI targets passed TestFactory mock."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

@@ -1,7 +1,10 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	let { count, open }: { count: number; open: () => void } = $props();
+	let {
+		count,
+		open
+	}: { count: number; open: (event: MouseEvent & { currentTarget: HTMLButtonElement }) => void } = $props();
 </script>
 
 {#if count > 0}

@@ -69,12 +69,17 @@ test('no platform projection crosses a project boundary', async () => {
 test('cards and matrix reflect the same active screens and adapters', async () => {
 	const rows = await projectPlatforms(platforms, parts);
 	const build = '963fd1ea4fd33ae499eab2a0ea8742d6b1a37eac';
-	const web = { version: '0.1.0-' + build + '.1797792400', build, recordedAt: '2026-12-20T18:48:00Z' };
+	const web = {
+		version: '0.1.0-' + build + '.1797792400',
+		build,
+		recordedAt: '2026-12-20T18:48:00Z'
+	};
 	const live = platforms.map((p) => (p.id === 'web' ? { ...p, ...web } : p));
-	const props = { platforms: live, rows, onOpen: () => {} };
+	const props = { platforms: live, rows, counts: new Map([['ios', 2]]), onOpen: () => {} };
 	const html = render(PlatformsPage, { props }).body;
 	expect(html.match(/data-part="PlatformCard"/g)).toHaveLength(6);
 	expect(html).toContain('What runs where');
+	expect(html).toContain('2 open comments');
 	expect(html).toContain('Commit 963fd1e');
 	expect(html).toContain('20 Dec');
 	expect(html).toContain('1 adapters on ios');
