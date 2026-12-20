@@ -57,10 +57,12 @@ launchTest('open pull requests warn in the brief instead of holding', async (roo
 launchTest('over 512 mentioned tracked paths warn and start', async (root) => {
 	const files = Array.from({ length: 600 }, (_, index) => `many/module-${index}.ts`);
 	const host = areaLauncher(areaCheckout(root, files));
+	host.queue('aowner0001', 'Areas: many/module-599.ts');
 	host.queue('large00001', 'History mentions ' + files.join(' '));
-	await host.tick();
-	expect(host.started()).toEqual(['large00001']);
-	expect(host.brief('large00001')).toContain('only the first 512');
+	await host.tick(3);
+	expect(host.started()).toEqual(['aowner0001', 'large00001']);
+	expect(host.brief('large00001')).toContain('Possible overlap');
+	expect(host.brief('large00001')).toContain('aowner0001');
 });
 
 launchTest('an inferred overlap with a declared area warns and starts', async (root) => {
