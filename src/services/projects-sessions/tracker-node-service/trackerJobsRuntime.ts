@@ -4,8 +4,8 @@ import { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 import { TrackerSupervisorService } from '../TrackerSupervisorService';
 import { defaultDetachedCheckPort } from '../tracker-supervisor-service/detachedCheckPort';
-import { recordTrackerStart, runTrackerJobs, trackerJobsLease } from './trackerJobsLease';
-import { runMacStartPermits } from './trackerMacStartPermits';
+import { runTrackerJobs, trackerJobsLease } from './trackerJobsLease';
+import { recordTrackerStartOutcome, runMacStartPermits } from './trackerMacStartPermits';
 
 export function trackerJobsRuntime(
 	data: TrackerNativeRuntimeService,
@@ -31,7 +31,7 @@ export function trackerJobsRuntime(
 	let active: ((path: string) => TrackerNativeRuntimeService | undefined) | undefined;
 	const start: Parameters<typeof runTrackerJobs>[2] = async (term) => {
 		const db = fencedDatabase(data.store.database, term.valid);
-		const record = recordTrackerStart(data, link, lease.owner, term);
+		const record = recordTrackerStartOutcome(data, link, lease.owner, term);
 		const runtime = new TrackerNativeRuntimeService(db, {
 			...jobs((job) => term.grants.has(job)),
 			guardDispatch: (dispatch) => guardStarts(dispatch, record)
@@ -127,7 +127,7 @@ function allowedRoute(path: string, grants: ReadonlyMap<string, number>) {
 
 function guardStarts(
 	dispatch: NonNullable<TrackerNativeRuntimeOptions['dispatch']>,
-	record: ReturnType<typeof recordTrackerStart>
+	record: ReturnType<typeof recordTrackerStartOutcome>
 ): NonNullable<TrackerNativeRuntimeOptions['dispatch']> {
 	const { runner } = dispatch;
 	return {
@@ -135,9 +135,16 @@ function guardStarts(
 		runner: {
 			...runner,
 			async start(reservation, signal, instructions) {
-				const { item_id, auto_token, launch_source } = reservation.run;
-				if (launch_source !== 'manual' && !(await record(item_id, auto_token, signal)))
-					throw new Error('Tracker start denied or already recorded');
+				const { item_id, auto_token, launch_source, attempt } = reservation.run;
+				if (launch_source !== 'manual') {
+					const outcome = await record(item_id, auto_token, signal, attempt);
+					if (outcome.status === 'duplicate')
+						throw new Error(
+							`Tracker start duplicate: attempt ${attempt} already recorded by ${outcome.recordedBy}`
+						);
+					if (outcome.status === 'denied')
+						throw new Error(`Tracker start lease denied: ${outcome.reason}`);
+				}
 				signal.throwIfAborted();
 				return runner.start(reservation, signal, instructions);
 			}
