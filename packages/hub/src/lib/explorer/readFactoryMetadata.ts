@@ -75,7 +75,7 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	SpeechServerFactory: ['/api/speech'],
 	MessagesServerFactory: ['/api/outgoing-drafts'],
 	VaultServerFactory: ['/api/cloud-grants/[action]'],
-	VaultFactory: ['VaultServerFactory'],
+	VaultFactory: ['VaultServerFactory', 'VaultPage', 'VaultRequest'],
 	SignInFactory: ['LoginPanel', 'NativeApproval'],
 	SignInServerFactory: [
 		'HubAuthController',
@@ -194,6 +194,10 @@ export function isWiredFactory(name: string): boolean {
 	return (
 		[
 			'ChatFactory',
+			'DecisionsServerFactory',
+			'NotificationsFactory',
+			'SignInFactory',
+			'VaultFactory',
 			'CompareFactory',
 			'AppsFactory',
 			'ComputersFactory',

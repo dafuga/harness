@@ -170,6 +170,7 @@ test('workspace catalog requires three verified images of the current twelve Hub
 		};
 		const { snapshot, images } = publish(manifest);
 		checkInventory(snapshot);
+		expect(snapshot.counts.completeFactories).toBe(snapshot.counts.factories);
 		expect
 			.soft(snapshot.components.find((c) => c.name === 'PrototypeCanvas')?.usedBy)
 			.toContain('PrototypePage');

@@ -1,4 +1,4 @@
-import { resolveFactoryConsumers, isWiredApiFactory } from './readFactoryMetadata';
+import { resolveFactoryConsumers, isWiredFactory } from './readFactoryMetadata';
 import type contracts from '$reports/lib/projects-sessions/hub-home/hubContracts.json';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
@@ -192,7 +192,7 @@ export function workspaceInventory(ui: Ui[], specs: Spec[], design: typeof contr
 		if (name.endsWith('Factory')) {
 			factories.push({
 				group: 'hub-operations',
-				status: isWiredApiFactory(name) ? 'Complete' : 'Contract',
+				status: isWiredFactory(name) ? 'Complete' : 'Contract',
 				stepCount: 0,
 				usedBy: resolveFactoryConsumers(name, 'hub-operations'),
 				...specs.find((row) => row.name === name),
