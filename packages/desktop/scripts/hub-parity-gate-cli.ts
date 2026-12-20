@@ -42,11 +42,12 @@ async function withProbe(
 ): Promise<{ evidence: HubParityEvidence; probe: HubParityProbe } | { error: string }> {
 	if (!isolatedParityOrigin(origin))
 		return { error: 'probe origin must be a canonical isolated HTTPS origin' };
+	if (origin !== evidence.origin)
+		return { error: 'probe origin must match the recorded native origin' };
 	const probe = await probeHubOrigin(origin);
 	return {
 		evidence: {
 			...evidence,
-			origin,
 			ownerSignIn: { ...evidence.ownerSignIn, configured: probe.configured }
 		},
 		probe
