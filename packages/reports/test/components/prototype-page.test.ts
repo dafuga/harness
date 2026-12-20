@@ -1,3 +1,6 @@
+import { render } from 'svelte/server';
+import PrototypeCanvas from '../../src/components/projects-sessions/hub-home/PrototypeCanvas.svelte';
+
 import { test, expect, vi } from 'vitest';
 import { readPrototype } from '../../src/lib/projects-sessions/hub-home/prototypeReview';
 import { nativePrototypeReview } from '../../src/lib/projects-sessions/hub-home/nativePrototypeReview';
@@ -81,12 +84,9 @@ test('native pending comments remain pending and changing workspace stops writes
 	expect(addComment).toHaveBeenCalledTimes(1);
 });
 
-import { render } from 'svelte/server';
-import PrototypeCanvas from '../../src/components/projects-sessions/hub-home/PrototypeCanvas.svelte';
-
 const screen = vi.hoisted(() => ({ phone: false }));
 vi.mock('svelte/reactivity', async (original) => ({
-	...(await original<typeof import('svelte/reactivity')>()),
+	...(await original<Record<string, unknown>>()),
 	MediaQuery: class {
 		current = screen.phone;
 	}
@@ -118,4 +118,17 @@ test('missing phone keeps the published selection and empty stays empty', () => 
 	);
 	expect(canvas(true, 'desktop')).toContain('Loading image');
 	expect(canvas(true)).toContain('No design images published.');
+});
+
+test('a refreshed review honors the chosen image only while it is still published', () => {
+	screen.phone = true;
+	const chosen = { state: 'Home', viewport: 'desktop', sha256: 'c'.repeat(64), bytes: 100 };
+	const phone = { ...chosen, viewport: 'phone' };
+	for (const available of [true, false]) {
+		const images = [phone, { ...chosen, sha256: available ? chosen.sha256 : 'd'.repeat(64) }];
+		const review = { images, messages: [], consumers: [], image: vi.fn() };
+		const html = render(PrototypeCanvas, { props: { review, chosen, title: 'Home' } }).body;
+		const pressed = html.match(/<button[^>]*aria-pressed="true"[^>]*>([^<]+)/)?.[1];
+		expect(pressed).toBe(available ? 'Home · desktop' : 'Home · phone');
+	}
 });
