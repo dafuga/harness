@@ -1,4 +1,7 @@
+import { render } from 'svelte/server';
 import { beforeEach, afterEach, expect, test, vi } from 'vitest';
+import TimelineCard from '../../../src/components/projects-sessions/hub-home/TimelineCard.svelte';
+import TimelinePlayer from '../../../src/components/projects-sessions/hub-home/TimelinePlayer.svelte';
 import {
 	changedScenes,
 	timelineScenes,
@@ -201,4 +204,34 @@ test('does not choose between conflicting revisions in a single stage', () => {
 		{ label: 'Another', url: origin + path.replace(revision, 'b'.repeat(64)) }
 	];
 	expect(timelineLink(attached)).toBeNull();
+});
+
+test('TimelineCard omits missing or invalid links and shows loading for valid ones', () => {
+	expect(render(TimelineCard, { props: { plan: {} as HomePlan } }).body).not.toContain(
+		'timeline-card'
+	);
+	expect(render(TimelineCard, { props: { plan: plan('bad') } }).body).not.toContain(
+		'timeline-card'
+	);
+	const html = render(TimelineCard, { props: { plan: plan(origin + path) } }).body;
+	expect(html).toContain('data-harness-component="timeline-card"');
+	expect(html).toContain('role="status"');
+	expect(html).toContain('Loading timeline…');
+});
+
+test('TimelinePlayer guards empty and invalid scenes and renders valid mount target', () => {
+	const empty = render(TimelinePlayer, { props: { scenes: [], start: '' } }).body;
+	expect(empty).toContain('data-harness-component="timeline-player"');
+	expect(empty).toContain('role="status"');
+	expect(empty).toContain('No conversations available.');
+
+	const broken = structuredClone(scenes);
+	broken[0].segments.opening.choice.options[0].to = 'missing';
+	const invalid = render(TimelinePlayer, { props: { scenes: broken, start: broken[0].id } }).body;
+	expect(invalid).toContain('role="alert"');
+	expect(invalid).toContain('Timeline unavailable.');
+
+	const valid = render(TimelinePlayer, { props: { scenes, start: scenes[0].id } }).body;
+	expect(valid).toContain('data-harness-component="timeline-player"');
+	expect(valid).toMatch(/class="timeline\b/);
 });

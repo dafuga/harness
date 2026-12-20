@@ -21,6 +21,10 @@ function comments(comment?: Review['comment'], sending = false) {
 	}).body;
 }
 
+function makeReview(messages: Review['messages'], comment?: Review['comment']): Review {
+	return { images: [], consumers: [], image: async () => '', comment, messages };
+}
+
 test('viewers see escaped comments without reply or submit controls', () => {
 	const html = comments();
 	expect(html).toContain('read-only');
@@ -34,6 +38,123 @@ test('replying selects the discussion and disables input during delivery', () =>
 	expect(html).toContain('Cancel reply');
 	expect(html).toContain('aria-pressed="true"');
 	expect(comments(async () => 'shared', true)).toMatch(/<textarea[^>]+disabled/);
+});
+
+test('groups replies under their thread with thread numbers and safe links', () => {
+	const review = makeReview(
+		[
+			{ id: 'm1', threadId: 't1', authorName: 'Ana', text: 'Check https://example.com/spec' },
+			{ id: 'm2', threadId: 't1', authorName: '   ', text: 'Updated spacing.' },
+			{ id: 'm3', threadId: 't1', authorName: 'Bo', text: 'Looks better now.' },
+			{ id: 'm4', threadId: 't2', authorName: 'Cy', text: 'Second topic.' }
+		],
+		async () => 'shared'
+	);
+	const html = render(CommentList, {
+		props: { review, draft: '', replying: 't2', sending: false, send: async () => {} }
+	}).body;
+	expect(html.match(/<article[^>]*data-thread-id="/g)).toHaveLength(2);
+	expect(html).toContain('aria-label="Comment 1"');
+	expect(html).toContain('aria-label="Comment 2"');
+	expect(html).toContain('2 replies');
+	expect(html).toContain('aria-label="Replies to comment 1"');
+	expect(html).toContain('Contributor');
+	expect(html).toContain('href="https://example.com/spec"');
+	expect(html).toContain('rel="noopener noreferrer"');
+	expect(html).toContain('Replying to comment 2');
+});
+
+test('shows Resolve only when commenting and resolving are both allowed', () => {
+	const messages = [{ id: 'm1', threadId: 't1', text: 'Tighten margin' }];
+	const viewer = render(CommentList, {
+		props: {
+			review: makeReview(messages),
+			draft: '',
+			sending: false,
+			send: async () => {},
+			resolve: async () => {}
+		}
+	}).body;
+	expect(viewer).not.toContain('<button');
+
+	const noHandler = render(CommentList, {
+		props: {
+			review: makeReview(messages, async () => 'shared'),
+			draft: '',
+			sending: false,
+			send: async () => {}
+		}
+	}).body;
+	expect(noHandler).toContain('Reply');
+	expect(noHandler).not.toContain('Resolve');
+
+	const denied = render(CommentList, {
+		props: {
+			review: makeReview(messages, async () => 'shared'),
+			draft: '',
+			sending: false,
+			send: async () => {},
+			resolve: async () => {},
+			canResolve: false
+		}
+	}).body;
+	expect(denied).toContain('Reply');
+	expect(denied).not.toContain('Resolve');
+
+	const allowed = render(CommentList, {
+		props: {
+			review: makeReview(messages, async () => 'shared'),
+			draft: '',
+			sending: false,
+			send: async () => {},
+			resolve: async () => {}
+		}
+	}).body;
+	expect(allowed).toContain('Reply');
+	expect(allowed).toContain('Resolve');
+});
+
+test('marks resolved threads without actions while keeping active threads writable', () => {
+	const review = makeReview(
+		[
+			{ id: 'm1', threadId: 't1', text: 'Done item' },
+			{ id: 'm2', threadId: 't2', text: 'Open item' }
+		],
+		async () => 'shared'
+	);
+	const html = render(CommentList, {
+		props: {
+			review,
+			draft: '',
+			sending: false,
+			send: async () => {},
+			resolve: async () => {},
+			resolvedThreadIds: ['t1']
+		}
+	}).body;
+	const [resolvedPart, activePart] = html.split('data-thread-id="t2"');
+	expect(resolvedPart).toContain('data-resolved="true"');
+	expect(resolvedPart).toContain('Resolved');
+	expect(resolvedPart).not.toContain('<button');
+	expect(activePart).toContain('Reply');
+	expect(activePart).toContain('Resolve');
+	expect(activePart).toContain('Send comment');
+});
+
+test('renders empty message and missing-target reply banner cleanly', () => {
+	const html = render(CommentList, {
+		props: {
+			review: makeReview([], async () => 'shared'),
+			draft: '',
+			replying: 'stale-thread',
+			sending: false,
+			send: async () => {}
+		}
+	}).body;
+	expect(html).toContain('No comments yet.');
+	expect(html).toContain('Replying to selected thread');
+	expect(html).toContain('Cancel reply');
+	expect(html).toContain('Send reply');
 });
 
 test('a Vault count remains visible without an available handoff', () => {
