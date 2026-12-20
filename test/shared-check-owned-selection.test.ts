@@ -20,19 +20,26 @@ const opaque = ref('dynamic-import', 'non-literal-import', 'import(name)');
 const unrelated = ref('url', 'unresolved-import', '../src/generated.css');
 const httpFetch = ref('http', 'non-literal-import', 'fetch(url, init)');
 
-test('owned narrowing drops unrelated http, url, and generic dynamic-import seeds', () => {
+test('owned narrowing drops unrelated URL and HTTP seeds but retains opaque import targets', () => {
 	const refs = [
 		{ path: view, reference: httpFetch },
 		{ path: owned, reference: opaque },
 		{ path: ui, reference: unrelated }
 	];
 	const result = narrowOwnedUncertainty(ownedRevision('old', refs), ownedRevision('new', refs));
-	expect(result.head.graph.uncertain).toEqual([]);
+	for (const side of [result.base, result.head])
+		expect(side.graph.uncertain.map((entry) => entry.detail)).toEqual(['import(name)']);
 });
 
 test('owned narrowing retains changed-file, static-import, and matching dynamic-import uncertainty', () => {
 	const refs = [
 		{ path: source, reference: opaque },
+		{ path: source, reference: httpFetch },
+		{ path: ui, reference: ref('dynamic-import', 'non-literal-import', 'import(aliases[key])') },
+		{
+			path: ui,
+			reference: ref('dynamic-import', 'non-literal-import', "import('./views/' + name)")
+		},
 		{ path: owned, reference: ref('import', 'unresolved-import', './missing') },
 		{
 			path: owned,
