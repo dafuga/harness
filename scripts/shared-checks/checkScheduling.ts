@@ -5,7 +5,8 @@ import rawVerify from '../../harness.verify.json';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { getPriority, homedir, hostname } from 'node:os';
-import { join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
+import ts from 'typescript';
 
 import { isHeavyTestCommand } from '../../src/utils/execution-runtimes/withMacHeavyTestLane';
 import type { CheckOutcome } from './checkExecution.types';
@@ -62,16 +63,27 @@ export function checkEnvironment(env: Record<string, string | undefined>) {
 	return Object.fromEntries(Object.entries(env).filter(([name]) => allowed.test(name)));
 }
 
+function ambientDeclarationFiles(configPath: string, cwd: string): string[] {
+	const read = ts.readConfigFile(configPath, ts.sys.readFile);
+	if (read.error || !read.config) return [];
+	const parsed = ts.parseJsonConfigFileContent(read.config, ts.sys, dirname(configPath));
+	return parsed.fileNames
+		.filter((file) => file.endsWith('.d.ts') && existsSync(file))
+		.map((file) => relative(cwd, file));
+}
+
 export function checkTypeConfig(root: string, cwd: string, files: string[]): string {
 	const config = join(cwd, `.harness-check-types-${randomUUID()}.json`);
 	const extendsConfig = existsSync(join(cwd, 'tsconfig.json'))
 		? './tsconfig.json'
 		: relative(cwd, join(root, 'tsconfig.json'));
+	const ambient = ambientDeclarationFiles(resolve(cwd, extendsConfig), cwd);
+	const normalizedFiles = files.map((file) => relative(cwd, resolve(cwd, file)));
 	writeFileSync(
 		config,
 		JSON.stringify({
 			extends: extendsConfig,
-			files,
+			files: [...new Set([...normalizedFiles, ...ambient])],
 			include: [],
 			exclude: []
 		}),
