@@ -88,6 +88,8 @@
 
 	const activeLabel = $derived(PAGES.find((page) => page.id === activePage)?.label ?? 'Schedules');
 	const phone = new MediaQuery('(max-width: 640px)');
+	const compact = new MediaQuery('(max-width: 719px)');
+	const titleFirst = $derived(pageScope ? phone.current : compact.current);
 	setContext(phoneTitleKey, () => pageScope && phone.current);
 	const scoped = $derived(!pageScope && SCOPED_PAGES.includes(activePage));
 	const vaultPending = $derived(alerts.vaultPending ?? 0);
@@ -165,20 +167,25 @@
 	</hx-nav>
 
 	<hx-div class="hs-main">
-		<HubQuickActions
-			{pageScope}
-			title={activeLabel}
-			{meter}
-			{scope}
-			{scoped}
-			{alerts}
-			{onScopeChange}
-			{onNavigate}
-			{onOpenVault}
-			{mockMode}
-		/>
 		<hx-div class="hs-content">
-			{#key activePage}<PageHeader title={activeLabel} composition={activePage} />{/key}
+			{#each titleFirst ? ['toolbar', 'parts'] : ['parts', 'toolbar'] as row (row)}
+				{#if row === 'parts'}
+					{#key activePage}<PageHeader title={activeLabel} composition={activePage} />{/key}
+				{:else}
+					<HubQuickActions
+						{pageScope}
+						title={activeLabel}
+						{meter}
+						{scope}
+						{scoped}
+						{alerts}
+						{onScopeChange}
+						{onNavigate}
+						{onOpenVault}
+						{mockMode}
+					/>
+				{/if}
+			{/each}
 			{#if vaultError}<hx-p class="hs-vault-error" role="alert">{vaultError}</hx-p>{/if}
 			{#if activePage === 'home' && home}
 				{@render home()}

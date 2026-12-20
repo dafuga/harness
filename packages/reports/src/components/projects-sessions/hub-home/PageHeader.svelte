@@ -168,6 +168,24 @@
 {/if}
 
 <style>
+	:global(.hs-content) > .page-contracts:first-child {
+		margin-top: var(--hx-space-24);
+	}
+	:global(.hs-content) > .hs-page-head:first-child {
+		padding-top: var(--hx-space-16);
+	}
+	:global(.hs-content) > .hs-page-head {
+		padding: 0;
+	}
+
+	/* HomePage hides its greeting below 720px. Keep the shell title for screen readers above it. */
+	@media (min-width: 720px) {
+		:global(.hs-main:has(.oh-heading)) .hs-page-title {
+			position: absolute;
+			clip-path: inset(50%);
+		}
+	}
+
 	/* Keep standalone and delegated page titles visible even in narrow containers. */
 	:global(.opus-tasks .head[data-harness-component='page-header'] h1) {
 		position: static;
