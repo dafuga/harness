@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { test, expect } from 'vitest';
 import TasksPage from '../../../src/components/projects-sessions/TasksPage.svelte';
+const styles = readFileSync('src/components/shared-primitives/tasks.css', 'utf8');
 const taskData = {
 	id: 'real-id',
 	project: 'Harness',
@@ -16,6 +18,10 @@ const taskData = {
 } as const;
 test('TasksPage renders its supplied data and controls', () => {
 	const html = render(TasksPage, { props: { tasks: [taskData] } }).body;
+	expect(html).toMatch(/class="find".*class="seg ics".*aria-label="Projects"/s);
+	expect(html).toMatch(/class="project-filter"[^>]*aria-pressed="true"[^>]*>.*class="chip on"/s);
+	expect(styles).toMatch(/\.head:has\(\.ics\) \.find\s*\{[^}]*flex:\s*1 1 0/);
+	expect(styles).toMatch(/\.head \.ics button\s*\{[^}]*min-width:\s*var\(--hx-space-44\)/);
 	for (const expected of ['Find a task', 'Harness', '1 open across 1 project', 'Read &amp; review'])
 		expect(html).toContain(expected);
 });

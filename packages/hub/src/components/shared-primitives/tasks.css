@@ -66,7 +66,23 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;strok
 @container app (max-width:640px){
 .only-p{display:flex}.task-panel{width:100%;border:0}.task-panel .hh-choices{grid-template-columns:minmax(0,1fr)}.compact{display:flex}
 .page{padding:8px 16px 168px;gap:14px}.page.fit{overflow-y:auto;padding-bottom:168px}
-.head>div:first-child{flex-basis:120px}.head h1{font-size:18px}.head .sub{margin:0}
+.head>div:first-child{flex-basis:120px}.head h1{position:absolute;clip-path:inset(50%)}.head .sub{margin:0}
+.head:has(.find) > div:first-child {flex-basis:100%}
+.head .find {flex:1 1 100%;height:var(--hx-space-44)}
+.head:has(.ics) .find {flex:1 1 0}
+.head .find input {font-size:var(--hx-type-size-base)}
+@container app (max-width:340px) {
+	.head .find {padding-inline:var(--hx-space-6);gap:var(--hx-space-4)}
+	.head .find input {padding-inline:0}
+}
+.head .ics {flex:none}
+.head .ics button {
+	display:grid;
+	place-items:center;
+	min-width:var(--hx-space-44);
+	padding:0 var(--hx-space-8);
+}
+.chips:has(.project-filter) {touch-action:pan-x}
 .page>.board{display:block;overflow:visible;flex:none}.board .col{display:none;border:0;background:none}.board .col.cur{display:flex}.board .col header{display:none}.col ul{padding:0;overflow:visible}.page>.tlist{overflow:visible;flex:none}
 .btn,.seg button,.chip{min-height:42px}.btn.sm{min-height:40px}.seg{display:flex;flex:1 0 auto}.seg button{flex:1 0 auto}
 }
