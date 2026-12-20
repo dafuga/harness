@@ -1,0 +1,136 @@
+import { render } from 'svelte/server';
+import { describe, expect, test } from 'vitest';
+import AppWindow from '../../src/components/projects-sessions/hub-home/AppWindow.svelte';
+import {
+	buildPartSelection,
+	parseFrameMessage
+} from '../../src/components/projects-sessions/hub-home/AppWindow';
+import type { AppEnvironmentItem } from '../../src/components/projects-sessions/hub-home/BrowserBar.types';
+
+const READY_ENV: AppEnvironmentItem = {
+	id: 'staging',
+	name: 'Staging',
+	version: 'v2.4.0',
+	address: 'https://staging.example.test/orders',
+	health: 'healthy',
+	state: 'ready',
+	canBeOpened: 'yes'
+};
+
+describe('AppWindow helpers', () => {
+	test('validates iframe message payloads strictly', () => {
+		expect(parseFrameMessage({ type: 'harness:page-changed', page: ' /orders ' })).toEqual({
+			kind: 'page-changed',
+			page: '/orders'
+		});
+		expect(
+			parseFrameMessage({
+				type: 'harness:part-selected',
+				part: 'OrderHeader',
+				label: 'Order header',
+				page: '/orders'
+			})
+		).toEqual({
+			kind: 'part-selected',
+			part: 'OrderHeader',
+			label: 'Order header',
+			page: '/orders'
+		});
+		expect(parseFrameMessage({ type: 'harness:page-changed', page: '   ' })).toBeNull();
+		expect(parseFrameMessage({ type: 'unknown', part: 'X' })).toBeNull();
+		expect(parseFrameMessage(null)).toBeNull();
+	});
+
+	test('tags part selections with environment and version', () => {
+		expect(
+			buildPartSelection({ part: 'OrderHeader', page: '/orders' }, 'staging', 'v2.4.0')
+		).toEqual({
+			part: 'OrderHeader',
+			page: '/orders',
+			environmentId: 'staging',
+			version: 'v2.4.0'
+		});
+	});
+});
+
+describe('AppWindow embedding', () => {
+	test('shows empty state without iframe when no environment is selected', () => {
+		const html = render(AppWindow, { props: {} }).body;
+		expect(html).toContain('No environment selected.');
+		expect(html).not.toContain('<iframe');
+	});
+
+	test('renders strictly sandboxed iframe for allowed HTTPS environment', () => {
+		const html = render(AppWindow, {
+			props: {
+				environment: READY_ENV,
+				allowedHosts: ['staging.example.test'],
+				screenSize: 'phone',
+				commentMode: true,
+				parts: [{ id: 'OrderHeader', label: 'Order header' }],
+				onPartSelect: () => {}
+			}
+		}).body;
+		expect(html).toContain('<iframe');
+		expect(html).toContain('sandbox="allow-scripts allow-forms allow-same-origin"');
+		expect(html).not.toContain('allow-top-navigation');
+		expect(html).toContain('referrerpolicy="no-referrer"');
+		expect(html).toContain('data-screen-size="phone"');
+		expect(html).toContain('Comment mode active');
+		expect(html).toContain('Order header');
+	});
+});
+
+describe('AppWindow safety states', () => {
+	test('blocks iframe on embedded credentials, insecure scheme, and disallowed host', () => {
+		const credHtml = render(AppWindow, {
+			props: {
+				environment: { ...READY_ENV, address: 'https://bot:secret-token@staging.example.test/' }
+			}
+		}).body;
+		expect(credHtml).not.toContain('<iframe');
+		expect(credHtml).not.toContain('secret-token');
+		expect(credHtml).toContain('embedded credentials');
+
+		const httpHtml = render(AppWindow, {
+			props: { environment: { ...READY_ENV, address: 'http://staging.example.test/' } }
+		}).body;
+		expect(httpHtml).not.toContain('<iframe');
+		expect(httpHtml).toContain('only HTTPS');
+
+		const hostHtml = render(AppWindow, {
+			props: { environment: READY_ENV, allowedHosts: ['other.example.test'] }
+		}).body;
+		expect(hostHtml).not.toContain('<iframe');
+		expect(hostHtml).toContain('not allowed for this project');
+	});
+
+	test('handles asleep, not-live, and secure-browser states without embedding', () => {
+		const asleep = render(AppWindow, {
+			props: {
+				environment: { ...READY_ENV, state: 'asleep', canBeOpened: 'asleep' },
+				onStartEnvironment: () => {}
+			}
+		}).body;
+		expect(asleep).not.toContain('<iframe');
+		expect(asleep).toContain('Asleep');
+		expect(asleep).toContain('Start environment');
+
+		const notLive = render(AppWindow, {
+			props: { environment: { ...READY_ENV, state: 'not-live', canBeOpened: 'not-live' } }
+		}).body;
+		expect(notLive).not.toContain('<iframe');
+		expect(notLive).toContain('Not live');
+
+		const secure = render(AppWindow, {
+			props: {
+				environment: READY_ENV,
+				openInSecureBrowser: true,
+				onOpenSecureBrowser: () => {}
+			}
+		}).body;
+		expect(secure).not.toContain('<iframe');
+		expect(secure).toContain('Open in secure browser');
+		expect(secure).toContain('comments stay attached');
+	});
+});

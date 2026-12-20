@@ -1,0 +1,167 @@
+<!-- @harness-tier molecule -->
+<!-- @harness-atoms ../../shared-primitives/atoms -->
+<script lang="ts">
+	import {
+		attachFrameMessageListener,
+		buildPartSelection,
+		classifyAppWindowState
+	} from './AppWindow';
+	import type { AppWindowProps } from './AppWindow.types';
+	import { describeUrlRejection, sanitizeAppUrl } from './BrowserBar';
+	import EmptyMessage from './EmptyMessage.svelte';
+	import StatusLabel from './StatusLabel.svelte';
+
+	let p: AppWindowProps = $props();
+	let frameEl = $state<HTMLIFrameElement>();
+	let frameFailed = $state(false);
+	let lastFailure = '';
+
+	const env = $derived(p.environment ?? null);
+	const size = $derived(p.screenSize ?? 'desktop');
+	const mode = $derived(classifyAppWindowState(env, Boolean(p.openInSecureBrowser)));
+	const urlCheck = $derived(
+		sanitizeAppUrl(p.address ?? env?.address, env?.allowedHosts ?? p.allowedHosts)
+	);
+	const canEmbed = $derived(
+		mode === 'embed' && !p.loading && !p.error && !frameFailed && urlCheck.ok
+	);
+	const envLabel = $derived(env ? env.name.trim() || env.id : '');
+
+	$effect(() => {
+		void `${env?.id ?? ''}:${env?.version ?? ''}:${urlCheck.ok ? urlCheck.href : ''}`;
+		frameFailed = false;
+	});
+	$effect(() => {
+		if (mode !== 'embed' || !env || urlCheck.ok) {
+			lastFailure = '';
+			return;
+		}
+		const key = `${env.id}:${urlCheck.reason}`;
+		if (key !== lastFailure) {
+			lastFailure = key;
+			p.onCouldNotOpen?.(urlCheck.reason, describeUrlRejection(urlCheck.reason));
+		}
+	});
+	$effect(() => {
+		if (!canEmbed || !urlCheck.ok || !env) return;
+		const { id, version } = env;
+		return attachFrameMessageListener(
+			urlCheck.origin,
+			() => frameEl,
+			(msg) => {
+				if (msg.kind === 'page-changed' && msg.page) p.onPageChange?.(msg.page);
+				if (msg.kind === 'part-selected' && msg.part) {
+					const page = msg.page ?? (p.currentPage || undefined);
+					p.onPartSelect?.(
+						buildPartSelection({ part: msg.part, label: msg.label, page }, id, version)
+					);
+				}
+			}
+		);
+	});
+	import './AppWindow.css';
+</script>
+
+{#snippet stateCard(
+	tone: string,
+	label: string,
+	body: string,
+	action?: string,
+	run?: () => void,
+	primary = false
+)}
+	<hx-div class="aw-state" role="status">
+		<StatusLabel state={tone} {label} />
+		<hx-p>{body}</hx-p>
+		{#if action && run}<hx-button
+				type="button"
+				class="aw-btn"
+				class:aw-primary={primary}
+				onclick={run}>{action}</hx-button
+			>{/if}
+	</hx-div>
+{/snippet}
+
+<hx-section
+	class="aw-shell"
+	data-harness-component="app-window"
+	data-screen-size={size}
+	data-environment={env?.id ?? ''}
+	aria-label="App window"
+>
+	{#if mode === 'missing' || !env}<EmptyMessage text="No environment selected." />
+	{:else if p.loading}<EmptyMessage kind="loading" text={`Loading ${envLabel}…`} />
+	{:else if mode === 'secure-browser'}{@render stateCard(
+			'waiting',
+			'Secure browser',
+			'This app cannot be shown inside the Hub. Your comments stay attached to this environment.',
+			p.onOpenSecureBrowser ? 'Open in secure browser' : undefined,
+			() => p.onOpenSecureBrowser?.(env.id)
+		)}
+	{:else if mode === 'asleep'}{@render stateCard(
+			'paused',
+			'Asleep',
+			`${envLabel} is asleep. Start it to inspect the live app.`,
+			p.onStartEnvironment ? 'Start environment' : undefined,
+			() => p.onStartEnvironment?.(env.id),
+			true
+		)}
+	{:else if mode === 'not-live'}{@render stateCard(
+			'error',
+			'Not live',
+			'No live release is available for this environment yet.',
+			p.onRetry ? 'Try again' : undefined,
+			p.onRetry
+		)}
+	{:else if p.error || frameFailed}<EmptyMessage
+			kind="error"
+			text={p.error || 'This app could not be opened inside the Hub.'}
+			retry={p.onRetry}
+		/>
+	{:else if !urlCheck.ok}<EmptyMessage
+			kind={urlCheck.reason === 'missing' ? 'empty' : 'error'}
+			text={describeUrlRejection(urlCheck.reason)}
+			retry={urlCheck.reason === 'missing' ? undefined : p.onRetry}
+		/>
+	{:else}
+		<hx-div class={`aw-viewport aw-${size}`}>
+			{#if p.commentMode}
+				<hx-div class="aw-strip" role="region" aria-label="Pick a part to comment on">
+					<hx-span
+						>Comment mode active{#if p.currentPage}
+							· {p.currentPage}{/if}</hx-span
+					>
+					{#if p.parts?.length && p.onPartSelect}
+						<hx-div class="aw-parts">
+							{#each p.parts as part (part.id)}<hx-button
+									type="button"
+									class="aw-btn"
+									onclick={() =>
+										p.onPartSelect?.(
+											buildPartSelection(
+												{ part: part.id, label: part.label, page: p.currentPage || undefined },
+												env.id,
+												env.version
+											)
+										)}>{part.label}</hx-button
+								>{/each}
+						</hx-div>
+					{/if}
+				</hx-div>
+			{/if}
+			<hx-iframe
+				bind:this={frameEl}
+				class="aw-frame"
+				src={urlCheck.href}
+				title={`${envLabel} app (${env.version || 'unversioned'})`}
+				sandbox="allow-scripts allow-forms allow-same-origin"
+				referrerpolicy="no-referrer"
+				loading="lazy"
+				onerror={() => {
+					frameFailed = true;
+					p.onCouldNotOpen?.('load-error', 'This app could not be opened inside the Hub.');
+				}}
+			></hx-iframe>
+		</hx-div>
+	{/if}
+</hx-section>
