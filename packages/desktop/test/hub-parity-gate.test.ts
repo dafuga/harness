@@ -134,17 +134,36 @@ test('the probe records only configured and status codes, never body fields', as
 	]);
 });
 
-async function runCli(evidence: unknown, mode: string) {
+async function runCli(evidence: unknown, mode: string, origin?: string) {
 	const dir = await mkdtemp(join(tmpdir(), 'hub-parity-gate-'));
 	const file = join(dir, 'evidence.json');
 	await writeFile(file, JSON.stringify(evidence));
-	const result = spawnSync(
-		'bun',
-		['scripts/hub-parity-gate-cli.ts', '--evidence', file, '--mode', mode, '--now', fresh],
-		{ cwd: desktopRoot, encoding: 'utf8' }
+	const preload = join(dir, 'offline.js');
+	await writeFile(
+		preload,
+		`globalThis.fetch = async () => {
+		console.error('offline probe');
+		return Response.json({ configured: true });
+	};`
 	);
-	await rm(dir, { recursive: true, force: true });
-	return result;
+	const args = [
+		'scripts/hub-parity-gate-cli.ts',
+		'--evidence',
+		file,
+		'--mode',
+		mode,
+		'--now',
+		fresh
+	];
+	if (origin) args.push('--origin', origin);
+	try {
+		return spawnSync('bun', ['--preload', preload, ...args], {
+			cwd: desktopRoot,
+			encoding: 'utf8'
+		});
+	} finally {
+		await rm(dir, { recursive: true, force: true });
+	}
 }
 
 test('the CLI exits 0 for a ready Mac gate, 2 for blocked iOS and 1 for credential-bearing evidence', async () => {
@@ -161,3 +180,29 @@ test('the CLI exits 0 for a ready Mac gate, 2 for blocked iOS and 1 for credenti
 	expect(signedOut.status).toBe(0);
 	expect(signedOut.stdout).toContain('READY signed-out');
 }, 60000);
+
+test.each(['signed-in-mac', 'signed-in-ios'])(
+	'%s cannot transfer handoff proof to another preview',
+	async (mode) => {
+		const evidence = {
+			...readyHub,
+			handoff: { macBrowserReturn: true, iosSimulatorAdapter: true }
+		};
+		const result = await runCli(evidence, mode, 'https://another.example.invalid');
+		expect(result.stderr).toContain('probe origin must match the recorded native origin');
+		expect(result.stderr).not.toContain('offline probe');
+		expect(result.status).toBe(1);
+	}
+);
+
+test('a matching probe cannot supply missing native approval', async () => {
+	for (const [mode, blocker] of [
+		['signed-in-mac', 'handoffMac'],
+		['signed-in-ios', 'handoffIos']
+	]) {
+		const result = await runCli({ ...readyHub, handoff: {} }, mode, previewOrigin);
+		expect(result.stderr).toContain('offline probe');
+		expect(result.status).toBe(2);
+		expect(result.stdout).toContain(`BLOCKED ${mode} ${blocker}`);
+	}
+});
