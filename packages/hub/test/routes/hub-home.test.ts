@@ -28,6 +28,14 @@ test('the browser owner queues one scoped message, only native claims it, and a 
 		expect(await denied.json()).toEqual({ granted: false, snapshot: null });
 		expect(denied.headers.get('cache-control')).toBe('private, no-store');
 		const task = createWorkTask();
+		const legacy = {
+			...task,
+			project: undefined,
+			itemId: 'cos',
+			kind: 'message',
+			text: 'Add task: Check build'
+		};
+		expect((await serve(homeRequest('POST', { cookie }, '/chat', legacy))).status).toBe(400);
 		const create = await serve(homeRequest('POST', { cookie }, '/chat', task));
 		expect(await create.json()).toEqual({ id: task.id, status: 'refused' });
 		expect((await serve(homeRequest('POST', { cookie: other }, '/chat', task))).status).toBe(404);
