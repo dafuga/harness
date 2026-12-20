@@ -15,6 +15,13 @@ test('deadline increases with load and is bounded at twice its base', () => {
 	expect(scaledCheckTimeout(1000, 80, 10)).toBe(2000);
 });
 
+test('a sliced test:e2e keeps the timeout reporter that the whole run has', () => {
+	const extra = (...args: string[]) => withTimeoutReporter(args).length - args.length;
+	expect(extra('bun', 'run', 'test:e2e')).toBe(2);
+	expect(extra('bun', 'run', 'test:e2e', '--shard=2/4')).toBe(2);
+	expect(extra('bun', 'run', 'test:e2e', '--grep=x')).toBe(0);
+});
+
 test('a genuine failure or lost cleanup prevents a timeout retry', async () => {
 	const signal = new AbortController().signal;
 	for (const outcome of [result('failed'), { ...result('timeout'), unknown: true }]) {
