@@ -21,7 +21,9 @@ function publishedVersion() {
 		)
 			return {};
 		const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
-		return { version: { name: pkg.version + '-' + commit + '.' + Date.now() } };
+		// SvelteKit loads this config twice. Both bundles need one build identity.
+		const started = Math.trunc(performance.timeOrigin);
+		return { version: { name: pkg.version + '-' + commit + '.' + started } };
 	} catch {
 		return {};
 	}
