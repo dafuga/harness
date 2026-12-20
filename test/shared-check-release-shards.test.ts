@@ -79,17 +79,17 @@ async function release({ fails, extra, noCheckout, satisfied, signal, onRun }: S
 const all = checks.map(({ id }) => id);
 const others = (...ids: string[]) => all.filter((id) => !ids.includes(id)).sort();
 
-test('report every release check once, with the long suites in four slices', () => {
+test('report every release check once, with the long suites in slices', () => {
 	const reported = planReleaseShards(checks).flatMap(({ steps }) =>
 		steps.filter((step) => step.reported).map(({ check }) => check)
 	);
-	const long = ['test:unit', 'test:e2e'];
-	for (const id of long)
+	const long = { 'test:unit': 4, 'test:e2e': 8 };
+	for (const [id, count] of Object.entries(long))
 		expect(
 			reported.filter((check) => check.id === id).map(({ command }) => command.at(-1))
-		).toEqual([1, 2, 3, 4].map((index) => `--shard=${index}/4`));
-	const short = reported.map(({ id }) => id).filter((id) => !long.includes(id));
-	expect(short.sort()).toEqual(others(...long));
+		).toEqual(Array.from({ length: count }, (_, index) => `--shard=${index + 1}/${count}`));
+	const short = reported.map(({ id }) => id).filter((id) => !(id in long));
+	expect(short.sort()).toEqual(others(...Object.keys(long)));
 	expect(checkSteps.every((id) => reported.some((check) => check.id === id))).toBe(true);
 });
 
@@ -119,13 +119,13 @@ test('keep every other verdict when checks in different shards fail', async () =
 	expect(bad).toContain(failed?.check?.id);
 });
 
-test('fail test:e2e when one slice fails, after all four slices ran', async () => {
+test('fail test:e2e when one slice fails, after every slice ran', async () => {
 	const { failed, verdict, saved, ran, observed } = await release({
-		fails: ({ id, command }) => id === 'test:e2e' && command.at(-1) === '--shard=3/4'
+		fails: ({ id, command }) => id === 'test:e2e' && command.at(-1) === '--shard=3/8'
 	});
-	expect(ran.filter((line) => line.startsWith('test:e2e'))).toHaveLength(4);
+	expect(ran.filter((line) => line.startsWith('test:e2e'))).toHaveLength(8);
 	expect(verdict['test:e2e']).toBe('failed');
-	expect(observed.find(({ id }) => id === 'test:e2e')?.shardLogs).toHaveLength(4);
+	expect(observed.find(({ id }) => id === 'test:e2e')?.shardLogs).toHaveLength(8);
 	expect([...saved].sort()).toEqual(others('test:e2e'));
 	// The base rerun must use the whole check, not one slice.
 	expect(failed?.check?.command.at(-1)).toBe('test:e2e');
