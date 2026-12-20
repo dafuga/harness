@@ -11,7 +11,13 @@
 		$props();
 </script>
 
-<hx-button type="button" class="oh-tile" data-home-tile={id} onclick={open}>
+<hx-button
+	type="button"
+	class="oh-tile"
+	data-harness-component="number-tile"
+	data-home-tile={id}
+	onclick={open}
+>
 	<hx-span>{label}</hx-span>
 	<hx-strong>{number ?? '—'}</hx-strong>
 	<hx-span class="oh-status">{number === null ? 'Unavailable' : status}</hx-span>
