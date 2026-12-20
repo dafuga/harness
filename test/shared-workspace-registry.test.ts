@@ -139,18 +139,13 @@ test('declaring those imports changes them alone: no other reference or uncertai
 }, 60_000);
 
 function assertNoNestedHarnessSources() {
-	const redundant = [...loaded.index.files.keys()].filter((path) =>
-		/\/components\/(?:explorer-ui\/)?harness\//.test(path)
-	);
-	expect(
-		redundant,
-		'Components use their responsibility folder without a redundant harness namespace'
-	).toEqual([]);
-	const active = loaded.stored.filter((unit) => unit.status === 'active');
-	const owned = active.flatMap((unit) => unit.owns.source);
-	expect(owned.filter((path) => /\/components\/(?:explorer-ui\/)?harness\//.test(path))).toEqual(
+	const redundant = (path: string) => /\/components\/(?:explorer-ui\/)?harness\//.test(path);
+	expect([...loaded.index.files.keys()].filter(redundant), 'Redundant harness namespace').toEqual(
 		[]
 	);
+	const active = loaded.stored.filter((unit) => unit.status === 'active');
+	const owned = active.flatMap((unit) => unit.owns.source);
+	expect(owned.filter(redundant)).toEqual([]);
 	const entries = active.map((unit) => unit.runtime.entry);
 	expect(
 		entries.some(
@@ -174,6 +169,11 @@ test('every active visual module has its own required capture state', () => {
 		.filter(expectedVisual)
 		.map((unit) => unit.id)
 		.sort();
+	const present = new Set(catalog?.units);
+	expect(
+		visual.filter((id) => !present.has(id)),
+		'Missing catalog previews'
+	).toEqual([]);
 	expect(catalog?.units.slice().sort()).toEqual(visual);
 	expect(
 		catalog?.states.map((state) => state.units?.[0]),
