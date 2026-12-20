@@ -4,7 +4,7 @@
 	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import AgentCard from './AgentCard.svelte';
 	import type { DirectoryAgent } from './hubPersonalAgentsProjection';
-	import type { HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import { visibleAgentCards, type AgentSources } from './homePageData';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	let {
 		maps,
@@ -16,33 +16,12 @@
 	}: {
 		maps?: ReadonlyMap<string, MapSummary>;
 		agents: readonly DirectoryAgent[];
-		live:
-			| readonly (Pick<HomeAgent, 'id' | 'state' | 'machine' | 'model'> & {
-					itemId?: string | null;
-			  })[]
-			| null;
+		live: AgentSources;
 		open: (id: string) => void;
 		chat: (id: string, trigger: HTMLElement) => void;
 		add?: () => void;
 	} = $props();
-	const cards = $derived.by(() => {
-		const directory =
-			agents.find((agent) => agent.area === 'work' && agent.directory)?.directory ?? [];
-		const rows = new Map(directory.map((row) => [row.agent.id, row]));
-		const direct = agents.map((agent) => {
-			const row = rows.get(agent.id);
-			rows.delete(agent.id);
-			const listed = live?.find((entry) => entry.id === agent.id && agent.area === 'work');
-			return {
-				agent: row && listed ? { ...row.agent, name: agent.name } : agent,
-				source: listed ? (row?.source ?? listed) : undefined,
-				actionable: !row || Boolean(listed)
-			};
-		});
-		for (const { id } of live ?? []) rows.delete(id);
-		const folded = [...rows.values()].map((row) => ({ ...row, actionable: false }));
-		return [...direct, ...folded];
-	});
+	const cards = $derived(visibleAgentCards(agents, live));
 	const summary = $derived.by(() => {
 		if (!cards.length && live === null) return '';
 		let running = 0,
