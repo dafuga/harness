@@ -1,0 +1,350 @@
+{
+  "schemaVersion": 1,
+  "name": "TimelinesFactory",
+  "summary": "Spots an idea that plays out over time on the App side of Harness Hub, adds the shared player to its prototype, and prepares each moment to show.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "user",
+    "readableData": [
+      "timelines",
+      "player-version"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [
+    {
+      "action": "timelines:read",
+      "scope": "app",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "player-version:read",
+      "scope": "shared-player",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "TimelinesServerFactory:call",
+      "scope": "app",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "place-and-speed:write",
+      "scope": "this-device",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "detect-timeline-need",
+      "summary": "Spot whether the idea of the plan plays out over time and needs a timeline, returning the step and time and path or naming the step without playing it when a conversation fails the check.",
+      "kind": "code",
+      "inputs": [
+        "plan-idea",
+        "declared-conversations",
+        "answers"
+      ],
+      "outputs": [
+        "needs-timeline",
+        "step",
+        "time-and-path"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      }
+    },
+    {
+      "id": "prepare-with-timelines-server-factory",
+      "summary": "Use TimelinesServerFactory to add the shared player to the prototype and prepare each moment to show.",
+      "kind": "call-factory",
+      "inputs": [
+        "needs-timeline",
+        "step",
+        "time-and-path",
+        "timelines",
+        "player-version"
+      ],
+      "outputs": [
+        "what-to-draw-now",
+        "endings-seen",
+        "transcript-fallback"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "detect-timeline-need"
+      ],
+      "callFactory": {
+        "factory": "TimelinesServerFactory",
+        "flow": "prepare-moments",
+        "modes": [
+          "live"
+        ],
+        "timeoutMs": 60000
+      }
+    },
+    {
+      "id": "project-place-and-speed-intent",
+      "summary": "Return a pure intent to record your place and speed on this device, without network or storage side effects in page components.",
+      "kind": "code",
+      "inputs": [
+        "what-to-draw-now",
+        "endings-seen",
+        "transcript-fallback"
+      ],
+      "outputs": [
+        "place-and-speed-intent"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "prepare-with-timelines-server-factory"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "plan-idea",
+        "type": "string",
+        "description": "The idea of the plan."
+      },
+      {
+        "name": "declared-conversations",
+        "type": "array",
+        "description": "The declared conversations for the plan."
+      },
+      {
+        "name": "answers",
+        "type": "array",
+        "description": "Your answers for the plan."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "needs-timeline",
+        "type": "boolean",
+        "description": "Whether a timeline is needed: yes or no."
+      },
+      {
+        "name": "step",
+        "type": "string",
+        "description": "The step on the timeline."
+      },
+      {
+        "name": "time-and-path",
+        "type": "string",
+        "description": "The time and path for the step."
+      },
+      {
+        "name": "what-to-draw-now",
+        "type": "string",
+        "description": "What to draw now for the current moment."
+      },
+      {
+        "name": "endings-seen",
+        "type": "array",
+        "description": "The endings you have seen."
+      }
+    ],
+    "errors": [
+      {
+        "code": "CONVERSATION_NOT_PLAYED",
+        "when": "A declared conversation does not pass the check."
+      },
+      {
+        "code": "MISSING_DRAWING",
+        "when": "A moment has no drawing."
+      }
+    ]
+  },
+  "states": {
+    "initial": "waiting",
+    "terminal": [
+      "ready",
+      "no-timeline",
+      "step-named-not-played",
+      "transcript-fallback"
+    ],
+    "nodes": [
+      {
+        "id": "waiting",
+        "description": "Waiting for the idea of the plan, declared conversations and answers."
+      },
+      {
+        "id": "checking",
+        "description": "Checking whether the idea needs a timeline."
+      },
+      {
+        "id": "preparing",
+        "description": "Preparing each moment to show with the shared player."
+      },
+      {
+        "id": "ready",
+        "description": "Ready to show what to draw now."
+      },
+      {
+        "id": "no-timeline",
+        "description": "No timeline is needed."
+      },
+      {
+        "id": "step-named-not-played",
+        "description": "The step is named without being played because a conversation did not pass the check."
+      },
+      {
+        "id": "transcript-fallback",
+        "description": "Showing the transcript because a moment has no drawing."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "waiting",
+        "to": "checking",
+        "on": "inputs-received"
+      },
+      {
+        "from": "checking",
+        "to": "no-timeline",
+        "on": "needs-timeline-no"
+      },
+      {
+        "from": "checking",
+        "to": "preparing",
+        "on": "needs-timeline-yes"
+      },
+      {
+        "from": "checking",
+        "to": "step-named-not-played",
+        "on": "conversation-check-failed"
+      },
+      {
+        "from": "preparing",
+        "to": "ready",
+        "on": "moments-prepared"
+      },
+      {
+        "from": "preparing",
+        "to": "transcript-fallback",
+        "on": "moment-without-drawing"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "needs-timeline",
+      "steps": [
+        "detect-timeline-need",
+        "prepare-with-timelines-server-factory",
+        "project-place-and-speed-intent"
+      ],
+      "description": "When the idea needs a timeline, add the shared player, prepare each moment to show, and return the place-and-speed intent on this device."
+    },
+    {
+      "name": "no-timeline-needed",
+      "steps": [
+        "detect-timeline-need"
+      ],
+      "description": "When the answer is no, return that no timeline is needed without preparing moments to show."
+    },
+    {
+      "name": "missing-drawing-fallback",
+      "steps": [
+        "detect-timeline-need",
+        "prepare-with-timelines-server-factory",
+        "project-place-and-speed-intent"
+      ],
+      "description": "When a moment has no drawing, show the transcript and say which screen is missing."
+    },
+    {
+      "name": "conversation-check-failed",
+      "steps": [
+        "detect-timeline-need"
+      ],
+      "description": "When a declared conversation does not pass the check, name the step and do not play it."
+    }
+  ],
+  "failures": [
+    {
+      "action": "detect-timeline-need",
+      "failure": "A declared conversation does not pass the check.",
+      "handling": "Name the step and do not play it."
+    },
+    {
+      "action": "prepare-with-timelines-server-factory",
+      "failure": "A moment has no drawing.",
+      "handling": "Show the transcript and say which screen is missing."
+    },
+    {
+      "action": "project-place-and-speed-intent",
+      "failure": "The place-and-speed intent would relay to a different account, agent, item or instance.",
+      "handling": "Do not relay; keep stable message ids for idempotency, preserve unsent text, and distinguish accepted for delivery from sent."
+    },
+    {
+      "action": "project-place-and-speed-intent",
+      "failure": "A page component would cause a network or storage side effect.",
+      "handling": "Return only a pure projection or intent; apply no network or storage side effects in page components."
+    }
+  ],
+  "data": [
+    {
+      "name": "timelines",
+      "owner": "TimelinesServerFactory",
+      "fields": [
+        "step",
+        "time",
+        "path",
+        "what-to-draw-now",
+        "endings-seen"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "player-version",
+      "owner": "shared-player",
+      "fields": [
+        "version"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "timeline-projection",
+      "owner": "TimelinesFactory",
+      "fields": [
+        "needs-timeline",
+        "step",
+        "time-and-path",
+        "what-to-draw-now",
+        "transcript-fallback"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "place-and-speed",
+      "owner": "this-device",
+      "fields": [
+        "place",
+        "speed",
+        "stable-message-id",
+        "unsent-text",
+        "accepted-versus-sent-state"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
