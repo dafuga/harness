@@ -2,7 +2,7 @@
 	"name": "ty0kb3-task-create",
 	"goal": "Only a shown work project can receive a task via the linked writer. Replays return one receipt and duplicates stay blocked.",
 	"createdAt": "2026-12-20T03:12:32.001Z",
-	"updatedAt": "2026-12-20T03:18:40.022Z",
+	"updatedAt": "2026-12-20T03:24:19.909Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -41,7 +41,9 @@
 		{
 			"id": "green",
 			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T03:24:19.909Z",
+			"evidence": "Unchanged linked board and answer tests passed on 03ed6e44d4 after failing on 1bd35e0b44."
 		},
 		{
 			"id": "siblings",
