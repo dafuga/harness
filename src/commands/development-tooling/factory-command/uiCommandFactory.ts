@@ -178,6 +178,7 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 	const outDir = resolve(options.out ?? join('output', 'factory-runs', factory, randomUUID()));
 	const receipt = await runFactory(factory, {
 		uiProjectRoot: process.cwd(),
+		deferInitialReceipt: mode === 'build' && inputs.mode === 'create',
 		root,
 		outDir,
 		flow,
