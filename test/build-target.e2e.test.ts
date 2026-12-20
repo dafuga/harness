@@ -37,7 +37,7 @@ test('run-factory --prepare-ui-branch stays offline in mock mode', () =>
 
 test.each([
 	['unrelated-item', 'write-initial-receipt', 'tracker-item does not match'],
-	['UI-1042', 'prepare-targets-and-judge', 'Plan digest mismatch']
+	['UI-1042', 'write-initial-receipt', 'Plan digest mismatch']
 ])('fresh component checks pins (%s)', async (reply, stop, error) => {
 	await withTempRepo(async ({ root, git }) => {
 		await writeFile(join(root, 'plan.json'), '{}');
