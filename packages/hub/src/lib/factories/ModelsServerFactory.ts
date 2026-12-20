@@ -180,9 +180,13 @@ export class ModelsServerFactory {
 		}
 		const current = this.deps.store.current();
 		if (!current) return { ok: false, status: 404, error: 'model-status table not initialized' };
-		const skip = new Set(exhausted.map((m) => m.trim().toLowerCase()).filter(Boolean));
+		const skip = new Set(
+			[...exhausted, ...(current.routing?.exhaustedModels ?? [])]
+				.map((m) => m.trim().toLowerCase())
+				.filter(Boolean)
+		);
 		const primary = resolveModelRoute(current, query);
-		if (!skip.has(primary.model.toLowerCase())) {
+		if (primary && !skip.has(primary.model.toLowerCase())) {
 			return { ok: true, decision: primary, fallback: false, exhausted };
 		}
 		const taskType = query.task_type ?? (query.live_deploy ? 'deploy' : 'default');

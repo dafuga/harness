@@ -53,6 +53,7 @@ export const trackerItemFields = [
 	'blocked_on',
 	'blocked_owner',
 	'blocked_recheck_at',
+	'blocked_approval',
 	'auto',
 	'project',
 	'repo',

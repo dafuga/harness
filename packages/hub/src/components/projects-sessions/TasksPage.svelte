@@ -2,6 +2,8 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_z6rmao5242 -->
 <script lang="ts">
+	import { workspaceHost } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspaceNavigation.svelte';
+	const host = workspaceHost();
 	import { hubHomeSource } from './hubHomeSource.svelte';
 	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import Pill from '$shared/explorer-ui/explorer-kit/Pill.svelte';
@@ -48,6 +50,14 @@
 	let project = $state<string | null>(null);
 	let selectedId = $state<string | null>(null);
 	let chosen = $state<DuetTaskScope | null>(null);
+	$effect(() => {
+		const hit = host?.target();
+		if (hit?.kind !== 'task') return;
+		query = '';
+		project = null;
+		chosen = 'all';
+		selectedId = hit.id;
+	});
 	const active = $derived(splitWorkPersonal ? (chosen ?? scope) : scope);
 	const offerConnection = $derived(
 		source?.home?.granted &&

@@ -31,6 +31,7 @@
 	import { createHubPersonalClient } from './hubPersonalClient.svelte';
 	import { followNeedsLink } from './followNeedsLink.svelte';
 	import HubBuiltReminders from './HubBuiltReminders.svelte';
+	import HubBuiltSettings from './HubBuiltSettings.svelte';
 	import HubBuiltTasksDuet from './HubBuiltTasksDuet.svelte';
 	import HubComputersPage from '../../built/pages/HubComputersPage.svelte';
 	import { fetchComputers, prepareControlIntent, sendComputerModeIntent } from '../../lib/factories/ComputersFactory';
@@ -197,11 +198,13 @@
 {#snippet builtReminders({ scope }: { scope: HubScope })}<HubBuiltReminders runs={snapshot ? [...snapshot.scheduled, ...(snapshot.overdue ?? []).filter(job=>job.recurring)] : null} reminders={view.reminders} stored={personal.snapshot?.reminders ?? []} {scope} now={view.now} send={source.send} receipt={source.receipt} createReminder={personal.actions.createReminder} />{/snippet}
 <!-- prettier-ignore -->
 {#snippet builtTasks({ scope,preferences }: { scope: HubScope;preferences:TaskPreferences })}{#key session.actor?.id}<HubBuiltTasksDuet personalTasks={session.actor?.id && home?.granted ? source.personalTasks : undefined} openAsks={view.openAsks} pastDue={view.pastDue} schedule={view.schedule} agents={view.agents} plans={view.plans} liveOverview={snapshot?.liveOverview} replyPairs={buildReplyPairs(personal.snapshot)} {scope} splitWorkPersonal={preferences.split} layout={preferences.layout} now={view.now} send={source.send} receipt={source.receipt} />{/key}{/snippet}
+<!-- prettier-ignore -->
+{#snippet builtSettings({ preferences }: { scope: HubScope; preferences: TaskPreferences })}<HubBuiltSettings agents={view.agents} {preferences} />{/snippet}
 <hx-div class="home-scheme">
 	<hx-div data-harness-component="hub-home">
 		<!-- prettier-ignore -->
 		<hx-div class="hs-alerts" role="status" aria-label="Home data freshness" style="min-block-size: 1lh; justify-content: center">{source.freshness}</hx-div>
-		<HubPersonalWorkspace accountId={session.actor?.id} accountName={session.actor?.name} bind:this={workspace} {readProject} readExplorer={async () => explorerParts(await api.get('/api/explore'))} {view} personal={personal.snapshot} actions={personal.actions} {open} send={source.send} receipt={source.receipt} {initialPage} pageHeaders={['tasks', 'reminders']} pageOverrides={{ reminders: builtReminders, tasks: builtTasks, ...({ computers: builtComputers } as Partial<Record<HubPageId, typeof builtReminders>>) }}>
+		<HubPersonalWorkspace accountId={session.actor?.id} accountName={session.actor?.name} bind:this={workspace} {readProject} readExplorer={async () => explorerParts(await api.get('/api/explore'))} {view} personal={personal.snapshot} actions={personal.actions} {open} send={source.send} receipt={source.receipt} {initialPage} pageHeaders={['tasks', 'reminders']} pageOverrides={{ reminders: builtReminders, tasks: builtTasks, settings: builtSettings, computers: builtComputers }}>
 			{#snippet accountPanel()}<AccountMenu />{/snippet}
 			{#snippet settingsPanel()}<HubHomeNotifications /><LinkedComputers />{/snippet}
 		</HubPersonalWorkspace>

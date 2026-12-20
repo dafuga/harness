@@ -96,6 +96,8 @@ export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 		blocked_on?: string | null;
 		blocked_owner?: string | null;
 		blocked_recheck_at?: string | null;
+		/** Since when the item waits for a decision on `blocked_on`, not for it to finish. */
+		blocked_approval?: string | null;
 		ignored_reason?: string | null;
 		ignored_by?: string | null;
 		ignored_at?: string | null;

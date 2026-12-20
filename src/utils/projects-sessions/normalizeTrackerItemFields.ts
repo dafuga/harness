@@ -47,6 +47,7 @@ const normalizeFlag = (value: TrackerItemValue): number =>
 const normalizers = {
 	blocked_on: normalizeBlockedOn,
 	blocked_recheck_at: normalizeInstant,
+	blocked_approval: normalizeInstant,
 	kind: normalizeKind,
 	priority: (value: TrackerItemValue) => trackerItemPriority(value),
 	status: normalizeStatus,

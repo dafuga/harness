@@ -172,7 +172,8 @@ function blockedWaitFields(row: TrackerItemRow) {
 	return {
 		blocked_on: row.blocked_on,
 		blocked_owner: nullIfEmpty(row.blocked_owner),
-		blocked_recheck_at: nullIfEmpty(row.blocked_recheck_at)
+		blocked_recheck_at: nullIfEmpty(row.blocked_recheck_at),
+		...(row.blocked_approval && { blocked_approval: row.blocked_approval })
 	};
 }
 

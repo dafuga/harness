@@ -53,6 +53,7 @@
 				</hx-svg>
 			{/if}
 			{#if !iconsOnly}<hx-span>{segment.word}</hx-span>{:else if segment.id === 'both'}<hx-svg
+					class="hs-scope-icon"
 					viewBox="0 0 24 24"
 					aria-hidden="true"
 					><hx-svg-path

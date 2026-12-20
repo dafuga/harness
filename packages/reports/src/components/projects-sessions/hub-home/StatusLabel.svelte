@@ -3,11 +3,24 @@
 <script lang="ts">
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
 	let { state, status, label }: { state?: string; status?: string; label?: string } = $props();
-	const key = $derived((state ?? status ?? '').trim().toLowerCase());
+	const key = $derived((state?.trim() || status?.trim() || '').toLowerCase());
 	const tone = $derived.by(() => {
-		if (['needs-input', 'needs you', 'waiting', 'paused', 'in review'].includes(key)) return 'warn';
-		if (['running', 'working', 'scheduled', 'in-progress'].includes(key)) return 'info';
-		if (['done', 'ready', 'approved', 'complete'].includes(key)) return 'ok';
+		if (
+			[
+				'needs-input',
+				'needs you',
+				'needs-you',
+				'waiting',
+				'paused',
+				'blocked',
+				'in review',
+				'in-review'
+			].includes(key)
+		)
+			return 'warn';
+		if (['running', 'working', 'scheduled', 'in-progress', 'in_progress', 'active'].includes(key))
+			return 'info';
+		if (['done', 'ready', 'approved', 'complete', 'verified'].includes(key)) return 'ok';
 		if (['failed', 'error'].includes(key)) return 'error';
 		return 'neutral';
 	});

@@ -1,5 +1,5 @@
 import { render } from 'svelte/server';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import SearchWindow from '../../src/components/projects-sessions/hub-home/SearchWindow.svelte';
 import {
 	DEFAULT_SEARCH_EMPTY_MESSAGE,
@@ -116,4 +116,61 @@ test('handles keyboard shortcuts, active index wrap-around, and safe row metadat
 			subtitle: 'secret-text'
 		})
 	).toBe('Vault · harness');
+});
+
+test('resolveSearchNavigation rejects backslash/protocol-relative routes and appends item query', async () => {
+	const { resolveSearchNavigation } = await import(
+		'../../src/components/projects-sessions/hub-home/SearchWindow'
+	);
+	expect(
+		resolveSearchNavigation({ id: 't-9', kind: 'tasks', title: 'Fix', route: '/\\evil.example' })
+			.route
+	).toBe('/tasks?item=t-9');
+	expect(
+		resolveSearchNavigation({ id: 't-9', kind: 'tasks', title: 'Fix', route: '/tasks' }).route
+	).toBe('/tasks?item=t-9');
+	expect(
+		resolveSearchNavigation({ id: 'p-4', kind: 'plans', title: 'Plan', route: '/plans/p-4' }).route
+	).toBe('/plans/p-4');
+});
+
+test('caps multi-group results at 4 with totalCount and renders keyboard hint', () => {
+	const many = (kind: 'tasks' | 'plans', n: number) =>
+		Array.from({ length: n }, (_, i) => ({ id: `${kind}-${i}`, kind, title: `Hit ${i}` }));
+	const state = resolveSearchWindowState({
+		text: 'hit',
+		kind: 'all',
+		resultsByKind: { tasks: many('tasks', 6), plans: many('plans', 2) }
+	});
+	expect(state.groups[0].items).toHaveLength(4);
+	expect(state.groups[0].totalCount).toBe(6);
+	expect(state.groups[1].items).toHaveLength(2);
+	const { body } = render(SearchWindow, {
+		props: { text: 'hit', kind: 'all', resultsByKind: { tasks: many('tasks', 6), plans: many('plans', 2) } }
+	});
+	expect(body).toContain('Show all 6');
+	expect(body).toContain('↑ ↓ to choose');
+	expect(body).not.toMatch(/feedback/i);
+});
+
+test('dispatches exact parts/search.js sopen actions and toggles via Cmd+K / opens via /', async () => {
+	const { SearchShellState, deriveSearchAction, dispatchSearchOpen, parseSearchAction } =
+		await import('../../src/components/projects-sessions/hub-home/SearchWindow.state.svelte');
+	expect(parseSearchAction('part:harness:SearchWindow')).toEqual({ type: 'part', project: 'harness', name: 'SearchWindow' });
+	expect(parseSearchAction('scm:p-1:c-2')).toEqual({ type: 'scm', planId: 'p-1', commentId: 'c-2' });
+	expect(deriveSearchAction({ id: 'j-1', kind: 'schedules', title: 'Daily', route: '/reminders?view=jobs&item=j-1' })).toEqual({ type: 'sjob', id: 'j-1' });
+	const [onNavigate, openTask, openPlan, openJob] = [vi.fn(), vi.fn(), vi.fn(), vi.fn()];
+	dispatchSearchOpen({ id: 't-7', kind: 'tasks', title: 'Fix' }, { onNavigate, openTask });
+	dispatchSearchOpen({ id: 'p-9', kind: 'plans', title: 'Plan' }, { onNavigate, openPlan });
+	dispatchSearchOpen({ id: 'j-1', kind: 'schedules', title: 'Job', route: '/reminders?view=jobs&item=j-1' }, { onNavigate, openJob });
+	expect([openTask, openPlan, openJob].map((fn) => fn.mock.calls[0]?.[0])).toEqual(['t-7', 'p-9', 'j-1']);
+	expect(onNavigate).not.toHaveBeenCalled();
+	const st = new SearchShellState({ getFactory: () => undefined, getAccountId: () => 'a', getMockMode: () => true, getInitialOpen: () => false, getCallbacks: () => ({ onNavigate }) });
+	const key = (k: string, mods: Partial<KeyboardEvent> = {}) => ({ key: k, metaKey: false, ctrlKey: false, altKey: false, preventDefault: vi.fn(), ...mods }) as unknown as KeyboardEvent;
+	st.handleKeydown(key('/', { target: { closest: () => null } as unknown as EventTarget }));
+	expect(st.open).toBe(true);
+	st.handleKeydown(key('k', { metaKey: true }));
+	expect(st.open).toBe(false);
+	st.handleKeydown(key('/', { target: { closest: () => ({}) } as unknown as EventTarget }));
+	expect(st.open).toBe(false);
 });

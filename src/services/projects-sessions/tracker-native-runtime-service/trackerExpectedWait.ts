@@ -43,6 +43,7 @@ function namedExternalWait(reason: string) {
 	)?.[1];
 	if (!wait) return false;
 	return (
+		/^Chief of Staff to (?:approve|choose|confirm|decide|review)\b/i.test(wait) ||
 		/\bapproval(?:\s+(?:from|by)\s+|[.!]?\s*$)/i.test(wait) ||
 		/^(?:@[\w.-]+|[A-Z][\w.-]*(?: [A-Z][\w.-]*){0,3})(?:['’]s| (?:to |for |(?:approval|review|response|reply|sign-off)\b)|[.!?](?:\s|$)|$)/.test(
 			wait

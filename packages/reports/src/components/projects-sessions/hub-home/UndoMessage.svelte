@@ -22,7 +22,7 @@
 		gap: 14px;
 		background: var(--hx-color-inverse, #f5f4f1);
 		color: var(--hx-color-inverse-text, #191919);
-		padding: 0 16px;
+		padding: 4px 16px;
 		border-radius: 99px;
 		font-size: 14px;
 		font-weight: 550;
@@ -31,6 +31,7 @@
 		max-width: calc(100vw - 24px);
 		box-sizing: border-box;
 		min-height: 44px;
+		overflow-wrap: anywhere;
 	}
 	button {
 		font: inherit;
@@ -41,5 +42,6 @@
 		cursor: pointer;
 		border: 0;
 		min-height: 44px;
+		flex: none;
 	}
 </style>

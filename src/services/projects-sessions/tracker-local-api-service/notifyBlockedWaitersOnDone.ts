@@ -16,6 +16,7 @@ export function mentionsItemId(reason: string | null | undefined, itemId: string
 
 /**
  * When an item finishes, alert Chief of Staff for every blocked item whose block reason names it.
+ * An item waiting for approval is skipped: finishing the artifact is not the decision.
  * Uses persistent watchdog alerts so busy or offline CoS sessions cannot miss the unblock signal.
  */
 export function notifyBlockedWaitersOnDone(
@@ -27,7 +28,8 @@ export function notifyBlockedWaitersOnDone(
 	const rows = store.database
 		.prepare(
 			`SELECT id, title, blocked_reason, blocked_on, blocked_owner, blocked_recheck_at, owner FROM items
-		WHERE deleted = 0 AND status = 'blocked' AND blocked_reason IS NOT NULL AND id <> ?`
+		WHERE deleted = 0 AND status = 'blocked' AND blocked_reason IS NOT NULL
+		AND blocked_approval IS NULL AND id <> ?`
 		)
 		.all(done.itemId) as BlockedWaiterRow[];
 	const shortDone = done.itemId.slice(0, shortIdLength);
