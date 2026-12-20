@@ -9,9 +9,13 @@ export * from './hosted-data';
 
 const gis = `window.google = { accounts: { id: {
 	initialize(options) { window.__gis = options; },
-	renderButton(element) {
+	renderButton(element, options) {
 		const button = document.createElement('button');
 		button.type = 'button';
+		// The real Google frame owns its colors, independent of the surrounding Hub theme.
+		if (options?.theme === 'filled_black') {
+			button.style.cssText = 'background:#202124;color:#fff;border:1px solid #747775;border-radius:4px;min-height:40px;padding:0 16px';
+		}
 		button.textContent = 'Sign in with Google';
 		button.onclick = () => window.__gis.callback({ credential: window.__credential });
 		element.replaceChildren(button);

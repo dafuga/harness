@@ -156,7 +156,8 @@
 	--hx-color-text: #191919;
 	--hx-color-border: #dedcd6;
 }
-:root[data-theme='light'] .oh-page {
+/* The full-screen prototype viewer always uses the dark canvas palette. */
+:root[data-theme='light'] .oh-page:where(:not([data-harness-component='prototype-page'])) {
 	--oh-card: #f1f0ed;
 	--oh-line: #dedcd6;
 	--oh-muted: #65645e;
