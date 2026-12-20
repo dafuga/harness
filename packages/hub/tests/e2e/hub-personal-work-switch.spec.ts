@@ -128,6 +128,7 @@ for (const size of ['desktop', 'phone'] as const) {
 
 			// Navigate to Reminders calendar.
 			await nav.getByRole('button', { name: /Schedules/ }).click();
+			await page.getByRole('button', { name: 'Calendar', exact: true }).click();
 			await expect(
 				page.getByRole('button', { name: 'New reminder' }).filter({ visible: true }).first()
 			).toBeVisible();
@@ -152,7 +153,7 @@ for (const size of ['desktop', 'phone'] as const) {
 			await overlay.locator('[data-move-san="Nf3"]').click();
 			await expect(overlay.getByLabel('Message Dad')).toHaveValue('Nf3');
 			await overlay.getByRole('button', { name: 'Send', exact: true }).last().click();
-			await expect(overlay.locator('.send-card').filter({ hasText: /Nf3/ }).first()).toBeVisible();
+			await expect(overlay.getByLabel('Message text', { exact: true }).last()).toHaveValue('Nf3');
 			await shot(page, `chat-send-card-${size}-${scheme}`, false);
 
 			// Open Agent Detail (Tools & channels) from chat header.
