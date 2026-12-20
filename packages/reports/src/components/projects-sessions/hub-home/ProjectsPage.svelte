@@ -1,7 +1,8 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import PlatformsPage from './PlatformsPage.svelte';
+	import {readNativeCatalog} from '$reports/lib/projects-sessions/hub-home/nativeProjectCatalog';
+ import PlatformsPage from './PlatformsPage.svelte';
  import * as platforms from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
  import { providePreview, previewFetcher } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import { untrack } from 'svelte';
@@ -41,7 +42,8 @@
 	let onlyWork = $state(false);
 	let filter = $state<contracts.PageFilter>();
 	const reader = $derived(view.native ? view.native.review : reviews.readPrototype);
-	const choices = $derived(PF.projectChoices(view, !!readExplorer, imported));
+	const nativeCatalog=$derived(view.native?.projectPreviewRequest);
+ const choices = $derived(PF.projectChoices(view, !!(readExplorer||nativeCatalog), imported));
 	const current = $derived(choices.find((row) => row.key === chosen) ?? choices[0]);
 	const plan = $derived(current?.initial);
 	const selected = $derived(current?.project);
@@ -93,7 +95,7 @@
 	const summary = $derived(PO.projectSummaryText({ projectName, tab: activeTab, parts, tracker }));
 	const emptyText = $derived(PO.partsEmptyMessage(category, query, onlyWork && !!work));
 	const placeholder = $derived(
-		PO.partsPlaceholder({ view, selected, readExplorer: !!readExplorer })
+		PO.partsPlaceholder({ view, selected, readExplorer: !!(readExplorer||nativeCatalog) })
 	);
 	function browse(id: string, nextTab: PF.ProjectPart['category'], search = '') {
 		filter = contracts.pageFilter(id);
@@ -109,10 +111,11 @@
 	$effect(() => {
 		const id = selected?.id;
 		const attempt = retry;
+ const grant=nativeCatalog;
 		let active = true;
 		failed = false;
 		if (tracker || plan) return;
-		untrack(() => (id ? readProject?.(id) : readExplorer?.()))?.then(
+		untrack(() => (id ? readProject?.(id) : grant?readNativeCatalog(grant):readExplorer?.()))?.then(
 			(result) => {
 				if (active && Array.isArray(result)) explorer = result;
 			},

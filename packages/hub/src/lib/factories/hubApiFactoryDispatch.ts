@@ -1,3 +1,4 @@
+import { catalogRoutes } from './serveExploreApi';
 import { createFactoryRouteHandler as mapRoute } from './WayfinderMapServer';
 import { handleComputers, handleComputerMode } from './ComputersServerFactory';
 import { serveTimelines } from './TimelinesServerFactory';
@@ -94,7 +95,7 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 	bind('SyncServerFactory', ['/api/sync/v1/[...path]'], ['GET', 'POST', 'PUT']),
 	bind('SecureBrowserServerFactory', ['/api/protected-browser'], ['POST']),
 	bind('FeedbackServerFactory', ['/api/feedback'], ['POST']),
-	bind('ExplorerFactory', ['/api/explore', '/api/explore/screenshot/[file]'], ['GET']),
+	bind('ExplorerFactory', catalogRoutes, ['GET']),
 	bind('CommentsServerFactory', ['/api/projects/[project]/comments'], ['GET', 'POST']),
 	bind(
 		'CommentsServerFactory',

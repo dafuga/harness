@@ -35,7 +35,9 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 		'HubProjectFactoriesPage',
 		'HubExplorePage',
 		'/api/explore',
-		'/api/explore/screenshot/[file]'
+		'/api/explore/screenshot/[file]',
+		'/api/projects/[project]/catalog',
+		'/api/projects/[project]/catalog/[file]'
 	],
 	TasksFactory: ['HubTasksDuetPage'],
 	TaskDetailFactory: ['HubTasksDuetPage', 'TaskDetailPane'],
@@ -208,7 +210,6 @@ export function isWiredFactory(name: string): boolean {
 		isWiredCommandFactory(name)
 	);
 }
-
 /** @pure Extracts declared inputs, outputs, states, and error codes from a factory.json spec. */
 export function extractFactoryContract(spec: FactorySpecJson): ExplorerPartContract {
 	const inputs = (spec.interface?.inputs ?? []).map((item) => item.name ?? '').filter(Boolean);

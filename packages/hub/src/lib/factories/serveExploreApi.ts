@@ -70,3 +70,57 @@ export async function serveExploreScreenshot(event: HubApiFactoryEvent): Promise
 	if (!dir || !existsSync(join(dir, file))) return new Response(null, { status: 404, headers });
 	return new Response(readFileSync(join(dir, file)), { headers: png });
 }
+
+type CatalogSession = { actor: { id: string }; kind: string; resource?: string };
+export const catalogRoutes = [
+	'/api/explore',
+	'/api/explore/screenshot/[file]',
+	'/api/projects/[project]/catalog',
+	'/api/projects/[project]/catalog/[file]'
+];
+
+function nativeOwner(owner: string, session?: CatalogSession | null) {
+	return (
+		!!owner &&
+		session?.kind === 'native' &&
+		session.resource === 'projects' &&
+		session.actor.id === owner
+	);
+}
+function catalogRead(event: HubApiFactoryEvent, file?: string) {
+	const path = '/api/projects/harness/catalog' + (file ? '/' + file : '');
+	const url = new URL(event.request.url);
+	return (
+		event.request.method === 'GET' &&
+		event.params?.project === 'harness' &&
+		url.pathname === path &&
+		!url.search &&
+		!url.hash
+	);
+}
+export async function nativeCatalogResponse(
+	event: HubApiFactoryEvent,
+	owner: string,
+	session?: CatalogSession | null
+) {
+	const file = event.params?.file;
+	const denied = () => new Response(null, { status: 404, headers });
+	if (!nativeOwner(owner, session) || !catalogRead(event, file)) return denied();
+	if (file === undefined) return serveExploreParts();
+	if (!/^[a-z0-9-]{1,100}\.png$/.test(file)) return denied();
+	const snapshot = projectCatalog();
+	const listed = [...snapshot.pages, ...snapshot.components].some((row) =>
+		row.captures?.some((c) => c.path === '/api/explore/screenshot/' + file)
+	);
+	if (!listed || typeof __HUB_CATALOG__ === 'undefined') return denied();
+	const png = __HUB_CATALOG__.images[file];
+	return png ? json({ file, png }, { headers }) : denied();
+}
+
+/** Use the same ExplorerFactory source. Native callers must have the owner's projects grant. */
+export async function serveExplorePartsNative(event: HubApiFactoryEvent) {
+	const config = hubEnvConfig({ ...env, ...event.platform?.env });
+	const owner = config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID?.trim() ?? '';
+	const session = owner ? await overviewSessions(config)?.resolve(event.request) : null;
+	return nativeCatalogResponse(event, owner, session);
+}
