@@ -23,16 +23,19 @@ const script = `
 	queue.add(request('working'));
 	await workCheckQueue(queue, deps(longStep));
 	let tip = head;
+	let runs = 0;
 	for (let i = 0; i < 24; i++) {
+		const blob = checkGit(repo, ['hash-object', '-w', '--stdin'], String(i));
+		const tree = checkGit(repo, ['mktree'], '100644 blob ' + blob + '\\ta.txt\\n');
 		tip = checkGit(repo, ['-c', 'user.name=T', '-c', 'user.email=t@e.invalid', 'commit-tree',
-			head + '^{tree}', '-p', tip, '-m', String(i)]);
+			tree, '-p', tip, '-m', String(i)]);
 		queue.add({ ...request('backlog-' + i), commit: tip });
 	}
-	await workCheckQueue(queue, deps(async () => ({ status: 'failed', checks: [], elapsedMs: 1 })));
+	await workCheckQueue(queue, deps(async () => ({ status: 'failed', checks: [], elapsedMs: ++runs })));
 	const remaining = queue.pending().length;
 	const first = queue.result('backlog-0')?.status;
 	const relatched = await queue.work(async () => {});
-	console.log(JSON.stringify({ remaining, first, stalled: queue.result('stalled'), working: queue.result('working')?.status, relatched }));
+	console.log(JSON.stringify({ runs, remaining, first, stalled: queue.result('stalled'), working: queue.result('working')?.status, relatched }));
 	queue.close();
 `;
 
@@ -67,8 +70,9 @@ test('a worker with no running step for the stall limit releases the queue with 
 		expect(result.relatched).toBe(true);
 		expect(result.first).toBe('failed');
 		expect(result.remaining, 'bound failed bisection before publishing results').toBe(22);
+		expect(result.runs).toBe(3);
 	});
-});
+}, 35_000);
 
 test('MOCK rejects a peer result when its lease changes before the first renewal', async () => {
 	await withTempDir('shared-check-owner-', (repo) => {
