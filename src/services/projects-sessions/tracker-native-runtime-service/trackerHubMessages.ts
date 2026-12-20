@@ -9,7 +9,12 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import { pendingHubMessages, recordHubReceipt } from './trackerHubMessageNotes';
-import type { Destination, HubMessageDelivery, LocalRun } from './trackerHubMessages.types';
+import type {
+	Destination,
+	EndedRun,
+	HubMessageDelivery,
+	LocalRun
+} from './trackerHubMessages.types';
 import {
 	isAddressedTrackerCli,
 	recordedPaneKey,
@@ -99,8 +104,6 @@ function failHubDelivery(
 		at
 	);
 }
-
-type EndedRun = { runId: number; node: string; tmux?: string | null };
 
 /** Content-free Chief of Staff alert for a run-scoped handoff its run ended before delivery. */
 function surfaceUndeliveredHubMessage(

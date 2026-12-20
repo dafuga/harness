@@ -12,6 +12,7 @@ import type {
 	DetachedCheckPort,
 	DetachedGitHubInspection
 } from './detachedCheck.types';
+import type { RollupEntry } from './detachedCheckPort.types';
 
 const exec = promisify(execFile);
 const gh = ['/opt/homebrew/bin/gh', '/usr/local/bin/gh', '/usr/bin/gh', 'gh'].find(
@@ -104,14 +105,6 @@ async function inspectGitHub(
 function nonEmpty(value: string | undefined): string | undefined {
 	if (value) return value;
 	return undefined;
-}
-
-interface RollupEntry {
-	status?: string;
-	conclusion?: string;
-	detailsUrl?: string;
-	workflowName?: string;
-	name?: string;
 }
 
 export function parseDetachedGitHubChecks(output: string): DetachedGitHubInspection {

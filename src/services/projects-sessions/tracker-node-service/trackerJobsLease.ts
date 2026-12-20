@@ -3,9 +3,9 @@ import { renewalFailure } from './TrackerNodeTransportError';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
-import type { TrackerNativeRuntimeOptions } from '../TrackerNativeRuntimeService.types';
 import { createTrackerSpokeRequester } from '../TrackerSpokeSyncService';
 import { jobDecision as decision } from './trackerMacStartPermits';
+import type { Grant, Link, Term } from './trackerJobsLease.types';
 export { recordTrackerStart } from './trackerMacStartPermits';
 
 export const macJobs = [
@@ -23,9 +23,6 @@ export const macJobs = [
 	'model-status',
 	'phone-replica'
 ] as const;
-type Link = NonNullable<TrackerNativeRuntimeOptions['links']>[number];
-type Term = ReturnType<typeof incarnation>;
-type Grant = { job: string; generation: number; expiresAt: number };
 
 const wake = (link: Link, store: TrackerNativeRuntimeService['store'], cursor: number) =>
 	store.getMeta('pull_cursor') === String(cursor) && link.interruptPull?.();

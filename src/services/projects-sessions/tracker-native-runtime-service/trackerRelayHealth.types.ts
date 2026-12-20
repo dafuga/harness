@@ -25,3 +25,10 @@ export type TrackerRelayRun = (
 	args: readonly string[],
 	signal: AbortSignal
 ) => Promise<{ stdout: string }>;
+
+export interface RelayState {
+	failures: number;
+	downSince: number | null;
+	lastRestartAt: number | null;
+	restarts: number;
+}
