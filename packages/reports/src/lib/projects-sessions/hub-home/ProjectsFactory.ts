@@ -1,3 +1,4 @@
+import type { HomeView } from '../../../components/projects-sessions/hub-home/hubHomeView.types';
 import type { Review } from './prototypeReview.types';
 import type { ExplorerUiPartSummary } from '../../../../../hub/src/lib/explorer/readLiveProjectParts.types';
 import type {
@@ -107,4 +108,47 @@ export function filterParts(
 			row.category === category &&
 			[row.id, row.title, row.summary].some((value) => value.toLowerCase().includes(term))
 	);
+}
+
+export function projectChoices(view: HomeView, catalog: boolean) {
+	const linked: { id: string; name: string }[] =
+		(view.native ? view.native.projects : view.projects) ?? [];
+	const names = new Set(linked.map((row) => row.name.trim().toLowerCase()));
+	if (catalog) names.add('harness');
+	const overview = view.overview?.status === 'ready' ? view.overview : view.trackerProjects;
+	const cards = overview?.projects ?? [];
+	const work = new Map(cards.map((card) => [card.agent, card.counts]));
+	const directory =
+		view.projectDirectory ??
+		cards.map(({ agent, state }) => ({ name: agent, state, needsYou: undefined }));
+	return [
+		...(catalog
+			? [{ key: 'catalog', label: 'Harness', project: undefined, tracker: undefined }]
+			: []),
+		...linked.map((project) => ({
+			key: 'project:' + project.id,
+			label:
+				catalog && project.name.trim().toLowerCase() === 'harness'
+					? project.name + (view.native ? ' · Native' : ' · Shared')
+					: project.name,
+			project,
+			tracker: undefined
+		})),
+		...directory.map((row) => ({
+			key: 'tracker:' + row.name,
+			project: undefined,
+			label: names.has(row.name.trim().toLowerCase()) ? row.name + ' · Tracker' : row.name,
+			tracker: { ...row, counts: work.get(row.name) }
+		}))
+	];
+}
+
+export function partCounts(parts: ProjectPart[]) {
+	return categories
+		.map((category) => {
+			const total = parts.filter((row) => row.category === category).length;
+			const singular = category === 'Factories' ? 'factory' : category.slice(0, -1).toLowerCase();
+			return total + ' ' + (total === 1 ? singular : category.toLowerCase());
+		})
+		.join(', ');
 }
