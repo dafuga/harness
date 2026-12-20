@@ -1,5 +1,8 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
+import type { RecorderOptions, ReleasePayload } from './record-platform-release.types';
+
+export type { RecorderOptions, ReleasePayload };
 
 const PLATFORM_IDS = ['ios', 'macos', 'web', 'worker', 'cli', 'android'] as const;
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -31,17 +34,6 @@ export const recorderOptionsSchema = z
 			Boolean(data.version || data.build || data.status || data.appStoreUnavailable === true),
 		'Provide at least one of --version, --build, --status or --app-store-unavailable.'
 	);
-
-export type RecorderOptions = z.infer<typeof recorderOptionsSchema>;
-
-export interface ReleasePayload {
-	readonly version?: string | null;
-	readonly build?: string | null;
-	readonly recordedAt: string;
-	readonly status?: string | null;
-	readonly appStoreUnavailable?: boolean;
-	readonly idempotencyKey: string;
-}
 
 const VALUE_FLAGS: Readonly<Record<string, keyof RecorderOptions>> = {
 	'--project': 'project',
