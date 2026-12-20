@@ -68,6 +68,12 @@ export async function executeCandidate(
 			`${plan.reason} Include this candidate in the combined release check.`
 		);
 	}
+	if (cache.remote === 'origin' && nucEnabled(queue.home)) {
+		const hostGate = candidateHostGate(plan);
+		const proof =
+			hostGate && (await routeNucCandidate({ queue, candidate, plan, hostGate }, signal));
+		if (proof) return finish('passed', proof.checks, proof.detail);
+	}
 	if (!allowsE2e() && hasPendingBrowserWork(plan, satisfied)) {
 		return {
 			...finish(
@@ -78,14 +84,6 @@ export async function executeCandidate(
 			requiredHost: 'harbor-mbp-2',
 			contextKind: 'host-routing'
 		};
-	}
-	if (cache.remote === 'origin' && nucEnabled(queue.home)) {
-		const selected = nucSelection(plan);
-		const local = isDedicatedRunner() ? 'harbor-mbp-2' : 'daniel-primary-mbp';
-		const hostGate = selected && testFactoryPlacement(selected, local, currentCheckPlacement());
-		const proof =
-			hostGate && (await routeNucCandidate({ queue, candidate, plan, hostGate }, signal));
-		if (proof) return finish('passed', proof.checks, proof.detail);
 	}
 	return await withSharedCheckLease(candidate, cache.remote, signal, async (leaseSignal) => {
 		refreshSharedProof(cache, plan.checks, satisfied);
@@ -241,4 +239,19 @@ export async function completeNucPlan(
 			return undefined;
 	}
 	return plan.checks.map((check) => byId.get(check.id)!);
+}
+
+// A partial receipt runs all remaining checks locally. Never leave a browser step
+// on a primary publisher, even if the original cache had a prior observation.
+export function candidateHostGate(plan: CheckPlan) {
+	const selected = nucSelection(plan);
+	if (!selected) return undefined;
+	const local = isDedicatedRunner() ? 'harbor-mbp-2' : 'daniel-primary-mbp';
+	if (
+		local !== 'harbor-mbp-2' &&
+		(plan.setup?.some((step) => step.browser) ||
+			plan.checks.some((step) => step.browser && !selected.checks.includes(step)))
+	)
+		return undefined;
+	return testFactoryPlacement(selected, local, currentCheckPlacement());
 }

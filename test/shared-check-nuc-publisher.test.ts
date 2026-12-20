@@ -196,3 +196,18 @@ test('MOCK TestFactory routes portable work only to an available NUC and protect
 	placement.ranked[0].fits = false;
 	expect(place()).toBeUndefined();
 });
+
+test('MOCK primary offers container checks before applying the local browser prohibition', async () => {
+	const { isolatedTransport } = await import('./shared-check-result.fixture');
+	const home = await createTempDirectory('container-nuc-');
+	try {
+		const proof = isolatedTransport(home, 'container');
+		expect(proof.offered, JSON.stringify(proof.result)).toBe(true);
+		expect(proof.status).toBe('passed');
+		expect(proof.refs).toBe('');
+		expect(proof.local).toEqual([]);
+		expect(proof.result.checks[0].id).toBe('e2e:container:hub-web');
+	} finally {
+		rmSync(home, { recursive: true, force: true });
+	}
+}, 15000);

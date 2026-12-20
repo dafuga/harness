@@ -123,7 +123,13 @@ const transportProof = String.raw`
 	]};
 	let attempted = false, offered = false;
 	const local = [];
-	const single=mode==='single';
+	const single=mode==='single'||mode==='container';
+ const dispatch=await import('./scripts/shared-checks/checkPrimaryDispatch');
+ mock.module('./scripts/shared-checks/checkPrimaryDispatch',()=>({...dispatch,currentCheckPlacement:()=>({ranked:['dcnuc3','daniel-primary-mbp'].map(node=>({node,status:'ok',fits:true,reasons:[]}))})}));
+ if(mode==='container'){
+   const {planContainerE2eCheck}=await import('./scripts/shared-checks/e2eContainerPlan');
+   plan.checks.splice(0,1,await planContainerE2eCheck(process.cwd(),'hub-web'));
+ } else
  if(single)plan.checks.push({id:'packages/desktop/tests/e2e/project-overview-electron.spec.ts',cwd:'packages/desktop',browser:true,timeoutMs:600000,command:['/bin/sh','-c','bun x playwright test tests/e2e/project-overview-electron.spec.ts']});
  if(mode.startsWith('split')) {
 		plan.checks.unshift({id:'static:types:.',cwd:'.',command:['tsc-files','src/other.ts']});
@@ -192,7 +198,10 @@ export function isolatedTransport(home: string, mode: string) {
 		git(repo, 'clone', '--bare', '--quiet', repo, remote);
 		git(repo, 'remote', 'add', 'origin', remote);
 		mkdirSync(join(home, '.config/harness'), { recursive: true });
-		writeFileSync(join(home, '.config/harness/tracker.json'), '{"node":"harbor-mbp-2"}');
+		writeFileSync(
+			join(home, '.config/harness/tracker.json'),
+			JSON.stringify({ node: mode === 'container' ? 'daniel-primary-mbp' : 'harbor-mbp-2' })
+		);
 		writeFileSync(join(home, 'linux-worker'), 'dcnuc3');
 		if (mode.startsWith('exact-')) writeFileSync(join(home, mode), 'reserved');
 		const output = execFileSync('bun', ['-e', transportProof, repo, remote, first, second, mode], {
@@ -200,6 +209,7 @@ export function isolatedTransport(home: string, mode: string) {
 				HOME: home,
 				PATH: process.env.PATH,
 				TRACKER_RUN_ID: '1',
+				HARNESS_CHECK_ALLOW_LOCAL_E2E: '0',
 				GIT_ALLOW_PROTOCOL: 'file',
 				GIT_CONFIG_NOSYSTEM: '1'
 			},

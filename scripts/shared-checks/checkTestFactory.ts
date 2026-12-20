@@ -16,18 +16,15 @@ import type { CandidateTree, SharedCheck } from './sharedCheck.types';
 const offers = new HostLeaseTracker();
 export function testFactoryPlacement(plan: CheckPlan, local: string, placement?: TrackerPlacement) {
 	const partKey = codePartAffinityKey(plan);
-	const hosts = [local, 'dcnuc3'];
+	const browser = plan.checks.some((check) => check.browser);
+	if (browser && plan.checks.some((check) => check.browser && !isContainerizedLinuxCheck(check)))
+		return undefined;
+	const hosts = browser && local !== 'harbor-mbp-2' ? ['dcnuc3'] : [local, 'dcnuc3'];
 	const choice = selectCheckHost({
 		partKey,
 		hosts,
 		placement,
-		activeLeases: offers.activeCounts(),
-		browserRequired: plan.checks.some((check) => check.browser),
-		allowedBrowserHosts: plan.checks.every(
-			(check) => !check.browser || isContainerizedLinuxCheck(check)
-		)
-			? ['harbor-mbp-2', 'dcnuc3']
-			: ['harbor-mbp-2']
+		activeLeases: offers.activeCounts()
 	});
 	if (choice.host !== 'dcnuc3') return undefined;
 	return { partKey, hosts, placement, leases: offers };
