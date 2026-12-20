@@ -1,0 +1,432 @@
+{
+  "schemaVersion": 1,
+  "name": "GatewayServerFactory",
+  "summary": "GatewayServerFactory on the Server side of Harness Hub: every request passes here first via ANY /api/[...path], actor and authorized scope are checked, server settings and hub_rate_limits are consulted to limit requests, and allowed requests are routed to the right factory for its answer. Too many requests returns wait with retryAfterSeconds; if the limit store is down the request is refused. Pure data transformations emit scoped typed intents and require matching trusted host receipts before reporting success; never output secrets.",
+  "context": {
+    "app": "harness-hub",
+    "environment": "live",
+    "actsFor": "actor",
+    "readableData": [
+      "serverSettings",
+      "hub_rate_limits"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0.1
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "validate-request-and-scope",
+      "summary": "Validate the typed request record, actor, authorizedScope and correlationId; check actor and scope before any read or write.",
+      "kind": "code",
+      "inputs": [
+        "request",
+        "actor",
+        "authorizedScope",
+        "correlationId"
+      ],
+      "outputs": [
+        "validatedRequest"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "outsideActions": []
+    },
+    {
+      "id": "read-server-settings",
+      "summary": "After actor and scope check, read the settings of the server through the existing Hub handler port; no fallback to sample data.",
+      "kind": "code",
+      "inputs": [
+        "validatedRequest",
+        "actor",
+        "authorizedScope",
+        "correlationId"
+      ],
+      "outputs": [
+        "serverSettings"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "validate-request-and-scope"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "check-rate-limit",
+      "summary": "Check actor and scope before reading the current hub_rate_limits count and serverSettings, decide allow or wait with retryAfterSeconds, and emit a scoped typed rateLimitIntent for the handler to write the request count to hub_rate_limits. No arbitrary paths or command execution; never output secrets.",
+      "kind": "code",
+      "inputs": [
+        "validatedRequest",
+        "serverSettings",
+        "hubRateLimitRecord",
+        "correlationId"
+      ],
+      "outputs": [
+        "gatewayDecision",
+        "rateLimitIntent"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "read-server-settings"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "confirm-rate-limit-receipt",
+      "summary": "Require a matching trusted rateLimitHostReceipt for rateLimitIntent and correlationId before treating the rate-limit check as successful.",
+      "kind": "code",
+      "inputs": [
+        "actor",
+        "authorizedScope",
+        "correlationId",
+        "rateLimitIntent",
+        "rateLimitHostReceipt"
+      ],
+      "outputs": [
+        "rateLimitConfirmed"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "check-rate-limit"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "route-to-right-factory",
+      "summary": "Emit a scoped typed routedRequestIntent for the calling handler to route the validated request under ANY /api/[...path] to the right factory; the handler owns all real IO.",
+      "kind": "code",
+      "inputs": [
+        "actor",
+        "authorizedScope",
+        "correlationId",
+        "validatedRequest",
+        "rateLimitConfirmed"
+      ],
+      "outputs": [
+        "routedRequestIntent"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "confirm-rate-limit-receipt"
+      ],
+      "outsideActions": []
+    },
+    {
+      "id": "confirm-answer-receipt",
+      "summary": "Require a matching trusted routedAnswerHostReceipt for routedRequestIntent and correlationId before reporting the answer from the right factory as successful.",
+      "kind": "code",
+      "inputs": [
+        "correlationId",
+        "routedRequestIntent",
+        "routedAnswerHostReceipt"
+      ],
+      "outputs": [
+        "answer"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "route-to-right-factory"
+      ],
+      "outsideActions": []
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "RequestRecord",
+        "description": "Typed request record for ANY /api/[...path] using existing Hub handler contracts; no arbitrary paths or command execution."
+      },
+      {
+        "name": "actor",
+        "type": "ActorRecord",
+        "description": "Actor record identifying who is asking; checked before every read and write."
+      },
+      {
+        "name": "authorizedScope",
+        "type": "string",
+        "description": "Authorized scope for the actor; checked before every read and write, and scoped typed intents are emitted only within this scope."
+      },
+      {
+        "name": "correlationId",
+        "type": "string",
+        "description": "Correlation id for the request, propagated through the rate-limit intent, routing intent and every host receipt."
+      },
+      {
+        "name": "serverSettings",
+        "type": "ServerSettings",
+        "description": "Settings of the server read through the existing Hub handler port after actor and scope check; no fallback to sample data."
+      },
+      {
+        "name": "hubRateLimitRecord",
+        "type": "HubRateLimitRecord",
+        "description": "Current request count record from hub_rate_limits read through the existing Hub handler port after actor and scope check; no fallback to sample data."
+      },
+      {
+        "name": "rateLimitHostReceipt",
+        "type": "HostReceipt",
+        "description": "Required trusted host receipt matching rateLimitIntent, authorizedScope and correlationId; required before reporting the rate-limit write as successful."
+      },
+      {
+        "name": "routedAnswerHostReceipt",
+        "type": "HostReceipt",
+        "description": "Required trusted host receipt matching routedRequestIntent, authorizedScope and correlationId and carrying the downstream answer; required before reporting success."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "answer",
+        "type": "DownstreamAnswer",
+        "description": "Answer from the right factory routed via ANY /api/[...path], reported only after a matching trusted host receipt; never output secrets."
+      },
+      {
+        "name": "gatewayDecision",
+        "type": "GatewayDecision",
+        "description": "Allow, wait with retryAfterSeconds, or refuse decision for the request; never output secrets."
+      },
+      {
+        "name": "rateLimitIntent",
+        "type": "RateLimitIntent",
+        "description": "Scoped typed intent for the calling handler to write the request count to hub_rate_limits; this factory emits the intent only and the handler owns all real IO."
+      },
+      {
+        "name": "routedRequestIntent",
+        "type": "RoutedRequestIntent",
+        "description": "Scoped typed intent for the calling handler to route the request to the right factory under ANY /api/[...path]; no arbitrary paths or command execution."
+      }
+    ],
+    "errors": [
+      {
+        "code": "RATE_LIMITED",
+        "when": "Too many requests: says to wait, and for how long via retryAfterSeconds."
+      },
+      {
+        "code": "LIMIT_STORE_DOWN",
+        "when": "The limit store (hub_rate_limits) is down: refuses the request and does not route it."
+      },
+      {
+        "code": "UNAUTHORIZED",
+        "when": "The actor is missing or unauthenticated, or authorizedScope does not permit the read, write, or route."
+      },
+      {
+        "code": "HOST_RECEIPT_MISSING",
+        "when": "A required trusted host receipt is missing or does not match the intent, authorizedScope and correlationId before success can be reported."
+      }
+    ]
+  },
+  "states": {
+    "initial": "received",
+    "terminal": [
+      "answered",
+      "rateLimited",
+      "refused"
+    ],
+    "nodes": [
+      {
+        "id": "received",
+        "description": "Request received at the gateway."
+      },
+      {
+        "id": "validating",
+        "description": "Actor, authorizedScope and correlationId are being validated."
+      },
+      {
+        "id": "checkingRateLimit",
+        "description": "Server settings and hub_rate_limits are being checked under scope."
+      },
+      {
+        "id": "routed",
+        "description": "Scoped typed intent emitted for the handler to route to the right factory."
+      },
+      {
+        "id": "answered",
+        "description": "Answer from the right factory confirmed by a matching trusted host receipt."
+      },
+      {
+        "id": "rateLimited",
+        "description": "Too many requests; caller is told to wait and for how long."
+      },
+      {
+        "id": "refused",
+        "description": "Request refused, for example when the limit store is down, scope fails, or a required host receipt is missing or mismatched."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "received",
+        "to": "validating",
+        "on": "request-received"
+      },
+      {
+        "from": "validating",
+        "to": "checkingRateLimit",
+        "on": "actor-and-scope-valid"
+      },
+      {
+        "from": "validating",
+        "to": "refused",
+        "on": "actor-or-scope-denied"
+      },
+      {
+        "from": "checkingRateLimit",
+        "to": "routed",
+        "on": "within-limit-and-matching-rate-limit-host-receipt"
+      },
+      {
+        "from": "checkingRateLimit",
+        "to": "rateLimited",
+        "on": "limit-exceeded"
+      },
+      {
+        "from": "checkingRateLimit",
+        "to": "refused",
+        "on": "limit-store-down-or-missing-host-receipt"
+      },
+      {
+        "from": "routed",
+        "to": "answered",
+        "on": "answer-host-receipt-received"
+      },
+      {
+        "from": "routed",
+        "to": "refused",
+        "on": "answer-receipt-missing-or-mismatched"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "gateway-request",
+      "steps": [
+        "validate-request-and-scope",
+        "read-server-settings",
+        "check-rate-limit",
+        "confirm-rate-limit-receipt",
+        "route-to-right-factory",
+        "confirm-answer-receipt"
+      ],
+      "description": "Every request passes here first via ANY /api/[...path]; actor and scope are checked, the rate limit is checked against server settings and hub_rate_limits, and an allowed request is routed to the right factory whose answer is confirmed by trusted host receipts."
+    },
+    {
+      "name": "rate-limited",
+      "steps": [
+        "validate-request-and-scope",
+        "read-server-settings",
+        "check-rate-limit"
+      ],
+      "description": "Too many requests: says to wait, and for how long via retryAfterSeconds, without routing to a downstream factory."
+    },
+    {
+      "name": "limit-store-down",
+      "steps": [
+        "validate-request-and-scope",
+        "read-server-settings",
+        "check-rate-limit"
+      ],
+      "description": "The limit store (hub_rate_limits) is down: refuses the request and does not route it, with no fallback to sample data."
+    }
+  ],
+  "failures": [
+    {
+      "action": "validate-request-and-scope",
+      "failure": "Actor is missing or unauthenticated, or authorizedScope does not permit the request.",
+      "handling": "Refuse the request with UNAUTHORIZED before any read, write, or route."
+    },
+    {
+      "action": "check-rate-limit",
+      "failure": "Too many requests within the configured window.",
+      "handling": "Return RATE_LIMITED saying to wait and for how long via retryAfterSeconds; do not route to a downstream factory."
+    },
+    {
+      "action": "check-rate-limit",
+      "failure": "The limit store hub_rate_limits is down.",
+      "handling": "Refuse the request with LIMIT_STORE_DOWN, do not route it, and do not fall back to sample data."
+    },
+    {
+      "action": "confirm-rate-limit-receipt",
+      "failure": "rateLimitHostReceipt is missing or does not match rateLimitIntent, authorizedScope and correlationId.",
+      "handling": "Do not report success and do not route the request; refuse with HOST_RECEIPT_MISSING."
+    },
+    {
+      "action": "confirm-answer-receipt",
+      "failure": "routedAnswerHostReceipt is missing or does not match routedRequestIntent, authorizedScope and correlationId.",
+      "handling": "Do not report the answer as successful; refuse with HOST_RECEIPT_MISSING."
+    }
+  ],
+  "data": [
+    {
+      "name": "request",
+      "owner": "harness-hub",
+      "fields": [
+        "method",
+        "path",
+        "correlationId",
+        "actor",
+        "authorizedScope"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "serverSettings",
+      "owner": "harness-hub",
+      "fields": [
+        "maxRequests",
+        "windowSeconds"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "hub_rate_limits",
+      "owner": "harness-hub",
+      "fields": [
+        "actor",
+        "authorizedScope",
+        "correlationId",
+        "requestCount",
+        "windowStart",
+        "retryAfterSeconds"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "hostReceipts",
+      "owner": "harness-hub",
+      "fields": [
+        "correlationId",
+        "intent",
+        "authorizedScope",
+        "trustedOutcome"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "answer",
+      "owner": "downstream-factory",
+      "fields": [
+        "factory",
+        "correlationId",
+        "result"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}

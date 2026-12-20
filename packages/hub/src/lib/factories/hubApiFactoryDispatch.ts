@@ -30,7 +30,7 @@ import { serveFeedback } from './serveFeedback';
 /** Authoritative route-to-factory manifest used by Explore and route-thinness checks. */
 export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 	{
-		factory: 'HubApiGatewayFactory',
+		factory: 'GatewayServerFactory',
 		routes: ['/api/[...path]'],
 		methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
 	},
@@ -101,12 +101,12 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 		methods: ['POST']
 	},
 	{
-		factory: 'DownloadsFactory',
+		factory: 'DownloadsServerFactory',
 		routes: ['/downloads/[asset]'],
 		methods: ['GET', 'HEAD']
 	},
 	{
-		factory: 'AccountSyncFactory',
+		factory: 'SyncServerFactory',
 		routes: ['/api/sync/v1/[...path]'],
 		methods: ['GET', 'POST', 'PUT']
 	},
@@ -128,7 +128,7 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 ];
 
 const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
-	HubApiGatewayFactory: serveHubApiGateway,
+	GatewayServerFactory: serveHubApiGateway,
 	PrototypesServerFactory: servePrototypes,
 	SchedulesServerFactory: handleSchedules,
 	QuotaServerFactory: handleQuota,
@@ -145,14 +145,16 @@ const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	TrackerOverviewFactory: serveTrackerOverviewRoute,
 	MessagesServerFactory: serveOutgoingDraftsRoute,
 	VaultServerFactory: serveCloudGrant,
-	DownloadsFactory: (event) =>
-		serveDownloadAsset(event, event.request.method === 'HEAD' ? 'HEAD' : 'GET'),
-	AccountSyncFactory: serveAccountSyncRoute,
+	DownloadsServerFactory: serveDownloadAsset,
+	SyncServerFactory: serveAccountSyncRoute,
 	SecureBrowserServerFactory: serveProtectedBrowserRoute,
 	FeedbackServerFactory: serveFeedback
 };
 
 const priorNames: Record<LegacyServerFactoryName, HubWorkerApiFactoryName> = {
+	HubApiGatewayFactory: 'GatewayServerFactory',
+	AccountSyncFactory: 'SyncServerFactory',
+	DownloadsFactory: 'DownloadsServerFactory',
 	CloudGrantsFactory: 'VaultServerFactory',
 	OutgoingDraftsFactory: 'MessagesServerFactory',
 	ProtectedBrowserFactory: 'SecureBrowserServerFactory',
@@ -171,6 +173,13 @@ function taskOperation(event: HubApiFactoryEvent, operation: HubApiFactoryOperat
 	return new Response(null, { status: 404 });
 }
 
+function downloadOperation(event: HubApiFactoryEvent, operation: HubApiFactoryOperation) {
+	if (operation === 'download-get') return serveDownloadAsset(event, 'GET');
+	if (operation === 'download-head') return serveDownloadAsset(event, 'HEAD');
+	if (operation === 'default') return WORKER_HANDLERS.DownloadsServerFactory(event);
+	return new Response(null, { status: 404 });
+}
+
 /** Dispatches a SvelteKit API event through its registered Harness factory. */
 export async function dispatchHubApiFactory(
 	factory: HubWorkerApiFactoryName | LegacyServerFactoryName,
@@ -181,13 +190,15 @@ export async function dispatchHubApiFactory(
 	if (factory === 'TrackerOverviewFactory' && operation === 'deliveries') {
 		return serveTrackerDeliveriesRoute(event);
 	}
-	if (factory === 'DownloadsFactory' && operation === 'download-get') {
-		return serveDownloadAsset(event, 'GET');
+	const name = currentName(factory);
+	if (name === 'DownloadsServerFactory') return downloadOperation(event, operation);
+	if (
+		(name === 'GatewayServerFactory' || name === 'SyncServerFactory') &&
+		operation !== 'default'
+	) {
+		return new Response(null, { status: 404 });
 	}
-	if (factory === 'DownloadsFactory' && operation === 'download-head') {
-		return serveDownloadAsset(event, 'HEAD');
-	}
-	return WORKER_HANDLERS[currentName(factory)](event);
+	return WORKER_HANDLERS[name](event);
 }
 
 /** Creates a thin bare-bones SvelteKit RequestHandler bound to a registered Harness factory. */

@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-20T00:29:15.118Z","name":"hub-server-routes","goal":"Canonical Hub gateway, sync and download routes use real handlers, preserve old calls and refuse invalid downloads before storage.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T00:30:00.995Z","loop":"hub-server-routes","step":"spec","evidence":"Route names differ from arch.js. POST falls through to archive GET and limiter errors escape."}
+{"event":"step.completed","timestamp":"2026-12-20T00:30:02.361Z","loop":"hub-server-routes","step":"coverage","evidence":"Existing route tests only use matching methods and do not simulate limiter rejection."}
+{"event":"step.completed","timestamp":"2026-12-20T00:38:51.182Z","loop":"hub-server-routes","step":"red","evidence":"Recorded ebe46c6a039. POST fetched a synthetic archive with status 200 instead of 404."}
+{"event":"step.completed","timestamp":"2026-12-20T00:38:56.220Z","loop":"hub-server-routes","step":"implement","evidence":"17347e88441, 71613077d0e and 47f8d842c5a bind reviewed names to handlers, reject mismatched operations and contain limiter outages."}
+{"event":"step.completed","timestamp":"2026-12-20T00:39:01.396Z","loop":"hub-server-routes","step":"green","evidence":"Recorded green 47f8d842c5a with frozen test inputs and identical runtime."}

@@ -4,5 +4,5 @@ import { createFactoryRouteHandler } from '../../../lib/factories/hubApiFactoryD
 /** Preserve requested path so trailing-slash aliases are refused with a 404 instead of 308. */
 export const trailingSlash = 'ignore';
 
-export const GET = createFactoryRouteHandler('DownloadsFactory', 'download-get');
-export const HEAD = createFactoryRouteHandler('DownloadsFactory', 'download-head');
+export const GET = createFactoryRouteHandler('DownloadsServerFactory', 'download-get');
+export const HEAD = createFactoryRouteHandler('DownloadsServerFactory', 'download-head');
