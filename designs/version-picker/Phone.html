@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="artboard-size" content="390x844" />
+<title>VersionPicker — Desktop / Tablet / Phone</title>
+<style>
+  :root {
+    --bg: #191919; --surface: #212121; --inset: #191919; --line: #31312e;
+    --ink: #f5f4f1; --ink2: #d6d3cb; --ink3: #a3a19a; --ok: #34d399; --info: #73b7ff;
+    font-family: system-ui, -apple-system, sans-serif; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); padding: 20px; display: flex; justify-content: center; }
+  .pvs { width: min(380px, 100%); background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+  .pt { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--line); font-weight: 650; }
+  .cvt { padding: 12px 16px 4px; }
+  .seg { display: flex; gap: 2px; padding: 3px; border-radius: 99px; background: var(--inset); border: 1px solid var(--line); }
+  .seg button { flex: 1; min-height: 36px; border: 0; border-radius: 99px; background: transparent; color: var(--ink3); font: inherit; font-size: 13.5px; font-weight: 600; }
+  .seg button.on { background: var(--surface); color: var(--ink); }
+  .pvl { padding: 6px 8px 12px; display: grid; gap: 2px; }
+  .li { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; }
+  .li.dim { opacity: .6; }
+  .dot { width: 9px; height: 9px; border-radius: 99px; background: var(--ink3); flex: none; }
+  .dot.ok { background: var(--ok); }
+  .t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+  .t strong { font-size: 14.5px; }
+  .t span { font-size: 13px; color: var(--ink3); }
+  .pill { padding: 3px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 600; background: rgba(115,183,255,.16); border: 1px solid rgba(115,183,255,.35); color: var(--info); }
+  .fb { margin: 0 10px 8px; min-height: 34px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--inset); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; width: fit-content; }
+  .cvg { padding: 12px 10px 4px; font-size: 13px; font-weight: 600; color: var(--ink3); }
+</style>
+</head>
+<body>
+<section class="pvs" aria-label="Compare with">
+  <div class="pt"><span>Compare with</span><span>✕</span></div>
+  <div class="cvt"><div class="seg"><button>Environments</button><button class="on">Builds</button><button>Prototype</button></div></div>
+  <div class="pvl">
+    <div class="li"><div class="t"><strong>2.15.1, today, 09:10</strong><span>9f3c2ab · Download big files in small groups</span></div><span class="pill">Comparing</span></div>
+    <div class="li"><div class="t"><strong>2.15.0, yesterday</strong><span>4be81d0 · Show which files are on the phone</span></div></div>
+    <div class="li dim"><div class="t"><strong>2.14.1, Thu 10 Dec</strong><span>This old build no longer starts.</span></div></div>
+    <button class="fb" type="button">Compare with 2.14.2</button>
+    <div class="cvg">Environments</div>
+    <div class="li"><i class="dot ok"></i><div class="t"><strong>Staging</strong><span>Version 2.15.1 · today, 09:10</span></div></div>
+    <div class="li dim"><i class="dot"></i><div class="t"><strong>Production</strong><span>Not live yet</span></div></div>
+  </div>
+</section>
+</body>
+</html>

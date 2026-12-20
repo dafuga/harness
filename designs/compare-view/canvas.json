@@ -1,0 +1,9 @@
+{
+	"schemaVersion": 1,
+	"title": "CompareView (nk3zgh prototype 1797780265-9439)",
+	"artboards": [
+		{ "file": "Desktop.html", "title": "CompareView: desktop 1440" },
+		{ "file": "Tablet.html", "title": "CompareView: tablet 820" },
+		{ "file": "Phone.html", "title": "CompareView: phone 390" }
+	]
+}
