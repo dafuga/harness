@@ -27,6 +27,7 @@ function makeBroker(mockCase: YouTubeMockCase = 'ok') {
 	});
 	return {
 		broker,
+		adapter,
 		advance: (ms: number) => {
 			clockMs += ms;
 		}
@@ -118,7 +119,7 @@ test('two apps and two accounts paginate recommendations with missing metadata a
 });
 
 test('caption lookup covers manual, automatic, unavailable language, missing captions and unknown video', async () => {
-	const { broker, advance } = makeBroker('ok');
+	const { broker, adapter, advance } = makeBroker('ok');
 	const capScope: MediaReadScope = {
 		appId: 'study-notes-cli',
 		userId: 'user-alice',
@@ -128,7 +129,12 @@ test('caption lookup covers manual, automatic, unavailable language, missing cap
 	};
 	broker.grant(capScope);
 
+	const getCaptions = vi.spyOn(adapter, 'getCaptions');
 	const manual = await broker.getYouTubeCaptions(capScope, {
+		videoId: 'yt_alice_01',
+		preferredLanguage: 'en'
+	});
+	expect(getCaptions).toHaveBeenCalledWith(capScope, {
 		videoId: 'yt_alice_01',
 		preferredLanguage: 'en'
 	});

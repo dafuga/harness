@@ -1,0 +1,6 @@
+{"event":"loop.created","timestamp":"2026-12-20T06:47:23.733Z","name":"media-captions-w2ddbz","goal":"Typecheck caption requests and forward video and language unchanged without pagination.","template":"bug-fix","templateLineage":["bug-fix"]}
+{"event":"step.completed","timestamp":"2026-12-20T06:48:10.869Z","loop":"media-captions-w2ddbz","step":"spec","evidence":"Strict compilation of the YouTube test must accept videoId and preferredLanguage without pagination."}
+{"event":"step.completed","timestamp":"2026-12-20T06:48:48.305Z","loop":"media-captions-w2ddbz","step":"coverage","evidence":"Vitest skipped typechecking. Check exact mock arguments in the caption lookup matrix and compile that test with strict tsc."}
+{"event":"step.completed","timestamp":"2026-12-20T06:52:30.051Z","loop":"media-captions-w2ddbz","step":"red","evidence":"Strict tsc failed with TS2559 and TS2345 at 4834567df8."}
+{"event":"step.completed","timestamp":"2026-12-20T06:52:32.479Z","loop":"media-captions-w2ddbz","step":"implement","evidence":"37449c0d97 gates page size clamping on presence of pagination."}
+{"event":"step.completed","timestamp":"2026-12-20T06:52:36.558Z","loop":"media-captions-w2ddbz","step":"green","evidence":"Unchanged strict compilation passed at 37449c0d97."}

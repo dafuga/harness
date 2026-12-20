@@ -1,6 +1,7 @@
 import {
 	X_READ_LIMITS,
 	YOUTUBE_READ_LIMITS,
+	type MediaPaginationRequest,
 	type MediaReadGrant,
 	type MediaReadOperation,
 	type MediaReadProvider,
@@ -114,7 +115,10 @@ export class MediaReadBrokerService {
 		);
 	}
 
-	private async execute<Req extends { pagination?: { limit?: number; cursor?: string } }, Res>(
+	private async execute<
+		Req extends XFeedReadRequest | YouTubeRecommendationsRequest | YouTubeCaptionsRequest,
+		Res
+	>(
 		scope: MediaReadScope,
 		expectedOp: MediaReadOperation,
 		request: Req,
@@ -131,13 +135,21 @@ export class MediaReadBrokerService {
 		});
 		if (denied) return denied;
 		const limits = this.limitsFor(scope.provider);
-		const capped = clampRequestLimit(request, limits.maxPageSize);
+		const capped = hasPagination(request)
+			? clampRequestLimit(request, limits.maxPageSize)
+			: request;
 		return executeAuthorized(
 			{ inFlight: this.inFlight, lastFetchAt: this.lastFetchAt, cache: this.cache },
 			{ scope, mode: this.options.mode, nowMs, limits, capped },
 			() => run(capped)
 		);
 	}
+}
+
+function hasPagination(
+	request: XFeedReadRequest | YouTubeRecommendationsRequest | YouTubeCaptionsRequest
+): request is { pagination: MediaPaginationRequest | undefined } {
+	return 'pagination' in request;
 }
 
 async function executeAuthorized<Res>(
