@@ -158,38 +158,61 @@ const ROUTE_PAGE_MAP: Readonly<Record<string, HubPageId>> = {
 	settings: 'settings'
 };
 
-const KIND_PAGE_MAP: Readonly<Record<SearchKind, SearchNavigationTarget>> = {
-	tasks: { action: 'navigate', page: 'tasks' },
-	parts: { action: 'navigate', page: 'projects' },
-	plans: { action: 'navigate', page: 'plans' },
-	agents: { action: 'navigate', page: 'agents' },
-	comments: { action: 'navigate', page: 'tasks' },
-	schedules: { action: 'navigate', page: 'reminders' },
-	vault: { action: 'vault' },
-	settings: { action: 'navigate', page: 'settings' }
+const KIND_ROUTE_MAP: Readonly<Record<SearchKind, { page?: HubPageId; path: string }>> = {
+	tasks: { page: 'tasks', path: '/tasks' },
+	parts: { page: 'projects', path: '/projects' },
+	plans: { page: 'plans', path: '/plans' },
+	agents: { page: 'agents', path: '/agents' },
+	comments: { page: 'tasks', path: '/tasks' },
+	schedules: { page: 'reminders', path: '/reminders' },
+	vault: { path: '/vault' },
+	settings: { page: 'settings', path: '/settings' }
 };
 
-/** Maps a search hit to an existing AppShell navigation callback, rejecting external URLs. */
+function safeInternalRoute(
+	item: SearchResultItem | SearchOpenedItem,
+	fallbackPath: string
+): string {
+	const raw = item.route?.trim() ?? '';
+	if (raw.startsWith('/') && !raw.startsWith('//')) return raw;
+	return `${fallbackPath}?item=${encodeURIComponent(item.id)}`;
+}
+
+/** Maps a search hit to its exact AppShell destination and safe internal route, rejecting external URLs. */
 export function resolveSearchNavigation(
 	item: SearchResultItem | SearchOpenedItem
 ): SearchNavigationTarget {
-	if (item.kind === 'vault') return { action: 'vault' };
-	const route = item.route?.trim() ?? '';
-	if (route.startsWith('/') && !route.startsWith('//')) {
-		const segment = route.slice(1).split(/[/?#]/)[0]?.toLowerCase() ?? '';
-		if (segment === 'vault') return { action: 'vault' };
-		const page = ROUTE_PAGE_MAP[segment];
-		if (page) return { action: 'navigate', page };
+	const itemId = String(item.id);
+	if (item.kind === 'vault') {
+		return {
+			action: 'vault',
+			itemId,
+			kind: 'vault',
+			route: `/vault?item=${encodeURIComponent(itemId)}`
+		};
 	}
-	return KIND_PAGE_MAP[item.kind];
+	const fallback = KIND_ROUTE_MAP[item.kind];
+	const route = safeInternalRoute(item, fallback.path);
+	const segment = route.slice(1).split(/[/?#]/)[0]?.toLowerCase() ?? '';
+	if (segment === 'vault') return { action: 'vault', itemId, kind: 'vault', route };
+	const page = ROUTE_PAGE_MAP[segment] ?? fallback.page ?? 'home';
+	return { action: 'navigate', page, itemId, kind: item.kind, route };
 }
 
-/** Dispatches a search hit using AppShell's existing navigation and vault callbacks. */
+/** Dispatches the exact selected search hit via host callbacks, falling back to page/vault navigation. */
 export function navigateSearchResult(
 	item: SearchResultItem | SearchOpenedItem,
-	callbacks: { onNavigate: (page: HubPageId) => void; onOpenVault?: () => void }
+	callbacks: {
+		onNavigate: (page: HubPageId) => void;
+		onOpenVault?: () => void;
+		onOpenItem?: (
+			target: SearchNavigationTarget,
+			item: SearchResultItem | SearchOpenedItem
+		) => void;
+	}
 ): SearchNavigationTarget {
 	const target = resolveSearchNavigation(item);
+	callbacks.onOpenItem?.(target, item);
 	if (target.action === 'vault') callbacks.onOpenVault?.();
 	else callbacks.onNavigate(target.page);
 	return target;

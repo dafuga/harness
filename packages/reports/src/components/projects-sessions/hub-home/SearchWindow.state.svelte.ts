@@ -1,4 +1,7 @@
-import { createSearchFactory } from '$reports/lib/projects-sessions/hub-home/SearchFactory';
+import {
+	createSearchFactory,
+	sanitizeSearchResultItem
+} from '$reports/lib/projects-sessions/hub-home/SearchFactory';
 import type {
 	SearchKind,
 	SearchKindFilter,
@@ -8,17 +11,19 @@ import type {
 import { createHubSearchRemote, isSearchShortcut, navigateSearchResult } from './SearchWindow';
 import type { SearchClient, SearchShellOptions } from './SearchWindow.types';
 
-/** Reactive SearchWindow state controller used by AppShell and focused tests. */
+/** Reactive SearchWindow state controller scoped per account with exact item opening. */
 export class SearchShellState {
 	readonly #options: SearchShellOptions;
-	readonly #liveFactory: SearchClient;
-	readonly #offlineFactory: SearchClient;
+	readonly #storage: Storage | null;
+	#cachedKey = '';
+	#cachedClient: SearchClient | null = null;
 	#opened = $state<boolean | null>(null);
 	#openedOverride = $state<SearchOpenedItem[] | null>(null);
 	#requestId = 0;
 	text = $state('');
 	kind = $state<SearchKindFilter>('all');
 	resultsByKind = $state<Partial<Record<SearchKind, SearchResultItem[]>>>({});
+	selectedItem = $state<SearchResultItem | null>(null);
 	loading = $state(false);
 	offlineFallback = $state(false);
 	indexBehind = $state(false);
@@ -26,16 +31,19 @@ export class SearchShellState {
 
 	constructor(options: SearchShellOptions) {
 		this.#options = options;
-		const storage = typeof window === 'undefined' ? null : window.localStorage;
-		this.#liveFactory = createSearchFactory({ searchRemote: createHubSearchRemote(), storage });
-		this.#offlineFactory = createSearchFactory({ storage });
+		this.#storage = typeof window === 'undefined' ? null : window.localStorage;
 	}
 
 	get client(): SearchClient {
-		return (
-			this.#options.getFactory() ??
-			(this.#options.getMockMode() ? this.#offlineFactory : this.#liveFactory)
-		);
+		const injected = this.#options.getFactory();
+		if (injected) return injected;
+		const accountId = this.#options.getAccountId()?.trim() || null;
+		const key = `${this.#options.getMockMode() ? 'mock' : 'live'}:${accountId ?? ''}`;
+		if (this.#cachedClient && this.#cachedKey === key) return this.#cachedClient;
+		this.#cachedKey = key;
+		const searchRemote = this.#options.getMockMode() ? undefined : createHubSearchRemote();
+		this.#cachedClient = createSearchFactory({ searchRemote, storage: this.#storage, accountId });
+		return this.#cachedClient;
 	}
 
 	get open(): boolean {
@@ -46,17 +54,26 @@ export class SearchShellState {
 		return this.#openedOverride ?? this.client.getOpenedLast();
 	}
 
+	resetForAccount(): void {
+		this.#requestId += 1;
+		this.text = '';
+		this.kind = 'all';
+		this.resultsByKind = {};
+		this.#openedOverride = null;
+		this.selectedItem = null;
+		this.loading = false;
+		this.offlineFallback = false;
+		this.indexBehind = false;
+	}
+
 	show(origin?: EventTarget | null): void {
-		const hasHtmlElement = typeof HTMLElement !== 'undefined';
-		if (hasHtmlElement && origin instanceof HTMLElement) {
-			origin.closest('details')?.removeAttribute('open');
-			this.returnFocusTo = origin;
-		} else if (
-			hasHtmlElement &&
-			typeof document !== 'undefined' &&
-			document.activeElement instanceof HTMLElement
-		) {
-			this.returnFocusTo = document.activeElement;
+		if (typeof HTMLElement !== 'undefined') {
+			if (origin instanceof HTMLElement) {
+				origin.closest('details')?.removeAttribute('open');
+				this.returnFocusTo = origin;
+			} else if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+				this.returnFocusTo = document.activeElement;
+			}
 		}
 		this.#openedOverride = this.client.getOpenedLast();
 		this.#opened = true;
@@ -74,9 +91,7 @@ export class SearchShellState {
 		const id = ++this.#requestId;
 		if (!nextText.trim()) {
 			this.resultsByKind = {};
-			this.loading = false;
-			this.offlineFallback = false;
-			this.indexBehind = false;
+			this.loading = this.offlineFallback = this.indexBehind = false;
 			return;
 		}
 		this.loading = true;
@@ -90,9 +105,15 @@ export class SearchShellState {
 	}
 
 	openResult(item: SearchResultItem | SearchOpenedItem) {
-		this.#openedOverride = this.client.openResult(item);
+		const safe = sanitizeSearchResultItem(item as SearchResultItem);
+		this.#openedOverride = this.client.openResult(safe);
+		this.selectedItem = safe;
 		this.close();
-		return navigateSearchResult(item, this.#options.getCallbacks());
+		const target = navigateSearchResult(safe, this.#options.getCallbacks());
+		if (typeof window !== 'undefined' && /^\/(?!\/)/.test(target.route)) {
+			window.history?.replaceState?.(window.history.state, '', target.route);
+		}
+		return target;
 	}
 
 	handleKeydown(event: KeyboardEvent): void {

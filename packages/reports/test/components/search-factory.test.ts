@@ -5,7 +5,7 @@ import {
 	SEARCH_NO_MATCHES_SUGGESTION,
 	SEARCH_OFFLINE_EMPTY_NOTICE,
 	SEARCH_OFFLINE_NOTICE,
-	SEARCH_OPENED_LAST_KEY,
+	openedLastStorageKey,
 	createSearchFactory,
 	groupAndRankResults,
 	loadOpenedLast,
@@ -82,26 +82,40 @@ test('strips subtitle, snippet, status, and extra fields from Vault results', ()
 	expect(scoreSearchMatch(raw, 'GitHub')).toBeGreaterThan(0);
 });
 
-test('filters strictly by kind and persists at most five recently opened items newest first', () => {
+test('filters strictly by kind and persists at most five recently opened items per account with no cross-account history', () => {
 	const storage = memoryStorage();
-	let opened = loadOpenedLast(storage);
+	let openedA = loadOpenedLast(storage, 'acct-a');
 	for (let i = 1; i <= 7; i++) {
-		opened = recordOpenedItem(
+		openedA = recordOpenedItem(
 			{ id: `t${i}`, kind: 'tasks', title: `Task ${i}`, project: 'harness' },
-			opened,
+			openedA,
 			storage,
-			`2026-12-20T10:0${i}:00Z`
+			{ nowIso: `2026-12-20T10:0${i}:00Z`, accountId: 'acct-a' }
 		);
 	}
-	expect(opened.map((item) => item.id)).toEqual(['t7', 't6', 't5', 't4', 't3']);
-	expect(JSON.parse(storage.getItem(SEARCH_OPENED_LAST_KEY) ?? '[]')).toHaveLength(5);
+	expect(openedA.map((item) => item.id)).toEqual(['t7', 't6', 't5', 't4', 't3']);
+	const keyA = openedLastStorageKey('acct-a')!;
+	expect(JSON.parse(storage.getItem(keyA) ?? '[]')).toHaveLength(5);
+
+	// Account B must never see account A's opened-last history
+	expect(loadOpenedLast(storage, 'acct-b')).toEqual([]);
+	// Missing accountId never reads or writes shared storage
+	expect(openedLastStorageKey(null)).toBeNull();
+	expect(loadOpenedLast(storage, null)).toEqual([]);
+	recordOpenedItem(
+		{ id: 'anon-1', kind: 'tasks', title: 'Anon', project: 'harness' },
+		[],
+		storage,
+		{ nowIso: '2026-12-20T10:20:00Z', accountId: null }
+	);
+	expect(loadOpenedLast(storage, 'acct-b')).toEqual([]);
 
 	// Re-opening t4 moves it to the front without duplicating
 	const deduped = recordOpenedItem(
 		{ id: 't4', kind: 'tasks', title: 'Task 4', project: 'harness' },
-		opened,
+		openedA,
 		storage,
-		'2026-12-20T10:15:00Z'
+		{ nowIso: '2026-12-20T10:15:00Z', accountId: 'acct-a' }
 	);
 	expect(deduped.map((item) => item.id)).toEqual(['t4', 't7', 't6', 't5', 't3']);
 });
