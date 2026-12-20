@@ -84,7 +84,9 @@
 			<p class="po-sub">{summary}</p>
 		</div>
 		<div class="po-actions">
-			<button type="button" class="po-btn" onclick={() => onOpenTab?.('pages')}>Explore parts</button>
+			<button type="button" class="po-btn" onclick={() => onOpenTab?.('pages')}
+				>Explore parts</button
+			>
 			<button type="button" class="po-btn po-btn-primary" onclick={() => onOpenTab?.('factories')}>
 				View factories
 			</button>

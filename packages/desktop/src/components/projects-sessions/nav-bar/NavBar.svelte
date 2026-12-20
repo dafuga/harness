@@ -94,9 +94,8 @@
 		{#if overview}<hx-a href={resolve('/projects' as '/')}><hx-span>Projects</hx-span></hx-a>{/if}
 		{#if workspace.bridge?.trackerInbox}<hx-a
 				data-sveltekit-reload
-				href={workspace.bridge.homeSnapshot
-					? resolve('/')
-					: resolve('/tracker' as '/')}><hx-span>Needs you</hx-span></hx-a
+				href={workspace.bridge.homeSnapshot ? resolve('/') : resolve('/tracker' as '/')}
+				><hx-span>Needs you</hx-span></hx-a
 			>{/if}
 	</hx-nav>
 

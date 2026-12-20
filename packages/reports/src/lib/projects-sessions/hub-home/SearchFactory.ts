@@ -42,9 +42,13 @@ export const isSearchKind = (v: unknown): v is SearchKind =>
 	typeof v === 'string' && (SEARCH_KINDS as readonly string[]).includes(v);
 const optString = (v: unknown): string | undefined => (typeof v === 'string' && v ? v : undefined);
 const trimField = (v: Record<string, unknown>, k: string): string => (optString(v[k]) ?? '').trim();
-const SAFE_ACTION_RE = /^(task|proj|app|part|plan|scm|apo|agent|computer|srem|sjob|vreq|go):[^\r\n]+$/;
+const SAFE_ACTION_RE =
+	/^(task|proj|app|part|plan|scm|apo|agent|computer|srem|sjob|vreq|go):[^\r\n]+$/;
 export const foldSearchText = (s: string): string =>
-	String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+	String(s)
+		.toLowerCase()
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '');
 const copyFields = (
 	t: SearchResultItem,
 	s: SearchResultItem,
@@ -54,7 +58,11 @@ const copyFields = (
 };
 /** Vault entries expose name and safe metadata only; never secret values, URLs, or notes. */
 export function sanitizeSearchResultItem(item: SearchResultItem): SearchResultItem {
-	const base: SearchResultItem = { id: String(item.id), kind: item.kind, title: String(item.title ?? '').trim() };
+	const base: SearchResultItem = {
+		id: String(item.id),
+		kind: item.kind,
+		title: String(item.title ?? '').trim()
+	};
 	copyFields(base, item, ['project', 'route', 'updatedAt']);
 	if (item.action && SAFE_ACTION_RE.test(item.action)) base.action = item.action;
 	if (typeof item.score === 'number' && Number.isFinite(item.score)) base.score = item.score;
@@ -67,9 +75,12 @@ export function scoreSearchMatch(item: SearchResultItem, query: string): number 
 	if (!norm) return 1;
 	const title = foldSearchText(item.title);
 	const tokens = norm.split(/\s+/).filter(Boolean);
-	const hay = item.kind === 'vault'
-		? title
-		: foldSearchText([title, item.subtitle, item.project, item.snippet].filter(Boolean).join(' '));
+	const hay =
+		item.kind === 'vault'
+			? title
+			: foldSearchText(
+					[title, item.subtitle, item.project, item.snippet].filter(Boolean).join(' ')
+				);
 	if (!tokens.every((token) => hay.includes(token))) return 0;
 	const boost = item.kind === 'tasks' ? 20 : 0;
 	if (title === norm) return 100 + boost;
@@ -134,7 +145,11 @@ const optMeta = (v: Record<string, unknown>) => {
 	const project = optString(v.project);
 	const route = optString(v.route)?.trim();
 	const action = safeAction(optString(v.action));
-	return { ...(project ? { project } : {}), ...(isSafeSearchRoute(route) ? { route } : {}), ...(action ? { action } : {}) };
+	return {
+		...(project ? { project } : {}),
+		...(isSafeSearchRoute(route) ? { route } : {}),
+		...(action ? { action } : {})
+	};
 };
 function normalizeOpenedItem(raw: unknown): SearchOpenedItem | null {
 	if (!raw || typeof raw !== 'object') return null;
@@ -170,9 +185,16 @@ export function recordOpenedItem(
 ): SearchOpenedItem[] {
 	const safe = normalizeOpenedItem({ ...item, openedAt: opts.nowIso ?? new Date().toISOString() });
 	if (!safe) return [...current];
-	const next = [safe, ...current.filter((e) => `${e.kind}:${e.id}` !== `${safe.kind}:${safe.id}`)].slice(0, 5);
+	const next = [
+		safe,
+		...current.filter((e) => `${e.kind}:${e.id}` !== `${safe.kind}:${safe.id}`)
+	].slice(0, 5);
 	const key = openedLastStorageKey(opts.accountId);
-	try { if (key) storage?.setItem(key, JSON.stringify(next)); } catch { /* ignore */ }
+	try {
+		if (key) storage?.setItem(key, JSON.stringify(next));
+	} catch {
+		/* ignore */
+	}
 	return next;
 }
 
@@ -187,12 +209,22 @@ function buildState(
 ): SearchState {
 	const noMatches = input.text.trim().length > 0 && groups.length === 0;
 	let notice: string | null = flags.indexBehind ? SEARCH_INDEX_BEHIND_NOTICE : null;
-	if (flags.offlineFallback) notice = groups.length ? SEARCH_OFFLINE_NOTICE : SEARCH_OFFLINE_EMPTY_NOTICE;
+	if (flags.offlineFallback)
+		notice = groups.length ? SEARCH_OFFLINE_NOTICE : SEARCH_OFFLINE_EMPTY_NOTICE;
 	else if (noMatches) notice = SEARCH_NO_MATCHES_NOTICE;
 	let error: SearchState['error'] = null;
 	if (flags.offlineFallback) error = 'SERVER_OFFLINE';
 	else if (noMatches) error = 'NO_MATCHES';
-	return { ...input, groups, resultsByKind: toResultsByKind(groups), openedLast, ...flags, suggestion: noMatches && !flags.offlineFallback ? SEARCH_NO_MATCHES_SUGGESTION : null, notice, error };
+	return {
+		...input,
+		groups,
+		resultsByKind: toResultsByKind(groups),
+		openedLast,
+		...flags,
+		suggestion: noMatches && !flags.offlineFallback ? SEARCH_NO_MATCHES_SUGGESTION : null,
+		notice,
+		error
+	};
 }
 
 /** Creates the SearchFactory client controller backed by injected remote, cache, and storage. */

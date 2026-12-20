@@ -35,13 +35,7 @@
 	} from '../../lib/stores/projects-sessions/nativeHome.svelte';
 	import { homeTaskCounter } from '$reports/components/projects-sessions/hub-home/homePageData';
 	import { desktopHomeView, nativeTaskCount } from '../../utils/projects-sessions/desktopHomeView';
-	let {
-		workspace,
-		accountName,
-		signOut,
-		surface = 'mac',
-		unread
-	}: DesktopHomeProps = $props();
+	let { workspace, accountName, signOut, surface = 'mac', unread }: DesktopHomeProps = $props();
 	setContext(homeTaskCounter, nativeTaskCount);
 	const shared = sharedNativeHome();
 	const source =
@@ -52,10 +46,11 @@
 			inbox: workspace.bridge?.trackerInbox
 		}));
 	const account = getContext<NativeAccountContext>(nativeAccountContext);
-	if (!homeCosChat()) provideHomeCosChat(
-		() => void source.sync(),
-		() => workspace.bridge?.homeOutgoing
-	);
+	if (!homeCosChat())
+		provideHomeCosChat(
+			() => void source.sync(),
+			() => workspace.bridge?.homeOutgoing
+		);
 	if (!shared) setContext(hubSpecDocumentKey, source.loadDocument);
 	const personalActions = nativePersonalActions(
 		() => workspace.bridge?.homeOutgoing,
@@ -139,7 +134,9 @@
 
 {#snippet builtReminders({ scope }: { scope: HubScope })}
 	<HubBuiltReminders
-		runs={source.home ? [...source.home.scheduled,...(source.home.overdue??[]).filter(job=>job.recurring)] : null}
+		runs={source.home
+			? [...source.home.scheduled, ...(source.home.overdue ?? []).filter((job) => job.recurring)]
+			: null}
 		reminders={view.reminders}
 		stored={[]}
 		{scope}
@@ -165,8 +162,7 @@
 		receipt={source.receipt}
 	/>{/snippet}
 
-
 {#snippet accountMenu()}
- <hx-span class="account-name">{accountName}</hx-span>
- <hx-button type="button" class="po-action" onclick={signOut}>Log out</hx-button>
+	<hx-span class="account-name">{accountName}</hx-span>
+	<hx-button type="button" class="po-action" onclick={signOut}>Log out</hx-button>
 {/snippet}

@@ -52,7 +52,11 @@
 		<nav class="hub-side-nav">
 			{#each DESKTOP_NAV as item (item.id)}
 				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-				<a class="hub-side-link" href={item.href} aria-current={activeNav === item.id ? 'page' : undefined}>
+				<a
+					class="hub-side-link"
+					href={item.href}
+					aria-current={activeNav === item.id ? 'page' : undefined}
+				>
 					<span>{item.label}</span>
 				</a>
 			{/each}

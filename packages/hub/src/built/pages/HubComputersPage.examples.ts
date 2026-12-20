@@ -29,7 +29,8 @@ export function loadDetailLine(card: ComputerCard): string {
 	const parts: string[] = [];
 	if (d.memoryUsedGb != null && d.memoryTotalGb != null)
 		parts.push(`${d.memoryUsedGb} of ${d.memoryTotalGb} GB memory`);
-	if (d.diskFreeGb != null) parts.push(`${Math.round(d.diskFreeGb).toLocaleString('en-GB')} GB free`);
+	if (d.diskFreeGb != null)
+		parts.push(`${Math.round(d.diskFreeGb).toLocaleString('en-GB')} GB free`);
 	return parts.join(' · ');
 }
 
@@ -44,17 +45,32 @@ export function computerRunRows(card: ComputerCard): ComputerRunRow[] {
 	const rows: ComputerRunRow[] = [];
 	const w = card.workload;
 	for (const s of w.sessions)
-		rows.push({ key: `s:${s.key}`, title: s.title, sub: s.origin ? `From ${s.origin}` : 'Active session' });
+		rows.push({
+			key: `s:${s.key}`,
+			title: s.title,
+			sub: s.origin ? `From ${s.origin}` : 'Active session'
+		});
 	const extraAgents = Math.max(0, w.activeAgents - w.sessions.length);
 	if (extraAgents > 0)
-		rows.push({ key: 'agents', title: countLabel(extraAgents, 'agent'), sub: 'Running on this computer' });
+		rows.push({
+			key: 'agents',
+			title: countLabel(extraAgents, 'agent'),
+			sub: 'Running on this computer'
+		});
 	for (const p of w.testParts)
-		rows.push({ key: `p:${p.id}`, title: p.id, sub: [p.role, p.status].filter(Boolean).join(' · ') || 'Test part' });
+		rows.push({
+			key: `p:${p.id}`,
+			title: p.id,
+			sub: [p.role, p.status].filter(Boolean).join(' · ') || 'Test part'
+		});
 	const extraTests = Math.max(0, w.activeTests - w.testParts.length);
 	if (extraTests > 0)
-		rows.push({ key: 'tests', title: countLabel(extraTests, 'test'), sub: w.testSlotsLabel ? `Slots ${w.testSlotsLabel}` : 'Running' });
-	for (const t of w.timersOwned)
-		rows.push({ key: `t:${t}`, title: t, sub: 'Repeating job timer' });
+		rows.push({
+			key: 'tests',
+			title: countLabel(extraTests, 'test'),
+			sub: w.testSlotsLabel ? `Slots ${w.testSlotsLabel}` : 'Running'
+		});
+	for (const t of w.timersOwned) rows.push({ key: `t:${t}`, title: t, sub: 'Repeating job timer' });
 	return rows;
 }
 

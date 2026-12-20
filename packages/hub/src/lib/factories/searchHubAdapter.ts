@@ -9,7 +9,9 @@ import type {
 } from './searchHubAdapter.types';
 
 const itemRoute = (path: string, id: string) =>
-	path.endsWith('&') ? `${path}item=${encodeURIComponent(id)}` : `${path}?item=${encodeURIComponent(id)}`;
+	path.endsWith('&')
+		? `${path}item=${encodeURIComponent(id)}`
+		: `${path}?item=${encodeURIComponent(id)}`;
 const toEntry = (
 	kind: SearchIndexEntry['kind'],
 	id: string,
@@ -83,18 +85,53 @@ function collectEntries(s: OwnerHomeSnapshot, ownerId: string, nowIso: string): 
 	const rows = [
 		...collectTasks(s).map((t) => ({ kind: 'tasks' as const, id: t.id, entry: { ...t, ownerId } })),
 		...s.plans.map((p) =>
-			projectItem('plans', p.id, '/plans', { title: p.title, project: p.project ?? undefined, status: p.state, updatedAt: p.updatedAt, ownerId })
+			projectItem('plans', p.id, '/plans', {
+				title: p.title,
+				project: p.project ?? undefined,
+				status: p.state,
+				updatedAt: p.updatedAt,
+				ownerId
+			})
 		),
 		...s.agents.map((a) =>
-			projectItem('agents', a.id, '/agents', { title: a.name, project: a.name, subtitle: a.task || undefined, status: a.state, updatedAt: a.since, ownerId })
+			projectItem('agents', a.id, '/agents', {
+				title: a.name,
+				project: a.name,
+				subtitle: a.task || undefined,
+				status: a.state,
+				updatedAt: a.since,
+				ownerId
+			})
 		),
 		...(s.reminders ?? []).map((r) =>
-			projectItem('schedules', r.itemId, '/reminders?view=list&', { title: r.title, project: r.project ?? undefined, subtitle: r.repeats ?? undefined, updatedAt: r.updatedAt, ownerId })
+			projectItem('schedules', r.itemId, '/reminders?view=list&', {
+				title: r.title,
+				project: r.project ?? undefined,
+				subtitle: r.repeats ?? undefined,
+				updatedAt: r.updatedAt,
+				ownerId
+			})
 		),
 		...[...s.scheduled, ...(s.overdue ?? [])].map((r) =>
-			projectItem('schedules', r.id, '/reminders?view=jobs&', { title: r.title, project: r.agent ?? undefined, subtitle: r.scheduleText ?? undefined, updatedAt: r.at, ownerId })
+			projectItem('schedules', r.id, '/reminders?view=jobs&', {
+				title: r.title,
+				project: r.agent ?? undefined,
+				subtitle: r.scheduleText ?? undefined,
+				updatedAt: r.at,
+				ownerId
+			})
 		),
-		{ kind: 'settings' as const, id: 'settings-preferences', entry: { title: 'Settings', subtitle: 'Task layout and preferences', route: '/settings', ownerId, updatedAt: nowIso } }
+		{
+			kind: 'settings' as const,
+			id: 'settings-preferences',
+			entry: {
+				title: 'Settings',
+				subtitle: 'Task layout and preferences',
+				route: '/settings',
+				ownerId,
+				updatedAt: nowIso
+			}
+		}
 	];
 	return rows.flatMap((row) => toEntry(row.kind, row.id, row.entry, nowIso));
 }
@@ -114,7 +151,18 @@ export function projectVaultNamesToSearchEntries(
 ): SearchIndexEntry[] {
 	if (!ownerId.trim()) return [];
 	return vaultNames.flatMap((v) =>
-		toEntry('vault', v.id, { name: v.name, project: v.project, ownerId, updatedAt: v.updatedAt ?? nowIso, route: itemRoute('/vault', v.id) }, nowIso)
+		toEntry(
+			'vault',
+			v.id,
+			{
+				name: v.name,
+				project: v.project,
+				ownerId,
+				updatedAt: v.updatedAt ?? nowIso,
+				route: itemRoute('/vault', v.id)
+			},
+			nowIso
+		)
 	);
 }
 async function readHubSearchIndex(
@@ -127,7 +175,9 @@ async function readHubSearchIndex(
 	if (!snapshot) return null;
 	const entries = projectHomeSnapshotToSearchEntries(snapshot, ownerId, nowIso);
 	if (options.readVaultNames) {
-		entries.push(...projectVaultNamesToSearchEntries(await options.readVaultNames(), ownerId, nowIso));
+		entries.push(
+			...projectVaultNamesToSearchEntries(await options.readVaultNames(), ownerId, nowIso)
+		);
 	}
 	return { version: snapshot.incomplete ? 0 : 1, updatedAt: nowIso, entries };
 }

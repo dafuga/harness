@@ -30,21 +30,48 @@ const PROGRESS_DONE: CompareCommentProgress = {
 const BASE_PROJECTION: CompareProjection = {
 	projectId: 'buildflexity',
 	left: {
-		key: 'e:prod', kind: 'environment', label: 'Production 2.15.0', version: '2.15.0',
-		available: true, unavailableReason: null, fallbackKey: null, fallbackLabel: null, isFresh: false
+		key: 'e:prod',
+		kind: 'environment',
+		label: 'Production 2.15.0',
+		version: '2.15.0',
+		available: true,
+		unavailableReason: null,
+		fallbackKey: null,
+		fallbackLabel: null,
+		isFresh: false
 	},
 	right: {
-		key: 'e:staging', kind: 'environment', label: 'Staging 2.15.1', version: '2.15.1',
-		available: true, unavailableReason: null, fallbackKey: null, fallbackLabel: null, isFresh: true
+		key: 'e:staging',
+		kind: 'environment',
+		label: 'Staging 2.15.1',
+		version: '2.15.1',
+		available: true,
+		unavailableReason: null,
+		fallbackKey: null,
+		fallbackLabel: null,
+		isFresh: true
 	},
-	sameVersion: false, sync: true, leftPageIndex: 0, missingPageTitle: null,
-	availableLeftPages: [{ name: 'Downloads', index: 0 }, { name: 'QA checklist', index: 1 }],
-	leftDeviceOverride: null, timelineSingleSideOnly: false,
+	sameVersion: false,
+	sync: true,
+	leftPageIndex: 0,
+	missingPageTitle: null,
+	availableLeftPages: [
+		{ name: 'Downloads', index: 0 },
+		{ name: 'QA checklist', index: 1 }
+	],
+	leftDeviceOverride: null,
+	timelineSingleSideOnly: false,
 	picker: {
-		environments: [{
-			id: 'prod', key: 'e:prod', name: 'Production', version: '2.15.0',
-			tone: 'ok', subtitle: 'Version 2.15.0 · live'
-		}],
+		environments: [
+			{
+				id: 'prod',
+				key: 'e:prod',
+				name: 'Production',
+				version: '2.15.0',
+				tone: 'ok',
+				subtitle: 'Version 2.15.0 · live'
+			}
+		],
 		builds: [],
 		prototypeVersions: []
 	},
@@ -57,7 +84,9 @@ const previewSnippet = (text: string) =>
 describe('CompareView helpers', () => {
 	test('formats left page and screen size chip label', () => {
 		expect(leftPageChipLabel(BASE_PROJECTION.availableLeftPages, 0, 'auto')).toBe('Downloads');
-		expect(leftPageChipLabel(BASE_PROJECTION.availableLeftPages, 1, 'phone')).toBe('QA checklist, Phone');
+		expect(leftPageChipLabel(BASE_PROJECTION.availableLeftPages, 1, 'phone')).toBe(
+			'QA checklist, Phone'
+		);
 		expect(leftPageChipLabel([], -1, 'tablet')).toBe('Page, Tablet');
 	});
 
@@ -78,7 +107,10 @@ describe('CompareView helpers', () => {
 		const rect = { left: 100, top: 100, width: 200, height: 400 };
 		expect(computeSpotCoordinates(150, 200, rect)).toEqual({ x: 0.25, y: 0.25 });
 		expect(computeSpotCoordinates(50, 600, rect)).toEqual({ x: 0, y: 1 });
-		expect(computeSpotCoordinates(10, 10, { left: 0, top: 0, width: 0, height: 0 })).toEqual({ x: 0.5, y: 0.5 });
+		expect(computeSpotCoordinates(10, 10, { left: 0, top: 0, width: 0, height: 0 })).toEqual({
+			x: 0.5,
+			y: 0.5
+		});
 	});
 
 	test('shows Compare with version before only at step 4 when left differs', () => {
@@ -92,19 +124,36 @@ describe('CompareView rendering', () => {
 	test('renders live preview slots, headers, New badge, and commentMode spot overlays', () => {
 		const html = render(CompareView, {
 			props: {
-				projection: BASE_PROJECTION, isApp: true,
+				projection: BASE_PROJECTION,
+				isApp: true,
 				leftPreview: previewSnippet('LEFT_CONTENT'),
 				rightPreview: previewSnippet('RIGHT_CONTENT'),
 				pins: previewSnippet('PIN_1')
 			}
 		}).body;
-		for (const token of ['id="cvl"', 'id="cvr"', 'id="cva"', 'id="pvc"', 'id="pvp"', 'Production 2.15.0', 'Staging 2.15.1', 'New', 'You are working on this one', 'In sync', 'Comment', 'LEFT_CONTENT', 'RIGHT_CONTENT', 'PIN_1']) {
+		for (const token of [
+			'id="cvl"',
+			'id="cvr"',
+			'id="cva"',
+			'id="pvc"',
+			'id="pvp"',
+			'Production 2.15.0',
+			'Staging 2.15.1',
+			'New',
+			'You are working on this one',
+			'In sync',
+			'Comment',
+			'LEFT_CONTENT',
+			'RIGHT_CONTENT',
+			'PIN_1'
+		]) {
 			expect(html).toContain(token);
 		}
 		expect(html).not.toContain('data-spot-overlay');
 		const commentModeHtml = render(CompareView, {
 			props: {
-				projection: BASE_PROJECTION, commentMode: true,
+				projection: BASE_PROJECTION,
+				commentMode: true,
 				leftPreview: previewSnippet('LEFT_CONTENT'),
 				rightPreview: previewSnippet('RIGHT_CONTENT')
 			}
@@ -116,22 +165,33 @@ describe('CompareView rendering', () => {
 	});
 
 	test('renders same-version label, missing page state, timeline single-side, and fallback card', () => {
-		const same = render(CompareView, { props: { projection: { ...BASE_PROJECTION, sameVersion: true, sync: false } } }).body;
+		const same = render(CompareView, {
+			props: { projection: { ...BASE_PROJECTION, sameVersion: true, sync: false } }
+		}).body;
 		expect(same).toContain('Same version on both sides');
 		expect(same).toContain('Sync off');
 		expect(same).toContain('Page and size of this side');
-		const missing = render(CompareView, { props: { projection: { ...BASE_PROJECTION, leftPageIndex: -1, missingPageTitle: 'Job sites' } } }).body;
+		const missing = render(CompareView, {
+			props: {
+				projection: { ...BASE_PROJECTION, leftPageIndex: -1, missingPageTitle: 'Job sites' }
+			}
+		}).body;
 		expect(missing).toContain('Job sites is not in Production 2.15.0');
 		expect(missing).toContain('QA checklist');
-		const timeline = render(CompareView, { props: { projection: { ...BASE_PROJECTION, timelineSingleSideOnly: true } } }).body;
+		const timeline = render(CompareView, {
+			props: { projection: { ...BASE_PROJECTION, timelineSingleSideOnly: true } }
+		}).body;
 		expect(timeline).toContain('The timeline plays on one side');
 		const unavailable = render(CompareView, {
 			props: {
 				projection: {
 					...BASE_PROJECTION,
 					left: {
-						...BASE_PROJECTION.left, available: false, unavailableReason: 'Old build stopped.',
-						fallbackKey: 'b:2.14.2', fallbackLabel: 'Compare with 2.14.2'
+						...BASE_PROJECTION.left,
+						available: false,
+						unavailableReason: 'Old build stopped.',
+						fallbackKey: 'b:2.14.2',
+						fallbackLabel: 'Compare with 2.14.2'
 					}
 				}
 			}
@@ -144,7 +204,8 @@ describe('CompareView rendering', () => {
 		const html = render(CompareView, {
 			props: {
 				projection: { ...BASE_PROJECTION, commentProgress: PROGRESS_DONE },
-				pickerOpen: true, pickerTab: 'env'
+				pickerOpen: true,
+				pickerTab: 'env'
 			}
 		}).body;
 		expect(html).toContain('Progress of this comment');

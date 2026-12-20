@@ -164,28 +164,51 @@ test('SearchShellState opens exact selected result via onOpenItem and strips Vau
 	expect(onOpenVault).toHaveBeenCalledTimes(1);
 	expect(onNavigate).not.toHaveBeenCalled();
 	expect(onOpenItem).toHaveBeenCalledWith(
-		expect.objectContaining({ action: 'vault', itemId: 'v-1', kind: 'vault', route: '/vault?item=v-1' }),
+		expect.objectContaining({
+			action: 'vault',
+			itemId: 'v-1',
+			kind: 'vault',
+			route: '/vault?item=v-1'
+		}),
 		expect.objectContaining({ id: 'v-1', kind: 'vault', title: 'Deploy Key' })
 	);
 	expect(storage.dump()[openedLastStorageKey('acct-a')!]).not.toContain('pw=123');
 	state.openResult(state.resultsByKind.schedules![0]);
 	expect(onNavigate).toHaveBeenCalledWith('reminders');
 	expect(onOpenItem).toHaveBeenLastCalledWith(
-		expect.objectContaining({ action: 'navigate', page: 'reminders', itemId: 's-1', kind: 'schedules', route: '/schedules?item=s-1' }),
+		expect.objectContaining({
+			action: 'navigate',
+			page: 'reminders',
+			itemId: 's-1',
+			kind: 'schedules',
+			route: '/schedules?item=s-1'
+		}),
 		expect.objectContaining({ id: 's-1', kind: 'schedules' })
 	);
 });
 
 test('resolveSearchNavigation builds exact safe routes and rejects external URLs', () => {
 	expect(resolveSearchNavigation({ id: '1', kind: 'parts', title: 'SearchWindow' })).toEqual({
-		action: 'navigate', page: 'projects', itemId: '1', kind: 'parts', route: '/projects?item=1'
+		action: 'navigate',
+		page: 'projects',
+		itemId: '1',
+		kind: 'parts',
+		route: '/projects?item=1'
 	});
-	expect(resolveSearchNavigation({ id: '3', kind: 'plans', title: 'P', route: 'https://evil.example/x' }).route).toBe('/plans?item=3');
-	expect(resolveSearchNavigation({ id: '4', kind: 'tasks', title: 'T', route: '//evil.example/x' }).route).toBe('/tasks?item=4');
+	expect(
+		resolveSearchNavigation({ id: '3', kind: 'plans', title: 'P', route: 'https://evil.example/x' })
+			.route
+	).toBe('/plans?item=3');
+	expect(
+		resolveSearchNavigation({ id: '4', kind: 'tasks', title: 'T', route: '//evil.example/x' }).route
+	).toBe('/tasks?item=4');
 	const onNavigate = vi.fn();
 	const onOpenVault = vi.fn();
 	const onOpenItem = vi.fn();
-	navigateSearchResult({ id: '5', kind: 'vault', title: 'API key', route: '/settings' }, { onNavigate, onOpenVault, onOpenItem });
+	navigateSearchResult(
+		{ id: '5', kind: 'vault', title: 'API key', route: '/settings' },
+		{ onNavigate, onOpenVault, onOpenItem }
+	);
 	expect(onOpenVault).toHaveBeenCalledTimes(1);
 	expect(onNavigate).not.toHaveBeenCalled();
 	expect(onOpenItem).toHaveBeenCalledTimes(1);
