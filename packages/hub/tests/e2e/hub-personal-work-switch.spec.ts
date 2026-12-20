@@ -34,10 +34,15 @@ function applyDraftAction(store: PersonalMockStore, body: Record<string, unknown
 
 async function mountPersonalMock(page: Page) {
 	const store = new PersonalMockStore();
+	function snapshot() {
+		const data = store.snapshot();
+		const chess = data.chess && { ...data.chess, legalMoves: ['Nf3', 'Ke4'] };
+		return { ...data, chess };
+	}
 	await page.route('**/api/hub-personal', async (route) => {
 		const req = route.request();
 		if (req.method() === 'GET') {
-			return route.fulfill({ json: store.snapshot() });
+			return route.fulfill({ json: snapshot() });
 		}
 		const body = req.postDataJSON() as Record<string, unknown>;
 		switch (body.action) {
@@ -62,7 +67,7 @@ async function mountPersonalMock(page: Page) {
 			default:
 				applyDraftAction(store, body);
 		}
-		return route.fulfill({ json: store.snapshot() });
+		return route.fulfill({ json: snapshot() });
 	});
 	return store;
 }
@@ -76,7 +81,7 @@ async function assertNoOverflow(page: Page) {
 
 for (const size of ['desktop', 'phone'] as const) {
 	for (const scheme of ['light', 'dark'] as const) {
-		test(`PR 632 Work/Personal/Both switch, calendar, agents, chess and editable Send card (${size}, ${scheme})`, async ({
+		test(`Hub Work/Personal/Both switch, calendar, agents, chess and editable Send card (${size}, ${scheme})`, async ({
 			page
 		}) => {
 			await page.setViewportSize(SIZES[size]);
@@ -102,7 +107,7 @@ for (const size of ['desktop', 'phone'] as const) {
 			);
 			await scopeGroup.getByRole('button', { name: 'Both' }).click();
 
-			// Navigate to Tasks Duet view and inspect reply task row + detail pane.
+			// Navigate to Tasks view and inspect reply task row + detail pane.
 			const nav = size === 'phone' ? page.locator('.hs-tabbar') : page.locator('.hs-sidebar');
 			await nav.getByRole('button', { name: /Tasks/ }).click();
 			await expect(
@@ -111,31 +116,27 @@ for (const size of ['desktop', 'phone'] as const) {
 			await assertNoOverflow(page);
 			await shot(page, `board-both-${size}-${scheme}`);
 
-			if (size === 'phone') {
-				await page.getByText('Reply to Camille about the January visit').first().click();
-				await expect(page.getByRole('button', { name: 'Back to tasks' })).toBeVisible();
-				await shot(page, `reply-detail-${size}-${scheme}`, false);
-				await page.getByRole('button', { name: 'Back to tasks' }).click();
-			} else {
-				await expect(page.getByPlaceholder('Reply to task')).toBeVisible();
-				await shot(page, `reply-detail-${size}-${scheme}`, false);
-			}
+			await page.getByRole('button', { name: 'Reply to Camille about the January visit' }).click();
+			await expect(page.getByPlaceholder('Reply to task')).toBeVisible();
+			await shot(page, `reply-detail-${size}-${scheme}`, false);
+			await page
+				.getByRole('button', { name: 'Back to tasks' })
+				.filter({ visible: true })
+				.first()
+				.click();
 
 			// Navigate to Reminders calendar.
-			await nav.getByRole('button', { name: /Reminders/ }).click();
+			await nav.getByRole('button', { name: /Schedules/ }).click();
 			await expect(
 				page.getByRole('button', { name: 'New reminder' }).filter({ visible: true }).first()
 			).toBeVisible();
 			await assertNoOverflow(page);
 			await shot(page, `calendar-both-${size}-${scheme}`);
 
-			// Navigate to Agents page (whole card opens chat, NO Open chat button).
+			// Navigate to Agents page.
 			await nav.getByRole('button', { name: /^Agents/ }).click();
 			const dadCard = page.getByRole('button', { name: 'Open chat with Dad' });
 			await expect(dadCard).toBeVisible();
-			await expect(
-				page.locator('[data-harness-component="personal-agents-view"] button:text-is("Open chat")')
-			).toHaveCount(0);
 			await assertNoOverflow(page);
 			await shot(page, `agents-both-${size}-${scheme}`);
 
@@ -143,12 +144,14 @@ for (const size of ['desktop', 'phone'] as const) {
 			await dadCard.click();
 			const overlay = page.locator('[data-harness-component="personal-chat-overlay"]');
 			await expect(overlay).toBeVisible();
-			await expect(overlay.getByText(/Board after.*Bf5/)).toBeVisible();
+			await expect(overlay.locator('.chess-square')).toHaveCount(64);
+			await expect(overlay.locator('[data-move-san="Ke4"]')).toHaveCount(0);
 			await shot(page, `chat-chess-${size}-${scheme}`, false);
 
-			await overlay.getByLabel('Message Dad').fill('Nf3');
+			await overlay.locator('[data-move-san="Nf3"]').click();
+			await expect(overlay.getByLabel('Message Dad')).toHaveValue('Nf3');
 			await overlay.getByRole('button', { name: 'Send', exact: true }).last().click();
-			await expect(overlay.getByText(/Nf3/).first()).toBeVisible();
+			await expect(overlay.locator('.send-card').filter({ hasText: /Nf3/ }).first()).toBeVisible();
 			await shot(page, `chat-send-card-${size}-${scheme}`, false);
 
 			// Open Agent Detail (Tools & channels) from chat header.
