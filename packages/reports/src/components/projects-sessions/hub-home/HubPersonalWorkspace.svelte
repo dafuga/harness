@@ -49,7 +49,7 @@
 		accountPanel,
 		settingsPanel,
 		onOpenVault,
-		vaultPending,
+		vaultPending: providerCount,
 		vaultError = '',
 		pageHeaders = [],
 		pageOverrides
@@ -92,6 +92,15 @@
 			!pageOverrides?.tasks &&
 			scope !== 'personal' &&
 			(view.owner || view.linkedComputers > 0)
+	);
+	// Only the Vault provider can confirm an empty queue.
+	const vaultPending = $derived(
+		view.owner === true &&
+			providerCount !== undefined &&
+			Number.isSafeInteger(providerCount) &&
+			providerCount >= 0
+			? providerCount
+			: undefined
 	);
 	const alerts = $derived(buildGlobalAlerts(view, personal));
 	const tiles = $derived(buildDashboardTiles(view, personal));
