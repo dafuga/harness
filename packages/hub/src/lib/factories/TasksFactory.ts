@@ -9,8 +9,9 @@ export function projectTaskBoard(input: BuiltTasksDuetInput, state: TaskBoardSta
 	const done = new Set(state.doneIds);
 	const openAsks = input.openAsks.filter((ask) => !answered.has(ask.itemId));
 	return builtTasksDuetView({ ...input, openAsks })
-		.filter((item) => !done.has(item.id))
+		.filter((item) => item.scope !== 'work' || !done.has(item.id))
 		.map((item) => {
+			if (item.scope !== 'work') return item;
 			const added = state.localReplies[item.id];
 			if (!added?.length) return item;
 			const messages = item.messages ?? [];

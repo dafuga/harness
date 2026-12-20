@@ -1,3 +1,4 @@
+import { homeChatInput } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
 import type {
 	HomeAgent,
 	HomeChatInput,
@@ -5,13 +6,42 @@ import type {
 	HomeOpenAsk,
 	SendHomeChat
 } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-import type { DuetTaskItem } from '../../built/components/tasks-duet/duetTasks.types';
+import type { HubBuiltTasksDuetProps } from './builtTasksDuetView.types';
+import { trackerPrivateName } from '../../../../../src/utils/projects-sessions/trackerUnattendedHold';
+import type {
+	DuetTaskMessage,
+	DuetTaskItem,
+	DuetTaskScope
+} from '../../built/components/tasks-duet/duetTasks.types';
+
+export async function createScopedTask(
+	text: string,
+	scope: DuetTaskScope,
+	create: HubBuiltTasksDuetProps['createTask']
+) {
+	if (!create || !text.trim() || (scope !== 'work' && scope !== 'personal')) return false;
+	try {
+		return await create({ text: text.trim(), scope });
+	} catch {
+		return false;
+	}
+}
+
+// Tracker chat cannot carry a personal scope grant.
+export function canSendTaskChat(task: DuetTaskItem, tasks: DuetTaskItem[], scope: DuetTaskScope) {
+	return task.scope === 'work' && (scope === 'work' || scope === 'all') && tasks.includes(task);
+}
 
 export function findTaskAsk(
 	openAsks: ReadonlyArray<HomeOpenAsk>,
 	itemId: string
 ): HomeOpenAsk | undefined {
-	return openAsks.find((ask) => ask.itemId === itemId);
+	return openAsks.find(
+		(ask) =>
+			ask.itemId === itemId &&
+			!trackerPrivateName(ask.agentId) &&
+			!trackerPrivateName(ask.agentName)
+	);
 }
 
 export function findTaskAgent(
@@ -19,7 +49,9 @@ export function findTaskAgent(
 	itemId: string
 ): HomeAgent | undefined {
 	return (agents ?? []).find(
-		(agent) => agent.itemId === itemId || agent.tasks.some((t) => t.itemId === itemId)
+		(agent) =>
+			!trackerPrivateName(agent.id) &&
+			(agent.itemId === itemId || agent.tasks.some((t) => t.itemId === itemId))
 	);
 }
 
@@ -83,15 +115,19 @@ export function buildUndoMessage(
 	};
 }
 
-export function buildAddTaskMessage(text: string): HomeChatInput {
-	return {
+export function buildAddTaskMessage(text: string, project: string, scope: DuetTaskScope) {
+	if (scope !== 'work' || /[\r\n]/.test(text)) return null;
+	const input: HomeChatInput = {
 		id: crypto.randomUUID(),
 		agentId: 'cos',
-		itemId: 'cos',
-		kind: 'message',
+		itemId: 'new:work',
+		kind: 'task-create',
 		question: null,
-		text: `Add task: ${text}`
+		project,
+		text: text.trim()
 	};
+	const parsed = homeChatInput.safeParse(input);
+	return parsed.success && parsed.data.text === input.text ? input : null;
 }
 
 export function buildReplyMessage(
@@ -170,4 +206,14 @@ export function presentChoice(node: HTMLDialogElement) {
 			node.close();
 		}
 	};
+}
+
+export function localTaskReply(text: string): DuetTaskMessage {
+	return { id: crypto.randomUUID(), sender: 'user', author: 'You', text, time: 'now' };
+}
+
+export function taskRequestKey(message: HomeChatInput) {
+	return message.kind === 'answer' && message.itemId
+		? message.itemId
+		: JSON.stringify([message.kind, message.itemId, message.project, message.text]);
 }

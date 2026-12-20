@@ -111,7 +111,9 @@ function homeSender(
 		const sent = linked?.actor === reader ? await linked.service.chat(message) : null;
 		const receipt =
 			sent ??
-			(reader !== current() || message.taskVersion ? refused : await queue.send(message, reader));
+			(reader !== current() || message.taskVersion || message.kind === 'task-create'
+				? refused
+				: await queue.send(message, reader));
 		if (message.kind !== 'note' && ['sent', 'queued'].includes(receipt.status)) follower.start();
 		if (message.kind === 'answer') follower.read();
 		return receipt;
