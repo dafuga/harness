@@ -1,0 +1,54 @@
+{
+	"read-version-on-each-platform:call": {
+		"verified-project-commit": {
+			"project": "acme-web-app",
+			"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba",
+			"verified": true
+		},
+		"platforms-with-status": [
+			{
+				"platform": "web",
+				"status": "only-here",
+				"adapters": [
+					"web-app-factory",
+					"web-server-factory",
+					"web-adapter"
+				],
+				"released": true,
+				"version": "1.4.2",
+				"build": "1420",
+				"date": "2026-12-01T12:00:00.000Z",
+				"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+			},
+			{
+				"platform": "ios",
+				"status": "released",
+				"adapters": [
+					"ios-app-factory"
+				],
+				"released": true,
+				"appStore": {
+					"version": "2.0.1",
+					"build": "201",
+					"date": "2026-11-20T12:00:00.000Z",
+					"stale": true,
+					"available": false,
+					"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba"
+				}
+			},
+			{
+				"platform": "android",
+				"status": "unknown",
+				"adapters": [],
+				"released": false
+			}
+		]
+	},
+	"read-version-on-each-platform:failure": {
+		"verified-project-commit": {
+			"project": "acme-web-app",
+			"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba",
+			"verified": true
+		}
+	}
+}

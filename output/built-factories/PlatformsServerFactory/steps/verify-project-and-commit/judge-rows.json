@@ -1,0 +1,27 @@
+[
+	{
+		"id": "verify-project-and-commit:call",
+		"lane": "call",
+		"description": "Verify verify-project-and-commit returns declared outputs [verified-project-commit] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"commit"
+		],
+		"expectedOutputFields": [
+			"verified-project-commit"
+		]
+	},
+	{
+		"id": "verify-project-and-commit:failure",
+		"lane": "failure",
+		"description": "Verify verify-project-and-commit honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"commit"
+		]
+	}
+]

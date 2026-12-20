@@ -1,0 +1,27 @@
+[
+	{
+		"id": "read-platforms-and-adapters:call",
+		"lane": "call",
+		"description": "Verify read-platforms-and-adapters returns declared outputs [platforms-with-status, adapters-per-platform, counts-by-kind] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"verified-project-commit"
+		],
+		"expectedOutputFields": [
+			"platforms-with-status",
+			"adapters-per-platform",
+			"counts-by-kind"
+		]
+	},
+	{
+		"id": "read-platforms-and-adapters:failure",
+		"lane": "failure",
+		"description": "Verify read-platforms-and-adapters honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"verified-project-commit"
+		]
+	}
+]

@@ -1,0 +1,16 @@
+{
+	"read-platforms-and-adapters:call": {
+		"verified-project-commit": {
+			"project": "acme-web-app",
+			"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba",
+			"verified": true
+		}
+	},
+	"read-platforms-and-adapters:failure": {
+		"verified-project-commit": {
+			"project": "acme-web-app",
+			"commit": "9f2c1a7e5b4d3c2a1908070605040302010fedcba",
+			"verified": false
+		}
+	}
+}
