@@ -38,7 +38,7 @@ export const ChatFactory = {
 	): readonly ChatDraft[] {
 		const current = drafts.find((draft) => key(draft.scope) === key(scope));
 		if (current && current.state !== 'editing') return drafts;
-		if (!current && drafts.some((draft) => draft.id === id)) return drafts;
+		if (!current && (!id.trim() || drafts.some((draft) => draft.id === id))) return drafts;
 		const next: ChatDraft = { scope, id: current?.id ?? id, text, state: 'editing' };
 		return [...drafts.filter((draft) => draft !== current), next];
 	},
@@ -49,19 +49,27 @@ export const ChatFactory = {
 	},
 
 	transcribe(draft: ChatDraft, request: ChatIntent, transcript: string) {
+		const clean = transcript.trim();
 		if (
 			draft.state !== 'editing' ||
 			key(request.scope) !== key(draft.scope) ||
 			request.id !== draft.id ||
 			request.text !== draft.text ||
-			!transcript.trim()
+			!clean
 		)
 			return draft;
-		return { ...draft, text: [draft.text, transcript.trim()].filter(Boolean).join(' ') };
+		const sep = /\s$/.test(draft.text) ? '' : ' ';
+		const text = draft.text.trim() ? `${draft.text}${sep}${clean}` : clean;
+		return { ...draft, text };
 	},
 
 	send(draft: ChatDraft) {
-		if (!draft.text.trim() || (draft.state !== 'editing' && draft.state !== 'failed')) return null;
+		if (
+			!draft.id.trim() ||
+			!draft.text.trim() ||
+			(draft.state !== 'editing' && draft.state !== 'failed')
+		)
+			return null;
 		const { scope, id, text } = draft;
 		return {
 			draft: { ...draft, state: 'sending' as const },
@@ -87,6 +95,7 @@ export const ChatFactory = {
 		)
 			return draft;
 		if (receipt.status === 'sent') return null;
+		if (draft.state === 'failed' && receipt.status === 'queued') return draft;
 		return { ...draft, state: receipt.status === 'queued' ? 'accepted' : 'failed' };
 	}
 };

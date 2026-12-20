@@ -165,8 +165,16 @@ test('SpeechMicButton renders an accessible non-submitting mic button', () => {
 	});
 	expect(body).toContain('type="button"');
 	expect(body).toContain('aria-label="Dictate to Chief of Staff"');
+	expect(body).toContain('title="Dictate to Chief of Staff"');
 	expect(body).toContain('aria-pressed="false"');
 	expect(body).toContain('data-speech-state="idle"');
+});
+
+test('SpeechMicButton forwards disabled state to the button', () => {
+	const { body } = render(SpeechMicButton, {
+		props: { label: 'Dictate', disabled: true, onTranscript: () => {} }
+	});
+	expect(body).toContain('disabled=""');
 });
 
 test('SpeechMicButton renders nothing where the host has no dictation route', () => {

@@ -19,7 +19,12 @@ export class SpeechServerFactory {
 		now: number,
 		configuredLimit?: number
 	) {
-		if (session?.kind !== 'browser' || session.resource !== 'projects' || !session.actor.id.trim())
+		if (
+			session?.kind !== 'browser' ||
+			session.resource !== 'projects' ||
+			!session.actor.id.trim() ||
+			!Number.isFinite(now)
+		)
 			return null;
 		const limit = configuredLimit === undefined ? DEFAULT_DAILY_LIMIT_SECONDS : configuredLimit;
 		if (!Number.isSafeInteger(limit) || limit < 1 || limit > 3600) return null;
