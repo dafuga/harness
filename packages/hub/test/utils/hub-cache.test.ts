@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { hubCache } from '../../src/routes/api/[...path]/hubCache';
 import { cacheKey, readCache, writeCache } from 'collaboration';
 const identity = {
@@ -82,4 +82,32 @@ test('warm cache cannot hide mismatch between committed bytes and design hash', 
 	const key = await cacheKey(identity);
 	await f.cache.put(key, cacheEnvelope(identity, forged));
 	await expect(hubRead(context, path, hash)).rejects.toThrow();
+});
+
+test('fast background polls stay quiet without authorizing stale writes', async () => {
+	const { refresh } = await import('../../src/components/projects-sessions/hubHomeReading');
+	const state = { fresh: true, updating: false, live: null, home: null } as Parameters<
+		typeof refresh
+	>[0];
+	const reading = { readTurn: 0, reads: { read: async () => {} } } as Parameters<typeof refresh>[1];
+	vi.useFakeTimers();
+	try {
+		const fast = refresh(state, reading);
+		expect(state.fresh).toBe(false);
+		expect(state.updating).toBe('background');
+		await fast;
+		vi.advanceTimersByTime(2000);
+		expect(state.updating).toBe(false);
+		const stale = refresh(state, reading);
+		expect(state.updating).toBe(true);
+		await stale;
+		state.fresh = true;
+		const slow = refresh(state, reading);
+		vi.advanceTimersByTime(1000);
+		expect(state.updating).toBe(true);
+		await slow;
+		expect(state.updating).toBe(false);
+	} finally {
+		vi.useRealTimers();
+	}
 });
