@@ -15,5 +15,10 @@
 			"$shared/*": ["./packages/reports/src/components/*"]
 		}
 	},
-	"include": ["src/**/*.ts", "test/**/*.ts", "deploy/vault/setup/sh.d.ts"]
+	"include": [
+		"src/**/*.ts",
+		"test/**/*.ts",
+		"deploy/vault/setup/sh.d.ts",
+		"packages/hub/src/app.d.ts"
+	]
 }
