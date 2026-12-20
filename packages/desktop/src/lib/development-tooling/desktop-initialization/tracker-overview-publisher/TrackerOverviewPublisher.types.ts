@@ -1,4 +1,5 @@
 // @harness-uid u_p43nh5e4yc
+import type { TrackerSources } from '$reports/lib/projects-sessions/project-overview/projectOverviewTracker.types';
 import type { OverviewSnapshot } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
 import type { NativeHostedCredential } from '../remote-http-project-adapter/RemoteHttpProjectAdapter';
 
@@ -21,9 +22,14 @@ export interface TrackerOverviewPublisherOptions {
 	authority: TrackerOverviewAuthority;
 	/** The canonical Hub actor ID of the owner. Any other verified actor is never read or sent to. */
 	ownerActorId: string;
-	/** The fixed local tracker read; it never throws, failures arrive as an unavailable snapshot. */
-	read: () => Promise<OverviewSnapshot>;
-	publishHome?: (credential: NativeHostedCredential, current: () => boolean) => Promise<void>;
+	/** Project the shared input in combined mode or read the standalone overview. */
+	read: (sources: TrackerSources | null, now: number) => Promise<OverviewSnapshot>;
+	publishHome?: (
+		credential: NativeHostedCredential,
+		current: () => boolean,
+		sources: TrackerSources | null,
+		now: number
+	) => Promise<void>;
 	intervalMs?: number;
 	timers?: TrackerOverviewTimers;
 }

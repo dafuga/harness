@@ -1,4 +1,5 @@
 // @harness-uid u_s7u2mjlzu4
+import type { TrackerSources } from '$reports/lib/projects-sessions/project-overview/projectOverviewTracker.types';
 import type { HomeChatInput } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import {
 	buildHomeSnapshot,
@@ -18,19 +19,20 @@ const homePath = '/api/hub-home';
 /** Uses the factory's already verified connection and the transported actor, without changing the desktop startup service. */
 export function createHubHomePublisher(file?: string, sources?: QuotaSource[]) {
 	const providers = createHomeProviderReader(file, sources);
-	return async (credential: NativeHostedCredential, current: () => boolean) => {
+	return async (
+		credential: NativeHostedCredential,
+		current: () => boolean,
+		tracker: TrackerSources | null,
+		now: number
+	) => {
 		if (!current()) return;
-		const now = Date.now();
-		const [readings, sources] = await Promise.all([
-			providers(now),
-			readTrackerSources(fetch, true).catch(() => null)
-		]);
+		const readings = await providers(now);
 		if (!current()) return;
 		const http = new HostedHttpAdapter({
 			origin: credential.origin,
 			credentials: () => Promise.resolve(credential)
 		});
-		const snapshot = buildHomeSnapshot(sources, readings, now);
+		const snapshot = buildHomeSnapshot(tracker, readings, now);
 		const response = await http.request(homePath, credential, {
 			method: 'PUT',
 			body: JSON.stringify(snapshot)
