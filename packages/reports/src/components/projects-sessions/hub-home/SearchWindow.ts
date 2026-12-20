@@ -9,13 +9,20 @@ import {
 } from '../../../lib/projects-sessions/hub-home/SearchFactory';
 import {
 	SEARCH_KINDS,
+	type SearchFactoryDeps,
 	type SearchKind,
 	type SearchKindFilter,
 	type SearchOpenedItem,
+	type SearchRemoteResponse,
 	type SearchResultGroup,
 	type SearchResultItem
 } from '../../../lib/projects-sessions/hub-home/SearchFactory.types';
-import type { SearchFilterOption, SearchWindowDisplayState } from './SearchWindow.types';
+import type { HubPageId } from './hubPagesShell.types';
+import type {
+	SearchFilterOption,
+	SearchNavigationTarget,
+	SearchWindowDisplayState
+} from './SearchWindow.types';
 
 export const DEFAULT_SEARCH_UNAVAILABLE_MESSAGE = 'Search is unavailable right now.';
 export const DEFAULT_SEARCH_EMPTY_MESSAGE =
@@ -137,4 +144,72 @@ export function moveActiveResultIndex(current: number, delta: number, count: num
 	if (count <= 0) return -1;
 	if (current < 0) return delta >= 0 ? 0 : count - 1;
 	return (current + delta + count) % count;
+}
+
+const ROUTE_PAGE_MAP: Readonly<Record<string, HubPageId>> = {
+	home: 'home',
+	tasks: 'tasks',
+	reminders: 'reminders',
+	schedules: 'reminders',
+	agents: 'agents',
+	projects: 'projects',
+	parts: 'projects',
+	plans: 'plans',
+	settings: 'settings'
+};
+
+const KIND_PAGE_MAP: Readonly<Record<SearchKind, SearchNavigationTarget>> = {
+	tasks: { action: 'navigate', page: 'tasks' },
+	parts: { action: 'navigate', page: 'projects' },
+	plans: { action: 'navigate', page: 'plans' },
+	agents: { action: 'navigate', page: 'agents' },
+	comments: { action: 'navigate', page: 'tasks' },
+	schedules: { action: 'navigate', page: 'reminders' },
+	vault: { action: 'vault' },
+	settings: { action: 'navigate', page: 'settings' }
+};
+
+/** Maps a search hit to an existing AppShell navigation callback, rejecting external URLs. */
+export function resolveSearchNavigation(
+	item: SearchResultItem | SearchOpenedItem
+): SearchNavigationTarget {
+	if (item.kind === 'vault') return { action: 'vault' };
+	const route = item.route?.trim() ?? '';
+	if (route.startsWith('/') && !route.startsWith('//')) {
+		const segment = route.slice(1).split(/[/?#]/)[0]?.toLowerCase() ?? '';
+		if (segment === 'vault') return { action: 'vault' };
+		const page = ROUTE_PAGE_MAP[segment];
+		if (page) return { action: 'navigate', page };
+	}
+	return KIND_PAGE_MAP[item.kind];
+}
+
+/** Dispatches a search hit using AppShell's existing navigation and vault callbacks. */
+export function navigateSearchResult(
+	item: SearchResultItem | SearchOpenedItem,
+	callbacks: { onNavigate: (page: HubPageId) => void; onOpenVault?: () => void }
+): SearchNavigationTarget {
+	const target = resolveSearchNavigation(item);
+	if (target.action === 'vault') callbacks.onOpenVault?.();
+	else callbacks.onNavigate(target.page);
+	return target;
+}
+
+/** Calls GET /api/search via fetch; throws on error or non-OK so SearchFactory fails closed. */
+export function createHubSearchRemote(
+	fetcher: typeof fetch = fetch
+): NonNullable<SearchFactoryDeps['searchRemote']> {
+	return async ({ text, kind, limitPerKind }) => {
+		const params = new URLSearchParams({ q: text, kind: kind ?? 'all' });
+		if (limitPerKind) params.set('limit', String(limitPerKind));
+		const response = await fetcher(`/api/search?${params.toString()}`, {
+			method: 'GET',
+			headers: { accept: 'application/json' },
+			credentials: 'same-origin'
+		});
+		if (!response.ok) throw new Error(`Search request failed (${response.status})`);
+		const data = (await response.json()) as unknown;
+		if (!data || typeof data !== 'object') throw new Error('Invalid search response');
+		return data as SearchRemoteResponse;
+	};
 }
