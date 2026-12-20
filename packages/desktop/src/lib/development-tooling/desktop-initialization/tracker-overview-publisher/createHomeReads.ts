@@ -87,6 +87,19 @@ async function narrowItems(fetcher: typeof fetch, url: string, ids?: string[]) {
 	}
 }
 
+/* Use the same current privacy filter and project identity as linked board cards. */
+export async function showsWorkProject(fetcher: typeof fetch, project: string) {
+	const [index, guard] = await Promise.all([
+		narrowItems(fetcher, TRACKER_GET_URLS.homeItems),
+		readGuard(fetcher)
+	]);
+	return (
+		!!index &&
+		!!guard &&
+		guard.clean(index.items).some((item) => (item.project || item.agent) === project)
+	);
+}
+
 function selectedIds(list: HomeTasksBoardRead | HomeAgentsRead, items: TrackerItemRecord[]) {
 	if ('columns' in list)
 		return list.columns.flatMap((column) => column.cards.map((card) => card.row.itemId));
