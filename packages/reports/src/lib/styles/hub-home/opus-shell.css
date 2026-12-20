@@ -35,18 +35,18 @@
 	position: relative;
 	display: grid;
 	place-items: center;
-	width: 50px;
-	height: 50px;
+	width: 52px;
+	height: 52px;
 	border-radius: 50%;
 	cursor: pointer;
 	color: var(--hx-color-text);
 	background: var(--hx-color-surface-raised);
 	border: 1px solid var(--hx-color-border);
-	box-shadow: 0 3px 12px #0003;
+	box-shadow: 0 8px 28px #0004;
 }
 .oh-actions button.chat,
 .oh-actions button span {
-	background: #f7c435;
+	background: #f3c33b;
 	color: #221908;
 }
 .oh-actions button span {
@@ -97,11 +97,30 @@
 }
 @media (max-width: 719px) {
 	.oh-actions {
-		right: 14px;
-		bottom: calc(var(--hs-tabbar-height) + 12px);
+		right: 16px;
+		bottom: calc(var(--hs-tabbar-height) + 24px);
 	}
 	.hs-page-title {
 		font-size: 19px;
+	}
+	.hs-shell .hs-tabbar {
+		inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px));
+		border-radius: 99px;
+		padding: 5px;
+		height: 60px;
+		border: 1px solid var(--hx-color-border);
+		gap: 0;
+		background: var(--hx-color-surface);
+		box-shadow: 0 8px 28px #0004;
+	}
+	.hs-shell .hs-tabbar > .hs-nav-item,
+	.hs-shell .hs-tabbar .hs-more > summary {
+		padding: 0;
+		gap: 2px;
+		border-radius: 99px;
+		height: 48px;
+		font-size: 12px;
+		font-weight: 550;
 	}
 	.hs-tabbar .hs-nav-item[aria-current='page'] {
 		color: var(--hx-color-primary);
@@ -157,5 +176,14 @@ body:has(.hs-shell .opus-tasks) {
 	.oh-actions {
 		bottom: var(--hs-actions-bottom);
 		right: var(--hx-space-12);
+	}
+}
+
+@media (max-width: 640px) {
+	body:has(.hs-shell .opus-tasks) {
+		--hs-actions-bottom: calc(var(--hs-tabbar-height) + 24px);
+		.oh-actions {
+			right: 16px;
+		}
 	}
 }
