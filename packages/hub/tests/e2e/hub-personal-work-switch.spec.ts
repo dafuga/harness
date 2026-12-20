@@ -89,6 +89,24 @@ async function assertNoOverflow(page: Page) {
 }
 
 for (const size of ['desktop', 'tablet', 'phone'] as const) {
+	for (const [route, title, control] of [
+		['tasks', 'Tasks', 'Find a task'],
+		['reminders', 'Schedules', 'Schedule view']
+	] as const) {
+		test(`Hub page header for ${title} (${size})`, async ({ page }) => {
+			await page.setViewportSize(SIZES[size]);
+			await chooseTheme(page, 'light');
+			await hubHomeFixture(page, 'default');
+			await mountPersonalMock(page);
+			await page.goto(`/?page=${route}`);
+			await expect(page.getByLabel(control, { exact: true })).toBeVisible({ timeout: 45000 });
+			await expect(page.getByText('MOCK', { exact: true })).toBeVisible();
+			await page.evaluate(() => document.fonts.ready);
+			await shot(page, `${route}-header-${size}`, false);
+			await assertPageTitle(page, title);
+			await assertNoOverflow(page);
+		});
+	}
 	for (const scheme of ['light', 'dark'] as const) {
 		test(`Hub Work/Personal/Both switch, calendar, agents, chess and editable Send card (${size}, ${scheme})`, async ({
 			page
@@ -126,7 +144,6 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			).toBeVisible();
 			await assertNoOverflow(page);
 			await shot(page, `board-both-${size}-${scheme}`);
-			await assertPageTitle(page, 'Tasks');
 
 			await page.getByRole('button', { name: 'Reply to Camille about the January visit' }).click();
 			await expect(page.getByPlaceholder('Reply to task')).toBeVisible();
@@ -145,7 +162,6 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			).toBeVisible();
 			await assertNoOverflow(page);
 			await shot(page, `calendar-both-${size}-${scheme}`);
-			await assertPageTitle(page, 'Schedules');
 
 			// Navigate to Agents page.
 			await nav.getByRole('button', { name: /^Agents/ }).click();
