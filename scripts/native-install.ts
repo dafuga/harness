@@ -54,8 +54,9 @@ function reportInstalledRelease(
 	receipt: { status: string; revision: string; observedAt?: string }
 ): void {
 	if (receipt.status !== 'installed') return;
+	if (target.kind !== 'mac' && target.kind !== 'iphone') return;
 	if (!process.env.HARNESS_HUB_ORIGIN?.trim() || !process.env.HARNESS_HUB_TOKEN?.trim()) return;
-	const platform = target.kind === 'mac' ? 'macos' : target.kind === 'iphone' ? 'ios' : 'cli';
+	const platform = target.kind === 'mac' ? 'macos' : 'ios';
 	const build = target.kind === 'iphone' && target.build ? target.build : receipt.revision;
 	const args = [
 		resolve(import.meta.dirname, 'record-platform-release.ts'),
