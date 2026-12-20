@@ -26,6 +26,15 @@ function ancestor(root: string, commit: string, tip: string): Promise<boolean> {
 	);
 }
 
+function withoutEpoch(call?: (input: Fields) => Promise<unknown>) {
+	if (!call) return;
+	return (input: Fields) => {
+		const message = { ...input };
+		delete message.epoch;
+		return call(message);
+	};
+}
+
 function trackerCalls(
 	options: DeviceOperationsOptions
 ): Partial<Record<RemoteMethod, (input: Fields) => Promise<unknown>>> {
@@ -34,14 +43,8 @@ function trackerCalls(
 		...homeReads,
 		homeSnapshot: home,
 		homeDocument,
-		homeChat:
-			homeChat &&
-			((input) => {
-				// The wire's epoch authenticates the mutation, but is not part of the message.
-				const message = { ...input };
-				delete message.epoch;
-				return homeChat(message);
-			}),
+		homeChat: withoutEpoch(homeChat),
+		personalTasks: withoutEpoch(options.personalTasks),
 		trackerReplicaPull: trackerPull,
 		trackerReplicaPush: trackerPush
 	};

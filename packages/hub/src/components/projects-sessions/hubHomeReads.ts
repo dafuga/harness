@@ -153,6 +153,14 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 			await Promise.all([stored(), linked()]);
 		},
 		receipt: queue.receipt,
+		async personalTasks(input) {
+			const session = linkedHome;
+			const unavailable = { version: 1, status: 'unavailable' };
+			const current = () => !closed && session === linkedHome && session?.actor === actor();
+			if (!session || !current()) return unavailable;
+			const result = await session.service.personalTasks(input);
+			return current() ? result : unavailable;
+		},
 		send: homeSender(queue, () => linkedHome, follower),
 		readDocument: homeDocumentReader(
 			options,

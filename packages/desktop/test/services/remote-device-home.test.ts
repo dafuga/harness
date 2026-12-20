@@ -166,3 +166,27 @@ test('an approved encrypted session creates one work task and rejects a conflict
 		db.close();
 	}
 }, 30000);
+
+test('personal tasks travel only on an opted-in linked computer, never in Home or Tracker', async () => {
+	const title = 'Private fixture task';
+	const input = { version: 1, action: 'create', id: crypto.randomUUID(), title };
+	const response = { version: 1, status: 'ready', tasks: [{ id: input.id, title }] };
+	const personalTasks = vi.fn(async () => response);
+	const homeChat = vi.fn(async () => ({ status: 'refused' }));
+	const home = async () => snapshot;
+	const ordinary = await setup(false, false, home);
+	expect((await ordinary.phone().attach()).methods).not.toContain('personalTasks');
+	const s = await setup(false, false, home, { personalTasks, homeChat });
+	const phone = s.phone();
+	expect((await phone.attach()).methods).toContain('personalTasks');
+	expect(await phone.client.request('personalTasks', input)).toEqual(response);
+	expect(personalTasks).toHaveBeenCalledExactlyOnceWith(input);
+	expect(await phone.client.request('homeSnapshot')).toEqual(snapshot);
+	expect(JSON.stringify(s.sent)).not.toContain(title);
+	expect(s.trackerRequests).toEqual([]);
+	expect(homeChat).not.toHaveBeenCalled();
+	s.records.delete(s.deviceId);
+	s.sessions.revoke(s.deviceId);
+	await phone.client.request('personalTasks', input).catch(() => undefined);
+	expect(personalTasks).toHaveBeenCalledTimes(1);
+}, 30000);

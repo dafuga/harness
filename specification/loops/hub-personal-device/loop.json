@@ -1,0 +1,67 @@
+{
+	"name": "hub-personal-device",
+	"goal": "Allow owner-only encrypted personal task requests on an approved primary device without exposing them to the shared Tracker feed",
+	"createdAt": "2026-12-20T08:07:14.975Z",
+	"updatedAt": "2026-12-20T08:15:25.865Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T08:07:35.586Z",
+			"evidence": "Only the approved primary Mac can answer personal task requests, over the authorized encrypted device connection without publishing the content."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T08:07:37.535Z",
+			"evidence": "Existing Tasks checks cover Work and unavailable personal storage. Extend the real device session fixture to check opt-in, isolation from snapshots and Tracker, and revocation."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T08:09:52.500Z",
+			"evidence": "Committed device session regression fails because the opted-in computer never advertises personalTasks."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T08:12:27.369Z",
+			"evidence": "Opt in only to a dedicated device method with normal epoch and revocation checks. No shared snapshot or chat writes."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T08:15:25.865Z",
+			"evidence": "The unchanged remote device regression passes with the opt-in handler and rejects revoked access."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

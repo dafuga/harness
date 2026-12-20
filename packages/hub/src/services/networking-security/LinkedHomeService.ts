@@ -31,6 +31,26 @@ function within<T>(work: Promise<T>, ms: number): Promise<T> {
 	});
 }
 
+async function personalRequest(
+	open: Map<string, BrowserComputerService>,
+	shown: Map<string, OwnerHomeSnapshot>,
+	input: Record<string, unknown>
+) {
+	const unavailable = { version: 1, status: 'unavailable' };
+	const eligible = () =>
+		[...open].filter(([id, link]) => shown.has(id) && link.offersPersonalTasks);
+	const links = eligible();
+	if (links.length !== 1) return unavailable;
+	const [id, link] = links[0];
+	const result = await within(link.personalTasks(input), writeMs).catch(() => unavailable);
+	return open.get(id) === link &&
+		shown.has(id) &&
+		link.offersPersonalTasks &&
+		eligible().length === 1
+		? result
+		: unavailable;
+}
+
 /**
  * Home for a signed-in account: every online computer linked to it is asked for what runs
  * there, over the same end-to-end encrypted device connection as the Devices page, with no
@@ -113,6 +133,9 @@ export class LinkedHomeService {
 		return null;
 	}
 
+	personalTasks(input: Record<string, unknown>) {
+		return personalRequest(this.open, this.shown, input);
+	}
 	close(): void {
 		this.closed = true;
 		for (const link of this.open.values()) link.close();
