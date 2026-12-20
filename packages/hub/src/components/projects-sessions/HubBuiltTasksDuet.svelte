@@ -2,14 +2,14 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
 	import { taskUndoOffer } from '../../lib/factories/taskUndoWindow';
-	import type { HomeChatInput } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+	import type { HomeChatInput as Chat } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import * as duet from '../../built/components/tasks-duet/duetTasks.types';
 	import TasksPage from './TasksPage.svelte';
 	import { MediaQuery, SvelteSet } from 'svelte/reactivity';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import HubTasksDuetPage from '../../built/pages/HubTasksDuetPage.svelte';
 	import * as actions from './builtTasksDuetActions';
-	import { projectTaskBoard } from '../../lib/factories/TasksFactory';
+	import { personalTaskSession, projectTaskBoard } from '../../lib/factories/TasksFactory';
 	import type { HubBuiltTasksDuetProps, PendingTaskChoice } from './builtTasksDuetView.types';
 
 	let {
@@ -17,6 +17,7 @@
 		send,
 		receipt,
 		createTask,
+		personalTasks,
 		layout = 'board',
 		splitWorkPersonal = true,
 		...sources
@@ -28,11 +29,10 @@
 	const desktop = new MediaQuery('(min-width: 900px)', true);
 	let doneIds = $state<string[]>([]);
 	let answered = $state<string[]>([]);
-	const answeredIds = $derived(
-		sources.openAsks
-			.filter((ask) => answered.includes(actions.choiceSnapshot(ask)))
-			.map((ask) => ask.itemId)
+	const asks = $derived(
+		sources.openAsks.filter((a) => answered.includes(actions.choiceSnapshot(a)))
 	);
+	const answeredIds = $derived(asks.map((a) => a.itemId));
 	let localReplies = $state<Record<string, duet.DuetTaskMessage[]>>({});
 	let undoBanner = $state.raw<ReturnType<typeof taskUndoOffer> | null>(null);
 	$effect(() => undoBanner?.window.expire(() => (undoBanner = null)));
@@ -40,27 +40,36 @@
 	let latest = '';
 	let statusNotice = $state<string | null>(null);
 	let pendingConfirm = $state.raw<PendingTaskChoice | null>(null);
-	let selectedScope = $state<duet.DuetTaskScope>('all');
 	const allowSwitch = $derived(splitWorkPersonal && scope === 'both');
+	let selectedScope = $state<duet.DuetTaskScope>('all');
 	const duetScope = $derived(scope === 'both' ? (allowSwitch ? selectedScope : 'all') : scope);
-	$effect(() => {
+	let privateRows = $state.raw<duet.DuetTaskItem[]>([]);
+	const selection = $derived({ scope, allowSwitch, duetScope });
+	const personal = $derived(
+		personalTaskSession(selection.duetScope, personalTasks, (rows, notice) => {
+			privateRows = rows;
+			statusNotice = notice;
+		})
+	);
+	$effect.pre(() => {
+		const session = personal;
+		privateRows = [];
+		if (!allowSwitch) selectedScope = 'all';
 		void duetScope;
 		latest = '';
 		statusNotice = null;
 		pendingConfirm = null;
+		if (session) void untrack(session.load);
+		return () => session?.close();
 	});
-	let tasks = $derived(
+	const tasks = $derived(
 		projectTaskBoard(
 			{ ...sources, scope: duetScope === 'all' ? 'both' : duetScope },
-			{ doneIds, answeredIds, localReplies }
+			{ doneIds, answeredIds, localReplies },
+			personal ? privateRows : []
 		)
 	);
-	async function post(
-		message: HomeChatInput,
-		pending: string,
-		done: string,
-		task?: duet.DuetTaskItem
-	) {
+	async function post(message: Chat, pending: string, done: string, task?: duet.DuetTaskItem) {
 		if (task ? !actions.canSendTaskChat(task, tasks, duetScope) : duetScope === 'personal') {
 			statusNotice = 'Tracker actions are unavailable for this task.';
 			return false;
@@ -80,15 +89,9 @@
 		}
 	}
 	const taskAsk = (task: duet.DuetTaskItem) => actions.findTaskAsk(sources.openAsks, task.id);
-	async function submitAnswer(
-		task: duet.DuetTaskItem,
-		optionNumber: number,
-		label: string,
-		confirmed: boolean
-	) {
-		const ask = taskAsk(task);
-		const snapshot = actions.choiceSnapshot(ask);
-		const msg = actions.buildAnswerMessage({ task, ask, optionNumber, label, confirmed });
+	async function submitAnswer(choice: Omit<PendingTaskChoice, 'kind'>, confirmed: boolean) {
+		const { task, label, snapshot } = choice;
+		const msg = actions.buildAnswerMessage({ ...choice, ask: taskAsk(task), confirmed });
 		if (await post(msg, 'Sending answer…', `Answer sent · ${label}`, task)) {
 			answered = [...answered, snapshot];
 		}
@@ -102,27 +105,21 @@
 		}
 		if (!chosen || inFlight.has(task.id) || pendingConfirm) return;
 		const ask = taskAsk(task);
-		if (ask?.confirm) {
-			pendingConfirm = {
-				snapshot: actions.choiceSnapshot(ask),
-				task,
-				optionNumber: idx + 1,
-				label: chosen.label,
-				kind: ask.confirm
-			};
-			return;
-		}
-		void submitAnswer(task, idx + 1, chosen.label, false);
+		const optionNumber = idx + 1;
+		const label = chosen.label;
+		const choice = { snapshot: actions.choiceSnapshot(ask), task, optionNumber, label };
+		if (!ask?.confirm) return void submitAnswer(choice, false);
+		pendingConfirm = { ...choice, kind: ask.confirm };
 	}
 	function confirmPendingChoice() {
 		if (!pendingConfirm) return;
-		const { task, optionNumber, label, snapshot } = pendingConfirm;
+		const choice = pendingConfirm;
 		pendingConfirm = null;
-		if (actions.choiceSnapshot(taskAsk(task)) !== snapshot) {
+		if (actions.choiceSnapshot(taskAsk(choice.task)) !== choice.snapshot) {
 			statusNotice = 'This question changed. Review the latest choices.';
 			return;
 		}
-		void submitAnswer(task, optionNumber, label, true);
+		void submitAnswer(choice, true);
 	}
 	async function handleDone(task: duet.DuetTaskItem) {
 		if (!duet.canShowTaskDone(task)) return;
@@ -179,11 +176,11 @@
 		splitWorkPersonal: allowSwitch,
 		onScopeChange: (next: duet.DuetTaskScope) => (selectedScope = next),
 		undoBanner: duetScope === 'personal' ? null : undoBanner,
-		onChooseOption: handleChooseOption,
-		onDone: handleDone,
+		onChooseOption: personal?.onChooseOption ?? handleChooseOption,
+		onDone: personal?.onDone ?? handleDone,
 		onUndoDone: handleUndo,
-		onAddTask: createTask && duetScope !== 'all' ? handleAddTask : undefined,
-		onReply: handleReply
+		onAddTask: personal?.create ?? (createTask && duetScope !== 'all' ? handleAddTask : undefined),
+		onReply: personal ? undefined : handleReply
 	});
 </script>
 
@@ -210,7 +207,7 @@
 {#if statusNotice}
 	<hx-p class="duet-status-notice" role="status">{statusNotice}</hx-p>
 {/if}
-{#key scope + splitWorkPersonal}
+{#key personal ?? scope + splitWorkPersonal}
 	{#if legacy}
 		<HubTasksDuetPage {...pageProps} desktopSplit={desktop.current} />
 	{:else}
