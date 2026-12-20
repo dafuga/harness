@@ -2,7 +2,7 @@
 	"name": "awq1j6-hub-freshness",
 	"goal": "Show one accessible freshness label on cached Tasks across widths until current.",
 	"createdAt": "2026-12-20T02:38:37.555Z",
-	"updatedAt": "2026-12-20T02:40:54.462Z",
+	"updatedAt": "2026-12-20T02:44:49.198Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -27,7 +27,9 @@
 		{
 			"id": "red",
 			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-20T02:44:49.198Z",
+			"evidence": "bcb605ae97: Tasks restored 1 open, but the named status was missing after the incomplete response."
 		},
 		{
 			"id": "implement",
