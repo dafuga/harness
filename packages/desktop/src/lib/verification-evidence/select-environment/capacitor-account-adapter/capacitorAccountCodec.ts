@@ -134,7 +134,8 @@ const prototypeSlug = /^[a-z][a-z0-9-]{0,62}$/;
 const prototypeHex = /^[a-f0-9]{64}$/;
 const prototypeUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const prototypeCommentMaxBytes = 65_536;
-const prototypeKeys = ['method', 'project', 'body'];
+const prototypeGetKeys = ['method', 'project', 'revision', 'history'];
+const prototypePostKeys = ['method', 'project', 'body'];
 const prototypeCommentKeys = ['action', 'project', 'revision', 'text', 'requestId', 'threadId'];
 const refusedPrototype = () =>
 	failure(400, 'request-refused', 'This prototype request is not allowed.');
@@ -182,23 +183,33 @@ function prototypeCommentBody(project: string, raw: string): Record<string, stri
 	};
 }
 
-function prototypeGetCall(row: Record<string, unknown>): AccountNativeCall {
-	if (row.body !== undefined) throw refusedPrototype();
-	if (row.project === undefined) return { method: 'GET', path: prototypePath };
-	if (isSlug(row.project))
-		return { method: 'GET', path: prototypePath, query: { project: row.project } };
+function prototypeGetQuery(row: Record<string, unknown>): Record<string, string> {
+	if (!isSlug(row.project)) throw refusedPrototype();
+	const { project, history, revision } = row;
+	if (history === true && revision === undefined) return { project, history: '1' };
+	if (history === undefined && isHex64(revision)) return { project, revision };
+	if (history === undefined && revision === undefined) return { project };
 	throw refusedPrototype();
 }
-
+function prototypeGetCall(row: Record<string, unknown>): AccountNativeCall {
+	if (!Object.keys(row).every((k) => prototypeGetKeys.includes(k))) throw refusedPrototype();
+	if (row.project === undefined && row.history === undefined && row.revision === undefined)
+		return { method: 'GET', path: prototypePath };
+	return { method: 'GET', path: prototypePath, query: prototypeGetQuery(row) };
+}
 /** Allowlists imported prototype requests onto the exact Hub owner imports route. */
 export function prototypeImportCall(
 	input: Parameters<NativePrototypeRequest>[0]
 ): AccountNativeCall {
 	if (!input || typeof input !== 'object' || Array.isArray(input)) throw refusedPrototype();
 	const row = input as Record<string, unknown>;
-	if (Object.keys(row).some((key) => !prototypeKeys.includes(key))) throw refusedPrototype();
 	if (row.method === 'GET') return prototypeGetCall(row);
-	if (row.method === 'POST' && isSlug(row.project) && typeof row.body === 'string')
+	if (
+		row.method === 'POST' &&
+		Object.keys(row).every((k) => prototypePostKeys.includes(k)) &&
+		isSlug(row.project) &&
+		typeof row.body === 'string'
+	)
 		return {
 			method: 'POST',
 			path: prototypePath,

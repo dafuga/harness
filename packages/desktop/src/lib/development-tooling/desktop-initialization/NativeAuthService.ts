@@ -72,7 +72,7 @@ async function readPrototype(
 	isCurrent: () => boolean
 ): Promise<unknown> {
 	const call = prototypeImportCall(input);
-	const query = call.query?.project ? `?project=${encodeURIComponent(call.query.project)}` : '';
+	const query = call.query ? `?${new URLSearchParams(call.query)}` : '';
 	const request =
 		call.method === 'POST' ? { method: 'POST', body: JSON.stringify(call.body) } : undefined;
 	return accountJson(options, `${call.path}${query}`, request, isCurrent);
