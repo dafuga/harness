@@ -65,14 +65,7 @@
 	}
 
 	function projectRow(
-		item: {
-			id?: string;
-			agent?: string;
-			task?: string;
-			status?: string;
-			time?: string;
-			outcome?: string;
-		},
+		item: { id?: string; agent?: string; task?: string; status?: string; time?: string; outcome?: string },
 		index: number
 	) {
 		const raw = typeof item.status === 'string' ? item.status.trim().toLowerCase() : '';
@@ -128,29 +121,23 @@
 	aria-label="Vault requests"
 	aria-busy={loading ? 'true' : undefined}
 >
-	<hx-p
-		>Agents never see a password, card or key. Passwords, cards and keys stay on your paired iPhone.</hx-p
-	>
+	<hx-p>Agents never see a password, card or key. Passwords, cards and keys stay on your paired iPhone.</hx-p>
 	{#if error}<EmptyMessage kind="error" text={error} retry={onRetry} />{/if}
 
 	<ListGroup title="Waiting for you">
 		<hx-div class="vp-status-row">
 			<StatusLabel state={statusTone} label={statusWord} />
 			<hx-p role="status">
-				{#if verifiedPending === undefined}Request count unavailable. Check Vault on your paired
-					iPhone.
+				{#if verifiedPending === undefined}Request count unavailable. Check Vault on your paired iPhone.
 				{:else if verifiedPending === 0}Nothing is waiting.
-				{:else}{verifiedPending}
-					{verifiedPending === 1 ? 'request' : 'requests'} waiting for review.
+				{:else}{verifiedPending} {verifiedPending === 1 ? 'request' : 'requests'} waiting for review.
 				{/if}
 			</hx-p>
 		</hx-div>
 		{#if canLaunch}
 			<hx-button class="vp-open" type="button" onclick={open}>Open Vault</hx-button>
 		{:else if verifiedPending}
-			<hx-p class="vp-note"
-				>Review {verifiedPending === 1 ? 'this request' : 'these requests'} in Vault on your paired iPhone.</hx-p
-			>
+			<hx-p class="vp-note">Review {verifiedPending === 1 ? 'this request' : 'these requests'} in Vault on your paired iPhone.</hx-p>
 		{/if}
 	</ListGroup>
 
@@ -161,57 +148,26 @@
 	{:else if canShowRequests}
 		<ListGroup title="Requests">
 			<hx-div class="vp-tabs" role="tablist" aria-label="Vault request views">
-				<hx-button
-					type="button"
-					role="tab"
-					aria-selected={selectedTab === 'pending'}
-					data-tab="pending"
-					onclick={() => (chosenTab = 'pending')}>Pending ({pendingRows.length})</hx-button
-				>
-				<hx-button
-					type="button"
-					role="tab"
-					aria-selected={selectedTab === 'history'}
-					data-tab="history"
-					onclick={() => (chosenTab = 'history')}>History ({historyRows.length})</hx-button
-				>
+				<hx-button type="button" role="tab" aria-selected={selectedTab === 'pending'} data-tab="pending" onclick={() => (chosenTab = 'pending')}>Pending ({pendingRows.length})</hx-button>
+				<hx-button type="button" role="tab" aria-selected={selectedTab === 'history'} data-tab="history" onclick={() => (chosenTab = 'history')}>History ({historyRows.length})</hx-button>
 			</hx-div>
-			<hx-div
-				role="tabpanel"
-				aria-label={selectedTab === 'pending' ? 'Pending requests' : 'Request history'}
-			>
+			<hx-div role="tabpanel" aria-label={selectedTab === 'pending' ? 'Pending requests' : 'Request history'}>
 				{#each visibleRows as row (row.key)}
 					<ListRow
 						title={row.task}
 						quietLine={[row.agent, row.time, row.outcome || row.status].filter(Boolean).join(' · ')}
-						dotColor={row.status === 'Pending on iPhone'
-							? 'warn'
-							: row.status === 'Approved'
-								? 'ok'
-								: undefined}
-						buttons={canLaunch && row.status === 'Pending on iPhone'
-							? [{ label: 'Review on iPhone' }]
-							: []}
+						dotColor={row.status === 'Pending on iPhone' ? 'warn' : row.status === 'Approved' ? 'ok' : undefined}
+						buttons={canLaunch && row.status === 'Pending on iPhone' ? [{ label: 'Review on iPhone' }] : []}
 						buttonTapped={canLaunch ? () => open?.() : undefined}
 					/>
 				{:else}
-					<EmptyMessage
-						kind="empty"
-						text={selectedTab === 'pending'
-							? 'No pending requests waiting on your iPhone.'
-							: 'No completed Vault requests yet.'}
-					/>
+					<EmptyMessage kind="empty" text={selectedTab === 'pending' ? 'No pending requests waiting on your iPhone.' : 'No completed Vault requests yet.'} />
 				{/each}
 			</hx-div>
 		</ListGroup>
 	{:else if hasRequestFeed}
 		<ListGroup title="Requests">
-			<EmptyMessage
-				kind="empty"
-				text={!isPaired
-					? 'Pair your iPhone in Vault to view requests.'
-					: 'Authorize on your paired iPhone to view Vault requests.'}
-			/>
+			<EmptyMessage kind="empty" text={!isPaired ? 'Pair your iPhone in Vault to view requests.' : 'Authorize on your paired iPhone to view Vault requests.'} />
 		</ListGroup>
 	{/if}
 </hx-section>
@@ -253,13 +209,7 @@
 		color: inherit;
 		border: 1px solid var(--oh-line);
 	}
-	.vp-tabs button[aria-selected='true'] {
-		background: var(--oh-line);
-	}
-	.vp-page :global(.actions button) {
-		min-height: 44px;
-	}
-	.vp-page :global(.li:not(:has(.dot)) > .t) {
-		padding-inline-start: 20px;
-	}
+	.vp-tabs button[aria-selected='true'] { background: var(--oh-line); }
+	.vp-page :global(.actions button) { min-height: 44px; }
+	.vp-page :global(.li:not(:has(.dot)) > .t) { padding-inline-start: 20px; }
 </style>
