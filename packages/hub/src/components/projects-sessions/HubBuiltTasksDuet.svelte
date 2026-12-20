@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
+	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 	import { taskUndoOffer } from '../../lib/factories/taskUndoWindow';
 	import type { HomeChatInput as Chat } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import * as duet from '../../built/components/tasks-duet/duetTasks.types';
@@ -141,9 +142,11 @@
 		if (undoBanner === offer) undoBanner = null;
 	}
 	async function addWork(text: string, project: string) {
-		const msg = actions.buildAddTaskMessage(text, project, duetScope);
-		if (msg && sources.liveOverview?.projects.some((p) => p.agent === project))
-			return post(msg, 'Adding task…', 'Task added');
+		const target = sources.liveOverview?.projects.find(
+			(p) => p.agent === project || formatProjectName(p.agent) === project
+		)?.agent;
+		const msg = target ? actions.buildAddTaskMessage(text, target, duetScope) : null;
+		if (msg) return post(msg, 'Adding task…', 'Task added');
 		statusNotice = 'Choose a work project and enter a single line of up to 300 characters.';
 		return false;
 	}

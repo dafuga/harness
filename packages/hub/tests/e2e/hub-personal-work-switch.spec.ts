@@ -130,9 +130,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			// Navigate to Reminders calendar.
 			await nav.getByRole('button', { name: /Schedules/ }).click();
 			await page.getByRole('button', { name: 'Calendar', exact: true }).click();
-			await expect(
-				page.getByRole('button', { name: 'New reminder' }).filter({ visible: true }).first()
-			).toBeVisible();
+			await expect(page.getByRole('button', { name: 'New reminder' })).toHaveCount(0);
 			await assertNoOverflow(page);
 			await shot(page, `calendar-both-${size}-${scheme}`);
 

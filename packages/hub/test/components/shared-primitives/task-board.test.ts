@@ -55,7 +55,7 @@ test('The shared feed excludes signed-in tasks even when Personal rows survive a
 		expect(snapshots.get(scope)).not.toContain(row.id);
 	}
 });
-test('TaskBoard column chips show matching status dots, tabular counts and fall back to the first column', () => {
+test('TaskBoard phone column chips omit dots, keep tabular counts and fall back to the first column', () => {
 	const custom = [
 		{ id: 'todo' as const, label: 'To do' as const, tone: '' as const, tasks: [] },
 		{ id: 'done' as const, label: 'Done' as const, tone: 'ok' as const, tasks: [] }
@@ -63,9 +63,10 @@ test('TaskBoard column chips show matching status dots, tabular counts and fall 
 	const html = render(TaskBoard, {
 		props: { columns: custom, onOpen: () => {} }
 	}).body;
-	expect(html).toMatch(/aria-label="Task columns"[\s\S]*?aria-pressed="true"[\s\S]*?To do/);
+	const chips = html.match(/aria-label="Task columns"[\s\S]*?<\/div>/)?.[0] ?? '';
+	expect(chips).toMatch(/aria-pressed="true"[\s\S]*?To do/);
+	expect(chips).not.toContain('class="dot');
 	expect(html).toMatch(/class="col cur[^"]*"[^>]*aria-label="To do"/);
-	expect(html).toMatch(/class="dot ok[^"]*"[^>]*aria-hidden="true"/);
 	expect(html).toContain('class="col-count');
 });
 test('TaskBoard renders Resume only on paused tasks when onResume is supplied', () => {

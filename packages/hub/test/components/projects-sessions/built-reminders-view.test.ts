@@ -37,7 +37,7 @@ describe('builtRemindersView', () => {
 		expect(view.personal.items.map((item) => item.key)).toEqual(['stored-s1', 'live-p1']);
 		expect(view.work.items[0]).toMatchObject({
 			dueLabel: 'Due now',
-			sourceLabel: 'atlas · Weekly',
+			sourceLabel: 'Atlas · Weekly',
 			live: true
 		});
 		expect(view.personal.items[0]).toMatchObject({ sourceLabel: 'Health', live: false });

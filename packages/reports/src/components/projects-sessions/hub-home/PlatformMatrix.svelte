@@ -20,8 +20,7 @@
 <hx-section class="pf-box" data-part="PlatformMatrix">
 	<hx-h2>What runs where</hx-h2>
 	<hx-p
-		>Platforms with a screen share the same pages and components.{#if rows.some((r) => r.kind === 'Adapters')}
-			Adapters are written for one platform.{/if}</hx-p
+		>{`Platforms with a screen share the same pages and components.${rows.some((r) => r.kind === 'Adapters') ? ' Adapters are written for one platform.' : ''}`}</hx-p
 	>
 	<DataTable label="What runs where" className="pf-matrix">
 		{#snippet header()}<hx-tr

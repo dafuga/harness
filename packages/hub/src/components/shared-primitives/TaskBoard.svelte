@@ -151,8 +151,7 @@
 				class={current === col.id ? 'chip on' : 'chip'}
 				aria-pressed={current === col.id}
 				onclick={() => (active = col.id)}
-				><hx-i class={'dot ' + col.tone} aria-hidden="true"></hx-i>{col.label}
-				<hx-span class="col-count">{col.tasks.length}</hx-span></hx-button
+				>{col.label} <hx-span class="col-count">{col.tasks.length}</hx-span></hx-button
 			>
 		{/each}
 	</hx-div>

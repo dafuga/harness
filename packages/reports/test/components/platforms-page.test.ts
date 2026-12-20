@@ -21,6 +21,7 @@ const part = (id: string, category: ProjectPart['category']): ProjectPart => ({
 	summary: '',
 	status: 'Source'
 });
+const iosAdapter = [{ id: 'Phone', name: 'Phone', description: 'Phone adapter', path: 'phone' }];
 const platforms: Platform[] = ['ios', 'macos', 'web', 'worker', 'cli', 'android'].map((id) => ({
 	id,
 	name: id,
@@ -31,16 +32,13 @@ const platforms: Platform[] = ['ios', 'macos', 'web', 'worker', 'cli', 'android'
 	description: '',
 	technology: id,
 	path: id,
-	adapters:
-		id === 'ios'
-			? [{ id: 'Phone', name: 'Phone', description: 'Phone adapter', path: 'phone' }]
-			: []
+	adapters: id === 'ios' ? iosAdapter : []
 }));
 const parts = [
 	part('HomePage', 'Pages'),
 	part('Card', 'Components'),
-	...['ProjectsFactory', 'AgentsServerFactory', 'PartsServerFactory', 'BuildFactory'].map((id) =>
-		part(id, 'Factories')
+	...['Projects', 'AgentsServer', 'PartsServer', 'Build'].map((n) =>
+		part(n + 'Factory', 'Factories')
 	)
 ];
 test('shared UI, per-host services, tools, disabled platforms and adapter counts agree', async () => {
@@ -51,13 +49,13 @@ test('shared UI, per-host services, tools, disabled platforms and adapter counts
 	expect(ids('android')).toEqual([]);
 	expect(ids('worker')).toEqual(['AgentsServerFactory', 'PartsServerFactory']);
 	expect(ids('cli')).toEqual(['AgentsServerFactory', 'BuildFactory']);
-	expect(
-		partsFor(rows, 'ios', 'Adapters', { scope: 'only', query: 'phon', work: false })
-	).toHaveLength(1);
-	expect(partsFor(rows, 'ios', 'Pages', { scope: 'only', query: '', work: false })).toHaveLength(0);
-	expect(partsFor(rows, 'ios', 'Pages', { scope: 'shared', query: '', work: true })).toHaveLength(
-		0
-	);
+	const checks = [
+		['Adapters', 'only', 'phon', false, 1],
+		['Pages', 'only', '', false, 0],
+		['Pages', 'shared', '', true, 0]
+	] as const;
+	for (const [kind, scope, query, work, n] of checks)
+		expect(partsFor(rows, 'ios', kind, { scope, query, work })).toHaveLength(n);
 });
 test('no platform projection crosses a project boundary', async () => {
 	await expect(
@@ -70,6 +68,7 @@ test('cards and matrix reflect the same active screens and adapters', async () =
 	const rows = await projectPlatforms(platforms, parts);
 	const build = '963fd1ea4fd33ae499eab2a0ea8742d6b1a37eac';
 	const web = {
+		status: 'Live',
 		version: '0.1.0-' + build + '.1797792400',
 		build,
 		recordedAt: '2026-12-20T18:48:00Z'
@@ -78,11 +77,10 @@ test('cards and matrix reflect the same active screens and adapters', async () =
 	const props = { platforms: live, rows, counts: new Map([['ios', 2]]), onOpen: () => {} };
 	const html = render(PlatformsPage, { props }).body;
 	expect(html.match(/data-part="PlatformCard"/g)).toHaveLength(6);
-	expect(html).toContain('What runs where');
-	expect(html).toContain('2 open comments');
-	expect(html).toContain('Commit 963fd1e');
-	expect(html).toContain('20 Dec');
-	expect(html).toContain('1 adapters on ios');
+	for (const expected of 'What runs where|components. Adapters are written for one platform.|data-tone="ok">Live<|2 open comments|Commit 963fd1e|20 Dec|1 adapters on ios'.split(
+		'|'
+	))
+		expect(html).toContain(expected);
 	expect(html).not.toContain('on android');
 	const detail = render(PlatformsPage, { props: { ...props, selected: 'ios' } }).body;
 	for (const label of ['All platforms', 'Pages 1', 'Adapters 1', 'Only here', 'HomePage'])
@@ -118,20 +116,20 @@ test('native transport grants a project scoped platforms GET only', async () => 
 	expect(calls).toHaveLength(1);
 });
 function proofFixture() {
-	const requestId = 'request-ios-001',
-		projectId = 'harness',
-		revision = 'rev1';
+	const requestId = 'request-ios-001';
+	const [projectId, revision, partId, pageId] = ['harness', 'rev1', 'ios', 'ProjectsPage'];
+	const meta = { projectId, revision, idempotencyKey: requestId };
+	const base = { projectId, revision, versionId: 'web::v1', partId, pageId };
 	const submission = {
 		projectId,
 		environmentId: 'web',
 		version: 'v1',
 		text: 'Whole item — Update',
 		requestId,
-		part: 'ios',
-		page: 'ProjectsPage',
+		part: partId,
+		page: pageId,
 		sendToSession: true
 	};
-	const base = { projectId, revision, versionId: 'web::v1', partId: 'ios', pageId: 'ProjectsPage' };
 	const comment = {
 		...base,
 		id: requestId,
@@ -142,9 +140,7 @@ function proofFixture() {
 		createdAt: '2026-12-20'
 	};
 	const bundle = {
-		projectId,
-		revision,
-		idempotencyKey: requestId,
+		...meta,
 		commentIds: [requestId],
 		replayed: false,
 		typedIntentOnly: true,
@@ -152,11 +148,9 @@ function proofFixture() {
 		taskIntents: [{ ...base, id: 'intent', commentId: requestId }]
 	};
 	const receipt = {
-		projectId,
-		revision,
+		...meta,
 		receiptId: 'received',
 		taskId: 'task',
-		idempotencyKey: requestId,
 		commentId: requestId,
 		state: 'queued'
 	};
@@ -206,12 +200,9 @@ test('part comments reuse grouped threads with an external spot composer and no 
 			onThread: () => {}
 		}
 	}).body;
-	expect(html).toContain('1 reply');
-	expect(html).toContain('Review iOS');
-	expect(html).toContain('On it');
+	for (const text of ['1 reply', 'Review iOS', 'On it', 'Reply']) expect(html).toContain(text);
 	expect(html).not.toContain('This design is read-only');
 	expect(html).not.toContain('<textarea');
-	expect(html).toContain('Reply');
 });
 test('the command line shares exactly the two services in the published matrix', async () => {
 	const servers = ['Quota', 'Agents', 'Computers', 'Apps'].map((name) =>

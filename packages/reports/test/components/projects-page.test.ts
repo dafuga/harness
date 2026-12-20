@@ -130,6 +130,10 @@ test('Projects renders summary above project chips and lists real Tracker choice
 		/class="proj-summary"[^>]*>Harness<\/.*aria-label="Choose a project".*aria-pressed="true"[^>]*>Harness<\/button>.*Orion.*Atlas/s
 	);
 	expect(html).not.toContain('Has work');
+	const trackerOnly = page({
+		projectDirectory: [{ name: 'elan', state: 'quiet', needsYou: 0 }]
+	});
+	expect(trackerOnly).toMatch(/class="proj-summary"[^>]*>Élan:/);
 });
 
 test('Projects keeps native IDs separate from a Tracker name even on collision without old Open project action', () => {

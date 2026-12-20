@@ -8,6 +8,7 @@
 	import { getContext, untrack } from 'svelte';
 	import * as contracts from '$reports/lib/projects-sessions/hub-home/pageContracts';
 	import * as PF from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
+	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 	import * as PO from '$reports/lib/projects-sessions/hub-home/projectOverviewData';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	import '$reports/lib/styles/hub-home/page-contracts.css';
@@ -93,8 +94,8 @@
 		filter && category !== 'Pages' ? tagged.filter((row) => filter?.ids.includes(row.id)) : tagged
 	);
 	const visible = $derived(PF.filterParts(scoped, category, query, onlyWork && !!work));
-	const projectName = $derived(tracker?.name ?? selected?.name ?? current?.label ?? 'Harness');
-	const projectOverview = $derived(PO.buildProjectOverview(view, projectName, tracker?.needsYou));
+	const projectName = $derived(formatProjectName(current?.label ?? selected?.name ?? tracker?.name) || 'Harness');
+	const projectOverview = $derived(PO.buildProjectOverview(view, tracker?.name ?? projectName, tracker?.needsYou));
 	const summary = $derived(PO.projectSummaryText({ projectName, tab: activeTab, parts, tracker, platformCount: info?.list.filter(platforms.enabled).length }));
 	const emptyText = $derived(PO.partsEmptyMessage(category, query, onlyWork && !!work));
 	const placeholder = $derived(

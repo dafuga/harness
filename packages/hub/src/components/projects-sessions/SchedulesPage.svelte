@@ -23,7 +23,6 @@
 		open,
 		jobTapped,
 		jobDisabled,
-		onNewReminder,
 		done,
 		actionable
 	}: {
@@ -33,11 +32,6 @@
 		jobTapped?: (job: HomeRun, index: number) => void;
 		jobDisabled?: (job: HomeRun) => boolean;
 		open: (item: BuiltReminderItem, event: MouseEvent) => void;
-		onNewReminder?: (
-			event: MouseEvent,
-			date?: string,
-			scope?: BuiltRemindersInput['scope']
-		) => void;
 		done: (item: BuiltReminderItem) => void;
 		actionable: (item: BuiltReminderItem) => boolean;
 	} = $props();
@@ -146,15 +140,7 @@
 						aria-pressed={tab === name}
 						onclick={() => (tab = name)}>{name}</hx-button
 					>{/each}
-			</hx-div>{#if onNewReminder && tab !== tabs[1]}
-				<hx-button
-					class="btn sm pri"
-					type="button"
-					onclick={(event: MouseEvent) =>
-						onNewReminder?.(event, tab === tabs[2] ? model.selected : undefined, scope)}
-					>New reminder</hx-button
-				>
-			{/if}</hx-div
+			</hx-div></hx-div
 		>
 		{#if input.live === null && tab !== tabs[1]}<hx-p class="sub" role="status"
 				>Live reminders unavailable.</hx-p

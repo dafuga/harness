@@ -1,0 +1,67 @@
+{
+	"name": "hub-parity-neon1",
+	"goal": "Fix Home, Schedules, Tasks, Projects and Platforms parity gaps against Opus 1797787060-1198",
+	"createdAt": "2026-12-20T19:54:14.597Z",
+	"updatedAt": "2026-12-20T20:10:14.821Z",
+	"template": "bug-fix",
+	"templateLineage": [
+		"bug-fix"
+	],
+	"enforceOrder": true,
+	"regressionCommits": 1,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Identify the failing behavior, expected behavior, and reproduction.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:55:09.067Z",
+			"evidence": "Signed sheets 482fe8f7 and iPhone proof 5193 found concrete Opus 1797787060-1198 parity gaps: HomePage missing space before middot (due· 6), SchedulesPage extra New reminder button and unstyled .pill.warn count badge, Tasks phone status chips showing colored dots, lowercase project names across Projects summary / Tasks / Schedules, PlatformMatrix missing space after period (components.Adapters), PlatformCard plain status text lacking tinted tone pills, and Projects phone tab bar width."
+		},
+		{
+			"id": "coverage",
+			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
+			"status": "complete",
+			"completedAt": "2026-12-20T19:55:10.834Z",
+			"evidence": "Existing unit tests missed middot spacing in HomePage, asserted the retired New reminder button on SchedulesPage, asserted dots inside TaskBoard phone chips, omitted .pill.warn CSS and PlatformCard tone pills, omitted PlatformMatrix sentence spacing, and missed project display-name normalization across Projects, Tasks, and Schedules."
+		},
+		{
+			"id": "red",
+			"title": "Strengthen the existing standardized test; commit it before repair, run it failing with loop record --phase red, and preserve the assertion.",
+			"status": "complete",
+			"completedAt": "2026-12-20T20:06:16.280Z",
+			"evidence": "Red checkpoint recorded at 6bee89236f4cf3f708c78ddad945eaf79e54e2fb."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest repair without weakening the regression test.",
+			"status": "complete",
+			"completedAt": "2026-12-20T20:06:28.002Z",
+			"evidence": "Committed 4e5cda48e0ea92a8c190bdf4409547e4b4b553dc fixing HomePage middot spacing, PlatformMatrix spacing, PlatformCard tone pills, Projects display-name summary and phone tab width, Schedules New reminder removal and .pill.warn CSS, TaskBoard phone chip dots, and Tasks/Schedules display names."
+		},
+		{
+			"id": "green",
+			"title": "Rerun the same unchanged regression test at a separate fix commit with loop record --phase green; preserve passing proof.",
+			"status": "complete",
+			"completedAt": "2026-12-20T20:10:14.821Z",
+			"evidence": "Green checkpoint passed at cccfb5daee1 against unchanged red tests 6bee89236f4 (all 7 test files, 55/55 assertions passed in isolated snapshot)."
+		},
+		{
+			"id": "siblings",
+			"title": "Run harness loop siblings to record the root cause and evaluate the same pattern across committed source.",
+			"status": "pending"
+		},
+		{
+			"id": "verify",
+			"title": "Run relevant project checks and affected UI browser flows with fresh inspected screenshots and no unexpected browser errors; preserve diagnostics and keep pending until proof passes.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
