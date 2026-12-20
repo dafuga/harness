@@ -19,6 +19,7 @@ import {
 	trackerSyncPort
 } from './trackerNodeConfig';
 import type { TrackerNodeConfig } from './trackerNodeConfig.types';
+import { configuredGmailWatchAdapters } from './configuredGmailWatchAdapters';
 import { configuredOutgoingProvider } from './configuredOutgoingProvider';
 import { trackerNodeNotifications } from './trackerNodeNotifications';
 import { trackerUpstreamLink } from './trackerUpstreamLink';
@@ -221,6 +222,11 @@ function nativeEffects(
 					},
 					Boolean(owns)
 				),
+		watchAdapters: configuredGmailWatchAdapters(
+			config,
+			process.env.HARNESS_TRACKER_GMAIL_WATCH_BINDINGS,
+			Boolean(owns)
+		),
 		...(enabled('recurring') && notification?.webhook && { recurring: boxJobs(config) })
 	};
 }
