@@ -3,6 +3,7 @@ import { hubEnvConfig } from '../../../../../configs/development-tooling/hubEnvC
 import {
 	deriveReleaseIdempotencyKey,
 	listProjectEnvironments,
+	normAppsEnv,
 	prepareReleaseIntent,
 	recordReleaseOutcome
 } from '../../../../../lib/factories/AppsServerFactory';
@@ -15,6 +16,8 @@ import type {
 	HubApiFactoryOperation
 } from '../../../../../lib/factories/hubApiFactoryDispatch.types';
 import { overviewSessions } from '../../../tracker-overview/trackerOverviewPolicy';
+import { createAppsBucketStore } from './appsStore';
+import type { AppsServerReceipt } from './appsStore.types';
 import {
 	appsActorId,
 	appsErrorResponse,
@@ -34,20 +37,26 @@ const OP_MAP: Record<string, AppsRouteAction> = {
 	'apps-release': 'release'
 };
 
-async function recordOutcome(
+function receiptMatches(receipt: AppsServerReceipt | null, intent: AppsReleaseIntent): boolean {
+	if (!receipt) return false;
+	return (
+		receipt.projectId === intent.projectId &&
+		normAppsEnv(receipt.environment) === intent.environment &&
+		receipt.versionToRelease === intent.versionToRelease &&
+		receipt.idempotencyKey === intent.idempotencyKey
+	);
+}
+
+async function applyReceipt(
 	intent: AppsReleaseIntent,
-	body: AppsActionBody,
+	receipt: AppsServerReceipt,
 	store: NonNullable<AppsServerDeps['store']>
 ): Promise<Response> {
-	const prior: AppsReleaseOutcome | null = store.getOutcome
-		? await store.getOutcome(intent.idempotencyKey)
-		: null;
 	const result = recordReleaseOutcome({
 		intent,
-		newVersionStarts: body.newVersionStarts,
-		refused: body.refused,
-		refusedBy: body.refusedBy,
-		existingOutcomes: prior ? { [prior.idempotencyKey]: prior } : undefined
+		newVersionStarts: receipt.newVersionStarts,
+		refused: receipt.refused,
+		refusedBy: receipt.refusedBy
 	});
 	if (!result.ok) {
 		if (result.outcome) {
@@ -56,20 +65,47 @@ async function recordOutcome(
 		}
 		return appsErrorResponse(result);
 	}
-	if (!result.data.replayed) {
-		await store.saveIntent?.(intent);
-		await store.saveOutcome?.(result.data);
-	}
+	await store.saveIntent?.(intent);
+	await store.saveOutcome?.(result.data);
 	return appsJson({ intent, outcome: result.data }, 200);
+}
+
+async function recordOutcome(
+	intent: AppsReleaseIntent,
+	store: NonNullable<AppsServerDeps['store']>
+): Promise<Response> {
+	const prior: AppsReleaseOutcome | null =
+		(await store.getOutcome?.(intent.idempotencyKey)) ?? null;
+	if (prior) {
+		const replayed = recordReleaseOutcome({
+			intent,
+			existingOutcomes: { [prior.idempotencyKey]: prior }
+		});
+		return replayed.ok
+			? appsJson({ intent, outcome: replayed.data }, 200)
+			: appsErrorResponse(replayed);
+	}
+	const receipt = (await store.getReceipt?.(intent.projectId, intent.idempotencyKey)) ?? null;
+	if (!receiptMatches(receipt, intent)) {
+		if (!intent.replayed) await store.saveIntent?.(intent);
+		return appsJson(
+			{
+				error: 'RECEIPT_REQUIRED',
+				message: 'No server-authoritative release receipt exists for this intent.',
+				intent
+			},
+			503
+		);
+	}
+	return applyReceipt(intent, receipt!, store);
 }
 
 async function finishMutation(
 	action: Exclude<AppsRouteAction, 'list'>,
 	intent: AppsReleaseIntent,
-	body: AppsActionBody,
 	store: NonNullable<AppsServerDeps['store']>
 ): Promise<Response> {
-	if (action === 'release') return recordOutcome(intent, body, store);
+	if (action === 'release') return recordOutcome(intent, store);
 	if (!intent.replayed) await store.saveIntent?.(intent);
 	return appsJson({ intent }, intent.replayed ? 200 : 202);
 }
@@ -94,6 +130,10 @@ async function handleMutation(
 		idempotencyKey: body.idempotencyKey
 	});
 	const prior = ctx.store.getIntent ? await ctx.store.getIntent(key) : null;
+	const approval =
+		action !== 'open' && ctx.store.getApproval
+			? await ctx.store.getApproval(ctx.projectId, ctx.env, body.versionToRelease)
+			: null;
 	const intentResult = prepareReleaseIntent({
 		project,
 		actorId: ctx.actorId,
@@ -101,7 +141,7 @@ async function handleMutation(
 		environment: ctx.env,
 		versionToRelease: body.versionToRelease,
 		expectedRevision: body.expectedRevision,
-		approval: body.approval,
+		approval,
 		idempotencyKey: key,
 		existingIntents: prior ? { [prior.idempotencyKey]: prior } : undefined
 	});
@@ -110,7 +150,7 @@ async function handleMutation(
 		const blocked = checkOpenableViewer(project, ctx.env, body.expectedRevision);
 		if (blocked) return blocked;
 	}
-	return finishMutation(action, intentResult.data, body, ctx.store);
+	return finishMutation(action, intentResult.data, ctx.store);
 }
 
 /** Serves AppsServerFactory routes with private-no-store, same-origin POST, and 404 masking. */
@@ -146,7 +186,7 @@ export async function serveAppsServer(
 	}
 }
 
-/** Dispatches a registered Hub factory operation to AppsServerFactory (intent-only without a store). */
+/** Dispatches a registered Hub factory operation backed by the owner-scoped CACHE bucket store. */
 export function handleAppsOperation(
 	event: HubApiFactoryEvent,
 	operation: HubApiFactoryOperation = 'default'
@@ -154,10 +194,13 @@ export function handleAppsOperation(
 	const action = OP_MAP[operation];
 	if (!action) return Promise.resolve(new Response(null, { status: 404 }));
 	const config = hubEnvConfig({ ...env, ...event.platform?.env });
+	const ownerId = config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID?.trim() || '';
+	const store =
+		config.CACHE && ownerId ? createAppsBucketStore(config.CACHE, ownerId, Date.now()) : null;
 	return serveAppsServer(
 		event.request,
 		action,
-		{ sessions: overviewSessions(config), store: null },
+		{ sessions: overviewSessions(config), store },
 		event.params
 	);
 }
