@@ -10,6 +10,7 @@ import {
 	mergedAgentSummaries,
 	mergedCalendarEntries
 } from '../../src/components/projects-sessions/hub-home/hubPersonalWorkspace';
+import { homePageData } from '../../src/components/projects-sessions/hub-home/homePageData';
 import HubPersonalWorkspace from '../../src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
 import {
 	personal,
@@ -38,7 +39,34 @@ describe('hubPersonalWorkspace projection and assembly', () => {
 		const detail = buildAgentDetail('dad', view, personal);
 		expect(detail?.tools.length).toBe(3);
 		expect(detail?.channels[0]?.title).toBe('Family chess');
-		expect(mergedCalendarEntries(view, personal)).toHaveLength(2);
+		const at = new Date(view.now).toISOString();
+		const row = { title: 'Review', at, updatedAt: at, repeats: null };
+		const live = {
+			...view,
+			reminders: [
+				{ ...row, itemId: 'legacy' },
+				{ ...row, itemId: 'private', group: 'personal' as const },
+				{ ...row, itemId: 'team', group: 'work' as const, project: 'Atlas' }
+			]
+		};
+		const stored = {
+			...personal,
+			reminders: [
+				...personal.reminders,
+				{ id: 'next', title: 'Review', scope: 'work' as const, dueAt: '2026-12-02T09:00:00Z' }
+			]
+		};
+		const work = homePageData(live, stored, 'work');
+		expect(work.entries.map((entry) => entry.id)).toEqual(['live-team', 'next']);
+		expect(work).toMatchObject({ reminderCount: 2, due: 1 });
+		const privateHome = homePageData(live, stored, 'personal');
+		expect(privateHome).toMatchObject({ reminderCount: 3, due: 3 });
+		expect(privateHome.entries).toContainEqual(
+			expect.objectContaining({ id: 'live-legacy', area: 'personal', context: 'Personal' })
+		);
+		expect(homePageData(live, stored, 'both')).toMatchObject({ reminderCount: 5, due: 4 });
+		expect(buildGlobalAlerts(live, stored).remindersDue).toBe(4);
+		expect(mergedCalendarEntries(live, stored)).toHaveLength(6);
 		expect(buildReplyPairs(personal)).toHaveLength(1);
 	});
 
