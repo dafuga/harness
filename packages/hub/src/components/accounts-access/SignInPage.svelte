@@ -12,7 +12,7 @@
 		<hx-h1 class="title">Harness Hub</hx-h1>
 		<hx-p class="hint">See what your agents are doing, answer what they ask, from any device.</hx-p>
 		{@render children()}
-		<hx-p class="hint">Use the same Google account on your phone and computer.</hx-p>
+		<hx-p class="hint">Use the same account on every device.</hx-p>
 	</hx-div>
 </hx-main>
 
@@ -21,7 +21,9 @@
 		box-sizing: border-box;
 		min-height: 100dvh;
 		display: grid;
-		place-items: center;
+		grid-template-rows: 1fr auto 3fr;
+		justify-items: center;
+		font-family: Inter, system-ui, sans-serif;
 		padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
 		background: #191919;
 		color: #f5f4f1;
@@ -37,7 +39,8 @@
 		box-sizing: border-box;
 		display: grid;
 		justify-items: center;
-		gap: 15px;
+		grid-row: 2;
+		gap: 14px;
 		width: min(500px, 100%);
 		min-width: 0;
 		padding: 38px 28px;
@@ -59,6 +62,7 @@
 	.title {
 		margin: 0;
 		font-size: 25px;
+		font-weight: 700;
 		line-height: 1.2;
 		letter-spacing: -0.02em;
 	}
@@ -67,5 +71,19 @@
 		color: #a3a19a;
 		font-size: 13.5px;
 		line-height: 1.5;
+	}
+	.card :global(.google-button) {
+		display: grid;
+		align-items: center;
+		min-height: 40px;
+		margin: 0;
+	}
+	@media (max-width: 600px) {
+		.card {
+			gap: 15px;
+		}
+		.card :global(.google-button) {
+			min-height: 42px;
+		}
 	}
 </style>
