@@ -105,7 +105,10 @@ async function renderAction(root: string, request: Record<string, unknown>) {
 	try {
 		const file = join(dir, 'render.png');
 		const size = board ?? Number(request.width ?? 390);
-		await shootSheetPng(root, String(request.html ?? ''), size, file);
+		const rendered: { tag: string; id: string; className: string }[] | undefined = board
+			? []
+			: undefined;
+		await shootSheetPng(root, String(request.html ?? ''), size, file, rendered);
 		const png = readFileSync(file);
 		if (
 			board &&
@@ -114,7 +117,7 @@ async function renderAction(root: string, request: Record<string, unknown>) {
 				png.readUInt32BE(20) !== board.height)
 		)
 			throw coded('E_BAD_ACTION_RESULT', 'Captured PNG differs from the declared artboard size');
-		return { png: png.toString('base64'), format: 'png' };
+		return { png: png.toString('base64'), format: 'png', ...(rendered ? { rendered } : {}) };
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}

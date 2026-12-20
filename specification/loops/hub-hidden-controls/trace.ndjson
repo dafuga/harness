@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-19T19:50:08.723Z","name":"hub-hidden-controls","goal":"Exclude hidden prototype viewer inputs from UI planning without dropping controls visible at any approved size","template":"bug-fix","templateLineage":["bug-fix"]}
