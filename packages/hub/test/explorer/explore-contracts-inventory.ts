@@ -13,9 +13,9 @@ export function checkInventory(snapshot: ReturnType<typeof readLiveProjectParts>
 		snapshot.factories.find((p) => p.name === 'SignInServerFactory')?.contract?.outputs
 	).toContain('session');
 	expect(snapshot.factories.some((p) => p.name === 'FactoryBuildFactory')).toBe(false);
-	expect(snapshot.counts.pages, 'Current Hub page count').toBe(12);
+	expect(snapshot.counts.pages, 'Current Hub page count').toBe(13);
 	const pages =
-		'Agents App Computers Home Plans Projects Prototype Schedules Settings SignIn Tasks Vault';
+		'Agents App Computers Home Plans Platforms Projects Prototype Schedules Settings SignIn Tasks Vault';
 	expect(snapshot.pages.map((p) => p.name).sort()).toEqual(pages.split(' ').map((p) => p + 'Page'));
 	expect(snapshot.components.filter((p) => p.status !== 'Source').map((p) => p.name)).toEqual([]);
 	expect(snapshot.components.find((p) => p.name === 'SpeakButton')?.usedBy).toContain(

@@ -173,13 +173,14 @@ const workspacePaths = {
 	agents: shared + 'AgentsPage',
 	computers: 'packages/hub/src/built/pages/HubComputersPage',
 	projects: shared + 'ProjectsPage',
+	platforms: shared + 'PlatformsPage',
 	plans: shared + 'PlansPage',
 	prototype: shared + 'PrototypePage',
 	app: shared + 'AppPage',
 	vault: shared + 'VaultPage',
 	settings: shared + 'SettingsPage',
 	signin: hub + 'accounts-access/SignInPage'
-} satisfies Record<Exclude<keyof typeof contracts.pages, 'platforms'>, string>;
+} satisfies Record<keyof typeof contracts.pages, string>;
 export function workspaceFiles(root: string) {
 	const keys = Object.keys(workspacePaths) as (keyof typeof workspacePaths)[];
 	return keys.map((key) => join(root, workspacePaths[key] + '.svelte'));

@@ -31,12 +31,7 @@ export type Kind = (typeof kinds)[number];
 export type Scope = 'all' | 'shared' | 'only';
 export type Placement = { part: ProjectPart; kind: Kind; on: string[] };
 const tools = new Set(['DesignFactory', 'BuildFactory', 'PlanFactory', 'TestFactory']);
-const distributed = new Set([
-	'AgentsServerFactory',
-	'QuotaServerFactory',
-	'AppsServerFactory',
-	'ComputersServerFactory'
-]);
+const distributed = new Set(['AgentsServerFactory', 'AppsServerFactory']);
 export const enabled = (p: Platform) => p.status.toLowerCase() !== 'not set up';
 
 export async function readPlatforms(project: string, send: AppViewerFetcher = fetch) {
