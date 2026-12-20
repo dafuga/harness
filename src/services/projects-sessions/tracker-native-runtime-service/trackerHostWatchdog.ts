@@ -40,6 +40,7 @@ import type { WatchdogItemState } from './trackerWatchdogItemStates.types';
 import { trackerHubMessageDelivery } from './trackerHubMessages';
 import { trackerAnswerDelivery } from './trackerAnswerDelivery';
 import type { HostWatchdogOptions } from './trackerWatchHostSessions.types';
+import { createWatchdogTick } from './trackerHostWatchdogTick';
 
 const slotAlerts = new Set(['orphan', 'finished', ...slotAlertKinds]);
 const recoveryFailures = new Set(['recovery-failed', 'handoff-failed']);
@@ -83,25 +84,21 @@ export function trackerHostWatchdog(
 		acknowledge: cos.acknowledge,
 		chiefOfStaff,
 		inspect: inspectHostWatchdog({ store, items, driver }, { ...options, readItems }),
-		async tick(signal: AbortSignal) {
-			try {
-				try {
-					if (config.transcriptRoots?.length) await scanTranscripts(signal);
-					liveSessions = (await pollSessions(signal)) ?? liveSessions;
-					await relayHealth?.check(signal);
-				} finally {
-					// A broken pane scan must not also silence the alerts or the stuck-delivery ask.
-					const canLaunch = !watchdogLaunchHold(automaticEnabled, autolaunchPaused);
-					const launchAlert = chiefOfStaff && watchLaunchRequests(store, now(), canLaunch);
-					if (chiefOfStaff && !signal.aborted) await cos.run(signal, launchAlert);
-				}
-			} finally {
-				// Answer delivery checks its own pane, even if the wider watchdog scan fails.
-				if (!signal.aborted) await deliverAnswers(signal);
-			}
-			// Last, so a pane that cannot be typed into never holds back the checks above.
-			await deliverMessages(signal);
-		}
+		tick: createWatchdogTick({
+			hasTranscriptRoots: Boolean(config.transcriptRoots?.length),
+			chiefOfStaff,
+			scanTranscripts,
+			pollSessions,
+			relayCheck: relayHealth ? (signal) => relayHealth.check(signal) : undefined,
+			onSessions: (sessions) => {
+				liveSessions = sessions;
+			},
+			canLaunch: () => !watchdogLaunchHold(automaticEnabled, autolaunchPaused),
+			watchLaunchRequests: (canLaunch) => watchLaunchRequests(store, now(), canLaunch),
+			runCos: (signal, launchAlert) => cos.run(signal, launchAlert),
+			deliverAnswers,
+			deliverMessages
+		})
 	};
 }
 export function configuredHostWatchdog(
