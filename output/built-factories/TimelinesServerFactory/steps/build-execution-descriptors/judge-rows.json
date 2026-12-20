@@ -1,0 +1,51 @@
+[
+	{
+		"id": "build-execution-descriptors:call",
+		"lane": "call",
+		"description": "Verify build-execution-descriptors returns declared outputs [pictureDescriptors, testCaseDescriptors, result] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"projection",
+			"receipt"
+		],
+		"expectedOutputFields": [
+			"pictureDescriptors",
+			"testCaseDescriptors",
+			"result"
+		]
+	},
+	{
+		"id": "build-execution-descriptors:failure",
+		"lane": "failure",
+		"description": "Verify build-execution-descriptors honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"projection",
+			"receipt"
+		]
+	},
+	{
+		"id": "build-execution-descriptors:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, rejected].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"projection",
+			"receipt"
+		]
+	},
+	{
+		"id": "build-execution-descriptors:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against TimelinesServerFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"projection",
+			"receipt"
+		]
+	}
+]
