@@ -1,4 +1,4 @@
-import { rmSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 import { afterEach } from 'vitest';
 import { expect } from '../../../../test/verificationExpect';
 import { recordExampleCases } from '../../../../test/support/recordExampleCases';
@@ -19,7 +19,7 @@ afterEach(() => {
 darwin(
 	'request returns project answers and clears a 401 session',
 	() => {
-		const result = nativeAccountResult('request') as {
+		const result = nativeAccountResult('request', previewChecks()) as {
 			success: { status: number; contentType: string; data: string };
 			unauthorized: { status: number; contentType: string; data: string };
 			afterUnauthorized: unknown;
@@ -54,3 +54,65 @@ darwin(
 	},
 	20_000
 );
+
+// Compile the plugin's actual simulator branches without UIKit. Substitute only
+// launch inputs, network and remote teardown. A Keychain read must fail the test.
+function previewChecks() {
+	const source = readFileSync(
+		new URL('../../ios/App/App/Account/HarnessAccountPlugin.swift', import.meta.url),
+		'utf8'
+	);
+	const portion = (from: string, to: string) =>
+		source.slice(source.indexOf(from), source.indexOf(to));
+	const plugin = [
+		portion('static let sharedSession', 'private static var hubOrigin'),
+		portion('static func storedSubject', 'private var session:'),
+		portion('struct PreviewVault', 'func previewStatus')
+	]
+		.join('\n')
+		.replaceAll('#if DEBUG && targetEnvironment(simulator)', '#if true')
+		.replaceAll('HubAccountKeychain().load()', 'forbiddenRead()')
+		.replace(
+			'vault: PreviewVault()',
+			'vault: PreviewVault(), transport: FakeAccountHub("request")'
+		);
+	return String.raw`
+enum TrackerRefresh {
+	static let session = TrackerRefreshProbe()
+}
+final class TrackerRefreshProbe {
+	var ends = 0
+	func endAccount() { ends += 1 }
+}
+enum Plugin {
+	static let previewLaunch = true
+	static let hubOrigin: URL? = origin
+	static func forbiddenRead() -> HubAccountCredential? { fatalError("Keychain fallback") }
+	${plugin}
+}
+let preview = Plugin.sharedSession
+preview.now = { fixedNow }
+func signIn(_ id: String) {
+	preview.queue.sync {
+		preview.credential = HubAccountCredential(origin: origin.absoluteString, subject: id,
+			name: "Alex", email: "alex@example.invalid", token: token, expiresAt: fixedNow.addingTimeInterval(60))
+	}
+}
+precondition(Plugin.storedSubject() == nil)
+signIn(actorId)
+precondition(Plugin.storedSubject() == actorId, "missing preview pairing actor")
+_ = projectReply(preview)
+_ = projectReply(preview)
+precondition(Plugin.storedSubject() == nil && TrackerRefresh.session.ends == 1)
+signIn("second")
+precondition(Plugin.storedSubject() == "second")
+_ = awaitValue { preview.disconnect($0) }
+precondition(Plugin.storedSubject() == nil && TrackerRefresh.session.ends == 2)
+signIn(actorId)
+preview.queue.sync { preview.credential?.origin = "https://wrong.invalid" }
+precondition(Plugin.storedSubject() == nil)
+signIn(actorId)
+preview.queue.sync { preview.now = { fixedNow.addingTimeInterval(60) } }
+precondition(Plugin.storedSubject() == nil && TrackerRefresh.session.ends == 4)
+`;
+}
