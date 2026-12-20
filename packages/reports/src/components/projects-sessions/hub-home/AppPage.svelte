@@ -67,7 +67,7 @@
 	}
 	async function submitDraft() {
 		const scope = scopeKey;
-		const result = await controls.submit(review?.comment, scope, context, replying);
+		const result = await controls.submit(review?.comment, scope, replying ? undefined : comparison, replying);
 		if (scope !== scopeKey || !result) return;
 		if (result.ok) {
 			comparison = undefined;

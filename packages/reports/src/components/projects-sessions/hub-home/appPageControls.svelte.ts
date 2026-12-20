@@ -12,6 +12,7 @@ export class AppPageControls {
 	drafts = $state<Record<string, string>>({});
 	sending = $state(false);
 	private project?: string;
+	private readonly pending = new Map<string, { signature: string; id: string }>();
 	size = $state<AppScreenSize | null>(null);
 	active(props: AppPageProps) {
 		const id = this.selectedEnvId ?? props.initialEnvironmentId;
@@ -46,18 +47,30 @@ export class AppPageControls {
 		if (changed) this.size = this.selectedEnvId = this.previousEnvId = null;
 		return changed;
 	}
+	private requestId(scope: string, signature: string) {
+		const prior = this.pending.get(scope);
+		if (prior?.signature === signature) return prior.id;
+		const id = crypto.randomUUID();
+		this.pending.set(scope, { signature, id });
+		return id;
+	}
 	async submit(
 		post: Review['comment'] | undefined,
 		scope: string,
-		context: string,
+		context: { note: string; version: string; page: string } | undefined,
 		replying?: string
 	) {
 		const text = this.drafts[scope]?.trim();
 		if (!post || this.sending || !text || !scope) return;
 		this.sending = true;
 		try {
-			const result = await runCommentSubmit(post, context ? context + '\n' + text : text, replying);
-			if (result.ok) this.drafts[scope] = '';
+			const id = context ? this.requestId(scope, JSON.stringify([context, text])) : undefined;
+			const body = context ? context.note + '\n' + text : text;
+			const result = await runCommentSubmit(post, body, replying, id);
+			if (result.ok) {
+				this.pending.delete(scope);
+				if (this.drafts[scope].trim() === text) this.drafts[scope] = '';
+			}
 			return result;
 		} finally {
 			this.sending = false;
