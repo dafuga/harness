@@ -1,8 +1,15 @@
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import ExplorePartDetail from '../../src/built/components/explorer/ExplorePartDetail.svelte';
 import HubExplorePartsPage from '../../src/built/pages/HubExplorePartsPage.svelte';
-import { readLiveProjectParts } from '../../src/lib/explorer/readLiveProjectParts';
+import {
+	readLiveProjectParts,
+	readWorkspaceCatalog
+} from '../../src/lib/explorer/readLiveProjectParts';
 import { parsePartContract } from '../../src/lib/explorer/readPartContractAndMedia';
 import { GET } from '../../src/routes/api/explore/screenshot/[file]/+server';
 
@@ -106,5 +113,96 @@ test('the hosted catalog and screenshot are private even if owner setup is missi
 		const result = await get(event as never);
 		expect(result.status).toBe(404);
 		expect(result.headers.get('cache-control')).toContain('no-store');
+	}
+});
+
+const pages = [
+	'home',
+	'tasks',
+	'reminders',
+	'agents',
+	'projects',
+	'plans',
+	'prototype',
+	'vault',
+	'settings',
+	'signin'
+];
+const revision = 'a'.repeat(40),
+	tree = 'b'.repeat(40);
+
+function catalogFixture(root: string, directory: string) {
+	const desktop = readFileSync(join(root, 'design-snapshots/2026-12-18-built/home-desktop.png'));
+	const phone = readFileSync(join(root, 'designs/factories/AccountSyncFactory/sheet.png'));
+	const images = pages.flatMap((page) =>
+		['desktop', 'phone'].map((viewport) => {
+			const file = page + '-' + viewport + '.png';
+			const data = viewport === 'phone' ? phone : desktop;
+			writeFileSync(join(directory, file), data);
+			return {
+				page,
+				viewport,
+				file,
+				width: data.readUInt32BE(16),
+				height: data.readUInt32BE(20),
+				bytes: data.length,
+				sha256: createHash('sha256').update(data).digest('hex')
+			};
+		})
+	);
+	return { version: 1, revision, tree, fixtureSha256: 'c'.repeat(64), images };
+}
+
+test('workspace catalog requires both verified images of the current ten Hub pages', () => {
+	const directory = mkdtempSync(join(tmpdir(), 'hub-catalog-'));
+	try {
+		const root = resolve(import.meta.dirname, '../../../..');
+		const manifest = catalogFixture(root, directory);
+		const publish = (value: unknown) => {
+			writeFileSync(join(directory, 'manifest.json'), JSON.stringify(value));
+			return readWorkspaceCatalog(root, { directory, revision, tree });
+		};
+		const { snapshot, images } = publish(manifest);
+		expect(snapshot.counts.pages).toBe(10);
+		expect(snapshot.pages.map((p) => p.name).sort()).toEqual([
+			'AgentsPage',
+			'HomePage',
+			'PlansPage',
+			'ProjectsPage',
+			'PrototypePage',
+			'SchedulesPage',
+			'SettingsPage',
+			'SignInPage',
+			'TasksPage',
+			'VaultPage'
+		]);
+		expect(
+			snapshot.pages.every((p) => p.captures?.length === 2 && !p.path.includes('/built/'))
+		).toBe(true);
+		expect(Object.keys(images)).toHaveLength(20);
+		for (const bad of [
+			{ revision: tree },
+			{ tree: revision },
+			{ images: manifest.images.slice(1) },
+			{ fixtureSha256: '' }
+		]) {
+			expect(() => publish({ ...manifest, ...bad })).toThrow();
+		}
+		const [first, ...others] = manifest.images;
+		for (const bad of [
+			{ file: '../home-desktop.png' },
+			{ bytes: 0 },
+			{ sha256: manifest.fixtureSha256 },
+			{ width: 400 },
+			{ page: 'tasks' }
+		]) {
+			expect(() => publish({ ...manifest, images: [{ ...first, ...bad }, ...others] })).toThrow();
+		}
+		const path = join(directory, first.file);
+		rmSync(path);
+		symlinkSync(join(directory, 'tasks-desktop.png'), path);
+		expect(() => publish(manifest)).toThrow();
+	} finally {
+		rmSync(directory, { recursive: true, force: true });
 	}
 });
