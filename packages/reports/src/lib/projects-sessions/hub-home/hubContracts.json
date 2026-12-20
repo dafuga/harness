@@ -324,6 +324,10 @@
 					"PartCard",
 					"PartContract",
 					"PageSpeed",
+					"PlatformBadges",
+					"CommentBadge",
+					"SpotPicker",
+					"CommentList",
 					"NumberTile",
 					"ListGroup",
 					"ListRow",
@@ -342,6 +346,7 @@
 				"a": [
 					"ProjectsFactory",
 					"AppsFactory",
+					"PlatformsFactory",
 					"CommentsFactory",
 					"TasksFactory",
 					"PlansFactory",
@@ -355,6 +360,7 @@
 					"TasksServerFactory",
 					"AppsServerFactory",
 					"SecureBrowserServerFactory",
+					"PlatformsServerFactory",
 					"CommentsServerFactory",
 					"AgentsServerFactory",
 					"SpeechServerFactory",
@@ -683,6 +689,74 @@
 				"c": [],
 				"a": [],
 				"s": []
+			}
+		},
+		"platforms": {
+			"name": "Platforms",
+			"own": {
+				"c": [
+					"PlatformCard",
+					"PlatformMatrix",
+					"PlatformBadges",
+					"PartCard",
+					"CommentBadge",
+					"SpotPicker",
+					"CommentList",
+					"ListGroup",
+					"ListRow",
+					"DetailPanel",
+					"TaskCard",
+					"StepList",
+					"ChoiceList",
+					"DraftCard",
+					"WayfinderMap",
+					"ScreenGallery",
+					"ImageCard",
+					"MessageBubble",
+					"MessageBox"
+				],
+				"a": ["PlatformsFactory", "ProjectsFactory", "CommentsFactory", "TasksFactory"],
+				"s": [
+					"PlatformsServerFactory",
+					"PartsServerFactory",
+					"ProjectsServerFactory",
+					"TasksServerFactory",
+					"CommentsServerFactory",
+					"AgentsServerFactory",
+					"SpeechServerFactory",
+					"MessagesServerFactory",
+					"DecisionsServerFactory"
+				]
+			},
+			"all": {
+				"c": [
+					"AppShell",
+					"SearchWindow",
+					"PageHeader",
+					"StatusLabel",
+					"EmptyMessage",
+					"UndoMessage",
+					"ChatWindow",
+					"SpeakButton",
+					"NotificationList",
+					"QuotaMeter"
+				],
+				"a": ["ChatFactory", "SearchFactory", "NotificationsFactory", "QuotaFactory"],
+				"s": [
+					"GatewayServerFactory",
+					"SignInServerFactory",
+					"ChatServerFactory",
+					"QuotaServerFactory",
+					"SearchServerFactory",
+					"SyncServerFactory",
+					"NotificationsServerFactory",
+					"VaultServerFactory"
+				]
+			},
+			"via": {
+				"c": ["TimelineCard", "TimelinePlayer", "VaultRequest", "SecretForm", "SecureBrowser"],
+				"a": ["PlansFactory", "TimelinesFactory", "VaultFactory"],
+				"s": ["PlansServerFactory", "TimelinesServerFactory", "SecureBrowserServerFactory"]
 			}
 		}
 	},
@@ -1132,7 +1206,7 @@
 		"CommentList": {
 			"id": "CommentList",
 			"name": "Comments",
-			"description": "Comments on a design or on the real app, opening from the bottom. Each one has replies and says whether an agent has updated it. With Talk right away on, holding a part starts dictation by itself.",
+			"description": "Comments on a design, on the real app, or on a page, component or factory. On a design or app it opens from the bottom, on an item it sits in the side panel. Each one has replies and says whether an agent has updated it. With Talk right away on, holding a part starts dictation by itself.",
 			"contract": {
 				"inputs": [
 					"comments",
@@ -2095,6 +2169,113 @@
 					"The page is not in the other version — Says so and offers the pages it has.",
 					"An old build no longer starts — Says so and offers the nearest one that does.",
 					"Both sides are the same version — Says so above them."
+				]
+			}
+		},
+		"PlatformCard": {
+			"id": "PlatformCard",
+			"name": "Platform card",
+			"description": "One platform an app runs on: its status, the version on it now, and how many pages, components, factories and adapters run there.",
+			"contract": {
+				"inputs": ["platform", "status", "version and build", "counts", "open comments"],
+				"outputs": ["open"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"PlatformMatrix": {
+			"id": "PlatformMatrix",
+			"name": "Platform table",
+			"description": "How many parts of each kind run on each platform, in one table. Tapping a number opens that list.",
+			"contract": {
+				"inputs": ["kinds of part", "platforms", "counts"],
+				"outputs": ["number tapped"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"PlatformBadges": {
+			"id": "PlatformBadges",
+			"name": "Runs on",
+			"description": "The platforms a page, component, factory or adapter runs on, and whether it is shared or only for one.",
+			"contract": {
+				"inputs": ["platforms", "shared: yes or no"],
+				"outputs": ["platform picked"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"CommentBadge": {
+			"id": "CommentBadge",
+			"name": "Comment count",
+			"description": "How many open comments an item has. It sits on every page, component and factory, also in How this page is made, and opens them.",
+			"contract": {
+				"inputs": ["open comments"],
+				"outputs": ["open the comments"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"SpotPicker": {
+			"id": "SpotPicker",
+			"name": "Point at a spot",
+			"description": "Pick what a comment is about: a place on the picture, a line of the contract, or the whole item. The spot gets a numbered marker.",
+			"contract": {
+				"inputs": ["item and its version", "markers of open comments"],
+				"outputs": ["spot picked", "whole item picked", "cancelled"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"PlatformsFactory": {
+			"id": "PlatformsFactory",
+			"name": "Platforms",
+			"description": "Works out where each part of an app runs: which parts are shared, which are only for one platform, and what version each platform has now.",
+			"contract": {
+				"inputs": ["project", "chosen platform", "kind, shared or only here, and search text"],
+				"outputs": [
+					"platform cards",
+					"table of counts",
+					"parts of one platform",
+					"platforms of one part"
+				],
+				"reads": ["platforms", "parts", "versions on each platform"],
+				"saves": ["The platform you opened last, on this device"],
+				"states": [],
+				"errors": [
+					"A platform is not set up — Shows it as not set up, with nothing on it.",
+					"The version is not known — Says not recorded, and never guesses.",
+					"A part does not say where it runs — Lists it under the platforms of its kind and marks it."
+				]
+			}
+		},
+		"PlatformsServerFactory": {
+			"id": "PlatformsServerFactory",
+			"name": "Platforms",
+			"description": "Reads from the code which platforms a project has and which adapters belong to each one, and from releases which version each one has.",
+			"contract": {
+				"inputs": ["project", "commit"],
+				"outputs": [
+					"platforms, with status",
+					"adapters per platform",
+					"version and build per platform"
+				],
+				"reads": ["platform settings in the code", "releases", "app store and deploy records"],
+				"saves": [],
+				"states": [],
+				"errors": [
+					"The app store does not answer — Keeps the last version and says when it was read.",
+					"A platform has settings but no release — Says it is set up and never released."
 				]
 			}
 		}
