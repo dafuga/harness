@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { registerSharedTests } from '../execution-runtimes/E2eCommand';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { ExpectedCliError } from '../../core/errors';
@@ -204,31 +205,4 @@ function printLegacyUiAliasHint(
 	console.error(
 		`Hint: \`harness ${mode} ${kind} <name>\` is an alias for \`harness ${mode} ui <name>${suffix}\`.`
 	);
-}
-
-function registerSharedTests(test: Command) {
-	test
-		.command('e2e <kind>')
-		.description('Test a module, page, component or factory.')
-		.option('--suite <name>', 'Suite from harness.tester.json')
-		.option('--cases <file>', 'Reviewed contract-tester cases')
-		.option('--focus <selector>', 'Workspace Playwright spec or reviewed config selector')
-		.option('--profile <name>', 'Network profile')
-		.option('--seed <integer>', 'Network seed')
-		.option('--dry-run', 'Inspect the target and eligible hosts without executing tests')
-		.action(async (kind: string, options) => {
-			const { runTestFactoryE2e } = await import('../../../scripts/shared-checks/e2eContainerPlan');
-			process.exitCode = await runTestFactoryE2e(kind, options);
-		});
-	test
-		.command('gate')
-		.description('Run TestFactory gates.')
-		.allowUnknownOption()
-		.allowExcessArguments()
-		.action(async (_options, command: Command) => {
-			const { runTestGateCli } = await import('../../../scripts/check-test-factory');
-			if (!command.args.includes('--mode'))
-				throw new ExpectedCliError('Specify --mode mock, live or both.');
-			process.exitCode = await runTestGateCli(command.args);
-		});
 }

@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
@@ -148,4 +148,16 @@ test('release needs both proofs and drains the sibling after rejection', () => {
 		'offline',
 		true
 	]);
+});
+
+test('harness test checks accepts release flags and refuses an unknown pin before submission', () => {
+	const invalid = 'untracked-commit-that-does-not-exist-70v4h3';
+	const result = spawnSync(
+		'bun',
+		['src/index.ts', 'test', 'checks', '--release', '--exact', '--commit', invalid, '--json'],
+		{ encoding: 'utf8' }
+	);
+	expect(result.status).toBe(1);
+	expect(result.stderr).toContain('git rev-parse');
+	expect(result.stderr).not.toContain('Queued shared check');
 });
