@@ -4,7 +4,7 @@ import { test, expect, type Page } from '../../../../test/support/browserTest';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { hubHomeFixture } from './hub-home-fixture';
 import { homeClock } from './hub-home-fixture-data';
-import { ada } from './hosted-fixture';
+import { ada, atlas } from './hosted-fixture';
 import { catalogCapture } from './hub-home-capture';
 
 const directory = process.env.HUB_CATALOG_CAPTURE_DIR;
@@ -18,8 +18,10 @@ const pages = [
 	'tasks',
 	'reminders',
 	'agents',
+	'computers',
 	'projects',
 	'prototype',
+	'app',
 	'plans',
 	'vault',
 	'settings',
@@ -54,6 +56,50 @@ async function fixture(page: Page, baseURL: string) {
 	await chooseTheme(page, 'dark');
 	const { state, snapshot } = await hubHomeFixture(page, 'default');
 	await page.route('**/api/account/devices', (route) => route.fulfill({ json: account }));
+	await page.route('**/api/computers', (route) =>
+		route.fulfill({
+			json: {
+				ok: true,
+				computers: [
+					{
+						id: 'work-mac',
+						project: 'harness',
+						status: 'online',
+						mode: 'active',
+						revision: 1,
+						online: true,
+						lastSeenAt: homeClock,
+						load: { cpu: 34, memory: 49, disk: 51 },
+						activeAgents: 1,
+						activeTests: 0,
+						testSlots: { used: 0, limit: 2 },
+						testParts: [],
+						timersOwned: []
+					}
+				]
+			}
+		})
+	);
+	await page.route('**/api/projects/*/apps', (route) =>
+		route.fulfill({
+			json: {
+				projectId: atlas,
+				revision: 'sample',
+				environmentsInOrder: [
+					{
+						order: 0,
+						environment: 'staging',
+						address: 'https://staging.example.test/',
+						version: 'v1.0',
+						health: 'asleep',
+						live: false,
+						asleep: true,
+						secureBrowser: true
+					}
+				]
+			}
+		})
+	);
 	state.actor = ada;
 	snapshot.reminders = [reminder];
 	// Work badges decorate cards. The decorated card must still open its original review.
@@ -96,9 +142,18 @@ async function publishHome(page: Page, home: Capture, previous: Capture[]) {
 }
 
 async function enter(page: Page, slug: string) {
+	if (slug === 'app') {
+		await page.goto('/?page=projects');
+		await page.getByRole('button', { name: 'Harness · Shared', exact: true }).click();
+		await page.locator('[data-action="open-app"]').click();
+		return page.locator('[data-part="AppPage"]');
+	}
 	if (slug === 'prototype') {
 		await page.getByText('Home Page', { exact: true }).click();
-		await page.getByRole('button', { name: 'Open prototype' }).click();
+		await page
+			.getByRole('dialog', { name: 'Home Page' })
+			.getByRole('button', { name: 'Open prototype' })
+			.click();
 		return page.locator('[data-harness-component="prototype-canvas"] img');
 	}
 	if (slug === 'signin') {
@@ -129,6 +184,7 @@ async function contentMarker(page: Page, slug: string) {
 	const shell = page.locator('.hs-shell[data-page="' + slug + '"]');
 	await expect(shell).toBeVisible({ timeout: 30000 });
 	const content = shell.locator('.hs-content');
+	if (slug === 'computers') return content.getByText('work-mac', { exact: true }).first();
 	if (slug === 'projects') return content.getByRole('img', { name: 'Picture of Home Page' });
 	if (slug === 'reminders') return content.getByText(reminder.title, { exact: true });
 	if (slug === 'home')
