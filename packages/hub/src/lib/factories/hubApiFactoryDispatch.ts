@@ -1,3 +1,4 @@
+import { handleComputers, handleComputerMode } from './ComputersServerFactory';
 import { serveTimelines } from './TimelinesServerFactory';
 import { serveChat } from './chatServerFactory';
 import { handleHome } from '../../routes/api/hub-home/handleHome';
@@ -37,6 +38,18 @@ const bind = (
 
 /** Authoritative route-to-factory manifest used by Explore and route-thinness checks. */
 export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
+	bind('ComputersServerFactory', ['/api/computers'], ['GET']),
+	bind('ComputersServerFactory', ['/api/computers/[id]/mode'], ['POST']),
+	bind('AppsServerFactory', ['/api/projects/[project]/apps'], ['GET']),
+	bind(
+		'AppsServerFactory',
+		[
+			'/api/projects/[project]/apps/[env]/open',
+			'/api/projects/[project]/apps/[env]/start',
+			'/api/projects/[project]/apps/[env]/release'
+		],
+		['POST']
+	),
 	bind('GatewayServerFactory', ['/api/[...path]'], ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']),
 	bind(
 		'TimelinesServerFactory',
@@ -81,6 +94,7 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 ];
 
 const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
+	ComputersServerFactory: handleComputers,
 	GatewayServerFactory: serveHubApiGateway,
 	PrototypesServerFactory: servePrototypes,
 	SchedulesServerFactory: handleSchedules,
@@ -136,6 +150,8 @@ const runOp = (
 	op: HubApiFactoryOperation
 ) => map[op]?.(e) ?? Promise.resolve(new Response(null, { status: 404 }));
 const OP_HANDLERS = {
+	ComputersServerFactory: (e: HubApiFactoryEvent, op: HubApiFactoryOperation) =>
+		runOp({ default: handleComputers, 'computer-mode': handleComputerMode }, e, op),
 	TasksServerFactory: (e: HubApiFactoryEvent, op: HubApiFactoryOperation) => runOp(TASK_OPS, e, op),
 	DownloadsServerFactory: (e: HubApiFactoryEvent, op: HubApiFactoryOperation) =>
 		runOp(DL_OPS, e, op),
