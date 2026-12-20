@@ -1,10 +1,47 @@
-import type { z } from 'zod';
+import { z } from 'zod';
 import type { CommittedThread } from 'collaboration';
 import type { ComponentManifest } from '../../../../../src/core/unitTypes';
 import { hubMessages } from '../../utils/networking-security/hubThreads';
 
 import { PrototypesFactory as Client } from '$reports/lib/projects-sessions/hub-home/PrototypesFactory';
+
+const importProject = z.string().regex(/^[a-z][a-z0-9-]{0,62}$/);
+const importRevision = z.string().regex(/^[a-f0-9]{64}$/);
+const hasControlChar = (value: string) => {
+	for (let i = 0; i < value.length; i++) {
+		const code = value.charCodeAt(i);
+		if (code < 0x20 || code === 0x7f) return true;
+	}
+	return false;
+};
+const importAction = z.discriminatedUnion('action', [
+	z.strictObject({
+		action: z.literal('import'),
+		project: importProject,
+		name: z
+			.string()
+			.trim()
+			.min(1)
+			.max(120)
+			.refine((value) => !hasControlChar(value)),
+		html: z.string().min(1),
+		previous: importRevision.nullable(),
+		sha256: importRevision
+	}),
+	z.strictObject({
+		action: z.literal('comment'),
+		project: importProject,
+		revision: importRevision,
+		text: z.string().trim().min(1).max(12000),
+		requestId: z.uuid(),
+		threadId: z.uuid().optional()
+	})
+]);
+
 export class PrototypesFactory extends Client {
+	static readonly importProject = importProject;
+	static readonly importRevision = importRevision;
+	static readonly importAction = importAction;
 	static consumers(part: string, units: ComponentManifest[]) {
 		const reverse = new Map<string, Set<string>>();
 		for (const unit of units) {
