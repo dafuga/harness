@@ -106,6 +106,7 @@
 		background: var(--oh-line);
 	}
 	.model {
+		max-inline-size: 40%;
 		text-align: right;
 	}
 	.badge {
