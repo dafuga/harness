@@ -1,12 +1,10 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import { previewFetcher, usePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import { type Snippet, onMount, untrack } from 'svelte';
 	import type { PrototypeRevisionRequest } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
-	import {
-		readLastComparison,
-		recordLastComparison
-	} from '$reports/lib/projects-sessions/hub-home/CompareFactory';
+	import { readLastComparison, recordLastComparison } from '$reports/lib/projects-sessions/hub-home/CompareFactory';
 	import type {
 		CompareKey,
 		CompareLastUsedStore
@@ -65,6 +63,8 @@
 	let page = $state('Preview');
 	let leftMotion = $state<PreviewMotion>();
 	let rightMotion = $state<PreviewMotion>();
+	const bridges = usePreview();
+	const fetcher = $derived(nativeRequest && !bridges()?.projectPreviewRequest ? undefined : previewFetcher(bridges(), projectId, prototypeSlug));
 	let reference = $state.raw<Reference>();
 	let failed = $state(false);
 	let unavailable = $state(false);
@@ -76,7 +76,7 @@
 	const device = $derived(sync || leftSize === 'auto' ? size : leftSize);
 	async function load() {
 		failed = false;
-		const result = await loadComparison(projectId, prototypeSlug, nativeRequest);
+		const result = await loadComparison(projectId, prototypeSlug, nativeRequest, { fetcher });
 		if (!result) {
 			failed = true;
 			return;
@@ -87,9 +87,9 @@
 	}
 	onMount(() => void load());
 	$effect(() => {
-		if (!initial || nativeRequest) return;
+		if (!initial || (nativeRequest && !bridges()?.projectPreviewRequest)) return;
 		return watchComparisonRefresh(untrack(() => latest) ?? initial, {
-			slug: prototypeSlug, refreshFirst: !!activeCommentId,
+			fetcher, slug: prototypeSlug, refreshFirst: !!activeCommentId,
 			onUpdate: ({ source }) => { latest = source; }
 		});
 	});
@@ -99,7 +99,7 @@
 		const snapshot = untrack(() => source);
 		if (!key || !snapshot || !canOpen) return;
 		let live = true;
-		void openReference(snapshot, key, allowedHosts, nativeRequest).then(
+		void openReference(snapshot, key, { allowedHosts, fetcher }, nativeRequest).then(
 			(value) => {
 				if (live) reference = value;
 			},

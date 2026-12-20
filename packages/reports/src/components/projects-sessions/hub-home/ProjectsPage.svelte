@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import { providePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import { untrack } from 'svelte';
 	import * as contracts from '$reports/lib/projects-sessions/hub-home/pageContracts';
 	import * as PF from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
@@ -10,10 +11,7 @@
 	import type { ProjectsPageProps } from './hubHomeView.types';
 	import { PrototypesFactory } from '$reports/lib/projects-sessions/hub-home/PrototypesFactory';
 	import * as reviews from '$reports/lib/projects-sessions/hub-home/prototypeReview';
-	import type {
-		Selection,
-		PrototypeImportSummary
-	} from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
+	import type { Selection, PrototypeImportSummary } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import AppPageModal from './AppPageModal.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import PartCard from './PartCard.svelte';
@@ -22,6 +20,7 @@
 	import ProjectPartsToolbar from './ProjectPartsToolbar.svelte';
 	import PrototypePage from './PrototypePage.svelte';
 	let { view, readProject, readExplorer, readApps, trustedAppHosts }: ProjectsPageProps = $props();
+	providePreview(() => view.native);
 	const proto = new PrototypesFactory();
 	let imported = $state.raw<PrototypeImportSummary[]>([]);
 	const nativeRequest = $derived(view.native?.prototypeRequest);
@@ -129,8 +128,7 @@
 	<hx-div class="proj-head">
 		<hx-p class="proj-summary">{summary}</hx-p>
 		{#if appId}{#key appId}<AppPageModal
-					projectId={appId}
-					{projectName}
+					projectId={appId} {projectName}
 					allowedHosts={trustedAppHosts?.[appId]}
 					{readApps}
 				/>{/key}{/if}

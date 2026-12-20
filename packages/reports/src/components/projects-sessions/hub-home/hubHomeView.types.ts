@@ -1,3 +1,4 @@
+import type { ProjectPreviewRequest } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 import type { AppViewerReader } from '$reports/lib/projects-sessions/hub-home/appViewerAdapter.types';
 import type { Snippet } from 'svelte';
 import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
@@ -53,6 +54,7 @@ export interface HomeView {
 	native?: {
 		review?: ReviewReader;
 		prototypeRequest?: PrototypeRequest;
+		projectPreviewRequest?: ProjectPreviewRequest;
 		projects: DesktopProject[] | null;
 		openProject: (id: string) => void;
 		projectBusy: boolean;

@@ -8,12 +8,10 @@ import {
 	readCompareSources,
 	openCompareBuild
 } from '$reports/lib/projects-sessions/hub-home/CompareFactory.adapter';
-import type { CompareSourcesLoadResult } from '$reports/lib/projects-sessions/hub-home/CompareFactory.adapter.types';
-import {
-	hasActiveCompareComments,
-	refreshCompareSources,
-	watchCompareSources
-} from '$reports/lib/projects-sessions/hub-home/CompareFactory.adapter.refresh';
+import type {
+	CompareFetcher,
+	CompareSourcesLoadResult
+} from '$reports/lib/projects-sessions/hub-home/CompareFactory.adapter.types';
 import type {
 	CompareCommentInput,
 	CompareKey
@@ -26,8 +24,6 @@ import type { AppEnvironmentItem } from './BrowserBar.types';
 export type Sources = Extract<CompareSourcesLoadResult, { ok: true }>;
 export type Reference = { review: Review } | { environment: AppEnvironmentItem; secure: boolean };
 
-export { hasActiveCompareComments };
-
 export const selectActiveCompareComment = (
 	source: Sources,
 	activeCommentId?: string | null
@@ -35,8 +31,11 @@ export const selectActiveCompareComment = (
 	(activeCommentId
 		? source.comments.find((c) => c.id === activeCommentId)
 		: source.comments.find((c) => Boolean(c.comparedWith))) ?? null;
-export const refreshComparison = refreshCompareSources;
-export const watchComparisonRefresh = watchCompareSources;
+export {
+	hasActiveCompareComments,
+	refreshCompareSources as refreshComparison,
+	watchCompareSources as watchComparisonRefresh
+} from '$reports/lib/projects-sessions/hub-home/CompareFactory.adapter.refresh';
 
 export function projectComparison(
 	source: Sources,
@@ -99,16 +98,17 @@ export async function loadComparison(
 	projectId: string,
 	slug = projectId,
 	native?: PrototypeRevisionRequest,
-	options?: { readonly refresh?: boolean; readonly signal?: AbortSignal }
+	options?: { fetcher?: CompareFetcher; readonly refresh?: boolean; readonly signal?: AbortSignal }
 ): Promise<Sources | null> {
-	const signal = options?.signal;
+	const { signal, fetcher, refresh } = options ?? {};
 	if (signal?.aborted) return null;
 	try {
-		if (native) return await loadNativeComparison(projectId, slug, native, signal);
+		if (native && !fetcher) return await loadNativeComparison(projectId, slug, native, signal);
 		const result = await readCompareSources({
 			projectId,
 			prototypeProjectSlug: slug,
-			refresh: options?.refresh,
+			fetcher,
+			refresh,
 			signal
 		});
 		return result.ok ? result : null;
@@ -117,10 +117,11 @@ export async function loadComparison(
 	}
 }
 
+type Access = { allowedHosts?: readonly string[]; fetcher?: CompareFetcher };
 export async function openReference(
 	source: Sources,
 	key: CompareKey,
-	allowedHosts?: readonly string[],
+	{ allowedHosts, fetcher }: Access = {},
 	native?: PrototypeRevisionRequest
 ): Promise<Reference> {
 	const target = parseCompareKey(key);
@@ -132,6 +133,7 @@ export async function openReference(
 		const result = await readProjectApps({
 			projectId,
 			allowedHosts,
+			fetcher,
 			preferredEnvironment: target.envId
 		});
 		const environment = result.ok && result.environments.find((row) => row.id === target.envId);
@@ -139,7 +141,7 @@ export async function openReference(
 			throw Error('Environment changed');
 		return { environment, secure: result.openInSecureBrowser };
 	}
-	return readBuild(source, key, target.version, allowedHosts);
+	return readBuild(source, key, target.version, { allowedHosts, fetcher });
 }
 async function readPrototype(
 	source: Sources,
@@ -159,7 +161,7 @@ async function readBuild(
 	source: Sources,
 	key: CompareKey,
 	version: string,
-	allowedHosts?: readonly string[]
+	{ allowedHosts, fetcher }: Access
 ): Promise<Reference> {
 	const { projectId, buildsRevision } = source;
 	if (!buildsRevision) throw Error('Unknown build');
@@ -167,6 +169,7 @@ async function readBuild(
 	if (!build?.openable) throw Error('Unavailable build');
 	const result = await openCompareBuild({
 		projectId,
+		fetcher,
 		expectedRevision: buildsRevision,
 		version: build.version,
 		idempotencyKey: crypto.randomUUID()

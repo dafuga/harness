@@ -1,0 +1,56 @@
+import { expect, test, vi } from 'vitest';
+import { previewFetcher } from '../../src/lib/projects-sessions/hub-home/nativeProjectPreview';
+import { loadComparison } from '../../src/components/projects-sessions/hub-home/comparePreview';
+
+const base = '/api/projects/nudge/';
+test('native Compare asks the granted bridges for all four sources, including refresh', async () => {
+	const prototypeRequest = vi.fn(async () => ({}));
+	const projectPreviewRequest = vi.fn(async () => ({ status: 404, data: {} }));
+	const fetcher = previewFetcher({ prototypeRequest, projectPreviewRequest }, 'nudge');
+	await loadComparison('nudge', 'nudge', prototypeRequest, { fetcher, refresh: true });
+	expect(projectPreviewRequest.mock.calls).toEqual(
+		['apps', 'apps/builds', 'comments?refresh=1'].map((path) => [
+			{ method: 'GET', path: base + path }
+		])
+	);
+	expect(prototypeRequest).toHaveBeenCalledWith({ method: 'GET', project: 'nudge', history: true });
+});
+
+test('native preview never falls back to browser fetch or accepts out-of-scope requests', async () => {
+	expect(previewFetcher(undefined, 'nudge')).toBeUndefined();
+	await expect(previewFetcher({}, 'nudge')!(base + 'apps')).rejects.toThrow();
+	const projectPreviewRequest = vi.fn(async () => ({ status: 409, data: { error: 'conflict' } }));
+	const send = previewFetcher({ projectPreviewRequest }, 'nudge')!;
+	for (const path of [
+		'https://example.org/',
+		'/api/projects/elan/apps',
+		base + '../apps',
+		base + 'comments?refresh=1&refresh=1',
+		base + 'apps?url=x',
+		base + 'comments?token=x',
+		base + 'comments/%2e%2e/reply'
+	]) {
+		await expect(send(path)).rejects.toThrow();
+	}
+	await expect(send(base + 'apps', { method: 'DELETE' })).rejects.toThrow();
+	await expect(send(base + 'comments', { signal: AbortSignal.abort() })).rejects.toThrow();
+	expect(projectPreviewRequest).not.toHaveBeenCalled();
+	for (const path of ['comments', 'comments/id/reply', 'apps/builds/v2/open']) {
+		const init = { method: 'POST', body: '{}' };
+		const response = await send(base + path, init);
+		expect(projectPreviewRequest).toHaveBeenLastCalledWith({ ...init, path: base + path });
+		expect(response.status).toBe(409);
+		expect(await response.json()).toEqual({ error: 'conflict' });
+	}
+});
+test('comment reads stay version-scoped and cancellation discards a late bridge response', async () => {
+	const controller = new AbortController();
+	const projectPreviewRequest = vi.fn(async () => {
+		controller.abort();
+		return { status: 200, data: { comments: [] } };
+	});
+	const send = previewFetcher({ projectPreviewRequest }, 'nudge')!;
+	const path = base + 'comments?version=v1&host=preview.example.test&page=Home&part=Card';
+	await expect(send(path, { signal: controller.signal })).rejects.toThrow();
+	expect(projectPreviewRequest).toHaveBeenCalledWith({ method: 'GET', path });
+});
