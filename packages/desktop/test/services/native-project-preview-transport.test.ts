@@ -141,12 +141,12 @@ test('Electron preserves error statuses safely, notifies denial, and drops stale
 	const ask = () => service.projectPreviewRequest({ method: 'GET', path: `${base}/apps` });
 	expect(await ask()).toEqual({ status: 409, data: { error: 'REVISION_CONFLICT' } });
 	mode = 'secret';
-	expect(await ask()).toEqual({ status: 500, data: { error: 'unreadable' } });
+	expect(await ask()).toEqual({ status: 500, data: { error: 'unavailable' } });
 	mode = 'html';
 	await expect(ask()).rejects.toThrow('The Harness Hub sent an unreadable answer.');
 	mode = 'denied';
 	expect(await ask()).toEqual({ status: 403, data: { error: 'forbidden' } });
-	expect(onDenied).toHaveBeenCalledWith(cred.principalId, 'nudge');
+	expect(onDenied).not.toHaveBeenCalled();
 	mode = 'switch';
 	await expect(ask()).rejects.toThrow('The Harness account changed.');
 });

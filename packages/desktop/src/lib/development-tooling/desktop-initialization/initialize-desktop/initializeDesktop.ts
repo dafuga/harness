@@ -59,6 +59,12 @@ export async function initializeDesktop(): Promise<BrowserWindow | null> {
 		rendererAssets(assets, request.url, `ws://127.0.0.1:${port}`)
 	);
 	desktopIpc(ipcMain, (event) => bootstrap(backend, event));
+	ipcMain.handle('project-preview:host', (event) => {
+		const open = windows.current;
+		return open && trustedSender(event, open.window)
+			? backend.shared.auth?.projectPreviewHost
+			: undefined;
+	});
 	vaultSetupIpc(() => windows.current?.window);
 	appLifecycle(backend);
 

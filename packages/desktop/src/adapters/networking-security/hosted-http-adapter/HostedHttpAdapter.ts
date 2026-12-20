@@ -79,13 +79,10 @@ export class HostedHttpAdapter {
 		credential: NativeHostedCredential,
 		init: RequestInit = {}
 	): Promise<Response> {
-		const response = await this.sendRaw(path, credential, init);
-		if ([401, 403].includes(response.status))
-			await this.options.onDenied?.(
-				credential.principalId,
-				response.status === 401 ? undefined : /^\/api\/projects\/([^/?]+)/.exec(path)?.[1]
-			);
-		return response;
+		return this.sendRaw(path, credential, init);
+	}
+	async denySession(principalId: string): Promise<void> {
+		await this.options.onDenied?.(principalId);
 	}
 	private async sendRaw(
 		path: string,

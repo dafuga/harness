@@ -16,4 +16,5 @@ export interface DesktopHomeReading {
 	settled: boolean;
 	now: number;
 	surface?: 'mac' | 'phone';
+	projectPreviewHost?: string;
 }

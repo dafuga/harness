@@ -85,6 +85,8 @@ const bridge: DesktopBridge = {
 	homeAskDesign: call('homeAskDesign'),
 	prototypeRequest: call('prototypeRequest'),
 	projectPreviewRequest: call('projectPreviewRequest'),
+	readProjectPreviewHost: () =>
+		ipcRenderer.invoke('project-preview:host') as Promise<string | undefined>,
 	homeOutgoing: { read: call('outgoingDrafts'), write: call('outgoingDrafts') },
 	trackerInbox,
 	listProjects: call('listProjects'),

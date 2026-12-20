@@ -11,6 +11,7 @@ import {
 	replyLimit
 } from '../../verification-evidence/select-environment/capacitor-account-adapter/capacitorAccountCodec';
 import { readProjectPreview } from './readProjectPreview';
+import { previewHostFromOrigin } from '../../verification-evidence/select-environment/capacitor-account-adapter/projectPreviewValidation';
 import type {
 	NativeProjectPreviewRequest,
 	NativePrototypeRequest
@@ -81,6 +82,16 @@ async function readPrototype(
 		call.method === 'POST' ? { method: 'POST', body: JSON.stringify(call.body) } : undefined;
 	return accountJson(options, `${call.path}${query}`, request, isCurrent);
 }
+function readOutgoing(
+	options: AuthOptions,
+	input: Record<string, unknown>,
+	isCurrent: () => boolean
+): Promise<unknown> {
+	const request = Object.keys(input).length
+		? { method: 'POST', body: JSON.stringify(input) }
+		: undefined;
+	return accountJson(options, homeOutgoingPath, request, isCurrent);
+}
 
 async function logoutSession(options: AuthOptions): Promise<NativeHostedStatus> {
 	const credential = await options.store.read();
@@ -106,7 +117,9 @@ export class NativeAuthService {
 	get admitted(): boolean {
 		return this.signedIn;
 	}
-
+	get projectPreviewHost(): string | undefined {
+		return this.signedIn ? previewHostFromOrigin(this.options.origin) : undefined;
+	}
 	connect(google = false): Promise<NativeHostedStatus> {
 		return this.serial(() => this.begin(google));
 	}
@@ -137,15 +150,7 @@ export class NativeAuthService {
 	}
 	outgoingDrafts(input: Record<string, unknown>): Promise<unknown> {
 		const generation = this.generation;
-		const request = Object.keys(input).length
-			? { method: 'POST', body: JSON.stringify(input) }
-			: undefined;
-		return accountJson(
-			this.options,
-			homeOutgoingPath,
-			request,
-			() => this.generation === generation
-		);
+		return readOutgoing(this.options, input, () => this.generation === generation);
 	}
 	prototypeRequest(input: Parameters<NativePrototypeRequest>[0]): Promise<unknown> {
 		const generation = this.generation;

@@ -23,5 +23,6 @@ export async function readProjectPreview(
 	const response = await http.requestStatus(`${call.path}${query}`, credential, request);
 	const text = await response.text();
 	if (!sameAccount()) throw new NativeSignInError('The Harness account changed.');
+	if (response.status === 401) await http.denySession(credential.principalId);
 	return parsePreviewReply(response.status, text);
 }

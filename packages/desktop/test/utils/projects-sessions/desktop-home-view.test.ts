@@ -128,3 +128,33 @@ test('native Home exposes bridge projectPreviewRequest only when the bridge prov
 			.projectPreviewRequest
 	).toBe(projectPreviewRequest);
 });
+
+test('native Home exposes validated view.native.projectPreviewHost only when present', () => {
+	const without = desktopHomeView(null, idleWorkspace, { settled: true, now: 0 });
+	expect('projectPreviewHost' in (without.native ?? {})).toBe(false);
+
+	const invalid = desktopHomeView(
+		null,
+		{ ...idleWorkspace, bridge: { projectPreviewHost: 'https://evil.example/x' } as never },
+		{ settled: true, now: 0 }
+	);
+	expect('projectPreviewHost' in (invalid.native ?? {})).toBe(false);
+
+	const withBridge = desktopHomeView(
+		null,
+		{ ...idleWorkspace, bridge: { projectPreviewHost: 'Hub.Example.Test' } as never },
+		{ settled: true, now: 0 }
+	);
+	expect((withBridge.native as { projectPreviewHost?: string }).projectPreviewHost).toBe(
+		'hub.example.test'
+	);
+
+	const withReading = desktopHomeView(null, idleWorkspace, {
+		settled: true,
+		now: 0,
+		projectPreviewHost: 'Electron.Example.Test'
+	});
+	expect((withReading.native as { projectPreviewHost?: string }).projectPreviewHost).toBe(
+		'electron.example.test'
+	);
+});
