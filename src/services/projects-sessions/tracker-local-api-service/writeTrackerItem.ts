@@ -155,7 +155,7 @@ function manualPlan(
 	const replace = guardTrackerLaunchOverlap(ports, item, force);
 	return planTrackerManualLaunch(
 		verb,
-		force || replace ? { ...item, auto: null } : item,
+		replace ? { ...item, auto: null } : item,
 		body,
 		force ? { ...context, launchNonce: `force-${context.launchNonce}` } : context
 	);
