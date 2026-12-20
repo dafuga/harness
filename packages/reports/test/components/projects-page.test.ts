@@ -136,3 +136,14 @@ test('page readings keep device order, zeroes, budget boundaries and signed rele
 	expect(partial).toMatch(/Mac.*Unavailable.*Web.*0\.9 s.*iPhone.*Unavailable.*0\.3 s slower/);
 	expect(partial).not.toMatch(/Too big|Good|allowed/);
 });
+
+test('only page detail cards render speed, including when the live feed omits readings', () => {
+	const [page, factory] = parts('');
+	const card = (part: typeof page) =>
+		render(PartCard, { props: { part } }).body.replace(/<!--.*?-->/g, '');
+	expect(card(page)).toContain('Page size unavailable');
+	expect(card(page)).not.toContain('No additional details published');
+	expect(card(parts('', undefined, { sizeKB: 128 })[0])).toContain('128 KB');
+	expect(card(factory)).not.toContain('Size and speed');
+	expect(card({ ...page, category: 'Components' })).not.toContain('Size and speed');
+});

@@ -1,6 +1,7 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import PageSpeed from './PageSpeed.svelte';
 	import PartContract from './PartContract.svelte';
 	import StatusLabel from './StatusLabel.svelte';
 	import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
@@ -30,7 +31,10 @@
 			usedBy={part.usedBy}
 		/>
 	{/if}
-	{#if !part.summary && !part.usedBy && !part.contract}<hx-p>No additional details published.</hx-p
+	{#if part.category === 'Pages'}
+		<PageSpeed measurements={part.pageSpeed} />
+	{:else if !part.summary && !part.usedBy && !part.contract}<hx-p
+			>No additional details published.</hx-p
 		>{/if}
 	{#if review}<hx-button type="button" onclick={review}>Open prototype</hx-button>{/if}
 </hx-details>

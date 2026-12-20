@@ -31,7 +31,10 @@ function partCategory(value: string) {
 	return value === 'page' || value === 'pages' ? 'Pages' : 'Components';
 }
 
-function measurements(row: object, category: ProjectPart['category']): PageMeasurements | undefined {
+function measurements(
+	row: object,
+	category: ProjectPart['category']
+): PageMeasurements | undefined {
 	if (category !== 'Pages') return;
 	if (!('pageSpeed' in row) || !row.pageSpeed || typeof row.pageSpeed !== 'object') return;
 	return row.pageSpeed as PageMeasurements;
