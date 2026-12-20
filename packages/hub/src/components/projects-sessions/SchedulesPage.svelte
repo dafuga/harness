@@ -2,6 +2,10 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_awziwoycg4 -->
 <script lang="ts">
+	import { tick } from 'svelte';
+	import { flashSearchTarget } from '$reports/components/projects-sessions/hub-home/SearchWindow.state.svelte';
+	import { workspaceHost } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspaceNavigation.svelte';
+	const host = workspaceHost();
 	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
 	import type { HomeRun } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import ListRow from '$reports/components/projects-sessions/hub-home/ListRow.svelte';
@@ -39,6 +43,15 @@
 	} = $props();
 	const tabs = ['Reminders', 'Repeating jobs', 'Calendar'];
 	let tab = $state('Reminders');
+	$effect(() => {
+		const hit = host?.target();
+		if (!hit || hit.kind === 'task') return;
+		filter = 'both';
+		tab = hit.kind === 'job' ? 'Repeating jobs' : 'Reminders';
+		void tick().then(() => {
+			if (host?.target() === hit) flashSearchTarget(hit.id);
+		});
+	});
 	let selected = $state<string>();
 	let filter = $state<BuiltRemindersInput['scope']>();
 	const scope = $derived(filter ?? input.scope);
@@ -83,29 +96,31 @@
 		</hx-div>
 		{#each rows as row (row.key)}
 			{@const item = row.item}
-			{#if item}
-				<ListRow
-					title={item.title}
-					quietLine={[item.dueLabel, item.sourceLabel].filter(Boolean).join(' · ')}
-					dotColor={item.dueNow ? 'warn' : undefined}
-					open={(event) => open(item, event)}
-					buttons={actionable(item) ? [{ label: 'Snooze' }, { label: 'Done', tone: 'ok' }] : []}
-					buttonTapped={(index, event) => (index === 0 ? open(item, event) : done(item))}
-				/>
-			{:else if row.job}
-				<ListRow
-					title={row.title}
-					quietLine={jobSummary(row.job, timeZone)}
-					buttons={jobTapped && jobCommand(row.job, 1, row.key)
-						? [
-								{ label: 'Run now', disabled: row.job.paused || jobDisabled?.(row.job) },
-								{ label: row.job.paused ? 'Resume' : 'Pause', disabled: jobDisabled?.(row.job) }
-							]
-						: []}
-					buttonTapped={(index) => row.job && choose(row.job, index)}
-					dotColor={row.job.paused ? undefined : 'ok'}
-				/>
-			{/if}
+			<hx-div data-id={item?.reminder.itemId ?? row.job?.id}
+				>{#if item}
+					<ListRow
+						title={item.title}
+						quietLine={[item.dueLabel, item.sourceLabel].filter(Boolean).join(' · ')}
+						dotColor={item.dueNow ? 'warn' : undefined}
+						open={(event) => open(item, event)}
+						buttons={actionable(item) ? [{ label: 'Snooze' }, { label: 'Done', tone: 'ok' }] : []}
+						buttonTapped={(index, event) => (index === 0 ? open(item, event) : done(item))}
+					/>
+				{:else if row.job}
+					<ListRow
+						title={row.title}
+						quietLine={jobSummary(row.job, timeZone)}
+						buttons={jobTapped && jobCommand(row.job, 1, row.key)
+							? [
+									{ label: 'Run now', disabled: row.job.paused || jobDisabled?.(row.job) },
+									{ label: row.job.paused ? 'Resume' : 'Pause', disabled: jobDisabled?.(row.job) }
+								]
+							: []}
+						buttonTapped={(index) => row.job && choose(row.job, index)}
+						dotColor={row.job.paused ? undefined : 'ok'}
+					/>
+				{/if}</hx-div
+			>
 		{:else}
 			<hx-p class="sub">{empty}</hx-p>
 		{/each}

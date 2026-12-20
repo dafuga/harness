@@ -97,9 +97,9 @@ test('the area tag shows icon and word only in "both", and nothing in work or pe
 test('the navigation combines reminders and scheduled runs and never a Personal page, in the sidebar or the tab bar', () => {
 	const html = shell('home');
 	expect(text(sidebar(html))).toBe(
-		'Harness Hub Home Tasks 4 Schedules 2 Agents Projects Plans Settings'
+		'Harness Hub Search Home Tasks 4 Projects Agents Computers Schedules 2 Plans Settings'
 	);
-	expect(text(tabbar(html))).toMatch(/^Home Tasks 4 Schedules 2 Agents More/);
+	expect(text(tabbar(html))).toMatch(/^Home Tasks 4 Projects Agents More 2/);
 	expect(text(sidebar(html)) + text(tabbar(html))).not.toMatch(/\bPersonal\b/);
 });
 
@@ -119,7 +119,7 @@ test('the scope switch is on Home, Tasks, Reminders and Agents, and absent on Pr
 	for (const page of ['home', 'tasks', 'reminders', 'agents'] as const) {
 		expect(shell(page)).toContain(marker);
 	}
-	for (const page of ['projects', 'settings', 'scheduled', 'plans'] as const) {
+	for (const page of ['projects', 'computers', 'settings', 'scheduled', 'plans'] as const) {
 		expect(shell(page)).not.toContain(marker);
 	}
 });
@@ -193,7 +193,7 @@ test('Vault appears in More and sidebar only when onOpenVault is provided, with 
 	const moreMenu =
 		tabbar(withVault).match(/<details class="hs-more"[\s\S]*?<\/details>/)?.[0] ?? '';
 	const moreSummary = moreMenu.match(/<summary[\s\S]*?<\/summary>/)?.[0] ?? '';
-	expect(text(moreSummary)).toBe('More 2');
+	expect(text(moreSummary)).toBe('More 4');
 	expect(moreMenu).toContain('data-action="vault"');
 	expect(text(moreMenu)).toContain('Vault 2');
 });

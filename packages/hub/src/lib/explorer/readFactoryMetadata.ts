@@ -13,6 +13,7 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	PrototypesServerFactory: ['/api/prototypes/[plan]'],
 	SchedulesServerFactory: ['/api/schedules'],
 	QuotaServerFactory: ['/api/quota'],
+	SearchServerFactory: ['/api/search'],
 	ExplorerFactory: [
 		'HubProjectFactoriesPage',
 		'HubExplorePage',
@@ -92,6 +93,7 @@ const WIRED_API_FACTORY_NAMES = new Set([
 	'PrototypesServerFactory',
 	'SchedulesServerFactory',
 	'QuotaServerFactory',
+	'SearchServerFactory',
 	'HomeFactory',
 	'ChatServerFactory',
 	'AgentsFactory',
