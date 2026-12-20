@@ -1,9 +1,10 @@
 .hs-sidebar .hs-nav-item {
 	justify-content: flex-start;
-	gap: 12px;
-	border-radius: 12px;
-	font-size: 14px;
-	font-weight: 600;
+	gap: 11px;
+	min-height: 40px;
+	border-radius: 10px;
+	font-size: 14.5px;
+	font-weight: 500;
 }
 .hs-sidebar .hs-nav-item[aria-current='page'] .oh-icon {
 	color: var(--hx-color-primary);
@@ -13,8 +14,18 @@
 	background: var(--hx-color-selected);
 	color: inherit;
 }
+.hs-sidebar .hs-nav-group {
+	gap: 2px;
+}
 .hs-sidebar .hs-nav-tail {
-	border: 0;
+	gap: 10px;
+}
+.hs-sidebar .hs-nav-item[aria-current='page'] {
+	font-weight: 600;
+}
+.hs-sidebar .hs-nav-item[aria-current='page'] .hs-badge {
+	background: #f3c33b;
+	color: #191919;
 }
 .hs-page-title {
 	font-size: 24px;
@@ -74,12 +85,12 @@
 	color: inherit;
 	font: inherit;
 }
-@media (min-width: 1100px) {
-	.hs-shell {
-		grid-template-columns: 216px minmax(0, 1fr);
+@media (min-width: 641px) {
+	/* Keep Feedback in the content column so the account button remains clickable. */
+	body:has(.hs-shell[data-page] .hs-sidebar) .hf-dock[data-docked] {
+		left: calc(216px + var(--hx-space-16));
 	}
 	.hs-sidebar {
-		padding: 12px;
 		position: sticky;
 		top: 0;
 		box-sizing: border-box;
@@ -87,7 +98,10 @@
 		overflow: auto;
 	}
 }
-@media (min-width: 720px) and (max-width: 1099px) {
+@media (min-width: 641px) and (max-width: 960px) {
+	body:has(.hs-shell[data-page] .hs-sidebar) .hf-dock[data-docked] {
+		left: calc(66px + var(--hx-space-16));
+	}
 	.hs-sidebar .hs-nav-item {
 		justify-content: center;
 	}
@@ -95,7 +109,7 @@
 		margin-left: 24px;
 	}
 }
-@media (max-width: 719px) {
+@media (max-width: 640px) {
 	.oh-actions {
 		right: 14px;
 		bottom: calc(var(--hs-tabbar-height) + var(--hh-dock-band, 0px) + 12px);
