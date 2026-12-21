@@ -211,7 +211,7 @@
 
 <style>
 	:global(.schedules .controls) {
-		justify-content: space-between;
+		justify-content: flex-start;
 	}
 	.schedules :global(.li) {
 		gap: 12px;
@@ -227,7 +227,7 @@
 	}
 	.schedules :global(.li .t strong) {
 		font-size: 14.5px;
-		line-height: 1.5;
+		line-height: 1.4;
 	}
 	.schedules :global(.li .sub) {
 		font-size: 13.5px;
@@ -238,7 +238,7 @@
 		color: var(--warn);
 	}
 	.schedules :global(.li .actions) {
-		gap: 12px;
+		gap: 8px;
 	}
 	.schedules :global(.li .actions .btn) {
 		font-size: 13px;
@@ -351,19 +351,19 @@
 	}
 	@media (max-width: 640px) {
 		.schedules .compact-head {
-			justify-content: flex-end;
+			justify-content: space-between;
 		}
 		.schedules :global(.card) {
-			padding: 14px;
+			padding: var(--hx-space-16);
 		}
 		.schedules :global(.li .sub) {
-			margin-top: 3px;
+			margin-top: 2px;
 		}
 		.schedules :global(.li:has(.dot) .sub) {
-			color: var(--hx-color-text-muted);
+			color: var(--warn);
 		}
 		.schedules :global(.li .actions .btn) {
-			height: 40px;
+			height: 32px;
 		}
 	}
 </style>

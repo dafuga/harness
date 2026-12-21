@@ -77,41 +77,41 @@
 
 <style>
 	.heading {
-		min-height: 20px;
+		min-height: auto;
 		display: flex;
-		align-items: center;
-		gap: var(--hx-space-12);
-		justify-content: space-between;
+		align-items: flex-start;
+		gap: var(--hx-space-8);
+		justify-content: flex-start;
 		flex-wrap: wrap;
 	}
 	.heading p {
 		margin: 0;
-		font-size: var(--hx-type-size-compact-plus);
-		line-height: var(--hx-style-leading-normal);
+		font-size: 13px;
+		line-height: 1.35;
 		color: var(--hx-color-text-muted);
 	}
 	.cards {
 		display: grid;
-		gap: var(--hx-space-14);
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
-		align-items: stretch;
+		gap: var(--hx-space-16);
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+		align-items: start;
 	}
 	section[data-part="AgentsPage"] .heading {
-		min-height: 20px;
+		min-height: auto;
 	}
 	section[data-part="AgentsPage"] :global(.oh-empty),
 	section[data-part="AgentsPage"] :global(.oh-empty[role="alert"]),
 	section[data-part="AgentsPage"] :global([role="alert"]) {
 		background: var(--hx-color-surface-raised);
 		border-radius: var(--hx-radius-xlarge);
-		padding: var(--hx-space-16);
+		padding: var(--hx-space-20);
 		text-align: left;
 		align-items: flex-start;
 		justify-items: start;
 		min-height: 20px;
 	}
 	section[data-part="AgentsPage"] :global([role="alert"]) {
-		margin-top: var(--hx-space-20);
+		margin-top: var(--hx-space-16);
 	}
 	section[data-part="AgentsPage"] :global([role="alert"] .em-text) {
 		color: var(--hx-color-text-muted);
@@ -119,13 +119,13 @@
 	section[data-part="AgentsPage"] :global(.oh-empty :is(h1, h2, h3)) {
 		font-size: var(--hx-type-size-base);
 		font-weight: var(--hx-style-weight-bold);
-		line-height: var(--hx-style-leading-normal);
+		line-height: 1.35;
 		text-align: left;
 		color: var(--hx-color-text);
 	}
 	section[data-part="AgentsPage"] :global(.oh-empty p) {
 		font-size: var(--hx-type-size-compact-plus);
-		line-height: var(--hx-style-leading-normal);
+		line-height: 1.45;
 		color: var(--hx-color-text-muted);
 		text-align: left;
 	}
@@ -133,7 +133,7 @@
 		color: var(--hx-color-warning);
 		font-size: var(--hx-type-size-compact-plus);
 		font-weight: var(--hx-style-weight-bold);
-		line-height: var(--hx-style-leading-normal);
+		line-height: 1.35;
 		text-align: left;
 	}
 </style>
