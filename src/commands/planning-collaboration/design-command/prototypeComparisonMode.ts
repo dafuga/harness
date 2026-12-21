@@ -48,7 +48,7 @@ export async function layoutCrop(page: Page, route: string) {
 			: [
 					phone
 						? '.ptop, .hs-page-head'
-						: '#main .page .head, .hs-page-head, .hs-content :is(.head, .oh-heading, .hx-head)',
+						: '#main .page .head, .hs-page-head, .hs-content :is(.head, .oh-heading, .hx-head, [data-part="SchedulesPage"] .compact-head)',
 					phone ? '.ptabs, .hs-tabbar' : '#side, .hs-sidebar',
 					'#dock .bell, .oh-actions [aria-label^="Notifications"]',
 					'#dock .fab, .oh-actions .chat'
