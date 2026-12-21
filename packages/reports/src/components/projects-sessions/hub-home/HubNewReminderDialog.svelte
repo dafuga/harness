@@ -119,32 +119,12 @@
 
 <style>
 	:global(.viewer-dialog:has(.hc-new-form)) {
-		color-scheme: dark;
-		--hx-color-surface: #212121;
-		--hx-color-border: #31312e;
-		--hx-color-background: #191919;
-		--hx-color-text: #f5f4f1;
-		--hx-color-text-supporting: #cfcdc7;
-		--hx-color-border-strong: #5c5b55;
-		--hx-color-primary: #f3c33b;
-		--hx-color-primary-wash: #f3c33b24;
-		--hx-color-primary-contrast: #191919;
-		background: #212121;
+		background: var(--hx-color-surface);
 		color: var(--hx-color-text);
-	}
-	:global([data-theme='light'] .viewer-dialog:has(.hc-new-form)) {
-		color-scheme: light;
-		--hx-color-surface: #f1f0ed;
-		--hx-color-border: #dedcd6;
-		--hx-color-background: #fbfaf8;
-		--hx-color-text: #191919;
-		--hx-color-text-supporting: #45443f;
-		--hx-color-border-strong: #8d8b84;
-		background: #f1f0ed;
 	}
 	.hc-new-form :global(button) {
 		cursor: pointer;
-		border-radius: 24px;
+		border-radius: var(--hx-radius-pill);
 	}
 	.hc-new-form :global(.hc-secondary),
 	.hc-new-form :global(.hc-area-choice[aria-pressed='false']) {
@@ -158,7 +138,7 @@
 		border: 0;
 	}
 	.hc-new-form :global(input) {
-		font-size: 16px;
+		font-size: var(--hx-type-size-base);
 		width: 100%;
 		box-sizing: border-box;
 	}
@@ -167,7 +147,7 @@
 	}
 	@media (min-width: 761px) {
 		:global(dialog.viewer-dialog.hh-dialog:has(.hc-new-form)) {
-			width: min(520px, calc(100% - 40px));
+			width: min(520px, calc(100% - var(--hx-space-40)));
 			margin: auto;
 		}
 	}
