@@ -210,6 +210,6 @@ test('preview cannot write into existing plan directories or sign off a prototyp
 test('PartCard scene opens the collapsed Cards group without closing an open group', () => {
 	const scene = HUB_COMPONENT_SCENES.find((item) => item.parts.includes('PartCard'));
 	expect(scene?.clickSelectors).toContain(
-		'[data-a="pbo:pg:Harness:Component:Cards"][aria-expanded="false"]'
+		'[data-a="pbo:pg:Harness:Component:Cards"]:not([aria-expanded="true"])'
 	);
 });
