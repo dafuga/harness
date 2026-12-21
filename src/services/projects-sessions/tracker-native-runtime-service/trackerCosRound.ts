@@ -41,10 +41,12 @@ export function trackerCosRound(
 		return attempt;
 	};
 	const watchStalls = watchStallWake(store, (signal) =>
-		enqueue(() => {
+		enqueue(async () => {
 			signal.throwIfAborted();
 			const stalls = alerts().filter(({ kind }) => kind === stallAlertKind);
-			return sendWatchdogAlerts(store, driver, stalls, signal);
+			const inbox = freshCosInbox(store, stalls, ports.now());
+			await sendWatchdogAlerts(store, driver, inbox.open, signal);
+			recordFoldedReceipts(store, inbox);
 		})
 	);
 	return {
