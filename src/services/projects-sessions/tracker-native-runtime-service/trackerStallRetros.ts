@@ -7,10 +7,15 @@ import { hubMessageLine } from '../../../utils/projects-sessions/hubSessionMessa
 import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { checkHandoffOperation, executionContextForItem } from './trackerCheckHandoffs';
-import { retroBrief, retroFields, writeStallAlert } from './trackerRetroCreation';
+import {
+	retroBrief,
+	retroFields,
+	suppressLiveTmuxOwnerRetro,
+	writeStallAlert
+} from './trackerRetroCreation';
 import { dependencyWaitFor, dependencyWaitHandlesReport } from './trackerDependencyWaits';
 import { detachedCheckHandlesReport } from './trackerDetachedCheckAlerts';
-import { expectedWait } from './trackerExpectedWait';
+import { expectedWait, hasActiveLiveTmuxOwner } from './trackerExpectedWait';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import {
 	readTrackerStall,
@@ -66,6 +71,7 @@ function applyStallOperation(
 	const event = readTrackerStall(op);
 	if (!event) return;
 	const parent = items.getStored(op.item_id);
+	if (suppressLiveTmuxOwnerRetro(store, items, { parent, event, actor: retroActor })) return;
 	if (!eligibleParent(store, parent, event)) return;
 	const now = store.now();
 	const reason = hubMessageLine(sanitizeTrackerText(event.reason));
@@ -217,7 +223,7 @@ function eligibleParent(
 	// A detached-verification handoff (shared check + GitHub checks, then merge owner) is an
 	// expected wait while active; failed or superseded handoffs alert once via the monitor.
 	if (detachedCheckHandlesReport(store, item, store.now())) return false;
-	if (item.status === 'done') return false;
+	if (item.status === 'done' || hasActiveLiveTmuxOwner(item)) return false;
 	if (event.kind === 'failed') return true;
 	return !expectedWait(item, event);
 }

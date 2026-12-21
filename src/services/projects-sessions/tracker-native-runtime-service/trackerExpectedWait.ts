@@ -12,21 +12,38 @@ import type { TrackerStallEvent } from './trackerStallRetros.types';
 
 const explicitScheduleHoldReasons =
 	/^(?:Never auto-launch|Run stopped by operator(?:\s+until\b|$)|Legacy automatic launch pause(?:\s+until\b|$))/i;
+const liveTmuxOwnerPattern = /(?:^|:\s*)(?:running\s+)?hand-started in tmux\s+([\w.:-]+)/i;
+
+/** Returns the tmux session name when a block reason marks a hand-started live tmux owner. */
+export function liveTmuxOwnerSession(reason: string | null | undefined): string | undefined {
+	return reason ? liveTmuxOwnerPattern.exec(reason)?.[1] : undefined;
+}
+
+export function hasActiveLiveTmuxOwner(item: TrackerItem, reason?: string): boolean {
+	return Boolean(
+		liveTmuxOwnerSession(reason) ??
+		(item.status === 'blocked' ? liveTmuxOwnerSession(item.blocked_reason) : undefined)
+	);
+}
 
 export function expectedWait(item: TrackerItem, event: TrackerStallEvent): boolean {
 	const { kind, reason } = event;
 	// The dispatcher saw the hold; the answer may have arrived before the hub reads this.
-	if (
-		reason === heldBlockReason ||
-		isPlannedTrackerEnd(reason) ||
-		isScheduleHoldReason(item, reason)
-	)
-		return true;
+	if (isSuppressedWait(item, reason)) return true;
 	const awaiting = isTrackerAwaitingAnswer(item);
 	const directQuestion =
 		reason === item.question || /unanswered question|without a reason$/i.test(reason);
 	if (awaiting && (directQuestion || kind === 'idle' || kind === 'overdue')) return true;
 	return isTrackerBlockedOnDaniel(reason) || namedExternalWait(reason);
+}
+
+function isSuppressedWait(item: TrackerItem, reason: string): boolean {
+	return (
+		reason === heldBlockReason ||
+		isPlannedTrackerEnd(reason) ||
+		isScheduleHoldReason(item, reason) ||
+		hasActiveLiveTmuxOwner(item, reason)
+	);
 }
 
 function isScheduleHoldReason(item: TrackerItem, reason: string): boolean {
