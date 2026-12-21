@@ -33,10 +33,10 @@ export async function verifyCancelledClaim(
 	expect((await managedTrackerItemRequest(runtime, itemId, 'unlaunch')).ok).toBe(true);
 	expect((await managedTrackerItemRequest(runtime, itemId, 'launch', true)).ok).toBe(true);
 	expect(database.prepare('SELECT auto FROM items WHERE id = ?').get(itemId)!.auto).not.toBe(token);
-	await tick();
-	expect(runs()).toEqual(held);
-	const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 6 * 60_000);
+	// Superseded launches check confirmNeverStarted immediately (#2281), so guard with live evidence.
 	const probe = join(attempts, '..', 'tmux-presence');
+	const marker = join(directory, 'started.tmp');
+	const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 6 * 60_000);
 	try {
 		for (const reply of ['tmux inventory permission denied', 'HARNESS_TRACKER_ATTEMPT=live']) {
 			writeFileSync(probe, reply);
@@ -44,7 +44,6 @@ export async function verifyCancelledClaim(
 			expect(runs()).toEqual(held);
 		}
 		unlinkSync(probe);
-		const marker = join(directory, 'started.tmp');
 		writeFileSync(marker, 'synthetic partial startup marker', { mode: 0o600 });
 		await tick();
 		expect(runs()).toEqual(held);
