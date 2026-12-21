@@ -18,13 +18,16 @@ import {
 	resolveDesignTarget
 } from './factoryRunUiDesignMatch';
 
-/** Design-match target/rounds for harness build: CLI option, then --input, then Daniel's defaults (90%, 3). */
+/** Design-match target/rounds for harness build: CLI option, then --input, then Daniel's defaults (90%, 3). An explicitly supplied target also rides along as designTargetOverride for per-crop comparison. */
 export function resolveDesignMatchInputs(
 	options: { designTarget?: string; designMaxRounds?: string },
 	supplied: Record<string, unknown>
 ) {
+	const explicit = options.designTarget ?? supplied.designTarget;
+	const designTarget = resolveDesignTarget(explicit);
 	return {
-		designTarget: resolveDesignTarget(options.designTarget ?? supplied.designTarget),
+		designTarget,
+		...(explicit !== undefined ? { designTargetOverride: designTarget } : {}),
 		designMaxRounds: resolveDesignMaxRounds(
 			options.designMaxRounds ?? supplied.designMaxRounds,
 			DEFAULT_DESIGN_MAX_ROUNDS

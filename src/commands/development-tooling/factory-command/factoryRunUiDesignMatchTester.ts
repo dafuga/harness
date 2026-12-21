@@ -12,6 +12,7 @@ import type {
 	DesignMatchComparisonRecord,
 	DesignMatchSummary
 } from './factoryRunUiReferenceCompare.types';
+import { designTarget as partDesignTarget } from '../../planning-collaboration/design-command/prototypeDesignTarget';
 import {
 	collectCapturedCropPngs,
 	compareCropPercent,
@@ -30,7 +31,7 @@ function compareSingleCropPercent(
 		manifest: ReferenceCropsManifest;
 		approvals: Map<string, ToleranceApproval>;
 		capturedByCropId: Map<string, Buffer>;
-		designTarget: number;
+		overrideTarget?: number;
 	},
 	link: PartReferenceCropLink
 ): DesignMatchComparisonRecord {
@@ -41,9 +42,10 @@ function compareSingleCropPercent(
 	const referencePng = verifyCropFile(ctx.planDir, entry);
 	const actualPng = ctx.capturedByCropId.get(link.id);
 	if (!actualPng) fail('Missing rendered screenshot for reference crop: ' + link.id);
+	const designTarget = ctx.overrideTarget ?? partDesignTarget(entry.part);
 	const compared = compareCropPercent(actualPng, referencePng, {
 		cropId: link.id,
-		designTarget: ctx.designTarget,
+		designTarget,
 		toleranceApproval: ctx.approvals.get(link.id)
 	});
 	return {
@@ -52,6 +54,7 @@ function compareSingleCropPercent(
 		viewport: link.viewport,
 		referenceFile: link.file,
 		referenceSha256: link.sha256,
+		targetPercent: designTarget,
 		matchPercent: compared.matchPercent,
 		exactMatch: compared.exactMatch,
 		...(compared.perceptualMatchPercent !== undefined
@@ -78,7 +81,10 @@ export function comparePartTesterReferenceCrops(
 	if (!referenceCrops?.length) fail('Missing reference crops for design match comparison');
 	const planDir = resolvePlanDir(root, request);
 	if (!planDir) fail('Missing plan directory for reference crop verification');
-	const designTarget = resolveDesignTarget(request.designTarget);
+	const overrideTarget =
+		request.designTargetOverride === undefined
+			? undefined
+			: resolveDesignTarget(request.designTargetOverride);
 	const manifest = readAndVerifyReferenceCrops(planDir, { requireApproved: true });
 	const captured = collectCapturedCropPngs(shots, referenceCrops, request.renderedCropPngs);
 	const comparisons = referenceCrops.map((link) =>
@@ -88,7 +94,7 @@ export function comparePartTesterReferenceCrops(
 				manifest,
 				approvals: parseApprovals(request.toleranceApprovals),
 				capturedByCropId: captured,
-				designTarget
+				overrideTarget
 			},
 			link
 		)
@@ -97,7 +103,7 @@ export function comparePartTesterReferenceCrops(
 	return {
 		referenceComparisons: comparisons,
 		designMatch: {
-			targetPercent: designTarget,
+			targetPercent: overrideTarget ?? comparisons[0]?.targetPercent ?? 90,
 			passed: comparisons.every((c) => c.passed),
 			minMatchPercent,
 			comparisons

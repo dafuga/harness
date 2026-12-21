@@ -25,8 +25,7 @@ function numeric(value: unknown): number | undefined {
 function percentValue(value: unknown): number | undefined {
 	const raw = numeric(value);
 	if (raw === undefined) return undefined;
-	const percent = raw <= 1 ? raw * 100 : raw;
-	return Math.min(100, Math.max(0, percent));
+	return Math.min(100, Math.max(0, raw));
 }
 
 /** Resolve a design-match target percent; Daniel's default is 90 when unset. */
@@ -56,8 +55,8 @@ export function resolveDesignMaxRounds(
 
 /**
  * Normalize a comparator result into a percent match, reading the shared
- * comparator's match fields when present (0-1 or 0-100) and otherwise
- * deriving the percent from the strict diff ratio.
+ * comparator's percent fields (match, perceptualMatch, exactMatch as a
+ * percent) and otherwise deriving the percent from the strict diff ratio.
  */
 function matchPercentOf(record: Record<string, unknown>): number | undefined {
 	const match = percentValue(record.match);
@@ -69,6 +68,8 @@ function matchPercentOf(record: Record<string, unknown>): number | undefined {
 
 function exactMatchOf(record: Record<string, unknown>, matchPercent: number | undefined): boolean {
 	if (typeof record.exactMatch === 'boolean') return record.exactMatch;
+	const exactPercent = numeric(record.exactMatch);
+	if (exactPercent !== undefined) return exactPercent >= 100;
 	if (numeric(record.diffPixels) !== undefined) return record.diffPixels === 0;
 	return matchPercent === 100;
 }

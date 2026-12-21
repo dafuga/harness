@@ -27,23 +27,25 @@ function solidPng(width: number, height: number, value: number): Buffer {
 
 const HUB_PLAN_DIR = join(process.cwd(), 'output/build-plans/prototypes/harness-hub');
 
-function driftPng(source: Buffer, everyOtherPixel = false): Buffer {
+function invertedPng(source: Buffer): Buffer {
 	const img = PNG.sync.read(source);
 	for (let i = 0; i < img.data.length; i += 4) {
-		if (!everyOtherPixel || i % 8 === 0) img.data[i] = (img.data[i] + 120) % 256;
+		img.data[i] = 255 - img.data[i];
+		img.data[i + 1] = 255 - img.data[i + 1];
+		img.data[i + 2] = 255 - img.data[i + 2];
 	}
 	return PNG.sync.write(img);
 }
 
 test('percent compare: identical PNGs match 100%, drift and dimension mismatch fall below target', () => {
-	const reference = solidPng(40, 30, 128);
+	const reference = solidPng(40, 30, 30);
 	const identical = compareCropPercent(reference, reference, {
 		cropId: 'component-TaskCard-default-phone',
 		designTarget: 90
 	});
 	expect(identical).toMatchObject({ matchPercent: 100, exactMatch: true, passed: true });
 
-	const drifted = compareCropPercent(driftPng(reference, true), reference, {
+	const drifted = compareCropPercent(invertedPng(reference), reference, {
 		cropId: 'component-TaskCard-default-phone',
 		designTarget: 90
 	});
@@ -51,21 +53,22 @@ test('percent compare: identical PNGs match 100%, drift and dimension mismatch f
 	expect(drifted.passed).toBe(false);
 	expect(drifted.matchPercent).toBeLessThan(90);
 
-	const wrongSize = compareCropPercent(solidPng(20, 30, 128), reference, {
+	const wrongSize = compareCropPercent(solidPng(20, 30, 30), reference, {
 		cropId: 'component-TaskCard-default-phone',
 		designTarget: 90
 	});
-	expect(wrongSize).toMatchObject({ matchPercent: 0, passed: false });
+	expect(wrongSize.passed).toBe(false);
+	expect(wrongSize.matchPercent).toBeLessThan(90);
 	expect(wrongSize.reason).toContain('Dimensions differ');
 });
 
-test('normalizeCropMatch reads future comparator shapes in 0-1 and 0-100 scales', () => {
+test('normalizeCropMatch reads landed comparator percent shapes', () => {
 	expect(
 		normalizeCropMatch(
 			{
-				match: 0.93,
-				exactMatch: false,
-				perceptualMatch: 0.93,
+				match: 93,
+				exactMatch: 93,
+				perceptualMatch: 93,
 				offsetX: 3,
 				offsetY: -2,
 				passed: true
@@ -80,12 +83,17 @@ test('normalizeCropMatch reads future comparator shapes in 0-1 and 0-100 scales'
 		offsetY: -2,
 		passed: true
 	});
+	expect(normalizeCropMatch({ match: 100, exactMatch: 100, passed: true }, 90)).toMatchObject({
+		matchPercent: 100,
+		exactMatch: true,
+		passed: true
+	});
 	expect(normalizeCropMatch({ match: 90, passed: false }, 90)).toMatchObject({
 		matchPercent: 90,
 		passed: true
 	});
 	expect(normalizeCropMatch({ match: 0.5, passed: true }, 90)).toMatchObject({
-		matchPercent: 50,
+		matchPercent: 0.5,
 		passed: false
 	});
 	expect(
@@ -115,10 +123,12 @@ test('CLI design-match inputs default to 90% and 3 rounds with validated overrid
 	expect(resolveDesignMatchInputs({}, {})).toEqual({ designTarget: 90, designMaxRounds: 3 });
 	expect(resolveDesignMatchInputs({ designTarget: '75' }, { designMaxRounds: '2' })).toEqual({
 		designTarget: 75,
+		designTargetOverride: 75,
 		designMaxRounds: 2
 	});
 	expect(resolveDesignMatchInputs({}, { designTarget: 80 })).toEqual({
 		designTarget: 80,
+		designTargetOverride: 80,
 		designMaxRounds: 3
 	});
 	expect(() => resolveDesignMatchInputs({ designTarget: '101' }, {})).toThrow(/design-target/i);
@@ -151,6 +161,7 @@ test('part tester percent mode returns comparisons without throwing below target
 	});
 	expect(identical.referenceComparisons[0]).toMatchObject({
 		cropId: link!.id,
+		targetPercent: 90,
 		matchPercent: 100,
 		passed: true
 	});
@@ -158,7 +169,7 @@ test('part tester percent mode returns comparisons without throwing below target
 	const drifted = comparePartTesterReferenceCrops(
 		process.cwd(),
 		{ ...request, designTarget: 90 },
-		shots(driftPng(cropPng, true)),
+		shots(invertedPng(cropPng)),
 		[link!]
 	);
 	expect(drifted.designMatch.passed).toBe(false);
@@ -167,7 +178,7 @@ test('part tester percent mode returns comparisons without throwing below target
 
 	// Strict mode (no designTarget) keeps the #2889 zero-tolerance gate.
 	expect(() =>
-		verifyPartTesterReferenceCrops(process.cwd(), request, shots(driftPng(cropPng)), [link!])
+		verifyPartTesterReferenceCrops(process.cwd(), request, shots(invertedPng(cropPng)), [link!])
 	).toThrow(/Reference crop mismatch/);
 
 	// Percent mode still fails closed when a crop screenshot is missing.

@@ -20,6 +20,7 @@ export interface NormalizedCropMatch {
 }
 
 export interface DesignMatchComparisonRecord extends ReferenceCropComparisonRecord {
+	targetPercent: number;
 	matchPercent: number;
 	exactMatch: boolean;
 	perceptualMatchPercent?: number;

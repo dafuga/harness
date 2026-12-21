@@ -11,6 +11,7 @@ const cropRecord = (matchPercent: number) => ({
 	viewport: 'phone',
 	referenceFile: 'reference-crops/component-TaskCard-default-phone.png',
 	referenceSha256: 'a'.repeat(64),
+	targetPercent: 90,
 	matchPercent,
 	exactMatch: matchPercent === 100,
 	perceptualMatchPercent: matchPercent,

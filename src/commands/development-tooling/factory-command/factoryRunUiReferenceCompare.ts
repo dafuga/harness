@@ -86,9 +86,9 @@ export function verifyReferenceCrops(
 }
 
 /**
- * Runs optional strict (zero-tolerance) reference crop verification for a
- * rendered UI part-tester target. Percent-mode callers use
- * comparePartTesterReferenceCrops from factoryRunUiDesignMatch instead.
+ * Runs optional strict reference crop verification (comparator verdict at
+ * the per-part design target) for a rendered UI part-tester target.
+ * Percent-mode callers use comparePartTesterReferenceCrops instead.
  */
 export function verifyPartTesterReferenceCrops(
 	root: string,
@@ -159,7 +159,8 @@ export const PART_TESTER_PINS = [
 	'uiTheme',
 	'referenceCropsDir',
 	'toleranceApprovals',
-	'designTarget'
+	'designTarget',
+	'designTargetOverride'
 ] as const;
 
 /**

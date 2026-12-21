@@ -34,7 +34,9 @@ export function designMatchFeedbackText(
 	summary: DesignMatchSummary,
 	targetPercent: number
 ): string {
-	const failing = summary.comparisons.filter((c) => !c.passed || c.matchPercent < targetPercent);
+	const failing = summary.comparisons.filter(
+		(c) => !c.passed || c.matchPercent < (c.targetPercent ?? targetPercent)
+	);
 	const lines = (failing.length ? failing : summary.comparisons).map((c) => {
 		const extras = [
 			`exactMatch ${c.exactMatch}`,
@@ -44,7 +46,7 @@ export function designMatchFeedbackText(
 			c.offsetX !== undefined ? `offsetX ${c.offsetX}` : undefined,
 			c.offsetY !== undefined ? `offsetY ${c.offsetY}` : undefined
 		].filter(Boolean);
-		return `- ${c.cropId}: match ${formatPercent(c.matchPercent)} (target ${targetPercent}%; ${extras.join(', ')}) reference ${c.referenceFile} sha256 ${c.referenceSha256}${c.reason ? ` — ${c.reason}` : ''}`;
+		return `- ${c.cropId}: match ${formatPercent(c.matchPercent)} (target ${formatPercent(c.targetPercent ?? targetPercent)}; ${extras.join(', ')}) reference ${c.referenceFile} sha256 ${c.referenceSha256}${c.reason ? ` — ${c.reason}` : ''}`;
 	});
 	return [
 		`Design match below target ${targetPercent}% after screenshot comparison with the approved prototype crops. Fix these crops in the next ui-part-code:`,
@@ -67,7 +69,7 @@ function failedReceipt(
 }
 
 function belowTarget(summary: DesignMatchSummary, targetPercent: number): boolean {
-	return summary.minMatchPercent < targetPercent;
+	return !summary.passed || summary.minMatchPercent < targetPercent;
 }
 
 function stopOnFailure(
