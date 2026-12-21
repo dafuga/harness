@@ -45,14 +45,14 @@
       "action": "git:read",
       "scope": "pull requests and batch branches",
       "limits": {
-        "maxPerRun": 1
+        "maxPerRun": 2
       }
     },
     {
       "action": "github:read",
       "scope": "pull requests and batch branches",
       "limits": {
-        "maxPerRun": 1
+        "maxPerRun": 2
       }
     },
     {
@@ -66,7 +66,7 @@
   "steps": [
     {
       "id": "validate-request",
-      "summary": "Parse and validate the command flags and inputs.",
+      "summary": "Validate flags and inputs. Refuse skipTests or acceptTolerances without by.",
       "kind": "code",
       "inputs": [
         "mode",
@@ -90,7 +90,7 @@
     },
     {
       "id": "read-change",
-      "summary": "Read the pull request or batch branch, its files, and base and head commits.",
+      "summary": "Read the pull request or batch branch, its files, head commit and pinned base: main for land and sweep, the batch branch for direct.",
       "kind": "code",
       "inputs": [
         "validated-request"
@@ -156,9 +156,10 @@
     },
     {
       "id": "compare-with-main",
-      "summary": "Compare unit results with main and detect blocking conditions.",
+      "summary": "Compare unit results with the pinned base: main for land and sweep, the batch branch commit for direct. Detect blocking conditions.",
       "kind": "code",
       "inputs": [
+        "validated-request",
         "unit-receipt",
         "change",
         "selected-units"
@@ -198,13 +199,14 @@
     },
     {
       "id": "merge-change",
-      "summary": "Merge only when nothing blocks and the checked base and head still match.",
+      "summary": "Re-read base and head right before merging. Merge only when nothing blocks and the mode's base rule holds; otherwise return blocked or retry.",
       "kind": "code",
       "inputs": [
         "comparison",
         "blocking-parts",
         "change",
-        "validated-request"
+        "validated-request",
+        "selected-units"
       ],
       "outputs": [
         "merge-result"
@@ -217,12 +219,14 @@
         "name-worse-parts"
       ],
       "outsideActions": [
+        "git:read",
+        "github:read",
         "pull-request:merge"
       ]
     },
     {
       "id": "record-receipt",
-      "summary": "Post one tracker note and return the run receipt.",
+      "summary": "Post one tracker note and return the run receipt for merged, blocked and retry runs.",
       "kind": "code",
       "inputs": [
         "validated-request",
@@ -309,16 +313,24 @@
     ],
     "errors": [
       {
+        "code": "AUTHORIZATION_REQUIRED",
+        "when": "skipTests or acceptTolerances is set without by; refuse in validate-request before reading anything."
+      },
+      {
         "code": "UNIT_RECEIPT_FAILED_OR_MISSING",
-        "when": "A unit receipt failed or is missing; stop before merge-change."
+        "when": "A unit receipt failed or is missing; do not merge, and record the receipt."
       },
       {
         "code": "BLOCKING_UNIT",
-        "when": "A targeted part is below its design target, a unit scores more than 0.5 points lower than main, a unit passed on main and fails now, or a result is missing."
+        "when": "A targeted part is below its design target, a unit scores more than 0.5 points lower than the pinned base, a unit passed on the base and fails now, or a result is missing."
       },
       {
         "code": "BASE_MOVED",
-        "when": "The base moved after checking; return a retry with the new base."
+        "when": "Land and sweep: the base moved after checking. Direct: new batch commits touch a changed or directly checked part. Return a retry with the new base."
+      },
+      {
+        "code": "HEAD_MOVED",
+        "when": "The head no longer matches the checked commit; return a retry in every mode."
       }
     ]
   },
@@ -326,8 +338,7 @@
     "initial": "request-received",
     "terminal": [
       "receipt-recorded",
-      "blocked",
-      "retry"
+      "refused"
     ],
     "nodes": [
       {
@@ -344,7 +355,7 @@
       },
       {
         "id": "compared",
-        "description": "Results have been compared with main and blocking parts identified."
+        "description": "Results have been compared with the pinned base and blocking parts identified."
       },
       {
         "id": "merged",
@@ -356,11 +367,15 @@
       },
       {
         "id": "retry",
-        "description": "The base moved and a retry with the new base was returned."
+        "description": "The head or base moved and a retry with the new commits was returned."
       },
       {
         "id": "receipt-recorded",
         "description": "A tracker note and run receipt were recorded."
+      },
+      {
+        "id": "refused",
+        "description": "The request was invalid or lacked the name of who allowed an exception; nothing was read or run."
       }
     ],
     "transitions": [
@@ -370,6 +385,11 @@
         "on": "request validated and change read"
       },
       {
+        "from": "request-received",
+        "to": "refused",
+        "on": "request invalid or by missing"
+      },
+      {
         "from": "change-read",
         "to": "units-run",
         "on": "units selected and run"
@@ -377,7 +397,7 @@
       {
         "from": "units-run",
         "to": "compared",
-        "on": "results compared with main"
+        "on": "results compared with the pinned base"
       },
       {
         "from": "compared",
@@ -387,7 +407,7 @@
       {
         "from": "compared",
         "to": "merged",
-        "on": "nothing blocks and checked commits still match"
+        "on": "nothing blocks and the re-read base and head satisfy the mode's rule"
       },
       {
         "from": "merged",
@@ -397,7 +417,7 @@
       {
         "from": "compared",
         "to": "retry",
-        "on": "base moved"
+        "on": "head moved, or base moved in a way the mode does not allow"
       },
       {
         "from": "blocked",
@@ -438,7 +458,7 @@
         "merge-change",
         "record-receipt"
       ],
-      "description": "Merge one pull request to the shared batch branch after running the changed parts' own captures and tests, plus type checks."
+      "description": "Merge one pull request to the shared batch branch after running the changed parts' own captures and tests, plus type checks. Compares with the pinned batch branch commit, so another pull request's regression never blocks this one."
     },
     {
       "name": "sweep",
@@ -457,24 +477,29 @@
   ],
   "failures": [
     {
+      "action": "validate-request",
+      "failure": "skipTests or acceptTolerances has no by.",
+      "handling": "Refuse the request; read and run nothing."
+    },
+    {
       "action": "run-units",
       "failure": "Unit receipt failed or is missing.",
-      "handling": "Stop before merge-change."
+      "handling": "Do not merge; continue to record-receipt as blocked."
     },
     {
       "action": "compare-with-main",
-      "failure": "A targeted part is below its design target, a unit scores more than 0.5 points lower than main, or a unit passed on main and fails now.",
-      "handling": "Report blocking units and list the changed parts and pull requests that reach each unit; do not merge."
+      "failure": "A targeted part is below its design target, a unit scores more than 0.5 points lower than the pinned base, or a unit passed on the pinned base and fails now.",
+      "handling": "Report blocking units and list the changed parts and pull requests that reach each unit; do not merge. Continue to record-receipt."
     },
     {
       "action": "compare-with-main",
-      "failure": "A failure already exists on main.",
+      "failure": "A failure already exists on the pinned base.",
       "handling": "Report it as known; it never blocks."
     },
     {
       "action": "merge-change",
       "failure": "Base or head no longer matches the checked commits.",
-      "handling": "If the base moved, return a retry with the new base; merge only when checked base and head still match."
+      "handling": "Head moved: retry. Land and sweep: any base move is a retry. Direct: merge when the new batch commits touch none of the changed or directly checked parts, because the sweep covers them; retry on overlap. Then record the receipt."
     },
     {
       "action": "merge-change",
@@ -499,7 +524,7 @@
     {
       "action": "unit-engine:run",
       "failure": "Running selected units fails or produces no receipt.",
-      "handling": "Stop before merge-change."
+      "handling": "Do not merge; continue to record-receipt as blocked."
     },
     {
       "action": "pull-request:merge",
