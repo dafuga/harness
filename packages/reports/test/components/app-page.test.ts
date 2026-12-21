@@ -128,7 +128,12 @@ const HEADER_PROPS = {
 		branch: 'main'
 	},
 	commitState: { state: 'behind' as const, behindCount: 1 },
-	build: { partId: 'Downloads', status: 'built-match' as const, builtPercent: 100, matchPercent: 95 },
+	build: {
+		partId: 'Downloads',
+		status: 'built-match' as const,
+		builtPercent: 100,
+		matchPercent: 95
+	},
 	buildProgress: { title: 'BuildFlexity', percent: 100, builtCount: 12, totalCount: 12 },
 	inspectedPart: {
 		id: 'DownloadProgress',
