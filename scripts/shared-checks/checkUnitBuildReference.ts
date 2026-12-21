@@ -1,3 +1,6 @@
+import { PNG } from 'pngjs';
+import { designTarget } from '../../src/commands/planning-collaboration/design-command/prototypeDesignTarget';
+import { perception } from './checkUnitPerception';
 import contracts from '../../packages/reports/src/lib/projects-sessions/hub-home/hubContracts.json' with { type: 'json' };
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -40,13 +43,17 @@ export function comparePair(
 	design: Buffer,
 	actual: Buffer,
 	build: Buffer | undefined,
-	accepted: boolean
+	accepted: boolean,
+	minimum = 90
 ) {
 	const target = comparePixels(design, actual);
+	const metrics = perception(PNG.sync.read(design), PNG.sync.read(actual));
+	const match = accepted ? 100 : metrics.perceptualMatch;
 	const regression = build && comparePixels(build, actual, 0);
 	return {
-		match: target.match,
-		designPassed: target.different === 0 || accepted,
+		...metrics,
+		match,
+		designPassed: match >= minimum,
 		buildMatch: regression?.match,
 		buildPassed: regression?.different === 0,
 		designDiff: target.diff,
@@ -69,7 +76,15 @@ function designIdentity(root: string, shot: Shot, reference: ReturnType<typeof r
 			'.html'
 	);
 	if (existsSync(art)) designs.push(digest(readFileSync(art)));
-	return digest(JSON.stringify([reference.prototype, reference.sha256, designs, contract]));
+	return digest(
+		JSON.stringify([
+			reference.prototype,
+			reference.sha256,
+			designs,
+			contract,
+			designTarget(shot.part)
+		])
+	);
 }
 
 export function compareCapture(
@@ -96,8 +111,19 @@ export function compareCapture(
 	const { prototype } = reference;
 	const design = designIdentity(root, shot, reference);
 	const designRequired = !!prior && prior.design !== design;
-	const result = comparePair(reference.image, image, prior?.image, false);
-	const { match, buildMatch, buildDiff, designDiff, buildPassed } = result;
+	const minimum = designTarget(shot.part);
+	const result = comparePair(reference.image, image, prior?.image, false, minimum);
+	const {
+		buildMatch,
+		buildDiff,
+		designDiff,
+		buildPassed,
+		exactMatch,
+		perceptualMatch,
+		offsetX,
+		offsetY,
+		backgroundShift
+	} = result;
 	const body = (images: Buffer[]) =>
 		reviewBody(
 			shot.id,
@@ -106,7 +132,10 @@ export function compareCapture(
 			prototype.sha256,
 			images
 		);
-	const designPassed = !designDiff || submitReview(body([reference.image, image, designDiff]), dir);
+	const toleranceApplied =
+		!!designDiff && submitReview(body([reference.image, image, designDiff]), dir);
+	const match = toleranceApplied ? 100 : perceptualMatch;
+	const designPassed = match >= minimum;
 	if (designDiff) writeFileSync(path + '.diff.png', designDiff);
 	if (buildDiff) writeFileSync(path + '.build-diff.png', buildDiff);
 	const needsBuild = !buildPassed || designRequired;
@@ -126,7 +155,21 @@ export function compareCapture(
 					? 'Build reference requires approval'
 					: 'Missing approved build reference'
 				: undefined;
-	const evidence = { match, buildMatch, designRequired, designPassed, buildPassed, error };
+	const evidence = {
+		exactMatch,
+		perceptualMatch,
+		offsetX,
+		offsetY,
+		backgroundShift,
+		toleranceApplied,
+		designTarget: minimum,
+		match,
+		buildMatch,
+		designRequired,
+		designPassed,
+		buildPassed,
+		error
+	};
 	writeFileSync(
 		path + '.json',
 		JSON.stringify({

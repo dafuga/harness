@@ -122,6 +122,7 @@ test('strict comparator fails closed on 1-pixel diffs and requires Daniel approv
 	const danielApproval = { ...agentApproval, approvedBy: 'daniel' };
 	const allowed = comparePngStrict(shifted, ref, { cropId, toleranceApproval: danielApproval });
 	expect(allowed.passed).toBe(true);
+	expect(allowed.match).toBe(100);
 	expect(allowed.toleranceApplied).toBe(true);
 	expect(allowed.approvedBy).toBe('daniel');
 });

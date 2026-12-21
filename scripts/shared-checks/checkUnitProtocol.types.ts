@@ -16,6 +16,12 @@ export interface UnitJob {
 export interface Receipt {
 	host?: string;
 	match?: number;
+	exactMatch?: number;
+	perceptualMatch?: number;
+	designTarget?: number;
+	toleranceApplied?: boolean;
+	offsetX?: number;
+	offsetY?: number;
 	buildMatch?: number;
 	buildPassed?: boolean;
 	designPassed?: boolean;

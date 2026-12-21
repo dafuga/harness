@@ -26,12 +26,11 @@ test('a one channel step fails build regression even within prototype antialiasi
 test('design score is independent of approved build pixels and design acceptance', () => {
 	const image = pixel(255);
 	expect(comparePair(design, image, image, false)).toMatchObject({
-		match: 0,
 		buildPassed: true,
 		designPassed: false
 	});
 	expect(comparePair(design, image, image, true)).toMatchObject({
-		match: 0,
+		match: 100,
 		buildPassed: true,
 		designPassed: true
 	});
@@ -80,7 +79,7 @@ test('one capture is checked against both references and a prototype change requ
 		other.data[0] = other.data[0]! ^ 1;
 		expect(run(PNG.sync.write(other))).toMatchObject({
 			buildPassed: false,
-			match: 100,
+			designPassed: true,
 			error: 'Build reference requires approval'
 		});
 		const stale = JSON.parse(readFileSync(join(dir, key + '.pending'), 'utf8'));

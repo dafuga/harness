@@ -7,6 +7,7 @@ import {
 	toleranceApprovalSchema,
 	verifyCropFile
 } from '../../planning-collaboration/design-command/prototypeReferenceCropsSchema';
+import { designTarget } from '../../planning-collaboration/design-command/prototypeDesignTarget';
 import { comparePngStrict } from '../../planning-collaboration/design-command/prototypeStrictCompare';
 import type {
 	PartReferenceCropLink,
@@ -59,6 +60,7 @@ function verifySingleCrop(
 	if (!actualPng) fail('Missing rendered screenshot for reference crop: ' + link.id);
 	const result = comparePngStrict(actualPng, referencePng, {
 		cropId: link.id,
+		designTarget: designTarget(entry.part),
 		toleranceApproval: ctx.approvals.get(link.id)
 	});
 	if (!result.passed) {
