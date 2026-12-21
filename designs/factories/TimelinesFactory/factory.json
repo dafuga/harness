@@ -1,15 +1,16 @@
 {
   "schemaVersion": 1,
   "name": "TimelinesFactory",
-  "summary": "Determines whether a plan needs a timeline, requests the shared player and moment preparation from TimelinesServerFactory, and projects the reply and place and speed intent for client pages.",
+  "summary": "Detects whether an idea needs a timeline, builds a typed player request, projects prepared moments and endings, and returns place and speed intent for the device.",
   "context": {
-    "app": "Harness Hub",
+    "app": "Harness Hub prototypes and plans",
     "environment": "mock",
-    "actsFor": "owner",
+    "actsFor": "client",
     "readableData": [
       "idea of the plan",
       "declared conversations",
-      "your answers"
+      "your answers",
+      "typed server reply"
     ]
   },
   "budget": {
@@ -20,7 +21,7 @@
   "steps": [
     {
       "id": "detect-timeline-need",
-      "summary": "Decide whether the plan's idea plays out over time and return the step, time and path.",
+      "summary": "Decide whether the plan's idea plays out over time and return the step, time, and path, or that no timeline is needed.",
       "kind": "code",
       "inputs": [
         "idea of the plan",
@@ -39,19 +40,17 @@
       }
     },
     {
-      "id": "request-player",
-      "summary": "Build a typed Hub API request for TimelinesServerFactory and read its typed reply to add the shared player and prepare each moment.",
-      "kind": "call-factory",
+      "id": "build-player-request",
+      "summary": "Build the typed request for the page to send to TimelinesServerFactory, or no request when no timeline is needed.",
+      "kind": "code",
       "inputs": [
-        "idea of the plan",
-        "declared conversations",
-        "your answers",
+        "needs a timeline",
         "step",
         "time",
         "path"
       ],
       "outputs": [
-        "player and prepared moments reply"
+        "typed server request"
       ],
       "placement": "client",
       "mock": {
@@ -59,41 +58,26 @@
       },
       "after": [
         "detect-timeline-need"
-      ],
-      "callFactory": {
-        "factory": "TimelinesServerFactory",
-        "flow": "prepare-moments",
-        "modes": [
-          "mock",
-          "live"
-        ],
-        "inputMap": {
-          "idea": "idea of the plan",
-          "conversations": "declared conversations",
-          "answers": "your answers",
-          "step": "step",
-          "time": "time",
-          "path": "path"
-        }
-      }
+      ]
     },
     {
       "id": "project-moment",
-      "summary": "Turn the typed reply into what to draw now and the endings seen.",
+      "summary": "Project what to draw now and the endings seen from the typed server reply; an error or empty reply gives an unavailable state.",
       "kind": "code",
       "inputs": [
-        "player and prepared moments reply"
+        "typed server reply"
       ],
       "outputs": [
         "what to draw now",
-        "endings you have seen"
+        "endings you have seen",
+        "availability state"
       ],
       "placement": "client",
       "mock": {
         "mode": "noop"
       },
       "after": [
-        "request-player"
+        "build-player-request"
       ]
     },
     {
@@ -101,146 +85,189 @@
       "summary": "Return an intent to record place and speed on this device without network or storage side effects.",
       "kind": "code",
       "inputs": [
-        "player and prepared moments reply"
+        "place",
+        "speed"
       ],
       "outputs": [
-        "place and speed intent"
+        "place and speed recording intent"
       ],
       "placement": "client",
       "mock": {
         "mode": "noop"
       },
       "after": [
-        "request-player"
+        "project-moment"
       ]
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "idea of the plan",
+        "name": "idea",
         "type": "string",
-        "description": "The idea of the plan."
+        "description": "Idea of the plan."
       },
       {
-        "name": "declared conversations",
+        "name": "conversations",
         "type": "array",
-        "description": "Conversations declared for the plan."
+        "description": "Declared conversations."
       },
       {
-        "name": "your answers",
+        "name": "answers",
         "type": "array",
-        "description": "Answers supplied for the plan."
+        "description": "Your answers."
+      },
+      {
+        "name": "typed server reply",
+        "type": "object",
+        "description": "Player and prepared moments returned by the server."
+      },
+      {
+        "name": "place",
+        "type": "string",
+        "description": "Place to record on this device."
+      },
+      {
+        "name": "speed",
+        "type": "string",
+        "description": "Speed to record on this device."
       }
     ],
     "outputs": [
       {
         "name": "needs a timeline",
         "type": "boolean",
-        "description": "Whether the plan's idea plays out over time."
+        "description": "Whether the idea plays out over time."
       },
       {
         "name": "step",
         "type": "string",
-        "description": "The timeline step."
+        "description": "Timeline step."
       },
       {
         "name": "time",
         "type": "string",
-        "description": "The timeline time."
+        "description": "Timeline time."
       },
       {
         "name": "path",
         "type": "string",
-        "description": "The timeline path."
+        "description": "Timeline path."
       },
       {
         "name": "what to draw now",
         "type": "object",
-        "description": "The current moment to draw from the prepared reply."
+        "description": "Current moment to draw."
       },
       {
         "name": "endings you have seen",
         "type": "array",
-        "description": "The endings seen from the prepared reply."
+        "description": "Endings seen in the prepared moments."
       },
       {
-        "name": "place and speed intent",
+        "name": "place and speed recording intent",
         "type": "object",
-        "description": "An intent to record place and speed on this device."
+        "description": "Intent to record place and speed on this device."
       }
     ],
-    "errors": []
+    "errors": [
+      {
+        "code": "UNAVAILABLE",
+        "when": "The typed server reply is an error or empty."
+      }
+    ]
   },
   "states": {
-    "initial": "received",
+    "initial": "checking",
     "terminal": [
-      "projected"
+      "timeline-not-needed",
+      "ready",
+      "unavailable"
     ],
     "nodes": [
       {
-        "id": "received",
-        "description": "Inputs received from the Plans, Prototype or Projects page."
+        "id": "checking",
+        "description": "Checking whether the plan idea plays out over time."
       },
       {
-        "id": "timeline-detected",
-        "description": "Timeline need and step, time and path determined."
+        "id": "timeline-not-needed",
+        "description": "No timeline is needed; no request is built."
       },
       {
-        "id": "player-prepared",
-        "description": "Shared player and moments prepared by TimelinesServerFactory."
+        "id": "request-ready",
+        "description": "Typed request is ready for the page to send to TimelinesServerFactory."
       },
       {
-        "id": "projected",
-        "description": "Current moment, seen endings and place and speed intent projected."
+        "id": "ready",
+        "description": "Prepared moments are projected for drawing and endings seen."
+      },
+      {
+        "id": "unavailable",
+        "description": "Server reply is an error or empty."
       }
     ],
     "transitions": [
       {
-        "from": "received",
-        "to": "timeline-detected",
-        "on": "detect-timeline-need completes"
+        "from": "checking",
+        "to": "timeline-not-needed",
+        "on": "idea does not play out over time"
       },
       {
-        "from": "timeline-detected",
-        "to": "player-prepared",
-        "on": "request-player returns typed reply"
+        "from": "checking",
+        "to": "request-ready",
+        "on": "idea plays out over time and request is built"
       },
       {
-        "from": "player-prepared",
-        "to": "projected",
-        "on": "project-moment and project-place-and-speed-intent complete"
+        "from": "request-ready",
+        "to": "ready",
+        "on": "typed server reply contains player and prepared moments"
+      },
+      {
+        "from": "request-ready",
+        "to": "unavailable",
+        "on": "typed server reply is an error or empty"
       }
     ]
   },
   "flows": [
     {
-      "name": "prepare timeline for page",
+      "name": "timeline playback",
       "steps": [
         "detect-timeline-need",
-        "request-player",
+        "build-player-request",
         "project-moment",
         "project-place-and-speed-intent"
       ],
-      "description": "Client pages pass results as props to TimelineCard or TimelinePlayer after detecting timeline need, requesting player preparation through the Hub API, and projecting the reply and local intent."
+      "description": "Detect timeline need, prepare a typed request for the page, project the reply, and return place and speed intent."
+    },
+    {
+      "name": "no timeline needed",
+      "steps": [
+        "detect-timeline-need",
+        "build-player-request"
+      ],
+      "description": "Return that no timeline is needed and build no request."
     }
   ],
   "failures": [
     {
-      "action": "request-player",
-      "failure": "Hub API request or typed reply fails.",
-      "handling": "Return the failure to the caller; server work belongs to TimelinesServerFactory."
+      "action": "project-moment",
+      "failure": "Typed server reply is an error or empty.",
+      "handling": "Return an unavailable state; never use sample data."
     }
   ],
   "data": [
     {
       "name": "timeline projection",
-      "owner": "TimelinesFactory client",
+      "owner": "client",
       "fields": [
-        "needs a timeline",
+        "idea of the plan",
+        "declared conversations",
+        "your answers",
         "step",
         "time",
         "path",
+        "typed server reply",
         "what to draw now",
         "endings you have seen",
         "place and speed intent"
