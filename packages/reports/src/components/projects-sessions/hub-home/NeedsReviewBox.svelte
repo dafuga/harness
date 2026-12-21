@@ -1,5 +1,6 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
+<!-- @harness-uid u_kq3a362ldg -->
 <script lang="ts">
 	import Card from '../../explorer-ui/explorer-kit/Card.svelte';
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
