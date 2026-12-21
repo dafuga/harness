@@ -1,10 +1,14 @@
 import { expect, type Page } from '../../../../test/support/browserTest';
 import { reminder } from './hub-catalog-fixture';
-async function enterPlatforms(page: Page) {
+export async function openPlatforms(page: Page) {
 	const tabs = page.getByRole('group', { name: 'Project sections' });
 	await tabs.getByRole('button', { name: 'Platforms' }).click();
 	const area = page.locator('[data-part="PlatformsPage"]');
 	await expect(area.locator('[data-part="PlatformCard"]')).toHaveCount(6);
+	return area;
+}
+async function enterPlatforms(page: Page) {
+	const area = await openPlatforms(page);
 	const counts = page.locator('.page-contracts summary');
 	await expect(counts).toContainText('34 components · 11 app factories · 20 server factories');
 	await expect(page.locator('.proj-summary')).toHaveText('Harness runs on 5 platforms');

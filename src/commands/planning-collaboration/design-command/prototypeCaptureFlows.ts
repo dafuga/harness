@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { HUB_COMPONENT_SCENES, HUB_PAGE_RECIPES } from './prototypeHubScenes';
 import {
 	applyHubState,
+	captureLayout,
 	captureElementCrop,
 	captureViewportCrop,
 	dispatchHubActions,
@@ -134,6 +135,9 @@ async function captureHubPageRecipe(
 		await dispatchHubActions(page, recipe.setup);
 		if (recipe.route !== 'signin') await applyHubState(page, state);
 		await waitForStableFrame(page);
+		const layout = await captureLayout(page, ctx.outDir, recipe.route, state, ctx.viewport);
+		ctx.collector.crops[layout.id] = layout;
+		if (ctx.filters.partsAllow && !ctx.filters.partsAllow.has(recipe.pageName)) continue;
 		const entry = await captureViewportCrop(
 			page,
 			ctx.outDir,
@@ -201,7 +205,12 @@ export async function captureHubViewport(
 	const filters = buildFilters(options);
 	const ctx = { viewport, outDir: options.outDir, filters, collector };
 	for (const recipe of HUB_PAGE_RECIPES) {
-		if (filters.partsAllow && !filters.partsAllow.has(recipe.pageName)) continue;
+		if (
+			filters.partsAllow &&
+			!filters.partsAllow.has('AppShell') &&
+			!filters.partsAllow.has(recipe.pageName)
+		)
+			continue;
 		await captureHubPageRecipe(page, recipe, ctx);
 	}
 	for (const scene of HUB_COMPONENT_SCENES) {

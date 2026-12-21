@@ -78,9 +78,12 @@ function sharing(part){
 }
 function drawPlan(){
  const host=$('plans');host.replaceChildren();el(host,'h1',page.title+' plan');el(host,'p','Proposed contracts · Verify reuse against source before building.');
+ el(host,'h2','Layout (AppShell)');
+ el(host,'p','One content slot. AppShell owns the page title, search, quota meter, avatar, navigation, notifications, chat, padding and safe areas.');
  for(const [key,title] of [['components','Components'],['app','App factories'],['server','Server factories']]){
  el(host,'h2',title);
  for(const part of plans[page.id][key]){
+ if(part.name==='AppShell')continue;
  const d=el(host,'details');el(d,'summary',part.name+(key==='components'?sharing(part):''));
  for(const source of plans[page.id].evidence||[]){
  if(!part.sources.includes(source.name))continue;

@@ -44,10 +44,11 @@ export function comparePair(
 	actual: Buffer,
 	build: Buffer | undefined,
 	accepted: boolean,
-	minimum = 90
+	minimum = 90,
+	layout = false
 ) {
 	const target = comparePixels(design, actual);
-	const metrics = perception(PNG.sync.read(design), PNG.sync.read(actual));
+	const metrics = perception(PNG.sync.read(design), PNG.sync.read(actual), layout);
 	const match = accepted ? 100 : metrics.perceptualMatch;
 	const regression = build && comparePixels(build, actual, 0);
 	return {
@@ -174,7 +175,14 @@ export function compareCapture(
 	}
 	const design = designIdentity(root, shot, reference);
 	const minimum = designTarget(shot.part);
-	const result = comparePair(reference.image, image, prior?.image, false, minimum);
+	const result = comparePair(
+		reference.image,
+		image,
+		prior?.image,
+		false,
+		minimum,
+		shot.part === 'AppShell'
+	);
 	const body = (images: Buffer[]) =>
 		reviewBody(
 			shot.id,

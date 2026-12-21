@@ -79,7 +79,7 @@ export function buildReferenceCropsManifest(
 export function prototypeRendererPath(artifact: string, name: string) {
 	if (
 		artifact !== 'Mkdmryjnj1QL6DHTYBZ91L' ||
-		!['PageHeader', 'ScopeSwitch', 'TaskCard'].includes(name)
+		!['AppShell', 'PageHeader', 'ScopeSwitch', 'TaskCard'].includes(name)
 	)
 		return undefined;
 	return `packages/reports/src/components/projects-sessions/hub-home/${name}.svelte`;
@@ -107,7 +107,9 @@ export function writeReferencePlanDocument(
 	planName?: string
 ): string {
 	const entries = Object.values(manifest.crops);
-	const parts = [...new Set(entries.map((c) => c.part))].sort();
+	const parts = [...new Set(entries.map((c) => c.part))].sort(
+		(a, b) => Number(b === 'AppShell') - Number(a === 'AppShell') || a.localeCompare(b)
+	);
 	const pageParts = parts.filter((part) =>
 		entries.some((c) => c.part === part && c.kind === 'page')
 	);
@@ -128,6 +130,7 @@ export function writeReferencePlanDocument(
 		sections: pageParts.map((name) => ({
 			id: name,
 			componentName: name,
+			...(parts.includes('AppShell') ? { layout: 'AppShell' } : {}),
 			content: `Approved prototype page ${name} from ${label}`,
 			referenceCrops: resolvePartReferenceCrops(manifest, name)
 		})),
@@ -135,7 +138,10 @@ export function writeReferencePlanDocument(
 			path: prototypeRendererPath(manifest.prototype.artifact, name),
 			name,
 			componentName: name,
-			content: `Approved prototype component ${name} from ${label}`,
+			content:
+				name === 'AppShell'
+					? 'Layout (AppShell) · shared header, navigation, notifications, chat, page padding and safe areas'
+					: `Approved prototype component ${name} from ${label}`,
 			referenceCrops: resolvePartReferenceCrops(manifest, name)
 		}))
 	};

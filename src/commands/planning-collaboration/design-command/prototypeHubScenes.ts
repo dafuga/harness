@@ -43,7 +43,7 @@ export const HUB_COMPONENT_SCENES: HubComponentScene[] = [
 	scene(
 		'home-main@home',
 		['joined', 'undo', ...FILL, 'go:home'],
-		['AppShell', 'PageHeader', 'NumberTile', 'ListGroup', 'ListRow', 'QuotaMeter']
+		['PageHeader', 'NumberTile', 'ListGroup', 'ListRow', 'QuotaMeter']
 	),
 	scene('home-empty@home', ['pstate:empty', 'go:home'], ['EmptyMessage']),
 	scene(

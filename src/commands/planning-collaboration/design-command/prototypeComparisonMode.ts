@@ -35,3 +35,54 @@ export function isDesignModeUrl(search: string, hash: string): boolean {
 		/(?:^|#|&)design(?:=1|$|&|\/)/i.test(hash)
 	);
 }
+
+// Preserve the viewport coordinates of shell controls. Transparent pixels
+// outside their bounds belong to the page and carry no layout evidence.
+export async function layoutCrop(page: import('@playwright/test').Page, route: string) {
+	const { PNG } = await import('pngjs');
+	const phone = page.viewportSize()!.width < 800;
+	const selectors =
+		route === 'signin'
+			? ['.gate .logo, .gate svg']
+			: [
+					phone ? '.ptop, .hs-page-head' : '#main .page .head, .hs-page-head, .hs-content .head',
+					phone ? '.ptabs, .hs-tabbar' : '#side, .hs-sidebar',
+					'#dock .bell, .oh-actions [aria-label^="Notifications"]',
+					'#dock .fab, .oh-actions .chat'
+				];
+	const boxes = await page.evaluate(
+		(list) =>
+			list.map((selector) => {
+				const rect = Array.from(document.querySelectorAll(selector))
+					.map((e) => e.getBoundingClientRect())
+					.find(
+						(b) =>
+							b.width > 0 &&
+							b.height > 0 &&
+							b.right > 0 &&
+							b.bottom > 0 &&
+							b.left < innerWidth &&
+							b.top < innerHeight
+					);
+				if (!rect) return null;
+				const x = Math.max(0, Math.floor(rect.x)),
+					y = Math.max(0, Math.floor(rect.y));
+				return {
+					x,
+					y,
+					w: Math.min(innerWidth, Math.ceil(rect.right)) - x,
+					h: Math.min(innerHeight, Math.ceil(rect.bottom)) - y
+				};
+			}),
+		selectors
+	);
+	const source = PNG.sync.read(await page.screenshot({ animations: 'disabled', caret: 'hide' }));
+	const { width, height } = source;
+	const result = new PNG({ width, height });
+	result.data.fill(0);
+	for (const [i, b] of boxes.entries()) {
+		if (!b) throw Error('Missing AppShell region on ' + route + ': ' + selectors[i]);
+		PNG.bitblt(source, result, b.x, b.y, b.w, b.h, b.x, b.y);
+	}
+	return { bytes: PNG.sync.write(result), width, height };
+}
