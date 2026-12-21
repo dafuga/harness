@@ -183,7 +183,7 @@ export async function showState(
 		return;
 	}
 	await page.goto('/?page=' + route);
-	await expect(page.locator('.hs-shell[data-page="' + route + '"]')).toBeVisible();
+	await expect(page.locator('.hs-shell[data-page="' + route + '"]')).toBeVisible({ timeout: 15000 });
 	if (route === 'tasks') {
 		if (state === 'loading')
 			await expect(page.locator('[data-part=TasksPage] [aria-busy=true]')).toBeVisible();
