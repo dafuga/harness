@@ -78,7 +78,7 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	SpeechServerFactory: ['/api/speech'],
 	MessagesServerFactory: ['/api/outgoing-drafts'],
 	VaultServerFactory: ['/api/cloud-grants/[action]'],
-	VaultFactory: ['VaultServerFactory', 'VaultPage', 'VaultRequest'],
+	VaultFactory: ['VaultServerFactory', 'VaultPage'],
 	SignInFactory: ['LoginPanel', 'NativeApproval'],
 	SignInServerFactory: [
 		'HubAuthController',

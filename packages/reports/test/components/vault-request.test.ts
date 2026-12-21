@@ -68,7 +68,7 @@ test('renders safe request metadata, strips extra secret fields, and blocks web 
 	}
 });
 
-test('verified native device enables Approve and Deny only for VaultFactory-valid intents', () => {
+test('verified native device enables Approve and Deny only when the page marks the decision ready', () => {
 	const valid = render(VaultRequest, {
 		props: {
 			request: {
@@ -81,6 +81,7 @@ test('verified native device enables Approve and Deny only for VaultFactory-vali
 			},
 			now,
 			verifiedDevice: true,
+			decisionReady: true,
 			onApprove: () => {},
 			onDeny: () => {},
 			onOpenNative: () => {}

@@ -1,7 +1,6 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script module lang="ts">
-	import { VaultFactory } from '../../../lib/projects-sessions/hub-home/VaultFactory';
 	import type { VaultRequestView } from './VaultRequest.types';
 	export type { VaultRequestView };
 
@@ -41,10 +40,10 @@
 		busy = false,
 		disabled = false,
 		verifiedDevice = false,
+		decisionReady = false,
 		error = '',
 		onApprove,
 		onDeny,
-		onDecision,
 		onTakeOver,
 		onOpenNative
 	}: {
@@ -53,10 +52,11 @@
 		busy?: boolean;
 		disabled?: boolean;
 		verifiedDevice?: boolean;
+		/** The page's VaultFactory check: true when this request makes a valid decision intent. */
+		decisionReady?: boolean;
 		error?: string;
 		onApprove?: (id: string) => void;
 		onDeny?: (id: string) => void;
-		onDecision?: (intent: NonNullable<ReturnType<typeof VaultFactory>>) => void;
 		onTakeOver?: (id: string) => void;
 		onOpenNative?: () => void;
 	} = $props();
@@ -88,14 +88,9 @@
 		};
 	});
 	const locked = $derived(busy || disabled || !view || view.terminal);
-	const approveIntent = $derived(
-		view
-			? VaultFactory('approve', { id: view.id, code: view.code, expiresAt: view.expiresAt }, now)
-			: null
-	);
-	const canDecide = $derived(verifiedDevice === true && !locked && approveIntent !== null);
-	const canApprove = $derived(canDecide && Boolean(onApprove || onDecision));
-	const canDeny = $derived(canDecide && Boolean(onDeny || onDecision));
+	const canDecide = $derived(verifiedDevice === true && !locked && decisionReady === true);
+	const canApprove = $derived(canDecide && Boolean(onApprove));
+	const canDeny = $derived(canDecide && Boolean(onDeny));
 	const rows = $derived.by(() => {
 		if (!view) return [];
 		const list: Array<{ key: string; label: string; value: string; mono?: boolean }> = [];
@@ -115,15 +110,8 @@
 
 	function decide(action: 'approve' | 'deny') {
 		if (!canDecide || !view) return;
-		const intent = VaultFactory(
-			action,
-			{ id: view.id, code: view.code, expiresAt: view.expiresAt },
-			now
-		);
-		if (!intent) return;
-		onDecision?.(intent);
-		if (action === 'approve') onApprove?.(intent.id);
-		else onDeny?.(intent.id);
+		if (action === 'approve') onApprove?.(view.id);
+		else onDeny?.(view.id);
 	}
 </script>
 

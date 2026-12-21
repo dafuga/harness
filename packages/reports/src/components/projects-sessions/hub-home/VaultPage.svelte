@@ -10,7 +10,9 @@
 	import VaultPageRequests from './VaultPageRequests.svelte';
 	import VaultPageSecondary from './VaultPageSecondary.svelte';
 	import VaultRequest from './VaultRequest.svelte';
+	import { VaultFactory } from '$reports/lib/projects-sessions/hub-home/VaultFactory';
 	import {
+		decisionBody,
 		pickPairing,
 		pickRequest,
 		pickSaved,
@@ -63,6 +65,16 @@
 	const historyRows = $derived(safeRows.filter((row) => row.status !== 'Pending on iPhone'));
 	const visibleRows = $derived(selectedTab === 'pending' ? pendingRows : historyRows);
 	const safeRequest = $derived(isOwnerAuthorized ? pickRequest(activeRequest) : null);
+	// The page owns the decision: VaultFactory builds the intent VaultRequest's buttons send.
+	const intentFor = (action: 'approve' | 'deny') =>
+		safeRequest ? VaultFactory(action, decisionBody(safeRequest), now) : null;
+	const decisionReady = $derived(intentFor('approve') !== null);
+	function decide(action: 'approve' | 'deny') {
+		const intent = intentFor(action);
+		if (!intent) return;
+		onDecision?.(intent);
+		(action === 'approve' ? onApprove : onDeny)?.(intent.id);
+	}
 	const safeSecret = $derived(isOwnerAuthorized ? pickSecret(secretRequirement) : null);
 	const safeSaved = $derived(isOwnerAuthorized ? pickSaved(secretSaved) : null);
 	const safeBrowser = $derived(
@@ -134,9 +146,9 @@
 				request={safeRequest}
 				{now}
 				verifiedDevice={isVerifiedNative}
-				onApprove={isVerifiedNative ? onApprove : undefined}
-				onDeny={isVerifiedNative ? onDeny : undefined}
-				onDecision={isVerifiedNative ? onDecision : undefined}
+				{decisionReady}
+				onApprove={isVerifiedNative && (onApprove || onDecision) ? () => decide('approve') : undefined}
+				onDeny={isVerifiedNative && (onDeny || onDecision) ? () => decide('deny') : undefined}
 				onTakeOver={isOwnerAuthorized ? onTakeOver : undefined}
 				onOpenNative={canLaunch ? open : undefined}
 			/>
