@@ -4,7 +4,7 @@ import { expect, test } from 'vitest';
 import PartCard from '../../src/components/projects-sessions/hub-home/PartCard.svelte';
 import { pageParts, publishedGroups } from '../../src/lib/projects-sessions/hub-home/pageContracts';
 
-test('every named contract resolves once on its page, with no invented Home server', () => {
+test('every named contract resolves once on its page, including the Home server', () => {
 	const ids = new Set<string>();
 	for (const route of [
 		'home',
@@ -31,7 +31,7 @@ test('every named contract resolves once on its page, with no invented Home serv
 			ids.add(part.id);
 		}
 	}
-	expect(ids.has('HomeServerFactory')).toBe(false);
+	expect(ids.has('HomeServerFactory')).toBe(true);
 	expect(ids.has('GatewayServerFactory')).toBe(true);
 	expect(ids.has('TaskCard')).toBe(true);
 	expect(pageParts('unknown')).toEqual([]);
@@ -86,15 +86,16 @@ test('published page links separate app, server and component groups without gue
 
 // Version 1797787060-1198 plus Daniel’s static ImageCard substitution and removal of FeedbackButton.
 // SchedulesCalendar and SchedulesJobs (wtdfy2) join the reminders components.
+// 2dc1pv: HomeServerFactory (#2977) joins Home's server parts; PrototypesFactory (#2972) joins Projects.
 // Pin section boundaries, order and identity. Counts alone miss one-for-one swaps.
 test('approved page panels resolve every part in the right section and order', () => {
 	const expected = {
-		home: '3eb8680a5cb080f4c7e9d63beaaf110abc65ab786d4d3d1350600ed3dce5d2b2',
+		home: 'fca6e0b4ca086540eab9e23969aedb1bb1fcb9eb04e31fa8d13ebe5431347aa1',
 		tasks: '81f31983b7b8b84bdeb75915fb34e91c8c74df40eaedb9b9b2e7078eca09bb5d',
 		reminders: '6f5aa0269093092634d6e064280a2aeb433bb2c14b69d576d68156dff6fea395',
 		agents: '098cd4cc542cdcd0809430681bf3fc11d5c4919bf5a21ab8b8c78235de706c27',
 		computers: '88269d031fdb96bdd7f52c08c4c884e81c24f13c676c4592865a4c14c0e83617',
-		projects: 'd9cf5ad90ef42001e03a2ff9c2dd69c199dedbaaf41813f5ed2f81211d35d2eb',
+		projects: 'afd03930ac7d3cf2090e0cb16cdb1aa4425760a3c4661734054aa20f7bf96ed7',
 		platforms: '5d37e2ea8cbad2f896183cfeaccd6171dc80783d7c2d4dbf6447d667e3c2695b',
 		plans: 'fb544ac794754d628fa11233709f85f3b340a7f552c93bbf210a9476632dfb3d',
 		prototype: '85e97e0627548bbc79a660e6a58ddc81ceb867568a4ccfe95732b30301dcc578',
@@ -112,7 +113,7 @@ test('approved page panels resolve every part in the right section and order', (
 		);
 	}
 	const home = pageParts('home');
-	expect(home.map((group) => group.count)).toEqual([11, 18, 28]);
+	expect(home.map((group) => group.count)).toEqual([11, 19, 28]);
 	const parts = home.flatMap((g) => g.sections.flatMap((s) => s.parts.map((p) => p.id)));
 	expect(parts).toContain('ImageCard');
 	expect(parts).not.toContain('ChessBoard');
