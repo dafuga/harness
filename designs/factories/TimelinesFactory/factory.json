@@ -1,89 +1,61 @@
 {
   "schemaVersion": 1,
   "name": "TimelinesFactory",
-  "summary": "Spots an idea that plays out over time on the App side of Harness Hub, adds the shared player to its prototype, and prepares each moment to show.",
+  "summary": "Determines whether a plan needs a timeline, requests the shared player and moment preparation from TimelinesServerFactory, and projects the reply and place and speed intent for client pages.",
   "context": {
-    "app": "harness-hub",
-    "environment": "live",
-    "actsFor": "user",
+    "app": "Harness Hub",
+    "environment": "mock",
+    "actsFor": "owner",
     "readableData": [
-      "timelines",
-      "player-version"
+      "idea of the plan",
+      "declared conversations",
+      "your answers"
     ]
   },
   "budget": {
-    "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0.1
+    "maxRunUsd": 1,
+    "reserveBeforeCallUsd": 0
   },
-  "permissions": [
-    {
-      "action": "timelines:read",
-      "scope": "app",
-      "limits": {
-        "maxPerRun": 1
-      }
-    },
-    {
-      "action": "player-version:read",
-      "scope": "shared-player",
-      "limits": {
-        "maxPerRun": 1
-      }
-    },
-    {
-      "action": "TimelinesServerFactory:call",
-      "scope": "app",
-      "limits": {
-        "maxPerRun": 1
-      }
-    },
-    {
-      "action": "place-and-speed:write",
-      "scope": "this-device",
-      "limits": {
-        "maxPerRun": 1
-      }
-    }
-  ],
+  "permissions": [],
   "steps": [
     {
       "id": "detect-timeline-need",
-      "summary": "Spot whether the idea of the plan plays out over time and needs a timeline, returning the step and time and path or naming the step without playing it when a conversation fails the check.",
+      "summary": "Decide whether the plan's idea plays out over time and return the step, time and path.",
       "kind": "code",
       "inputs": [
-        "plan-idea",
-        "declared-conversations",
-        "answers"
+        "idea of the plan",
+        "declared conversations",
+        "your answers"
       ],
       "outputs": [
-        "needs-timeline",
+        "needs a timeline",
         "step",
-        "time-and-path"
+        "time",
+        "path"
       ],
       "placement": "client",
       "mock": {
-        "mode": "fixture"
+        "mode": "noop"
       }
     },
     {
-      "id": "prepare-with-timelines-server-factory",
-      "summary": "Use TimelinesServerFactory to add the shared player to the prototype and prepare each moment to show.",
+      "id": "request-player",
+      "summary": "Build a typed Hub API request for TimelinesServerFactory and read its typed reply to add the shared player and prepare each moment.",
       "kind": "call-factory",
       "inputs": [
-        "needs-timeline",
+        "idea of the plan",
+        "declared conversations",
+        "your answers",
         "step",
-        "time-and-path",
-        "timelines",
-        "player-version"
+        "time",
+        "path"
       ],
       "outputs": [
-        "what-to-draw-now",
-        "endings-seen",
-        "transcript-fallback"
+        "player and prepared moments reply"
       ],
-      "placement": "server",
+      "placement": "client",
       "mock": {
-        "mode": "fixture"
+        "mode": "noop"
       },
       "after": [
         "detect-timeline-need"
@@ -92,257 +64,186 @@
         "factory": "TimelinesServerFactory",
         "flow": "prepare-moments",
         "modes": [
+          "mock",
           "live"
         ],
-        "timeoutMs": 60000
+        "inputMap": {
+          "idea": "idea of the plan",
+          "conversations": "declared conversations",
+          "answers": "your answers",
+          "step": "step",
+          "time": "time",
+          "path": "path"
+        }
       }
     },
     {
-      "id": "project-place-and-speed-intent",
-      "summary": "Return a pure intent to record your place and speed on this device, without network or storage side effects in page components.",
+      "id": "project-moment",
+      "summary": "Turn the typed reply into what to draw now and the endings seen.",
       "kind": "code",
       "inputs": [
-        "what-to-draw-now",
-        "endings-seen",
-        "transcript-fallback"
+        "player and prepared moments reply"
       ],
       "outputs": [
-        "place-and-speed-intent"
+        "what to draw now",
+        "endings you have seen"
       ],
       "placement": "client",
       "mock": {
-        "mode": "local-fake"
+        "mode": "noop"
       },
       "after": [
-        "prepare-with-timelines-server-factory"
+        "request-player"
+      ]
+    },
+    {
+      "id": "project-place-and-speed-intent",
+      "summary": "Return an intent to record place and speed on this device without network or storage side effects.",
+      "kind": "code",
+      "inputs": [
+        "player and prepared moments reply"
+      ],
+      "outputs": [
+        "place and speed intent"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "request-player"
       ]
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "plan-idea",
+        "name": "idea of the plan",
         "type": "string",
         "description": "The idea of the plan."
       },
       {
-        "name": "declared-conversations",
+        "name": "declared conversations",
         "type": "array",
-        "description": "The declared conversations for the plan."
+        "description": "Conversations declared for the plan."
       },
       {
-        "name": "answers",
+        "name": "your answers",
         "type": "array",
-        "description": "Your answers for the plan."
+        "description": "Answers supplied for the plan."
       }
     ],
     "outputs": [
       {
-        "name": "needs-timeline",
+        "name": "needs a timeline",
         "type": "boolean",
-        "description": "Whether a timeline is needed: yes or no."
+        "description": "Whether the plan's idea plays out over time."
       },
       {
         "name": "step",
         "type": "string",
-        "description": "The step on the timeline."
+        "description": "The timeline step."
       },
       {
-        "name": "time-and-path",
+        "name": "time",
         "type": "string",
-        "description": "The time and path for the step."
+        "description": "The timeline time."
       },
       {
-        "name": "what-to-draw-now",
+        "name": "path",
         "type": "string",
-        "description": "What to draw now for the current moment."
+        "description": "The timeline path."
       },
       {
-        "name": "endings-seen",
+        "name": "what to draw now",
+        "type": "object",
+        "description": "The current moment to draw from the prepared reply."
+      },
+      {
+        "name": "endings you have seen",
         "type": "array",
-        "description": "The endings you have seen."
+        "description": "The endings seen from the prepared reply."
+      },
+      {
+        "name": "place and speed intent",
+        "type": "object",
+        "description": "An intent to record place and speed on this device."
       }
     ],
-    "errors": [
-      {
-        "code": "CONVERSATION_NOT_PLAYED",
-        "when": "A declared conversation does not pass the check."
-      },
-      {
-        "code": "MISSING_DRAWING",
-        "when": "A moment has no drawing."
-      }
-    ]
+    "errors": []
   },
   "states": {
-    "initial": "waiting",
+    "initial": "received",
     "terminal": [
-      "ready",
-      "no-timeline",
-      "step-named-not-played",
-      "transcript-fallback"
+      "projected"
     ],
     "nodes": [
       {
-        "id": "waiting",
-        "description": "Waiting for the idea of the plan, declared conversations and answers."
+        "id": "received",
+        "description": "Inputs received from the Plans, Prototype or Projects page."
       },
       {
-        "id": "checking",
-        "description": "Checking whether the idea needs a timeline."
+        "id": "timeline-detected",
+        "description": "Timeline need and step, time and path determined."
       },
       {
-        "id": "preparing",
-        "description": "Preparing each moment to show with the shared player."
+        "id": "player-prepared",
+        "description": "Shared player and moments prepared by TimelinesServerFactory."
       },
       {
-        "id": "ready",
-        "description": "Ready to show what to draw now."
-      },
-      {
-        "id": "no-timeline",
-        "description": "No timeline is needed."
-      },
-      {
-        "id": "step-named-not-played",
-        "description": "The step is named without being played because a conversation did not pass the check."
-      },
-      {
-        "id": "transcript-fallback",
-        "description": "Showing the transcript because a moment has no drawing."
+        "id": "projected",
+        "description": "Current moment, seen endings and place and speed intent projected."
       }
     ],
     "transitions": [
       {
-        "from": "waiting",
-        "to": "checking",
-        "on": "inputs-received"
+        "from": "received",
+        "to": "timeline-detected",
+        "on": "detect-timeline-need completes"
       },
       {
-        "from": "checking",
-        "to": "no-timeline",
-        "on": "needs-timeline-no"
+        "from": "timeline-detected",
+        "to": "player-prepared",
+        "on": "request-player returns typed reply"
       },
       {
-        "from": "checking",
-        "to": "preparing",
-        "on": "needs-timeline-yes"
-      },
-      {
-        "from": "checking",
-        "to": "step-named-not-played",
-        "on": "conversation-check-failed"
-      },
-      {
-        "from": "preparing",
-        "to": "ready",
-        "on": "moments-prepared"
-      },
-      {
-        "from": "preparing",
-        "to": "transcript-fallback",
-        "on": "moment-without-drawing"
+        "from": "player-prepared",
+        "to": "projected",
+        "on": "project-moment and project-place-and-speed-intent complete"
       }
     ]
   },
   "flows": [
     {
-      "name": "needs-timeline",
+      "name": "prepare timeline for page",
       "steps": [
         "detect-timeline-need",
-        "prepare-with-timelines-server-factory",
+        "request-player",
+        "project-moment",
         "project-place-and-speed-intent"
       ],
-      "description": "When the idea needs a timeline, add the shared player, prepare each moment to show, and return the place-and-speed intent on this device."
-    },
-    {
-      "name": "no-timeline-needed",
-      "steps": [
-        "detect-timeline-need"
-      ],
-      "description": "When the answer is no, return that no timeline is needed without preparing moments to show."
-    },
-    {
-      "name": "missing-drawing-fallback",
-      "steps": [
-        "detect-timeline-need",
-        "prepare-with-timelines-server-factory",
-        "project-place-and-speed-intent"
-      ],
-      "description": "When a moment has no drawing, show the transcript and say which screen is missing."
-    },
-    {
-      "name": "conversation-check-failed",
-      "steps": [
-        "detect-timeline-need"
-      ],
-      "description": "When a declared conversation does not pass the check, name the step and do not play it."
+      "description": "Client pages pass results as props to TimelineCard or TimelinePlayer after detecting timeline need, requesting player preparation through the Hub API, and projecting the reply and local intent."
     }
   ],
   "failures": [
     {
-      "action": "detect-timeline-need",
-      "failure": "A declared conversation does not pass the check.",
-      "handling": "Name the step and do not play it."
-    },
-    {
-      "action": "prepare-with-timelines-server-factory",
-      "failure": "A moment has no drawing.",
-      "handling": "Show the transcript and say which screen is missing."
-    },
-    {
-      "action": "project-place-and-speed-intent",
-      "failure": "The place-and-speed intent would relay to a different account, agent, item or instance.",
-      "handling": "Do not relay; keep stable message ids for idempotency, preserve unsent text, and distinguish accepted for delivery from sent."
-    },
-    {
-      "action": "project-place-and-speed-intent",
-      "failure": "A page component would cause a network or storage side effect.",
-      "handling": "Return only a pure projection or intent; apply no network or storage side effects in page components."
+      "action": "request-player",
+      "failure": "Hub API request or typed reply fails.",
+      "handling": "Return the failure to the caller; server work belongs to TimelinesServerFactory."
     }
   ],
   "data": [
     {
-      "name": "timelines",
-      "owner": "TimelinesServerFactory",
+      "name": "timeline projection",
+      "owner": "TimelinesFactory client",
       "fields": [
+        "needs a timeline",
         "step",
         "time",
         "path",
-        "what-to-draw-now",
-        "endings-seen"
-      ],
-      "persistence": "external"
-    },
-    {
-      "name": "player-version",
-      "owner": "shared-player",
-      "fields": [
-        "version"
-      ],
-      "persistence": "external"
-    },
-    {
-      "name": "timeline-projection",
-      "owner": "TimelinesFactory",
-      "fields": [
-        "needs-timeline",
-        "step",
-        "time-and-path",
-        "what-to-draw-now",
-        "transcript-fallback"
-      ],
-      "persistence": "memory"
-    },
-    {
-      "name": "place-and-speed",
-      "owner": "this-device",
-      "fields": [
-        "place",
-        "speed",
-        "stable-message-id",
-        "unsent-text",
-        "accepted-versus-sent-state"
+        "what to draw now",
+        "endings you have seen",
+        "place and speed intent"
       ],
       "persistence": "memory"
     }
