@@ -52,9 +52,13 @@ export async function retryCheckTimeout(
 	};
 }
 
+function limitedSuite(check: SharedCheck) {
+	return check.id === 'test:package' || check.id === 'check:hub';
+}
+
 // The package script's second Vitest invocation keeps --no-file-parallelism.
 function usesVitestConfig(check: SharedCheck) {
-	return isRootUnitCheck(check) || check.id === 'test:e2e' || check.id === 'test:package';
+	return isRootUnitCheck(check) || check.id === 'test:e2e' || limitedSuite(check);
 }
 
 export async function runCheckAttempt(
@@ -66,7 +70,7 @@ export async function runCheckAttempt(
 	const usesWorkers =
 		!serial &&
 		(usesVitestConfig(check) || isVitestBatchCheck(check) || isPlaywrightBatchCheck(check));
-	const cap = check.id === 'test:package' ? 4 : undefined;
+	const cap = limitedSuite(check) ? 4 : undefined;
 	const preferred = usesWorkers ? await preferredUnitWorkers(resources, env, cap) : 1;
 	let started = false;
 	const reserve = (workers: number, waitTimeoutMs?: number) =>
