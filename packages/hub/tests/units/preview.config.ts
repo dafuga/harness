@@ -17,7 +17,7 @@ export default defineConfig({
 				const names = Object.keys({ ...contracts.contracts, ...prototypeParts }).filter(
 					(name) => !name.endsWith('Factory')
 				);
-				return code.replace('hub-home/*.svelte', 'hub-home/{' + names.join(',') + '}.svelte');
+				return code.replaceAll('/*.svelte', '/{' + names.join(',') + '}.svelte');
 			}
 		}
 	],

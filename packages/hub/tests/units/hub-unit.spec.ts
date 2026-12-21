@@ -66,7 +66,13 @@ async function capture(browser: Browser, baseURL: string, shot: Shot) {
 				? (await layoutCrop(page, shot.route)).bytes
 				: shot.kind === 'component' && !trial
 					? await page
-							.locator('[data-part="' + shot.part + '"]:visible')
+							.locator(
+								'[data-part="' +
+									shot.part +
+									'"]:visible, main[data-absent-part="' +
+									shot.part +
+									'"]'
+							)
 							.first()
 							.screenshot({ ...options, timeout: 2000 })
 					: await page.screenshot(options);

@@ -5,13 +5,18 @@ import { PNG } from 'pngjs';
 import { perception } from '../scripts/shared-checks/checkUnitPerception';
 import { designTarget } from '../src/commands/planning-collaboration/design-command/prototypeDesignTarget';
 import { comparePngStrict } from '../src/commands/planning-collaboration/design-command/prototypeStrictCompare';
+function edge(x: number, y: number) {
+	return x >= 14 && x <= 36 && (y === 32 || (y > 15 && y < 32 && (x === 14 || x === 36)));
+}
+function rowInk(row: number, x: number) {
+	return row % 64 >= 24 && row % 64 < 35 && x > 12 && x < 155;
+}
 function icon(base: number, offset = 0, width = 52, empty = false) {
 	const png = new PNG({ width, height: 52 });
 	for (let i = 0; i < width * 52; i++) {
 		const x = i % width,
 			y = Math.floor(i / width) - offset;
-		const active =
-			!empty && x >= 14 && x <= 36 && (y === 32 || (y > 15 && y < 32 && (x === 14 || x === 36)));
+		const active = !empty && edge(x, y);
 		const value = active ? 244 : base;
 		png.data.set([value, value, value, 255], i * 4);
 	}
@@ -52,8 +57,7 @@ test('fixed header and footer with a displaced body keep their own alignment', (
 		for (let y = 0; y < 384; y++)
 			for (let x = 0; x < 192; x++) {
 				const row = y >= 64 && y < 320 ? y - offset : y;
-				const foreground =
-					row % 64 >= 24 && row % 64 < 35 && x > 12 && x < 155 && (!erase || y < 64 || y >= 320);
+				const foreground = rowInk(row, x) && (!erase || y < 64 || y >= 320);
 				const v = foreground ? 244 : 26;
 				png.data.set([v, v, v, 255], 4 * (y * 192 + x));
 			}
@@ -152,4 +156,15 @@ test('desktop layout crops the visible title when the phone header is clipped', 
 	} finally {
 		await browser.close();
 	}
+});
+
+test('schedules previews use the real calendar and job view states', async () => {
+	const { scheduleProps } = await import('../packages/hub/tests/units/componentStates');
+	for (const part of ['SchedulesCalendar', 'SchedulesJobs']) {
+		for (const state of ['default', 'empty', 'loading', 'unavailable']) {
+			const fixture = scheduleProps(part, state);
+			expect(fixture?.view.state).toBe(state === 'unavailable' ? 'error' : state);
+		}
+	}
+	expect(scheduleProps('TaskCard', 'empty')).toBeUndefined();
 });
