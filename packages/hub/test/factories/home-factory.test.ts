@@ -151,11 +151,11 @@ test('HomeFactory keeps remaining tiles populated when one source is offline', (
 	expect(partial.tiles.find((tile) => tile.id === 'agents')?.number).toBe(2);
 	expect(partial.tiles.find((tile) => tile.id === 'reminders')).toMatchObject({
 		number: null,
-		status: '0 due now'
+		status: 'Unavailable'
 	});
 	expect(partial.tiles.find((tile) => tile.id === 'vault')).toMatchObject({
 		number: null,
-		status: 'waiting for approval'
+		status: 'Unavailable'
 	});
 
 	const allDown = aggregateHomeOverview({
