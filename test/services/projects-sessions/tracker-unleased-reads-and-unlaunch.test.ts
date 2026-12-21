@@ -12,6 +12,7 @@ test('reads and unlaunch stay available while jobs lease is held, fenced routes 
 	const runtime = new TrackerNativeRuntimeService(db, {
 		node: 'daniel-primary-mbp',
 		role: 'spoke',
+		manualLaunch: true,
 		now: () => 1_000_000
 	});
 	runtime.store.appendLocal({
