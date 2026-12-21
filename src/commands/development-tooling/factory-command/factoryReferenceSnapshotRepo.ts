@@ -22,6 +22,8 @@ const COMPONENT_DIRS = [
 const SERVER_SOURCE_DIRS = ['packages/hub/src', 'packages/reports/src', 'packages/tracker-hub/src'];
 const NON_TEST_FILE_RE = /\.(ts|svelte)$/;
 const TEST_FILE_RE = /(?:\.test\.|\.spec\.|\/test\/|\/tests\/|\.types\.ts$)/;
+/** The public marketing site is not a Hub page; its HomePage must not count as Hub home. */
+const NON_HUB_PAGE_RE = /\/public-site\//;
 
 function isDir(path: string): boolean {
 	return existsSync(path) && statSync(path).isDirectory();
@@ -95,6 +97,14 @@ function collectNonTestServerImports(root: string): Array<{ file: string; conten
 	return out;
 }
 
+/** Hub pages, each with its sibling `<Name>.ts` helper folded in (e.g. VaultPage.ts). */
+function collectPageFiles(root: string) {
+	return collectSvelteFiles(root, PAGE_DIRS, /Page\.svelte$/, NON_HUB_PAGE_RE).map((page) => {
+		const helper = safeRead(join(root, page.file.replace(/\.svelte$/, '.ts')));
+		return helper === undefined ? page : { ...page, content: `${page.content}\n${helper}` };
+	});
+}
+
 /** Collects raw repository factory and wiring snapshot files from disk for FactoryReferenceCheckFactory. */
 export function collectRepoSnapshot(root: string): RepoSnapshotPayload {
 	const designDir = join(root, 'designs/factories');
@@ -132,7 +142,7 @@ export function collectRepoSnapshot(root: string): RepoSnapshotPayload {
 		trackerText: safeRead(join(root, 'packages/hub/src/lib/explorer/trackerFactoryConsumers.ts')),
 		platformsJson: safeRead(join(root, 'harness.platforms.json')),
 		adapterPaths,
-		pageFiles: collectSvelteFiles(root, PAGE_DIRS, /Page\.svelte$/),
+		pageFiles: collectPageFiles(root),
 		componentFiles: collectSvelteFiles(root, COMPONENT_DIRS, /\.svelte$/, /Page\.svelte$/),
 		nonTestSources: collectNonTestServerImports(root)
 	};

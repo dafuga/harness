@@ -4,6 +4,7 @@ import type { Command } from 'commander';
 import type { FactoryPlanCliOptions } from './factoryPlan.types';
 import { ExpectedCliError } from '../../../core/errors';
 import { approveFactoryPlan, runFactoryPlan } from './factoryPlanRunner';
+import { registerFactoryReferenceCheck } from './factoryReferenceCli';
 
 async function runCli(name: string, options: FactoryPlanCliOptions) {
 	const root = process.cwd();
@@ -42,6 +43,7 @@ async function runCli(name: string, options: FactoryPlanCliOptions) {
 
 /** Registers `harness plan factory <name>` for planning, asking about and approving plan.json. */
 export function registerFactoryPlan(plan: Command): void {
+	registerFactoryReferenceCheck(plan, 'plan');
 	plan
 		.command('factory <name>')
 		.description(

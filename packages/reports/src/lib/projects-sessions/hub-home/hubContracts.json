@@ -360,7 +360,8 @@
 					"PlansFactory",
 					"TimelinesFactory",
 					"AgentsFactory",
-					"SchedulesFactory"
+					"SchedulesFactory",
+					"PrototypesFactory"
 				],
 				"s": [
 					"ProjectsServerFactory",
