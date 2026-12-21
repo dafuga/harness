@@ -6,10 +6,8 @@ import {
 	writeReferencePlanDocument
 } from '../../../src/commands/planning-collaboration/design-command/prototypePlanArtifacts';
 import { sha256Hex } from '../../../src/commands/planning-collaboration/design-command/prototypeReferenceCropsSchema';
-import { FactoryReferenceCheckValidator } from '../../../src/validators/development-tooling/FactoryReferenceCheckValidator';
+import { runFactoryReferenceCheck } from '../../../src/commands/development-tooling/factory-command/factoryReferenceCli';
 import { withTempDir } from '../../support/temporary';
-
-const validator = new FactoryReferenceCheckValidator();
 
 function writeJson(root: string, rel: string, value: unknown): void {
 	const full = join(root, rel);
@@ -51,7 +49,7 @@ test('writeReferencePlanDocument stores prototype snapshot HTML and links it in 
 	}));
 
 test('validator auto-discovers stored prototype snapshots and merges planned markers over hubContracts.json', () =>
-	withTempDir('proto-snapshot-check-', (root) => {
+	withTempDir('proto-snapshot-check-', async (root) => {
 		const planDir = 'output/build-plans/prototypes/harness-hub';
 		const html = [
 			'<section data-page="HomePage">',
@@ -86,7 +84,7 @@ test('validator auto-discovers stored prototype snapshots and merges planned mar
 				}
 			}
 		});
-		const result = validator.validate({ root });
+		const result = await runFactoryReferenceCheck({ root });
 		expect(result.checkedSources).toContain(`${planDir}/prototype-snapshot.html`);
 		expect(result.valid).toBe(false);
 		expect(result.errors.map((e) => e.factory)).toEqual(['ProtoOnlyMissingFactory']);

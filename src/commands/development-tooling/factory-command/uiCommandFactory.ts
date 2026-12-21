@@ -133,15 +133,15 @@ function finishUiBuild(
 	return recordBuild(String(inputs.item ?? randomUUID()), mock, receipt);
 }
 
-function runPreChecks(
+async function runPreChecks(
 	mode: 'design' | 'plan' | 'build',
 	name: string,
 	options: BuildOptions,
 	inputs: Record<string, unknown>
 ) {
 	checkHubDesign(mode, options, inputs);
-	if (mode === 'plan') checkUiFactoryReferences('plan', name, options, inputs);
-	if (mode === 'build') checkUiFactoryReferences('build-start', name, options, inputs);
+	if (mode === 'plan') await checkUiFactoryReferences('plan', name, options, inputs);
+	if (mode === 'build') await checkUiFactoryReferences('build-start', name, options, inputs);
 }
 
 export async function runUiCommand(kind: BuildKind, name: string, options: BuildOptions) {
@@ -152,7 +152,7 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 	const mode = uiMode(options);
 	const factory = factories[mode];
 	const inputs: Record<string, unknown> = request(kind, name, options, { mock, budget: budgetUsd });
-	runPreChecks(mode, name, options, inputs);
+	await runPreChecks(mode, name, options, inputs);
 	const flow = options.flow ?? selectFlow(options, mock);
 	const outDir = resolve(options.out ?? join('output', 'factory-runs', factory, randomUUID()));
 	const receipt = await runFactory(factory, {
@@ -170,7 +170,7 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 		outsideAdapter: mock ? undefined : uiHost(outDir, mode, inputs)
 	});
 	if (receipt.status === 'failed') process.exitCode = 1;
-	if (mode === 'build') checkUiFactoryReferences('build-end', name, options, inputs);
+	if (mode === 'build') await checkUiFactoryReferences('build-end', name, options, inputs);
 	return mode === 'build' ? finishUiBuild(name, inputs, mock, receipt) : receipt;
 }
 

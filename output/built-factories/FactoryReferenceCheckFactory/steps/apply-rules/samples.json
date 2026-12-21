@@ -1,0 +1,8 @@
+{
+	"apply-rules:call": {
+		"parsed-spec": "parsed-spec-sample",
+		"repo-snapshot": "repo-snapshot-sample",
+		"target": "target-sample"
+	},
+	"apply-rules:failure": {}
+}

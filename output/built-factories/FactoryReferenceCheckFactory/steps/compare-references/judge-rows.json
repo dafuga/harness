@@ -1,0 +1,33 @@
+[
+	{
+		"id": "compare-references:call",
+		"lane": "call",
+		"description": "Verify compare-references returns declared outputs [checked-pages, checked-factories, findings, errors, warnings, valid] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"parsed-spec",
+			"repo-state",
+			"target",
+			"rule-findings",
+			"component-findings",
+			"checked-factories"
+		],
+		"expectedOutputFields": [
+			"checked-pages",
+			"checked-factories",
+			"findings",
+			"errors",
+			"warnings",
+			"valid"
+		]
+	},
+	{
+		"id": "compare-references:failure",
+		"lane": "failure",
+		"description": "Verify compare-references honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

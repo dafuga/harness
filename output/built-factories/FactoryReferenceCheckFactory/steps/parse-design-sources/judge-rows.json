@@ -1,0 +1,23 @@
+[
+	{
+		"id": "parse-design-sources:call",
+		"lane": "call",
+		"description": "Verify parse-design-sources returns declared outputs [parsed-spec] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"design-sources"
+		],
+		"expectedOutputFields": [
+			"parsed-spec"
+		]
+	},
+	{
+		"id": "parse-design-sources:failure",
+		"lane": "failure",
+		"description": "Verify parse-design-sources honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

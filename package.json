@@ -76,11 +76,13 @@
 		"designs/factories/UIBuildFactory/factory.json",
 		"designs/factories/FactoryPlanFactory/factory.json",
 		"designs/factories/FactoryBuildFactory/factory.json",
+		"designs/factories/FactoryReferenceCheckFactory/factory.json",
 		"output/built-factories/DesignFactory/steps",
 		"output/built-factories/TestFactory/steps",
 		"output/built-factories/UIDesignFactory/steps",
 		"output/built-factories/UIPlanFactory/steps",
 		"output/built-factories/UIBuildFactory/steps",
+		"output/built-factories/FactoryReferenceCheckFactory/steps",
 		"README.md",
 		"scripts/tracker-shim.sh"
 	],

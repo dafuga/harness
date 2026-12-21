@@ -1,0 +1,33 @@
+{
+	"format-report:call": {
+		"phase": "phase-sample",
+		"checked-sources": "checked-sources-sample",
+		"checked-pages": "checked-pages-sample",
+		"checked-factories": "checked-factories-sample",
+		"errors": "errors-sample",
+		"warnings": "warnings-sample",
+		"findings": "findings-sample",
+		"valid": "valid-sample"
+	},
+	"format-report:failure": {},
+	"format-report:transition": {
+		"phase": "phase-sample",
+		"checked-sources": "checked-sources-sample",
+		"checked-pages": "checked-pages-sample",
+		"checked-factories": "checked-factories-sample",
+		"errors": "errors-sample",
+		"warnings": "warnings-sample",
+		"findings": "findings-sample",
+		"valid": "valid-sample"
+	},
+	"format-report:flow-replay": {
+		"phase": "phase-sample",
+		"checked-sources": "checked-sources-sample",
+		"checked-pages": "checked-pages-sample",
+		"checked-factories": "checked-factories-sample",
+		"errors": "errors-sample",
+		"warnings": "warnings-sample",
+		"findings": "findings-sample",
+		"valid": "valid-sample"
+	}
+}

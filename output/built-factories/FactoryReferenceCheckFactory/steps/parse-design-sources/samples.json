@@ -1,0 +1,6 @@
+{
+	"parse-design-sources:call": {
+		"design-sources": "design-sources-sample"
+	},
+	"parse-design-sources:failure": {}
+}

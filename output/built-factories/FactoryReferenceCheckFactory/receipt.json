@@ -1,0 +1,423 @@
+{
+	"mode": "MOCK",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 0,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "ParseDesignSources",
+			"stepId": "parse-design-sources",
+			"unitId": "service.factoryreferencecheckfactory-parse-design-sources",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797853207569,
+			"finishedAt": 1797853207606,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "parse-design-sources:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [parsed-spec] for success.",
+					"sample": {
+						"design-sources": "design-sources-sample"
+					}
+				},
+				{
+					"rowId": "parse-design-sources:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_SNAPSHOT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 15.847,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/steps/parse-design-sources/parse-design-sources.ts",
+			"codeSha256": "ec80d94eecae6000e2e9b3947987262391433b62734aa693338671aac67cc28f",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/steps/parse-design-sources/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/steps/parse-design-sources/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "ApplyRules",
+			"stepId": "apply-rules",
+			"unitId": "service.factoryreferencecheckfactory-apply-rules",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797853207606,
+			"finishedAt": 1797853207613,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "apply-rules:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [repo-state, rule-findings, checked-factories] for success.",
+					"sample": {
+						"parsed-spec": "parsed-spec-sample",
+						"repo-snapshot": "repo-snapshot-sample",
+						"target": "target-sample"
+					}
+				},
+				{
+					"rowId": "apply-rules:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_SNAPSHOT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 4.41,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/steps/apply-rules/apply-rules.ts",
+			"codeSha256": "7cdb36a0209f0d0f0c4f3d74ded8a2fe3c8fb563d72e06acac4385c5a7c9a038",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/steps/apply-rules/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/steps/apply-rules/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "CompareComponents",
+			"stepId": "compare-components",
+			"unitId": "service.factoryreferencecheckfactory-compare-components",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797853207613,
+			"finishedAt": 1797853207620,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "compare-components:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [component-findings] for success.",
+					"sample": {
+						"parsed-spec": "parsed-spec-sample",
+						"repo-state": "repo-state-sample",
+						"target": "target-sample"
+					}
+				},
+				{
+					"rowId": "compare-components:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_SNAPSHOT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 4.024,
+				"memoryBytes": 6831093,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/steps/compare-components/compare-components.ts",
+			"codeSha256": "7d44c351aa821b0e4ae4c24884ef135341f3aaf57acde36dbcf76bf65893e805",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/steps/compare-components/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/steps/compare-components/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 3,
+			"name": "CompareReferences",
+			"stepId": "compare-references",
+			"unitId": "service.factoryreferencecheckfactory-compare-references",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797853207620,
+			"finishedAt": 1797853207624,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "compare-references:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [checked-pages, checked-factories, findings, errors, warnings, valid] for success.",
+					"sample": {
+						"parsed-spec": "parsed-spec-sample",
+						"repo-state": "repo-state-sample",
+						"target": "target-sample",
+						"rule-findings": "rule-findings-sample",
+						"component-findings": "component-findings-sample",
+						"checked-factories": "checked-factories-sample"
+					}
+				},
+				{
+					"rowId": "compare-references:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_SNAPSHOT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 1.95,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/steps/compare-references/compare-references.ts",
+			"codeSha256": "c6393da85a52abe3c1aba1267f70f17f2a6569593c6de0952d28f25ffe04cca1",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/steps/compare-references/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/steps/compare-references/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 4,
+			"name": "FormatReport",
+			"stepId": "format-report",
+			"unitId": "service.factoryreferencecheckfactory-format-report",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797853207625,
+			"finishedAt": 1797853207633,
+			"lanes": [
+				"call",
+				"failure",
+				"transition",
+				"flow-replay"
+			],
+			"verdicts": [
+				{
+					"rowId": "format-report:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [valid, summary, report] for success.",
+					"sample": {
+						"phase": "phase-sample",
+						"checked-sources": "checked-sources-sample",
+						"checked-pages": "checked-pages-sample",
+						"checked-factories": "checked-factories-sample",
+						"errors": "errors-sample",
+						"warnings": "warnings-sample",
+						"findings": "findings-sample",
+						"valid": "valid-sample"
+					}
+				},
+				{
+					"rowId": "format-report:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_SNAPSHOT.",
+					"sample": {}
+				},
+				{
+					"rowId": "format-report:transition",
+					"lane": "transition",
+					"passed": true,
+					"reason": "Returned [valid, summary, report] for transition.",
+					"sample": {
+						"phase": "phase-sample",
+						"checked-sources": "checked-sources-sample",
+						"checked-pages": "checked-pages-sample",
+						"checked-factories": "checked-factories-sample",
+						"errors": "errors-sample",
+						"warnings": "warnings-sample",
+						"findings": "findings-sample",
+						"valid": "valid-sample"
+					}
+				},
+				{
+					"rowId": "format-report:flow-replay",
+					"lane": "flow-replay",
+					"passed": true,
+					"reason": "Returned [valid, summary, report] for success.",
+					"sample": {
+						"phase": "phase-sample",
+						"checked-sources": "checked-sources-sample",
+						"checked-pages": "checked-pages-sample",
+						"checked-factories": "checked-factories-sample",
+						"errors": "errors-sample",
+						"warnings": "warnings-sample",
+						"findings": "findings-sample",
+						"valid": "valid-sample"
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 2.988,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/steps/format-report/format-report.ts",
+			"codeSha256": "faebbc8abf0f8bfd3376f41df23f59fb6faff86c275a00d2250110abb7eb1fd5",
+			"judgeRowsPath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/steps/format-report/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/steps/format-report/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "FactoryReferenceCheckFactory",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "service.factoryreferencecheckfactory-parse-design-sources",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "service.factoryreferencecheckfactory-apply-rules",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "service.factoryreferencecheckfactory-compare-components",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "service.factoryreferencecheckfactory-compare-references",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "service.factoryreferencecheckfactory-format-report",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		}
+	],
+	"judgeHash": "09f7602e4d9a4fd9b645d0d89b78267121f24755e479d7c12ba5b989acdcf8df",
+	"waves": [
+		[
+			"parse-design-sources"
+		],
+		[
+			"apply-rules"
+		],
+		[
+			"compare-components"
+		],
+		[
+			"compare-references"
+		],
+		[
+			"format-report"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 1,
+	"run": {
+		"factory": "FactoryReferenceCheckFactory",
+		"runId": "build-mxx7dpaq",
+		"mode": "mock",
+		"commit": "10bfdd0c584e6e6a274a205e9f9f349bb4efe57c",
+		"recordedAt": "2026-12-21T11:40:07.644Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "parse-design-sources",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 37
+			},
+			{
+				"stepId": "apply-rules",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 7
+			},
+			{
+				"stepId": "compare-components",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 7
+			},
+			{
+				"stepId": "compare-references",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 4
+			},
+			{
+				"stepId": "format-report",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 8
+			}
+		]
+	},
+	"pr": {
+		"opened": false,
+		"branch": "factory/FactoryReferenceCheckFactory",
+		"title": "feat: build factory FactoryReferenceCheckFactory",
+		"body": "Factory FactoryReferenceCheckFactory built from its approved plan.\n- parse-design-sources: 2 rows passed, 1 attempt(s)\n- apply-rules: 2 rows passed, 1 attempt(s)\n- compare-components: 2 rows passed, 1 attempt(s)\n- compare-references: 2 rows passed, 1 attempt(s)\n- format-report: 4 rows passed, 1 attempt(s)",
+		"files": [
+			"output/built-factories/FactoryReferenceCheckFactory/steps/parse-design-sources/parse-design-sources.ts",
+			"output/built-factories/FactoryReferenceCheckFactory/steps/parse-design-sources/judge-rows.json",
+			"output/built-factories/FactoryReferenceCheckFactory/steps/parse-design-sources/samples.json",
+			"output/built-factories/FactoryReferenceCheckFactory/steps/apply-rules/apply-rules.ts",
+			"output/built-factories/FactoryReferenceCheckFactory/steps/apply-rules/judge-rows.json",
+			"output/built-factories/FactoryReferenceCheckFactory/steps/apply-rules/samples.json",
+			"output/built-factories/FactoryReferenceCheckFactory/steps/compare-components/compare-components.ts",
+			"output/built-factories/FactoryReferenceCheckFactory/steps/compare-components/judge-rows.json",
+			"output/built-factories/FactoryReferenceCheckFactory/steps/compare-components/samples.json",
+			"output/built-factories/FactoryReferenceCheckFactory/steps/compare-references/compare-references.ts",
+			"output/built-factories/FactoryReferenceCheckFactory/steps/compare-references/judge-rows.json",
+			"output/built-factories/FactoryReferenceCheckFactory/steps/compare-references/samples.json",
+			"output/built-factories/FactoryReferenceCheckFactory/steps/format-report/format-report.ts",
+			"output/built-factories/FactoryReferenceCheckFactory/steps/format-report/judge-rows.json",
+			"output/built-factories/FactoryReferenceCheckFactory/steps/format-report/samples.json"
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/harness-wt-factory-check/output/built-factories/FactoryReferenceCheckFactory/receipt.json"
+}

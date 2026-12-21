@@ -1,0 +1,27 @@
+[
+	{
+		"id": "apply-rules:call",
+		"lane": "call",
+		"description": "Verify apply-rules returns declared outputs [repo-state, rule-findings, checked-factories] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"parsed-spec",
+			"repo-snapshot",
+			"target"
+		],
+		"expectedOutputFields": [
+			"repo-state",
+			"rule-findings",
+			"checked-factories"
+		]
+	},
+	{
+		"id": "apply-rules:failure",
+		"lane": "failure",
+		"description": "Verify apply-rules honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

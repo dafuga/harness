@@ -1,0 +1,8 @@
+{
+	"compare-components:call": {
+		"parsed-spec": "parsed-spec-sample",
+		"repo-state": "repo-state-sample",
+		"target": "target-sample"
+	},
+	"compare-components:failure": {}
+}
