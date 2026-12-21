@@ -91,6 +91,12 @@ export class BuildCommand {
 			target.action(async (name: string, options: BuildOptions) => {
 				if (kind !== 'ui') printLegacyUiAliasHint(mode, kind);
 				const targetKind = kind === 'ui' ? (options.kind ?? 'page') : kind;
+				if (mode === 'build' && options.mode === 'refine') {
+					if (targetKind !== 'page' || options.plan || options.design)
+						throw new Error('Refine is a page build.');
+					const { refineExistingPage } = await import('./build-command/buildExistingUi');
+					return this.print(await refineExistingPage(name, options));
+				}
 				const flags = mode === 'build' ? options : { ...options, [mode]: true };
 				this.print(
 					flags.dryRun
@@ -138,7 +144,10 @@ export class BuildCommand {
 			.option('--shared-only', 'Plan only shared parts.')
 			.option('--parts <part...>', 'Named parts to build.')
 			.option('--target <target>', 'Build target.')
-			.option('--mode <mode>', 'Build mode.');
+			.option(
+				'--mode <mode>',
+				'Build mode. Use refine with pinned page measurements for local style repairs.'
+			);
 	}
 	private print(result: object | string) {
 		if (typeof result === 'string') console.log(result);
