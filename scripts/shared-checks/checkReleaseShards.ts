@@ -3,7 +3,7 @@ import { formatCheckFailure, runBatchedChecks } from './checkBatching';
 import { checkKey, type SharedCheckCache } from './checkCache';
 import type { CheckAttempt, CheckFailure, CheckSnapshot } from './checkExecution.types';
 import { checkGit } from './checkGit';
-import { kernelPrerequisite } from './checkSnapshot';
+import { kernelPrerequisite, limitPendingSetup } from './checkSnapshot';
 import { runCheck } from './checkInvocation';
 import { isBuildStep, pendingShards } from './checkReleasePlan';
 import { planSharedShards } from './checkSharedPlan';
@@ -12,7 +12,8 @@ import type { Piece, ReleaseRun, ReleaseShard } from './checkRelease.types';
 import type { CheckObservation, CheckPlan, SharedCheck } from './sharedCheck.types';
 
 /** Run every release shard at once. A failure never hides the verdict of an unrelated check. */
-export async function runReleaseShards(run: ReleaseRun): Promise<CheckFailure | undefined> {
+export async function runReleaseShards(input: ReleaseRun): Promise<CheckFailure | undefined> {
+	const run = limitPendingSetup(input);
 	const shards = pendingShards(planSharedShards(run.plan, run.plan.parts), run.satisfied);
 	const pieces = new Map<string, Piece[]>();
 	const record = (id: string, piece: Piece) => pieces.set(id, [...(pieces.get(id) ?? []), piece]);
