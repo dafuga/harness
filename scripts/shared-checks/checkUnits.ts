@@ -44,6 +44,7 @@ export async function runUnits(args: string[], root = process.cwd()) {
 		return 0;
 	}
 	if (values.serve) return startPool(root, !!values.trial, poolSlots(values.contexts));
+	if (values.screenshots && !values.trial) throw Error('Screenshot timing requires --trial');
 	if (values.screenshots) return benchmarkScreenshots(root, state.head, poolSlots(values.contexts));
 	return selected(root, values, state);
 }
@@ -135,7 +136,7 @@ async function execute(
 			branch: state.branch,
 			head: state.head,
 			trial,
-			passed,
+			...outcome(trial, passed),
 			elapsedMs: performance.now() - started,
 			cached: jobs.length - pending.length,
 			rows
@@ -152,19 +153,24 @@ async function benchmarkScreenshots(root: string, head: string, contexts: number
 	const start = performance.now();
 	const rows = await runJobs(root, head, jobs, false, contexts);
 	const elapsedMs = performance.now() - start;
-	const passed = allPassed(jobs, rows);
+	const captured = allPassed(jobs, rows);
 	const failures = rows.filter((row) => row.error);
 	console.log(
 		JSON.stringify({
 			head,
 			contexts,
 			elapsedMs,
-			passed,
+			trial: true,
+			captured,
 			total: rows.length,
 			failed: failures.length,
 			firstError: failures[0],
 			slowest: rows.sort((a, b) => b.elapsedMs - a.elapsedMs).slice(0, 3)
 		})
 	);
-	return passed ? 0 : 1;
+	return captured ? 0 : 1;
+}
+
+function outcome(trial: boolean, passed: boolean) {
+	return trial ? { completed: passed } : { passed };
 }
