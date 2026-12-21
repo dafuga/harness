@@ -5,6 +5,7 @@ import type {
 	CommitStateInfo,
 	CommitSummary
 } from './commitBuild.types';
+import type { OpenBranch } from './OpenBranch.types';
 
 export interface PartCommitInfo {
 	readonly commit: CommitSummary;
@@ -30,6 +31,7 @@ export interface ProjectCommitBuildContext {
 	/** Commit the current build was made from (deploy-time snapshot head), when the server reported it. */
 	readonly projectCommit?: string | null;
 	readonly projectBranch?: string | null;
+	readonly branches?: readonly OpenBranch[] | null;
 	readonly parts?: Readonly<Record<string, PartCommitBuildData>>;
 	readonly platforms?: Readonly<Record<string, PartCommitBuildData>>;
 	readonly loadPartHistory?: (partId: string) => Promise<PartHistoryData | null>;

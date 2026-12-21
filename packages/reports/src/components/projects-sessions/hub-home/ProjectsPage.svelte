@@ -19,6 +19,7 @@
 	import AppPageModal from './AppPageModal.svelte';
 	import BuildProgress from './BuildProgress.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
+	import OpenBranches from './OpenBranches.svelte';
 	import PartCard from './PartCard.svelte';
 	import PartDetailSheet from './PartDetailSheet.svelte';
 	import PlatformsPage from './PlatformsPage.svelte';
@@ -80,6 +81,7 @@
 	let startingComment = $state(false);
 	let info = $state.raw<{ list: platforms.Platform[]; rows: platforms.Placement[] }>();
 	let unavailable = $state(false);
+	let platformsRetry = $state(0);
 	const header = getContext<contracts.ProjectComposition | undefined>(contracts.projectComposition);
 	$effect(() => {
 		if (!header) return;
@@ -88,6 +90,7 @@
 	});
 	const needPlatforms = $derived(activeTab === 'Platforms' || !!detailPart);
 	$effect(() => {
+		const attempt = platformsRetry;
 		const id = projectId;
 		const data = tagged;
 		let active = true;
@@ -96,8 +99,8 @@
 		if (!id || !needPlatforms) return;
 		platforms.readPlatforms(id, previewFetcher(view.native, id)).then(async ({ platforms: list }) => {
 			const rows = await platforms.projectPlatforms(list, data);
-			if (active) info = { list, rows };
-		}).catch(() => { if (active) unavailable = true; });
+			if (active && attempt === platformsRetry) info = { list, rows };
+		}).catch(() => { if (active && attempt === platformsRetry) unavailable = true; });
 		return () => { active = false; };
 	});
 	function showPart(part: PF.ProjectPart, origin: HTMLElement, comment = false) {
@@ -180,10 +183,10 @@
 		{#each choices as row (row.key)}<hx-button type="button" aria-pressed={current === row} onclick={() => select(row.key)}>{row.label}</hx-button>{/each}
 	</hx-div>
 	{#if activeCommitBuild?.projectProgress}<BuildProgress data={activeCommitBuild.projectProgress} variant="card" />{/if}
+	{#if activeCommitBuild?.branches?.length}<OpenBranches branches={activeCommitBuild.branches} onOpen={(b) => { if (b.prNumber != null) activeCommitBuild?.onOpenPr?.(b.prNumber); }} />{/if}
 	{#if parts?.length || projectId}<ProjectPartsToolbar {activeTab} {filter} workCount={work ? count : undefined} {onlyWork} bind:query onTab={(next) => (tab = next)} onClearFilter={() => (filter = undefined)} onToggleWork={() => (onlyWork = !onlyWork)} />{/if}
 	{#if activeTab === 'Platforms'}
-		{#if info}<PlatformsPage {projectId} commitBuild={activeCommitBuild} allowedHosts={projectId ? trustedAppHosts?.[projectId] : undefined} platforms={info.list} rows={info.rows} bind:selected={platform} onOpen={showPart} />
-		{:else}<EmptyMessage text={unavailable || !projectId ? 'Platforms unavailable.' : 'Loading platforms…'} />{/if}
+		<PlatformsPage {projectId} commitBuild={activeCommitBuild} allowedHosts={projectId ? trustedAppHosts?.[projectId] : undefined} platforms={info?.list ?? []} rows={info?.rows ?? []} loading={!info && !unavailable && !!projectId} error={unavailable || !projectId ? 'Platforms unavailable.' : null} onRetry={() => platformsRetry++} bind:selected={platform} onOpen={showPart} />
 	{:else if plan || activeTab === 'Overview'}
 		<ProjectOverviewTab {projectName} overview={projectOverview} initial={plan} onPrototype={() => { if (plan) selection = PF.importSelection(current.key, plan.prototype); }} />
 	{:else}

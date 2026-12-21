@@ -23,6 +23,40 @@
 	background: color-mix(in srgb, var(--oh-warn, var(--hx-color-warning)) 15%, transparent);
 	color: var(--oh-warn, var(--hx-color-warning));
 }
+.pf-box .pd-pill[data-tone='info'] {
+	background: color-mix(in srgb, var(--oh-info, var(--hx-color-info)) 16%, transparent);
+	color: var(--oh-info, var(--hx-color-info));
+}
+.pf-counts {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: var(--hx-space-4) var(--hx-space-12);
+	max-width: 230px;
+	vertical-align: middle;
+}
+.pf-skeleton {
+	display: grid;
+	gap: var(--hx-space-12);
+}
+.pf-skeleton-bar {
+	height: var(--hx-space-14);
+	border-radius: var(--hx-radius-pill);
+	background: var(--oh-line, var(--hx-color-surface-raised));
+	animation: pf-pulse 1.4s ease-in-out infinite;
+}
+.pf-skeleton-bar.pf-short {
+	width: 55%;
+}
+@keyframes pf-pulse {
+	50% {
+		opacity: 0.45;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.pf-skeleton-bar {
+		animation: none;
+	}
+}
 [data-part='PlatformCard'] {
 	display: flex;
 	flex-direction: column;
