@@ -1,5 +1,5 @@
 {
-	"seal": "689ae551360dcad16f7f3e79f9e043b7fc301c947220d090bc37da307d09b4f0",
+	"seal": "6378159d1ca4f7c81e57aa702ad85629d498a777efa109bc56eda79da19421eb",
 	"entries": [
 		{
 			"path": "deploy/container-browser/install-linux.sh",
@@ -4375,30 +4375,6 @@
 			"path": "specification/features/planned/chat-choice-card/web-4-phone-width-light.png",
 			"rule": "harness-spec-structure",
 			"subject": "Feature specs should live in specification/features/ with kebab-case names."
-		},
-		{
-			"path": "src/adapters/accounts-access/VaultBrokerServerAdapter.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 222
-		},
-		{
-			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerManagedHostLauncher.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 226
-		},
-		{
-			"path": "src/adapters/projects-sessions/tracker-tmux-adapter/trackerTmuxClose.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 230
-		},
-		{
-			"path": "src/audit/development-tooling/structure-rules/structureRules.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 222
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/factoryRunUiPageProof.ts",
