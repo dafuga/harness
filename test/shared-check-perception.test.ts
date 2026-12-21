@@ -130,3 +130,26 @@ test('registered page styles cannot override the shared header, navigation or ou
 		).toBeNull();
 	}
 });
+
+test('desktop layout crops the visible title when the phone header is clipped', async () => {
+	const { chromium } = await import('@playwright/test');
+	const { layoutCrop } =
+		await import('../src/commands/planning-collaboration/design-command/prototypeComparisonMode');
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage({ viewport: { width: 1000, height: 500 } });
+		await page.setContent(`<style>div{position:absolute;width:30px;height:30px}
+ .hs-page-head{width:1px;height:1px;clip-path:inset(50%)}
+ .oh-heading{left:110px;top:40px;width:800px;background:red}</style>
+ <div class="hs-content"><div class="hs-page-head"></div><div class="oh-heading"></div></div>
+ <div class="hs-sidebar"></div><div class="oh-actions"><div aria-label="Notifications"></div><div class="chat"></div></div>`);
+		const { bytes } = await layoutCrop(page, 'home');
+		const png = PNG.sync.read(bytes);
+		expect(png.data[(50 * png.width + 120) * 4 + 3]).toBe(255);
+		expect(png.data[(200 * png.width + 120) * 4 + 3]).toBe(0);
+		await page.locator('.oh-heading').evaluate((e) => e.remove());
+		await expect(layoutCrop(page, 'home')).rejects.toThrow('Missing AppShell region');
+	} finally {
+		await browser.close();
+	}
+});

@@ -45,7 +45,9 @@ export async function layoutCrop(page: import('@playwright/test').Page, route: s
 		route === 'signin'
 			? ['.gate .logo, .gate svg']
 			: [
-					phone ? '.ptop, .hs-page-head' : '#main .page .head, .hs-page-head, .hs-content .head',
+					phone
+						? '.ptop, .hs-page-head'
+						: '#main .page .head, .hs-page-head, .hs-content :is(.head, .oh-heading, .hx-head)',
 					phone ? '.ptabs, .hs-tabbar' : '#side, .hs-sidebar',
 					'#dock .bell, .oh-actions [aria-label^="Notifications"]',
 					'#dock .fab, .oh-actions .chat'
@@ -54,11 +56,12 @@ export async function layoutCrop(page: import('@playwright/test').Page, route: s
 		(list) =>
 			list.map((selector) => {
 				const rect = Array.from(document.querySelectorAll(selector))
+					.filter((e) => e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))
 					.map((e) => e.getBoundingClientRect())
 					.find(
 						(b) =>
-							b.width > 0 &&
-							b.height > 0 &&
+							b.width > 1 &&
+							b.height > 1 &&
 							b.right > 0 &&
 							b.bottom > 0 &&
 							b.left < innerWidth &&
