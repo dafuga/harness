@@ -135,3 +135,40 @@ test.each(['approve', 'reject'])(
 		}
 	}
 );
+
+test('one owner review binds each initial page reference to its displayed bytes', async () => {
+	const serve = setup();
+	const make = (
+		match: number,
+		previous: string | null = null,
+		id = 'page-PlansPage-default-phone'
+	) => {
+		const candidate = {
+			...JSON.parse(bodyFor()),
+			id,
+			build: { previous, design: digest('design'), match }
+		};
+		return { candidate, action: 'approve', key: digest(JSON.stringify(candidate)) };
+	};
+	const choice = make(92);
+	const body = JSON.stringify(choice);
+	expect((await serve(body, false, 'https://other.example')).status).toBe(403);
+	await expect(serve(body, true)).rejects.toThrow();
+	for (const invalid of [
+		make(89),
+		make(95, digest('previous')),
+		make(98, null, 'component-Other-default-phone'),
+		{ ...choice, key: digest('wrong') }
+	])
+		expect((await serve(JSON.stringify(invalid))).status).toBe(409);
+	expect((await serve(body)).ok).toBe(true);
+	expect((await serve(body)).status).toBe(409);
+	expect((await serve(JSON.stringify(make(96)))).status).toBe(409);
+	const layout = make(90, null, 'component-AppShell-plans-default-phone');
+	expect((await serve(JSON.stringify(layout))).ok).toBe(true);
+	expect(await (await serve(JSON.stringify(choice.candidate), true)).json()).toMatchObject({
+		key: choice.key,
+		actor: 'fixture-owner',
+		scope: 'build-reference'
+	});
+});

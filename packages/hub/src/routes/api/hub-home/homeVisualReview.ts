@@ -23,7 +23,11 @@ const review = z.strictObject({
 		.strictObject({ previous: hash.nullable(), design: hash, match: z.number().min(0).max(100) })
 		.optional()
 });
-const decision = z.strictObject({ key: hash, action: z.enum(['approve', 'reject']) });
+const decision = z.strictObject({
+	candidate: review.optional(),
+	key: hash,
+	action: z.enum(['approve', 'reject'])
+});
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 const json = (value: unknown, status = 200) => Response.json(value, { status, headers });
 async function keyFor(data: unknown) {
@@ -98,7 +102,20 @@ async function ownerReview(
 	}
 	if (request.method !== 'PUT') return json(null, 405);
 	if (request.headers.get('origin') !== new URL(request.url).origin) return json(null, 403);
-	const choice = decision.parse(JSON.parse(await readOverviewText(request, 512)));
+	const choice = decision.parse(JSON.parse(await readOverviewText(request, 12500512)));
+	// Owner-imported batches can only initialize a passing reference. Never replace
+	// an existing build, grant a pixel exception, or trust an imported actor.
+	if (choice.candidate) {
+		pending = choice.candidate;
+		if (
+			!pending.build ||
+			pending.build.previous !== null ||
+			pending.build.match < 90 ||
+			!/^(page-|component-AppShell-)/.test(pending.id)
+		)
+			return json(null, 409);
+		key = await keyFor(pending);
+	}
 	if (!pending || choice.key !== key || (await bucket.get(prefix + key))) return json(null, 409);
 	const { id, version, partHash, prototypeHash } = pending;
 	const record = {
