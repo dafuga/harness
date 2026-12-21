@@ -1,0 +1,65 @@
+[
+	{
+		"id": "validate-request:call",
+		"lane": "call",
+		"description": "Verify a valid request from the authenticated peer returns a validated request.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"peer",
+			"path",
+			"body"
+		],
+		"expectedOutputFields": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "validate-request:invalid-request",
+		"lane": "failure",
+		"description": "Verify malformed request input is rejected as INVALID_REQUEST.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"peer",
+			"path",
+			"body"
+		]
+	},
+	{
+		"id": "validate-request:wrong-peer",
+		"lane": "failure",
+		"description": "Verify a request from a peer that does not match the authenticated peer is rejected as WRONG_PEER.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"peer",
+			"path",
+			"body"
+		]
+	},
+	{
+		"id": "validate-request:stale-generation",
+		"lane": "failure",
+		"description": "Verify a request with a stale generation is rejected as STALE_GENERATION.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"peer",
+			"path",
+			"body"
+		]
+	},
+	{
+		"id": "validate-request:overlapping-claim",
+		"lane": "failure",
+		"description": "Verify a claim overlapping an existing claim is rejected as OVERLAPPING_CLAIM.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"peer",
+			"path",
+			"body"
+		]
+	}
+]

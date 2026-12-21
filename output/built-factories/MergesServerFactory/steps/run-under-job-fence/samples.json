@@ -1,0 +1,58 @@
+{
+	"run-under-job-fence:call": {
+		"validated-request": {
+			"peer": "peer-1",
+			"path": "src/service.ts",
+			"body": {
+				"peer": "peer-1",
+				"path": "src/service.ts",
+				"type": "claim",
+				"generation": 3,
+				"currentGeneration": 3
+			}
+		}
+	},
+	"run-under-job-fence:invalid-request": {
+		"validated-request": null
+	},
+	"run-under-job-fence:wrong-peer": {
+		"validated-request": {
+			"peer": "peer-2",
+			"path": "src/service.ts",
+			"body": {
+				"peer": "peer-2",
+				"path": "src/service.ts",
+				"type": "claim",
+				"generation": 3,
+				"currentGeneration": 3
+			}
+		}
+	},
+	"run-under-job-fence:stale-generation": {
+		"validated-request": {
+			"peer": "peer-1",
+			"path": "src/service.ts",
+			"body": {
+				"peer": "peer-1",
+				"path": "src/service.ts",
+				"type": "claim",
+				"generation": 2,
+				"currentGeneration": 3
+			}
+		}
+	},
+	"run-under-job-fence:overlapping-claim": {
+		"validated-request": {
+			"peer": "peer-1",
+			"path": "src/service.ts",
+			"body": {
+				"peer": "peer-1",
+				"path": "src/service.ts",
+				"type": "claim",
+				"generation": 3,
+				"currentGeneration": 3,
+				"overlappingClaim": true
+			}
+		}
+	}
+}
