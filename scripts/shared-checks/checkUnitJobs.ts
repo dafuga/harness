@@ -2,7 +2,7 @@ import { runSourceFixture, sourceFixture } from './checkUnitFactoryFixtures';
 import { interactions } from './checkUnitRegistry';
 import { affected } from './checkUnitGraph';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { declaredContract } from '../../src/workflows/development-tooling/load-units/unit-index-service/deriveContract';
 import { scanExports } from '../../src/utils/development-tooling/scanExports';
@@ -79,6 +79,22 @@ export function unitJobs(root: string, changed?: string[]): UnitJob[] {
 function shape(fields: { name: string; type: string; required?: boolean }[]) {
 	return fields.map(({ name, type, required }) => ({ name, type, required }));
 }
+function forwardsExports(root: string, path: string) {
+	const file = join(root, path);
+	const code = readFileSync(file, 'utf8');
+	const refs = Array.from(
+		code.matchAll(/^(?:export\s+\*\s+from\s+|\/\/\/\s*<reference path=)['"](\.[^'"]+)['"]/gm)
+	);
+	return (
+		refs.length > 0 &&
+		refs.every(([, ref]) => {
+			const target = join(dirname(file), ref!);
+			return ['.ts', '.d.ts', '/index.ts', ...(target.endsWith('.ts') ? [''] : [])].some((ext) =>
+				existsSync(target + ext)
+			);
+		})
+	);
+}
 export function verifyContract(root: string, file: string) {
 	const spec = JSON.parse(readFileSync(join(root, file), 'utf8'));
 	const symbols = spec.owns.source.flatMap(
@@ -97,7 +113,11 @@ export function verifyContract(root: string, file: string) {
 	const expected =
 		spec.contract.origin === 'declared' ? declaredContract(spec.contract, derived) : derived;
 	if (
-		(!symbols.length && !declarationOnly) ||
+		(!symbols.length &&
+			!declarationOnly &&
+			(spec.owns.symbols?.length ||
+				!spec.owns.source.length ||
+				!spec.owns.source.every((path: string) => forwardsExports(root, path)))) ||
 		!isDeepStrictEqual(shape(expected.inputs), shape(spec.contract.inputs)) ||
 		!isDeepStrictEqual(shape(expected.outputs), shape(spec.contract.outputs))
 	)
