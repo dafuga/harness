@@ -56,7 +56,7 @@ async function capture(browser: Browser, baseURL: string, shot: Shot) {
 		await page.evaluate(async () => {
 			await document.fonts.ready;
 			await Promise.all(
-				[...document.images].filter((img) => img.getClientRects().length).map((img) => img.decode())
+				[...document.images].filter((img) => { const r = img.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.top < window.innerHeight; }).map((img) => img.decode())
 			);
 			await new Promise<void>((resolve) =>
 				requestAnimationFrame(() => requestAnimationFrame(() => resolve()))

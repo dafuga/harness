@@ -43,11 +43,11 @@
 	const mapColor = (s: string) =>
 		(
 			{
-				done: 'var(--ok)',
-				work: 'var(--info)',
-				you: 'var(--warn)',
-				wait: 'var(--raised)',
-				ready: 'var(--raised)'
+				done: 'var(--ok, var(--hx-color-success))',
+				work: 'var(--info, var(--hx-color-info))',
+				you: 'var(--warn, var(--hx-color-warning))',
+				wait: 'var(--raised, var(--hx-color-border))',
+				ready: 'var(--raised, var(--hx-color-border))'
 			} as Record<string, string>
 		)[s] ?? 'var(--raised)';
 	const mapDone = $derived(mapTickets.filter((t) => t.s === 'done').length);

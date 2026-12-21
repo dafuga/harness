@@ -150,9 +150,22 @@ export function buildLiveOverview() {
 		startedAt: MORNING_ISO,
 		updatedAt: MORNING_ISO
 	});
-	const askModelRows = PROTOTYPE_ASKS.map(([id, , title, model]) =>
-		makeRow(id, title, 'open', model, null)
-	);
+	const askModelRows = PROTOTYPE_ASKS.map(([id, , title, model]) => ({
+		...makeRow(id, title, 'open', model, null),
+		...(id === 'wfmap'
+			? {
+					mapProgress: {
+						total: 9,
+						done: 4,
+						working: 2,
+						blocked: 1,
+						checkedAt: MORNING_ISO,
+						error: null,
+						failedAt: null
+					}
+				}
+			: {})
+	}));
 	const running = RUNNING_ROWS.map(([id, , title, mac, model]) =>
 		makeRow(id, title, 'running', model, mac)
 	);

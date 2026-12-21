@@ -69,4 +69,8 @@
 		}
 	}
 
+	@media (max-width: 640px) {
+		.hps-empty { margin-top: var(--hx-space-24); }
+		.hps-error { margin-top: var(--hx-space-12); }
+	}
 </style>

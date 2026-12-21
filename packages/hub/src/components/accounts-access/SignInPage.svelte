@@ -53,7 +53,7 @@
 		box-sizing: border-box;
 		min-height: 100dvh;
 		display: grid;
-		grid-template-rows: 1fr auto 2.5fr;
+		grid-template-rows: 1fr auto 4.2fr;
 		justify-items: center;
 		align-items: start;
 		font-family: var(--hx-font-family-body);
@@ -77,7 +77,7 @@
 		padding: var(--hx-space-38) var(--hx-space-28);
 		text-align: center;
 		background: var(--hx-color-surface-raised);
-		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
 		border-radius: var(--hx-radius-xlarge);
 		box-shadow: var(--hx-shadow-float);
 	}
@@ -184,6 +184,7 @@
 		margin: 0;
 	}
 	@media (max-width: 600px) {
+		.gate { grid-template-rows: 1fr auto 5.4fr; }
 		.card {
 			gap: var(--hx-space-15);
 		}

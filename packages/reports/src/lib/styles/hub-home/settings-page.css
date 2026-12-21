@@ -16,7 +16,12 @@
 .oh-page.settings .settings-sub {
 	color: var(--hx-color-text-muted);
 	font-size: var(--hx-type-size-sm);
-	margin-top: calc(-1 * var(--hx-space-14));
+	margin-top: 0;
+}
+@media (min-width: 641px) {
+	.oh-page.settings .settings-sub {
+		margin-top: calc(-1 * var(--hx-space-14));
+	}
 }
 .oh-page.settings .settings-alert {
 	margin: var(--hx-space-8) 0 0;
