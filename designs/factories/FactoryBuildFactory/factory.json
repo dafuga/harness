@@ -37,13 +37,43 @@
 			"limits": {
 				"maxPerRun": 1
 			}
+		},
+		{
+			"action": "factory-reference-check:invoke",
+			"scope": "factory:FactoryReferenceCheckFactory",
+			"limits": {
+				"maxPerRun": 2
+			}
 		}
 	],
 	"steps": [
 		{
+			"id": "check-factory-references-start",
+			"summary": "Call FactoryReferenceCheckFactory in pure mock mode to verify design/prototype factory references and wiring.",
+			"inputs": [],
+			"outputs": [
+				"factoryCheckStart"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"factory-reference-check:invoke"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "call-factory",
+			"callFactory": {
+				"factory": "FactoryReferenceCheckFactory",
+				"modes": [
+					"mock"
+				],
+				"timeoutMs": 60000
+			}
+		},
+		{
 			"id": "check-approvals",
 			"summary": "Read the approved design and plan, rejecting stale pins.",
-			"kind": "code",
 			"inputs": [
 				"name",
 				"root"
@@ -52,19 +82,22 @@
 				"plan",
 				"design"
 			],
+			"after": [
+				"check-factory-references-start"
+			],
 			"placement": "host:harness",
+			"failurePolicy": "stop",
 			"mock": {
 				"mode": "fixture"
 			},
 			"receipt": {
 				"recordInputsHash": true
 			},
-			"failurePolicy": "stop"
+			"kind": "code"
 		},
 		{
 			"id": "prepare-waves",
 			"summary": "Check host adapters and order independent parts.",
-			"kind": "code",
 			"inputs": [
 				"design",
 				"plan"
@@ -72,22 +105,22 @@
 			"outputs": [
 				"waves"
 			],
+			"after": [
+				"check-approvals"
+			],
 			"placement": "host:harness",
+			"failurePolicy": "stop",
 			"mock": {
 				"mode": "fixture"
 			},
 			"receipt": {
 				"recordInputsHash": true
 			},
-			"failurePolicy": "stop",
-			"after": [
-				"check-approvals"
-			]
+			"kind": "code"
 		},
 		{
 			"id": "build-and-judge",
 			"summary": "Generate or resume each part and check its rows before dependent parts.",
-			"kind": "code",
 			"inputs": [
 				"design",
 				"plan",
@@ -96,26 +129,53 @@
 			"outputs": [
 				"built"
 			],
+			"after": [
+				"prepare-waves"
+			],
 			"placement": "host:harness",
+			"outsideActions": [
+				"model-call:coder",
+				"tracker:issue"
+			],
+			"failurePolicy": "stop",
 			"mock": {
 				"mode": "fixture"
 			},
 			"receipt": {
 				"recordInputsHash": true
 			},
-			"failurePolicy": "stop",
-			"outsideActions": [
-				"model-call:coder",
-				"tracker:issue"
+			"kind": "code"
+		},
+		{
+			"id": "check-factory-references-before-land",
+			"summary": "Call FactoryReferenceCheckFactory in pure mock mode to verify design/prototype factory references and wiring.",
+			"inputs": [],
+			"outputs": [
+				"factoryCheckBeforeLand"
 			],
 			"after": [
-				"prepare-waves"
-			]
+				"build-and-judge"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"factory-reference-check:invoke"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "call-factory",
+			"callFactory": {
+				"factory": "FactoryReferenceCheckFactory",
+				"modes": [
+					"mock"
+				],
+				"timeoutMs": 60000
+			}
 		},
 		{
 			"id": "record-and-review",
 			"summary": "Record results and review sheet, opening a pull request only for a complete build.",
-			"kind": "code",
 			"inputs": [
 				"design",
 				"plan",
@@ -125,20 +185,21 @@
 			"outputs": [
 				"receipt"
 			],
+			"after": [
+				"check-factory-references-before-land"
+			],
 			"placement": "host:harness",
+			"outsideActions": [
+				"git:open-pr"
+			],
+			"failurePolicy": "stop",
 			"mock": {
 				"mode": "fixture"
 			},
 			"receipt": {
 				"recordInputsHash": true
 			},
-			"failurePolicy": "stop",
-			"outsideActions": [
-				"git:open-pr"
-			],
-			"after": [
-				"build-and-judge"
-			]
+			"kind": "code"
 		}
 	],
 	"interface": {
@@ -218,9 +279,11 @@
 		{
 			"name": "build-approved-factory",
 			"steps": [
+				"check-factory-references-start",
 				"check-approvals",
 				"prepare-waves",
 				"build-and-judge",
+				"check-factory-references-before-land",
 				"record-and-review"
 			],
 			"description": "Build a pinned factory plan in dependency waves and judge each part before opening a pull request."

@@ -37,13 +37,43 @@
 			"limits": {
 				"maxSpendUsd": 2
 			}
+		},
+		{
+			"action": "factory-reference-check:invoke",
+			"scope": "factory:FactoryReferenceCheckFactory",
+			"limits": {
+				"maxPerRun": 1
+			}
 		}
 	],
 	"steps": [
 		{
+			"id": "check-factory-references",
+			"summary": "Call FactoryReferenceCheckFactory in pure mock mode to verify design/prototype factory references and wiring.",
+			"inputs": [],
+			"outputs": [
+				"factoryCheckResult"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"factory-reference-check:invoke"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "call-factory",
+			"callFactory": {
+				"factory": "FactoryReferenceCheckFactory",
+				"modes": [
+					"mock"
+				],
+				"timeoutMs": 60000
+			}
+		},
+		{
 			"id": "read-approved-design",
 			"summary": "Read the approved design and reject stale approval hashes.",
-			"kind": "code",
 			"inputs": [
 				"approvedDesign",
 				"approvalHashes"
@@ -51,19 +81,22 @@
 			"outputs": [
 				"checkedDesign"
 			],
+			"after": [
+				"check-factory-references"
+			],
 			"placement": "host:harness",
+			"failurePolicy": "stop",
 			"mock": {
 				"mode": "fixture"
 			},
 			"receipt": {
 				"recordInputsHash": true
 			},
-			"failurePolicy": "stop"
+			"kind": "code"
 		},
 		{
 			"id": "synthesize-parts",
 			"summary": "Synthesize plan parts from the checked design.",
-			"kind": "code",
 			"inputs": [
 				"checkedDesign"
 			],
@@ -74,16 +107,16 @@
 				"read-approved-design"
 			],
 			"placement": "host:harness",
+			"failurePolicy": "stop",
 			"mock": {
 				"mode": "fixture",
 				"refusePaidCalls": true
 			},
-			"failurePolicy": "stop"
+			"kind": "code"
 		},
 		{
 			"id": "write-contracts-judge-rows",
 			"summary": "Write contracts and judge rows for the parts.",
-			"kind": "code",
 			"inputs": [
 				"checkedDesign",
 				"parts"
@@ -96,19 +129,19 @@
 				"synthesize-parts"
 			],
 			"placement": "host:harness",
+			"outsideActions": [
+				"model-call:planner"
+			],
+			"failurePolicy": "stop",
 			"mock": {
 				"mode": "fixture",
 				"refusePaidCalls": true
 			},
-			"failurePolicy": "stop",
-			"outsideActions": [
-				"model-call:planner"
-			]
+			"kind": "code"
 		},
 		{
 			"id": "reconcile-registry-check-coverage",
 			"summary": "Reconcile the registry and check coverage.",
-			"kind": "code",
 			"inputs": [
 				"contracts",
 				"judgeRows",
@@ -123,15 +156,15 @@
 				"write-contracts-judge-rows"
 			],
 			"placement": "host:harness",
+			"failurePolicy": "stop",
 			"mock": {
 				"mode": "fixture"
 			},
-			"failurePolicy": "stop"
+			"kind": "code"
 		},
 		{
 			"id": "emit-plan-review-sheets",
 			"summary": "Emit legacy-compatible plan.json and review sheets.",
-			"kind": "code",
 			"inputs": [
 				"reconciledRegistry",
 				"coverage",
@@ -147,15 +180,15 @@
 				"reconcile-registry-check-coverage"
 			],
 			"placement": "host:harness",
+			"failurePolicy": "stop",
 			"mock": {
 				"mode": "local-fake"
 			},
-			"failurePolicy": "stop"
+			"kind": "code"
 		},
 		{
 			"id": "commit-request-approval",
 			"summary": "Commit outputs and request approval on the tracker item.",
-			"kind": "code",
 			"inputs": [
 				"planJson",
 				"reviewSheets",
@@ -175,10 +208,11 @@
 				"git:commit",
 				"tracker:request-approval"
 			],
+			"failurePolicy": "stop",
 			"mock": {
 				"mode": "local-fake"
 			},
-			"failurePolicy": "stop"
+			"kind": "code"
 		}
 	],
 	"interface": {
@@ -287,6 +321,7 @@
 		{
 			"name": "plan-approved-design",
 			"steps": [
+				"check-factory-references",
 				"read-approved-design",
 				"synthesize-parts",
 				"write-contracts-judge-rows",

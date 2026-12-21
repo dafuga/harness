@@ -113,6 +113,13 @@
 				"maxPerDay": 200,
 				"readOnly": false
 			}
+		},
+		{
+			"action": "factory-reference-check:invoke",
+			"scope": "factory:FactoryReferenceCheckFactory",
+			"limits": {
+				"maxPerRun": 1
+			}
 		}
 	],
 	"parallelGroups": [
@@ -165,6 +172,33 @@
 			"kind": "code"
 		},
 		{
+			"id": "check-factory-references",
+			"summary": "Call FactoryReferenceCheckFactory in pure mock mode to verify design/prototype factory references and wiring.",
+			"inputs": [],
+			"outputs": [
+				"factory-check-result"
+			],
+			"after": [
+				"check-inputs"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"factory-reference-check:invoke"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "call-factory",
+			"callFactory": {
+				"factory": "FactoryReferenceCheckFactory",
+				"modes": [
+					"mock"
+				],
+				"timeoutMs": 60000
+			}
+		},
+		{
 			"id": "find-rework",
 			"summary": "Read the tracker for the latest plan review item and rework feedback (--from or latest review item; skipped in mock unless --from).",
 			"inputs": [
@@ -177,7 +211,7 @@
 				"rework feedback"
 			],
 			"after": [
-				"check-inputs"
+				"check-factory-references"
 			],
 			"placement": "client",
 			"placementDetails": {
@@ -1407,6 +1441,7 @@
 			"name": "plan-ui",
 			"steps": [
 				"check-inputs",
+				"check-factory-references",
 				"find-rework",
 				"load-and-capture",
 				"infer-data",
@@ -1426,6 +1461,7 @@
 			"name": "plan-ui-mock",
 			"steps": [
 				"check-inputs",
+				"check-factory-references",
 				"find-rework",
 				"load-and-capture",
 				"infer-data",

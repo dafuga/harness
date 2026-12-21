@@ -1,0 +1,25 @@
+[
+	{
+		"id": "compare-components:call",
+		"lane": "call",
+		"description": "Verify compare-components returns declared outputs [component-findings] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"parsed-spec",
+			"repo-state",
+			"target"
+		],
+		"expectedOutputFields": [
+			"component-findings"
+		]
+	},
+	{
+		"id": "compare-components:failure",
+		"lane": "failure",
+		"description": "Verify compare-components honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

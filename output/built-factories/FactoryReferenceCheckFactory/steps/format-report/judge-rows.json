@@ -1,0 +1,48 @@
+[
+	{
+		"id": "format-report:call",
+		"lane": "call",
+		"description": "Verify format-report returns declared outputs [valid, summary, report] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"phase",
+			"checked-sources",
+			"checked-pages",
+			"checked-factories",
+			"errors",
+			"warnings",
+			"findings",
+			"valid"
+		],
+		"expectedOutputFields": [
+			"valid",
+			"summary",
+			"report"
+		]
+	},
+	{
+		"id": "format-report:failure",
+		"lane": "failure",
+		"description": "Verify format-report honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "format-report:transition",
+		"lane": "transition",
+		"description": "Verify state machine transitions reach terminal states [passed, failed].",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": []
+	},
+	{
+		"id": "format-report:flow-replay",
+		"lane": "flow-replay",
+		"description": "Replay declared factory flows end-to-end against FactoryReferenceCheckFactory.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

@@ -1,0 +1,11 @@
+{
+	"compare-references:call": {
+		"parsed-spec": "parsed-spec-sample",
+		"repo-state": "repo-state-sample",
+		"target": "target-sample",
+		"rule-findings": "rule-findings-sample",
+		"component-findings": "component-findings-sample",
+		"checked-factories": "checked-factories-sample"
+	},
+	"compare-references:failure": {}
+}
