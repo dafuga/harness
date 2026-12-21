@@ -9,8 +9,8 @@ import {
 	type ProjectBuiltWireResponse,
 	type ProjectBuildView
 } from './BuildStatusFactory.types';
-import { toDesignMatchData } from './BuildStatusFactory.designMatch';
-import { mapLocation, mapMissingParts } from './BuildStatusFactory.location';
+import { toDesignMatchData } from './UIBuildFactory.designMatch';
+import { mapLocation, mapMissingParts } from './UIBuildFactory.location';
 
 export type * from './BuildStatusFactory.types';
 

@@ -14,7 +14,7 @@ import { toTestStatusData } from './testStatusView';
 
 export type * from './TestStatusFactory.types';
 export { testStatusFromSummary, toTestStatusData } from './testStatusView';
-export { testRunRowsSchema, toTestBreakdown } from './TestStatusFactory.breakdown';
+export { testRunRowsSchema, toTestBreakdown } from './TestFactory.breakdown';
 
 function rowStatus(
 	commit: PartCommitWireSummary,
