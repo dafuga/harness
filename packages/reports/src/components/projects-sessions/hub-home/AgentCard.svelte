@@ -1,35 +1,19 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import type { PersonalAgentSummary } from './personalAgents.types';
 	import { formatModelName } from '$reports/lib/projects-sessions/hub-home/modelDisplayName';
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
-	import type { HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
+	import type { AgentCardProps } from './AgentCard.types';
 	import WayfinderMap from './WayfinderMap.svelte';
-	let {
-		map,
-		agent,
-		source,
-		open,
-		chat
-	}: {
-		map?: MapSummary;
-		agent: PersonalAgentSummary;
-		source?: Pick<HomeAgent, 'model' | 'machine' | 'state'>;
-		open?: () => void;
-		chat?: (trigger: HTMLElement) => void;
-	} = $props();
+	let { map, agent, source, open, chat }: AgentCardProps = $props();
 	const activityId = $props.id();
 	let expanded = $state(false);
 	const preview = $derived.by(() => {
 		const text = agent.activity;
-		const limit = 88;
-		if (text.length <= limit) return text;
-		const boundary = new Intl.Segmenter().segment(text).containing(limit)?.index ?? limit;
-		const space = text.lastIndexOf(' ', boundary);
-		const end = space > limit / 2 ? space : boundary;
-		return text.slice(0, end).trimEnd() + '…';
+		if (text.length <= 88) return text;
+		const end = new Intl.Segmenter().segment(text).containing(88)?.index ?? 88;
+		const space = text.lastIndexOf(' ', end);
+		return text.slice(0, space > 44 ? space : end).trimEnd() + '…';
 	});
 	const displayName = $derived(formatProjectName(agent.name) || agent.name);
 	const modelLabel = $derived(formatModelName(source?.model));
@@ -107,6 +91,8 @@
 		align-content: start;
 		gap: var(--hx-space-12);
 		overflow-wrap: anywhere;
+		background: var(--oh-card, var(--hx-color-surface));
+		border: var(--hx-border-thin) solid var(--oh-line, var(--hx-color-border));
 	}
 	.top {
 		min-height: var(--hx-space-24);
@@ -117,7 +103,7 @@
 	}
 	.body {
 		display: grid;
-		gap: var(--hx-space-4);
+		gap: var(--hx-space-2);
 		min-width: 0;
 	}
 	.activity {
@@ -125,7 +111,7 @@
 		line-height: var(--hx-style-leading-snug);
 	}
 	.meta {
-		color: var(--oh-muted);
+		color: var(--oh-muted, var(--hx-color-text-muted));
 		font-size: var(--hx-type-size-compact);
 	}
 	button {
@@ -148,7 +134,7 @@
 		margin-block: calc(var(--hx-space-10) * -1);
 	}
 	.state-dot {
-		background: var(--oh-ok);
+		background: var(--oh-ok, var(--hx-color-success));
 		height: var(--hx-space-8);
 		flex: 0 0 var(--hx-space-8);
 		border-radius: var(--hx-radius-round);
@@ -158,56 +144,66 @@
 		align-items: center;
 		gap: var(--hx-space-6);
 		justify-self: start;
-		padding-inline: var(--hx-space-14);
+		min-height: var(--hx-space-32);
+		padding-inline: var(--hx-space-12);
 		font-size: var(--hx-type-size-compact);
 		font-weight: var(--hx-style-weight-semibold);
 		border-radius: var(--hx-radius-pill);
-		background: var(--oh-line);
+		border: var(--hx-border-thin) solid var(--oh-line, var(--hx-color-border));
+		background: var(--hx-color-surface-raised, var(--oh-line, var(--hx-color-border)));
+	}
+	@media (max-width: 640px) {
+		.chat {
+			min-height: var(--hx-space-40);
+		}
 	}
 	.chat:hover {
-		background: color-mix(in srgb, var(--oh-muted) 22%, var(--oh-line));
+		background: color-mix(in srgb, var(--hx-color-text-muted) 22%, var(--hx-color-border));
 	}
 	.toggle {
 		justify-self: start;
 		font-size: var(--hx-type-size-compact);
-		color: var(--oh-muted);
+		color: var(--oh-muted, var(--hx-color-text-muted));
 		text-decoration: underline;
 	}
 	.badge {
 		flex: none;
-		max-inline-size: 60%;
+		max-inline-size: 65%;
 		text-align: center;
 		font-size: var(--hx-type-size-xs);
 		line-height: var(--hx-style-leading-normal);
-		color: var(--oh-muted);
-		background: var(--oh-line);
+		color: var(--oh-muted, var(--hx-color-text-muted));
+		background: var(--oh-line, var(--hx-color-border));
 		border-radius: var(--hx-radius-pill);
 		padding: var(--hx-space-2) var(--hx-space-10);
 		font-weight: var(--hx-style-weight-semibold);
+		white-space: nowrap;
 		overflow-wrap: anywhere;
 	}
+	.badge[data-status='Needs you'],
+	.badge[data-status='running'],
+	.badge[data-status='ready'] {
+		background: color-mix(in srgb, currentColor 14%, transparent);
+	}
 	.badge[data-status='Needs you'] {
-		color: var(--oh-warn);
-		background: color-mix(in srgb, var(--oh-warn) 14%, transparent);
+		color: var(--oh-warn, var(--hx-color-warning));
 	}
 	article.oh-group p {
 		color: inherit;
 	}
 	.state-dot[data-tone='working'] {
-		background: var(--oh-info);
+		background: var(--oh-info, var(--hx-color-info));
 	}
 	.badge[data-status='running'] {
-		color: var(--oh-info);
-		background: color-mix(in srgb, var(--oh-info) 14%, transparent);
+		color: var(--oh-info, var(--hx-color-info));
 	}
 	.badge[data-status='ready'] {
-		color: var(--oh-ok);
-		background: color-mix(in srgb, var(--oh-ok) 14%, transparent);
+		color: var(--oh-ok, var(--hx-color-success));
 	}
 	.state-dot[data-tone='needs'] {
-		background: var(--oh-warn);
+		background: var(--oh-warn, var(--hx-color-warning));
 	}
 	.state-dot[data-tone='offline'] {
-		background: var(--oh-muted);
+		background: var(--oh-muted, var(--hx-color-text-muted));
 	}
 </style>

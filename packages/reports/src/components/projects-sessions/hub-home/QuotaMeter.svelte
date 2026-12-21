@@ -10,8 +10,16 @@
 	let {
 		quota,
 		now,
-		disconnected = false
-	}: { quota: QuotaReading[] | null; now: number; disconnected?: boolean } = $props();
+		disconnected = false,
+		loading = false,
+		unavailable = false
+	}: {
+		quota: QuotaReading[] | null;
+		now: number;
+		disconnected?: boolean;
+		loading?: boolean;
+		unavailable?: boolean;
+	} = $props();
 	let dialog: HTMLDialogElement;
 	const summary = $derived(quotaSummary(quota, now));
 	const names: Record<QuotaProvider, string> = {
@@ -21,7 +29,19 @@
 		meta: 'Meta'
 	};
 	const value = (n: number | null) => (n === null ? 'Not measured' : n + '%');
-	const label = $derived(summary.left === null ? 'Not measured' : summary.left + '% left');
+	const display = $derived(
+		loading ? 'Loading…' : unavailable ? 'Unavailable' : value(summary.left)
+	);
+	const label = $derived(
+		loading
+			? 'loading'
+			: unavailable
+				? 'unavailable'
+				: summary.left === null
+					? 'Not measured'
+					: summary.left + '% left'
+	);
+	const ringValue = $derived(loading || unavailable ? 0 : (summary.left ?? 0));
 	const date = new Intl.DateTimeFormat(undefined, {
 		month: 'short',
 		day: 'numeric',
@@ -33,19 +53,27 @@
 <hx-button
 	type="button"
 	class="oq-button"
+	data-part="QuotaMeter"
+	data-state={loading
+		? 'loading'
+		: unavailable
+			? 'unavailable'
+			: summary.left === null
+				? 'empty'
+				: 'ready'}
 	aria-haspopup="dialog"
-	aria-label={'Quota, ' + label + (summary.low ? ', low' : '')}
+	aria-label={'Quota, ' + label + (summary.low && !loading && !unavailable ? ', low' : '')}
 	onclick={() => dialog.showModal()}
 >
 	<hx-span
 		class="oq-ring"
-		style={'--q:' + (summary.left ?? 0) + '%'}
-		data-low={summary.low}
+		style={'--q:' + ringValue + '%'}
+		data-low={summary.low && !loading && !unavailable}
 		aria-hidden="true"
 	></hx-span>
-	<hx-strong>{value(summary.left)}</hx-strong><hx-span class="oq-label">quota left</hx-span>
+	<hx-strong>{display}</hx-strong><hx-span class="oq-label">quota left</hx-span>
 </hx-button>
-<hx-dialog bind:this={dialog} data-part="QuotaMeter" class="oq-dialog" aria-label="Quota">
+<hx-dialog bind:this={dialog} class="oq-dialog" aria-label="Quota">
 	<hx-div class="oq-head"
 		><hx-h2>Quota: {label}</hx-h2><hx-button
 			type="button"
