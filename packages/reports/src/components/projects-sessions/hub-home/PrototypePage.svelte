@@ -13,6 +13,7 @@
 	import ComparePreview from './ComparePreview.svelte';
 	import DetailPanel from './DetailPanel.svelte';
 	import HarnessIcon from '../../explorer-ui/HarnessIcon.svelte';
+	import Select from '../../shared-primitives/Select.svelte';
 	import PartInspectorSheet from './PartInspectorSheet.svelte';
 	import PreviewHeaderControls from './PreviewHeaderControls.svelte';
 	import PreviewMetaStrip from './PreviewMetaStrip.svelte';
@@ -82,15 +83,15 @@
 				<PreviewHeaderControls projectName={selection.part} {platforms} selectedPlatformId={activePlatform?.id ?? null} screenSize={effectiveSize} {platformMenuOpen} {labelsOn} onTogglePlatformMenu={(next) => (platformMenuOpen = next)} onSelectPlatform={(next) => { localPlatformId = next; onPlatformChange?.(next); }} onSelectScreenSize={(next) => { if (next !== 'auto') size = next; }} onToggleLabels={(next) => (labelsOn = next)} />
 				<hx-button class="toggle" type="button" aria-label="Compare two versions" aria-pressed={comparing} onclick={() => { comparing = !comparing; viewer.clearComparison(); }}>Compare</hx-button>
 				{#if comparing && viewer.review.html}
-					<hx-select aria-label="Screen size" bind:value={size}><hx-option value="desktop">Desktop</hx-option><hx-option value="tablet">Tablet</hx-option><hx-option value="phone">Phone</hx-option></hx-select>
+					<Select label="Screen size" bind:value={size}><hx-option value="desktop">Desktop</hx-option><hx-option value="tablet">Tablet</hx-option><hx-option value="phone">Phone</hx-option></Select>
 				{/if}
 			{/if}
 			{#if images.length > 1}
 				<hx-span class="toggle sizes">
 					<HarnessIcon name="platforms" size={20} />
-					<hx-select aria-label="Screen size" title="Screen size" value={images.indexOf(selected)} onchange={(event) => change(event.currentTarget.selectedIndex)}>
-						{#each images as image, index}<hx-option value={index}>{sharedVersion ? image.viewport : image.state + ' · ' + image.viewport}</hx-option>{/each}
-					</hx-select>
+					<Select label="Screen size" title="Screen size" value={String(images.indexOf(selected))} onchange={(event) => change(event.currentTarget.selectedIndex)}>
+						{#each images as image, index}<hx-option value={String(index)}>{sharedVersion ? image.viewport : image.state + ' · ' + image.viewport}</hx-option>{/each}
+					</Select>
 				</hx-span>
 			{/if}
 			{#if viewer.review}

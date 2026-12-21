@@ -14,6 +14,8 @@
 		expanded = false,
 		display,
 		title,
+		onchange,
+		class: className,
 		children
 	}: {
 		value?: string;
@@ -26,6 +28,8 @@
 		expanded?: boolean;
 		display?: string;
 		title?: string;
+		onchange?: (event: Event & { currentTarget: HTMLSelectElement }) => void;
+		class?: string;
 		children: Snippet;
 	} = $props();
 	let field = $state<HTMLSelectElement>();
@@ -58,6 +62,7 @@
 	data-harness-component="select"
 >
 	<hx-select
+		class={className}
 		bind:value
 		bind:this={field}
 		size={expanded ? listRows : undefined}
@@ -66,6 +71,7 @@
 		{name}
 		{required}
 		{disabled}
+		{onchange}
 		title={title ?? display}
 	>
 		{@render children()}

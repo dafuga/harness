@@ -13,6 +13,7 @@
 	import CommentList from './CommentList.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import PageHeader from './PageHeader.svelte';
+	import Select from '../../shared-primitives/Select.svelte';
 	import PartInspectorSheet from './PartInspectorSheet.svelte';
 	import PreviewHeaderControls from './PreviewHeaderControls.svelte';
 	import PreviewMetaStrip from './PreviewMetaStrip.svelte';
@@ -72,9 +73,9 @@
 		<hx-div class="ap-actions" class:ap-has-platform={Boolean(p.platforms?.length)}>
 			<PreviewHeaderControls projectName={p.projectName?.trim() || 'App'} platforms={p.platforms} selectedPlatformId={activePlatform?.id ?? null} {screenSize} {platformMenuOpen} {labelsOn} onTogglePlatformMenu={(next) => (platformMenuOpen = next)} onSelectPlatform={(next) => { localPlatformId = next; p.onPlatformChange?.(next); }} onSelectScreenSize={(next) => { if (next !== 'auto') controls.size = next; }} onToggleLabels={(next) => { labelsOn = next; if (next) commentMode = false; }} />
 			{#if activeEnv}<hx-button type="button" class="ap-toggle" aria-label="Compare two versions" aria-pressed={comparing} onclick={() => { comparing = !comparing; comparison = undefined; commentMode = false; }}>Compare</hx-button>{/if}
-			<hx-select class="ap-toggle ap-size" aria-label="Screen size" value={screenSize} onchange={(event) => (controls.size = event.currentTarget.value as AppScreenSize)}>
+			<Select class="ap-toggle ap-size" label="Screen size" value={screenSize} onchange={(event) => (controls.size = event.currentTarget.value as AppScreenSize)}>
 				{#each SCREEN_SIZE_OPTIONS as option}<hx-option value={option.value}>{option.label}</hx-option>{/each}
-			</hx-select>
+			</Select>
 			<hx-button type="button" class="ap-toggle" aria-expanded={commentsOpen} onclick={() => { commentsOpen = !commentsOpen; commentMode = commentsOpen && !labelsOn; }}>Comments ({review?.messages.length ?? 0})</hx-button>
 		</hx-div>
 	</PageHeader>

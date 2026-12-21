@@ -12,6 +12,7 @@
 	import EmptyMessage from './EmptyMessage.svelte';
 	import MessageBox from './MessageBox.svelte';
 	import SpeakButton from '../../shared-primitives/SpeakButton.svelte';
+	import Select from '../../shared-primitives/Select.svelte';
 	import { appendDictationText } from '../../../lib/projects-sessions/speechDictation';
 	import type { HomeOutgoingActions, HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
 	import DraftCard from './DraftCard.svelte';
@@ -117,15 +118,15 @@
 		<hx-span class="hp-chat-avatar" aria-hidden="true">{initials}</hx-span>
 		<hx-div class="hp-chat-who">
 			{#if onSwitch && agents.length > 1}
-				<hx-select
-					aria-label="Switch agent"
+				<Select
+					label="Switch agent"
 					disabled={composer.sending}
 					value={agent.id}
 					onchange={(event) => onSwitch?.(event.currentTarget.value)}
 				>
 					{#each agents as option (option.id)}<hx-option value={option.id}>{option.name}</hx-option
 						>{/each}
-				</hx-select>
+				</Select>
 			{:else}<hx-h2 class="hp-chat-name">{agent.name}</hx-h2>{/if}
 			<hx-span class="hp-chat-sub">{subtitle}</hx-span>
 		</hx-div>

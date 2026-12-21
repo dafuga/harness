@@ -1,6 +1,7 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import Select from '../../shared-primitives/Select.svelte';
 	let {
 		name,
 		help,
@@ -40,18 +41,18 @@
 			><hx-span class="track" aria-hidden="true"></hx-span></hx-button
 		>
 	{:else if control === 'select' && options.length > 0}
-		<hx-select
+		<Select
 			class="inp"
 			id={selectId}
-			aria-label={name}
+			label={name}
 			{value}
 			disabled={disabled || !changed}
-			onchange={(event: Event) => changed?.((event.currentTarget as HTMLSelectElement).value)}
+			onchange={(event) => changed?.(event.currentTarget.value)}
 		>
 			{#each options as option (option.value)}
 				<hx-option value={option.value}>{option.label}</hx-option>
 			{/each}
-		</hx-select>
+		</Select>
 	{:else if options.length > 0}
 		<hx-div class="choices" role="group" aria-label={name}>
 			{#each options as option (option.value)}
