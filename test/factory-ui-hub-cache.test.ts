@@ -89,3 +89,25 @@ test('rejects absolute paths, traversal, extra separators and a committed symlin
 			expect(() => hubStyles(repo.root, { ...req, planCommit, planPath }, req), planPath).toThrow();
 		}
 	}));
+
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+test('the approved Hub prototype resolves Plans by name and reads the pinned AppShell styles', () => {
+	const path = 'output/build-plans/prototypes/harness-hub/plan.json';
+	const root = process.cwd();
+	const git = (...args: string[]) =>
+		execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+	const planCommit = git('rev-parse', 'HEAD');
+	const planSha256 = createHash('sha256')
+		.update(execFileSync('git', ['show', planCommit + ':' + path]))
+		.digest('hex');
+	const input = { planCommit, planPath: path, planSha256 };
+	const part = 'PlansPage';
+	const target = 'packages/reports/src/components/projects-sessions/hub-home/PlansPage.svelte';
+	const css = hubStyles(root, input, { part, target })?.css;
+	expect(css).toContain('.oh-page');
+	expect(css).toContain('.hs-sidebar .hs-nav-item');
+	expect(() =>
+		hubStyles(root, input, { part, target: target.replace('PlansPage', 'AgentsPage') })
+	).toThrow();
+});
