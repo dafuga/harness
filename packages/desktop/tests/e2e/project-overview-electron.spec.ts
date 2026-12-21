@@ -18,6 +18,7 @@ import {
 } from './support/trackerOverviewPublisherFixture';
 import type { HubSpy } from './support/trackerOverviewPublisherFixture';
 import { readProjectOverview } from '../../../reports/src/lib/projects-sessions/project-overview/readProjectOverview';
+import { guardedElectron } from '../../../../output/built-factories/TestFactory/steps/guard-electron/guard-electron';
 /** The built desktop app: package.json main is dist/main.cjs, produced by `bun run build`. */
 const desktopRoot = resolve(import.meta.dirname, '../..');
 const electronBinary = createRequire(import.meta.url)('electron') as string;
@@ -51,11 +52,13 @@ async function launchBuilt(temp: string, hub: HubSpy): Promise<ElectronApplicati
 			([key, value]) => key !== 'ELECTRON_RUN_AS_NODE' && value !== undefined
 		)
 	) as Record<string, string>;
-	return _electron.launch({
-		executablePath: electronBinary,
-		args: [await makeTemporaryDesktopEntry(temp, desktopRoot)],
-		env: { ...env, HARNESS_HUB_ORIGIN: hub.origin }
-	});
+	return _electron.launch(
+		guardedElectron({
+			executablePath: electronBinary,
+			args: [await makeTemporaryDesktopEntry(temp, desktopRoot)],
+			env: { ...env, HARNESS_HUB_ORIGIN: hub.origin }
+		})
+	);
 }
 
 /** Sets the window's content size and waits until the renderer reports that viewport. */

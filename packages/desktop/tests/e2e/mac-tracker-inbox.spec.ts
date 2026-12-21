@@ -30,6 +30,7 @@ import {
 	confirm,
 	seedMacPlan
 } from './support/macTrackerInboxActions';
+import { guardedElectron } from '../../../../output/built-factories/TestFactory/steps/guard-electron/guard-electron';
 
 const desktopRoot = resolve(import.meta.dirname, '../..');
 const title = 'Fixture Mac decision';
@@ -93,17 +94,19 @@ for (const viewport of scenario.viewports)
 				const address = server.address();
 				if (!address || typeof address === 'string')
 					throw new Error('Fixture Tracker failed to bind');
-				app = await _electron.launch({
-					executablePath: createRequire(import.meta.url)('electron') as string,
-					args: [
-						await makeTemporaryDesktopEntry(
-							temp,
-							desktopRoot,
-							isolateMacTrackerFixture(address.port)
-						)
-					],
-					env: { ...electronFixtureEnvironment(), HARNESS_HUB_ORIGIN: hub.origin }
-				});
+				app = await _electron.launch(
+					guardedElectron({
+						executablePath: createRequire(import.meta.url)('electron') as string,
+						args: [
+							await makeTemporaryDesktopEntry(
+								temp,
+								desktopRoot,
+								isolateMacTrackerFixture(address.port)
+							)
+						],
+						env: { ...electronFixtureEnvironment(), HARNESS_HUB_ORIGIN: hub.origin }
+					})
+				);
 				browserErrors.watch(app.context());
 				const page = await seedHostedPage(app, join(temp, 'profile'), hub);
 				await page.setViewportSize({ width: viewport.width, height: viewport.height });

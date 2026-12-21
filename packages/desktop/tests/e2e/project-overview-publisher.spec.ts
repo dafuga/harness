@@ -26,6 +26,7 @@ import {
 	startHubSpy
 } from './support/trackerOverviewPublisherFixture';
 import type { HubSpy } from './support/trackerOverviewPublisherFixture';
+import { guardedElectron } from '../../../../output/built-factories/TestFactory/steps/guard-electron/guard-electron';
 
 /** The built desktop app: package.json main is dist/main.cjs, produced by `bun run build`. */
 const desktopRoot = resolve(import.meta.dirname, '../..');
@@ -50,16 +51,18 @@ async function launchWithPublisher(temp: string, hub: HubSpy): Promise<ElectronA
 			([key, value]) => key !== 'ELECTRON_RUN_AS_NODE' && value !== undefined
 		)
 	) as Record<string, string>;
-	return _electron.launch({
-		executablePath: electronBinary,
-		args: [await makeTemporaryDesktopEntry(temp, desktopRoot)],
-		env: {
-			...env,
-			HARNESS_HUB_ORIGIN: hub.origin,
-			HARNESS_TRACKER_OVERVIEW_PUBLISH: '1',
-			HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID: OWNER.id
-		}
-	});
+	return _electron.launch(
+		guardedElectron({
+			executablePath: electronBinary,
+			args: [await makeTemporaryDesktopEntry(temp, desktopRoot)],
+			env: {
+				...env,
+				HARNESS_HUB_ORIGIN: hub.origin,
+				HARNESS_TRACKER_OVERVIEW_PUBLISH: '1',
+				HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID: OWNER.id
+			}
+		})
+	);
 }
 
 /** Polls the spy until the predicate holds; the spec fails with the observed wire when it never does. */

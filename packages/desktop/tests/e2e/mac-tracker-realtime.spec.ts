@@ -12,6 +12,7 @@ import {
 	startHubSpy
 } from './support/trackerOverviewPublisherFixture';
 import type { Tracker } from './mac-tracker-realtime.spec.types';
+import { guardedElectron } from '../../../../output/built-factories/TestFactory/steps/guard-electron/guard-electron';
 
 const desktopRoot = resolve(import.meta.dirname, '../..');
 const samples = 30;
@@ -39,11 +40,13 @@ test('the Mac inbox shows tracker changes as they happen and recovers from an ou
 	const tracker = await startMacTrackerFixture();
 	const temp = await mkdtemp(join(tmpdir(), 'harness-mac-realtime-'));
 	const hub = await startHubSpy();
-	const app = await _electron.launch({
-		executablePath: createRequire(import.meta.url)('electron') as string,
-		args: [await makeTemporaryDesktopEntry(temp, desktopRoot, tracker.entrySetup)],
-		env: { ...electronFixtureEnvironment(), HARNESS_HUB_ORIGIN: hub.origin }
-	});
+	const app = await _electron.launch(
+		guardedElectron({
+			executablePath: createRequire(import.meta.url)('electron') as string,
+			args: [await makeTemporaryDesktopEntry(temp, desktopRoot, tracker.entrySetup)],
+			env: { ...electronFixtureEnvironment(), HARNESS_HUB_ORIGIN: hub.origin }
+		})
+	);
 	try {
 		browserErrors.watch(app.context());
 		const page = await seedHostedPage(app, join(temp, 'profile'), hub);

@@ -19,6 +19,7 @@ import {
 	withSeededHub
 } from './support/trackerOverviewPublisherFixture';
 import { recordGameState } from './game-runtime-fixture';
+import { guardedElectron } from '../../../../output/built-factories/TestFactory/steps/guard-electron/guard-electron';
 const binary = createRequire(import.meta.url)('electron') as string;
 const desktop = resolve(import.meta.dirname, '../..');
 /** All catalog controls keep their own hit area before reopening the saved current game. */
@@ -151,18 +152,20 @@ export async function launch(profile: string) {
 	);
 	const app = await withSeededHub(
 		(hub) =>
-			_electron.launch({
-				executablePath: binary,
-				args: [entry, `--user-data-dir=${profile}`],
-				env: {
-					...electronFixtureEnvironment(),
-					HARNESS_HUB_ORIGIN: hub.origin,
-					GIT_AUTHOR_NAME: 'Harness Test',
-					GIT_AUTHOR_EMAIL: 'harness-test@example.invalid',
-					GIT_COMMITTER_NAME: 'Harness Test',
-					GIT_COMMITTER_EMAIL: 'harness-test@example.invalid'
-				}
-			}),
+			_electron.launch(
+				guardedElectron({
+					executablePath: binary,
+					args: [entry, `--user-data-dir=${profile}`],
+					env: {
+						...electronFixtureEnvironment(),
+						HARNESS_HUB_ORIGIN: hub.origin,
+						GIT_AUTHOR_NAME: 'Harness Test',
+						GIT_AUTHOR_EMAIL: 'harness-test@example.invalid',
+						GIT_COMMITTER_NAME: 'Harness Test',
+						GIT_COMMITTER_EMAIL: 'harness-test@example.invalid'
+					}
+				})
+			),
 		profile
 	);
 	watchGameHost(app, profile);
