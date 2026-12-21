@@ -41,24 +41,38 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { compareCapture } from '../scripts/shared-checks/checkUnitBuildReference';
 import { digest, readReference } from '../scripts/shared-checks/checkUnitReferences';
+const shot = {
+	id: 'component-TaskCard-default-phone',
+	part: 'TaskCard',
+	kind: 'component',
+	state: 'default',
+	viewport: 'phone',
+	route: 'tasks'
+} as const;
+const proposals = (dir: string) =>
+	readdirSync(dir).filter(
+		(n) => n.endsWith('.pending') && JSON.parse(readFileSync(join(dir, n), 'utf8')).build
+	);
+test('with no approved build reference the prototype is the only target', () => {
+	const dir = mkdtempSync(join(tmpdir(), 'reference-first-'));
+	try {
+		const blank = PNG.sync.read(readReference(process.cwd(), shot).image);
+		blank.data.fill(255);
+		const run = compareCapture(process.cwd(), shot, PNG.sync.write(blank), join(dir, 'i'), dir);
+		expect(run).toMatchObject({ error: 'Prototype target not reached', buildProposed: false });
+		expect(proposals(dir)).toEqual([]);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
 test('one capture is checked against both references and a prototype change requires reapproval', () => {
 	const dir = mkdtempSync(join(tmpdir(), 'reference-pair-'));
 	try {
-		const shot = {
-			id: 'component-TaskCard-default-phone',
-			part: 'TaskCard',
-			kind: 'component',
-			state: 'default',
-			viewport: 'phone',
-			route: 'tasks'
-		} as const;
 		const original = readReference(process.cwd(), shot).image;
 		const run = (image: Buffer) =>
 			compareCapture(process.cwd(), shot, image, join(dir, 'image'), dir);
-		expect(run(original)).toMatchObject({ error: 'Missing approved build reference', match: 100 });
-		const key = readdirSync(dir)
-			.find((n) => n.endsWith('.pending'))!
-			.slice(0, 64);
+		expect(run(original)).toMatchObject({ error: undefined, match: 100, buildProposed: true });
+		const key = proposals(dir)[0].slice(0, 64);
 		const approve = (key: string) => {
 			writeFileSync(
 				join(dir, key + '.receipt'),
@@ -76,7 +90,7 @@ test('one capture is checked against both references and a prototype change requ
 		approve(key);
 		expect(run(original)).toMatchObject({ buildPassed: true, match: 100, error: undefined });
 		const other = PNG.sync.read(original);
-		other.data[0] = other.data[0]! ^ 1;
+		other.data[0] = other.data[0] ^ 1;
 		expect(run(PNG.sync.write(other))).toMatchObject({
 			buildPassed: false,
 			designPassed: true,
