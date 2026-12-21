@@ -254,6 +254,16 @@
         "from": "store-updated",
         "to": "response-returned",
         "on": "return private no-store JSON"
+      },
+      {
+        "from": "not-ready",
+        "to": "response-returned",
+        "on": "return 404 not-found JSON"
+      },
+      {
+        "from": "request-rejected",
+        "to": "response-returned",
+        "on": "return 400/401/403 error JSON"
       }
     ]
   },
