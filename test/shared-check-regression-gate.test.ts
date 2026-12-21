@@ -82,9 +82,9 @@ test('code failures block unless the base commit fails the same unit', () => {
 
 test('scores only compare results from the same computer', () => {
 	const page = shot('AgentsPage');
-	const linux = design(page, 70, 'dcnuc3');
+	const linux = design(page, 70, 'another-computer');
 	const scores = new TreeScores([toScore(linux), toScore(design(page, 85))]);
-	expect(regressionGate([page], [design(page, 69.9, 'dcnuc3')], scores).passed).toBe(true);
+	expect(regressionGate([page], [design(page, 69.9, 'another-computer')], scores).passed).toBe(true);
 	expect(regressionGate([page], [design(page, 70)], scores).passed).toBe(false);
 	expect(scoreHost({}, { GITHUB_ACTIONS: 'true' })).toBe('github-' + process.platform);
 });
