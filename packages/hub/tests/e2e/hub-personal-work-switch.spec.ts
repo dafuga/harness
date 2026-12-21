@@ -130,6 +130,8 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 				.click();
 
 			// Navigate to Reminders calendar.
+			// A phone keeps Schedules under More.
+			if (size === 'phone') await nav.getByText('More', { exact: true }).click();
 			await nav.getByRole('button', { name: /Schedules/ }).click();
 			await page.getByRole('button', { name: 'Calendar', exact: true }).click();
 			await expect(page.getByRole('button', { name: 'New reminder' })).toHaveCount(0);
