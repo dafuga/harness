@@ -1,3 +1,4 @@
+import { runSourceFixture, sourceFixture } from './checkUnitFactoryFixtures';
 import { interactions } from './checkUnitRegistry';
 import { affected } from './checkUnitGraph';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
@@ -56,6 +57,10 @@ export function unitJobs(root: string, changed?: string[]): UnitJob[] {
 	const jobs: UnitJob[] = [];
 	const units = hubUnits(root, paths);
 	for (const unit of units) {
+		const fixture = unit.kind === 'factory' && sourceFixture(unit.name);
+		if (fixture && !unit.paths.includes(fixture[0])) unit.paths.push(fixture[0]);
+	}
+	for (const unit of units) {
 		const files = [...unit.paths];
 		if (unit.kind === 'page') {
 			for (const child of units) {
@@ -64,8 +69,7 @@ export function unitJobs(root: string, changed?: string[]): UnitJob[] {
 			}
 		}
 		if (unit.kind === 'factory') {
-			if (hasBuiltFactoryReplay(root, unit.name))
-				jobs.push({ id: unit.id, files, factory: unit.name });
+			jobs.push({ id: unit.id, files, factory: unit.name });
 		} else for (const shot of screenshots(unit)) jobs.push({ id: shot.id, shot, files });
 	}
 	addModules(root, jobs);
@@ -102,6 +106,7 @@ export function verifyContract(root: string, file: string) {
 export async function runContract(root: string, job: UnitJob) {
 	if (job.module) return verifyContract(root, job.module);
 	if (!job.factory) throw Error('Expected factory or module');
+	if (!hasBuiltFactoryReplay(root, job.factory)) return runSourceFixture(job.factory);
 	const replay = await replayJudgeBuiltFactory(job.factory, { root });
 	if (!replay.passed) throw Error('Mock replay failed ' + job.factory);
 }

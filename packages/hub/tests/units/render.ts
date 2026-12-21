@@ -39,7 +39,13 @@ export async function openPage(page: Page, slug: string) {
 	}
 	if (['prototype', 'platforms'].includes(slug))
 		await expect(await enter(page, 'projects')).toBeVisible();
-	await expect(await enter(page, slug)).toBeVisible({ timeout: 15000 });
+	const marker = await enter(page, slug);
+	// The Hub can render Home directly inside the prototype instead of an image.
+	const ready =
+		slug === 'prototype'
+			? marker.or(page.locator('[data-part="PrototypePage"] [data-part="HomePage"]')).first()
+			: marker;
+	await expect(ready).toBeVisible({ timeout: 15000 });
 	await page.mouse.move(0, 0);
 	await page.evaluate(async () => {
 		await document.fonts.ready;
