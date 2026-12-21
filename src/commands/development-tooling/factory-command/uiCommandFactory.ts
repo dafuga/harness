@@ -98,7 +98,7 @@ function buildInputs(
 		parts: options.parts ?? supplied.parts ?? [name],
 		mode: options.mode ?? supplied.mode ?? 'create',
 		target: options.target ?? supplied.target ?? kind,
-		concurrency: supplied.concurrency ?? 1,
+		concurrency: options.concurrency ?? supplied.concurrency ?? 1,
 		...designMatchFlags(options),
 		...resolveOptionalBuildBudgets(options.budget, supplied),
 		...resolveOptionalHistoryPath(options.benchmarkHistory, supplied)

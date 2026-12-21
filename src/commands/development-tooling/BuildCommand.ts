@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { registerAppBuild } from '../../utils/development-tooling/appBuild';
 import { registerSharedTests } from '../execution-runtimes/E2eCommand';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
@@ -39,6 +40,7 @@ export class BuildCommand {
 			.description('Design, review and build a page, component or feature.');
 		this.registerMode(build, 'build');
 		registerFactoryBuild(build);
+		registerAppBuild(build);
 		this.registerActions(build);
 		this.registerTest(build);
 	}
