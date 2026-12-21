@@ -98,15 +98,12 @@ export class E2eCommand {
 }
 
 export function registerSharedTests(test: Command) {
-	const units = async (args: string[]) => {
+	const units = async (args: string[], typo?: string) => {
+		if (typo) test.error(`error: unknown command '${typo}'`);
 		const { runUnits } = await import('../../../scripts/shared-checks/checkUnits');
 		process.exitCode = await runUnits(args);
 	};
-	// Commander runs this action for a misspelled kind too; refuse it instead of running all units.
-	test.allowUnknownOption().action((_options, command: Command) => {
-		if (command.args.length) command.error(`error: unknown command '${command.args[0]}'`);
-		return units([]);
-	});
+	test.allowUnknownOption().action((_, cmd: Command) => units([], cmd.args[0]));
 	test
 		.command('units')
 		.description('Run affected TestFactory units or manage the warm test pool.')
@@ -117,7 +114,6 @@ export function registerSharedTests(test: Command) {
 		.command('workspace <name> [args...]')
 		.description('Run an app workspace through TestFactory.')
 		.action(runWorkspace);
-
 	test
 		.command('checks')
 		.description('Alias for test units.')
