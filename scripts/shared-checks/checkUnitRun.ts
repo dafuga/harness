@@ -41,12 +41,19 @@ export function selectUnits(root: string, options: UnitSelection) {
 			? undefined
 			: (options.base ?? state.last);
 	const changed = resolveChangedFiles(root, options, state, base);
-	const jobs =
-		changed?.length === 0
-			? []
-			: unitJobs(root, changed, !options.design).filter(
-					(j) => !options.only || j.id === options.only || j.shot?.part === options.only
-				);
+	const catalog = changed?.length === 0 ? [] : unitJobs(root, changed, !options.design);
+	const layoutRoutes = new Set(
+		catalog.flatMap((j) =>
+			j.shot?.kind === 'page' && j.shot.part === options.only ? [j.shot.route] : []
+		)
+	);
+	const jobs = catalog.filter(
+		(j) =>
+			!options.only ||
+			j.id === options.only ||
+			j.shot?.part === options.only ||
+			(j.shot?.part === 'AppShell' && layoutRoutes.has(j.shot.route))
+	);
 	if (!jobs.length && changed?.length !== 0) throw Error('No matching unit');
 	return { state, jobs, base: changed ? base : undefined, partial };
 }
@@ -143,6 +150,8 @@ export async function runSelection(root: string, options: UnitSelection) {
 		for (const row of rows) {
 			if (row.designPassed === false) row.error = row.designError ?? 'Prototype target not reached';
 		}
+	const order = new Map(jobs.map((job, i) => [job.id, i]));
+	rows.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
 	const passed = allPassed(pending, rows);
 	const elapsedMs = performance.now() - started;
 	if (!trial) recordSelection(root, state, { cache, files, rows, passed, partial, elapsedMs });

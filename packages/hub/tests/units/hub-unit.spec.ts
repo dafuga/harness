@@ -1,4 +1,7 @@
-import { comparisonCss } from '../../../../src/commands/planning-collaboration/design-command/prototypeComparisonMode';
+import {
+	comparisonCss,
+	layoutCrop
+} from '../../../../src/commands/planning-collaboration/design-command/prototypeComparisonMode';
 import { compareCapture } from '../../../../scripts/shared-checks/checkUnitBuildReference';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -37,7 +40,15 @@ async function capture(browser: Browser, baseURL: string, shot: Shot) {
 	});
 	page.setDefaultTimeout(6000);
 	try {
-		if (shot.kind === 'component') await isolated(page, shot.part, shot.state);
+		if (shot.part === 'AppShell')
+			await showState(
+				page,
+				shot.route,
+				shot.state.slice(shot.route.length + 1),
+				baseURL,
+				shot.viewport
+			);
+		else if (shot.kind === 'component') await isolated(page, shot.part, shot.state);
 		else await showState(page, shot.route, shot.state, baseURL, shot.viewport);
 		await page.addStyleTag({ content: comparisonCss });
 		await page.evaluate(async () => {
@@ -51,12 +62,14 @@ async function capture(browser: Browser, baseURL: string, shot: Shot) {
 		});
 		const options = { animations: 'disabled', caret: 'hide' } as const;
 		const image =
-			shot.kind === 'component' && !trial
-				? await page
-						.locator('[data-part="' + shot.part + '"]:visible')
-						.first()
-						.screenshot({ ...options, timeout: 2000 })
-				: await page.screenshot(options);
+			shot.part === 'AppShell'
+				? (await layoutCrop(page, shot.route)).bytes
+				: shot.kind === 'component' && !trial
+					? await page
+							.locator('[data-part="' + shot.part + '"]:visible')
+							.first()
+							.screenshot({ ...options, timeout: 2000 })
+					: await page.screenshot(options);
 		if (errors.length) throw Error('Browser error: ' + errors[0]?.slice(0, 120));
 		return image;
 	} finally {

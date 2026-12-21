@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
 import { pngHeaderDimensions, sha256Hex } from './prototypeReferenceCropsSchema';
-import { comparisonCss } from './prototypeComparisonMode';
+import { comparisonCss, layoutCrop } from './prototypeComparisonMode';
 import { PROTOTYPE_PART_ATTRIBUTE } from './prototypeView';
 import { HUB_FALLBACK_SELECTORS } from './prototypeHubScenes';
 import type {
@@ -183,4 +183,22 @@ export async function captureElementCrop(
 		selector: found.selector,
 		method: found.method
 	});
+}
+
+export async function captureLayout(
+	page: Page,
+	outDir: string,
+	route: string,
+	state: string,
+	viewport: CropViewport
+) {
+	await hideDesignOnlyElements(page);
+	await waitForStableFrame(page);
+	const { bytes, width, height } = await layoutCrop(page, route);
+	return saveCropPng(
+		outDir,
+		{ kind: 'component', part: 'AppShell', state: route + '-' + state, viewport, page: route },
+		bytes,
+		{ x: 0, y: 0, width, height, selector: 'AppShell', method: 'bbox' }
+	);
 }

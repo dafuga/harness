@@ -16,6 +16,7 @@ import design from '../../packages/reports/src/lib/projects-sessions/hub-home/hu
 
 export function screenshots(unit: HubUnit): Shot[] {
 	const { id, kind, name, pages } = unit;
+	if (name === 'AppShell') return [];
 	if (kind === 'factory' || name === 'LabelOverlayToggle') return [];
 	const info = Object.values(design.contracts).find((item) => item.id === name);
 	const states = new Set<string>([
@@ -28,16 +29,30 @@ export function screenshots(unit: HubUnit): Shot[] {
 	]);
 	if (kind === 'page' && ['home', 'tasks'].includes(pages[0]!))
 		for (const state of home.states) states.add(state.id);
-	return [...states].flatMap((state) =>
-		(['phone', 'desktop'] as const).map((viewport) => ({
-			id: [id, state, viewport].join('-'),
-			kind,
-			part: name,
-			route: pages[0] ?? '',
-			state,
-			viewport
-		}))
+	const cases = [...states].flatMap((state) =>
+		(['phone', 'desktop'] as const).map(
+			(viewport): Shot => ({
+				id: [id, state, viewport].join('-'),
+				kind,
+				part: name,
+				route: pages[0] ?? '',
+				state,
+				viewport
+			})
+		)
 	);
+	if (kind !== 'page') return cases;
+	return cases.flatMap((shot) => {
+		const state = shot.route + '-' + shot.state;
+		const layout: Shot = {
+			...shot,
+			kind: 'component',
+			part: 'AppShell',
+			state,
+			id: 'component-AppShell-' + state + '-' + shot.viewport
+		};
+		return [layout, shot];
+	});
 }
 export function hasBuiltFactoryReplay(root: string, name: string): boolean {
 	const planPath = join(root, 'output', 'build-plans', 'factories', name, 'plan.json');
@@ -61,6 +76,7 @@ export function unitJobs(root: string, changed?: string[], includeTests = false)
 		const files = [...unit.paths];
 		if (unit.kind === 'page') {
 			for (const child of units) {
+				if (child.name === 'AppShell') files.push(...child.paths);
 				if (child.kind === 'factory' && child.pages.includes(unit.pages[0]!))
 					files.push(...child.paths);
 			}

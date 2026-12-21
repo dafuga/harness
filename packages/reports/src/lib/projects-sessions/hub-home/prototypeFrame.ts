@@ -25,10 +25,30 @@ export function withDesignModeParam(
 		: `${parsed.pathname}${parsed.search}${parsed.hash}`;
 }
 
+// Older Hub artifacts declare AppShell among common components. Give the
+// existing part a named layout link, including on nested and signed-out pages.
+export function describeHubLayout(html: string) {
+	if (
+		!html.includes('AppShell:CO(') ||
+		!html.includes('const made=n=>') ||
+		html.includes('data-layout-part=')
+	)
+		return html;
+	return html
+		.replace(
+			"AppShell:CO('Menu and page frame','The menu, the page area, the side panel and the chat button. Every page sits inside it.'",
+			"AppShell:CO('Layout (AppShell)','One page content slot. Owns title, search, quota meter, avatar, phone tabs, desktop side navigation, bell, chat, padding and safe areas. Signed-out pages omit account controls.'"
+		)
+		.replace(
+			'<div class="mgc">',
+			'<div class="mgc"><button type="button" class="chip" data-layout-part="AppShell" data-a="part:Harness:AppShell">Layout (AppShell)</button>'
+		);
+}
+
 export function previewDocument(html: string, compare: boolean, designMode = false): string {
 	const designMarkup = designMode ? DESIGN_MODE_ENABLE_SCRIPT : DESIGN_ONLY_HIDE_STYLE;
 	const meta = `<meta http-equiv="Content-Security-Policy" content="${PROTOTYPE_CSP}">${compare ? bridge : ''}${designMarkup}`;
-	const trimmed = html.replace(/^\uFEFF?\s*/, '');
+	const trimmed = (designMode ? describeHubLayout(html) : html).replace(/^\uFEFF?\s*/, '');
 	const match = /^<!doctype[^>]*>/i.exec(trimmed);
 	if (match) return match[0] + meta + trimmed.slice(match[0].length);
 	return '<!doctype html>' + meta + trimmed;

@@ -1,3 +1,4 @@
+import { unitJobs } from '../scripts/shared-checks/checkUnitJobs';
 import { test, expect } from 'vitest';
 import { PNG } from 'pngjs';
 import { perception } from '../scripts/shared-checks/checkUnitPerception';
@@ -69,4 +70,44 @@ test('fixed header and footer with a displaced body keep their own alignment', (
 			cropId: 'page-TasksPage-default-phone'
 		}).passed
 	).toBe(false);
+});
+
+test('each Hub page has its own layout case before content and depends on the shared shell', () => {
+	const jobs = unitJobs(process.cwd());
+	const pages = jobs.filter((j) => j.shot?.kind === 'page' && j.shot.state === 'default');
+	expect(pages.length).toBeGreaterThanOrEqual(26);
+	for (const page of pages) {
+		const shot = page.shot!;
+		const layout = jobs.find(
+			(j) => j.id === 'component-AppShell-' + shot.route + '-default-' + shot.viewport
+		);
+		expect(layout?.shot?.route, shot.part).toBe(shot.route);
+		expect(jobs.indexOf(layout!)).toBeLessThan(jobs.indexOf(page));
+		expect(page.files.some((f) => f.endsWith('/AppShell.svelte'))).toBe(true);
+	}
+});
+
+test('a transparent page slot earns no layout credit', async () => {
+	const a = new PNG({ width: 100, height: 100 }),
+		b = new PNG({ width: 100, height: 100 });
+	a.data.fill(0);
+	b.data.fill(0);
+	expect(perception(a, b, true).perceptualMatch).toBe(0);
+	a.data.fill(255, 0, 400);
+	expect(perception(a, b, true).exactMatch).toBe(0);
+	expect(perception(a, a, true).perceptualMatch).toBeCloseTo(100);
+});
+
+test('Hub prototype preview labels the shared layout once and preserves default source', async () => {
+	const { describeHubLayout, previewDocument } =
+		await import('../packages/reports/src/lib/projects-sessions/hub-home/prototypeFrame');
+	const hub =
+		"AppShell:CO('Menu and page frame','The menu, the page area, the side panel and the chat button. Every page sits inside it.') const made=n=>" +
+		'<div class="mgc"></div>';
+	const updated = describeHubLayout(hub);
+	expect(updated).toContain('data-layout-part="AppShell"');
+	expect(updated).toContain("AppShell:CO('Layout (AppShell)'");
+	expect(describeHubLayout(updated)).toBe(updated);
+	expect(previewDocument(hub, false, false)).toContain(hub);
+	expect(previewDocument(hub, false, true)).toContain(updated);
 });

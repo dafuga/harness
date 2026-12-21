@@ -4,7 +4,7 @@ import { resolve, join } from 'node:path';
 import { expect, type Page } from '../../../../test/support/browserTest';
 import { listProjectPlatforms } from '../../src/lib/factories/PlatformsServerFactory';
 import { fixture, publishHome } from '../e2e/hub-catalog-fixture';
-import { enter } from '../e2e/hub-catalog-flow';
+import { enter, openPlatforms } from '../e2e/hub-catalog-flow';
 
 export async function prepare(
 	page: Page,
@@ -39,7 +39,7 @@ export async function openPage(page: Page, slug: string) {
 	}
 	if (['prototype', 'platforms'].includes(slug))
 		await expect(await enter(page, 'projects')).toBeVisible();
-	const marker = await enter(page, slug);
+	const marker = slug === 'platforms' ? await openPlatforms(page) : await enter(page, slug);
 	// The Hub can render Home directly inside the prototype instead of an image.
 	const ready =
 		slug === 'prototype'

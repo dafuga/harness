@@ -100,7 +100,7 @@ function bandOffsets(
 	}
 	return offsets;
 }
-export function perception(reference: PNG, actual: PNG) {
+export function perception(reference: PNG, actual: PNG, layout = false) {
 	const bgA = surface(reference),
 		bgB = surface(actual);
 	const shift = bgA !== undefined && bgB !== undefined && Math.abs(bgA - bgB) <= 20 ? bgA - bgB : 0;
@@ -135,15 +135,33 @@ export function perception(reference: PNG, actual: PNG) {
 			aligned++;
 		}
 	const union = a.width * a.height + b.width * b.height - w * h;
+	// Only AppShell crops use transparency to represent the empty content slot.
+	// Count the union of visible pixels, so missing or displaced chrome still costs.
+	const blank = layout ? transparentOverlap(reference, actual, w, h) : 0;
+	const visible = Math.max(1, union - blank);
 	const bands = columns.flatMap((col) => Array.from(col));
 	const motion = bands.reduce((sum, d) => sum + Math.max(0, Math.abs(d) - 3), 0) / bands.length;
 	const coverage = ((w * h) / union) * (1 - motion / h);
 	return {
-		exactMatch: (100 * exact) / union,
+		exactMatch: (100 * (exact - blank)) / visible,
 		perceptualMatch:
-			50 * coverage * (1 - error / aligned + structure(a, b, { w, h, dx: offsetX }, dyAt)),
+			blank === union
+				? 0
+				: 50 *
+					coverage *
+					(1 -
+						Math.min(1, error / Math.max(1, aligned - blank)) +
+						structure(a, b, { w, h, dx: offsetX }, dyAt)),
 		offsetX,
 		offsetY,
 		backgroundShift: shift
 	};
+}
+
+function transparentOverlap(a: PNG, b: PNG, w: number, h: number) {
+	let blank = 0;
+	for (let y = 0; y < h; y++)
+		for (let x = 0; x < w; x++)
+			if (!a.data[(y * a.width + x) * 4 + 3] && !b.data[(y * b.width + x) * 4 + 3]) blank++;
+	return blank;
 }

@@ -196,6 +196,7 @@ test('design tools require explicit opt-in on generated pages and sandboxed Hub 
 			if (show) {
 				await page.locator('#toggle').click();
 				expect(await page.locator('#plans').isVisible()).toBe(true);
+				expect(await page.locator('#plans h2').first().innerText()).toBe('Layout (AppShell)');
 			}
 		}
 		const host = await browser.newPage();
