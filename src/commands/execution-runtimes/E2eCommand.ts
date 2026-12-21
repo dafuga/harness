@@ -116,13 +116,10 @@ export function registerSharedTests(test: Command) {
 
 	test
 		.command('checks')
-		.description('retired: use harness test units')
+		.description('Alias for test units.')
 		.allowUnknownOption()
 		.allowExcessArguments()
-		.action(async (_options, command: Command) => {
-			const { runSharedChecks } = await import('../../../scripts/shared-checks');
-			process.exitCode = await runSharedChecks(undefined, command.args);
-		});
+		.action((_options, command: Command) => units(command.args));
 
 	test
 		.command('e2e <kind>')

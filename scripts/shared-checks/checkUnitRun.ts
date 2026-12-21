@@ -1,3 +1,4 @@
+import { unitThread } from './checkUnitThread';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -17,7 +18,9 @@ export function selectUnits(root: string, options: UnitSelection) {
 	const state = branchState(root);
 	if (options.commit !== undefined && options.commit !== state.head)
 		throw Error('Unit commit mismatch');
-	const partial = !!(options.only || options.changed || options.base);
+	const partial = options.only !== undefined || !!options.changed || options.base !== undefined;
+	if (options.changed?.length === 0 || options.only === '') throw Error('Empty unit filter');
+	if (options.share !== undefined && options.share !== 'all') throw Error('Expected --share all');
 	if (options.full && partial) throw Error('Full runs cannot be filtered');
 	const base =
 		options.full || options.only || options.changed ? undefined : (options.base ?? state.last);
@@ -57,6 +60,14 @@ async function withPool(root: string, head: string, pending: UnitJob[], options:
 		pool?.pin === head && pool.trial === !!options.trial;
 	const run = () => runJobs(root, head, pending, options.share === 'all');
 	if (usable(await poolStatus(root, head))) return run();
+	if (!pending.some((job) => job.shot) && options.share !== 'all') {
+		const worker = unitThread(root);
+		try {
+			return await worker.run(pending.map((job) => job.id));
+		} finally {
+			worker.close();
+		}
+	}
 	if (existsSync(socketPath(root)))
 		throw Error('Local pool has a different revision or trial mode');
 	const args = ['bun', 'src/cli/index.ts', 'test', 'units', '--serve'];

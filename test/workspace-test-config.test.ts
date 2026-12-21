@@ -204,7 +204,9 @@ test.each(managedWorkspaces)(
 			if (!/(^|:)(test|build|check|lint|format)(:|$)/.test(name)) continue;
 			const delegation = /^bun run [\w:-]+$/.test(command);
 			const sharedCheck =
-				workspace === '.' && name === 'check' && command === 'bun scripts/shared-checks.ts';
+				workspace === '.' &&
+				((name === 'check' && command === 'bun src/cli/index.ts test units') ||
+					(name.startsWith('check:') && command === 'bun scripts/shared-checks.ts'));
 			const wrapper = /^bun scripts\/with-resources\.ts (coding|agent-test|environment) -- /.test(
 				command
 			);
