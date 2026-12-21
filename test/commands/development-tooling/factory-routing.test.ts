@@ -183,4 +183,5 @@ test('only a fresh component request can start without a committed receipt', asy
 		git('branch', 'build/' + item);
 		await expect(read('--no-publish')).rejects.toMatchObject(missing);
 	});
-});
+	// The real reference check takes about 4 s on a busy NUC.
+}, 30_000);
