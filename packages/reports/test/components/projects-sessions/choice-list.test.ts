@@ -55,6 +55,7 @@ test('compact confirmation and Other launch dialogs without inline descriptions'
 
 test.each([0, 1, 5])('unavailable for %i answers', (count) => {
 	const body = chat(count);
+	expect(body).toContain('data-part="ChoiceList"');
 	expect(body).toContain('Answer choices unavailable');
 	expect(body).not.toContain('<button');
 });

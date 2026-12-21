@@ -26,6 +26,7 @@ test('PartCard shows the quiet revision line only when revision pieces are known
 
 test('PartDetailSheet shows the revision line and a History section', () => {
 	const html = render(PartDetailSheet, { props: { part: revised, onClose: () => {} } }).body;
+	expect(html).toContain('data-part="PartDetailSheet"');
 	expect(html).toContain('main · aaaaaaa · v001');
 	expect(html).toContain('History');
 	expect(html).toContain('Current');

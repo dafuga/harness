@@ -78,7 +78,7 @@
 		{@render children?.()}
 	</hx-div>
 {:else}
-	<hx-p role="status">Answer choices unavailable.</hx-p>
+	<hx-p data-part="ChoiceList" role="status">Answer choices unavailable.</hx-p>
 {/if}
 
 {#snippet badge(recommended?: boolean)}
