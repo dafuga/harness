@@ -150,3 +150,62 @@ test('one page uses the warm pool capacity and only its page and layout screensh
 		rmSync(out, { recursive: true, force: true });
 	}
 }, 15000);
+
+import { Readable } from 'node:stream';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import {
+	createCandidateQueue,
+	handleCandidateRequest,
+	settleCandidateResult
+} from '../../../scripts/shared-checks/checkUnitCandidate';
+
+test.each([true, false])(
+	'candidate renders use bounded slots, preserve order and propagate failure (success=%s)',
+	async (success) => {
+		const queue = createCandidateQueue();
+		const crops = Array.from({ length: 8 }, (_, i) => ({
+			id: 'shot-' + i,
+			part: 'PlansPage',
+			kind: 'page',
+			state: 'default',
+			viewport: i % 2 ? 'phone' : 'desktop'
+		}));
+		const request = Readable.from([
+			JSON.stringify({ part: 'PlansPage', modules: [['/', 'hello']], crops })
+		]) as IncomingMessage;
+		const response = { writeHead: vi.fn(), end: vi.fn() };
+		let count = 0;
+		const wake = () =>
+			queueMicrotask(() => {
+				const jobs = queue.pending.splice(0).reverse();
+				count += jobs.length;
+				for (const job of jobs)
+					settleCandidateResult(queue, {
+						id: job.id,
+						elapsedMs: 10,
+						...(!success && job === jobs[0]
+							? { error: 'render failed' }
+							: {
+									shots: job.crops.map((c) => ({
+										cropId: c.id,
+										state: c.state,
+										viewport: c.viewport,
+										bytes: 'a',
+										width: 1,
+										height: 1
+									}))
+								})
+					});
+			});
+		await handleCandidateRequest(request, response as unknown as ServerResponse, queue, wake, 4);
+		expect(count).toBe(4);
+		expect(queue.waiting.size).toBe(0);
+		const result = JSON.parse(response.end.mock.calls[0]![0]);
+		if (success)
+			expect(result.shots.map((s: { cropId: string }) => s.cropId)).toEqual(crops.map((c) => c.id));
+		else {
+			expect(result.error).toBe('render failed');
+			expect(result.shots).toBeUndefined();
+		}
+	}
+);
