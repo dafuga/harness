@@ -167,9 +167,9 @@ async function proveNativeUsage(repo: TemporaryRepo, competing: boolean, ops?: s
 		).toEqual({
 			state: 'finished',
 			outcome: 'done',
-			...expectedTokenUsage(Boolean(competing || ops))
+			...expectedTokenUsage(competing)
 		});
-		await verifyLinuxUsage(root, config, database, competing || !!ops);
+		await verifyLinuxUsage(root, config, database, competing);
 	} finally {
 		database.close();
 		vi.unstubAllEnvs();
