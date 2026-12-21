@@ -1,5 +1,5 @@
 import type { LiveProjectPartsSnapshot } from './readLiveProjectParts.types';
-import { findGitRoot, resolveCommitSha, resolveMainRef, tryGit } from './explorerGit';
+import { findGitRoot, resolveInternalRef, resolveMainRef, tryGit } from './explorerGit';
 import type { ExplorerReadResult } from './readPartHistory.types';
 import type {
 	PartBuildInfo,
@@ -53,7 +53,7 @@ function pickBuild(
 function currentGitHead(root?: string) {
 	const gitRoot = root ? findGitRoot(root) : null;
 	if (!gitRoot) return { commit: null, branch: null };
-	const commit = resolveCommitSha(gitRoot, 'HEAD');
+	const commit = resolveInternalRef(gitRoot, 'HEAD');
 	const raw = tryGit(gitRoot, ['branch', '--show-current']);
 	const branch = raw?.trim() || (resolveMainRef(gitRoot) === 'refs/heads/main' ? 'main' : null);
 	return { commit, branch };

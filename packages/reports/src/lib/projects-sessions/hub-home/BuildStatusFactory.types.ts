@@ -1,4 +1,13 @@
 import { z } from 'zod';
+import type {
+	BuildBadgeData,
+	BuildLocation,
+	BuildMissingPart,
+	BuildProgressData,
+	BuildStatusKind
+} from '../../../components/projects-sessions/hub-home/commitBuild.types';
+
+export type { BuildBadgeData, BuildLocation, BuildMissingPart, BuildProgressData, BuildStatusKind };
 
 export const partBuildStateSchema = z.enum([
 	'not-built',
@@ -50,36 +59,25 @@ export const projectBuiltResponseSchema = z.object({
 	parts: z.array(partBuiltEntrySchema)
 });
 
-export type PartBuildState = z.infer<typeof partBuildStateSchema>;
-export type PartBuiltEntry = z.infer<typeof partBuiltEntrySchema>;
-export type ProjectBuiltResponse = z.infer<typeof projectBuiltResponseSchema>;
+export type PartBuiltWireEntry = z.infer<typeof partBuiltEntrySchema>;
+export type ProjectBuiltWireResponse = z.infer<typeof projectBuiltResponseSchema>;
 
 export interface BuildStatusInputPart {
-	id: string;
-	kind: 'page' | 'component' | 'factory';
-	group: string;
-	built: boolean;
-	building?: boolean;
-	usedBy: readonly string[];
-	matchPercent?: number | null;
+	readonly id: string;
+	readonly kind: 'page' | 'component' | 'factory';
+	readonly group: string;
+	readonly built: boolean;
+	readonly building?: boolean;
+	readonly usedBy: readonly string[];
+	readonly matchPercent?: number | null;
 }
 
-export interface PartBuildDisplay {
-	label: string;
-	tone: 'ok' | 'warn' | 'info' | 'muted';
-	comparisonText: string;
-	offerCompare: boolean;
-	connectionNote: string | null;
-}
-
-export interface ProjectBuildSummary {
-	label: string;
-	percentBuilt: number;
-	builtParts: number;
-	totalParts: number;
-	connectedParts: number;
-	notConnectedParts: number;
-	matchPercent: number | null;
-	comparisonText: string;
-	offerCompare: boolean;
+export interface ProjectBuildView {
+	readonly project: string;
+	readonly commit: string | null;
+	readonly branch: string | null;
+	readonly progress: BuildProgressData;
+	readonly parts: readonly BuildBadgeData[];
+	readonly connectedParts: number;
+	readonly notConnectedParts: number;
 }

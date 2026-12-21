@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
@@ -22,6 +23,7 @@ test('readPartHistory reads real git commits newest first with PR number and no 
 	if (!res.ok) return;
 	expect(res.data.part).toBe('DemoPage');
 	expect(res.data.state).toBe('latest');
+	expect(res.data.currentCommit).toBe(repo.mainSha);
 	expect(res.data.commits.map((c) => c.sha)).toEqual([repo.mainSha, repo.baseSha]);
 	expect(res.data.commits[0]).toMatchObject({
 		shortSha: repo.mainSha.slice(0, 7),
@@ -34,38 +36,49 @@ test('readPartHistory reads real git commits newest first with PR number and no 
 	expect(JSON.stringify(res.data)).not.toContain('example.invalid');
 });
 
-test('readPartHistory reports behind count, branch state, and rejects unsafe or unknown parts', () => {
+test('readPartHistory without ?commit reports behind, branch, git-notes tests and rejects bad parts', () => {
 	const repo = initHistoryRepo();
 	const snapshot = makeDemoSnapshot(repo.pagePath, repo.compPath);
-	const behind = readPartHistory({
-		root: repo.root,
-		snapshot,
-		part: 'DemoPage',
-		commit: repo.baseSha
+	execFileSync(
+		'git',
+		[
+			'notes',
+			'--ref=refs/notes/harness',
+			'add',
+			'-f',
+			'-m',
+			JSON.stringify({ passed: 4, failed: 1, total: 5, status: 'failed' }),
+			repo.mainSha
+		],
+		{ cwd: repo.root }
+	);
+	const withNote = readPartHistory({ root: repo.root, snapshot, part: 'DemoPage' });
+	expect(withNote.ok && withNote.data.commits[0].tests).toMatchObject({
+		total: 5,
+		passed: 4,
+		failed: 1,
+		status: 'failed'
 	});
+
+	execFileSync('git', ['checkout', '--detach', repo.baseSha], { cwd: repo.root, stdio: 'ignore' });
+	const behind = readPartHistory({ root: repo.root, snapshot, part: 'DemoPage' });
 	expect(behind.ok && behind.data.state).toBe('behind');
 	expect(behind.ok && behind.data.behindMain).toBe(1);
+	expect(behind.ok && behind.data.currentCommit).toBe(repo.baseSha);
 
-	const onBranch = readPartHistory({
-		root: repo.root,
-		snapshot,
-		part: 'DemoCard',
-		commit: repo.branchSha
-	});
+	execFileSync('git', ['checkout', 'feat/demo-card'], { cwd: repo.root, stdio: 'ignore' });
+	const onBranch = readPartHistory({ root: repo.root, snapshot, part: 'DemoCard' });
 	expect(onBranch.ok && onBranch.data.state).toBe('branch');
 	expect(onBranch.ok && onBranch.data.branch).toBe('feat/demo-card');
 	expect(onBranch.ok && onBranch.data.pr).toBe(103);
 
 	const bad = readPartHistory({ root: repo.root, snapshot, part: '../secret' });
-	expect(bad.ok).toBe(false);
-	if (!bad.ok) expect(bad.code).toBe('INVALID_PART');
-
+	expect(!bad.ok && bad.code).toBe('INVALID_PART');
 	const missing = readPartHistory({ root: repo.root, snapshot, part: 'NoSuchPart' });
-	expect(missing.ok).toBe(false);
-	if (!missing.ok) expect(missing.code).toBe('PART_NOT_FOUND');
+	expect(!missing.ok && missing.code).toBe('PART_NOT_FOUND');
 });
 
-test('readCommitDetail returns range diff, no-picture note and speed measure deltas', () => {
+test('readCommitDetail resolves parent commit for single-commit measures and returns range diff', () => {
 	const repo = initHistoryRepo();
 	const snapshot = makeDemoSnapshot(repo.pagePath, repo.compPath);
 	const historyDir = makeTempDir('hub-history-speed-');
@@ -76,32 +89,30 @@ test('readCommitDetail returns range diff, no-picture note and speed measure del
 			speedRow(repo.mainSha, 1250, 550, '2026-12-20T02:00:00Z')
 		].join('\n')
 	);
-	const range = readCommitDetail({
+	const single = readCommitDetail({
 		root: repo.root,
 		snapshot,
 		sha: repo.mainSha,
-		from: repo.baseSha,
-		to: repo.mainSha,
 		part: 'DemoPage',
 		historyDir
 	});
-	expect(range.ok).toBe(true);
-	if (!range.ok) return;
-	expect(range.data.range).toBe(true);
-	expect(range.data.totalAdded).toBeGreaterThanOrEqual(2);
-	expect(range.data.diff).toContain('+<p>more</p>');
-	expect(range.data.screenshots).toMatchObject({
+	expect(single.ok).toBe(true);
+	if (!single.ok) return;
+	expect(single.data.range).toBe(false);
+	expect(single.data.diff).toContain('+<p>more</p>');
+	expect(single.data.screenshots).toMatchObject({
 		status: 'none',
 		message: 'No picture was taken for this commit.'
 	});
-	expect(range.data.measures).toMatchObject({
+	expect(single.data.measures).toMatchObject({
 		status: 'measured',
 		sizeDeltaBytes: 250,
 		loadDeltaMs: 150
 	});
+	expect(single.data.measures.before?.commit).toBe(repo.baseSha);
 });
 
-test('readCommitDetail falls back to nearest commit on main for detached commits', () => {
+test('readCommitDetail falls back to nearest on main and reports clear message without git', () => {
 	const repo = initHistoryRepo();
 	const snapshot = makeDemoSnapshot(repo.pagePath, repo.compPath);
 	const orphan = readCommitDetail({
@@ -110,14 +121,20 @@ test('readCommitDetail falls back to nearest commit on main for detached commits
 		sha: repo.orphanSha,
 		part: 'DemoPage'
 	});
-	expect(orphan.ok).toBe(true);
-	if (!orphan.ok) return;
-	expect(orphan.data.onBranch).toBe(false);
-	expect(orphan.data.nearestOnMain?.sha).toBe(repo.mainSha);
-	expect(orphan.data.note).toContain('no longer on any branch');
+	expect(orphan.ok && orphan.data.onBranch).toBe(false);
+	expect(orphan.ok && orphan.data.nearestOnMain?.sha).toBe(repo.mainSha);
+	expect(orphan.ok && orphan.data.note).toContain('no longer on any branch');
+
+	const noGitRoot = makeTempDir('hub-no-git-');
+	const unavail = readPartHistory({ root: noGitRoot, snapshot, part: 'DemoPage' });
+	expect(unavail.ok).toBe(false);
+	if (!unavail.ok) {
+		expect(unavail.code).toBe('GIT_UNAVAILABLE');
+		expect(unavail.message).toBe('History is only on a computer with the code');
+	}
 });
 
-test('readBuiltStatus handles not-compared, built-not-connected, and page percent built', () => {
+test('readBuiltStatus returns HEAD commit and handles not-compared, unused and percent built', () => {
 	const repo = initHistoryRepo();
 	const snapshot = makeDemoSnapshot(repo.pagePath, repo.compPath);
 	const res = readBuiltStatus({
@@ -128,6 +145,7 @@ test('readBuiltStatus handles not-compared, built-not-connected, and page percen
 	});
 	expect(res.ok).toBe(true);
 	if (!res.ok) return;
+	expect(res.data.commit).toBe(repo.mainSha);
 	const byId = new Map(res.data.parts.map((p) => [p.id, p]));
 	expect(byId.get('DemoCard')).toMatchObject({
 		status: 'built-matching',

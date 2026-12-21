@@ -1,79 +1,140 @@
 import {
+	mapCommitDetailToDiffData,
+	parseUnifiedDiffFiles,
+	summarizePartForInspector,
+	toMeasureDeltas
+} from './PartsHistoryDiffMap';
+import {
 	commitDetailResponseSchema,
 	partHistoryResponseSchema,
-	partTappedPayloadSchema,
-	type CommitDetailResponse,
-	type CommitStateBadge,
-	type PartHistoryResponse,
-	type PartInspectorSummary,
-	type PartTappedPayload
+	type CommitBranchState,
+	type CommitDetailWireResponse,
+	type CommitDiffData,
+	type CommitStateInfo,
+	type CommitSummary,
+	type HistoryListProps,
+	type PartCommitWireSummary,
+	type PartHistoryWireResponse,
+	type PartsHistoryView
 } from './PartsHistoryFactory.types';
 
-export type {
-	CommitDetailResponse,
-	CommitStateBadge,
-	PartCommitSummary,
-	PartHistoryResponse,
-	PartInspectorSummary,
-	PartTappedPayload
-} from './PartsHistoryFactory.types';
+export type * from './PartsHistoryFactory.types';
+
+export { parseUnifiedDiffFiles, summarizePartForInspector, toMeasureDeltas };
 
 const SAFE_PART_RE = /^[A-Za-z][A-Za-z0-9_.-]{0,127}$/;
 const SAFE_SHA_RE = /^[a-f0-9]{7,40}$/i;
+const GIT_UNAVAILABLE_TEXT = 'History is only on a computer with the code';
 
-function plural(n: number, word: string): string {
-	return `${n} ${word}${n === 1 ? '' : 's'}`;
+function prUrlOf(pr: number | null | undefined, base?: string | null): string | null {
+	if (!pr || !base) return null;
+	return `${base.replace(/\/$/, '')}/pull/${pr}`;
 }
 
-/** @pure Describe a part's commit position relative to main/branch for CommitBadge. */
-export function describeCommitState(history: PartHistoryResponse): CommitStateBadge {
-	if (history.state === 'branch' && history.branch) {
-		return {
-			kind: 'branch',
-			label: `On ${history.branch}`,
-			shortLabel: 'branch',
-			tone: 'info',
-			branch: history.branch,
-			pr: history.pr
-		};
-	}
-	if (history.state === 'behind') {
-		const count = history.behindMain ?? 1;
-		return {
-			kind: 'behind',
-			label: `${plural(count, 'commit')} behind main`,
-			shortLabel: `${count} behind`,
-			tone: 'warn',
-			branch: 'main',
-			pr: null
-		};
-	}
-	if (history.state === 'detached') {
-		return {
-			kind: 'detached',
-			label: 'Not on any branch',
-			shortLabel: 'detached',
-			tone: 'muted',
-			branch: null,
-			pr: null
-		};
-	}
+/** @pure Map server commit metadata into the shared CommitSummary component shape. */
+export function toCommitSummary(
+	raw: PartCommitWireSummary,
+	options: { currentSha?: string | null; isNewerOnMain?: boolean; prUrlBase?: string | null } = {}
+): CommitSummary {
 	return {
-		kind: 'latest',
-		label: 'Latest on main',
-		shortLabel: 'main',
-		tone: 'ok',
-		branch: 'main',
-		pr: null
+		sha: raw.sha,
+		message: raw.message,
+		author: raw.author,
+		time: raw.time,
+		branch: raw.branch ?? 'detached',
+		prNumber: raw.pr,
+		prUrl: prUrlOf(raw.pr, options.prUrlBase),
+		isCurrent: Boolean(options.currentSha && raw.sha === options.currentSha),
+		isNewerOnMain: Boolean(options.isNewerOnMain),
+		failedTestsCount: raw.tests?.failed ?? 0
 	};
 }
 
-/** Fetch validated real git history for one part from the Hub explore API. */
+function branchStateOf(state: PartHistoryWireResponse['state']): CommitBranchState {
+	if (state === 'latest') return 'main';
+	return state;
+}
+
+/** @pure Map server part history payload into CommitStateInfo consumed by CommitBadge. */
+export function toCommitStateInfo(
+	raw: PartHistoryWireResponse,
+	prUrlBase?: string | null
+): CommitStateInfo {
+	return {
+		state: branchStateOf(raw.state),
+		behindCount: raw.state === 'behind' ? (raw.behindMain ?? 1) : undefined,
+		branch: raw.branch,
+		prNumber: raw.pr,
+		prUrl: prUrlOf(raw.pr, prUrlBase),
+		nearestMainSha: raw.nearestOnMain?.sha ?? null
+	};
+}
+
+/** @pure Map server part history payload into HistoryListProps consumed by HistoryList. */
+export function toHistoryListProps(
+	raw: PartHistoryWireResponse,
+	options: { prUrlBase?: string | null } = {}
+): HistoryListProps {
+	const currentIdx = raw.currentCommit
+		? raw.commits.findIndex((c) => c.sha === raw.currentCommit)
+		: -1;
+	return {
+		commits: raw.commits.map((entry, idx) =>
+			toCommitSummary(entry, {
+				currentSha: raw.currentCommit,
+				isNewerOnMain: raw.state === 'behind' && currentIdx >= 0 && idx < currentIdx,
+				prUrlBase: options.prUrlBase
+			})
+		),
+		currentSha: raw.currentCommit,
+		detachedNotice: raw.state === 'detached' ? raw.note : null,
+		nearestMainSha: raw.nearestOnMain?.sha ?? null
+	};
+}
+
+/** @pure Map server part history payload into component-ready stateInfo and history props. */
+export function toPartsHistoryView(
+	raw: PartHistoryWireResponse,
+	options: { prUrlBase?: string | null } = {}
+): PartsHistoryView {
+	const stateInfo = toCommitStateInfo(raw, options.prUrlBase);
+	const history = toHistoryListProps(raw, options);
+	const currentCommit = history.commits.find((c) => c.isCurrent) ?? history.commits[0] ?? null;
+	return { part: raw.part, files: raw.files, stateInfo, currentCommit, history, note: raw.note };
+}
+
+/** @pure Map server commit detail payload into CommitDiffData consumed by CommitDiffView. */
+export function toCommitDiffData(
+	raw: CommitDetailWireResponse,
+	options: { visual?: boolean; prUrlBase?: string | null } = {}
+): CommitDiffData {
+	return mapCommitDetailToDiffData(
+		raw,
+		(entry) => toCommitSummary(entry, { prUrlBase: options.prUrlBase }),
+		options
+	);
+}
+
+async function throwIfUnavailable(res: Response, label: string): Promise<never> {
+	if (res.status === 503) {
+		try {
+			const body = (await res.json()) as { error?: string; message?: string };
+			if (body?.error === 'GIT_UNAVAILABLE') {
+				throw new Error(body.message || GIT_UNAVAILABLE_TEXT);
+			}
+		} catch (error) {
+			if (error instanceof Error && error.message === GIT_UNAVAILABLE_TEXT) throw error;
+		}
+	}
+	throw new Error(`${label} unavailable (${res.status})`);
+}
+
+/** Fetch real git history for one part mapped directly to CommitBadge/HistoryList props. */
 export async function fetchPartHistory(
 	part: string,
-	options: { commit?: string; limit?: number } = {},
+	options: { commit?: string; limit?: number; prUrlBase?: string | null } = {},
 	send: typeof fetch = fetch
-): Promise<PartHistoryResponse> {
+): Promise<PartsHistoryView> {
 	if (!SAFE_PART_RE.test(part)) throw new Error('Invalid part identifier');
 	const params = new URLSearchParams();
 	if (options.commit) params.set('commit', options.commit);
@@ -84,16 +145,23 @@ export async function fetchPartHistory(
 		credentials: 'same-origin',
 		redirect: 'error'
 	});
-	if (!res.ok) throw new Error(`Part history unavailable (${res.status})`);
-	return partHistoryResponseSchema.parse(await res.json());
+	if (!res.ok) await throwIfUnavailable(res, 'Part history');
+	const wire = partHistoryResponseSchema.parse(await res.json());
+	return toPartsHistoryView(wire, { prUrlBase: options.prUrlBase });
 }
 
-/** Fetch validated diff, screenshot refs and speed deltas for one commit or range. */
+/** Fetch diff, picture status and speed deltas mapped directly to CommitDiffData. */
 export async function fetchCommitDetail(
 	sha: string,
-	options: { from?: string; to?: string; part?: string } = {},
+	options: {
+		from?: string;
+		to?: string;
+		part?: string;
+		visual?: boolean;
+		prUrlBase?: string | null;
+	} = {},
 	send: typeof fetch = fetch
-): Promise<CommitDetailResponse> {
+): Promise<CommitDiffData> {
 	if (!SAFE_SHA_RE.test(sha)) throw new Error('Invalid commit SHA');
 	const params = new URLSearchParams();
 	if (options.from) params.set('from', options.from);
@@ -105,58 +173,7 @@ export async function fetchCommitDetail(
 		credentials: 'same-origin',
 		redirect: 'error'
 	});
-	if (!res.ok) throw new Error(`Commit detail unavailable (${res.status})`);
-	return commitDetailResponseSchema.parse(await res.json());
-}
-
-/**
- * Accept a part-tapped postMessage only when it comes from the exact preview frame
- * and matches the expected origin and schema. Ignores everything else.
- */
-export function parsePartTappedMessage(
-	event: { source: MessageEventSource | null; origin: string; data: unknown },
-	expectedSource: MessageEventSource | null,
-	expectedOrigin?: string
-): PartTappedPayload | null {
-	if (!expectedSource || event.source !== expectedSource) return null;
-	if (expectedOrigin && event.origin !== expectedOrigin) return null;
-	const parsed = partTappedPayloadSchema.safeParse(event.data);
-	return parsed.success ? parsed.data : null;
-}
-
-function screenshotNoteOf(commit: CommitDetailResponse | null | undefined): string | null {
-	if (!commit) return 'No picture was taken for this commit.';
-	if (commit.screenshots.status !== 'none') return null;
-	return commit.screenshots.message ?? 'No picture was taken for this commit.';
-}
-
-function measuresNoteOf(commit: CommitDetailResponse | null | undefined): string | null {
-	if (!commit) return 'Not measured';
-	if (commit.measures.status !== 'not-measured') return null;
-	return commit.measures.message ?? 'Not measured';
-}
-
-/** Build a truthful inspector summary without inventing pictures, tests or measurements. */
-export function summarizePartForInspector(input: {
-	id: string;
-	title: string;
-	kind: string;
-	project: string;
-	history: PartHistoryResponse;
-	commit?: CommitDetailResponse | null;
-	openComments?: number;
-}): PartInspectorSummary {
-	const tests = input.commit?.tests ?? input.history.commits[0]?.tests ?? null;
-	const testsLabel = tests ? `${tests.passed} of ${tests.total} passed` : 'Not recorded';
-	return {
-		id: input.id,
-		title: input.title,
-		kind: input.kind,
-		project: input.project,
-		commitState: describeCommitState(input.history),
-		testsLabel,
-		screenshotNote: screenshotNoteOf(input.commit),
-		measuresNote: measuresNoteOf(input.commit),
-		openComments: input.openComments ?? 0
-	};
+	if (!res.ok) await throwIfUnavailable(res, 'Commit detail');
+	const wire = commitDetailResponseSchema.parse(await res.json());
+	return toCommitDiffData(wire, { visual: options.visual, prUrlBase: options.prUrlBase });
 }

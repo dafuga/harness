@@ -1,4 +1,31 @@
 import { z } from 'zod';
+import type {
+	CommitBranchState,
+	CommitDiffData,
+	CommitDiffLine,
+	CommitFileChange,
+	CommitMeasureDelta,
+	CommitPicturePair,
+	CommitPictureStatus,
+	CommitStateInfo,
+	CommitSummary,
+	CommitTestResult,
+	HistoryListProps
+} from '../../../components/projects-sessions/hub-home/commitBuild.types';
+
+export type {
+	CommitBranchState,
+	CommitDiffData,
+	CommitDiffLine,
+	CommitFileChange,
+	CommitMeasureDelta,
+	CommitPicturePair,
+	CommitPictureStatus,
+	CommitStateInfo,
+	CommitSummary,
+	CommitTestResult,
+	HistoryListProps
+};
 
 export const commitStateSchema = z.enum(['latest', 'behind', 'branch', 'detached']);
 export const testResultSchema = z.object({
@@ -85,41 +112,30 @@ export const commitDetailResponseSchema = z.object({
 	}),
 	tests: testResultSchema.nullable()
 });
-export const partTappedPayloadSchema = z.object({
-	type: z.literal('harness:part-tapped'),
-	v: z.literal(1),
-	part: z.string().regex(/^[A-Za-z0-9_.-]{1,128}$/),
-	project: z.string().min(1).max(128),
-	from: z.enum(['app', 'prototype']).optional(),
-	env: z.string().optional(),
-	screen: z.string().optional(),
-	platform: z.string().optional(),
-	side: z.enum(['left', 'right']).optional()
-});
 
-export type CommitState = z.infer<typeof commitStateSchema>;
-export type PartCommitSummary = z.infer<typeof commitSummarySchema>;
-export type PartHistoryResponse = z.infer<typeof partHistoryResponseSchema>;
-export type CommitDetailResponse = z.infer<typeof commitDetailResponseSchema>;
-export type PartTappedPayload = z.infer<typeof partTappedPayloadSchema>;
+export type PartCommitWireSummary = z.infer<typeof commitSummarySchema>;
+export type PartHistoryWireResponse = z.infer<typeof partHistoryResponseSchema>;
+export type CommitDetailWireResponse = z.infer<typeof commitDetailResponseSchema>;
 
-export interface CommitStateBadge {
-	kind: CommitState;
-	label: string;
-	shortLabel: string;
-	tone: 'ok' | 'warn' | 'info' | 'muted';
-	branch: string | null;
-	pr: number | null;
+export interface PartsHistoryView {
+	readonly part: string;
+	readonly files: readonly string[];
+	readonly stateInfo: CommitStateInfo;
+	readonly currentCommit: CommitSummary | null;
+	readonly history: HistoryListProps;
+	readonly note: string | null;
 }
 
 export interface PartInspectorSummary {
-	id: string;
-	title: string;
-	kind: string;
-	project: string;
-	commitState: CommitStateBadge;
-	testsLabel: string;
-	screenshotNote: string | null;
-	measuresNote: string | null;
-	openComments: number;
+	readonly id: string;
+	readonly title: string;
+	readonly kind: string;
+	readonly project: string;
+	readonly commit: CommitSummary | null;
+	readonly stateInfo: CommitStateInfo;
+	readonly testsLabel: string;
+	readonly pictureStatus: CommitPictureStatus;
+	readonly screenshotNote: string | null;
+	readonly measuresNote: string | null;
+	readonly openComments: number;
 }

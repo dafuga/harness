@@ -1,4 +1,20 @@
 import { shortCommit } from '$reports/helpers/strings/shortCommit';
+import {
+	findGitRoot,
+	findNearestOnMain,
+	GIT_UNAVAILABLE_MESSAGE,
+	hydrateCommitLines,
+	loadMainAncestors,
+	readGitDiff,
+	readGitLog,
+	resolveCommitSha,
+	resolveInternalRef,
+	resolveMainRef,
+	resolvePartFiles,
+	SAFE_PART_RE,
+	tryGit
+} from './explorerGit';
+import { resolveCommitMeasures, resolveCommitScreenshots } from './readPartCommitMedia';
 import type {
 	CommitDetailResponse,
 	ExplorerReadResult,
@@ -7,21 +23,7 @@ import type {
 } from './readPartHistory.types';
 
 export type { ReadCommitDetailInput };
-import {
-	branchesContaining,
-	findGitRoot,
-	findNearestOnMain,
-	formatCommitEntry,
-	isAncestorOf,
-	readGitDiff,
-	readGitLog,
-	resolveCommitSha,
-	resolveMainRef,
-	resolvePartFiles,
-	SAFE_PART_RE,
-	tryGit
-} from './explorerGit';
-import { resolveCommitMeasures, resolveCommitScreenshots } from './readPartCommitMedia';
+
 const ORPHAN_MSG = 'This commit is no longer on any branch.';
 
 function buildDetail(
@@ -34,13 +36,12 @@ function buildDetail(
 		files: string[];
 		fromSha: string | null;
 		toSha: string;
+		mainSet: Set<string>;
 	}
 ): CommitDetailResponse {
-	const { input, part, files, fromSha, toSha } = ctx;
-	const isMain = mainRef ? isAncestorOf(gitRoot, toSha, mainRef) : false;
-	const branch = isMain ? 'main' : (branchesContaining(gitRoot, toSha)[0] ?? null);
-	const onBranch = isMain || branch !== null;
-	const parentSha = fromSha ?? resolveCommitSha(gitRoot, `${toSha}^`);
+	const { input, part, files, fromSha, toSha, mainSet } = ctx;
+	const onBranch = summary.isMain || summary.branch !== null;
+	const parentSha = fromSha ?? resolveInternalRef(gitRoot, `${toSha}^`);
 	const diffResult = readGitDiff(gitRoot, parentSha, toSha, files);
 	const range = Boolean(fromSha);
 	return {
@@ -51,16 +52,16 @@ function buildDetail(
 		to: toSha,
 		part,
 		onBranch,
-		nearestOnMain: onBranch ? null : findNearestOnMain(gitRoot, mainRef, files),
+		nearestOnMain: onBranch ? null : findNearestOnMain(gitRoot, mainRef, files, mainSet),
 		note: onBranch ? null : ORPHAN_MSG,
 		message: summary.message,
 		author: summary.author,
 		time: summary.time,
-		branch,
-		isMain,
+		branch: summary.branch,
+		isMain: summary.isMain,
 		pr: summary.pr,
 		commits: range
-			? readGitLog(gitRoot, mainRef, { revSpec: `${fromSha}..${toSha}`, files })
+			? readGitLog(gitRoot, mainRef, { revSpec: `${fromSha}..${toSha}`, files, mainSet })
 			: [summary],
 		files: diffResult.files,
 		totalAdded: diffResult.files.reduce((sum, f) => sum + f.added, 0),
@@ -73,27 +74,33 @@ function buildDetail(
 	};
 }
 
-function loadCommitSummary(gitRoot: string, mainRef: string | null, sha: string | null) {
+function loadCommitSummary(
+	gitRoot: string,
+	mainRef: string | null,
+	sha: string | null,
+	mainSet: Set<string>
+) {
 	if (!sha) return null;
 	const line = tryGit(gitRoot, ['show', '-s', '--format=%H%x00%an%x00%aI%x00%s', sha]);
-	return line ? formatCommitEntry(gitRoot, mainRef, line) : null;
+	return line ? (hydrateCommitLines(gitRoot, mainRef, [line], mainSet)[0] ?? null) : null;
 }
 
 function loadCommitTarget(gitRoot: string, files: string[], input: ReadCommitDetailInput) {
 	const mainRef = resolveMainRef(gitRoot);
+	const mainSet = loadMainAncestors(gitRoot, mainRef);
 	const toSha = resolveCommitSha(gitRoot, input.to?.trim() || input.sha.trim());
 	const fromRaw = input.from?.trim() || '';
 	const fromSha = fromRaw ? resolveCommitSha(gitRoot, fromRaw) : null;
-	const summary = loadCommitSummary(gitRoot, mainRef, toSha);
+	const summary = loadCommitSummary(gitRoot, mainRef, toSha, mainSet);
 	if (!toSha || (fromRaw && !fromSha) || !summary) {
 		return {
 			ok: false as const,
 			code: 'COMMIT_NOT_FOUND' as const,
 			message: ORPHAN_MSG,
-			nearestOnMain: findNearestOnMain(gitRoot, mainRef, files)
+			nearestOnMain: findNearestOnMain(gitRoot, mainRef, files, mainSet)
 		};
 	}
-	return { ok: true as const, mainRef, toSha, fromSha, summary };
+	return { ok: true as const, mainRef, mainSet, toSha, fromSha, summary };
 }
 
 /** Read real file stats, unified diff, screenshot refs and speed deltas for one commit or range. */
@@ -102,7 +109,7 @@ export function readCommitDetail(
 ): ExplorerReadResult<CommitDetailResponse> {
 	const gitRoot = findGitRoot(input.root);
 	if (!gitRoot) {
-		return { ok: false, code: 'GIT_UNAVAILABLE', message: 'Git history is not available.' };
+		return { ok: false, code: 'GIT_UNAVAILABLE', message: GIT_UNAVAILABLE_MESSAGE };
 	}
 	const part = input.part?.trim() || null;
 	if (part && !SAFE_PART_RE.test(part)) {
@@ -118,7 +125,8 @@ export function readCommitDetail(
 			part,
 			files,
 			fromSha: target.fromSha,
-			toSha: target.toSha
+			toSha: target.toSha,
+			mainSet: target.mainSet
 		})
 	};
 }
