@@ -199,7 +199,8 @@ export function findMissingAdapters(
 	app: string,
 	outsideByStep: Map<string, string[] | undefined>
 ): { stepId: string; missing: string[] } | undefined {
-	if (!app.startsWith('harness')) return undefined;
+	// Hub app factories (e.g. 'harness-hub') run on their own host adapters, not the CLI registry.
+	if (!app.startsWith('harness') || app.startsWith('harness-hub')) return undefined;
 	for (const [stepId, actions] of outsideByStep.entries()) {
 		const missing = unwiredOutsideActions(actions);
 		if (missing.length > 0) return { stepId, missing };
