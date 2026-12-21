@@ -34,9 +34,10 @@ export function trackerSessionLabel(item: TrackerNamedItem, fallback = 'Tracker'
 
 /** The names a hand-launched session or window for this item may carry, ready to compare. */
 export function trackerSessionNames(item: TrackerNamedItem): ReadonlySet<string> {
+	const short = item.id.slice(0, 6);
 	const label = trackerSessionLabel(item, '');
 	return new Set(
-		[item.id, item.id.slice(0, 6), item.owner ?? '', label]
+		[item.id, short, `cos-${short}`, `cos-${item.id}`, item.owner ?? '', label]
 			.map(comparable)
 			.filter((name) => !genericNames.has(name))
 	);

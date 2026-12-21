@@ -215,8 +215,8 @@ test('replay #659: linking the existing prerequisite adds no second stall report
 		// Structured conversion without a recheck checkpoint (the #659 shape) stays at one.
 		await block(runtime, 'parent659x', { reason: 'waiting on prereq001x', on: 'prereq001x' });
 		expect(await retroReports(runtime, 'parent659x')).toHaveLength(1);
-		// Plain-text conversion on a fresh parent likewise.
-		await block(runtime, 'parentc01x', { reason: terminalReason });
+		// Plain-text conversion on a fresh parent with a distinct failure likewise.
+		await block(runtime, 'parentc01x', { reason: `${terminalReason} (second host)` });
 		expect(await retroReports(runtime, 'parentc01x')).toHaveLength(1);
 		await block(runtime, 'parentc01x', { reason: 'waiting on prereq001x' });
 		expect(await retroReports(runtime, 'parentc01x')).toHaveLength(1);

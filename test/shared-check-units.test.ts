@@ -184,13 +184,12 @@ test('verifyContract accepts declaration-only modules and honors declaredContrac
 test('all Hub factories have a generated job even without a matching build plan', () => {
 	const jobs = unitJobs(process.cwd());
 	const names = jobs.flatMap((j) => (j.factory ? [j.factory] : []));
-	expect(names.length).toBeGreaterThanOrEqual(54);
+	expect(names.length).toBeGreaterThanOrEqual(53);
 	expect(names).toEqual(
-		expect.arrayContaining(['TasksFactory', 'BackupServerFactory', 'MergesServerFactory'])
+		expect.arrayContaining(['TasksFactory', 'MergesServerFactory', 'ModelsServerFactory'])
 	);
-	expect(jobs.find((j) => j.factory === 'BackupServerFactory')?.files).toContain(
-		'packages/tracker-hub/src/lib/projects-sessions/backup/backupVerify.ts'
-	);
+	// Backups run inside the tracker hub, outside the Hub design; packages/tracker-hub/test covers them.
+	expect(names).not.toContain('BackupServerFactory');
 });
 test('empty module contracts require real re-exports or type references', () => {
 	const dir = mkdtempSync(join(tmpdir(), 'harness-forwarding-'));

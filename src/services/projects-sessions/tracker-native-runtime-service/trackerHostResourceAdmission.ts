@@ -1,4 +1,5 @@
 // @harness-uid u_2jymbzvxjz
+import { statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import {
 	trackerBudgetNode,
@@ -32,6 +33,8 @@ export function trackerHostResourceAdmission(
 ) {
 	const budget = config.nonHarborSessionLimit;
 	return (item: TrackerDispatchItem, route: TrackerHostTarget): string | null => {
+		const missing = missingCheckoutHold(store.node, config, route);
+		if (missing) return missing;
 		const project = (item.project ?? item.agent)?.trim().toLowerCase();
 		if (budget && trackerBudgetNode(store.node) && project !== trackerHomeProject) {
 			if (budgetedRuns(store, occupied()) >= budget)
@@ -68,6 +71,18 @@ export function trackerHostRamSlots(node: string, resources?: TrackerHostResourc
 function launchPaths(config: TrackerHostLaunchConfig, route: TrackerHostTarget) {
 	if ('workdir' in route) return [route.workdir];
 	return 'managed' in config ? [route.repo, config.managed.stateDirectory] : [route.repo];
+}
+
+function missingCheckoutHold(
+	node: string,
+	config: TrackerHostLaunchConfig,
+	route: TrackerHostTarget
+) {
+	return 'managed' in config &&
+		'repo' in route &&
+		!statSync(route.repo, { throwIfNoEntry: false })?.isDirectory()
+		? `Tracker repository checkout is missing on ${node}`
+		: null;
 }
 
 function budgetedRuns(store: TrackerPersistenceService, runs: TrackerOccupiedRun[]): number {

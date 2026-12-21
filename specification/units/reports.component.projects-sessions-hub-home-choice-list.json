@@ -4,8 +4,8 @@
 	"uid": "u_d6hnpyq7mv",
 	"kind": "component",
 	"title": "ChoiceList",
-	"responsibility": "Owns the ChoiceList Svelte component.",
-	"responsibilityOrigin": "derived",
+	"responsibility": "Shows the two to four numbered answers of a question, recommended one first, and reports which answer was picked.",
+	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
 		"level": "molecule",
@@ -18,57 +18,71 @@
 		]
 	},
 	"owns": {
-		"source": ["packages/reports/src/components/projects-sessions/hub-home/ChoiceList.svelte"],
-		"symbols": ["ChoiceList", "ChoiceList.badge", "ChoiceList.choiceButton"]
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/ChoiceList.svelte"
+		],
+		"symbols": [
+			"ChoiceList",
+			"ChoiceList.badge",
+			"ChoiceList.choiceButton"
+		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "ChoiceList.choices",
 				"type": "HomeChoice[]",
-				"required": true
+				"required": true,
+				"description": "The numbered answers to show; fewer than two, more than four, repeated numbers or an empty label show an unavailable message instead."
 			},
 			{
 				"name": "ChoiceList.busy",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "Disables every answer while a pick is being sent."
 			},
 			{
 				"name": "ChoiceList.selected",
 				"type": "number",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Number of the answer being sent, marked while busy."
 			},
 			{
 				"name": "ChoiceList.compact",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "Shows labels only, without the effect line, for cards with little room."
 			},
 			{
 				"name": "ChoiceList.opensDialog",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "Announces that picking an answer opens a dialog."
 			},
 			{
 				"name": "ChoiceList.onpick",
 				"type": "(number: number, trigger: HTMLElement) => void",
-				"required": true
+				"required": true,
+				"description": "Called with the picked answer number and the pressed button."
 			},
 			{
 				"name": "ChoiceList.children",
 				"type": "Snippet",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Extra controls rendered after the answers."
 			}
 		],
 		"outputs": [
 			{
 				"name": "ChoiceList",
-				"type": "markup"
+				"type": "markup",
+				"description": "The answer buttons, with links kept clickable, or a status message when the answers are unusable."
 			}
 		],
 		"errors": [],

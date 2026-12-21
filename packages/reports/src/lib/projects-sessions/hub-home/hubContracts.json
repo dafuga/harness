@@ -625,7 +625,7 @@
 			"name": "Settings",
 			"own": {
 				"c": ["ListGroup", "ListRow", "SettingRow"],
-				"a": ["SettingsFactory", "SignInFactory", "FeedbackFactory"],
+				"a": ["SettingsFactory", "SignInFactory"],
 				"s": [
 					"NotificationsServerFactory",
 					"ModelsServerFactory",
@@ -1649,19 +1649,6 @@
 				]
 			}
 		},
-		"FeedbackFactory": {
-			"id": "FeedbackFactory",
-			"name": "Feedback",
-			"description": "Opens your agent with the Hub as the subject, and checks the text before sending.",
-			"contract": {
-				"inputs": ["text", "what it is about"],
-				"outputs": ["feedback to send"],
-				"reads": [],
-				"saves": [],
-				"states": [],
-				"errors": ["Sending fails — Keeps the text and offers Try again."]
-			}
-		},
 		"GatewayServerFactory": {
 			"id": "GatewayServerFactory",
 			"name": "Front door",
@@ -2094,19 +2081,6 @@
 					"The main code moved since the check — Asks for a new check.",
 					"The answer to a merge got lost — Looks at the real code before letting the next one in."
 				]
-			}
-		},
-		"BackupServerFactory": {
-			"id": "BackupServerFactory",
-			"name": "Backups",
-			"description": "Copies the tracker database on a timer, checks the copy opens, and can load one into a new server.",
-			"contract": {
-				"inputs": ["clock"],
-				"outputs": ["backup", "checked or failed"],
-				"reads": ["whole tracker database"],
-				"saves": ["backups"],
-				"states": [],
-				"errors": ["A copy does not open — Keeps the last good one and alerts."]
 			}
 		},
 		"DesignFactory": {
