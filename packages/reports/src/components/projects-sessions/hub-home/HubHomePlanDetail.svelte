@@ -96,12 +96,6 @@
 
 <style>
 	.plan-dialog {
-		--hx-color-surface: #212121;
-		--hx-color-border: #31312e;
-		--hx-color-border-strong: #5c5b55;
-		--hx-color-text: #f5f4f1;
-		--hx-color-text-muted: #a3a19a;
-		--bg: #191919;
 		position: fixed;
 		inset: 0 0 0 auto;
 		margin: 0;
@@ -111,36 +105,31 @@
 		max-width: 100vw;
 		height: 100dvh;
 		max-height: 100dvh;
-		background: var(--bg);
+		background: var(--hx-color-background);
 		color: var(--hx-color-text);
 	}
-	:global([data-theme='light']) .plan-dialog {
-		--hx-color-surface: #f1f0ed;
-		--hx-color-border: #dedcd6;
-		--hx-color-text: #191919;
-		--hx-color-text-muted: #65645e;
-		--bg: #fbfaf8;
-	}
 	.plan-dialog::backdrop {
-		background: #0004;
+		background: var(--hx-color-scrim);
 	}
 	.plan-dialog :global(.hx-detail-panel) {
 		width: 100%;
-		background: var(--bg);
+		background: var(--hx-color-background);
 	}
 	.plan-dialog :global(.hx-detail-panel-head) {
-		padding: calc(10px + env(safe-area-inset-top)) 12px 10px 20px;
-		gap: 6px;
+		padding: calc(var(--hx-space-10) + env(safe-area-inset-top)) var(--hx-space-12)
+			var(--hx-space-10) var(--hx-space-20);
+		gap: var(--hx-space-6);
 	}
 	.plan-dialog :global(.hx-detail-panel-icon) {
 		border: 0;
 	}
 	.plan-dialog :global(.hx-detail-panel-body) {
-		padding: 18px 20px calc(22px + env(safe-area-inset-bottom));
+		padding: var(--hx-space-18) var(--hx-space-20)
+			calc(var(--hx-space-22) + env(safe-area-inset-bottom));
 	}
 	.content {
 		display: grid;
-		gap: 14px;
+		gap: var(--hx-space-14);
 		grid-template-columns: minmax(0, 1fr);
 	}
 	@media (max-width: 640px) {

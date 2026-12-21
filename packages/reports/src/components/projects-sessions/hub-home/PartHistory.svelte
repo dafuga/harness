@@ -104,52 +104,52 @@
 <style>
 	.ph-box {
 		display: grid;
-		gap: 8px;
-		padding: 14px;
-		border: 1px solid var(--oh-line, var(--hx-color-border));
-		border-radius: 14px;
-		background: var(--oh-card, var(--hx-color-surface-raised));
+		gap: var(--hx-space-8);
+		padding: var(--hx-space-14);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		border-radius: var(--hx-radius-sheet);
+		background: var(--hx-color-surface-raised);
 	}
 	.ph-box h3,
 	.ph-box p {
 		margin: 0;
 	}
 	.ph-mut {
-		color: var(--oh-muted, var(--hx-color-text-muted));
-		font-size: 13px;
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-compact);
 	}
 	.ph-list {
 		display: grid;
-		gap: 8px;
+		gap: var(--hx-space-8);
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
 	.ph-row {
-		font-size: 13.5px;
+		font-size: var(--hx-type-size-sm);
 		overflow-wrap: anywhere;
 	}
 	.ph-now {
-		font-weight: 650;
+		font-weight: var(--hx-style-weight-semibold);
 	}
 	.ph-diff {
-		margin: 8px 0 0;
-		padding: 10px;
-		border-radius: 10px;
-		background: var(--oh-line, var(--hx-color-border));
-		font-family: ui-monospace, Menlo, monospace;
-		font-size: 12px;
-		line-height: 1.5;
+		margin: var(--hx-space-8) 0 0;
+		padding: var(--hx-space-10);
+		border-radius: var(--hx-radius);
+		background: var(--hx-color-border);
+		font-family: var(--hx-font-family-code);
+		font-size: var(--hx-type-size-xs);
+		line-height: var(--hx-style-leading-normal);
 		overflow-x: auto;
 		white-space: pre;
 	}
 	.ph-same {
-		color: var(--oh-muted, var(--hx-color-text-muted));
+		color: var(--hx-color-text-muted);
 	}
 	.ph-add {
-		color: var(--oh-info, #73b7ff);
+		color: var(--hx-color-info);
 	}
 	.ph-del {
-		color: var(--oh-warn, #f3c33b);
+		color: var(--hx-color-warning);
 	}
 </style>

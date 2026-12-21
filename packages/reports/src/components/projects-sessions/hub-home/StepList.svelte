@@ -76,10 +76,10 @@
 <style>
 	.steps {
 		display: grid;
-		gap: 10px;
-		padding: 14px;
-		border: 1px solid var(--line, var(--oh-line, #31312e));
-		border-radius: 16px;
+		gap: var(--hx-space-10);
+		padding: var(--hx-space-14);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		border-radius: var(--hx-radius-xlarge);
 		background: var(--hx-color-surface);
 		color: var(--hx-color-text);
 		overflow-wrap: anywhere;
@@ -90,23 +90,23 @@
 		padding: 0;
 	}
 	h3 {
-		font-size: 14.5px;
+		font-size: var(--hx-type-size-sm);
 	}
 	.steps ol {
 		list-style: none;
 		display: grid;
-		gap: 10px;
+		gap: var(--hx-space-10);
 	}
 	.steps li {
 		display: flex;
 		align-items: flex-start;
-		gap: 12px;
+		gap: var(--hx-space-12);
 		color: var(--hx-color-text-muted);
-		font: 400 14px/1.5 system-ui;
+		font: var(--hx-style-body-small);
 	}
 	.steps li[data-status='current'] {
 		color: inherit;
-		font-weight: 650;
+		font-weight: var(--hx-style-weight-semibold);
 	}
 	.mark {
 		display: grid;
@@ -114,22 +114,22 @@
 		box-sizing: border-box;
 		width: 14px;
 		height: 14px;
-		margin-top: 3px;
-		border: 1px solid currentColor;
-		border-radius: 50%;
+		margin-top: var(--hx-space-3);
+		border: var(--hx-border-thin) solid currentColor;
+		border-radius: var(--hx-radius-round);
 		flex: none;
 	}
 	[data-status='done'] .mark {
-		color: var(--ok, #34d399);
+		color: var(--hx-color-success);
 	}
 	[data-status='current'] .mark {
-		color: var(--info, #73b7ff);
+		color: var(--hx-color-info);
 		border-left-color: transparent;
 	}
 	small {
 		display: block;
-		font-size: 13px;
-		font-weight: 400;
+		font-size: var(--hx-type-size-compact);
+		font-weight: var(--hx-style-weight-regular);
 	}
 	button {
 		background: none;
