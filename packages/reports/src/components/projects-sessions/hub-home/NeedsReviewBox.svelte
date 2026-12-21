@@ -48,10 +48,12 @@
 			<hx-dt>Model</hx-dt>
 			<hx-dd>{match.model}</hx-dd>
 		{/if}
-		{#if match.branch || match.prNumber}
-			<hx-dt>Branch</hx-dt>
+		{#if match.planTitle || match.branch || match.prNumber}
+			<hx-dt>{match.planTitle ? 'Plan' : 'Branch'}</hx-dt>
 			<hx-dd>
-				{#if match.branch}<Pill variant="compact" tone="info">{match.branch}</Pill>{/if}
+				{#if match.planTitle || match.branch}<Pill variant="compact" tone="info"
+						>{match.planTitle ?? match.branch}</Pill
+					>{/if}
 				{#if match.prNumber}
 					{#if onOpenPr}
 						<hx-button type="button" class="nrb-link" onclick={() => onOpenPr(match.prNumber!)}
@@ -79,7 +81,7 @@
 	{#each match.rounds as round (round.round)}
 		<hx-div class="nrb-round">
 			<hx-span
-				><hx-strong>Round {round.round}</hx-strong>
+				><hx-strong class="nrb-round-name">Round {round.round}</hx-strong>
 				{round.model ? `${round.model} · ` : ''}{Math.round(round.matchPercent)}%</hx-span
 			>
 			{#if round.summary}<hx-span class="nrb-quiet">{round.summary}</hx-span>{/if}
@@ -134,7 +136,7 @@
 	}
 	:global(.nrb h4) {
 		margin-top: var(--hx-space-8);
-		font-size: var(--hx-type-size-sm);
+		font-size: var(--hx-type-size-compact);
 	}
 	:global(.nrb .pill) {
 		display: inline-block;
@@ -164,6 +166,54 @@
 	}
 	.nrb-facts :global(dd) {
 		margin: 0;
+		color: var(--hx-color-text);
+	}
+	.nrb-parts :global(.li) {
+		display: flex;
+		align-items: center;
+		gap: var(--hx-space-12);
+		padding: var(--hx-space-12) 0;
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	}
+	.nrb-parts :global(.dot) {
+		flex: none;
+		width: var(--hx-space-8);
+		height: var(--hx-space-8);
+		margin: 0 var(--hx-space-4);
+		border-radius: var(--hx-radius-pill);
+		background: var(--hx-color-success);
+	}
+	.nrb-parts :global(.dot.warn) {
+		background: var(--hx-color-warning);
+	}
+	.nrb-parts :global(button.t) {
+		flex: 1;
+		min-width: 0;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--hx-color-text);
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+	.nrb-parts :global(button.t)::after {
+		content: '›';
+		float: right;
+		margin-top: calc(var(--hx-space-22) * -1 - var(--hx-space-10));
+		font-size: var(--hx-type-size-md);
+	}
+	.nrb-parts :global(span.t) {
+		display: grid;
+		flex: 1;
+	}
+	.nrb-parts :global(strong) {
+		font-size: calc(var(--hx-type-size-sm) + var(--hx-border-thin) / 2);
+		font-weight: var(--hx-style-weight-semibold);
+	}
+	.nrb-parts :global(.sub) {
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-compact);
 	}
 	.nrb-under {
 		color: var(--hx-color-warning);
@@ -174,6 +224,9 @@
 		border: var(--hx-border-thin) solid var(--hx-color-border);
 		border-radius: var(--hx-radius-large);
 		font-size: var(--hx-type-size-sm);
+	}
+	.nrb-round-name {
+		margin-right: var(--hx-space-6);
 	}
 	.nrb-actions {
 		display: flex;

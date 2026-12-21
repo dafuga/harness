@@ -31,5 +31,7 @@ export interface BuildDesignMatchData {
 	/** Match per part, shown when the build needs review. */
 	readonly parts?: readonly BuildDesignMatchPart[];
 	readonly branch?: string | null;
+	/** Shown in place of the branch when the build came from a plan. */
+	readonly planTitle?: string | null;
 	readonly prNumber?: number | null;
 }
