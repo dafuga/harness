@@ -1,0 +1,267 @@
+{
+  "schemaVersion": 1,
+  "name": "BackupServerFactory",
+  "summary": "Verifies Tracker backup snapshots and refuses mismatched or unsafe restores.",
+  "context": {
+    "app": "Tracker hub",
+    "environment": "live",
+    "actsFor": "admin",
+    "readableData": [
+      "backup snapshot text",
+      "backup pointer",
+      "target store state"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 1,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "backup:read",
+      "scope": "object-storage-snapshot",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "backup:restore",
+      "scope": "empty-target-store",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "verify-snapshot",
+      "summary": "Parse the snapshot, check format version, every table checksum, and row counts; compare cadence, sequence, and hash when a pointer is provided.",
+      "kind": "code",
+      "inputs": [
+        "snapshot",
+        "backup-pointer"
+      ],
+      "outputs": [
+        "verified-snapshot"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      }
+    },
+    {
+      "id": "check-restore-target",
+      "summary": "For restore, require the target store to be empty across items, ops, notes, machines, runs, drafts, pending state, and native snapshot.",
+      "kind": "code",
+      "inputs": [
+        "verified-snapshot",
+        "target-store"
+      ],
+      "outputs": [
+        "restore-eligibility"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "verify-snapshot"
+      ]
+    },
+    {
+      "id": "report-summary",
+      "summary": "Report the verified tables, row counts, and taken-at time without returning row data.",
+      "kind": "code",
+      "inputs": [
+        "verified-snapshot",
+        "restore-eligibility"
+      ],
+      "outputs": [
+        "verified-summary"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "check-restore-target"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "snapshot",
+        "type": "string",
+        "description": "Raw backup snapshot text from object storage."
+      },
+      {
+        "name": "backup-pointer",
+        "type": "object",
+        "description": "Optional cadence, sequence, and hash pointer."
+      },
+      {
+        "name": "target-store",
+        "type": "object",
+        "description": "Target store state used for restore eligibility checks."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "verified-summary",
+        "type": "object",
+        "description": "Verified tables, row counts, and taken-at time without row data."
+      }
+    ],
+    "errors": [
+      {
+        "code": "CORRUPT",
+        "when": "Snapshot parsing, format version, checksum, or row count verification fails."
+      },
+      {
+        "code": "POINTER_MISMATCH",
+        "when": "Snapshot cadence, sequence, or hash differs from the supplied pointer."
+      },
+      {
+        "code": "TARGET_NOT_EMPTY",
+        "when": "Restore is requested and the target store contains data or pending state."
+      }
+    ]
+  },
+  "states": {
+    "initial": "received",
+    "terminal": [
+      "verified",
+      "refused"
+    ],
+    "nodes": [
+      {
+        "id": "received",
+        "description": "Snapshot and optional pointer received."
+      },
+      {
+        "id": "checking",
+        "description": "Snapshot integrity and optional pointer are being checked."
+      },
+      {
+        "id": "restore-check",
+        "description": "Target store emptiness is being checked for restore."
+      },
+      {
+        "id": "verified",
+        "description": "Snapshot verified and summary reported."
+      },
+      {
+        "id": "refused",
+        "description": "Snapshot or restore request refused with a named reason."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "received",
+        "to": "checking",
+        "on": "verification started"
+      },
+      {
+        "from": "checking",
+        "to": "refused",
+        "on": "corrupt snapshot or pointer mismatch"
+      },
+      {
+        "from": "checking",
+        "to": "restore-check",
+        "on": "snapshot verified and restore requested"
+      },
+      {
+        "from": "checking",
+        "to": "verified",
+        "on": "snapshot verified without restore"
+      },
+      {
+        "from": "restore-check",
+        "to": "refused",
+        "on": "target store not empty"
+      },
+      {
+        "from": "restore-check",
+        "to": "verified",
+        "on": "target store empty and summary reported"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "verify-backup",
+      "steps": [
+        "verify-snapshot",
+        "report-summary"
+      ],
+      "description": "Verify snapshot integrity and optional pointer, then return its summary without row data."
+    },
+    {
+      "name": "verify-and-restore",
+      "steps": [
+        "verify-snapshot",
+        "check-restore-target",
+        "report-summary"
+      ],
+      "description": "Verify snapshot integrity and pointer, confirm the target store is empty, then report the verified summary."
+    }
+  ],
+  "failures": [
+    {
+      "action": "verify-snapshot",
+      "failure": "Snapshot is corrupt or fails format, checksum, or row count checks.",
+      "handling": "Refuse with CORRUPT."
+    },
+    {
+      "action": "verify-snapshot",
+      "failure": "Snapshot cadence, sequence, or hash differs from the supplied pointer.",
+      "handling": "Refuse with POINTER_MISMATCH."
+    },
+    {
+      "action": "check-restore-target",
+      "failure": "Target store is not empty.",
+      "handling": "Refuse with TARGET_NOT_EMPTY."
+    }
+  ],
+  "data": [
+    {
+      "name": "backup-snapshot",
+      "owner": "Tracker hub",
+      "fields": [
+        "format version",
+        "table checksums",
+        "table row counts",
+        "taken-at time",
+        "snapshot contents"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "backup-pointer",
+      "owner": "Tracker hub",
+      "fields": [
+        "cadence",
+        "sequence",
+        "hash"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "target-store-state",
+      "owner": "Tracker hub",
+      "fields": [
+        "items",
+        "ops",
+        "notes",
+        "machines",
+        "runs",
+        "drafts",
+        "pending state",
+        "native snapshot"
+      ],
+      "persistence": "database"
+    }
+  ]
+}

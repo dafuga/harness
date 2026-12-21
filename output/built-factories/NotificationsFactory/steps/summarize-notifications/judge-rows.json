@@ -1,0 +1,16 @@
+[
+	{
+		"id": "summarize-notifications:call",
+		"lane": "call",
+		"description": "Summarize alerts by source, label nonempty groups with their action target, mark missing sources, and format the unavailable line.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"global alerts",
+			"offline sources"
+		],
+		"expectedOutputFields": [
+			"summary"
+		]
+	}
+]
