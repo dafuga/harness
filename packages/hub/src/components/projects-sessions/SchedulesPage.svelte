@@ -11,14 +11,18 @@
 	import ListRow from '$reports/components/projects-sessions/hub-home/ListRow.svelte';
 	import PageHeader from '../shared-primitives/PageHeader.svelte';
 	import ScopeSwitch from '../shared-primitives/ScopeSwitch.svelte';
-	import ScheduleCalendar from '../shared-primitives/ScheduleCalendar.svelte';
-	import { jobCommand, jobSummary, projectSchedules } from '../../lib/factories/SchedulesFactory';
+	import SchedulesCalendar from './SchedulesCalendar.svelte';
+	import SchedulesJobs from './SchedulesJobs.svelte';
+	import { jobCommand, projectSchedules } from '../../lib/factories/SchedulesFactory';
+	import { projectSchedulesCalendar } from '../../lib/factories/SchedulesFactory.calendar';
+	import { projectSchedulesJobs } from '../../lib/factories/SchedulesFactory.jobs';
 	import type { BuiltReminderItem, BuiltRemindersInput } from './builtRemindersView.types';
 	import '../shared-primitives/tasks.css';
 	import '../shared-primitives/schedules.css';
 	let {
 		input,
 		runs,
+		loading = false,
 		timeZone = 'Europe/Lisbon',
 		open,
 		jobTapped,
@@ -28,6 +32,7 @@
 	}: {
 		input: BuiltRemindersInput;
 		runs: HomeRun[] | null;
+		loading?: boolean;
 		timeZone?: string;
 		jobTapped?: (job: HomeRun, index: number) => void;
 		jobDisabled?: (job: HomeRun) => boolean;
@@ -50,11 +55,19 @@
 	let filter = $state<BuiltRemindersInput['scope']>();
 	const scope = $derived(filter ?? input.scope);
 	const model = $derived(projectSchedules({ ...input, scope, runs, timeZone, selected }));
+	const calendarView = $derived(
+		projectSchedulesCalendar({ ...input, scope, runs, timeZone, selected, loading })
+	);
+	const jobsView = $derived(
+		projectSchedulesJobs({ ...input, scope, runs, timeZone, selected, loading })
+	);
 	const summary = $derived(
 		tab === tabs[1]
-			? runs === null
+			? jobsView.state === 'error'
 				? 'Repeating jobs unavailable'
-				: model.active + ' repeating jobs on · ' + (model.jobs.length - model.active) + ' paused'
+				: jobsView.state === 'loading'
+					? 'Loading…'
+					: jobsView.active + ' repeating jobs on · ' + jobsView.pausedCount + ' paused'
 			: model.due + ' due now · ' + (model.reminders.length - model.due) + ' coming up'
 	);
 	const areas = $derived(scope === 'both' ? ['work', 'personal'] : [scope]);
@@ -90,7 +103,7 @@
 		</hx-div>
 		{#each rows as row (row.key)}
 			{@const item = row.item}
-			<hx-div data-id={item?.reminder.itemId ?? row.job?.id}
+			<hx-div data-id={item?.reminder.itemId}
 				>{#if item}
 					<ListRow
 						title={item.title}
@@ -99,19 +112,6 @@
 						open={(event) => open(item, event)}
 						buttons={actionable(item) ? [{ label: 'Snooze' }, { label: 'Done', tone: 'ok' }] : []}
 						buttonTapped={(index, event) => (index === 0 ? open(item, event) : done(item))}
-					/>
-				{:else if row.job}
-					<ListRow
-						title={row.title}
-						quietLine={jobSummary(row.job, timeZone)}
-						buttons={jobTapped && jobCommand(row.job, 1, row.key)
-							? [
-									{ label: 'Run now', disabled: row.job.paused || jobDisabled?.(row.job) },
-									{ label: row.job.paused ? 'Resume' : 'Pause', disabled: jobDisabled?.(row.job) }
-								]
-							: []}
-						buttonTapped={(index) => row.job && choose(row.job, index)}
-						dotColor={row.job.paused ? undefined : 'ok'}
 					/>
 				{/if}</hx-div
 			>
@@ -142,19 +142,24 @@
 					>{/each}
 			</hx-div></hx-div
 		>
-		{#if input.live === null && tab !== tabs[1]}<hx-p class="sub" role="status"
+		{#if input.live === null && tab === tabs[0]}<hx-p class="sub" role="status"
 				>Live reminders unavailable.</hx-p
 			>{/if}
 		{#if tab === tabs[2]}
-			<ScheduleCalendar {model} onDayPicked={pick} onMonthChanged={pick}>
-				{@render list(model.dayHeading, model.selectedRows, 'Nothing on this day.')}
-			</ScheduleCalendar>
+			<SchedulesCalendar
+				view={calendarView}
+				{timeZone}
+				onDayPicked={pick}
+				onMonthChanged={pick}
+				{open}
+				{done}
+				{actionable}
+				interactiveJobs={!!jobTapped}
+				{jobDisabled}
+				onJobChoose={choose}
+			/>
 		{:else if tab === tabs[1]}
-			{@render list(
-				'Repeating jobs',
-				model.jobs,
-				runs === null ? 'Repeating jobs unavailable.' : 'No repeating jobs here.'
-			)}
+			<SchedulesJobs view={jobsView} interactive={!!jobTapped} {jobDisabled} onChoose={choose} />
 		{:else}
 			<hx-div class={scope === 'both' ? 'two' : ''}>
 				{#each areas as area (area)}

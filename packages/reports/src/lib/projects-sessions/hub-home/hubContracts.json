@@ -136,6 +136,8 @@
 					"ListGroup",
 					"ListRow",
 					"ScheduleCalendar",
+					"SchedulesCalendar",
+					"SchedulesJobs",
 					"ScopeSwitch",
 					"DetailPanel",
 					"StepList",
@@ -1132,6 +1134,32 @@
 			"contract": {
 				"inputs": ["month", "items", "chosen day"],
 				"outputs": ["day picked", "month changed"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"SchedulesCalendar": {
+			"id": "SchedulesCalendar",
+			"name": "Schedules calendar",
+			"description": "The Schedules Calendar tab: a month of reminders and repeating jobs, with the chosen day below.",
+			"contract": {
+				"inputs": ["month", "items", "chosen day"],
+				"outputs": ["day picked", "month changed"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
+		"SchedulesJobs": {
+			"id": "SchedulesJobs",
+			"name": "Schedules repeating jobs",
+			"description": "The Schedules Repeating jobs tab: each repeating job with Run now and an on/off switch.",
+			"contract": {
+				"inputs": ["repeating jobs", "time zone"],
+				"outputs": ["run now", "pause or resume"],
 				"reads": [],
 				"saves": [],
 				"states": [],

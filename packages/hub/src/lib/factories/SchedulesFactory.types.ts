@@ -33,6 +33,9 @@ export interface ScheduleIntentRequest {
 	readonly until?: string;
 }
 
+/** Display state of one Schedules view: filled, empty, loading, or unavailable. */
+export type ScheduleViewState = 'default' | 'empty' | 'loading' | 'error';
+
 export type ScheduleActionError =
 	| 'MISSING_TIME_ZONE'
 	| 'STALE_OCCURRENCE'

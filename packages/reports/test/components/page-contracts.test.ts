@@ -70,12 +70,13 @@ test('published page links separate app, server and component groups without gue
 });
 
 // Version 1797787060-1198 plus Daniel’s static ImageCard substitution and removal of FeedbackButton.
+// SchedulesCalendar and SchedulesJobs (wtdfy2) join the reminders components.
 // Pin section boundaries, order and identity. Counts alone miss one-for-one swaps.
 test('approved page panels resolve every part in the right section and order', () => {
 	const expected = {
 		home: '3eb8680a5cb080f4c7e9d63beaaf110abc65ab786d4d3d1350600ed3dce5d2b2',
 		tasks: '81f31983b7b8b84bdeb75915fb34e91c8c74df40eaedb9b9b2e7078eca09bb5d',
-		reminders: '4aab24eb1cd7aeb34c48d6077eb9fb520a282ee5353edb60d720b9e5aa6d1a23',
+		reminders: '6f5aa0269093092634d6e064280a2aeb433bb2c14b69d576d68156dff6fea395',
 		agents: '098cd4cc542cdcd0809430681bf3fc11d5c4919bf5a21ab8b8c78235de706c27',
 		computers: '88269d031fdb96bdd7f52c08c4c884e81c24f13c676c4592865a4c14c0e83617',
 		projects: 'd9cf5ad90ef42001e03a2ff9c2dd69c199dedbaaf41813f5ed2f81211d35d2eb',
