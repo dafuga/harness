@@ -5,7 +5,12 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { expect, test } from 'vitest';
-import { runAffectedUnits, runSelection, selectUnits } from '../scripts/shared-checks/checkUnitRun';
+import {
+	runLanes,
+	runAffectedUnits,
+	runSelection,
+	selectUnits
+} from '../scripts/shared-checks/checkUnitRun';
 import { branchState, recordBranch } from '../scripts/shared-checks/checkUnitHistory';
 
 test('a passed branch with no changes returns a pinned receipt without starting a pool', async () => {
@@ -67,6 +72,23 @@ test('Vault rebuild includes the existing home counts source reader', () => {
 	}
 }, 30000);
 
+function initReaderRepository(
+	root: string,
+	git: (...args: string[]) => string,
+	write: (path: string, text: string) => void
+) {
+	git('init', '-qb', 'main');
+	git('config', 'user.name', 'Fixture');
+	git('config', 'user.email', 'test@example.invalid');
+	git('config', 'commit.gpgsign', 'false');
+	write('.gitignore', 'node_modules/\nnode_modules\n');
+	symlinkSync(join(process.cwd(), 'node_modules'), join(root, 'node_modules'), 'dir');
+	write(
+		'packages/reports/src/lib/projects-sessions/hub-home/hubContracts.json',
+		'{"contracts":{},"pages":{}}'
+	);
+	write('specification/units/.keep', '');
+}
 test('a failing cross-package reader blocks landing even with visual tolerance', async () => {
 	const root = mkdtempSync(join(tmpdir(), 'units-readers-'));
 	const git = (...args: string[]) =>
@@ -76,17 +98,7 @@ test('a failing cross-package reader blocks landing even with visual tolerance',
 		writeFileSync(join(root, path), text);
 	};
 	try {
-		git('init', '-qb', 'main');
-		git('config', 'user.name', 'Fixture');
-		git('config', 'user.email', 'test@example.invalid');
-		git('config', 'commit.gpgsign', 'false');
-		write('.gitignore', 'node_modules/\nnode_modules\n');
-		symlinkSync(join(process.cwd(), 'node_modules'), join(root, 'node_modules'), 'dir');
-		write(
-			'packages/reports/src/lib/projects-sessions/hub-home/hubContracts.json',
-			'{"contracts":{},"pages":{}}'
-		);
-		write('specification/units/.keep', '');
+		initReaderRepository(root, git, write);
 		write(vault, 'contrast');
 		write(
 			'packages/hub/test/read.ts',
@@ -162,4 +174,44 @@ test('a native batch deadline is reported separately from test assertions', asyn
 	);
 	expect(await runNativeBatch(process.cwd(), ['-e', 'process.exit(1)'], 5000)).toBe('failed');
 	expect(await runNativeBatch(process.cwd(), ['-e', 'process.exit(0)'], 5000)).toBe('passed');
+});
+
+test('native and browser jobs overlap within the reservation and drain before returning', async () => {
+	for (const slots of [1, 2, 3, 8]) {
+		const events: string[] = [];
+		const rows = await runLanes(
+			slots,
+			async (cap) => {
+				events.push('native ' + cap());
+				await new Promise((r) => setTimeout(r, 15));
+				events.push('done');
+				return [1];
+			},
+			async (contexts) => {
+				events.push('pool ' + contexts);
+				return [2];
+			}
+		);
+		expect(rows).toEqual([1, 2]);
+		if (slots < 3) expect(events).toEqual(['native Infinity', 'done', 'pool ' + slots]);
+		else
+			expect(events).toEqual(
+				slots === 3 ? ['native 1', 'pool 1', 'done'] : ['native 5', 'pool 2', 'done']
+			);
+	}
+	let finished = false;
+	await expect(
+		runLanes(
+			4,
+			async () => {
+				await new Promise((r) => setTimeout(r, 10));
+				finished = true;
+				return [];
+			},
+			async () => {
+				throw Error('pool failed');
+			}
+		)
+	).rejects.toThrow('pool failed');
+	expect(finished).toBe(true);
 });

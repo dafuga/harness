@@ -71,7 +71,7 @@ function readResults(output: string, ok: boolean): Suite[] {
 	}
 }
 
-export async function nativeVitestArgs(
+export async function nativeWorkerLimit(
 	fileCount: number,
 	env: Record<string, string | undefined> = process.env,
 	monitor?: Pick<ResourceQueueService, 'home' | 'snapshot'>
@@ -85,8 +85,10 @@ export async function nativeVitestArgs(
 		limit(env.HARNESS_RESOURCE_UNIT_WORKERS),
 		limit(env.HARNESS_RESOURCE_MEMORY_MIB, 2048)
 	);
-	const workers =
-		cap <= 1 ? 1 : await preferredUnitWorkers(monitor ?? new ResourceQueueService(), env, cap);
+	return cap <= 1 ? 1 : await preferredUnitWorkers(monitor ?? new ResourceQueueService(), env, cap);
+}
+export async function nativeVitestArgs(...args: Parameters<typeof nativeWorkerLimit>) {
+	const workers = await nativeWorkerLimit(...args);
 	return ['--maxWorkers=' + workers, '--minWorkers=1'];
 }
 
@@ -112,7 +114,12 @@ export function runNativeBatch(cwd: string, args: string[], timeoutMs: number) {
 	});
 }
 
-async function runWorkspace(root: string, workspace: string, jobs: UnitJob[]): Promise<Receipt[]> {
+async function runWorkspace(
+	root: string,
+	workspace: string,
+	jobs: UnitJob[],
+	cap: number
+): Promise<Receipt[]> {
 	const dir = mkdtempSync(join(tmpdir(), 'harness-readers-'));
 	const output = join(dir, 'results.json');
 	try {
@@ -120,7 +127,7 @@ async function runWorkspace(root: string, workspace: string, jobs: UnitJob[]): P
 		const args = [
 			join(root, 'node_modules/vitest/vitest.mjs'),
 			'run',
-			...(await nativeVitestArgs(files.length)),
+			...(await nativeVitestArgs(Math.min(files.length, cap))),
 			'--no-cache',
 			'--reporter=json',
 			'--outputFile=' + output,
@@ -153,7 +160,7 @@ async function runWorkspace(root: string, workspace: string, jobs: UnitJob[]): P
 }
 
 // Keep each workspace's Vitest config and bound memory independently of browser workers.
-export async function runVitestFiles(root: string, jobs: UnitJob[]) {
+export async function runVitestFiles(root: string, jobs: UnitJob[], cap = () => Infinity) {
 	const groups = new Map<string, UnitJob[]>();
 	for (const job of jobs) {
 		const workspace = job.testFile!.match(/^packages\/[^/]+/)?.[0] ?? '';
@@ -163,6 +170,6 @@ export async function runVitestFiles(root: string, jobs: UnitJob[]) {
 	}
 	const rows: Receipt[] = [];
 	for (const [workspace, batch] of groups)
-		rows.push(...(await runWorkspace(realpathSync(root), workspace, batch)));
+		rows.push(...(await runWorkspace(realpathSync(root), workspace, batch, cap())));
 	return rows;
 }
