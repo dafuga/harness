@@ -3,10 +3,11 @@ import { existsSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { shortCommit } from '$reports/helpers/strings/shortCommit';
 import { loadMainAncestors, loadNonMainBranchMap, loadNotesMap } from './explorerGitBatch';
+import { isMainRef, resolveMainRef } from './explorerGitSnapshotFs';
 import type { LiveProjectPartsSnapshot } from './readLiveProjectParts.types';
 import type { PartCommitSummary } from './readPartHistory.types';
 
-export { loadMainAncestors, loadNonMainBranchMap, loadNotesMap };
+export { isMainRef, loadMainAncestors, loadNonMainBranchMap, loadNotesMap, resolveMainRef };
 
 export const SAFE_PART_RE = /^[A-Za-z][A-Za-z0-9_.-]{0,127}$/;
 export const SAFE_SHA_RE = /^[a-f0-9]{7,40}$/i;
@@ -35,13 +36,6 @@ export function findGitRoot(startDir: string): string | null {
 		const parent = resolve(dir, '..');
 		if (parent === dir) break;
 		dir = parent;
-	}
-	return null;
-}
-
-export function resolveMainRef(root: string): string | null {
-	for (const ref of ['refs/heads/main', 'refs/remotes/origin/main', 'HEAD']) {
-		if (tryGit(root, ['rev-parse', '--verify', '--quiet', ref])) return ref;
 	}
 	return null;
 }

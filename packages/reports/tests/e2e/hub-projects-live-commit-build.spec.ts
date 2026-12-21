@@ -257,6 +257,39 @@ for (const viewport of VIEWPORTS) {
 			path: join(ARTIFACT_DIR, `${viewport.id}-part-detail.png`),
 			fullPage: true
 		});
+		await page.getByRole('button', { name: 'Close' }).first().click();
+
+		// Open app viewer and verify PreviewMetaStrip renders commit line + build bar cleanly.
+		await page.locator('[data-action="open-app"]').click();
+		const appDialog = page.getByRole('dialog', { name: 'Harness' });
+		await expect(appDialog).toBeVisible();
+		const metaStrip = appDialog.locator('[data-part="PreviewHeaderMeta"]');
+		await expect(metaStrip).toBeVisible();
+		await expect(metaStrip).toContainText('507a93e');
+		await expect(metaStrip).toContainText('main');
+		await expect(metaStrip).toContainText('Wire live build status');
+		const overlapBoxes = await metaStrip.evaluate((el) => {
+			const sha = el.querySelector('.cb-sha')?.getBoundingClientRect();
+			const pill = el.querySelector('.cb-pill-wrap')?.getBoundingClientRect();
+			const text = el.querySelector('.pvcm-text')?.getBoundingClientRect();
+			const intersects = (a: DOMRect, b: DOMRect) =>
+				!(
+					a.right <= b.left + 1 ||
+					b.right <= a.left + 1 ||
+					a.bottom <= b.top + 1 ||
+					b.bottom <= a.top + 1
+				);
+			return {
+				shaPill: Boolean(sha && pill && intersects(sha, pill)),
+				shaText: Boolean(sha && text && intersects(sha, text)),
+				pillText: Boolean(pill && text && intersects(pill, text))
+			};
+		});
+		expect(overlapBoxes).toEqual({ shaPill: false, shaText: false, pillText: false });
+		await page.screenshot({
+			path: join(ARTIFACT_DIR, `${viewport.id}-app-viewer.png`),
+			fullPage: true
+		});
 
 		expect(errors).toEqual([]);
 	});

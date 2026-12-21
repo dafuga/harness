@@ -56,6 +56,38 @@ describe('ProjectsPage App integration', () => {
 		expect(html).toContain('Loading environments…');
 		expect(html).not.toContain('<iframe');
 	});
+
+	test('AppPageModal renders commit line in PreviewMetaStrip when commit is provided', () => {
+		const html = render(AppPageModal, {
+			props: {
+				projectId: 'harness',
+				projectName: 'Harness Hub',
+				initialOpen: true,
+				pageName: 'Projects',
+				commit: {
+					sha: 'a884a9e1234567890abcdef1234567890abcdef1',
+					message: 'feat: wire live build status',
+					author: 'Test Author',
+					time: 'today 08:40',
+					branch: 'main'
+				},
+				commitState: { state: 'main' },
+				buildProgress: {
+					title: 'Harness Hub',
+					percent: 100,
+					builtCount: 12,
+					totalCount: 12,
+					summary: '12 of 12 parts built.'
+				},
+				onClose: () => {}
+			}
+		}).body;
+		expect(html).toContain('data-part="PreviewHeaderMeta"');
+		expect(html).toContain('a884a9e');
+		expect(html).toContain('main');
+		expect(html).toContain('feat: wire live build status');
+		expect(html).toContain('100% built');
+	});
 });
 
 test('Harness opens from the catalog even without a collaboration project', () => {

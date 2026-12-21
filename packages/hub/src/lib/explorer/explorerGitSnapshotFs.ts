@@ -34,7 +34,27 @@ export function findGitRoot(startDir: string): string | null {
 	return null;
 }
 
+const MAIN_REFS = new Set(['refs/heads/main', 'refs/remotes/origin/main']);
+
+export function isMainRef(ref: string | null): boolean {
+	return ref !== null && MAIN_REFS.has(ref);
+}
+
 export function resolveMainRef(root: string): string | null {
+	const hasLocal = Boolean(tryGit(root, ['rev-parse', '--verify', '--quiet', 'refs/heads/main']));
+	const hasOrigin = Boolean(
+		tryGit(root, ['rev-parse', '--verify', '--quiet', 'refs/remotes/origin/main'])
+	);
+	if (hasLocal && hasOrigin) {
+		const originInLocal =
+			tryGit(root, [
+				'merge-base',
+				'--is-ancestor',
+				'refs/remotes/origin/main',
+				'refs/heads/main'
+			]) !== null;
+		return originInLocal ? 'refs/heads/main' : 'refs/remotes/origin/main';
+	}
 	for (const ref of ['refs/heads/main', 'refs/remotes/origin/main', 'HEAD']) {
 		if (tryGit(root, ['rev-parse', '--verify', '--quiet', ref])) return ref;
 	}
@@ -45,7 +65,7 @@ export function readSnapshotHead(gitRoot: string, mainRef: string | null): Explo
 	const full = tryGit(gitRoot, ['rev-parse', '--verify', '--quiet', 'HEAD^{commit}']);
 	if (!full || !FULL_SHA_RE.test(full)) return null;
 	const rawBranch = tryGit(gitRoot, ['branch', '--show-current'])?.trim();
-	const branch = rawBranch || (mainRef === 'refs/heads/main' ? 'main' : null);
+	const branch = rawBranch || (isMainRef(mainRef) ? 'main' : null);
 	return { commit: full.toLowerCase(), branch };
 }
 

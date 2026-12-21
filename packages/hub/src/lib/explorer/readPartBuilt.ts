@@ -1,6 +1,6 @@
 import type { LiveProjectPartsSnapshot } from './readLiveProjectParts.types';
 import type { ExploreGitSnapshot } from './explorerGitSnapshot';
-import { findGitRoot, resolveInternalRef, resolveMainRef, tryGit } from './explorerGit';
+import { findGitRoot, isMainRef, resolveInternalRef, resolveMainRef, tryGit } from './explorerGit';
 import type { ExplorerReadResult } from './readPartHistory.types';
 import type {
 	PartBuildInfo,
@@ -60,7 +60,7 @@ function currentGitHead(root?: string, gitSnapshot?: ExploreGitSnapshot | null) 
 	if (!gitRoot) return snapshotHead(gitSnapshot);
 	const commit = resolveInternalRef(gitRoot, 'HEAD');
 	const raw = tryGit(gitRoot, ['branch', '--show-current']);
-	const branch = raw?.trim() || (resolveMainRef(gitRoot) === 'refs/heads/main' ? 'main' : null);
+	const branch = raw?.trim() || (isMainRef(resolveMainRef(gitRoot)) ? 'main' : null);
 	return { commit, branch };
 }
 
