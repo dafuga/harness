@@ -344,7 +344,7 @@
 			<hx-div class="hs-content" data-layout-content>
 				<HubQuickActions
 					{searchAction}
-					pageScope={pageScope || activePage === 'computers'}
+					pageScope={pageScope || activePage === 'computers' || activePage === 'plans'}
 					title={activeLabel}
 					{meter}
 					{scope}
