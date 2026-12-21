@@ -1,3 +1,4 @@
+// @harness-uid u_un4x7pyzag
 export interface BuildDesignMatchRound {
 	readonly round: number;
 	readonly matchPercent: number;
