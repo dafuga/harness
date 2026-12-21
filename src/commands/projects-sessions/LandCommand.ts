@@ -1,4 +1,5 @@
 // @harness-uid u_f2ujfotg6p
+import { buildTiming } from '../../utils/development-tooling/buildTiming';
 import type { Command } from 'commander';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import {
@@ -37,21 +38,26 @@ export class LandCommand {
 		process.once('SIGINT', abort);
 		process.once('SIGTERM', abort);
 		try {
-			const result = await landPullRequest(
-				{
-					pr,
-					item: flags.item,
-					skipTests: Boolean(flags.skipTests),
-					acceptTolerances: Boolean(flags.acceptTolerances),
-					by: flags.by,
-					full: Boolean(flags.full),
-					share,
-					repo: flags.repo,
-					json: Boolean(flags.json),
-					signal: controller.signal
-				},
-				deps
-			);
+			const run = () =>
+				landPullRequest(
+					{
+						pr,
+						item: flags.item,
+						skipTests: Boolean(flags.skipTests),
+						acceptTolerances: Boolean(flags.acceptTolerances),
+						by: flags.by,
+						full: Boolean(flags.full),
+						share,
+						repo: flags.repo,
+						json: Boolean(flags.json),
+						signal: controller.signal
+					},
+					deps
+				);
+			const result =
+				process.env.HARNESS_BUILD_LAND_TIMING === '1'
+					? await buildTiming('land', run)
+					: await run();
 			console.log(flags.json ? JSON.stringify(result) : result.note);
 			return 0;
 		} catch (error) {

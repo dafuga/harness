@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { phase, syncPhase, withBuildRound } from '../../../utils/development-tooling/buildTiming';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
@@ -55,19 +56,30 @@ async function evaluateRound(
 	const roundStart = performance.now();
 	const startedAt = new Date().toISOString();
 	const uiPartCode = String(env.params.bag['ui-part-code'] ?? '');
-	const rendered = await renderForTarget(env, target, uiPartCode);
+	const rendered = await phase(
+		'capture',
+		() => renderForTarget(env, target, uiPartCode),
+		target.part,
+		roundNum
+	);
 	const shotMap = new Map(
 		rendered.shots.map((s) => [s.cropId, { bytes: s.bytes, domTexts: s.domTexts }])
 	);
 	const diffDir = join(env.params.outDir, 'design-match', target.part, `round-${roundNum}`);
-	const crops = compareTargetCrops({
-		planDir: env.planDir,
-		manifest: env.manifest,
-		target,
-		shots: shotMap,
-		approvals: env.cfg.toleranceApprovals,
-		diffDir
-	});
+	const crops = syncPhase(
+		'score',
+		() =>
+			compareTargetCrops({
+				planDir: env.planDir,
+				manifest: env.manifest,
+				target,
+				shots: shotMap,
+				approvals: env.cfg.toleranceApprovals,
+				diffDir
+			}),
+		target.part,
+		roundNum
+	);
 	const { matchPercent, targetMet, summary } = summarizeDesignMatchRound(crops);
 	return {
 		uiPartCode,
@@ -144,7 +156,9 @@ async function runSinglePartLoop(
 			env.cfg.maxRounds,
 			uiPartCode
 		);
-		const next = await env.params.rerunCodePart(env.lockedRung);
+		const next = await withBuildRound(target.part, roundNum + 1, () =>
+			env.params.rerunCodePart(env.lockedRung)
+		);
 		if (next.receipt.status === 'failed') {
 			status = 'error';
 			break;
@@ -159,7 +173,9 @@ function buildLoopEnv(
 	cfg: DesignMatchLoopConfig,
 	planDir: string
 ): PartLoopEnv {
-	const manifest = readAndVerifyReferenceCrops(planDir, { requireApproved: true });
+	const manifest = syncPhase('prototype', () =>
+		readAndVerifyReferenceCrops(planDir, { requireApproved: true })
+	);
 	const effort = (params.initialReceipt.passedRung?.effort ??
 		params.defaultEffort ??
 		'medium') as FactoryAiLadderRung['effort'];
@@ -194,7 +210,7 @@ export async function runBuildDesignMatchLoop(
 		delete params.bag.designMatchFeedback;
 		await env.fallbackBrowser.close();
 	}
-	persistDesignMatchReports(params.root, params.outDir, reports);
+	syncPhase('report', () => persistDesignMatchReports(params.root, params.outDir, reports));
 	params.bag['design-match-report'] = reports;
 	return reports;
 }

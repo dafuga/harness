@@ -1,3 +1,4 @@
+import { phase } from '../../utils/development-tooling/buildTiming';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import { createLandGitAdapter } from './land-pull-request/landGitAdapter';
 import { createLandTrackerReporter } from './land-pull-request/landTrackerReporter';
@@ -91,7 +92,7 @@ async function runLandAttempt(
 			return { kind: 'retry', testedBase: passed ? baseSha : undefined };
 		}
 		if (rebased) await deps.git.pushBranch(worktree, pull.headRefName, pull.headRefOid);
-		const mergeSha = await executeSquashMerge(deps, repo, pull.number, head);
+		const mergeSha = await phase('merge', () => executeSquashMerge(deps, repo, pull.number, head));
 		if (!mergeSha) return { kind: 'retry', testedBase: passed ? baseSha : undefined };
 		return {
 			kind: 'merged',
@@ -124,13 +125,15 @@ async function verifyUnits(
 ): Promise<{ receipt: UnitRunReceipt; toleratedUnits: string[] }> {
 	const testBase = await resolveTestBase(ctx, pull.baseRefName, target);
 	const expectedTree = await ctx.deps.git.treeSha(target.worktree, target.head);
-	const receipt = await ctx.deps.units.runUnits({
-		worktree: target.worktree,
-		commit: target.head,
-		base: testBase,
-		full: ctx.options.full,
-		share: ctx.options.share
-	});
+	const receipt = await phase('units', () =>
+		ctx.deps.units.runUnits({
+			worktree: target.worktree,
+			commit: target.head,
+			base: testBase,
+			full: ctx.options.full,
+			share: ctx.options.share
+		})
+	);
 	if (receipt.head !== target.head || (receipt.tree && receipt.tree !== expectedTree))
 		throw new ExpectedCliError('Unit test receipt does not match the checked PR commit.');
 	if (receipt.passed) return { receipt, toleratedUnits: [] };

@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { phase } from '../../../utils/development-tooling/buildTiming';
 import { existsSync, mkdirSync } from 'node:fs';
 import { request as httpRequest } from 'node:http';
 import { homedir } from 'node:os';
@@ -143,7 +144,7 @@ export class LocalWarmBrowserSession {
 	): Promise<DesignMatchRenderResult> {
 		if (!this.browser) {
 			const chromium = await loadChromium(root);
-			this.browser = await chromium.launch({ chromiumSandbox: true });
+			this.browser = await phase('pool', () => chromium.launch({ chromiumSandbox: true }));
 		}
 		const result = await renderCandidateOnBrowser(this.browser, {
 			kind: 'candidate',

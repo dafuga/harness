@@ -1,3 +1,4 @@
+import { buildTiming, timingDirectory } from '../../../utils/development-tooling/buildTiming';
 import { Option, type Command } from 'commander';
 import { collect } from '../factory-command/registerFactoryRun';
 import { runUiCommand } from '../factory-command/uiCommandFactory';
@@ -72,7 +73,17 @@ export async function executeUiModeAction(
 ) {
 	if (kind !== 'ui') printLegacyUiAliasHint(mode, kind);
 	const targetKind = kind === 'ui' ? (options.kind ?? 'page') : kind;
-	if (mode === 'build' && options.mode === 'refine') return refinePage(name, targetKind, options);
+	if (mode === 'build' && targetKind === 'page' && (options.mode === 'refine' || !options.dryRun)) {
+		const out = timingDirectory(options.out);
+		return buildTiming(
+			name,
+			async () =>
+				options.mode === 'refine'
+					? refinePage(name, targetKind, options)
+					: runUiCommand(targetKind, name, options),
+			out
+		);
+	}
 	const flags = mode === 'build' ? options : { ...options, [mode]: true };
 	return flags.dryRun
 		? previewBuild(targetKind, name, flags)

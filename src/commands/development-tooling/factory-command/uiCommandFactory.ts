@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { syncPhase } from '../../../utils/development-tooling/buildTiming';
 import { resolveOptionalBuildBudgets, resolveOptionalHistoryPath } from './buildBenchmark';
 import { loadSharedShell } from '../build-command/designSharedShell';
 import { factoryCommandModel } from './registerFactoryRun';
@@ -129,7 +130,7 @@ function finishUiBuild(
 	receipt: Awaited<ReturnType<typeof runFactory>>
 ) {
 	attachBuildLanding(name, inputs, mock, receipt);
-	return recordBuild(String(inputs.item ?? randomUUID()), mock, receipt);
+	return syncPhase('report', () => recordBuild(String(inputs.item ?? randomUUID()), mock, receipt));
 }
 
 export async function runUiCommand(kind: BuildKind, name: string, options: BuildOptions) {

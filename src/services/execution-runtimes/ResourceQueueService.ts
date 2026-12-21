@@ -1,4 +1,5 @@
 // @harness-uid u_hlwlmsclx6
+import { phase } from '../../utils/development-tooling/buildTiming';
 import { randomUUID } from 'node:crypto';
 import { resolve } from 'node:path';
 import { clearInterval, setInterval } from 'node:timers';
@@ -58,7 +59,7 @@ export class ResourceQueueService {
 		if (inherited) return action(inherited);
 		const id = await this.enqueue(request, env);
 		try {
-			await this.monitor.wait(id, request, options);
+			await phase('queue', () => this.monitor.wait(id, request, options));
 			options.signal?.throwIfAborted();
 			return await this.execute(
 				resourceContext(id, request, { ...env, HARNESS_RESOURCES_HOME: this.home }, this.queue),
