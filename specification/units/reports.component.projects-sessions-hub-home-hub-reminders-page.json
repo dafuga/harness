@@ -6,7 +6,7 @@
 	"title": "HubRemindersPage",
 	"responsibility": "The Reminders page: says how many reminders are due now and lists the reminders with Done and Snooze.",
 	"responsibilityOrigin": "declared",
-	"status": "active",
+	"status": "retired",
 	"composition": {
 		"level": "organism",
 		"uses": [
@@ -108,5 +108,9 @@
 		"size": "frozen",
 		"complexity": "frozen",
 		"performance": []
+	},
+	"retired": {
+		"reason": "Unused Reports page removed; Hub renders the built Reminders page",
+		"at": "2026-12-21T20:23:56.733Z"
 	}
 }
