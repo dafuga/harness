@@ -5,6 +5,11 @@ const file = 'scripts/shared-checks/checkUnitContracts.cases.ts';
 const runner = await createVitest('test', {
 	watch: false,
 	config: false,
+	alias: {
+		$reports: process.cwd() + '/packages/reports/src',
+		$lib: process.cwd() + '/packages/hub/src/lib',
+		$shared: process.cwd() + '/packages/reports/src/components'
+	},
 	include: [file],
 	reporters: [{}],
 	pool: 'threads',
@@ -19,6 +24,7 @@ async function run(ids: string[]) {
 		new RegExp('^(?:' + ids.map((s) => s.replaceAll('.', '\\.')).join('|') + ')$')
 	);
 	const { testModules, unhandledErrors } = await runner.runTestSpecifications(specs);
+	if (testModules.some((mod) => mod.errors().length)) throw Error('Vitest collection failed');
 	if (unhandledErrors.length) throw Error('Unhandled Vitest error');
 	return testModules.flatMap((mod) =>
 		[...mod.children.allTests()]

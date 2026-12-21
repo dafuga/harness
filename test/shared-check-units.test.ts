@@ -5,6 +5,7 @@ import { contextLimit } from '../scripts/shared-checks/checkUnitCapacity';
 import {
 	hasBuiltFactoryReplay,
 	screenshots,
+	unitJobs,
 	verifyContract
 } from '../scripts/shared-checks/checkUnitJobs';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -178,4 +179,15 @@ test('verifyContract accepts declaration-only modules and honors declaredContrac
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
+});
+test('all Hub factories have a generated job even without a matching build plan', () => {
+	const jobs = unitJobs(process.cwd());
+	const names = jobs.flatMap((j) => (j.factory ? [j.factory] : []));
+	expect(names.length).toBeGreaterThanOrEqual(54);
+	expect(names).toEqual(
+		expect.arrayContaining(['TasksFactory', 'BackupServerFactory', 'MergesServerFactory'])
+	);
+	expect(jobs.find((j) => j.factory === 'BackupServerFactory')?.files).toContain(
+		'packages/tracker-hub/src/lib/projects-sessions/backup/backupVerify.ts'
+	);
 });
