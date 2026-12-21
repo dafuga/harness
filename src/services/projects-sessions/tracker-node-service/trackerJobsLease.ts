@@ -69,8 +69,10 @@ function fenceClient(
 ) {
 	const known = new Map<string, number>();
 	return async (signal: AbortSignal, term: Term | undefined, db_id: string) => {
+		// Use the parent shutdown signal, never the expiring term signal, so an expiring lease
+		// timer does not abort its own renewal mid-flight.
 		const transport = (request: Parameters<typeof link.transport>[0]) =>
-			link.transport(request, term?.signal ?? signal);
+			link.transport(request, signal);
 		const send = createTrackerSpokeRequester({ ...link, store, transport });
 		const post = async (job: string) => {
 			const held = term?.grants.get(job);

@@ -98,6 +98,12 @@ function trackerNativeApi(
 	return trackerCompatibleApi(new Request(url, request), runtime, supervisor, checkpoint);
 }
 
+function localJournalAllowed(method: string, path: string): boolean {
+	if (method === 'GET')
+		return /^\/(?:items|digest)(?:\/|$)/.test(path) || path === '/projects' || path === '/runs';
+	return method === 'POST' && /^\/items\/[^/]+\/unlaunch(?:-never)?$/.test(path);
+}
+
 function trackerCompatibleApi(
 	request: Request,
 	runtime: TrackerNativeRuntimeService,
@@ -107,7 +113,8 @@ function trackerCompatibleApi(
 	const path = new URL(request.url).pathname;
 	const selected = ['/health', '/status', '/changes', '/sync'].includes(path)
 		? runtime
-		: supervisor.jobRuntime(path);
+		: (supervisor.jobRuntime(path) ??
+			(localJournalAllowed(request.method, path) ? runtime : undefined));
 	if (!selected) return unavailable();
 	return route(request, selected, supervisor, checkpoint);
 }
