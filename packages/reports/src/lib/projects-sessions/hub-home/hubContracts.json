@@ -1368,6 +1368,22 @@
 				"errors": ["One source is offline — Shows that tile as unavailable and keeps the rest."]
 			}
 		},
+		"HomeServerFactory": {
+			"id": "HomeServerFactory",
+			"name": "Home server",
+			"description": "Answers Home's requests for the signed-in owner: the Home snapshot, plan documents and designs.",
+			"contract": {
+				"inputs": ["owner", "Home request"],
+				"outputs": ["Home snapshot or document"],
+				"reads": ["owner session", "Home sources"],
+				"saves": ["what to store, handed to the store"],
+				"states": [],
+				"errors": [
+					"Not the owner — Refuses the request.",
+					"Bad request — Says what is wrong and saves nothing."
+				]
+			}
+		},
 		"TasksFactory": {
 			"id": "TasksFactory",
 			"name": "Tasks",
