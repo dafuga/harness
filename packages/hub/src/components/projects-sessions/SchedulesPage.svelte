@@ -140,10 +140,12 @@
 				</hx-div>
 			</hx-div>
 		{:else}
-			<hx-h1 class="compact-title">Schedules</hx-h1>
-			<hx-div class="compact-nav" role="group" aria-label="Schedule view">
-				<hx-button type="button" class="compact-link" onclick={() => (tab = tabs[1])}>Repeating jobs</hx-button>
-				<hx-button type="button" class="compact-link" onclick={() => (tab = tabs[2])}>Calendar</hx-button>
+			<hx-div class="compact-head">
+				<hx-h1 class="compact-title">Schedules</hx-h1>
+				<hx-div class="compact-nav" role="group" aria-label="Schedule view">
+					<hx-button type="button" class="compact-link" onclick={() => (tab = tabs[1])}>Repeating jobs</hx-button>
+					<hx-button type="button" class="compact-link" onclick={() => (tab = tabs[2])}>Calendar</hx-button>
+				</hx-div>
 			</hx-div>
 		{/if}
 		{#if tab === tabs[2]}
@@ -254,11 +256,21 @@
 	.center {
 		text-align: center;
 	}
+	.schedules .compact-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 20px;
+	}
 	.schedules .compact-title {
 		display: none;
 		margin: 0;
 	}
 	@media (min-width: 641px) {
+		.schedules .compact-head {
+			min-height: 30px;
+			padding-bottom: 20px;
+		}
 		.schedules .compact-title {
 			display: block;
 		}
@@ -266,7 +278,7 @@
 	.schedules .compact-nav {
 		display: flex;
 		gap: 16px;
-		margin-top: 8px;
+		margin: 0;
 	}
 	.schedules .compact-link {
 		padding: 0;
@@ -276,19 +288,27 @@
 		font-size: 13px;
 	}
 	.schedules .compact-empty,
-	.schedules .compact-unavailable,
+	.schedules .compact-unavailable {
+		margin-top: 0;
+	}
 	.schedules .compact-loading {
 		margin-top: 20px;
 	}
 	.schedules .compact-empty {
+		padding: 24px 16px;
 		border: 1px dashed var(--line);
 		background: transparent;
 	}
 	.schedules .compact-unavailable {
 		text-align: left;
 	}
+	.schedules .compact-unavailable hx-h2 {
+		font-size: 16px;
+	}
 	.schedules .compact-unavailable .sub {
-		color: color-mix(in srgb, var(--ink) 65%, transparent);
+		font-size: 13.5px;
+		line-height: 1.5;
+		color: var(--hx-color-text-muted);
 	}
 	.schedules .compact-retry {
 		height: 42px;
@@ -330,8 +350,17 @@
 		justify-content: flex-end;
 	}
 	@media (max-width: 640px) {
+		.schedules .compact-head {
+			justify-content: flex-end;
+		}
 		.schedules :global(.card) {
 			padding: 14px;
+		}
+		.schedules :global(.li .sub) {
+			margin-top: 3px;
+		}
+		.schedules :global(.li:has(.dot) .sub) {
+			color: var(--hx-color-text-muted);
 		}
 		.schedules :global(.li .actions .btn) {
 			height: 40px;

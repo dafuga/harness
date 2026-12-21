@@ -168,8 +168,8 @@
 			min-height: 40px;
 		}
 		article.oh-group :global(a[data-part="WayfinderMap"] > span:last-child) {
-			text-wrap: balance;
-			max-width: 32ch;
+			text-wrap: pretty;
+			max-width: 28ch;
 		}
 	}
 	.chat:hover {

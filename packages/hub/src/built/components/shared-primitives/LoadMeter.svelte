@@ -173,7 +173,7 @@
 	}
 
 	.load-value.is-warning {
-		color: var(--hx-color-warning-ink);
+		color: var(--hx-color-text);
 	}
 
 	.load-detail {
@@ -186,8 +186,8 @@
 	.load-track {
 		position: relative;
 		height: var(--hx-space-6);
-		border-radius: var(--hx-radius-round);
-		background: var(--hx-color-surface-raised);
+		border-radius: var(--hx-radius-pill);
+		background: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
 		overflow: hidden;
 	}
 
@@ -198,7 +198,7 @@
 
 	.load-fill {
 		height: 100%;
-		border-radius: var(--hx-radius-round);
+		border-radius: var(--hx-radius-pill);
 		background: var(--hx-color-info);
 		transition: width var(--hx-motion-fast) var(--hx-motion-ease);
 	}

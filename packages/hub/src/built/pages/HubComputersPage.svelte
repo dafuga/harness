@@ -373,15 +373,15 @@
 		display: grid;
 		place-items: center;
 		flex: none;
-		width: 30px;
-		height: 30px;
-		border-radius: 12px;
+		width: 34px;
+		height: 34px;
+		border-radius: 10px;
 		background: rgba(128, 128, 128, 0.1);
 		color: var(--hx-color-text-muted);
 	}
 	.hx-icon svg {
-		width: 17px;
-		height: 17px;
+		width: 16px;
+		height: 16px;
 	}
 	.hx-run-copy {
 		flex: 1 1 auto;
@@ -467,11 +467,11 @@
 		min-height: 32px;
 		padding: 0 12px;
 		border-radius: var(--hx-radius-pill);
-		border: none;
+		border: 1px solid var(--hx-color-border);
 		background: rgba(128, 128, 128, 0.1);
 		color: var(--hx-color-text);
 		font-size: 13px;
-		font-weight: var(--hx-style-weight-semibold);
+		font-weight: 600;
 		cursor: pointer;
 		white-space: nowrap;
 	}
