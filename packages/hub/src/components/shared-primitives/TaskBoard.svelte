@@ -143,19 +143,19 @@
 	});
 </script>
 
-{#if layout === 'board'}
-	<hx-div class="chips only-p" role="group" aria-label="Task columns">
-		{#each columns as col (col.id)}
-			<hx-button
-				type="button"
-				class={current === col.id ? 'chip on' : 'chip'}
-				aria-pressed={current === col.id}
-				onclick={() => (active = col.id)}
-				>{col.label} <hx-span class="col-count">{col.tasks.length}</hx-span></hx-button
-			>
-		{/each}
-	</hx-div>
-{/if}
+<hx-div class="chips only-p" role="group" aria-label="Task columns">
+	{#each columns as col (col.id)}
+		<hx-button
+			type="button"
+			class={current === col.id ? 'chip on' : 'chip'}
+			aria-pressed={current === col.id}
+			onclick={() => {
+				active = col.id;
+				if (layout === 'list') lists[col.id]?.parentElement?.scrollIntoView({ block: 'nearest' });
+			}}>{col.label} <hx-span class="col-count">{col.tasks.length}</hx-span></hx-button
+		>
+	{/each}
+</hx-div>
 <hx-div
 	class={layout === 'board' ? 'board' : 'tlist'}
 	data-part="TaskBoard"
@@ -165,9 +165,9 @@
 		{@const win = computeTaskWindow(col.tasks, heights[layout], views[col.id] ?? null)}
 		{#if layout === 'board' || col.tasks.length}
 			<hx-section class={current === col.id ? 'col cur' : 'col'} aria-label={col.label}>
-				<hx-header
-					><hx-i class={'dot ' + col.tone}></hx-i>{col.label}<hx-span class="n"
-						>{col.tasks.length}</hx-span
+				<hx-header class={layout === 'list' ? 'tlist-head' : undefined}
+					>{#if layout === 'board'}<hx-i class={'dot ' + col.tone}></hx-i>{/if}{col.label}<hx-span
+						class="n">{col.tasks.length}</hx-span
 					></hx-header
 				>
 				<hx-ul class={win.style ? 'tb-win' : undefined} style={win.style} use:bindList={col.id}>
@@ -209,9 +209,9 @@
 	.chips.only-p .chip {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--hx-space-6);
+		gap: var(--hx-space-4);
 	}
 	.col-count {
-		font-variant-numeric: var(--hx-style-numeric-tabular);
+		font-variant-numeric: proportional-nums;
 	}
 </style>

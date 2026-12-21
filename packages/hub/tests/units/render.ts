@@ -150,8 +150,12 @@ export async function showState(
 	await page.goto('/?page=' + route);
 	await expect(page.locator('.hs-shell[data-page="' + route + '"]')).toBeVisible();
 	if (route === 'tasks') {
-		if (state === 'loading' || state === 'unavailable')
-			await expect(page.locator('[data-part=TaskBoard]')).toBeVisible();
+		if (state === 'loading')
+			await expect(page.locator('[data-part=TasksPage] [aria-busy=true]')).toBeVisible();
+		else if (state === 'unavailable')
+			await expect(
+				page.locator('[data-part=TasksPage]').getByRole('button', { name: 'Try again' })
+			).toBeVisible();
 		else if (state === 'empty')
 			await expect(page.locator('[data-harness-component="task-board"] .empty')).toHaveCount(6);
 		else await expect(page.getByRole('region', { name: 'Needs you' })).toBeVisible();

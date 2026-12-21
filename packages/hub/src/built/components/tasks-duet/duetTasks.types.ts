@@ -58,6 +58,7 @@ export interface DuetTaskItem {
 	options?: DuetTaskOption[];
 	steps?: DuetTaskStep[];
 	messages?: DuetTaskMessage[];
+	map?: { state: 'on' | 'offer'; tk?: { s: string }[] };
 }
 
 /**

@@ -35,15 +35,57 @@ test('the phone Tasks list runs under the bottom tabs', async ({ page }) => {
 	const tabs = (await page.getByRole('navigation', { name: 'Main tabs' }).boundingBox())!;
 	const list = (await page.locator('.opus-tasks .page').boundingBox())!;
 	expect(list.y + list.height).toBeGreaterThanOrEqual(page.viewportSize()!.height - 1);
-	// Just above the tabs, beside the launchers, a task card shows instead of an empty block.
-	const hit = await page.evaluate(
-		([x, y]) => !!document.elementFromPoint(x, y)?.closest('.tc'),
-		[40, tabs.y - 4]
-	);
-	expect(hit).toBe(true);
+	// The tab edge may land in the normal 9px gap between cards. Require a visible card
+	// within one gap of the edge and another card (or the same one) continuing beneath it.
+	const coverage = await page.evaluate((top) => {
+		const hit = Array.from({ length: 10 }, (_, i) =>
+			document.elementFromPoint(40, top - i - 1)?.closest('.tc')
+		).some(Boolean);
+		const crosses = [...document.querySelectorAll('.opus-tasks .tc')].some((card) => {
+			const rect = card.getBoundingClientRect();
+			return rect.top <= top && rect.bottom > top;
+		});
+		return { hit, crosses };
+	}, tabs.y);
+	expect(coverage).toEqual({ hit: true, crosses: true });
 	// The last card still scrolls clear of the launchers and the tabs.
 	await page.locator('.opus-tasks .page').evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
 	const last = (await cards.last().boundingBox())!;
 	const launchers = (await page.locator('.oh-actions').boundingBox())!;
 	expect(last.y + last.height).toBeLessThanOrEqual(launchers.y);
+});
+
+for (const mode of ['loading', 'unavailable'] as const) {
+	test('Tasks recovers from ' + mode + ' without showing a false empty board', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		const session = await hubHomeFixture(page, mode);
+		await page.routeWebSocket('**/api/sync/v1/live', () => {});
+		await page.goto('/?page=tasks');
+		const tasks = page.locator('[data-part=TasksPage]');
+		const retry = tasks.getByRole('button', { name: 'Try again' });
+		if (mode === 'loading') await expect(tasks.locator('[aria-busy=true]')).toBeVisible();
+		else await expect(retry).toBeVisible();
+		await expect(tasks.locator('[data-part=TaskBoard]')).toHaveCount(0);
+		session.release();
+		if (mode === 'unavailable') await retry.click();
+		await expect(tasks.locator('[data-part=TaskBoard]')).toBeVisible();
+		await expect(tasks.locator('[aria-busy=true]')).toHaveCount(0);
+		await expect(retry).toHaveCount(0);
+	});
+}
+
+test('Tasks distinguishes a linked empty workspace from a connection request', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await hubHomeFixture(page, 'empty');
+	await page.routeWebSocket('**/api/sync/v1/live', () => {});
+	await page.route(/\/api\/remote\/hosts\?linked=1$/, (route) =>
+		route.fulfill({
+			json: { computers: [{ hostId: 'b'.repeat(40), name: 'Desk Mac', online: false }] }
+		})
+	);
+	await page.goto('/?page=tasks');
+	const tasks = page.locator('[data-part=TasksPage]');
+	await expect(tasks.getByRole('heading', { name: 'No tasks yet' })).toBeVisible();
+	await expect(tasks.getByRole('link', { name: 'Connect a computer' })).toHaveCount(0);
+	await expect(tasks.getByText('Try again')).toHaveCount(0);
 });
