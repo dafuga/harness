@@ -16,7 +16,8 @@
 	import { comparisonAccess, usePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import { attachImportSessionSender } from '$reports/lib/projects-sessions/hub-home/prototypeSessionComment';
 	import type { CompareLastUsedStore } from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
-	import type { Review, ReviewReader, PrototypeRevisionRequest, ReviewTarget, Selection } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
+	import { readLastComparison, recordLastComparison } from '$reports/lib/projects-sessions/hub-home/CompareFactory';
+	import type { Review, ReviewReader, PrototypeRevisionReader, PrototypeRevisionRequest, ReviewTarget, Selection } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import { formatPartRevision } from '$reports/lib/projects-sessions/hub-home/partHistory';
 	import {
 		hubPageIdFor,
@@ -56,11 +57,11 @@
 		platforms, selectedPlatformId, partPlacements, inspectedPart, commit, commitState, build, buildProgress,
 		pageName, pageFactory, urlHost, endpoints, commitLine, buildLine,
 		onPlatformChange, onPartTap, onCloseInspector, onOpenPartHistory, onGoToPartPage, onComparePage,
-		livePages
+		livePages, prototypes
 	}: PreviewHeaderProps & {
 		prototypeSlug?: string; nativeRequest?: PrototypeRevisionRequest;
 		allowedHosts?: readonly string[]; selection: Selection; read: ReviewReader; close: () => void;
-		livePages?: Partial<Record<string, Snippet>>;
+		livePages?: Partial<Record<string, Snippet>>; prototypes?: PrototypeRevisionReader;
 	} = $props();
 
 	const bridges = usePreview();
@@ -203,7 +204,7 @@
 						{/if}
 					{/snippet}
 					{#if comparing}
-						<ComparePreview activeCommentId={viewer.activeCommentId} projectId={prototypeSlug ?? (selection.projectId === 'Harness' ? 'harness' : selection.projectId)} prototypeSlug={slug} {nativeRequest} {allowedHosts} projectName={selection.part} rightKey={`p:${slug}:${selection.commit || selection.version}`} bind:stored commentMode={viewer.commentMode && !labelsOn} {labelsOn} platform={activePlatform} {partPlacements} {urlHost} {endpoints} {onPartTap} size={selected?.viewport === 'tablet' || selected?.viewport === 'phone' ? selected.viewport : effectiveSize} onComment={(value, version, page) => { viewer.selectComparison(value, version, page, selection.part); comments = true; }}>
+						<ComparePreview lastUsed={{ read: readLastComparison, record: recordLastComparison }} activeCommentId={viewer.activeCommentId} projectId={prototypeSlug ?? (selection.projectId === 'Harness' ? 'harness' : selection.projectId)} prototypeSlug={slug} {nativeRequest} {allowedHosts} projectName={selection.part} rightKey={`p:${slug}:${selection.commit || selection.version}`} bind:stored commentMode={viewer.commentMode && !labelsOn} {labelsOn} platform={activePlatform} {partPlacements} {urlHost} {endpoints} {onPartTap} size={selected?.viewport === 'tablet' || selected?.viewport === 'phone' ? selected.viewport : effectiveSize} onComment={(value, version, page) => { viewer.selectComparison(value, version, page, selection.part); comments = true; }}>
 							{#snippet children(motion, report)}{@render canvas(motion, report)}{/snippet}
 						</ComparePreview>
 					{:else}{@render canvas()}{/if}
@@ -215,7 +216,7 @@
 						</hx-section>
 					{/if}
 				</hx-div>
-				{#if prototypeSlug}<PrototypeHistory slug={prototypeSlug} {nativeRequest} />{/if}
+				{#if prototypeSlug && prototypes}<PrototypeHistory slug={prototypeSlug} {nativeRequest} {prototypes} />{/if}
 			{:else}<hx-p role="status">Loading design…</hx-p>{/if}
 		</hx-section>
 	</DetailPanel>

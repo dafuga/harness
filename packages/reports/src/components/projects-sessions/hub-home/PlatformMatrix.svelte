@@ -5,12 +5,11 @@
 	import BuildBadge from './BuildBadge.svelte';
 	import CommitBadge from './CommitBadge.svelte';
 	import type { PartCommitBuildData } from './partCommitBuild.types';
-	import {
-		kinds,
-		enabled,
-		type Platform,
-		type Placement,
-		type Kind
+	import { kinds, enabled } from '$reports/lib/projects-sessions/hub-home/platformsView';
+	import type {
+		Platform,
+		Placement,
+		Kind
 	} from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
 	let {
 		platforms,

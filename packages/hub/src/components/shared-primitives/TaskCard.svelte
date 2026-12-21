@@ -7,7 +7,7 @@
 		canShowTaskDone,
 		type DuetTaskItem
 	} from '../../built/components/tasks-duet/duetTasks.types';
-	import { projectName, taskColumn, taskColumns } from '../../lib/factories/TasksFactory';
+	import { projectName, taskColumn, taskColumns } from '../../lib/factories/tasksView';
 	let {
 		task,
 		layout = 'card',

@@ -3,7 +3,7 @@
 <!-- @harness-uid u_eet4jbpzn4 -->
 <script lang="ts">
 	import { browserContext } from '../../../utils/development-tooling/browserContext';
-	import { signInState } from '../../../lib/factories/SignInFactory';
+	import { signInState } from '../../../lib/factories/signInView';
 	import { googleButton } from './googleButton';
 	import EmailProofPanel from '../../verification-evidence/EmailProofPanel.svelte';
 	let {

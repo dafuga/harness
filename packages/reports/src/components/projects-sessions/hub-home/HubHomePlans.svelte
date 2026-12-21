@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_jz3ojqls6h -->
 <script lang="ts">
-	import { planOwner } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
+	import { planOwner } from '$reports/lib/projects-sessions/hub-home/plansView';
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import EmptyState from '$reports/components/explorer-ui/explorer-kit/EmptyState.svelte';
 	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';

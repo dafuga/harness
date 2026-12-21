@@ -8,7 +8,7 @@
 	import { SvelteSet } from 'svelte/reactivity';
 	import { untrack } from 'svelte';
 	import * as actions from './builtTasksDuetActions';
-	import { personalTaskSession, projectTaskBoard } from '../../lib/factories/TasksFactory';
+	import { projectTaskBoard } from '../../lib/factories/tasksView';
 	import type { HubBuiltTasksDuetProps, PendingTaskChoice } from './builtTasksDuetView.types';
 
 	let {
@@ -17,6 +17,7 @@
 		receipt,
 		createTask,
 		personalTasks,
+		openPersonalTasks,
 		layout = 'board',
 		splitWorkPersonal = true,
 		...sources
@@ -40,10 +41,10 @@
 	let privateRows = $state.raw<duet.DuetTaskItem[]>([]);
 	const selection = $derived({ scope, allowSwitch, duetScope });
 	const personal = $derived(
-		personalTaskSession(selection.duetScope, personalTasks, (rows, notice) => {
+		openPersonalTasks?.(selection.duetScope, personalTasks, (rows, notice) => {
 			privateRows = rows;
 			statusNotice = notice;
-		})
+		}) ?? null
 	);
 	$effect.pre(() => {
 		const session = personal;

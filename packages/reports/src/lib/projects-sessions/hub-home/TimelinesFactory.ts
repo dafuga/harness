@@ -4,6 +4,9 @@ import {
 	conversations,
 	timelineSchema
 } from '../../../../../../src/commands/planning-collaboration/design-command/prototypeTemporal';
+import { timelinePlayer } from './timelinesView';
+
+export { timelinePlayer } from './timelinesView';
 
 const id = z.string().regex(/^[a-zA-Z][\w-]{0,63}$/);
 export const timelineVersion = z.string().regex(/^[a-f0-9]{64}$/);
@@ -20,28 +23,6 @@ export function timelineScenes(design: unknown) {
 		)
 	);
 }
-
-type ClockItem = {
-	i: number;
-	t0: number;
-	dur: number;
-	step: TimelineScene['segments']['opening']['steps'][number];
-};
-type Clock = { items: ClockItem[]; total: number; choice: unknown; end: { label: string } | null };
-export const timelinePlayer = (
-	globalThis as typeof globalThis & {
-		TimelinePlayer: {
-			version: string;
-			layout: (scene: TimelineScene, path: string[]) => Clock;
-			validate: (scene: TimelineScene) => string[];
-			mount: (
-				el: HTMLElement,
-				scenes: TimelineScene[],
-				options: Record<string, unknown>
-			) => { destroy: () => void };
-		};
-	}
-).TimelinePlayer;
 
 export function timelinePosition(scene: TimelineScene, answer: string | undefined, time: number) {
 	if (

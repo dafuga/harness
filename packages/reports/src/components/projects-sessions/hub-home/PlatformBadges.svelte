@@ -1,7 +1,8 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import { iconFor, type Platform } from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
+	import { iconFor } from '$reports/lib/projects-sessions/hub-home/platformsView';
+	import type { Platform } from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
 	let { platforms, choose }: { platforms: Platform[]; choose: (id: string) => void } = $props();
 </script>
 

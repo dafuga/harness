@@ -5,8 +5,8 @@
 	import ListRow from '$reports/components/projects-sessions/hub-home/ListRow.svelte';
 	import type { HomeRun } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import ScheduleCalendar from '../shared-primitives/ScheduleCalendar.svelte';
-	import { jobCommand, jobSummary } from '../../lib/factories/SchedulesFactory';
-	import type { SchedulesCalendarView } from '../../lib/factories/SchedulesFactory.calendar';
+	import { jobCommand, jobSummary } from '../../lib/factories/schedulesView';
+	import type { SchedulesCalendarView } from '../../lib/factories/SchedulesFactory.calendar.types';
 	import type { BuiltReminderItem } from './builtRemindersView.types';
 	import '../shared-primitives/schedules-switch.css';
 	let {

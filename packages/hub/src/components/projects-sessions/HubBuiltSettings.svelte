@@ -5,18 +5,12 @@
 	import { workspaceHost } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspaceNavigation.svelte';
 	const host = workspaceHost();
 	import SettingsPage from '$reports/components/projects-sessions/hub-home/SettingsPage.svelte';
-	import {
-		readAgentPreferences,
-		readNotificationPreferences,
-		readTaskPreferences,
-		saveAgentPreferences,
-		saveNotificationPreferences,
-		saveTaskPreferences,
-		type AgentPreferences,
-		type NotificationPreferences,
-		type SignedInDeviceRow,
-		type TaskPreferences
-	} from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
+	import type {
+		AgentPreferences,
+		NotificationPreferences,
+		SignedInDeviceRow,
+		TaskPreferences
+	} from '$reports/lib/projects-sessions/hub-home/SettingsFactory.types';
 	import {
 		forgetHubPush,
 		readHubPush,
@@ -34,7 +28,7 @@
 	} from './hubSettingsHost';
 	import type { HubBuiltSettingsProps } from './hubSettingsHost.types';
 
-	let { agents, preferences, onPreferencesChange }: HubBuiltSettingsProps = $props();
+	let { agents, preferences, onPreferencesChange, storage }: HubBuiltSettingsProps = $props();
 	const { api, session } = browserContext();
 	const accountId = $derived(session.actor?.id);
 
@@ -56,9 +50,9 @@
 
 	$effect(() => {
 		const actor = accountId;
-		taskPrefs = readTaskPreferences(actor);
-		localDigest = readNotificationPreferences(actor).digest;
-		agentPrefs = readAgentPreferences(actor);
+		taskPrefs = storage.readTaskPreferences(actor);
+		localDigest = storage.readNotificationPreferences(actor).digest;
+		agentPrefs = storage.readAgentPreferences(actor);
 		taskSaved = notificationSaved = agentSaved = true;
 		error = '';
 		devices = computers = push = null;
@@ -80,13 +74,13 @@
 
 	function changeTasks(next: TaskPreferences) {
 		taskPrefs = next;
-		taskSaved = host ? host.change(next) : saveTaskPreferences(accountId, next);
+		taskSaved = host ? host.change(next) : storage.saveTaskPreferences(accountId, next);
 		onPreferencesChange?.(next);
 	}
 
 	function changeAgents(next: AgentPreferences) {
 		agentPrefs = next;
-		agentSaved = saveAgentPreferences(accountId, next);
+		agentSaved = storage.saveAgentPreferences(accountId, next);
 	}
 
 	async function runPush(failure: string, work: () => Promise<HubPushReading | null>) {
@@ -119,7 +113,7 @@
 	function changeNotifications(next: NotificationPreferences) {
 		if (next.digest !== localDigest) {
 			localDigest = next.digest;
-			notificationSaved = saveNotificationPreferences(accountId, next);
+			notificationSaved = storage.saveNotificationPreferences(accountId, next);
 		}
 		if (!push) return;
 		const q = push.settings.quiet;

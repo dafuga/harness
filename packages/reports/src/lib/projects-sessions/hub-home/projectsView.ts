@@ -1,0 +1,2 @@
+export const categories = ['Pages', 'Components', 'Factories'] as const;
+export const projectTabs = [...categories, 'Platforms', 'Overview'] as const;

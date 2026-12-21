@@ -1,3 +1,4 @@
+import type { personalTaskSession } from '../../lib/factories/TasksFactory';
 import type { HomeBoardCard } from '$reports/lib/projects-sessions/hub-home/homeBoard.types';
 import type { HomeLiveOverview } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
 import type {
@@ -71,6 +72,8 @@ export interface HubBuiltTasksDuetProps {
 	send: SendHomeChat;
 	/** Stable per signed-in account and connection. Replace on reconnect, unset on disconnect. */
 	personalTasks?: (input: Record<string, unknown>) => Promise<unknown>;
+	/** Opens the private-task session over `personalTasks`; wired by the page. */
+	openPersonalTasks?: typeof personalTaskSession;
 	createTask?: (request: { scope: HubArea; text: string }) => Promise<boolean>;
 	receipt?: (id: string) => Promise<HomeChatReceipt>;
 	splitWorkPersonal?: boolean;

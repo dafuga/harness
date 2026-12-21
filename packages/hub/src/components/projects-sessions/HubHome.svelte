@@ -12,7 +12,7 @@
 	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import { onMount, tick, untrack } from 'svelte';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
-	import { quotaForHome } from '$reports/lib/projects-sessions/hub-home/QuotaFactory';
+	import { quotaForHome } from '$reports/lib/projects-sessions/hub-home/quotaView';
 	import { homeSnapshot } from './hubHomeClient';
 	import { hubHomeSource } from './hubHomeSource.svelte';
 	import { provideHubSpecDocuments } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
@@ -26,8 +26,7 @@
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
 	import { buildReplyPairs } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace';
 	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
-	import { explorerParts } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
-	import type { TaskPreferences } from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
+	import type { TaskPreferences } from '$reports/lib/projects-sessions/hub-home/SettingsFactory.types';
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import { createHubPersonalClient } from './hubPersonalClient.svelte';
 	import { followNeedsLink } from './followNeedsLink.svelte';
@@ -35,15 +34,7 @@
 	import HubBuiltSettings from './HubBuiltSettings.svelte';
 	import HubBuiltTasksDuet from './HubBuiltTasksDuet.svelte';
 	import HubComputersPage from '../../built/pages/HubComputersPage.svelte';
-	import {
-		fetchComputers,
-		fromHomeComputers,
-		isAuthDenied,
-		isGatewayUnavailable,
-		plainComputerError,
-		prepareControlIntent,
-		sendComputerModeIntent
-	} from '../../lib/factories/ComputersFactory';
+	import type { HubHomeServices } from './hubHomeSource.types';
 	import type {
 		ComputerCard,
 		ComputerModeAction,
@@ -52,7 +43,14 @@
 	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
-	let { defaultPage = 'home' }: { defaultPage?: HubPageId } = $props();
+	let {
+		defaultPage = 'home',
+		computers,
+		readExplorer,
+		settingsStorage,
+		taskPreferences,
+		openPersonalTasks
+	}: HubHomeServices & { defaultPage?: HubPageId } = $props();
 	const { api, session, projects } = browserContext();
 	const initialPage = $derived(
 		(page.url.searchParams.get('page') as HubPageId | null) ?? defaultPage
@@ -206,7 +204,7 @@
 		const turn = ++computersFlight,
 			keep = computersState.actor === actor && !computersState.fallback ? computersState.rows : [];
 		computersState = { actor, rows: keep, loading: true, error: null, fallback: false };
-		const res = await fetchComputers();
+		const res = await computers.fetchComputers();
 		if (turn !== computersFlight || actor !== session.actor?.id || !home?.granted) return;
 		if (res.ok)
 			return void (computersState = {
@@ -217,10 +215,10 @@
 				fallback: false
 			});
 		const err = res.error ?? { code: 'COMPUTER_OFFLINE', message: '' },
-			fallback = isGatewayUnavailable(err);
+			fallback = computers.isGatewayUnavailable(err);
 		computersState = {
 			actor,
-			rows: fallback || isAuthDenied(err) ? [] : keep,
+			rows: fallback || computers.isAuthDenied(err) ? [] : keep,
 			loading: false,
 			error: fallback ? null : err,
 			fallback
@@ -229,7 +227,7 @@
 	const changeComputerMode = async (card: ComputerCard, action: ComputerModeAction) => {
 		const actor = session.actor?.id;
 		if (!actor || !home?.granted || computersState.fallback || !card.canControl) return;
-		const prep = prepareControlIntent(card, action);
+		const prep = computers.prepareControlIntent(card, action);
 		if (!prep.ok)
 			return void (computersState = {
 				...computersState,
@@ -237,7 +235,7 @@
 			});
 		const turn = ++computersFlight;
 		computerPending = { id: card.id, action };
-		const res = await sendComputerModeIntent(prep.intent);
+		const res = await computers.sendComputerModeIntent(prep.intent);
 		if (turn !== computersFlight || actor !== session.actor?.id || !home?.granted) return;
 		computerPending = null;
 		if (!res.ok)
@@ -252,7 +250,10 @@
 		!computersActor
 			? []
 			: computersState.fallback
-				? fromHomeComputers(snapshot?.liveOverview?.machines ?? [], snapshot?.liveOverview?.readAt)
+				? computers.fromHomeComputers(
+						snapshot?.liveOverview?.machines ?? [],
+						snapshot?.liveOverview?.readAt
+					)
 				: computersState.actor === computersActor
 					? computersState.rows
 					: []
@@ -264,13 +265,13 @@
 </script>
 
 <!-- prettier-ignore -->
-{#snippet builtComputers()}<HubComputersPage computers={shownComputers} loading={Boolean(computersActor) && computersState.loading} errorMessage={computersActor && computersState.error ? plainComputerError(computersState.error) : null} readOnly={computersState.fallback} pendingComputerId={computerPending?.id ?? null} pendingAction={computerPending?.action ?? null} onRefresh={() => void loadComputers()} onModeIntent={(card, action) => void changeComputerMode(card, action)} />{/snippet}
+{#snippet builtComputers()}<HubComputersPage computers={shownComputers} loading={Boolean(computersActor) && computersState.loading} errorMessage={computersActor && computersState.error ? computers.plainComputerError(computersState.error) : null} readOnly={computersState.fallback} pendingComputerId={computerPending?.id ?? null} pendingAction={computerPending?.action ?? null} onRefresh={() => void loadComputers()} onModeIntent={(card, action) => void changeComputerMode(card, action)} />{/snippet}
 <!-- prettier-ignore -->
 {#snippet builtReminders({ scope }: { scope: HubScope })}<HubBuiltReminders runs={snapshot ? [...snapshot.scheduled, ...(snapshot.overdue ?? []).filter(job=>job.recurring)] : null} loading={!settled} reminders={view.reminders} stored={personal.snapshot?.reminders ?? []} {scope} now={view.now} send={source.send} receipt={source.receipt} createReminder={personal.actions.createReminder} />{/snippet}
 <!-- prettier-ignore -->
-{#snippet builtTasks({ scope,preferences }: { scope: HubScope;preferences:TaskPreferences })}{#key session.actor?.id}<HubBuiltTasksDuet personalTasks={session.actor?.id && home?.granted ? source.personalTasks : undefined} openAsks={view.openAsks} pastDue={view.pastDue} schedule={view.schedule} agents={view.agents} plans={view.plans} liveOverview={snapshot?.liveOverview} replyPairs={buildReplyPairs(personal.snapshot)} {scope} splitWorkPersonal={preferences.split} layout={preferences.layout} now={view.now} send={source.send} receipt={source.receipt} />{/key}{/snippet}
+{#snippet builtTasks({ scope,preferences }: { scope: HubScope;preferences:TaskPreferences })}{#key session.actor?.id}<HubBuiltTasksDuet personalTasks={session.actor?.id && home?.granted ? source.personalTasks : undefined} {openPersonalTasks} openAsks={view.openAsks} pastDue={view.pastDue} schedule={view.schedule} agents={view.agents} plans={view.plans} liveOverview={snapshot?.liveOverview} replyPairs={buildReplyPairs(personal.snapshot)} {scope} splitWorkPersonal={preferences.split} layout={preferences.layout} now={view.now} send={source.send} receipt={source.receipt} />{/key}{/snippet}
 <!-- prettier-ignore -->
-{#snippet builtSettings({ preferences }: { scope: HubScope; preferences: TaskPreferences })}<HubBuiltSettings agents={view.agents} {preferences} />{/snippet}
+{#snippet builtSettings({ preferences }: { scope: HubScope; preferences: TaskPreferences })}<HubBuiltSettings agents={view.agents} {preferences} storage={settingsStorage} />{/snippet}
 <hx-div class="home-scheme">
 	<hx-div data-harness-component="hub-home">
 		<!-- prettier-ignore -->
@@ -280,7 +281,8 @@
 			accountName={session.actor?.name}
 			bind:this={workspace}
 			{readProject}
-			readExplorer={async () => explorerParts(await api.get('/api/explore'))}
+			{readExplorer}
+			{taskPreferences}
 			commitBuildFetch={(input, init) => fetch(input, init)}
 			{view}
 			personal={personal.snapshot}

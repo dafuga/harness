@@ -2,10 +2,8 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import type { PageFilter } from '$reports/lib/projects-sessions/hub-home/pageContracts';
-	import {
-		projectTabs,
-		type ProjectTab
-	} from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
+	import { projectTabs } from '$reports/lib/projects-sessions/hub-home/projectsView';
+	import type { ProjectTab } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 	let {
 		activeTab,
 		filter,
@@ -49,7 +47,16 @@
 			>
 		{/if}
 		<hx-span class="proj-find-wrap">
-			<hx-svg class="proj-find-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+			<hx-svg
+				class="proj-find-icon"
+				viewBox="0 0 24 24"
+				width="15"
+				height="15"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2"
+				aria-hidden="true"
+			>
 				<hx-svg-circle cx="11" cy="11" r="7" />
 				<hx-svg-path d="m20 20-3.5-3.5" />
 			</hx-svg>

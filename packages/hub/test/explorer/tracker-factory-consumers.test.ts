@@ -27,21 +27,24 @@ for (const [name, route, source] of [
 const ui = 'reports/src/components/projects-sessions/hub-home/';
 const hub = 'hub/src/components/accounts-access/login-panel/';
 const job = 'tracker-hub/src/lib/projects-sessions/reviews-drafts/';
-for (const [name, consumer, file, call] of [
-	['SignInFactory', 'LoginPanel', hub + 'LoginPanel.svelte', 'signInState'],
+for (const [name, consumer, file, call, viewModule] of [
+	['SignInFactory', 'LoginPanel', hub + 'LoginPanel.svelte', 'signInState', 'signInView'],
 	['VaultFactory', 'VaultPage', ui + 'VaultPage.svelte', 'projectRequests'],
 	['VaultFactory', 'VaultRequest', ui + 'VaultRequest.svelte', 'VaultFactory'],
 	[
 		'NotificationsFactory',
 		'NotificationList',
 		ui + 'NotificationList.svelte',
-		'summarizeNotifications'
+		'summarizeNotifications',
+		'notificationsView'
 	],
 	['DecisionsServerFactory', 'reviewedAsksJob', job + 'reviewedAsksJob.ts', 'planReviewedAsk']
 ]) {
 	test(name + ' is invoked by ' + consumer, () => {
 		const code = readFileSync(new URL('../../../' + file, import.meta.url), 'utf8');
-		expect(code).toContain('/' + name + (name === 'DecisionsServerFactory' ? '.review' : '') + "'");
+		// Components import pure view helpers from a non-factory module (components take props only).
+		const module = viewModule ?? name + (name === 'DecisionsServerFactory' ? '.review' : '');
+		expect(code).toContain('/' + module + "'");
 		expect(code).toContain(call + '(');
 		expect(isWiredFactory(name)).toBe(true);
 		expect(resolveFactoryConsumers(name, 'hub-operations')).toContain(consumer);

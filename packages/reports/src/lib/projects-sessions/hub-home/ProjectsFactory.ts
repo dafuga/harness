@@ -1,6 +1,7 @@
 import { formatProjectName } from './projectDisplayName';
 import { measurements, partVersion } from './ProjectsFactory.types';
 import { initialProjectPlans } from './PlansFactory';
+import { categories } from './projectsView';
 import { mergeProjects } from './prototypeReview';
 import type { Review, PrototypeImportSummary } from './prototypeReview.types';
 export { mergeProjects, importSelection } from './prototypeReview';
@@ -18,8 +19,7 @@ import type {
 } from './ProjectsFactory.types';
 
 export type { ProjectOverviewData, ProjectOverviewTask, ProjectPart, ProjectTab };
-export const categories = ['Pages', 'Components', 'Factories'] as const;
-export const projectTabs = [...categories, 'Platforms', 'Overview'] as const;
+export { categories, projectTabs } from './projectsView';
 
 function partCategory(value: string) {
 	if (value === 'factory') return 'Factories';

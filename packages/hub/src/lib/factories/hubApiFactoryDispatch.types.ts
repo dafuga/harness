@@ -12,7 +12,7 @@ export type HubWorkerApiFactoryName =
 	| 'GatewayServerFactory'
 	| 'HomeFactory'
 	| 'ChatServerFactory'
-	| 'AgentsFactory'
+	| 'AgentsServerFactory'
 	| 'TasksServerFactory'
 	| 'PersonalApiFactory'
 	| 'PushNotificationsFactory'

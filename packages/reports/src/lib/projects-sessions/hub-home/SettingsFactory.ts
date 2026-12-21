@@ -11,6 +11,7 @@ import type {
 } from './SettingsFactory.types';
 
 export type * from './SettingsFactory.types';
+export { formatLinkedComputersSummary } from './settingsView';
 
 const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 const taskKey = (account: string) => 'harness.hub.taskPreferences.' + account;
@@ -158,20 +159,6 @@ export function formatDeviceNotificationStatus(device?: DevicePushStatus | null)
 	if (device === 'blocked') return 'Blocked';
 	if (device === 'install') return 'Install app';
 	return 'Unavailable';
-}
-
-/** @pure Formats real linked computer counts for the Your computers row. */
-export function formatLinkedComputersSummary(
-	counts?: { total: number; online: number } | null
-): { title: string; subtitle: string } | null {
-	if (!counts || !Number.isFinite(counts.total) || counts.total < 0) return null;
-	const total = Math.floor(counts.total);
-	const rawOnline = Number.isFinite(counts.online) ? Math.floor(counts.online) : 0;
-	const online = Math.max(0, Math.min(total, rawOnline));
-	return {
-		title: total === 1 ? '1 computer' : `${total} computers`,
-		subtitle: `${online} online · ${total - online} offline`
-	};
 }
 
 /** @pure Normalizes real agents into deduplicated selector options without fake rows. */

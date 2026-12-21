@@ -2,7 +2,8 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_bn5dkeye42 -->
 <script lang="ts">
-	import { scheduleMonth, type projectSchedules } from '../../lib/factories/SchedulesFactory';
+	import { scheduleMonth } from '../../lib/factories/schedulesView';
+	import type { SchedulesModel } from '../../lib/factories/SchedulesFactory.calendar.types';
 	import type { Snippet } from 'svelte';
 	let {
 		model,
@@ -10,7 +11,7 @@
 		onMonthChanged,
 		children
 	}: {
-		model: ReturnType<typeof projectSchedules>;
+		model: SchedulesModel;
 		onDayPicked: (day: string) => void;
 		onMonthChanged: (day: string) => void;
 		children?: Snippet;

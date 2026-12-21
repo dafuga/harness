@@ -79,7 +79,7 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 		['GET', 'POST', 'PUT']
 	),
 	bind('ChatServerFactory', ['/api/hub-home/chat'], ['GET', 'POST', 'PUT']),
-	bind('AgentsFactory', ['/api/hub-home/agents'], ['POST', 'DELETE']),
+	bind('AgentsServerFactory', ['/api/hub-home/agents'], ['POST', 'DELETE']),
 	bind('TasksServerFactory', ['/api/hub-personal'], ['GET', 'POST']),
 	bind(
 		'PushNotificationsFactory',
@@ -123,7 +123,7 @@ const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	HomeFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
 	ChatServerFactory: serveChat,
 	TimelinesServerFactory: serveTimelines,
-	AgentsFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
+	AgentsServerFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
 	TasksServerFactory: serveTrackerOverviewRoute,
 	PersonalApiFactory: serveHubPersonal,
 	PushNotificationsFactory: (event) =>

@@ -7,7 +7,7 @@
 	import SchedulesPage from './SchedulesPage.svelte';
 	import { tick } from 'svelte';
 	import HubHomeReminderDetail from '$reports/components/projects-sessions/hub-home/HubHomeReminderDetail.svelte';
-	import { jobCommand } from '../../lib/factories/SchedulesFactory';
+	import { jobCommand } from '../../lib/factories/schedulesView';
 	import type {
 		HomeRun,
 		HomeChatReceipt

@@ -1,10 +1,8 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import {
-		formatLinkedComputersSummary,
-		type SignedInDeviceRow
-	} from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
+	import { formatLinkedComputersSummary } from '$reports/lib/projects-sessions/hub-home/settingsView';
+	import type { SignedInDeviceRow } from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
 	import ListGroup from './ListGroup.svelte';
 	import ListRow from './ListRow.svelte';
 

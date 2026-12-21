@@ -41,7 +41,7 @@
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
 	import TaskCard from './TaskCard.svelte';
-	import type { filterTaskBoard } from '../../lib/factories/TasksFactory';
+	import type { filterTaskBoard } from '../../lib/factories/tasksView';
 	let {
 		columns,
 		layout = 'board',

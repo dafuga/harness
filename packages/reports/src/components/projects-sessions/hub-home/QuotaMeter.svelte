@@ -5,7 +5,7 @@
 		quotaSummary,
 		type QuotaProvider,
 		type QuotaReading
-	} from '$reports/lib/projects-sessions/hub-home/QuotaFactory';
+	} from '$reports/lib/projects-sessions/hub-home/quotaView';
 	import '$reports/lib/styles/hub-home/opus-quota.css';
 	let {
 		quota,
@@ -147,7 +147,10 @@
 			font-weight: 650;
 		}
 		:global(.hs-shell .oq-phone .oq-ring) {
-			background: conic-gradient(var(--hx-color-primary) var(--q), var(--line2, var(--hx-color-border)) 0);
+			background: conic-gradient(
+				var(--hx-color-primary) var(--q),
+				var(--line2, var(--hx-color-border)) 0
+			);
 		}
 		:global(.hs-shell .oq-phone .oq-ring)::before {
 			background: var(--hx-color-background, var(--hx-color-surface));

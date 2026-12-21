@@ -5,7 +5,7 @@
 	import {
 		formatMissingSources,
 		summarizeNotifications
-	} from '$reports/lib/projects-sessions/hub-home/NotificationsFactory';
+	} from '$reports/lib/projects-sessions/hub-home/notificationsView';
 	import type { NotificationSourceKey } from '$reports/lib/projects-sessions/hub-home/NotificationsFactory.types';
 	let {
 		alerts,

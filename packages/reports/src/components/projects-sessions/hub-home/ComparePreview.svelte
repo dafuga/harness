@@ -4,8 +4,7 @@
 	import { comparisonAccess, usePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import { type Snippet, onMount, untrack } from 'svelte';
 	import type { PrototypeRevisionRequest } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
-	import { readLastComparison, recordLastComparison } from '$reports/lib/projects-sessions/hub-home/CompareFactory';
-	import type { CompareKey, CompareLastUsedStore } from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
+	import type { CompareKey, CompareLastUsedStore, CompareLastUsedUpdateInput, CompareLastUsedUpdateResult } from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
 	import { compareNote, watchComparisonRefresh, loadComparison, projectComparison, openReference, type Sources, type Reference } from './comparePreview';
 	import type { AppScreenSize, PreviewMotion } from './AppWindow.types';
 	import type { CompareScreenSize } from './CompareView.types';
@@ -18,7 +17,7 @@
 	let {
 		projectId, projectName, rightKey, prototypeSlug, activeCommentId, nativeRequest: reader, allowedHosts,
 		size = 'desktop', onComment, children, stored = $bindable({}), commentMode = false,
-		labelsOn = false, platform = null, partPlacements, urlHost, endpoints, onPartTap
+		labelsOn = false, platform = null, partPlacements, urlHost, endpoints, onPartTap, lastUsed
 	}: {
 		projectId: string; projectName?: string; rightKey: CompareKey; prototypeSlug?: string; activeCommentId?: string;
 		nativeRequest?: PrototypeRevisionRequest; allowedHosts?: readonly string[]; size?: AppScreenSize;
@@ -26,6 +25,7 @@
 		platform?: PreviewPlatformOption | null; partPlacements?: readonly PreviewPlatformPlacement[];
 		urlHost?: string; endpoints?: readonly string[]; onPartTap?: (message: PartTappedMessage) => void;
 		onComment: (context: string, version: CompareKey, page: string) => void;
+		lastUsed: { read: (store: CompareLastUsedStore, projectId: string, subjectId: string) => CompareKey | null; record: (store: CompareLastUsedStore, input: CompareLastUsedUpdateInput) => CompareLastUsedUpdateResult };
 		children: Snippet<[PreviewMotion | undefined, (value: PreviewMotion) => void]>;
 	} = $props();
 
@@ -57,7 +57,7 @@
 		const result = await loadComparison(projectId, prototypeSlug, nativeRequest, { fetcher });
 		if (!result) { failed = true; return; }
 		initial = result;
-		left = readLastComparison(stored, projectId, rightKey);
+		left = lastUsed.read(stored, projectId, rightKey);
 		tab = rightKey.startsWith('p:') ? 'proto' : 'env';
 	}
 	onMount(() => void load());
@@ -82,7 +82,7 @@
 	function choose(next: CompareKey) {
 		if (!source) return;
 		left = next; picker = menu = false; leftIndex = 0;
-		stored = recordLastComparison(stored, { authorized: true, projectId, subjectId: rightKey, leftKey: next, currentRevision: source.revision, expectedRevision: source.revision }).store;
+		stored = lastUsed.record(stored, { authorized: true, projectId, subjectId: rightKey, leftKey: next, currentRevision: source.revision, expectedRevision: source.revision }).store;
 	}
 	function receive(side: 'left' | 'right', value: PreviewMotion) {
 		if ('page' in value && (sync || side === 'right')) page = value.page;

@@ -10,6 +10,13 @@ import type { RealtimeState } from '$reports/lib/projects-sessions/realtime/real
 import type { LinkedHome } from '../../services/networking-security/LinkedHomeService';
 import type { HomeSnapshotCache } from '$reports/utils/projects-sessions/homeSnapshotCache.types';
 import type { HubHomeReads } from './hubHomeReads.types';
+import type * as Computers from '../../lib/factories/ComputersFactory';
+import type { HubSettingsStorage } from './hubSettingsHost.types';
+import type { HubBuiltTasksDuetProps } from './builtTasksDuetView.types';
+import type {
+	PersonalWorkspaceProps,
+	TaskPreferenceStore
+} from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace.types';
 
 /** The one Home reading of a signed-in page, shared by Home and the agents dock. */
 export interface HubHomeSource {
@@ -55,4 +62,25 @@ export interface Reading {
 	readTurn: number;
 	readAllAt: number;
 	listeners: Set<() => void>;
+}
+
+/** The computer reads and mode changes Home's Computers page needs. */
+export type HomeComputersApi = Pick<
+	typeof Computers,
+	| 'fetchComputers'
+	| 'fromHomeComputers'
+	| 'isAuthDenied'
+	| 'isGatewayUnavailable'
+	| 'plainComputerError'
+	| 'prepareControlIntent'
+	| 'sendComputerModeIntent'
+>;
+
+/** Factory-backed work the root page wires into Home and its built pages. */
+export interface HubHomeServices {
+	computers: HomeComputersApi;
+	readExplorer: NonNullable<PersonalWorkspaceProps['readExplorer']>;
+	settingsStorage: HubSettingsStorage;
+	taskPreferences: TaskPreferenceStore;
+	openPersonalTasks: NonNullable<HubBuiltTasksDuetProps['openPersonalTasks']>;
 }
