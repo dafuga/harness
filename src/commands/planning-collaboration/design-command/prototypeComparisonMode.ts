@@ -24,6 +24,8 @@ ${DESIGN_ONLY_SELECTORS} {
 export const prototypeDesignModeCss = `
 :root:not([data-design-mode="1"]) :is(${DESIGN_ONLY_SELECTORS.replaceAll('\n', '')}){display:none!important}`;
 
+export const staticDesignModeStyle = `:root:not(:has(#design:target)) :is(${DESIGN_ONLY_SELECTORS}) {display:none!important}`;
+
 export const prototypeDesignModeScript = `(()=>{const r=document.documentElement;const sync=()=>{if(r.dataset.designModeHost==='1'){r.dataset.designMode='1';return}const on=new URLSearchParams(location.search).get('design')==='1'||/(?:^|#|&)design(?:=1|$|&|\\/)/i.test(location.hash);if(on)r.dataset.designMode='1';else delete r.dataset.designMode};sync();addEventListener('hashchange',sync)})();`;
 
 export function isDesignModeUrl(search: string, hash: string): boolean {

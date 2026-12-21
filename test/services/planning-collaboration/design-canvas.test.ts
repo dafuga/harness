@@ -122,3 +122,62 @@ test('every committed canvas is readable and each artboard is self-contained', (
 				[]
 			]);
 });
+
+test('static artboard tools use the viewer hash without allowing scripts', async () => {
+	const { chromium } = await import('@playwright/test');
+	const { artboardSource } =
+		await import('../../../src/services/planning-collaboration/design-canvas-service/artboardSource');
+	const src = artboardSource({
+		html: '<body><aside data-design-only>Inspector</aside><main>Product</main></body>',
+		size: { width: 390, height: 844 }
+	});
+	expect(artboardViolations(src)).toEqual([]);
+	expect(artboardSource({ html: src })).toBe(src);
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage({ javaScriptEnabled: false });
+		await page.route('https://example.test/**', (r) =>
+			r.fulfill({ contentType: 'text/html', body: src })
+		);
+		for (const hash of ['', '#design', '#other']) {
+			await page.goto('https://example.test/' + hash);
+			expect(await page.locator('aside').isVisible()).toBe(hash === '#design');
+			expect(await page.locator('main').isVisible()).toBe(true);
+		}
+	} finally {
+		await browser.close();
+	}
+});
+
+test('comparison removes design tools from layout but preserves explicitly public content', async () => {
+	const { comparisonCss } =
+		await import('../../../src/commands/planning-collaboration/design-command/prototypeComparisonMode');
+	const { chromium } = await import('@playwright/test');
+	const browser = await chromium.launch();
+	try {
+		for (const width of [390, 1440]) {
+			const page = await browser.newPage({ viewport: { width, height: 844 } });
+			await page.setContent(
+				'<body style="margin:0"><div data-design-only><div data-part="Inspector">Tools</div></div><section class="made" aria-label="How this page is made">Design</section><div data-design-only="false">Tasks</div>'
+			);
+			await page.addStyleTag({ content: comparisonCss });
+			expect(await page.locator('[data-part]').boundingBox()).toBeNull();
+			expect((await page.getByText('Tasks').boundingBox())?.y).toBe(0);
+			await page.close();
+		}
+	} finally {
+		await browser.close();
+	}
+});
+
+test('the Hub plan resolves ambiguous Tasks adapters to their renderer only for the Hub', async () => {
+	const { prototypeRendererPath } =
+		await import('../../../src/commands/planning-collaboration/design-command/prototypePlanArtifacts');
+	for (const name of ['PageHeader', 'TaskCard', 'ScopeSwitch']) {
+		const path = prototypeRendererPath('Mkdmryjnj1QL6DHTYBZ91L', name)!;
+		expect(
+			readFileSync('packages/hub/src/components/shared-primitives/' + name + '.svelte', 'utf8')
+		).toContain(path.replace('packages/reports/src/', '$reports/'));
+		expect(prototypeRendererPath('another', name)).toBeUndefined();
+	}
+});
