@@ -1,0 +1,70 @@
+{
+	"check-readiness:ready": {
+		"readiness configuration": {
+			"vapidPublicKey": "public-key",
+			"owner": "mailto:admin@example.com",
+			"database": {
+				"connected": true
+			},
+			"notificationsOffered": true
+		},
+		"request": {
+			"sameOrigin": true
+		}
+	},
+	"check-readiness:missing-vapid": {
+		"readiness configuration": {
+			"owner": "mailto:admin@example.com",
+			"database": {
+				"connected": true
+			},
+			"notificationsOffered": true
+		},
+		"request": {
+			"sameOrigin": true
+		}
+	},
+	"check-readiness:missing-owner": {
+		"readiness configuration": {
+			"vapidPublicKey": "public-key",
+			"database": {
+				"connected": true
+			},
+			"notificationsOffered": true
+		},
+		"request": {
+			"sameOrigin": true
+		}
+	},
+	"check-readiness:cross-origin": {
+		"readiness configuration": {
+			"vapidPublicKey": "public-key",
+			"owner": "mailto:admin@example.com",
+			"database": {
+				"connected": true
+			},
+			"notificationsOffered": true
+		},
+		"request": {
+			"sameOrigin": false
+		}
+	},
+	"check-readiness:missing-database": {
+		"readiness configuration": {
+			"vapidPublicKey": "public-key",
+			"owner": "mailto:admin@example.com",
+			"notificationsOffered": true
+		},
+		"request": {
+			"sameOrigin": true
+		}
+	},
+	"check-readiness:not-offered": {
+		"readiness configuration": {
+			"notificationsOffered": false
+		},
+		"request": {
+			"sameOrigin": true
+		}
+	}
+}

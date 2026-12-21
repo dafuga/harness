@@ -1,0 +1,53 @@
+[
+	{
+		"id": "verify-sender:valid-proof",
+		"lane": "call",
+		"description": "Verify that a valid Tracker sender proof for a ready /sender request produces sender verification.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"readiness result",
+			"Tracker sender proof"
+		],
+		"expectedOutputFields": [
+			"sender verification"
+		]
+	},
+	{
+		"id": "verify-sender:invalid-proof",
+		"lane": "failure",
+		"description": "Verify that an invalid Tracker sender proof does not produce a successful sender verification.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"readiness result",
+			"Tracker sender proof"
+		]
+	},
+	{
+		"id": "verify-sender:missing-proof",
+		"lane": "failure",
+		"description": "Verify that a missing Tracker sender proof does not produce a successful sender verification.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"readiness result",
+			"Tracker sender proof"
+		]
+	},
+	{
+		"id": "verify-sender:not-ready",
+		"lane": "failure",
+		"description": "Verify that a readiness result indicating the request is not ready does not produce a successful sender verification.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"readiness result",
+			"Tracker sender proof"
+		]
+	}
+]

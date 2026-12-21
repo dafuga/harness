@@ -1,0 +1,49 @@
+{
+	"verify-sender:valid-proof": {
+		"request": {
+			"path": "/sender",
+			"method": "POST"
+		},
+		"readiness result": {
+			"ready": true
+		},
+		"Tracker sender proof": {
+			"verified": true,
+			"sender": "tracker"
+		}
+	},
+	"verify-sender:invalid-proof": {
+		"request": {
+			"path": "/sender",
+			"method": "POST"
+		},
+		"readiness result": {
+			"ready": true
+		},
+		"Tracker sender proof": {
+			"verified": false
+		}
+	},
+	"verify-sender:missing-proof": {
+		"request": {
+			"path": "/sender",
+			"method": "POST"
+		},
+		"readiness result": {
+			"ready": true
+		}
+	},
+	"verify-sender:not-ready": {
+		"request": {
+			"path": "/sender",
+			"method": "POST"
+		},
+		"readiness result": {
+			"ready": false
+		},
+		"Tracker sender proof": {
+			"verified": true,
+			"sender": "tracker"
+		}
+	}
+}

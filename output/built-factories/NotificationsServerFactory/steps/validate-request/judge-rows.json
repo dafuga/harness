@@ -1,0 +1,125 @@
+[
+	{
+		"id": "validate-request:subscription",
+		"lane": "call",
+		"description": "Validate a well-formed subscription request with an authorized session owner and verified sender.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"session owner",
+			"sender verification"
+		],
+		"expectedOutputFields": [
+			"validated request"
+		]
+	},
+	{
+		"id": "validate-request:removal",
+		"lane": "call",
+		"description": "Validate a well-formed removal request with an authorized session owner and verified sender.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"session owner",
+			"sender verification"
+		],
+		"expectedOutputFields": [
+			"validated request"
+		]
+	},
+	{
+		"id": "validate-request:quiet-hours",
+		"lane": "call",
+		"description": "Validate a well-formed quiet hours request with an authorized session owner and verified sender.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"session owner",
+			"sender verification"
+		],
+		"expectedOutputFields": [
+			"validated request"
+		]
+	},
+	{
+		"id": "validate-request:report",
+		"lane": "call",
+		"description": "Validate a well-formed report request with an authorized session owner and verified sender.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"session owner",
+			"sender verification"
+		],
+		"expectedOutputFields": [
+			"validated request"
+		]
+	},
+	{
+		"id": "validate-request:invalid-input",
+		"lane": "failure",
+		"description": "Reject a request that fails the applicable zod schema.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"session owner",
+			"sender verification"
+		]
+	},
+	{
+		"id": "validate-request:body-at-cap",
+		"lane": "call",
+		"description": "Accept an otherwise valid request with a body exactly 4 KB in size.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"session owner",
+			"sender verification"
+		],
+		"expectedOutputFields": [
+			"validated request"
+		]
+	},
+	{
+		"id": "validate-request:body-over-cap",
+		"lane": "failure",
+		"description": "Reject a request with a body exceeding 4 KB.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"session owner",
+			"sender verification"
+		]
+	},
+	{
+		"id": "validate-request:invalid-owner",
+		"lane": "failure",
+		"description": "Reject a request whose session owner fails validation.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"session owner",
+			"sender verification"
+		]
+	},
+	{
+		"id": "validate-request:unverified-sender",
+		"lane": "failure",
+		"description": "Reject a request when sender verification does not authorize it.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"session owner",
+			"sender verification"
+		]
+	}
+]
