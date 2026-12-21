@@ -34,7 +34,7 @@ export const agentGroups = Object.keys(agentLabels) as HomeAgentState[];
 export const planLabels: Record<HomePlanState, string> = {
 	draft: 'Draft',
 	'in-review': 'In review',
-	approved: 'Approved',
+	approved: 'Queued',
 	'in-progress': 'In progress',
 	done: 'Done'
 };

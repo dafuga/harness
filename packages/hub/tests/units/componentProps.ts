@@ -125,7 +125,37 @@ const options: Record<string, object> = {
 		}
 	},
 	PlanCard: {
-		card: { plan, progress: { kind: 'tasks', text: '1 of 3 tasks' }, status: 'In progress' }
+		card: {
+			plan: {
+				...plan,
+				id: 'p6',
+				title: 'Agree the shared parts for every Hub page',
+				project: 'Harness',
+				state: 'in-review',
+				total: 9,
+				done: 4
+			},
+			map: {
+				itemId: 'p6',
+				title: 'Agree the shared parts for every Hub page',
+				url: 'https://github.com/example/hub/issues/42'
+			},
+			progress: {
+				kind: 'map',
+				draft: false,
+				done: 4,
+				total: 9,
+				segments: ['done', 'done', 'done', 'done', 'working', 'working', 'you', 'open', 'open'],
+				text: '4 of 9 tickets'
+			},
+			waiting: true,
+			status: 'needs you',
+			model: 'Opus 5.5',
+			images: 0,
+			prototypeReady: false,
+			comments: 0
+		},
+		open: action
 	},
 	PartCard: { part: { ...item, category: 'Pages', name: 'TasksPage' } },
 	PartContract: { contract: { inputs: ['title'], outputs: ['open'], states: [], errors: [] } },

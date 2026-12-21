@@ -13,7 +13,9 @@
 	const secondary = $derived(
 		[
 			card.map ? 'Wayfinder map' : null,
-			card.images ? `${card.images} ${card.images === 1 ? 'screenshot' : 'screenshots'}` : null
+			card.images ? `${card.images} ${card.images === 1 ? 'screenshot' : 'screenshots'}` : null,
+			card.prototypeReady ? 'prototype ready' : null,
+			card.comments ? `${card.comments} ${card.comments === 1 ? 'comment' : 'comments'}` : null
 		]
 			.filter(Boolean)
 			.join(' · ')
@@ -69,10 +71,11 @@
 		text-align: left;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
-		gap: var(--hx-space-12);
+		gap: var(--hx-space-10);
 		padding: var(--hx-space-16);
 		width: 100%;
 		min-width: 0;
+		background: var(--hx-color-surface-raised);
 		color: inherit;
 		font: inherit;
 		cursor: pointer;
