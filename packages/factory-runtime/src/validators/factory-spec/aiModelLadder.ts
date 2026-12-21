@@ -8,7 +8,9 @@ const SHORT_MODEL_NAMES: Readonly<Record<string, string>> = {
 	'muse-spark-1.1': 'Spark 1.1',
 	'claude-haiku-5-5': 'Haiku',
 	'claude-sonnet-5-5': 'Sonnet',
-	'claude-opus-5-5': 'Opus'
+	'claude-opus-5-5': 'Opus',
+	'claude-sonnet-5-6': 'Sonnet',
+	'claude-opus-5-6': 'Opus'
 };
 
 const SHORT_EFFORT_NAMES: Readonly<Record<FactoryAiEffort, string>> = {

@@ -1,17 +1,23 @@
 /** The computer's own facts and actions. No rules here. */
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
+import { promisify } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { platform, totalmem, userInfo } from 'node:os';
 import { join } from 'node:path';
 import type { Owner, Proc } from './policy';
 
+const env = { PATH: '/usr/bin:/bin:/usr/sbin:/sbin', LC_ALL: 'C' };
+const read = promisify(execFile);
+/** The same command, without blocking a long-running service. */
+const later = async (command: string, args: string[]) =>
+	(await read(command, args, { encoding: 'utf8', timeout: 20_000, maxBuffer: 32 * 1024 * 1024, env })).stdout;
 const run = (command: string, args: string[]) =>
 	execFileSync(command, args, {
 		encoding: 'utf8',
 		timeout: 20_000,
 		maxBuffer: 32 * 1024 * 1024,
 		stdio: ['ignore', 'pipe', 'ignore'],
-		env: { PATH: '/usr/bin:/bin:/usr/sbin:/sbin', LC_ALL: 'C' }
+		env
 	});
 
 export const totalMiB = () => totalmem() / 1024 ** 2;
@@ -43,27 +49,30 @@ function ageMs(etime: string): number {
 	return (Number(days) * 86400 + seconds) * 1000;
 }
 
-export function processes(): Proc[] {
-	return run('/bin/ps', ['-axww', '-o', 'pid=,ppid=,etime=,command='])
-		.split('\n')
-		.flatMap((line) => {
-			const m = /^\s*(\d+)\s+(\d+)\s+(\S+)\s+(.*)$/.exec(line);
-			return m ? [{ pid: +m[1], ppid: +m[2], ageMs: ageMs(m[3]), command: m[4] }] : [];
-		});
+const psArgs = ['-axww', '-o', 'pid=,ppid=,etime=,command='];
+
+function parseProcesses(text: string): Proc[] {
+	return text.split('\n').flatMap((line) => {
+		const m = /^\s*(\d+)\s+(\d+)\s+(\S+)\s+(.*)$/.exec(line);
+		return m ? [{ pid: +m[1], ppid: +m[2], ageMs: ageMs(m[3]), command: m[4] }] : [];
+	});
 }
+
+export const processes = () => parseProcesses(run('/bin/ps', psArgs));
+export const processesLater = async () => parseProcesses(await later('/bin/ps', psArgs));
 
 const units: Record<string, number> = { B: 1 / 1024 ** 2, K: 1 / 1024, M: 1, G: 1024, T: 1024 ** 2 };
 
-/** Memory footprint by process. macOS `top` MEM counts graphics memory; `ps` RSS does not. */
-export function footprints(): Map<number, number> {
+const topArgs = ['-l', '1', '-stats', 'pid,mem'];
+
+function parseTop(text: string): Map<number, number> {
+	const rows = text.matchAll(/^\s*(\d+)\*?\s+([\d.]+)([BKMGT])[+-]?\s*$/gm);
+	return new Map([...rows].map((m) => [+m[1], Number(m[2]) * units[m[3]]]));
+}
+
+function linuxFootprints(list: Proc[]): Map<number, number> {
 	const result = new Map<number, number>();
-	if (platform() === 'darwin') {
-		const out = run('/usr/bin/top', ['-l', '1', '-stats', 'pid,mem']);
-		for (const m of out.matchAll(/^\s*(\d+)\*?\s+([\d.]+)([BKMGT])[+-]?\s*$/gm))
-			result.set(+m[1], Number(m[2]) * units[m[3]]);
-		return result;
-	}
-	for (const { pid } of processes())
+	for (const { pid } of list)
 		try {
 			const status = readFileSync(`/proc/${pid}/status`, 'utf8');
 			const kib = (key: string) => Number(new RegExp(`^${key}:\\s+(\\d+)`, 'm').exec(status)?.[1] ?? 0);
@@ -73,6 +82,14 @@ export function footprints(): Map<number, number> {
 		}
 	return result;
 }
+
+/** Memory footprint by process. macOS `top` MEM counts graphics memory; `ps` RSS does not. */
+export const footprints = () =>
+	platform() === 'darwin' ? parseTop(run('/usr/bin/top', topArgs)) : linuxFootprints(processes());
+export const footprintsLater = async () =>
+	platform() === 'darwin'
+		? parseTop(await later('/usr/bin/top', topArgs))
+		: linuxFootprints(await processesLater());
 
 export function freePercent(): number {
 	if (platform() === 'darwin') {
@@ -85,12 +102,10 @@ export function freePercent(): number {
 }
 
 /** True while macOS has its "out of application memory" window up. */
-export function lowMemoryWindow(): boolean {
+export async function lowMemoryWindow(): Promise<boolean> {
 	if (platform() !== 'darwin') return false;
-	const out = run('/usr/bin/log', [
-		'show', '--last', '1m', '--style', 'compact', '--predicate',
-		'process == "loginwindow" AND eventMessage CONTAINS "LowMemoryPanel"'
-	]);
+	const predicate = 'process == "loginwindow" AND eventMessage CONTAINS "LowMemoryPanel"';
+	const out = await later('/usr/bin/log', ['show', '--last', '1m', '--style', 'compact', '--predicate', predicate]);
 	return /LowMemoryPanel doLowMemorySampleSequence/.test(out);
 }
 

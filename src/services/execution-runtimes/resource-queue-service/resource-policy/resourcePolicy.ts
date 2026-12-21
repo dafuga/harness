@@ -1,4 +1,5 @@
 // @harness-uid u_u27bpvcqbt
+import { limits } from '../../../../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/policy';
 import {
 	mib,
 	resourcePriorities,
@@ -49,6 +50,14 @@ export function impossibleRequest(
 		request.memoryMiB * mib > sample.memoryTotalBytes - memoryReserve(sample, config)
 	);
 }
+/** A brake holds back heavy jobs that have not started; running and small work carries on. */
+function withoutBraked(jobs: ResourceJob[], braked: string | undefined): ResourceJob[] {
+	if (!braked) return jobs;
+	return jobs.filter((job) => job.state !== 'queued' || job.memoryMiB < limits.heavyJobMiB);
+}
+function waiting(braked: string | undefined): string {
+	return braked ?? 'Waiting for CPU and memory reservations';
+}
 /** A started task needs this long before the measured load shows what it uses. */
 const warmUpMs = 30_000;
 export function resourcePolicy(
@@ -62,8 +71,9 @@ export function resourcePolicy(
 	const scopedOnly =
 		pressure !== null && !resourcePressure({ ...sample, memoryPressure: 'normal' }, config, now);
 	if (pressure && !scopedOnly) return { granted: [], reason: pressure };
-	const admitted = scopedOnly ? scopedJobs(jobs) : jobs;
-	if (admitted.length === 0) return { granted: [], reason: pressure };
+	const braked = sample.heavyBrake;
+	const admitted = withoutBraked(scopedOnly ? scopedJobs(jobs) : jobs, braked);
+	if (admitted.length === 0) return { granted: [], reason: braked ?? pressure };
 	const ids = new Set(admitted.map((job) => job.id));
 	const roots = admitted.filter(
 		(job) => !job.parentId || (job.state === 'running' && !ids.has(job.parentId))
@@ -77,7 +87,10 @@ export function resourcePolicy(
 	const granted = grantPool(roots, cpu, available.memory);
 	for (const job of roots) if (granted.includes(job.id)) spend(job, available);
 	granted.push(...grantChildren(admitted, available));
-	return { granted, reason: granted.length ? null : 'Waiting for CPU and memory reservations' };
+	return {
+		granted,
+		reason: granted.length ? null : waiting(braked)
+	};
 }
 /**
  * CPU left for new tasks. Measured load already includes a busy task, so only a task that is still

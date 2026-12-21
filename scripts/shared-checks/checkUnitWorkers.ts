@@ -8,6 +8,7 @@ import type { ResourceQueueService } from '../../src/services/execution-runtimes
 import { memoryReserve } from '../../src/services/execution-runtimes/resource-queue-service/resource-policy/resourcePolicy';
 import { resourceConfig } from '../../src/utils/execution-runtimes/resourceConfig';
 import type { SharedCheck } from './sharedCheck.types';
+import { workerCap } from '../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/policy';
 
 export const minReserveCores = 4;
 export const minReserveMemoryMiB = 8192;
@@ -72,6 +73,7 @@ export function unitWorkerBudget(
 	const availableCpu = sample.cpuAvailableCores - cpuReserve;
 	const availableMemory = sample.memoryAvailableBytes - memReserve;
 	const cap = ceiling ?? Number.POSITIVE_INFINITY;
-	const limit = Math.min(cap, availableCpu, availableMemory / (2048 * mib));
+	const fits = dedicated ? cap : workerCap(sample.memoryAvailableBytes, sample.memoryTotalBytes);
+	const limit = Math.min(cap, fits, availableCpu, availableMemory / (2048 * mib));
 	return Number.isFinite(limit) ? Math.max(1, Math.floor(limit)) : 1;
 }

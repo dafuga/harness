@@ -18,7 +18,7 @@ import {
 } from './support/trackerOverviewPublisherFixture';
 import type { HubSpy } from './support/trackerOverviewPublisherFixture';
 import { readProjectOverview } from '../../../reports/src/lib/projects-sessions/project-overview/readProjectOverview';
-import { guardedElectron } from '../../../../output/built-factories/TestFactory/steps/guard-electron/guard-electron';
+import { guardedElectron } from '../../../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/guard-electron';
 /** The built desktop app: package.json main is dist/main.cjs, produced by `bun run build`. */
 const desktopRoot = resolve(import.meta.dirname, '../..');
 const electronBinary = createRequire(import.meta.url)('electron') as string;

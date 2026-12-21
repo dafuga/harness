@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-/** TestFactory step guard-electron: the only way tests and previews start Electron. */
+/** TestFactory step prepare-env, part electron-guard: the only way tests and previews start Electron. */
 import { fileURLToPath } from 'node:url';
 
 const self = fileURLToPath(import.meta.url);

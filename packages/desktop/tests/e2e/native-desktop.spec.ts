@@ -22,7 +22,7 @@ import { createPlanning } from '../../../planning/src/lib/planning/index';
 import type { DesktopBridge } from '../../src/models/DesktopBridge.types';
 import { PlanningFacadeAdapter } from '../../src/adapters/planning-facade-adapter/PlanningFacadeAdapter';
 import { chooseRow, currentRow, openRows } from './picker-rows';
-import { guardedElectron } from '../../../../output/built-factories/TestFactory/steps/guard-electron/guard-electron';
+import { guardedElectron } from '../../../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/guard-electron';
 
 const desktopRoot = resolve(import.meta.dirname, '../..');
 const electronBinary = createRequire(import.meta.url)('electron') as string;

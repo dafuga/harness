@@ -30,7 +30,7 @@ import {
 	confirm,
 	seedMacPlan
 } from './support/macTrackerInboxActions';
-import { guardedElectron } from '../../../../output/built-factories/TestFactory/steps/guard-electron/guard-electron';
+import { guardedElectron } from '../../../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/guard-electron';
 
 const desktopRoot = resolve(import.meta.dirname, '../..');
 const title = 'Fixture Mac decision';

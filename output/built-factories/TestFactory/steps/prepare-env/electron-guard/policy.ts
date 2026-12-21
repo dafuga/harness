@@ -6,7 +6,7 @@ export const limits = {
 	renderMiB: 8192,
 	sharedGroupShare: 0.6,
 	heavyJobMiB: 2048,
-	workerMiB: 4096,
+	workerMiB: 3072,
 	orphanMs: 120_000,
 	previewMs: 7_200_000,
 	lowMemoryMs: 120_000,
@@ -88,8 +88,9 @@ export function heavyBrake(input: {
 	return null;
 }
 
-/** Workers that fit in free memory, leaving the brake floor untouched. */
+/** Once under half the memory is free, allow only the large workers that fit above the floor. */
 export function workerCap(freeBytes: number, totalBytes: number): number {
+	if (freeBytes >= totalBytes / 2) return Number.POSITIVE_INFINITY;
 	const spare = freeBytes - (totalBytes * limits.brakeFreePercent) / 100;
 	return Math.max(1, Math.floor(spare / (limits.workerMiB * 1024 * 1024)));
 }

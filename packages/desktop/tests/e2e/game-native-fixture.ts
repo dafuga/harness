@@ -19,7 +19,7 @@ import {
 	withSeededHub
 } from './support/trackerOverviewPublisherFixture';
 import { recordGameState } from './game-runtime-fixture';
-import { guardedElectron } from '../../../../output/built-factories/TestFactory/steps/guard-electron/guard-electron';
+import { guardedElectron } from '../../../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/guard-electron';
 const binary = createRequire(import.meta.url)('electron') as string;
 const desktop = resolve(import.meta.dirname, '../..');
 /** All catalog controls keep their own hit area before reopening the saved current game. */

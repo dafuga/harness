@@ -15,7 +15,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { assembleMacApp, verifyMacAppLayout } from '../scripts/package-mac-app';
-import { guardedElectron } from '../../../output/built-factories/TestFactory/steps/guard-electron/guard-electron';
+import { guardedElectron } from '../../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/guard-electron';
 
 const mac = process.platform === 'darwin';
 let root = '';

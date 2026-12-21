@@ -12,7 +12,7 @@ import {
 	startHubSpy
 } from './support/trackerOverviewPublisherFixture';
 import type { Tracker } from './mac-tracker-realtime.spec.types';
-import { guardedElectron } from '../../../../output/built-factories/TestFactory/steps/guard-electron/guard-electron';
+import { guardedElectron } from '../../../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/guard-electron';
 
 const desktopRoot = resolve(import.meta.dirname, '../..');
 const samples = 30;
