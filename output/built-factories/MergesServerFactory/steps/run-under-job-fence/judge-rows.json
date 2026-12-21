@@ -1,0 +1,55 @@
+[
+	{
+		"id": "run-under-job-fence:call",
+		"lane": "call",
+		"description": "Run a valid validated request under the peer's job fence and return the job result.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"job-result"
+		]
+	},
+	{
+		"id": "run-under-job-fence:invalid-request",
+		"lane": "failure",
+		"description": "Reject an invalid request with INVALID_REQUEST.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "run-under-job-fence:wrong-peer",
+		"lane": "failure",
+		"description": "Reject a request from the wrong peer with WRONG_PEER.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "run-under-job-fence:stale-generation",
+		"lane": "failure",
+		"description": "Reject a stale request generation with STALE_GENERATION.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "run-under-job-fence:overlapping-claim",
+		"lane": "failure",
+		"description": "Reject an overlapping claim with OVERLAPPING_CLAIM.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		]
+	}
+]

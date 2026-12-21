@@ -1,0 +1,25 @@
+[
+	{
+		"id": "apply-claim-or-landing:call",
+		"lane": "call",
+		"description": "Verify apply-claim-or-landing returns the declared output for valid step inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"job-result"
+		],
+		"expectedOutputFields": [
+			"decision"
+		]
+	},
+	{
+		"id": "apply-claim-or-landing:failure",
+		"lane": "failure",
+		"description": "Verify apply-claim-or-landing reports a declared error when the job result cannot be applied.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"job-result"
+		]
+	}
+]
