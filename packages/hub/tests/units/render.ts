@@ -148,7 +148,7 @@ export async function showState(
 			if (state === 'empty') return routeReq.fulfill({ json: { ok: true, computers: [] } });
 			if (state === 'unavailable')
 				return routeReq.fulfill({
-					status: 500,
+					status: 200,
 					json: { ok: false, code: 'COMPUTER_OFFLINE', error: 'The main Mac is not answering.' }
 				});
 			return routeReq.fulfill({ json: { ok: true, computers: computersPageExampleRows } });

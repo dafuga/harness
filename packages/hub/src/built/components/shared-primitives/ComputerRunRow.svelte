@@ -22,5 +22,5 @@
 	<div class="hx-run-copy">
 		<strong>{run.title}</strong><span class="hx-muted">{run.sub}</span>
 	</div>
-	{#if run.end}<span class="hx-muted">{run.end}</span>{/if}
+	{#if run.end}<span class="hx-muted hx-run-end">{run.end}</span>{/if}
 </div>

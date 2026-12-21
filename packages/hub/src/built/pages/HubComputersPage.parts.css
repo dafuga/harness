@@ -6,7 +6,8 @@
 	width: var(--hx-space-32);
 	height: var(--hx-space-32);
 	border-radius: var(--hx-radius-large);
-	background: var(--hx-color-surface-raised);
+	background: var(--hx-color-hover);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
 	color: var(--hx-color-text-muted);
 }
 [data-part='ComputersPage'] .hx-icon svg {
@@ -15,6 +16,10 @@
 }
 [data-part='ComputersPage'] .hx-run-copy {
 	flex: 1 1 auto;
+}
+[data-part='ComputersPage'] .hx-run-end {
+	flex: none;
+	white-space: nowrap;
 }
 [data-part='ComputersPage'] .hx-ldx {
 	padding: var(--hx-space-12) 0;
@@ -71,7 +76,7 @@
 	padding: 0 var(--hx-space-12);
 	border-radius: var(--hx-radius-pill);
 	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
-	background: var(--hx-color-surface-raised);
+	background: var(--hx-color-inset);
 	color: var(--hx-color-text);
 	font-size: var(--hx-type-size-xs);
 	font-weight: var(--hx-style-weight-semibold);

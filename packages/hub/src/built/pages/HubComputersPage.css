@@ -4,22 +4,32 @@
 	align-content: start;
 	box-sizing: border-box;
 	min-width: 0;
-	gap: var(--hx-space-16);
+	gap: var(--hx-space-14);
 	padding: var(--hx-space-24);
 	overflow-x: hidden;
 	color: var(--hx-color-text);
+}
+/* Inside AppShell, .hs-content supplies outer inline padding; avoid double padding. */
+.hs-shell .hs-content [data-part='ComputersPage'] {
+	padding: var(--hx-space-10) 0 var(--hx-space-20);
 }
 [data-part='ComputersPage'] .hx-head,
 [data-part='ComputersPage'] .hx-sec,
 [data-part='ComputersPage'] .hx-cft,
 [data-part='ComputersPage'] .hx-panel-head,
 [data-part='ComputersPage'] .hx-notice,
-[data-part='ComputersPage'] .hx-run-row,
 [data-part='ComputersPage'] .hx-actions {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--hx-space-8);
+	justify-content: space-between;
+}
+[data-part='ComputersPage'] .hx-run-row {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	gap: var(--hx-space-10);
 	justify-content: space-between;
 }
 [data-part='ComputersPage'] .hx-head-copy,
@@ -43,15 +53,19 @@
 	gap: var(--hx-space-14);
 }
 [data-part='ComputersPage'] .hx-skeleton-card {
-	min-height: var(--hx-space-96);
+	min-height: calc(var(--hx-space-96) + var(--hx-space-24));
 	border-radius: var(--hx-radius-large);
 	border: var(--hx-border-thin) solid var(--hx-color-border);
-	background: var(--hx-color-surface);
+	background: var(--hx-color-surface-raised);
 }
 [data-part='ComputersPage'] .hx-card,
 [data-part='ComputersPage'] .hx-panel,
-[data-part='ComputersPage'] .hx-notice,
 [data-part='ComputersPage'] .hx-unavailable {
+	border-radius: var(--hx-radius-large);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	background: var(--hx-color-surface-raised);
+}
+[data-part='ComputersPage'] .hx-notice {
 	border-radius: var(--hx-radius-large);
 	border: var(--hx-border-thin) solid var(--hx-color-border);
 	background: var(--hx-color-surface);
@@ -112,6 +126,18 @@
 @media (max-width: 640px) {
 	[data-part='ComputersPage'] {
 		padding: var(--hx-space-16);
+	}
+	.hs-shell .hs-content [data-part='ComputersPage'] {
+		padding: 0 0 var(--hx-space-96);
+	}
+	/* AppShell renders the top bar title on phone; keep the h1 accessible without duplicating it. */
+	.hs-shell .hs-content [data-part='ComputersPage'] .hx-head h1 {
+		position: absolute;
+		width: var(--hx-space-1);
+		height: var(--hx-space-1);
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 	[data-part='ComputersPage'] .hx-btn {
 		min-height: var(--hx-space-44);

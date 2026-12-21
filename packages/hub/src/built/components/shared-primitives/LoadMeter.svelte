@@ -183,7 +183,7 @@
 		position: relative;
 		height: var(--hx-space-6);
 		border-radius: var(--hx-radius-pill);
-		background: var(--hx-color-surface-raised);
+		background: var(--hx-color-border);
 		overflow: hidden;
 	}
 
