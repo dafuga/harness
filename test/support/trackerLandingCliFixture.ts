@@ -53,13 +53,13 @@ esac
 const checkFixture = `import {execFileSync} from 'node:child_process';
 import {existsSync,writeFileSync} from 'node:fs';
 const git=(...args)=>execFileSync('/usr/bin/git',args,{encoding:'utf8'}).trim();
-const [itemFlag,item,commitFlag,sha,exact,json]=process.argv.slice(2);
-if (itemFlag!=='--item'||!item||commitFlag!=='--commit'||sha!==git('rev-parse','HEAD')||exact!=='--exact'||json!=='--json') process.exit(3);
+const [test,units,commitFlag,sha,json]=process.argv.slice(2);
+if (test!=='test'||units!=='units'||commitFlag!=='--commit'||sha!==git('rev-parse','HEAD')||json!=='--json') process.exit(3);
 if (existsSync(process.env.FIXTURE_REPO+'/fail-check')) {
   console.log(JSON.stringify({schemaVersion:1,status:'failed',detail:'fixture gate rejected the candidate'}));
   process.exit(1);
 }
-const result={schemaVersion:1,status:'passed',mode:'focused',checks:[{id:'fixture'}],commit:sha,testedCommit:sha,base:git('rev-parse','origin/dev'),tree:git('rev-parse','HEAD^{tree}')};
+const result={trial:false,passed:true,total:1,cached:0,rows:[{id:'fixture',elapsedMs:1}],head:sha,base:git('rev-parse','origin/dev'),tree:git('rev-parse','HEAD^{tree}')};
 writeFileSync(process.env.FIXTURE_REPO+'/check.json',JSON.stringify(result));
 console.log(JSON.stringify(result));`;
 
@@ -81,12 +81,14 @@ function prepare(root: string) {
 		git(dir, 'config', 'user.email', 'fixture@example.invalid');
 		git(dir, 'remote', 'add', 'origin', bare);
 	}
-	mkdirSync(join(cwd, 'scripts'));
+	mkdirSync(join(cwd, 'scripts/shared-checks'), { recursive: true });
+	mkdirSync(join(cwd, 'src/cli'), { recursive: true });
 	writeFileSync(
 		join(cwd, 'package.json'),
-		JSON.stringify({ scripts: { check: 'bun scripts/shared-checks.ts' } })
+		JSON.stringify({ scripts: { check: 'bun src/cli/index.ts test units' } })
 	);
-	writeFileSync(join(cwd, 'scripts', 'shared-checks.ts'), checkFixture);
+	writeFileSync(join(cwd, 'scripts/shared-checks/checkUnitRun.ts'), '');
+	writeFileSync(join(cwd, 'src/cli/index.ts'), checkFixture);
 	git(cwd, 'add', '.');
 	git(cwd, 'commit', '-qm', 'initial');
 	git(cwd, 'push', '-u', 'origin', 'dev');
@@ -187,7 +189,7 @@ async function assertLandingResult(
 	expect(output.stdout).toContain(merged);
 	expect(checkout.git(checkout.cwd, 'rev-parse', 'origin/dev')).toBe(merged);
 	expect(checkout.git(checkout.cwd, 'rev-parse', 'origin/main')).toBe(checkout.main);
-	expect(check.commit).not.toBe(checkout.initial);
+	expect(check.head).not.toBe(checkout.initial);
 	expect(check.base).toBe(checkout.base);
 	expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^')).toBe(check.base);
 	expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^{tree}')).toBe(check.tree);

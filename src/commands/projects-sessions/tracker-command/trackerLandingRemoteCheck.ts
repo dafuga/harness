@@ -165,10 +165,8 @@ export function repositoryName(remote: string) {
 
 export function assertSharedCheckScript(packageJson: string) {
 	const pkg = JSON.parse(packageJson) as { scripts?: { check?: string } };
-	if (pkg.scripts?.check !== 'bun scripts/shared-checks.ts')
-		throw new ExpectedCliError(
-			'Shared focused check entry point from tzd4cw is required before landing'
-		);
+	if (pkg.scripts?.check !== 'bun src/cli/index.ts test units')
+		throw new ExpectedCliError('Harness test units entry point is required before landing');
 }
 
 export function extractCommandStdout(error: unknown): string {

@@ -9,7 +9,7 @@ function git(cwd: string, ...args: string[]) {
 	return execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
 }
 
-test('landing refuses a repo without scripts/shared-checks.ts with a clear message', async () => {
+test('landing refuses a repo without the unit engine with a clear message', async () => {
 	const repo = mkdtempSync(join(tmpdir(), 'harness-land-no-shared-'));
 	try {
 		git(repo, 'init', '-q', '-b', 'main');
@@ -25,7 +25,7 @@ test('landing refuses a repo without scripts/shared-checks.ts with a clear messa
 		const head = git(repo, 'rev-parse', 'HEAD');
 		const landing = trackerLandingGit(repo, new AbortController().signal);
 		const error = await landing.check('abc123', head, base).catch((e: unknown) => e as Error);
-		expect(String((error as Error).message)).toContain('shared checks');
+		expect(String((error as Error).message)).toContain('harness test units');
 		expect(String((error as Error).message)).toContain('--match-head-commit');
 		expect(String((error as Error).message)).not.toContain('git cat-file');
 	} finally {

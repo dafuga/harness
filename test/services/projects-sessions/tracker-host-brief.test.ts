@@ -47,8 +47,8 @@ test('every session brief tells the agent to flag with 2 to 4 options and one re
 		{ ...item, agent: 'harness' },
 		'Finish by running tracker done.'
 	);
-	expect(harness).toContain('bun run check --item abcdef');
-	expect(harness).toContain('host queue with `--release` for the combined release');
+	expect(harness).toContain('harness test units');
+	expect(harness).toContain('harness test units --full');
 	expect(harness).not.toContain('BuildFlexity issue handling');
 	expect(harness).not.toContain('bf-reporter-thread-updates');
 	for (const recovery of [false, true]) {
@@ -215,20 +215,11 @@ test('a brief for a long-running item stays small and never sends a session to t
 	expect(short).not.toContain('earlier notes');
 });
 
-test('shared check queue fix briefs say to clean the live queue before waiting on a check', () => {
-	const queueItem = {
-		...item,
-		title: 'harness#1052: shared check queue 2nd worker + lease renewal'
-	};
-	const brief = formatTrackerHostBrief(queueItem, 'Finish by running tracker done.');
-	expect(brief).toContain('## Shared check queue work: clean the live queue first');
-	expect(brief).toContain('does not stop the process holding the queue');
-	expect(brief).toContain('Never wait on your own check while the queue has finished nothing');
-	expect(formatTrackerHostBrief(item, 'Finish by running tracker done.')).not.toContain(
-		'clean the live queue first'
+test('legacy queue work directs sessions to the unit pool', () => {
+	const brief = formatTrackerHostBrief(
+		{ ...item, agent: 'harness', title: 'shared check queue lease renewal' },
+		'Done.'
 	);
-	const retro = { ...item, title: 'Retro: MB2 shared-check queue jammed ~2h' };
-	expect(formatTrackerHostBrief(retro, 'Done.')).toContain('clean the live queue first');
-	const other = { ...item, title: 'Hub: show the land queue position' };
-	expect(formatTrackerHostBrief(other, 'Done.')).not.toContain('clean the live queue first');
+	expect(brief).toContain('harness test units --status');
+	expect(brief).not.toMatch(/--release|--drain|shared-checks.ts|bun run check/);
 });

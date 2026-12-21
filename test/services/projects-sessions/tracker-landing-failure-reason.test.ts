@@ -18,7 +18,7 @@ function failureFixture() {
 	const folder = mkdtempSync(join(tmpdir(), 'harness-land-failure-'));
 	const repo = join(folder, 'repo');
 	const bin = join(folder, 'bin');
-	mkdirSync(join(repo, 'scripts'), { recursive: true });
+	mkdirSync(join(repo, 'scripts/shared-checks'), { recursive: true });
 	mkdirSync(bin, { recursive: true });
 	git(repo, 'init', '-q', '-b', 'main');
 	git(repo, 'config', 'user.name', 'Test');
@@ -26,9 +26,9 @@ function failureFixture() {
 	git(repo, 'remote', 'add', 'origin', 'https://github.com/dafuga/harness.git');
 	writeFileSync(
 		join(repo, 'package.json'),
-		JSON.stringify({ scripts: { check: 'bun scripts/shared-checks.ts' } })
+		JSON.stringify({ scripts: { check: 'bun src/cli/index.ts test units' } })
 	);
-	writeFileSync(join(repo, 'scripts/shared-checks.ts'), '// stub\n');
+	writeFileSync(join(repo, 'scripts/shared-checks/checkUnitRun.ts'), '// stub\n');
 	git(repo, 'add', '.');
 	git(repo, 'commit', '-qm', 'base');
 	const base = git(repo, 'rev-parse', 'HEAD');
@@ -52,7 +52,7 @@ function failureFixture() {
 	return { folder, repo, bin, base, head, tree, blocked };
 }
 
-test('trackerLandingGit names the exit code and stderr when a remote check fails', async () => {
+test('trackerLandingGit rejects old remote placement hints locally', async () => {
 	const fx = failureFixture();
 	writeExecutable(join(fx.bin, 'bun'), `#!/bin/sh\nprintf '%s\\n' '${fx.blocked}'\nexit 1\n`);
 	writeExecutable(
@@ -66,7 +66,7 @@ test('trackerLandingGit names the exit code and stderr when a remote check fails
 	try {
 		const landing = trackerLandingGit(fx.repo, new AbortController().signal);
 		await expect(landing.check('rrv49p', fx.head, fx.base)).rejects.toThrow(
-			/Landing command failed: ssh -o \(exit 75; line 1 \| line 2 \| tracker: host work lease could not be renewed\.\)/
+			/Landing command failed: harness test units .*exit 1/
 		);
 	} finally {
 		process.env.PATH = previousPath;
@@ -86,7 +86,7 @@ test('trackerLandingGit names the exit code and stderr when local bun run fails'
 	try {
 		const landing = trackerLandingGit(fx.repo, new AbortController().signal);
 		await expect(landing.check('rrv49p', fx.head, fx.base)).rejects.toThrow(
-			/Landing command failed: bun run \(exit 2; shared check crashed: database locked\)/
+			/Landing command failed: harness test units \(exit 2; shared check crashed: database locked\)/
 		);
 	} finally {
 		process.env.PATH = previousPath;

@@ -120,7 +120,7 @@ test('merge pins the checked head and reconciliation checks its squash parent an
 	expect(await reconcileLanding({ id, pr }, queue, git)).toContain('released');
 	expect(git.verifyMerged).toHaveBeenCalledWith(squash, base, head, 'main');
 });
-test('tracker land reuses a passing shared-check receipt for the same tree and base from any enrolled host', async () => {
+test('tracker land still calls units despite a legacy receipt for the same tree and base from any enrolled host', async () => {
 	const { port } = queueFixture();
 	const candidate = { ticket: randomUUID(), id, pr, repo, base, head, tree };
 	const receipt = { ...candidate, action: 'record-receipt', mode: 'focused', checkCount: 892 };
@@ -130,7 +130,7 @@ test('tracker land reuses a passing shared-check receipt for the same tree and b
 	const { store } = queueFixture('daniel-primary-mbp');
 	const primaryQueue = await contestedLanding(store, port, { ...candidate, action: 'wait' });
 	expect(await trackerLandPull({ id, pr }, primaryQueue, git, signal)).toContain('Merged');
-	expect(git.check).not.toHaveBeenCalled();
+	expect(git.check).toHaveBeenCalledWith(id, '9'.repeat(40), base);
 	expect(git.merge).toHaveBeenCalledWith(repo, pr, '9'.repeat(40));
 	const different = gitFixture({ headSha: '8'.repeat(40), treeSha: otherTree });
 	expect(await trackerLandPull({ id, pr }, primaryQueue, different, signal)).toContain('Merged');

@@ -6,7 +6,6 @@ import { expect, test } from 'vitest';
 import { trackerLandingGit } from '../../../src/commands/projects-sessions/tracker-command/trackerLandingGit';
 import {
 	isCheckTimeoutError,
-	remoteCheckInvocation,
 	runCheckWithResume
 } from '../../../src/commands/projects-sessions/tracker-command/trackerLandingRemoteCheck';
 
@@ -24,7 +23,7 @@ function timeoutFixture() {
 	const repo = join(folder, 'repo');
 	const bin = join(folder, 'bin');
 	const log = join(folder, 'attempts.log');
-	mkdirSync(join(repo, 'scripts'), { recursive: true });
+	mkdirSync(join(repo, 'scripts/shared-checks'), { recursive: true });
 	mkdirSync(bin, { recursive: true });
 	git(repo, 'init', '-q', '-b', 'main');
 	git(repo, 'config', 'user.name', 'Test');
@@ -32,9 +31,9 @@ function timeoutFixture() {
 	git(repo, 'remote', 'add', 'origin', 'https://github.com/dafuga/harness.git');
 	writeFileSync(
 		join(repo, 'package.json'),
-		JSON.stringify({ scripts: { check: 'bun scripts/shared-checks.ts' } })
+		JSON.stringify({ scripts: { check: 'bun src/cli/index.ts test units' } })
 	);
-	writeFileSync(join(repo, 'scripts/shared-checks.ts'), '// stub\n');
+	writeFileSync(join(repo, 'scripts/shared-checks/checkUnitRun.ts'), '// stub\n');
 	git(repo, 'add', '.');
 	git(repo, 'commit', '-qm', 'base');
 	const base = git(repo, 'rev-parse', 'HEAD');
@@ -68,29 +67,20 @@ function timeoutFixture() {
 	return { folder, repo, bin, log, base, head, tree, passed, blocked };
 }
 
-test('trackerLandingGit resumes local check after timeout instead of failing', async () => {
+test('trackerLandingGit stops on timeout without starting another worker', async () => {
 	const fx = timeoutFixture();
 	writeExecutable(
 		join(fx.bin, 'bun'),
-		[
-			'#!/bin/sh',
-			`count=$([ -f '${fx.log}' ] && wc -l < '${fx.log}' | tr -d ' ' || echo 0)`,
-			`echo "attempt-$((count + 1))" >> '${fx.log}'`,
-			'if [ "$count" -eq 0 ]; then sleep 2; exit 1; fi',
-			`printf '%s\\n' '${fx.passed}'`
-		].join('\n')
+		['#!/bin/sh', `echo attempt-1 >> '${fx.log}'`, 'exec sleep 3'].join('\n')
 	);
 	const previousPath = process.env.PATH ?? '';
 	process.env.PATH = `${fx.bin}:${previousPath}`;
 	try {
 		const landing = trackerLandingGit(fx.repo, new AbortController().signal, {
-			checkTimeoutMs: 300
+			checkTimeoutMs: 900
 		});
-		await expect(landing.check('p1ephp', fx.head, fx.base)).resolves.toMatchObject({
-			mode: 'focused',
-			tree: fx.tree
-		});
-		expect(readFileSync(fx.log, 'utf8').trim().split('\n')).toEqual(['attempt-1', 'attempt-2']);
+		await expect(landing.check('p1ephp', fx.head, fx.base)).rejects.toThrow(/harness test units/);
+		expect(readFileSync(fx.log, 'utf8').trim()).toBe('attempt-1');
 	} finally {
 		process.env.PATH = previousPath;
 		rmSync(fx.folder, { recursive: true, force: true });
@@ -110,52 +100,11 @@ test('trackerLandingGit does not retry a non-timeout check failure', async () =>
 			checkTimeoutMs: 500
 		});
 		await expect(landing.check('p1ephp', fx.head, fx.base)).rejects.toThrow(
-			/Landing command failed: bun run/
+			/Landing command failed: harness test units/
 		);
 		expect(readFileSync(fx.log, 'utf8').trim().split('\n')).toEqual(['fail']);
 	} finally {
 		process.env.PATH = previousPath;
-		rmSync(fx.folder, { recursive: true, force: true });
-	}
-});
-
-test('trackerLandingGit resumes remote check after timeout and enables SSH keepalive', async () => {
-	const fx = timeoutFixture();
-	writeExecutable(join(fx.bin, 'bun'), `#!/bin/sh\nprintf '%s\\n' '${fx.blocked}'\nexit 1\n`);
-	writeExecutable(
-		join(fx.bin, 'ssh'),
-		[
-			'#!/bin/sh',
-			`count=$([ -f '${fx.log}' ] && wc -l < '${fx.log}' | tr -d ' ' || echo 0)`,
-			`echo "ssh-$((count + 1))" >> '${fx.log}'`,
-			'if [ "$count" -eq 0 ]; then sleep 2; exit 1; fi',
-			`printf '%s\\n' '${fx.passed}'`
-		].join('\n')
-	);
-	const previousPath = process.env.PATH ?? '';
-	const previousRunId = process.env.TRACKER_RUN_ID;
-	process.env.PATH = `${fx.bin}:${previousPath}`;
-	delete process.env.TRACKER_RUN_ID;
-	try {
-		const remote = remoteCheckInvocation('harbor-mbp-2', {
-			id: 'p1ephp',
-			head: fx.head,
-			tree: fx.tree,
-			repoName: 'harness'
-		});
-		expect(remote.args).toContain('ServerAliveInterval=30');
-		expect(remote.args).toContain('ServerAliveCountMax=20');
-		const landing = trackerLandingGit(fx.repo, new AbortController().signal, {
-			checkTimeoutMs: 300
-		});
-		await expect(landing.check('p1ephp', fx.head, fx.base)).resolves.toMatchObject({
-			mode: 'focused',
-			tree: fx.tree
-		});
-		expect(readFileSync(fx.log, 'utf8').trim().split('\n')).toEqual(['ssh-1', 'ssh-2']);
-	} finally {
-		process.env.PATH = previousPath;
-		if (previousRunId !== undefined) process.env.TRACKER_RUN_ID = previousRunId;
 		rmSync(fx.folder, { recursive: true, force: true });
 	}
 });
