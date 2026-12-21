@@ -76,7 +76,7 @@ export function filterTaskBoard(tasks: DuetTaskItem[], project: string | null, q
 	const rows = tasks.filter(
 		(t) =>
 			(!selected || projectName(t) === selected) &&
-			[t.title, t.summary, t.modelLabel, projectName(t)].some((text) =>
+			[t.title, t.summary, t.modelLabel, t.commentContext, projectName(t)].some((text) =>
 				text?.toLowerCase().includes(search)
 			)
 	);

@@ -759,3 +759,23 @@
 	display: inline-flex;
 	align-items: center;
 }
+
+/* Inside AppShell, .hs-content supplies outer inline padding; avoid double padding. */
+.hs-shell .hs-content .opus-tasks .page {
+	padding: var(--hx-space-18) 0 var(--hx-space-20);
+}
+.hs-shell .hs-content .opus-tasks .board .col ul {
+	padding-bottom: calc(var(--hx-space-16) + var(--hx-space-64));
+}
+@media (max-width: 640px) {
+	.hs-shell .hs-content:has(.opus-tasks) > .hs-page-head {
+		margin: calc(-1 * var(--hx-space-8)) calc(-1 * var(--hx-space-16)) 0;
+		padding: var(--hx-space-4) var(--hx-space-16);
+	}
+	.hs-shell .hs-content .opus-tasks .page {
+		padding: var(--hx-space-12) 0 168px;
+	}
+	.hs-shell .hs-content .opus-tasks .board .col ul {
+		padding-bottom: 0;
+	}
+}

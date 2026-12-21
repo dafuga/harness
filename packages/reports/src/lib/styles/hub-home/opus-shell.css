@@ -169,7 +169,6 @@ body:has(.hs-shell .opus-tasks) {
 		box-sizing: border-box;
 		height: 100dvh;
 		min-height: 0;
-		padding-bottom: calc(var(--hs-actions-bottom) + var(--hx-space-64));
 	}
 	.hs-main,
 	.hs-content,
@@ -178,7 +177,9 @@ body:has(.hs-shell .opus-tasks) {
 	}
 	.hs-content {
 		flex: 1;
+		padding-inline: var(--hx-space-28);
 		padding-bottom: 0;
+		gap: var(--hx-space-16);
 	}
 	.opus-tasks {
 		flex: 1;
@@ -188,16 +189,21 @@ body:has(.hs-shell .opus-tasks) {
 		right: var(--hx-space-12);
 	}
 }
-
 @media (max-width: 640px) {
 	body:has(.hs-shell .opus-tasks) {
 		--hs-actions-bottom: calc(var(--hs-tabbar-height) + var(--hx-space-24));
+		.hs-shell {
+			padding-bottom: calc(var(--hs-actions-bottom) + var(--hx-space-64));
+		}
+		.hs-content {
+			padding-inline: var(--hx-space-16);
+			gap: var(--hx-space-10);
+		}
 		.oh-actions {
 			right: var(--hx-space-16);
 		}
 	}
 }
-
 .hs-shortcut {
 	margin-left: auto;
 	color: var(--hx-color-text-muted);
@@ -205,7 +211,6 @@ body:has(.hs-shell .opus-tasks) {
 .hs-content > .hs-page-head {
 	padding: 0;
 }
-
 @media (max-width: 960px) {
 	.hs-shortcut {
 		display: none;
