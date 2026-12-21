@@ -1,0 +1,95 @@
+<!-- @harness-tier molecule -->
+<!-- @harness-atoms ../../shared-primitives/atoms -->
+<script lang="ts">
+	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
+	import TestStatusIcon from './TestStatusIcon.svelte';
+	import type { UnitTestRowData } from './testBreakdown.types';
+	import { formatCaseResult, formatDuration } from './testBreakdownFormat';
+
+	let {
+		test,
+		onHistory
+	}: {
+		/** The unit test to show. */
+		test: UnitTestRowData;
+		/** Shows the History link; called with the test id. */
+		onHistory?: (id: string) => void;
+	} = $props();
+
+	const result = $derived(formatCaseResult(test.result));
+</script>
+
+<hx-div class="tbu" data-part="UnitTestRow" data-harness-component="unit-test-row">
+	<hx-span class="tbu-icon" data-tone={result.tone}>
+		<TestStatusIcon word={result.word} spinning={test.result === 'run'} />
+	</hx-span>
+	<hx-div class="tbu-text">
+		<hx-strong>{test.name}</hx-strong>
+		<hx-span class="tbu-muted">{test.description}</hx-span>
+		{#if test.failure}<hx-span class="tbu-failure">{test.failure}</hx-span>{/if}
+		<hx-span class="tbu-meta">
+			<Pill variant="compact" tone={result.tone} state={test.result}>{result.label}</Pill>
+			{#if test.result !== 'run' && test.durationMs != null}
+				<hx-span class="tbu-muted">{formatDuration(test.durationMs)}</hx-span>
+			{/if}
+			{#if onHistory}
+				<hx-button type="button" class="tbu-link" onclick={() => onHistory?.(test.id)}
+					>History</hx-button
+				>
+			{/if}
+		</hx-span>
+	</hx-div>
+</hx-div>
+
+<style>
+	.tbu {
+		display: flex;
+		gap: var(--hx-space-10);
+		align-items: flex-start;
+		padding: var(--hx-space-12) 0;
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	}
+	.tbu:first-child {
+		border-top: 0;
+	}
+	.tbu-text {
+		display: flex;
+		flex-direction: column;
+		gap: var(--hx-space-4);
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	.tbu-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--hx-space-10);
+		font-size: var(--hx-type-size-compact);
+	}
+	.tbu-muted {
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-compact);
+	}
+	.tbu-failure {
+		color: var(--hx-color-error);
+		font-size: var(--hx-type-size-compact);
+	}
+	.tbu-icon[data-tone='ok'] {
+		color: var(--hx-color-success);
+	}
+	.tbu-icon[data-tone='error'] {
+		color: var(--hx-color-error);
+	}
+	.tbu-icon[data-tone='info'] {
+		color: var(--hx-color-info);
+	}
+	.tbu-link {
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--hx-color-text);
+		font: inherit;
+		text-decoration: underline;
+		cursor: pointer;
+	}
+</style>
