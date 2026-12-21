@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { buildSync } from 'esbuild';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
+import { resourceWorkers } from '../../src/utils/execution-runtimes/resourceWorkers';
 import { profilingPlugins, testWorkers } from '../../vitest.config';
 
 // Bundle the catalog builder with SvelteKit's $reports/$desktop aliases before running it in Node.
@@ -51,6 +52,11 @@ export default defineConfig(async () => ({
 	],
 	test: {
 		...testWorkers,
+		// Only shared checks with a multi-CPU reservation opt in. Serial retries stay at one.
+		...resourceWorkers(
+			process.env,
+			Math.min(4, Number(process.env.HARNESS_RESOURCE_UNIT_WORKERS) || 1)
+		),
 		include: ['test/**/*.test.ts']
 	}
 }));

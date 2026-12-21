@@ -96,45 +96,48 @@ test('every listed package names existing paths and a real root script', () => {
 	}
 });
 
-test('package checks reserve at most four workers and retry serially', async () => {
-	const requests: number[] = [];
-	const resources = {
-		home: repo,
-		snapshot: async () =>
-			snapshot({
-				usableCores: 16,
-				logicalCores: 16,
-				cpuAvailableCores: 16,
-				memoryTotalBytes: 64 * 2 ** 30,
-				memoryAvailableBytes: 48 * 2 ** 30
-			}),
-		run: async ({ cpus }: { cpus: number }, execute: (lease: unknown) => Promise<unknown>) => {
-			requests.push(cpus);
-			return execute({ env: { PATH: process.env.PATH }, track: () => {} });
-		}
-	};
-	const check = {
-		id: 'test:package',
-		command: ['/bin/sh', '-c', 'printf "%s" "$HARNESS_RESOURCE_UNIT_WORKERS"']
-	};
-	const env: Record<string, string> = {};
-	const context = {
-		candidate: { repo },
-		directory: repo,
-		queue: { home: repo },
-		beforeStart: async () => {},
-		resources,
-		env,
-		signal: new AbortController().signal
-	} as unknown as CheckSnapshot;
-	const attempt = async (serial = false) => {
-		const result = await runCheckAttempt(context, check, serial);
-		expect(result.status).toBe('passed');
-		return readFileSync(result.log.path, 'utf8');
-	};
-	expect(await attempt()).toBe('4');
-	env.HARNESS_SHARED_CHECK_MAX_WORKERS = '2';
-	expect(await attempt()).toBe('2');
-	expect(await attempt(true)).toBe('1');
-	expect(requests).toEqual([4, 2, 1]);
-});
+test.each(['test:package', 'check:hub'])(
+	'%s reserves at most four workers and retries serially',
+	async (id) => {
+		const requests: number[] = [];
+		const resources = {
+			home: repo,
+			snapshot: async () =>
+				snapshot({
+					usableCores: 16,
+					logicalCores: 16,
+					cpuAvailableCores: 16,
+					memoryTotalBytes: 64 * 2 ** 30,
+					memoryAvailableBytes: 48 * 2 ** 30
+				}),
+			run: async ({ cpus }: { cpus: number }, execute: (lease: unknown) => Promise<unknown>) => {
+				requests.push(cpus);
+				return execute({ env: { PATH: process.env.PATH }, track: () => {} });
+			}
+		};
+		const check = {
+			id,
+			command: ['/bin/sh', '-c', 'printf "%s" "$HARNESS_RESOURCE_UNIT_WORKERS"']
+		};
+		const env: Record<string, string> = {};
+		const context = {
+			candidate: { repo },
+			directory: repo,
+			queue: { home: repo },
+			beforeStart: async () => {},
+			resources,
+			env,
+			signal: new AbortController().signal
+		} as unknown as CheckSnapshot;
+		const attempt = async (serial = false) => {
+			const result = await runCheckAttempt(context, check, serial);
+			expect(result.status).toBe('passed');
+			return readFileSync(result.log.path, 'utf8');
+		};
+		expect(await attempt()).toBe('4');
+		env.HARNESS_SHARED_CHECK_MAX_WORKERS = '2';
+		expect(await attempt()).toBe('2');
+		expect(await attempt(true)).toBe('1');
+		expect(requests).toEqual([4, 2, 1]);
+	}
+);
