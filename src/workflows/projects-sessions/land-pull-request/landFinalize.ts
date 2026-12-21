@@ -39,9 +39,11 @@ export async function finalizeMerged(
 		mergeSha: string;
 		rebased: boolean;
 		receipt?: UnitRunReceipt;
+		toleratedUnits?: string[];
 	}
 ): Promise<LandResult> {
-	const historyUpdated = !ctx.options.skipTests;
+	const toleratedUnits = data.toleratedUnits ?? [];
+	const historyUpdated = !ctx.options.skipTests && toleratedUnits.length === 0;
 	if (historyUpdated) {
 		ctx.deps.units.recordBranchLastTested(ctx.gitCommonDir, data.pull.baseRefName, data.mergeSha);
 	}
@@ -57,6 +59,9 @@ export async function finalizeMerged(
 		rebased: data.rebased,
 		skippedTests: Boolean(ctx.options.skipTests),
 		skippedBy: ctx.skippedBy,
+		acceptedTolerances: Boolean(ctx.options.acceptTolerances && toleratedUnits.length > 0),
+		acceptedBy: ctx.options.acceptTolerances ? ctx.acceptedBy : undefined,
+		toleratedUnits,
 		testsRun: data.receipt ? data.receipt.rows.length : 0,
 		testsTotal: data.receipt ? data.receipt.total : 0,
 		testsCached: data.receipt ? data.receipt.cached : 0,

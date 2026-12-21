@@ -146,6 +146,50 @@ test('on red units, posts failing units and diffs to tracker item and does not p
 	expect(mock.notes[0]?.text).toContain('src/a.ts');
 });
 
+test('--accept-tolerances merges visual diffs while still blocking contract unit failures', async () => {
+	const visual = createMockLandDeps({
+		receipt: {
+			passed: false,
+			total: 2,
+			cached: 0,
+			rows: [
+				{ id: 'unit.ok', elapsedMs: 100 },
+				{
+					id: 'component-home-default-phone',
+					elapsedMs: 300,
+					match: 88.5,
+					designPassed: false,
+					error: 'below 90% target'
+				}
+			]
+		}
+	});
+	const merged = await landPullRequest(
+		{ pr: 42, item: 'kprajw', acceptTolerances: true, by: 'Daniel' },
+		visual.deps
+	);
+	expect(merged.acceptedTolerances).toBe(true);
+	expect(merged.toleratedUnits).toEqual(['component-home-default-phone']);
+	expect(merged.historyUpdated).toBe(false);
+	expect(visual.notes[0]?.text).toContain('tolerances accepted by Daniel');
+
+	const contractFail = createMockLandDeps({
+		receipt: {
+			passed: false,
+			total: 1,
+			cached: 0,
+			rows: [{ id: 'desktop.module.foo', elapsedMs: 50, error: 'contract mismatch' }]
+		}
+	});
+	await expect(
+		landPullRequest(
+			{ pr: 42, item: 'kprajw', acceptTolerances: true, by: 'Daniel' },
+			contractFail.deps
+		)
+	).rejects.toThrow(LandFailedError);
+	expect(contractFail.git.mergePull).not.toHaveBeenCalled();
+});
+
 test('LandCommand formats JSON output on success and validates PR numbers', async () => {
 	expect(parsePrNumber('#123')).toBe(123);
 	expect(() => parsePrNumber('abc')).toThrow(/Expected a PR number/);

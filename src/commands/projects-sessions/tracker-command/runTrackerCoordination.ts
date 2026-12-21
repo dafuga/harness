@@ -128,6 +128,7 @@ async function land(config: TrackerNodeConfig, id: string, words: string[]) {
 		allowPositionals: true,
 		options: {
 			'skip-tests': { type: 'boolean' },
+			'accept-tolerances': { type: 'boolean' },
 			by: { type: 'string' },
 			full: { type: 'boolean' },
 			share: { type: 'string' },
@@ -136,13 +137,16 @@ async function land(config: TrackerNodeConfig, id: string, words: string[]) {
 		}
 	});
 	if (positionals.length !== 1) {
-		throw new ExpectedCliError('Usage: tracker land ITEM PR [--skip-tests] [--by WHO] [--full]');
+		throw new ExpectedCliError(
+			'Usage: tracker land ITEM PR [--skip-tests] [--accept-tolerances] [--by WHO] [--full]'
+		);
 	}
 	return new LandCommand().run(
 		positionals[0],
 		{
 			item: id,
 			skipTests: Boolean(values['skip-tests']),
+			acceptTolerances: Boolean(values['accept-tolerances']),
 			by: values.by,
 			full: Boolean(values.full),
 			share: values.share,

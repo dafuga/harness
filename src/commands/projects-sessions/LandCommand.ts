@@ -15,7 +15,11 @@ export class LandCommand {
 			.description('Test affected Harness units, squash-merge a PR, and record the result.')
 			.option('--item <id>', 'Tracker item ID to record the landing result on.')
 			.option('--skip-tests', 'Bypass unit tests and record tests skipped by <who>.')
-			.option('--by <who>', 'Actor recorded when --skip-tests is used.')
+			.option(
+				'--accept-tolerances',
+				'Accept visual design-match tolerance diffs while still running contract tests.'
+			)
+			.option('--by <who>', 'Actor recorded when --skip-tests or --accept-tolerances is used.')
 			.option('--full', 'Bypass the unit result cache and test every affected unit.')
 			.option('--share <mode>', 'Peer sharing mode: all or local.')
 			.option('--repo <owner/name>', 'GitHub repository override (defaults to origin).')
@@ -38,6 +42,7 @@ export class LandCommand {
 					pr,
 					item: flags.item,
 					skipTests: Boolean(flags.skipTests),
+					acceptTolerances: Boolean(flags.acceptTolerances),
 					by: flags.by,
 					full: Boolean(flags.full),
 					share,

@@ -1,6 +1,7 @@
 export interface LandCommandFlags {
 	item?: string;
 	skipTests?: boolean;
+	acceptTolerances?: boolean;
 	by?: string;
 	full?: boolean;
 	share?: string;

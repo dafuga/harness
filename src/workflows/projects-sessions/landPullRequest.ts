@@ -11,6 +11,7 @@ import type {
 	LandPullRequestOptions,
 	LandResult,
 	PullRequestInfo,
+	UnitFailureRow,
 	UnitRunReceipt
 } from './land-pull-request/landPullRequest.types';
 
@@ -20,28 +21,13 @@ export async function landPullRequest(
 	options: LandPullRequestOptions,
 	provided?: LandDependencies
 ): Promise<LandResult> {
-	const deps = provided ?? defaultDependencies(options.cwd ?? process.cwd(), options.signal);
-	const now = deps.now ?? (() => performance.now());
-	const started = now();
-	const repo = options.repo ?? (await deps.git.resolveRepo());
+	const baseCtx = await initLandContext(options, provided);
 	const maxRetries = Math.max(1, options.maxRetries ?? 4);
-	const skippedBy = await resolveSkippedBy(options, deps);
-	const gitCommonDir = await deps.git.gitCommonDir();
 	let previousTestedBase: string | undefined;
 
 	for (let attempt = 1; attempt <= maxRetries; attempt++) {
 		options.signal?.throwIfAborted();
-		const step = await runLandAttempt({
-			options,
-			deps,
-			repo,
-			gitCommonDir,
-			skippedBy,
-			previousTestedBase,
-			attempt,
-			started,
-			now
-		});
+		const step = await runLandAttempt({ ...baseCtx, previousTestedBase, attempt });
 		if (step.kind === 'merged') return step.result;
 		previousTestedBase = step.testedBase ?? previousTestedBase;
 	}
@@ -50,11 +36,30 @@ export async function landPullRequest(
 	);
 }
 
-async function resolveSkippedBy(
+async function initLandContext(options: LandPullRequestOptions, provided?: LandDependencies) {
+	const deps = provided ?? defaultDependencies(options.cwd ?? process.cwd(), options.signal);
+	const now = deps.now ?? (() => performance.now());
+	const started = now();
+	const repo = options.repo ?? (await deps.git.resolveRepo());
+	const actor = await resolveAuditActor(options, deps);
+	const gitCommonDir = await deps.git.gitCommonDir();
+	return {
+		options,
+		deps,
+		repo,
+		gitCommonDir,
+		skippedBy: options.skipTests ? actor : undefined,
+		acceptedBy: options.acceptTolerances ? actor : undefined,
+		started,
+		now
+	};
+}
+
+async function resolveAuditActor(
 	options: LandPullRequestOptions,
 	deps: LandDependencies
 ): Promise<string | undefined> {
-	if (!options.skipTests) return undefined;
+	if (!options.skipTests && !options.acceptTolerances) return undefined;
 	const explicit = options.by?.trim();
 	return explicit && explicit.length > 0 ? explicit : deps.git.defaultActor();
 }
@@ -78,18 +83,27 @@ async function runLandAttempt(
 	const worktree = await deps.git.createWorktree(pull.headRefOid);
 	try {
 		const { head, rebased } = await deps.git.rebase(worktree, baseSha);
-		const receipt = options.skipTests
+		const verified = options.skipTests
 			? undefined
 			: await verifyUnits(ctx, pull, { worktree, baseSha, head });
+		const passed = Boolean(verified && !verified.toleratedUnits.length);
 		if ((await deps.git.remoteBranchSha(pull.baseRefName)) !== baseSha) {
-			return { kind: 'retry', testedBase: receipt?.passed ? baseSha : undefined };
+			return { kind: 'retry', testedBase: passed ? baseSha : undefined };
 		}
 		if (rebased) await deps.git.pushBranch(worktree, pull.headRefName, pull.headRefOid);
 		const mergeSha = await executeSquashMerge(deps, repo, pull.number, head);
-		if (!mergeSha) return { kind: 'retry', testedBase: receipt?.passed ? baseSha : undefined };
+		if (!mergeSha) return { kind: 'retry', testedBase: passed ? baseSha : undefined };
 		return {
 			kind: 'merged',
-			result: await finalizeMerged(ctx, { pull, baseSha, head, mergeSha, rebased, receipt })
+			result: await finalizeMerged(ctx, {
+				pull,
+				baseSha,
+				head,
+				mergeSha,
+				rebased,
+				receipt: verified?.receipt,
+				toleratedUnits: verified?.toleratedUnits
+			})
 		};
 	} finally {
 		await deps.git.removeWorktree(worktree);
@@ -107,7 +121,7 @@ async function verifyUnits(
 	ctx: LandAttemptContext,
 	pull: PullRequestInfo,
 	target: { worktree: string; baseSha: string; head: string }
-): Promise<UnitRunReceipt> {
+): Promise<{ receipt: UnitRunReceipt; toleratedUnits: string[] }> {
 	const testBase = await resolveTestBase(ctx, pull.baseRefName, target);
 	const expectedTree = await ctx.deps.git.treeSha(target.worktree, target.head);
 	const receipt = await ctx.deps.units.runUnits({
@@ -119,7 +133,11 @@ async function verifyUnits(
 	});
 	if (receipt.head !== target.head || (receipt.tree && receipt.tree !== expectedTree))
 		throw new ExpectedCliError('Unit test receipt does not match the checked PR commit.');
-	if (receipt.passed) return receipt;
+	if (receipt.passed) return { receipt, toleratedUnits: [] };
+	const failing = receipt.rows.filter((row) => row.error);
+	if (ctx.options.acceptTolerances && failing.length > 0 && failing.every(isVisualToleranceRow)) {
+		return { receipt, toleratedUnits: failing.map((row) => row.id) };
+	}
 	const diffBase = testBase ?? target.baseSha;
 	const diff = await ctx.deps.git.diffSummary(target.worktree, diffBase, target.head);
 	const note = formatFailureNote({
@@ -136,11 +154,17 @@ async function verifyUnits(
 		repo: ctx.repo,
 		pr: pull.number,
 		headSha: target.head,
-		failedUnits: receipt.rows.filter((row) => row.error),
+		failedUnits: failing,
 		total: receipt.total,
 		elapsedMs: receipt.elapsedMs
 	};
 	throw new LandFailedError(note, details);
+}
+
+export function isVisualToleranceRow(row: UnitFailureRow): boolean {
+	return (
+		typeof row.match === 'number' || row.designPassed === false || /^(component|page)-/.test(row.id)
+	);
 }
 
 async function resolveTestBase(
