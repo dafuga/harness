@@ -18,3 +18,14 @@ export function poolSlots(
 		throw Error('Invalid browser context count');
 	return n;
 }
+
+import type { UnitJob, Receipt } from './checkUnitProtocol.types';
+export async function scheduleNative(
+	jobs: UnitJob[],
+	cap: () => number,
+	available: () => Promise<number>,
+	run: (batch: UnitJob[], limit: () => number) => Promise<Receipt[]>,
+	platform = process.platform
+): Promise<Receipt[]> {
+	return run(jobs, cap);
+}
