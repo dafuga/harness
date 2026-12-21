@@ -178,7 +178,7 @@ test('owner imports join existing projects, with one initial plan and no second 
 		projects: [],
 		projectDirectory: [{ name: 'Elan', state: 'quiet' as const, needsYou: 0 }]
 	};
-	const rows = projectChoices(data, true, imports);
+	const rows = projectChoices(data, true, initialProjectPlans(imports));
 	expect(rows.map((row) => row.label)).toEqual(['Harness', 'Élan', 'Nudge', 'Fluora']);
 	expect(rows.map((row) => row.initial?.id)).toEqual([
 		undefined,
@@ -208,7 +208,7 @@ test('Projects shows one Harness and uses the imported display name on the track
 	const rows = projectChoices(
 		{ ...view, native: undefined, projects: [], projectDirectory },
 		true,
-		[entry]
+		initialProjectPlans([entry])
 	);
 	expect(rows.map((row) => row.label)).toEqual(['Harness', 'Élan']);
 	expect(rows[1].tracker?.name).toBe('elan');

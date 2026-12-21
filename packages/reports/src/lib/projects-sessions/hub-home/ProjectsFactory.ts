@@ -1,9 +1,9 @@
 import { formatProjectName } from './projectDisplayName';
 import { measurements, partVersion } from './ProjectsFactory.types';
-import { initialProjectPlans } from './PlansFactory';
+import type { initialProjectPlans } from './PlansFactory';
 import { categories } from './projectsView';
 import { mergeProjects } from './prototypeReview';
-import type { Review, PrototypeImportSummary } from './prototypeReview.types';
+import type { Review } from './prototypeReview.types';
 export { mergeProjects, importSelection } from './prototypeReview';
 import type { HomeView } from '../../../components/projects-sessions/hub-home/hubHomeView.types';
 import type {
@@ -157,15 +157,15 @@ function baseChoices(view: HomeView, catalog: boolean) {
 			}))
 	];
 }
+/** Joins the page's initial plans (from PlansFactory.initialProjectPlans) onto the project chips. */
 export function projectChoices(
 	view: HomeView,
 	catalog: boolean,
-	imports: PrototypeImportSummary[] = []
+	plans: ReturnType<typeof initialProjectPlans> = []
 ) {
 	const rows = Array.from(
 		new Map(baseChoices(view, catalog).map((row) => [row.key, row])).values()
 	);
-	const plans = initialProjectPlans(imports);
 	const merged = mergeProjects(
 		rows.map((row) => ({ id: row.key, name: row.label })),
 		plans.map((p) => p.prototype)
