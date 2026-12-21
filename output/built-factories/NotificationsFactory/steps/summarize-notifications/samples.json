@@ -1,0 +1,22 @@
+{
+	"summarize-notifications:call": {
+		"global alerts": [
+			{
+				"source": "email"
+			},
+			{
+				"source": "calendar"
+			},
+			{
+				"source": "email"
+			},
+			{
+				"source": "drive"
+			}
+		],
+		"offline sources": [
+			"tasks",
+			"messages"
+		]
+	}
+}
