@@ -1,8 +1,6 @@
 import {
 	projectBuiltResponseSchema,
 	type BuildBadgeData,
-	type BuildLocation,
-	type BuildMissingPart,
 	type BuildProgressData,
 	type BuildStatusInputPart,
 	type BuildStatusKind,
@@ -11,6 +9,7 @@ import {
 	type ProjectBuildView
 } from './BuildStatusFactory.types';
 import { toDesignMatchData } from './BuildStatusFactory.designMatch';
+import { mapLocation, mapMissingParts } from './BuildStatusFactory.location';
 
 export type * from './BuildStatusFactory.types';
 
@@ -25,27 +24,6 @@ function mapStatusKind(entry: PartBuiltWireEntry): BuildStatusKind {
 	if (entry.status === 'building') return 'building';
 	if (entry.comparisonStatus === 'not-compared') return 'not-compared';
 	return entry.status === 'built-differs' ? 'built-differs' : 'built-match';
-}
-
-function mapLocation(entry: PartBuiltWireEntry): BuildLocation {
-	if (entry.status === 'not-built') return { kind: 'none' };
-	const b = entry.build;
-	if (!b) return { kind: 'unrecorded' };
-	if (b.branch && (entry.status === 'building' || !b.version)) {
-		return { kind: 'branch', branch: b.branch, prNumber: b.pr, sha: b.commit };
-	}
-	return b.version
-		? { kind: 'build', version: b.version, sha: b.commit, builtAt: b.recordedAt }
-		: { kind: 'unrecorded' };
-}
-
-function mapMissingParts(entry: PartBuiltWireEntry): BuildMissingPart[] {
-	return entry.stillToBuild.map((child) => ({
-		id: child.id,
-		label: child.id,
-		kindLabel: child.kind,
-		status: child.status === 'building' ? 'building' : 'not-built'
-	}));
 }
 
 /** @pure Map server built-status entry directly into BuildBadgeData for BuildBadge. */
