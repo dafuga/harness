@@ -13,6 +13,7 @@ export interface HubBuiltRemindersProps {
 	/** Tracker reminders from the linked Mac; null while unread. */
 	reminders: HomeReminder[] | null;
 	runs?: HomeRun[] | null;
+	loading?: boolean;
 	/** Reminders kept in the personal workspace store. */
 	stored: PersonalWorkspaceReminder[];
 	scope: HubScope;

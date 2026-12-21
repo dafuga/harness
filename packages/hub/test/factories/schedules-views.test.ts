@@ -13,7 +13,8 @@ const job = {
 	recurring: true,
 	jobVersion: '2026-12-19T08:00:00Z',
 	scheduleText: 'Every day at 08:00',
-	lastRunAt: '2026-12-20T09:00:00Z'
+	lastRunAt: '2026-12-20T09:00:00Z',
+	lastRunResult: 'sent'
 };
 const base = {
 	now: Date.parse(at),
@@ -23,25 +24,46 @@ const base = {
 	scope: 'both' as const,
 	runs: [job]
 };
-test('jobs view projects active and paused rows with two quiet lines', () => {
+test('jobs view projects active and paused rows with relative dates and reported last-run result', () => {
 	const view = projectSchedulesJobs({
 		...base,
-		runs: [job, { ...job, id: 'j2', title: 'Exam page watch', paused: true }]
+		runs: [
+			job,
+			{ ...job, id: 'j2', title: 'Exam page watch', paused: true, lastRunResult: undefined }
+		]
 	});
 	expect(view.state).toBe('default');
 	expect([view.active, view.pausedCount, view.message]).toEqual([1, 1, null]);
 	expect(view.rows[0]).toMatchObject({
 		title: 'Morning brief',
 		line1: 'Ember · Every day at 08:00 · daniel-primary-mbp',
+		line2: 'Next: Tomorrow 08:00 · Last: Today 09:00, sent',
 		paused: false,
 		canRun: true,
 		canToggle: true
 	});
-	expect(view.rows[0].line2).toContain('Next:');
-	expect(view.rows[0].line2).toContain('20 Dec');
-	expect(view.rows[0].line2).toContain('Last:');
-	expect(view.rows[1]).toMatchObject({ paused: true, canRun: false, canToggle: true });
-	expect(view.rows[1].line2).toContain('Paused · Last:');
+	expect(view.rows[1]).toMatchObject({
+		paused: true,
+		canRun: false,
+		canToggle: true,
+		line2: 'Paused · Last: Today 09:00'
+	});
+});
+test('jobs view formats further dates as weekday day month clock without year in same year', () => {
+	const view = projectSchedulesJobs({
+		...base,
+		runs: [
+			{
+				...job,
+				at: '2026-12-25T14:00:00Z',
+				lastRunAt: '2027-01-05T09:00:00Z',
+				lastRunResult: '11 of 12 passed'
+			}
+		]
+	});
+	expect(view.rows[0].line2).toBe(
+		'Next: Fri 25 Dec 14:00 · Last: Tue 5 Jan 2027 09:00, 11 of 12 passed'
+	);
 });
 test('jobs view denies jobs without a current tracker command but still lists them', () => {
 	const view = projectSchedulesJobs({
@@ -82,7 +104,7 @@ test('calendar view projects the month and its filled chosen day', () => {
 	expect(view.model?.heading).toBe('December 2026');
 	expect(view.model?.selectedRows.map((row) => row.key)).toEqual(['live-r1']);
 });
-test('calendar view empty, loading and denied states never invent a month', () => {
+test('calendar view keeps the grid on missing live reminders and denies invalid zone or clock', () => {
 	expect(projectSchedulesCalendar({ ...base, live: [], runs: [] })).toMatchObject({
 		state: 'empty',
 		message: null
@@ -92,8 +114,13 @@ test('calendar view empty, loading and denied states never invent a month', () =
 		state: 'loading',
 		model: null
 	});
+	const missingLive = projectSchedulesCalendar({ ...base, live: null });
+	expect(missingLive).toMatchObject({
+		state: 'error',
+		message: 'Live reminders unavailable.'
+	});
+	expect(missingLive.model?.heading).toBe('December 2026');
 	for (const denied of [
-		{ ...base, live: null },
 		{ ...base, timeZone: '' },
 		{ ...base, timeZone: 'Not/AZone' },
 		{ ...base, now: Number.NaN }

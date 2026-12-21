@@ -99,13 +99,14 @@ test('next due and most recent real run survive the home payload without exposin
 		id: 1,
 		item_id: job.id,
 		state: 'finished',
+		outcome: 'sent',
 		started_at: input.now,
 		ended_at: input.now
 	};
 	const schedule = listHomeSchedule(
 		{
 			items: [job, { ...job, id: 'reminder', kind: 'reminder' }],
-			runs: [run, { ...run, id: 2, started_at: input.now - 10000 }]
+			runs: [run, { ...run, id: 2, outcome: 'old', started_at: input.now - 10000 }]
 		},
 		[],
 		input.now
@@ -115,6 +116,7 @@ test('next due and most recent real run survive the home payload without exposin
 	expect(listed).toMatchObject({
 		at: new Date(job.due).toISOString(),
 		lastRunAt: new Date(instant).toISOString(),
+		lastRunResult: 'sent',
 		jobVersion: instant,
 		scheduleText: '@daily'
 	});

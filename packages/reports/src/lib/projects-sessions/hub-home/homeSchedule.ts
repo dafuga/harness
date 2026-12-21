@@ -74,7 +74,11 @@ function whenDue(item: TrackerItemRecord, live: boolean, queued: boolean): HomeW
 	return { state: queued || item.launchRequested ? 'queued' : 'due', reason: null, urgency };
 }
 
-function jobDetails(item: TrackerItemRecord, busy: boolean, lastRunAt?: number) {
+function jobDetails(
+	item: TrackerItemRecord,
+	busy: boolean,
+	lastRun?: { at: number; result?: string }
+) {
 	if (!item.recurring) return {};
 	const held = [
 		busy,
@@ -93,7 +97,8 @@ function jobDetails(item: TrackerItemRecord, busy: boolean, lastRunAt?: number) 
 		!held.some(Boolean) && (!item.scheduleOff || item.scheduleHold?.reason === 'Never auto-launch');
 	return {
 		...(eligible && { jobVersion: item.updated_at }),
-		...(lastRunAt && { lastRunAt: new Date(lastRunAt).toISOString() }),
+		...(lastRun && { lastRunAt: new Date(lastRun.at).toISOString() }),
+		...(lastRun?.result && { lastRunResult: lastRun.result }),
 		...(item.every && { scheduleText: homeText(item.every, 200) ?? undefined })
 	};
 }
@@ -101,7 +106,7 @@ function itemRun(
 	item: TrackerItemRecord,
 	live: boolean,
 	queued: boolean,
-	lastRunAt?: number
+	lastRun?: { at: number; result?: string }
 ): HomeRun[] {
 	const at = item.due ?? (item.recurring ? item.occurrence : null);
 	if (!at || item.status === 'done' || (item.recurring && item.kind === 'reminder')) return [];
@@ -115,7 +120,7 @@ function itemRun(
 			source: 'tracker',
 			recurring: Boolean(item.recurring),
 			paused: Boolean(item.scheduleOff),
-			...jobDetails(item, live || queued, lastRunAt),
+			...jobDetails(item, live || queued, lastRun),
 			whenDue: whenDue(item, live, queued)
 		}
 	];
@@ -130,14 +135,19 @@ export function listHomeSchedule(
 	routines: HomeRun[],
 	now: number
 ) {
-	const latest = new Map<string, number>();
+	const latest = new Map<string, { at: number; result?: string }>();
 	for (const run of runs)
 		if (
 			run.started_at &&
 			Number.isFinite(new Date(run.started_at).valueOf()) &&
 			run.started_at <= now
-		)
-			latest.set(run.item_id, Math.max(latest.get(run.item_id) ?? 0, run.started_at));
+		) {
+			const prev = latest.get(run.item_id);
+			if (!prev || run.started_at >= prev.at) {
+				const result = homeText(run.outcome ?? undefined, 200) ?? undefined;
+				latest.set(run.item_id, { at: run.started_at, ...(result && { result }) });
+			}
+		}
 	const live = new Set(
 		runs.filter((run) => run.state === 'running' && run.ended_at === null).map((run) => run.item_id)
 	);

@@ -4,6 +4,7 @@ import {
 	shiftMonth
 } from '$reports/lib/projects-sessions/hub-home/hubCalendarModel';
 import { scheduleReminders } from '../../components/projects-sessions/builtRemindersView';
+import { formatLastRun, formatScheduleTime } from './SchedulesFactory.format';
 import type {
 	ScheduleActionError,
 	ScheduleInput,
@@ -92,18 +93,13 @@ export function projectSchedules(input: ScheduleInput) {
 	};
 }
 
-export function jobSummary(job: HomeRun, timeZone: string) {
-	const local = (date: string) =>
-		new Date(date).toLocaleString('en-GB', { timeZone, dateStyle: 'medium', timeStyle: 'short' });
+export function jobSummary(job: HomeRun, timeZone: string, now?: number) {
 	return [
 		job.agent,
 		job.scheduleText,
 		job.machine,
-		job.paused ? 'Paused' : 'Next: ' + local(job.at),
-		'Last: ' +
-			(job.lastRunAt && Number.isFinite(Date.parse(job.lastRunAt))
-				? local(job.lastRunAt)
-				: 'Not reported')
+		job.paused ? 'Paused' : 'Next: ' + formatScheduleTime(job.at, now, timeZone),
+		'Last: ' + formatLastRun(job, now, timeZone)
 	]
 		.filter(Boolean)
 		.join(' · ');
