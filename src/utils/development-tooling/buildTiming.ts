@@ -42,7 +42,7 @@ const ms = (value: number) => Math.round(value * 100) / 100;
 
 function begin(phase: Phase, part?: string, round?: number) {
 	const trace = scope.getStore();
-	if (!trace) return;
+	if (!trace) return undefined;
 	const start = performance.now();
 	return (failed: boolean) => {
 		trace.events.push({

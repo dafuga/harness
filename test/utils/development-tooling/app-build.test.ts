@@ -107,16 +107,15 @@ import { Command } from 'commander';
 import { registerAppBuild } from '../../../src/utils/development-tooling/appBuild';
 import * as pool from '../../../scripts/shared-checks/checkUnitClient';
 import * as history from '../../../scripts/shared-checks/checkUnitHistory';
-import * as host from '../../../src/services/execution-runtimes/resource-queue-service/resource-monitor-service/host-resources-adapter/hostMemory';
 
 test('one page uses the warm pool capacity and only its page and layout screenshots', async () => {
 	const out = mkdtempSync(join(tmpdir(), 'verify-page-'));
 	try {
-		vi.spyOn(host, 'hostMemory').mockResolvedValue({
+		const memory = async () => ({
 			memoryPressure: 'normal',
 			memoryAvailableBytes: 24 * 2 ** 30,
 			memoryTotalBytes: 32 * 2 ** 30
-		} as Awaited<ReturnType<typeof host.hostMemory>>);
+		});
 		vi.spyOn(history, 'recordSelection').mockImplementation(() => {});
 		vi.spyOn(pool, 'poolCall').mockImplementation(async (_, pin) =>
 			JSON.stringify({ pin, trial: false, ready: 4, slots: 4 })
@@ -128,13 +127,13 @@ test('one page uses the warm pool capacity and only its page and layout screensh
 			);
 		const print = vi.spyOn(console, 'log').mockImplementation(() => {});
 		const cli = new Command();
-		registerAppBuild(cli);
+		registerAppBuild(cli, memory);
 		await cli.parseAsync(
 			['app', 'HarnessHub', '--verify-only', '--pages', 'PlansPage', '--out', out],
 			{ from: 'user' }
 		);
 		expect(run).toHaveBeenCalledTimes(1);
-		const [, , jobs, , limit] = run.mock.calls[0]!;
+		const [, , jobs, , limit] = run.mock.calls[0];
 		expect(jobs.length).toBeGreaterThan(4);
 		expect(
 			jobs.every(
@@ -176,7 +175,7 @@ test.each([true, false])(
 		const response = { writeHead: vi.fn(), end: vi.fn() };
 		let count = 0;
 		const wake = () =>
-			queueMicrotask(() => {
+			globalThis.queueMicrotask(() => {
 				const jobs = queue.pending.splice(0).reverse();
 				count += jobs.length;
 				for (const job of jobs)
@@ -200,7 +199,7 @@ test.each([true, false])(
 		await handleCandidateRequest(request, response as unknown as ServerResponse, queue, wake, 4);
 		expect(count).toBe(4);
 		expect(queue.waiting.size).toBe(0);
-		const result = JSON.parse(response.end.mock.calls[0]![0]);
+		const result = JSON.parse(response.end.mock.calls[0][0]);
 		if (success)
 			expect(result.shots.map((s: { cropId: string }) => s.cropId)).toEqual(crops.map((c) => c.id));
 		else {

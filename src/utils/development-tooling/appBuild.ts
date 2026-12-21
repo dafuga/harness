@@ -1,6 +1,6 @@
 // @harness-uid u_g3e6irgwh7
 import type { Command } from 'commander';
-import { hostMemory } from '../../services/execution-runtimes/resource-queue-service/resource-monitor-service/host-resources-adapter/hostMemory';
+
 import {
 	appSlots,
 	pageJobs,
@@ -50,41 +50,52 @@ interface Options {
 	out?: string;
 	publish?: boolean;
 }
-async function dispatch(name: string, options: Options, out: string) {
+type MemoryProbe = () => Promise<{
+	memoryPressure: string;
+	memoryAvailableBytes: number;
+	memoryTotalBytes: number;
+}>;
+async function availableSlots(hostMemory: MemoryProbe, count: number) {
+	const memory = await phase('memory', () => hostMemory());
+	return memory.memoryPressure === 'normal'
+		? Math.min(
+				appSlots(
+					process.platform,
+					memory.memoryAvailableBytes / 2 ** 30,
+					memory.memoryTotalBytes / 2 ** 30
+				),
+				count
+			)
+		: 0;
+}
+async function verifyPages(review: ReturnType<typeof appReview>, commit: string, options: Options) {
+	const root = review.root,
+		pages = options.pages;
+	const result = await phase('units', () =>
+		runSelection(root, { commit, pages, share: options.share, design: true })
+	);
+	for (const row of result.rows) collectProposal(review, row);
+	return {
+		status: result.passed ? 'verified' : 'blocked',
+		proposals: syncPhase('report', () => exportProposals(review)),
+		result
+	};
+}
+async function dispatch(name: string, options: Options, out: string, hostMemory: MemoryProbe) {
 	const root = process.cwd(),
 		pages = options.pages;
 	const commit = checkGit(root, ['rev-parse', 'HEAD']);
-	const memory = await phase('memory', () => hostMemory());
-	const slots =
-		memory.memoryPressure === 'normal'
-			? Math.min(
-					appSlots(
-						process.platform,
-						memory.memoryAvailableBytes / 2 ** 30,
-						memory.memoryTotalBytes / 2 ** 30
-					),
-					pages.length
-				)
-			: 0;
+	const slots = await availableSlots(hostMemory, pages.length);
 	const { blockers, pendingReferences } = syncPhase('prototype', () => appGate(root, pages));
 	const info = { commit, pages, slots, blockers, pendingReferences };
 	if (options.dryRun) return { ...info, status: 'preview' };
 	if (!slots) return { ...info, status: 'blocked', reason: 'Insufficient free RAM' };
 	const review = appReview(root, pages, out);
-	if (options.verifyOnly) {
-		const result = await activeAppReview.run(review, () =>
-			phase('units', () =>
-				runSelection(root, { commit, pages, share: options.share, design: true })
-			)
-		);
-		for (const row of result.rows) collectProposal(review, row);
+	if (options.verifyOnly)
 		return {
 			...info,
-			status: result.passed ? 'verified' : 'blocked',
-			proposals: syncPhase('report', () => exportProposals(review)),
-			result
+			...(await activeAppReview.run(review, () => verifyPages(review, commit, options)))
 		};
-	}
 	if (blockers.length)
 		return { ...info, status: 'blocked', reason: 'Missing prototype references' };
 	if (!options.item || !options.inputs) throw Error('Build requires --item and --inputs');
@@ -108,7 +119,7 @@ async function dispatch(name: string, options: Options, out: string) {
 	};
 }
 
-export function registerAppBuild(build: Command) {
+export function registerAppBuild(build: Command, hostMemory: MemoryProbe) {
 	build
 		.command('app <name>')
 		.description('Build approved pages in dependency waves and land one batch.')
@@ -123,7 +134,7 @@ export function registerAppBuild(build: Command) {
 		.option('--share <mode>', 'Use all to distribute verification across the configured pools')
 		.action(async (name: string, options: Options) => {
 			const out = timingDirectory(options.out);
-			const result = await buildTiming(name, () => dispatch(name, options, out), out);
+			const result = await buildTiming(name, () => dispatch(name, options, out, hostMemory), out);
 			console.log(JSON.stringify(result, null, 2));
 			if (result.status === 'blocked') process.exitCode = 1;
 		});
