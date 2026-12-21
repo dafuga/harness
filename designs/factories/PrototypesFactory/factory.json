@@ -31,7 +31,7 @@
 			"outputs": [
 				"scopedPlan"
 			],
-			"placement": "server",
+			"placement": "client",
 			"mock": {
 				"mode": "noop"
 			},
@@ -49,7 +49,7 @@
 			"outputs": [
 				"designToShow"
 			],
-			"placement": "server",
+			"placement": "client",
 			"mock": {
 				"mode": "noop"
 			},
@@ -72,7 +72,7 @@
 				"commentThreads",
 				"partsToChange"
 			],
-			"placement": "server",
+			"placement": "client",
 			"mock": {
 				"mode": "noop"
 			},
@@ -95,7 +95,7 @@
 			"outputs": [
 				"typedIntents"
 			],
-			"placement": "server",
+			"placement": "client",
 			"mock": {
 				"mode": "noop"
 			},
@@ -120,7 +120,7 @@
 				"commentThreads",
 				"partsToChange"
 			],
-			"placement": "server",
+			"placement": "client",
 			"mock": {
 				"mode": "noop"
 			},
