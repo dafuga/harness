@@ -1,3 +1,4 @@
+import { scheduleNative } from '../scripts/shared-checks/checkUnitCapacity';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import type * as Os from 'node:os';
 import { tmpdir } from 'node:os';
@@ -48,7 +49,6 @@ describe.skipIf(process.platform !== 'darwin')('nucEnabled Mac host allowlist', 
 	});
 });
 
-import { scheduleNative } from '../scripts/shared-checks/checkUnitCapacity';
 test('NUC overlaps other workspaces with serial desktop only when there is room', async () => {
 	const jobs = ['packages/desktop/test/a', 'test/b', 'packages/desktop/test/c'].map((id) => ({
 		id,
