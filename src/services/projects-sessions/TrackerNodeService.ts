@@ -17,9 +17,11 @@ import type { TrackerNodeConfig } from './tracker-node-service/trackerNodeConfig
 import {
 	bindTrackerListener,
 	trackerNodeApi,
+	trackerNodeStatusPayload,
 	trackerNodeSync,
 	unavailable
 } from './tracker-node-service/trackerNodeListeners';
+import { bindTrackerStatusFrontDoor } from './tracker-node-service/trackerStatusFrontDoor';
 import { trackerNodeOwnership } from './tracker-node-service/trackerNodeOwnership';
 import { trackerJobsRuntime } from './tracker-node-service/trackerJobsRuntime';
 import { trackerNodeRuntime } from './tracker-node-service/trackerNodeRuntime';
@@ -37,32 +39,46 @@ export class TrackerNodeService {
 		const options = trackerNodeRuntime(config);
 		const release = tryAcquireTrackerSqliteLease(config.database + '.supervisor-lock.sqlite');
 		if (!release) throw new TrackerNodeStartupError('Tracker journal is already owned');
-
 		const owner = trackerNodeOwnership(release);
 		try {
-			const ports = await bindTrackerNode(config, owner, checkpoint);
-			owner.database = openSqlite(config.database);
-			owner.runtime = new TrackerNativeRuntimeService(owner.database, options);
-			owner.supervisor = new TrackerSupervisorService(owner.runtime, {
-				detachedChecks: defaultDetachedCheckPort(owner.runtime.store.node),
-				jobs: trackerJobsRuntime(owner.runtime, options, logTickFailure),
-				ticks: trackerSealedTicks(owner.database, config.node, enrolledScopes),
-				onError: logTickFailure
-			});
-			owner.workers = owner.supervisor.run(owner.lifetime);
-			return {
-				node: config.node,
-				...ports,
-				pid: process.pid,
-				checkpoint,
-				workers: owner.workers,
-				close: () => owner.close(true)
-			};
+			const { api, ...ports } = await bindTrackerNode(config, owner, checkpoint);
+			return startRuntime(config, owner, { api, ports, options, checkpoint, enrolledScopes });
 		} catch (error) {
 			await owner.close(false);
 			throw error;
 		}
 	}
+}
+
+function startRuntime(
+	config: TrackerNodeConfig,
+	owner: TrackerNodeOwnership,
+	context: {
+		api: { refresh: () => void };
+		ports: { port: number; syncPort?: number };
+		options: ReturnType<typeof trackerNodeRuntime>;
+		checkpoint: string;
+		enrolledScopes: readonly TrackerSealedNodeOptions[];
+	}
+): TrackerNodeOwner {
+	owner.database = openSqlite(config.database);
+	owner.runtime = new TrackerNativeRuntimeService(owner.database, context.options);
+	owner.supervisor = new TrackerSupervisorService(owner.runtime, {
+		detachedChecks: defaultDetachedCheckPort(owner.runtime.store.node),
+		jobs: trackerJobsRuntime(owner.runtime, context.options, logTickFailure),
+		ticks: trackerSealedTicks(owner.database, config.node, context.enrolledScopes),
+		onError: logTickFailure
+	});
+	context.api.refresh();
+	owner.workers = owner.supervisor.run(owner.lifetime);
+	return {
+		node: config.node,
+		...context.ports,
+		pid: process.pid,
+		checkpoint: context.checkpoint,
+		workers: owner.workers,
+		close: () => owner.close(true)
+	};
 }
 
 function logTickFailure(name: string, error: unknown): void {
@@ -78,11 +94,20 @@ async function bindTrackerNode(
 ) {
 	if (config.legacySupervisorSocket)
 		owner.releaseSocket = await holdLegacySupervisorSocket(config.legacySupervisorSocket);
-	const api = bindTrackerListener(config.apiPort, 'api', owner.lifetime, (request) =>
-		owner.runtime && owner.supervisor
-			? trackerNodeApi(request, owner.runtime, owner.supervisor, checkpoint)
-			: unavailable()
-	);
+	const api = await bindTrackerStatusFrontDoor({
+		port: config.apiPort,
+		node: config.node,
+		role: config.role,
+		lifetime: owner.lifetime,
+		readStatus: () =>
+			owner.runtime && owner.supervisor
+				? trackerNodeStatusPayload(owner.runtime, owner.supervisor, checkpoint)
+				: undefined,
+		handle: (request) =>
+			owner.runtime && owner.supervisor
+				? trackerNodeApi(request, owner.runtime, owner.supervisor, checkpoint)
+				: unavailable()
+	});
 	owner.listeners.push(api);
 	const syncPort = trackerSyncPort(config);
 	if (syncPort !== undefined) {
@@ -91,5 +116,5 @@ async function bindTrackerNode(
 		);
 		owner.listeners.push(sync);
 	}
-	return { port: api.port, syncPort };
+	return { api, port: api.port, syncPort };
 }

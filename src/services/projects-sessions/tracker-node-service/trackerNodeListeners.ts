@@ -170,13 +170,13 @@ function trackerOperationalApi(
 	}
 }
 
-function trackerNodeStatus(
+export function trackerNodeStatusPayload(
 	runtime: TrackerNativeRuntimeService,
 	supervisor: TrackerSupervisorService,
 	checkpoint: string
 ) {
 	runtime = supervisor.jobRuntime('/status') ?? runtime;
-	return Response.json({
+	return {
 		...supervisor.status(),
 		muse_quota: trackerMuseBudget(runtime.now()),
 		native: {
@@ -192,7 +192,15 @@ function trackerNodeStatus(
 			notification_tick: Boolean(runtime.notifications),
 			recurrence_tick: Boolean(runtime.recurring)
 		}
-	});
+	};
+}
+
+function trackerNodeStatus(
+	runtime: TrackerNativeRuntimeService,
+	supervisor: TrackerSupervisorService,
+	checkpoint: string
+) {
+	return Response.json(trackerNodeStatusPayload(runtime, supervisor, checkpoint));
 }
 
 export function trackerNodeSync(request: Request, runtime: TrackerNativeRuntimeService) {
