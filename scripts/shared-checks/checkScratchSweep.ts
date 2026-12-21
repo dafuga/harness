@@ -24,7 +24,7 @@ const PROTECTED_TMP_NAME =
 	/^(?:tmux-|ssh-|claude-|antigravity|harness-runs-|\.X|\.ICE|dbus-|systemd-|pulse-|gvfs|vscode-)/;
 
 const HARNESS_TMP_SCRATCH_NAME =
-	/^(?:node-compile-cache|v8-compile-cache|playwright-transform-cache|playwright-|preview-artifacts$|testfactory-|snapshot-|verify-|harness-|bunx-|miniflare-|vitest-|tsx-|factory-|ui-runtime-|ui-build-|prototype-|cloud-auth-|tracker-|hnt-|hti-|hts-|hub-|tmp\.|[a-z0-9]{6}(?:-(?:base|index|gate|nuc|registry|script|crop|detail|final|red|green|proof|tmp)|\.[A-Za-z0-9]{6,}))/;
+	/^(?:node-compile-cache|v8-compile-cache|playwright-transform-cache|playwright[_-]|\.org\.chromium\.Chromium\.|xvfb-run\.|preview-artifacts$|testfactory-|snapshot-|verify-|harness-|bunx-|miniflare-|vitest-|tsx-|factory-|ui-runtime-|ui-build-|prototype-|cloud-auth-|tracker-|hnt-|hti-|hts-|hub-|tmp\.|[a-z0-9]{6}(?:-(?:base|index|gate|nuc|registry|script|crop|detail|final|red|green|proof|tmp)|\.[A-Za-z0-9]{6,}))/;
 
 export function defaultScratchRoots(home = homedir()): ScratchSweepRoot[] {
 	return [

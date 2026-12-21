@@ -142,50 +142,56 @@ async function commitConsumer(project: string): Promise<void> {
 
 test('a packed consumer uses the verification contracts and evidence protocol', async () => {
 	const root = await mkdtemp(join(tmpdir(), 'harness-verification-api-'));
-	const tarball = join(root, 'harness.tgz');
-	await runCommand(['bun', 'pm', 'pack', '--ignore-scripts', '--filename', tarball], process.cwd());
-	const project = join(root, 'consumer');
-	await mkdir(project);
-	const manifest = {
-		name: 'consumer',
-		private: true,
-		type: 'module',
-		dependencies: { '@dafuga01/harness': `file:${tarball}` },
-		devDependencies: { typescript: '^5.8.3', '@types/node': '^22.15.3' }
-	};
-	const compilerOptions = {
-		target: 'ES2022',
-		module: 'ESNext',
-		moduleResolution: 'Bundler',
-		strict: true,
-		noEmit: true,
-		types: ['node']
-	};
-	await writeFile(join(project, 'package.json'), JSON.stringify(manifest));
-	await writeFile(
-		join(project, 'tsconfig.json'),
-		JSON.stringify({ compilerOptions, include: ['consumer.ts'] })
-	);
-	await writeFile(join(project, 'consumer.ts'), consumer);
-	await runCommand(['bun', 'install'], project);
-	// The CLI installs Svelte; this SDK fixture explicitly proves these imports work without it.
-	for (const optional of ['svelte', '@sveltejs/kit']) {
-		await rm(join(project, 'node_modules', optional), { recursive: true, force: true });
-		expect(existsSync(join(project, 'node_modules', optional))).toBe(false);
-	}
-	const typecheck = await runCommand(['bun', 'x', 'tsc', '-p', '.'], project, false);
-	expect(typecheck.stdout + typecheck.stderr).toBe('');
-	await commitConsumer(project);
+	try {
+		const tarball = join(root, 'harness.tgz');
+		await runCommand(
+			['bun', 'pm', 'pack', '--ignore-scripts', '--filename', tarball],
+			process.cwd()
+		);
+		const project = join(root, 'consumer');
+		await mkdir(project);
+		const manifest = {
+			name: 'consumer',
+			private: true,
+			type: 'module',
+			dependencies: { '@dafuga01/harness': `file:${tarball}` },
+			devDependencies: { typescript: '^5.8.3', '@types/node': '^22.15.3' }
+		};
+		const compilerOptions = {
+			target: 'ES2022',
+			module: 'ESNext',
+			moduleResolution: 'Bundler',
+			strict: true,
+			noEmit: true,
+			types: ['node']
+		};
+		await writeFile(join(project, 'package.json'), JSON.stringify(manifest));
+		await writeFile(
+			join(project, 'tsconfig.json'),
+			JSON.stringify({ compilerOptions, include: ['consumer.ts'] })
+		);
+		await writeFile(join(project, 'consumer.ts'), consumer);
+		await runCommand(['bun', 'install'], project);
+		// The CLI installs Svelte; this SDK fixture explicitly proves these imports work without it.
+		for (const optional of ['svelte', '@sveltejs/kit']) {
+			await rm(join(project, 'node_modules', optional), { recursive: true, force: true });
+			expect(existsSync(join(project, 'node_modules', optional))).toBe(false);
+		}
+		const typecheck = await runCommand(['bun', 'x', 'tsc', '-p', '.'], project, false);
+		expect(typecheck.stdout + typecheck.stderr).toBe('');
+		await commitConsumer(project);
 
-	const scenario = await readFile('specification/scenarios/package-api.json', 'utf8');
-	const evidence = join(root, 'evidence');
-	const env = { HARNESS_EVIDENCE_DIR: evidence, TAKE_SCREENSHOT: '1' };
-	for (const runner of ['bun', 'node']) {
-		const run = await runCommand([runner, 'consumer.ts', scenario], project, true, env);
-		expect(JSON.parse(run.stdout), runner).toEqual(expected);
+		const scenario = await readFile('specification/scenarios/package-api.json', 'utf8');
+		const evidence = join(root, 'evidence');
+		const env = { HARNESS_EVIDENCE_DIR: evidence, TAKE_SCREENSHOT: '1' };
+		for (const runner of ['bun', 'node']) {
+			const run = await runCommand([runner, 'consumer.ts', scenario], project, true, env);
+			expect(JSON.parse(run.stdout), runner).toEqual(expected);
+		}
+		expect(await readFile(join(evidence, 'out.txt'), 'utf8')).toBe('hello');
+		expect(await readFile(join(evidence, 'captures.ndjson'), 'utf8')).toContain('"file":"out.txt"');
+		await forwardProfiles(evidence);
+	} finally {
+		await rm(root, { recursive: true, force: true });
 	}
-	expect(await readFile(join(evidence, 'out.txt'), 'utf8')).toBe('hello');
-	expect(await readFile(join(evidence, 'captures.ndjson'), 'utf8')).toContain('"file":"out.txt"');
-	await forwardProfiles(evidence);
-	await rm(root, { recursive: true, force: true });
 }, 240_000);

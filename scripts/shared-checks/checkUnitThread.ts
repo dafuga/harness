@@ -4,11 +4,10 @@ import {
 } from '../../src/utils/development-tooling/processDescendants';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
 import { preferredUnitWorkers } from './checkUnitWorkers';
-import { mkdtempSync, readFileSync, rmSync, realpathSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, realpathSync } from 'node:fs';
 import { join } from 'node:path';
 import { signalGroup } from '../../src/utils/reports-media/groupTeardown';
-
+import { closeCheckScratch, ensureDiskTmpEnvironment, openCheckScratch } from './checkScratchEnv';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import type { UnitJob, Receipt } from './checkUnitProtocol.types';
@@ -16,6 +15,7 @@ import type { UnitJob, Receipt } from './checkUnitProtocol.types';
 export function unitThread(root: string) {
 	const process = spawn('node', ['scripts/shared-checks/checkUnitVitest.ts'], {
 		cwd: root,
+		env: ensureDiskTmpEnvironment(globalThis.process.env),
 		stdio: ['pipe', 'pipe', 'inherit']
 	});
 	const output = createInterface({ input: process.stdout })[Symbol.asyncIterator]();
@@ -31,9 +31,7 @@ export function unitThread(root: string) {
 		if (!value.ready) throw Error('Vitest failed to start');
 		ready = true;
 	});
-	void next.catch(() => {
-		ready = false;
-	});
+	void next.catch(() => (ready = false));
 	const run = (ids: string[]) => {
 		const request = next.then(async () => {
 			process.stdin.write(JSON.stringify(ids) + '\n');
@@ -110,10 +108,10 @@ async function stopNative(child: import('node:child_process').ChildProcess, grou
 	child.kill('SIGKILL');
 }
 
-export function runNativeBatch(cwd: string, args: string[], timeoutMs: number) {
+export function runNativeBatch(cwd: string, args: string[], timeoutMs: number, env = process.env) {
 	return new Promise<'timeout' | 'failed' | 'passed'>((resolve) => {
 		const grouped = process.platform === 'linux';
-		const child = spawn('node', args, { cwd, detached: grouped, stdio: 'ignore' });
+		const child = spawn('node', args, { cwd, env, detached: grouped, stdio: 'ignore' });
 		let cleanup: Promise<void> | undefined;
 		const timer = setTimeout(() => {
 			cleanup = stopNative(child, grouped);
@@ -140,7 +138,8 @@ async function runWorkspace(
 	jobs: UnitJob[],
 	cap: number
 ): Promise<Receipt[]> {
-	const dir = mkdtempSync(join(tmpdir(), 'harness-readers-'));
+	const env: Record<string, string | undefined> = { ...process.env };
+	const dir = openCheckScratch(env);
 	const output = join(dir, 'results.json');
 	try {
 		const files = jobs.map((job) => join(root, job.testFile!));
@@ -153,7 +152,7 @@ async function runWorkspace(
 			'--outputFile=' + output,
 			...files
 		];
-		const outcome = await runNativeBatch(join(root, workspace), args, 600000);
+		const outcome = await runNativeBatch(join(root, workspace), args, 600000, env);
 		if (outcome === 'timeout')
 			return jobs.map(({ id }) => ({
 				id,
@@ -175,7 +174,7 @@ async function runWorkspace(
 			};
 		});
 	} finally {
-		rmSync(dir, { recursive: true, force: true });
+		closeCheckScratch(dir);
 	}
 }
 

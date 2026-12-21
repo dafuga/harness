@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { checkGit } from './checkGit';
+import { ensureDiskTmpEnvironment } from './checkScratchEnv';
 import { uiTreeHash } from './checkUnitBuild';
 import {
 	readActivePoolRecord,
@@ -119,7 +120,10 @@ export async function spawnDetachedPool(
 	const ephemeral = opts.ephemeral || process.env.HARNESS_UNIT_POOL_EPHEMERAL === '1';
 	const child = Bun.spawn(args, {
 		cwd: root,
-		env: { ...process.env, ...(ephemeral ? { HARNESS_UNIT_POOL_EPHEMERAL: '1' } : {}) },
+		env: {
+			...ensureDiskTmpEnvironment(process.env),
+			...(ephemeral ? { HARNESS_UNIT_POOL_EPHEMERAL: '1' } : {})
+		},
 		stdin: 'ignore',
 		stdout: 'ignore',
 		stderr: ephemeral ? 'inherit' : 'ignore',

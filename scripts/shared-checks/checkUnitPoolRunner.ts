@@ -1,5 +1,6 @@
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { ensureDiskTmpEnvironment } from './checkScratchEnv';
 
 export function launchPoolRunner(
 	root: string,
@@ -24,7 +25,7 @@ export function launchPoolRunner(
 			stdout: 'inherit',
 			stderr: 'inherit',
 			env: {
-				...process.env,
+				...ensureDiskTmpEnvironment(process.env),
 				CI: '1',
 				HARNESS_VERIFY: liveDev ? '0' : '1',
 				HUB_TRIAL: trial ? '1' : '0',

@@ -4,6 +4,7 @@ import { expect, test } from 'vitest';
 import {
 	closeCheckScratch,
 	diskTmpEnvironment,
+	ensureDiskTmpEnvironment,
 	harnessTmpBase,
 	openCheckScratch
 } from '../scripts/shared-checks/checkScratchEnv';
@@ -44,6 +45,11 @@ test('diskTmpEnvironment moves unset or /tmp TMPDIR and Node/Playwright caches t
 		expect(fromCustom.TMPDIR).toBe(customDir);
 		expect(fromCustom.NODE_COMPILE_CACHE).toBe(join(home, 'custom-node'));
 
+		const ensured = ensureDiskTmpEnvironment({ HOME: home, TMPDIR: '/tmp' });
+		expect(existsSync(ensured.TMPDIR!)).toBe(true);
+		expect(existsSync(ensured.NODE_COMPILE_CACHE!)).toBe(true);
+		expect(existsSync(ensured.PWTEST_CACHE_DIR!)).toBe(true);
+
 		const filtered = checkEnvironment({ ...fromUnset, SYNTHETIC_SECRET: 'blocked' });
 		expect(filtered.NODE_COMPILE_CACHE).toBe(fromUnset.NODE_COMPILE_CACHE);
 		expect(filtered.PWTEST_CACHE_DIR).toBe(fromUnset.PWTEST_CACHE_DIR);
@@ -70,9 +76,15 @@ test('isSweepableTmpName matches harness scratch and protects runtime IPC direct
 	for (const safe of [
 		'node-compile-cache',
 		'playwright-transform-cache-1001',
+		'playwright_chromiumdev_profile-PRXsK8',
+		'.org.chromium.Chromium.abc123',
+		'xvfb-run.1234',
 		'preview-artifacts',
 		'testfactory-70v4h3.nx1hX4Nh',
+		'harness-history-api-q3QKI8',
+		'harness-verification-api-gDtyF9',
 		'harness-console-host-YxAHRJ',
+		'tmp.AbCdEf12',
 		'snapshot-abc123',
 		'verify-xyz',
 		'36gt6n-base-eLijy5',
