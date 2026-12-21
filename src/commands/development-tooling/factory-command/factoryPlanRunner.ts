@@ -10,7 +10,8 @@ import { factoryAiModelLadder } from '../../../configs/agents-providers/factoryA
 import { ExpectedCliError } from '../../../core/errors';
 import {
 	createFakeAskNotifier,
-	createTrackerAskNotifier
+	createTrackerAskNotifier,
+	createTrackerNoteNotifier
 } from '../../../services/planning-collaboration/factory-review-service/commitAndAsk';
 import { assertOfflineEnvironment } from '../build-command/buildStages';
 import type {
@@ -128,6 +129,15 @@ export async function runFactoryPlan(
 	};
 }
 
+/** Chief of Staff gets the review question unless a coordinator approves; mock runs record only. */
+function planNotifier(options: FactoryPlanOptions, mock: boolean) {
+	if (options.notifier) return options.notifier;
+	if (mock) return createFakeAskNotifier();
+	return options.approver === 'coordinator'
+		? createTrackerNoteNotifier()
+		: createTrackerAskNotifier();
+}
+
 function reviewSteps(
 	name: string,
 	options: FactoryPlanOptions,
@@ -172,11 +182,10 @@ function reviewSteps(
 			const current = readApprovedFactoryDesign(root, name);
 			if (JSON.stringify(current.spec) !== JSON.stringify(inputs.checkedDesign))
 				throw new ExpectedCliError('Design changed during planning');
-			const notifier =
-				options.notifier ?? (mock ? createFakeAskNotifier() : createTrackerAskNotifier());
+			const notifier = planNotifier(options, mock);
 			const approvalRequest = await commitAndAskFactoryPlan(
 				inputs.planJson as FactoryPlanRunResult,
-				{ root, outDir: options.outDir, item: options.item, notifier }
+				{ root, outDir: options.outDir, item: options.item, notifier, approver: options.approver }
 			);
 			return { output: { approvalRequest } };
 		}

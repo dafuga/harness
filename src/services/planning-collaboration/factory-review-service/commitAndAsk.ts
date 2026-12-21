@@ -39,6 +39,19 @@ export function createTrackerAskNotifier(): AskNotifier {
 	};
 }
 
+/** Records a coordinator decision on the item with `tracker note <item> "<text>"` (no question to Chief of Staff). */
+export function createTrackerNoteNotifier(): AskNotifier {
+	const sent: AskNotifier['sent'] = [];
+	return {
+		kind: 'tracker-note',
+		sent,
+		async alert(item, text) {
+			await execFileAsync('tracker', ['note', item, text], { timeout: 60_000 });
+			sent.push({ item, text });
+		}
+	};
+}
+
 function assertOnlyNamedFilesStaged(root: string, files: string[]): void {
 	const named = new Set(files);
 	const staged = git(root, ['diff', '--cached', '--name-only']).split('\n').filter(Boolean);

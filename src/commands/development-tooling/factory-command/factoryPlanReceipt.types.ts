@@ -1,5 +1,6 @@
 import type { FactoryAiLadderRung, FactorySpec } from '../../../../packages/factory-runtime/src';
 import type { CommitAndAskResult } from '../../../services/planning-collaboration/factory-review-service/commitAndAsk.types';
+import type { ApprovalRecord } from '../../../services/planning-collaboration/factory-review-service/recordApproval.types';
 import type { writePartContracts } from './factoryPlanContracts';
 import type {
 	FactoryPlanApprovalDiff,
@@ -21,6 +22,7 @@ export interface FactoryPlanCliOptions {
 	approve?: string;
 	maxModel?: string;
 	model?: string;
+	approver?: string;
 }
 
 export interface FactoryPlanEmitContext {
@@ -65,5 +67,9 @@ export type Design = FactorySpec;
 export type Written = Awaited<ReturnType<typeof writePartContracts>>;
 export interface FactoryPlanRunResult extends FactoryPlanReceipt {
 	factory: 'FactoryPlanFactory';
-	ask: CommitAndAskResult;
+	/** `approved` is set when a coordinator approved the plan in the same run (--approver coordinator). */
+	ask: CommitAndAskResult & { approved?: ApprovalRecord };
 }
+
+/** Who approves the plan: omitted asks Chief of Staff; `coordinator` self-approves after the plan self-check. */
+export type FactoryPlanApprover = 'coordinator';

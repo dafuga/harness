@@ -6,7 +6,7 @@ export interface AskAlert {
 
 /** Sends a Chief of Staff question; the real one runs `tracker alert`, the fake one records it. */
 export interface AskNotifier {
-	kind: 'tracker' | 'fake';
+	kind: 'tracker' | 'tracker-note' | 'fake';
 	sent: AskAlert[];
 	alert(item: string, text: string): Promise<void>;
 }
