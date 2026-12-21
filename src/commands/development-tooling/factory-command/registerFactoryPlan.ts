@@ -2,6 +2,7 @@
 import { factoryCommandModel } from './registerFactoryRun';
 import type { Command } from 'commander';
 import type { FactoryPlanCliOptions } from './factoryPlan.types';
+import { ExpectedCliError } from '../../../core/errors';
 import { approveFactoryPlan, runFactoryPlan } from './factoryPlanRunner';
 
 async function runCli(name: string, options: FactoryPlanCliOptions) {
@@ -13,8 +14,11 @@ async function runCli(name: string, options: FactoryPlanCliOptions) {
 		);
 		return;
 	}
+	if (options.approver !== undefined && options.approver !== 'coordinator')
+		throw new ExpectedCliError(`--approver takes coordinator, not ${options.approver}.`);
 	const receipt = await runFactoryPlan(name, {
 		root,
+		approver: options.approver,
 		budgetUsd: options.budgetUsd ? Number(options.budgetUsd) : undefined,
 		outDir: options.out,
 		mock: options.mock,
@@ -47,6 +51,10 @@ export function registerFactoryPlan(plan: Command): void {
 		.option('--out <dir>', 'Folder inside the repo for plan.json and the review table picture.')
 		.option('--item <id>', 'Tracker item that receives the review question.')
 		.option('--approve <commit>', 'Record approval of plan.json at <commit> in approved.json.')
+		.option(
+			'--approver <role>',
+			'coordinator: approve plan.json after the plan self-check and note it on --item instead of asking Chief of Staff.'
+		)
 		.option('--max-model <model>', 'Cap the model ladder.')
 		.option('--model <model>', 'Pin a single AI model rung (`model` or `model:effort`).')
 		.option('--mock', 'Run offline: a fake model and a fake tracker, zero paid calls.')

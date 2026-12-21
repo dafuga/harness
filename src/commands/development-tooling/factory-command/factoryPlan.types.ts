@@ -6,13 +6,14 @@ import type {
 	FactoryAiLadderRung
 } from '../../../../packages/factory-runtime/src';
 import type { AskNotifier } from '../../../services/planning-collaboration/factory-review-service/commitAndAsk.types';
-import type { FactoryPlanReceipt } from './factoryPlanReceipt.types';
+import type { FactoryPlanApprover, FactoryPlanReceipt } from './factoryPlanReceipt.types';
 
 export type {
 	Design,
 	FactoryPlanCliOptions,
 	FactoryPlanEmitContext,
 	FactoryPlanReceipt,
+	FactoryPlanApprover,
 	FactoryPlanRunResult,
 	Written
 } from './factoryPlanReceipt.types';
@@ -173,4 +174,6 @@ export interface FactoryPlanOptions {
 	/** Tracker item that receives the review question. */
 	item?: string;
 	notifier?: AskNotifier;
+	/** `coordinator`: approve plan.json after the self-check and note it on the item instead of asking. */
+	approver?: FactoryPlanApprover;
 }

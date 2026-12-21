@@ -11,7 +11,7 @@ import {
 	recordApproval
 } from '../../../services/planning-collaboration/factory-review-service/recordApproval';
 import type { ApprovalTarget } from '../../../services/planning-collaboration/factory-review-service/recordApproval.types';
-import type { FactoryPlanReceipt } from './factoryPlan.types';
+import type { FactoryPlanApprover, FactoryPlanReceipt } from './factoryPlan.types';
 import { computeApprovalHash } from './factoryPlanCoverage';
 
 /** Default folder of plan.json, plan-table.png and the plan's approved.json. */
@@ -67,22 +67,38 @@ function planTarget(name: string, root: string, outDir?: string): ApprovalTarget
 }
 
 /** Step 6: commit plan.json (+ desktop and phone sheet pictures) only and ask Chief of Staff about that commit. */
-export function commitAndAskFactoryPlan(
+export async function commitAndAskFactoryPlan(
 	receipt: FactoryPlanReceipt,
-	options: { root: string; outDir?: string; item?: string; notifier: AskNotifier }
+	options: {
+		root: string;
+		outDir?: string;
+		item?: string;
+		notifier: AskNotifier;
+		approver?: FactoryPlanApprover;
+	}
 ) {
 	const target = planTarget(receipt.name, options.root, options.outDir);
 	const files = [target.path];
 	if (receipt.tablePngPath) files.push(join(target.path, '..', 'plan-table.png'));
 	if (receipt.phonePngPath) files.push(join(target.path, '..', 'plan-table.phone.png'));
-	return commitAndAsk({
+	const coordinator = options.approver === 'coordinator';
+	const asked = await commitAndAsk({
 		root: options.root,
 		files,
 		message: `chore: plan factory ${receipt.name} for review`,
-		question: `${receipt.review.question} Plan factory ${receipt.name}: ${target.path}. Approve with \`harness plan factory ${receipt.name} --approve <commit>\`.`,
+		question: coordinator
+			? `Plan factory ${receipt.name} approved by coordinator after the plan self-check (design unchanged, coverage complete, ${receipt.parts.length} parts): ${target.path}.`
+			: `${receipt.review.question} Plan factory ${receipt.name}: ${target.path}. Approve with \`harness plan factory ${receipt.name} --approve <commit>\`.`,
 		item: options.item,
 		notifier: options.notifier
 	});
+	if (!coordinator) return asked;
+	const approved = approveFactoryPlan(receipt.name, {
+		root: options.root,
+		commit: asked.commit,
+		outDir: options.outDir
+	});
+	return { ...asked, approved };
 }
 
 /** Record Daniel's approval of plan.json at a commit, with the plan row hash, in approved.json. */
