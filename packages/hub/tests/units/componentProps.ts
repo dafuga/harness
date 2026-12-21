@@ -7,6 +7,7 @@ import {
 	catalogBuildProgressCard
 } from '../../../reports/tests/e2e/support/component-previews/commitBuildFixtures';
 import { createRawSnippet } from 'svelte';
+import { quotaMeterFixture, searchWindowFixture } from './componentFixtureData';
 const title = 'Review the sample release';
 const item = {
 	id: 'demo',
@@ -45,16 +46,28 @@ const options: Record<string, object> = {
 	PlatformPicker: { projectName: 'Atlas', platforms: [platform], onToggleOpen: action },
 	PartDetailSheet: { part: { ...item, category: 'Pages' }, projectId: 'atlas', onClose: action },
 	AppShell: { activePage: 'tasks', scope: 'work', alerts: [], children },
-	PageHeader: { title: 'Tasks', summary: 'Two open tasks' },
-	SearchWindow: { query: '', items: [], results: [] },
-	ScopeSwitch: { value: 'work', onChange: action },
+	PageHeader: {
+		title: 'Good morning, Daniel',
+		summary: '8 tasks need you · 2 reminders due · 4 running'
+	},
+	SearchWindow: { ...searchWindowFixture, onClose: action },
+	ScopeSwitch: { value: 'both', iconsOnly: true, onChange: action },
 	DetailPanel: { title, children, onClose: action },
-	ListRow: { title, quietLine: 'Atlas', open: action },
+	ListRow: {
+		title: 'Follow up on the access application',
+		quietLine: 'Due now · Greymass',
+		dotColor: 'warn',
+		buttons: [{ label: 'Snooze' }, { label: 'Done', tone: 'ok' }],
+		buttonTapped: action
+	},
 	ListGroup: { title: 'Active', children },
 	NumberTile: { id: 'tasks', label: 'Open tasks', number: 3, open: action },
-	StatusLabel: { state: 'active', label: 'In progress' },
+	StatusLabel: { state: 'ready', label: 'Online' },
 	UndoMessage: { message: 'Task completed', undo: action },
-	EmptyMessage: { text: 'No tasks today' },
+	EmptyMessage: {
+		title: 'Nothing to do',
+		text: 'New tasks and reminders will show here.'
+	},
 	TaskCard: { ...item, open: action },
 	TaskBoard: { columns: [{ id: 'active', label: 'Active', tasks: [item] }] },
 	StepList: { steps: [{ ...item, done: false }] },
@@ -114,8 +127,18 @@ const options: Record<string, object> = {
 	MessageBubble: { from: 'user', author: 'Ada', text: title, time: '10:30' },
 	MessageBox: { label: 'Message', placeholder: 'Write a message', action: 'Send' },
 	NotificationList: { alerts: [] },
-	QuotaMeter: { now: 1797811200000, disconnected: true },
-	AgentCard: { agent },
+	QuotaMeter: quotaMeterFixture,
+	AgentCard: {
+		agent: {
+			id: 'chief',
+			name: 'Chief of Staff',
+			status: { label: 'ready', tone: 'ready' },
+			activity: 'Sorting 4 decisions for you',
+			followsLabel: 'daniel-primary-mbp'
+		},
+		source: { model: 'claude-opus-5-5', machine: 'daniel-primary-mbp', state: 'ready' },
+		chat: action
+	},
 	ScheduleCalendar: {
 		model: {
 			heading: 'December 2026',
@@ -164,7 +187,12 @@ const options: Record<string, object> = {
 	CommentList: { review, draft: '' },
 	AppWindow: { environments: [], project: 'Atlas' },
 	BrowserBar: { project: 'Atlas', environments: [] },
-	SettingRow: { label: 'Theme', options: [], value: 'Dark' },
+	SettingRow: {
+		name: 'Split work and personal',
+		help: 'Show the work and personal icons beside search.',
+		value: true,
+		changed: action
+	},
 	VaultRequest: {
 		request: {
 			id: '11111111-1111-4111-8111-111111111111',

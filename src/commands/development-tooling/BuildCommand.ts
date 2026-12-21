@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { hostMemory } from '../../services/execution-runtimes/resource-queue-service/resource-monitor-service/host-resources-adapter/hostMemory';
 import { registerAppBuild } from '../../utils/development-tooling/appBuild';
 import { registerSharedTests } from '../execution-runtimes/E2eCommand';
 import { randomUUID } from 'node:crypto';
@@ -40,7 +41,7 @@ export class BuildCommand {
 			.description('Design, review and build a page, component or feature.');
 		this.registerMode(build, 'build');
 		registerFactoryBuild(build);
-		registerAppBuild(build);
+		registerAppBuild(build, hostMemory);
 		this.registerActions(build);
 		this.registerTest(build);
 	}

@@ -1,0 +1,100 @@
+import { expect, test } from 'vitest';
+import { existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { localChannel } from '../scripts/shared-checks/checkUnitBrokerLocal';
+import {
+	poolIdleTimeoutMs,
+	readSocketStatus,
+	registerActivePool,
+	sendPoolControl,
+	shutdownPoolSocket,
+	tryReuseLocalPool,
+	unregisterActivePool
+} from '../scripts/shared-checks/checkUnitPoolState';
+import { createCandidateQueue } from '../scripts/shared-checks/checkUnitCandidate';
+
+function makeTestPoolServer(socket: string, onStop: () => void) {
+	let pin = 'a'.repeat(40);
+	const server = localChannel(
+		{
+			contracts: 0,
+			waiting: new Map(),
+			queue: [],
+			candidates: createCandidateQueue(),
+			ready: new Set([0]),
+			wake: new Set(),
+			capacity: () => 2
+		},
+		{
+			slots: 2,
+			trial: false,
+			ids: new Set(),
+			shots: new Set(['page-PlansPage-default-desktop']),
+			vitest: { ready: () => true, pid: 123, run: async () => [], close: (() => undefined) as never },
+			state: {
+				get pin() {
+					return pin;
+				},
+				set pin(v: string) {
+					pin = v;
+				},
+				uiTree: 'tree-1',
+				liveDev: true,
+				touch: () => {},
+				repin: async (nextPin: string) => {
+					pin = nextPin;
+					return true;
+				},
+				shutdown: () => {
+					onStop();
+					server.close();
+					rmSync(socket, { force: true });
+				}
+			}
+		}
+	);
+	return server;
+}
+
+test('warm pool local channel supports /repin, /shutdown, and reuse without restart', async () => {
+	const dir = mkdtempSync(join(tmpdir(), 'warm-pool-'));
+	const socket = join(dir, 'pool.sock');
+	const registry = join(dir, 'active.json');
+	let stopped = false;
+	const server = makeTestPoolServer(socket, () => {
+		stopped = true;
+	});
+	await new Promise<void>((resolve) => server.listen(socket, resolve));
+	try {
+		await registerActivePool(
+			{ pid: process.pid, socket, root: dir, liveDev: true, trial: false },
+			registry
+		);
+		expect(await readSocketStatus(socket)).toMatchObject({
+			pin: 'a'.repeat(40),
+			liveDev: true,
+			ready: 1,
+			busy: 0
+		});
+		const nextHead = 'b'.repeat(40);
+		expect(
+			await tryReuseLocalPool(socket, nextHead, { trial: false, dev: true, needPreview: false })
+		).toBe(true);
+		expect((await readSocketStatus(socket))?.pin).toBe(nextHead);
+		expect((await sendPoolControl(socket, '/status')).status).toBe(200);
+		await shutdownPoolSocket(socket, 3000);
+		expect(stopped).toBe(true);
+		expect(existsSync(socket)).toBe(false);
+		unregisterActivePool(socket, registry);
+	} finally {
+		server.close();
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+
+test('poolIdleTimeoutMs respects valid overrides and defaults to 20 minutes', () => {
+	expect(poolIdleTimeoutMs({})).toBe(20 * 60 * 1000);
+	expect(poolIdleTimeoutMs({ HARNESS_UNIT_POOL_IDLE_MS: '5000' })).toBe(5000);
+	expect(poolIdleTimeoutMs({ HARNESS_UNIT_POOL_IDLE_MS: 'bad' })).toBe(20 * 60 * 1000);
+});

@@ -9,13 +9,18 @@ import { publish } from './checkUnitMetrics';
 import { unitThread } from './checkUnitThread';
 import { hostMemory } from '../../src/services/execution-runtimes/resource-queue-service/resource-monitor-service/host-resources-adapter/hostMemory';
 import { contextLimit } from './checkUnitCapacity';
+import {
+	createPoolState,
+	poolIdleTimeoutMs,
+	registerActivePool,
+	unregisterActivePool
+} from './checkUnitPoolState';
 import { randomUUID } from 'node:crypto';
 import { chmodSync, existsSync, unlinkSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import type { Receipt } from './checkUnitProtocol.types';
 import { unitJobs } from './checkUnitJobs';
-import { checkGit } from './checkGit';
 
 export const socketPath = (root: string) => resolve(root, 'packages/hub/.cache/unit-pool.sock');
 
@@ -58,6 +63,7 @@ async function dispatch() {
 		capacity: () => limit
 	};
 }
+
 function browserChannel(pool: Awaited<ReturnType<typeof dispatch>>, slots: number, secret: string) {
 	const { waiting, queue, candidates, busy, ready, wake } = pool;
 	return Bun.serve({
@@ -99,7 +105,14 @@ function browserChannel(pool: Awaited<ReturnType<typeof dispatch>>, slots: numbe
 		}
 	});
 }
-export function launchPoolRunner(root: string, slots: number, trial: boolean, address: string) {
+
+export function launchPoolRunner(
+	root: string,
+	slots: number,
+	trial: boolean,
+	address: string,
+	liveDev = false
+) {
 	// Playwright tears down its detached webServer on SIGINT. Signal the runner
 	// directly so an intermediate package manager cannot exit ahead of teardown.
 	const child = Bun.spawn(
@@ -118,7 +131,7 @@ export function launchPoolRunner(root: string, slots: number, trial: boolean, ad
 			env: {
 				...process.env,
 				CI: '1',
-				HARNESS_VERIFY: '1',
+				HARNESS_VERIFY: liveDev ? '0' : '1',
 				HUB_TRIAL: trial ? '1' : '0',
 				HUB_SLOTS: String(slots),
 				HUB_UNIT_BROKER: 'http://127.0.0.1:' + address
@@ -135,36 +148,51 @@ export function launchPoolRunner(root: string, slots: number, trial: boolean, ad
 		}
 	};
 }
-export async function servePool(root: string, slots: number, trial: boolean) {
+
+function poolTick(
+	root: string,
+	pool: Awaited<ReturnType<typeof dispatch>>,
+	opts: {
+		slots: number;
+		supervised: boolean;
+		vitest: ReturnType<typeof unitThread>;
+		idleMs: () => number;
+		idleLimit: number;
+		stop: () => void;
+	}
+) {
+	if (opts.supervised && pool.ready.size) {
+		try {
+			publish(root, Math.min(opts.slots, pool.capacity()), pool.busy.size + Number(pool.contracts > 0), opts.vitest.ready());
+		} catch {
+			/* Monitoring must not stop tests. */
+		}
+		return;
+	}
+	if (!opts.supervised && !pool.waiting.size && !pool.contracts && opts.idleMs() >= opts.idleLimit) opts.stop();
+}
+
+export async function servePool(root: string, slots: number, trial: boolean, liveDev = false) {
 	const socket = socketPath(root);
 	if (existsSync(socket)) throw Error('Pool socket exists. Check the running pool first.');
-	const pin = checkGit(root, ['rev-parse', 'HEAD']).trim();
+	const supervised = process.env.HARNESS_SUPERVISED_POOL === '1';
+	if (!supervised) await registerActivePool({ pid: process.pid, socket, root, liveDev, trial });
 	const units = unitJobs(root);
 	const ids = new Set(units.filter((j) => !j.shot).map((j) => j.id));
-	const vitest = unitThread(root);
 	const shots = new Set(units.filter((j) => j.shot).map((j) => j.id));
-
+	const vitest = unitThread(root);
 	const pool = await dispatch();
 	const secret = '/' + randomUUID();
 	const workers = browserChannel(pool, slots, secret);
-	const api = localChannel(pool, { pin, slots, trial, ids, shots, vitest });
+	const managed = createPoolState(root, trial, liveDev);
+	const api = localChannel(pool, { slots, trial, ids, shots, vitest, state: managed.state });
 	api.listen(socket, () => chmodSync(socket, 0o600));
 	try {
-		const child = launchPoolRunner(root, slots, trial, workers.port + secret);
-		const report = () => {
-			if (process.env.HARNESS_SUPERVISED_POOL === '1' && pool.ready.size)
-				try {
-					publish(
-						root,
-						Math.min(slots, pool.capacity()),
-						pool.busy.size + Number(pool.contracts > 0),
-						vitest.ready()
-					);
-				} catch {
-					/* Monitoring must not stop tests. */
-				}
-		};
-		const heartbeat = setInterval(report, 10000);
+		const child = launchPoolRunner(root, slots, trial, workers.port + secret, liveDev);
+		managed.onStop(child.stop);
+		const idleLimit = poolIdleTimeoutMs();
+		const tickOpts = { slots, supervised, vitest, idleMs: managed.idleMs, idleLimit, stop: child.stop };
+		const heartbeat = setInterval(() => poolTick(root, pool, tickOpts), 10000);
 		child.exited.finally(() => clearInterval(heartbeat));
 		process.once('SIGTERM', child.stop);
 		process.once('SIGINT', child.stop);
@@ -180,5 +208,6 @@ export async function servePool(root: string, slots: number, trial: boolean) {
 		api.close();
 		workers.stop(true);
 		if (existsSync(socket)) unlinkSync(socket);
+		if (!supervised) unregisterActivePool(socket);
 	}
 }

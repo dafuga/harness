@@ -9,6 +9,8 @@ const home = reports + 'hub-home/';
 export const sharedHub = 'packages/reports/src/components/projects-sessions/hub-home/';
 const layout = hub + 'routes/+layout.svelte';
 const owner = hub + 'components/projects-sessions/HubHome.svelte';
+const appShell = sharedHub + 'AppShell.svelte';
+const opusHome = '$reports/lib/styles/hub-home/opus-home.css';
 const shell = sharedHub + 'HubPagesShell.svelte';
 const entries = [
 	'$desktop/lib/styles/workspace.css',
@@ -67,7 +69,7 @@ function resolve(spec: string) {
 }
 
 // All Git paths originate here. Neither a request nor a CSS import can add a path.
-export function styleFiles(shared: boolean, slot = false) {
+export function styleFiles(shared: boolean, slot = false, target = '') {
 	const base = [
 		layout,
 		...entries.map(resolve),
@@ -81,6 +83,10 @@ export function styleFiles(shared: boolean, slot = false) {
 		...base,
 		owner,
 		shell,
+		appShell,
+		home + 'opus-shell.css',
+		home + 'opus-home.css',
+		...(sharedPage(target) ? [target] : []),
 		...[...feature, ...personal].map(resolve),
 		...sheets.map((s) => home + s + '.css')
 	];
@@ -154,11 +160,28 @@ function flatten(css: string, load: (spec: string) => string) {
 	return chunks.join('') + css.slice(offset);
 }
 
-export function hubCascade(files: Map<string, string>, shared: boolean, slot = false) {
+function sharedPage(target: string) {
+	return (
+		target.startsWith(sharedHub) && /^[A-Za-z]\w*Page\.svelte$/.test(target.slice(sharedHub.length))
+	);
+}
+function addShellStyles(files: Map<string, string>, target: string, roots: string[]) {
+	if (files.has(appShell)) {
+		roots.push(
+			...imports(required(files, appShell), [
+				...personal,
+				'$reports/lib/styles/hub-home/opus-shell.css'
+			])
+		);
+		if (sharedPage(target) && required(files, target).includes(opusHome))
+			roots.push(...imports(required(files, target), [opusHome]));
+	} else roots.push(...imports(required(files, shell), personal));
+}
+export function hubCascade(files: Map<string, string>, shared: boolean, slot = false, target = '') {
 	const roots = imports(required(files, layout), entries);
 	if (shared) {
 		roots.push(...imports(required(files, owner), feature));
-		roots.push(...imports(required(files, shell), personal));
+		addShellStyles(files, target, roots);
 	}
 	if (slot) roots.push(...slotSheets(files));
 	const used = new Set<string>();

@@ -1,6 +1,7 @@
 // @harness-uid u_kuqksexqa7
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { planSnapshot, resolveUiTargetFile } from './factoryRunUiTargetsTree';
 import { z } from 'zod';
 import { annotatedViewSchema } from './uiWiringViews';
 import { pageRoot, pageSlot } from './factoryUiPageSlot';
@@ -23,7 +24,8 @@ const plan = z.object({
 		.array(
 			z.object({
 				id: z.string(),
-				path: z.string(),
+				path: z.string().optional(),
+				componentName: z.string().optional(),
 				content: z.string().optional(),
 				description: z.string().optional(),
 				sharedDependencies: z.array(z.string()).default([])
@@ -31,7 +33,15 @@ const plan = z.object({
 		)
 		.max(100),
 	uiWiring: z.unknown().optional(),
-	shared: z.array(z.object({ name: z.string(), path: z.string() })).max(100)
+	shared: z
+		.array(
+			z.object({
+				name: z.string(),
+				path: z.string().optional(),
+				componentName: z.string().optional()
+			})
+		)
+		.max(100)
 });
 function refuse(): never {
 	throw Error('Invalid pinned Hub theme');
@@ -101,6 +111,32 @@ function blobs(root: string, commit: string, paths: string[]) {
 	return files;
 }
 
+function verifySelection(
+	root: string,
+	info: z.infer<typeof pins>,
+	selected: { part: string; target: string },
+	approved: z.infer<typeof plan>
+) {
+	const rows = [...approved.sections, ...approved.shared.map((r) => ({ ...r, id: r.name }))];
+	const matches = rows.filter((r) => r.id === selected.part);
+	if (matches.length !== 1) refuse();
+	const match = matches[0];
+	const prototype =
+		approved.name === 'HarnessHub' &&
+		info.planPath === 'output/build-plans/prototypes/harness-hub/plan.json';
+	if (!prototype && rows.some((row) => !row.path)) refuse();
+	if (!match.path && prototype && match.componentName) {
+		const { files } = planSnapshot(root, info);
+		match.path = resolveUiTargetFile(root, files, match.componentName);
+	}
+	if (match.path !== selected.target) refuse();
+	return (
+		prototype ||
+		rows.some((r) =>
+			/^packages\/hub\/src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/.test(String(r.path))
+		)
+	);
+}
 function hubScope(
 	root: string,
 	info: z.infer<typeof pins>,
@@ -116,17 +152,9 @@ function hubScope(
 	const bytes = blobs(root, planCommit, [planPath]).get(planPath);
 	if (!bytes || createHash('sha256').update(bytes).digest('hex') !== planSha256) refuse();
 	const approved = plan.parse(JSON.parse(bytes));
-	const rows = [
-		...approved.sections,
-		...approved.shared.map((r) => ({ id: r.name, path: r.path }))
-	];
-	const matches = rows.filter((r) => r.id === selected.part);
-	if (matches.length !== 1 || matches[0].path !== selected.target) refuse();
+	const hubTarget = verifySelection(root, info, selected, approved);
 	const section = approved.sections.find((r) => r.id === selected.part);
-	const page = section && pageRoot(approved.name, section.path);
-	const hubTarget = rows.some((r) =>
-		/^packages\/hub\/src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/.test(r.path)
-	);
+	const page = section && pageRoot(approved.name, selected.target);
 	if (!page || !section) return { page, hubTarget };
 	const wiring = z
 		.object({ target: z.literal(page), views: z.array(annotatedViewSchema).max(60) })
@@ -153,8 +181,8 @@ export function hubStyles(
 		const { page, hubTarget, design } = hubScope(root, info, selected);
 		if (!hubTarget) return undefined;
 		const feature = shared || !!page;
-		const files = blobs(root, info.planCommit, styleFiles(feature, !!page));
-		const css = hubCascade(files, feature, !!page);
+		const files = blobs(root, info.planCommit, styleFiles(feature, !!page, selected.target));
+		const css = hubCascade(files, feature, !!page, selected.target);
 		const slot = page ? pageSlot(files, page) : undefined;
 		return { css, theme: info.uiTheme ?? 'dark', shared: feature, slot, design };
 	} catch {

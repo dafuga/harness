@@ -29,8 +29,8 @@
 	div {
 		display: grid;
 		justify-items: center;
-		gap: var(--hx-space-8);
-		padding: var(--hx-space-24) var(--hx-space-16);
+		gap: var(--hx-space-2);
+		padding: 26px var(--hx-space-16);
 		border: var(--hx-border-thin) dashed var(--oh-line, var(--hx-color-border));
 		border-radius: var(--hx-radius-sheet);
 		color: var(--oh-muted, var(--hx-color-text-muted));

@@ -33,13 +33,14 @@
 	data-part="PlansPage"
 >
 	{#if loading}
-		<hx-p role="status" class="summary">Loading…</hx-p>
+		<hx-div class="oh-heading"><hx-h2>Plans</hx-h2><hx-p role="status" class="summary">Loading…</hx-p></hx-div>
 		<hx-div class="plans-skel" aria-hidden="true">
 			{#each Array(6) as _, index (index)}
 				<hx-div class="plans-skel-card"></hx-div>
 			{/each}
 		</hx-div>
 	{:else if plans === null}
+		<hx-div class="oh-heading"><hx-h2>Plans</hx-h2><hx-p class="summary" aria-hidden="true">&nbsp;</hx-p></hx-div>
 		<hx-div class="plans-error">
 			<EmptyMessage
 				kind="error"
@@ -49,12 +50,10 @@
 			/>
 		</hx-div>
 	{:else if !plans.length}
+		<hx-div class="oh-heading"><hx-h2>Plans</hx-h2><hx-p class="summary" aria-hidden="true">&nbsp;</hx-p></hx-div>
 		<EmptyMessage title="No plans yet" text="Tell an agent what should be true at the end." />
 	{:else}
-		<hx-p role="status" class="summary"
-			>{plans.length}
-			{plans.length === 1 ? 'plan' : 'plans'} · {summary.waiting} waiting for you</hx-p
-		>
+		<hx-div class="oh-heading"><hx-h2>Plans</hx-h2><hx-p role="status" class="summary">{plans.length} {plans.length === 1 ? 'plan' : 'plans'} · {summary.waiting} waiting for you</hx-p></hx-div>
 		<hx-div class="cards">
 			{#each summary.cards as card (card.plan.id)}<PlanCard {card} {open} />{/each}
 		</hx-div>
@@ -84,8 +83,9 @@
 		border: 0;
 		border-radius: var(--hx-radius-sheet);
 	}
-	.plans-error :global([data-part='EmptyMessage']) {
+	.plans-error :global(div[data-part='EmptyMessage'][data-kind='error']) {
 		justify-items: start;
+		gap: var(--hx-space-8);
 		text-align: left;
 		background: var(--hx-color-surface-raised);
 		border-color: var(--oh-line, var(--hx-color-border));
@@ -102,15 +102,24 @@
 		}
 	}
 	@media (max-width: 640px) {
+		.oh-heading:has([aria-hidden]) {
+			display: none;
+		}
 		section.oh-page .summary {
 			font-size: var(--hx-type-size-compact-plus);
 			line-height: var(--hx-style-leading-normal);
 		}
 		.plans-error {
-			margin-top: calc(var(--hx-space-20) + var(--hx-space-14));
+			margin-top: 34px;
 		}
 		section.oh-page > :global([data-part="EmptyMessage"]) {
 			margin-top: calc(var(--hx-space-20) + var(--hx-space-14));
+		}
+		.plans-error :global(div[data-part='EmptyMessage'][data-kind='error']) {
+			padding-inline: var(--hx-space-16);
+		}
+		.plans-error :global(.em-text) {
+			font-size: var(--hx-type-size-compact);
 		}
 	}
 </style>

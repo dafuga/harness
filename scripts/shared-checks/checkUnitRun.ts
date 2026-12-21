@@ -1,11 +1,12 @@
+import { phase, syncPhase } from '../../src/utils/development-tooling/buildTiming';
 import { pageJobs } from '../../src/utils/development-tooling/appBuildWorker';
 import { scheduleNative } from './checkUnitCapacity';
 import { unitThread, runVitestFiles, nativeWorkerLimit } from './checkUnitThread';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
 import { checkGit } from './checkGit';
 import { socketPath } from './checkUnitBroker';
+import { spawnDetachedPool, tryReuseLocalPool } from './checkUnitPoolState';
 import { poolCall, runJobs } from './checkUnitClient';
 import { allPassed, branchState, recordSelection, resultKeys } from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
@@ -79,10 +80,11 @@ async function withPool(
 	contexts: number
 ) {
 	if (!pending.length) return [];
-	const usable = (pool: Awaited<ReturnType<typeof poolStatus>>) =>
-		pool?.pin === head && pool.trial === !!options.trial;
-	const run = () => runJobs(root, head, pending, options.share === 'all', contexts);
-	if (usable(await poolStatus(root, head))) return run();
+	const trial = !!options.trial;
+	const run = () =>
+		phase('capture', () => runJobs(root, head, pending, options.share === 'all', contexts));
+	const initial = await phase('pool', () => poolStatus(root, head));
+	if (initial?.pin === head && initial.trial === trial) return run();
 	if (!pending.some((job) => job.shot) && options.share !== 'all') {
 		const worker = unitThread(root);
 		try {
@@ -91,22 +93,20 @@ async function withPool(
 			worker.close();
 		}
 	}
-	if (existsSync(socketPath(root)))
-		throw Error('Local pool has a different revision or trial mode');
-	const args = ['bun', 'src/cli/index.ts', 'test', 'units', '--serve'];
-	if (options.trial) args.push('--trial');
-	const child = Bun.spawn(args, { cwd: root, stdout: 'ignore', stderr: 'inherit' });
+	const needPreview = pending.some(
+		(j) => j.shot?.kind === 'component' && j.shot.part !== 'AppShell'
+	);
+	const reused = await phase('pool', () =>
+		tryReuseLocalPool(socketPath(root), head, { trial, dev: !!options.dev, needPreview })
+	);
+	if (reused) return run();
+	const cleanup = await phase('pool', () =>
+		spawnDetachedPool(root, head, { trial, dev: !!options.dev }, () => poolStatus(root, head))
+	);
 	try {
-		const deadline = Date.now() + 240000;
-		while (Date.now() < deadline && child.exitCode === null) {
-			await delay(150);
-			const pool = await poolStatus(root, head);
-			if (usable(pool) && pool.ready && pool.unitReady) return await run();
-		}
-		throw Error('Unit pool did not become ready for ' + head);
+		return await run();
 	} finally {
-		child.kill('SIGTERM');
-		await child.exited;
+		if (cleanup) await cleanup();
 	}
 }
 
@@ -132,15 +132,17 @@ export async function runLanes<T>(
 
 export async function runSelection(root: string, options: UnitSelection) {
 	const started = performance.now();
-	const { state, jobs, partial, base } = selectUnits(root, options);
+	const { state, jobs, partial, base } = syncPhase('selection', () => selectUnits(root, options));
 	const { branch, head, home } = state;
 	const trial = !!options.trial;
 	const initialError = !trial && pinError(root, head);
 	if (initialError) throw Error(initialError);
 	const tree = checkGit(root, ['rev-parse', head + '^{tree}']);
-	const keys = trial || !jobs.length ? [] : resultKeys(root, jobs);
+	// Screenshots always run and never use the file-result cache.
+	const cacheable = trial ? [] : jobs.filter((job) => !job.shot);
+	const keys = cacheable.length ? resultKeys(root, cacheable) : [];
 	const cache = join(home, 'passed');
-	const files = new Map(jobs.map((job, i) => [job.id, join(cache, keys[i] ?? job.id)]));
+	const files = new Map(cacheable.map((job, i) => [job.id, join(cache, keys[i]!)]));
 	const pending = jobs.filter(
 		(job) => job.shot || trial || options.full || !existsSync(files.get(job.id)!)
 	);
@@ -154,8 +156,7 @@ export async function runSelection(root: string, options: UnitSelection) {
 			(batch, limit) =>
 				runVitestFiles(root, batch, limit, options.share === 'all' && !trial ? head : undefined)
 		);
-	const runPool = (contexts = options.pageSlots ?? Infinity) =>
-		withPool(root, head, pooled, options, contexts);
+	const runPool = (contexts = Infinity) => withPool(root, head, pooled, options, contexts);
 	const rows =
 		filesToRun.length && pooled.length
 			? await runLanes(await nativeWorkerLimit(pending.length + 1), runNative, runPool)

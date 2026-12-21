@@ -101,3 +101,110 @@ test('an app worker forwards only the original pending request, never an approva
 		rmSync(dir, { recursive: true, force: true });
 	}
 }, 15000);
+
+import { vi } from 'vitest';
+import { Command } from 'commander';
+import { registerAppBuild } from '../../../src/utils/development-tooling/appBuild';
+import * as pool from '../../../scripts/shared-checks/checkUnitClient';
+import * as history from '../../../scripts/shared-checks/checkUnitHistory';
+
+test('one page uses the warm pool capacity and only its page and layout screenshots', async () => {
+	const out = mkdtempSync(join(tmpdir(), 'verify-page-'));
+	try {
+		const memory = async () => ({
+			memoryPressure: 'normal',
+			memoryAvailableBytes: 24 * 2 ** 30,
+			memoryTotalBytes: 32 * 2 ** 30
+		});
+		vi.spyOn(history, 'recordSelection').mockImplementation(() => {});
+		vi.spyOn(pool, 'poolCall').mockImplementation(async (_, pin) =>
+			JSON.stringify({ pin, trial: false, ready: 4, slots: 4 })
+		);
+		const run = vi
+			.spyOn(pool, 'runJobs')
+			.mockImplementation(async (_, __, jobs) =>
+				jobs.map(({ id }) => ({ id, elapsedMs: 1, designPassed: true, buildPassed: true }))
+			);
+		const print = vi.spyOn(console, 'log').mockImplementation(() => {});
+		const cli = new Command();
+		registerAppBuild(cli, memory);
+		await cli.parseAsync(
+			['app', 'HarnessHub', '--verify-only', '--pages', 'PlansPage', '--out', out],
+			{ from: 'user' }
+		);
+		expect(run).toHaveBeenCalledTimes(1);
+		const [, , jobs, , limit] = run.mock.calls[0];
+		expect(jobs.length).toBeGreaterThan(4);
+		expect(
+			jobs.every(
+				(j) => j.shot?.route === 'plans' && ['PlansPage', 'AppShell'].includes(j.shot.part)
+			)
+		).toBe(true);
+		expect(Math.min(limit ?? Infinity, 4)).toBe(4);
+		const { timing } = JSON.parse(print.mock.calls.at(-1)![0]);
+		expect(timing.phases.pool).toEqual(expect.any(Number));
+		expect(timing.phases.capture).toEqual(expect.any(Number));
+	} finally {
+		vi.restoreAllMocks();
+		rmSync(out, { recursive: true, force: true });
+	}
+}, 15000);
+
+import { Readable } from 'node:stream';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import {
+	createCandidateQueue,
+	handleCandidateRequest,
+	settleCandidateResult
+} from '../../../scripts/shared-checks/checkUnitCandidate';
+
+test.each([true, false])(
+	'candidate renders use bounded slots, preserve order and propagate failure (success=%s)',
+	async (success) => {
+		const queue = createCandidateQueue();
+		const crops = Array.from({ length: 8 }, (_, i) => ({
+			id: 'shot-' + i,
+			part: 'PlansPage',
+			kind: 'page',
+			state: 'default',
+			viewport: i % 2 ? 'phone' : 'desktop'
+		}));
+		const request = Readable.from([
+			JSON.stringify({ part: 'PlansPage', modules: [['/', 'hello']], crops })
+		]) as IncomingMessage;
+		const response = { writeHead: vi.fn(), end: vi.fn() };
+		let count = 0;
+		const wake = () =>
+			globalThis.queueMicrotask(() => {
+				const jobs = queue.pending.splice(0).reverse();
+				count += jobs.length;
+				for (const job of jobs)
+					settleCandidateResult(queue, {
+						id: job.id,
+						elapsedMs: 10,
+						...(!success && job === jobs[0]
+							? { error: 'render failed' }
+							: {
+									shots: job.crops.map((c) => ({
+										cropId: c.id,
+										state: c.state,
+										viewport: c.viewport,
+										bytes: 'a',
+										width: 1,
+										height: 1
+									}))
+								})
+					});
+			});
+		await handleCandidateRequest(request, response as unknown as ServerResponse, queue, wake, 4);
+		expect(count).toBe(4);
+		expect(queue.waiting.size).toBe(0);
+		const result = JSON.parse(response.end.mock.calls[0][0]);
+		if (success)
+			expect(result.shots.map((s: { cropId: string }) => s.cropId)).toEqual(crops.map((c) => c.id));
+		else {
+			expect(result.error).toBe('render failed');
+			expect(result.shots).toBeUndefined();
+		}
+	}
+);
