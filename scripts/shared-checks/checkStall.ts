@@ -9,6 +9,18 @@ export const workerStallDetail =
 
 const progress = new AsyncLocalStorage<{ runningSteps: number; lastProgress: number }>();
 
+/** A waiting peer may have finished all its work. Count each planned completion only once. */
+export function peerProgress(parts: readonly { name: string }[]) {
+	const remaining = new Set(parts.map(({ name }) => name));
+	return (done: ReadonlySet<string>) => {
+		const state = progress.getStore();
+		if (!state) return;
+		for (const name of done) {
+			if (remaining.delete(name)) state.lastProgress = Date.now();
+		}
+	};
+}
+
 /** Count a check step as progress for the worker latch; the step's own timeout bounds it. */
 export async function trackCheckStep<T>(step: () => Promise<T>): Promise<T> {
 	const state = progress.getStore();

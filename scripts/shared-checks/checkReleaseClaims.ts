@@ -17,6 +17,7 @@ import type {
 	ReleaseClaims,
 	ReleaseShard
 } from './checkRelease.types';
+import { peerProgress } from './checkStall';
 import { localCheckNode } from './checkScheduling';
 import type { CandidateTree } from './sharedCheck.types';
 
@@ -183,6 +184,7 @@ export async function runClaimedShards(
 ): Promise<void> {
 	const running = new Map<string, Promise<void>>();
 	const finished = new Set<string>();
+	const observe = peerProgress(shards);
 	const waitMs = claims.pollMs ?? pollMs;
 	const ordered = claimOrder(shards);
 	const readState = async () =>
@@ -191,6 +193,7 @@ export async function runClaimedShards(
 		const canAdd = await claims.room(running.size);
 		if (canAdd || running.size === 0) {
 			const state = await patiently(readState, waitMs, signal);
+			observe(state.done);
 			const settled = claims.status ? state.done : state.taken;
 			if (ordered.every(({ name }) => settled.has(name) || finished.has(name))) break;
 			if (canAdd) await tryStartNext(ordered, state, { claims, finished, running, start, signal });

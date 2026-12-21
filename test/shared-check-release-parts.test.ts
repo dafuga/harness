@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { withTempDir } from './support/temporary';
 import { kernelPrerequisite } from '../scripts/shared-checks/checkSnapshot';
 import type { CheckSnapshot, CheckAttempt } from '../scripts/shared-checks/checkExecution.types';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { planCheck } from '../scripts/run-checks';
 import {
 	partialRelease,
@@ -102,4 +102,52 @@ test('a failed kernel cannot supply a successful prerequisite', async () => {
 		expect((await invoke(b, kernel)).status).toBe('failed');
 		expect(existsSync(join(b.directory, 'target'))).toBe(false);
 	});
+});
+
+test('a waiting worker counts new peer completions, never repeated polls or live leases', async () => {
+	const { watchWorkerStall } = await import('../scripts/shared-checks/checkStall');
+	const { runClaimedShards } = await import('../scripts/shared-checks/checkReleaseClaims');
+	const names = ['apps', 'hub', 'reports', 'desktop'];
+	const shards = names.map((name) => ({ name, steps: [] }));
+	const simulate = async (completions: number[]) => {
+		const stall = watchWorkerStall(30_000, 1000);
+		let poll = 0;
+		const taken = new Set(names);
+		const claims = {
+			room: async () => false,
+			claim: () => false,
+			taken: () => taken,
+			pollMs: 0,
+			status: () => {
+				vi.advanceTimersByTime(20_000);
+				const count = completions[poll++] ?? names.length;
+				return { taken, done: new Set(names.slice(0, count)) };
+			}
+		};
+		try {
+			await stall.run(() =>
+				runClaimedShards(
+					shards,
+					claims,
+					async () => {
+						throw new Error('Unexpected local run');
+					},
+					stall.signal
+				)
+			);
+		} catch (error) {
+			if (!stall.signal.aborted) throw error;
+		} finally {
+			stall.stop();
+		}
+		return stall.signal.aborted;
+	};
+	vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+	try {
+		expect(await simulate([1, 2, 3, 4])).toBe(false);
+		expect(await simulate([1, 1, 1, 1])).toBe(true);
+		expect(await simulate([0, 0, 0, 0])).toBe(true);
+	} finally {
+		vi.useRealTimers();
+	}
 });
