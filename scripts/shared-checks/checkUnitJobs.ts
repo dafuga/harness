@@ -56,10 +56,7 @@ export function unitJobs(root: string, changed?: string[]): UnitJob[] {
 	const paths = checkGit(root, ['ls-files', '-z']).split('\0');
 	const jobs: UnitJob[] = [];
 	const units = hubUnits(root, paths);
-	for (const unit of units) {
-		const fixture = unit.kind === 'factory' && sourceFixture(unit.name);
-		if (fixture && !unit.paths.includes(fixture[0])) unit.paths.push(fixture[0]);
-	}
+	attachFixtureSources(units);
 	for (const unit of units) {
 		const files = [...unit.paths];
 		if (unit.kind === 'page') {
@@ -138,5 +135,12 @@ function addModules(root: string, jobs: UnitJob[]) {
 		const data = JSON.parse(readFileSync(join(root, spec), 'utf8'));
 		if (data.kind === 'module')
 			jobs.push({ id: data.id, module: spec, files: [spec, ...data.owns.source] });
+	}
+}
+
+function attachFixtureSources(units: HubUnit[]) {
+	for (const unit of units) {
+		const fixture = unit.kind === 'factory' && sourceFixture(unit.name);
+		if (fixture && !unit.paths.includes(fixture[0])) unit.paths.push(fixture[0]);
 	}
 }

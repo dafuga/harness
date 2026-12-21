@@ -71,21 +71,9 @@ export function affected(root: string, jobs: UnitJob[], changed: string[]) {
 
 // Imports reach a single file, but the test contract covers all files of that unit.
 function linkOwners(root: string, paths: string[], imports: Map<string, string[]>) {
-	const modules = new Map<string, { files: string[]; uses: string[] }>();
+	const modules = moduleOwners(root, paths);
 	const factories = new Map<string, string[]>();
 	for (const path of paths) {
-		if (
-			path.startsWith('specification/units/') &&
-			/(?:[/.])module\./.test(path) &&
-			path.endsWith('.json')
-		) {
-			const spec = JSON.parse(readFileSync(join(root, path), 'utf8'));
-			if (spec.kind === 'module')
-				modules.set(spec.id, {
-					files: [path, ...spec.owns.source],
-					uses: (spec.dependencies ?? []).map((d: { unit: string }) => d.unit)
-				});
-		}
 		const name =
 			/^(?:packages\/(?:hub|reports)\/src\/lib\/(?:factories|projects-sessions\/hub-home)\/|designs\/factories\/|output\/(?:built-factories|build-plans\/factories)\/)(\w+Factory)(?:\/|\.)/.exec(
 				path
@@ -106,4 +94,23 @@ function linkOwners(root: string, paths: string[], imports: Map<string, string[]
 			uses.flatMap((id) => modules.get(id)?.files.slice(0, 1) ?? [])
 		);
 	for (const files of factories.values()) link(files);
+}
+
+function moduleOwners(root: string, paths: string[]) {
+	const modules = new Map<string, { files: string[]; uses: string[] }>();
+	for (const path of paths) {
+		if (
+			path.startsWith('specification/units/') &&
+			/(?:[/.])module\./.test(path) &&
+			path.endsWith('.json')
+		) {
+			const spec = JSON.parse(readFileSync(join(root, path), 'utf8'));
+			if (spec.kind === 'module')
+				modules.set(spec.id, {
+					files: [path, ...spec.owns.source],
+					uses: (spec.dependencies ?? []).map((d: { unit: string }) => d.unit)
+				});
+		}
+	}
+	return modules;
 }

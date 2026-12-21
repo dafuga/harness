@@ -7,9 +7,8 @@ const request = (path = '/unknown', method = 'GET') =>
 	new Request('https://fixture.invalid' + path, { method });
 const reply = () => Response.json({ ok: true });
 const routes = { status: reply, challenge: reply, google: reply, logout: reply };
-type Fixture = (api: Record<string, any>) => unknown;
 
-const fixtures: Record<string, [string, Fixture]> = {
+const fixtures: Record<string, [string, (api: Record<string, any>) => unknown]> = {
 	TasksFactory: [
 		hub + 'TasksFactory.ts',
 		(m) =>
