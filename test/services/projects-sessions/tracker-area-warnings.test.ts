@@ -24,11 +24,18 @@ launchTest(
 );
 
 launchTest('a declared same-area clash still holds without a GitHub binding', async (root) => {
-	const host = areaLauncher(areaCheckout(root));
+	let clock = Date.UTC(2026, 11, 21, 10, 0, 0);
+	const host = areaLauncher(areaCheckout(root), () => clock);
 	host.queue('clash00001', 'Areas: src/launcher');
 	host.queue('clash00002', 'Areas: SRC/launcher/start.ts');
 	await host.tick(3);
 	expect(host.started()).toEqual(['clash00001']);
+	expect(host.runtime.store.getMeta('tracker_area_admission:clash00002')).toContain(
+		'waiting for clash00001'
+	);
+	expect(host.runtime.store.getMeta('watchdog_alerts')).toBeNull();
+	clock += 5 * 60_000;
+	await host.tick();
 	expect(host.runtime.store.getMeta('watchdog_alerts')).toContain('waiting for clash00001');
 });
 
