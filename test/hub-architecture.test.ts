@@ -1,0 +1,76 @@
+import { expect, test } from 'vitest';
+import {
+	checkHubArchitecture,
+	hubArchitectureReport
+} from '../src/audit/development-tooling/hubArchitectureCheck';
+import type { HubSources } from '../src/audit/development-tooling/hubArchitecture.types';
+
+const factory = 'packages/hub/src/lib/factories/TasksFactory.ts';
+const route = 'packages/hub/src/routes/api/tasks/+server.ts';
+const page = 'packages/hub/src/routes/tasks/+page.svelte';
+const card = 'packages/hub/src/components/TaskCard.svelte';
+
+function sources(extra: Record<string, string> = {}): HubSources {
+	return {
+		factoryNames: ['TasksFactory'],
+		packages: new Map(),
+		files: new Map(
+			Object.entries({
+				[factory]: 'export const list = () => [];',
+				[route]:
+					"import { list } from '$lib/factories/TasksFactory';\nexport const GET = () => list();",
+				[page]:
+					"<script>import TaskCard from '../../components/TaskCard.svelte';</script><TaskCard />",
+				[card]: '<script>let { title } = $props();</script>{title}',
+				...extra
+			})
+		)
+	};
+}
+
+const uses = (specifier: string) =>
+	`<script>import * as used from '${specifier}';</script><TaskCard />`;
+
+test('a thin route and props-only component pass', () => {
+	expect(hubArchitectureReport(sources())).toMatchObject({ logic: [], ui: [] });
+});
+
+test('planted behaviour, component network calls and thick routes fail', () => {
+	const planted = 'packages/hub/src/utils/planted.ts';
+	const planted_sources = sources({
+		[planted]: 'export const planted = () => 1;',
+		[page]: uses('../../utils/planted') + uses('../../components/TaskCard.svelte'),
+		[card]: "<script>import { list } from '$lib/factories/TasksFactory'; fetch('/x');</script>",
+		[route]: 'export const GET = (event) => { if (event) return 1; return 2; };'
+	});
+	const result = checkHubArchitecture(planted_sources, { logic: [], ui: [] });
+	expect(result.logic).toEqual([route, planted]);
+	expect(result.ui).toEqual([card]);
+	expect(result.findings).toHaveLength(3);
+});
+
+test('code the app never imports, and type imports, are not counted', () => {
+	const unused = 'packages/reports/src/utils/unused.ts';
+	const typed = 'packages/hub/src/utils/typed.ts';
+	const report = hubArchitectureReport(
+		sources({
+			[unused]: 'export const unused = () => 1;',
+			[typed]: 'export const value = 1;',
+			[page]: '<script lang="ts">import type { value } from \'../../utils/typed\';</script>'
+		})
+	);
+	expect(report.logic).toEqual([]);
+});
+
+test('the allow-list only shrinks and drops fixed entries', () => {
+	const planted = 'packages/hub/src/utils/planted.ts';
+	const listed = { logic: [planted, 'packages/hub/src/utils/gone.ts'], ui: [] };
+	const app = sources({
+		[planted]: 'export const planted = () => 1;',
+		[route]: "import { planted } from '../../../utils/planted';\nexport const GET = planted;"
+	});
+	const stale = checkHubArchitecture(app, listed).findings;
+	expect(stale.map((finding) => finding.path)).toEqual(['packages/hub/src/utils/gone.ts']);
+	const grown = checkHubArchitecture(app, { logic: [planted], ui: [] }, { logic: [], ui: [] });
+	expect(grown.findings[0]?.message).toContain('may only shrink');
+});
