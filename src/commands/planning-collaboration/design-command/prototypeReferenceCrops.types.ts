@@ -122,6 +122,7 @@ export interface CropComparisonResult {
 }
 
 export interface PrototypeCropOptions {
+	layoutFrom?: string;
 	root: string;
 	source: string;
 	outDir: string;

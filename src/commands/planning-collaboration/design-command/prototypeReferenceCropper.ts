@@ -6,14 +6,18 @@ import { ExpectedCliError } from '../../../core/errors';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
 import { bundleSchema } from './prototypeSchema';
 import { prototypeHtml } from './prototypeView';
-import { sha256Hex } from './prototypeReferenceCropsSchema';
+import { sha256Hex, readAndVerifyReferenceCrops } from './prototypeReferenceCropsSchema';
 import { waitForStableFrame } from './prototypeDriver';
 import {
 	captureBundleViewport,
 	captureHubViewport,
 	VIEWPORT_DIMENSIONS
 } from './prototypeCaptureFlows';
-import { buildReferenceCropsManifest, writeReferencePlanDocument } from './prototypePlanArtifacts';
+import {
+	mergeLayout,
+	buildReferenceCropsManifest,
+	writeReferencePlanDocument
+} from './prototypePlanArtifacts';
 import type {
 	CaptureCollector,
 	CropViewport,
@@ -122,6 +126,7 @@ export async function renderPrototypeReferenceCrops(options: PrototypeCropOption
 	planPath: string;
 	manifest: ReferenceCropsManifest;
 }> {
+	if (options.layoutFrom) return extendLayout(options);
 	if (options.approval.status !== 'approved') {
 		throw new ExpectedCliError(
 			'Prototype must be approved before generating plan reference crops.'
@@ -134,9 +139,8 @@ export async function renderPrototypeReferenceCrops(options: PrototypeCropOption
 	return { outDir, manifestPath, planPath, manifest };
 }
 
-/** Non-authoritative review output. Never write a plan or overwrite an existing reference set. */
 export async function previewReferenceCrops(options: PrototypeCropOptions) {
-	if (options.approval.status !== 'unapproved')
+	if (options.layoutFrom || options.approval.status !== 'unapproved')
 		throw new ExpectedCliError('Preview cannot record approval.');
 	const outDir = resolve(options.root, options.outDir);
 	mkdirSync(dirname(outDir), { recursive: true });
@@ -147,8 +151,10 @@ export async function previewReferenceCrops(options: PrototypeCropOptions) {
 	return { outDir, manifestPath, manifest, planPath: undefined };
 }
 
-async function captureReferences(options: PrototypeCropOptions) {
-	const source = loadPrototypeSource(options);
+async function captureReferences(
+	options: PrototypeCropOptions,
+	source = loadPrototypeSource(options)
+) {
 	const outDir = resolve(options.root, options.outDir);
 	mkdirSync(join(outDir, 'reference-crops'), { recursive: true });
 	const chromium = await loadChromium(options.root);
@@ -177,4 +183,38 @@ async function captureReferences(options: PrototypeCropOptions) {
 	}
 	const manifest = buildReferenceCropsManifest(source, options, collector, FIXED_TIME);
 	return { manifest, source, outDir };
+}
+
+async function extendLayout(options: PrototypeCropOptions) {
+	const dir = resolve(options.root, options.layoutFrom!);
+	const prior = readAndVerifyReferenceCrops(dir, { verifyFiles: true });
+	const source = loadPrototypeSource(options);
+	const { artifact, version, sha256 } = prior.prototype;
+	if (
+		!prior.approval.proofSha256 ||
+		source.kind !== 'html' ||
+		source.artifact !== artifact ||
+		source.version !== version ||
+		source.sha256 !== sha256 ||
+		prior.mockFixture.sha256 !== sha256 ||
+		prior.mockFixture.fixedTime !== FIXED_TIME
+	)
+		throw new ExpectedCliError('Layout must use the exact approved prototype and mock fixture.');
+	const outDir = resolve(options.root, options.outDir);
+	mkdirSync(dirname(outDir), { recursive: true });
+	mkdirSync(outDir);
+	const opts = {
+		...options,
+		approval: prior.approval,
+		mockFixtureSource: prior.mockFixture.source,
+		partsFilter: ['AppShell'],
+		statesFilter: undefined,
+		viewports: undefined
+	};
+	const captured = await captureReferences(opts, source);
+	const manifest = mergeLayout(dir, outDir, prior, captured.manifest);
+	const manifestPath = join(outDir, 'reference-crops.json');
+	writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+	const planPath = writeReferencePlanDocument(outDir, source, manifest, options.planName);
+	return { outDir, manifestPath, planPath, manifest };
 }

@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, copyFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
 	computeManifestSha256,
@@ -8,13 +8,13 @@ import {
 import { VIEWPORT_DIMENSIONS } from './prototypeCaptureFlows';
 import type {
 	CaptureCollector,
-	LoadedPrototypeSource,
+	LoadedWithBundle,
 	PrototypeCropOptions,
 	ReferenceCropsManifest
 } from './prototypeReferenceCrops.types';
 
 function normalizeApproval(
-	source: LoadedPrototypeSource,
+	source: LoadedWithBundle,
 	approval: PrototypeCropOptions['approval']
 ): PrototypeCropOptions['approval'] {
 	if (approval.status !== 'approved') return { status: 'unapproved' };
@@ -41,7 +41,7 @@ function normalizeApproval(
 }
 
 export function buildReferenceCropsManifest(
-	source: LoadedPrototypeSource,
+	source: LoadedWithBundle,
 	options: PrototypeCropOptions,
 	collector: CaptureCollector,
 	fixedTime: string
@@ -87,7 +87,7 @@ export function prototypeRendererPath(artifact: string, name: string) {
 
 function writePrototypeSnapshot(
 	outDir: string,
-	source: LoadedPrototypeSource
+	source: LoadedWithBundle
 ): { snapshotPath: string; snapshotSha256: string } {
 	if (source.kind === 'bundle' && source.bundle) {
 		const snapshotPath = 'prototype-snapshot.json';
@@ -102,7 +102,7 @@ function writePrototypeSnapshot(
 
 export function writeReferencePlanDocument(
 	outDir: string,
-	source: LoadedPrototypeSource,
+	source: LoadedWithBundle,
 	manifest: ReferenceCropsManifest,
 	planName?: string
 ): string {
@@ -148,4 +148,24 @@ export function writeReferencePlanDocument(
 	const planFile = join(outDir, 'plan.json');
 	writeFileSync(planFile, JSON.stringify(plan, null, 2) + '\n');
 	return planFile;
+}
+
+export function mergeLayout(
+	dir: string,
+	outDir: string,
+	prior: ReferenceCropsManifest,
+	fresh: ReferenceCropsManifest
+) {
+	const { manifestSha256: _, ...body } = prior;
+	const crops = { ...prior.crops };
+	for (const entry of Object.values(fresh.crops)) {
+		if (entry.part !== 'AppShell')
+			throw Error('Only layout additions can inherit prototype approval');
+		crops[entry.id] = entry;
+	}
+	for (const entry of Object.values(prior.crops)) {
+		if (!fresh.crops[entry.id]) copyFileSync(join(dir, entry.file), join(outDir, entry.file));
+	}
+	const merged = { ...body, generatedAt: fresh.generatedAt, crops };
+	return { ...merged, manifestSha256: computeManifestSha256(merged) };
 }

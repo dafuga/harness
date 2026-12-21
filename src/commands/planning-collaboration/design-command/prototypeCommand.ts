@@ -150,6 +150,10 @@ function registerReferenceCropsCommand(plan: Command) {
 		.option('--tracker-item <id>', 'Tracker approval item ID.')
 		.option('--mock-fixture <source>', 'Mock fixture source identifier.')
 		.option('--name <name>', 'Plan name.')
+		.option(
+			'--layout-from <plan-dir>',
+			'Add AppShell to a verified same-source Hub plan in a new output directory.'
+		)
 		.option('--parts <parts...>', 'Optional subset of part names to crop.')
 		.option('--states <states...>', 'Optional subset of states to crop.')
 		.action(async (source, options) => {
@@ -163,6 +167,7 @@ function registerReferenceCropsCommand(plan: Command) {
 				planName: options.name,
 				mockFixtureSource: options.mockFixture,
 				partsFilter: options.parts,
+				layoutFrom: options.layoutFrom,
 				statesFilter: options.states,
 				approval: {
 					status: options.approvedBy ? 'approved' : 'unapproved',
