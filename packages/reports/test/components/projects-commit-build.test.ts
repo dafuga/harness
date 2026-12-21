@@ -2,7 +2,6 @@ import { createRawSnippet } from 'svelte';
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 const emptySnippet = createRawSnippet(() => ({ render: () => '' }));
-import PageHeader from '../../src/components/projects-sessions/hub-home/PageHeader.svelte';
 import PartCard from '../../src/components/projects-sessions/hub-home/PartCard.svelte';
 import PartDetailSheet from '../../src/components/projects-sessions/hub-home/PartDetailSheet.svelte';
 import PartDetailTabs from '../../src/components/projects-sessions/hub-home/PartDetailTabs.svelte';
@@ -142,21 +141,4 @@ test('PlatformsPage cards and matrix render CommitBadge and BuildBadge per platf
 	const empty = render(PlatformsPage, { props: { platforms, rows, onOpen: () => {} } }).body;
 	expect(empty).not.toContain('data-part="CommitBadge"');
 	expect(empty).not.toContain('data-part="BuildBadge"');
-});
-
-test('PageHeader expanded composition shows CommitBadge, BuildBadge summary and part state marks', () => {
-	const html = render(PageHeader, {
-		props: { title: 'Projects', composition: 'projects', expanded: true, commitBuild }
-	}).body;
-	for (const expected of [
-		'How this page is made',
-		'data-part="CommitBadge"',
-		'data-part="BuildBadge"',
-		'17 of 28 parts built and connected',
-		'looks 65% like the prototype',
-		'branch',
-		'1 behind',
-		'not built'
-	])
-		expect(html).toContain(expected);
 });

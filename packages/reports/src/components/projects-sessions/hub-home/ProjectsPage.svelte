@@ -1,7 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import { getContext, untrack } from 'svelte';
+	import { untrack } from 'svelte';
 	import { readNativeCatalog } from '$reports/lib/projects-sessions/hub-home/nativeProjectCatalog';
 	import { providePreview, previewFetcher } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import * as platforms from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
@@ -83,12 +83,6 @@
 	let info = $state.raw<{ list: platforms.Platform[]; rows: platforms.Placement[] }>();
 	let unavailable = $state(false);
 	let platformsRetry = $state(0);
-	const header = getContext<contracts.ProjectComposition | undefined>(contracts.projectComposition);
-	$effect(() => {
-		if (!header) return;
-		header.platforms = activeTab === 'Platforms' && !!info?.list.length;
-		return () => { header.platforms = false; };
-	});
 	const needPlatforms = $derived(activeTab === 'Platforms' || !!detailPart);
 	$effect(() => {
 		const attempt = platformsRetry;

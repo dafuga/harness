@@ -3,8 +3,7 @@
 <!-- @harness-uid u_p9wsmain01 -->
 <!-- @harness-uid u_mlqcgyt3o4 -->
 <script lang="ts">
- import {setContext, type Snippet} from 'svelte';
- import {projectComposition} from '$reports/lib/projects-sessions/hub-home/pageContracts';
+ import {type Snippet} from 'svelte';
  import {providePreview} from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import Modal from '$reports/components/Modal.svelte';
 	import ProjectsPage from './ProjectsPage.svelte';
@@ -88,8 +87,6 @@
 			onStopBrowser?: () => void;
 		};
 	} = $props();
- const composition=$state({platforms:false});
- setContext(projectComposition,composition);
  providePreview(()=>view.native);
 
 	const {

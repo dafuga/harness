@@ -11,6 +11,7 @@ import {
 } from '../../src/components/projects-sessions/hub-home/hubPersonalWorkspace';
 import { homePageData } from '../../src/components/projects-sessions/hub-home/homePageData';
 import HubPersonalWorkspace from '../../src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
+import { hubPageOptions } from '../../src/lib/projects-sessions/hub-home/pageContracts';
 import { personal, view, sharedProps } from './hub-personal-workspace.fixture';
 function renderHome(accountName?: string) {
 	return render(HubPersonalWorkspace, { props: { ...sharedProps, accountName } });
@@ -194,12 +195,23 @@ test('restores account-specific scope in the shared page even when the live snap
 	}
 });
 
-test('Vault renders in the workspace with its own current navigation and one disclosure', () => {
+test('Vault renders in the workspace with its own current navigation', () => {
 	const { body } = render(HubPersonalWorkspace, {
 		props: { ...sharedProps, initialPage: 'vault', vaultPending: 2 }
 	});
 	expect(body.includes('2 requests waiting for review.')).toBe(true);
 	expect(body).toMatch(/data-action="vault"[^>]+aria-current="page"/);
-	expect(body.match(/How this page is made/g)).toHaveLength(1);
 	expect(body).not.toContain('role="dialog"');
+});
+
+test('built Hub pages never render the design-only "How this page is made" strip', () => {
+	for (const { id } of hubPageOptions) {
+		const { body } = render(HubPersonalWorkspace, {
+			props: { ...sharedProps, initialPage: id as 'home' }
+		});
+		expect(body, id).toContain('data-harness-component="app-shell" data-page="' + id + '"');
+		expect(body, id).not.toContain('How this page is made');
+		expect(body, id).not.toContain('page-contracts');
+		expect(body, id).not.toContain('data-contract=');
+	}
 });

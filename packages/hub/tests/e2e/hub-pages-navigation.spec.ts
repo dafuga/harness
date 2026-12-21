@@ -1,5 +1,5 @@
 import { checkContrast } from './hub-workspace-fixture';
-import { expect, test, type Page, type Locator } from '../../../../test/support/browserTest';
+import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { atlas, hostedFixture } from './hosted-fixture';
 import { hubHomeFixture } from './hub-home-fixture';
@@ -43,6 +43,7 @@ async function mockProjects(page: Page) {
 			}
 		})
 	);
+	await page.route('**/api/explore/built/*', (route) => route.fulfill({ json: { parts: [] } }));
 	await page.route(`**/api/projects/${atlas}/snapshot`, (route) =>
 		route.fulfill({ json: { revision, entities: [entity], commits: [] } })
 	);
@@ -80,28 +81,11 @@ async function navigate(page: Page, name: string) {
 	if (name === 'Projects')
 		await expect(page.getByText('Welcome Page', { exact: true })).toBeVisible();
 	if (name === 'Agents') return page.locator('[data-harness-component="agents-page"]');
+	if (name === 'Tasks') return page.locator('[data-harness-component="tasks-page"]');
 	return page.getByRole('region', {
 		name: name === 'Vault' ? 'Vault requests' : name,
 		exact: true
 	});
-}
-
-async function contract(page: Page, scope: Locator, id: string, name: string) {
-	const summary = scope.locator('summary').filter({ hasText: 'How this page is made' });
-	const part = scope.locator(`button[data-contract="${id}"]`);
-	await expect(summary).toBeVisible();
-	await expect(part).toBeHidden();
-	await summary.click();
-	await expect(part).toBeVisible();
-	await expect(part).toHaveAccessibleName(name);
-	await capture(page, id + '-expanded');
-	await part.click();
-	const panel = page.getByRole('dialog', { name, exact: true });
-	await expect(panel.getByText('Design contract · ' + id, { exact: true })).toBeVisible();
-	await capture(page, id + '-detail');
-	await panel.getByRole('button', { name: 'Close', exact: true }).click();
-	await expect(panel).toBeHidden();
-	await expect(part).toBeFocused();
 }
 
 for (const size of sizes) {
@@ -112,20 +96,18 @@ for (const size of sizes) {
 			await chooseTheme(page, 'light');
 		});
 
-		for (const [route, id, name] of [
-			['Projects', 'PartCard', 'Part card'],
-			['Agents', 'AgentCard', 'Agent card'],
-			['Vault', 'ListGroup', 'Group of rows']
-		]) {
-			test(`${route} returns focus to the selected contract`, async ({ page }) => {
+		for (const route of ['Tasks', 'Projects', 'Agents', 'Vault']) {
+			test(`${route} has no design-only "How this page is made" strip`, async ({ page }) => {
 				const region = await navigate(page, route);
+				await expect(page.getByText('How this page is made')).toHaveCount(0);
 				await expect(region).toBeVisible();
 				await capture(page, route);
 				if (route === 'Vault') {
 					await expect(page.getByRole('dialog')).toHaveCount(0);
 					await expect(page.locator('[data-page="vault"]')).toBeVisible();
 				}
-				await contract(page, page.locator('body'), id, name);
+				await expect(page.getByText('How this page is made')).toHaveCount(0);
+				await expect(page.locator('button[data-contract]')).toHaveCount(0);
 			});
 		}
 
