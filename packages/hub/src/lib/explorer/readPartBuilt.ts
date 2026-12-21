@@ -226,9 +226,11 @@ export function readBuiltStatus(
 	const rows = snapshotRows(options.snapshot);
 	const usedBy = new Map(rows.map((r) => [r.id, r.usedBy]));
 	const building = new Set(options.buildingParts ?? []);
-	const designMatches = resolveDesignMatchMap(options.root, options.designMatchReports);
+	// Records sit at the checkout root; a dev server runs from packages/hub.
+	const records = options.root ? (findGitRoot(options.root) ?? options.root) : undefined;
+	const designMatches = resolveDesignMatchMap(records, options.designMatchReports);
 	const initial = rows.map((r) => buildEntry(r, building, options, fallback, designMatches));
-	const runs = readTestRuns(options.root);
+	const runs = readTestRuns(records);
 	const parts = initial.map((e) => ({
 		...rollupPage(e, initial, usedBy),
 		...(runs.has(e.id) ? { testRun: runs.get(e.id) } : {})
