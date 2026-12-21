@@ -77,7 +77,7 @@
   "steps": [
     {
       "id": "validate-refine-request",
-      "summary": "Check page, parts, item, worktree, commit, round and maxRounds (1 to 20, default 5). Settle also needs a decision and the best result.",
+      "summary": "Check page, parts, item, worktree, commit, round, maxRounds (1 to 20, default 5) and the page's caps: maxUsd (above 0 to 5, default 2) and maxMinutes (1 to 30, default 10), with what the page has spent so far. Refuse a new round once a cap is used up. Settle also needs a decision and the best result.",
       "kind": "code",
       "inputs": [
         "page",
@@ -87,6 +87,10 @@
         "commit",
         "round",
         "max-rounds",
+        "max-usd",
+        "max-minutes",
+        "spent-usd",
+        "elapsed-ms",
         "best",
         "history",
         "decision"
@@ -122,7 +126,7 @@
     },
     {
       "id": "propose-edits",
-      "summary": "Return style edits for the chosen parts, or markup edits once two style rounds in a row did not help. Never script code, hidden elements or invented content.",
+      "summary": "Return style edits for the chosen parts, or markup edits once two style rounds in a row did not help. The call may use only what is left of the page's money and time. Never script code, hidden elements or invented content.",
       "kind": "ai",
       "ai": {
         "model": "muse-ember-1.1",
@@ -184,7 +188,7 @@
     },
     {
       "id": "measure-parts",
-      "summary": "Capture every case of the parts at the candidate commit, or at the requested commit when no edits were made in this run. Return match, target, pictures and any error per case, and mark a case whose test data differs from the prototype. A case without a result is an error.",
+      "summary": "Capture every case of the parts in the warm capture pool the build already uses, never in a browser of its own, at the candidate commit, or at the requested commit when no edits were made in this run. Return match, target, pictures and any error per case, and mark a case whose test data differs from the prototype. A case without a result is an error.",
       "kind": "code",
       "inputs": [
         "validated-request",
@@ -229,7 +233,7 @@
     },
     {
       "id": "decide-next-round",
-      "summary": "Return land when every case reaches its target without an error or differing test data. Return review when the rounds are used up, when only differing test data is left, or after two rounds in a row that were undone or gained under 0.5 points in both style and markup edits. Otherwise return again.",
+      "summary": "Return land when every case reaches its target without an error or differing test data. Return review when the rounds, the page's money or its time are used up, when only differing test data is left, or after two rounds in a row that were undone or gained under 0.5 points in both style and markup edits. Otherwise return again.",
       "kind": "code",
       "inputs": [
         "validated-request",
@@ -292,7 +296,7 @@
     },
     {
       "id": "record-outcome",
-      "summary": "Write the tracker note: scores before and after, rounds kept and undone, model, cost, time and why it stopped.",
+      "summary": "Write the tracker note: scores before and after, rounds kept and undone, model, cost, time, the caps and why it stopped.",
       "kind": "code",
       "inputs": [
         "validated-request",
@@ -352,6 +356,26 @@
         "description": "Most rounds, 1 to 20; default 5."
       },
       {
+        "name": "max-usd",
+        "type": "number",
+        "description": "Most model spend for this page over all rounds, above 0 to 5 dollars; default 2."
+      },
+      {
+        "name": "max-minutes",
+        "type": "number",
+        "description": "Most time for this page over all rounds, 1 to 30 minutes; default 10."
+      },
+      {
+        "name": "spent-usd",
+        "type": "number",
+        "description": "Model spend of the earlier rounds."
+      },
+      {
+        "name": "elapsed-ms",
+        "type": "number",
+        "description": "Time since the first measurement started."
+      },
+      {
         "name": "best",
         "type": "object",
         "description": "Best commit so far with its cases; absent before the first measurement."
@@ -400,6 +424,10 @@
       {
         "code": "COMMIT_FAILED",
         "when": "Usable edits could not be committed."
+      },
+      {
+        "code": "PAGE_CAP_REACHED",
+        "when": "A new round is asked for after the page's money or time is used up."
       }
     ]
   },
@@ -576,7 +604,7 @@
     },
     {
       "action": "decide-next-round",
-      "failure": "The rounds are used up, or two rounds in a row did not help with style and markup edits.",
+      "failure": "The rounds, the page's money or its time are used up, or two rounds in a row did not help with style and markup edits.",
       "handling": "Decide review and keep the best commit."
     },
     {
@@ -628,6 +656,16 @@
       "action": "propose-edits",
       "failure": "The model fails twice or its answer has the wrong shape.",
       "handling": "Stop the run and name the model error. The best commit stays checked out."
+    },
+    {
+      "action": "propose-edits",
+      "failure": "The model call reaches the page's remaining money or time.",
+      "handling": "Stop the call, count what it cost, restore the best commit and decide review with the cap named."
+    },
+    {
+      "action": "unit-engine:measure",
+      "failure": "The warm capture pool is not running or serves another commit.",
+      "handling": "Move the same pool to the candidate commit; if that fails, stop with MEASUREMENT_FAILED. Never start a second browser pool."
     }
   ],
   "data": [
