@@ -5,6 +5,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import { createTrackerSpokeRequester } from '../TrackerSpokeSyncService';
 import { jobDecision as decision } from './trackerMacStartPermits';
+import { jobFenceTimeoutMs, refreshBudgetMs, settleSecondaryGrants } from './trackerJobsGrants';
 import type { Grant, Link, Term } from './trackerJobsLease.types';
 export { recordTrackerStart } from './trackerMacStartPermits';
 
@@ -69,8 +70,7 @@ function fenceClient(
 ) {
 	const known = new Map<string, number>();
 	return async (signal: AbortSignal, term: Term | undefined, db_id: string) => {
-		// Use the parent shutdown signal, never the expiring term signal, so an expiring lease
-		// timer does not abort its own renewal mid-flight.
+		// Parent shutdown/budget signal only: expiring term timer must not abort its own renewal.
 		const transport = (request: Parameters<typeof link.transport>[0]) =>
 			link.transport(request, signal);
 		const send = createTrackerSpokeRequester({ ...link, store, transport });
@@ -81,7 +81,7 @@ function fenceClient(
 			const attempt = (cursor: number) => {
 				const operation = randomUUID();
 				const body = JSON.stringify({ job, action, operation, owner, generation, db_id, cursor });
-				return send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 5_000);
+				return send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, jobFenceTimeoutMs);
 			};
 			let retried = false;
 			for await (const cursor of cursors(store, db_id, signal, term)) {
@@ -107,7 +107,8 @@ function fenceClient(
 		};
 		const primary = await post('mac-supervisor');
 		if (!primary) return [];
-		return [primary, ...(await Promise.all(jobs.map(post))).filter((g) => g !== undefined)];
+		const settled = await Promise.allSettled(jobs.map(post));
+		return [primary, ...settleSecondaryGrants(jobs, settled, signal)];
 	};
 }
 
@@ -137,8 +138,9 @@ export function trackerJobsLease(
 		const db = store.getMeta('hub_db_id');
 		if (!db || !connected(db, signal)) return stop();
 		const started = now();
+		const bounded = AbortSignal.any([signal, AbortSignal.timeout(refreshBudgetMs)]);
 		try {
-			const grants = await request(signal, current, db);
+			const grants = await request(bounded, current, db);
 			const deadline = Math.min(started + 30000, ...grants.map((g) => g.expiresAt));
 			if (!grants.length || !connected(db, signal) || now() >= deadline) return stop();
 			return accept(grants, signal, db, deadline);

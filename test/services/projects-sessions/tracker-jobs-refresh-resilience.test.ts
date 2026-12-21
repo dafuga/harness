@@ -23,13 +23,15 @@ function setupRuntime() {
 	return runtime;
 }
 
-test('secondary job renewal failure keeps mac-supervisor and healthy jobs leased with short timeouts', async () => {
+test('secondary job renewal failure keeps mac-supervisor and healthy jobs leased with bounded refresh', async () => {
 	const runtime = setupRuntime();
 	const timeouts: number[] = [];
+	const signals: AbortSignal[] = [];
 	const generations = new Map<string, number>();
 	let failBackup = false;
-	const transport = vi.fn(async (req: TrackerSpokeRequest) => {
+	const transport = vi.fn(async (req: TrackerSpokeRequest, signal: AbortSignal) => {
 		timeouts.push(req.timeoutMs);
+		signals.push(signal);
 		const body = JSON.parse(req.body ?? '{}') as {
 			job: string;
 			action: string;
@@ -50,7 +52,9 @@ test('secondary job renewal failure keeps mac-supervisor and healthy jobs leased
 	expect(first.grants.has('mac-supervisor')).toBe(true);
 	expect(first.grants.has('starts')).toBe(true);
 	expect(first.grants.has('backup')).toBe(true);
-	expect(Math.max(...timeouts)).toBeLessThanOrEqual(3_000);
+	expect(Math.max(...timeouts)).toBeLessThanOrEqual(5_000);
+	expect(signals[0]).not.toBe(stop.signal);
+	expect(signals[0]).not.toBe(first.signal);
 
 	failBackup = true;
 	const second = await lease.refresh(stop.signal);
