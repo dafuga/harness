@@ -1,20 +1,15 @@
-import { hubAgentGateway } from './HubAgentGateway';
 import { env } from '$env/dynamic/private';
+import { hubAgentGateway } from './HubAgentGateway';
 import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
 import { HubApiController } from '../../routes/api/[...path]/hub-api-controller/HubApiController';
 import { checkHubRateLimit } from '../../routes/api/[...path]/hubRateLimit';
 import { hubRuntime } from '../../routes/api/[...path]/hubRuntime';
 import {
 	personalStoreFor,
-	serveMockOutgoingDrafts,
-	servePersonal
+	serveMockOutgoingDrafts
 } from '../../routes/api/hub-personal/personalApiHandlers';
 import { serveSync } from '../../routes/api/sync/syncPolicy';
-import { serveFeatureDeliveries } from '../../routes/api/tracker-overview/deliveries/deliveryPolicy';
-import {
-	overviewSessions,
-	serveTrackerOverview
-} from '../../routes/api/tracker-overview/trackerOverviewPolicy';
+import { overviewSessions } from '../../routes/api/tracker-overview/trackerOverviewPolicy';
 import { outgoingGateway } from '../../routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway';
 import { serveOutgoingDrafts } from '../../routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts';
 import {
@@ -26,11 +21,11 @@ import { protectedTestScope } from './protectedTestScope';
 import { failure, relay } from '../../routes/(accounts-access)/api/protected-browser/relay';
 import type { HubApiFactoryEvent } from './hubApiFactoryDispatch.types';
 
-function mergeEnv(platform: App.Platform | undefined): Record<string, unknown> {
+export function mergeEnv(platform: App.Platform | undefined): Record<string, unknown> {
 	return { ...env, ...platform?.env };
 }
 
-function eventHostname(event: HubApiFactoryEvent): string {
+export function eventHostname(event: HubApiFactoryEvent): string {
 	return (event.url ?? new URL(event.request.url)).hostname;
 }
 
@@ -122,45 +117,6 @@ export async function serveHubApiGateway({
 	);
 	const answered = confirmAnswerReceipt(routed.value, receipt);
 	return answered.ok && response ? response : gatewayUnavailable();
-}
-
-/** PersonalApiFactory handler for /api/hub-personal. */
-export function serveHubPersonal(event: HubApiFactoryEvent): Promise<Response> {
-	const privateEnv = mergeEnv(event.platform);
-	const config = hubEnvConfig(privateEnv);
-	return servePersonal(event.request, {
-		ownerId: config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID,
-		sessions: overviewSessions(config),
-		store: personalStoreFor(privateEnv, eventHostname(event)),
-		allowLiveFallback: true
-	});
-}
-
-/** TrackerOverviewFactory handler for /api/tracker-overview. */
-export function serveTrackerOverviewRoute({
-	request,
-	platform
-}: HubApiFactoryEvent): Promise<Response> {
-	const config = hubEnvConfig(mergeEnv(platform));
-	return serveTrackerOverview(request, {
-		ownerId: config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID || undefined,
-		sessions: overviewSessions(config),
-		bucket: config.CACHE,
-		now: Date.now()
-	});
-}
-
-/** TrackerOverviewFactory handler for /api/tracker-overview/deliveries. */
-export function serveTrackerDeliveriesRoute({
-	request,
-	platform
-}: HubApiFactoryEvent): Promise<Response> {
-	const config = hubEnvConfig(mergeEnv(platform));
-	return serveFeatureDeliveries(request, {
-		ownerId: config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID,
-		sessions: overviewSessions(config),
-		bucket: config.EVIDENCE
-	});
 }
 
 /** OutgoingDraftsFactory handler for /api/outgoing-drafts. */
