@@ -1,5 +1,5 @@
 {
-	"seal": "a1209e75f2e816284ad02e623f6444704776fcc0c534188f1f4199abfffc03a0",
+	"seal": "1a4483ffe8fa33ac699bb73e6e46170a8a4a647b5e99ba45927f32cbbf39f439",
 	"entries": [
 		{
 			"path": "deploy/container-browser/install-linux.sh",
@@ -4443,18 +4443,6 @@
 			"value": 236
 		},
 		{
-			"path": "src/commands/development-tooling/factory-command/factoryBuildRows.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 226
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryBuildRunner.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 226
-		},
-		{
 			"path": "src/commands/development-tooling/factory-command/factoryPlan.types.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -4479,12 +4467,6 @@
 			"value": 243
 		},
 		{
-			"path": "src/commands/development-tooling/factory-command/factoryRunUiBenchmark.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 225
-		},
-		{
 			"path": "src/commands/development-tooling/factory-command/factoryRunUiPageProof.ts",
 			"rule": "max-complexity",
 			"subject": "requirements",
@@ -4495,12 +4477,6 @@
 			"rule": "max-complexity",
 			"subject": "extractGridFields",
 			"value": 13
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/uiWiringManifest.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 223
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/uiWiringSheet.ts",
