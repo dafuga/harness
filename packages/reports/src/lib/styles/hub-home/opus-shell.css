@@ -162,7 +162,7 @@ body:has(.hs-shell) {
 	}
 }
 
-/* Signed Tasks scrolls inside the space above one row of launchers and the phone tabs. */
+/* Signed Tasks scrolls inside the shell; on phone it runs under the launchers and the tabs. */
 body:has(.hs-shell .opus-tasks) {
 	--hs-actions-bottom: calc(var(--hs-tabbar-height, 0px) + var(--hx-space-16));
 	.hs-shell {
@@ -192,8 +192,9 @@ body:has(.hs-shell .opus-tasks) {
 @media (max-width: 640px) {
 	body:has(.hs-shell .opus-tasks) {
 		--hs-actions-bottom: calc(var(--hs-tabbar-height) + var(--hx-space-24));
+		/* The list runs under the launchers and tabs; the Tasks page pads its own end. */
 		.hs-shell {
-			padding-bottom: calc(var(--hs-actions-bottom) + var(--hx-space-64));
+			padding-bottom: 0;
 		}
 		.hs-content {
 			padding-inline: var(--hx-space-16);
