@@ -53,20 +53,20 @@ describe('checkAccess', () => {
 describe('validateInput', () => {
 	const check = validateInput({ schema: z.strictObject({ note: z.string().min(2) }) });
 	it('accepts valid input and refuses the rest', () => {
-		expect(check({ note: 'ok' })).toEqual({ note: 'ok' });
+		expect(check.value({ note: 'ok' })).toEqual({ note: 'ok' });
 		for (const bad of [{ note: 'x' }, { note: 'ok', extra: 1 }, null, 'ok', undefined])
-			expect(check(bad)).toBeUndefined();
+			expect(check.value(bad)).toBeUndefined();
 	});
 });
 
 describe('reserveLimit', () => {
 	const limit = reserveLimit({ defaultLimit: 300, maxLimit: 3600, maxPerUse: 120 });
 	it('holds only an allowed, covered amount', () => {
-		expect(limit.held({ allowed: true, used: 90 }, 90)).toBe(true);
-		expect(limit.held({ allowed: true, used: 200 }, 45)).toBe(true);
-		expect(limit.held({ allowed: false, used: 200 }, 45)).toBe(false);
-		expect(limit.held({ allowed: true, used: 44 }, 45)).toBe(false);
-		expect(limit.held({ allowed: true, used: 3601 }, 45)).toBe(false);
+		expect(limit.held({ allowed: true, used: 90 }, 90, 3600)).toBe(true);
+		expect(limit.held({ allowed: true, used: 200 }, 45, 3600)).toBe(true);
+		expect(limit.held({ allowed: false, used: 200 }, 45, 3600)).toBe(false);
+		expect(limit.held({ allowed: true, used: 44 }, 45, 3600)).toBe(false);
+		expect(limit.held({ allowed: true, used: 3601 }, 45, 3600)).toBe(false);
 	});
 	it('settles', () => {
 		for (const bad of [undefined, 0, -3, NaN, Infinity])
@@ -138,7 +138,7 @@ describe('respond', () => {
 		expect(() => replies.refuse('nope' as 'busy')).toThrow();
 	});
 	it('replies privately', async () => {
-		const ok = replies.reply({ n: 3 });
+		const ok = replies.json({ n: 3 });
 		expect(ok.status).toBe(200);
 		expect(await ok.json()).toEqual({ n: 3 });
 		headers(ok);
