@@ -81,6 +81,12 @@ export function pickRequest(raw: VaultRequestView | null | undefined): VaultRequ
 	};
 }
 
+/** The fields VaultFactory turns into a decision intent; invalid values make it return null. */
+export function decisionBody(request: VaultRequestView) {
+	const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+	return { id: text(request.id), code: text(request.code), expiresAt: request.expiresAt };
+}
+
 export function pickSecret(raw: SecretRequirement | null | undefined): SecretRequirement | null {
 	if (!raw || typeof raw !== 'object') return null;
 	return {

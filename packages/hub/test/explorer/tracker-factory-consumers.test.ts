@@ -30,7 +30,6 @@ const job = 'tracker-hub/src/lib/projects-sessions/reviews-drafts/';
 for (const [name, consumer, file, call, viewModule] of [
 	['SignInFactory', 'LoginPanel', hub + 'LoginPanel.svelte', 'signInState', 'signInView'],
 	['VaultFactory', 'VaultPage', ui + 'VaultPage.ts', 'projectRequests'],
-	['VaultFactory', 'VaultRequest', ui + 'VaultRequest.svelte', 'VaultFactory'],
 	[
 		'NotificationsFactory',
 		'NotificationList',
@@ -50,3 +49,14 @@ for (const [name, consumer, file, call, viewModule] of [
 		expect(resolveFactoryConsumers(name, 'hub-operations')).toContain(consumer);
 	});
 }
+
+test('VaultRequest takes the decision as props and no longer calls VaultFactory', () => {
+	const code = readFileSync(
+		new URL('../../../' + ui + 'VaultRequest.svelte', import.meta.url),
+		'utf8'
+	);
+	expect(code).not.toMatch(/import[^;]*VaultFactory/);
+	expect(code).not.toContain('VaultFactory(');
+	expect(code).toContain('decisionReady');
+	expect(resolveFactoryConsumers('VaultFactory', 'hub-operations')).not.toContain('VaultRequest');
+});

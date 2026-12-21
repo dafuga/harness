@@ -52,7 +52,7 @@ test('VaultFactory, SignInFactory, and SignInServerFactory designs are registere
 	}
 
 	const vault = byName.get('VaultFactory')!;
-	expect(vault.usedBy).toEqual(['VaultServerFactory', 'VaultPage', 'VaultRequest']);
+	expect(vault.usedBy).toEqual(['VaultServerFactory', 'VaultPage']);
 	expect(isWiredFactory('VaultFactory')).toBe(true);
 
 	const signIn = byName.get('SignInFactory')!;

@@ -179,6 +179,7 @@ const options: Record<string, object> = {
 		},
 		now: 1797847200000,
 		verifiedDevice: true,
+		decisionReady: true,
 		onApprove: action,
 		onDeny: action,
 		onTakeOver: action
