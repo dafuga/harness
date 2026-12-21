@@ -2,9 +2,11 @@
 import { readFileSync } from 'node:fs';
 import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import { z } from 'zod';
-import { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import { TrackerDispatchRepository } from '../../../repositories/projects-sessions/TrackerDispatchRepository';
+import { readChiefReview } from '../../../repositories/projects-sessions/tracker-operation-repository/chiefReviewFields';
+import { trackerReviewStatus } from '../../../repositories/projects-sessions/tracker-item-read-repository/trackerAnswerFields';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
+import type { LaunchWaitItem, LaunchWaitRow } from './trackerLaunchWait.types';
 import { canonicalNode } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerNativeRuntimeService } from '../TrackerNativeRuntimeService';
 import { trackerRunnerSample } from './nativeTrackerLinks';
@@ -57,7 +59,7 @@ function currentTaskTable({ store, ladderConfig, now }: TrackerNativeRuntimeServ
 }
 
 /** Why a requested launch has not started, from stored state and each launcher's latest report. */
-export function trackerLaunchWait(runtime: TrackerNativeRuntimeService, item: TrackerItem) {
+export function trackerLaunchWait(runtime: TrackerNativeRuntimeService, item: LaunchWaitItem) {
 	const node = canonicalNode(runtime.store.node, {});
 	const target = item.launch_target ?? item.computer;
 	const computer = target && target !== 'auto' ? canonicalNode(target, {}) : node;
@@ -69,16 +71,61 @@ export function trackerLaunchWait(runtime: TrackerNativeRuntimeService, item: Tr
 }
 
 /** Every request without a started run, split into launchable and held ones. */
-export function trackerRequestWaits(runtime: TrackerNativeRuntimeService) {
-	const items = new TrackerItemReadRepository(runtime.store.database, runtime.now);
-	const requests = (runtime.scheduler?.status(0).stuck ?? []).map(({ id, title }) => ({
-		id,
-		title,
-		...trackerLaunchWait(runtime, items.getStored(id))
-	}));
+export function trackerRequestWaits(
+	runtime: TrackerNativeRuntimeService,
+	pending = runtime.scheduler?.status(0).stuck ?? []
+) {
+	const rows = readLaunchWaitItems(
+		runtime.store.database,
+		pending.map(({ id }) => id)
+	);
+	const requests = pending.flatMap(({ id, title }) => {
+		const item = rows.get(id);
+		return item ? [{ id, title, ...trackerLaunchWait(runtime, item) }] : [];
+	});
 	return {
 		ready: requests.filter(({ reason }) => reason === 'ready'),
 		skipped: requests.filter(({ reason }) => reason !== 'ready')
+	};
+}
+
+function readLaunchWaitItems(
+	database: TrackerNativeRuntimeService['store']['database'],
+	ids: readonly string[]
+) {
+	const unique = [...new Set(ids)];
+	const result = new Map<string, LaunchWaitItem>();
+	if (!unique.length) return result;
+	const placeholders = unique.map(() => '?').join(',');
+	// Read only the columns launch-wait checks need; never join item_notes or chase views on /status.
+	const rows = database
+		.prepare(
+			`SELECT id, status, kind, deleted, auto, blocked_reason, launch_target, computer,
+			 needs_daniel, resolved, chief_review, chief_answer
+			 FROM items WHERE id IN (${placeholders})`
+		)
+		.all(...unique) as LaunchWaitRow[];
+	for (const row of rows) result.set(row.id, toLaunchWaitItem(row));
+	return result;
+}
+
+const nullIfEmpty = (value: string | null) => (value?.length ? value : null);
+
+function toLaunchWaitItem(row: LaunchWaitRow): LaunchWaitItem {
+	const hidden = Boolean(row.chief_answer);
+	const review = readChiefReview(row.chief_review);
+	return {
+		id: row.id,
+		auto: nullIfEmpty(row.auto),
+		deleted: Boolean(row.deleted),
+		status: row.status,
+		kind: row.kind,
+		blocked_reason: row.status === 'blocked' ? row.blocked_reason : null,
+		launch_target: nullIfEmpty(row.launch_target),
+		computer: nullIfEmpty(row.computer),
+		needs_daniel: Boolean(row.needs_daniel),
+		resolved: !hidden && Boolean(row.resolved),
+		review_status: review ? trackerReviewStatus(review.mode) : undefined
 	};
 }
 
@@ -142,7 +189,7 @@ export function parityGateWait(
 	return wait;
 }
 
-function itemWait(item: TrackerItem): string | undefined {
+function itemWait(item: LaunchWaitItem): string | undefined {
 	if (item.deleted) return 'item is deleted';
 	if (item.status === 'done' || item.status === 'ignored') return `item is ${item.status}`;
 	if (item.kind === 'plan') return 'item is a plan; only tasks can launch';
@@ -150,13 +197,13 @@ function itemWait(item: TrackerItem): string | undefined {
 	return isTrackerAwaitingAnswer(item) ? 'waiting on Daniel' : undefined;
 }
 
-function localWait({ scheduler }: TrackerNativeRuntimeService, item: TrackerItem) {
+function localWait({ scheduler }: TrackerNativeRuntimeService, item: LaunchWaitItem) {
 	const runner = scheduler?.runnerStatus(Number.MAX_SAFE_INTEGER);
 	if (!runner?.enabled) return 'launcher disabled on this computer';
 	return reportedWait(runner, item) ?? 'ready';
 }
 
-function peerWait(runtime: TrackerNativeRuntimeService, item: TrackerItem, computer: string) {
+function peerWait(runtime: TrackerNativeRuntimeService, item: LaunchWaitItem, computer: string) {
 	if (!runtime.fleetSamples) return `queued on ${computer}`;
 	const sample = trackerMachineSamples(runtime).get(computer);
 	if (machineOffline(sample?.at, runtime.now())) return `waiting for ${computer} to sync`;
@@ -168,7 +215,7 @@ function peerWait(runtime: TrackerNativeRuntimeService, item: TrackerItem, compu
 /** A hold reported for an earlier request of this item says nothing about the current one. */
 function reportedWait(
 	{ waiting, waiting_tokens }: z.infer<typeof trackerRunnerSample>,
-	{ id, auto }: TrackerItem
+	{ id, auto }: LaunchWaitItem
 ) {
 	const token = waiting_tokens?.[id];
 	return token === undefined || token === auto ? waiting?.[id] : undefined;
