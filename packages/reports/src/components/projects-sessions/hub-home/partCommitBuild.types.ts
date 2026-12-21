@@ -6,6 +6,7 @@ import type {
 	CommitSummary
 } from './commitBuild.types';
 import type { OpenBranch } from './OpenBranch.types';
+import type { TestRunRow, TestStatusData } from './testRun.types';
 
 export interface PartCommitInfo {
 	readonly commit: CommitSummary;
@@ -22,6 +23,8 @@ export interface PartHistoryData {
 export interface PartCommitBuildData {
 	readonly commit?: PartCommitInfo | null;
 	readonly build?: BuildBadgeData | null;
+	readonly test?: TestStatusData | null;
+	readonly testRuns?: readonly TestRunRow[] | null;
 	readonly history?: PartHistoryData | null;
 	readonly historyCount?: number | null;
 }

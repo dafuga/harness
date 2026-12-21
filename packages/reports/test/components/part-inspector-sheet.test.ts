@@ -84,7 +84,9 @@ describe('PartInspectorSheet details', () => {
 			'macOS',
 			'Web',
 			'Does not run on iOS',
-			'3 of 3 passed',
+			'data-part="TestStatusBadge"',
+			'Tested on this version',
+			'3 of 3 unit tests passed',
 			'1 open comment',
 			'Can the Vault number stand out more?'
 		]) {
@@ -100,10 +102,14 @@ describe('PartInspectorSheet slots', () => {
 				part: PART_INFO,
 				onClose: () => {},
 				commitBadge: createRawSnippet(() => ({ render: () => '<span>SLOT_COMMIT_BADGE</span>' })),
-				buildBadge: createRawSnippet(() => ({ render: () => '<span>SLOT_BUILD_BADGE</span>' }))
+				buildBadge: createRawSnippet(() => ({ render: () => '<span>SLOT_BUILD_BADGE</span>' })),
+				testStatusBadge: createRawSnippet(() => ({
+					render: () => '<span>SLOT_TEST_BADGE</span>'
+				}))
 			}
 		}).body;
 		expect(slotted).toContain('SLOT_COMMIT_BADGE');
 		expect(slotted).toContain('SLOT_BUILD_BADGE');
+		expect(slotted).toContain('SLOT_TEST_BADGE');
 	});
 });

@@ -11,6 +11,7 @@
 	} from '$reports/lib/projects-sessions/hub-home/partHistory';
 	import type { BuildBadgeData, CommitDiffData } from './commitBuild.types';
 	import type { PartCommitInfo, PartHistoryData } from './partCommitBuild.types';
+	import type { TestRunRow, TestStatusData } from './testRun.types';
 	import DetailPanel from './DetailPanel.svelte';
 	import ImageCard from './ImageCard.svelte';
 	import PageSpeed from './PageSpeed.svelte';
@@ -21,6 +22,8 @@
 	import PlatformBadges from './PlatformBadges.svelte';
 	import SpotPicker from './SpotPicker.svelte';
 	import StatusLabel from './StatusLabel.svelte';
+	import TestRunList from './TestRunList.svelte';
+	import TestStatusBadge from './TestStatusBadge.svelte';
 	import './PartDetailSheet.css';
 
 	let {
@@ -34,6 +37,10 @@
 		returnFocusTo,
 		commit = null,
 		build = null,
+		test = undefined,
+		testRuns = undefined,
+		onRunTests,
+		onOpenRun,
 		history = null,
 		historyCount = null,
 		loadPartHistory,
@@ -56,10 +63,18 @@
 		returnFocusTo?: HTMLElement;
 		commit?: PartCommitInfo | null;
 		build?: BuildBadgeData | null;
+		test?: TestStatusData | null;
+		testRuns?: readonly TestRunRow[];
+		onRunTests?: () => void;
+		onOpenRun?: (sha: string) => void;
 		history?: PartHistoryData | null;
 		historyCount?: number | null;
 		loadPartHistory?: (partId: string) => Promise<PartHistoryData | null>;
-		loadPartDiff?: (partId: string, sha: string, fromSha?: string) => Promise<CommitDiffData | null>;
+		loadPartDiff?: (
+			partId: string,
+			sha: string,
+			fromSha?: string
+		) => Promise<CommitDiffData | null>;
 		onOpenCompare?: (partId: string) => void;
 		onOpenPr?: (prNumber: number) => void;
 		onOpenNearestMain?: (partId: string, sha: string) => void;
@@ -120,6 +135,19 @@
 				{onOpenNearestMain}
 			>
 				{#snippet overview()}
+					{#if test !== undefined}
+						<TestStatusBadge data={test ?? null} variant="card" {onRunTests} />
+					{/if}
+					{#if testRuns !== undefined}
+						<TestRunList
+							runs={testRuns}
+							visual={test?.visual ?? false}
+							currentSha={test?.currentSha ?? commit?.commit.sha ?? null}
+							currentStatus={test?.status ?? null}
+							{onRunTests}
+							{onOpenRun}
+						/>
+					{/if}
 					<PlatformBadges
 						{platforms}
 						choose={(id) => {
@@ -131,7 +159,14 @@
 						<ImageCard src={image} alt={'Picture of ' + part.title} />
 					{/if}
 					{#if part.category === 'Pages'}<PageSpeed measurements={part.pageSpeed} />{/if}
-					<PartDetailGroups partId={part.id} {groups} {queued} {running} onClose={close} {onBrowse} />
+					<PartDetailGroups
+						partId={part.id}
+						{groups}
+						{queued}
+						{running}
+						onClose={close}
+						{onBrowse}
+					/>
 					{#if part.category !== 'Pages' || part.contract || part.usedBy !== undefined}
 						<PartContract
 							contract={part.contract}

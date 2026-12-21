@@ -3,6 +3,7 @@
 <script lang="ts">
 	import BuildBadge from './BuildBadge.svelte';
 	import CommitBadge from './CommitBadge.svelte';
+	import TestStatusBadge from './TestStatusBadge.svelte';
 	import { formatCommitState } from './commitBuildFormat';
 	import type { ProjectCommitBuildContext } from './partCommitBuild.types';
 	import type { pageParts, PagePart } from '$reports/lib/projects-sessions/hub-home/pageContracts';
@@ -35,7 +36,7 @@
 	}
 </script>
 
-{#if pageData?.commit || pageData?.build}
+{#if pageData?.commit || pageData?.build || pageData?.test}
 	<hx-section class="pc-status-head" aria-label="Page commit and build status">
 		{#if pageData.commit}
 			<CommitBadge
@@ -57,7 +58,11 @@
 					</hx-span>
 				{/if}
 			</hx-div>
-			<hx-p class="pc-build-note">Parts behind main, on a branch, or not built yet are marked.</hx-p>
+			<hx-p class="pc-build-note">Parts behind main, on a branch, or not built yet are marked.</hx-p
+			>
+		{/if}
+		{#if pageData.test}
+			<TestStatusBadge data={pageData.test} variant="badge" />
 		{/if}
 	</hx-section>
 {/if}
