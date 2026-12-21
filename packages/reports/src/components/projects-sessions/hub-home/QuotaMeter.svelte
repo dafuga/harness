@@ -139,12 +139,12 @@
 			padding: 0 var(--hx-space-6);
 			gap: var(--hx-space-6);
 			min-height: 44px;
-			font-size: 16px;
+			font-size: var(--hx-type-size-base);
 		}
 		:global(.hs-shell .oq-phone .oq-button strong) {
-			font-size: 17.5px;
-			line-height: 1.5;
-			font-weight: 650;
+			font-size: var(--hx-type-size-phone-heading);
+			line-height: var(--hx-style-leading-normal);
+			font-weight: var(--hx-style-weight-demibold);
 		}
 		:global(.hs-shell .oq-phone .oq-ring) {
 			background: conic-gradient(

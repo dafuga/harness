@@ -103,14 +103,14 @@
 	}
 	@media (max-width: 640px) {
 		section.oh-page .summary {
-			font-size: 13.5px;
-			line-height: 1.5;
+			font-size: var(--hx-type-size-compact-plus);
+			line-height: var(--hx-style-leading-normal);
 		}
 		.plans-error {
-			margin-top: calc(20px + 14px);
+			margin-top: calc(var(--hx-space-20) + var(--hx-space-14));
 		}
 		section.oh-page > :global([data-part="EmptyMessage"]) {
-			margin-top: calc(20px + 14px);
+			margin-top: calc(var(--hx-space-20) + var(--hx-space-14));
 		}
 	}
 </style>

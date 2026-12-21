@@ -58,6 +58,7 @@
 	--hx-color-personal-accent-text: #14120e;
 	--hx-color-personal-primary-text: #fff;
 	--hx-color-personal-sheet-scrim: rgba(0, 0, 0, 0.35);
+	--hx-color-agent-note: rgba(128, 128, 128, 0.06);
 	/* Typography and spacing: the choices to read, then the scale each one is drawn from. */
 	--hx-font-family-body:
 		Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -90,6 +91,7 @@
 	--hx-type-size-compact-plus: 13.5px;
 	--hx-type-size-model: 12.5px;
 	--hx-type-size-setting: 14.5px;
+	--hx-type-size-phone-heading: 17.5px;
 	--hx-type-size-phone-title: 19px;
 	--hx-type-size-detail-title: 20.5px;
 	--hx-type-size-page-title: 25px;
@@ -113,6 +115,7 @@
 	--hx-style-leading-copy: 1.45;
 	--hx-style-leading-label: 16px;
 	--hx-style-leading-tab: 20px;
+	--hx-style-leading-badge: 21px;
 	--hx-style-tracking-tight: -0.02em;
 	--hx-style-tracking-normal: normal;
 	--hx-style-tracking-wide: 0.04em;

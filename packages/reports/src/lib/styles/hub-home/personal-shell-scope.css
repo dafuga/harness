@@ -139,13 +139,13 @@
 		padding: var(--hx-space-10) var(--hx-space-16) var(--hx-space-4);
 	}
 	.hs-shell .hs-content > .hs-page-head :is(.hs-page-title, .hs-phone-title) {
-		font-size: 17.5px;
-		font-weight: 700;
-		line-height: 1.5;
+		font-size: var(--hx-type-size-phone-heading);
+		font-weight: var(--hx-style-weight-bold);
+		line-height: var(--hx-style-leading-normal);
 	}
 
 	.hs-shell .hs-page-head .oq-phone {
-		gap: 2px;
+		gap: var(--hx-space-2);
 		padding: 0;
 	}
 	.hs-shell .hs-page-head .oq-phone .hs-nav-item,
@@ -159,7 +159,7 @@
 		justify-content: center;
 	}
 	.hs-shell .hs-page-head .oq-phone .oq-profile span {
-		font-weight: 700;
+		font-weight: var(--hx-style-weight-bold);
 	}
 	.hs-shell .hs-page-head .oq-phone .hs-nav-item svg {
 		width: 18px;
