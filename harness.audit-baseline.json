@@ -1,5 +1,5 @@
 {
-	"seal": "d4df66fe29334512afddabfbeb7440040cf813f580723669f761d043724a735b",
+	"seal": "6b9c3e9bbe5172f91e6c2289681cc979175d767c13006d0838bd4332bbaab798",
 	"entries": [
 		{
 			"path": "deploy/container-browser/install-linux.sh",
@@ -4215,12 +4215,6 @@
 			"value": 221
 		},
 		{
-			"path": "scripts/shared-checks/checkNucPublisher.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 223
-		},
-		{
 			"path": "scripts/shared-checks/checkOwnershipSelection.ts",
 			"rule": "max-complexity",
 			"subject": "collectOwnedSeeds",
@@ -4539,12 +4533,6 @@
 			"value": 222
 		},
 		{
-			"path": "src/commands/development-tooling/factory-command/uiCommandFactory.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 222
-		},
-		{
 			"path": "src/commands/development-tooling/factory-command/uiWiringDataFields.ts",
 			"rule": "max-complexity",
 			"subject": "extractGridFields",
@@ -4791,7 +4779,7 @@
 			"path": "test/adapters/projects-sessions/tracker-managed-host-launcher-gemini.test.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 226
+			"value": 223
 		},
 		{
 			"path": "test/adapters/projects-sessions/tracker-managed-host-launcher-provider.test.ts",
