@@ -142,6 +142,8 @@
 			font-size: 16px;
 		}
 		:global(.hs-shell .oq-phone .oq-button strong) {
+			font-size: 17.5px;
+			line-height: 1.5;
 			font-weight: 650;
 		}
 		:global(.hs-shell .oq-phone .oq-ring) {
@@ -149,6 +151,37 @@
 		}
 		:global(.hs-shell .oq-phone .oq-ring)::before {
 			background: var(--hx-color-background, var(--hx-color-surface));
+		}
+		:global(.hs-shell .hs-content:has(.opus-tasks) > .hs-page-head) {
+			padding: 10px 16px 4px;
+			height: 58px;
+			box-sizing: border-box;
+		}
+		:global(.hs-shell .hs-content:has(.opus-tasks) > .hs-page-head .hs-phone-title) {
+			font-size: 17.5px;
+			font-weight: 700;
+			line-height: 1.5;
+		}
+		:global(.hs-shell .hs-page-head .oq-phone) {
+			gap: 2px;
+			padding: 0;
+		}
+		:global(.hs-shell .hs-page-head .oq-phone .hs-nav-item),
+		:global(.hs-shell .hs-page-head .oq-phone .oq-profile) {
+			width: 44px;
+			height: 44px;
+			min-height: 44px;
+			padding: 0;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+		:global(.hs-shell .hs-page-head .oq-phone .oq-profile span) {
+			font-weight: 700;
+		}
+		:global(.hs-shell .hs-page-head .oq-phone .hs-nav-item svg) {
+			width: 18px;
+			height: 18px;
 		}
 	}
 </style>

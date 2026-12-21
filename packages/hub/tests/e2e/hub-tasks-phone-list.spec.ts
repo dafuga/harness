@@ -35,12 +35,19 @@ test('the phone Tasks list runs under the bottom tabs', async ({ page }) => {
 	const tabs = (await page.getByRole('navigation', { name: 'Main tabs' }).boundingBox())!;
 	const list = (await page.locator('.opus-tasks .page').boundingBox())!;
 	expect(list.y + list.height).toBeGreaterThanOrEqual(page.viewportSize()!.height - 1);
-	// Just above the tabs, beside the launchers, a task card shows instead of an empty block.
-	const hit = await page.evaluate(
-		([x, y]) => !!document.elementFromPoint(x, y)?.closest('.tc'),
-		[40, tabs.y - 4]
-	);
-	expect(hit).toBe(true);
+	// The tab edge may land in the normal 9px gap between cards. Require a visible card
+	// within one gap of the edge and another card (or the same one) continuing beneath it.
+	const coverage = await page.evaluate((top) => {
+		const hit = Array.from({ length: 10 }, (_, i) =>
+			document.elementFromPoint(40, top - i - 1)?.closest('.tc')
+		).some(Boolean);
+		const crosses = [...document.querySelectorAll('.opus-tasks .tc')].some((card) => {
+			const rect = card.getBoundingClientRect();
+			return rect.top <= top && rect.bottom > top;
+		});
+		return { hit, crosses };
+	}, tabs.y);
+	expect(coverage).toEqual({ hit: true, crosses: true });
 	// The last card still scrolls clear of the launchers and the tabs.
 	await page.locator('.opus-tasks .page').evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
 	const last = (await cards.last().boundingBox())!;
