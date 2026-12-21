@@ -38,10 +38,8 @@ const attempt = (status: CheckAttempt['status'], id: string, extra = {}) =>
 		...extra
 	}) as unknown as CheckAttempt;
 
-async function release(
-	{ fails, extra, noCheckout, satisfied, signal, onRun }: Scenario = {},
-	shared = false
-) {
+async function release(scenario: Scenario = {}, shared = false) {
+	const { fails, extra, noCheckout, satisfied, signal, onRun } = scenario;
 	const setup = { now: 0, peak: 0 };
 	const observed: CheckObservation[] = [];
 	const saved: string[] = [];
