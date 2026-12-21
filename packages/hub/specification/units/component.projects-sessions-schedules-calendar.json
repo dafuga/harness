@@ -1,0 +1,119 @@
+{
+	"schemaVersion": 1,
+	"id": "component.projects-sessions-schedules-calendar",
+	"uid": "u_jp2xm5myfd",
+	"kind": "component",
+	"title": "SchedulesCalendar",
+	"responsibility": "Shows a month of reminders and repeating jobs with the chosen day listed below, in default, empty, loading and error states.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": []
+	},
+	"owns": {
+		"source": ["src/components/projects-sessions/SchedulesCalendar.svelte"],
+		"symbols": ["SchedulesCalendar"]
+	},
+	"contract": {
+		"origin": "declared",
+		"primitives": [],
+		"inputs": [
+			{
+				"name": "SchedulesCalendar.view",
+				"type": "SchedulesCalendarView",
+				"required": true,
+				"description": "Factory-projected month with state default, empty, loading or error."
+			},
+			{
+				"name": "SchedulesCalendar.timeZone",
+				"type": "string",
+				"required": false,
+				"default": "Europe/Lisbon",
+				"description": "Zone for job lines on the chosen day."
+			},
+			{
+				"name": "SchedulesCalendar.onDayPicked",
+				"type": "(day: string) => void",
+				"required": true,
+				"description": "Reports the picked calendar day."
+			},
+			{
+				"name": "SchedulesCalendar.onMonthChanged",
+				"type": "(day: string) => void",
+				"required": true,
+				"description": "Reports month navigation targets."
+			},
+			{
+				"name": "SchedulesCalendar.open",
+				"type": "(item: BuiltReminderItem, event: MouseEvent) => void",
+				"required": true,
+				"description": "Opens a reminder from the chosen-day list."
+			},
+			{
+				"name": "SchedulesCalendar.done",
+				"type": "(item: BuiltReminderItem) => void",
+				"required": true,
+				"description": "Marks a chosen-day reminder done."
+			},
+			{
+				"name": "SchedulesCalendar.actionable",
+				"type": "(item: BuiltReminderItem) => boolean",
+				"required": true,
+				"description": "Decides Snooze and Done visibility."
+			},
+			{
+				"name": "SchedulesCalendar.interactiveJobs",
+				"type": "boolean",
+				"required": false,
+				"default": "false",
+				"description": "Show job actions on the chosen day."
+			},
+			{
+				"name": "SchedulesCalendar.jobDisabled",
+				"type": "(job: HomeRun) => boolean",
+				"required": false,
+				"description": "Disables job actions while an action is in flight."
+			},
+			{
+				"name": "SchedulesCalendar.onJobChoose",
+				"type": "(job: HomeRun, index: number) => void",
+				"required": false,
+				"description": "Reports Run now or switch choices for page confirmation."
+			}
+		],
+		"outputs": [
+			{
+				"name": "SchedulesCalendar",
+				"type": "markup",
+				"description": "Shows a month of reminders and repeating jobs with the chosen day listed below, in default, empty, loading and error states."
+			}
+		],
+		"errors": [
+			{
+				"name": "SchedulesCalendar.error",
+				"description": "Error state shows Live reminders unavailable. and never sample work."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/components/projects-sessions/SchedulesCalendar.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/components/projects-sessions/SchedulesCalendar.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
