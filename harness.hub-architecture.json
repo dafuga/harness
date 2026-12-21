@@ -1174,7 +1174,7 @@
 		"scripts/shared-checks/checkUnitReferences.ts": 92,
 		"scripts/shared-checks/checkUnitRegistry.ts": 22,
 		"scripts/shared-checks/checkUnitReview.ts": 78,
-		"scripts/shared-checks/checkUnitRun.ts": 199,
+		"scripts/shared-checks/checkUnitRun.ts": 181,
 		"scripts/shared-checks/checkUnitScores.ts": 95,
 		"scripts/shared-checks/checkUnitSupervisor.ts": 129,
 		"scripts/shared-checks/checkUnitThread.ts": 145,
