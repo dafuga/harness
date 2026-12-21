@@ -1,0 +1,170 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import {
+	BaseMovedError,
+	createLandGitAdapter
+} from '../../../workflows/projects-sessions/land-pull-request/landGitAdapter';
+import type { FactoryJsonRecord } from './factoryBuild.types';
+
+const exec = promisify(execFile);
+const listed = 200;
+
+function refused(message: string): Error {
+	return Object.assign(new Error('E_BAD_ACTION_REQUEST: ' + message), {
+		code: 'E_BAD_ACTION_REQUEST'
+	});
+}
+
+async function command(root: string, bin: string, args: string[]) {
+	const { stdout } = await exec(bin, args, {
+		cwd: root,
+		timeout: 120_000,
+		maxBuffer: 16 * 1024 * 1024,
+		env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GH_PROMPT_DISABLED: '1' }
+	});
+	return stdout.trim();
+}
+
+const lines = (text: string) => text.split('\0').filter(Boolean);
+
+function changedFiles(root: string, from: string, to: string) {
+	return command(root, 'git', ['diff', '--no-renames', '--name-only', '-z', from, to]).then(lines);
+}
+
+async function pullFiles(root: string, repo: string, pr: number) {
+	const path = `repos/${repo}/pulls/${pr}/files?per_page=100`;
+	const text = await command(root, 'gh', ['api', '--paginate', path, '--jq', '.[].filename']);
+	return text.split('\n').filter(Boolean);
+}
+
+/** Pull requests merged into the batch branch that main does not contain yet. */
+async function batchPulls(root: string, repo: string, branch: string) {
+	const git = createLandGitAdapter(root);
+	await command(root, 'git', ['fetch', '--no-tags', 'origin', branch, 'main']);
+	const base = await git.remoteBranchSha('main');
+	const head = await git.remoteBranchSha(branch);
+	const commits = new Set(
+		(await command(root, 'git', ['rev-list', `${base}..${head}`])).split('\n')
+	);
+	const args = ['pr', 'list', '--repo', repo, '--base', branch, '--state', 'merged'];
+	const fields = ['--limit', String(listed), '--json', 'number,title,mergeCommit'];
+	const pulls = JSON.parse(await command(root, 'gh', [...args, ...fields])) as {
+		number: number;
+		title: string;
+		mergeCommit: { oid: string } | null;
+	}[];
+	if (pulls.length === listed) throw Error('Too many merged pull requests to list');
+	const waiting = pulls.filter((pull) => commits.has(pull.mergeCommit?.oid ?? ''));
+	return Promise.all(
+		waiting.map(async ({ number, title }) => ({
+			number,
+			title,
+			state: 'MERGED',
+			isDraft: false,
+			isFork: false,
+			baseBranch: branch,
+			headBranch: branch,
+			headCommit: head,
+			files: await pullFiles(root, repo, number)
+		}))
+	);
+}
+
+/** `github:read`: the pull requests of a landing, or the current head right before merging. */
+export async function landGithubRead(root: string, request: FactoryJsonRecord) {
+	const git = createLandGitAdapter(root);
+	const repo = await git.resolveRepo();
+	const branch = String(request.batchBranch);
+	const sweep = request.mode === 'sweep';
+	if (request.query === 'head') {
+		if (sweep) return { headCommit: await git.remoteBranchSha(branch), state: 'OPEN' };
+		const pull = await git.readPull(repo, Number(request.pr));
+		return { headCommit: pull.headRefOid, state: pull.state };
+	}
+	if (request.query !== 'change') throw refused('Expected query change or head');
+	if (sweep) return { pulls: await batchPulls(root, repo, branch) };
+	const pull = await git.readPull(repo, Number(request.pr));
+	return {
+		pulls: [
+			{
+				number: pull.number,
+				title: pull.title,
+				state: pull.state,
+				isDraft: pull.isDraft,
+				isFork: pull.isCrossRepository,
+				baseBranch: pull.baseRefName,
+				headBranch: pull.headRefName,
+				headCommit: pull.headRefOid,
+				files: await pullFiles(root, repo, pull.number)
+			}
+		]
+	};
+}
+
+/** `git:read` with a query: prepare the checked commit, or list what a moved base touched. */
+export async function landGitRead(root: string, request: FactoryJsonRecord) {
+	const git = createLandGitAdapter(root);
+	const baseBranch = String(request.baseBranch);
+	if (request.query === 'moved') {
+		const from = String(request.baseCommit);
+		const baseCommit = await git.remoteBranchSha(baseBranch);
+		if (baseCommit === from) return { baseCommit, files: [], parts: [] };
+		await command(root, 'git', ['fetch', '--no-tags', 'origin', baseBranch]);
+		const files = await changedFiles(root, from, baseCommit);
+		const { partsOfFiles } = await import('./landFactoryUnits');
+		return { baseCommit, files, parts: partsOfFiles(String(request.worktree), files) };
+	}
+	if (request.query !== 'prepare') throw refused('Expected query prepare or moved');
+	const headBranch = String(request.headBranch);
+	await git.fetchRefs(baseBranch, headBranch, Number(request.pr ?? 0));
+	const baseCommit = await git.remoteBranchSha(baseBranch);
+	const sourceCommit = String(request.headCommit ?? (await git.remoteBranchSha(headBranch)));
+	const worktree = await git.createWorktree(sourceCommit);
+	try {
+		// A sweep keeps its merge commits, so its branch must already contain main.
+		const contained = await git.isAncestor(baseCommit, sourceCommit, worktree);
+		if (request.pr == null && !contained)
+			throw refused(`Merge ${baseBranch} into ${headBranch} before the sweep`);
+		const { head, rebased } = await git.rebase(worktree, baseCommit);
+		const files = await changedFiles(worktree, baseCommit, head);
+		return { baseCommit, sourceCommit, headCommit: head, rebased, worktree, files };
+	} catch (error) {
+		await git.removeWorktree(worktree);
+		throw error;
+	}
+}
+
+async function mergeSweep(root: string, request: FactoryJsonRecord) {
+	const { headCommit, baseCommit, baseBranch, worktree } = request as Record<string, string>;
+	const tree = await command(worktree, 'git', ['rev-parse', headCommit + '^{tree}']);
+	const message = `chore: sweep ${String(request.headBranch)} into ${baseBranch}`;
+	const parents = ['-p', baseCommit, '-p', headCommit];
+	const merge = await command(worktree, 'git', ['commit-tree', tree, ...parents, '-m', message]);
+	// A plain push only fast-forwards, so it is refused when main moved after the last read.
+	await command(root, 'git', ['push', 'origin', `${merge}:refs/heads/${baseBranch}`]);
+	return { status: 'merged', mergeCommit: merge };
+}
+
+/** `pull-request:merge`: merge exactly the checked commit, or report that something moved. */
+export async function landMerge(root: string, request: FactoryJsonRecord) {
+	const git = createLandGitAdapter(root);
+	try {
+		if (request.method === 'merge') return await mergeSweep(root, request);
+		if (request.method !== 'squash') throw refused('Expected method squash or merge');
+		const repo = await git.resolveRepo();
+		const pr = Number(request.pr);
+		const head = String(request.headCommit);
+		if (head !== request.sourceCommit) {
+			const branch = String(request.headBranch);
+			await git.pushBranch(String(request.worktree), branch, String(request.sourceCommit));
+		}
+		await git.mergePull(repo, pr, head);
+		const merged = await git.readPull(repo, pr);
+		return { status: 'merged', mergeCommit: merged.mergeCommit?.oid };
+	} catch (error) {
+		const text = error instanceof Error ? error.message : '';
+		if (error instanceof BaseMovedError || /non-fast-forward|fetch first|stale info/.test(text))
+			return { status: 'moved', mergeCommit: null };
+		throw error;
+	}
+}

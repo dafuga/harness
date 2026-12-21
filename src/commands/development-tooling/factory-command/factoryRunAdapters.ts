@@ -15,6 +15,7 @@ import {
 	unwiredOutsideActions
 } from './factoryRunAdapterRegistry';
 import { readTrackerWithRetry } from './factoryRunTrackerRetry';
+import { landGitRead } from './landFactoryActions';
 import { runArtifacts } from './factoryRunCommit';
 import { shootSheetPng } from './factoryPlanTable';
 
@@ -55,6 +56,7 @@ function gitAction(
 	action: string,
 	request: Record<string, unknown>
 ) {
+	if (action === 'read' && request.query) return landGitRead(root, request);
 	if (action === 'read') {
 		const staged = run('git', ['diff', '--cached', '--name-only'], root);
 		return { staged: staged ? staged.split('\n') : [] };

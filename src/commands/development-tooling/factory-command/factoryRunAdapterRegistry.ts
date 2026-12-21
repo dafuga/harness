@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import { readBuildReceipt } from './factoryRunEffects';
 import { runTargetFactoryAction, sshDcnuc3Action, testerRunAction } from './factoryRunHostTools';
+import { landGithubRead, landMerge } from './landFactoryActions';
+import { landGraphRead, landRunUnits } from './landFactoryUnits';
 import { runUiBenchmark } from './factoryRunUiBenchmark';
 import { runUiModuleTests, runUiTestFactory } from './factoryRunUiModuleTests';
 import { runUiPartTester } from './factoryRunUiPartTester';
@@ -137,6 +139,10 @@ export const EXTENDED_HANDLERS: Record<
 	'tracker:claim': (_root, req) => ({ ok: true, item: String(req.item ?? '') }),
 	'inventory:run': () => ({ ok: true, items: [] }),
 	'plan:verify': () => ({ ok: true, approved: true }),
+	'github:read': landGithubRead,
+	'dependency-graph:read': landGraphRead,
+	'unit-engine:run': landRunUnits,
+	'pull-request:merge': landMerge,
 	'registry:read': () => ({ ok: true, entries: [] }),
 	'registry:push': (root, req) => gitPushAction(root, req),
 	'ssh:dcnuc3': (root, req) => sshDcnuc3Action(root, req),
