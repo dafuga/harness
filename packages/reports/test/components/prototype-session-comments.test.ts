@@ -72,13 +72,22 @@ test('dispatches compare comments with verified receipt and preserves private im
 	);
 	await expect(review.sendToSession?.(body, reqId, compare)).resolves.toBe('shared');
 	expect(fetchMock).toHaveBeenNthCalledWith(2, '/api/projects/elan/comments', {
-		method: 'POST', headers: { 'content-type': 'application/json' },
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
 		body: JSON.stringify({
-			commentId: reqId, partId: 'Élan', pageId: 'Home', versionId: revision, body,
-			expectedRevision: revision, host: 'hub.example', idempotencyKey: reqId,
-			sendToSession: true, compareVersion: REV_B
+			commentId: reqId,
+			partId: 'Élan',
+			pageId: 'Home',
+			versionId: revision,
+			body,
+			expectedRevision: revision,
+			host: 'hub.example',
+			idempotencyKey: reqId,
+			sendToSession: true,
+			compareVersion: REV_B
 		}),
-		credentials: 'same-origin', redirect: 'error'
+		credentials: 'same-origin',
+		redirect: 'error'
 	});
 	await expect(review.comment?.('Private note', crypto.randomUUID())).resolves.toBe('shared');
 	expect(fetchMock).toHaveBeenNthCalledWith(
