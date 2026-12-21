@@ -3,7 +3,8 @@ import type {
 	ComparePageRef,
 	CompareScreenSize,
 	ScrollSyncState,
-	ScrollTarget
+	ScrollTarget,
+	VisualReview
 } from './CompareView.types';
 import type { CompareKey } from './VersionPicker.types';
 
@@ -103,4 +104,19 @@ export function computeSpotCoordinates(
 	const x = rect.width > 0 ? clampFraction((clientX - rect.left) / rect.width) : 0.5;
 	const y = rect.height > 0 ? clampFraction((clientY - rect.top) / rect.height) : 0.5;
 	return { x, y };
+}
+
+export function isVisualReview(value: unknown): value is VisualReview {
+	if (!value || typeof value !== 'object') return false;
+	const item = value as Record<string, unknown>;
+	return (
+		typeof item.key === 'string' &&
+		item.key.length > 0 &&
+		typeof item.id === 'string' &&
+		item.id.length > 0 &&
+		typeof item.version === 'string' &&
+		typeof item.reference === 'string' &&
+		typeof item.actual === 'string' &&
+		typeof item.diff === 'string'
+	);
 }
