@@ -59,7 +59,7 @@
       "action": "dependency-graph:read",
       "scope": "changed parts and affected units",
       "limits": {
-        "maxPerRun": 1
+        "maxPerRun": 2
       }
     }
   ],
@@ -297,7 +297,7 @@
       {
         "name": "share",
         "type": "string",
-        "description": "Receipt sharing mode: all or local."
+        "description": "Where units run: all (this computer and its peer) or local."
       }
     ],
     "outputs": [
