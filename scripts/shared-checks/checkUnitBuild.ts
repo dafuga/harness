@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, statfsSync, readFileSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { checkGit } from './checkGit';
+import { prepareHub, runHubStep } from './TestFactory/hubPreparation';
 
 const UI_TREE_PATHS = [
 	'packages/hub',
@@ -24,21 +25,8 @@ export function uiTreeHash(root: string, ref = 'HEAD'): string {
 	return createHash('sha256').update(parts.join('\n')).digest('hex');
 }
 
-async function runHubStep(cwd: string, args: string[], label: string): Promise<void> {
-	const worker = Bun.spawn(['bun', ...args], {
-		cwd,
-		stdout: 'inherit',
-		stderr: 'inherit',
-		env: { ...process.env, CI: '1' }
-	});
-	if (await worker.exited) throw Error(label + ' failed');
-}
-
-export async function syncSharedHub(root: string): Promise<void> {
-	await runHubStep(resolve(root, 'packages/hub'), ['run', 'sync:shared'], 'Hub sync:shared');
-}
-
 export async function buildPreview(root: string): Promise<void> {
+	await prepareHub(root);
 	const cwd = resolve(root, 'packages/hub');
 	const key = uiTreeHash(root);
 	const stamp = resolve(cwd, '.cache/unit-preview-build');
@@ -74,7 +62,7 @@ export async function buildHub(root: string) {
 		return;
 	mkdirSync(resolve(cwd, '.cache'), { recursive: true });
 	writeFileSync(stamp, '');
-	await syncSharedHub(root);
+	await prepareHub(root);
 	await Promise.all([
 		runHubStep(cwd, ['x', '--no-install', 'vite', 'build'], 'Hub build'),
 		runHubStep(

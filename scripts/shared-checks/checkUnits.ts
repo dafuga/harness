@@ -2,7 +2,7 @@ import { poolSlots } from './checkUnitCapacity';
 import { runSelection, selectUnits } from './checkUnitRun';
 import { parseArgs } from 'node:util';
 import { checkGit } from './checkGit';
-import { buildHub, buildPreview, poolTemporaryDirectory, syncSharedHub } from './checkUnitBuild';
+import { buildHub, buildPreview, poolTemporaryDirectory } from './checkUnitBuild';
 import { servePool } from './checkUnitBroker';
 import { poolCall, runJobs } from './checkUnitClient';
 import { branchState, allPassed } from './checkUnitHistory';
@@ -87,7 +87,6 @@ async function startPool(root: string, trial: boolean, slots: number, liveDev = 
 	if (fallback) process.env.TMPDIR = fallback;
 	try {
 		if (liveDev) {
-			await syncSharedHub(root);
 			await buildPreview(root);
 		} else {
 			await buildHub(root);
