@@ -50,7 +50,7 @@
 	height: auto;
 }
 .cd-figure-old img {
-	filter: saturate(0.5) brightness(0.9);
+	filter: var(--hx-effect-diff-old);
 }
 .cd-hl {
 	position: absolute;

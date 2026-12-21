@@ -42,7 +42,7 @@
 		margin: 0;
 		color: var(--hx-color-text-muted);
 		font-size: var(--hx-type-size-sm);
-		line-height: 1.5;
+		line-height: var(--hx-style-leading-normal);
 		overflow-wrap: anywhere;
 	}
 

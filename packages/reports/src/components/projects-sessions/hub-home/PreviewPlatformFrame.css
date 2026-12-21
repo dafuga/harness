@@ -12,7 +12,7 @@
 }
 .plf-frame.plf-ios {
 	width: min(100%, 390px);
-	border-radius: 46px;
+	border-radius: var(--hx-radius-device);
 }
 .plf-c {
 	flex: none;
@@ -43,14 +43,14 @@
 .plf-wifi {
 	width: 16px;
 	height: 11px;
-	border-radius: 16px 16px 0 0;
+	border-radius: var(--hx-radius-xlarge) var(--hx-radius-xlarge) 0 0;
 	clip-path: polygon(50% 100%, 0 0, 100% 0);
 }
 .plf-bat {
 	display: inline-block;
 	width: 25px;
 	height: 12px;
-	border-radius: 4px;
+	border-radius: var(--hx-radius-xsmall);
 	background: var(--hx-color-success);
 }
 .plf-bot.plf-ios {
@@ -121,8 +121,8 @@
 	text-overflow: ellipsis;
 }
 .plf-off {
-	opacity: 0.34;
-	filter: grayscale(1);
+	opacity: var(--hx-opacity-preview-off);
+	filter: var(--hx-effect-grayscale);
 }
 .pvpf {
 	position: absolute;

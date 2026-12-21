@@ -208,7 +208,7 @@ const progress = $derived(map?.progress);
 		font: inherit;
 		color: inherit;
 		background: var(--hx-color-surface);
-		border: 1px solid var(--hx-color-border-strong);
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
 		border-radius: var(--hx-radius-control);
 		min-height: var(--hx-space-44);
 		padding: var(--hx-space-8);

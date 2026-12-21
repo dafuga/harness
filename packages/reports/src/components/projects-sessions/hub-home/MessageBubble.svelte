@@ -125,7 +125,7 @@
 	}
 	.hp-chat-missing {
 		color: var(--hx-color-text-muted);
-		font-style: italic;
+		font-style: var(--hx-style-font-italic);
 	}
 	.hp-chat-link {
 		color: var(--hx-color-primary-ink);

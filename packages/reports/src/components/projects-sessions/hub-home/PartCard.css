@@ -83,7 +83,7 @@
 	line-height: var(--hx-style-leading-compact);
 }
 .part-card .mono {
-	font-family: ui-monospace, Menlo, monospace;
+	font-family: var(--hx-font-family-code);
 	font-size: var(--hx-type-size-compact);
 }
 .part-card .running {

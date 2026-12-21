@@ -272,7 +272,7 @@
 		cursor: pointer;
 	}
 	.ic-nav-btn:disabled {
-		opacity: 0.5;
+		opacity: var(--hx-opacity-half);
 		cursor: default;
 	}
 	.ic-card :global(.ic-empty) {

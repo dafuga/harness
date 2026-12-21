@@ -107,11 +107,11 @@
 <style>
 	.tasks-source :global(.tasks-message) {
 		margin: var(--hx-space-16);
-		padding: 26px var(--hx-space-16);
+		padding: var(--hx-space-26) var(--hx-space-16);
 		text-align: center;
 		color: var(--ink3, var(--hx-color-text-muted));
-		font-size: 14px;
-		border: 1px dashed var(--line, var(--hx-color-border));
-		border-radius: 14px;
+		font-size: var(--hx-type-size-sm);
+		border: var(--hx-border-thin) dashed var(--line, var(--hx-color-border));
+		border-radius: var(--hx-radius-sheet);
 	}
 </style>

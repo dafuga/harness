@@ -119,7 +119,7 @@
 		background: var(--hx-color-warning-soft);
 		color: var(--hx-color-text);
 		font-size: var(--hx-type-size-xs);
-		line-height: 1.25;
+		line-height: var(--hx-style-leading-compact);
 		white-space: nowrap;
 	}
 

@@ -151,7 +151,7 @@
 	display: block;
 	color: var(--hx-color-text-muted);
 	font-size: var(--hx-type-size-xs);
-	line-height: 1.4;
+	line-height: var(--hx-style-leading-snug);
 }
 
 .hx-search-row[data-active='true'] {
@@ -182,6 +182,6 @@
 
 @media (prefers-reduced-motion: no-preference) {
 	.hx-search-window {
-		transition: opacity 150ms ease-out;
+		transition: opacity var(--hx-motion-fast) var(--hx-motion-ease-out);
 	}
 }

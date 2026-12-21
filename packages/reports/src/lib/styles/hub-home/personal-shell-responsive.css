@@ -8,12 +8,12 @@
 	}
 
 	.hs-sidebar {
-		padding-inline: 10px;
+		padding-inline: var(--hx-space-10);
 	}
 
 	.hs-sidebar .hs-brand {
 		justify-content: center;
-		padding: 2px 0;
+		padding: var(--hx-space-2) 0;
 		font-size: 0;
 		gap: 0;
 	}
@@ -200,8 +200,8 @@
 		order: -1;
 	}
 	.hs-phone-title {
-		font-size: 19px;
-		font-weight: 650;
+		font-size: var(--hx-type-size-phone-title);
+		font-weight: var(--hx-style-weight-demibold);
 	}
 	.oq-phone .hs-nav-label,
 	.hs-shell .hs-tabbar > .hs-nav-item > .hs-badge,

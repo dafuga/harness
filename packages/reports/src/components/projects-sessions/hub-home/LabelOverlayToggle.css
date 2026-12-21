@@ -80,7 +80,7 @@
 	box-shadow: var(--hx-shadow-float);
 }
 .plb em {
-	font-style: normal;
+	font-style: var(--hx-style-font-normal);
 	font-weight: var(--hx-style-weight-medium);
 	opacity: var(--hx-opacity-secondary);
 }

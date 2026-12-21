@@ -15,8 +15,8 @@
 	.reminder-meta-tag {
 		display: inline-block;
 		color: inherit;
-		font-size: 0.75rem;
-		line-height: 1.25;
+		font-size: var(--hx-type-size-xs);
+		line-height: var(--hx-style-leading-compact);
 		white-space: nowrap;
 		overflow-wrap: normal;
 	}

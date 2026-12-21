@@ -20,7 +20,7 @@
 	.li strong,
 	.t strong {
 		font-weight: var(--hx-style-weight-semibold);
-		font-size: 14.5px;
+		font-size: var(--hx-type-size-setting);
 		display: block;
 	}
 	.li[data-a] {
@@ -40,7 +40,7 @@
 	}
 	.lnk {
 		color: var(--ink3);
-		font-size: 13.5px;
+		font-size: var(--hx-type-size-compact-plus);
 	}
 	.lnk:hover {
 		color: var(--ink);
@@ -74,7 +74,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--hx-space-4);
-		font-size: 13.5px;
+		font-size: var(--hx-type-size-compact-plus);
 		align-items: stretch;
 	}
 	.cal button:hover {
@@ -143,7 +143,7 @@
 		width: 46px;
 		height: 27px;
 		padding: var(--hx-space-3);
-		transition: background 0.15s ease;
+		transition: background var(--hx-motion-fast) var(--hx-motion-ease);
 	}
 	.jobsw .track::before {
 		content: '';
@@ -153,8 +153,8 @@
 		background: var(--hx-color-text-muted);
 		border-radius: var(--hx-radius-round);
 		transition:
-			transform 0.15s ease,
-			background 0.15s ease;
+			transform var(--hx-motion-fast) var(--hx-motion-ease),
+			background var(--hx-motion-fast) var(--hx-motion-ease);
 	}
 	.jobsw[aria-checked='true'] .track {
 		background: var(--oh-gold, var(--hx-color-primary));
