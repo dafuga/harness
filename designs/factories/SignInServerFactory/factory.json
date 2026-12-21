@@ -1,40 +1,33 @@
 {
   "schemaVersion": 1,
   "name": "SignInServerFactory",
-  "summary": "Server-side exact-method HTTP dispatcher in packages/hub/src/lib/factories/SignInServerFactory.ts used by HubAuthController.ts behind GatewayServerFactory at /api/[...path]; fixed core routes cannot be shadowed and duplicate extension route names throw Duplicate authentication route; extension routes are wired by composeHubAuth.ts via EmailProofController, NativeHandoffController, and GithubConnectionController; returns null for non-auth paths, method-not-allowed when a path exists under another method, not-found for unknown auth paths, and converts thrown errors via authFailure; never accesses Vault data-unlocking keys or exposes private device keys, session secrets, email codes, or provider tokens; browser-only approval, origin checks, one-time challenge consumption, and immediate session revocation on logout or device removal are enforced by trusted handlers; there is no POST /api/account/devices/approve route and device approval uses POST /api/auth/native/approve only.",
+  "summary": "Dispatches Harness Hub sign-in requests to typed handlers and shapes their results into auth responses.",
   "context": {
-    "app": "hub",
-    "environment": "live",
+    "app": "Harness Hub",
+    "environment": "mock",
     "actsFor": "owner",
     "readableData": [
-      "auth-route-table",
-      "auth-request",
-      "auth-response"
+      "request method",
+      "request path",
+      "typed handler result"
     ]
   },
   "budget": {
-    "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0.1
+    "maxRunUsd": 1,
+    "reserveBeforeCallUsd": 0
   },
-  "permissions": [
-    {
-      "action": "http:dispatch",
-      "scope": "auth",
-      "limits": {
-        "maxPerRun": 1
-      }
-    }
-  ],
+  "permissions": [],
   "steps": [
     {
-      "id": "receive-request",
-      "summary": "Receive the HTTP request at /api/[...path] in HubAuthController.ts behind GatewayServerFactory and classify its method and path.",
+      "id": "classify-request",
+      "summary": "Classify the request method and path; return null for non-auth paths.",
       "kind": "code",
       "inputs": [
-        "request"
+        "request method",
+        "request path"
       ],
       "outputs": [
-        "classified-request"
+        "classified request or null"
       ],
       "placement": "server",
       "mock": {
@@ -42,43 +35,40 @@
       }
     },
     {
-      "id": "dispatch-exact-method",
-      "summary": "Dispatch exact method matches to fixed core routes GET /api/auth/status, POST /api/auth/challenge, POST /api/auth/google, and POST /api/auth/logout, and to extension routes wired by composeHubAuth.ts: EmailProofController POST /api/auth/email/start and POST /api/auth/email/verify; NativeHandoffController POST /api/auth/native/start, POST /api/auth/native/approve, POST /api/auth/native/return, POST /api/auth/native/poll, POST /api/auth/native/exchange, GET and POST /api/auth/native/devices, and GET and POST /api/account/devices; and GithubConnectionController GET /api/github/status, GET /api/github/connect, GET /api/github/callback, GET /api/github/repositories, and POST /api/github/disconnect.",
+      "id": "pick-route",
+      "summary": "Match exact method and path against fixed core and extension routes, preventing core route shadowing and rejecting duplicate extension route names.",
       "kind": "code",
       "inputs": [
-        "classified-request"
+        "classified request"
       ],
       "outputs": [
-        "handler-response"
+        "typed handler intent"
       ],
       "placement": "server",
       "mock": {
         "mode": "noop"
       },
       "after": [
-        "receive-request"
-      ],
-      "outsideActions": [
-        "http:dispatch"
+        "classify-request"
       ]
     },
     {
-      "id": "handle-dispatch-outcome",
-      "summary": "Return the handler response when dispatched, return null for non-auth paths, return method-not-allowed when a path exists under another method, return not-found for unknown auth paths, and convert thrown errors via authFailure.",
+      "id": "shape-outcome",
+      "summary": "Return the dispatched handler result, method-not-allowed for a path registered under another method, not-found for unknown auth paths, or authFailure for a thrown handler error.",
       "kind": "code",
       "inputs": [
-        "classified-request",
-        "handler-response"
+        "typed handler intent",
+        "typed handler result or thrown handler error"
       ],
       "outputs": [
-        "response"
+        "auth response"
       ],
       "placement": "server",
       "mock": {
         "mode": "noop"
       },
       "after": [
-        "dispatch-exact-method"
+        "pick-route"
       ]
     }
   ],
@@ -87,260 +77,121 @@
       {
         "name": "request",
         "type": "object",
-        "description": "HTTP request with method and path received at /api/[...path] by HubAuthController.ts behind GatewayServerFactory; exact-method matching selects core routes GET /api/auth/status, POST /api/auth/challenge, POST /api/auth/google, POST /api/auth/logout and extension routes from EmailProofController, NativeHandoffController, and GithubConnectionController wired by composeHubAuth.ts."
+        "description": "Request method and path, including Google sign-in, new device public key, or connected-device approval inputs."
+      },
+      {
+        "name": "handlerResult",
+        "type": "typed result",
+        "description": "The host's typed handler result for a dispatched route."
       }
     ],
     "outputs": [
       {
-        "name": "response",
-        "type": "object",
-        "description": "Handler response for exact-method matches, null for non-auth paths, method-not-allowed when a path exists under another method, not-found for unknown auth paths, or an authFailure response for thrown handler errors."
+        "name": "authResponse",
+        "type": "typed response",
+        "description": "Session or device list, not-found or method-not-allowed response, authFailure response, or null for non-auth paths."
       }
     ],
     "errors": [
       {
         "code": "DUPLICATE_AUTHENTICATION_ROUTE",
-        "when": "An extension registers a duplicate route name; throws Duplicate authentication route and core routes cannot be shadowed."
-      },
-      {
-        "code": "METHOD_NOT_ALLOWED",
-        "when": "The path exists under another method but not the requested exact method."
-      },
-      {
-        "code": "NOT_FOUND",
-        "when": "The auth path is unknown."
-      },
-      {
-        "code": "AUTH_FAILURE",
-        "when": "A trusted handler throws an error; the thrown error is converted via authFailure."
+        "when": "Extension route names contain a duplicate; throws Duplicate authentication route."
       }
     ]
   },
   "states": {
-    "initial": "received",
+    "initial": "request_received",
     "terminal": [
-      "ignored",
-      "responded",
-      "method-not-allowed",
-      "not-found",
-      "error-handled"
+      "response_shaped",
+      "not_mine"
     ],
     "nodes": [
       {
-        "id": "received",
-        "description": "Request received and being classified by method and path."
+        "id": "request_received",
+        "description": "An incoming request is ready for classification."
       },
       {
-        "id": "ignored",
-        "description": "Non-auth path; returns null."
+        "id": "classified",
+        "description": "The request is classified as an auth path or not an auth path."
       },
       {
         "id": "dispatched",
-        "description": "Exact method match dispatched to a trusted auth handler."
+        "description": "An auth request has a typed handler intent and host handler result."
       },
       {
-        "id": "responded",
-        "description": "Trusted handler responded."
+        "id": "response_shaped",
+        "description": "The typed handler outcome has been mapped to an auth response."
       },
       {
-        "id": "method-not-allowed",
-        "description": "Path exists under another method."
-      },
-      {
-        "id": "not-found",
-        "description": "Unknown auth path."
-      },
-      {
-        "id": "error-handled",
-        "description": "Thrown error converted via authFailure."
+        "id": "not_mine",
+        "description": "A non-auth path returned null."
       }
     ],
     "transitions": [
       {
-        "from": "received",
-        "to": "ignored",
-        "on": "non-auth path"
+        "from": "request_received",
+        "to": "classified",
+        "on": "request classified"
       },
       {
-        "from": "received",
+        "from": "classified",
+        "to": "not_mine",
+        "on": "path is not an auth path"
+      },
+      {
+        "from": "classified",
         "to": "dispatched",
-        "on": "exact method match"
-      },
-      {
-        "from": "received",
-        "to": "method-not-allowed",
-        "on": "path exists under another method"
-      },
-      {
-        "from": "received",
-        "to": "not-found",
-        "on": "unknown auth path"
+        "on": "auth route matched and host handler ran"
       },
       {
         "from": "dispatched",
-        "to": "responded",
-        "on": "handler responds"
-      },
-      {
-        "from": "dispatched",
-        "to": "error-handled",
-        "on": "thrown error converted via authFailure"
+        "to": "response_shaped",
+        "on": "handler result or error shaped into response"
       }
     ]
   },
   "flows": [
     {
-      "name": "core-auth-dispatch",
+      "name": "dispatch-auth-request",
       "steps": [
-        "receive-request",
-        "dispatch-exact-method",
-        "handle-dispatch-outcome"
+        "classify-request",
+        "pick-route",
+        "shape-outcome"
       ],
-      "description": "Dispatch fixed core routes that cannot be shadowed: GET /api/auth/status, POST /api/auth/challenge, POST /api/auth/google, and POST /api/auth/logout."
-    },
-    {
-      "name": "email-proof-dispatch",
-      "steps": [
-        "receive-request",
-        "dispatch-exact-method",
-        "handle-dispatch-outcome"
-      ],
-      "description": "Dispatch EmailProofController routes wired by composeHubAuth.ts: POST /api/auth/email/start and POST /api/auth/email/verify."
-    },
-    {
-      "name": "native-handoff-dispatch",
-      "steps": [
-        "receive-request",
-        "dispatch-exact-method",
-        "handle-dispatch-outcome"
-      ],
-      "description": "Dispatch NativeHandoffController routes wired by composeHubAuth.ts: POST /api/auth/native/start, POST /api/auth/native/approve, POST /api/auth/native/return, POST /api/auth/native/poll, POST /api/auth/native/exchange, GET and POST /api/auth/native/devices, and GET and POST /api/account/devices; there is no POST /api/account/devices/approve route and device approval uses POST /api/auth/native/approve only."
-    },
-    {
-      "name": "github-connection-dispatch",
-      "steps": [
-        "receive-request",
-        "dispatch-exact-method",
-        "handle-dispatch-outcome"
-      ],
-      "description": "Dispatch GithubConnectionController routes wired by composeHubAuth.ts: GET /api/github/status, GET /api/github/connect, GET /api/github/callback, GET /api/github/repositories, and POST /api/github/disconnect."
-    },
-    {
-      "name": "non-auth-ignored",
-      "steps": [
-        "receive-request",
-        "handle-dispatch-outcome"
-      ],
-      "description": "Return null for non-auth paths and transition received to ignored."
-    },
-    {
-      "name": "unknown-auth-not-found",
-      "steps": [
-        "receive-request",
-        "handle-dispatch-outcome"
-      ],
-      "description": "Return not-found for unknown auth paths and transition received to not-found."
-    },
-    {
-      "name": "method-not-allowed",
-      "steps": [
-        "receive-request",
-        "handle-dispatch-outcome"
-      ],
-      "description": "Return method-not-allowed when a path exists under another method and transition received to method-not-allowed."
-    },
-    {
-      "name": "handler-error-handled",
-      "steps": [
-        "receive-request",
-        "dispatch-exact-method",
-        "handle-dispatch-outcome"
-      ],
-      "description": "Convert thrown handler errors via authFailure and transition dispatched to error-handled."
+      "description": "Classify a request, select a matching core or extension route, and shape the host handler outcome."
     }
   ],
   "failures": [
     {
-      "action": "register-extension-route",
-      "failure": "Duplicate authentication route name in an extension route",
-      "handling": "Throw Duplicate authentication route; core routes are fixed and cannot be shadowed."
+      "action": "pick-route",
+      "failure": "Duplicate extension route name",
+      "handling": "Throw Duplicate authentication route."
     },
     {
-      "action": "receive-request",
-      "failure": "Non-auth path",
-      "handling": "Return null and transition received to ignored."
+      "action": "shape-outcome",
+      "failure": "Handler throws an error",
+      "handling": "Convert the error into an authFailure response."
     },
     {
-      "action": "receive-request",
-      "failure": "Path exists under another method",
-      "handling": "Return method-not-allowed and transition received to method-not-allowed."
+      "action": "pick-route",
+      "failure": "Auth path has no route for the request method",
+      "handling": "Return method-not-allowed."
     },
     {
-      "action": "receive-request",
+      "action": "pick-route",
       "failure": "Unknown auth path",
-      "handling": "Return not-found and transition received to not-found."
-    },
-    {
-      "action": "dispatch-exact-method",
-      "failure": "Trusted handler throws an error",
-      "handling": "Convert thrown errors via authFailure and transition dispatched to error-handled."
-    },
-    {
-      "action": "dispatch-exact-method",
-      "failure": "Exposure of Vault data-unlocking keys, private device keys, session secrets, email codes, or provider tokens",
-      "handling": "Never access Vault data-unlocking keys or expose private device keys, session secrets, email codes, or provider tokens; browser-only approval, origin checks, one-time challenge consumption, and immediate session revocation on logout or device removal are enforced by the trusted handlers."
-    },
-    {
-      "action": "http:dispatch",
-      "failure": "Trusted handler throws an error during dispatch",
-      "handling": "Convert thrown errors via authFailure and transition dispatched to error-handled; return null for non-auth paths, method-not-allowed when a path exists under another method, and not-found for unknown auth paths."
+      "handling": "Return not-found."
     }
   ],
   "data": [
     {
-      "name": "auth-route-table",
-      "owner": "SignInServerFactory",
+      "name": "Authentication request and handler outcome",
+      "owner": "Harness Hub host",
       "fields": [
-        "GET /api/auth/status",
-        "POST /api/auth/challenge",
-        "POST /api/auth/google",
-        "POST /api/auth/logout",
-        "POST /api/auth/email/start",
-        "POST /api/auth/email/verify",
-        "POST /api/auth/native/start",
-        "POST /api/auth/native/approve",
-        "POST /api/auth/native/return",
-        "POST /api/auth/native/poll",
-        "POST /api/auth/native/exchange",
-        "GET /api/auth/native/devices",
-        "POST /api/auth/native/devices",
-        "GET /api/account/devices",
-        "POST /api/account/devices",
-        "GET /api/github/status",
-        "GET /api/github/connect",
-        "GET /api/github/callback",
-        "GET /api/github/repositories",
-        "POST /api/github/disconnect"
-      ],
-      "persistence": "memory"
-    },
-    {
-      "name": "auth-request",
-      "owner": "HubAuthController.ts",
-      "fields": [
-        "method",
-        "path",
-        "headers",
-        "body"
-      ],
-      "persistence": "memory"
-    },
-    {
-      "name": "auth-response",
-      "owner": "SignInServerFactory",
-      "fields": [
-        "status",
-        "body"
+        "request method",
+        "request path",
+        "typed handler intent",
+        "typed handler result"
       ],
       "persistence": "memory"
     }
