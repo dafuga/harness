@@ -199,7 +199,13 @@ const REVIEW_ENTRY = {
 		commitSha: SHA_MAIN,
 		ranOn: 'linux',
 		rows: [
-			{ id: 's', name: 'default · phone', kind: 'screenshot', result: 'fail', matchPercent: 62 },
+			{
+				id: 's',
+				name: 'default · phone',
+				kind: 'screenshot',
+				result: 'fail',
+				matchPercent: 62.3456
+			},
 			{ id: 'u', name: 'PlansPage', kind: 'unit', result: 'ok', durationMs: 40 }
 		]
 	}
@@ -232,6 +238,7 @@ for (const viewport of VIEWPORTS) {
 		await dialog.getByRole('button', { name: 'Screenshot cases and checks' }).click();
 		const sheet = page.locator('[data-harness-component="test-breakdown-sheet"]');
 		await expect(sheet).toContainText('1 · 1 failed');
+		await expect(sheet).toContainText('62.3% like the prototype');
 		await expect(sheet).toContainText('default · phone');
 		await page.screenshot({ path: join(ARTIFACT_DIR, `${viewport.id}-breakdown.png`) });
 	});
