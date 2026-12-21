@@ -1,0 +1,58 @@
+.pc-frame {
+	display: block;
+	width: 100%;
+	height: 100%;
+	min-height: 60dvh;
+	border: 0;
+}
+.screens {
+	display: flex;
+	gap: var(--hx-space-6);
+	flex-wrap: wrap;
+	padding: var(--hx-space-6);
+}
+.pc-btn {
+	min-height: var(--hx-space-44);
+	max-width: 100%;
+	box-sizing: border-box;
+	white-space: normal;
+	overflow-wrap: anywhere;
+	background: var(--oh-line, var(--hx-color-border));
+	border: 0;
+	color: inherit;
+	font: inherit;
+	border-radius: var(--hx-radius-pill);
+	padding: 0 var(--hx-space-14);
+	cursor: pointer;
+}
+.pc-btn[aria-pressed='true'] {
+	color: var(--oh-warn, var(--hx-color-warning));
+}
+.picture {
+	position: relative;
+	display: block;
+	width: fit-content;
+	max-width: 100%;
+	margin: auto;
+	padding: 0;
+	border-radius: 0;
+	min-height: 0;
+	background: transparent;
+	border: 0;
+}
+button.picture {
+	cursor: crosshair;
+}
+.region {
+	position: absolute;
+	pointer-events: none;
+	box-sizing: border-box;
+	border: var(--hx-border-heavy) solid var(--oh-warn, var(--hx-color-warning));
+	outline: var(--hx-border-thin) solid var(--oh-card, var(--hx-color-surface));
+}
+.pc-img {
+	display: block;
+	max-width: 100%;
+	margin: auto;
+	height: auto;
+}

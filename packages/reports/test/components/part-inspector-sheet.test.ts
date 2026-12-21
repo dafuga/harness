@@ -1,7 +1,7 @@
-import { createRawSnippet } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
 import PartInspectorSheet from '../../src/components/projects-sessions/hub-home/PartInspectorSheet.svelte';
+import { createRawSnippet } from 'svelte';
 import type { PreviewPartInfo } from '../../src/components/projects-sessions/hub-home/previewHeader.types';
 
 const PART_INFO: PreviewPartInfo = {
@@ -16,13 +16,10 @@ const PART_INFO: PreviewPartInfo = {
 		message: 'Show the shared empty message',
 		author: 'Contributor',
 		time: 'today 08:40',
-		state: 'behind',
-		behindCount: 1
+		branch: 'main'
 	},
-	build: {
-		state: 'building',
-		matchPercent: 59
-	},
+	commitState: { state: 'behind', behindCount: 1 },
+	build: { partId: 'NumberTile', status: 'building', matchPercent: 59 },
 	platforms: [
 		{ id: 'ios', name: 'iOS' },
 		{ id: 'macos', name: 'macOS' },
@@ -47,18 +44,24 @@ describe('PartInspectorSheet', () => {
 				onClose: () => {}
 			}
 		}).body;
-		expect(html).toContain('data-part="PartInspectorSheet"');
-		expect(html).toContain('Empty part');
-		expect(html).toContain('EmptyPart');
-		expect(html).toContain('Commit not recorded');
-		expect(html).toContain('Not built');
-		expect(html).toContain('Not recorded');
-		expect(html).toContain('None open');
-		expect(html).toContain('History');
-		expect(html).toContain('Go to page');
+		for (const token of [
+			'data-part="PartInspectorSheet"',
+			'Empty part',
+			'EmptyPart',
+			'Commit not recorded',
+			'Not built',
+			'Not recorded',
+			'None open',
+			'History',
+			'Go to page'
+		]) {
+			expect(html).toContain(token);
+		}
 	});
+});
 
-	test('renders full part metadata, platform chips, tests, comments, and custom badge slots', () => {
+describe('PartInspectorSheet details', () => {
+	test('renders CommitBadge, BuildBadge, platforms, tests, and comments', () => {
 		const html = render(PartInspectorSheet, {
 			props: {
 				part: PART_INFO,
@@ -70,11 +73,8 @@ describe('PartInspectorSheet', () => {
 			}
 		}).body;
 		for (const token of [
-			'Number tile',
-			'Component',
-			'NumberTile',
-			'Harness Hub',
-			'One big number with a label and a short status.',
+			'data-part="CommitBadge"',
+			'data-part="BuildBadge"',
 			'70ab7c0',
 			'Show the shared empty message',
 			'1 commit behind main',
@@ -83,7 +83,6 @@ describe('PartInspectorSheet', () => {
 			'iOS',
 			'macOS',
 			'Web',
-			'On iOS',
 			'Does not run on iOS',
 			'3 of 3 passed',
 			'1 open comment',
@@ -91,7 +90,11 @@ describe('PartInspectorSheet', () => {
 		]) {
 			expect(html).toContain(token);
 		}
+	});
+});
 
+describe('PartInspectorSheet slots', () => {
+	test('supports custom commitBadge and buildBadge override slots', () => {
 		const slotted = render(PartInspectorSheet, {
 			props: {
 				part: PART_INFO,

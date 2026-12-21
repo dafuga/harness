@@ -2,7 +2,12 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { buildPartTappedMessage, collectOverlayLabels } from './previewOverlay';
+	import PreviewConsoleView from './PreviewConsoleView.svelte';
+	import {
+		buildPartTappedMessage,
+		collectOverlayLabels,
+		parsePartTappedMessage
+	} from './previewOverlay';
 	import {
 		computePlatformConsoleData,
 		formatPartLabelText,
@@ -16,7 +21,8 @@
 		OverlayLabelItem,
 		PartTappedMessage,
 		PreviewPlatformOption,
-		PreviewPlatformPlacement
+		PreviewPlatformPlacement,
+		PreviewPlatformScreenSize
 	} from './previewHeader.types';
 	import './PreviewPlatformFrame.css';
 	import './LabelOverlayToggle.css';
@@ -43,7 +49,7 @@
 		projectId?: string;
 		projectName?: string;
 		envId?: string;
-		screenSize?: 'auto' | 'phone' | 'tablet' | 'desktop';
+		screenSize?: PreviewPlatformScreenSize;
 		pageName?: string;
 		pageFactory?: string;
 		urlHost?: string;
@@ -94,18 +100,15 @@
 
 	$effect(() => {
 		const el = rootEl;
-		if (!el || !labelsOn || !onPartTap) return;
+		if (!el || !labelsOn) return;
 		const onClick = (event: Event) => {
 			if (!(event.target instanceof Element)) return;
 			const marked = event.target.closest('[data-m], [data-part]');
-			const part =
-				marked?.getAttribute('data-m')?.split(' ')[0] ?? marked?.getAttribute('data-part');
-			if (!part) return;
-			event.preventDefault();
-			event.stopPropagation();
-			onPartTap(
+			const raw =
+				marked?.getAttribute('data-m')?.split(' ')[0] ?? marked?.getAttribute('data-part') ?? '';
+			const parsed = parsePartTappedMessage(
 				buildPartTappedMessage({
-					part,
+					part: raw,
 					project: projectId,
 					from,
 					env: envId,
@@ -113,6 +116,9 @@
 					platform: platform?.id
 				})
 			);
+			event.preventDefault();
+			event.stopPropagation();
+			if (parsed && onPartTap) onPartTap(parsed);
 		};
 		el.addEventListener('click', onClick);
 		return () => el.removeEventListener('click', onClick);
@@ -126,85 +132,40 @@
 	class:plf-ios={frameKind === 'phone'}
 	data-labels-on={labelsOn ? 'true' : undefined}
 	data-platform={platform?.id}
-	style="position:relative"
 >
 	{#if frameKind === 'phone'}
-		<hx-div class="plf-c plf-top plf-ios" aria-hidden="true"
-			><hx-strong>9:41</hx-strong><hx-span class="plf-spacer"></hx-span><hx-span class="plf-sig"
-			></hx-span><hx-span class="plf-wifi"></hx-span><hx-span class="plf-bat"></hx-span></hx-div
-		>
+		<hx-div class="plf-c plf-top plf-ios" aria-hidden="true">
+			<hx-strong>9:41</hx-strong>
+			<hx-span class="plf-spacer"></hx-span>
+			<hx-span class="plf-sig"></hx-span>
+			<hx-span class="plf-wifi"></hx-span>
+			<hx-span class="plf-bat"></hx-span>
+		</hx-div>
 	{:else if frameKind === 'macos'}
-		<hx-div class="plf-c plf-top plf-macw" aria-hidden="true"
-			><hx-span class="plf-dot"></hx-span><hx-span class="plf-dot mid"></hx-span><hx-span
-				class="plf-dot hi"
-			></hx-span><hx-span class="plf-title"
-				>{projectName || projectId || 'App'}{pageName ? ` · ${pageName}` : ''}</hx-span
-			></hx-div
-		>
+		<hx-div class="plf-c plf-top plf-macw" aria-hidden="true">
+			<hx-span class="plf-dot"></hx-span>
+			<hx-span class="plf-dot mid"></hx-span>
+			<hx-span class="plf-dot hi"></hx-span>
+			<hx-span class="plf-title">{projectName || projectId || 'App'}{pageName ? ` · ${pageName}` : ''}</hx-span>
+		</hx-div>
 	{:else if frameKind === 'web'}
-		<hx-div class="plf-c plf-top plf-webw" aria-hidden="true"
-			><hx-span class="plf-dot"></hx-span><hx-span class="plf-dot mid"></hx-span><hx-span
-				class="plf-dot hi"
-			></hx-span><hx-span class="plf-url">{urlHost || 'app'}{urlSlug ? `/${urlSlug}` : ''}</hx-span
-			></hx-div
-		>
+		<hx-div class="plf-c plf-top plf-webw" aria-hidden="true">
+			<hx-span class="plf-dot"></hx-span>
+			<hx-span class="plf-dot mid"></hx-span>
+			<hx-span class="plf-dot hi"></hx-span>
+			<hx-span class="plf-url">{urlHost || 'app'}{urlSlug ? `/${urlSlug}` : ''}</hx-span>
+		</hx-div>
 	{:else if frameKind === 'console' && platform}
-		<hx-div class="plf-c plf-top plf-con" aria-hidden="true"
-			><hx-span class="plf-dot"></hx-span><hx-span class="plf-dot mid"></hx-span><hx-span
-				class="plf-dot hi"
-			></hx-span><hx-span class="plf-title">{platformConsoleTitle(platform)}</hx-span></hx-div
-		>
+		<hx-div class="plf-c plf-top plf-con" aria-hidden="true">
+			<hx-span class="plf-dot"></hx-span>
+			<hx-span class="plf-dot mid"></hx-span>
+			<hx-span class="plf-dot hi"></hx-span>
+			<hx-span class="plf-title">{platformConsoleTitle(platform)}</hx-span>
+		</hx-div>
 	{/if}
 
 	{#if consoleData && platform}
-		<hx-div class="plf-v" class:cli={platform.id === 'cli'}>
-			<hx-p class="plf-h"
-				>{consoleData.command ??
-					`${pageName || 'This page'} has no screen on ${platform.name}`}</hx-p
-			>
-			<hx-p class="plf-mut">
-				{consoleData.running.length
-					? `${consoleData.running.length} ${consoleData.running.length === 1 ? 'part runs' : 'parts run'} here.`
-					: `Nothing of this page runs on ${platform.name}.`}
-			</hx-p>
-			{#if consoleData.running.length}
-				<hx-div class="plf-g"
-					><hx-h4>Runs on {platform.name}</hx-h4>{#each consoleData.running as row (row.id)}<hx-div
-							class="plf-r"
-							data-m={row.id}
-							><hx-div class="plf-rt"
-								><hx-strong>{row.id}</hx-strong>{#if row.description}<hx-span class="plf-mut"
-										>{row.description}</hx-span
-									>{/if}</hx-div
-							>{#if row.buildState}<hx-span
-									class="plf-st"
-									class:info={row.buildState === 'building'}
-									class:ok={row.buildState === 'built'}
-									>{row.buildState === 'none' ? 'not built' : row.buildState}</hx-span
-								>{/if}</hx-div
-						>{/each}</hx-div
-				>
-			{/if}
-			{#if consoleData.endpoints.length}
-				<hx-div class="plf-g"
-					><hx-h4>{platform.id === 'cli' ? 'Calls' : 'Answers'}</hx-h4
-					>{#each consoleData.endpoints as ep}<hx-code class="plf-e">{ep}</hx-code>{/each}</hx-div
-				>
-			{/if}
-			{#if consoleData.notHere.length}
-				<hx-div class="plf-g"
-					><hx-h4>Not here</hx-h4>{#each consoleData.notHere.slice(0, 8) as row (row.id)}<hx-div
-							class="plf-r plf-off"
-							data-m={row.id}
-							><hx-div class="plf-rt"
-								><hx-strong>{row.id}</hx-strong>{#if row.description}<hx-span class="plf-mut"
-										>{row.description}</hx-span
-									>{/if}</hx-div
-							></hx-div
-						>{/each}</hx-div
-				>
-			{/if}
-		</hx-div>
+		<PreviewConsoleView {platform} {pageName} {consoleData} />
 	{:else}
 		{@render children?.()}
 	{/if}
@@ -217,8 +178,9 @@
 					class:pg={lbl.isPage}
 					class:plf-lo={lbl.unavailable}
 					style={lbl.isPage ? 'left:auto;right:10px;top:6px' : `left:${lbl.x}px;top:${lbl.y}px`}
-					>{formatPartLabelText(lbl.name, lbl.factory, lbl.count, lbl.unavailable)}</hx-span
 				>
+					{formatPartLabelText(lbl.name, lbl.factory, lbl.count, lbl.unavailable)}
+				</hx-span>
 			{/each}
 		</hx-div>
 	{/if}
@@ -230,8 +192,8 @@
 		</hx-div>
 	{/if}
 	{#if frameKind === 'phone'}
-		<hx-div class="plf-c plf-bot plf-ios" aria-hidden="true"
-			><hx-span class="plf-home"></hx-span></hx-div
-		>
+		<hx-div class="plf-c plf-bot plf-ios" aria-hidden="true">
+			<hx-span class="plf-home"></hx-span>
+		</hx-div>
 	{/if}
 </hx-div>

@@ -1,8 +1,6 @@
 import type { Platform } from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
 import type {
 	PlatformFrameKind,
-	PreviewBuildSummary,
-	PreviewCommitSummary,
 	PreviewPlatformConsoleData,
 	PreviewPlatformOption,
 	PreviewPlatformPlacement,
@@ -109,35 +107,4 @@ export function computePlatformConsoleData(
 	const command =
 		platform.id === 'cli' && pageName ? `$ harness parts ${pageName} --on cli` : undefined;
 	return { command, running, endpoints, notHere };
-}
-
-export function commitStatePill(commit: PreviewCommitSummary): {
-	label: string;
-	tone: 'ok' | 'warn' | 'info';
-} {
-	if (commit.state === 'branch') {
-		return { label: commit.branch ? `On ${commit.branch}` : 'On branch', tone: 'info' };
-	}
-	if (commit.state === 'behind') {
-		const n = commit.behindCount ?? 1;
-		return { label: `${n} ${n === 1 ? 'commit' : 'commits'} behind main`, tone: 'warn' };
-	}
-	return { label: 'Latest on main', tone: 'ok' };
-}
-
-export function buildStatePill(build: PreviewBuildSummary): {
-	label: string;
-	shortLabel: string;
-	tone: 'ok' | 'warn' | 'info' | 'muted';
-} {
-	if (build.state === 'building') {
-		return { label: 'Building', shortLabel: 'Building', tone: 'info' };
-	}
-	if (build.state === 'match') {
-		return { label: 'Built, matches prototype', shortLabel: 'Built', tone: 'ok' };
-	}
-	if (build.state === 'differs') {
-		return { label: 'Built, differs', shortLabel: 'Built, differs', tone: 'warn' };
-	}
-	return { label: 'Not built', shortLabel: 'Not built', tone: 'muted' };
 }

@@ -2,15 +2,24 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { buildStatePill, commitStatePill } from './previewPlatform';
-	import type { PreviewBuildSummary, PreviewCommitSummary } from './previewHeader.types';
+	import BuildBadge from './BuildBadge.svelte';
+	import BuildProgress from './BuildProgress.svelte';
+	import CommitBadge from './CommitBadge.svelte';
+	import type {
+		BuildBadgeData,
+		BuildProgressData,
+		CommitStateInfo,
+		CommitSummary
+	} from './commitBuild.types';
 	import './PreviewMetaStrip.css';
 
 	let {
 		subject,
 		platformName,
 		commit,
+		commitState,
 		build,
+		buildProgress,
 		commitLine,
 		buildLine,
 		showCompare = false,
@@ -18,48 +27,51 @@
 	}: {
 		subject: string;
 		platformName?: string | null;
-		commit?: PreviewCommitSummary | null;
-		build?: PreviewBuildSummary | null;
+		commit?: CommitSummary | null;
+		commitState?: CommitStateInfo | null;
+		build?: BuildBadgeData | null;
+		buildProgress?: BuildProgressData | null;
 		commitLine?: Snippet;
 		buildLine?: Snippet;
 		showCompare?: boolean;
 		onComparePage?: () => void;
 	} = $props();
 
-	const commitPill = $derived(commit ? commitStatePill(commit) : null);
-	const buildPill = $derived(build ? buildStatePill(build) : null);
+	const resolvedState = $derived<CommitStateInfo>(commitState ?? { state: 'main' });
+	const buildContext = $derived(
+		[
+			`${subject}${platformName ? ` on ${platformName}` : ''}`,
+			build?.builtPercent != null ? `${build.builtPercent}% built` : null,
+			build?.matchPercent != null ? `${build.matchPercent}% match` : null,
+			buildProgress ? `${buildProgress.title} ${buildProgress.percent}% built` : null
+		]
+			.filter(Boolean)
+			.join(' · ')
+	);
 </script>
 
-{#if commitLine || buildLine || commit || build}
+{#if commitLine || buildLine || commit || build || buildProgress}
 	<hx-div class="pvcm" data-part="PreviewHeaderMeta">
 		{#if commitLine}
 			{@render commitLine()}
-		{:else if commit && commitPill}
+		{:else if commit}
 			<hx-div class="pvcm-row">
-				<hx-code class="pvcm-sha">{commit.sha}</hx-code>
-				<hx-span class="pvcm-text">{commit.message}{commit.time ? ` · ${commit.time}` : ''}</hx-span
-				>
-				<hx-span class={`pvcm-pill ${commitPill.tone}`}>{commitPill.label}</hx-span>
+				<CommitBadge variant="mini" {commit} stateInfo={resolvedState} />
+				<hx-span class="pvcm-text">{commit.message}{commit.time ? ` · ${commit.time}` : ''}</hx-span>
 			</hx-div>
 		{/if}
 		{#if buildLine}
 			{@render buildLine()}
-		{:else if build && buildPill}
+		{:else if build}
 			<hx-div class="pvcm-row">
-				<hx-span class={`pvcm-pill ${buildPill.tone}`}>{buildPill.shortLabel}</hx-span>
-				<hx-span class="pvcm-text">
-					{subject}{platformName ? ` on ${platformName}` : ''}{build.percentBuilt != null
-						? ` · ${build.percentBuilt}% built`
-						: ''}{build.matchPercent != null
-						? ` · ${build.matchPercent}% match`
-						: ''}{build.projectPercentBuilt != null
-						? ` · ${build.projectName || subject} ${build.projectPercentBuilt}% built`
-						: ''}
-				</hx-span>
+				<BuildBadge variant="pill" data={build} />
+				<hx-span class="pvcm-text">{buildContext}</hx-span>
 				{#if showCompare && onComparePage}
 					<hx-button type="button" class="pvcm-link" onclick={onComparePage}>Compare</hx-button>
 				{/if}
 			</hx-div>
+		{:else if buildProgress}
+			<BuildProgress variant="inline" data={buildProgress} />
 		{/if}
 	</hx-div>
 {/if}

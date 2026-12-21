@@ -1,33 +1,10 @@
 import type { Snippet } from 'svelte';
-
-export type PreviewCommitState = 'main' | 'behind' | 'branch';
-
-export interface PreviewCommitSummary {
-	readonly sha: string;
-	readonly message: string;
-	readonly author?: string;
-	readonly time?: string;
-	readonly state: PreviewCommitState;
-	readonly behindCount?: number;
-	readonly branch?: string;
-	readonly pullRequestNumber?: number;
-	readonly pullRequestUrl?: string;
-}
-
-export type PreviewBuildState = 'none' | 'building' | 'match' | 'differs';
-
-export interface PreviewBuildSummary {
-	readonly state: PreviewBuildState;
-	readonly label?: string;
-	readonly percentBuilt?: number | null;
-	readonly doneCount?: number | null;
-	readonly totalCount?: number | null;
-	readonly matchPercent?: number | null;
-	readonly version?: string | null;
-	readonly buildLabel?: string | null;
-	readonly projectPercentBuilt?: number | null;
-	readonly projectName?: string | null;
-}
+import type {
+	BuildBadgeData,
+	BuildProgressData,
+	CommitStateInfo,
+	CommitSummary
+} from './commitBuild.types';
 
 export interface PreviewPartTestSummary {
 	readonly passed: number;
@@ -43,8 +20,9 @@ export interface PreviewPartInfo {
 	readonly projectName: string;
 	readonly summary?: string;
 	readonly side?: string;
-	readonly commit?: PreviewCommitSummary | null;
-	readonly build?: PreviewBuildSummary | null;
+	readonly commit?: CommitSummary | null;
+	readonly commitState?: CommitStateInfo | null;
+	readonly build?: BuildBadgeData | null;
 	readonly platforms?: readonly { readonly id: string; readonly name: string }[];
 	readonly factories?: readonly string[];
 	readonly platformNote?: string | null;
@@ -126,8 +104,10 @@ export interface PreviewHeaderProps extends PreviewHeaderSlots {
 	readonly selectedPlatformId?: string | null;
 	readonly partPlacements?: readonly PreviewPlatformPlacement[];
 	readonly inspectedPart?: PreviewPartInfo | null;
-	readonly commit?: PreviewCommitSummary | null;
-	readonly build?: PreviewBuildSummary | null;
+	readonly commit?: CommitSummary | null;
+	readonly commitState?: CommitStateInfo | null;
+	readonly build?: BuildBadgeData | null;
+	readonly buildProgress?: BuildProgressData | null;
 	readonly pageName?: string;
 	readonly pageFactory?: string;
 	readonly urlHost?: string;
