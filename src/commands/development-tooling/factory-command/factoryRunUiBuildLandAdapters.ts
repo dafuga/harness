@@ -29,7 +29,7 @@ export function ensureBuildPr(root: string, branch: string, title: string, body:
 }
 
 export function invokeHarnessLand(root: string, prNumber: number, item?: string) {
-	const args = ['run', 'src/cli/index.ts', 'land', String(prNumber), '--json'];
+	const args = ['run', 'src/cli/index.ts', 'land', String(prNumber), '--pr-diff', '--json'];
 	if (item) args.push('--item', item);
 	try {
 		const output = execFileSync('bun', args, {

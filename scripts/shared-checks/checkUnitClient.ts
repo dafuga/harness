@@ -4,15 +4,22 @@ import { join } from 'node:path';
 import { shareQueue } from './checkUnitPeer';
 import { request } from 'node:http';
 import { socketPath } from './checkUnitBroker';
+import { readActivePoolRecord } from './checkUnitPoolState';
 import type { Receipt, UnitJob } from './checkUnitProtocol.types';
+
+export function resolvePoolSocket(root: string): string {
+	const local = socketPath(root);
+	if (existsSync(local)) return local;
+	const active = readActivePoolRecord()?.socket;
+	if (active && existsSync(active)) return active;
+	return socketPath(join(homedir(), '.local/state/harness/test-units/main'));
+}
 
 export function poolCall(root: string, pin: string, id: string, ids?: string[]): Promise<string> {
 	return new Promise((resolve, reject) => {
 		const req = request(
 			{
-				socketPath: existsSync(socketPath(root))
-					? socketPath(root)
-					: socketPath(join(homedir(), '.local/state/harness/test-units/main')),
+				socketPath: resolvePoolSocket(root),
 				path: '/' + id,
 				method: ids ? 'POST' : 'GET',
 				headers: { 'x-commit': pin }

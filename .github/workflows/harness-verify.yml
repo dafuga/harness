@@ -61,10 +61,19 @@ jobs:
       - run: npm install --global bun@1.2.18
       - run: bun install --frozen-lockfile
       - run: node node_modules/@playwright/test/cli.js install --with-deps chromium
+      - name: Restore the scores main had before this change
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .git/harness-unit-results/tree-scores
+          key: unit-scores-${{ env.COMMIT }}-${{ github.run_id }}
+          restore-keys: |
+            unit-scores-${{ github.event.pull_request.base.sha || github.event.before }}-
+            unit-scores-
       - name: Run affected units or the complete registry
         env:
           FULL: ${{ inputs.release == true }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
           args=(--full)
           if [[ "$FULL" != true && -n "$LAST_TESTED" ]]; then
@@ -73,7 +82,22 @@ jobs:
             MERGE_BASE="$(git merge-base "$BASE_SHA" HEAD)"
             if [[ "$MERGE_BASE" =~ ^[a-f0-9]{40}$ ]]; then args=(--base "$MERGE_BASE"); fi
           fi
+          # Failures main already has are reported. Only what this change made worse blocks.
+          if [[ "$FULL" != true ]]; then
+            for sha in "${MERGE_BASE:-}" "$BASE_SHA" "$BEFORE_SHA"; do
+              if [[ "$sha" =~ ^[a-f0-9]{40}$ ]] && git merge-base --is-ancestor "$sha" HEAD; then
+                args+=(--against "$sha")
+                break
+              fi
+            done
+          fi
           bun src/cli/index.ts test units --commit "$COMMIT" --json "${args[@]}" > "$RUNNER_TEMP/units.json"
+      - name: Keep these scores for the next change
+        if: ${{ !cancelled() && github.event_name == 'push' }}
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .git/harness-unit-results/tree-scores
+          key: unit-scores-${{ env.COMMIT }}-${{ github.run_id }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: ${{ !cancelled() }}
         with:

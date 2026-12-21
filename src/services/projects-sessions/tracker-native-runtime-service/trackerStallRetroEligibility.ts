@@ -1,3 +1,4 @@
+import type { TrackerItemReadRepository } from '../../../repositories/projects-sessions/TrackerItemReadRepository';
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { dependencyWaitFor, dependencyWaitHandlesReport } from './trackerDependencyWaits';
@@ -6,6 +7,7 @@ import { expectedWait, hasActiveLiveTmuxOwner } from './trackerExpectedWait';
 import type { TrackerStallEvent } from './trackerStallRetros.types';
 
 const day = 24 * 60 * 60_000;
+const sharedCauseMetaPrefix = 'stall_cause_retro:';
 
 /**
  * Linking an existing prerequisite to an already-reported stall is bookkeeping, not a new
@@ -53,4 +55,43 @@ export function matchingRetro(retros: readonly TrackerItem[], cause: string, now
 			notes_log.some(({ text }) => text.includes(`\nStall cause ${cause}, report `))
 	);
 	return active ?? retros.find(({ created_at }) => now - Date.parse(created_at ?? '') < day);
+}
+
+/** Find an existing open retro anywhere in the store for the same shared stall cause. */
+export function matchingSharedCauseRetro(
+	store: TrackerPersistenceService,
+	items: TrackerItemReadRepository,
+	cause: string
+): TrackerItem | undefined {
+	const cachedId = store.getMeta(`${sharedCauseMetaPrefix}${cause}`);
+	if (cachedId) {
+		const cached = items.getStored(cachedId);
+		if (isOpenRetro(cached)) return cached;
+	}
+	const row = store.database
+		.prepare(
+			`SELECT id FROM items
+			WHERE deleted = 0 AND status NOT IN ('done', 'ignored') AND title LIKE 'Retro: %'
+			AND EXISTS (SELECT 1 FROM item_notes n WHERE n.item_id = items.id AND n.text LIKE ?)
+			ORDER BY created_at ASC, id ASC LIMIT 1`
+		)
+		.get(`%\nStall cause ${cause}, report %`) as { id: string } | undefined;
+	return row ? items.getStored(row.id) : undefined;
+}
+
+export function rememberSharedCauseRetro(
+	store: TrackerPersistenceService,
+	cause: string,
+	itemId: string
+): void {
+	store.writeMeta({ [`${sharedCauseMetaPrefix}${cause}`]: itemId });
+}
+
+function isOpenRetro(item: TrackerItem | undefined): item is TrackerItem {
+	return Boolean(
+		item?.title?.startsWith('Retro: ') &&
+		!item.deleted &&
+		item.status !== 'done' &&
+		item.status !== 'ignored'
+	);
 }
