@@ -2,7 +2,11 @@ import { expect, test } from 'vitest';
 import { dependencies, graph } from '../scripts/shared-checks/checkUnitGraph';
 import { allPassed } from '../scripts/shared-checks/checkUnitHistory';
 import { contextLimit } from '../scripts/shared-checks/checkUnitCapacity';
-import { hasBuiltFactoryReplay, screenshots } from '../scripts/shared-checks/checkUnitJobs';
+import {
+	hasBuiltFactoryReplay,
+	screenshots,
+	verifyContract
+} from '../scripts/shared-checks/checkUnitJobs';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -77,6 +81,58 @@ test('factory replay jobs include matching and partial builds, skipping unbuilt 
 		);
 		write('output/built-factories/PartialFactory/steps/kept/kept.ts', 'export {};');
 		expect(hasBuiltFactoryReplay(dir, 'PartialFactory')).toBe(true);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+test('verifyContract accepts declaration-only modules and honors declaredContract semantics', () => {
+	const dir = mkdtempSync(join(tmpdir(), 'harness-verify-contract-'));
+	const write = (rel: string, body: string) => {
+		const target = join(dir, rel);
+		mkdirSync(join(target, '..'), { recursive: true });
+		writeFileSync(target, body);
+	};
+	try {
+		write('types.d.ts', '/// <reference path="./ambient.d.ts" />\n');
+		write(
+			'dts.json',
+			JSON.stringify({
+				id: 'm.dts',
+				owns: { source: ['types.d.ts'] },
+				contract: { origin: 'declared', inputs: [], outputs: [], errors: [] }
+			})
+		);
+		expect(() => verifyContract(dir, 'dts.json')).not.toThrow();
+
+		write('empty.ts', '// nothing exported\n');
+		write(
+			'empty.json',
+			JSON.stringify({
+				id: 'm.empty',
+				owns: { source: ['empty.ts'] },
+				contract: { origin: 'declared', inputs: [], outputs: [], errors: [] }
+			})
+		);
+		expect(() => verifyContract(dir, 'empty.json')).toThrow('m.empty');
+
+		write('decl.ts', 'export function run(x = helper()) { return x; }\n');
+		write(
+			'decl.json',
+			JSON.stringify({
+				id: 'm.decl',
+				owns: { source: ['decl.ts'] },
+				contract: {
+					origin: 'declared',
+					inputs: [{ name: 'run.x', type: 'Custom', required: false }],
+					outputs: [{ name: 'result', type: 'Authored result' }],
+					errors: []
+				}
+			})
+		);
+		expect(() => verifyContract(dir, 'decl.json')).not.toThrow();
+
+		write('decl.ts', 'export function run(x = helper(), extra: string) { return x + extra; }\n');
+		expect(() => verifyContract(dir, 'decl.json')).toThrow('m.decl');
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}

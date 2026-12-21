@@ -8,12 +8,24 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": ["packages/reports/src/lib/projects-sessions/hub-home/homeWorkRows.ts"],
-		"symbols": ["workRow", "queuedReason"]
+		"source": [
+			"packages/reports/src/lib/projects-sessions/hub-home/homeWorkRows.ts"
+		],
+		"symbols": [
+			"homeMapFields",
+			"workRow",
+			"queuedReason"
+		]
 	},
 	"contract": {
 		"origin": "derived",
+		"errorStatus": "unknown",
 		"inputs": [
+			{
+				"name": "homeMapFields.item",
+				"type": "TrackerItemRecord",
+				"required": true
+			},
 			{
 				"name": "workRow.work",
 				"type": "ItemWork",
@@ -37,6 +49,10 @@
 		],
 		"outputs": [
 			{
+				"name": "homeMapFields",
+				"type": "unknown"
+			},
+			{
 				"name": "workRow",
 				"type": "HomeWorkRow"
 			},
@@ -46,8 +62,25 @@
 			}
 		],
 		"errors": [],
-		"errorStatus": "unknown",
 		"operations": [
+			{
+				"name": "homeMapFields",
+				"inputs": [
+					{
+						"name": "homeMapFields.item",
+						"type": "TrackerItemRecord",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "homeMapFields",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
 			{
 				"name": "workRow",
 				"inputs": [

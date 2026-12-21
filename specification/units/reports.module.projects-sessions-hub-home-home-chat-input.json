@@ -8,13 +8,66 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": ["packages/reports/src/lib/projects-sessions/hub-home/homeChatInput.ts"],
-		"symbols": ["chatId", "homeRunId", "homeChatInput"]
+		"source": [
+			"packages/reports/src/lib/projects-sessions/hub-home/homeChatInput.ts"
+		],
+		"symbols": [
+			"legacyTaskPrompt",
+			"chatId",
+			"homeRunId",
+			"homeChatInput",
+			"listedJob",
+			"scheduleTarget",
+			"listedEdit"
+		]
 	},
 	"contract": {
 		"origin": "derived",
-		"inputs": [],
+		"errorStatus": "unknown",
+		"inputs": [
+			{
+				"name": "legacyTaskPrompt.input",
+				"type": "Pick<HomeChatInput, 'kind' | 'agentId' | 'text'>",
+				"required": true
+			},
+			{
+				"name": "listedJob.message",
+				"type": "{ itemId: string; kind: string; jobVersion?: string }",
+				"required": true
+			},
+			{
+				"name": "listedJob.jobs",
+				"type": "readonly ListedJob[]",
+				"required": false,
+				"default": []
+			},
+			{
+				"name": "scheduleTarget.snapshot",
+				"type": "OwnerHomeSnapshot",
+				"required": true
+			},
+			{
+				"name": "scheduleTarget.input",
+				"type": "HomeChatInput",
+				"required": true
+			},
+			{
+				"name": "listedEdit.input",
+				"type": "HomeChatInput",
+				"required": true
+			},
+			{
+				"name": "listedEdit.reminders",
+				"type": "OwnerHomeSnapshot['reminders']",
+				"required": false,
+				"default": []
+			}
+		],
 		"outputs": [
+			{
+				"name": "legacyTaskPrompt",
+				"type": "unknown"
+			},
 			{
 				"name": "chatId",
 				"type": "unknown"
@@ -26,11 +79,112 @@
 			{
 				"name": "homeChatInput",
 				"type": "unknown"
+			},
+			{
+				"name": "listedJob",
+				"type": "unknown"
+			},
+			{
+				"name": "scheduleTarget",
+				"type": "unknown"
+			},
+			{
+				"name": "listedEdit",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
-		"operations": [],
+		"operations": [
+			{
+				"name": "legacyTaskPrompt",
+				"inputs": [
+					{
+						"name": "legacyTaskPrompt.input",
+						"type": "Pick<HomeChatInput, 'kind' | 'agentId' | 'text'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "legacyTaskPrompt",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "listedJob",
+				"inputs": [
+					{
+						"name": "listedJob.message",
+						"type": "{ itemId: string; kind: string; jobVersion?: string }",
+						"required": true
+					},
+					{
+						"name": "listedJob.jobs",
+						"type": "readonly ListedJob[]",
+						"required": false,
+						"default": []
+					}
+				],
+				"outputs": [
+					{
+						"name": "listedJob",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "scheduleTarget",
+				"inputs": [
+					{
+						"name": "scheduleTarget.snapshot",
+						"type": "OwnerHomeSnapshot",
+						"required": true
+					},
+					{
+						"name": "scheduleTarget.input",
+						"type": "HomeChatInput",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "scheduleTarget",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "listedEdit",
+				"inputs": [
+					{
+						"name": "listedEdit.input",
+						"type": "HomeChatInput",
+						"required": true
+					},
+					{
+						"name": "listedEdit.reminders",
+						"type": "OwnerHomeSnapshot['reminders']",
+						"required": false,
+						"default": []
+					}
+				],
+				"outputs": [
+					{
+						"name": "listedEdit",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
 		"initialization": []
 	},
 	"dependencies": [

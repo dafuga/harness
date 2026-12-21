@@ -8,11 +8,19 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": ["packages/reports/src/lib/projects-sessions/hub-home/reminderTimes.ts"],
-		"symbols": ["reminderNextTime", "snoozeChoices"]
+		"source": [
+			"packages/reports/src/lib/projects-sessions/hub-home/reminderTimes.ts"
+		],
+		"symbols": [
+			"reminderNextTime",
+			"snoozeChoices",
+			"reminderAt",
+			"reminderDraft"
+		]
 	},
 	"contract": {
 		"origin": "derived",
+		"errorStatus": "unknown",
 		"inputs": [
 			{
 				"name": "reminderNextTime.reminder",
@@ -28,6 +36,21 @@
 				"name": "snoozeChoices.now",
 				"type": "number",
 				"required": true
+			},
+			{
+				"name": "reminderAt.date",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "reminderAt.time",
+				"type": "string | null",
+				"required": true
+			},
+			{
+				"name": "reminderDraft.reminder",
+				"type": "HomeReminder",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -38,10 +61,22 @@
 			{
 				"name": "snoozeChoices",
 				"type": "{ label: string; until: string }[]"
+			},
+			{
+				"name": "reminderAt",
+				"type": "unknown"
+			},
+			{
+				"name": "reminderDraft",
+				"type": "unknown"
 			}
 		],
-		"errors": [],
-		"errorStatus": "unknown",
+		"errors": [
+			{
+				"name": "Error",
+				"type": "thrown"
+			}
+		],
 		"operations": [
 			{
 				"name": "reminderNextTime",
@@ -79,6 +114,52 @@
 					{
 						"name": "snoozeChoices",
 						"type": "{ label: string; until: string }[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "reminderAt",
+				"inputs": [
+					{
+						"name": "reminderAt.date",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "reminderAt.time",
+						"type": "string | null",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reminderAt",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "Error",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "reminderDraft",
+				"inputs": [
+					{
+						"name": "reminderDraft.reminder",
+						"type": "HomeReminder",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "reminderDraft",
+						"type": "unknown"
 					}
 				],
 				"errors": [],

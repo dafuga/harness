@@ -12,14 +12,24 @@
 			"packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/desktopRemote.ts",
 			"packages/desktop/src/lib/development-tooling/desktop-initialization/initialize-desktop/desktopRemote.types.ts"
 		],
-		"symbols": ["desktopRemote", "DesktopRemoteOptions"]
+		"symbols": [
+			"desktopRemote",
+			"ownerTaskHandler",
+			"DesktopRemoteOptions"
+		]
 	},
 	"contract": {
 		"origin": "derived",
+		"errorStatus": "unknown",
 		"inputs": [
 			{
 				"name": "desktopRemote.options",
 				"type": "DesktopRemoteOptions",
+				"required": true
+			},
+			{
+				"name": "ownerTaskHandler.options",
+				"type": "{ env: NodeJS.ProcessEnv; platform: string; origin?: string; active: () => string | undefined; read: () => Promise<{ origin: string; principalId: string } | null>; request: (owner: string, input: unknown) => Promise<unknown>; }",
 				"required": true
 			}
 		],
@@ -27,10 +37,13 @@
 			{
 				"name": "desktopRemote",
 				"type": "unknown"
+			},
+			{
+				"name": "ownerTaskHandler",
+				"type": "unknown"
 			}
 		],
 		"errors": [],
-		"errorStatus": "unknown",
 		"operations": [
 			{
 				"name": "desktopRemote",
@@ -44,6 +57,24 @@
 				"outputs": [
 					{
 						"name": "desktopRemote",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "ownerTaskHandler",
+				"inputs": [
+					{
+						"name": "ownerTaskHandler.options",
+						"type": "{ env: NodeJS.ProcessEnv; platform: string; origin?: string; active: () => string | undefined; read: () => Promise<{ origin: string; principalId: string } | null>; request: (owner: string, input: unknown) => Promise<unknown>; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "ownerTaskHandler",
 						"type": "unknown"
 					}
 				],
