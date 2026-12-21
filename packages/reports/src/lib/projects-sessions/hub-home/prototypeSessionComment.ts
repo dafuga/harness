@@ -147,7 +147,9 @@ export function createImportSessionSender(input: {
 }
 
 function canAttachSession(review: Review, slug?: string): boolean {
-	return Boolean(slug && review.comment && review.revision && review.latest !== false && !review.sendToSession);
+	return Boolean(
+		slug && review.comment && review.revision && review.latest !== false && !review.sendToSession
+	);
 }
 
 /** Attaches a fail-closed bridge-backed session sender to a writable latest import review. */

@@ -75,7 +75,6 @@ test('Electron forwards exact harness catalog GET paths', async () => {
 });
 
 test('Capacitor forwards exact harness catalog GET paths', async () => {
-
 	const calls: AccountNativeCall[] = [];
 	const signedIn: AccountNativeStatus = {
 		configured: true,
