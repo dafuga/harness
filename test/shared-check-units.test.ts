@@ -2,8 +2,8 @@ import { expect, test } from 'vitest';
 import { dependencies, graph } from '../scripts/shared-checks/checkUnitGraph';
 import { allPassed } from '../scripts/shared-checks/checkUnitHistory';
 import { contextLimit } from '../scripts/shared-checks/checkUnitCapacity';
-import { screenshots } from '../scripts/shared-checks/checkUnitJobs';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { hasBuiltFactoryReplay, screenshots } from '../scripts/shared-checks/checkUnitJobs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -53,4 +53,31 @@ test('RAM headroom and CPU govern extra contexts', () => {
 	const gb = 1024 ** 3;
 	expect(contextLimit(gb, 32 * gb, 8)).toBe(1);
 	expect(contextLimit(12 * gb, 32 * gb, 8)).toBe(7);
+});
+test('factory replay jobs include matching and partial builds, skipping unbuilt or replaced plans', () => {
+	const dir = mkdtempSync(join(tmpdir(), 'harness-factory-replay-'));
+	const write = (rel: string, body: string) => {
+		const target = join(dir, rel);
+		mkdirSync(join(target, '..'), { recursive: true });
+		writeFileSync(target, body);
+	};
+	try {
+		expect(hasBuiltFactoryReplay(dir, 'MissingFactory')).toBe(false);
+		write('output/build-plans/factories/PlanOnlyFactory/plan.json', '{"parts":[{"stepId":"a"}]}');
+		expect(hasBuiltFactoryReplay(dir, 'PlanOnlyFactory')).toBe(false);
+		write(
+			'output/build-plans/factories/StaleFactory/plan.json',
+			'{"parts":[{"stepId":"new-step"}]}'
+		);
+		write('output/built-factories/StaleFactory/steps/old-step/old-step.ts', 'export {};');
+		expect(hasBuiltFactoryReplay(dir, 'StaleFactory')).toBe(false);
+		write(
+			'output/build-plans/factories/PartialFactory/plan.json',
+			'{"parts":[{"stepId":"kept"},{"stepId":"deleted"}]}'
+		);
+		write('output/built-factories/PartialFactory/steps/kept/kept.ts', 'export {};');
+		expect(hasBuiltFactoryReplay(dir, 'PartialFactory')).toBe(true);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
 });

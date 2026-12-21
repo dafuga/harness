@@ -1,6 +1,6 @@
 import { interactions } from './checkUnitRegistry';
 import { affected } from './checkUnitGraph';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { scanExports } from '../../src/utils/development-tooling/scanExports';
@@ -37,6 +37,19 @@ export function screenshots(unit: HubUnit): Shot[] {
 		}))
 	);
 }
+export function hasBuiltFactoryReplay(root: string, name: string): boolean {
+	const planPath = join(root, 'output', 'build-plans', 'factories', name, 'plan.json');
+	const stepsDir = join(root, 'output', 'built-factories', name, 'steps');
+	if (!existsSync(planPath) || !existsSync(stepsDir)) return false;
+	const plan = JSON.parse(readFileSync(planPath, 'utf8')) as { parts?: { stepId?: string }[] };
+	if (!Array.isArray(plan.parts) || !plan.parts.length) return false;
+	// Require at least one matching built step so replaced plans skip replay while partial deletes fail.
+	return plan.parts.some(
+		(part) =>
+			typeof part?.stepId === 'string' &&
+			existsSync(join(stepsDir, part.stepId, part.stepId + '.ts'))
+	);
+}
 export function unitJobs(root: string, changed?: string[]): UnitJob[] {
 	const paths = checkGit(root, ['ls-files', '-z']).split('\0');
 	const jobs: UnitJob[] = [];
@@ -49,8 +62,10 @@ export function unitJobs(root: string, changed?: string[]): UnitJob[] {
 					files.push(...child.paths);
 			}
 		}
-		if (unit.kind === 'factory') jobs.push({ id: unit.id, files, factory: unit.name });
-		else for (const shot of screenshots(unit)) jobs.push({ id: shot.id, shot, files });
+		if (unit.kind === 'factory') {
+			if (hasBuiltFactoryReplay(root, unit.name))
+				jobs.push({ id: unit.id, files, factory: unit.name });
+		} else for (const shot of screenshots(unit)) jobs.push({ id: shot.id, shot, files });
 	}
 	addModules(root, jobs);
 	if (new Set(jobs.map((job) => job.id)).size !== jobs.length) throw Error('Duplicate test unit');
