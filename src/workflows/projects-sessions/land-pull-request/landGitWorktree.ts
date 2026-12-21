@@ -90,6 +90,7 @@ export async function checkAncestor(
 	}
 }
 
+/** Put the base under the change: rebase, or merge when the branch already contains merges. */
 export async function rebaseIfNeeded(
 	git: GitExec,
 	worktree: string,
@@ -100,10 +101,13 @@ export async function rebaseIfNeeded(
 		git(['fetch', '--no-tags', 'origin', base], worktree)
 	);
 	if (await checkAncestor(git, base, current, worktree)) return { head: current, rebased: false };
+	// Replaying a branch that already merged its base can conflict with work it already holds.
+	const merges = await git(['rev-list', '--merges', '-n', '1', `${base}..HEAD`], worktree);
+	const [action, ...options] = merges ? ['merge', '--no-edit'] : ['rebase'];
 	try {
-		await git(['rebase', base], worktree);
+		await git([action, ...options, base], worktree);
 	} catch (error) {
-		await git(['rebase', '--abort'], worktree).catch(() => {});
+		await git([action, '--abort'], worktree).catch(() => {});
 		throw error;
 	}
 	return { head: shaSchema.parse(await git(['rev-parse', 'HEAD'], worktree)), rebased: true };

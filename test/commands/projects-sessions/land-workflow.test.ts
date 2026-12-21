@@ -135,6 +135,38 @@ test('land: a worse unit stays out, and a clean one is rebased, checked and merg
 	expect(git(repo.author, 'worktree', 'list').split('\n')).toHaveLength(1);
 }, 60000);
 
+test('land: a branch that already merged main keeps its merge and lands', async () => {
+	const repo = repository();
+	const { author } = repo;
+	const save = (path: string, text: string, message: string) => {
+		writeFileSync(join(author, path), text);
+		git(author, 'add', '.');
+		git(author, 'commit', '-qm', message);
+	};
+	const push = (branch: string) => git(author, 'push', '-q', 'origin', 'HEAD:refs/heads/' + branch);
+	// The first part of the topic landed squashed, so replaying its commits conflicts with main.
+	git(author, 'checkout', '-q', '--detach', repo.tip('topic/main'));
+	save('src/list.ts', 'export const list = 4;\n', 'feat: change the list again');
+	const topic = git(author, 'rev-parse', 'HEAD');
+	git(author, 'checkout', '-q', '--detach', repo.tip('main'));
+	save('src/list.ts', 'export const list = 4;\n', 'feat: land the first part');
+	const first = git(author, 'rev-parse', 'HEAD');
+	save('docs/later.md', 'main moved again\n', 'docs: move main again');
+	push('main');
+	git(author, 'checkout', '-q', '--detach', topic);
+	git(author, 'merge', '-q', '--no-edit', first);
+	save('src/list.ts', 'export const list = 5;\n', 'feat: finish the list');
+	push('topic/main');
+	const [main, head] = [repo.tip('main'), repo.tip('topic/main')];
+
+	const merged = await repo.land({ mode: 'land', pr: '7', item: 'demo7' });
+	expect(merged).toMatchObject({ status: 'merged', mergeCommit: repo.tip('main') });
+	expect(repo.runs().at(-1)).toMatchObject({ head: repo.tip('topic/main'), against: main });
+	expect(repo.show('topic/main --no-patch --format=%P').split(' ')).toEqual([head, main]);
+	expect(repo.show('main:src/list.ts')).toContain('list = 5');
+	expect(repo.show('main:docs/later.md')).toBe('main moved again');
+}, 60000);
+
 test('land: skipped tests need a name and a reason, and both reach the note', async () => {
 	const repo = repository();
 	const main = repo.tip('main');
