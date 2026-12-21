@@ -235,9 +235,10 @@
 				]
 			},
 			{
-				"name": "runSharedChecks.deps",
-				"type": "CheckCliDependencies",
-				"required": false
+				"name": "runSharedChecks._args",
+				"type": "unknown[]",
+				"required": false,
+				"description": "Arguments from an old client. All are ignored: the command only says it is retired."
 			},
 			{
 				"name": "checkGit.repo",
@@ -605,9 +606,10 @@
 				"name": "runSharedChecks",
 				"inputs": [
 					{
-						"name": "runSharedChecks.deps",
-						"type": "CheckCliDependencies",
-						"required": false
+						"name": "runSharedChecks._args",
+						"type": "unknown[]",
+						"required": false,
+						"description": "Arguments from an old client. All are ignored: the command only says it is retired."
 					}
 				],
 				"outputs": [
@@ -616,13 +618,8 @@
 						"type": "Promise<number>"
 					}
 				],
-				"errors": [
-					{
-						"name": "ExpectedCliError",
-						"type": "thrown"
-					}
-				],
-				"errorStatus": "unknown"
+				"errors": [],
+				"errorStatus": "declared"
 			},
 			{
 				"name": "checkGit",
