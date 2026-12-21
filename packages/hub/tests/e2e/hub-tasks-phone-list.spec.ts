@@ -1,0 +1,49 @@
+import { boardClock, boardSample } from './hub-home-board-fixture';
+import { linkedComputersFixture } from './linked-computers-fixture';
+import { buildHomeLiveOverview } from '../../../reports/src/lib/projects-sessions/hub-home/homeLiveOverview';
+import {
+	buildHomeSnapshot,
+	noProviders
+} from '../../../reports/src/lib/projects-sessions/hub-home/homeTrackerProjection';
+import { hubHomeFixture } from './hub-home-fixture';
+import { PersonalMockStore } from '../../src/lib/projects-sessions/personalMockStore';
+import { expect, test } from '../../../../test/support/browserTest';
+
+test.setTimeout(90_000);
+
+/** Like the prototype, the phone task list keeps running under the launchers and the tabs. */
+test('the phone Tasks list runs under the bottom tabs', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await hubHomeFixture(page, 'default');
+	await page.routeWebSocket('**/api/sync/v1/live', () => {});
+	const workspace = new PersonalMockStore().snapshot();
+	await page.route('**/api/hub-personal', (r) =>
+		r.fulfill({ json: { ...workspace, scope: 'work' } })
+	);
+	await page.route('**/api/hub-home', (r) =>
+		r.fulfill({ json: { granted: true, snapshot: null, live: true } })
+	);
+	const sources = boardSample();
+	const snapshot = {
+		...buildHomeSnapshot(sources, noProviders, boardClock),
+		liveOverview: buildHomeLiveOverview(sources, boardClock)
+	};
+	await linkedComputersFixture(page, snapshot, []);
+	await page.goto('/tasks');
+	const cards = page.locator('.opus-tasks .tc:visible');
+	await expect(cards.nth(3)).toBeAttached({ timeout: 30000 });
+	const tabs = (await page.getByRole('navigation', { name: 'Main tabs' }).boundingBox())!;
+	const list = (await page.locator('.opus-tasks .page').boundingBox())!;
+	expect(list.y + list.height).toBeGreaterThanOrEqual(page.viewportSize()!.height - 1);
+	// Just above the tabs, beside the launchers, a task card shows instead of an empty block.
+	const hit = await page.evaluate(
+		([x, y]) => !!document.elementFromPoint(x, y)?.closest('.tc'),
+		[40, tabs.y - 4]
+	);
+	expect(hit).toBe(true);
+	// The last card still scrolls clear of the launchers and the tabs.
+	await page.locator('.opus-tasks .page').evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
+	const last = (await cards.last().boundingBox())!;
+	const launchers = (await page.locator('.oh-actions').boundingBox())!;
+	expect(last.y + last.height).toBeLessThanOrEqual(launchers.y);
+});
