@@ -1,6 +1,7 @@
 // @harness-uid u_fyf7e7kyi5
 import { realpathSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
+import { join } from 'node:path';
 import {
 	controlledTrackerExecutable,
 	runTrackerHostCommand
@@ -160,11 +161,17 @@ export function trackerManagedProviderEnvironment(
 	command: TrackerManagedCommand
 ): Record<string, string> {
 	const { home, username } = command;
+	const tmpBase = join(home, '.cache', 'harness-tmp');
 	return {
 		HOME: home,
 		...(username && { USER: username, LOGNAME: username }),
 		TERM: 'xterm-256color',
-		PATH: `${trackerBin}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin`
+		PATH: `${trackerBin}:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin`,
+		TMPDIR: tmpBase,
+		TMP: tmpBase,
+		TEMP: tmpBase,
+		NODE_COMPILE_CACHE: join(tmpBase, 'node-compile-cache'),
+		PWTEST_CACHE_DIR: join(tmpBase, 'playwright-transform-cache')
 	};
 }
 

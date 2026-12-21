@@ -8,6 +8,24 @@ key_stdin_file=\${HARNESS_TRACKER_KEY_STDIN_FILE:-}
 muse_run=\${HARNESS_TRACKER_MUSE:-}
 unset HARNESS_TRACKER_KEY_STDIN_FILE HARNESS_TRACKER_MUSE
 shift 2
+tmp_base=\${TMPDIR:-\${HOME:+$HOME/.cache/harness-tmp}}
+run_tmp=
+setup_run_tmp() {
+	[ -n "$tmp_base" ] || return 0
+	/bin/mkdir -p "$tmp_base/runs" "\${NODE_COMPILE_CACHE:-$tmp_base/node-compile-cache}" "\${PWTEST_CACHE_DIR:-$tmp_base/playwright-transform-cache}" 2>/dev/null || return 0
+	run_tmp=$(mktemp -d "$tmp_base/runs/run-XXXXXX" 2>/dev/null) || run_tmp=
+	if [ -n "$run_tmp" ]; then
+		TMPDIR=$run_tmp
+		TMP=$run_tmp
+		TEMP=$run_tmp
+		export TMPDIR TMP TEMP
+	fi
+}
+remove_run_tmp() {
+	if [ -n "\${run_tmp:-}" ] && [ -d "$run_tmp" ]; then
+		/bin/rm -rf "$run_tmp" 2>/dev/null || true
+	fi
+}
 remove_guest_auth() {
 	if [ "\${HARNESS_TRACKER_GUEST_AUTH_FILE:-}" = "$run_dir/guest-auth.json" ]; then
 		/bin/rm -f "$run_dir/guest-auth.json"
@@ -52,6 +70,7 @@ run_muse() (
 )
 finish_worker() {
 	remove_guest_auth
+	remove_run_tmp
 	"$HARNESS_EXECUTABLE" hygiene _finish
 }
 on_signal() {
@@ -64,6 +83,7 @@ on_signal() {
 }
 trap 'finish_worker' 0
 for pair in 'HUP:129' 'INT:130' 'TERM:143'; do trap "on_signal \${pair#*:}" "\${pair%%:*}"; done
+setup_run_tmp
 printf '%s\\n' "$token" > "$run_dir/started.tmp" || exit 125
 /bin/mv "$run_dir/started.tmp" "$run_dir/started" || exit 125
 began=$(/bin/date +%s)

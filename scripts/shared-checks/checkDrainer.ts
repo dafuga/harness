@@ -7,6 +7,7 @@ import { checkGit, checkMain, combineCandidates } from './checkGit';
 
 import { checkPlan } from './checkPlanning';
 import { markChecking } from './checkProgressAlert';
+import { diskTmpEnvironment } from './checkScratchEnv';
 import { candidateOutcome } from './checkScheduling';
 import type { Database } from 'bun:sqlite';
 import { openCheckSqlite } from './checkSqlite';
@@ -35,7 +36,7 @@ export async function drainCheckQueue(
 
 // The first waiting client starts the worker for everyone, sometimes from a minimal SSH shell.
 function drainerEnvironment() {
-	const env = { ...process.env };
+	const env = diskTmpEnvironment(process.env);
 	const root =
 		env.CARGO_HOME && isAbsolute(env.CARGO_HOME) ? env.CARGO_HOME : join(homedir(), '.cargo');
 	const bin = join(root, 'bin');

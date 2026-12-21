@@ -7,6 +7,7 @@ import { setInterval, clearInterval } from 'node:timers';
 import { randomUUID } from 'node:crypto';
 import { checkGit, emptyCheckCommit } from './checkGit';
 import type { PullNucGuards } from './checkPrimaryHostCapacity.types';
+import { diskTmpEnvironment } from './checkScratchEnv';
 import { validNucJob } from './checkScheduling';
 
 const prefix = 'refs/harness/nuc/v1/';
@@ -184,7 +185,7 @@ export async function runShard(
 			command: process.execPath,
 			args: ['scripts/shared-checks/checkPrimaryShard.ts', '--nuc', ...args],
 			cwd: host.repo,
-			env: { ...process.env, TMPDIR: scratch, TMP: scratch, TEMP: scratch },
+			env: { ...diskTmpEnvironment(process.env), TMPDIR: scratch, TMP: scratch, TEMP: scratch },
 			signal,
 			timeoutMs: 900000,
 			maxLogBytes: 4096,

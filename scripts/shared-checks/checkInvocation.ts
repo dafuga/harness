@@ -8,6 +8,7 @@ import { runIsolated } from '../../src/utils/reports-media/run-isolated/runIsola
 import type { CheckAttempt, CheckSnapshot } from './checkExecution.types';
 import { assignBrowserTestPorts } from './checkPorts';
 import { runUnitAcrossHosts } from './checkPrimaryDispatch';
+import { closeCheckScratch, openCheckScratch } from './checkScratchEnv';
 import { backgroundArguments, checkEnvironment, checkTypeConfig } from './checkScheduling';
 import { trackCheckStep } from './checkStall';
 import {
@@ -108,6 +109,7 @@ export async function invokeCheck(
 		? ['bun', 'x', '--no-install', 'tsc', '--noEmit', '-p', config]
 		: unitWorkerArguments(check, workers);
 	const env = checkEnvironment(context.env);
+	const scratch = openCheckScratch(env);
 	if (usesVitestConfig(check)) env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
 	if (check.browser && !check.e2eContainer) await assignBrowserTestPorts(env);
 	const timedArgs = withTimeoutReporter(args);
@@ -130,6 +132,7 @@ export async function invokeCheck(
 		return classifyCheckTimeout(result, report);
 	} finally {
 		if (config) unlinkSync(config);
+		closeCheckScratch(scratch);
 	}
 }
 
