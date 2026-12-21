@@ -231,7 +231,7 @@ for (const viewport of VIEWPORTS) {
 		await page.screenshot({ path: join(ARTIFACT_DIR, `${viewport.id}-needs-review.png`) });
 		await dialog.getByRole('button', { name: 'Screenshot cases and checks' }).click();
 		const sheet = page.locator('[data-harness-component="test-breakdown-sheet"]');
-		await expect(sheet).toContainText('1 failed');
+		await expect(sheet).toContainText('1 · 1 failed');
 		await expect(sheet).toContainText('default · phone');
 		await page.screenshot({ path: join(ARTIFACT_DIR, `${viewport.id}-breakdown.png`) });
 	});
