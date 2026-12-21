@@ -88,7 +88,9 @@
 	});
 	const locked = $derived(busy || disabled || !view || view.terminal);
 	const approveIntent = $derived(
-		view ? VaultFactory('approve', { id: view.id, code: view.code, expiresAt: view.expiresAt }, now) : null
+		view
+			? VaultFactory('approve', { id: view.id, code: view.code, expiresAt: view.expiresAt }, now)
+			: null
 	);
 	const canDecide = $derived(verifiedDevice === true && !locked && approveIntent !== null);
 	const canApprove = $derived(canDecide && Boolean(onApprove || onDecision));
@@ -100,7 +102,8 @@
 			{ key: 'duration', label: 'Time limit', value: view.duration, mono: true }
 		];
 		if (view.broker) list.push({ key: 'broker', label: 'Computer', value: view.broker });
-		if (view.accountLabel) list.push({ key: 'account', label: 'Account', value: view.accountLabel });
+		if (view.accountLabel)
+			list.push({ key: 'account', label: 'Account', value: view.accountLabel });
 		if (view.code) list.push({ key: 'code', label: 'Match code', value: view.code, mono: true });
 		return list;
 	});
@@ -119,7 +122,12 @@
 	}
 </script>
 
-<hx-article class="vr-card" data-part="VaultRequest" data-harness-component="vault-request" aria-label="Vault request">
+<hx-article
+	class="vr-card"
+	data-part="VaultRequest"
+	data-harness-component="vault-request"
+	aria-label="Vault request"
+>
 	{#if !view}
 		<EmptyMessage text="Vault request unavailable." />
 	{:else}
@@ -141,41 +149,163 @@
 		</DetailList>
 		{#if view.reason}<hx-p class="vr-reason">{view.reason}</hx-p>{/if}
 		<hx-p class="vr-boundary">
-			{view.mode}. {verifiedDevice ? 'Secrets stay on your paired phone.' : 'Approve or deny in Vault on your paired iPhone.'}
+			{view.mode}. {verifiedDevice
+				? 'Secrets stay on your paired phone.'
+				: 'Approve or deny in Vault on your paired iPhone.'}
 		</hx-p>
 		{#if error}<hx-p class="vr-error" role="alert">{error}</hx-p>{/if}
 		<hx-footer class="vr-actions">
-			<hx-button type="button" class="vr-btn vr-approve" disabled={!canApprove} onclick={() => decide('approve')}>Approve</hx-button>
-			<hx-button type="button" class="vr-btn vr-deny" disabled={!canDeny} onclick={() => decide('deny')}>Deny</hx-button>
+			<hx-button
+				type="button"
+				class="vr-btn vr-approve"
+				disabled={!canApprove}
+				onclick={() => decide('approve')}>Approve</hx-button
+			>
+			<hx-button
+				type="button"
+				class="vr-btn vr-deny"
+				disabled={!canDeny}
+				onclick={() => decide('deny')}>Deny</hx-button
+			>
 			{#if onOpenNative && !verifiedDevice}
-				<hx-button type="button" class="vr-btn vr-takeover" disabled={busy || disabled} onclick={() => onOpenNative?.()}>Open Vault on iPhone</hx-button>
+				<hx-button
+					type="button"
+					class="vr-btn vr-takeover"
+					disabled={busy || disabled}
+					onclick={() => onOpenNative?.()}>Open Vault on iPhone</hx-button
+				>
 			{/if}
 			{#if onTakeOver}
-				<hx-button type="button" class="vr-btn vr-takeover" disabled={locked} onclick={() => view && onTakeOver?.(view.id)}>Take over</hx-button>
+				<hx-button
+					type="button"
+					class="vr-btn vr-takeover"
+					disabled={locked}
+					onclick={() => view && onTakeOver?.(view.id)}>Take over</hx-button
+				>
 			{/if}
 		</hx-footer>
 	{/if}
 </hx-article>
 
 <style>
-	.vr-card { display: grid; gap: 14px; min-width: 0; padding: 16px; border-radius: 16px; border: 1px solid var(--hx-color-border, var(--oh-line, #31312e)); background: var(--hx-color-surface, var(--oh-card, #212121)); color: var(--hx-color-text, #f5f4f1); box-sizing: border-box; }
-	.vr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-	.vr-title { display: grid; gap: 4px; min-width: 0; flex: 1 1 180px; }
-	h3 { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
-	.vr-sub, .vr-boundary { margin: 0; font-size: 13px; color: var(--hx-color-text-muted, var(--oh-muted, #a3a19a)); overflow-wrap: anywhere; }
-	.vr-card :global(.vr-grid) { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px 16px; padding-top: 12px; border-top: 1px solid var(--hx-color-border, var(--oh-line, #31312e)); }
-	.vr-card :global(.vr-grid .detail-row) { gap: 2px; }
-	.vr-card :global(.vr-grid dt) { font-size: 12px; color: var(--hx-color-text-muted, var(--oh-muted, #a3a19a)); }
-	.vr-card :global(.vr-grid dd) { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
-	.vr-card :global(.vr-num), .vr-card :global(.vr-code) { font-variant-numeric: tabular-nums; }
-	.vr-card :global(.vr-code) { font-family: ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0.08em; }
-	.vr-reason { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--hx-color-background, #181817); border: 1px solid var(--hx-color-border, var(--oh-line, #31312e)); font-size: 13.5px; overflow-wrap: anywhere; }
-	.vr-error { margin: 0; font-size: 13px; font-weight: 600; color: var(--hx-color-error-ink, var(--err, #ff7a80)); }
-	.vr-actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hx-color-border, var(--oh-line, #31312e)); }
-	.vr-btn { flex: 1 1 120px; min-height: 44px; padding: 0 16px; border-radius: 22px; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
-	.vr-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-	.vr-approve { background: var(--hx-color-primary, var(--oh-warn, #f3c33b)); color: var(--hx-color-primary-contrast, #0d1a26); border: 1px solid transparent; }
-	.vr-deny { background: transparent; color: var(--hx-color-error-ink, #ff7a80); border: 1px solid var(--hx-color-error-line, color-mix(in srgb, #ff7a80 45%, transparent)); }
-	.vr-takeover { background: transparent; color: var(--hx-color-text, #f5f4f1); border: 1px solid var(--hx-color-border-strong, var(--oh-muted, #555)); }
-	.vr-card :focus-visible { outline: 2px solid var(--hx-color-primary, #f3c33b); outline-offset: 2px; }
+	.vr-card {
+		display: grid;
+		gap: var(--hx-space-14);
+		min-width: 0;
+		padding: var(--hx-space-16);
+		border-radius: var(--hx-radius-xlarge);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text);
+		box-sizing: border-box;
+	}
+	.vr-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--hx-space-12);
+		flex-wrap: wrap;
+	}
+	.vr-title {
+		display: grid;
+		gap: var(--hx-space-4);
+		min-width: 0;
+		flex: 1 1 180px;
+	}
+	h3 {
+		margin: 0;
+		font-size: var(--hx-type-size-base);
+		font-weight: var(--hx-style-weight-semibold);
+		line-height: var(--hx-style-leading-compact);
+		overflow-wrap: anywhere;
+	}
+	.vr-sub,
+	.vr-boundary {
+		margin: 0;
+		font-size: var(--hx-type-size-compact);
+		color: var(--hx-color-text-muted);
+		overflow-wrap: anywhere;
+	}
+	.vr-card :global(.vr-grid) {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+		gap: var(--hx-space-10) var(--hx-space-16);
+		padding-top: var(--hx-space-12);
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	}
+	.vr-card :global(.vr-grid .detail-row) {
+		gap: var(--hx-space-2);
+	}
+	.vr-card :global(.vr-grid dt) {
+		font-size: var(--hx-type-size-xs);
+		color: var(--hx-color-text-muted);
+	}
+	.vr-card :global(.vr-grid dd) {
+		font-size: var(--hx-type-size-sm);
+		font-weight: var(--hx-style-weight-semibold);
+		overflow-wrap: anywhere;
+	}
+	.vr-card :global(.vr-num),
+	.vr-card :global(.vr-code) {
+		font-variant-numeric: var(--hx-style-numeric-tabular);
+	}
+	.vr-card :global(.vr-code) {
+		font-family: var(--hx-font-family-code);
+		letter-spacing: var(--hx-style-tracking-label);
+	}
+	.vr-reason {
+		margin: 0;
+		padding: var(--hx-space-10) var(--hx-space-12);
+		border-radius: var(--hx-radius);
+		background: var(--hx-color-background);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		font-size: var(--hx-type-size-sm);
+		overflow-wrap: anywhere;
+	}
+	.vr-error {
+		margin: 0;
+		font-size: var(--hx-type-size-compact);
+		font-weight: var(--hx-style-weight-semibold);
+		color: var(--hx-color-error-ink);
+	}
+	.vr-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--hx-space-10);
+		padding-top: var(--hx-space-12);
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	}
+	.vr-btn {
+		flex: 1 1 120px;
+		min-height: 44px;
+		padding: 0 var(--hx-space-16);
+		border-radius: var(--hx-radius-pill);
+		font: inherit;
+		font-size: var(--hx-type-size-sm);
+		font-weight: var(--hx-style-weight-semibold);
+		cursor: pointer;
+	}
+	.vr-btn:disabled {
+		opacity: var(--hx-opacity-half);
+		cursor: not-allowed;
+	}
+	.vr-approve {
+		background: var(--hx-color-primary);
+		color: var(--hx-color-primary-contrast);
+		border: var(--hx-border-thin) solid transparent;
+	}
+	.vr-deny {
+		background: transparent;
+		color: var(--hx-color-error-ink);
+		border: var(--hx-border-thin) solid var(--hx-color-error-line);
+	}
+	.vr-takeover {
+		background: transparent;
+		color: var(--hx-color-text);
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	}
+	.vr-card :focus-visible {
+		outline: var(--hx-border-thick) solid var(--hx-color-primary);
+		outline-offset: var(--hx-space-2);
+	}
 </style>
