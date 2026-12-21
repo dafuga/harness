@@ -141,6 +141,11 @@
 			onOpenVault={canOpenVault ? () => void openVault() : undefined}
 			{vaultPending}
 			vaultError={vaultIssue}
+			plansLoading={!source.settled}
+			onRetryPlans={() => {
+				void source.sync();
+				void workspace.loadProjects();
+			}}
 			pageHeaders={['tasks', 'reminders']}
 			pageOverrides={{ tasks: builtTasks, reminders: builtReminders, computers: builtComputers }}
 		>

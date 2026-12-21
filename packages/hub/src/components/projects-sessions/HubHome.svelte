@@ -104,7 +104,7 @@
 		openAsks: snapshot?.openAsks ?? [],
 		reminders: snapshot?.reminders ?? null,
 		controlled: source.controlled,
-		plans: snapshot?.plans ?? (settled ? [] : null),
+		plans: snapshot?.plans ?? null,
 		schedule: board?.upcoming ?? (settled ? [] : null),
 		pastDue,
 		quota: quota ?? (settled ? [] : null),
@@ -289,6 +289,8 @@
 			send={source.send}
 			receipt={source.receipt}
 			{initialPage}
+			plansLoading={!settled}
+			onRetryPlans={source.refresh}
 			pageHeaders={['tasks', 'reminders']}
 			pageOverrides={{
 				reminders: builtReminders,

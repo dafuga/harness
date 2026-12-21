@@ -79,7 +79,7 @@ test('zero-step plans omit the meter and empty data differs from unavailable', (
 	expect(next).not.toContain('Update components');
 	expect(next).toContain('1 screenshot');
 	expect(page([])).toContain('No plans yet');
-	expect(page(null)).toContain('Plans unavailable');
+	expect(page(null)).toContain('This page could not load');
 });
 
 test('plan detail uses shared steps and shows each authorized image once', async () => {
@@ -152,20 +152,15 @@ test('linked Wayfinder maps use segmented bars when active and omit bars when dr
 	);
 	const cards = [
 		...html.matchAll(/<button[^>]*data-harness-component="plan-card"[\s\S]*?<\/button>/g)
-	].map((match) => match[0]);
+	].map((m) => m[0]);
 	expect(cards).toHaveLength(3);
 	expect(cards[0]).toContain('data-part="PlanCard"');
 	expect(cards[0]).toContain('aria-label="2 of 5 tickets done"');
 	expect(cards[0]).toContain('2 of 5 tickets');
 	expect(cards[0]).toContain('Wayfinder map');
 	expect(cards[0]).not.toContain('data-field="step-progress"');
-	expect([...cards[0].matchAll(/data-segment="([^"]+)"/g)].map((m) => m[1])).toEqual([
-		'done',
-		'done',
-		'working',
-		'blocked',
-		'open'
-	]);
+	const segs = [...cards[0].matchAll(/data-segment="([^"]+)"/g)].map((m) => m[1]);
+	expect(segs).toEqual(['done', 'done', 'working', 'blocked', 'open']);
 	expect(cards[1]).toContain('Map with 5 tickets, waiting for you');
 	expect(cards[1]).not.toMatch(/data-field="(map|step)-progress"/);
 	expect(cards[2]).toContain('data-field="step-progress"');
@@ -196,7 +191,7 @@ test('PlansPage and PlanCard match Opus mock typography, spacing and token hooks
 	const c = await css('PlanCard.svelte');
 	const p = await css('PlansPage.svelte');
 	const cardPats =
-		'button\\.oh-group[^}]*gap:\\s*var\\(--hx-space-12\\)|button\\.oh-group[^}]*padding:\\s*var\\(--hx-space-16\\)|max-width:\\s*760px\\)[\\s\\S]*button\\.oh-group[^}]*padding:\\s*var\\(--hx-space-14\\)|\\.title[^}]*font-size:\\s*var\\(--hx-type-size-base\\)|\\.title[^}]*font-weight:\\s*var\\(--hx-style-weight-bold\\)|\\.title[^}]*line-height:\\s*var\\(--hx-style-leading-snug\\)|\\.meter(?:\\.svelte-\\w+)?\\s*\\{[^}]*gap:\\s*var\\(--hx-space-10\\)|\\.secondary[^{]*\\{[^}]*font-size:\\s*var\\(--hx-type-size-compact\\)|\\.secondary[^{]*\\{[^}]*line-height:\\s*var\\(--hx-style-leading-snug\\)|\\.track[^}]*min-width:\\s*0|\\.track[^}]*height:\\s*var\\(--hx-space-7\\)|\\.segment[^}]*height:\\s*var\\(--hx-space-8\\)|\\.meter-text[^}]*white-space:\\s*nowrap|\\.meter-text[^}]*font-variant-numeric:\\s*var\\(--hx-style-numeric-tabular\\)|\\.metadata[^}]*line-height:\\s*var\\(--hx-style-leading-normal\\)|data-segment=.you.[^}]*background:\\s*var\\(--oh-warn, var\\(--hx-color-warning\\)\\)';
+		'button\\.oh-group[^}]*gap:\\s*var\\(--hx-space-10\\)|button\\.oh-group[^}]*padding:\\s*var\\(--hx-space-16\\)|max-width:\\s*760px\\)[\\s\\S]*button\\.oh-group[^}]*padding:\\s*var\\(--hx-space-14\\)|\\.title[^}]*font-size:\\s*var\\(--hx-type-size-base\\)|\\.title[^}]*font-weight:\\s*var\\(--hx-style-weight-bold\\)|\\.title[^}]*line-height:\\s*var\\(--hx-style-leading-snug\\)|\\.meter(?:\\.svelte-\\w+)?\\s*\\{[^}]*gap:\\s*var\\(--hx-space-10\\)|\\.secondary[^{]*\\{[^}]*font-size:\\s*var\\(--hx-type-size-compact\\)|\\.secondary[^{]*\\{[^}]*line-height:\\s*var\\(--hx-style-leading-snug\\)|\\.track[^}]*min-width:\\s*0|\\.track[^}]*height:\\s*var\\(--hx-space-7\\)|\\.segment[^}]*height:\\s*var\\(--hx-space-8\\)|\\.meter-text[^}]*white-space:\\s*nowrap|\\.meter-text[^}]*font-variant-numeric:\\s*var\\(--hx-style-numeric-tabular\\)|\\.metadata[^}]*line-height:\\s*var\\(--hx-style-leading-normal\\)|data-segment=.you.[^}]*background:\\s*var\\(--oh-warn, var\\(--hx-color-warning\\)\\)';
 	const pagePats =
 		'\\.summary[^}]*font-size:\\s*var\\(--hx-type-size-compact\\)|\\.summary[^}]*line-height:\\s*var\\(--hx-style-leading-snug\\)|\\.cards[^}]*gap:\\s*var\\(--hx-space-18\\)|max-width:\\s*760px\\)[\\s\\S]*\\.cards[^}]*gap:\\s*var\\(--hx-space-14\\)';
 	for (const r of cardPats.split('|')) expect(c).toMatch(new RegExp(r));
@@ -206,16 +201,21 @@ test('PlansPage and PlanCard match Opus mock typography, spacing and token hooks
 		/class="summary[^"]*"[^>]*>[\s\S]*class="title[^"]*"[^>]*>Build the Hub<\/strong>[\s\S]*class="meter-text[^"]*"[^>]*>1 of 3 steps<\/span>/
 	);
 	expect(page([])).toMatch(/data-kind="empty"[^>]*>[\s\S]*No plans yet/);
-	expect(page(null)).toMatch(/data-kind="error"[^>]*>[\s\S]*Plans unavailable/);
+	expect(page([])).toContain('Tell an agent what should be true at the end.');
+	expect(page(null)).toMatch(/data-kind="error"[^>]*>[\s\S]*This page could not load/);
+	expect(page(null)).toContain('The main Mac is not answering. Your tasks are safe.');
 	expect(page(null)).not.toContain('Try again');
 	expect(page(null, null, undefined, { retry: vi.fn() })).toContain('Try again');
 	const loading = page(null, null, undefined, { loading: true });
 	expect(loading).toContain('aria-busy="true"');
-	expect(loading).toContain('Loading plans…');
-	expect(loading).toContain('plans-skel-card');
-	expect(loading).not.toContain('Plans unavailable');
+	expect(loading).toContain('Loading…');
+	expect(loading.match(/class="plans-skel-card/g)).toHaveLength(6);
+	expect(loading).not.toContain('This page could not load');
 	const queued = page([{ ...plan, state: 'approved', planning: undefined }], []);
 	expect(queued).toContain('queued');
 	expect(queued).toContain('data-tone="neutral"');
 	expect(queued).not.toContain('approved');
+	expect(page([{ ...plan, prototypeReady: true, commentCount: 2 }], [])).toContain(
+		'1 screenshot · prototype ready · 2 comments'
+	);
 });

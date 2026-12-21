@@ -33,25 +33,23 @@
 	data-part="PlansPage"
 >
 	{#if loading}
-		<hx-p role="status" class="summary">Loading plans…</hx-p>
+		<hx-p role="status" class="summary">Loading…</hx-p>
 		<hx-div class="plans-skel" aria-hidden="true">
-			{#each Array(3) as _, index (index)}
-				<hx-div class="plans-skel-card">
-					<hx-span class="plans-skel-bar plans-skel-pills"></hx-span>
-					<hx-span class="plans-skel-bar plans-skel-title"></hx-span>
-					<hx-span class="plans-skel-bar plans-skel-meter"></hx-span>
-				</hx-div>
+			{#each Array(6) as _, index (index)}
+				<hx-div class="plans-skel-card"></hx-div>
 			{/each}
 		</hx-div>
 	{:else if plans === null}
-		<EmptyMessage
-			kind="error"
-			title="Plans unavailable"
-			text="Plans could not be loaded from this computer."
-			{retry}
-		/>
+		<hx-div class="plans-error">
+			<EmptyMessage
+				kind="error"
+				title="This page could not load"
+				text="The main Mac is not answering. Your tasks are safe."
+				{retry}
+			/>
+		</hx-div>
 	{:else if !plans.length}
-		<EmptyMessage title="No plans yet" text="New plans will show up here." />
+		<EmptyMessage title="No plans yet" text="Tell an agent what should be true at the end." />
 	{:else}
 		<hx-p role="status" class="summary"
 			>{plans.length}
@@ -69,40 +67,38 @@
 		line-height: var(--hx-style-leading-snug);
 		color: var(--oh-muted, var(--hx-color-text-muted));
 	}
-	.cards,
-	.plans-skel {
+	.cards {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: var(--hx-space-18);
 		align-items: start;
 	}
-	.plans-skel-card {
+	.plans-skel {
 		display: grid;
-		gap: var(--hx-space-12);
-		padding: var(--hx-space-16);
-		background: var(--oh-card, var(--hx-color-surface));
-		border: var(--hx-border-thin) solid var(--oh-line, var(--hx-color-border));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--hx-space-14);
+	}
+	.plans-skel-card {
+		min-height: calc(var(--hx-space-96) + var(--hx-space-24));
+		background: var(--hx-color-surface-raised);
+		border: 0;
+		border-radius: var(--hx-radius-sheet);
+	}
+	.plans-error :global([data-part='EmptyMessage']) {
+		justify-items: start;
+		text-align: left;
+		background: var(--hx-color-surface-raised);
+		border-color: var(--oh-line, var(--hx-color-border));
 		border-radius: var(--hx-radius-xlarge);
-	}
-	.plans-skel-bar {
-		border-radius: var(--hx-radius-pill);
-		background: var(--oh-line, var(--hx-color-border));
-	}
-	.plans-skel-pills {
-		width: 38%;
-		height: var(--hx-space-20);
-	}
-	.plans-skel-title {
-		width: 55%;
-		height: var(--hx-space-18);
-	}
-	.plans-skel-meter {
-		width: 80%;
-		height: var(--hx-space-7);
+		color: var(--oh-muted, var(--hx-color-text-muted));
+		padding: var(--hx-space-16);
 	}
 	@media (max-width: 760px) {
 		.cards {
 			gap: var(--hx-space-14);
+		}
+		.plans-skel {
+			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 </style>

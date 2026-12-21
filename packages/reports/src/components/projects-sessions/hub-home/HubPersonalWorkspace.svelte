@@ -62,6 +62,8 @@
 		onOpenVault,
 		vaultPending: providerCount,
 		vaultError = '',
+		plansLoading = false,
+		onRetryPlans,
 		vault,
 		pageHeaders = [],
 		pageOverrides
@@ -297,7 +299,14 @@
 	{#if pageOverrides?.plans}
 		{@render pageOverrides.plans({ scope, preferences })}
 	{:else}
-		<PlansPage {maps} plans={view.plans} agents={view.agents} open={(id) => open('plans', id)} />
+		<PlansPage
+			{maps}
+			plans={view.plans}
+			agents={view.agents}
+			loading={plansLoading}
+			retry={onRetryPlans}
+			open={(id) => open('plans', id)}
+		/>
 	{/if}
 {/snippet}
 

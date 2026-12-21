@@ -56,7 +56,9 @@
 			title: 'Every Hub page from one set of parts',
 			done: 3,
 			total: 8,
-			planning: shots('p1', 6)
+			planning: shots('p1', 6),
+			prototypeReady: true,
+			commentCount: 2
 		}),
 		plan({
 			id: 'p2',
@@ -74,7 +76,8 @@
 			state: 'approved',
 			done: 1,
 			total: 5,
-			planning: shots('p3', 3)
+			planning: shots('p3', 3),
+			prototypeReady: true
 		}),
 		plan({ id: 'p4', title: 'Close the security review', project: 'Nudge', done: 1, total: 4 }),
 		plan({

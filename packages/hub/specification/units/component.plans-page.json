@@ -1,0 +1,58 @@
+{
+	"schemaVersion": 1,
+	"id": "component.plans-page",
+	"kind": "component",
+	"title": "PlansPage",
+	"responsibility": "Display Harness Hub plans with distinct default, empty, loading, and unavailable states matching the approved prototype",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"../reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+			"../reports/src/components/projects-sessions/hub-home/PlanCard.svelte",
+			"../reports/src/lib/projects-sessions/hub-home/PlansFactory.ts"
+		],
+		"symbols": ["PlansPage", "PlanCard", "planCard", "planCards"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{ "name": "plans", "type": "HomePlan[] | null", "required": true },
+			{ "name": "agents", "type": "HomeAgent[] | null", "required": true },
+			{ "name": "maps", "type": "ReadonlyMap<string, MapSummary>" },
+			{ "name": "loading", "type": "boolean" },
+			{ "name": "retry", "type": "() => void" },
+			{ "name": "open", "type": "(id: string) => void", "required": true }
+		],
+		"outputs": [{ "name": "open", "type": "(id: string) => void" }],
+		"errors": ["Plans unavailable with optional retry when plans is null and not loading"]
+	},
+	"dependencies": ["component.empty-message", "component.status-label"],
+	"runtime": {
+		"kind": "ui-component",
+		"entry": "../reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+		"targets": [
+			{
+				"kind": "ui-component",
+				"entry": "../reports/src/components/projects-sessions/hub-home/PlansPage.svelte"
+			}
+		]
+	},
+	"scenarios": [
+		"page-PlansPage-default-desktop",
+		"page-PlansPage-default-phone",
+		"page-PlansPage-empty-desktop",
+		"page-PlansPage-empty-phone",
+		"page-PlansPage-loading-desktop",
+		"page-PlansPage-loading-phone",
+		"page-PlansPage-unavailable-desktop",
+		"page-PlansPage-unavailable-phone",
+		"component-PlanCard-default-desktop",
+		"component-PlanCard-default-phone"
+	],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -7,9 +7,7 @@ import type { FleetQuotaUsageEntry } from '../../../../../../src/utils/projects-
 
 import type { TrackerAttachment } from '../../../../../../src/utils/projects-sessions/trackerAttachment.types';
 import type { HomeChatInput, HomeChatReceipt, HomeMessage } from './homeChat.types';
-
 export type * from './homeChat.types';
-
 export type HomeAgentState = 'needs-you' | 'working' | 'idle' | 'offline';
 export type HomePlanState = 'draft' | 'in-review' | 'approved' | 'in-progress' | 'done';
 export type HomeSection = 'agents' | 'quota' | 'plans' | 'scheduled' | 'projects' | 'wip';
@@ -100,6 +98,8 @@ export interface HomePlan {
 	/** Older Home publishers omit stage and artifacts. */
 	stage?: Planning.TrackerStage;
 	planning?: Planning.TrackerPlanning;
+	prototypeReady?: boolean;
+	commentCount?: number;
 	updatedAt: string;
 	total: number;
 	done: number;
