@@ -1,0 +1,44 @@
+{
+	"check-restore-target:call": {
+		"verified-snapshot": {
+			"formatVersion": 1,
+			"cadence": "daily",
+			"sequence": 7,
+			"hash": "sha256:abc123",
+			"tables": []
+		},
+		"target-store": {
+			"items": [],
+			"ops": [],
+			"notes": [],
+			"machines": [],
+			"runs": [],
+			"drafts": [],
+			"pending": null,
+			"nativeSnapshot": null
+		}
+	},
+	"check-restore-target:target-not-empty": {
+		"verified-snapshot": {
+			"formatVersion": 1,
+			"cadence": "daily",
+			"sequence": 7,
+			"hash": "sha256:abc123",
+			"tables": []
+		},
+		"target-store": {
+			"items": [
+				{
+					"id": "item-1"
+				}
+			],
+			"ops": [],
+			"notes": [],
+			"machines": [],
+			"runs": [],
+			"drafts": [],
+			"pending": null,
+			"nativeSnapshot": null
+		}
+	}
+}
