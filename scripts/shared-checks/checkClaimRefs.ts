@@ -3,7 +3,7 @@ import { promisify } from 'node:util';
 import { ExpectedCliError } from '../../src/core/errors';
 import { setTimeout as delay } from 'node:timers/promises';
 import { checkGit, emptyCheckCommit } from './checkGit';
-import type { ClaimLease } from './checkRelease.types';
+import type { ClaimLease, Renewal } from './checkRelease.types';
 
 export const claimRefPrefix = 'refs/harness/release-part/v1/';
 /** GitHub may be unreachable for a while. Give up only after this many tries in a row. */
@@ -116,11 +116,56 @@ export async function readClaimEntries(
 	return entries;
 }
 
+// Git can accept a subset of the refs. Reconcile each lease independently after a rejection.
+async function sendRenewals(repo: string, batch: Renewal[]) {
+	for (const row of batch) row.oid = emptyCheckCommit(repo, row.message, true);
+	const guards = batch.map(({ ref, expected }) => `--force-with-lease=${ref}:${expected}`);
+	const updates = batch.map(({ oid, ref }) => `${oid}:${ref}`);
+	try {
+		await remoteGit(repo, ['push', '--quiet', '--no-verify', ...guards, 'origin', ...updates]);
+		return new Map(batch.map(({ ref, oid }) => [ref, oid]));
+	} catch {
+		const held = await remoteGit(repo, [
+			'ls-remote',
+			'--refs',
+			'origin',
+			...batch.map((r) => r.ref)
+		]);
+		return new Map(
+			held.split('\n').map((line) => {
+				const [oid, ref] = line.split('\t');
+				return [ref, oid];
+			})
+		);
+	}
+}
+
+export function renewalBatch(repo: string) {
+	let next: { rows: Renewal[]; result: ReturnType<typeof sendRenewals> } | undefined;
+	return async (ref: string, expected: string, message: string) => {
+		const row = { ref, expected, message, oid: '' };
+		if (!next) {
+			const rows: Renewal[] = [];
+			next = {
+				rows,
+				result: Promise.resolve().then(() => {
+					next = undefined;
+					return sendRenewals(repo, rows);
+				})
+			};
+		}
+		next.rows.push(row);
+		const held = (await next.result).get(ref);
+		return held === row.oid || held === expected ? held : undefined;
+	};
+}
+
 export function makeClaimLease(
 	repo: string,
 	ref: string,
 	initialOid: string,
 	ctx: {
+		batch: ReturnType<typeof renewalBatch>;
 		node: string;
 		owner: string;
 		leaseMs: number;
@@ -135,14 +180,11 @@ export function makeClaimLease(
 	const renew = async () => {
 		const expires = ctx.now() + ctx.leaseMs;
 		const msg = activeClaimMessage(ctx.node, ctx.owner, expires);
-		const nextOid = await pushClaim(repo, ref, currentOid, msg);
-		if (nextOid) {
-			currentOid = nextOid;
-			ctx.parsed.set(nextOid, { done: false, expires });
-			return true;
-		}
-		const held = (await remoteGit(repo, ['ls-remote', '--refs', 'origin', ref])).split('\t')[0];
-		return held === currentOid;
+		const nextOid = await ctx.batch(ref, currentOid, msg);
+		if (!nextOid) return false;
+		if (nextOid !== currentOid) ctx.parsed.set(nextOid, { done: false, expires });
+		currentOid = nextOid;
+		return true;
 	};
 	return {
 		renewMs: ctx.renewMs,
