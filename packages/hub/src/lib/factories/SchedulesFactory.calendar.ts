@@ -1,25 +1,20 @@
 import { projectSchedules, validScheduleZone } from './SchedulesFactory';
-import type { ScheduleInput, ScheduleViewState } from './SchedulesFactory.types';
+import type {
+	SchedulesCalendarInput,
+	SchedulesCalendarView
+} from './SchedulesFactory.calendar.types';
+export type * from './SchedulesFactory.calendar.types';
 
-export type SchedulesModel = ReturnType<typeof projectSchedules>;
-
-export interface SchedulesCalendarView {
-	state: ScheduleViewState;
-	/** Message for the loading and error states; null when the month grid shows. */
-	message: string | null;
-	/** Projected month model for the default and empty states; null otherwise. */
-	model: SchedulesModel | null;
-}
-
-export type SchedulesCalendarInput = ScheduleInput & { loading?: boolean };
-
-/** @pure Projects the calendar month; invalid or missing data is denied, never sampled. */
+/** @pure Projects the calendar month; invalid zone/clock is denied, missing live keeps the grid. */
 export function projectSchedulesCalendar(input: SchedulesCalendarInput): SchedulesCalendarView {
 	const denied = !Number.isFinite(input.now) || !validScheduleZone(input.timeZone);
-	if (input.loading && !denied) return { state: 'loading', message: 'Loading…', model: null };
-	if (denied || input.live === null)
-		return { state: 'error', message: 'Live reminders unavailable.', model: null };
+	if (input.loading && !denied)
+		return { state: 'loading', message: 'Loading…', model: null, now: input.now };
+	if (denied)
+		return { state: 'error', message: 'Live reminders unavailable.', model: null, now: null };
 	const model = projectSchedules(input);
+	if (input.live === null)
+		return { state: 'error', message: 'Live reminders unavailable.', model, now: input.now };
 	const total = model.cells.reduce((sum, cell) => sum + cell.items.length, 0);
-	return { state: total ? 'default' : 'empty', message: null, model };
+	return { state: total ? 'default' : 'empty', message: null, model, now: input.now };
 }

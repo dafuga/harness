@@ -64,12 +64,15 @@ test('empty calendar shows a plain month and an empty chosen day', () => {
 	expect(body).toContain('2026-12-20, 0 scheduled');
 	expect(body).toContain('Nothing on this day.');
 });
-test('loading and error calendar states show one quiet line, never sample work', () => {
+test('loading hides the grid, missing live keeps the grid with unavailable status, invalid zone denies it', () => {
 	const loading = renderCalendar(projectSchedulesCalendar({ ...base, loading: true }));
 	expect(loading).toContain('Loading…');
 	expect(loading).toContain('role="status"');
 	expect(loading).not.toContain('December 2026');
-	const error = renderCalendar(projectSchedulesCalendar({ ...base, live: null }));
-	expect(error).toContain('Live reminders unavailable.');
-	expect(error).not.toContain('December 2026');
+	const missingLive = renderCalendar(projectSchedulesCalendar({ ...base, live: null }));
+	expect(missingLive).toContain('Live reminders unavailable.');
+	expect(missingLive).toContain('December 2026');
+	const denied = renderCalendar(projectSchedulesCalendar({ ...base, timeZone: 'Not/AZone' }));
+	expect(denied).toContain('Live reminders unavailable.');
+	expect(denied).not.toContain('December 2026');
 });

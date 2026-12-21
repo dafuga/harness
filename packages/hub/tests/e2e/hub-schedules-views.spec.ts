@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '../../../../test/support/browserTest';
+import { expect, test } from '../../../../test/support/browserTest';
 import { homeClock } from './hub-home-fixture-data';
 import { hubHomeFixture } from './hub-home-fixture';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
@@ -7,7 +7,7 @@ import type {
 	HomeRun
 } from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 
-/** SchedulesJobs and SchedulesCalendar tab views at /?page=reminders, dark like the prototype refs. */
+/** SchedulesJobs and SchedulesCalendar tab behavior at /?page=reminders. Visual comparison runs in harness test units. */
 test.setTimeout(90000);
 
 const sizes = {
@@ -47,7 +47,8 @@ const runs: HomeRun[] = [
 		recurring: true,
 		jobVersion: armed(-4),
 		scheduleText: 'Every day at 08:00',
-		lastRunAt: armed(-2)
+		lastRunAt: armed(-2),
+		lastRunResult: 'sent'
 	},
 	{
 		id: 'job-2',
@@ -64,29 +65,8 @@ const runs: HomeRun[] = [
 	}
 ];
 
-async function shot(page: Page, name: string) {
-	if (process.env.TAKE_SCREENSHOT !== 'true') return;
-	const directory = process.env.SCREENSHOT_DIR ?? 'test-results/schedules-views';
-	await page.evaluate(() => document.fonts.ready);
-	await page.screenshot({
-		path: `${directory}/${name}.png`,
-		animations: 'disabled',
-		fullPage: true
-	});
-}
-
-async function unitShot(page: Page, part: string, name: string) {
-	if (process.env.TAKE_SCREENSHOT !== 'true') return;
-	const directory = process.env.SCREENSHOT_DIR ?? 'test-results/schedules-views';
-	await page.evaluate(() => document.fonts.ready);
-	await page.locator(`[data-part="${part}"]`).screenshot({
-		path: `${directory}/${name}.png`,
-		animations: 'disabled'
-	});
-}
-
 for (const size of ['desktop', 'phone'] as const) {
-	test(`Schedules jobs and calendar views match the prototype (${size})`, async ({ page }) => {
+	test(`Schedules jobs and calendar views render real states (${size})`, async ({ page }) => {
 		await page.setViewportSize(sizes[size]);
 		await chooseTheme(page, 'dark');
 		await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -104,6 +84,7 @@ for (const size of ['desktop', 'phone'] as const) {
 		await expect(page.getByText('1 repeating jobs on · 1 paused')).toBeVisible();
 		await expect(jobs.getByText('Morning brief')).toBeVisible();
 		await expect(jobs.getByText('Ember · Every day at 08:00 · daniel-primary-mbp')).toBeVisible();
+		await expect(jobs.getByText(/Next: Tomorrow .* · Last: Today .*, sent/)).toBeVisible();
 		await expect(jobs.getByText('Exam page watch')).toBeVisible();
 		await expect(jobs.getByRole('button', { name: 'Run now' })).toHaveCount(2);
 		await expect(jobs.locator('[role="switch"][aria-label="Morning brief pause"]')).toHaveAttribute(
@@ -113,8 +94,6 @@ for (const size of ['desktop', 'phone'] as const) {
 		await expect(
 			jobs.locator('[role="switch"][aria-label="Exam page watch resume"]')
 		).toHaveAttribute('aria-checked', 'false');
-		await shot(page, `schedules-jobs-page-${size}`);
-		await unitShot(page, 'SchedulesJobs', `schedules-jobs-${size}`);
 
 		await page.getByRole('button', { name: 'Calendar', exact: true }).click();
 		const calendar = page.locator('[data-part="SchedulesCalendar"]');
@@ -122,7 +101,5 @@ for (const size of ['desktop', 'phone'] as const) {
 		await expect(calendar.getByRole('heading', { name: 'November 2026' })).toBeVisible();
 		await expect(calendar.locator('[aria-current="date"]')).toBeVisible();
 		await expect(calendar.getByText('Follow up on the access application').first()).toBeVisible();
-		await shot(page, `schedules-calendar-page-${size}`);
-		await unitShot(page, 'SchedulesCalendar', `schedules-calendar-${size}`);
 	});
 }

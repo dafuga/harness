@@ -19,6 +19,7 @@
 	let {
 		reminders,
 		runs = null,
+		loading = false,
 		stored,
 		scope,
 		now,
@@ -133,6 +134,7 @@
 <SchedulesPage
 	input={{ live: reminders, stored, scope, now }}
 	{runs}
+	{loading}
 	{jobTapped}
 	{jobDisabled}
 	open={show}
