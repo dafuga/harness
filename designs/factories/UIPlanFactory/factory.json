@@ -120,6 +120,26 @@
 			"limits": {
 				"maxPerRun": 1
 			}
+		},
+		{
+			"action": "wiring-files:read",
+			"scope": "factory designs, built steps and the page's earlier bindings in the client checkout",
+			"limits": {
+				"maxPerRun": 20,
+				"maxPerHour": 200,
+				"maxPerDay": 2000,
+				"readOnly": true
+			}
+		},
+		{
+			"action": "wiring-files:write",
+			"scope": "the page's ui-wiring.json in the client checkout",
+			"limits": {
+				"maxPerRun": 20,
+				"maxPerHour": 200,
+				"maxPerDay": 2000,
+				"readOnly": false
+			}
 		}
 	],
 	"parallelGroups": [
@@ -756,15 +776,162 @@
 			}
 		},
 		{
+			"id": "wire-prototype",
+			"summary": "Bind every prototype control and data field of the page to a step and port of the page's own factories. Reuse an earlier binding from the plan while its step and port still exist. Bind the rest only on an exact match of action name and arguments, or as a page link. List what is left with every step and port that could take it. A control that sends, pays, deletes, approves, signs in, or opens Vault or the secure browser needs an exact match, or stops the plan by name; a step that does any of these is never offered for another control.",
+			"inputs": [
+				"validated target name",
+				"DOM element inventory",
+				"plan-sections output",
+				"plan-shared output",
+				"page factories",
+				"earlier page bindings"
+			],
+			"outputs": [
+				"exact bindings",
+				"open controls"
+			],
+			"after": [
+				"load-and-capture",
+				"plan-sections",
+				"plan-shared"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"wiring-files:read"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "choose-open-bindings",
+			"summary": "Pick one offered step and port for each open control, or answer none. Sees only the open controls and their offers. No open control means no call.",
+			"inputs": [
+				"open controls"
+			],
+			"outputs": [
+				"proposed bindings"
+			],
+			"after": [
+				"wire-prototype"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"ai.call"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 500
+			},
+			"fixLoop": {
+				"maxRounds": 2,
+				"exitCheck": "choose-open-bindings validationCheck passes"
+			},
+			"failurePolicy": "retry:1",
+			"mock": {
+				"mode": "scripted-replay",
+				"fixture": "mock/replies/choose-open-bindings",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"modelRoute": "fixed",
+				"fallbackOrder": [
+					"muse-ember-1.1"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "medium"
+					}
+				],
+				"promptFile": "prompts/choose-open-bindings.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.25,
+					"perMinuteUsd": 0.25
+				},
+				"timeoutMs": 120000,
+				"validationCheck": {
+					"name": "choose-open-bindings-schema",
+					"mode": "schema",
+					"schema": "schemas/choose-open-bindings.json"
+				}
+			}
+		},
+		{
+			"id": "check-wiring",
+			"summary": "Accept a proposed binding only when it is one of the offers for that control. Stop and name every control or field that is missing, answered none or was not offered. Write ui-wiring.json for the page with the current hash of each step's code and design, kept apart from the approved plan. Return the finished bindings, each marked exact, link, reused or chosen by Ember.",
+			"inputs": [
+				"validated target name",
+				"exact bindings",
+				"open controls",
+				"proposed bindings"
+			],
+			"outputs": [
+				"page bindings",
+				"ui-wiring.json"
+			],
+			"after": [
+				"choose-open-bindings"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"wiring-files:write"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
 			"id": "save-plan",
-			"summary": "Settle shared components and data modules against other plans and repo modules, then write plan.txt and plan.md under output/build-plans/<name>/run-*.",
+			"summary": "Settle shared components and data modules against other plans and repo modules, then write plan.txt and plan.md under output/build-plans/<name>/run-*. plan.json also keeps the finished page bindings, so the next plan or build reuses them instead of choosing again.",
 			"inputs": [
 				"plan-sections output",
 				"plan-shared output",
 				"change-fit classification per part",
 				"shared library index",
 				"repo modules index",
-				"other build plans"
+				"other build plans",
+				"page bindings"
 			],
 			"outputs": [
 				"plan.txt",
@@ -772,7 +939,8 @@
 				"output/build-plans/<name>/run-*"
 			],
 			"after": [
-				"plan-change-fit"
+				"plan-change-fit",
+				"check-wiring"
 			],
 			"placement": "client",
 			"placementDetails": {
@@ -1093,6 +1261,11 @@
 				"name": "run.json",
 				"type": "string",
 				"description": "Run record including cost, inputs hash, outputs, and publish warnings."
+			},
+			{
+				"name": "ui-wiring.json",
+				"type": "string",
+				"description": "Control and field bindings of the page with the current hash of each step, for the commit being built."
 			}
 		],
 		"errors": [
@@ -1131,6 +1304,14 @@
 			{
 				"code": "PUBLISH_WARNING_NONFATAL",
 				"when": "Registry mark push or tracker Review plan flag fails after a paid plan has been saved and committed locally."
+			},
+			{
+				"code": "BINDING_MISSING",
+				"when": "A control or field has no exact match and no accepted choice; each one is named."
+			},
+			{
+				"code": "BINDING_NOT_GUESSED",
+				"when": "A control that sends, pays, deletes, approves, signs in, or opens Vault or the secure browser has no exact match."
 			}
 		]
 	},
@@ -1450,6 +1631,9 @@
 				"select-and-crop",
 				"review-crops",
 				"plan-change-fit",
+				"wire-prototype",
+				"choose-open-bindings",
+				"check-wiring",
 				"save-plan",
 				"review-parts-sheet",
 				"check-tables-and-pictures",
@@ -1470,6 +1654,9 @@
 				"select-and-crop",
 				"review-crops",
 				"plan-change-fit",
+				"wire-prototype",
+				"choose-open-bindings",
+				"check-wiring",
 				"save-plan",
 				"review-parts-sheet",
 				"check-tables-and-pictures"
@@ -1483,6 +1670,17 @@
 				"shared-only-mark-and-repost"
 			],
 			"description": "--shared-only flow routes directly from input validation to registry marking and review re-posting on the latest published plan, without creating a new plan or making paid AI calls."
+		},
+		{
+			"name": "wire-page",
+			"steps": [
+				"check-inputs",
+				"load-and-capture",
+				"wire-prototype",
+				"choose-open-bindings",
+				"check-wiring"
+			],
+			"description": "Refresh the wiring of an approved page for the commit being built. Bindings in the plan are reused, so normally no model is called."
 		}
 	],
 	"failures": [
@@ -1555,6 +1753,41 @@
 			"action": "tracker.flag-review",
 			"failure": "Re-posting the review fails in shared-only mode.",
 			"handling": "Stop the shared-only flow to the failed state and report that registry marks succeeded but review re-posting needs an idempotent manual retry with the same Review plan: <name> title."
+		},
+		{
+			"action": "wire-prototype",
+			"failure": "A sensitive control has no exact match.",
+			"handling": "Stop with BINDING_NOT_GUESSED and name the control. Never ask the model."
+		},
+		{
+			"action": "wire-prototype",
+			"failure": "A reused binding names a step or port that no longer exists.",
+			"handling": "Drop it and treat the control as new."
+		},
+		{
+			"action": "choose-open-bindings",
+			"failure": "Ember fails twice or its answer has the wrong shape.",
+			"handling": "Stop and name the model error and the open controls. No other model answers."
+		},
+		{
+			"action": "check-wiring",
+			"failure": "A choice was not offered, or a control is left without a binding.",
+			"handling": "Stop with BINDING_MISSING and name each one. Nothing is written."
+		},
+		{
+			"action": "wiring-files:read",
+			"failure": "A factory design or step cannot be read.",
+			"handling": "Stop and name the file."
+		},
+		{
+			"action": "wiring-files:write",
+			"failure": "ui-wiring.json cannot be written.",
+			"handling": "Stop; the build has no current wiring and must not start."
+		},
+		{
+			"action": "factory-reference-check:invoke",
+			"failure": "The reference check fails or cannot run.",
+			"handling": "Stop and name the factory references that are wrong."
 		}
 	],
 	"data": [
@@ -1676,6 +1909,17 @@
 				"approval status"
 			],
 			"persistence": "external"
+		},
+		{
+			"name": "page-bindings",
+			"owner": "UIPlanFactory",
+			"fields": [
+				"control or field",
+				"component and prop",
+				"factory, step and port",
+				"exact, link, reused or chosen by Ember"
+			],
+			"persistence": "git"
 		}
 	]
 }

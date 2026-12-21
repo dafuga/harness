@@ -90,6 +90,13 @@
 			"limits": {
 				"maxPerRun": 2
 			}
+		},
+		{
+			"action": "page-mock:click",
+			"scope": "the built page with mock steps, in the capture pool",
+			"limits": {
+				"maxPerRun": 1
+			}
 		}
 	],
 	"steps": [
@@ -437,6 +444,29 @@
 			"kind": "code"
 		},
 		{
+			"id": "click-chosen-controls",
+			"summary": "In one mock run of the built page, use each control whose binding Ember chose and check that exactly the planned step is called, with the planned port. A wrong, missing or extra call fails the build and names the control. No chosen control means nothing to click.",
+			"inputs": [
+				"settled-plan",
+				"landed-parts"
+			],
+			"outputs": [
+				"clicked-controls"
+			],
+			"after": [
+				"benchmark-page-and-modules"
+			],
+			"placement": "host:local",
+			"outsideActions": [
+				"page-mock:click"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake"
+			},
+			"kind": "code"
+		},
+		{
 			"id": "run-test-factory",
 			"summary": "Call TestFactory on the built UI page in mock mode always and in live AI mode within a $0.50 cap; the build fails if TestFactory fails.",
 			"inputs": [
@@ -447,7 +477,7 @@
 				"test-factory-result"
 			],
 			"after": [
-				"benchmark-page-and-modules"
+				"click-chosen-controls"
 			],
 			"placement": "server",
 			"outsideActions": [
@@ -497,12 +527,13 @@
 		},
 		{
 			"id": "finish-build",
-			"summary": "Settle failures, compute the build outcome and build sheet, and push the final build.json receipt.",
+			"summary": "Settle failures, compute the build outcome and build sheet, and push the final build.json receipt. The build report names every control Ember bound, with its step.",
 			"inputs": [
 				"test-factory-result",
 				"landed-parts",
 				"initial-receipt",
-				"benchmark-result"
+				"benchmark-result",
+				"clicked-controls"
 			],
 			"outputs": [
 				"receipt",
@@ -815,6 +846,7 @@
 				"test-part-and-eye-review",
 				"land-wave",
 				"benchmark-page-and-modules",
+				"click-chosen-controls",
 				"run-test-factory",
 				"check-factory-references-before-land",
 				"finish-build"
@@ -867,6 +899,21 @@
 			"action": "benchmark:run",
 			"failure": "page or module exceeds its performance budget or a budgeted metric is missing",
 			"handling": "stop"
+		},
+		{
+			"action": "click-chosen-controls",
+			"failure": "A chosen control calls another step, no step or more than one.",
+			"handling": "Fail the build, name the control, the planned step and what was called."
+		},
+		{
+			"action": "page-mock:click",
+			"failure": "The mock run cannot open the page or find a control.",
+			"handling": "Fail the build; an unclicked control is never counted as proven."
+		},
+		{
+			"action": "factory-reference-check:invoke",
+			"failure": "The reference check fails or cannot run.",
+			"handling": "Stop and name the factory references that are wrong."
 		}
 	],
 	"data": [
