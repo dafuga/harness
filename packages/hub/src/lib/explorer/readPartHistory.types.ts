@@ -1,3 +1,5 @@
+import type { LiveProjectPartsSnapshot } from './readLiveProjectParts.types';
+
 export type CommitStateKind = 'latest' | 'behind' | 'branch' | 'detached';
 
 export interface PartCommitTestResult {
@@ -110,3 +112,21 @@ export type ExplorerReadResult<T> =
 			message: string;
 			nearestOnMain?: PartCommitSummary | null;
 	  };
+
+export interface ReadPartHistoryInput {
+	root: string;
+	snapshot: LiveProjectPartsSnapshot;
+	part: string;
+	commit?: string | null;
+	limit?: number;
+}
+
+export interface ReadCommitDetailInput {
+	root: string;
+	snapshot: LiveProjectPartsSnapshot;
+	sha: string;
+	from?: string | null;
+	to?: string | null;
+	part?: string | null;
+	historyDir?: string;
+}

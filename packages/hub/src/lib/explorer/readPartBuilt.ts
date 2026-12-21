@@ -8,23 +8,15 @@ import type {
 	PartBuiltChildRef,
 	PartBuiltEntry,
 	PartComparisonRecord,
-	ProjectBuiltResponse
+	ProjectBuiltResponse,
+	ReadBuiltStatusOptions
 } from './readPartBuilt.types';
+
+export type { ReadBuiltStatusOptions };
 
 const SAFE_PROJECT_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/;
 const BUILT_STATUSES = new Set(['Live', 'Complete', 'Built', 'Source']);
 const MATCH_THRESHOLD = 90;
-
-export interface ReadBuiltStatusOptions {
-	project: string;
-	root?: string;
-	snapshot: LiveProjectPartsSnapshot;
-	commit?: string | null;
-	branch?: string | null;
-	builds?: readonly PartBuildRecord[];
-	buildingParts?: readonly string[];
-	comparisons?: readonly PartComparisonRecord[];
-}
 
 const isBuiltState = (s: PartBuildState) => s === 'built-matching' || s === 'built-differs';
 

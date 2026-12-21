@@ -1,5 +1,12 @@
 import { shortCommit } from '$reports/helpers/strings/shortCommit';
-import type { LiveProjectPartsSnapshot } from './readLiveProjectParts.types';
+import type {
+	CommitDetailResponse,
+	ExplorerReadResult,
+	PartCommitSummary,
+	ReadCommitDetailInput
+} from './readPartHistory.types';
+
+export type { ReadCommitDetailInput };
 import {
 	branchesContaining,
 	findGitRoot,
@@ -15,23 +22,7 @@ import {
 	tryGit
 } from './explorerGit';
 import { resolveCommitMeasures, resolveCommitScreenshots } from './readPartCommitMedia';
-import type {
-	CommitDetailResponse,
-	ExplorerReadResult,
-	PartCommitSummary
-} from './readPartHistory.types';
-
 const ORPHAN_MSG = 'This commit is no longer on any branch.';
-
-export interface ReadCommitDetailInput {
-	root: string;
-	snapshot: LiveProjectPartsSnapshot;
-	sha: string;
-	from?: string | null;
-	to?: string | null;
-	part?: string | null;
-	historyDir?: string;
-}
 
 function buildDetail(
 	gitRoot: string,

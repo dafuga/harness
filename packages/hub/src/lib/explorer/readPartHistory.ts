@@ -1,4 +1,12 @@
-import type { LiveProjectPartsSnapshot } from './readLiveProjectParts.types';
+import type {
+	CommitStateKind,
+	ExplorerReadResult,
+	PartCommitSummary,
+	PartHistoryResponse,
+	ReadPartHistoryInput
+} from './readPartHistory.types';
+
+export type { ReadPartHistoryInput };
 import {
 	branchesContaining,
 	findGitRoot,
@@ -11,20 +19,6 @@ import {
 	SAFE_PART_RE,
 	tryGit
 } from './explorerGit';
-import type {
-	CommitStateKind,
-	ExplorerReadResult,
-	PartCommitSummary,
-	PartHistoryResponse
-} from './readPartHistory.types';
-
-export interface ReadPartHistoryInput {
-	root: string;
-	snapshot: LiveProjectPartsSnapshot;
-	part: string;
-	commit?: string | null;
-	limit?: number;
-}
 
 function behindMainCount(root: string, targetSha: string, mainRef: string): number {
 	const raw = tryGit(root, ['rev-list', '--count', `${targetSha}..${mainRef}`]);

@@ -16,54 +16,94 @@ import {
 const SHA_A = 'a'.repeat(40);
 const SHA_B = 'b'.repeat(40);
 
+const SAMPLE_HISTORY = {
+	part: 'DemoPage',
+	files: ['packages/hub/src/built/pages/DemoPage.svelte'],
+	currentCommit: SHA_A,
+	state: 'latest' as const,
+	behindMain: 0,
+	branch: 'main',
+	pr: null,
+	commits: [
+		{
+			sha: SHA_A,
+			shortSha: 'aaaaaaa',
+			message: 'feat: demo',
+			author: 'Author',
+			time: '2026-12-20T10:00:00Z',
+			branch: 'main',
+			isMain: true,
+			pr: 12,
+			tests: null
+		}
+	],
+	nearestOnMain: null,
+	note: null
+};
+
+const SAMPLE_COMMIT = {
+	sha: SHA_A,
+	shortSha: 'aaaaaaa',
+	range: false,
+	from: null,
+	to: SHA_A,
+	part: 'DemoPage',
+	onBranch: true,
+	nearestOnMain: null,
+	note: null,
+	message: 'feat: demo',
+	author: 'Author',
+	time: '2026-12-20T10:00:00Z',
+	branch: 'main',
+	isMain: true,
+	pr: 12,
+	commits: SAMPLE_HISTORY.commits,
+	files: [{ path: 'a.ts', added: 2, deleted: 1, binary: false }],
+	totalAdded: 2,
+	totalDeleted: 1,
+	diff: '+new',
+	diffTruncated: false,
+	screenshots: {
+		status: 'none' as const,
+		message: 'No picture was taken for this commit.',
+		before: null,
+		after: null
+	},
+	measures: {
+		status: 'not-measured' as const,
+		message: 'Not measured',
+		sizeDeltaBytes: null,
+		loadDeltaMs: null,
+		before: null,
+		after: null
+	},
+	tests: null
+};
+
 test('PartsHistoryFactory describes latest, behind, branch+PR and detached commit states', () => {
+	expect(describeCommitState(SAMPLE_HISTORY)).toMatchObject({
+		kind: 'latest',
+		label: 'Latest on main',
+		tone: 'ok'
+	});
+	expect(describeCommitState({ ...SAMPLE_HISTORY, state: 'behind', behindMain: 2 })).toMatchObject({
+		kind: 'behind',
+		label: '2 commits behind main',
+		tone: 'warn'
+	});
 	expect(
 		describeCommitState({
-			part: 'DemoPage',
-			files: [],
-			currentCommit: SHA_A,
-			state: 'latest',
-			behindMain: 0,
-			branch: 'main',
-			pr: null,
-			commits: [],
-			nearestOnMain: null,
-			note: null
-		})
-	).toMatchObject({ kind: 'latest', label: 'Latest on main', tone: 'ok' });
-
-	expect(
-		describeCommitState({
-			part: 'DemoPage',
-			files: [],
-			currentCommit: SHA_A,
-			state: 'behind',
-			behindMain: 2,
-			branch: 'main',
-			pr: null,
-			commits: [],
-			nearestOnMain: null,
-			note: null
-		})
-	).toMatchObject({ kind: 'behind', label: '2 commits behind main', tone: 'warn' });
-
-	expect(
-		describeCommitState({
-			part: 'DemoCard',
-			files: [],
+			...SAMPLE_HISTORY,
 			currentCommit: SHA_B,
 			state: 'branch',
 			behindMain: null,
 			branch: 'hub/demo-card',
-			pr: 1612,
-			commits: [],
-			nearestOnMain: null,
-			note: null
+			pr: 1612
 		})
 	).toMatchObject({ kind: 'branch', label: 'On hub/demo-card', tone: 'info', pr: 1612 });
 });
 
-test('parsePartTappedMessage ignores messages from wrong source, wrong origin, or malformed payloads', () => {
+test('parsePartTappedMessage ignores messages from wrong source, wrong origin, or bad payloads', () => {
 	const frame = { name: 'preview' } as unknown as MessageEventSource;
 	const other = { name: 'other' } as unknown as MessageEventSource;
 	const payload = {
@@ -77,7 +117,6 @@ test('parsePartTappedMessage ignores messages from wrong source, wrong origin, o
 		platform: 'web',
 		side: 'right'
 	};
-
 	expect(
 		parsePartTappedMessage(
 			{ source: other, origin: 'https://preview.example', data: payload },
@@ -112,73 +151,9 @@ test('parsePartTappedMessage ignores messages from wrong source, wrong origin, o
 	).toEqual(payload);
 });
 
-test('PartsHistoryFactory fetches validated history/diff and summarizes inspector part honestly', async () => {
-	const sampleHistory = {
-		part: 'DemoPage',
-		files: ['packages/hub/src/built/pages/DemoPage.svelte'],
-		currentCommit: SHA_A,
-		state: 'latest' as const,
-		behindMain: 0,
-		branch: 'main',
-		pr: null,
-		commits: [
-			{
-				sha: SHA_A,
-				shortSha: 'aaaaaaa',
-				message: 'feat: demo',
-				author: 'Author',
-				time: '2026-12-20T10:00:00Z',
-				branch: 'main',
-				isMain: true,
-				pr: 12,
-				tests: null
-			}
-		],
-		nearestOnMain: null,
-		note: null
-	};
-	const sampleCommit = {
-		sha: SHA_A,
-		shortSha: 'aaaaaaa',
-		range: false,
-		from: null,
-		to: SHA_A,
-		part: 'DemoPage',
-		onBranch: true,
-		nearestOnMain: null,
-		note: null,
-		message: 'feat: demo',
-		author: 'Author',
-		time: '2026-12-20T10:00:00Z',
-		branch: 'main',
-		isMain: true,
-		pr: 12,
-		commits: sampleHistory.commits,
-		files: [{ path: 'a.ts', added: 2, deleted: 1, binary: false }],
-		totalAdded: 2,
-		totalDeleted: 1,
-		diff: '+new',
-		diffTruncated: false,
-		screenshots: {
-			status: 'none' as const,
-			message: 'No picture was taken for this commit.',
-			before: null,
-			after: null
-		},
-		measures: {
-			status: 'not-measured' as const,
-			message: 'Not measured',
-			sizeDeltaBytes: null,
-			loadDeltaMs: null,
-			before: null,
-			after: null
-		},
-		tests: null
-	};
-	const send: typeof fetch = async (input) => {
-		const url = String(input);
-		return Response.json(url.includes('/history/') ? sampleHistory : sampleCommit);
-	};
+test('PartsHistoryFactory fetches validated history/diff and summarizes inspector honestly', async () => {
+	const send: typeof fetch = async (input) =>
+		Response.json(String(input).includes('/history/') ? SAMPLE_HISTORY : SAMPLE_COMMIT);
 	const history = await fetchPartHistory('DemoPage', {}, send);
 	expect(history.part).toBe('DemoPage');
 	const detail = await fetchCommitDetail(SHA_A, { part: 'DemoPage' }, send);
@@ -197,7 +172,7 @@ test('PartsHistoryFactory fetches validated history/diff and summarizes inspecto
 	expect(summary.openComments).toBe(1);
 });
 
-test('BuildStatusFactory computes percentages, describes Not compared and Built, not connected', async () => {
+test('BuildStatusFactory computes percentages, Not compared and Built, not connected', async () => {
 	const result = computeBuildStatus('harness', [
 		{ id: 'DemoPage', kind: 'page', group: 'pages', built: true, usedBy: ['/demo'] },
 		{ id: 'DemoCard', kind: 'component', group: 'demo', built: true, usedBy: ['DemoPage'] },

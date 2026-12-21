@@ -1,3 +1,5 @@
+import type { LiveProjectPartsSnapshot } from './readLiveProjectParts.types';
+
 export type PartBuildState = 'not-built' | 'building' | 'built-matching' | 'built-differs';
 export type ComparisonStatus = 'compared' | 'not-compared';
 
@@ -61,4 +63,15 @@ export interface PartBuildRecord {
 	branch?: string | null;
 	pr?: number | null;
 	recordedAt?: string | null;
+}
+
+export interface ReadBuiltStatusOptions {
+	project: string;
+	root?: string;
+	snapshot: LiveProjectPartsSnapshot;
+	commit?: string | null;
+	branch?: string | null;
+	builds?: readonly PartBuildRecord[];
+	buildingParts?: readonly string[];
+	comparisons?: readonly PartComparisonRecord[];
 }
