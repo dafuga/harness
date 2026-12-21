@@ -1,4 +1,3 @@
-import { checkContrast } from './hub-workspace-fixture';
 import { mkdirSync } from 'node:fs';
 import { expect, test, type Page } from '../../../../test/support/browserTest';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
@@ -98,7 +97,7 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			// No Personal page exists in sidebar or phone tab bar.
 			await expect(page.locator('[data-page="personal"]')).toHaveCount(0);
 			await assertNoOverflow(page);
-			await checkContrast(page.locator('.oq-button strong:visible').first());
+			await expect(page.locator('.oq-button:visible').first()).toHaveAccessibleName(/^Quota, /);
 			await shot(page, `home-both-${size}-${scheme}`);
 
 			// Switch to Personal on Home and verify counts follow while alerts stay both.
