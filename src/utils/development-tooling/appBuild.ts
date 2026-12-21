@@ -8,6 +8,11 @@ import { runSelection } from '../../../scripts/shared-checks/checkUnitRun';
 import { checkGit } from '../../../scripts/shared-checks/checkGit';
 import { runUiCommand } from '../../commands/development-tooling/factory-command/uiCommandFactory';
 
+/**
+ * Missing prototype crops block a build. A job with no approved build reference is not a blocker:
+ * it builds against its prototype crop, and its first capture at or above the design target
+ * proposes the build reference for the batch review in Hub Compare.
+ */
 export function appGate(
 	root: string,
 	pages: string[],
@@ -15,15 +20,16 @@ export function appGate(
 	build = approvedBuild
 ) {
 	const blockers: string[] = [];
+	const pendingReferences: string[] = [];
 	for (const job of pageJobs(root, pages)) {
 		try {
 			reference(root, job.shot!);
-			if (!build(job.id)) blockers.push(job.id + ' requires an approved build reference');
+			if (!build(job.id)) pendingReferences.push(job.id);
 		} catch (error) {
 			blockers.push(job.id + ' ' + String(error));
 		}
 	}
-	return blockers;
+	return { blockers, pendingReferences };
 }
 
 interface Options {
@@ -41,8 +47,8 @@ async function dispatch(name: string, options: Options) {
 		pages = options.pages;
 	const commit = checkGit(root, ['rev-parse', 'HEAD']);
 	const slots = Math.min(appSlots(), pages.length);
-	const blockers = syncPhase('prototype', () => appGate(root, pages));
-	const info = { commit, pages, slots, blockers };
+	const { blockers, pendingReferences } = syncPhase('prototype', () => appGate(root, pages));
+	const info = { commit, pages, slots, blockers, pendingReferences };
 	if (options.dryRun) return { ...info, status: 'preview' };
 	if (!slots) return { ...info, status: 'blocked', reason: 'Insufficient free RAM' };
 	if (options.verifyOnly) {
@@ -52,7 +58,7 @@ async function dispatch(name: string, options: Options) {
 		return { ...info, status: result.passed ? 'verified' : 'blocked', result };
 	}
 	if (blockers.length)
-		return { ...info, status: 'blocked', reason: 'Missing design or regression references' };
+		return { ...info, status: 'blocked', reason: 'Missing prototype references' };
 	if (!options.item || !options.inputs) throw Error('Build requires --item and --inputs');
 	const receipt = await runUiCommand('page', name, {
 		item: options.item,

@@ -94,6 +94,8 @@ function captureError(
 	needsBuild: boolean,
 	hasPrior: boolean
 ) {
+	// No approved build reference: the prototype is the target; a pass proposes one for review.
+	if (!hasPrior) return designPassed ? undefined : 'Prototype target not reached';
 	if (designRequired && !designPassed) return 'Prototype target not reached';
 	if (!needsBuild) return undefined;
 	return hasPrior ? 'Build reference requires approval' : 'Missing approved build reference';
@@ -119,14 +121,15 @@ function submitCaptureReviews(ctx: {
 	if (result.buildDiff) writeFileSync(path + '.build-diff.png', result.buildDiff);
 	const designRequired = !!prior && prior.design !== design;
 	const needsBuild = !result.buildPassed || designRequired;
-	if (needsBuild && (!designRequired || designPassed)) {
+	const buildProposed = needsBuild && (prior ? !designRequired || designPassed : designPassed);
+	if (buildProposed) {
 		const baseline = prior?.image ?? reference.image;
 		const diff = result.buildDiff ?? (prior ? image : (result.designDiff ?? image));
 		const request = JSON.parse(body([baseline, image, diff]));
 		request.build = { previous: prior?.key ?? null, design, match };
 		submitReview(JSON.stringify(request), dir);
 	}
-	return { toleranceApplied, match, designPassed, designRequired, needsBuild };
+	return { toleranceApplied, match, designPassed, designRequired, needsBuild, buildProposed };
 }
 
 function buildCaptureEvidence(
@@ -148,6 +151,7 @@ function buildCaptureEvidence(
 		designRequired: review.designRequired,
 		designPassed: review.designPassed,
 		buildPassed: result.buildPassed,
+		buildProposed: review.buildProposed,
 		error: captureError(review.designRequired, review.designPassed, review.needsBuild, hasPrior)
 	};
 }
