@@ -1,6 +1,6 @@
 import { runSourceFixture, sourceFixture } from './checkUnitFactoryFixtures';
 import { interactions } from './checkUnitRegistry';
-import { affected } from './checkUnitGraph';
+import { affected, vitestJobs } from './checkUnitGraph';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
@@ -52,7 +52,7 @@ export function hasBuiltFactoryReplay(root: string, name: string): boolean {
 			existsSync(join(stepsDir, part.stepId, part.stepId + '.ts'))
 	);
 }
-export function unitJobs(root: string, changed?: string[]): UnitJob[] {
+export function unitJobs(root: string, changed?: string[], includeTests = false): UnitJob[] {
 	const paths = checkGit(root, ['ls-files', '-z']).split('\0');
 	const jobs: UnitJob[] = [];
 	const units = hubUnits(root, paths);
@@ -71,7 +71,11 @@ export function unitJobs(root: string, changed?: string[]): UnitJob[] {
 	}
 	addModules(root, jobs);
 	if (new Set(jobs.map((job) => job.id)).size !== jobs.length) throw Error('Duplicate test unit');
-	return changed ? affected(root, jobs, changed) : jobs;
+	return changed
+		? affected(root, jobs, changed)
+		: includeTests
+			? jobs.concat(vitestJobs(paths))
+			: jobs;
 }
 function shape(fields: { name: string; type: string; required?: boolean }[]) {
 	return fields.map(({ name, type, required }) => ({ name, type, required }));

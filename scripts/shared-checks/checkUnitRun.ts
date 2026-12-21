@@ -1,4 +1,4 @@
-import { unitThread } from './checkUnitThread';
+import { unitThread, runVitestFiles } from './checkUnitThread';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -44,7 +44,7 @@ export function selectUnits(root: string, options: UnitSelection) {
 	const jobs =
 		changed?.length === 0
 			? []
-			: unitJobs(root, changed).filter(
+			: unitJobs(root, changed, !options.design).filter(
 					(j) => !options.only || j.id === options.only || j.shot?.part === options.only
 				);
 	if (!jobs.length && changed?.length !== 0) throw Error('No matching unit');
@@ -127,7 +127,18 @@ export async function runSelection(root: string, options: UnitSelection) {
 	const pending = jobs.filter(
 		(job) => job.shot || trial || options.full || !existsSync(files.get(job.id)!)
 	);
-	const rows = await withPool(root, head, pending, options);
+	const rows = await runVitestFiles(
+		root,
+		pending.filter((job) => job.testFile)
+	);
+	rows.push(
+		...(await withPool(
+			root,
+			head,
+			pending.filter((job) => !job.testFile),
+			options
+		))
+	);
 	if (options.design)
 		for (const row of rows) {
 			if (row.designPassed === false) row.error = row.designError ?? 'Prototype target not reached';
