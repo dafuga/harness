@@ -1,14 +1,14 @@
 .oh-page {
-	--oh-muted: #a3a19a;
-	--oh-warn: #f3ad41;
-	--oh-ok: #34d399;
-	--oh-info: #73b7ff;
-	--oh-card: #212121;
-	--oh-line: #31312e;
-	color: #f5f4f1;
+	--oh-muted: var(--hx-color-text-muted);
+	--oh-warn: var(--hx-color-warning);
+	--oh-ok: var(--hx-color-success);
+	--oh-info: var(--hx-color-info);
+	--oh-card: var(--hx-color-surface);
+	--oh-line: var(--hx-color-border);
+	color: var(--hx-color-text);
 	display: flex;
 	flex-direction: column;
-	gap: 18px;
+	gap: var(--hx-space-18);
 	min-width: 0;
 }
 .oh-page :is(h2, p) {
@@ -16,24 +16,24 @@
 }
 .oh-heading h2 {
 	display: block;
-	font-size: 26px;
-	font-weight: 650;
-	letter-spacing: -0.025em;
+	font-size: var(--hx-type-size-2xl);
+	font-weight: var(--hx-style-weight-semibold);
+	letter-spacing: var(--hx-style-tracking-tight);
 }
 .oh-page p,
 .oh-link,
 .oh-tile > span {
 	display: block;
 	color: var(--oh-muted);
-	font-size: 13.5px;
+	font-size: var(--hx-type-size-sm);
 }
 .oh-heading p {
-	margin-top: 4px;
+	margin-top: var(--hx-space-4);
 }
 .oh-tiles,
 .oh-two {
 	display: grid;
-	gap: 14px;
+	gap: var(--hx-space-14);
 	align-items: start;
 	grid-template-columns: repeat(4, minmax(0, 1fr));
 }
@@ -44,22 +44,22 @@
 .oh-tile {
 	display: block;
 	min-width: 0;
-	padding: 16px;
+	padding: var(--hx-space-16);
 	background: var(--oh-card);
-	border: 1px solid var(--oh-line);
-	border-radius: 16px;
+	border: var(--hx-border-thin) solid var(--oh-line);
+	border-radius: var(--hx-radius-xlarge);
 	color: inherit;
 	text-align: left;
 }
 .oh-tile strong {
 	display: block;
-	font-size: 30px;
-	font-weight: 650;
-	line-height: 1.25;
-	letter-spacing: -0.02em;
+	font-size: var(--hx-type-size-stat);
+	font-weight: var(--hx-style-weight-semibold);
+	line-height: var(--hx-style-leading-compact);
+	letter-spacing: var(--hx-style-tracking-tight);
 }
 .oh-tile .oh-status {
-	font-weight: 600;
+	font-weight: var(--hx-style-weight-semibold);
 	color: var(--oh-warn);
 }
 .oh-tile[data-home-tile='reminders'] .oh-status {
@@ -77,29 +77,29 @@
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 8px;
-	margin-bottom: 8px;
+	gap: var(--hx-space-8);
+	margin-bottom: var(--hx-space-8);
 }
 .oh-group-head h2 {
-	font-size: 16px;
-	font-weight: 600;
+	font-size: var(--hx-type-size-base);
+	font-weight: var(--hx-style-weight-semibold);
 }
 .oh-link {
 	background: transparent;
-	padding: 4px;
+	padding: var(--hx-space-4);
 	border: 0;
 }
 .oh-group .li {
 	display: flex;
 	align-items: center;
-	gap: 12px;
-	padding: 13px 0;
+	gap: var(--hx-space-12);
+	padding: var(--hx-space-13) 0;
 }
 .oh-group .dot {
 	flex: none;
 	width: 8px;
 	height: 8px;
-	border-radius: 50%;
+	border-radius: var(--hx-radius-round);
 	background: var(--oh-muted);
 }
 .oh-group .dot.warn {
@@ -124,34 +124,34 @@
 	cursor: pointer;
 }
 .oh-group strong {
-	font-size: 14.5px;
-	font-weight: 600;
+	font-size: var(--hx-type-size-sm);
+	font-weight: var(--hx-style-weight-semibold);
 }
 .oh-group .sub {
 	display: block;
 	color: var(--oh-muted);
-	font-size: 13px;
-	line-height: 1.4;
+	font-size: var(--hx-type-size-compact);
+	line-height: var(--hx-style-leading-snug);
 }
 .oh-group .actions button {
 	background: var(--oh-line);
-	border: 1px solid var(--oh-line);
-	border-radius: 22px;
-	padding: 0 12px;
+	border: var(--hx-border-thin) solid var(--oh-line);
+	border-radius: var(--hx-radius-pill);
+	padding: 0 var(--hx-space-12);
 	min-height: 42px;
 	color: inherit;
 	font: inherit;
-	font-size: 13px;
-	font-weight: 600;
+	font-size: var(--hx-type-size-compact);
+	font-weight: var(--hx-style-weight-semibold);
 	cursor: pointer;
 }
 .oh-group [data-task-id] + [data-task-id],
 .oh-group .li + .li {
-	border-top: 1px solid var(--oh-line);
+	border-top: var(--hx-border-thin) solid var(--oh-line);
 }
 .oh-page :focus-visible {
-	outline: 2px solid #f3c33b;
-	outline-offset: 2px;
+	outline: var(--hx-border-thick) solid var(--hx-color-primary);
+	outline-offset: var(--hx-space-2);
 }
 @media (max-width: 1050px) {
 	.oh-tiles {
@@ -164,10 +164,10 @@
 	}
 	.oh-group,
 	.oh-tile {
-		padding: 12px;
+		padding: var(--hx-space-12);
 	}
 	.oh-tiles {
-		gap: 10px;
+		gap: var(--hx-space-10);
 	}
 }
 .oh-icon {
@@ -176,11 +176,11 @@
 @media (max-width: 640px) {
 	/* Leave room for both 52px floating buttons and their 12px gap while rows scroll. */
 	.oh-two .oh-group .li {
-		padding-inline-end: 116px;
+		padding-inline-end: calc(var(--hx-space-96) + var(--hx-space-20));
 	}
 	.oh-two .oh-group-head {
 		flex-wrap: wrap;
-		padding-inline-end: 116px;
+		padding-inline-end: calc(var(--hx-space-96) + var(--hx-space-20));
 	}
 }
 @media (max-width: 719px) {
@@ -200,13 +200,13 @@
 	}
 	.oh-group .actions {
 		width: 100%;
-		padding-left: 20px;
+		padding-left: var(--hx-space-20);
 	}
 	.oh-group .t {
 		flex: 1 1 75%;
 	}
 	.oh-tile {
-		padding: 14px;
+		padding: var(--hx-space-14);
 		min-height: 110px;
 	}
 	.oh-heading h2 {
