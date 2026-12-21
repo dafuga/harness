@@ -1,4 +1,4 @@
-import {perception} from '../../../../scripts/shared-checks/checkUnitPerception';
+import { perception } from '../../../../scripts/shared-checks/checkUnitPerception';
 import { PNG } from 'pngjs';
 import { ExpectedCliError } from '../../../core/errors';
 import { sha256Hex, validateToleranceApproval } from './prototypeReferenceCropsSchema';
@@ -50,19 +50,23 @@ function measureDiffs(
 export function comparePngStrict(
 	actualPng: Buffer,
 	referencePng: Buffer,
-	options: { cropId: string; toleranceApproval?: ToleranceApproval;designTarget?:number }
+	options: { cropId: string; toleranceApproval?: ToleranceApproval; designTarget?: number }
 ): CropComparisonResult {
 	const referenceSha = sha256Hex(referencePng);
 	const limits = resolveLimits(options.cropId, referenceSha, options.toleranceApproval);
 	const actual = PNG.sync.read(actualPng);
 	const expected = PNG.sync.read(referencePng);
 	const totalPixels = expected.width * expected.height;
-	const metrics=perception(expected,actual);
-	const target=options.designTarget;
-	if(target!==undefined && (!Number.isFinite(target)||target<=0||target>100))throw new ExpectedCliError('Invalid design target');
+	const metrics = perception(expected, actual);
+	const target = options.designTarget;
+	if (target !== undefined && (!Number.isFinite(target) || target <= 0 || target > 100))
+		throw new ExpectedCliError('Invalid design target');
 	if (actual.width !== expected.width || actual.height !== expected.height) {
 		return {
-			...metrics,match:metrics.perceptualMatch,designTarget:target,passed:target!==undefined && metrics.perceptualMatch>=target,
+			...metrics,
+			match: metrics.perceptualMatch,
+			designTarget: target,
+			passed: target !== undefined && metrics.perceptualMatch >= target,
 			width: actual.width,
 			height: actual.height,
 			expectedWidth: expected.width,
@@ -82,11 +86,14 @@ export function comparePngStrict(
 		limits.maxChannelDiff
 	);
 	const diffPixelRatio = totalPixels > 0 ? diffPixels / totalPixels : 0;
-	const withinLimits=diffPixelRatio<=limits.maxDiffPixelRatio;
-	const match=withinLimits?100:metrics.perceptualMatch;
-	const passed=target===undefined ? withinLimits : match>=target;
+	const withinLimits = diffPixelRatio <= limits.maxDiffPixelRatio;
+	const match = withinLimits ? 100 : metrics.perceptualMatch;
+	const passed = target === undefined ? withinLimits : match >= target;
 	return {
-		...metrics,match,designTarget:target,passed,
+		...metrics,
+		match,
+		designTarget: target,
+		passed,
 		width: actual.width,
 		height: actual.height,
 		expectedWidth: expected.width,

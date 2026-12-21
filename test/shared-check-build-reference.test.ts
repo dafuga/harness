@@ -79,7 +79,7 @@ test('one capture is checked against both references and a prototype change requ
 		other.data[0] = other.data[0]! ^ 1;
 		expect(run(PNG.sync.write(other))).toMatchObject({
 			buildPassed: false,
-			match: 100,
+			designPassed: true,
 			error: 'Build reference requires approval'
 		});
 		const stale = JSON.parse(readFileSync(join(dir, key + '.pending'), 'utf8'));

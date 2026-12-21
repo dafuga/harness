@@ -1709,3 +1709,13 @@ parent credential. The child boundary tests use synthetic values only.
 Named profiles and capture-cap keys require a Harness CLI that supports them. Older strict
 config schemas reject those keys; use this checkout's source CLI or its matching build when
 working with this repository's configuration.
+
+### Design comparison
+
+The default design target is 90%. Set a per-part percentage in
+`harness.test-units.json` under `designTargets`, keyed by the registered part name.
+The comparison reports unaligned exact RGBA equality and visual similarity.
+Visual similarity combines local structure with color agreement, allowing a
+translation of up to three pixels and bounded neutral background correction.
+Unmatched area lowers the score. Daniel-approved differences count as matches
+in the effective design score. The strict build gate never uses this allowance.
