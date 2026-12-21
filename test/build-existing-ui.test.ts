@@ -76,6 +76,15 @@ test('validates existing Hub renderers and their imported styles against a real 
 	};
 	try {
 		await expect(run({})).resolves.toMatchObject({ status: 'preview', measurements: 1 });
+		const proposal = ['packages/hub/src/components/projects-sessions/TasksPage.svelte'];
+		await expect(run({ proposal, styles: [] })).resolves.toMatchObject({
+			status: 'preview',
+			proposal
+		});
+		await expect(run({ proposal })).rejects.toThrow(/separately/);
+		await expect(
+			run({ proposal: ['packages/hub/src/Elsewhere.svelte'], styles: [] })
+		).rejects.toThrow(/Unbound/);
 		await expect(run({ planCommit: '0'.repeat(40) })).rejects.toThrow(/HEAD/);
 		await expect(run({ styles: ['packages/hub/src/elsewhere.css'] })).rejects.toThrow(/Unbound/);
 	} finally {
