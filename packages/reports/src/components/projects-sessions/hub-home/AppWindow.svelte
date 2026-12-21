@@ -9,13 +9,16 @@
 		buildPartSelection,
 		classifyAppWindowState
 	} from './AppWindow';
-	import type { AppWindowProps } from './AppWindow.types';
+	import type { AppWindowProps, HostedPreview, PreviewLink } from './AppWindow.types';
 	import { describeUrlRejection, sanitizeAppUrl } from './BrowserBar';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import StatusLabel from './StatusLabel.svelte';
-
+	import PreviewPlatformFrame from './PreviewPlatformFrame.svelte';
+	import { attachPartTappedListener } from './previewOverlay';
+	import { platformFrameKind } from './previewPlatform';
 	import { getContext, setContext } from 'svelte';
-	import type { HostedPreview, PreviewLink } from './AppWindow.types';
+	import './AppWindow.css';
+
 	const local = getContext<HostedPreview | undefined>(hostedPreviewKey);
 	setContext(hostedPreviewKey, undefined);
 	let p: AppWindowProps = $props();
@@ -34,6 +37,7 @@
 
 	const env = $derived(p.environment ?? null);
 	const size = $derived(p.screenSize ?? 'desktop');
+	const isConsole = $derived(platformFrameKind(p.platform?.id) === 'console');
 	const mode = $derived(classifyAppWindowState(env, Boolean(p.openInSecureBrowser)));
 	const urlCheck = $derived(
 		sanitizeAppUrl(p.address ?? env?.address, env?.allowedHosts ?? p.allowedHosts)
@@ -48,7 +52,7 @@
 			: null
 	);
 	const canEmbed = $derived(
-		mode === 'embed' && !p.loading && !p.error && !frameFailed && urlCheck.ok
+		mode === 'embed' && !p.loading && !p.error && !frameFailed && urlCheck.ok && !isConsole
 	);
 	const envLabel = $derived(env ? env.name.trim() || env.id : '');
 
@@ -81,9 +85,12 @@
 					if (/^[a-zA-Z0-9_-]{1,80}$/.test(msg.page)) p.onMotion?.({ page: msg.page });
 				}
 				if (msg.kind === 'part-selected' && msg.part) {
-					const page = msg.page ?? (p.currentPage || undefined);
 					p.onPartSelect?.(
-						buildPartSelection({ part: msg.part, label: msg.label, page }, id, version)
+						buildPartSelection(
+							{ part: msg.part, label: msg.label, page: msg.page ?? (p.currentPage || undefined) },
+							id,
+							version
+						)
 					);
 				}
 			}
@@ -94,7 +101,14 @@
 			sendPreviewMotion(frameEl.contentWindow, urlCheck.origin, p.motion);
 	}
 	$effect(syncFrame);
-	import './AppWindow.css';
+	$effect(() => {
+		if (!canEmbed || !urlCheck.ok || !p.onPartTap) return;
+		return attachPartTappedListener(
+			urlCheck.origin,
+			() => frameEl,
+			(msg) => p.onPartTap?.(msg)
+		);
+	});
 </script>
 
 {#snippet stateCard(
@@ -123,9 +137,27 @@
 	data-harness-component="app-window"
 	data-screen-size={size}
 	data-environment={env?.id ?? ''}
+	data-platform={p.platform?.id}
+	data-labels-on={p.labelsOn ? 'true' : undefined}
 	aria-label="App window"
 >
-	{#if mode === 'missing' || !env}<EmptyMessage text="No environment selected." />
+	{#if isConsole && p.platform}
+		<PreviewPlatformFrame
+			from="app"
+			projectId={p.projectId}
+			projectName={p.projectName}
+			envId={env?.id}
+			screenSize={size}
+			pageName={p.pageName || p.currentPage}
+			pageFactory={p.pageFactory}
+			urlHost={p.urlHost}
+			endpoints={p.endpoints}
+			labelsOn={p.labelsOn}
+			platform={p.platform}
+			partPlacements={p.partPlacements}
+			onPartTap={p.onPartTap}
+		/>
+	{:else if mode === 'missing' || !env}<EmptyMessage text="No environment selected." />
 	{:else if p.loading}<EmptyMessage kind="loading" text={`Loading ${envLabel}…`} />
 	{:else if mode === 'secure-browser'}{@render stateCard(
 			'waiting',
@@ -160,8 +192,23 @@
 			retry={urlCheck.reason === 'missing' ? undefined : p.onRetry}
 		/>
 	{:else}
-		<hx-div class={`aw-viewport aw-${size}`}>
-			{#if p.commentMode}
+		<PreviewPlatformFrame
+			className={`aw-viewport aw-${size}`}
+			from="app"
+			projectId={p.projectId}
+			projectName={p.projectName}
+			envId={env.id}
+			screenSize={size}
+			pageName={p.currentPage || p.pageName}
+			pageFactory={p.pageFactory}
+			urlHost={p.urlHost || urlCheck.origin.replace(/^https?:\/\//, '')}
+			endpoints={p.endpoints}
+			labelsOn={p.labelsOn}
+			platform={p.platform}
+			partPlacements={p.partPlacements}
+			onPartTap={p.onPartTap}
+		>
+			{#if p.commentMode && !p.labelsOn}
 				<hx-div class="aw-strip" role="region" aria-label="Pick a part to comment on">
 					<hx-span
 						>Comment mode active{#if p.currentPage}
@@ -199,6 +246,6 @@
 						p.onCouldNotOpen?.('load-error', 'This app could not be opened inside the Hub.');
 					}}
 				></hx-iframe>{/if}
-		</hx-div>
+		</PreviewPlatformFrame>
 	{/if}
 </hx-section>

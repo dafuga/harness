@@ -20,6 +20,11 @@
 
 	import StatusLabel from './StatusLabel.svelte';
 	import UndoMessage from './UndoMessage.svelte';
+	import LabelOverlayToggle from './LabelOverlayToggle.svelte';
+	import PartInspectorSheet from './PartInspectorSheet.svelte';
+	import PlatformPicker from './PlatformPicker.svelte';
+	import PreviewMetaStrip from './PreviewMetaStrip.svelte';
+	import { platformEffectiveScreenSize } from './previewPlatform';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 
 	let p: AppPageProps = $props();
@@ -28,9 +33,18 @@
 
 	let commentMode = $state(false);
 	let commentsOpen = $state(true);
+	let labelsOn = $state(false);
+	let platformMenuOpen = $state(false);
+	let localPlatformId = $state<string | null>(null);
+	const activePlatformId = $derived(
+		p.selectedPlatformId !== undefined ? p.selectedPlatformId : localPlatformId
+	);
+	const activePlatform = $derived(
+		p.platforms?.find((item) => item.id === activePlatformId && !item.disabled) ?? null
+	);
 
 	let replying = $state<string>();
-	const context = $derived(replying ? '' : comparison?.note ?? '');
+	const context = $derived(replying ? '' : (comparison?.note ?? ''));
 	let selectedPart = $state<AppPartSelection | null>(null);
 	let currentPage = $state('');
 
@@ -45,7 +59,12 @@
 			comparing = false;
 		}
 	});
-	const screenSize = $derived<AppScreenSize>(controls.size ?? p.initialScreenSize ?? 'desktop');
+	const screenSize = $derived<AppScreenSize>(
+		platformEffectiveScreenSize(
+			controls.size ?? p.initialScreenSize ?? 'desktop',
+			activePlatform?.id
+		) as AppScreenSize
+	);
 	const activeEnv = $derived(controls.active(p));
 	const scopeKey = $derived(
 		activeEnv ? `${p.projectId}::${activeEnv.id}::${activeEnv.version}` : ''
@@ -67,7 +86,12 @@
 	}
 	async function submitDraft() {
 		const scope = scopeKey;
-		const result = await controls.submit(review?.comment, scope, replying ? undefined : comparison, replying);
+		const result = await controls.submit(
+			review?.comment,
+			scope,
+			replying ? undefined : comparison,
+			replying
+		);
 		if (scope !== scopeKey || !result) return;
 		if (result.ok) {
 			comparison = undefined;
@@ -88,7 +112,31 @@
 	aria-label="App environment viewer"
 >
 	<PageHeader title={p.projectName?.trim() || 'App'}>
-		<hx-div class="ap-actions">
+		<hx-div class="ap-actions" class:ap-has-platform={Boolean(p.platforms?.length)}>
+			{#if p.platforms?.length}
+				<PlatformPicker
+					projectName={p.projectName?.trim() || 'App'}
+					platforms={p.platforms}
+					selectedPlatformId={activePlatform?.id ?? null}
+					{screenSize}
+					open={platformMenuOpen}
+					onToggleOpen={(next) => (platformMenuOpen = next)}
+					onSelectPlatform={(next) => {
+						localPlatformId = next;
+						p.onPlatformChange?.(next);
+					}}
+					onSelectScreenSize={(next) => {
+						if (next !== 'auto') controls.size = next;
+					}}
+				/>
+			{/if}
+			<LabelOverlayToggle
+				{labelsOn}
+				onToggle={(next) => {
+					labelsOn = next;
+					if (next) commentMode = false;
+				}}
+			/>
 			{#if activeEnv}<hx-button
 					type="button"
 					class="ap-toggle"
@@ -101,7 +149,7 @@
 					}}>Compare</hx-button
 				>{/if}
 			<hx-select
-				class="ap-toggle"
+				class="ap-toggle ap-size"
 				aria-label="Screen size"
 				value={screenSize}
 				onchange={(event) => (controls.size = event.currentTarget.value as AppScreenSize)}
@@ -116,11 +164,21 @@
 				aria-expanded={commentsOpen}
 				onclick={() => {
 					commentsOpen = !commentsOpen;
-					commentMode = commentsOpen;
+					commentMode = commentsOpen && !labelsOn;
 				}}>Comments ({review?.messages.length ?? 0})</hx-button
 			>
 		</hx-div>
 	</PageHeader>
+	<PreviewMetaStrip
+		subject={p.pageName || p.projectName || 'App'}
+		platformName={activePlatform?.name ?? null}
+		commit={p.commit}
+		build={p.build}
+		commitLine={p.commitLine}
+		buildLine={p.buildLine}
+		showCompare={!comparing}
+		onComparePage={p.onComparePage}
+	/>
 	{#if p.error}<EmptyMessage kind="error" text={p.error} retry={reload} />
 	{:else if p.loading && !p.environments.length}<EmptyMessage
 			kind="loading"
@@ -144,15 +202,24 @@
 					{motion}
 					{onMotion}
 					projectId={p.projectId}
+					projectName={p.projectName}
 					environment={activeEnv}
 					allowedHosts={p.allowedHosts}
 					{screenSize}
-					{commentMode}
+					commentMode={commentMode && !labelsOn}
+					{labelsOn}
+					platform={activePlatform}
+					partPlacements={p.partPlacements}
+					pageName={p.pageName}
+					pageFactory={p.pageFactory}
+					urlHost={p.urlHost}
+					endpoints={p.endpoints}
 					openInSecureBrowser={p.openInSecureBrowser}
 					loading={p.loading}
 					{currentPage}
 					parts={p.parts}
 					onPageChange={(pg) => (currentPage = pg)}
+					onPartTap={p.onPartTap}
 					onPartSelect={(sel) => {
 						if (!activeEnv || sel.environmentId !== activeEnv.id) return;
 						selectedPart = sel;
@@ -174,7 +241,13 @@
 						allowedHosts={p.allowedHosts}
 						size={screenSize}
 						bind:stored
-						{commentMode}
+						commentMode={commentMode && !labelsOn}
+						{labelsOn}
+						platform={activePlatform}
+						partPlacements={p.partPlacements}
+						urlHost={p.urlHost}
+						endpoints={p.endpoints}
+						onPartTap={p.onPartTap}
 						onComment={(value, version, page) => {
 							commentsOpen = true;
 							comparison = { note: value, version, page };
@@ -210,6 +283,15 @@
 				</hx-aside>
 			{/if}
 		</hx-div>
+	{/if}
+	{#if p.inspectedPart}
+		<PartInspectorSheet
+			part={p.inspectedPart}
+			platformName={activePlatform?.name ?? null}
+			onClose={p.onCloseInspector}
+			onOpenHistory={p.onOpenPartHistory}
+			onGoToPage={p.onGoToPartPage}
+		/>
 	{/if}
 	{#if notice}<UndoMessage
 			message={notice}

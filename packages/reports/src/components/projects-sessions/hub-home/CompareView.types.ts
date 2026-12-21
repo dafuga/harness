@@ -80,11 +80,15 @@ export interface ScrollSyncState {
 	until: number;
 }
 
+import type { PartTappedMessage, PreviewPlatformOption } from './previewHeader.types';
+
 export interface CompareViewProps {
 	readonly projection: CompareProjection;
 	readonly projectName?: string;
 	readonly isApp?: boolean;
 	readonly commentMode?: boolean;
+	readonly labelsOn?: boolean;
+	readonly platform?: PreviewPlatformOption | null;
 	readonly rightPageTitle?: string;
 	readonly leftScreenSize?: CompareScreenSize;
 	readonly pickerOpen?: boolean;
@@ -103,6 +107,7 @@ export interface CompareViewProps {
 	readonly onComment?: () => void;
 	readonly onCompareBefore?: (key: CompareKey) => void;
 	readonly onPartSelect?: (selection: ComparePartSelection) => void;
+	readonly onPartTap?: (message: PartTappedMessage) => void;
 	readonly leftPreview?: Snippet;
 	readonly rightPreview?: Snippet;
 	readonly pins?: Snippet;

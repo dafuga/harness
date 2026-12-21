@@ -216,4 +216,21 @@ describe('CompareView fallback states', () => {
 		expect(html).toContain('data-part="VersionPicker"');
 		expect(html).toContain('cv-root cmp sh');
 	});
+
+	test('disables spot comment overlays while labelsOn is active and keeps platform attribute', () => {
+		const html = render(CompareView, {
+			props: {
+				projection: BASE_PROJECTION,
+				commentMode: true,
+				labelsOn: true,
+				platform: { id: 'ios', name: 'iOS', status: 'Live', hasUi: true },
+				leftPreview: previewSnippet('LEFT_CONTENT'),
+				rightPreview: previewSnippet('RIGHT_CONTENT')
+			}
+		}).body;
+		expect(html).toContain('data-labels-on="true"');
+		expect(html).toContain('data-platform="ios"');
+		expect(html).toContain('cv-root cmp lbl');
+		expect(html).not.toContain('data-spot-overlay');
+	});
 });

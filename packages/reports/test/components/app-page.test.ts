@@ -108,3 +108,62 @@ describe('AppPage secure browser', () => {
 		expect(html).toContain('Staging-only note');
 	});
 });
+
+describe('AppPage preview header controls', () => {
+	test('renders platform picker, label toggle, commit/build lines, and inspector sheet', () => {
+		const html = render(AppPage, {
+			props: {
+				projectId: 'buildflexity',
+				projectName: 'BuildFlexity',
+				pageName: 'Downloads',
+				environments: ENVS,
+				initialEnvironmentId: 'staging',
+				platforms: [
+					{ id: 'ios', name: 'iOS', status: 'Live', hasUi: true, builtPercent: 65 },
+					{
+						id: 'worker',
+						name: 'Cloudflare Worker',
+						status: 'Live',
+						hasUi: false,
+						builtPercent: 44
+					}
+				],
+				selectedPlatformId: 'ios',
+				commit: {
+					sha: '4be81d0',
+					message: 'Show which files are on the phone',
+					time: 'yesterday',
+					state: 'behind',
+					behindCount: 1
+				},
+				build: {
+					state: 'match',
+					percentBuilt: 100,
+					matchPercent: 95,
+					projectPercentBuilt: 100,
+					projectName: 'BuildFlexity'
+				},
+				inspectedPart: {
+					id: 'DownloadProgress',
+					name: 'Download progress',
+					kind: 'Component',
+					projectId: 'buildflexity',
+					projectName: 'BuildFlexity'
+				}
+			}
+		}).body;
+		for (const token of [
+			'data-part="PlatformPicker"',
+			'data-part="LabelOverlayToggle"',
+			'data-part="PreviewHeaderMeta"',
+			'4be81d0',
+			'1 commit behind main',
+			'Downloads on iOS',
+			'95% match',
+			'data-part="PartInspectorSheet"',
+			'Download progress'
+		]) {
+			expect(html).toContain(token);
+		}
+	});
+});

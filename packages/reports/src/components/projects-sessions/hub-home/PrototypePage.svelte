@@ -35,18 +35,45 @@
 	} from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import PrototypeCanvas, { createImageSelector } from './PrototypeCanvas.svelte';
 	import PrototypeHistory from './PrototypeHistory.svelte';
+	import LabelOverlayToggle from './LabelOverlayToggle.svelte';
+	import PartInspectorSheet from './PartInspectorSheet.svelte';
+	import PlatformPicker from './PlatformPicker.svelte';
+	import PreviewMetaStrip from './PreviewMetaStrip.svelte';
+	import { platformEffectiveScreenSize } from './previewPlatform';
+	import type { PreviewHeaderProps } from './previewHeader.types';
 	import { formatPartRevision } from '$reports/lib/projects-sessions/hub-home/partHistory';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 
 	let size = $state<'desktop' | 'tablet' | 'phone'>('desktop');
+	let labelsOn = $state(false);
+	let platformMenuOpen = $state(false);
+	let localPlatformId = $state<string | null>(null);
 	let {
 		selection,
 		read,
 		close,
 		prototypeSlug,
 		nativeRequest,
-		allowedHosts
-	}: {
+		allowedHosts,
+		platforms,
+		selectedPlatformId,
+		partPlacements,
+		inspectedPart,
+		commit,
+		build,
+		pageName,
+		pageFactory,
+		urlHost,
+		endpoints,
+		commitLine,
+		buildLine,
+		onPlatformChange,
+		onPartTap,
+		onCloseInspector,
+		onOpenPartHistory,
+		onGoToPartPage,
+		onComparePage
+	}: PreviewHeaderProps & {
 		prototypeSlug?: string;
 		nativeRequest?: PrototypeRevisionRequest;
 		allowedHosts?: readonly string[];
@@ -54,6 +81,15 @@
 		read: ReviewReader;
 		close: () => void;
 	} = $props();
+	const activePlatformId = $derived(
+		selectedPlatformId !== undefined ? selectedPlatformId : localPlatformId
+	);
+	const activePlatform = $derived(
+		platforms?.find((item) => item.id === activePlatformId && !item.disabled) ?? null
+	);
+	const effectiveSize = $derived<'desktop' | 'tablet' | 'phone'>(
+		platformEffectiveScreenSize(size, activePlatform?.id) as 'desktop' | 'tablet' | 'phone'
+	);
 
 	let chosen = $state.raw<Review['images'][number]>();
 	const subtitle = $derived(formatPartRevision(selection) ?? selection.version);
@@ -101,6 +137,24 @@
 	<DetailPanel kind="part" title={selection.part} {subtitle} onBack={() => dialog.close()}>
 		{#snippet actions()}
 			{#if viewer.review}
+				{#if platforms?.length}
+					<PlatformPicker
+						projectName={selection.part}
+						{platforms}
+						selectedPlatformId={activePlatform?.id ?? null}
+						screenSize={effectiveSize}
+						open={platformMenuOpen}
+						onToggleOpen={(next) => (platformMenuOpen = next)}
+						onSelectPlatform={(next) => {
+							localPlatformId = next;
+							onPlatformChange?.(next);
+						}}
+						onSelectScreenSize={(next) => {
+							if (next !== 'auto') size = next;
+						}}
+					/>
+				{/if}
+				<LabelOverlayToggle {labelsOn} onToggle={(next) => (labelsOn = next)} />
 				<hx-button
 					class="toggle"
 					type="button"
@@ -149,6 +203,18 @@
 			{/if}
 		{/snippet}
 		<hx-section class="oh-page" data-part="PrototypePage" data-harness-component="prototype-page">
+			{#if viewer.review}
+				<PreviewMetaStrip
+					subject={pageName || selection.part}
+					platformName={activePlatform?.name ?? null}
+					{commit}
+					{build}
+					{commitLine}
+					{buildLine}
+					showCompare={!comparing}
+					{onComparePage}
+				/>
+			{/if}
 			{#if viewer.notice}<hx-p role="status">{viewer.notice}</hx-p>{/if}
 			{#if viewer.error}
 				<hx-p role="alert">Reload this design to check its current version.</hx-p>
@@ -168,6 +234,15 @@
 							target={viewer.target}
 							{pick}
 							sending={viewer.sending}
+							{labelsOn}
+							platform={activePlatform}
+							{partPlacements}
+							pageName={pageName || selection.part}
+							{pageFactory}
+							projectName={selection.projectId}
+							{urlHost}
+							{endpoints}
+							{onPartTap}
 							review={selected ? { ...current, images: [selected] } : current}
 							title={selection.part}
 						/>
@@ -183,10 +258,16 @@
 							projectName={selection.part}
 							rightKey={`p:${slug}:${selection.commit || selection.version}`}
 							bind:stored
-							commentMode={viewer.commentMode}
+							commentMode={viewer.commentMode && !labelsOn}
+							{labelsOn}
+							platform={activePlatform}
+							{partPlacements}
+							{urlHost}
+							{endpoints}
+							{onPartTap}
 							size={selected?.viewport === 'tablet' || selected?.viewport === 'phone'
 								? selected.viewport
-								: size}
+								: effectiveSize}
 							onComment={(value, version, page) => {
 								viewer.selectComparison(value, version, page, selection.part);
 								comments = true;
@@ -217,4 +298,13 @@
 			{:else}<hx-p role="status">Loading design…</hx-p>{/if}
 		</hx-section>
 	</DetailPanel>
+	{#if inspectedPart}
+		<PartInspectorSheet
+			part={inspectedPart}
+			platformName={activePlatform?.name ?? null}
+			onClose={onCloseInspector}
+			onOpenHistory={onOpenPartHistory}
+			onGoToPage={onGoToPartPage}
+		/>
+	{/if}
 </hx-dialog>

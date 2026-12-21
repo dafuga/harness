@@ -37,15 +37,29 @@ export interface PreviewLink {
 	readonly motion?: PreviewMotion;
 	report(value: PreviewMotion): void;
 }
+import type {
+	PartTappedMessage,
+	PreviewPlatformOption,
+	PreviewPlatformPlacement
+} from './previewHeader.types';
+
 export interface AppWindowProps {
 	readonly motion?: PreviewMotion;
 	readonly onMotion?: (value: PreviewMotion) => void;
 	readonly projectId?: string;
+	readonly projectName?: string;
 	readonly environment?: AppEnvironmentItem | null;
 	readonly address?: string | null;
 	readonly allowedHosts?: readonly string[];
 	readonly screenSize?: AppScreenSize;
 	readonly commentMode?: boolean;
+	readonly labelsOn?: boolean;
+	readonly platform?: PreviewPlatformOption | null;
+	readonly partPlacements?: readonly PreviewPlatformPlacement[];
+	readonly pageName?: string;
+	readonly pageFactory?: string;
+	readonly urlHost?: string;
+	readonly endpoints?: readonly string[];
 	readonly openInSecureBrowser?: boolean;
 	readonly loading?: boolean;
 	readonly error?: string | null;
@@ -53,6 +67,7 @@ export interface AppWindowProps {
 	readonly parts?: readonly AppInspectablePart[];
 	readonly onPageChange?: (page: string) => void;
 	readonly onPartSelect?: (selection: AppPartSelection) => void;
+	readonly onPartTap?: (message: PartTappedMessage) => void;
 	readonly onCouldNotOpen?: (reason: AppWindowFailureReason, message: string) => void;
 	readonly onStartEnvironment?: (environmentId: string) => void;
 	readonly onOpenSecureBrowser?: (environmentId: string) => void;

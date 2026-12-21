@@ -27,7 +27,9 @@ export interface AppCommentSubmission {
 
 export type AppCommentSubmit = (input: AppCommentSubmission) => Promise<'shared' | 'pending'>;
 
-export interface AppPageProps {
+import type { PreviewHeaderProps } from './previewHeader.types';
+
+export interface AppPageProps extends PreviewHeaderProps {
 	readonly projectId: string;
 	readonly projectName?: string;
 	readonly environments: readonly AppEnvironmentItem[];

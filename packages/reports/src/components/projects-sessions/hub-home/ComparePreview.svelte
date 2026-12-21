@@ -1,16 +1,23 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import { comparisonAccess, usePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
+	import {
+		comparisonAccess,
+		usePreview
+	} from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import { type Snippet, onMount, untrack } from 'svelte';
 	import type { PrototypeRevisionRequest } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
-	import { readLastComparison, recordLastComparison } from '$reports/lib/projects-sessions/hub-home/CompareFactory';
+	import {
+		readLastComparison,
+		recordLastComparison
+	} from '$reports/lib/projects-sessions/hub-home/CompareFactory';
 	import type {
 		CompareKey,
 		CompareLastUsedStore
 	} from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
 	import {
-		compareNote, watchComparisonRefresh,
+		compareNote,
+		watchComparisonRefresh,
 		loadComparison,
 		projectComparison,
 		openReference,
@@ -20,6 +27,11 @@
 	import type { AppScreenSize, PreviewMotion } from './AppWindow.types';
 	import type { CompareScreenSize } from './CompareView.types';
 	import type { VersionPickerTab } from './VersionPicker.types';
+	import type {
+		PartTappedMessage,
+		PreviewPlatformOption,
+		PreviewPlatformPlacement
+	} from './previewHeader.types';
 	import CompareView from './CompareView.svelte';
 	import AppWindow from './AppWindow.svelte';
 	import PrototypeCanvas from './PrototypeCanvas.svelte';
@@ -28,14 +40,21 @@
 		projectId,
 		projectName,
 		rightKey,
-		prototypeSlug, activeCommentId,
+		prototypeSlug,
+		activeCommentId,
 		nativeRequest: reader,
 		allowedHosts,
 		size = 'desktop',
 		onComment,
 		children,
 		stored = $bindable({}),
-		commentMode = false
+		commentMode = false,
+		labelsOn = false,
+		platform = null,
+		partPlacements,
+		urlHost,
+		endpoints,
+		onPartTap
 	}: {
 		projectId: string;
 		projectName?: string;
@@ -47,6 +66,12 @@
 		size?: AppScreenSize;
 		stored?: CompareLastUsedStore;
 		commentMode?: boolean;
+		labelsOn?: boolean;
+		platform?: PreviewPlatformOption | null;
+		partPlacements?: readonly PreviewPlatformPlacement[];
+		urlHost?: string;
+		endpoints?: readonly string[];
+		onPartTap?: (message: PartTappedMessage) => void;
 		onComment: (context: string, version: CompareKey, page: string) => void;
 		children: Snippet<[PreviewMotion | undefined, (value: PreviewMotion) => void]>;
 	} = $props();
@@ -64,12 +89,20 @@
 	let leftMotion = $state<PreviewMotion>();
 	let rightMotion = $state<PreviewMotion>();
 	const bridges = usePreview();
-	const { nativeRequest, fetcher } = $derived(comparisonAccess(bridges(), projectId, prototypeSlug, reader));
+	const { nativeRequest, fetcher } = $derived(
+		comparisonAccess(bridges(), projectId, prototypeSlug, reader)
+	);
 	let reference = $state.raw<Reference>();
 	let failed = $state(false);
 	let unavailable = $state(false);
 	const projection = $derived(
-		source && projectComparison(source, rightKey, left, { sync, page, override: leftIndex, activeCommentId })
+		source &&
+			projectComparison(source, rightKey, left, {
+				sync,
+				page,
+				override: leftIndex,
+				activeCommentId
+			})
 	);
 	const key = $derived(projection?.left.key);
 	const canOpen = $derived(projection?.left.available);
@@ -89,8 +122,12 @@
 	$effect(() => {
 		if (!initial || (nativeRequest && !fetcher)) return;
 		return watchComparisonRefresh(untrack(() => latest) ?? initial, {
-			fetcher, slug: prototypeSlug, refreshFirst: !!activeCommentId,
-			onUpdate: ({ source }) => { latest = source; }
+			fetcher,
+			slug: prototypeSlug,
+			refreshFirst: !!activeCommentId,
+			onUpdate: ({ source }) => {
+				latest = source;
+			}
 		});
 	});
 	$effect(() => {
@@ -167,8 +204,11 @@
 		onPickLeftScreenSize={(next) => (leftSize = next)}
 		onComment={() => comment()}
 		onCompareBefore={choose}
-		{commentMode}
-		onPartSelect={commentMode ? comment : undefined}
+		commentMode={commentMode && !labelsOn}
+		{labelsOn}
+		{platform}
+		{onPartTap}
+		onPartSelect={commentMode && !labelsOn ? comment : undefined}
 	>
 		{#snippet leftPreview()}
 			{#if unavailable}<EmptyMessage
@@ -182,6 +222,13 @@
 					><PrototypeCanvas
 						review={reference.review}
 						title={projection.left.label}
+						{labelsOn}
+						{platform}
+						{partPlacements}
+						{projectName}
+						{urlHost}
+						{endpoints}
+						onPartTap={(msg) => onPartTap?.({ ...msg, side: 'left' })}
 						motion={leftMotion}
 						onMotion={(value) => receive('left', value)}
 					/></hx-div
@@ -189,10 +236,17 @@
 			{:else}
 				<AppWindow
 					{projectId}
+					{projectName}
 					environment={reference.environment}
 					{allowedHosts}
 					openInSecureBrowser={reference.secure}
 					screenSize={device}
+					{labelsOn}
+					{platform}
+					{partPlacements}
+					{urlHost}
+					{endpoints}
+					onPartTap={(msg) => onPartTap?.({ ...msg, side: 'left' })}
 					motion={leftMotion}
 					onMotion={(value) => receive('left', value)}
 				/>
