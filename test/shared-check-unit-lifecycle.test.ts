@@ -88,3 +88,51 @@ test('workers keep healthy temp storage and fall back locally when inodes run ou
 		rmSync(root, { recursive: true, force: true });
 	}
 });
+
+test('stopping the pool releases its Playwright preview server', () => {
+	const root = mkdtempSync(join(process.cwd(), '.pool-stop-'));
+	const hub = join(root, 'packages/hub');
+	mkdirSync(hub, { recursive: true });
+	try {
+		writeFileSync(
+			join(hub, 'preview.cjs'),
+			`
+ const fs=require('node:fs')
+ setTimeout(()=>process.exit(1),15000).unref()
+ const server=require('node:http').createServer((req,res)=>res.end('ready'))
+ server.listen(0,'127.0.0.1',()=>{fs.writeFileSync('owner',String(process.pid));console.log('LISTENING')})
+ `
+		);
+		writeFileSync(
+			join(hub, 'playwright.units.config.ts'),
+			`
+ export default {webServer:{command:'node preview.cjs',wait:{stdout:/LISTENING/}},reporter:'line'}
+ `
+		);
+		writeFileSync(
+			join(hub, 'wait.spec.ts'),
+			`
+ import {test} from '@playwright/test'
+ import {writeFileSync} from 'node:fs'
+ test('hold',async()=>{writeFileSync('ready','yes');await new Promise(r=>setTimeout(r,15000))})
+ `
+		);
+		const script = `
+ import {launchPoolRunner} from './scripts/shared-checks/checkUnitBroker'
+ const root=process.argv.at(-1)
+ const runner=launchPoolRunner(root,1,true,'unused')
+ try{
+ for(let n=0;n<100&&!await Bun.file(root+'/packages/hub/ready').exists();n++)await Bun.sleep(50)
+ if(!await Bun.file(root+'/packages/hub/ready').exists())throw Error('Playwright never ready')
+ }finally{runner.stop();await runner.exited}
+ `;
+		execFileSync('bun', ['-e', script, root], {
+			timeout: 12000,
+			stdio: ['ignore', 'ignore', 'pipe']
+		});
+		const pid = Number(readFileSync(join(hub, 'owner'), 'utf8'));
+		expect(() => process.kill(pid, 0)).toThrow(/ESRCH/);
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
+}, 15000);
