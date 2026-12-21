@@ -61,9 +61,9 @@ export async function checkTypes(root: string, ids: readonly string[], base: str
 	if (!readable.length) return { rows, baseline: [] };
 	const old = await atCommit(root, base, () => checkAll(readable.map((result) => result.id)));
 	const baseline = readable.map(({ id, problems }, index) => {
-		const fresh = added(problems, old[index]!.problems);
+		const fresh = added(problems, old[index].problems);
 		rows.push(row(id, shorten(fresh.length ? fresh : problems)));
-		return row(id, fresh.length ? undefined : shorten(old[index]!.problems));
+		return row(id, fresh.length ? undefined : shorten(old[index].problems));
 	});
 	return { rows, baseline };
 }
