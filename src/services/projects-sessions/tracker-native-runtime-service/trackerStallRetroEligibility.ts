@@ -4,6 +4,7 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { dependencyWaitFor, dependencyWaitHandlesReport } from './trackerDependencyWaits';
 import { detachedCheckHandlesReport } from './trackerDetachedCheckAlerts';
 import { expectedWait, hasActiveLiveTmuxOwner } from './trackerExpectedWait';
+import { stallDigest } from './trackerStallEvents';
 import type { TrackerStallEvent } from './trackerStallRetros.types';
 
 const day = 24 * 60 * 60_000;
@@ -74,13 +75,34 @@ export function matchingRetro(retros: readonly TrackerItem[], cause: string, now
 	return active ?? retros.find(({ created_at }) => now - Date.parse(created_at ?? '') < day);
 }
 
+/**
+ * Cross-item cause key for sharing one retro across parents. Idle-session stalls belong to
+ * individual sessions (e.g. idle after check-in vs idle after unblocking) and stay per-parent.
+ */
+export function sharedStallCause(
+	kind: TrackerStallEvent['kind'],
+	reason: string
+): string | undefined {
+	if (kind === 'idle' || /idle at (?:the|its) composer/i.test(reason)) return undefined;
+	return stallDigest(
+		reason
+			.toLowerCase()
+			.replace(/\brun #\d+\b/g, 'run')
+			.replace(/\bauto-[a-z0-9]{6,10}(?:-r\d+)?\b/g, 'session')
+			.replace(/\btracker (?:stop|launch) [a-z0-9]{6,10}\b/g, 'tracker cmd')
+			.replace(/\bitem [a-z0-9]{6,10}\b/g, 'item')
+			.replace(/\s+/g, ' ')
+	);
+}
+
 /** Find an existing open retro anywhere in the store for the same shared stall cause. */
 export function matchingSharedCauseRetro(
 	store: TrackerPersistenceService,
 	items: TrackerItemReadRepository,
-	cause: string
+	sharedCause: string,
+	fallbackCause: string
 ): TrackerItem | undefined {
-	const cachedId = store.getMeta(`${sharedCauseMetaPrefix}${cause}`);
+	const cachedId = store.getMeta(`${sharedCauseMetaPrefix}${sharedCause}`);
 	if (cachedId) {
 		const cached = items.getStored(cachedId);
 		if (isOpenRetro(cached)) return cached;
@@ -92,7 +114,7 @@ export function matchingSharedCauseRetro(
 			AND EXISTS (SELECT 1 FROM item_notes n WHERE n.item_id = items.id AND n.text LIKE ?)
 			ORDER BY created_at ASC, id ASC LIMIT 1`
 		)
-		.get(`%\nStall cause ${cause}, report %`) as { id: string } | undefined;
+		.get(`%\nStall cause ${fallbackCause}, report %`) as { id: string } | undefined;
 	return row ? items.getStored(row.id) : undefined;
 }
 
