@@ -55,21 +55,22 @@ export function withOpenPulls(root: string, route: TrackerHostRepository): Track
 }
 
 /** One hub launcher whose sessions are synthetic; each start records the brief it received. */
-export function areaLauncher(route: TrackerHostRepository) {
+export function areaLauncher(route: TrackerHostRepository, now: () => number = Date.now) {
 	const database = new DatabaseSync(':memory:');
 	onTestFinished(() => database.close());
 	const start = vi.fn<TrackerDispatchRunner['start']>(async ({ run, key }) => ({
 		type: 'session',
-		session: { id: run.item_id, key, state: 'live', startedAt: Date.now() }
+		session: { id: run.item_id, key, state: 'live', startedAt: now() }
 	}));
 	const runtime = new TrackerNativeRuntimeService(database, {
 		node: primary,
 		role: 'hub',
+		now,
 		hostEffects: {
 			launch: { driver: '/unused-fixture', repositories: { Harness: route } }
 		},
 		dispatch: {
-			policy: fixturePolicy(Date.now),
+			policy: fixturePolicy(now),
 			runner: { start, observe: async () => undefined, stop: async () => true }
 		},
 		syncResponder: { auth: new TrackerSyncAuthService(fixtureSecret) }

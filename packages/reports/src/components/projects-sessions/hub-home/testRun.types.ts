@@ -54,6 +54,8 @@ export interface TestStatusBadgeProps {
 	readonly onRunTests?: () => void;
 	readonly onOpenRuns?: () => void;
 	readonly onSeeChanges?: (fromSha: string, toSha: string) => void;
+	/** Opens every screenshot case and unit test of the shown version. */
+	readonly onOpenBreakdown?: () => void;
 }
 
 export interface TestRunListProps {

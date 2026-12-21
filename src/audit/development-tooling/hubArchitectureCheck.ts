@@ -1,5 +1,5 @@
 import { commandViolations } from './hubArchitectureCommands';
-import { reachableFiles } from './hubArchitectureGraph';
+import { reachableFiles } from '../../commands/development-tooling/factory-command/FactoryReferenceCheckFactory.graph';
 import { breaksLogicRule, breaksUiRule } from './hubArchitectureRules';
 import type {
 	HubAllowList,

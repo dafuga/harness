@@ -19,14 +19,7 @@
 					"MessageBubble",
 					"MessageBox"
 				],
-				"a": [
-					"HomeFactory",
-					"TasksFactory",
-					"PlansFactory",
-					"SchedulesFactory",
-					"AgentsFactory",
-					"VaultFactory"
-				],
+				"a": ["HomeFactory", "AgentsFactory"],
 				"s": [
 					"HomeServerFactory",
 					"TasksServerFactory",
@@ -90,7 +83,7 @@
 					"MessageBubble",
 					"MessageBox"
 				],
-				"a": ["TasksFactory", "PlansFactory"],
+				"a": ["TasksFactory"],
 				"s": [
 					"TasksServerFactory",
 					"AgentsServerFactory",
@@ -153,7 +146,7 @@
 					"MessageBubble",
 					"MessageBox"
 				],
-				"a": ["SchedulesFactory", "TasksFactory", "PlansFactory"],
+				"a": ["SchedulesFactory"],
 				"s": [
 					"SchedulesServerFactory",
 					"AgentsServerFactory",
@@ -219,7 +212,7 @@
 					"MessageBubble",
 					"MessageBox"
 				],
-				"a": ["AgentsFactory", "TasksFactory", "PlansFactory"],
+				"a": ["AgentsFactory", "PlansFactory"],
 				"s": [
 					"AgentsServerFactory",
 					"ModelsServerFactory",
@@ -280,7 +273,7 @@
 					"MessageBubble",
 					"MessageBox"
 				],
-				"a": ["ComputersFactory", "AgentsFactory", "TasksFactory", "PlansFactory"],
+				"a": ["ComputersFactory"],
 				"s": [
 					"ComputersServerFactory",
 					"AgentsServerFactory",
@@ -352,18 +345,7 @@
 					"MessageBubble",
 					"MessageBox"
 				],
-				"a": [
-					"ProjectsFactory",
-					"AppsFactory",
-					"PlatformsFactory",
-					"CommentsFactory",
-					"TasksFactory",
-					"PlansFactory",
-					"TimelinesFactory",
-					"AgentsFactory",
-					"SchedulesFactory",
-					"PrototypesFactory"
-				],
+				"a": ["ProjectsFactory", "PlatformsFactory", "PlansFactory", "PrototypesFactory"],
 				"s": [
 					"ProjectsServerFactory",
 					"PartsServerFactory",
@@ -409,7 +391,14 @@
 			},
 			"via": {
 				"c": ["TimelinePlayer", "VaultRequest", "SecretForm", "SecureBrowser"],
-				"a": ["VaultFactory"],
+				"a": [
+					"VaultFactory",
+					"AppsFactory",
+					"CommentsFactory",
+					"TasksFactory",
+					"AgentsFactory",
+					"SchedulesFactory"
+				],
 				"s": []
 			}
 		},
@@ -431,7 +420,7 @@
 					"MessageBubble",
 					"MessageBox"
 				],
-				"a": ["PlansFactory", "TasksFactory", "TimelinesFactory"],
+				"a": ["PlansFactory"],
 				"s": [
 					"PlansServerFactory",
 					"AgentsServerFactory",
@@ -494,7 +483,7 @@
 					"EmptyMessage",
 					"UndoMessage"
 				],
-				"a": ["PrototypesFactory", "CompareFactory", "CommentsFactory", "TimelinesFactory"],
+				"a": ["PrototypesFactory", "CompareFactory"],
 				"s": [
 					"PrototypesServerFactory",
 					"CommentsServerFactory",
@@ -513,7 +502,7 @@
 			},
 			"via": {
 				"c": [],
-				"a": [],
+				"a": ["CommentsFactory"],
 				"s": []
 			}
 		},
@@ -538,7 +527,7 @@
 					"EmptyMessage",
 					"UndoMessage"
 				],
-				"a": ["AppsFactory", "CompareFactory", "CommentsFactory", "TasksFactory"],
+				"a": ["CompareFactory"],
 				"s": [
 					"AppsServerFactory",
 					"CommentsServerFactory",
@@ -558,7 +547,7 @@
 			},
 			"via": {
 				"c": [],
-				"a": [],
+				"a": ["AppsFactory", "CommentsFactory"],
 				"s": []
 			}
 		},
@@ -625,7 +614,7 @@
 			"name": "Settings",
 			"own": {
 				"c": ["ListGroup", "ListRow", "SettingRow"],
-				"a": ["SettingsFactory", "SignInFactory"],
+				"a": ["SettingsFactory"],
 				"s": [
 					"NotificationsServerFactory",
 					"ModelsServerFactory",
@@ -693,7 +682,7 @@
 			"name": "Sign-in",
 			"own": {
 				"c": ["EmptyMessage"],
-				"a": ["SignInFactory"],
+				"a": [],
 				"s": ["GatewayServerFactory", "SignInServerFactory", "DownloadsServerFactory"]
 			},
 			"all": {
@@ -703,7 +692,7 @@
 			},
 			"via": {
 				"c": [],
-				"a": [],
+				"a": ["SignInFactory"],
 				"s": []
 			}
 		},
@@ -732,7 +721,7 @@
 					"MessageBubble",
 					"MessageBox"
 				],
-				"a": ["PlatformsFactory", "ProjectsFactory", "CommentsFactory", "TasksFactory"],
+				"a": ["PlatformsFactory"],
 				"s": [
 					"PlatformsServerFactory",
 					"PartsServerFactory",
@@ -772,7 +761,13 @@
 			},
 			"via": {
 				"c": ["TimelineCard", "TimelinePlayer", "VaultRequest", "SecretForm", "SecureBrowser"],
-				"a": ["PlansFactory", "TimelinesFactory", "VaultFactory"],
+				"a": [
+					"PlansFactory",
+					"TimelinesFactory",
+					"VaultFactory",
+					"ProjectsFactory",
+					"CommentsFactory"
+				],
 				"s": ["PlansServerFactory", "TimelinesServerFactory", "SecureBrowserServerFactory"]
 			}
 		}
@@ -2312,5 +2307,21 @@
 				]
 			}
 		}
+	},
+	"hosts": {
+		"AgentsFactory": "packages/reports/src/lib/projects-sessions/hub-home/projectOverviewData.ts",
+		"AppsFactory": "packages/reports/src/lib/projects-sessions/hub-home/appViewerAdapter.ts",
+		"ChatFactory": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+		"CommentsFactory": "packages/reports/src/lib/projects-sessions/hub-home/appViewerComments.ts",
+		"NotificationsFactory": "packages/reports/src/components/projects-sessions/hub-home/NotificationList.svelte",
+		"PlansFactory": "packages/reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+		"ProjectsFactory": "packages/reports/src/lib/projects-sessions/hub-home/nativeProjectCatalog.ts",
+		"QuotaFactory": "packages/hub/src/components/projects-sessions/HubHome.svelte",
+		"SchedulesFactory": "packages/reports/src/lib/projects-sessions/hub-home/projectOverviewData.ts",
+		"SearchFactory": "packages/reports/src/components/projects-sessions/hub-home/SearchWindow.state.svelte.ts",
+		"SignInFactory": "packages/hub/src/components/accounts-access/login-panel/LoginPanel.svelte",
+		"TasksFactory": "packages/hub/src/components/projects-sessions/TasksPage.svelte",
+		"TimelinesFactory": "packages/reports/src/lib/projects-sessions/hub-home/planTimeline.ts",
+		"VaultFactory": "packages/reports/src/components/projects-sessions/hub-home/VaultPage.svelte"
 	}
 }
