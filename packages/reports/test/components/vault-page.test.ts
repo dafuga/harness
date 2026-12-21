@@ -211,3 +211,10 @@ test('saved logins and recent decisions render only when authorized and redact s
 	expect(shown).not.toContain('topsecret');
 	expect(shown).not.toContain('hunter2');
 });
+
+test('pending-only Vault omits the empty history tab while retaining review', () => {
+	const props = { pending: 1, paired: true, authorized: true, requests: sampleRequests.slice(0, 1) };
+	const { body } = render(VaultPage, { props: { ...props, open: () => {} } });
+	expect(body).not.toContain('role="tablist"');
+	expect(body).toContain('Review');
+});
