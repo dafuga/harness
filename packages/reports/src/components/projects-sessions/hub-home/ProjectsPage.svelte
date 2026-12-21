@@ -25,6 +25,7 @@
 	import PlatformsPage from './PlatformsPage.svelte';
 	import ProjectOverviewTab from './ProjectOverviewTab.svelte';
 	import ProjectPartsToolbar from './ProjectPartsToolbar.svelte';
+	import ProjectsPageSkeleton from './ProjectsPageSkeleton.svelte';
 	import PrototypePage from './PrototypePage.svelte';
 	import { ProjectsCommitBuildController } from './projectsCommitBuild.svelte';
 
@@ -191,12 +192,13 @@
 		<ProjectOverviewTab {projectName} overview={projectOverview} initial={plan} onPrototype={() => { if (plan) selection = PF.importSelection(current.key, plan.prototype); }} />
 	{:else}
 		{#if view.projectsFailed}<hx-p>Shared projects unavailable.</hx-p>{/if}
-		{#if failed}<EmptyMessage kind="error" text={parts ? 'Showing the last available snapshot.' : 'Parts unavailable.'} retry={() => retry++} />{/if}
+		{#if failed}<EmptyMessage kind="error" title="This page could not load" text={parts ? 'Showing the last available snapshot.' : 'Parts unavailable.'} retry={() => retry++} />{/if}
 		{#if parts}
 			{#if visible.length}
 				<hx-div class="cards">{#each visible as part (part.id)}{@const meta = activeCommitBuild?.parts?.[part.id]}<PartCard {part} commit={meta?.commit} build={meta?.build} selected={detailPart?.id === part.id} onOpen={(trigger) => showPart(part, trigger)} />{/each}</hx-div>
-			{:else}<EmptyMessage text={emptyText} />{/if}
-		{:else if !failed}<EmptyMessage kind={placeholder.kind} text={placeholder.text} />{/if}
+			{:else}<EmptyMessage title={onlyWork ? 'No queued work' : query.trim() ? 'No matching parts' : `No ${category.toLowerCase()} yet`} text={emptyText} />{/if}
+		{:else if !failed && placeholder.kind === 'loading'}<ProjectsPageSkeleton label={placeholder.text} />
+		{:else if !failed}<EmptyMessage kind={placeholder.kind} title="No projects yet" text={placeholder.text} />{/if}
 	{/if}
 </hx-section>
 {#each detailPart ? [detailPart] : [] as part (part.id)}

@@ -48,12 +48,18 @@
 				>Has work: {workCount}</hx-button
 			>
 		{/if}
-		<hx-input
-			type="search"
-			class="proj-find"
-			placeholder="Find a part"
-			aria-label="Find a part"
-			bind:value={query}
-		/>
+		<hx-span class="proj-find-wrap">
+			<hx-svg class="proj-find-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+				<hx-svg-circle cx="11" cy="11" r="7" />
+				<hx-svg-path d="m20 20-3.5-3.5" />
+			</hx-svg>
+			<hx-input
+				type="search"
+				class="proj-find"
+				placeholder="Find a part"
+				aria-label="Find a part"
+				bind:value={query}
+			/>
+		</hx-span>
 	{/if}
 </hx-div>

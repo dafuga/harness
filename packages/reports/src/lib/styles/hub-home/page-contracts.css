@@ -89,6 +89,7 @@
 
 /* Workspace contract browser. Keep the strip scrollable without shrinking the cards. */
 [data-harness-component='projects-page'] {
+	gap: 14px;
 	.proj-head {
 		display: flex;
 		align-items: center;
@@ -113,52 +114,46 @@
 	}
 	.strip {
 		display: flex;
-		gap: var(--hx-space-8);
+		gap: var(--hx-space-6);
 		overflow-x: auto;
-		padding: var(--hx-space-4);
+		padding: var(--hx-space-2);
 		scrollbar-width: none;
 	}
 	.proj-find,
 	.strip button {
 		color: inherit;
 		font: inherit;
-		font-size: var(--hx-type-size-sm);
+		font-size: var(--hx-type-size-compact);
 		background: var(--oh-card);
 		border: var(--hx-border-thin) solid var(--oh-line);
 		border-radius: var(--hx-radius-pill);
-		padding: 0 var(--hx-space-14);
-		min-height: 44px;
+		padding: 0 var(--hx-space-12);
+		min-height: 34px;
 		min-width: 0;
 	}
-	.proj-find {
+	.proj-find-wrap {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
 		flex: 0 1 220px;
 		margin-inline-start: auto;
-		min-height: 40px;
+		min-width: 0;
+	}
+	.proj-find-icon {
+		position: absolute;
+		left: var(--hx-space-12);
+		color: var(--oh-muted);
+		pointer-events: none;
+	}
+	.proj-find {
+		width: 100%;
+		padding-inline-start: 34px;
+		min-height: 36px;
 	}
 	.proj-find:focus-visible {
 		border-color: var(--hx-color-primary);
 		outline: var(--hx-border-thick) solid var(--hx-color-primary);
 		outline-offset: var(--hx-space-1);
-	}
-	@media (max-width: 719px) {
-		.proj-summary {
-			flex: 1 1 120px;
-			min-width: 0;
-		}
-		.proj-head [data-action='open-app'] {
-			min-height: 42px;
-			flex: none;
-		}
-		.proj-find {
-			order: -1;
-			flex: 1 1 100%;
-			margin-inline-start: 0;
-			min-height: 44px;
-			font-size: var(--hx-type-size-base);
-		}
-		.filters .tabs {
-			width: 100%;
-		}
 	}
 	.strip button {
 		cursor: pointer;
@@ -167,35 +162,39 @@
 		min-width: max-content;
 	}
 	.strip button[aria-pressed='true'] {
-		color: var(--oh-warn);
-		border-color: currentColor;
-		background: color-mix(in srgb, var(--oh-warn) 12%, transparent);
+		color: var(--hx-color-primary);
+		border-color: color-mix(in srgb, var(--hx-color-primary) 40%, transparent);
+		background: color-mix(in srgb, var(--hx-color-primary) 12%, transparent);
 	}
 	.cards {
 		display: grid;
 		gap: var(--hx-space-14);
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
 		align-items: start;
 	}
 	.tabs {
 		width: fit-content;
 		max-width: 100%;
 		gap: var(--hx-space-2);
+		padding: 3px;
+		border: var(--hx-border-thin) solid var(--oh-line);
 		border-radius: var(--hx-radius-pill);
 		background: var(--oh-card);
 	}
 	.tabs button {
-		font-size: clamp(var(--hx-type-size-xs), 2vw, var(--hx-type-size-personal-caption));
+		font-size: var(--hx-type-size-compact);
 		font-weight: var(--hx-style-weight-medium);
 		color: var(--oh-muted);
-		padding: 0 clamp(var(--hx-space-5), 1vw, var(--hx-space-12));
-		min-height: 42px;
+		padding: 0 var(--hx-space-13, 13px);
+		min-height: 32px;
 		border: none;
+		white-space: nowrap;
 		flex-grow: 1;
 	}
 	.tabs button[aria-pressed='true'] {
-		color: inherit;
-		background: var(--oh-line);
+		color: var(--hx-color-text);
+		font-weight: var(--hx-style-weight-semibold);
+		background: var(--hx-color-selected, var(--oh-line));
 	}
 	> .filters {
 		display: flex;
@@ -207,15 +206,48 @@
 		flex: 0 1 auto;
 	}
 	> .filters > button {
-		min-height: 38px;
+		min-height: 34px;
+		font-size: var(--hx-type-size-compact);
 		border-radius: var(--hx-radius-pill);
-		padding: 0 var(--hx-space-14);
+		padding: 0 var(--hx-space-12);
 		color: inherit;
 		background: var(--oh-card);
 		border: var(--hx-border-thin) solid var(--oh-line);
 	}
 	> .filters > button[aria-pressed='true'] {
-		color: var(--oh-warn);
-		border-color: currentColor;
+		color: var(--hx-color-primary);
+		border-color: color-mix(in srgb, var(--hx-color-primary) 40%, transparent);
+		background: color-mix(in srgb, var(--hx-color-primary) 12%, transparent);
+	}
+	@media (max-width: 719px) {
+		.proj-summary {
+			flex: 1 1 120px;
+			min-width: 0;
+		}
+		.proj-head [data-action='open-app'],
+		.strip button,
+		.tabs button,
+		> .filters > button {
+			min-height: 42px;
+		}
+		.proj-head [data-action='open-app'] {
+			flex: none;
+		}
+		.proj-find-wrap {
+			order: -1;
+			flex: 1 1 100%;
+			margin-inline-start: 0;
+		}
+		.proj-find {
+			min-height: 44px;
+			font-size: var(--hx-type-size-base);
+		}
+		.filters .tabs {
+			width: 100%;
+		}
+		.tabs button {
+			padding-inline: 5px;
+			font-size: var(--hx-type-size-xs);
+		}
 	}
 }

@@ -170,11 +170,11 @@
 						: undefined}
 				/>
 			{:else if diffLoading}
-				<EmptyMessage text="Loading commit…" />
+				<EmptyMessage kind="loading" text="Loading commit…" />
 			{:else if diffError}
 				<EmptyMessage kind="error" text={diffError} retry={() => (diffError = null)} />
 			{:else if historyLoading}
-				<EmptyMessage text="Loading history…" />
+				<EmptyMessage kind="loading" text="Loading history…" />
 			{:else if historyError}
 				<EmptyMessage kind="error" text={historyError} />
 			{:else}
