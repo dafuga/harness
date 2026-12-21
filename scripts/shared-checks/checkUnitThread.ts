@@ -1,3 +1,7 @@
+import {
+	processDescendants,
+	signalProcesses
+} from '../../src/utils/development-tooling/processDescendants';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
 import { preferredUnitWorkers } from './checkUnitWorkers';
 import { mkdtempSync, readFileSync, rmSync, realpathSync } from 'node:fs';
@@ -92,16 +96,27 @@ export async function nativeVitestArgs(...args: Parameters<typeof nativeWorkerLi
 	return ['--maxWorkers=' + workers, '--minWorkers=1'];
 }
 
-// A timed-out Linux Vitest coordinator can leave orphaned forks consuming the next run's budget.
+// On macOS the process group can contain shared services. Follow only this coordinator's children.
+async function stopNative(child: import('node:child_process').ChildProcess, grouped: boolean) {
+	if (grouped) signalGroup(child, 'SIGKILL');
+	else if (process.platform === 'darwin' && child.pid) {
+		const tree = processDescendants(child.pid);
+		child.once('exit', tree.closed);
+		await tree.look();
+		child.kill('SIGKILL');
+		await signalProcesses(await tree.survivors(), 'SIGKILL');
+		return;
+	}
+	child.kill('SIGKILL');
+}
+
 export function runNativeBatch(cwd: string, args: string[], timeoutMs: number) {
 	return new Promise<'timeout' | 'failed' | 'passed'>((resolve) => {
 		const grouped = process.platform === 'linux';
 		const child = spawn('node', args, { cwd, detached: grouped, stdio: 'ignore' });
-		let expired = false;
+		let cleanup: Promise<void> | undefined;
 		const timer = setTimeout(() => {
-			expired = true;
-			if (grouped) signalGroup(child, 'SIGKILL');
-			child.kill('SIGKILL');
+			cleanup = stopNative(child, grouped);
 		}, timeoutMs);
 		child.once('error', () => {
 			clearTimeout(timer);
@@ -109,7 +124,12 @@ export function runNativeBatch(cwd: string, args: string[], timeoutMs: number) {
 		});
 		child.once('exit', (code) => {
 			clearTimeout(timer);
-			resolve(expired ? 'timeout' : code === 0 ? 'passed' : 'failed');
+			if (cleanup)
+				void cleanup.then(
+					() => resolve('timeout'),
+					() => resolve('failed')
+				);
+			else resolve(code === 0 ? 'passed' : 'failed');
 		});
 	});
 }
