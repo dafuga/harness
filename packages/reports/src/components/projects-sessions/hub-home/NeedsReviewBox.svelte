@@ -5,6 +5,7 @@
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
 	import ListRow from './ListRow.svelte';
 	import type { BuildDesignMatchData } from './designMatch.types';
+	import './NeedsReviewBox.css';
 
 	let {
 		match,
@@ -26,15 +27,34 @@
 		onRebuild?: () => void;
 	} = $props();
 
+	const ICONS = {
+		eye: 'M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Zm9.5 2.8a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6Z',
+		ok: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17Zm-3.5 8.7 2.4 2.4 4.6-5',
+		up: 'M12 19V5m-6 6 6-6 6 6',
+		redo: 'M20 12a8 8 0 1 1-2.4-5.7M20 4v4.5h-4.5',
+		next: 'm9.5 5 7 7-7 7'
+	};
+
 	const under = $derived(
 		(match.parts ?? []).filter((part) => part.matchPercent < match.targetPercent).length
 	);
 </script>
 
+{#snippet icon(name: keyof typeof ICONS)}
+	<hx-svg
+		class="nrb-icon"
+		viewBox="0 0 24 24"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="1.8"
+		aria-hidden="true"><hx-svg-path d={ICONS[name]} /></hx-svg
+	>
+{/snippet}
+
 <Card as="section" variant="module" tone="nrb" label="Needs review" component="needs-review-box">
 	<hx-div class="nrb-head">
 		<hx-h3>Design match missed the target</hx-h3>
-		<Pill variant="compact" tone="warn">Needs review</Pill>
+		<Pill variant="compact" tone="warn">{@render icon('eye')}Needs review</Pill>
 	</hx-div>
 	<hx-dl class="nrb-facts">
 		<hx-dt>Design match</hx-dt>
@@ -68,197 +88,58 @@
 		<hx-h4>Each part</hx-h4>
 		<hx-div class="nrb-parts">
 			{#each match.parts as part (part.id)}
-				<ListRow
-					title={part.label}
-					quietLine={`${Math.round(part.matchPercent)}% of ${match.targetPercent}% · ${part.differences} ${part.differences === 1 ? 'difference' : 'differences'} to decide`}
-					dotColor={part.matchPercent < match.targetPercent ? 'warn' : 'ok'}
-					open={onOpenPart ? () => onOpenPart(part.id) : undefined}
-				/>
+				{@const met = part.matchPercent >= match.targetPercent}
+				<ListRow title={part.label} open={onOpenPart ? () => onOpenPart(part.id) : undefined}>
+					{#snippet meta()}
+						<hx-span class="sub"
+							><hx-span class={met ? 'nrb-met' : 'nrb-under'}
+								>{Math.round(part.matchPercent)}%</hx-span
+							>
+							of {match.targetPercent}% · {part.differences}
+							{part.differences === 1 ? 'difference' : 'differences'} to decide</hx-span
+						>
+					{/snippet}
+					{#snippet actions()}
+						<hx-span class={met ? 'nrb-met nrb-mark' : 'nrb-under nrb-mark'}
+							>{@render icon(met ? 'ok' : 'eye')}</hx-span
+						>
+						{#if onOpenPart}<hx-span class="nrb-next">{@render icon('next')}</hx-span>{/if}
+					{/snippet}
+				</ListRow>
 			{/each}
 		</hx-div>
 	{/if}
 	<hx-h4>Rounds</hx-h4>
-	{#each match.rounds as round (round.round)}
-		<hx-div class="nrb-round">
-			<hx-span
-				><hx-strong class="nrb-round-name">Round {round.round}</hx-strong>
-				{round.model ? `${round.model} · ` : ''}{Math.round(round.matchPercent)}%</hx-span
-			>
-			{#if round.summary}<hx-span class="nrb-quiet">{round.summary}</hx-span>{/if}
-		</hx-div>
-	{/each}
+	<hx-div class="nrb-rounds">
+		{#each match.rounds as round (round.round)}
+			<hx-div class="nrb-round">
+				<hx-span
+					><hx-strong class="nrb-round-name">Round {round.round}</hx-strong>
+					{round.model ? `${round.model} · ` : ''}{Math.round(round.matchPercent)}%</hx-span
+				>
+				{#if round.summary}<hx-span class="nrb-quiet">{round.summary}</hx-span>{/if}
+			</hx-div>
+		{/each}
+	</hx-div>
 	{#if onLand || onAccept || onRebuild}
 		<hx-div class="nrb-actions">
-			{#if onLand}<hx-button type="button" class="nrb-btn" onclick={onLand}>↑ Land anyway</hx-button
+			{#if onLand}<hx-button type="button" class="nrb-btn" onclick={onLand}
+					>{@render icon('up')}Land anyway</hx-button
 				>{/if}
 			{#if onAccept}<hx-button type="button" class="nrb-btn" onclick={onAccept}
-					>Accept tolerance</hx-button
+					>{@render icon('ok')}Accept tolerance</hx-button
 				>{/if}
 			{#if onRebuild}<hx-button type="button" class="nrb-btn nrb-primary" onclick={onRebuild}
-					>↻ Rebuild</hx-button
+					>{@render icon('redo')}Rebuild</hx-button
 				>{/if}
 		</hx-div>
 		<hx-p class="nrb-quiet">
-			Land anyway runs harness land{match.prNumber ? ` on PR #${match.prNumber}` : ''}: it tests the
-			touched units, merges and records the miss here. Accept tolerance approves the open
-			differences, so the test passes. Rebuild runs another round.
+			Land anyway runs <hx-code>harness land</hx-code>{match.prNumber
+				? ` on PR #${match.prNumber}`
+				: ''}: it tests the touched units, merges and records the miss here. Accept tolerance
+			approves the open differences, so the test passes. Rebuild runs another round.
 		</hx-p>
 	{:else if match.manualLandCommand}
 		<hx-p class="nrb-quiet">To land anyway: <hx-code>{match.manualLandCommand}</hx-code></hx-p>
 	{/if}
 </Card>
-
-<style>
-	:global(.nrb) {
-		display: grid;
-		gap: var(--hx-space-10);
-		padding: var(--hx-space-14);
-		border: var(--hx-border-thin) solid var(--hx-color-border);
-		border-radius: var(--hx-radius-large);
-		background: var(--hx-color-surface-raised);
-		line-height: var(--hx-style-leading-normal);
-		overflow-wrap: anywhere;
-		text-align: left;
-	}
-	.nrb-head {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
-		gap: var(--hx-space-8);
-	}
-	:global(.nrb h3),
-	:global(.nrb h4),
-	:global(.nrb p) {
-		margin: 0;
-	}
-	:global(.nrb h3) {
-		font-size: var(--hx-type-size-md);
-	}
-	:global(.nrb h4) {
-		margin-top: var(--hx-space-8);
-		font-size: var(--hx-type-size-compact);
-	}
-	:global(.nrb .pill) {
-		display: inline-block;
-		padding: var(--hx-space-2) var(--hx-space-10);
-		border-radius: var(--hx-radius-pill);
-		font-size: var(--hx-type-size-xs);
-		font-weight: var(--hx-style-weight-semibold);
-	}
-	:global(.nrb .pill.warn) {
-		background: color-mix(in srgb, var(--hx-color-warning) 15%, transparent);
-		color: var(--hx-color-warning);
-	}
-	:global(.nrb .pill.info) {
-		background: var(--hx-color-info-soft);
-		color: var(--hx-color-info);
-	}
-	.nrb-facts {
-		display: grid;
-		grid-template-columns: auto minmax(0, 1fr);
-		gap: var(--hx-space-8) var(--hx-space-18);
-		margin: 0;
-		font-size: var(--hx-type-size-sm);
-	}
-	.nrb-facts :global(dt),
-	.nrb-quiet {
-		color: var(--hx-color-text-muted);
-	}
-	.nrb-facts :global(dd) {
-		margin: 0;
-		color: var(--hx-color-text);
-	}
-	.nrb-parts :global(.li) {
-		display: flex;
-		align-items: center;
-		gap: var(--hx-space-12);
-		padding: var(--hx-space-12) 0;
-		border-top: var(--hx-border-thin) solid var(--hx-color-border);
-	}
-	.nrb-parts :global(.dot) {
-		flex: none;
-		width: var(--hx-space-8);
-		height: var(--hx-space-8);
-		margin: 0 var(--hx-space-4);
-		border-radius: var(--hx-radius-pill);
-		background: var(--hx-color-success);
-	}
-	.nrb-parts :global(.dot.warn) {
-		background: var(--hx-color-warning);
-	}
-	.nrb-parts :global(button.t) {
-		flex: 1;
-		min-width: 0;
-		padding: 0;
-		border: 0;
-		background: transparent;
-		color: var(--hx-color-text);
-		font: inherit;
-		text-align: left;
-		cursor: pointer;
-	}
-	.nrb-parts :global(button.t)::after {
-		content: '›';
-		float: right;
-		margin-top: calc(var(--hx-space-22) * -1 - var(--hx-space-10));
-		font-size: var(--hx-type-size-md);
-	}
-	.nrb-parts :global(span.t) {
-		display: grid;
-		flex: 1;
-	}
-	.nrb-parts :global(strong) {
-		font-size: calc(var(--hx-type-size-sm) + var(--hx-border-thin) / 2);
-		font-weight: var(--hx-style-weight-semibold);
-	}
-	.nrb-parts :global(.sub) {
-		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-compact);
-	}
-	.nrb-under {
-		color: var(--hx-color-warning);
-	}
-	.nrb-round {
-		display: grid;
-		padding: var(--hx-space-10);
-		border: var(--hx-border-thin) solid var(--hx-color-border);
-		border-radius: var(--hx-radius-large);
-		font-size: var(--hx-type-size-sm);
-	}
-	.nrb-round-name {
-		margin-right: var(--hx-space-6);
-	}
-	.nrb-actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--hx-space-8);
-	}
-	.nrb-btn {
-		min-height: var(--hx-space-36);
-		padding: 0 var(--hx-space-16);
-		border: var(--hx-border-thin) solid var(--hx-color-border);
-		border-radius: var(--hx-radius-pill);
-		background: transparent;
-		color: var(--hx-color-text);
-		font: inherit;
-		font-size: var(--hx-type-size-sm);
-		font-weight: var(--hx-style-weight-semibold);
-		cursor: pointer;
-	}
-	.nrb-primary {
-		background: var(--hx-color-primary);
-		color: var(--hx-color-primary-contrast);
-	}
-	.nrb-link {
-		padding: 0;
-		border: 0;
-		background: transparent;
-		color: var(--hx-color-text-muted);
-		font: inherit;
-		text-decoration: underline;
-		cursor: pointer;
-	}
-	.nrb-quiet {
-		font-size: var(--hx-type-size-sm);
-	}
-</style>
