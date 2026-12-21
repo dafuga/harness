@@ -184,3 +184,10 @@
 .nrb-actions + .nrb-quiet {
 	margin-top: var(--hx-space-10);
 }
+.nrb-actions .nrb-btn {
+	font-size: calc(var(--hx-type-size-compact) + var(--hx-border-thin) / 2);
+}
+.nrb code {
+	font-family: var(--hx-font-family-code);
+	font-size: calc(var(--hx-type-size-xs) + var(--hx-border-thin) / 2);
+}
