@@ -16,8 +16,8 @@
 	white-space: nowrap;
 }
 .pf-box .pd-pill[data-tone='ok'] {
-	background: color-mix(in srgb, var(--oh-ok, var(--hx-color-ok)) 14%, transparent);
-	color: var(--oh-ok, var(--hx-color-ok));
+	background: color-mix(in srgb, var(--oh-ok, var(--hx-color-success)) 14%, transparent);
+	color: var(--oh-ok, var(--hx-color-success));
 }
 .pf-box .pd-pill[data-tone='warn'] {
 	background: color-mix(in srgb, var(--oh-warn, var(--hx-color-warning)) 15%, transparent);

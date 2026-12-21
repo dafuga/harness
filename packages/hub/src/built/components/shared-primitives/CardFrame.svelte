@@ -75,11 +75,11 @@
 
 <style>
 	.card-frame {
-		background: var(--hx-surface);
-		border: 1px solid var(--hx-border);
-		border-radius: var(--hx-radius-card);
+		background: var(--hx-color-surface);
+		border: 1px solid var(--hx-color-border);
+		border-radius: var(--hx-radius-panel);
 		overflow: hidden;
-		color: var(--hx-text);
+		color: var(--hx-color-text);
 	}
 
 	.card-frame-head {
@@ -87,18 +87,18 @@
 		align-items: baseline;
 		gap: var(--hx-space-2);
 		padding: var(--hx-space-3) var(--hx-space-4);
-		border-bottom: 1px solid var(--hx-border);
+		border-bottom: 1px solid var(--hx-color-border);
 	}
 
 	.card-frame-heading {
 		margin: 0;
-		font-size: var(--hx-font-size-body);
+		font-size: var(--hx-type-size-body);
 		font-weight: 600;
 	}
 
 	.card-frame-count {
-		color: var(--hx-text-muted);
-		font-size: var(--hx-font-size-caption);
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-caption);
 	}
 
 	.card-frame-list {
@@ -114,7 +114,7 @@
 		gap: var(--hx-space-3);
 		min-height: 44px;
 		padding: var(--hx-space-3) var(--hx-space-4);
-		border-bottom: 1px solid var(--hx-border);
+		border-bottom: 1px solid var(--hx-color-border);
 	}
 
 	.card-frame-row:last-child {
@@ -127,7 +127,7 @@
 
 	.card-frame-title {
 		margin: 0;
-		font-size: var(--hx-font-size-body);
+		font-size: var(--hx-type-size-body);
 	}
 
 	.card-frame-meta {
@@ -136,16 +136,16 @@
 		align-items: center;
 		gap: var(--hx-space-2);
 		margin: var(--hx-space-1) 0 0;
-		color: var(--hx-text-muted);
-		font-size: var(--hx-font-size-caption);
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-caption);
 	}
 
 	.card-frame-due {
 		padding: 0 var(--hx-space-2);
 		border-radius: var(--hx-radius-pill);
-		border: 1px solid var(--hx-border);
-		background: var(--hx-surface-muted);
-		color: var(--hx-text);
+		border: 1px solid var(--hx-color-border);
+		background: var(--hx-color-inset);
+		color: var(--hx-color-text);
 	}
 
 	.card-frame-actions {
@@ -170,8 +170,8 @@
 		justify-content: center;
 		width: 32px;
 		height: 32px;
-		border: 1px solid var(--hx-border);
+		border: 1px solid var(--hx-color-border);
 		border-radius: var(--hx-radius-pill);
-		color: var(--hx-text-muted);
+		color: var(--hx-color-text-muted);
 	}
 </style>

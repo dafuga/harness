@@ -155,6 +155,7 @@
 	--hx-space-64: 64px;
 	--hx-space-70: 70px;
 	--hx-space-76: 76px;
+	--hx-space-88: 88px;
 	--hx-space-96: 96px;
 	--hx-border-thin: 1px;
 	--hx-border-medium: 1.5px;
@@ -239,9 +240,11 @@
 	--hx-breakpoint-laptop: 1100px;
 	--hx-breakpoint-desktop: 1250px;
 	--hx-breakpoint-wide: 1420px;
+	--hx-breakpoint-width-340: 340px;
 	--hx-breakpoint-width-360: 360px;
 	--hx-breakpoint-width-420: 420px;
 	--hx-breakpoint-width-520: 520px;
+	--hx-breakpoint-width-600: 600px;
 	--hx-breakpoint-width-640: 640px;
 	--hx-breakpoint-width-650: 650px;
 	--hx-breakpoint-width-680: 680px;
@@ -249,7 +252,11 @@
 	--hx-breakpoint-width-760: 760px;
 	--hx-breakpoint-width-850: 850px;
 	--hx-breakpoint-width-920: 920px;
+	--hx-breakpoint-width-960: 960px;
+	--hx-breakpoint-width-980: 980px;
 	--hx-breakpoint-width-1000: 1000px;
+	--hx-breakpoint-width-1050: 1050px;
+	--hx-breakpoint-width-1180: 1180px;
 	--hx-breakpoint-width-1409: 1409px;
 	--hx-breakpoint-width-1650: 1650px;
 	--hx-breakpoint-width-1800: 1800px;

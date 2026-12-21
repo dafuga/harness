@@ -38,7 +38,13 @@
 	);
 </script>
 
-<hx-div class="bb-bar" data-part="BrowserBar" data-harness-component="browser-bar" role="region" aria-label="Browser bar">
+<hx-div
+	class="bb-bar"
+	data-part="BrowserBar"
+	data-harness-component="browser-bar"
+	role="region"
+	aria-label="Browser bar"
+>
 	{#if !environments.length}
 		<EmptyMessage text="No environments available for this project." />
 	{:else}
@@ -185,7 +191,7 @@
 		color: var(--oh-ok, #34d399);
 	}
 	.bb-url {
-		font-family: var(--hx-font-mono, ui-monospace, monospace);
+		font-family: var(--hx-font-family-code);
 		font-size: 12.5px;
 	}
 	.bb-version {
