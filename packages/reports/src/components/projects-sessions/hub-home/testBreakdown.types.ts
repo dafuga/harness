@@ -39,6 +39,8 @@ export interface TestBreakdownData {
 	/** Commits between the tested version and the one on screen. */
 	readonly behindCount?: number | null;
 	readonly ranOn?: string | null;
+	/** Run number and time, shown quieter after the machine. */
+	readonly runDetail?: string | null;
 	readonly cases: readonly ScreenshotCaseData[];
 	readonly units: readonly UnitTestRowData[];
 }

@@ -34,9 +34,16 @@
 		</hx-span>
 		<hx-span class="tbc-text">
 			<hx-strong>{row.name}</hx-strong>
-			<hx-span class="tbc-muted">{formatCaseSummary(row)}</hx-span>
+			<hx-span class="tbc-muted tbc-summary">{formatCaseSummary(row)}</hx-span>
 		</hx-span>
-		<hx-span class="tbc-muted" aria-hidden="true">{open ? '▴' : '›'}</hx-span>
+		<hx-svg
+			class="tbc-chevron"
+			viewBox="0 0 24 24"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="2"
+			aria-hidden="true"><hx-svg-path d={open ? 'm5 14.5 7-7 7 7' : 'm9.5 5 7 7-7 7'} /></hx-svg
+		>
 	</hx-button>
 	{#if open}
 		<hx-div class="tbc-body">
@@ -87,7 +94,7 @@
 	.tbc-head {
 		display: flex;
 		align-items: center;
-		gap: var(--hx-space-10);
+		gap: var(--hx-space-12);
 		width: 100%;
 		min-height: var(--hx-space-44);
 		padding: var(--hx-space-12) 0;
@@ -95,6 +102,7 @@
 		background: transparent;
 		color: var(--hx-color-text);
 		font: inherit;
+		line-height: var(--hx-style-leading-normal);
 		text-align: left;
 		cursor: pointer;
 	}
@@ -102,18 +110,42 @@
 		display: flex;
 		flex: 1;
 		flex-direction: column;
-		gap: var(--hx-space-2);
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}
+	.tbc-text :global(strong) {
+		font-size: calc(var(--hx-type-size-sm) + var(--hx-border-thin) / 2);
+		font-weight: var(--hx-style-weight-semibold);
+		line-height: calc(var(--hx-space-22) + var(--hx-border-thin) / 2);
+	}
 	.tbc-muted {
 		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-compact);
+		font-size: calc(var(--hx-type-size-compact) + var(--hx-border-thin) / 2);
+	}
+	.tbc-summary {
+		line-height: calc(var(--hx-space-22) + var(--hx-border-thin));
+	}
+	.tbc-chevron {
+		flex: none;
+		width: var(--hx-space-18);
+		height: var(--hx-space-18);
+		margin-left: calc(var(--hx-space-2) * -1);
 	}
 	.tbc-failure {
 		margin: 0;
 		color: var(--hx-color-error);
 		font-size: var(--hx-type-size-compact);
+	}
+	.tbc-icon {
+		display: grid;
+		flex: none;
+		place-items: center;
+		width: var(--hx-space-18);
+		height: var(--hx-space-18);
+	}
+	.tbc-icon :global(.tsi-icon) {
+		width: calc(var(--hx-space-14) + var(--hx-border-thin));
+		height: calc(var(--hx-space-14) + var(--hx-border-thin));
 	}
 	.tbc-icon[data-tone='ok'] {
 		color: var(--hx-color-success);

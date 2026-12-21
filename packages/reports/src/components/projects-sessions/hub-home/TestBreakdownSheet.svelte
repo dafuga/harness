@@ -11,6 +11,7 @@
 	import { countBreakdown } from './testBreakdownFormat';
 	import { formatTestStatus } from './testRunFormat';
 	import { pluralLabel, shortSha } from './commitBuildFormat';
+	import './TestStatusBadge.css';
 	import './TestBreakdownSheet.css';
 
 	let {
@@ -38,23 +39,28 @@
 	const rows = [
 		{ key: 'run', label: 'Tests run' },
 		{ key: 'passed', label: 'Passed' },
-		{ key: 'wall', label: 'Total test time' },
+		{ key: 'wall', label: 'Wall time' },
 		{ key: 'commit', label: 'Commit tested' },
 		{ key: 'machine', label: 'Ran on' }
 	];
 </script>
 
-<DetailPanel title={`Tests: ${data.name}`} kind="part" {onBack} {onClose}>
+<DetailPanel className="tbs-panel" title={`Tests: ${data.name}`} kind="part" {onBack} {onClose}>
 	<hx-div class="tbs" data-part="TestBreakdownSheet" data-harness-component="test-breakdown-sheet">
 		<hx-section class="tbs-box" aria-label="Totals">
 			<hx-div class="tbs-head">
 				<hx-h3>Totals</hx-h3>
 				<hx-span class="tbs-spacer"></hx-span>
-				<Pill variant="compact" tone={status.tone} state={data.status}
-					><TestStatusIcon word={status.word} spinning={data.status === 'testing'} />{status.label}</Pill
-				>
+				<hx-span class="tst-pill-wrap" data-tone={status.tone}>
+					<Pill variant="compact" tone={status.tone} state={data.status}
+						><TestStatusIcon
+							word={status.word}
+							spinning={data.status === 'testing'}
+						/>{status.label}</Pill
+					>
+				</hx-span>
 			</hx-div>
-			<DetailList {rows} rowKey={(row) => row.key}>
+			<DetailList {rows} rowKey={(row) => row.key} grouped={false} className="tbs-list">
 				{#snippet label(row)}{row.label}{/snippet}
 				{#snippet children(row)}
 					{#if row.key === 'run'}
@@ -62,16 +68,20 @@
 							? ` · ${counts.running} running`
 							: ''}
 					{:else if row.key === 'passed'}
-						{counts.passed}{counts.failed ? ` · ${counts.failed} failed` : ''}
+						<hx-span class="tbs-ok">{counts.passed}</hx-span>{#if counts.failed}
+							· <hx-span class="tbs-err">{counts.failed} failed</hx-span>{/if}
 					{:else if row.key === 'wall'}
 						{counts.seconds} s
 					{:else if row.key === 'commit'}
 						<hx-code>{shortSha(data.commitSha)}</hx-code>
-						{data.commitMessage}{data.behindCount
-							? ` · ${pluralLabel(data.behindCount, 'commit')} behind what you are looking at`
-							: ''}
+						<hx-span class="tbs-quiet"
+							>{data.commitMessage}{data.behindCount
+								? ` · ${pluralLabel(data.behindCount, 'commit')} behind what you are looking at`
+								: ''}</hx-span
+						>
 					{:else}
 						{data.ranOn ?? 'Not recorded'}
+						{#if data.runDetail}<hx-span class="tbs-quiet">{data.runDetail}</hx-span>{/if}
 					{/if}
 				{/snippet}
 			</DetailList>
@@ -99,7 +109,9 @@
 			<hx-section class="tbs-box" aria-label="Unit tests">
 				<hx-div class="tbs-head">
 					<hx-h3>Unit tests</hx-h3>
-					<hx-span class="tbs-muted">From the contract</hx-span>
+					<hx-span class="tbs-muted"
+						>From the contract: results, failures, success and denied</hx-span
+					>
 				</hx-div>
 				<hx-div>
 					{#each data.units as test (test.id)}
