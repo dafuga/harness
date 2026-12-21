@@ -19,7 +19,7 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Compare unit results with the pinned base: main for land and sweep, the batch branch commit for direct. Detect blocking conditions.",
+				"responsibility": "Pure comparison; no outside calls and NEVER throws. Return {\"comparison\": {status, blocking, known, tolerated, comparedWith}} with comparedWith = change.baseCommit. blocking, known are arrays of {id, reason, match, baseMatch} (match and baseMatch null when absent); tolerated is an array of ids. unit-receipt.status 'skipped' gives status 'clear' with empty arrays, except that each name in validated-request.targets then blocks as {id: the target, reason: 'Targeted part was not measured'}. 'failed' gives status 'blocked' with one blocking entry {id: 'unit-engine', reason: the receipt reason}. Otherwise judge every row; base means the baseline row with the same id and the same host (both absent counts as same). A row is targeted when validated-request.targets includes row.part and kind is 'visual'. A row is failing when it has an error or designPassed is false. An error containing 'Missing prototype reference' is a missing crop. TARGETED: with a match, designPassed true passes and anything else blocks 'Targeted part is below its design target'; without a match, no error passes, a missing crop is known, any other error blocks with that error. In addition each name in validated-request.targets that has no visual row with a numeric match blocks as {id: the target, reason: 'Targeted part was not measured'}. CANCELLED comes before every other rule: a row whose error matches /cancel|abort|timed out|interrupted/i always blocks with that error, even when the base has an error. OTHER VISUAL without a match: not failing passes; known if base exists with no match and an error, or if it is a missing crop; otherwise blocks with the error. OTHER VISUAL with a match: if base has a match, block 'Passed on the base and fails now' when base.designPassed is true and the row's is not, else block 'Scores lower than the base' when base.match - match is greater than 0.5 (exactly 0.5 does not block); otherwise known when failing, else passes. CODE: no error passes; an error is known when base has an error, otherwise blocks with the error. Each id in missing blocks 'No result was returned'. When acceptTolerances is true, a blocking entry whose row is visual with a numeric match and is NOT targeted moves from blocking to tolerated; a targeted part below its target always stays blocking. status is 'blocked' when blocking is not empty, else 'clear'. Never compare against values from the samples; samples are only examples.",
 				"inputs": [
 					"validated-request",
 					"unit-receipt",
@@ -29,13 +29,7 @@
 				"outputs": [
 					"comparison"
 				],
-				"errors": [
-					"AUTHORIZATION_REQUIRED",
-					"UNIT_RECEIPT_FAILED_OR_MISSING",
-					"BLOCKING_UNIT",
-					"BASE_MOVED",
-					"HEAD_MOVED"
-				]
+				"errors": []
 			},
 			"dependsOn": [
 				"run-units"
@@ -48,9 +42,9 @@
 			],
 			"judgeRows": [
 				{
-					"id": "compare-with-main:call",
+					"id": "compare-with-main:clear",
 					"lane": "call",
-					"description": "Compare unit results against the pinned base and return the comparison for valid inputs.",
+					"description": "All rows pass; status clear.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
@@ -64,59 +58,151 @@
 					]
 				},
 				{
-					"id": "compare-with-main:unit-receipt-failed",
-					"lane": "failure",
-					"description": "Reject comparison when the unit receipt is failed or missing.",
-					"scenario": "failure",
+					"id": "compare-with-main:known-failure",
+					"lane": "call",
+					"description": "A code unit fails on both commits: known, status clear.",
+					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
 						"validated-request",
 						"unit-receipt",
 						"change",
 						"selected-units"
+					],
+					"expectedOutputFields": [
+						"comparison"
 					]
 				},
 				{
-					"id": "compare-with-main:blocking-unit",
-					"lane": "failure",
-					"description": "Detect a blocking unit result during comparison.",
-					"scenario": "failure",
+					"id": "compare-with-main:new-failure",
+					"lane": "call",
+					"description": "A code unit passes on the base and fails now: blocked.",
+					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
 						"validated-request",
 						"unit-receipt",
 						"change",
 						"selected-units"
+					],
+					"expectedOutputFields": [
+						"comparison"
 					]
 				},
 				{
-					"id": "compare-with-main:base-moved",
-					"lane": "failure",
-					"description": "Detect when the pinned base has moved during comparison.",
-					"scenario": "failure",
+					"id": "compare-with-main:score-drop",
+					"lane": "call",
+					"description": "A page drops from 95 to 94.4: blocked. A second page drops from 95 to 94.5: not blocked.",
+					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
 						"validated-request",
 						"unit-receipt",
 						"change",
 						"selected-units"
+					],
+					"expectedOutputFields": [
+						"comparison"
 					]
 				},
 				{
-					"id": "compare-with-main:head-moved",
-					"lane": "failure",
-					"description": "Detect when the head has moved during comparison.",
-					"scenario": "failure",
+					"id": "compare-with-main:target-below",
+					"lane": "call",
+					"description": "A targeted part is below its design target although the base scored the same: blocked.",
+					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
 						"validated-request",
 						"unit-receipt",
 						"change",
 						"selected-units"
+					],
+					"expectedOutputFields": [
+						"comparison"
+					]
+				},
+				{
+					"id": "compare-with-main:cancelled",
+					"lane": "call",
+					"description": "A cancelled code unit blocks although the base failed too.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"unit-receipt",
+						"change",
+						"selected-units"
+					],
+					"expectedOutputFields": [
+						"comparison"
+					]
+				},
+				{
+					"id": "compare-with-main:target-tolerance",
+					"lane": "call",
+					"description": "acceptTolerances is true but the targeted part below its target still blocks.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"unit-receipt",
+						"change",
+						"selected-units"
+					],
+					"expectedOutputFields": [
+						"comparison"
+					]
+				},
+				{
+					"id": "compare-with-main:target-unmeasured",
+					"lane": "call",
+					"description": "Tests were skipped while a part is targeted: blocked.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"unit-receipt",
+						"change",
+						"selected-units"
+					],
+					"expectedOutputFields": [
+						"comparison"
+					]
+				},
+				{
+					"id": "compare-with-main:missing-result",
+					"lane": "call",
+					"description": "A selected unit without a row blocks.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"unit-receipt",
+						"change",
+						"selected-units"
+					],
+					"expectedOutputFields": [
+						"comparison"
+					]
+				},
+				{
+					"id": "compare-with-main:receipt-failed",
+					"lane": "call",
+					"description": "A failed unit receipt gives status blocked and does not throw.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"unit-receipt",
+						"change",
+						"selected-units"
+					],
+					"expectedOutputFields": [
+						"comparison"
 					]
 				}
 			],
-			"proof": "call, failure"
+			"proof": "call"
 		},
 		{
 			"name": "MergeChange",
@@ -125,7 +211,7 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Re-read base and head right before merging. Merge only when nothing blocks and the mode's base rule holds; otherwise return blocked or retry.",
+				"responsibility": "Return {\"merge-result\": {status, reason, mergeCommit, baseCommit, headCommit}} with status 'merged', 'blocked' or 'retry'; mergeCommit is null unless merged. NEVER throws. 1) If comparison.status is not 'clear' or blocking-parts is not empty, return 'blocked' with a reason naming how many units block, and make no outside call. 2) Immediately before merging, re-read both ends: deps.github('read', {query: 'head', mode, pr, batchBranch}) returns {headCommit, state}; deps.git('read', {query: 'moved', baseBranch, baseCommit, worktree}) returns {baseCommit, files, parts}, where files and parts are what new base commits touched. 3) If headCommit differs from change.sourceCommit, or state is not 'OPEN' for land and direct, return 'retry'. 4) If the re-read base differs from change.baseCommit: land and sweep always return 'retry'; direct returns 'retry' only when moved files overlap change.files or moved parts overlap selected-units.directParts, or when files or parts is not an array. A 'retry' result carries the newly read baseCommit and headCommit. 5) Otherwise call deps['pull-request']('merge', {mode, pr, method, sourceCommit, headCommit, baseCommit, baseBranch, headBranch, worktree}) once, with baseCommit the re-read base and method 'merge' for sweep or 'squash' for land and direct. It returns {status: 'merged' or 'moved', mergeCommit}. 'moved' gives 'retry'. If mergeCommit is not 40 lowercase hex characters or any call throws, return 'blocked' with a plain reason and do not claim it merged. Never compare against values from the samples; samples are only examples.",
 				"inputs": [
 					"comparison",
 					"blocking-parts",
@@ -136,13 +222,7 @@
 				"outputs": [
 					"merge-result"
 				],
-				"errors": [
-					"AUTHORIZATION_REQUIRED",
-					"UNIT_RECEIPT_FAILED_OR_MISSING",
-					"BLOCKING_UNIT",
-					"BASE_MOVED",
-					"HEAD_MOVED"
-				]
+				"errors": []
 			},
 			"dependsOn": [
 				"name-worse-parts"
@@ -161,9 +241,9 @@
 			],
 			"judgeRows": [
 				{
-					"id": "merge-change:call",
+					"id": "merge-change:merged",
 					"lane": "call",
-					"description": "Verify merge-change returns declared output merge-result for valid inputs.",
+					"description": "Nothing blocks and nothing moved: squash merge.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
@@ -180,8 +260,8 @@
 				{
 					"id": "merge-change:blocked",
 					"lane": "call",
-					"description": "Verify merge-change returns a blocked merge-result when blocking parts are present.",
-					"scenario": "refused-action",
+					"description": "A blocking unit: status blocked, no outside call.",
+					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
 						"comparison",
@@ -189,13 +269,16 @@
 						"change",
 						"validated-request",
 						"selected-units"
+					],
+					"expectedOutputFields": [
+						"merge-result"
 					]
 				},
 				{
-					"id": "merge-change:base-moved",
+					"id": "merge-change:direct-moved-elsewhere",
 					"lane": "call",
-					"description": "Verify merge-change returns a retry result when the base moves before merge.",
-					"scenario": "refused-action",
+					"description": "direct: the batch moved but touched no changed file or directly checked part, so it merges.",
+					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
 						"comparison",
@@ -203,13 +286,50 @@
 						"change",
 						"validated-request",
 						"selected-units"
+					],
+					"expectedOutputFields": [
+						"merge-result"
+					]
+				},
+				{
+					"id": "merge-change:direct-overlap",
+					"lane": "call",
+					"description": "direct: a new batch commit touches a directly checked part, so retry.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"comparison",
+						"blocking-parts",
+						"change",
+						"validated-request",
+						"selected-units"
+					],
+					"expectedOutputFields": [
+						"merge-result"
+					]
+				},
+				{
+					"id": "merge-change:land-base-moved",
+					"lane": "call",
+					"description": "land: any base move is a retry.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"comparison",
+						"blocking-parts",
+						"change",
+						"validated-request",
+						"selected-units"
+					],
+					"expectedOutputFields": [
+						"merge-result"
 					]
 				},
 				{
 					"id": "merge-change:head-moved",
 					"lane": "call",
-					"description": "Verify merge-change returns a retry result when the head moves before merge.",
-					"scenario": "refused-action",
+					"description": "The head changed after checking: retry in every mode.",
+					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
 						"comparison",
@@ -217,10 +337,30 @@
 						"change",
 						"validated-request",
 						"selected-units"
+					],
+					"expectedOutputFields": [
+						"merge-result"
+					]
+				},
+				{
+					"id": "merge-change:merge-fails",
+					"lane": "call",
+					"description": "The merge call throws: status blocked, mergeCommit null, nothing thrown.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"comparison",
+						"blocking-parts",
+						"change",
+						"validated-request",
+						"selected-units"
+					],
+					"expectedOutputFields": [
+						"merge-result"
 					]
 				}
 			],
-			"proof": "call, failure"
+			"proof": "call"
 		},
 		{
 			"name": "NameWorseParts",
@@ -229,7 +369,7 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "List changed parts and pull requests that reach each blocking unit.",
+				"responsibility": "Return {\"blocking-parts\": [{id, parts, pulls, reason}]}, one entry for each comparison.blocking entry in order. With no blocking entries return [] and make no outside call. Otherwise call deps['dependency-graph']('read', {query: 'reach', worktree, baseCommit, headCommit, units, pulls}) once, with units the blocking ids and pulls from change. It returns {reach: {[unitId]: {parts: string[], pulls: number[]}}}. Use [] for a unit missing from reach. reason is the blocking reason. This step NEVER throws: if the call fails, return the entries with empty parts and pulls and add ' (could not identify the part)' to each reason. Never compare against values from the samples; samples are only examples.",
 				"inputs": [
 					"comparison",
 					"change"
@@ -237,13 +377,7 @@
 				"outputs": [
 					"blocking-parts"
 				],
-				"errors": [
-					"AUTHORIZATION_REQUIRED",
-					"UNIT_RECEIPT_FAILED_OR_MISSING",
-					"BLOCKING_UNIT",
-					"BASE_MOVED",
-					"HEAD_MOVED"
-				]
+				"errors": []
 			},
 			"dependsOn": [
 				"compare-with-main"
@@ -258,9 +392,9 @@
 			],
 			"judgeRows": [
 				{
-					"id": "name-worse-parts:call",
+					"id": "name-worse-parts:none",
 					"lane": "call",
-					"description": "List changed parts and pull requests that reach each blocking unit.",
+					"description": "Nothing blocks: an empty array and no outside call.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
@@ -272,18 +406,35 @@
 					]
 				},
 				{
-					"id": "name-worse-parts:failure",
-					"lane": "failure",
-					"description": "Handle a failure while listing changed parts and pull requests that reach each blocking unit.",
-					"scenario": "failure",
+					"id": "name-worse-parts:named",
+					"lane": "call",
+					"description": "Two blocking units are matched to their parts and pull requests.",
+					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
 						"comparison",
 						"change"
+					],
+					"expectedOutputFields": [
+						"blocking-parts"
+					]
+				},
+				{
+					"id": "name-worse-parts:graph-failed",
+					"lane": "call",
+					"description": "The graph read throws; entries are still returned.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"comparison",
+						"change"
+					],
+					"expectedOutputFields": [
+						"blocking-parts"
 					]
 				}
 			],
-			"proof": "call, failure"
+			"proof": "call"
 		},
 		{
 			"name": "ReadChange",
@@ -292,7 +443,7 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Read the pull request or batch branch, its files, head commit and pinned base: main for land and sweep, the batch branch for direct.",
+				"responsibility": "Read the change with two outside calls, in this order. First deps.github('read', {query: 'change', mode, pr, batchBranch}) returns {pulls: [{number, title, state, isDraft, isFork, baseBranch, headBranch, headCommit, files}]}. For land and direct there is exactly one pull and its number equals pr; throw CHANGE_NOT_LANDABLE unless state is 'OPEN', isDraft and isFork are false, and baseBranch is 'main' for land or batchBranch for direct. For sweep, pulls lists the pull requests merged into the batch branch since the last sweep and may be empty; none of these checks apply to them. Second deps.git('read', {query: 'prepare', baseBranch, headBranch, pr, headCommit}) where baseBranch is 'main' for land and sweep or batchBranch for direct, headBranch is the pull's headBranch or batchBranch for sweep, pr is the request pr, and headCommit is the pull's headCommit or null for sweep. It returns {baseCommit, sourceCommit, headCommit, rebased, worktree, files}. Throw CHANGE_UNREADABLE when a call throws, when headCommit, baseCommit or sourceCommit is not 40 lowercase hex characters, or when files is not an array. Return {\"change\": {mode, pr, title, baseBranch, headBranch, baseCommit, sourceCommit, headCommit, rebased, worktree, files, pulls}} where pulls is [{number, files}] and title is the pull title, or 'Sweep ' + batchBranch for sweep. Never compare against values from the samples; samples are only examples.",
 				"inputs": [
 					"validated-request"
 				],
@@ -300,11 +451,8 @@
 					"change"
 				],
 				"errors": [
-					"AUTHORIZATION_REQUIRED",
-					"UNIT_RECEIPT_FAILED_OR_MISSING",
-					"BLOCKING_UNIT",
-					"BASE_MOVED",
-					"HEAD_MOVED"
+					"CHANGE_NOT_LANDABLE",
+					"CHANGE_UNREADABLE"
 				]
 			},
 			"dependsOn": [
@@ -322,9 +470,9 @@
 			],
 			"judgeRows": [
 				{
-					"id": "read-change:call",
+					"id": "read-change:land",
 					"lane": "call",
-					"description": "Read the pull request or batch branch files, head commit, and pinned base for a valid request.",
+					"description": "An open pull request to main is read and pinned to the main commit.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
@@ -335,9 +483,55 @@
 					]
 				},
 				{
-					"id": "read-change:failure",
+					"id": "read-change:direct",
+					"lane": "call",
+					"description": "An open pull request to the batch branch is pinned to the batch branch commit, not main.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request"
+					],
+					"expectedOutputFields": [
+						"change"
+					]
+				},
+				{
+					"id": "read-change:sweep",
+					"lane": "call",
+					"description": "A sweep reads the batch branch against main and keeps the merged pulls with their files.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request"
+					],
+					"expectedOutputFields": [
+						"change"
+					]
+				},
+				{
+					"id": "read-change:draft",
 					"lane": "failure",
-					"description": "Report the applicable read-change error when the requested change cannot be read.",
+					"description": "A draft pull request throws CHANGE_NOT_LANDABLE.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request"
+					]
+				},
+				{
+					"id": "read-change:wrong-base",
+					"lane": "failure",
+					"description": "mode direct with a pull request whose base is main throws CHANGE_NOT_LANDABLE.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request"
+					]
+				},
+				{
+					"id": "read-change:unreadable",
+					"lane": "failure",
+					"description": "github read throws, so CHANGE_UNREADABLE is thrown.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
@@ -354,7 +548,7 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Post one tracker note and return the run receipt for merged, blocked and retry runs.",
+				"responsibility": "Return {\"receipt\": {status, mode, pr, item, baseBranch, baseCommit, headCommit, mergeCommit, unitsRun, reused, unitsMs, known, blocking, tolerated, skippedBy, acceptedBy, noteRecorded, note}}. status, baseCommit, headCommit and mergeCommit come from merge-result; mode, pr and baseBranch from change; item from validated-request; unitsRun is the number of unit-receipt rows; reused is cached; unitsMs is elapsedMs; known is the number of comparison.known; blocking is blocking-parts; tolerated from comparison; skippedBy is by when skipTests is true, else null; acceptedBy is by when acceptTolerances is true, else null. note is plain text: the first line says what happened (merged with the first 12 characters of the merge commit, blocked, or must be retried) with '#'+pr or 'sweep'; then a line with units run, reused and known failures; then who skipped tests or accepted tolerances; then for a blocked run one line per blocking unit with its parts, pull requests and reason, at most 20, then 'and N more'. A blocked or retry run also gets merge-result.reason. When item is set call deps.tracker('note', {item, body: note}) once; noteRecorded is true only when it succeeds. With no item make no call. This step NEVER throws; a failed note only makes noteRecorded false. Never compare against values from the samples; samples are only examples.",
 				"inputs": [
 					"validated-request",
 					"change",
@@ -366,13 +560,7 @@
 				"outputs": [
 					"receipt"
 				],
-				"errors": [
-					"AUTHORIZATION_REQUIRED",
-					"UNIT_RECEIPT_FAILED_OR_MISSING",
-					"BLOCKING_UNIT",
-					"BASE_MOVED",
-					"HEAD_MOVED"
-				]
+				"errors": []
 			},
 			"dependsOn": [
 				"merge-change"
@@ -411,9 +599,9 @@
 			],
 			"judgeRows": [
 				{
-					"id": "record-receipt:call",
+					"id": "record-receipt:merged",
 					"lane": "call",
-					"description": "Post one tracker note and return the receipt for a merged, blocked, or retry run.",
+					"description": "A merged run posts one note and returns noteRecorded true.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
@@ -424,18 +612,15 @@
 						"blocking-parts",
 						"merge-result"
 					],
-					"expectedTools": [
-						"tracker:note"
-					],
 					"expectedOutputFields": [
 						"receipt"
 					]
 				},
 				{
-					"id": "record-receipt:failure",
-					"lane": "failure",
-					"description": "Verify a missing or failed unit receipt prevents recording the run receipt.",
-					"scenario": "failure",
+					"id": "record-receipt:blocked",
+					"lane": "call",
+					"description": "A blocked run lists its units and parts and is still recorded.",
+					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
 						"validated-request",
@@ -444,10 +629,67 @@
 						"comparison",
 						"blocking-parts",
 						"merge-result"
+					],
+					"expectedOutputFields": [
+						"receipt"
+					]
+				},
+				{
+					"id": "record-receipt:retry",
+					"lane": "call",
+					"description": "A retry run is still recorded.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"change",
+						"unit-receipt",
+						"comparison",
+						"blocking-parts",
+						"merge-result"
+					],
+					"expectedOutputFields": [
+						"receipt"
+					]
+				},
+				{
+					"id": "record-receipt:note-fails",
+					"lane": "call",
+					"description": "The tracker note throws: the receipt is returned with noteRecorded false.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"change",
+						"unit-receipt",
+						"comparison",
+						"blocking-parts",
+						"merge-result"
+					],
+					"expectedOutputFields": [
+						"receipt"
+					]
+				},
+				{
+					"id": "record-receipt:no-item",
+					"lane": "call",
+					"description": "Without an item no outside call is made.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"change",
+						"unit-receipt",
+						"comparison",
+						"blocking-parts",
+						"merge-result"
+					],
+					"expectedOutputFields": [
+						"receipt"
 					]
 				}
 			],
-			"proof": "call, failure, transition, flow-replay"
+			"proof": "call"
 		},
 		{
 			"name": "RunUnits",
@@ -456,7 +698,7 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Run selected units at the pinned head commit and reuse results already measured for the same files.",
+				"responsibility": "Return {\"unit-receipt\": {status, headCommit, baseCommit, rows, baseline, missing, cached, elapsedMs, reason}}. status is 'skipped' when selected-units.skipped is true (no outside call, empty arrays, zeros, reason copied), otherwise 'completed' or 'failed'. When units is empty make no outside call and return 'completed' with empty arrays and zeros. Otherwise call deps['unit-engine']('run', {worktree, headCommit, baseCommit, units, scope}) once. It returns {headCommit, rows, baseline, cached, elapsedMs}; rows are {id, kind, part, match, designPassed, error, host} with kind 'visual' or 'code' and match, designPassed, error, host optional; baseline holds rows of the same shape measured on baseCommit. missing lists selected units with no row. This step NEVER throws: if the call throws, the reply is malformed, or its headCommit differs from change.headCommit, return status 'failed', the empty arrays, zeros and a plain reason. Never compare against values from the samples; samples are only examples.",
 				"inputs": [
 					"change",
 					"selected-units"
@@ -464,13 +706,7 @@
 				"outputs": [
 					"unit-receipt"
 				],
-				"errors": [
-					"AUTHORIZATION_REQUIRED",
-					"UNIT_RECEIPT_FAILED_OR_MISSING",
-					"BLOCKING_UNIT",
-					"BASE_MOVED",
-					"HEAD_MOVED"
-				]
+				"errors": []
 			},
 			"dependsOn": [
 				"select-units"
@@ -485,9 +721,9 @@
 			],
 			"judgeRows": [
 				{
-					"id": "run-units:call",
+					"id": "run-units:completed",
 					"lane": "call",
-					"description": "Verify run-units returns the unit receipt for valid change and selected units.",
+					"description": "Every selected unit returned a row; missing is empty.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
@@ -499,18 +735,49 @@
 					]
 				},
 				{
-					"id": "run-units:failure",
-					"lane": "failure",
-					"description": "Verify run-units reports a failure when unit execution fails or the receipt is missing.",
-					"scenario": "failure",
+					"id": "run-units:missing-row",
+					"lane": "call",
+					"description": "One selected unit has no row, so it is listed in missing and status stays completed.",
+					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
 						"change",
 						"selected-units"
+					],
+					"expectedOutputFields": [
+						"unit-receipt"
+					]
+				},
+				{
+					"id": "run-units:skipped",
+					"lane": "call",
+					"description": "A skipped selection makes no outside call.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"change",
+						"selected-units"
+					],
+					"expectedOutputFields": [
+						"unit-receipt"
+					]
+				},
+				{
+					"id": "run-units:engine-throws",
+					"lane": "call",
+					"description": "The unit engine throws; status failed is returned and nothing is thrown.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"change",
+						"selected-units"
+					],
+					"expectedOutputFields": [
+						"unit-receipt"
 					]
 				}
 			],
-			"proof": "call, failure"
+			"proof": "call"
 		},
 		{
 			"name": "SelectUnits",
@@ -519,7 +786,7 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Select units according to the mode and changed parts.",
+				"responsibility": "Return {\"selected-units\": {scope, units, directParts, skipped, reason}}. scope is 'direct' for mode direct, 'full' when full is true and mode is not direct, otherwise 'affected'. When skipTests is true make no outside call and return units [], directParts [], skipped true, reason 'Tests skipped by ' + by. Otherwise call deps['dependency-graph']('read', {query: 'select', scope, worktree, baseCommit, headCommit, files, targets}) once. It returns {units: string[], parts: string[]}. Return its units without duplicates in the same order, directParts as the parts and targets combined without duplicates, skipped false and reason null. If the call throws or units is not an array of strings, throw UNITS_NOT_SELECTED. An empty units array is valid. Never compare against values from the samples; samples are only examples.",
 				"inputs": [
 					"validated-request",
 					"change"
@@ -528,11 +795,7 @@
 					"selected-units"
 				],
 				"errors": [
-					"AUTHORIZATION_REQUIRED",
-					"UNIT_RECEIPT_FAILED_OR_MISSING",
-					"BLOCKING_UNIT",
-					"BASE_MOVED",
-					"HEAD_MOVED"
+					"UNITS_NOT_SELECTED"
 				]
 			},
 			"dependsOn": [
@@ -548,9 +811,9 @@
 			],
 			"judgeRows": [
 				{
-					"id": "select-units:call",
+					"id": "select-units:affected",
 					"lane": "call",
-					"description": "Verify select-units returns declared output selected-units for valid inputs.",
+					"description": "mode land selects every affected unit.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
@@ -562,9 +825,37 @@
 					]
 				},
 				{
-					"id": "select-units:failure",
+					"id": "select-units:direct",
+					"lane": "call",
+					"description": "mode direct asks for scope direct only.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"change"
+					],
+					"expectedOutputFields": [
+						"selected-units"
+					]
+				},
+				{
+					"id": "select-units:skipped",
+					"lane": "call",
+					"description": "skipTests makes no outside call and returns skipped true with the name in reason.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"change"
+					],
+					"expectedOutputFields": [
+						"selected-units"
+					]
+				},
+				{
+					"id": "select-units:graph-failed",
 					"lane": "failure",
-					"description": "Verify select-units handles an error according to the stop failure policy.",
+					"description": "The dependency graph read throws, so UNITS_NOT_SELECTED is thrown.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
@@ -582,7 +873,7 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Validate flags and inputs. Refuse skipTests or acceptTolerances without by.",
+				"responsibility": "Return {\"validated-request\": {mode, pr, batchBranch, targets, item, skipTests, acceptTolerances, by, full, share}} with every key present. All inputs except mode may be undefined. mode is exactly 'land', 'direct' or 'sweep'. pr accepts a number or a string of 1 to 10 digits not starting with 0, with an optional leading '#', and becomes a number; it is required for land and direct and must be absent for sweep (then null). batchBranch defaults to 'hub-finish-batch' and must match /^(?!main$|master$|HEAD$|refs\\/)[\\w][\\w.\\/-]*$/. targets defaults to [] and must be an array of non-empty strings, duplicates removed. item is a trimmed string or null. by is a trimmed non-empty string or null. skipTests, acceptTolerances and full default to false and must be booleans. share is 'all', 'local' or 'auto' and defaults to 'auto'. If skipTests or acceptTolerances is true and by is null, throw AUTHORIZATION_REQUIRED. Every other bad value throws INVALID_REQUEST. Never compare against values from the samples; samples are only examples.",
 				"inputs": [
 					"mode",
 					"pr",
@@ -598,7 +889,10 @@
 				"outputs": [
 					"validated-request"
 				],
-				"errors": []
+				"errors": [
+					"INVALID_REQUEST",
+					"AUTHORIZATION_REQUIRED"
+				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
@@ -609,9 +903,53 @@
 			],
 			"judgeRows": [
 				{
-					"id": "validate-request:valid",
+					"id": "validate-request:land",
 					"lane": "call",
-					"description": "Validate a request with all declared inputs and return validated-request.",
+					"description": "mode land, pr \"#12\", nothing else set: defaults are filled and pr is the number 12.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"mode",
+						"pr",
+						"batchBranch",
+						"targets",
+						"item",
+						"skipTests",
+						"acceptTolerances",
+						"by",
+						"full",
+						"share"
+					],
+					"expectedOutputFields": [
+						"validated-request"
+					]
+				},
+				{
+					"id": "validate-request:sweep",
+					"lane": "call",
+					"description": "mode sweep without a pr: pr is null.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"mode",
+						"pr",
+						"batchBranch",
+						"targets",
+						"item",
+						"skipTests",
+						"acceptTolerances",
+						"by",
+						"full",
+						"share"
+					],
+					"expectedOutputFields": [
+						"validated-request"
+					]
+				},
+				{
+					"id": "validate-request:skip-tests-with-by",
+					"lane": "call",
+					"description": "skipTests true with by set is accepted and by is kept.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
@@ -632,24 +970,59 @@
 				},
 				{
 					"id": "validate-request:skip-tests-without-by",
-					"lane": "call",
-					"description": "Refuse skipTests when by is missing.",
-					"scenario": "refused-action",
+					"lane": "failure",
+					"description": "skipTests true without by throws AUTHORIZATION_REQUIRED.",
+					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
 						"mode",
-						"skipTests"
+						"pr",
+						"batchBranch",
+						"targets",
+						"item",
+						"skipTests",
+						"acceptTolerances",
+						"by",
+						"full",
+						"share"
 					]
 				},
 				{
 					"id": "validate-request:accept-tolerances-without-by",
-					"lane": "call",
-					"description": "Refuse acceptTolerances when by is missing.",
-					"scenario": "refused-action",
+					"lane": "failure",
+					"description": "acceptTolerances true with a blank by throws AUTHORIZATION_REQUIRED.",
+					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
 						"mode",
-						"acceptTolerances"
+						"pr",
+						"batchBranch",
+						"targets",
+						"item",
+						"skipTests",
+						"acceptTolerances",
+						"by",
+						"full",
+						"share"
+					]
+				},
+				{
+					"id": "validate-request:missing-pr",
+					"lane": "failure",
+					"description": "mode direct without a pr throws INVALID_REQUEST.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"mode",
+						"pr",
+						"batchBranch",
+						"targets",
+						"item",
+						"skipTests",
+						"acceptTolerances",
+						"by",
+						"full",
+						"share"
 					]
 				}
 			],
