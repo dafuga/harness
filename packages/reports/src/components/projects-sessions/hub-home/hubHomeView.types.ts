@@ -1,6 +1,7 @@
 import type { ProjectPreviewRequest } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 import type { AppViewerReader } from '$reports/lib/projects-sessions/hub-home/appViewerAdapter.types';
 import type { Snippet } from 'svelte';
+import type { ProjectCommitBuildContext } from './partCommitBuild.types';
 import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 import type {
 	PrototypeRequest,
@@ -88,6 +89,7 @@ export type ProjectsPageProps = {
 	readApps?: AppViewerReader;
 	trustedAppHosts?: Readonly<Record<string, readonly string[]>>;
 	view: HomeView;
+	commitBuild?: ProjectCommitBuildContext;
 	readProject?: ReadHomeProject;
 	readExplorer?: () => Promise<ProjectPart[]>;
 };

@@ -1,29 +1,31 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import {readNativeCatalog} from '$reports/lib/projects-sessions/hub-home/nativeProjectCatalog';
- import PlatformsPage from './PlatformsPage.svelte';
- import * as platforms from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
- import { providePreview, previewFetcher } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import { getContext, untrack } from 'svelte';
+	import { readNativeCatalog } from '$reports/lib/projects-sessions/hub-home/nativeProjectCatalog';
+	import { providePreview, previewFetcher } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
+	import * as platforms from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
 	import * as contracts from '$reports/lib/projects-sessions/hub-home/pageContracts';
 	import * as PF from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 	import * as PO from '$reports/lib/projects-sessions/hub-home/projectOverviewData';
-	import '$reports/lib/styles/hub-home/opus-home.css';
-	import '$reports/lib/styles/hub-home/page-contracts.css';
-	import type { ProjectsPageProps } from './hubHomeView.types';
 	import { PrototypesFactory } from '$reports/lib/projects-sessions/hub-home/PrototypesFactory';
 	import * as reviews from '$reports/lib/projects-sessions/hub-home/prototypeReview';
 	import type { Selection, PrototypeImportSummary } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
+	import '$reports/lib/styles/hub-home/opus-home.css';
+	import '$reports/lib/styles/hub-home/page-contracts.css';
+	import type { ProjectsPageProps } from './hubHomeView.types';
 	import AppPageModal from './AppPageModal.svelte';
+	import BuildProgress from './BuildProgress.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import PartCard from './PartCard.svelte';
 	import PartDetailSheet from './PartDetailSheet.svelte';
+	import PlatformsPage from './PlatformsPage.svelte';
 	import ProjectOverviewTab from './ProjectOverviewTab.svelte';
 	import ProjectPartsToolbar from './ProjectPartsToolbar.svelte';
 	import PrototypePage from './PrototypePage.svelte';
-	let { view, readProject, readExplorer, readApps, trustedAppHosts }: ProjectsPageProps = $props();
+
+	let { view, commitBuild, readProject, readExplorer, readApps, trustedAppHosts }: ProjectsPageProps = $props();
 	providePreview(() => view.native);
 	const proto = new PrototypesFactory();
 	let imported = $state.raw<PrototypeImportSummary[]>([]);
@@ -43,8 +45,8 @@
 	let onlyWork = $state(false);
 	let filter = $state<contracts.PageFilter>();
 	const reader = $derived(view.native ? view.native.review : reviews.readPrototype);
-	const nativeCatalog=$derived(view.native?.projectPreviewRequest);
- const choices = $derived(PF.projectChoices(view, !!(readExplorer||nativeCatalog), imported));
+	const nativeCatalog = $derived(view.native?.projectPreviewRequest);
+	const choices = $derived(PF.projectChoices(view, !!(readExplorer || nativeCatalog), imported));
 	const current = $derived(choices.find((row) => row.key === chosen) ?? choices[0]);
 	const plan = $derived(current?.initial);
 	const selected = $derived(current?.project);
@@ -56,51 +58,50 @@
 		return tracker ? null : explorer;
 	});
 	const activeTab = $derived<PF.ProjectTab>(!parts?.length && (tracker || plan) && tab !== 'Platforms' ? 'Overview' : tab);
-	const category = $derived<PF.ProjectPart['category']>(
-		activeTab === 'Overview' || activeTab === 'Platforms' ? 'Pages' : activeTab
-	);
+	const category = $derived<PF.ProjectPart['category']>(activeTab === 'Overview' || activeTab === 'Platforms' ? 'Pages' : activeTab);
 	const isCatalog = $derived(current?.key === 'catalog');
 	const appId = $derived(selected?.id ?? (isCatalog && view.owner ? 'harness' : undefined));
-	const work = $derived(
-		isCatalog && view.owner && view.trackerConnected
-			? PF.projectPartWork(view.projectDirectory)
-			: undefined
-	);
+	const work = $derived(isCatalog && view.owner && view.trackerConnected ? PF.projectPartWork(view.projectDirectory) : undefined);
 	const tagged = $derived(PF.partsWithWork(parts ?? [], work));
-	const projectId=$derived(appId??plan?.prototype.project??tracker?.name);
- let platform=$state<string>();
- let startingComment=$state(false);
- let info=$state.raw<{list:platforms.Platform[];rows:platforms.Placement[]}>();
- let unavailable=$state(false);
- const header=getContext<contracts.ProjectComposition|undefined>(contracts.projectComposition);
- $effect(()=>{if(!header)return;header.platforms=activeTab==='Platforms'&&!!info?.list.length;
- return ()=>{header.platforms=false};});
- const needPlatforms=$derived(activeTab==='Platforms'||!!detailPart);
- $effect(()=>{
- const id=projectId, data=tagged; let active=true;
- info=undefined;unavailable=false;
- if(!id||!needPlatforms)return;
- platforms.readPlatforms(id,previewFetcher(view.native,id)).then(async ({platforms:list})=>{
- const rows=await platforms.projectPlatforms(list,data);
- if(active)info={list,rows};
- }).catch(()=>{if(active)unavailable=true;});
- return ()=>{active=false};
- });
- function showPart(part:PF.ProjectPart,origin:HTMLElement,comment=false){
- detailPart=part;detailOrigin=origin;startingComment=comment;
- }
- const count = $derived(tagged.filter((row) => row.category === category && row.work).length);
-	const scoped = $derived(
-		filter && category !== 'Pages' ? tagged.filter((row) => filter?.ids.includes(row.id)) : tagged
-	);
+	const projectId = $derived(appId ?? plan?.prototype.project ?? tracker?.name);
+	let platform = $state<string>();
+	let startingComment = $state(false);
+	let info = $state.raw<{ list: platforms.Platform[]; rows: platforms.Placement[] }>();
+	let unavailable = $state(false);
+	const header = getContext<contracts.ProjectComposition | undefined>(contracts.projectComposition);
+	$effect(() => {
+		if (!header) return;
+		header.platforms = activeTab === 'Platforms' && !!info?.list.length;
+		return () => { header.platforms = false; };
+	});
+	const needPlatforms = $derived(activeTab === 'Platforms' || !!detailPart);
+	$effect(() => {
+		const id = projectId;
+		const data = tagged;
+		let active = true;
+		info = undefined;
+		unavailable = false;
+		if (!id || !needPlatforms) return;
+		platforms.readPlatforms(id, previewFetcher(view.native, id)).then(async ({ platforms: list }) => {
+			const rows = await platforms.projectPlatforms(list, data);
+			if (active) info = { list, rows };
+		}).catch(() => { if (active) unavailable = true; });
+		return () => { active = false; };
+	});
+	function showPart(part: PF.ProjectPart, origin: HTMLElement, comment = false) {
+		detailPart = part;
+		detailOrigin = origin;
+		startingComment = comment;
+	}
+	const count = $derived(tagged.filter((row) => row.category === category && row.work).length);
+	const scoped = $derived(filter && category !== 'Pages' ? tagged.filter((row) => filter?.ids.includes(row.id)) : tagged);
 	const visible = $derived(PF.filterParts(scoped, category, query, onlyWork && !!work));
 	const projectName = $derived(formatProjectName(current?.label ?? selected?.name ?? tracker?.name) || 'Harness');
 	const projectOverview = $derived(PO.buildProjectOverview(view, tracker?.name ?? projectName, tracker?.needsYou));
 	const summary = $derived(PO.projectSummaryText({ projectName, tab: activeTab, parts, tracker, platformCount: info?.list.filter(platforms.enabled).length }));
 	const emptyText = $derived(PO.partsEmptyMessage(category, query, onlyWork && !!work));
-	const placeholder = $derived(
-		PO.partsPlaceholder({ view, selected, readExplorer: !!(readExplorer||nativeCatalog) })
-	);
+	const placeholder = $derived(PO.partsPlaceholder({ view, selected, readExplorer: !!(readExplorer || nativeCatalog) }));
+	const detailMeta = $derived(detailPart ? commitBuild?.parts?.[detailPart.id] : undefined);
 	function browse(id: string, nextTab: PF.ProjectPart['category'], search = '') {
 		filter = contracts.pageFilter(id);
 		query = search;
@@ -115,70 +116,64 @@
 	$effect(() => {
 		const id = selected?.id;
 		const attempt = retry;
- const grant=nativeCatalog;
+		const grant = nativeCatalog;
 		let active = true;
 		failed = false;
 		if (tracker || plan) return;
-		untrack(() => (id ? readProject?.(id) : grant?readNativeCatalog(grant):readExplorer?.()))?.then(
-			(result) => {
-				if (active && Array.isArray(result)) explorer = result;
-			},
-			() => {
-				if (active && attempt === retry) failed = true;
-			}
+		untrack(() => (id ? readProject?.(id) : grant ? readNativeCatalog(grant) : readExplorer?.()))?.then(
+			(result) => { if (active && Array.isArray(result)) explorer = result; },
+			() => { if (active && attempt === retry) failed = true; }
 		);
-		return () => (active = false);
+		return () => { active = false; };
 	});
 	function reviewPart(part: PF.ProjectPart) {
-		if (!selected && part.published)
-			return () => (capture = explorer?.find((r) => r.published === part.published));
+		if (!selected && part.published) return () => (capture = explorer?.find((r) => r.published === part.published));
 		const version = part.version;
 		if (!selected || !snapshot || !reader || !version) return;
 		const { branch, commit } = snapshot.revision;
-		const { id: projectId } = selected;
-		return () => (selection = { projectId, part: part.id, version, branch, commit });
+		const { id: pid } = selected;
+		return () => (selection = { projectId: pid, part: part.id, version, branch, commit });
 	}
 	function select(id: string) {
 		capture = selection = detailPart = filter = undefined;
-		platform=undefined;chosen = id;
+		platform = undefined;
+		chosen = id;
 		tab = 'Pages';
 		query = '';
 		onlyWork = false;
 	}
 </script>
 
-<hx-section class="oh-page" aria-label="Projects" data-part="ProjectsPage" data-harness-component="projects-page" >
+<hx-section class="oh-page" aria-label="Projects" data-part="ProjectsPage" data-harness-component="projects-page">
 	<hx-div class="proj-head">
 		<hx-p class="proj-summary">{summary}</hx-p>
 		{#if appId}{#key appId}<AppPageModal projectId={appId} {projectName} allowedHosts={trustedAppHosts?.[appId]} {readApps} />{/key}{/if}
 	</hx-div>
 	<hx-div class="strip" role="group" aria-label="Choose a project">
 		{#each choices as row (row.key)}
-			<hx-button type="button" aria-pressed={current === row} onclick={() => select(row.key)}
-				>{row.label}</hx-button
-			>
+			<hx-button type="button" aria-pressed={current === row} onclick={() => select(row.key)}>{row.label}</hx-button>
 		{/each}
 	</hx-div>
+	{#if commitBuild?.projectProgress}
+		<BuildProgress data={commitBuild.projectProgress} variant="card" />
+	{/if}
 	{#if parts?.length || projectId}
 		<ProjectPartsToolbar {activeTab} {filter} workCount={work ? count : undefined} {onlyWork} bind:query onTab={(next) => (tab = next)} onClearFilter={() => (filter = undefined)} onToggleWork={() => (onlyWork = !onlyWork)} />
 	{/if}
-	{#if activeTab==='Platforms'}
- {#if info}<PlatformsPage {projectId} allowedHosts={projectId?trustedAppHosts?.[projectId]:undefined} platforms={info.list} rows={info.rows} bind:selected={platform} onOpen={showPart}/>
- {:else}<EmptyMessage text={unavailable||!projectId?'Platforms unavailable.':'Loading platforms…'}/>{/if}
- {:else if plan || activeTab === 'Overview'}
+	{#if activeTab === 'Platforms'}
+		{#if info}<PlatformsPage {projectId} {commitBuild} allowedHosts={projectId ? trustedAppHosts?.[projectId] : undefined} platforms={info.list} rows={info.rows} bind:selected={platform} onOpen={showPart} />
+		{:else}<EmptyMessage text={unavailable || !projectId ? 'Platforms unavailable.' : 'Loading platforms…'} />{/if}
+	{:else if plan || activeTab === 'Overview'}
 		<ProjectOverviewTab {projectName} overview={projectOverview} initial={plan} onPrototype={() => { if (plan) selection = PF.importSelection(current.key, plan.prototype); }} />
 	{:else}
 		{#if view.projectsFailed}<hx-p>Shared projects unavailable.</hx-p>{/if}
-		{#if failed}<EmptyMessage
-				kind="error"
-				text={parts ? 'Showing the last available snapshot.' : 'Parts unavailable.'}
-				retry={() => retry++}
-			/>{/if}
+		{#if failed}<EmptyMessage kind="error" text={parts ? 'Showing the last available snapshot.' : 'Parts unavailable.'} retry={() => retry++} />{/if}
 		{#if parts}
 			{#if visible.length}
 				<hx-div class="cards">
 					{#each visible as part (part.id)}
-						<PartCard {part} selected={detailPart?.id === part.id} onOpen={(trigger) => showPart(part,trigger)} />
+						{@const meta = commitBuild?.parts?.[part.id]}
+						<PartCard {part} commit={meta?.commit} build={meta?.build} selected={detailPart?.id === part.id} onOpen={(trigger) => showPart(part, trigger)} />
 					{/each}
 				</hx-div>
 			{:else}<EmptyMessage text={emptyText} />{/if}
@@ -187,35 +182,36 @@
 		{/if}
 	{/if}
 </hx-section>
-<!-- Keep the selected row alive while a sheet action closes it and opens the next view. -->
 {#each detailPart ? [detailPart] : [] as part (part.id)}
 	<PartDetailSheet
 		{part}
-		showGroups={isCatalog} {projectId} {startingComment} allowedHosts={projectId?trustedAppHosts?.[projectId]:undefined}
- platforms={info?.list.filter(p=>info?.rows.some(r=>r.part.id===part.id&&r.on.includes(p.id)))??[]}
- onPlatform={(id)=>{detailPart=undefined;tab='Platforms';platform=id}}
+		showGroups={isCatalog}
+		{projectId}
+		{startingComment}
+		allowedHosts={projectId ? trustedAppHosts?.[projectId] : undefined}
+		platforms={info?.list.filter((p) => info?.rows.some((r) => r.part.id === part.id && r.on.includes(p.id))) ?? []}
+		commit={detailMeta?.commit}
+		build={detailMeta?.build}
+		history={detailMeta?.history}
+		historyCount={detailMeta?.historyCount}
+		loadPartHistory={commitBuild?.loadPartHistory}
+		loadPartDiff={commitBuild?.loadPartDiff}
+		onOpenCompare={commitBuild?.onOpenCompare}
+		onOpenPr={commitBuild?.onOpenPr}
+		onOpenNearestMain={commitBuild?.onOpenNearestMain}
+		onPlatform={(id) => { detailPart = undefined; tab = 'Platforms'; platform = id; }}
 		returnFocusTo={detailOrigin}
-		onClose={() => {detailPart = undefined;startingComment=false}}
+		onClose={() => { detailPart = undefined; startingComment = false; }}
 		onBrowse={isCatalog ? browse : undefined}
 		onOpenPart={openPartById}
 		onReview={reviewPart(part)}
 	/>
 {/each}
 {#if plan && selection && selection.projectId === current.key && selection.commit === plan.prototype.revision}
-	<PrototypePage
-		{selection}
-		prototypeSlug={plan.prototype.project} allowedHosts={view.native?.projectPreviewHost?[view.native.projectPreviewHost]:undefined}
-		{nativeRequest}
-		read={() => proto.readImport(plan.prototype.project, nativeRequest)}
-		close={() => (selection = undefined)}
-	/>
+	<PrototypePage {selection} prototypeSlug={plan.prototype.project} allowedHosts={view.native?.projectPreviewHost ? [view.native.projectPreviewHost] : undefined} {nativeRequest} read={() => proto.readImport(plan.prototype.project, nativeRequest)} close={() => (selection = undefined)} />
 {:else if !tracker && !selected && capture?.published && explorer?.includes(capture)}
 	{@const review = capture.published}
-	<PrototypePage
-		selection={reviews.publishedSelection(capture.id, review)}
-		read={async () => review}
-		close={() => (capture = undefined)}
-	/>
+	<PrototypePage selection={reviews.publishedSelection(capture.id, review)} read={async () => review} close={() => (capture = undefined)} />
 {:else if selection && reader && selected?.id === selection.projectId && snapshot?.revision.commit === selection.commit && snapshot.revision.branch === selection.branch}
 	<PrototypePage {selection} read={reader} close={() => (selection = undefined)} />
 {/if}

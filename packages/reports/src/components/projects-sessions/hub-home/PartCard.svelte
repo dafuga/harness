@@ -4,20 +4,29 @@
 	import { watchThumbnail } from '$reports/lib/projects-sessions/hub-home/nativeProjectCatalog';
 	import ImageCard from './ImageCard.svelte';
 	import type { ImageCardItem } from './ImageCard.types';
+	import PartCardMeta from './PartCardMeta.svelte';
 	import PartContract from './PartContract.svelte';
 	import StatusLabel from './StatusLabel.svelte';
+	import type { BuildBadgeData } from './commitBuild.types';
+	import type { PartCommitInfo } from './partCommitBuild.types';
 	import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 	import { publishedGroups } from '$reports/lib/projects-sessions/hub-home/pageContracts';
 	import { formatPartRevision } from '$reports/lib/projects-sessions/hub-home/partHistory';
+	import './PartCard.css';
+
 	let {
 		part,
 		selected = false,
+		commit = null,
+		build = null,
 		onOpen,
 		review,
 		browse
 	}: {
 		part: ProjectPart;
 		selected?: boolean;
+		commit?: PartCommitInfo | null;
+		build?: BuildBadgeData | null;
 		onOpen?: (trigger: HTMLElement) => void;
 		review?: () => void;
 		browse?: (page: string, tab: ProjectPart['category'], query?: string) => void;
@@ -49,14 +58,14 @@
 	</hx-span>
 	<hx-strong class="title">{part.title}</hx-strong>
 	<hx-span class="sub mono">{part.id}</hx-span>
-	{#if revision}<hx-span class="sub mono rev">{revision}</hx-span>{/if}
+	<PartCardMeta {commit} {build} {revision} />
 	{#if part.category === 'Factories' && part.summary}
 		<hx-span class="sub summary">{part.summary}</hx-span>
 	{/if}
 	{#if running}
-		<hx-span class="running"
-			><hx-span class="dot info" aria-hidden="true"></hx-span>{running} running now</hx-span
-		>
+		<hx-span class="running">
+			<hx-span class="dot info" aria-hidden="true"></hx-span>{running} running now
+		</hx-span>
 	{/if}
 {/snippet}
 
@@ -117,103 +126,3 @@
 		</hx-details>
 	{/if}
 </hx-article>
-
-<style>
-	.part-card {
-		overflow-wrap: anywhere;
-		min-width: 0;
-	}
-	.part-card.sel {
-		border-color: var(--oh-warn);
-		background: color-mix(in srgb, var(--oh-warn) 6%, var(--oh-card));
-	}
-	.pc-media {
-		margin-bottom: 10px;
-	}
-	.pc-media :global(.ic-card) {
-		padding: 0;
-		border: 0;
-		background: transparent;
-	}
-	.pc-media :global(.ic-img) {
-		aspect-ratio: 16 / 10;
-		object-fit: contain;
-		background: #191919;
-		border-radius: 10px;
-		border-color: var(--oh-line);
-	}
-	.pc-open,
-	summary {
-		all: unset;
-		box-sizing: border-box;
-		cursor: pointer;
-		display: grid;
-		gap: 6px;
-		width: 100%;
-		text-align: left;
-	}
-	.pc-open:focus-visible,
-	summary:focus-visible {
-		outline: 2px solid #f3c33b;
-		outline-offset: 2px;
-		border-radius: 8px;
-	}
-	.tags,
-	.kind-group,
-	.running {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-		flex-wrap: wrap;
-	}
-	.tags {
-		justify-content: space-between;
-	}
-	.kind-pill,
-	.queued {
-		font-size: 12px;
-		font-weight: 600;
-		padding: 2px 9px;
-		border-radius: 99px;
-		background: var(--oh-line);
-	}
-	.queued {
-		color: #f3c33b;
-		background: color-mix(in srgb, #f3c33b 14%, transparent);
-	}
-	.title {
-		font-size: 16px;
-		font-weight: 650;
-		line-height: 1.3;
-	}
-	.mono {
-		font-family: ui-monospace, Menlo, monospace;
-		font-size: 12.5px;
-	}
-	.running {
-		margin-top: 4px;
-		font-size: 13px;
-		color: var(--oh-muted);
-	}
-	.dot {
-		width: 8px;
-		height: 8px;
-		border-radius: 50%;
-		background: var(--oh-info);
-	}
-	details section,
-	details p {
-		margin-top: 12px;
-	}
-	details button {
-		font: inherit;
-		background: var(--oh-line);
-		color: inherit;
-		min-height: 44px;
-		padding: 0 16px;
-		border: 0;
-		border-radius: 24px;
-		margin: 8px 6px 0 0;
-		cursor: pointer;
-	}
-</style>

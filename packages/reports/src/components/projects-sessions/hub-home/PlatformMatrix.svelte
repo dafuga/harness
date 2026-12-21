@@ -2,6 +2,9 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import DataTable from '../../shared-primitives/DataTable.svelte';
+	import BuildBadge from './BuildBadge.svelte';
+	import CommitBadge from './CommitBadge.svelte';
+	import type { PartCommitBuildData } from './partCommitBuild.types';
 	import {
 		kinds,
 		enabled,
@@ -12,9 +15,17 @@
 	let {
 		platforms,
 		rows,
+		platformStatus,
 		choose
-	}: { platforms: Platform[]; rows: Placement[]; choose: (id: string, kind: Kind) => void } = $props();
+	}: {
+		platforms: Platform[];
+		rows: Placement[];
+		platformStatus?: Readonly<Record<string, PartCommitBuildData>>;
+		choose: (id: string, kind: Kind) => void;
+	} = $props();
 	const active = $derived(platforms.filter(enabled));
+	const hasCommit = $derived(active.some((p) => Boolean(platformStatus?.[p.id]?.commit)));
+	const hasBuild = $derived(active.some((p) => Boolean(platformStatus?.[p.id]?.build)));
 </script>
 
 <hx-section class="pf-box" data-part="PlatformMatrix">
@@ -45,6 +56,30 @@
 				>
 			{/if}
 		{/each}
+		{#if hasCommit}
+			<hx-tr>
+				<hx-th scope="row">Commit</hx-th>
+				{#each active as p}
+					{@const meta = platformStatus?.[p.id]?.commit}
+					<hx-td>
+						{#if meta}<CommitBadge commit={meta.commit} stateInfo={meta.stateInfo} variant="compact" />
+						{:else}–{/if}
+					</hx-td>
+				{/each}
+			</hx-tr>
+		{/if}
+		{#if hasBuild}
+			<hx-tr>
+				<hx-th scope="row">Build</hx-th>
+				{#each active as p}
+					{@const meta = platformStatus?.[p.id]?.build}
+					<hx-td>
+						{#if meta}<BuildBadge data={meta} variant="pill" />
+						{:else}–{/if}
+					</hx-td>
+				{/each}
+			</hx-tr>
+		{/if}
 	</DataTable>
 </hx-section>
 
