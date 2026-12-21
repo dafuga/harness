@@ -203,14 +203,15 @@
 
 <style>
 	.oh-page { --oh-card: var(--hx-color-surface-raised); }
-
-	.oh-page :global(.oh-tile) { min-height: 115px; display: flex; flex-direction: column; justify-content: space-between; }
 	@media (max-width: 719px) {
-		.oh-page :global(.oh-tile) { min-height: 96px; }
+		.oh-page :global(.oh-tile) { min-height: 110px; }
 		.oh-page :global(.oh-group [data-task-id] .li) { flex-wrap: wrap; }
 		.oh-page :global(.oh-group [data-task-id] .actions) { width: 100%; max-width: none; padding-left: var(--hx-space-20); }
 	}
 	@media (min-width: 720px) {
+		.oh-page :global(.oh-tile) { min-height: 115px; display: flex; flex-direction: column; justify-content: space-between; }
+		.oh-page :global(.oh-group .li) { padding: var(--hx-space-14) 0; }
+		.oh-page :global(.hps-error) { margin-top: calc(-1 * var(--hx-space-12)); }
 		.oh-page :global(.oh-group .li:has(.actions)) { flex-wrap: nowrap; }
 		.oh-page :global(.oh-group .actions) { flex: none; width: auto; padding-left: 0; }
 	}

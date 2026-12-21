@@ -134,7 +134,7 @@
 		background: var(--hx-color-surface);
 	}
 	[aria-pressed='true'] {
-		background: var(--hx-color-surface-raised);
+		background: var(--hx-color-selected, var(--hx-color-surface-raised));
 		color: var(--hx-color-text);
 		font-weight: var(--hx-style-weight-semibold);
 	}
