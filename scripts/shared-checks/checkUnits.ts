@@ -1,3 +1,4 @@
+import { poolSlots } from './checkUnitCapacity';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -15,6 +16,8 @@ export async function runUnits(args: string[], root = process.cwd()) {
 		args,
 		options: {
 			serve: { type: 'boolean' },
+			contexts: { type: 'string' },
+			screenshots: { type: 'boolean' },
 			bridge: { type: 'boolean' },
 			share: { type: 'string' },
 			status: { type: 'boolean' },
@@ -40,10 +43,11 @@ export async function runUnits(args: string[], root = process.cwd()) {
 		);
 		return 0;
 	}
-	if (values.serve) return startPool(root, !!values.trial);
+	if (values.serve) return startPool(root, !!values.trial, poolSlots(values.contexts));
+	if (values.screenshots) return benchmarkScreenshots(root, state.head, poolSlots(values.contexts));
 	return selected(root, values, state);
 }
-async function startPool(root: string, trial: boolean) {
+async function startPool(root: string, trial: boolean, slots: number) {
 	if (!trial && checkGit(root, ['status', '--porcelain']))
 		throw Error('The approval pool requires a clean build');
 	const original = process.env.TMPDIR;
@@ -51,7 +55,7 @@ async function startPool(root: string, trial: boolean) {
 	if (fallback) process.env.TMPDIR = fallback;
 	try {
 		await buildHub(root);
-		return await servePool(root, process.platform === 'darwin' ? 8 : 4, trial);
+		return await servePool(root, slots, trial);
 	} finally {
 		if (fallback && original === undefined) delete process.env.TMPDIR;
 		else if (fallback) process.env.TMPDIR = original;
@@ -135,6 +139,31 @@ async function execute(
 			elapsedMs: performance.now() - started,
 			cached: jobs.length - pending.length,
 			rows
+		})
+	);
+	return passed ? 0 : 1;
+}
+
+async function benchmarkScreenshots(root: string, head: string, contexts: number) {
+	const pool = JSON.parse(await poolCall(root, head, 'status'));
+	if (!pool.trial || pool.pin !== head || pool.ready < contexts || pool.busy)
+		throw Error('Start an idle trial pool with sufficient contexts on this commit');
+	const jobs = unitJobs(root).filter((job) => job.shot);
+	const start = performance.now();
+	const rows = await runJobs(root, head, jobs, false, contexts);
+	const elapsedMs = performance.now() - start;
+	const passed = allPassed(jobs, rows);
+	const failures = rows.filter((row) => row.error);
+	console.log(
+		JSON.stringify({
+			head,
+			contexts,
+			elapsedMs,
+			passed,
+			total: rows.length,
+			failed: failures.length,
+			firstError: failures[0],
+			slowest: rows.sort((a, b) => b.elapsedMs - a.elapsedMs).slice(0, 3)
 		})
 	);
 	return passed ? 0 : 1;

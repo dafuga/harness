@@ -32,7 +32,13 @@ export function poolCall(root: string, pin: string, id: string, ids?: string[]):
 	});
 }
 
-export async function runJobs(root: string, pin: string, jobs: UnitJob[], share = false) {
+export async function runJobs(
+	root: string,
+	pin: string,
+	jobs: UnitJob[],
+	share = false,
+	contexts = Infinity
+) {
 	const pool = JSON.parse(await poolCall(root, pin, 'status'));
 	if (pool.pin !== pin) throw Error('Pool revision does not match HEAD');
 	const receipts: Receipt[] = [];
@@ -57,7 +63,7 @@ export async function runJobs(root: string, pin: string, jobs: UnitJob[], share 
 	await Promise.all([
 		peer,
 		contracts(),
-		...Array.from({ length: Math.min(pool.slots, pending.length) }, pull)
+		...Array.from({ length: Math.min(contexts, pool.slots, pending.length) }, pull)
 	]);
 	while (ids.length) await contracts();
 	await pull();
