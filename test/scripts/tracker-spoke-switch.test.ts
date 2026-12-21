@@ -1,122 +1,18 @@
-import {
-	chmodSync,
-	mkdirSync,
-	mkdtempSync,
-	readFileSync,
-	rmSync,
-	statSync,
-	symlinkSync,
-	writeFileSync
-} from 'node:fs';
-import { tmpdir } from 'node:os';
+import { chmodSync, readFileSync, statSync, symlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
 import {
 	rollbackTrackerSpoke,
 	switchTrackerSpoke
 } from '../../scripts/tracker-hub-migration/spokeSwitch';
+import {
+	cleanupTempDirs,
+	setupFakeHome,
+	snapshotFiles,
+	writePrivate
+} from './tracker-spoke-switch.fixture';
 
-const tempDirs: string[] = [];
-
-function writePrivate(path: string, content: string): string {
-	writeFileSync(path, content, { mode: 0o600 });
-	return path;
-}
-
-function writeFakeSpokeConfig(
-	configDir: string,
-	dbPath: string,
-	fencePath: string,
-	syncSecretFile: string
-): string {
-	return writePrivate(
-		join(configDir, 'tracker.json'),
-		JSON.stringify(
-			{
-				version: 1,
-				role: 'spoke',
-				node: 'dcnuc3',
-				database: dbPath,
-				apiPort: 49301,
-				legacyFenceFile: fencePath,
-				syncSecretFile,
-				autolaunch: { enabled: true },
-				upstream: { url: 'http://127.0.0.1:7701' }
-			},
-			null,
-			'\t'
-		) + '\n'
-	);
-}
-
-function setupFakeHome() {
-	const home = mkdtempSync(join(tmpdir(), 'tracker-spoke-switch-'));
-	tempDirs.push(home);
-	const configDir = join(home, '.config', 'harness');
-	const dataDir = join(home, '.local', 'share', 'tracker');
-	mkdirSync(configDir, { recursive: true, mode: 0o700 });
-	mkdirSync(dataDir, { recursive: true, mode: 0o700 });
-
-	const dbPath = writePrivate(join(dataDir, 'tracker.db'), 'fake-sqlite-bytes');
-	const fencePath = writePrivate(
-		join(configDir, 'tracker-legacy-fence.json'),
-		JSON.stringify({
-			version: 1,
-			checkpoint: 'chk1',
-			legacyAutostart: 'disabled',
-			node: 'dcnuc3',
-			role: 'spoke',
-			database: dbPath,
-			apiPort: 49301
-		})
-	);
-	const oldSecretPath = writePrivate(
-		join(configDir, 'tracker-sync.secret'),
-		'old-secret-value-0123456789abcdef0123456789abcdef\n'
-	);
-	const newSecretPath = writePrivate(
-		join(configDir, 'tracker-sync-cf.secret'),
-		'new-secret-value-fedcba9876543210fedcba9876543210\n'
-	);
-	const accessPath = writePrivate(
-		join(configDir, 'tracker-access-cf.json'),
-		JSON.stringify({ clientId: 'cf-client-id-secret', clientSecret: 'cf-client-secret-value' })
-	);
-	const uiHostPath = writePrivate(join(configDir, 'ui-render-host.json'), '{"host":"dcnuc3"}\n');
-	const offlineFlagPath = writePrivate(join(configDir, 'nuc-offline-worker.enabled'), '');
-	const configPath = writeFakeSpokeConfig(configDir, dbPath, fencePath, oldSecretPath);
-	const siblingFiles = [
-		dbPath,
-		fencePath,
-		oldSecretPath,
-		newSecretPath,
-		accessPath,
-		uiHostPath,
-		offlineFlagPath
-	];
-	return {
-		configDir,
-		configPath,
-		oldSecretPath,
-		newSecretPath,
-		accessPath,
-		fencePath,
-		dbPath,
-		siblingFiles
-	};
-}
-
-function snapshotFiles(paths: readonly string[]) {
-	return paths.map((file) => ({
-		file,
-		content: readFileSync(file, 'utf8'),
-		mode: statSync(file).mode & 0o777
-	}));
-}
-
-afterEach(() => {
-	while (tempDirs.length) rmSync(tempDirs.pop()!, { recursive: true, force: true });
-});
+afterEach(cleanupTempDirs);
 
 test('switches upstream + Access + HMAC with backup and rollback without touching sibling files', () => {
 	const fixture = setupFakeHome();

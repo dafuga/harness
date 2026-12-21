@@ -1,11 +1,16 @@
 // @harness-uid u_yzcmlnfxsn
-import { execFileSync } from 'node:child_process';
-import { basename, dirname } from 'node:path';
+import { basename } from 'node:path';
 import { z } from 'zod';
-import ts from 'typescript';
 import { reminderFacts, sameReminderApi } from './factoryUiReminderApi';
 import { reviewedProps } from './factoryUiReviewedProps';
 import { uiInstance, uiProps } from './factoryUiProps';
+import {
+	blobAt,
+	blobSource,
+	invalidTargetApi as invalid,
+	localGit as local,
+	typeResolver
+} from './factoryRunUiTargetGit';
 
 const target = z.object({
 	part: z.string().min(1),
@@ -26,32 +31,6 @@ const files = z.strictObject({
 		.min(1)
 		.max(100)
 });
-function invalid(): never {
-	throw Object.assign(new Error('Cannot verify the declared target API against the pinned plan.'), {
-		code: 'INVALID_BUILD_REQUEST'
-	});
-}
-
-function local(root: string, ...args: string[]) {
-	return execFileSync(
-		'git',
-		['--git-dir=.git', '--no-replace-objects', '--literal-pathspecs', ...args],
-		{
-			cwd: root,
-			env: {
-				PATH: process.env.PATH,
-				GIT_NO_LAZY_FETCH: '1',
-				GIT_ALLOW_PROTOCOL: '',
-				GIT_CONFIG_NOSYSTEM: '1',
-				GIT_CONFIG_GLOBAL: '/dev/null'
-			},
-			stdio: ['ignore', 'pipe', 'pipe'],
-			timeout: 5000,
-			maxBuffer: 1024 * 1024
-		}
-	);
-}
-
 function targets(prepared: unknown) {
 	const list = rows.parse(prepared);
 	const result = new Map<string, string>();
@@ -65,73 +44,6 @@ function targets(prepared: unknown) {
 	return result;
 }
 
-function entry(root: string, commit: string, path: string) {
-	const data = local(root, 'ls-tree', '-z', commit, '--', path).toString();
-	if (!data) return undefined;
-	const tab = data.indexOf('\t');
-	if (data.slice(tab + 1) !== path + '\0') invalid();
-	return data.slice(0, tab);
-}
-
-function blobAt(root: string, commit: string, path: string) {
-	const found = entry(root, commit, path);
-	if (found) {
-		const blob = /^100(?:644|755) blob ([a-f0-9]+)$/.exec(found)?.[1];
-		return blob ?? invalid();
-	}
-	// A new leaf below a symlink, file or submodule is not a new source target.
-	for (let parent = dirname(path); parent !== '.'; parent = dirname(parent)) {
-		const ancestor = entry(root, commit, parent);
-		if (ancestor && !ancestor.startsWith('040000 tree ')) invalid();
-		if (ancestor) break;
-	}
-	return undefined;
-}
-
-function blobSource(root: string, commit: string, path: string) {
-	const id = blobAt(root, commit, path);
-	if (!id) return undefined;
-	const data = local(root, 'cat-file', 'blob', id);
-	const text = new TextDecoder('utf-8', { fatal: true }).decode(data);
-	const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-	if (
-		(file as ts.SourceFile & { parseDiagnostics: readonly ts.Diagnostic[] }).parseDiagnostics.length
-	)
-		invalid();
-	return file;
-}
-const typePath = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-][\w.-]*\/)*[A-Za-z][\w.-]*\.ts$/;
-function candidateName(joined: string, specifier: string) {
-	if (specifier.endsWith('.ts')) return joined;
-	if (/\.(?:m?js)$/.test(specifier)) return joined.replace(/\.(?:m?js)$/, '.ts');
-	return joined + '.ts';
-}
-function siblingPath(specifier: string, fromPath: string) {
-	const parts = fromPath.split('/').slice(0, -1);
-	for (const segment of specifier.split('/')) {
-		if (segment === '.' || segment === '') continue;
-		if (segment === '..') {
-			if (!parts.length) invalid();
-			parts.pop();
-		} else parts.push(segment);
-	}
-	const candidate = candidateName(parts.join('/'), specifier);
-	return typePath.test(candidate) ? candidate : undefined;
-}
-/** Only relative sibling type modules under src read through the pinned blob reader. */
-function typeResolver(root: string, commit: string) {
-	const cache = new Map<string, ts.SourceFile | undefined>();
-	const resolve = (specifier: string, fromPath: string) => {
-		if (!specifier.startsWith('./') && !specifier.startsWith('../')) return undefined;
-		const key = fromPath + '\0' + specifier;
-		if (cache.has(key)) return cache.get(key);
-		const path = siblingPath(specifier, fromPath);
-		const found = path ? blobSource(root, commit, path) : undefined;
-		cache.set(key, found);
-		return found;
-	};
-	return resolve;
-}
 function readFacts(root: string, planCommit: string, prepared: unknown) {
 	const paths = targets(prepared);
 	if (typeof planCommit !== 'string' || !/^(?:[a-f0-9]{40}|[a-f0-9]{64})$/.test(planCommit))
