@@ -138,8 +138,17 @@ jobs:
         with:
           name: harness-unit-parts
           path: ${{ runner.temp }}/parts
+      # The capture pool has four minutes to start, too little for a build that shares the runner with tests.
+      - name: Build the Hub for captures
+        env:
+          PART: ${{ matrix.part }}
+        run: |
+          if [[ "$(jq length "$RUNNER_TEMP/parts/$PART.json")" == 0 ]]; then exit 0; fi
+          bun -e "const { buildHub } = await import('./scripts/shared-checks/checkUnitBuild.ts'); await buildHub(process.cwd());"
       - name: Run this part's units
         env:
+          # Print the pool's own errors, and stop it with the run.
+          HARNESS_UNIT_POOL_EPHEMERAL: '1'
           PART: ${{ matrix.part }}
           AGAINST: ${{ needs.select.outputs.against }}
         run: |

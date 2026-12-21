@@ -6,7 +6,7 @@ import { afterEach, expect, test } from 'vitest';
 import { parse } from 'yaml';
 
 interface Job {
-	steps: { name?: string; run?: string }[];
+	steps: { name?: string; run?: string; env?: Record<string, string> }[];
 }
 const load = (name: string) =>
 	(parse(readFileSync(`.github/workflows/${name}.yml`, 'utf8')) as { jobs: Record<string, Job> })
@@ -112,4 +112,23 @@ test('a failed, missing, foreign or unselected part never passes', () => {
 	];
 	for (const [results, expected] of cases)
 		expect(joinParts(results, expected)).toEqual({ passed: false, evidence: false });
+});
+
+test('each part builds the Hub before its tests and shows the errors of its pool', () => {
+	const { temp, run } = runner();
+	mkdirSync(join(temp, 'parts'));
+	writeFileSync(join(temp, 'parts/0.json'), '["page-a"]');
+	writeFileSync(join(temp, 'parts/1.json'), '[]');
+	const names = verify.units.steps.map((step) => step.name ?? '');
+	expect(names.indexOf('Build the Hub for captures')).toBeLessThan(
+		names.indexOf("Run this part's units")
+	);
+	expect(names).toContain('Build the Hub for captures');
+	const build = script(verify, 'units', 'Build the Hub');
+	const fake = 'bun() { echo "$2"; return "${BUILD:-0}"; }\n';
+	expect(run(build, { PART: '0' }, fake).stdout).toContain('buildHub(process.cwd())');
+	expect(run(build, { PART: '0', BUILD: '1' }, fake).status).toBe(1);
+	expect(run(build, { PART: '1' }, fake)).toMatchObject({ status: 0, stdout: '' });
+	const units = verify.units.steps.find((step) => step.name === "Run this part's units");
+	expect(units?.env?.HARNESS_UNIT_POOL_EPHEMERAL).toBe('1');
 });
