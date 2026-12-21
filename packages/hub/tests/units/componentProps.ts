@@ -51,9 +51,15 @@ const options: Record<string, object> = {
 		summary: '8 tasks need you · 2 reminders due · 4 running'
 	},
 	SearchWindow: { ...searchWindowFixture, onClose: action },
-	ScopeSwitch: { value: 'work', onChange: action },
+	ScopeSwitch: { value: 'both', iconsOnly: true, onChange: action },
 	DetailPanel: { title, children, onClose: action },
-	ListRow: { title, quietLine: 'Atlas', open: action },
+	ListRow: {
+		title: 'Follow up on the access application',
+		quietLine: 'Due now · Greymass',
+		dotColor: 'warn',
+		buttons: [{ label: 'Snooze' }, { label: 'Done', tone: 'ok' }],
+		buttonTapped: action
+	},
 	ListGroup: { title: 'Active', children },
 	NumberTile: { id: 'tasks', label: 'Open tasks', number: 3, open: action },
 	StatusLabel: { state: 'ready', label: 'Online' },
@@ -122,7 +128,17 @@ const options: Record<string, object> = {
 	MessageBox: { label: 'Message', placeholder: 'Write a message', action: 'Send' },
 	NotificationList: { alerts: [] },
 	QuotaMeter: quotaMeterFixture,
-	AgentCard: { agent },
+	AgentCard: {
+		agent: {
+			id: 'chief',
+			name: 'Chief of Staff',
+			status: { label: 'ready', tone: 'ready' },
+			activity: 'Sorting 4 decisions for you',
+			followsLabel: 'daniel-primary-mbp'
+		},
+		source: { model: 'claude-opus-5-5', machine: 'daniel-primary-mbp', state: 'ready' },
+		chat: action
+	},
 	ScheduleCalendar: {
 		model: {
 			heading: 'December 2026',
@@ -171,7 +187,12 @@ const options: Record<string, object> = {
 	CommentList: { review, draft: '' },
 	AppWindow: { environments: [], project: 'Atlas' },
 	BrowserBar: { project: 'Atlas', environments: [] },
-	SettingRow: { label: 'Theme', options: [], value: 'Dark' },
+	SettingRow: {
+		name: 'Split work and personal',
+		help: 'Show the work and personal icons beside search.',
+		value: true,
+		changed: action
+	},
 	VaultRequest: {
 		request: {
 			id: '11111111-1111-4111-8111-111111111111',
