@@ -144,7 +144,7 @@ test('the trigger shows only the ring and keeps the percent in its accessible na
 			]
 		}
 	});
-	const trigger = body.slice(body.indexOf('<hx-button'), body.indexOf('</hx-button>'));
+	const trigger = body.match(/<(\w[\w-]*)[^>]*data-part="QuotaMeter"[\s\S]*?<\/\1>/)?.[0] ?? '';
 	expect(trigger).toContain('aria-label="Quota, 60% left"');
 	expect(trigger.replace(/<[^>]*>/g, '').replace(/<!--.*?-->/g, '').trim()).toBe('');
 });
