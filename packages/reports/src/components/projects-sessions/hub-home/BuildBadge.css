@@ -1,0 +1,162 @@
+.bbg-card {
+	display: grid;
+	gap: var(--hx-space-12);
+	padding: var(--hx-space-14);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-sheet);
+	background: var(--hx-color-surface-raised);
+	color: var(--hx-color-text);
+	min-width: 0;
+}
+.bbg-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--hx-space-8);
+}
+.bbg-title {
+	margin: 0;
+	font-size: var(--hx-type-size-md);
+	font-weight: var(--hx-style-weight-semibold);
+}
+.bbg-spacer {
+	flex: 1 1 auto;
+}
+.bbg-pill-wrap .pill {
+	display: inline-flex;
+	align-items: center;
+	max-width: 100%;
+	padding: var(--hx-space-2) var(--hx-space-8);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-selected);
+	color: var(--hx-color-text-supporting);
+	font-size: var(--hx-type-size-xs);
+	font-weight: var(--hx-style-weight-semibold);
+	line-height: var(--hx-style-leading-snug);
+	white-space: nowrap;
+}
+.bbg-pill-wrap[data-tone='ok'] .pill {
+	background: var(--hx-color-success-soft);
+	color: var(--hx-color-success);
+}
+.bbg-pill-wrap[data-tone='warn'] .pill {
+	background: var(--hx-color-warning-soft);
+	color: var(--hx-color-warning);
+}
+.bbg-pill-wrap[data-tone='info'] .pill {
+	background: var(--hx-color-info-soft);
+	color: var(--hx-color-info);
+}
+.bbg-pill-wrap[data-tone='error'] .pill {
+	background: var(--hx-color-error-soft);
+	color: var(--hx-color-error);
+}
+.bbg-card .bbg-details {
+	display: grid;
+	gap: var(--hx-space-10);
+	font-size: var(--hx-type-size-sm);
+}
+.bbg-card .bbg-details .detail-row {
+	display: grid;
+	grid-template-columns: minmax(110px, 128px) minmax(0, 1fr);
+	align-items: start;
+	gap: var(--hx-space-8) var(--hx-space-12);
+}
+@media (max-width: 480px) {
+	.bbg-card .bbg-details .detail-row {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--hx-space-4);
+	}
+}
+.bbg-dt {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-sm);
+}
+.bbg-dd {
+	display: inline;
+	line-height: var(--hx-style-leading-normal);
+	overflow-wrap: anywhere;
+}
+.bbg-sha {
+	font: var(--hx-style-code-small);
+	color: var(--hx-color-text-supporting);
+	background: var(--hx-color-selected);
+	padding: var(--hx-space-1) var(--hx-space-6);
+	border-radius: var(--hx-radius-compact);
+}
+.bbg-muted {
+	color: var(--hx-color-text-muted);
+}
+.bbg-note {
+	display: block;
+	margin-top: var(--hx-space-2);
+	font-size: var(--hx-type-size-compact);
+	color: var(--hx-color-warning);
+}
+.bbg-match {
+	font-weight: var(--hx-style-weight-semibold);
+}
+.bbg-match[data-tone='ok'] {
+	color: var(--hx-color-success);
+}
+.bbg-match[data-tone='warn'] {
+	color: var(--hx-color-warning);
+}
+.bbg-ok {
+	color: var(--hx-color-success);
+}
+.bbg-link,
+.bbg-link-btn {
+	font-size: var(--hx-type-size-compact);
+	font-weight: var(--hx-style-weight-semibold);
+	color: var(--hx-color-info);
+	text-decoration: underline;
+}
+.bbg-link-btn {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	font: inherit;
+	cursor: pointer;
+}
+.bbg-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--hx-space-8);
+	min-width: 0;
+}
+.bbg-chip {
+	display: inline-flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--hx-space-6);
+	min-height: var(--hx-space-44);
+	padding: var(--hx-space-6) var(--hx-space-12);
+	max-width: 100%;
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-surface);
+	color: var(--hx-color-text);
+	font: inherit;
+	font-size: var(--hx-type-size-compact);
+	font-weight: var(--hx-style-weight-semibold);
+	text-align: left;
+	cursor: pointer;
+}
+.bbg-chip:hover {
+	background: var(--hx-color-hover);
+}
+.bbg-chip:focus-visible,
+.bbg-link:focus-visible,
+.bbg-link-btn:focus-visible {
+	outline: var(--hx-border-thick) solid var(--hx-color-primary);
+	outline-offset: var(--hx-space-2);
+}
+.bbg-chip-state {
+	font-size: var(--hx-type-size-xs);
+	font-weight: var(--hx-style-weight-semibold);
+	color: var(--hx-color-text-muted);
+}
+.bbg-chip-state[data-status='building'] {
+	color: var(--hx-color-info);
+}
