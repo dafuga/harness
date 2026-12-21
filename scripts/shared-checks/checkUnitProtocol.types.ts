@@ -15,7 +15,28 @@ export interface UnitJob {
 }
 export interface Receipt {
 	host?: string;
+	match?: number;
 	id: string;
 	elapsedMs: number;
 	error?: string;
+}
+export interface Manifest {
+	schemaVersion: number;
+	prototype: { artifact: string; version: string; sha256: string };
+	approval: { status: string; approvedBy: string; approvedAt: string; proofSha256: string };
+	mockFixture: { sha256: string };
+	viewports: Partial<
+		Record<Shot['viewport'], { width: number; height: number; deviceScaleFactor: number }>
+	>;
+	crops: Record<
+		string,
+		Omit<Shot, 'route'> & {
+			file: string;
+			sha256: string;
+			bytes: number;
+			width: number;
+			height: number;
+		}
+	>;
+	missing?: unknown[];
 }

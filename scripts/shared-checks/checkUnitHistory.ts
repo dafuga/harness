@@ -1,3 +1,4 @@
+import { referencePath } from './checkUnitReferences';
 import { createHash, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { hostname } from 'node:os';
@@ -67,7 +68,12 @@ export function resultKeys(root: string, jobs: UnitJob[]) {
 	return jobs.map((job) => {
 		const hash = createHash('sha256').update(process.platform + '-' + process.arch + '-' + job.id);
 		const files = dependencies(imports, [...shared, ...job.files]);
-		if (job.shot) files.push('packages/hub/tests/units/baselines/' + job.id + '.png');
+		if (job.shot)
+			files.push(
+				referencePath + '/plan.json',
+				referencePath + '/reference-crops.json',
+				referencePath + '/reference-crops/' + job.id + '.png'
+			);
 		for (const file of files) hash.update(file + '\0' + (hashes.get(file) ?? 'absent') + '\0');
 		return hash.digest('hex');
 	});

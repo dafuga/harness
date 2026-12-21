@@ -1,4 +1,6 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readReference, digest } from '../../../../scripts/shared-checks/checkUnitReferences';
+import { comparePixels } from '../../../../scripts/shared-checks/checkUnitPixels';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, expect, type Browser } from '../../../../test/support/browserTest';
 import { hubUnits } from '../../../../scripts/shared-checks/checkHubUnits';
@@ -10,7 +12,7 @@ const shots = hubUnits(root, []).flatMap(screenshots);
 const sizes = { phone: { width: 390, height: 844 }, desktop: { width: 1440, height: 900 } };
 const broker = process.env.HUB_UNIT_BROKER;
 const candidates = resolve(import.meta.dirname, '../../.cache/unit-candidates');
-const approved = resolve(import.meta.dirname, 'baselines');
+
 const trial = process.env.HUB_TRIAL === '1';
 
 async function capture(browser: Browser, baseURL: string, shot: Shot) {
@@ -41,7 +43,14 @@ async function capture(browser: Browser, baseURL: string, shot: Shot) {
 				requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
 			);
 		});
-		const image = await page.screenshot({ animations: 'disabled', caret: 'hide' });
+		const options = { animations: 'disabled', caret: 'hide' } as const;
+		const image =
+			shot.kind === 'component' && !trial
+				? await page
+						.locator('[data-part="' + shot.part + '"]:visible')
+						.first()
+						.screenshot({ ...options, timeout: 2000 })
+				: await page.screenshot(options);
 		if (errors.length) throw Error('Browser error: ' + errors[0]?.slice(0, 120));
 		return image;
 	} finally {
@@ -49,24 +58,46 @@ async function capture(browser: Browser, baseURL: string, shot: Shot) {
 	}
 }
 
+function compare(shot: Shot, image: Buffer) {
+	const path = resolve(candidates, shot.id);
+	mkdirSync(candidates, { recursive: true });
+	writeFileSync(path + '.png', image);
+	if (trial) return;
+	rmSync(path + '.diff.png', { force: true });
+	rmSync(path + '.json', { force: true });
+	const reference = readReference(root, shot);
+	if (image.equals(reference.image)) return 100;
+	const { diff, match, total, different } = comparePixels(reference.image, image);
+	if (diff) {
+		writeFileSync(path + '.diff.png', diff);
+		writeFileSync(
+			path + '.json',
+			JSON.stringify({
+				shot,
+				prototype: reference.prototype,
+				reference: reference.sha256,
+				actual: digest(image),
+				match,
+				total,
+				different
+			})
+		);
+	}
+	return match;
+}
 async function verify(browser: Browser, baseURL: string, shot: Shot): Promise<Receipt> {
 	const start = performance.now();
 	let error: string | undefined;
+	let match: number | undefined;
 	try {
 		const image = await capture(browser, baseURL, shot);
-		const file = shot.id + '.png';
-		const baseline = resolve(trial ? candidates : approved, file);
-		mkdirSync(candidates, { recursive: true });
-		if (!existsSync(baseline)) {
-			writeFileSync(resolve(candidates, file), image);
-			throw Error('Missing baseline');
-		}
-		if (!image.equals(readFileSync(baseline)))
-			expect(image).toMatchSnapshot(file, { threshold: 0.1, maxDiffPixelRatio: 0.001 });
+		match = compare(shot, image);
+		if (match !== undefined && match < 100)
+			error = 'Unapproved prototype difference (' + match.toFixed(4) + '% match)';
 	} catch (e) {
 		error = String(e).split('\n')[0]?.slice(0, 180) || 'Failed';
 	}
-	return { id: shot.id, elapsedMs: Math.round(performance.now() - start), error };
+	return { id: shot.id, match, elapsedMs: Math.round(performance.now() - start), error };
 }
 
 test.describe.configure({ mode: 'parallel' });
