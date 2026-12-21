@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { formatCheckFailure } from './checkBatching';
 import type { CheckFailure, CheckSnapshot } from './checkExecution.types';
+import type { ReleaseRun } from './checkRelease.types';
 import { checkGit } from './checkGit';
 import { runCheck } from './checkInvocation';
 import { installCheckChromium, installCheckDependencies } from './checkPlanning';
@@ -98,5 +99,30 @@ export function kernelPrerequisite(invoke = runCheck): typeof runCheck {
 			});
 		}
 		return attempt;
+	};
+}
+
+// Snapshot setup is serial. Leave later claims available to peers while this host waits for it.
+export function limitPendingSetup(run: ReleaseRun): ReleaseRun {
+	const { claims } = run;
+	if (!claims) return run;
+	let preparing = false;
+	return {
+		...run,
+		claims: { ...claims, room: async (running) => !preparing && claims.room(running) },
+		open: async (checks, start) => {
+			preparing = true;
+			let ready = false;
+			try {
+				await run.open(checks, (snapshot) => {
+					ready = true;
+					preparing = false;
+					return start(snapshot);
+				});
+			} finally {
+				// An older check finishing must not release the next checkout's setup slot.
+				if (!ready) preparing = false;
+			}
+		}
 	};
 }

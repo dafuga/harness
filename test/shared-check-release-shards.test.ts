@@ -38,7 +38,11 @@ const attempt = (status: CheckAttempt['status'], id: string, extra = {}) =>
 		...extra
 	}) as unknown as CheckAttempt;
 
-async function release({ fails, extra, noCheckout, satisfied, signal, onRun }: Scenario = {}) {
+async function release(
+	{ fails, extra, noCheckout, satisfied, signal, onRun }: Scenario = {},
+	shared = false
+) {
+	const setup = { now: 0, peak: 0 };
 	const observed: CheckObservation[] = [];
 	const saved: string[] = [];
 	const ran: string[] = [];
@@ -50,7 +54,15 @@ async function release({ fails, extra, noCheckout, satisfied, signal, onRun }: S
 		signal: signal ?? new AbortController().signal,
 		cache: { save: ({ id }: SharedCheck) => void saved.push(id) },
 		observed,
+		claims: shared
+			? { room: async () => true, taken: () => new Set(), claim: () => true, pollMs: 1 }
+			: undefined,
 		open: async (own, start) => {
+			if (shared) {
+				setup.peak = Math.max(setup.peak, ++setup.now);
+				await new Promise((resolve) => setTimeout(resolve, 10));
+				setup.now--;
+			}
 			const ids = own.map(({ id }) => id);
 			if (noCheckout && ids.includes(noCheckout)) throw new Error('Disk is full.');
 			const snapshot = { directory } as CheckSnapshot;
@@ -70,7 +82,7 @@ async function release({ fails, extra, noCheckout, satisfied, signal, onRun }: S
 	};
 	const failed = await runReleaseShards(run);
 	const verdict = Object.fromEntries(observed.map((o) => [o.id, o.verdict ?? 'passed']));
-	return { failed, observed, saved, ran, verdict, peak: load.peak };
+	return { failed, observed, saved, ran, verdict, peak: load.peak, preparing: setup.peak };
 }
 const all = checks.map(({ id }) => id);
 const others = (...ids: string[]) => all.filter((id) => !ids.includes(id)).sort();
@@ -198,4 +210,11 @@ test('release E2E slices separate costly files and cover the same paths on every
 		slices.findIndex((slice) => slice.includes('test/' + name + '.e2e.test.ts'))
 	);
 	expect(new Set(heaviest).size).toBe(4);
+});
+
+test('shared parts leave the next claim free until setup starts running checks', async () => {
+	const result = await release({ noCheckout: 'check:hub' }, true);
+	expect(result.preparing).toBe(1);
+	expect(result.verdict['check:hub']).toBe('blocked');
+	expect(result.verdict['test:e2e']).toBe('passed');
 });
