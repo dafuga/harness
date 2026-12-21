@@ -157,14 +157,55 @@ export function plansSnapshot(snapshot: Snapshot, mode: string) {
 			steps: []
 		})
 	);
-	const template = snapshot.agents[0];
+	const template = snapshot.agents.find((a) => a.state === 'working');
 	if (!template) throw Error('Missing agent data for Plans');
 	snapshot.agents = snapshot.plans.map(({ id, state, title }) => ({
 		...template,
+		name: id,
+		question: null,
+		messages: [],
 		id,
 		itemId: id,
 		task: title,
 		model: id === 'p3' ? 'Astra' : 'Opus 5.5',
 		state: state === 'in-review' ? 'needs-you' : 'working'
 	}));
+}
+
+export function planMap(snapshot: Snapshot) {
+	const plan = snapshot.plans.find((p) => p.id === 'p6')!;
+	const updatedAt = plan.updatedAt;
+	const row = {
+		key: plan.id,
+		itemId: plan.id,
+		title: plan.title,
+		state: 'blocked' as const,
+		status: 'blocked' as const,
+		outcome: null,
+		stage: null,
+		now: null,
+		owner: null,
+		computer: null,
+		model: null,
+		startedAt: null,
+		updatedAt,
+		map: 'https://github.com/example/demo/issues/1',
+		mapProgress: {
+			total: 9,
+			done: 4,
+			working: 2,
+			blocked: 1,
+			checkedAt: updatedAt,
+			error: null,
+			failedAt: null
+		}
+	};
+	const counts = { open: 0, in_progress: 0, blocked: 1, done: 0 };
+	snapshot.liveOverview = {
+		readAt: updatedAt,
+		projects: [{ agent: 'Harness', running: 0, counts, rows: [row], updatedAt }],
+		machines: [],
+		hiddenRuns: 0,
+		omittedRows: 0
+	};
 }
