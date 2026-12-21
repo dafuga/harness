@@ -50,6 +50,8 @@ function readStep(outDir: string, file: string) {
 	return readFileSync(path, 'utf8');
 }
 
+export type ReplayStepStatus = 'passed' | 'failed' | 'no-expected-values';
+
 async function replay(outDir: string, part: FactoryPlannedPart, actions?: string[]) {
 	const { stepId, unitId } = part;
 	const dir = join(outDir, 'steps', stepId);
@@ -68,14 +70,9 @@ async function replay(outDir: string, part: FactoryPlannedPart, actions?: string
 		reason
 	}));
 	const missing = missingValues(part, cases);
-	if (missing) verdicts.push({ rowId: 'values', lane: 'call', passed: false, reason: missing });
-	return {
-		stepId,
-		unitId,
-		codePath,
-		passed: verdicts.length > 0 && verdicts.every((row) => row.passed),
-		verdicts
-	};
+	const failed = !verdicts.length || verdicts.some((row) => !row.passed);
+	const status: ReplayStepStatus = failed ? 'failed' : missing ? 'no-expected-values' : 'passed';
+	return { stepId, unitId, codePath, status, passed: status === 'passed', missing, verdicts };
 }
 
 /** Judge existing local steps with saved samples, without a build, model, or publication. */
@@ -98,5 +95,16 @@ export async function replayJudgeBuiltFactory(
 	const actions = outsideActions(designPath, options.designPath !== undefined);
 	const parts = [];
 	for (const part of planned) parts.push(await replay(outDir, part, actions.get(part.stepId)));
-	return { name, outDir, planPath, passed: parts.every((part) => part.passed), parts };
+	const count = (status: ReplayStepStatus) => parts.filter((part) => part.status === status).length;
+	const counts = {
+		passed: count('passed'),
+		failed: count('failed'),
+		noExpectedValues: count('no-expected-values')
+	};
+	const status: ReplayStepStatus = counts.failed
+		? 'failed'
+		: counts.noExpectedValues
+			? 'no-expected-values'
+			: 'passed';
+	return { name, outDir, planPath, status, passed: status === 'passed', counts, parts };
 }

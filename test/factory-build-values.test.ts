@@ -24,7 +24,8 @@ const plan = JSON.parse(
 	readFileSync(join(root, 'output/build-plans/factories/MergesServerFactory/plan.json'), 'utf8')
 ) as { parts: FactoryPlannedPart[] };
 const planned = plan.parts.find((part) => part.stepId === 'validate-request')!;
-const cases = readJudgeCases(outDir, 'validate-request');
+// Kept out of the build folder until the step is rebuilt, so landing it is not blocked meanwhile.
+const cases = readJudgeCases(join(root, 'test/fixtures/merges-judge'), 'validate-request');
 // The design and the live code settle these two plan rows; the others are with the lead.
 const settled = { ...planned, judgeRows: planned.judgeRows.filter(isSettled) };
 

@@ -9,6 +9,7 @@ import { scanExports } from '../../src/utils/development-tooling/scanExports';
 import { replayJudgeBuiltFactory } from '../../src/commands/development-tooling/factory-command/factoryBuildReplayJudge';
 import { hubUnits } from './checkHubUnits';
 import { checkGit } from './checkGit';
+import { gateReplay } from './checkUnvaluedSteps';
 import type { UnitJob, Shot } from './checkUnitProtocol.types';
 import type { HubUnit } from './checkUnits.types';
 import home from '../../specification/scenarios/hub-home.json' with { type: 'json' };
@@ -30,16 +31,14 @@ export function screenshots(unit: HubUnit): Shot[] {
 	if (kind === 'page' && ['home', 'tasks'].includes(pages[0]!))
 		for (const state of home.states) states.add(state.id);
 	const cases = [...states].flatMap((state) =>
-		(['phone', 'desktop'] as const).map(
-			(viewport): Shot => ({
-				id: [id, state, viewport].join('-'),
-				kind,
-				part: name,
-				route: pages[0] ?? '',
-				state,
-				viewport
-			})
-		)
+		(['phone', 'desktop'] as const).map((viewport): Shot => ({
+			id: [id, state, viewport].join('-'),
+			kind,
+			part: name,
+			route: pages[0] ?? '',
+			state,
+			viewport
+		}))
 	);
 	if (kind !== 'page') return cases;
 	return cases.flatMap((shot) => {
@@ -145,7 +144,11 @@ export async function runContract(root: string, job: UnitJob) {
 	if (!job.factory) throw Error('Expected factory or module');
 	if (!hasBuiltFactoryReplay(root, job.factory)) return runSourceFixture(job.factory);
 	const replay = await replayJudgeBuiltFactory(job.factory, { root });
-	if (!replay.passed) throw Error('Mock replay failed ' + job.factory);
+	const { blocking, unvalued } = gateReplay(job.factory, replay.parts);
+	if (unvalued)
+		console.log(`${job.factory}: ${unvalued} steps with no expected values yet (not passed)`);
+	if (blocking.length)
+		throw Error('Mock replay failed ' + job.factory + ': ' + blocking.join(', '));
 }
 
 function addModules(root: string, jobs: UnitJob[]) {

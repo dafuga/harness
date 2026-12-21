@@ -82,9 +82,13 @@ function registerReplay(build: Command) {
 				});
 				if (!result.passed) process.exitCode = 1;
 				if (options.json) console.log(JSON.stringify(result, null, 2));
-				else
-					for (const step of result.parts)
-						console.log(step.stepId + ' ' + (step.passed ? 'passed' : 'failed'));
+				else {
+					for (const step of result.parts) console.log(step.stepId + ' ' + step.status);
+					const { passed, failed, noExpectedValues } = result.counts;
+					console.log(
+						`${passed} passed, ${failed} failed, ${noExpectedValues} with no expected values yet`
+					);
+				}
 			}
 		);
 }
