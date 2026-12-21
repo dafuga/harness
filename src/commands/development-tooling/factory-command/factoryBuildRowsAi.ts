@@ -25,7 +25,8 @@ export async function replayAiRow(
 	const result = missing
 		? verdict(row, false, missing)
 		: replayVerdict(part, row, replay, { scenario, record, outcome });
-	return { verdict: result, reply: record.modelReplies.at(-1), output: outcome.value };
+	const reply = record.modelReplies.at(-1);
+	return { verdict: result, reply, output: outcome.value, error: outcome.error };
 }
 
 function replayErrorVerdict(

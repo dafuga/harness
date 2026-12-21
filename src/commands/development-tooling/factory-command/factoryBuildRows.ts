@@ -20,6 +20,7 @@ import {
 	rowInput,
 	splitScripts
 } from './factoryBuildRowSamples';
+import { expectationProblem, hideHeldOut, withJudgeCases } from './factoryBuildRowCases';
 import { factoryStepExportName, isAiPart, outsideActionFamilies } from './factoryBuildJudge';
 import { judgeUpstreamSeam, settleStepCall as settle } from './factoryBuildSeam';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
@@ -62,6 +63,7 @@ function codeRowVerdict(
 	outcome: Outcome,
 	{ failure, missing }: { failure: boolean; missing?: string }
 ) {
+	if (row.expect) return valueVerdict(row, outcome, missing);
 	const exclusive = callOutcome(part, row, outcome.value);
 	if (exclusive !== undefined) {
 		if (missing) return verdict(row, false, missing);
@@ -73,6 +75,17 @@ function codeRowVerdict(
 		return failureVerdict(part, row, outcome);
 	if (outcome.error) return verdict(row, false, `Threw: ${outcome.error.message}`);
 	return shapeVerdict(part, row, outcome.value);
+}
+
+function valueVerdict(row: FactoryJudgeRow, outcome: Outcome, missing?: string) {
+	const problem = (!outcome.error && missing) || expectationProblem(row, outcome);
+	return verdict(row, !problem, problem || 'Gave exactly the expected result.');
+}
+
+/** An expected output also needs the tool checks to pass; an expected error replaces them. */
+function aiValueVerdict(row: FactoryJudgeRow, replayed: Awaited<ReturnType<typeof replayAiRow>>) {
+	if (!row.expect || (!replayed.verdict.passed && 'output' in row.expect)) return replayed.verdict;
+	return valueVerdict(row, { value: replayed.output, error: replayed.error });
 }
 
 /** AI parts: run the code with recording tools and a scripted fake model; wording is never compared. */
@@ -93,7 +106,8 @@ async function judgeAiRow(
 		wording,
 		outsideActions: options.outsideActions
 	});
-	const passedSuccess = replayed.verdict.passed && row.scenario === 'success';
+	const replayVerdict = aiValueVerdict(row, replayed);
+	const passedSuccess = replayVerdict.passed && row.scenario === 'success';
 	const kept = script ?? (passedSuccess ? { reply: replayed.reply } : undefined);
 	const copied = copiedDocShape(script?.reply);
 	const judged = copied
@@ -102,7 +116,7 @@ async function judgeAiRow(
 				false,
 				`The $model sample copies the ${copied} shape example; write a reply for this row's inputs.`
 			)
-		: replayed.verdict;
+		: replayVerdict;
 	const output =
 		passedSuccess && !copied && isRecord(replayed.output) ? replayed.output : undefined;
 	return { verdict: { ...judged, sample: keptSample(input, kept, actions) }, output };
@@ -121,7 +135,11 @@ async function judgeRow(
 }
 
 const isPassingSuccessSample = (row: FactoryJudgeRow, v: FactoryJudgeRowVerdict) =>
-	v.passed && row.lane !== 'failure' && row.scenario !== 'failure' && Boolean(v.sample);
+	!row.heldOut &&
+	v.passed &&
+	row.lane !== 'failure' &&
+	row.scenario !== 'failure' &&
+	Boolean(v.sample);
 
 async function evaluateRows(
 	part: FactoryPlannedPart,
@@ -133,8 +151,8 @@ async function evaluateRows(
 	let firstSuccessSample: Record<string, unknown> | undefined;
 	for (const row of part.judgeRows) {
 		const res = await judgeRow(part, row, fn, options);
-		verdicts.push(res.verdict);
-		sampleOutputs ??= res.output;
+		verdicts.push(hideHeldOut(row, res.verdict));
+		if (!row.heldOut) sampleOutputs ??= res.output;
 		if (!firstSuccessSample && isPassingSuccessSample(row, res.verdict))
 			firstSuccessSample = res.verdict.sample;
 	}
@@ -153,7 +171,8 @@ export async function judgeFactoryStep(
 		directProviderCall(code) ??
 		hostAccess(code) ??
 		(await loadStepExport(code, factoryStepExportName(part)));
-	const { verdicts, firstSuccessSample, ...rest } = await evaluateRows(part, fn, options);
+	const judged = withJudgeCases(part, options.cases);
+	const { verdicts, firstSuccessSample, ...rest } = await evaluateRows(judged, fn, options);
 	let sampleOutputs = rest.sampleOutputs;
 	if (typeof fn !== 'string' && firstSuccessSample && verdicts.every((v) => v.passed)) {
 		const seam = await judgeUpstreamSeam(part, fn, firstSuccessSample, options);

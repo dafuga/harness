@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
+import { missingValues, readJudgeCases } from './factoryBuildRowCases';
 import { judgeFactoryStep } from './factoryBuildRows';
 import type { FactoryPlanReceipt, FactoryPlannedPart } from './factoryPlan.types';
 import type { FactoryRowSamples } from './factoryBuild.types';
@@ -58,13 +59,16 @@ async function replay(outDir: string, part: FactoryPlannedPart, actions?: string
 	const samples = existsSync(samplePath)
 		? (JSON.parse(readStep(outDir, samplePath)) as FactoryRowSamples)
 		: undefined;
-	const judged = await judgeFactoryStep(part, code, { samples, outsideActions: actions });
+	const cases = readJudgeCases(outDir, stepId);
+	const judged = await judgeFactoryStep(part, code, { samples, cases, outsideActions: actions });
 	const verdicts = judged.verdicts.map(({ rowId, lane, passed, reason }) => ({
 		rowId,
 		lane,
 		passed,
 		reason
 	}));
+	const missing = missingValues(part, cases);
+	if (missing) verdicts.push({ rowId: 'values', lane: 'call', passed: false, reason: missing });
 	return {
 		stepId,
 		unitId,

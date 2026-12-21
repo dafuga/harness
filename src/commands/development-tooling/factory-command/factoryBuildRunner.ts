@@ -6,6 +6,7 @@ import { factoryAiModelLadder } from '../../../configs/agents-providers/factoryA
 import { ExpectedCliError } from '../../../core/errors';
 import type { FactoryBuildOptions, FactoryBuildReceipt } from './factoryBuild.types';
 import { computeDependencyWaves, computeJudgeHash } from './factoryBuildJudge';
+import { requireExpectedValues } from './factoryBuildRowCases';
 import {
 	readBuiltFactoriesCount,
 	recordBuiltFactory,
@@ -72,6 +73,7 @@ export async function runFactoryBuild(
 					throw new ExpectedCliError(
 						'missing adapter ' + gap.missing.join(', ') + ' on step "' + gap.stepId + '"'
 					);
+				if (!config.mock) requireExpectedValues(outDir, plan.parts);
 				return { output: { waves: computeDependencyWaves(plan.parts) } };
 			},
 			'build-and-judge': buildStep(name, outDir, config, options),

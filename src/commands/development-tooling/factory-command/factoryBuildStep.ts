@@ -15,6 +15,7 @@ import type {
 } from './factoryBuild.types';
 import { compileStepCode } from './factoryBuildCode';
 import { buildFactoryTaskPrompt, sortFactoryBuildFailure } from './factoryBuildJudge';
+import { readJudgeCases, withJudgeCases } from './factoryBuildRowCases';
 import { judgeFactoryStep } from './factoryBuildRows';
 import { rowSamples, tryReusePassedStep, writeStepFiles } from './factoryBuildStatus';
 import { buildSchemaRetryPrompt, isRetryableSchemaError } from './factoryPlanNormalize';
@@ -83,9 +84,15 @@ function promptOptions(ctx: FactoryStepBuildContext) {
 	return { upstreamOutputs: ctx.upstreamOutputs, outsideActions: ctx.outsideActions };
 }
 
+/** The part as the builder sees it: its rows with the visible cases, never a held-out one. */
+function shownPart(ctx: FactoryStepBuildContext) {
+	const cases = readJudgeCases(ctx.outDir, ctx.part.stepId).filter((row) => !row.heldOut);
+	return withJudgeCases(ctx.part, cases);
+}
+
 function retryPrompt(ctx: FactoryStepBuildContext, code: string, failed: FactoryJudgeRowVerdict[]) {
 	return [
-		buildFactoryTaskPrompt(ctx.part, promptOptions(ctx)),
+		buildFactoryTaskPrompt(shownPart(ctx), promptOptions(ctx)),
 		`Your previous code failed these rows:\n${failed.map((v) => `- ${v.rowId}: ${v.reason}`).join('\n')}`,
 		`Previous code:\n${code}`
 	].join('\n');
@@ -100,7 +107,7 @@ async function produceStepCode(
 	const role = attempt === 1 ? ('code' as const) : ('retry' as const);
 	const prompt = previous
 		? retryPrompt(ctx, previous.code, previous.failed)
-		: buildFactoryTaskPrompt(ctx.part, promptOptions(ctx));
+		: buildFactoryTaskPrompt(shownPart(ctx), promptOptions(ctx));
 	const { res, call } = await callBuildLadder(ctx, role, prompt);
 	const parsed = codeSchema.safeParse(res.data);
 	const code = parsed.success ? parsed.data.code : '';
@@ -140,6 +147,7 @@ async function runStepAttempts(ctx: FactoryStepBuildContext) {
 			? failAll(ctx.part, produced.problem)
 			: await judgeFactoryStep(ctx.part, code, {
 					samples,
+					cases: readJudgeCases(ctx.outDir, ctx.part.stepId),
 					upstreamOutputs: ctx.upstreamOutputs,
 					outsideActions: ctx.outsideActions
 				});
