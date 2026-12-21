@@ -147,6 +147,8 @@ export interface PersonalWorkspaceProps {
 	onOpenVault?: () => void;
 	vaultPending?: number;
 	vaultError?: string;
+	plansLoading?: boolean;
+	onRetryPlans?: () => void;
 	/** Replaces one page's body, such as with a harness-built page; the shell stays. */
 	pageHeaders?: readonly HubPageId[];
 	pageOverrides?: Partial<Record<HubPageId, Snippet<[HubPageContext]>>>;

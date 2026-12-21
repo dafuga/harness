@@ -77,7 +77,7 @@ test('item and plan states keep their own vocabulary across the shared label bou
 	expect(planLabels).toEqual({
 		draft: 'Draft',
 		'in-review': 'In review',
-		approved: 'Approved',
+		approved: 'Queued',
 		'in-progress': 'In progress',
 		done: 'Done'
 	});

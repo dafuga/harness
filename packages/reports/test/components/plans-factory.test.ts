@@ -100,3 +100,15 @@ test('malformed, credentialed and plain links never become screenshot previews',
 		planPictures({ ...plan, planning: { promotions: [], artifacts: { design: { links } } } })
 	).toEqual([links[3]]);
 });
+
+test('planCard carries prototypeReady and clamps invalid comment counts to zero', () => {
+	expect(planCard({ ...plan, prototypeReady: true, commentCount: 2 }, [])).toMatchObject({
+		prototypeReady: true,
+		comments: 2
+	});
+	expect(planCard({ ...plan, prototypeReady: false, commentCount: -3 }, [])).toMatchObject({
+		prototypeReady: false,
+		comments: 0
+	});
+	expect(planCard(plan, [])).toMatchObject({ prototypeReady: false, comments: 0 });
+});
