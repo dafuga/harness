@@ -23,7 +23,9 @@ import {
 import {
 	eligibleParent,
 	linksExistingPrerequisite,
-	matchingRetro
+	matchingRetro,
+	matchingSharedCauseRetro,
+	rememberSharedCauseRetro
 } from './trackerStallRetroEligibility';
 import type {
 	StallReportContext,
@@ -102,8 +104,7 @@ function applyStallOperation(
 }
 
 function applyStallReport(context: StallReportContext) {
-	const { store, items, launch, op, parent, event, now, cause, receipt, summary, note, reason } =
-		context;
+	const { store, items, parent, event, now, cause, receipt } = context;
 	const fresh = items.getStored(parent.id) ?? parent;
 	const handoff = checkHandoffOperation({
 		store,
@@ -121,7 +122,13 @@ function applyStallReport(context: StallReportContext) {
 		.filter(({ title }) => title?.startsWith('Retro: '));
 	if (alreadyReported({ store, parent, fresh, retros, receipt, cause, event, now }))
 		return { result: undefined };
-	const retro = matchingRetro(retros, cause, now);
+	const shared = matchingSharedCauseRetro(store, items, cause);
+	if (shared && shared.parent !== parent.id) return appendSharedRetro(context, shared);
+	return writeLocalRetro(context, shared ?? matchingRetro(retros, cause, now));
+}
+
+function writeLocalRetro(context: StallReportContext, retro: TrackerItem | undefined) {
+	const { store, launch, op, parent, now, cause, summary, note, reason } = context;
 	const itemId = retro?.id ?? randomUUID().replace(/-/g, '').slice(0, 10);
 	const creation = retro
 		? {}
@@ -129,10 +136,30 @@ function applyStallReport(context: StallReportContext) {
 				...retroFields(parent, { itemId, now, store }, launch),
 				notes: `${retroBrief}\n\n${summary}`
 			};
+	rememberSharedCauseRetro(store, cause, itemId);
 	writeStallAlert(store, { itemId, parent, cause, reason, host: op.node }, now);
 	return {
 		result: undefined,
 		operation: { itemId, fields: { ...creation, 'note+': note }, actor: retroActor }
+	};
+}
+
+function appendSharedRetro(context: StallReportContext, shared: TrackerItem) {
+	const { store, parent, op, event, reason, cause, receipt } = context;
+	if (
+		shared.notes_log.some(
+			({ text }) =>
+				text.endsWith(`report ${receipt}`) ||
+				(text.includes(`for ${parent.id.slice(0, 6)} (`) &&
+					text.includes(`\nStall cause ${cause}, report `))
+		)
+	)
+		return { result: undefined };
+	rememberSharedCauseRetro(store, cause, shared.id);
+	const note = `Stall on ${op.node} (${event.kind}) for ${parent.id.slice(0, 6)} (${parent.title}): ${reason}\nStall cause ${cause}, report ${receipt}`;
+	return {
+		result: undefined,
+		operation: { itemId: shared.id, fields: { 'note+': note }, actor: retroActor }
 	};
 }
 
