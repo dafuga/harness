@@ -12,6 +12,7 @@ import { contextLimit } from './checkUnitCapacity';
 import { randomUUID } from 'node:crypto';
 import { chmodSync, existsSync, unlinkSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { createRequire } from 'node:module';
 import type { Receipt } from './checkUnitProtocol.types';
 import { unitJobs } from './checkUnitJobs';
 import { checkGit } from './checkGit';
@@ -93,13 +94,13 @@ function browserChannel(pool: Awaited<ReturnType<typeof dispatch>>, slots: numbe
 		}
 	});
 }
-function launch(root: string, slots: number, trial: boolean, address: string) {
-	return Bun.spawn(
+export function launchPoolRunner(root: string, slots: number, trial: boolean, address: string) {
+	// Playwright tears down its detached webServer on SIGINT. Signal the runner
+	// directly so an intermediate package manager cannot exit ahead of teardown.
+	const child = Bun.spawn(
 		[
-			'bun',
-			'x',
-			'--no-install',
-			'playwright',
+			'node',
+			createRequire(resolve(root, 'packages/hub/package.json')).resolve('@playwright/test/cli'),
 			'test',
 			'--config',
 			'playwright.units.config.ts',
@@ -119,6 +120,15 @@ function launch(root: string, slots: number, trial: boolean, address: string) {
 			}
 		}
 	);
+	let stopping = false;
+	return {
+		exited: child.exited,
+		stop: () => {
+			if (stopping) return;
+			stopping = true;
+			child.kill('SIGINT');
+		}
+	};
 }
 export async function servePool(root: string, slots: number, trial: boolean) {
 	const socket = socketPath(root);
@@ -135,7 +145,7 @@ export async function servePool(root: string, slots: number, trial: boolean) {
 	const api = localChannel(pool, { pin, slots, trial, ids, shots, vitest });
 	api.listen(socket, () => chmodSync(socket, 0o600));
 	try {
-		const child = launch(root, slots, trial, workers.port + secret);
+		const child = launchPoolRunner(root, slots, trial, workers.port + secret);
 		const report = () => {
 			if (process.env.HARNESS_SUPERVISED_POOL === '1' && pool.ready.size)
 				try {
@@ -151,10 +161,14 @@ export async function servePool(root: string, slots: number, trial: boolean) {
 		};
 		const heartbeat = setInterval(report, 10000);
 		child.exited.finally(() => clearInterval(heartbeat));
-		const stop = () => child.kill('SIGTERM');
-		process.once('SIGTERM', stop);
-		process.once('SIGINT', stop);
-		return await child.exited;
+		process.once('SIGTERM', child.stop);
+		process.once('SIGINT', child.stop);
+		try {
+			return await child.exited;
+		} finally {
+			process.off('SIGTERM', child.stop);
+			process.off('SIGINT', child.stop);
+		}
 	} finally {
 		vitest.close();
 		clearInterval(pool.monitor);
