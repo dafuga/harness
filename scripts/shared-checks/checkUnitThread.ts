@@ -3,7 +3,8 @@ import {
 	signalProcesses
 } from '../../src/utils/development-tooling/processDescendants';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
-import { preferredUnitWorkers } from './checkUnitWorkers';
+import { nativeBatches } from './checkUnitBatches';
+import { landingUnitWorkers } from './checkUnitWorkers';
 import { mkdtempSync, readFileSync, rmSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -89,7 +90,7 @@ export async function nativeWorkerLimit(
 		limit(env.HARNESS_RESOURCE_UNIT_WORKERS),
 		limit(env.HARNESS_RESOURCE_MEMORY_MIB, 2048)
 	);
-	return cap <= 1 ? 1 : await preferredUnitWorkers(monitor ?? new ResourceQueueService(), env, cap);
+	return cap <= 1 ? 1 : await landingUnitWorkers(monitor ?? new ResourceQueueService(), env, cap);
 }
 export async function nativeVitestArgs(...args: Parameters<typeof nativeWorkerLimit>) {
 	const workers = await nativeWorkerLimit(...args);
@@ -177,22 +178,6 @@ async function runWorkspace(
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
-}
-
-// Keep each workspace's Vitest config and bound memory independently of browser workers.
-export function nativeBatches(jobs: UnitJob[]) {
-	const groups = new Map<string, UnitJob[]>();
-	for (const job of jobs) {
-		const workspace = job.testFile!.match(/^packages\/[^/]+/)?.[0] ?? '';
-		const batch = groups.get(workspace) ?? [];
-		batch.push(job);
-		groups.set(workspace, batch);
-	}
-	return [...groups.values()].flatMap((group) => {
-		const batches: UnitJob[][] = [];
-		for (let i = 0; i < group.length; i += 64) batches.push(group.slice(i, i + 64));
-		return batches;
-	});
 }
 
 export async function runVitestFiles(
