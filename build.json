@@ -1,0 +1,20 @@
+{
+  "item": "70v4h3",
+  "branch": "build/70v4h3",
+  "requestedBranch": "build/70v4h3",
+  "name": "HarnessHub",
+  "file": "build.json",
+  "status": "initial",
+  "mock": false,
+  "from": "bfaf80cd0edb0dce19486e3d640fbea4bb2fb224",
+  "target": "page",
+  "mode": "create",
+  "parts": [
+    "PlansPage"
+  ],
+  "concurrency": 1,
+  "resumable": true,
+  "planPath": "output/build-plans/prototypes/harness-hub/plan.json",
+  "planCommit": "bfaf80cd0edb0dce19486e3d640fbea4bb2fb224",
+  "planSha256": "f0b1fa6bd8ef21da0b674888df4009490d032a0c70fc341d1883908806bd563e"
+}
