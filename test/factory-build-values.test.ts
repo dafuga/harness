@@ -9,6 +9,7 @@ import {
 	withJudgeCases
 } from '../src/commands/development-tooling/factory-command/factoryBuildRowCases';
 import { judgeFactoryStep } from '../src/commands/development-tooling/factory-command/factoryBuildRows';
+import { createFakeIssueOpener } from '../src/commands/development-tooling/factory-command/factoryBuildIssue';
 import { runFactoryBuild } from '../src/commands/development-tooling/factory-command/factoryBuildRunner';
 import type { FactoryPlannedPart } from '../src/commands/development-tooling/factory-command/factoryPlan.types';
 import { factoryRepos } from './support/factories/factoryDesignRepo';
@@ -98,9 +99,9 @@ test('a build never shows a held-out case to the builder or keeps it in samples'
 	const mock = createMockBuildCaller(readDoorLockPlan(repo).parts);
 	const receipt = await runFactoryBuild('DoorLock', {
 		root: repo,
-		mock: true,
 		outDir: 'again',
 		parts: 1,
+		issueOpener: createFakeIssueOpener(),
 		modelCaller: (request) => {
 			prompts.push(request.prompt);
 			return mock(request);
