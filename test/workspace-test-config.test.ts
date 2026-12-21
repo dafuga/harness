@@ -1,4 +1,3 @@
-import { spawnSync } from 'node:child_process';
 import {
 	copyFileSync,
 	mkdirSync,
@@ -13,6 +12,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
+import { runVitestWorkspace as run } from './workspace-test-config.fixture';
 
 /**
  * Run Vitest from the root and a workspace that inherits its config. Each run must find only
@@ -85,72 +85,6 @@ test('${name} ${index}', async () => {
 const files = (prefix: string, name: string) =>
 	Array.from({ length: 3 }, (_, index) => [`${prefix}test/${name}-${index}.test.ts`, 'passed']);
 
-/** Isolated files may use successive PIDs; count overlapping work, not lifetime PIDs. */
-function peakWorkers(cwd: string): number {
-	let peak = 0;
-	const active = new Set<string>();
-	let events: string[] = [];
-	try {
-		events = readFileSync(join(cwd, 'workers.log'), 'utf8').trim().split('\n');
-	} catch {
-		return -1;
-	}
-	for (const event of events) {
-		const [kind, id] = event.split(' ');
-		if (kind === 'start') active.add(id);
-		else active.delete(id);
-		peak = Math.max(peak, active.size);
-	}
-	return events.length === 6 && active.size === 0 ? peak : -1;
-}
-/**
- * How long one Vitest run may take, inside the 60 s each test allows: a blocking spawn cannot be
- * stopped by the test's own timeout, so the run is killed here and fails the guard as timed out.
- */
-const runLimit = 45_000;
-/** A normal `vitest run` from `cwd`: its exit code and the test files it ran, relative to `root`. */
-function run(root: string, cwd: string) {
-	const report = join(root, `report-${Math.random().toString(36).slice(2)}.json`);
-	const env = Object.fromEntries(
-		Object.entries(process.env).filter(
-			([name]) => !/^(?:VITEST|HARNESS_AGENT_ID$|HARNESS_RESOURCE_UNIT_WORKERS$)/.test(name)
-		)
-	);
-	const ran = spawnSync(
-		'bun',
-		['x', 'vitest', 'run', '--reporter=json', `--outputFile=${report}`],
-		{
-			cwd,
-			env: {
-				...env,
-				NO_COLOR: '1',
-				HARNESS_RESOURCE_CPUS: '3',
-				HARNESS_RESOURCE_MEMORY_MIB: '1792'
-			},
-			encoding: 'utf8',
-			timeout: runLimit,
-			killSignal: 'SIGKILL'
-		}
-	);
-	let files: Array<[string, string]> = [];
-	try {
-		const parsed = JSON.parse(readFileSync(report, 'utf8')) as {
-			testResults: Array<{ name: string; status: string }>;
-		};
-		files = parsed.testResults.map((item) => [item.name.slice(root.length + 1), item.status]);
-	} catch {
-		files = [];
-	}
-	const timedOut = ran.error !== undefined && 'code' in ran.error && ran.error.code === 'ETIMEDOUT';
-	return {
-		timedOut,
-		status: ran.status,
-		files,
-		workers: peakWorkers(cwd),
-		output: `${ran.stdout}${ran.stderr}`
-	};
-}
-
 test('a workspace without a config of its own runs its tests with the root config and its own setup', () => {
 	const root = project();
 	const nested = run(root, join(root, 'packages', 'nested'));
@@ -194,6 +128,24 @@ const managedWorkspaces = [
 		.filter((entry) => entry.isDirectory())
 		.map((entry) => `packages/${entry.name}`)
 ];
+function checkScriptAdmission(workspace: string, name: string, command: string) {
+	if (!/(^|:)(test|build|check|lint|format)(:|$)/.test(name)) return;
+	const delegation = /^bun run [\w:-]+$/.test(command);
+	const sharedCheck =
+		workspace === '.' &&
+		((name === 'check' && command === 'bun src/cli/index.ts test units') ||
+			(name.startsWith('check:') && command === 'bun scripts/shared-checks.ts'));
+	const wrapper = /^bun scripts\/with-resources\.ts (coding|agent-test|environment) -- /.test(
+		command
+	);
+	expect(
+		command.includes(' resources run ') || delegation || wrapper || sharedCheck,
+		`${workspace}: ${name}`
+	).toBe(true);
+	if (command.includes(' -- sh -c '))
+		expect(command, `${workspace}: ${name} arguments`).toMatch(/ "\$@"' --$/);
+}
+
 test.each(managedWorkspaces)(
 	'%s routes standalone verification and build scripts through admission',
 	(workspace) => {
@@ -201,21 +153,7 @@ test.each(managedWorkspaces)(
 			readFileSync(join(repository, workspace, 'package.json'), 'utf8')
 		) as { scripts: Record<string, string> };
 		for (const [name, command] of Object.entries(scripts)) {
-			if (!/(^|:)(test|build|check|lint|format)(:|$)/.test(name)) continue;
-			const delegation = /^bun run [\w:-]+$/.test(command);
-			const sharedCheck =
-				workspace === '.' &&
-				((name === 'check' && command === 'bun src/cli/index.ts test units') ||
-					(name.startsWith('check:') && command === 'bun scripts/shared-checks.ts'));
-			const wrapper = /^bun scripts\/with-resources\.ts (coding|agent-test|environment) -- /.test(
-				command
-			);
-			expect(
-				command.includes(' resources run ') || delegation || wrapper || sharedCheck,
-				`${workspace}: ${name}`
-			).toBe(true);
-			if (command.includes(' -- sh -c '))
-				expect(command, `${workspace}: ${name} arguments`).toMatch(/ "\$@"' --$/);
+			checkScriptAdmission(workspace, name, command);
 		}
 	}
 );

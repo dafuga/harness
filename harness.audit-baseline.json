@@ -1,5 +1,5 @@
 {
-	"seal": "1a4483ffe8fa33ac699bb73e6e46170a8a4a647b5e99ba45927f32cbbf39f439",
+	"seal": "5c72f9ffbab289e03510e03f399dd859e943a6c375e092edc6b90d3dfdbc3190",
 	"entries": [
 		{
 			"path": "deploy/container-browser/install-linux.sh",
@@ -4161,18 +4161,6 @@
 			"subject": "Shell scripts should use set -euo pipefail."
 		},
 		{
-			"path": "scripts/run-checks.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 227
-		},
-		{
-			"path": "scripts/shared-checks.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 276
-		},
-		{
 			"path": "scripts/shared-checks/checkBatching.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -4201,12 +4189,6 @@
 			"rule": "small-function",
 			"subject": "executeCandidate",
 			"value": 71
-		},
-		{
-			"path": "scripts/shared-checks/checkNucActivation.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 221
 		},
 		{
 			"path": "scripts/shared-checks/checkOwnershipSelection.ts",
@@ -4248,7 +4230,7 @@
 			"path": "scripts/shared-checks/checkScheduling.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 289
+			"value": 248
 		},
 		{
 			"path": "scripts/shared-checks/checkWorker.ts",
@@ -4449,22 +4431,10 @@
 			"value": 229
 		},
 		{
-			"path": "src/commands/development-tooling/factory-command/factoryRun.types.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 235
-		},
-		{
 			"path": "src/commands/development-tooling/factory-command/factoryRunDeps.ts",
 			"rule": "small-file",
 			"subject": "file",
 			"value": 227
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryRunModel.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 243
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/factoryRunUiPageProof.ts",
@@ -4492,12 +4462,6 @@
 		},
 		{
 			"path": "src/commands/projects-sessions/tracker-command/runTrackerHostWork.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 223
-		},
-		{
-			"path": "src/index.ts",
 			"rule": "small-file",
 			"subject": "file",
 			"value": 223
@@ -4627,12 +4591,6 @@
 			"rule": "small-file",
 			"subject": "file",
 			"value": 242
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerStallRetros.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 234
 		},
 		{
 			"path": "src/services/projects-sessions/tracker-native-runtime-service/trackerWatchdogPort.ts",
@@ -4946,7 +4904,7 @@
 			"path": "test/services/projects-sessions/tracker-host-brief.test.ts",
 			"rule": "small-file",
 			"subject": "file",
-			"value": 235
+			"value": 226
 		},
 		{
 			"path": "test/services/projects-sessions/tracker-host-watchdog.test.ts",
@@ -5102,12 +5060,6 @@
 			"rule": "max-complexity",
 			"subject": "authority",
 			"value": 13
-		},
-		{
-			"path": "test/support/trackerLandingCliFixture.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 228
 		},
 		{
 			"path": "test/support/trackerLaunchOutcomeFixture.ts",

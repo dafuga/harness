@@ -87,6 +87,70 @@ function designIdentity(root: string, shot: Shot, reference: ReturnType<typeof r
 	);
 }
 
+function captureError(
+	designRequired: boolean,
+	designPassed: boolean,
+	needsBuild: boolean,
+	hasPrior: boolean
+) {
+	if (designRequired && !designPassed) return 'Prototype target not reached';
+	if (!needsBuild) return undefined;
+	return hasPrior ? 'Build reference requires approval' : 'Missing approved build reference';
+}
+
+function submitCaptureReviews(ctx: {
+	reference: ReturnType<typeof readReference>;
+	image: Buffer;
+	path: string;
+	dir: string;
+	prior: ReturnType<typeof approvedBuild>;
+	design: string;
+	minimum: number;
+	result: ReturnType<typeof comparePair>;
+	body: (images: Buffer[]) => string;
+}) {
+	const { reference, image, path, dir, prior, design, minimum, result, body } = ctx;
+	const toleranceApplied =
+		!!result.designDiff && submitReview(body([reference.image, image, result.designDiff]), dir);
+	const match = toleranceApplied ? 100 : result.perceptualMatch;
+	const designPassed = match >= minimum;
+	if (result.designDiff) writeFileSync(path + '.diff.png', result.designDiff);
+	if (result.buildDiff) writeFileSync(path + '.build-diff.png', result.buildDiff);
+	const designRequired = !!prior && prior.design !== design;
+	const needsBuild = !result.buildPassed || designRequired;
+	if (needsBuild && (!designRequired || designPassed)) {
+		const baseline = prior?.image ?? reference.image;
+		const diff = result.buildDiff ?? (prior ? image : (result.designDiff ?? image));
+		const request = JSON.parse(body([baseline, image, diff]));
+		request.build = { previous: prior?.key ?? null, design, match };
+		submitReview(JSON.stringify(request), dir);
+	}
+	return { toleranceApplied, match, designPassed, designRequired, needsBuild };
+}
+
+function buildCaptureEvidence(
+	result: ReturnType<typeof comparePair>,
+	review: ReturnType<typeof submitCaptureReviews>,
+	minimum: number,
+	hasPrior: boolean
+) {
+	return {
+		exactMatch: result.exactMatch,
+		perceptualMatch: result.perceptualMatch,
+		offsetX: result.offsetX,
+		offsetY: result.offsetY,
+		backgroundShift: result.backgroundShift,
+		toleranceApplied: review.toleranceApplied,
+		designTarget: minimum,
+		match: review.match,
+		buildMatch: result.buildMatch,
+		designRequired: review.designRequired,
+		designPassed: review.designPassed,
+		buildPassed: result.buildPassed,
+		error: captureError(review.designRequired, review.designPassed, review.needsBuild, hasPrior)
+	};
+}
+
 export function compareCapture(
 	root: string,
 	shot: Shot,
@@ -108,78 +172,37 @@ export function compareCapture(
 			error: String(error)
 		};
 	}
-	const { prototype } = reference;
 	const design = designIdentity(root, shot, reference);
-	const designRequired = !!prior && prior.design !== design;
 	const minimum = designTarget(shot.part);
 	const result = comparePair(reference.image, image, prior?.image, false, minimum);
-	const {
-		buildMatch,
-		buildDiff,
-		designDiff,
-		buildPassed,
-		exactMatch,
-		perceptualMatch,
-		offsetX,
-		offsetY,
-		backgroundShift
-	} = result;
 	const body = (images: Buffer[]) =>
 		reviewBody(
 			shot.id,
-			prototype.version,
+			reference.prototype.version,
 			digest(partKey(root, shot.id) + design),
-			prototype.sha256,
+			reference.prototype.sha256,
 			images
 		);
-	const toleranceApplied =
-		!!designDiff && submitReview(body([reference.image, image, designDiff]), dir);
-	const match = toleranceApplied ? 100 : perceptualMatch;
-	const designPassed = match >= minimum;
-	if (designDiff) writeFileSync(path + '.diff.png', designDiff);
-	if (buildDiff) writeFileSync(path + '.build-diff.png', buildDiff);
-	const needsBuild = !buildPassed || designRequired;
-	if (needsBuild && (!designRequired || designPassed)) {
-		const baseline = prior?.image ?? reference.image;
-		const request = JSON.parse(
-			body([baseline, image, buildDiff ?? (prior ? image : (designDiff ?? image))])
-		);
-		request.build = { previous: prior?.key ?? null, design, match };
-		submitReview(JSON.stringify(request), dir);
-	}
-	const error =
-		designRequired && !designPassed
-			? 'Prototype target not reached'
-			: needsBuild
-				? prior
-					? 'Build reference requires approval'
-					: 'Missing approved build reference'
-				: undefined;
-	const evidence = {
-		exactMatch,
-		perceptualMatch,
-		offsetX,
-		offsetY,
-		backgroundShift,
-		toleranceApplied,
-		designTarget: minimum,
-		match,
-		buildMatch,
-		designRequired,
-		designPassed,
-		buildPassed,
-		error
+	const review = submitCaptureReviews({
+		reference,
+		image,
+		path,
+		dir,
+		prior,
+		design,
+		minimum,
+		result,
+		body
+	});
+	const evidence = buildCaptureEvidence(result, review, minimum, !!prior);
+	const payload = {
+		shot,
+		prototype: reference.prototype,
+		reference: reference.sha256,
+		actual: digest(image),
+		build: prior?.key,
+		...evidence
 	};
-	writeFileSync(
-		path + '.json',
-		JSON.stringify({
-			shot,
-			prototype,
-			reference: reference.sha256,
-			actual: digest(image),
-			build: prior?.key,
-			...evidence
-		})
-	);
+	writeFileSync(path + '.json', JSON.stringify(payload));
 	return evidence;
 }

@@ -8,12 +8,16 @@ import {
 	sha256Hex,
 	validateToleranceApproval
 } from '../../planning-collaboration/design-command/prototypeReferenceCropsSchema';
-import type {
-	PartReferenceCropLink,
-	ToleranceApproval
-} from '../../planning-collaboration/design-command/prototypeReferenceCrops.types';
+import type { ToleranceApproval } from '../../planning-collaboration/design-command/prototypeReferenceCrops.types';
 import { summarizeDesignDifferences } from './factoryRunUiDesignDiffSummary';
-import type { DesignMatchCropResult, DesignMatchDomTextItem } from './factoryRunUiDesignDiff.types';
+import type { DesignMatchCropResult } from './factoryRunUiDesignDiff.types';
+import type {
+	CompareDesignCropInput,
+	DesignMatchScore,
+	DesignMatchScorer
+} from './factoryRunUiDesignDiffScorer.types';
+
+export type { CompareDesignCropInput, DesignMatchScore, DesignMatchScorer };
 
 const MANUAL_APPROVERS = new Set(['daniel', 'danielfugere']);
 const DEFAULT_CHANNEL_TOLERANCE = 3;
@@ -111,23 +115,6 @@ function saveDiffImage(diffDir: string | undefined, cropId: string, diffPng?: Bu
 	return outPath;
 }
 
-export interface DesignMatchScore {
-	different: number;
-	total: number;
-	matchPercent: number;
-	exactMatchPercent?: number;
-	offsetX?: number;
-	offsetY?: number;
-	backgroundShift?: number;
-	diffPng?: Buffer;
-}
-
-export type DesignMatchScorer = (
-	refPng: PNG,
-	actPng: PNG,
-	maxChannelDiff: number
-) => DesignMatchScore;
-
 function defaultDesignScorer(refPng: PNG, actPng: PNG, maxChannelDiff: number): DesignMatchScore {
 	const bitmap = computeDiffBitmap(refPng, actPng, maxChannelDiff);
 	const visual = perception(refPng, actPng);
@@ -151,18 +138,6 @@ function visualMetrics(scored: DesignMatchScore) {
 		...(scored.offsetY !== undefined ? { offsetY: scored.offsetY } : {}),
 		...(scored.backgroundShift !== undefined ? { backgroundShift: scored.backgroundShift } : {})
 	};
-}
-
-export interface CompareDesignCropInput {
-	link: PartReferenceCropLink;
-	referencePng: Buffer;
-	actualPng: Buffer;
-	targetPercent: number;
-	toleranceApproval?: ToleranceApproval;
-	ownerReviewApproved?: boolean;
-	diffDir?: string;
-	domTexts?: DesignMatchDomTextItem[];
-	scorer?: DesignMatchScorer;
 }
 
 /**

@@ -10,7 +10,6 @@ import {
 	verifyCropFile
 } from '../../planning-collaboration/design-command/prototypeReferenceCropsSchema';
 import type {
-	PartReferenceCropLink,
 	ReferenceCropsManifest,
 	ToleranceApproval
 } from '../../planning-collaboration/design-command/prototypeReferenceCrops.types';
@@ -21,6 +20,9 @@ import type {
 	DesignMatchDomTextItem,
 	DesignMatchLoopConfig
 } from './factoryRunUiDesignDiff.types';
+import type { TargetWithCrops } from './factoryRunUiDesignMatchConfig.types';
+
+export type { TargetWithCrops };
 
 export const DEFAULT_DESIGN_MATCH_TARGET = 90;
 export const DEFAULT_DESIGN_MATCH_MAX_ROUNDS = 5;
@@ -28,13 +30,6 @@ export const DEFAULT_DESIGN_MATCH_MAX_ROUNDS = 5;
 export function resolveTrackerItem(bag: FactoryJsonRecord): string | undefined {
 	const raw = bag.item ?? bag.trackerItem;
 	return typeof raw === 'string' && raw.trim() ? raw.trim() : undefined;
-}
-
-export interface TargetWithCrops {
-	part: string;
-	target: string;
-	targetPercent: number;
-	referenceCrops: PartReferenceCropLink[];
 }
 
 function parseFinite(raw: unknown): number {

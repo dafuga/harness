@@ -9,6 +9,9 @@ import type {
 	DesignMatchRoundRecord
 } from './factoryRunUiDesignDiff.types';
 import type { TargetWithCrops } from './factoryRunUiDesignMatchConfig';
+import type { TrackerNoteWriter } from './factoryRunUiDesignMatchStore.types';
+
+export type { TrackerNoteWriter };
 
 const SAFE_PART_RE = /^[A-Za-z][A-Za-z0-9_.-]{0,127}$/;
 const SAFE_ITEM_RE = /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/;
@@ -50,8 +53,6 @@ export function formatDesignMatchSummaryLines(reports: DesignMatchPartReport[]):
 	}
 	return lines;
 }
-
-export type TrackerNoteWriter = (item: string, text: string) => boolean;
 
 export function defaultTrackerNoteWriter(root: string): TrackerNoteWriter {
 	return (item: string, text: string) => {

@@ -14,6 +14,20 @@ function assertPin(root: string, head: string) {
 		throw Error('Unit tests require a clean checkout pinned to ' + head);
 }
 
+function resolveChangedFiles(
+	root: string,
+	options: UnitSelection,
+	state: ReturnType<typeof branchState>,
+	base: string | undefined
+) {
+	if (options.base === undefined) return options.changed ?? (base ? state.changed : undefined);
+	if (!/^[a-f0-9]{40}$/.test(options.base)) throw Error('Expected a full base SHA');
+	checkGit(root, ['merge-base', '--is-ancestor', options.base, state.head]);
+	return checkGit(root, ['diff', '--no-renames', '--name-only', '-z', options.base, state.head])
+		.split('\0')
+		.filter(Boolean);
+}
+
 export function selectUnits(root: string, options: UnitSelection) {
 	const state = branchState(root);
 	if (options.commit !== undefined && options.commit !== state.head)
@@ -26,21 +40,7 @@ export function selectUnits(root: string, options: UnitSelection) {
 		options.full || options.design || options.only || options.changed
 			? undefined
 			: (options.base ?? state.last);
-	let changed = options.changed ?? (base ? state.changed : undefined);
-	if (options.base !== undefined) {
-		if (!/^[a-f0-9]{40}$/.test(options.base)) throw Error('Expected a full base SHA');
-		checkGit(root, ['merge-base', '--is-ancestor', options.base, state.head]);
-		changed = checkGit(root, [
-			'diff',
-			'--no-renames',
-			'--name-only',
-			'-z',
-			options.base,
-			state.head
-		])
-			.split('\0')
-			.filter(Boolean);
-	}
+	const changed = resolveChangedFiles(root, options, state, base);
 	const jobs =
 		changed?.length === 0
 			? []
@@ -89,6 +89,31 @@ async function withPool(root: string, head: string, pending: UnitJob[], options:
 	}
 }
 
+function recordSelection(
+	root: string,
+	state: ReturnType<typeof branchState>,
+	info: {
+		cache: string;
+		files: Map<string, string>;
+		rows: Awaited<ReturnType<typeof withPool>>;
+		passed: boolean;
+		partial: boolean;
+		elapsedMs: number;
+	}
+) {
+	assertPin(root, state.head);
+	mkdirSync(info.cache, { recursive: true });
+	for (const row of info.rows) {
+		if (!row.error && row.buildPassed === undefined && info.files.has(row.id))
+			writeFileSync(info.files.get(row.id)!, state.head);
+	}
+	writeFileSync(
+		join(state.home, 'latest.json'),
+		JSON.stringify({ passed: info.passed, at: new Date().toISOString(), ms: info.elapsedMs })
+	);
+	if (info.passed && !info.partial) recordBranch(state);
+}
+
 export async function runSelection(root: string, options: UnitSelection) {
 	const started = performance.now();
 	const { state, jobs, partial, base } = selectUnits(root, options);
@@ -109,18 +134,7 @@ export async function runSelection(root: string, options: UnitSelection) {
 		}
 	const passed = allPassed(pending, rows);
 	const elapsedMs = performance.now() - started;
-	if (!trial) {
-		assertPin(root, head);
-		mkdirSync(cache, { recursive: true });
-		for (const row of rows)
-			if (!row.error && row.buildPassed === undefined && files.has(row.id))
-				writeFileSync(files.get(row.id)!, head);
-		writeFileSync(
-			join(home, 'latest.json'),
-			JSON.stringify({ passed, at: new Date().toISOString(), ms: elapsedMs })
-		);
-		if (passed && !partial) recordBranch(state);
-	}
+	if (!trial) recordSelection(root, state, { cache, files, rows, passed, partial, elapsedMs });
 	return {
 		branch,
 		head,

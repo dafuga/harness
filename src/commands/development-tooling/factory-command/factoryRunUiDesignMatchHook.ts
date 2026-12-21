@@ -1,22 +1,8 @@
 // @harness-uid u_kw7hf3onif
-import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
-import type {
-	FactoryRunOptions,
-	FactoryRunStepReceipt,
-	FactoryRunStepSpec
-} from './factoryRun.types';
-import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
 import { runBuildDesignMatchLoop } from './factoryRunUiDesignMatchLoop';
+import type { BuildDesignMatchHookInput } from './factoryRunUiDesignMatchHook.types';
 
-export interface BuildDesignMatchHookInput {
-	cfg: FactoryRunConfig;
-	ctx: FactoryRunContext;
-	options: FactoryRunOptions;
-	step: FactoryRunStepSpec;
-	rerunCodePart: (
-		lockedRung?: FactoryAiLadderRung
-	) => Promise<{ receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> }>;
-}
+export type { BuildDesignMatchHookInput };
 
 function resolveDefaultRung(input: BuildDesignMatchHookInput) {
 	const rung = input.cfg.modelLadder?.[0];

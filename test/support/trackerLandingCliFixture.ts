@@ -1,4 +1,5 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { execFileSync } from 'node:child_process';
+import { runLanding } from './trackerLandingCliRun';
 import {
 	existsSync,
 	mkdirSync,
@@ -16,7 +17,6 @@ import {
 	freeTrackerPorts,
 	loopback,
 	startTrackerFixture,
-	trackerFixtureEnv,
 	trackerFixtureFiles,
 	writeTrackerFixture
 } from './trackerNodeProcess';
@@ -193,37 +193,4 @@ async function assertLandingResult(
 	expect(check.base).toBe(checkout.base);
 	expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^')).toBe(check.base);
 	expect(checkout.git(checkout.cwd, 'rev-parse', merged + '^{tree}')).toBe(check.tree);
-}
-
-function runLanding(
-	spoke: Parameters<typeof trackerFixtureEnv>[0],
-	{
-		root,
-		checkout,
-		id,
-		isDraft,
-		base
-	}: {
-		root: string;
-		checkout: ReturnType<typeof prepare>;
-		id: string;
-		isDraft: boolean;
-		base: string;
-	},
-	extra: string[] = []
-) {
-	const env = trackerFixtureEnv(spoke);
-	return spawnSync(env.HARNESS_EXECUTABLE, ['tracker', 'land', id, '7', ...extra], {
-		cwd: checkout.cwd,
-		env: {
-			...env,
-			PATH: checkout.bin + ':' + env.PATH,
-			FIXTURE_REPO: root,
-			FIXTURE_BASE: base,
-			FIXTURE_DRAFT: String(isDraft)
-		},
-		encoding: 'utf8',
-		timeout: 30000,
-		stdio: ['ignore', 'pipe', 'pipe']
-	});
 }
