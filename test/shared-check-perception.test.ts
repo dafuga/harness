@@ -147,7 +147,8 @@ test('desktop layout crops the visible title when the phone header is clipped', 
  .oh-heading{left:110px;top:40px;width:800px;background:red}</style>
  <div class="hs-content"><div class="hs-page-head"></div><div class="oh-heading"></div></div>
  <div class="hs-sidebar"></div><div class="oh-actions"><div aria-label="Notifications"></div><div class="chat"></div></div>`);
-		const { bytes } = await layoutCrop(page, 'home');
+		const { bytes, frame } = await layoutCrop(page, 'home');
+		expect(PNG.sync.read(frame).data[(200 * 1000 + 120) * 4 + 3]).toBe(255);
 		const png = PNG.sync.read(bytes);
 		expect(png.data[(50 * png.width + 120) * 4 + 3]).toBe(255);
 		expect(png.data[(200 * png.width + 120) * 4 + 3]).toBe(0);
@@ -167,4 +168,42 @@ test('schedules previews use the real calendar and job view states', async () =>
 		}
 	}
 	expect(scheduleProps('TaskCard', 'empty')).toBeUndefined();
+});
+
+test('an in-flight layout supplies the matching page only once, without reusing stale frames', async () => {
+	const { pageFrames } =
+		await import('../src/commands/planning-collaboration/design-command/prototypeComparisonMode');
+	const render = pageFrames();
+	let calls = 0;
+	const shot = {
+		kind: 'page',
+		part: 'HomePage',
+		state: 'default',
+		viewport: 'phone',
+		route: 'home'
+	} as const;
+	const layout = { ...shot, kind: 'component', part: 'AppShell', state: 'home-default' } as const;
+	const capture = async () => {
+		calls++;
+		return { image: Buffer.from('crop'), frame: Buffer.from('whole') };
+	};
+	const fresh = async () => {
+		calls++;
+		return { image: Buffer.from('fresh') };
+	};
+	const frames = await Promise.all([
+		render(layout, capture),
+		render(shot, fresh),
+		render({ ...shot, viewport: 'desktop' }, fresh),
+		render({ ...shot, state: 'empty' }, fresh)
+	]);
+	expect(frames.map((f) => f.toString())).toEqual(['crop', 'whole', 'fresh', 'fresh']);
+	expect(calls).toBe(3);
+	expect((await render(shot, fresh)).toString()).toBe('fresh');
+	const failed = render(layout, async () => {
+		throw Error('missing region');
+	});
+	const independent = render(shot, fresh);
+	await expect(failed).rejects.toThrow('missing region');
+	expect((await independent).toString()).toBe('fresh');
 });

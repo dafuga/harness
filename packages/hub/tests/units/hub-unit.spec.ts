@@ -1,5 +1,6 @@
 import {
 	comparisonCss,
+	pageFrames,
 	layoutCrop
 } from '../../../../src/commands/planning-collaboration/design-command/prototypeComparisonMode';
 import { compareCapture } from '../../../../scripts/shared-checks/checkUnitBuildReference';
@@ -23,6 +24,7 @@ const candidates = resolve(import.meta.dirname, '../../.cache/unit-candidates');
 
 const trial = process.env.HUB_TRIAL === '1';
 
+const frameFor = pageFrames();
 async function capture(browser: Browser, baseURL: string, shot: Shot) {
 	const page = await browser.newPage({
 		baseURL,
@@ -61,23 +63,19 @@ async function capture(browser: Browser, baseURL: string, shot: Shot) {
 			);
 		});
 		const options = { animations: 'disabled', caret: 'hide' } as const;
-		const image =
-			shot.part === 'AppShell'
-				? (await layoutCrop(page, shot.route)).bytes
-				: shot.kind === 'component' && !trial
-					? await page
-							.locator(
-								'[data-part="' +
-									shot.part +
-									'"]:visible, main[data-absent-part="' +
-									shot.part +
-									'"]'
-							)
-							.first()
-							.screenshot({ ...options, timeout: 2000 })
-					: await page.screenshot(options);
+		const layout = shot.part === 'AppShell' ? await layoutCrop(page, shot.route) : undefined;
+		const image = layout
+			? layout.bytes
+			: shot.kind === 'component' && !trial
+				? await page
+						.locator(
+							'[data-part="' + shot.part + '"]:visible, main[data-absent-part="' + shot.part + '"]'
+						)
+						.first()
+						.screenshot({ ...options, timeout: 2000 })
+				: await page.screenshot(options);
 		if (errors.length) throw Error('Browser error: ' + errors[0]?.slice(0, 120));
-		return image;
+		return { image, frame: layout?.frame };
 	} finally {
 		await page.close();
 	}
@@ -97,7 +95,7 @@ async function verify(browser: Browser, baseURL: string, shot: Shot): Promise<Re
 	const start = performance.now();
 	const elapsed = () => Math.round(performance.now() - start);
 	try {
-		const image = await capture(browser, baseURL, shot);
+		const image = await frameFor(shot, () => capture(browser, baseURL, shot));
 		const result = compare(shot, image);
 		return { id: shot.id, ...result, elapsedMs: elapsed() };
 	} catch (e) {
