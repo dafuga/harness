@@ -8,80 +8,26 @@ import type { TrackerAttachment } from '../../utils/projects-sessions/trackerAtt
 import type { TrackerItemPriority } from '../../utils/projects-sessions/normalizeTrackerItemFields.types';
 import type { TrackerAskOption } from '../../utils/projects-sessions/trackerAskOptions.types';
 import type { TrackerCheckoutSpec } from '../../utils/projects-sessions/trackerCheckout.types';
-import type { trackerItemFields } from '../../adapters/projects-sessions/TrackerSchemaAdapter';
-import type { TrackerMapFields, TrackerMapProgressRow } from './TrackerMapProgressRepository.types';
+import type { TrackerMapFields } from './TrackerMapProgressRepository.types';
 import type {
 	TrackerPlanning,
 	TrackerStage
 } from '../../utils/projects-sessions/trackerPlanning.types';
+import type {
+	TrackerChase,
+	TrackerItemDetailFields,
+	TrackerItemNote,
+	TrackerItemRow,
+	TrackerNextStep
+} from './TrackerItemRow.types';
 
 import type { TrackerRecurringProblem } from './tracker-item-read-repository/buildTrackerDigest.types';
 export type { TrackerRecurringProblem } from './tracker-item-read-repository/buildTrackerDigest.types';
-
-type OptionalFields = 'schedule_hold_reason' | 'schedule_never' | 'context_limit' | 'checkout';
-
-type ItemFlags = 'needs_daniel' | 'resolved' | 'deleted';
-
-export type TrackerItemRow = Omit<
-	Record<(typeof trackerItemFields)[number], string | null>,
-	ItemFlags | OptionalFields
-> &
-	Partial<Record<OptionalFields | keyof TrackerMapProgressRow, string | null>> &
-	Record<ItemFlags, number> & {
-		legacy_adapter_manual?: number | null;
-		submitted_title?: string | null;
-		id: string;
-		updated_at: string | null;
-		clocks: string;
-		area_claim?: string | null;
-		chased_clock?: string | null;
-		chased_by?: string | null;
-		chased_reason?: string | null;
-		chased_count?: number | null;
-	};
-
-type TrackerChase = {
-	chased_at?: string;
-	chased_by?: string | null;
-	chased_reason?: string | null;
-	chased_count?: number;
-};
-
-export type TrackerItemListFilters = {
-	status?: string;
-	stage?: string;
-	kind?: string;
-	owner?: string;
-	agent?: string;
-	parent?: string;
-	flagged?: boolean | string;
-	chased?: boolean | string;
-	recurring?: boolean | string;
-	limit?: number | string;
-};
-
-export type TrackerItemNote = { at: string; node: string | null; text: string };
-
-type TrackerItemDetailFields =
-	| 'id'
-	| 'kind'
-	| 'title'
-	| 'status'
-	| 'due'
-	| 'remind_at'
-	| 'owner'
-	| 'agent'
-	| 'parent'
-	| 'notes'
-	| 'question'
-	| 'answer'
-	| 'answered_at'
-	| 'answered_by'
-	| 'created_at'
-	| 'created_by'
-	| 'updated_at';
-
-type TrackerNextStep = { next_step?: string; parked_until?: string };
+export type {
+	TrackerItemListFilters,
+	TrackerItemNote,
+	TrackerItemRow
+} from './TrackerItemRow.types';
 
 export type TrackerItem = Pick<TrackerItemRow, TrackerItemDetailFields> & {
 	priority: TrackerItemPriority;

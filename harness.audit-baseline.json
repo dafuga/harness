@@ -1,5 +1,5 @@
 {
-	"seal": "6378159d1ca4f7c81e57aa702ad85629d498a777efa109bc56eda79da19421eb",
+	"seal": "22e30b32021c80640d3a345d78f147cf607b21d1cfdd236e50ba3a14e63b0ba1",
 	"entries": [
 		{
 			"path": "deploy/container-browser/install-linux.sh",
@@ -4389,42 +4389,6 @@
 			"value": 13
 		},
 		{
-			"path": "src/commands/projects-sessions/tracker-command/formatNativeTrackerItem.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 228
-		},
-		{
-			"path": "src/commands/projects-sessions/tracker-command/runTrackerHostWork.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 223
-		},
-		{
-			"path": "src/repositories/projects-sessions/TrackerItemReadRepository.types.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 230
-		},
-		{
-			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 240
-		},
-		{
-			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 225
-		},
-		{
-			"path": "src/repositories/projects-sessions/tracker-dispatch-repository/dispatchRunRows.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 228
-		},
-		{
 			"path": "src/services/agents-providers/TrackerDispatcherService.types.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -4560,12 +4524,6 @@
 			"path": "src/utils/projects-sessions/checkExecutionContext.ts",
 			"rule": "function-name-pattern",
 			"subject": "Utility files should export \"checkExecutionContext\"."
-		},
-		{
-			"path": "src/utils/projects-sessions/normalizeTrackerItemFields.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 235
 		},
 		{
 			"path": "src/utils/projects-sessions/trackerBlockedWait.ts",

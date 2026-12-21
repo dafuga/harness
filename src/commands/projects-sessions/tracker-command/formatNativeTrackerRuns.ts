@@ -1,0 +1,110 @@
+// @harness-uid u_r7qgepnoax
+import { trackerClaudeSessionId } from '../../../utils/projects-sessions/trackerClaudeSessionId';
+import type {
+	NativeTrackerListedRun,
+	NativeTrackerPick,
+	NativeTrackerRunRead,
+	NativeTrackerRunReport
+} from './nativeTrackerCli.types';
+
+export function formatNativeTrackerRunRead(
+	command: string,
+	data: NativeTrackerRunRead
+): string | undefined {
+	switch (command) {
+		case 'runs':
+			return (data as NativeTrackerListedRun[]).map(formatListedRun).join('\n') || '(no runs)';
+		case 'models':
+			return formatRunReport(data as NativeTrackerRunReport);
+		case 'pick':
+			return formatModelPick(data as NativeTrackerPick);
+		default:
+			return undefined;
+	}
+}
+
+export function formatListedRun(run: NativeTrackerListedRun): string {
+	const stamp = (ms?: number | null) => (ms ? new Date(ms).toISOString() : '-');
+	const session = run.session_name
+		? `  ${run.session_name}${run.tmux ? ` (tmux ${run.tmux})` : ''}`
+		: '';
+	return [
+		`#${run.id} [${run.item_id.slice(0, 6)}] ${run.node || '?'} ${run.model}`,
+		run.effort ? `:${run.effort}` : '',
+		runTaskType(run),
+		` try ${run.attempt}  ${run.state}`,
+		run.outcome ? `/${run.outcome}` : '',
+		`  ${stamp(run.started_at)} → ${stamp(run.ended_at)}`,
+		run.cost_usd == null ? '' : ` $${run.cost_usd.toFixed(2)}`,
+		run.failure_reason ? ` - ${run.failure_reason}` : '',
+		run.redone_by ? ` (redone by ${run.redone_by})` : '',
+		session,
+		claudeResumeHint(run),
+		run.idle_nudges ? `  idle nudges: ${run.idle_nudges}` : ''
+	].join('');
+}
+
+function runTaskType({ rung, task_type }: NativeTrackerListedRun) {
+	return task_type ? ` [${rung} for ${task_type}]` : '';
+}
+
+/** Only runs launched with a derived session id have a session name. */
+function claudeResumeHint({ cli, session_name, session_id }: NativeTrackerListedRun) {
+	const id = cli === 'claude' && session_name && trackerClaudeSessionId(session_id ?? '');
+	return id ? `  claude session ${id}` : '';
+}
+
+function formatModelPick(pick: NativeTrackerPick): string {
+	const effort = pick.effort ? ` ${pick.effort}` : '';
+	const pin = pick.pinned ? ' - named on the item' : '';
+	const computer = pick.computer ? `\n  computer: ${pick.computer}` : '';
+	const type = pick.task_type ? `\n  task type: ${pick.task_type}` : '';
+	return `${pick.rung} (${pick.model}${effort}, ${pick.cli})${pin}\n  ${pick.reason}${type}${computer}`;
+}
+
+function formatRunReport({ ladder, rows }: NativeTrackerRunReport): string {
+	if (!rows.length) return '(no finished runs yet)';
+	const order = (rung: string) => (ladder.includes(rung) ? ladder.indexOf(rung) : 99);
+	const sorted = [...rows].sort(
+		(a, b) => order(a.rung) - order(b.rung) || compareReportKinds(a.kind, b.kind)
+	);
+	const heading =
+		'rung     kind        runs  done  fail  blkd  success  redone   costed           avg cost        cost/success  avg min  nudges';
+	return [
+		heading,
+		...sorted.map(formatRunReportRow),
+		'',
+		'success = done / (done + failed + rejected + timed out); blocked-on-Daniel runs are neutral.',
+		'Cost is an API-equivalent estimate. Costed counts runs with a saved estimate or a quote from retained usage.'
+	].join('\n');
+}
+
+function compareReportKinds(a: string, b: string): number {
+	if (a === b) return 0;
+	if (a === '*') return -1;
+	if (b === '*') return 1;
+	return a.localeCompare(b);
+}
+
+function formatRunReportRow(row: NativeTrackerRunReport['rows'][number]): string {
+	const usd = (value: number | null, range: [number, number] | null) => {
+		if (range) return range.map((bound) => `$${bound.toFixed(2)}`).join('–');
+		return value == null ? '-' : `$${value.toFixed(2)}`;
+	};
+	const success = row.success_rate == null ? '-' : `${Math.round(row.success_rate * 100)}%`;
+	return [
+		row.rung.padEnd(8),
+		(row.kind === '*' ? 'ALL' : row.kind).padEnd(10),
+		String(row.runs).padStart(5),
+		String(row.done).padStart(5),
+		String(row.failed).padStart(5),
+		String(row.blocked).padStart(5),
+		success.padStart(8),
+		String(row.redone).padStart(7),
+		`${row.priced + (row.ranged ?? 0)}/${row.runs}`.padStart(8),
+		usd(row.avg_cost_usd, row.avg_cost_range_usd).padStart(18),
+		usd(row.cost_per_success_usd, row.cost_per_success_range_usd).padStart(19),
+		(row.avg_minutes == null ? '-' : row.avg_minutes.toFixed(0)).padStart(8),
+		String(row.idle_nudges).padStart(7)
+	].join(' ');
+}
