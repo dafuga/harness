@@ -281,6 +281,7 @@
 			bind:this={workspace}
 			{readProject}
 			readExplorer={async () => explorerParts(await api.get('/api/explore'))}
+			commitBuildFetch={(input, init) => fetch(input, init)}
 			{view}
 			personal={personal.snapshot}
 			actions={personal.actions}

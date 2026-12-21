@@ -4,7 +4,7 @@ import { readCommitDetail } from '../explorer/readPartCommit';
 import { readPartHistory } from '../explorer/readPartHistory';
 import type { ExplorerReadResult } from '../explorer/readPartHistory.types';
 import type { HubApiFactoryEvent } from './hubApiFactoryDispatch.types';
-import { explorerAllowed, projectCatalog } from './serveExploreApi';
+import { explorerAllowed, projectCatalog, projectGitSnapshot } from './serveExploreApi';
 
 const headers = { 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' };
 
@@ -64,7 +64,8 @@ export async function serveExplorePartsHistory(event: HubApiFactoryEvent): Promi
 			snapshot: projectCatalog(),
 			part,
 			commit,
-			limit: parseLimit(limitRaw)
+			limit: parseLimit(limitRaw),
+			gitSnapshot: projectGitSnapshot()
 		})
 	);
 }
@@ -84,7 +85,15 @@ export async function serveExplorePartsCommit(event: HubApiFactoryEvent): Promis
 		);
 	}
 	return respond(
-		readCommitDetail({ root: process.cwd(), snapshot: projectCatalog(), sha, from, to, part })
+		readCommitDetail({
+			root: process.cwd(),
+			snapshot: projectCatalog(),
+			sha,
+			from,
+			to,
+			part,
+			gitSnapshot: projectGitSnapshot()
+		})
 	);
 }
 
@@ -96,7 +105,8 @@ export async function serveExplorePartsBuilt(event: HubApiFactoryEvent): Promise
 		readBuiltStatus({
 			project,
 			root: process.cwd(),
-			snapshot: projectCatalog()
+			snapshot: projectCatalog(),
+			gitSnapshot: projectGitSnapshot()
 		})
 	);
 }

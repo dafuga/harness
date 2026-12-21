@@ -16,25 +16,18 @@
 	import AppPage from './AppPage.svelte';
 	import type { AppCommentSubmission, AppEnvironmentComments } from './AppPage.types';
 	import type { AppEnvironmentItem } from './BrowserBar.types';
+	import type { BuildBadgeData, BuildProgressData, CommitStateInfo, CommitSummary } from './commitBuild.types';
 
 	let {
-		projectId,
-		projectName,
-		allowedHosts,
-		readApps = readProjectApps,
-		readComments = readProjectAppComments,
-		submitComment = submitProjectAppComment,
-		initialOpen = false,
-		onClose
+		projectId, projectName, allowedHosts,
+		readApps = readProjectApps, readComments = readProjectAppComments, submitComment = submitProjectAppComment,
+		initialOpen = false, onClose, commit, commitState, build, buildProgress, pageName
 	}: {
-		projectId: string;
-		projectName: string;
-		allowedHosts?: readonly string[];
-		readApps?: AppViewerReader;
-		readComments?: AppCommentsReader;
-		submitComment?: AppCommentWriter;
-		initialOpen?: boolean;
-		onClose?: () => void;
+		projectId: string; projectName: string; allowedHosts?: readonly string[];
+		readApps?: AppViewerReader; readComments?: AppCommentsReader; submitComment?: AppCommentWriter;
+		initialOpen?: boolean; onClose?: () => void;
+		commit?: CommitSummary | null; commitState?: CommitStateInfo | null;
+		build?: BuildBadgeData | null; buildProgress?: BuildProgressData | null; pageName?: string;
 	} = $props();
 
 	const bridges = usePreview();
@@ -190,15 +183,9 @@
 		onClose={close}
 	>
 		<AppPage
-			{projectId}
-			{projectName}
-			{environments}
-			initialEnvironmentId={selectedEnvId}
-			{allowedHosts}
-			{commentsByEnvironment}
-			loading={loading || !loaded}
-			{error}
-			{openInSecureBrowser}
+			{projectId} {projectName} {environments} initialEnvironmentId={selectedEnvId}
+			{allowedHosts} {commentsByEnvironment} loading={loading || !loaded} {error} {openInSecureBrowser}
+			{commit} {commitState} {build} {buildProgress} {pageName}
 			onPickEnvironment={(envId) => void load(envId)}
 			onReload={(envId) => void load(envId)}
 			onSubmitComment={commentsAuthorized ? handleSubmitComment : undefined}

@@ -90,6 +90,7 @@ export type ProjectsPageProps = {
 	trustedAppHosts?: Readonly<Record<string, readonly string[]>>;
 	view: HomeView;
 	commitBuild?: ProjectCommitBuildContext;
+	commitBuildFetch?: typeof fetch;
 	readProject?: ReadHomeProject;
 	readExplorer?: () => Promise<ProjectPart[]>;
 };

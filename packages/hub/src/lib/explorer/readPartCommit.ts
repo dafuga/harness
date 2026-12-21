@@ -14,6 +14,7 @@ import {
 	SAFE_PART_RE,
 	tryGit
 } from './explorerGit';
+import { readCommitDetailFromSnapshot } from './explorerGitSnapshotFallback';
 import { resolveCommitMeasures, resolveCommitScreenshots } from './readPartCommitMedia';
 import type {
 	CommitDetailResponse,
@@ -109,7 +110,9 @@ export function readCommitDetail(
 ): ExplorerReadResult<CommitDetailResponse> {
 	const gitRoot = findGitRoot(input.root);
 	if (!gitRoot) {
-		return { ok: false, code: 'GIT_UNAVAILABLE', message: GIT_UNAVAILABLE_MESSAGE };
+		return input.gitSnapshot
+			? readCommitDetailFromSnapshot(input.gitSnapshot, input)
+			: { ok: false, code: 'GIT_UNAVAILABLE', message: GIT_UNAVAILABLE_MESSAGE };
 	}
 	const part = input.part?.trim() || null;
 	if (part && !SAFE_PART_RE.test(part)) {

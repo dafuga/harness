@@ -1,4 +1,5 @@
 // @harness-uid u_qw7hofbasq
+import type { ProjectCommitBuildContext } from './partCommitBuild.types';
 import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 import type { ReadHomeProject } from './hubHomeView.types';
 import type { TaskPreferences } from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
@@ -130,6 +131,8 @@ export interface PersonalWorkspaceProps {
 	view: HomeView;
 	readProject?: ReadHomeProject;
 	readExplorer?: () => Promise<ProjectPart[]>;
+	commitBuild?: ProjectCommitBuildContext;
+	commitBuildFetch?: typeof fetch;
 	personal?: PersonalWorkspaceSnapshot | null;
 	actions: PersonalWorkspaceActions;
 	open: OpenHomeSection;

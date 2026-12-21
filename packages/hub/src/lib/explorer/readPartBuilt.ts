@@ -1,4 +1,5 @@
 import type { LiveProjectPartsSnapshot } from './readLiveProjectParts.types';
+import type { ExploreGitSnapshot } from './explorerGitSnapshot';
 import { findGitRoot, resolveInternalRef, resolveMainRef, tryGit } from './explorerGit';
 import type { ExplorerReadResult } from './readPartHistory.types';
 import type {
@@ -50,9 +51,13 @@ function pickBuild(
 	return picked ? normalizeBuildInfo(picked, fallback) : fallback;
 }
 
-function currentGitHead(root?: string) {
+function snapshotHead(gitSnapshot?: ExploreGitSnapshot | null) {
+	return { commit: gitSnapshot?.head?.commit ?? null, branch: gitSnapshot?.head?.branch ?? null };
+}
+
+function currentGitHead(root?: string, gitSnapshot?: ExploreGitSnapshot | null) {
 	const gitRoot = root ? findGitRoot(root) : null;
-	if (!gitRoot) return { commit: null, branch: null };
+	if (!gitRoot) return snapshotHead(gitSnapshot);
 	const commit = resolveInternalRef(gitRoot, 'HEAD');
 	const raw = tryGit(gitRoot, ['branch', '--show-current']);
 	const branch = raw?.trim() || (resolveMainRef(gitRoot) === 'refs/heads/main' ? 'main' : null);
@@ -60,21 +65,16 @@ function currentGitHead(root?: string) {
 }
 
 function snapshotRows(snapshot: LiveProjectPartsSnapshot) {
+	const ui = (r: LiveProjectPartsSnapshot['pages'][number], kind: 'page' | 'component') => ({
+		id: r.name,
+		kind,
+		group: r.group,
+		status: r.status,
+		usedBy: r.usedBy
+	});
 	return [
-		...snapshot.pages.map((p) => ({
-			id: p.name,
-			kind: 'page' as const,
-			group: p.group,
-			status: p.status,
-			usedBy: p.usedBy
-		})),
-		...snapshot.components.map((c) => ({
-			id: c.name,
-			kind: 'component' as const,
-			group: c.group,
-			status: c.status,
-			usedBy: c.usedBy
-		})),
+		...snapshot.pages.map((p) => ui(p, 'page')),
+		...snapshot.components.map((c) => ui(c, 'component')),
 		...snapshot.factories.map((f) => ({
 			id: f.name,
 			kind: 'factory' as const,
@@ -204,7 +204,7 @@ export function readBuiltStatus(
 			message: `Project "${project}" was not found.`
 		};
 	}
-	const head = currentGitHead(options.root);
+	const head = currentGitHead(options.root, options.gitSnapshot);
 	const commit = options.commit ?? head.commit;
 	const branch = options.branch ?? head.branch;
 	const fallback =

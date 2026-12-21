@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { buildExploreGitSnapshot } from './src/lib/explorer/explorerGitSnapshot';
 import { readLiveProjectParts } from './src/lib/explorer/readLiveProjectParts';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
@@ -20,7 +21,8 @@ function buildCatalog() {
 		const revision = git('rev-parse', 'HEAD');
 		const tree = git('rev-parse', 'HEAD^{tree}');
 		const snapshot = readLiveProjectParts(root, 'Harness', { directory, revision, tree, images });
-		return JSON.stringify({ snapshot, images });
+		const gitSnapshot = buildExploreGitSnapshot(root, snapshot);
+		return JSON.stringify({ snapshot, images, gitSnapshot });
 	}
 	const snapshot = readLiveProjectParts(root);
 	for (const part of [...snapshot.pages, ...snapshot.components]) {
@@ -30,7 +32,8 @@ function buildCatalog() {
 			images[file] = readFileSync(join(root, 'design-snapshots/2026-12-18-built', file), 'base64');
 		}
 	}
-	return JSON.stringify({ snapshot, images });
+	const gitSnapshot = buildExploreGitSnapshot(root, snapshot);
+	return JSON.stringify({ snapshot, images, gitSnapshot });
 }
 
 export default defineConfig(async () => ({

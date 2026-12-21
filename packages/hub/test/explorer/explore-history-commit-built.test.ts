@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, test } from 'vitest';
+import { buildExploreGitSnapshot } from '../../src/lib/explorer/explorerGitSnapshot';
 import { readBuiltStatus } from '../../src/lib/explorer/readPartBuilt';
 import { readCommitDetail } from '../../src/lib/explorer/readPartCommit';
 import { readPartHistory } from '../../src/lib/explorer/readPartHistory';
@@ -163,4 +164,60 @@ test('readBuiltStatus returns HEAD commit and handles not-compared, unused and p
 	expect(byId.get('DemoPage')).toMatchObject({ percentBuilt: 50, builtParts: 1, totalParts: 2 });
 	expect(byId.get('DemoPage')?.stillToBuild.map((c) => c.id)).toEqual(['DemoFactory']);
 	expect(res.data.notConnectedParts).toBe(1);
+});
+
+test('deploy-time git snapshot serves built commit, history and commit detail without .git', () => {
+	const repo = initHistoryRepo();
+	const snapshot = makeDemoSnapshot(repo.pagePath, repo.compPath);
+	const gitSnapshot = buildExploreGitSnapshot(repo.root, snapshot);
+	expect(gitSnapshot).not.toBeNull();
+	expect(gitSnapshot?.head?.commit).toBe(repo.mainSha);
+	expect(JSON.stringify(gitSnapshot)).not.toContain('example.invalid');
+
+	const noGitRoot = makeTempDir('hub-snapshot-no-git-');
+	const built = readBuiltStatus({ project: 'harness', root: noGitRoot, snapshot, gitSnapshot });
+	expect(built.ok && built.data.commit).toBe(repo.mainSha);
+
+	const history = readPartHistory({
+		root: noGitRoot,
+		snapshot,
+		part: 'DemoPage',
+		gitSnapshot,
+		limit: 1
+	});
+	expect(history.ok).toBe(true);
+	if (history.ok) {
+		expect(history.data.currentCommit).toBe(repo.mainSha);
+		expect(history.data.commits).toHaveLength(1);
+		expect(history.data.commits[0].pr).toBe(102);
+		expect(history.data.state).toBe('latest');
+	}
+	const missingPart = readPartHistory({
+		root: noGitRoot,
+		snapshot,
+		part: 'NoSuchPart',
+		gitSnapshot
+	});
+	expect(!missingPart.ok && missingPart.code).toBe('PART_NOT_FOUND');
+
+	const detail = readCommitDetail({
+		root: noGitRoot,
+		snapshot,
+		sha: repo.mainSha.slice(0, 7),
+		part: 'DemoPage',
+		gitSnapshot
+	});
+	expect(detail.ok).toBe(true);
+	if (detail.ok) {
+		expect(detail.data.sha).toBe(repo.mainSha);
+		expect(detail.data.note).toContain('computer with the code');
+	}
+	const missingCommit = readCommitDetail({
+		root: noGitRoot,
+		snapshot,
+		sha: 'deadbeef',
+		part: 'DemoPage',
+		gitSnapshot
+	});
+	expect(!missingCommit.ok && missingCommit.code).toBe('COMMIT_NOT_FOUND');
 });

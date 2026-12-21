@@ -1,3 +1,4 @@
+import type { ExploreGitSnapshot } from './explorerGitSnapshot';
 import type { LiveProjectPartsSnapshot } from './readLiveProjectParts.types';
 
 export type PartBuildState = 'not-built' | 'building' | 'built-matching' | 'built-differs';
@@ -74,4 +75,5 @@ export interface ReadBuiltStatusOptions {
 	builds?: readonly PartBuildRecord[];
 	buildingParts?: readonly string[];
 	comparisons?: readonly PartComparisonRecord[];
+	gitSnapshot?: ExploreGitSnapshot | null;
 }

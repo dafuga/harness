@@ -12,6 +12,7 @@ import {
 	SAFE_PART_RE,
 	tryGit
 } from './explorerGit';
+import { readPartHistoryFromSnapshot } from './explorerGitSnapshotFallback';
 import type {
 	CommitStateKind,
 	ExplorerReadResult,
@@ -127,7 +128,9 @@ export function readPartHistory(
 	}
 	const gitRoot = findGitRoot(input.root);
 	if (!gitRoot) {
-		return { ok: false, code: 'GIT_UNAVAILABLE', message: GIT_UNAVAILABLE_MESSAGE };
+		return input.gitSnapshot
+			? readPartHistoryFromSnapshot(input.gitSnapshot, input)
+			: { ok: false, code: 'GIT_UNAVAILABLE', message: GIT_UNAVAILABLE_MESSAGE };
 	}
 	const files = resolvePartFiles(gitRoot, input.snapshot, part);
 	if (files === null) {
