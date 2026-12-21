@@ -1,85 +1,56 @@
-// @harness-uid u_54bim7cidh
+// @harness-uid u_d4dff5ohr2
 import type { FactoryModuleEntry } from './factoryModules.types';
 
 /** The shared factory modules. Look here before building a step. */
 const modules: readonly FactoryModuleEntry[] = [
 	{
-		name: 'require-owner-web-or-projects-app',
-		job: 'Allow only the owner, on the web or in the app with projects access',
+		name: 'check-access',
+		job: 'Decide who may act',
 		inputs: ['session', 'ownerId'],
-		outputs: ['OwnerDecision'],
-		file: 'packages/factory-runtime/src/modules/requireOwnerWebOrProjectsApp.ts',
-		factories: [
-			'ComputersServerFactory',
-			'PrototypesServerFactory',
-			'QuotaServerFactory',
-			'SchedulesServerFactory',
-			'SearchServerFactory'
-		]
+		outputs: ['allowed or reason'],
+		file: 'packages/factory-runtime/src/modules/checkAccess.ts'
 	},
 	{
-		name: 'require-owner-projects-session',
-		job: 'Allow only the owner with projects access',
-		inputs: ['session', 'ownerId'],
-		outputs: ['OwnerDecision'],
-		file: 'packages/factory-runtime/src/modules/requireOwnerProjectsSession.ts',
-		factories: ['MessagesServerFactory', 'PlansServerFactory']
+		name: 'validate-input',
+		job: 'Check one typed input',
+		inputs: ['input'],
+		outputs: ['value or refused'],
+		file: 'packages/factory-runtime/src/modules/validateInput.ts'
 	},
 	{
-		name: 'require-owner-browser',
-		job: 'Allow only the owner in a web browser',
-		inputs: ['session', 'ownerId'],
-		outputs: ['OwnerDecision'],
-		file: 'packages/factory-runtime/src/modules/requireOwnerBrowser.ts',
-		factories: ['ChatServerFactory', 'NotificationsServerFactory']
+		name: 'reserve-limit',
+		job: 'Hold a capped amount and settle it',
+		inputs: ['configured limit', 'amount'],
+		outputs: ['held or refused', 'settlement'],
+		file: 'packages/factory-runtime/src/modules/reserveLimit.ts'
 	},
 	{
-		name: 'read-hub-json',
-		job: 'Fetch a Hub endpoint and check the reply shape',
-		inputs: ['path', 'parse', 'unavailable'],
-		outputs: ['parsed reply'],
-		file: 'packages/factory-runtime/src/modules/readHubJson.ts',
-		factories: ['BuildStatusFactory', 'PartsHistoryFactory', 'PlatformsFactory']
+		name: 'read-source',
+		job: 'Read through an adapter and check the shape',
+		inputs: ['adapter'],
+		outputs: ['value'],
+		file: 'packages/factory-runtime/src/modules/readSource.ts'
 	},
 	{
-		name: 'check-factory-references',
-		job: 'Check the factories a design or plan references',
-		inputs: ['design or plan'],
-		outputs: ['findings'],
-		file: 'src/commands/development-tooling/factory-command/factoryReferenceScope.ts',
-		factories: ['FactoryBuildFactory', 'FactoryPlanFactory', 'UIBuildFactory', 'UIPlanFactory']
+		name: 'send-command',
+		job: 'Send a command once and classify the reply',
+		inputs: ['send'],
+		outputs: ['reply, rejected or lost'],
+		file: 'packages/factory-runtime/src/modules/sendCommand.ts'
 	},
 	{
-		name: 'call-model-under-cap',
-		job: 'Call a model for one step within a spend cap',
-		inputs: ['prompt', 'schema', 'cap'],
-		outputs: ['model reply'],
-		file: 'src/commands/development-tooling/factory-command/factoryRunModel.ts',
-		factories: ['UIBuildFactory', 'UIPlanFactory']
+		name: 'confirm-receipt',
+		job: 'Accept only a listed outcome proved by a receipt',
+		inputs: ['receipt', 'match'],
+		outputs: ['outcome or unconfirmed'],
+		file: 'packages/factory-runtime/src/modules/confirmReceipt.ts'
 	},
 	{
-		name: 'draw-artboard',
-		job: 'Draw one artboard inside the shared Hub shell',
-		inputs: ['page', 'screen size'],
-		outputs: ['artboard'],
-		file: 'src/commands/development-tooling/build-command/designSelfCheckShell.ts',
-		factories: ['UIDesignFactory']
-	},
-	{
-		name: 'publish-to-git',
-		job: 'Commit and push produced files',
-		inputs: ['root', 'branch', 'files'],
-		outputs: ['ref'],
-		file: 'src/commands/development-tooling/factory-command/factoryRunAdapterRegistry.ts',
-		factories: ['UIDesignFactory', 'UIPlanFactory']
-	},
-	{
-		name: 'read-approved-file',
-		job: 'Read a plan or design only while its approval matches',
-		inputs: ['name', 'root'],
-		outputs: ['approved content'],
-		file: 'src/commands/development-tooling/factory-command/factoryPlanApproval.ts',
-		factories: ['FactoryBuildFactory', 'FactoryPlanFactory']
+		name: 'respond',
+		job: 'Reply with private JSON and mapped refusals',
+		inputs: ['body or reason'],
+		outputs: ['Response'],
+		file: 'packages/factory-runtime/src/modules/respond.ts'
 	}
 ];
 
@@ -89,4 +60,17 @@ export function listFactoryModules(): readonly FactoryModuleEntry[] {
 
 export function findFactoryModule(name: string): FactoryModuleEntry | undefined {
 	return modules.find((entry) => entry.name === name);
+}
+
+/** Factories using a module, read from their imports rather than listed by hand. */
+export function factoriesUsingModule(
+	name: string,
+	sources: Readonly<Record<string, string>>
+): string[] {
+	const file = findFactoryModule(name)?.file.split('/').pop()?.replace('.ts', '');
+	if (!file) return [];
+	const imported = new RegExp(`from '@dafuga01/factory-runtime/modules/${file}'`);
+	return Object.keys(sources)
+		.filter((factory) => imported.test(sources[factory]))
+		.sort();
 }

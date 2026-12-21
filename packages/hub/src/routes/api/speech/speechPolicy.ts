@@ -1,4 +1,7 @@
-import { SpeechServerFactory, MAX_CLIP_SECONDS } from '../../../lib/factories/SpeechServerFactory';
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
+import { validateInput } from '@dafuga01/factory-runtime/modules/validateInput';
+import { z } from 'zod';
+import { clipSeconds, SpeechServerFactory, MAX_CLIP_SECONDS } from '../../../lib/factories/SpeechServerFactory';
 export {
 	DEFAULT_DAILY_LIMIT_SECONDS,
 	MAX_CLIP_SECONDS
@@ -24,19 +27,36 @@ const ALLOWED_MIME = new Set([
 	'audio/wav',
 	'audio/x-wav'
 ]);
-const HEADERS = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
-
-const json = (body: unknown, status = 200) => Response.json(body, { status, headers: HEADERS });
+const replies = respond({
+	refusals: {
+		origin: [403, 'origin-denied'],
+		session: [401, 'session-required'],
+		unbound: [503, 'speech-unavailable'],
+		invalid: [400, 'invalid-input'],
+		cap: [429, 'daily-cap-reached'],
+		provider: [503, 'provider-unavailable'],
+		mock: [500, 'speech-mock-forbidden'],
+		route: [404, 'not-found']
+	}
+});
+const { json, refuse } = replies;
 
 function normalizeMime(raw: string): string {
 	return raw.split(';')[0]?.trim().toLowerCase() ?? '';
 }
 
-function isValidAudio(audio: FormDataEntryValue | null): audio is File {
+function isValidAudio(audio: unknown): audio is File {
 	if (!(audio instanceof File)) return false;
 	if (audio.size === 0 || audio.size > MAX_AUDIO_BYTES) return false;
 	return ALLOWED_MIME.has(normalizeMime(audio.type));
 }
+
+const clips = validateInput({
+	schema: z.object({
+		audio: z.custom<File>(isValidAudio),
+		durationSeconds: z.number().min(1).max(MAX_CLIP_SECONDS)
+	})
+});
 
 function readOptionalText(form: FormData, key: string): string | undefined {
 	const value = form.get(key);
@@ -51,14 +71,14 @@ async function parseTranscribeInput(request: Request): Promise<SpeechTranscribeI
 	} catch {
 		return null;
 	}
-	const audio = form.get('audio');
-	const rawDuration = Number(form.get('durationSeconds'));
-	if (!isValidAudio(audio)) return null;
-	if (!Number.isFinite(rawDuration) || rawDuration < 1 || rawDuration > MAX_CLIP_SECONDS)
-		return null;
+	const clip = clips.value({
+		audio: form.get('audio'),
+		durationSeconds: Number(form.get('durationSeconds'))
+	});
+	if (!clip) return null;
 	return {
-		audio,
-		durationSeconds: Math.ceil(rawDuration),
+		audio: clip.audio,
+		durationSeconds: Math.ceil(clip.durationSeconds),
 		lang: readOptionalText(form, 'lang'),
 		fixture: readOptionalText(form, 'fixture')
 	};
@@ -97,11 +117,10 @@ async function transcribeWithQuota(
 	// Live callers cannot choose the size of the hold by understating clip length.
 	const used = await readDailyUsage({ db, ...factory.target() });
 	const available = Math.min(MAX_CLIP_SECONDS, factory.limit - used);
-	const denied = (total: number) =>
-		json({ error: 'daily-cap-reached', ...factory.usage(total) }, 429);
+	const denied = (total: number) => refuse('cap', factory.usage(total));
 	if (available < 1) return denied(used);
 	const reservation = factory.reservation(resolved.mock ? input.durationSeconds : available);
-	if (!reservation) return json({ error: 'invalid-input' }, 400);
+	if (!reservation) return refuse('invalid');
 	const quota = await reserveDailyUsage({ db, ...reservation });
 	if (!quota.allowed) return denied(quota.usedSeconds);
 	const correlationId = crypto.randomUUID();
@@ -116,7 +135,7 @@ async function transcribeWithQuota(
 		await refundDailyUsage({ db, ...reservation });
 		if (cause instanceof SpeechProviderError)
 			return json({ error: cause.code, mock: cause.mock }, cause.status);
-		return json({ error: 'provider-unavailable', mock: resolved.mock }, 503);
+		return refuse('provider', { mock: resolved.mock });
 	}
 	return settleTranscript(factory, db, resolved, {
 		result,
@@ -134,13 +153,15 @@ async function settleTranscript(
 	receipt: { result: SpeechTranscribeResult; held: number; used: number; correlationId: string }
 ): Promise<Response> {
 	const { result, held, used, correlationId } = receipt;
-	const duration = resolved.mock ? held : result.durationSeconds;
-	const unavailable = () => json({ error: 'provider-unavailable', mock: resolved.mock }, 503);
-	if (!Number.isFinite(duration) || duration === undefined || duration <= 0) return unavailable();
-	if (duration > MAX_CLIP_SECONDS) return json({ error: 'invalid-input' }, 400);
-	const seconds = Math.ceil(duration);
-	if (seconds > held) return json({ error: 'daily-cap-reached', ...factory.usage(used) }, 429);
-	const unused = held - seconds;
+	const unavailable = () => refuse('provider', { mock: resolved.mock });
+	const settlement = clipSeconds.settle(
+		held,
+		resolved.mock ? held : result.durationSeconds
+	);
+	if (settlement.kind === 'unknown-amount') return unavailable();
+	if (settlement.kind === 'over-use') return refuse('invalid');
+	if (settlement.kind === 'over-hold') return refuse('cap', factory.usage(used));
+	const { spent: seconds, unused } = settlement;
 	if (unused)
 		await refundDailyUsage({ db, ...factory.target(), now: factory.now, seconds: unused });
 	const settled = { allowed: true, usedSeconds: await readDailyUsage({ db, ...factory.target() }) };
@@ -157,20 +178,20 @@ async function settleTranscript(
 
 async function handleTranscribe(request: Request, deps: SpeechPolicyDeps): Promise<Response> {
 	if (!deps.origin || request.headers.get('origin') !== deps.origin)
-		return json({ error: 'origin-denied' }, 403);
+		return refuse('origin');
 	const factory = await resolveFactory(request, deps);
-	if (!factory) return json({ error: 'session-required' }, 401);
+	if (!factory) return refuse('session');
 	const resolved = resolveSpeechProvider(deps);
-	if (!deps.db || !resolved) return json({ error: 'speech-unavailable' }, 503);
+	if (!deps.db || !resolved) return refuse('unbound');
 	const input = await parseTranscribeInput(request);
-	if (!input) return json({ error: 'invalid-input' }, 400);
+	if (!input) return refuse('invalid');
 	return await transcribeWithQuota(factory, deps.db, resolved, input);
 }
 
 export async function serveSpeech(request: Request, deps: SpeechPolicyDeps): Promise<Response> {
 	if (deps.mock && deps.environment === 'production')
-		return json({ error: 'speech-mock-forbidden' }, 500);
+		return refuse('mock');
 	if (request.method === 'GET') return await handleStatus(request, deps);
 	if (request.method === 'POST') return await handleTranscribe(request, deps);
-	return json({ error: 'not-found' }, 404);
+	return refuse('route');
 }

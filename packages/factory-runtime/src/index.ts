@@ -171,11 +171,10 @@ export type {
 	FactoryValidationMode,
 	FactoryValidationResult
 } from './validators/factory-spec/FactorySpec.types';
-export { findFactoryModule, listFactoryModules } from './modules/factoryModules';
+export {
+	factoriesUsingModule,
+	findFactoryModule,
+	listFactoryModules
+} from './modules/factoryModules';
 export type { FactoryModuleEntry } from './modules/factoryModules.types';
-export { readHubJson } from './modules/readHubJson';
-export type { ReadHubJsonOptions } from './modules/readHubJson.types';
-export { requireOwnerBrowser } from './modules/requireOwnerBrowser';
-export { requireOwnerProjectsSession } from './modules/requireOwnerProjectsSession';
-export { requireOwnerWebOrProjectsApp } from './modules/requireOwnerWebOrProjectsApp';
-export type { OwnerDecision, OwnerSession } from './modules/ownerSession.types';
+export { moduleOrderProblem } from './modules/moduleOrder';

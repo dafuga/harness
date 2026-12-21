@@ -1,3 +1,5 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
+import { reserveLimit } from '@dafuga01/factory-runtime/modules/reserveLimit';
 import type { SessionRecord } from '../../models/accounts-access/HubAuthStore.types';
 import type { SpeechTranscribeResult } from '../../routes/api/speech/speech.types';
 import type { SpeechQuotaResult } from '../../routes/api/speech/speechUsageStore.types';
@@ -5,6 +7,17 @@ import { usageDayKey } from '../../routes/api/speech/speechUsageStore';
 
 export const DEFAULT_DAILY_LIMIT_SECONDS = 300;
 export const MAX_CLIP_SECONDS = 120;
+
+const access = checkAccess({
+	who: 'signed-in',
+	allow: [{ kind: 'browser', resource: 'projects' }]
+});
+
+export const clipSeconds = reserveLimit({
+	defaultLimit: DEFAULT_DAILY_LIMIT_SECONDS,
+	maxLimit: 3600,
+	maxPerUse: MAX_CLIP_SECONDS
+});
 
 /** Pure decisions for one resolved browser request. No recording or credential enters the factory. */
 export class SpeechServerFactory {
@@ -19,16 +32,10 @@ export class SpeechServerFactory {
 		now: number,
 		configuredLimit?: number
 	) {
-		if (
-			session?.kind !== 'browser' ||
-			session.resource !== 'projects' ||
-			!session.actor.id.trim() ||
-			!Number.isFinite(now)
-		)
-			return null;
-		const limit = configuredLimit === undefined ? DEFAULT_DAILY_LIMIT_SECONDS : configuredLimit;
-		if (!Number.isSafeInteger(limit) || limit < 1 || limit > 3600) return null;
-		return new SpeechServerFactory(session.actor.id, now, limit);
+		const decision = access(session);
+		if (!decision.allowed || !Number.isFinite(now)) return null;
+		const limit = clipSeconds.limit(configuredLimit);
+		return limit === null ? null : new SpeechServerFactory(decision.actorId, now, limit);
 	}
 
 	target() {
@@ -47,7 +54,7 @@ export class SpeechServerFactory {
 	}
 
 	reservation(seconds: number) {
-		if (!Number.isSafeInteger(seconds) || seconds < 1 || seconds > MAX_CLIP_SECONDS) return null;
+		if (!clipSeconds.amount(seconds)) return null;
 		return { ...this.target(), seconds, limit: this.limit, now: this.now };
 	}
 
@@ -56,10 +63,11 @@ export class SpeechServerFactory {
 		if (
 			!this.reservation(seconds) ||
 			!correlationId.trim() ||
-			quota.allowed !== true ||
-			!Number.isSafeInteger(quota.usedSeconds) ||
-			quota.usedSeconds < seconds ||
-			quota.usedSeconds > this.limit
+			!clipSeconds.held(
+				{ allowed: quota.allowed, used: quota.usedSeconds },
+				seconds,
+				this.limit
+			)
 		)
 			return null;
 		return {

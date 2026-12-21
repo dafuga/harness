@@ -1,4 +1,4 @@
-// @harness-uid u_77cqxgue7x
+// @harness-uid u_jxumvpb7fa
 export interface FactoryModuleEntry {
 	name: string;
 	job: string;
@@ -6,5 +6,4 @@ export interface FactoryModuleEntry {
 	outputs: readonly string[];
 	/** Repository path of the code the app runs. */
 	file: string;
-	factories: readonly string[];
 }

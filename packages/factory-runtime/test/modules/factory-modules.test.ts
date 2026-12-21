@@ -1,23 +1,37 @@
-// @harness-uid u_cl6bcquaab
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findFactoryModule, listFactoryModules } from '../../src/modules/factoryModules';
+import {
+	factoriesUsingModule,
+	findFactoryModule,
+	listFactoryModules
+} from '../../src/modules/factoryModules';
+import { moduleOrderProblem } from '../../src/modules/moduleOrder';
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url));
 
 describe('factory module library', () => {
-	it('lists each module once, with a file that exists and the factories using it', () => {
+	it('lists each module once with a file that exists', () => {
 		const modules = listFactoryModules();
 		expect(new Set(modules.map((entry) => entry.name)).size).toBe(modules.length);
-		for (const entry of modules) {
-			expect(existsSync(resolve(root, entry.file)), entry.name).toBe(true);
-			expect(entry.factories.length).toBeGreaterThan(0);
-		}
+		for (const entry of modules) expect(existsSync(root + entry.file), entry.name).toBe(true);
+		expect(findFactoryModule('check')).toBeUndefined();
 	});
-	it('looks a module up by name and returns nothing for an unknown one', () => {
-		expect(findFactoryModule('read-hub-json')?.factories).toContain('PlatformsFactory');
-		expect(findFactoryModule('read-hub')).toBeUndefined();
+	it('reads the factories using a module from their imports', () => {
+		const sources = {
+			B: "import { respond } from '@dafuga01/factory-runtime/modules/respond';",
+			A: "import { respond } from '@dafuga01/factory-runtime/modules/respond';",
+			C: "// mentions respond only"
+		};
+		expect(factoriesUsingModule('respond', sources)).toEqual(['A', 'B']);
+		expect(factoriesUsingModule('unknown', sources)).toEqual([]);
+	});
+	it('fails a server line that acts before any guard', () => {
+		expect(moduleOrderProblem(['validate-input', 'read-source', 'respond'])).toContain(
+			'read-source'
+		);
+		expect(moduleOrderProblem(['send-command', 'check-access'])).toContain('send-command');
+		expect(moduleOrderProblem(['verify-signature', 'apply-change-once'])).toBeUndefined();
+		expect(moduleOrderProblem(['check-access', 'reserve-limit'])).toBeUndefined();
 	});
 });
