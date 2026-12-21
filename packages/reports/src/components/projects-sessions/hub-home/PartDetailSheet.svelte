@@ -22,8 +22,8 @@
 	import PlatformBadges from './PlatformBadges.svelte';
 	import SpotPicker from './SpotPicker.svelte';
 	import StatusLabel from './StatusLabel.svelte';
-	import TestRunList from './TestRunList.svelte';
-	import TestStatusBadge from './TestStatusBadge.svelte';
+	import PartDetailTests from './PartDetailTests.svelte';
+	import type { TestBreakdownData } from './testBreakdown.types';
 	import './PartDetailSheet.css';
 
 	let {
@@ -41,6 +41,7 @@
 		testRuns = undefined,
 		onRunTests,
 		onOpenRun,
+		testBreakdown = null,
 		history = null,
 		historyCount = null,
 		loadPartHistory,
@@ -67,6 +68,7 @@
 		testRuns?: readonly TestRunRow[];
 		onRunTests?: () => void;
 		onOpenRun?: (sha: string) => void;
+		testBreakdown?: TestBreakdownData | null;
 		history?: PartHistoryData | null;
 		historyCount?: number | null;
 		loadPartHistory?: (partId: string) => Promise<PartHistoryData | null>;
@@ -141,19 +143,14 @@
 				{onOpenNearestMain}
 			>
 				{#snippet overview()}
-					{#if test !== undefined}
-						<TestStatusBadge data={test ?? null} variant="card" {onRunTests} />
-					{/if}
-					{#if testRuns !== undefined}
-						<TestRunList
-							runs={testRuns}
-							visual={test?.visual ?? false}
-							currentSha={test?.currentSha ?? commit?.commit.sha ?? null}
-							currentStatus={test?.status ?? null}
-							{onRunTests}
-							{onOpenRun}
-						/>
-					{/if}
+					<PartDetailTests
+						{test}
+						{testRuns}
+						{testBreakdown}
+						currentSha={commit?.commit.sha ?? null}
+						{onRunTests}
+						{onOpenRun}
+					/>
 					<PlatformBadges
 						{platforms}
 						choose={(id) => {

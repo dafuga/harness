@@ -239,7 +239,8 @@ function buildRepoState(snap: Rec) {
 		platformStatuses,
 		platformAdapters,
 		pages,
-		componentImports
+		componentImports,
+		hostUse: isRecord(snap.hostUse) ? snap.hostUse : undefined
 	};
 }
 function selectPages(spec: Rec, targetKey: string | undefined): Rec[] {
