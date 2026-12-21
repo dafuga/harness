@@ -36,6 +36,9 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 		'HubExplorePage',
 		'/api/explore',
 		'/api/explore/screenshot/[file]',
+		'/api/explore/history/[part]',
+		'/api/explore/commit/[sha]',
+		'/api/explore/built/[project]',
 		'/api/projects/[project]/catalog',
 		'/api/projects/[project]/catalog/[file]'
 	],

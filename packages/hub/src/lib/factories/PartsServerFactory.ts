@@ -10,6 +10,9 @@ import { hubHttp } from '../../utils/networking-security/hub-http/hubHttp';
 import type { hubQuery } from '../../routes/api/[...path]/hub-api-controller/hubHttp';
 import { hostedCapabilities } from '../../../../desktop/src/utils/hostedCapabilities';
 import { executable } from './ProjectsServerFactory';
+export { readPartHistory } from '../explorer/readPartHistory';
+export { readCommitDetail } from '../explorer/readPartCommit';
+export { readBuiltStatus } from '../explorer/readPartBuilt';
 
 export async function readParts(
 	c: Context,
