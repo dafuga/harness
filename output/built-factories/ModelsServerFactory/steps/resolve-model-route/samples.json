@@ -1,0 +1,54 @@
+{
+	"resolve-model-route:call": {
+		"task_kind": "coding",
+		"confirmed_published_version": {
+			"published": true,
+			"confirmed": true,
+			"version": "1",
+			"set_at": "2026-12-21T00:00:00Z",
+			"hash": "sha256:example",
+			"routes": {
+				"coding": [
+					{
+						"model": "model-a",
+						"effort": "high"
+					},
+					{
+						"model": "model-b",
+						"effort": "medium"
+					}
+				]
+			}
+		},
+		"quota_status": {
+			"model-a": true,
+			"model-b": true
+		}
+	},
+	"resolve-model-route:quota-fallback": {
+		"task_kind": "coding",
+		"confirmed_published_version": {
+			"published": true,
+			"confirmed": true,
+			"version": "1",
+			"set_at": "2026-12-21T00:00:00Z",
+			"hash": "sha256:example",
+			"routes": {
+				"coding": [
+					{
+						"model": "model-a",
+						"effort": "high"
+					},
+					{
+						"model": "model-b",
+						"effort": "medium"
+					}
+				]
+			}
+		},
+		"quota_status": {
+			"model-a": false,
+			"model-b": true
+		}
+	}
+}

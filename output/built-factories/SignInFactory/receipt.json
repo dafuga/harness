@@ -1,0 +1,258 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 0,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "NormalizeDeviceApproval",
+			"stepId": "normalize-device-approval",
+			"unitId": "adapter.signinfactory-normalize-device-approval",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854034029,
+			"finishedAt": 1797854047980,
+			"lanes": [
+				"call"
+			],
+			"verdicts": [
+				{
+					"rowId": "normalize-device-approval:pending-valid",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [approvalCode] for success.",
+					"sample": {
+						"request": {
+							"status": "pending"
+						},
+						"code": "abcd1234",
+						"blocked": false
+					}
+				},
+				{
+					"rowId": "normalize-device-approval:blocked",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [approvalCode] for success.",
+					"sample": {
+						"request": {
+							"status": "pending"
+						},
+						"code": "abcd1234",
+						"blocked": true
+					}
+				},
+				{
+					"rowId": "normalize-device-approval:not-pending",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [approvalCode] for success.",
+					"sample": {
+						"request": {
+							"status": "approved"
+						},
+						"code": "abcd1234",
+						"blocked": false
+					}
+				},
+				{
+					"rowId": "normalize-device-approval:malformed",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [approvalCode] for success.",
+					"sample": {
+						"request": {
+							"status": "pending"
+						},
+						"code": "bad",
+						"blocked": false
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 32.389,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInFactory/steps/normalize-device-approval/normalize-device-approval.ts",
+			"codeSha256": "23617c4887fbb4c2643624b5e7a46adc43315e75eb45c8c7cdb5bea06c71c42d",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInFactory/steps/normalize-device-approval/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInFactory/steps/normalize-device-approval/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "ProjectSignInScreen",
+			"stepId": "project-sign-in-screen",
+			"unitId": "adapter.signinfactory-project-sign-in-screen",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854034029,
+			"finishedAt": 1797854047983,
+			"lanes": [
+				"call"
+			],
+			"verdicts": [
+				{
+					"rowId": "project-sign-in-screen:checking",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [screen] for success.",
+					"sample": {
+						"status": null,
+						"hasEmailProof": false
+					}
+				},
+				{
+					"rowId": "project-sign-in-screen:signed-in",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [screen] for success.",
+					"sample": {
+						"status": {
+							"actor": {
+								"id": "actor-1"
+							},
+							"configured": true,
+							"clientId": "client-1"
+						},
+						"hasEmailProof": false
+					}
+				},
+				{
+					"rowId": "project-sign-in-screen:unavailable",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [screen] for success.",
+					"sample": {
+						"status": {
+							"configured": false,
+							"clientId": "client-1"
+						},
+						"hasEmailProof": false
+					}
+				},
+				{
+					"rowId": "project-sign-in-screen:email-proof",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [screen] for success.",
+					"sample": {
+						"status": {
+							"configured": true,
+							"clientId": "client-1"
+						},
+						"hasEmailProof": true
+					}
+				},
+				{
+					"rowId": "project-sign-in-screen:google",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [screen] for success.",
+					"sample": {
+						"status": {
+							"configured": true,
+							"clientId": "client-1"
+						},
+						"hasEmailProof": false
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 7.368,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInFactory/steps/project-sign-in-screen/project-sign-in-screen.ts",
+			"codeSha256": "ee4d49252c92fe35979ce6dc49f2ba16d217b27318c7a0db7a648b81a15ede92",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInFactory/steps/project-sign-in-screen/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInFactory/steps/project-sign-in-screen/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "SignInFactory",
+	"model": "gpt-6-luna",
+	"effort": "medium",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "adapter.signinfactory-normalize-device-approval",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.signinfactory-project-sign-in-screen",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		}
+	],
+	"judgeHash": "06426476cd1b2d66f948dd5c591d0ae9668b863614ecb321fbe1a67ac128057e",
+	"waves": [
+		[
+			"normalize-device-approval",
+			"project-sign-in-screen"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 1,
+	"run": {
+		"factory": "SignInFactory",
+		"runId": "build-mxx7vppr",
+		"mode": "live",
+		"commit": "239c88f1abdcc065751c7c03702831103b77bae4",
+		"recordedAt": "2026-12-21T11:54:07.995Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "project-sign-in-screen",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 13954
+			},
+			{
+				"stepId": "normalize-device-approval",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 13951
+			}
+		]
+	},
+	"pr": {
+		"opened": true,
+		"branch": "factory/SignInFactory",
+		"title": "feat: build factory SignInFactory",
+		"body": "Factory SignInFactory built from its approved plan.\n- normalize-device-approval: 4 rows passed, 1 attempt(s)\n- project-sign-in-screen: 5 rows passed, 1 attempt(s)",
+		"files": [
+			"output/built-factories/SignInFactory/steps/normalize-device-approval/normalize-device-approval.ts",
+			"output/built-factories/SignInFactory/steps/normalize-device-approval/judge-rows.json",
+			"output/built-factories/SignInFactory/steps/normalize-device-approval/samples.json",
+			"output/built-factories/SignInFactory/steps/project-sign-in-screen/project-sign-in-screen.ts",
+			"output/built-factories/SignInFactory/steps/project-sign-in-screen/judge-rows.json",
+			"output/built-factories/SignInFactory/steps/project-sign-in-screen/samples.json"
+		],
+		"commit": "88b78c41c95338c7878e7b1bb80fa6d1ea734f91",
+		"url": "https://github.com/dafuga/harness/pull/2937"
+	},
+	"receiptPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInFactory/receipt.json"
+}

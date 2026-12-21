@@ -1,0 +1,43 @@
+[
+	{
+		"id": "confirm-host-receipts:matching-receipt",
+		"lane": "call",
+		"description": "Reports the declared outputs when writeReceipt is trusted and matches the request correlation id.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"typedIntents",
+			"writeReceipt"
+		],
+		"expectedOutputFields": [
+			"plans",
+			"map",
+			"tickets",
+			"assignees"
+		]
+	},
+	{
+		"id": "confirm-host-receipts:missing-receipt",
+		"lane": "failure",
+		"description": "Reports no success when the host receipt is missing.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"typedIntents"
+		]
+	},
+	{
+		"id": "confirm-host-receipts:mismatched-receipt",
+		"lane": "failure",
+		"description": "Reports no success when writeReceipt does not match the request correlation id.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"typedIntents",
+			"writeReceipt"
+		]
+	}
+]

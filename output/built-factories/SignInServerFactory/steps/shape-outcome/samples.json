@@ -1,0 +1,38 @@
+{
+	"shape-outcome:call": {
+		"typed handler intent": {
+			"kind": "dispatch",
+			"method": "POST",
+			"path": "/auth/login"
+		},
+		"typed handler result or thrown handler error": {
+			"status": 200,
+			"body": {
+				"authenticated": true
+			}
+		}
+	},
+	"shape-outcome:method-not-allowed": {
+		"typed handler intent": {
+			"kind": "method-not-allowed",
+			"method": "GET",
+			"path": "/auth/login"
+		},
+		"typed handler result or thrown handler error": null
+	},
+	"shape-outcome:not-found": {
+		"typed handler intent": {
+			"kind": "not-found",
+			"method": "GET",
+			"path": "/auth/unknown"
+		},
+		"typed handler result or thrown handler error": null
+	},
+	"shape-outcome:handler-error": {
+		"typed handler intent": {
+			"kind": "dispatch",
+			"method": "POST",
+			"path": "/auth/login"
+		}
+	}
+}

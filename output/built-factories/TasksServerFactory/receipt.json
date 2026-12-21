@@ -1,0 +1,578 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 0,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "AuthenticateAndAuthorize",
+			"stepId": "authenticate-and-authorize",
+			"unitId": "service.tasksserverfactory-authenticate-and-authorize",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797854881298,
+			"finishedAt": 1797854881354,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "authenticate-and-authorize:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [authorized-request] for success.",
+					"sample": {
+						"authenticated-scoped-request": {
+							"authenticated": true,
+							"authorized": true,
+							"scope": "personal",
+							"change": {
+								"type": "update",
+								"value": "example"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "authenticate-and-authorize:unauthorized",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with UNAUTHORIZED.",
+					"sample": {
+						"authenticated-scoped-request": {
+							"authenticated": true,
+							"authorized": false,
+							"scope": "personal",
+							"change": {
+								"type": "update",
+								"value": "example"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "authenticate-and-authorize:invalid-change",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_CHANGE.",
+					"sample": {
+						"authenticated-scoped-request": {
+							"authenticated": true,
+							"authorized": true,
+							"scope": "personal",
+							"validChange": false,
+							"change": {
+								"type": "update",
+								"value": "example"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 30.047,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/steps/authenticate-and-authorize/authenticate-and-authorize.ts",
+			"codeSha256": "89c891ff59bdaa91e5816b5661ba8f06eeac68dd665d6b1efef78b640fa6ad88",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/steps/authenticate-and-authorize/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/steps/authenticate-and-authorize/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "AcceptTaskChanges",
+			"stepId": "accept-task-changes",
+			"unitId": "service.tasksserverfactory-accept-task-changes",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797854881354,
+			"finishedAt": 1797854881362,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "accept-task-changes:valid",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [accepted-changes] for success.",
+					"sample": {
+						"authorized-request": {
+							"authenticated": true,
+							"authorized": true,
+							"scope": "personal",
+							"change": {
+								"type": "update",
+								"value": "example"
+							}
+						},
+						"scoped-task-changes": {
+							"type": "update",
+							"value": "example"
+						}
+					}
+				},
+				{
+					"rowId": "accept-task-changes:invalid-change",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_CHANGE.",
+					"sample": {
+						"authorized-request": {
+							"authenticated": true,
+							"authorized": true,
+							"scope": "personal"
+						},
+						"scoped-task-changes": {
+							"type": "unsupported",
+							"value": "example"
+						}
+					}
+				},
+				{
+					"rowId": "accept-task-changes:unauthorized",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with UNAUTHORIZED.",
+					"sample": {
+						"authorized-request": {
+							"authenticated": true,
+							"authorized": false,
+							"scope": "personal"
+						},
+						"scoped-task-changes": {
+							"type": "update",
+							"value": "example"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 3.883,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/steps/accept-task-changes/accept-task-changes.ts",
+			"codeSha256": "6efe040cd111a3464f2413b8bd620776addab48150f5f8f9d11ea49a505cc95a",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/steps/accept-task-changes/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/steps/accept-task-changes/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "PullTasksAndChanges",
+			"stepId": "pull-tasks-and-changes",
+			"unitId": "adapter.tasksserverfactory-pull-tasks-and-changes",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854881360,
+			"finishedAt": 1797854900111,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "pull-tasks-and-changes:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [authorized-tasks, changes-since-cursor] for success.",
+					"sample": {
+						"authorized-request": {
+							"authorized": true,
+							"principal": "user-1"
+						},
+						"last-seen-cursor": "cursor-12",
+						"$actions": {
+							"tracker:read": {
+								"reply": {
+									"content": {
+										"tasks": [
+											{
+												"id": "task-1",
+												"title": "Review delivery"
+											}
+										],
+										"changes": [
+											{
+												"id": "change-13",
+												"taskId": "task-1",
+												"cursor": "cursor-13"
+											}
+										]
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "pull-tasks-and-changes:unauthorized",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with UNAUTHORIZED.",
+					"sample": {
+						"authorized-request": {
+							"authorized": false
+						},
+						"last-seen-cursor": "cursor-12"
+					}
+				},
+				{
+					"rowId": "pull-tasks-and-changes:invalid-change",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_CHANGE.",
+					"sample": {
+						"authorized-request": {
+							"authorized": true,
+							"principal": "user-1"
+						},
+						"last-seen-cursor": "cursor-12",
+						"$actions": {
+							"tracker:read": {
+								"reply": {
+									"content": {
+										"tasks": [],
+										"changes": [
+											null
+										]
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "pull-tasks-and-changes:unavailable",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with UNAVAILABLE.",
+					"sample": {
+						"authorized-request": {
+							"authorized": true,
+							"principal": "user-1"
+						},
+						"last-seen-cursor": "cursor-12",
+						"$actions": {
+							"tracker:read": {
+								"error": "UNAVAILABLE"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 3.93,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/steps/pull-tasks-and-changes/pull-tasks-and-changes.ts",
+			"codeSha256": "8fd0d65a3cf39cb27b4710584a0e1de3046d85eab316398b65cec26e859d91be",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/steps/pull-tasks-and-changes/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/steps/pull-tasks-and-changes/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "DeduplicateAndProject",
+			"stepId": "deduplicate-and-project",
+			"unitId": "adapter.tasksserverfactory-deduplicate-and-project",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854900112,
+			"finishedAt": 1797854916750,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "deduplicate-and-project:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [projected-tasks] for success.",
+					"sample": {
+						"accepted-changes": [
+							{
+								"item": "task-1",
+								"body": {
+									"title": "Review proposal"
+								}
+							}
+						],
+						"$actions": {
+							"tracker:write": {
+								"reply": {
+									"ok": true,
+									"item": {
+										"id": "task-1",
+										"title": "Review proposal"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "deduplicate-and-project:legacy-caller",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [projected-tasks] for success.",
+					"sample": {
+						"accepted-changes": [
+							{
+								"item": "task-2",
+								"body": {
+									"title": "Prepare report"
+								}
+							}
+						],
+						"$actions": {
+							"tracker:write": {
+								"reply": {
+									"ok": true,
+									"item": {
+										"id": "task-2",
+										"title": "Prepare report"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "deduplicate-and-project:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_CHANGE.",
+					"sample": {
+						"accepted-changes": "invalid"
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 4.593,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/steps/deduplicate-and-project/deduplicate-and-project.ts",
+			"codeSha256": "7ca7d465ea16a775211e34e88a94edd0372fd9261c6f739c0a8500a0f75505c8",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/steps/deduplicate-and-project/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/steps/deduplicate-and-project/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 3,
+			"name": "IssueDurableReceipts",
+			"stepId": "issue-durable-receipts",
+			"unitId": "adapter.tasksserverfactory-issue-durable-receipts",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854916751,
+			"finishedAt": 1797854932457,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "issue-durable-receipts:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [durable-receipts] for success.",
+					"sample": {
+						"projected-tasks": [
+							{
+								"id": "task-1",
+								"title": "Review proposal"
+							}
+						],
+						"$actions": {
+							"tracker:read": {
+								"reply": {
+									"content": {
+										"id": "task-1",
+										"title": "Review proposal"
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "issue-durable-receipts:no-sample-data",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with UNAVAILABLE.",
+					"sample": {
+						"projected-tasks": [
+							{
+								"id": "task-1",
+								"title": "Review proposal"
+							}
+						],
+						"$actions": {
+							"tracker:read": {
+								"error": "UNAVAILABLE"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "issue-durable-receipts:no-new-hub",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [durable-receipts] for success.",
+					"sample": {
+						"projected-tasks": [
+							{
+								"id": "task-1",
+								"title": "Review proposal"
+							}
+						],
+						"$actions": {
+							"tracker:read": {
+								"reply": {
+									"content": {
+										"id": "task-1",
+										"title": "Review proposal"
+									}
+								}
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 4.302,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/steps/issue-durable-receipts/issue-durable-receipts.ts",
+			"codeSha256": "99bf37ff0231d769676e9efcef186c42c51b041f05354d00b3b4f67ca7c6cfbc",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/steps/issue-durable-receipts/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/steps/issue-durable-receipts/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "TasksServerFactory",
+	"model": "gpt-6.1-terra",
+	"effort": "low",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "adapter.tasksserverfactory-pull-tasks-and-changes",
+			"model": "gpt-6.1-terra",
+			"effort": "low",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.tasksserverfactory-deduplicate-and-project",
+			"model": "gpt-6.1-terra",
+			"effort": "low",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.tasksserverfactory-issue-durable-receipts",
+			"model": "gpt-6.1-terra",
+			"effort": "low",
+			"costUsd": 0,
+			"paid": false
+		}
+	],
+	"judgeHash": "6fea7572efb4b7fb845a0637c62cdf271f7b234045a9fae172206f484a9455bb",
+	"waves": [
+		[
+			"authenticate-and-authorize"
+		],
+		[
+			"accept-task-changes",
+			"pull-tasks-and-changes"
+		],
+		[
+			"deduplicate-and-project"
+		],
+		[
+			"issue-durable-receipts"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 6,
+	"run": {
+		"factory": "TasksServerFactory",
+		"runId": "build-mxx8eo6i",
+		"mode": "live",
+		"commit": "239c88f1abdcc065751c7c03702831103b77bae4",
+		"recordedAt": "2026-12-21T12:08:52.473Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "authenticate-and-authorize",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 56
+			},
+			{
+				"stepId": "pull-tasks-and-changes",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 18751
+			},
+			{
+				"stepId": "accept-task-changes",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 8
+			},
+			{
+				"stepId": "deduplicate-and-project",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 16638
+			},
+			{
+				"stepId": "issue-durable-receipts",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 15706
+			}
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TasksServerFactory/receipt.json"
+}

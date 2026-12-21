@@ -1,0 +1,39 @@
+{
+	"accept-task-changes:valid": {
+		"authorized-request": {
+			"authenticated": true,
+			"authorized": true,
+			"scope": "personal",
+			"change": {
+				"type": "update",
+				"value": "example"
+			}
+		},
+		"scoped-task-changes": {
+			"type": "update",
+			"value": "example"
+		}
+	},
+	"accept-task-changes:invalid-change": {
+		"authorized-request": {
+			"authenticated": true,
+			"authorized": true,
+			"scope": "personal"
+		},
+		"scoped-task-changes": {
+			"type": "unsupported",
+			"value": "example"
+		}
+	},
+	"accept-task-changes:unauthorized": {
+		"authorized-request": {
+			"authenticated": true,
+			"authorized": false,
+			"scope": "personal"
+		},
+		"scoped-task-changes": {
+			"type": "update",
+			"value": "example"
+		}
+	}
+}

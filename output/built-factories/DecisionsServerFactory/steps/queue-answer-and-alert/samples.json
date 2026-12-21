@@ -1,0 +1,12 @@
+{
+	"queue-answer-and-alert:call": {
+		"answer-or-held-status": "answered",
+		"outbox-row-id": "outbox-2026-001",
+		"fence-generation": 7
+	},
+	"queue-answer-and-alert:failure": {
+		"answer-or-held-status": "held",
+		"outbox-row-id": "",
+		"fence-generation": 7
+	}
+}

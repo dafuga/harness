@@ -1,0 +1,725 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 0,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "ValidateActorScope",
+			"stepId": "validate-actor-scope",
+			"unitId": "service.plansserverfactory-validate-actor-scope",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797854966043,
+			"finishedAt": 1797854966099,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "validate-actor-scope:valid-request",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [validatedRequest] for success.",
+					"sample": {
+						"actor": {
+							"accountId": "acct-123"
+						},
+						"authorizedScope": {
+							"actorId": "acct-123",
+							"projectId": "proj-456"
+						},
+						"project": {
+							"id": "proj-456"
+						},
+						"correlationId": "corr-789",
+						"request": {
+							"operation": "read",
+							"resource": "project-summary"
+						}
+					}
+				},
+				{
+					"rowId": "validate-actor-scope:scope-denied",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with SCOPE_DENIED.",
+					"sample": {
+						"actor": {
+							"accountId": "acct-outside"
+						},
+						"authorizedScope": {
+							"actorId": "acct-123",
+							"projectId": "proj-456"
+						},
+						"project": {
+							"id": "proj-456"
+						},
+						"correlationId": "corr-789",
+						"request": {
+							"operation": "read",
+							"resource": "project-summary"
+						}
+					}
+				},
+				{
+					"rowId": "validate-actor-scope:invalid-request",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_REQUEST.",
+					"sample": {
+						"actor": {
+							"accountId": "acct-123"
+						},
+						"authorizedScope": {
+							"actorId": "acct-123",
+							"projectId": "proj-456"
+						},
+						"project": {
+							"id": "proj-456"
+						},
+						"correlationId": "corr-789",
+						"request": {
+							"operation": "read",
+							"path": "../../secrets"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 30.21,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/validate-actor-scope/validate-actor-scope.ts",
+			"codeSha256": "a2b88aaa04bf4e62e2a4ce616fe6e49ad833ef03dac7d8db13d2eff50606ba1b",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/validate-actor-scope/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/validate-actor-scope/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "ReadMapAndTickets",
+			"stepId": "read-map-and-tickets",
+			"unitId": "service.plansserverfactory-read-map-and-tickets",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797854966099,
+			"finishedAt": 1797854966109,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "read-map-and-tickets:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [map, tickets, assignees, lastCopy] for success.",
+					"sample": {
+						"validatedRequest": {
+							"operation": "read",
+							"resource": "project-summary"
+						},
+						"githubIssuesReceipt": {
+							"available": true,
+							"map": {
+								"title": "Wayfinder map",
+								"destination": "Deliver project summary read API",
+								"decisions": [
+									"Use GitHub issues as the source of truth"
+								],
+								"outOfScope": []
+							},
+							"tickets": [
+								{
+									"id": "123",
+									"title": "Build project summary endpoint",
+									"state": "open",
+									"url": "https://github.com/example/project/issues/123"
+								}
+							],
+							"assignees": [
+								{
+									"login": "alex",
+									"name": "Alex Example"
+								}
+							],
+							"lastCopy": {
+								"savedAt": "2026-12-20T10:00:00Z",
+								"source": "github"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "read-map-and-tickets:github-down-last-copy",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [map, tickets, assignees, lastCopy] for success.",
+					"sample": {
+						"validatedRequest": {
+							"operation": "read",
+							"resource": "project-summary"
+						},
+						"githubIssuesReceipt": {
+							"available": false,
+							"lastCopy": {
+								"savedAt": "2026-12-20T10:00:00Z",
+								"map": {
+									"title": "Wayfinder map",
+									"destination": "Deliver project summary read API"
+								},
+								"tickets": [
+									{
+										"id": "123",
+										"title": "Build project summary endpoint",
+										"state": "open"
+									}
+								],
+								"assignees": [
+									{
+										"login": "alex"
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"rowId": "read-map-and-tickets:missing-last-copy",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with NO_LAST_COPY.",
+					"sample": {
+						"validatedRequest": {
+							"operation": "read",
+							"resource": "project-summary"
+						},
+						"githubIssuesReceipt": {
+							"available": false
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 7.279,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/read-map-and-tickets/read-map-and-tickets.ts",
+			"codeSha256": "dba7c8759dbccbc21aa574d4f726e9ebc06480282adb91e917bb1b44a8a70ebd",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/read-map-and-tickets/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/read-map-and-tickets/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "ReadPlansAndDesign",
+			"stepId": "read-plans-and-design",
+			"unitId": "service.plansserverfactory-read-plans-and-design",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797854966104,
+			"finishedAt": 1797854966110,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "read-plans-and-design:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [plans] for success.",
+					"sample": {
+						"validatedRequest": {
+							"operation": "read",
+							"resource": "project-summary"
+						},
+						"planDocumentReceipt": {
+							"method": "GET",
+							"path": "/api/hub-home/doc",
+							"status": 200,
+							"body": {
+								"plans": [
+									{
+										"id": "plan-1",
+										"name": "Sample project plan"
+									}
+								]
+							}
+						},
+						"designReceipt": {
+							"method": "GET",
+							"path": "/api/hub-home/design",
+							"status": 200,
+							"body": {
+								"design": {
+									"theme": "modern"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "read-plans-and-design:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with MISSING_HOST_RECEIPT.",
+					"sample": {
+						"validatedRequest": {
+							"operation": "read",
+							"resource": "project-summary"
+						},
+						"planDocumentReceipt": {
+							"method": "GET",
+							"path": "/api/hub-home/doc",
+							"status": 200,
+							"body": {
+								"plans": []
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 4.708,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/read-plans-and-design/read-plans-and-design.ts",
+			"codeSha256": "5f430bf6047d3c1d72111a0aed1987b70ae338c4e7f3aa94d7099b4e58dd70f8",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/read-plans-and-design/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/read-plans-and-design/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "ClaimTicket",
+			"stepId": "claim-ticket",
+			"unitId": "service.plansserverfactory-claim-ticket",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797854966110,
+			"finishedAt": 1797854966122,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "claim-ticket:first-claim-wins",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [claimedTicket, assignees] for success.",
+					"sample": {
+						"validatedRequest": {
+							"operation": "claim",
+							"resource": "ticket"
+						},
+						"tickets": [
+							{
+								"id": "123",
+								"title": "Build project summary endpoint",
+								"state": "open",
+								"url": "https://github.com/example/project/issues/123"
+							}
+						],
+						"claimReceipt": {
+							"authorized": true,
+							"ticketId": "123",
+							"agent": "agent-1"
+						}
+					}
+				},
+				{
+					"rowId": "claim-ticket-next-available",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [claimedTicket, assignees] for success.",
+					"sample": {
+						"validatedRequest": {
+							"operation": "claim",
+							"resource": "ticket"
+						},
+						"tickets": [
+							{
+								"id": "123",
+								"title": "Build project summary endpoint",
+								"state": "claimed",
+								"url": "https://github.com/example/project/issues/123"
+							},
+							{
+								"id": "124",
+								"title": "Add project summary tests",
+								"state": "open",
+								"url": "https://github.com/example/project/issues/124"
+							}
+						],
+						"claimReceipt": {
+							"authorized": true,
+							"ticketId": "124",
+							"agent": "agent-2"
+						}
+					}
+				},
+				{
+					"rowId": "claim-ticket-no-receipt",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with MISSING_HOST_RECEIPT.",
+					"sample": {
+						"validatedRequest": {
+							"operation": "claim",
+							"resource": "ticket"
+						},
+						"tickets": [
+							{
+								"id": "123",
+								"title": "Build project summary endpoint",
+								"state": "open",
+								"url": "https://github.com/example/project/issues/123"
+							}
+						]
+					}
+				},
+				{
+					"rowId": "claim-ticket-no-available-ticket",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with NO_AVAILABLE_TICKET.",
+					"sample": {
+						"validatedRequest": {
+							"operation": "claim",
+							"resource": "ticket"
+						},
+						"tickets": [],
+						"claimReceipt": {
+							"authorized": true,
+							"ticketId": "123",
+							"agent": "agent-1"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 8.224,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/claim-ticket/claim-ticket.ts",
+			"codeSha256": "23e2a5af8d3f47354271b550af4feb74f620d03945553a727d8788d4ca0a4f95",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/claim-ticket/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/claim-ticket/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 3,
+			"name": "ApproveOrAnswer",
+			"stepId": "approve-or-answer",
+			"unitId": "service.plansserverfactory-approve-or-answer",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797854966122,
+			"finishedAt": 1797854966128,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "approve-or-answer:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [typedIntents] for success.",
+					"sample": {
+						"validatedRequest": {
+							"operation": "read",
+							"resource": "project-summary"
+						},
+						"plans": {
+							"planDocumentReceipt": {
+								"method": "GET",
+								"path": "/api/hub-home/doc",
+								"status": 200,
+								"body": {
+									"plans": [
+										{
+											"id": "plan-1",
+											"name": "Sample project plan"
+										}
+									]
+								}
+							},
+							"designReceipt": {
+								"method": "GET",
+								"path": "/api/hub-home/design",
+								"status": 200,
+								"body": {
+									"design": {
+										"theme": "modern"
+									}
+								}
+							}
+						},
+						"claimedTicket": null,
+						"approve": null,
+						"answer": null
+					}
+				},
+				{
+					"rowId": "approve-or-answer:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_REQUEST.",
+					"sample": {
+						"validatedRequest": {},
+						"plans": {
+							"planDocumentReceipt": {
+								"method": "GET",
+								"path": "/api/hub-home/doc",
+								"status": 200,
+								"body": {
+									"plans": []
+								}
+							}
+						},
+						"claimedTicket": null,
+						"approve": null,
+						"answer": null
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 2.684,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/approve-or-answer/approve-or-answer.ts",
+			"codeSha256": "e34f14ee42ed1d4c6818b5fee265a170bbb4b27a35f1d8ef16ae2eb037fb419e",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/approve-or-answer/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/approve-or-answer/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 4,
+			"name": "ConfirmHostReceipts",
+			"stepId": "confirm-host-receipts",
+			"unitId": "service.plansserverfactory-confirm-host-receipts",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797854966128,
+			"finishedAt": 1797854966132,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "confirm-host-receipts:matching-receipt",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [plans, map, tickets, assignees] for success.",
+					"sample": {
+						"validatedRequest": {
+							"operation": "read",
+							"resource": "project-summary",
+							"correlationId": "corr-1"
+						},
+						"typedIntents": [
+							{
+								"method": "POST",
+								"path": "/api/hub-home/doc",
+								"body": {
+									"plans": [
+										{
+											"id": "plan-1",
+											"name": "Sample project plan"
+										}
+									]
+								}
+							}
+						],
+						"writeReceipt": {
+							"correlationId": "corr-1",
+							"trusted": true
+						}
+					}
+				},
+				{
+					"rowId": "confirm-host-receipts:missing-receipt",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with MISSING_HOST_RECEIPT.",
+					"sample": {
+						"validatedRequest": {
+							"operation": "read",
+							"resource": "project-summary",
+							"correlationId": "corr-1"
+						},
+						"typedIntents": [
+							{
+								"method": "POST",
+								"path": "/api/hub-home/doc",
+								"body": {
+									"plans": [
+										{
+											"id": "plan-1",
+											"name": "Sample project plan"
+										}
+									]
+								}
+							}
+						]
+					}
+				},
+				{
+					"rowId": "confirm-host-receipts:mismatched-receipt",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with MISSING_HOST_RECEIPT.",
+					"sample": {
+						"validatedRequest": {
+							"operation": "read",
+							"resource": "project-summary",
+							"correlationId": "corr-1"
+						},
+						"typedIntents": [
+							{
+								"method": "POST",
+								"path": "/api/hub-home/doc",
+								"body": {
+									"plans": [
+										{
+											"id": "plan-1",
+											"name": "Sample project plan"
+										}
+									]
+								}
+							}
+						],
+						"writeReceipt": {
+							"correlationId": "corr-other",
+							"trusted": true
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 2.1,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/confirm-host-receipts/confirm-host-receipts.ts",
+			"codeSha256": "ee7a70ff4804014c74dc97851130078ad99b46aa948604ff1179b2aed2440fed",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/confirm-host-receipts/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/steps/confirm-host-receipts/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "PlansServerFactory",
+	"model": "gpt-6.1-terra",
+	"effort": "low",
+	"modelCalls": [],
+	"judgeHash": "6b951d13284f7cd32223030870b70dbd9523614d5e5fff2b5eca7e6c60d09c5a",
+	"waves": [
+		[
+			"validate-actor-scope"
+		],
+		[
+			"read-map-and-tickets",
+			"read-plans-and-design"
+		],
+		[
+			"claim-ticket"
+		],
+		[
+			"approve-or-answer"
+		],
+		[
+			"confirm-host-receipts"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 7,
+	"run": {
+		"factory": "PlansServerFactory",
+		"runId": "build-mxx8fe5x",
+		"mode": "live",
+		"commit": "239c88f1abdcc065751c7c03702831103b77bae4",
+		"recordedAt": "2026-12-21T12:09:26.144Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "validate-actor-scope",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 56
+			},
+			{
+				"stepId": "read-plans-and-design",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 6
+			},
+			{
+				"stepId": "read-map-and-tickets",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 10
+			},
+			{
+				"stepId": "claim-ticket",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 12
+			},
+			{
+				"stepId": "approve-or-answer",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 6
+			},
+			{
+				"stepId": "confirm-host-receipts",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 4
+			}
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PlansServerFactory/receipt.json"
+}

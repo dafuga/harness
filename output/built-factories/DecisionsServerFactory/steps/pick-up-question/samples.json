@@ -1,0 +1,20 @@
+{
+	"pick-up-question:valid-acknowledgement": {
+		"authenticated-caller": "caller-1",
+		"chief-inbox-receipt": {
+			"authenticated-caller": "caller-1",
+			"acknowledgement-id": "ack-123",
+			"waiting-question-id": "question-456",
+			"host-read": true
+		}
+	},
+	"pick-up-question:invalid-acknowledgement": {
+		"authenticated-caller": "caller-1",
+		"chief-inbox-receipt": {
+			"authenticated-caller": "caller-1",
+			"acknowledgement-id": "ack-invalid",
+			"waiting-question-id": "question-456",
+			"host-read": false
+		}
+	}
+}

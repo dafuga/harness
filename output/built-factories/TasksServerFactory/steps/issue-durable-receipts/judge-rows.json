@@ -1,0 +1,44 @@
+[
+	{
+		"id": "issue-durable-receipts:call",
+		"lane": "call",
+		"description": "Return durable receipts from existing Tracker persistence for accepted changes.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"projected-tasks"
+		],
+		"expectedOutputFields": [
+			"durable-receipts"
+		],
+		"fixture": "local-fake"
+	},
+	{
+		"id": "issue-durable-receipts:no-sample-data",
+		"lane": "failure",
+		"description": "Do not return sample receipts when existing Tracker persistence is unavailable.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"projected-tasks"
+		],
+		"expectedOutputFields": [
+			"durable-receipts"
+		],
+		"fixture": "local-fake persistence unavailable; expect UNAVAILABLE"
+	},
+	{
+		"id": "issue-durable-receipts:no-new-hub",
+		"lane": "call",
+		"description": "Read existing Tracker persistence without starting another hub.",
+		"scenario": "success",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"projected-tasks"
+		],
+		"expectedTools": [
+			"tracker:read"
+		],
+		"fixture": "local-fake"
+	}
+]

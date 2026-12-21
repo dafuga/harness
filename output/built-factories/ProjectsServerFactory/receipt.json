@@ -1,0 +1,1063 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 0,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "CheckActorAndScope",
+			"stepId": "check-actor-and-scope",
+			"unitId": "service.projectsserverfactory-check-actor-and-scope",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854605845,
+			"finishedAt": 1797854619194,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "check-actor-and-scope:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [authorized-request] for success.",
+					"sample": {
+						"actor": {
+							"account": "alice",
+							"member": true
+						},
+						"authorizedScope": {
+							"account": "alice",
+							"scope": "projects"
+						},
+						"correlationId": "corr-123",
+						"request": {
+							"action": "list-projects",
+							"scope": "projects"
+						}
+					}
+				},
+				{
+					"rowId": "check-actor-and-scope:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with NOT_MEMBER.",
+					"sample": {
+						"actor": null,
+						"authorizedScope": {
+							"scope": "projects"
+						},
+						"correlationId": "corr-456",
+						"request": {
+							"action": "list-projects",
+							"scope": "projects"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 30.862,
+				"memoryBytes": 5190588,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/check-actor-and-scope/check-actor-and-scope.ts",
+			"codeSha256": "0958213b299eaa0df1296a932f567bbda8e02f22e4fb168ff19b772d77efb7f7",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/check-actor-and-scope/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/check-actor-and-scope/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "EmitReadIntents",
+			"stepId": "emit-read-intents",
+			"unitId": "service.projectsserverfactory-emit-read-intents",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854619194,
+			"finishedAt": 1797854636856,
+			"lanes": [
+				"call"
+			],
+			"verdicts": [
+				{
+					"rowId": "emit-read-intents:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [read-intents] for success.",
+					"sample": {
+						"authorized-request": {
+							"actor": {
+								"account": "alice",
+								"member": true
+							},
+							"authorizedScope": {
+								"account": "alice",
+								"scope": "projects"
+							},
+							"correlationId": "corr-123",
+							"request": {
+								"action": "list-projects",
+								"scope": "projects"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 4.417,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/emit-read-intents/emit-read-intents.ts",
+			"codeSha256": "e6a29f8fcfb86c82ff7050e9e1b2c5a56c28a6fa09eacbbb8dbd4b06e29ba426",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/emit-read-intents/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/emit-read-intents/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "EmitScopedWriteIntents",
+			"stepId": "emit-scoped-write-intents",
+			"unitId": "service.projectsserverfactory-emit-scoped-write-intents",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854619194,
+			"finishedAt": 1797854637491,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "emit-scoped-write-intents:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [write-intents] for success.",
+					"sample": {
+						"authorized-request": {
+							"actor": {
+								"account": "alice",
+								"member": true
+							},
+							"authorizedScope": {
+								"account": "alice",
+								"scope": "projects"
+							},
+							"correlationId": "corr-123",
+							"request": {
+								"action": "list-projects",
+								"scope": "projects"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "emit-scoped-write-intents:refused-action",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with NOT_MEMBER.",
+					"sample": {
+						"authorized-request": {
+							"actor": {
+								"account": "alice",
+								"member": false
+							},
+							"authorizedScope": {
+								"account": "alice",
+								"scope": "projects"
+							},
+							"correlationId": "corr-123",
+							"request": {
+								"action": "create-project",
+								"scope": "projects"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "emit-scoped-write-intents:receipt-failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with MISSING_RECEIPT.",
+					"sample": {}
+				}
+			],
+			"workload": {
+				"durationMs": 3.46,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/emit-scoped-write-intents/emit-scoped-write-intents.ts",
+			"codeSha256": "b38033b4922a7e4269a433d03d541c2286831ef63edde1cf51d230cc3dcc0633",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/emit-scoped-write-intents/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/emit-scoped-write-intents/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "VerifyReadReceipts",
+			"stepId": "verify-read-receipts",
+			"unitId": "service.projectsserverfactory-verify-read-receipts",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854637491,
+			"finishedAt": 1797854684671,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "verify-read-receipts:valid-matching-receipts",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [scoped-read-data] for success.",
+					"sample": {
+						"read-intents": [
+							{
+								"method": "GET",
+								"path": "/api/projects",
+								"account": "alice",
+								"scope": "projects",
+								"projectId": "project-1",
+								"correlationId": "corr-123"
+							}
+						],
+						"projectsReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": {
+								"id": "project-1",
+								"allowedScopes": [
+									"projects"
+								]
+							}
+						},
+						"membersReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": [
+								{
+									"account": "alice"
+								}
+							]
+						},
+						"githubRepositoriesReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": []
+						},
+						"githubStatusReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": {
+								"status": "ready"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "verify-read-receipts:non-member",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with NOT_MEMBER.",
+					"sample": {
+						"read-intents": [
+							{
+								"method": "GET",
+								"path": "/api/projects",
+								"account": "alice",
+								"scope": "projects",
+								"projectId": "project-1",
+								"correlationId": "corr-123"
+							}
+						],
+						"projectsReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": {
+								"id": "project-1",
+								"allowedScopes": [
+									"projects"
+								]
+							}
+						},
+						"membersReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": [
+								{
+									"account": "bob"
+								}
+							]
+						},
+						"githubRepositoriesReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": []
+						},
+						"githubStatusReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": {
+								"status": "ready"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "verify-read-receipts:scope-forbidden",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with FORBIDDEN_SCOPE.",
+					"sample": {
+						"read-intents": [
+							{
+								"method": "GET",
+								"path": "/api/projects",
+								"account": "alice",
+								"scope": "secrets",
+								"projectId": "project-1",
+								"correlationId": "corr-123"
+							}
+						],
+						"projectsReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": {
+								"id": "project-1",
+								"allowedScopes": [
+									"projects"
+								]
+							}
+						},
+						"membersReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": [
+								{
+									"account": "alice"
+								}
+							]
+						},
+						"githubRepositoriesReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": []
+						},
+						"githubStatusReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": {
+								"status": "ready"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "verify-read-receipts:missing-receipt",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with MISSING_RECEIPT.",
+					"sample": {
+						"read-intents": [
+							{
+								"method": "GET",
+								"path": "/api/projects",
+								"account": "alice",
+								"scope": "projects",
+								"projectId": "project-1",
+								"correlationId": "corr-123"
+							}
+						],
+						"projectsReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": {
+								"id": "project-1",
+								"allowedScopes": [
+									"projects"
+								]
+							}
+						},
+						"membersReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": [
+								{
+									"account": "alice"
+								}
+							]
+						},
+						"githubRepositoriesReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": []
+						}
+					}
+				},
+				{
+					"rowId": "verify-read-receipts:receipt-mismatch",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with RECEIPT_MISMATCH.",
+					"sample": {
+						"read-intents": [
+							{
+								"method": "GET",
+								"path": "/api/projects",
+								"account": "alice",
+								"scope": "projects",
+								"projectId": "project-1",
+								"correlationId": "corr-123"
+							}
+						],
+						"projectsReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "other-project",
+							"correlationId": "corr-123",
+							"data": {
+								"id": "other-project",
+								"allowedScopes": [
+									"projects"
+								]
+							}
+						},
+						"membersReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": [
+								{
+									"account": "alice"
+								}
+							]
+						},
+						"githubRepositoriesReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": []
+						},
+						"githubStatusReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": {
+								"status": "ready"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "verify-read-receipts:host-read-failed",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with HOST_READ_FAILED.",
+					"sample": {
+						"read-intents": [
+							{
+								"method": "GET",
+								"path": "/api/projects",
+								"account": "alice",
+								"scope": "projects",
+								"projectId": "project-1",
+								"correlationId": "corr-123"
+							}
+						],
+						"projectsReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": {
+								"id": "project-1",
+								"allowedScopes": [
+									"projects"
+								]
+							}
+						},
+						"membersReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": [
+								{
+									"account": "alice"
+								}
+							]
+						},
+						"githubRepositoriesReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"data": []
+						},
+						"githubStatusReceipt": {
+							"operation": "service.projectsserverfactory-verify-read-receipts",
+							"actor": "alice",
+							"projectId": "project-1",
+							"correlationId": "corr-123",
+							"ok": false
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 7.203,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/verify-read-receipts/verify-read-receipts.ts",
+			"codeSha256": "7e622cd30fe3d8665528ed40aaa30a1905a00464664c91863729452f5542c540",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/verify-read-receipts/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/verify-read-receipts/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "VerifyWriteReceipts",
+			"stepId": "verify-write-receipts",
+			"unitId": "service.projectsserverfactory-verify-write-receipts",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854637492,
+			"finishedAt": 1797854660576,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "verify-write-receipts:matching-project-receipt",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [verified-write-data] for success.",
+					"sample": {
+						"write-intents": [
+							{
+								"kind": "project",
+								"operation": "update_project",
+								"actor": "user-1",
+								"project": "project-1",
+								"correlationId": "corr-1",
+								"scope": "project:write"
+							}
+						],
+						"projectWriteReceipt": {
+							"operation": "update_project",
+							"actor": "user-1",
+							"project": "project-1",
+							"correlationId": "corr-1",
+							"scope": "project:write",
+							"success": true
+						},
+						"invitationWriteReceipt": null
+					}
+				},
+				{
+					"rowId": "verify-write-receipts:matching-invitation-receipt",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [verified-write-data] for success.",
+					"sample": {
+						"write-intents": [
+							{
+								"kind": "invitation",
+								"operation": "create_invitation",
+								"actor": "user-1",
+								"project": "project-1",
+								"correlationId": "corr-2",
+								"scope": "invitation:write"
+							}
+						],
+						"projectWriteReceipt": null,
+						"invitationWriteReceipt": {
+							"operation": "create_invitation",
+							"actor": "user-1",
+							"project": "project-1",
+							"correlationId": "corr-2",
+							"scope": "invitation:write",
+							"success": true
+						}
+					}
+				},
+				{
+					"rowId": "verify-write-receipts:missing-receipt",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with MISSING_RECEIPT.",
+					"sample": {
+						"write-intents": [
+							{
+								"kind": "project",
+								"operation": "update_project",
+								"actor": "user-1",
+								"project": "project-1",
+								"correlationId": "corr-3",
+								"scope": "project:write"
+							}
+						],
+						"projectWriteReceipt": null,
+						"invitationWriteReceipt": null
+					}
+				},
+				{
+					"rowId": "verify-write-receipts:receipt-mismatch",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with RECEIPT_MISMATCH.",
+					"sample": {
+						"write-intents": [
+							{
+								"kind": "project",
+								"operation": "update_project",
+								"actor": "user-1",
+								"project": "project-1",
+								"correlationId": "corr-4",
+								"scope": "project:write"
+							}
+						],
+						"projectWriteReceipt": {
+							"operation": "update_project",
+							"actor": "user-1",
+							"project": "project-1",
+							"correlationId": "wrong-correlation",
+							"scope": "project:write",
+							"success": true
+						},
+						"invitationWriteReceipt": null
+					}
+				},
+				{
+					"rowId": "verify-write-receipts:host-read-failed",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with RECEIPT_MISMATCH.",
+					"sample": {
+						"write-intents": [
+							{
+								"kind": "project",
+								"operation": "update_project",
+								"actor": "user-1",
+								"project": "project-1",
+								"correlationId": "corr-5",
+								"scope": "project:write"
+							}
+						],
+						"projectWriteReceipt": {
+							"success": false,
+							"error": "host unavailable"
+						},
+						"invitationWriteReceipt": null
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 5.597,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/verify-write-receipts/verify-write-receipts.ts",
+			"codeSha256": "7af942ab8b94621735b5329b191a998d5ee4f0ce771c46cb683b38ecbfb0e6dd",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/verify-write-receipts/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/verify-write-receipts/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 3,
+			"name": "BuildProjectsResponse",
+			"stepId": "build-projects-response",
+			"unitId": "service.projectsserverfactory-build-projects-response",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854684671,
+			"finishedAt": 1797854702078,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "build-projects-response:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [projects, members, repository] for success.",
+					"sample": {
+						"scoped-read-data": {
+							"project": {
+								"id": "project-1",
+								"allowedScopes": [
+									"projects"
+								]
+							},
+							"members": [
+								{
+									"account": "alice"
+								}
+							],
+							"githubRepositories": [],
+							"githubStatus": {
+								"status": "ready"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "build-projects-response:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with MISSING_RECEIPT.",
+					"sample": {
+						"scoped-read-data": null
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 3.842,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/build-projects-response/build-projects-response.ts",
+			"codeSha256": "b91595ffadc4587650ff24f3b16e7d4f905a4fcf525caa77a259e31013b9d453",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/build-projects-response/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/build-projects-response/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 3,
+			"name": "BuildWriteResponse",
+			"stepId": "build-write-response",
+			"unitId": "service.projectsserverfactory-build-write-response",
+			"attempts": 2,
+			"costUsd": 0,
+			"startedAt": 1797854684671,
+			"finishedAt": 1797854722730,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "build-write-response:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [projects, members, repository] for success.",
+					"sample": {
+						"verified-write-data": []
+					}
+				},
+				{
+					"rowId": "build-write-response:missing-receipt",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with MISSING_RECEIPT.",
+					"sample": {
+						"verified-write-data": [
+							{
+								"output": "projects",
+								"intent": [],
+								"receipt": [],
+								"value": []
+							},
+							{
+								"output": "members",
+								"intent": [],
+								"receipt": [],
+								"value": []
+							},
+							{
+								"output": "repository",
+								"intent": {},
+								"value": {}
+							}
+						]
+					}
+				},
+				{
+					"rowId": "build-write-response:receipt-mismatch",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with RECEIPT_MISMATCH.",
+					"sample": {
+						"verified-write-data": [
+							{
+								"output": "projects",
+								"intent": [],
+								"receipt": [
+									{}
+								],
+								"value": []
+							},
+							{
+								"output": "members",
+								"intent": [],
+								"receipt": [],
+								"value": []
+							},
+							{
+								"output": "repository",
+								"intent": {},
+								"receipt": {},
+								"value": {}
+							}
+						]
+					}
+				},
+				{
+					"rowId": "build-write-response:host-read-failed",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with HOST_READ_FAILED.",
+					"sample": {
+						"verified-write-data": [
+							{
+								"output": "projects",
+								"hostReadFailed": true,
+								"intent": [],
+								"receipt": [],
+								"value": []
+							},
+							{
+								"output": "members",
+								"intent": [],
+								"receipt": [],
+								"value": []
+							},
+							{
+								"output": "repository",
+								"intent": {},
+								"receipt": {},
+								"value": {}
+							}
+						]
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 4.468,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/build-write-response/build-write-response.ts",
+			"codeSha256": "a5824e95d273618a03af7e580d4ef72ee7d59a558d88d0fe32f1bfac038f0d49",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/build-write-response/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/steps/build-write-response/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "ProjectsServerFactory",
+	"model": "gpt-6-luna",
+	"effort": "medium",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "service.projectsserverfactory-check-actor-and-scope",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "service.projectsserverfactory-emit-read-intents",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "service.projectsserverfactory-emit-scoped-write-intents",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "service.projectsserverfactory-verify-read-receipts",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "service.projectsserverfactory-verify-write-receipts",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "service.projectsserverfactory-build-projects-response",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "service.projectsserverfactory-build-write-response",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "retry",
+			"unitId": "service.projectsserverfactory-build-write-response",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		}
+	],
+	"judgeHash": "61891125875f29ac06c495cbc7ffdcb444de86f271ee332e3ce5926f931126da",
+	"waves": [
+		[
+			"check-actor-and-scope"
+		],
+		[
+			"emit-read-intents",
+			"emit-scoped-write-intents"
+		],
+		[
+			"verify-read-receipts",
+			"verify-write-receipts"
+		],
+		[
+			"build-projects-response",
+			"build-write-response"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 4,
+	"run": {
+		"factory": "ProjectsServerFactory",
+		"runId": "build-mxx8a6cs",
+		"mode": "live",
+		"commit": "239c88f1abdcc065751c7c03702831103b77bae4",
+		"recordedAt": "2026-12-21T12:05:22.744Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "check-actor-and-scope",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 13349
+			},
+			{
+				"stepId": "emit-read-intents",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 17662
+			},
+			{
+				"stepId": "verify-read-receipts",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 47180
+			},
+			{
+				"stepId": "build-projects-response",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 17407
+			},
+			{
+				"stepId": "emit-scoped-write-intents",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 18297
+			},
+			{
+				"stepId": "verify-write-receipts",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 23084
+			},
+			{
+				"stepId": "build-write-response",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 2,
+				"costUsd": 0,
+				"durationMs": 38059
+			}
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ProjectsServerFactory/receipt.json"
+}

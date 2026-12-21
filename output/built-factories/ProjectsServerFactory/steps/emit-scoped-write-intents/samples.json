@@ -1,0 +1,37 @@
+{
+	"emit-scoped-write-intents:call": {
+		"authorized-request": {
+			"actor": {
+				"account": "alice",
+				"member": true
+			},
+			"authorizedScope": {
+				"account": "alice",
+				"scope": "projects"
+			},
+			"correlationId": "corr-123",
+			"request": {
+				"action": "list-projects",
+				"scope": "projects"
+			}
+		}
+	},
+	"emit-scoped-write-intents:refused-action": {
+		"authorized-request": {
+			"actor": {
+				"account": "alice",
+				"member": false
+			},
+			"authorizedScope": {
+				"account": "alice",
+				"scope": "projects"
+			},
+			"correlationId": "corr-123",
+			"request": {
+				"action": "create-project",
+				"scope": "projects"
+			}
+		}
+	},
+	"emit-scoped-write-intents:receipt-failure": {}
+}

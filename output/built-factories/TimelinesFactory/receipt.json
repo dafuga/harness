@@ -1,0 +1,306 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 0,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "DetectTimelineNeed",
+			"stepId": "detect-timeline-need",
+			"unitId": "adapter.timelinesfactory-detect-timeline-need",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797856139433,
+			"finishedAt": 1797856139509,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "detect-timeline-need:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [needs a timeline, step, time, path] for success.",
+					"sample": {
+						"idea of the plan": "Help a new team member learn the workflow gradually over the first two weeks, beginning with orientation and then shadowing.",
+						"declared conversations": [
+							"They asked for a clear sequence and timing."
+						],
+						"your answers": [
+							"Start with orientation, then shadowing, over two weeks."
+						]
+					}
+				},
+				{
+					"rowId": "detect-timeline-need:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with MISSING_REQUIRED_INPUT.",
+					"sample": {
+						"idea of the plan": "Create a plan to launch a community garden.",
+						"declared conversations": []
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 25.129,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TimelinesFactory/steps/detect-timeline-need/detect-timeline-need.ts",
+			"codeSha256": "be6ba914c3d55284d02162fcf5c2122cff48eaf330151206237494e2a787cadb",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TimelinesFactory/steps/detect-timeline-need/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TimelinesFactory/steps/detect-timeline-need/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "BuildPlayerRequest",
+			"stepId": "build-player-request",
+			"unitId": "adapter.timelinesfactory-build-player-request",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797856139509,
+			"finishedAt": 1797856139533,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "build-player-request:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [typed server request] for success.",
+					"sample": {
+						"needs a timeline": true,
+						"step": "sequence",
+						"time": "unspecified",
+						"path": "timeline"
+					}
+				},
+				{
+					"rowId": "build-player-request:no-timeline",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [typed server request] for success.",
+					"sample": {
+						"needs a timeline": false,
+						"step": "sequence",
+						"time": "unspecified",
+						"path": "timeline"
+					}
+				},
+				{
+					"rowId": "build-player-request:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with UNAVAILABLE.",
+					"sample": {
+						"needs a timeline": true,
+						"step": "sequence",
+						"time": "unspecified",
+						"path": null
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 17.946,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TimelinesFactory/steps/build-player-request/build-player-request.ts",
+			"codeSha256": "cd9ce56786302a48189f8a4203993b19de0ee7081db7b86c562da02c9c401909",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TimelinesFactory/steps/build-player-request/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TimelinesFactory/steps/build-player-request/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "ProjectMoment",
+			"stepId": "project-moment",
+			"unitId": "adapter.timelinesfactory-project-moment",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797856139533,
+			"finishedAt": 1797856139547,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "project-moment:valid-reply",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [what to draw now, endings you have seen, availability state] for success.",
+					"sample": {
+						"typed server reply": {
+							"what to draw now": {
+								"scene": "A lighthouse at sunset"
+							},
+							"endings you have seen": [
+								"safe harbor"
+							]
+						}
+					}
+				},
+				{
+					"rowId": "project-moment:error-reply",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with UNAVAILABLE.",
+					"sample": {}
+				},
+				{
+					"rowId": "project-moment:empty-reply",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [what to draw now, endings you have seen, availability state] for success.",
+					"sample": {
+						"typed server reply": {}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 7.162,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TimelinesFactory/steps/project-moment/project-moment.ts",
+			"codeSha256": "208e9f53658811abe299ab32ef813c7b0cf376f6ca28288b995cf1301df6eb4f",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TimelinesFactory/steps/project-moment/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TimelinesFactory/steps/project-moment/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 3,
+			"name": "ProjectPlaceAndSpeedIntent",
+			"stepId": "project-place-and-speed-intent",
+			"unitId": "adapter.timelinesfactory-project-place-and-speed-intent",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797856139547,
+			"finishedAt": 1797856139559,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "project-place-and-speed-intent:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [place and speed recording intent] for success.",
+					"sample": {
+						"place": {
+							"latitude": 14.5995,
+							"longitude": 120.9842
+						},
+						"speed": 5.2
+					}
+				},
+				{
+					"rowId": "project-place-and-speed-intent:unavailable",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with UNAVAILABLE.",
+					"sample": {
+						"place": null,
+						"speed": null
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 7.475,
+				"memoryBytes": 7564328,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TimelinesFactory/steps/project-place-and-speed-intent/project-place-and-speed-intent.ts",
+			"codeSha256": "819785593051a204da848bcf2f9e61d94be2fd3365219cd87256e7e7805b244c",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TimelinesFactory/steps/project-place-and-speed-intent/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TimelinesFactory/steps/project-place-and-speed-intent/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "TimelinesFactory",
+	"model": "gpt-6.1-terra",
+	"effort": "low",
+	"modelCalls": [],
+	"judgeHash": "b3a310f7a5655f56c3d0fe33f9c23f9547912fe4caccc64ae7912adc83542d75",
+	"waves": [
+		[
+			"detect-timeline-need"
+		],
+		[
+			"build-player-request"
+		],
+		[
+			"project-moment"
+		],
+		[
+			"project-place-and-speed-intent"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TimelinesFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TimelinesFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TimelinesFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 11,
+	"run": {
+		"factory": "TimelinesFactory",
+		"runId": "build-mxx94jl4",
+		"mode": "live",
+		"commit": "1976b4e720ce60e3637524d4e14f4b894c8d6cda",
+		"recordedAt": "2026-12-21T12:28:59.584Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "detect-timeline-need",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 76
+			},
+			{
+				"stepId": "build-player-request",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 24
+			},
+			{
+				"stepId": "project-moment",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 14
+			},
+			{
+				"stepId": "project-place-and-speed-intent",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 12
+			}
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/TimelinesFactory/receipt.json"
+}

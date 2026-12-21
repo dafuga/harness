@@ -1,0 +1,66 @@
+[
+	{
+		"id": "chief-check:call",
+		"lane": "call",
+		"description": "Check the question and return an answer or held status for the supplied pickup intent, owner time, Chief of Staff status, and fence status.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"pickup-intent",
+			"owner-time",
+			"chief-status",
+			"fence-status"
+		],
+		"expectedOutputFields": [
+			"answer-or-held-status"
+		]
+	},
+	{
+		"id": "chief-check:held-at-night",
+		"lane": "call",
+		"description": "Hold the question when owner time is within the night window.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"pickup-intent",
+			"owner-time",
+			"chief-status",
+			"fence-status"
+		],
+		"expectedOutputFields": [
+			"answer-or-held-status"
+		]
+	},
+	{
+		"id": "chief-check:held-when-chief-unavailable",
+		"lane": "call",
+		"description": "Hold the question when Chief of Staff is away or paused.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"pickup-intent",
+			"owner-time",
+			"chief-status",
+			"fence-status"
+		],
+		"expectedOutputFields": [
+			"answer-or-held-status"
+		]
+	},
+	{
+		"id": "chief-check:held-by-fence",
+		"lane": "call",
+		"description": "Hold the question when another owner holds the Chief of Staff fence.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"pickup-intent",
+			"owner-time",
+			"chief-status",
+			"fence-status"
+		],
+		"expectedOutputFields": [
+			"answer-or-held-status"
+		]
+	}
+]

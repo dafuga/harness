@@ -1,0 +1,160 @@
+{
+	"verify-receipt-before-reporting:valid-matching-receipt": {
+		"parts": [
+			{
+				"name": "example-part",
+				"revision": "1.0.0"
+			}
+		],
+		"contracts": [
+			{
+				"part": "example-part",
+				"revision": "1.0.0"
+			}
+		],
+		"screenshots": [
+			{
+				"part": "example-part",
+				"revision": "1.0.0"
+			}
+		],
+		"size": "Not measured",
+		"speed": "Not measured",
+		"correlationId": "corr-123",
+		"hostReceipt": {
+			"trusted": true,
+			"correlationId": "corr-123",
+			"typedIntents": {
+				"parts": [
+					{
+						"name": "example-part",
+						"revision": "1.0.0"
+					}
+				],
+				"contracts": [
+					{
+						"part": "example-part",
+						"revision": "1.0.0"
+					}
+				],
+				"screenshots": [
+					{
+						"part": "example-part",
+						"revision": "1.0.0"
+					}
+				],
+				"size": "Not measured",
+				"speed": "Not measured"
+			}
+		}
+	},
+	"verify-receipt-before-reporting:missing-receipt": {
+		"parts": [
+			{
+				"name": "example-part",
+				"revision": "1.0.0"
+			}
+		],
+		"contracts": [
+			{
+				"part": "example-part",
+				"revision": "1.0.0"
+			}
+		],
+		"screenshots": [
+			{
+				"part": "example-part",
+				"revision": "1.0.0"
+			}
+		],
+		"size": "Not measured",
+		"speed": "Not measured",
+		"correlationId": "corr-123"
+	},
+	"verify-receipt-before-reporting:receipt-mismatch": {
+		"parts": [
+			{
+				"name": "example-part",
+				"revision": "1.0.0"
+			}
+		],
+		"contracts": [
+			{
+				"part": "example-part",
+				"revision": "1.0.0"
+			}
+		],
+		"screenshots": [
+			{
+				"part": "example-part",
+				"revision": "1.0.0"
+			}
+		],
+		"size": "Not measured",
+		"speed": "Not measured",
+		"correlationId": "corr-123",
+		"hostReceipt": {
+			"trusted": true,
+			"correlationId": "corr-other",
+			"typedIntents": {
+				"parts": [
+					{
+						"name": "example-part",
+						"revision": "1.0.0"
+					}
+				],
+				"contracts": [
+					{
+						"part": "example-part",
+						"revision": "1.0.0"
+					}
+				],
+				"screenshots": [
+					{
+						"part": "example-part",
+						"revision": "1.0.0"
+					}
+				],
+				"size": "Not measured",
+				"speed": "Not measured"
+			}
+		}
+	},
+	"verify-receipt-before-reporting:handler-data-unavailable": {
+		"contracts": [
+			{
+				"part": "example-part",
+				"revision": "1.0.0"
+			}
+		],
+		"screenshots": [
+			{
+				"part": "example-part",
+				"revision": "1.0.0"
+			}
+		],
+		"size": "Not measured",
+		"speed": "Not measured",
+		"correlationId": "corr-123",
+		"hostReceipt": {
+			"trusted": true,
+			"correlationId": "corr-123",
+			"typedIntents": {
+				"contracts": [
+					{
+						"part": "example-part",
+						"revision": "1.0.0"
+					}
+				],
+				"screenshots": [
+					{
+						"part": "example-part",
+						"revision": "1.0.0"
+					}
+				],
+				"size": "Not measured",
+				"speed": "Not measured"
+			}
+		}
+	}
+}

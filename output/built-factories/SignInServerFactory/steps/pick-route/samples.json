@@ -1,0 +1,45 @@
+{
+	"pick-route:call": {
+		"classified request": {
+			"method": "GET",
+			"path": "/signin",
+			"core routes": [
+				{
+					"name": "signin",
+					"method": "GET",
+					"path": "/signin",
+					"handler": "signinHandler"
+				}
+			],
+			"extension routes": []
+		}
+	},
+	"pick-route:duplicate-route": {
+		"classified request": {
+			"method": "GET",
+			"path": "/signin",
+			"core routes": [
+				{
+					"name": "signin",
+					"method": "GET",
+					"path": "/signin",
+					"handler": "coreSignin"
+				}
+			],
+			"extension routes": [
+				{
+					"name": "ext-a",
+					"method": "GET",
+					"path": "/a",
+					"handler": "aHandler"
+				},
+				{
+					"name": "ext-a",
+					"method": "POST",
+					"path": "/b",
+					"handler": "bHandler"
+				}
+			]
+		}
+	}
+}

@@ -1,0 +1,29 @@
+[
+	{
+		"id": "queue-answer-and-alert:call",
+		"lane": "call",
+		"description": "Verify valid inputs produce the declared outbox write intent.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"answer-or-held-status",
+			"outbox-row-id",
+			"fence-generation"
+		],
+		"expectedOutputFields": [
+			"outbox-write-intent"
+		]
+	},
+	{
+		"id": "queue-answer-and-alert:failure",
+		"lane": "failure",
+		"description": "Verify the step reports a declared error when processing fails.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"answer-or-held-status",
+			"outbox-row-id",
+			"fence-generation"
+		]
+	}
+]

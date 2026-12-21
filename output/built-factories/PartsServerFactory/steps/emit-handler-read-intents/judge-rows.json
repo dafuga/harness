@@ -1,0 +1,25 @@
+[
+	{
+		"id": "emit-handler-read-intents:call",
+		"lane": "call",
+		"description": "Verify the step emits typed read intents for a valid scoped request without performing IO.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedRequest"
+		],
+		"expectedOutputFields": [
+			"typedIntents"
+		]
+	},
+	{
+		"id": "emit-handler-read-intents:failure",
+		"lane": "failure",
+		"description": "Verify the step stops when handler data is unavailable.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scopedRequest"
+		]
+	}
+]

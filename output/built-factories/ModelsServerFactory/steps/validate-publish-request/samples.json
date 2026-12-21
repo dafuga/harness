@@ -1,0 +1,38 @@
+{
+	"validate-publish-request:call": {
+		"caller identity": {
+			"authorized": true
+		},
+		"publish request": {
+			"model": "example-model",
+			"version": "1.0.0",
+			"artifact": {
+				"uri": "https://example.invalid/model.tar"
+			}
+		}
+	},
+	"validate-publish-request:unauthorized": {
+		"caller identity": {
+			"authorized": false
+		},
+		"publish request": {
+			"model": "example-model",
+			"version": "1.0.0",
+			"artifact": {
+				"uri": "https://example.invalid/model.tar"
+			}
+		}
+	},
+	"validate-publish-request:invalid-payload": {
+		"caller identity": {
+			"authorized": true
+		},
+		"publish request": {
+			"model": "",
+			"version": "1.0.0",
+			"artifact": {
+				"uri": "https://example.invalid/model.tar"
+			}
+		}
+	}
+}

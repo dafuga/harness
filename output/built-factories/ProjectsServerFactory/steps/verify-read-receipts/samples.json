@@ -1,0 +1,297 @@
+{
+	"verify-read-receipts:valid-matching-receipts": {
+		"read-intents": [
+			{
+				"method": "GET",
+				"path": "/api/projects",
+				"account": "alice",
+				"scope": "projects",
+				"projectId": "project-1",
+				"correlationId": "corr-123"
+			}
+		],
+		"projectsReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": {
+				"id": "project-1",
+				"allowedScopes": [
+					"projects"
+				]
+			}
+		},
+		"membersReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": [
+				{
+					"account": "alice"
+				}
+			]
+		},
+		"githubRepositoriesReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": []
+		},
+		"githubStatusReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": {
+				"status": "ready"
+			}
+		}
+	},
+	"verify-read-receipts:non-member": {
+		"read-intents": [
+			{
+				"method": "GET",
+				"path": "/api/projects",
+				"account": "alice",
+				"scope": "projects",
+				"projectId": "project-1",
+				"correlationId": "corr-123"
+			}
+		],
+		"projectsReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": {
+				"id": "project-1",
+				"allowedScopes": [
+					"projects"
+				]
+			}
+		},
+		"membersReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": [
+				{
+					"account": "bob"
+				}
+			]
+		},
+		"githubRepositoriesReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": []
+		},
+		"githubStatusReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": {
+				"status": "ready"
+			}
+		}
+	},
+	"verify-read-receipts:scope-forbidden": {
+		"read-intents": [
+			{
+				"method": "GET",
+				"path": "/api/projects",
+				"account": "alice",
+				"scope": "secrets",
+				"projectId": "project-1",
+				"correlationId": "corr-123"
+			}
+		],
+		"projectsReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": {
+				"id": "project-1",
+				"allowedScopes": [
+					"projects"
+				]
+			}
+		},
+		"membersReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": [
+				{
+					"account": "alice"
+				}
+			]
+		},
+		"githubRepositoriesReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": []
+		},
+		"githubStatusReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": {
+				"status": "ready"
+			}
+		}
+	},
+	"verify-read-receipts:missing-receipt": {
+		"read-intents": [
+			{
+				"method": "GET",
+				"path": "/api/projects",
+				"account": "alice",
+				"scope": "projects",
+				"projectId": "project-1",
+				"correlationId": "corr-123"
+			}
+		],
+		"projectsReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": {
+				"id": "project-1",
+				"allowedScopes": [
+					"projects"
+				]
+			}
+		},
+		"membersReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": [
+				{
+					"account": "alice"
+				}
+			]
+		},
+		"githubRepositoriesReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": []
+		}
+	},
+	"verify-read-receipts:receipt-mismatch": {
+		"read-intents": [
+			{
+				"method": "GET",
+				"path": "/api/projects",
+				"account": "alice",
+				"scope": "projects",
+				"projectId": "project-1",
+				"correlationId": "corr-123"
+			}
+		],
+		"projectsReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "other-project",
+			"correlationId": "corr-123",
+			"data": {
+				"id": "other-project",
+				"allowedScopes": [
+					"projects"
+				]
+			}
+		},
+		"membersReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": [
+				{
+					"account": "alice"
+				}
+			]
+		},
+		"githubRepositoriesReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": []
+		},
+		"githubStatusReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": {
+				"status": "ready"
+			}
+		}
+	},
+	"verify-read-receipts:host-read-failed": {
+		"read-intents": [
+			{
+				"method": "GET",
+				"path": "/api/projects",
+				"account": "alice",
+				"scope": "projects",
+				"projectId": "project-1",
+				"correlationId": "corr-123"
+			}
+		],
+		"projectsReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": {
+				"id": "project-1",
+				"allowedScopes": [
+					"projects"
+				]
+			}
+		},
+		"membersReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": [
+				{
+					"account": "alice"
+				}
+			]
+		},
+		"githubRepositoriesReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"data": []
+		},
+		"githubStatusReceipt": {
+			"operation": "service.projectsserverfactory-verify-read-receipts",
+			"actor": "alice",
+			"projectId": "project-1",
+			"correlationId": "corr-123",
+			"ok": false
+		}
+	}
+}

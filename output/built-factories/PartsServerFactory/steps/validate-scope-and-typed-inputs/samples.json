@@ -1,0 +1,74 @@
+{
+	"validate-scope-and-typed-inputs:valid-scoped-inputs": {
+		"project": "demo",
+		"version": "1.0.0",
+		"actor": "alice",
+		"authorizedScope": {
+			"actor": "alice",
+			"project": "demo",
+			"version": "1.0.0"
+		},
+		"correlationId": "req-123",
+		"typedInputRecords": [
+			{
+				"name": "region",
+				"type": "string",
+				"value": "eu-west"
+			}
+		]
+	},
+	"validate-scope-and-typed-inputs:scope-denied": {
+		"project": "demo",
+		"version": "1.0.0",
+		"actor": "mallory",
+		"authorizedScope": {
+			"actor": "alice",
+			"project": "demo",
+			"version": "1.0.0"
+		},
+		"correlationId": "req-124",
+		"typedInputRecords": [
+			{
+				"name": "region",
+				"type": "string",
+				"value": "eu-west"
+			}
+		]
+	},
+	"validate-scope-and-typed-inputs:arbitrary-path-or-command": {
+		"project": "demo",
+		"version": "1.0.0",
+		"actor": "alice",
+		"authorizedScope": {
+			"actor": "alice",
+			"project": "demo",
+			"version": "1.0.0"
+		},
+		"correlationId": "req-125",
+		"typedInputRecords": [
+			{
+				"name": "command",
+				"type": "string",
+				"value": "run"
+			}
+		]
+	},
+	"validate-scope-and-typed-inputs:invalid-typed-records-or-correlation": {
+		"project": "demo",
+		"version": "1.0.0",
+		"actor": "alice",
+		"authorizedScope": {
+			"actor": "alice",
+			"project": "demo",
+			"version": "1.0.0"
+		},
+		"correlationId": "bad id",
+		"typedInputRecords": [
+			{
+				"name": "region",
+				"type": "string",
+				"value": "eu-west"
+			}
+		]
+	}
+}

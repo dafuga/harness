@@ -1,0 +1,32 @@
+[
+	{
+		"id": "detect-timeline-need:call",
+		"lane": "call",
+		"description": "Verify the decision returns its declared outputs for the supplied idea, conversations, and answers.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"idea of the plan",
+			"declared conversations",
+			"your answers"
+		],
+		"expectedOutputFields": [
+			"needs a timeline",
+			"step",
+			"time",
+			"path"
+		]
+	},
+	{
+		"id": "detect-timeline-need:failure",
+		"lane": "failure",
+		"description": "Verify unavailable handling when timeline-need detection fails for the supplied inputs.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"idea of the plan",
+			"declared conversations",
+			"your answers"
+		]
+	}
+]

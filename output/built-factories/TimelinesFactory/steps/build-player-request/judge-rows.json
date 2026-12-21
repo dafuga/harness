@@ -1,0 +1,47 @@
+[
+	{
+		"id": "build-player-request:call",
+		"lane": "call",
+		"description": "Build the typed server request when a timeline is needed.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"needs a timeline",
+			"step",
+			"time",
+			"path"
+		],
+		"expectedOutputFields": [
+			"typed server request"
+		]
+	},
+	{
+		"id": "build-player-request:no-timeline",
+		"lane": "call",
+		"description": "Return no request when no timeline is needed.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"needs a timeline",
+			"step",
+			"time",
+			"path"
+		],
+		"expectedOutputFields": [
+			"typed server request"
+		]
+	},
+	{
+		"id": "build-player-request:failure",
+		"lane": "failure",
+		"description": "Report UNAVAILABLE when the request cannot be built.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"needs a timeline",
+			"step",
+			"time",
+			"path"
+		]
+	}
+]

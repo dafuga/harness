@@ -1,0 +1,30 @@
+[
+	{
+		"id": "classify-request:call",
+		"lane": "call",
+		"description": "Classifies an authentication request from the method and path inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request method",
+			"request path"
+		],
+		"expectedOutputFields": [
+			"classified request or null"
+		]
+	},
+	{
+		"id": "classify-request:non-auth-path",
+		"lane": "call",
+		"description": "Returns null for a request path that is not an authentication path.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request method",
+			"request path"
+		],
+		"expectedOutputFields": [
+			"classified request or null"
+		]
+	}
+]

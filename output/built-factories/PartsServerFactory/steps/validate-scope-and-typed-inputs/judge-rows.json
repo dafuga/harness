@@ -1,0 +1,65 @@
+[
+	{
+		"id": "validate-scope-and-typed-inputs:valid-scoped-inputs",
+		"lane": "call",
+		"description": "Accept the actor and authorized project/version scope with a valid correlation id and typed input records; return a scoped request without secrets.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"version",
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"typedInputRecords"
+		],
+		"expectedOutputFields": [
+			"scopedRequest"
+		]
+	},
+	{
+		"id": "validate-scope-and-typed-inputs:scope-denied",
+		"lane": "failure",
+		"description": "Reject an actor or project/version outside the authorized scope.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"version",
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"typedInputRecords"
+		]
+	},
+	{
+		"id": "validate-scope-and-typed-inputs:arbitrary-path-or-command",
+		"lane": "failure",
+		"description": "Reject typed inputs that attempt to supply arbitrary paths or execute commands.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"version",
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"typedInputRecords"
+		]
+	},
+	{
+		"id": "validate-scope-and-typed-inputs:invalid-typed-records-or-correlation",
+		"lane": "failure",
+		"description": "Reject malformed typed input records or an invalid correlation id.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"project",
+			"version",
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"typedInputRecords"
+		]
+	}
+]

@@ -1,0 +1,73 @@
+[
+	{
+		"id": "verify-receipt-before-reporting:valid-matching-receipt",
+		"lane": "call",
+		"description": "A trusted host receipt matches the correlation id and typed intents, so the handler data is reported.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"parts",
+			"contracts",
+			"screenshots",
+			"size",
+			"speed",
+			"hostReceipt",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"parts",
+			"contracts",
+			"screenshots",
+			"size",
+			"speed"
+		]
+	},
+	{
+		"id": "verify-receipt-before-reporting:missing-receipt",
+		"lane": "failure",
+		"description": "A missing host receipt stops reporting with HOST_RECEIPT_MISSING.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"parts",
+			"contracts",
+			"screenshots",
+			"size",
+			"speed",
+			"hostReceipt",
+			"correlationId"
+		]
+	},
+	{
+		"id": "verify-receipt-before-reporting:receipt-mismatch",
+		"lane": "failure",
+		"description": "A receipt with a mismatched correlation id or typed intents is refused with SCOPE_DENIED.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"parts",
+			"contracts",
+			"screenshots",
+			"size",
+			"speed",
+			"hostReceipt",
+			"correlationId"
+		]
+	},
+	{
+		"id": "verify-receipt-before-reporting:handler-data-unavailable",
+		"lane": "failure",
+		"description": "Unavailable handler data stops reporting with HANDLER_DATA_UNAVAILABLE and does not fall back to sample data.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"parts",
+			"contracts",
+			"screenshots",
+			"size",
+			"speed",
+			"hostReceipt",
+			"correlationId"
+		]
+	}
+]

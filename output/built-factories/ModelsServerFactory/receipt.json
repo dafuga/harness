@@ -1,0 +1,376 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 0,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "ValidatePublishRequest",
+			"stepId": "validate-publish-request",
+			"unitId": "service.modelsserverfactory-validate-publish-request",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797856132910,
+			"finishedAt": 1797856133034,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "validate-publish-request:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [publish intent or rejection] for success.",
+					"sample": {
+						"caller identity": {
+							"authorized": true
+						},
+						"publish request": {
+							"model": "example-model",
+							"version": "1.0.0",
+							"artifact": {
+								"uri": "https://example.invalid/model.tar"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "validate-publish-request:unauthorized",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with UNAUTHORIZED.",
+					"sample": {
+						"caller identity": {
+							"authorized": false
+						},
+						"publish request": {
+							"model": "example-model",
+							"version": "1.0.0",
+							"artifact": {
+								"uri": "https://example.invalid/model.tar"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "validate-publish-request:invalid-payload",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_PAYLOAD.",
+					"sample": {
+						"caller identity": {
+							"authorized": true
+						},
+						"publish request": {
+							"model": "",
+							"version": "1.0.0",
+							"artifact": {
+								"uri": "https://example.invalid/model.tar"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 60.999,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ModelsServerFactory/steps/validate-publish-request/validate-publish-request.ts",
+			"codeSha256": "82436bbcdcf82bfb6fd7fa37073dcf465b1172fd0bc4d761e2e26da250808867",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ModelsServerFactory/steps/validate-publish-request/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ModelsServerFactory/steps/validate-publish-request/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "ConfirmPublishedVersion",
+			"stepId": "confirm-published-version",
+			"unitId": "service.modelsserverfactory-confirm-published-version",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797856133035,
+			"finishedAt": 1797856133055,
+			"lanes": [
+				"call"
+			],
+			"verdicts": [
+				{
+					"rowId": "confirm-published-version:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [confirmed published version or not-published result] for success.",
+					"sample": {
+						"publish intent": {
+							"version": "1.2.3",
+							"host": "models.example.com"
+						},
+						"host write receipt": {
+							"version": "1.2.3",
+							"host": "models.example.com",
+							"success": true
+						}
+					}
+				},
+				{
+					"rowId": "confirm-published-version:mismatch",
+					"lane": "call",
+					"passed": true,
+					"reason": "Refused the row inputs with UNCONFIRMED_PROPAGATION.",
+					"sample": {
+						"publish intent": {
+							"version": "1.2.3",
+							"host": "models.example.com"
+						},
+						"host write receipt": {
+							"version": "1.2.2",
+							"host": "models.example.com",
+							"success": true
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 12,
+				"memoryBytes": 7291331,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ModelsServerFactory/steps/confirm-published-version/confirm-published-version.ts",
+			"codeSha256": "5d40927cbcb00df6edfcc94069fd3e6bf4614c5841aa4ec4a003e00a3876469b",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ModelsServerFactory/steps/confirm-published-version/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ModelsServerFactory/steps/confirm-published-version/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "ConfirmPropagation",
+			"stepId": "confirm-propagation",
+			"unitId": "service.modelsserverfactory-confirm-propagation",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797856133055,
+			"finishedAt": 1797856133083,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "confirm-propagation:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [confirmed and unconfirmed spoke status] for success.",
+					"sample": {
+						"signed spoke delivery receipts": [
+							{
+								"spoke": "spoke-east",
+								"signature": "signed-receipt-east",
+								"verified": true,
+								"delivered": true
+							},
+							{
+								"spoke": "spoke-west",
+								"signature": "signed-receipt-west",
+								"verified": true,
+								"delivered": false
+							}
+						]
+					}
+				},
+				{
+					"rowId": "confirm-propagation:refused-action",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with UNAUTHORIZED.",
+					"sample": {
+						"signed spoke delivery receipts": [
+							{
+								"spoke": "spoke-east",
+								"signature": "invalid-signature",
+								"verified": false,
+								"delivered": true
+							}
+						]
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 17.974,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ModelsServerFactory/steps/confirm-propagation/confirm-propagation.ts",
+			"codeSha256": "4829900003c91d3c1d8e4d24041a8de108b6ee6fed6428fba92f0241574ec561",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ModelsServerFactory/steps/confirm-propagation/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ModelsServerFactory/steps/confirm-propagation/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "ResolveModelRoute",
+			"stepId": "resolve-model-route",
+			"unitId": "service.modelsserverfactory-resolve-model-route",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797856133068,
+			"finishedAt": 1797856133087,
+			"lanes": [
+				"call"
+			],
+			"verdicts": [
+				{
+					"rowId": "resolve-model-route:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [model, effort, reason, version, set_at, hash] for success.",
+					"sample": {
+						"task_kind": "coding",
+						"confirmed_published_version": {
+							"published": true,
+							"confirmed": true,
+							"version": "1",
+							"set_at": "2026-12-21T00:00:00Z",
+							"hash": "sha256:example",
+							"routes": {
+								"coding": [
+									{
+										"model": "model-a",
+										"effort": "high"
+									},
+									{
+										"model": "model-b",
+										"effort": "medium"
+									}
+								]
+							}
+						},
+						"quota_status": {
+							"model-a": true,
+							"model-b": true
+						}
+					}
+				},
+				{
+					"rowId": "resolve-model-route:quota-fallback",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [model, effort, reason, version, set_at, hash] for success.",
+					"sample": {
+						"task_kind": "coding",
+						"confirmed_published_version": {
+							"published": true,
+							"confirmed": true,
+							"version": "1",
+							"set_at": "2026-12-21T00:00:00Z",
+							"hash": "sha256:example",
+							"routes": {
+								"coding": [
+									{
+										"model": "model-a",
+										"effort": "high"
+									},
+									{
+										"model": "model-b",
+										"effort": "medium"
+									}
+								]
+							}
+						},
+						"quota_status": {
+							"model-a": false,
+							"model-b": true
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 10.978,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ModelsServerFactory/steps/resolve-model-route/resolve-model-route.ts",
+			"codeSha256": "8e49af866d4fde90582a036f7fec933791bea1570d181c482edfed8b72741063",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ModelsServerFactory/steps/resolve-model-route/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ModelsServerFactory/steps/resolve-model-route/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "ModelsServerFactory",
+	"model": "gpt-6.1-terra",
+	"effort": "low",
+	"modelCalls": [],
+	"judgeHash": "3c288bb48b3bfbecb638bc81354bd2d97d1fe9eebd1f81b82acdf6b093735774",
+	"waves": [
+		[
+			"validate-publish-request"
+		],
+		[
+			"confirm-published-version"
+		],
+		[
+			"confirm-propagation",
+			"resolve-model-route"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ModelsServerFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ModelsServerFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ModelsServerFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 11,
+	"run": {
+		"factory": "ModelsServerFactory",
+		"runId": "build-mxx94eld",
+		"mode": "live",
+		"commit": "1976b4e720ce60e3637524d4e14f4b894c8d6cda",
+		"recordedAt": "2026-12-21T12:28:53.116Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "validate-publish-request",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 124
+			},
+			{
+				"stepId": "confirm-published-version",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 20
+			},
+			{
+				"stepId": "resolve-model-route",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 19
+			},
+			{
+				"stepId": "confirm-propagation",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 28
+			}
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/ModelsServerFactory/receipt.json"
+}

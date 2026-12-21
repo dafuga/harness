@@ -1,0 +1,25 @@
+[
+	{
+		"id": "pick-route:call",
+		"lane": "call",
+		"description": "Verify exact method and path matching returns the typed handler intent for a valid request.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"classified request"
+		],
+		"expectedOutputFields": [
+			"typed handler intent"
+		]
+	},
+	{
+		"id": "pick-route:duplicate-route",
+		"lane": "failure",
+		"description": "Verify duplicate extension route names are rejected.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"classified request"
+		]
+	}
+]

@@ -13,258 +13,204 @@
 	"costUsd": 0,
 	"parts": [
 		{
-			"name": "DispatchExactMethod",
-			"stepId": "dispatch-exact-method",
-			"unitId": "adapter.signinserverfactory-dispatch-exact-method",
-			"unitKind": "adapter",
-			"reuseMark": "factory-specific",
-			"contract": {
-				"responsibility": "Dispatch exact method matches to fixed core routes GET /api/auth/status, POST /api/auth/challenge, POST /api/auth/google, and POST /api/auth/logout, and to extension routes wired by composeHubAuth.ts: EmailProofController POST /api/auth/email/start and POST /api/auth/email/verify; NativeHandoffController POST /api/auth/native/start, POST /api/auth/native/approve, POST /api/auth/native/return, POST /api/auth/native/poll, POST /api/auth/native/exchange, GET and POST /api/auth/native/devices, and GET and POST /api/account/devices; and GithubConnectionController GET /api/github/status, GET /api/github/connect, GET /api/github/callback, GET /api/github/repositories, and POST /api/github/disconnect.",
-				"inputs": [
-					"classified-request"
-				],
-				"outputs": [
-					"handler-response"
-				],
-				"errors": [
-					"DUPLICATE_AUTHENTICATION_ROUTE",
-					"METHOD_NOT_ALLOWED",
-					"NOT_FOUND",
-					"AUTH_FAILURE"
-				]
-			},
-			"dependsOn": [
-				"receive-request"
-			],
-			"designRowsCovered": [
-				"step:dispatch-exact-method",
-				"permission:http:dispatch",
-				"failure:http:dispatch",
-				"flow:core-auth-dispatch",
-				"flow:email-proof-dispatch",
-				"flow:native-handoff-dispatch",
-				"flow:github-connection-dispatch",
-				"flow:handler-error-handled"
-			],
-			"judgeRows": [
-				{
-					"id": "dispatch-exact-method:call",
-					"lane": "call",
-					"description": "Dispatch each declared authentication and GitHub route only when its HTTP method and path match exactly.",
-					"scenario": "success",
-					"checkMode": "contract",
-					"inputs": [
-						"classified-request"
-					],
-					"expectedOutputFields": [
-						"handler-response"
-					],
-					"fixture": "Cover GET /api/auth/status, POST /api/auth/challenge, POST /api/auth/google, POST /api/auth/logout; POST /api/auth/email/start and /api/auth/email/verify; POST /api/auth/native/start, /api/auth/native/approve, /api/auth/native/return, /api/auth/native/poll, /api/auth/native/exchange; GET and POST /api/auth/native/devices and /api/account/devices; GET /api/github/status, /api/github/connect, /api/github/callback, /api/github/repositories; and POST /api/github/disconnect."
-				},
-				{
-					"id": "dispatch-exact-method:method-not-allowed",
-					"lane": "failure",
-					"description": "Return METHOD_NOT_ALLOWED when a recognized route path is requested with a method that is not wired for that path.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"classified-request"
-					],
-					"fixture": "Use a recognized route path with an unsupported HTTP method."
-				},
-				{
-					"id": "dispatch-exact-method:not-found",
-					"lane": "failure",
-					"description": "Return NOT_FOUND when the request path does not match a wired route.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"classified-request"
-					],
-					"fixture": "Use an unregistered path."
-				}
-			],
-			"proof": "call, failure"
-		},
-		{
-			"name": "HandleDispatchOutcome",
-			"stepId": "handle-dispatch-outcome",
-			"unitId": "service.signinserverfactory-handle-dispatch-outcome",
+			"name": "ClassifyRequest",
+			"stepId": "classify-request",
+			"unitId": "service.signinserverfactory-classify-request",
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Return the handler response when dispatched, return null for non-auth paths, return method-not-allowed when a path exists under another method, return not-found for unknown auth paths, and convert thrown errors via authFailure.",
+				"responsibility": "Classify the request method and path; return null for non-auth paths.",
 				"inputs": [
-					"classified-request",
-					"handler-response"
+					"request method",
+					"request path"
 				],
 				"outputs": [
-					"response"
+					"classified request or null"
 				],
 				"errors": [
-					"METHOD_NOT_ALLOWED",
-					"NOT_FOUND",
-					"AUTH_FAILURE"
-				]
-			},
-			"dependsOn": [
-				"dispatch-exact-method"
-			],
-			"designRowsCovered": [
-				"step:handle-dispatch-outcome",
-				"flow:core-auth-dispatch",
-				"flow:email-proof-dispatch",
-				"flow:native-handoff-dispatch",
-				"flow:github-connection-dispatch",
-				"flow:non-auth-ignored",
-				"flow:unknown-auth-not-found",
-				"flow:method-not-allowed",
-				"flow:handler-error-handled",
-				"transition:received->ignored",
-				"transition:received->dispatched",
-				"transition:received->method-not-allowed",
-				"transition:received->not-found",
-				"transition:dispatched->responded",
-				"transition:dispatched->error-handled",
-				"failure:register-extension-route",
-				"failure:receive-request",
-				"failure:dispatch-exact-method",
-				"failure:http:dispatch",
-				"permission:http:dispatch"
-			],
-			"judgeRows": [
-				{
-					"id": "handle-dispatch-outcome:dispatched",
-					"lane": "call",
-					"description": "Return the handler response when the request is dispatched.",
-					"scenario": "success",
-					"checkMode": "contract",
-					"inputs": [
-						"classified-request",
-						"handler-response"
-					],
-					"expectedOutputFields": [
-						"response"
-					]
-				},
-				{
-					"id": "handle-dispatch-outcome:non-auth-path",
-					"lane": "call",
-					"description": "Return null when the classified request is a non-auth path.",
-					"scenario": "success",
-					"checkMode": "contract",
-					"inputs": [
-						"classified-request",
-						"handler-response"
-					],
-					"expectedOutputFields": [
-						"response"
-					]
-				},
-				{
-					"id": "handle-dispatch-outcome:wrong-method",
-					"lane": "call",
-					"description": "Return method-not-allowed when an auth path exists under another method.",
-					"scenario": "refused-action",
-					"checkMode": "contract",
-					"inputs": [
-						"classified-request",
-						"handler-response"
-					],
-					"expectedOutputFields": [
-						"response"
-					]
-				},
-				{
-					"id": "handle-dispatch-outcome:unknown-auth-path",
-					"lane": "call",
-					"description": "Return not-found for an unknown auth path.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"classified-request",
-						"handler-response"
-					],
-					"expectedOutputFields": [
-						"response"
-					]
-				},
-				{
-					"id": "handle-dispatch-outcome:thrown-error",
-					"lane": "failure",
-					"description": "Convert a thrown handler error via authFailure.",
-					"scenario": "model-failure",
-					"checkMode": "contract",
-					"inputs": [
-						"classified-request",
-						"handler-response"
-					],
-					"expectedOutputFields": [
-						"response"
-					]
-				}
-			],
-			"proof": "call, failure, transition, flow-replay"
-		},
-		{
-			"name": "ReceiveRequest",
-			"stepId": "receive-request",
-			"unitId": "service.signinserverfactory-receive-request",
-			"unitKind": "service",
-			"reuseMark": "factory-specific",
-			"contract": {
-				"responsibility": "Receive the HTTP request at /api/[...path] in HubAuthController.ts behind GatewayServerFactory and classify its method and path.",
-				"inputs": [
-					"request"
-				],
-				"outputs": [
-					"classified-request"
-				],
-				"errors": [
-					"DUPLICATE_AUTHENTICATION_ROUTE",
-					"METHOD_NOT_ALLOWED",
-					"NOT_FOUND",
-					"AUTH_FAILURE"
+					"DUPLICATE_AUTHENTICATION_ROUTE"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
-				"step:receive-request",
-				"flow:core-auth-dispatch",
-				"flow:email-proof-dispatch",
-				"flow:native-handoff-dispatch",
-				"flow:github-connection-dispatch",
-				"flow:non-auth-ignored",
-				"flow:unknown-auth-not-found",
-				"flow:method-not-allowed",
-				"flow:handler-error-handled"
+				"step:classify-request",
+				"flow:dispatch-auth-request"
 			],
 			"judgeRows": [
 				{
-					"id": "receive-request:call",
+					"id": "classify-request:call",
 					"lane": "call",
-					"description": "Verify receive-request returns declared output classified-request for a valid request.",
+					"description": "Classifies an authentication request from the method and path inputs.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"request"
+						"request method",
+						"request path"
 					],
 					"expectedOutputFields": [
-						"classified-request"
+						"classified request or null"
 					]
 				},
 				{
-					"id": "receive-request:failure",
-					"lane": "failure",
-					"description": "Verify receive-request stops on an error.",
-					"scenario": "failure",
+					"id": "classify-request:non-auth-path",
+					"lane": "call",
+					"description": "Returns null for a request path that is not an authentication path.",
+					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"request"
+						"request method",
+						"request path"
+					],
+					"expectedOutputFields": [
+						"classified request or null"
 					]
 				}
 			],
 			"proof": "call, failure"
+		},
+		{
+			"name": "PickRoute",
+			"stepId": "pick-route",
+			"unitId": "service.signinserverfactory-pick-route",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Match exact method and path against fixed core and extension routes, preventing core route shadowing and rejecting duplicate extension route names.",
+				"inputs": [
+					"classified request"
+				],
+				"outputs": [
+					"typed handler intent"
+				],
+				"errors": [
+					"DUPLICATE_AUTHENTICATION_ROUTE"
+				]
+			},
+			"dependsOn": [
+				"classify-request"
+			],
+			"designRowsCovered": [
+				"step:pick-route",
+				"flow:dispatch-auth-request"
+			],
+			"judgeRows": [
+				{
+					"id": "pick-route:call",
+					"lane": "call",
+					"description": "Verify exact method and path matching returns the typed handler intent for a valid request.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"classified request"
+					],
+					"expectedOutputFields": [
+						"typed handler intent"
+					]
+				},
+				{
+					"id": "pick-route:duplicate-route",
+					"lane": "failure",
+					"description": "Verify duplicate extension route names are rejected.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"classified request"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "ShapeOutcome",
+			"stepId": "shape-outcome",
+			"unitId": "service.signinserverfactory-shape-outcome",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Return the dispatched handler result, method-not-allowed for a path registered under another method, not-found for unknown auth paths, or authFailure for a thrown handler error.",
+				"inputs": [
+					"typed handler intent",
+					"typed handler result or thrown handler error"
+				],
+				"outputs": [
+					"auth response"
+				],
+				"errors": [
+					"DUPLICATE_AUTHENTICATION_ROUTE"
+				]
+			},
+			"dependsOn": [
+				"pick-route"
+			],
+			"designRowsCovered": [
+				"step:shape-outcome",
+				"flow:dispatch-auth-request",
+				"transition:request_received->classified",
+				"transition:classified->not_mine",
+				"transition:classified->dispatched",
+				"transition:dispatched->response_shaped",
+				"failure:pick-route",
+				"failure:shape-outcome"
+			],
+			"judgeRows": [
+				{
+					"id": "shape-outcome:call",
+					"lane": "call",
+					"description": "Return the dispatched handler result as an auth response.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"typed handler intent",
+						"typed handler result or thrown handler error"
+					],
+					"expectedOutputFields": [
+						"auth response"
+					]
+				},
+				{
+					"id": "shape-outcome:method-not-allowed",
+					"lane": "call",
+					"description": "Return method-not-allowed when the path is registered under another method.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"typed handler intent",
+						"typed handler result or thrown handler error"
+					],
+					"expectedOutputFields": [
+						"auth response"
+					]
+				},
+				{
+					"id": "shape-outcome:not-found",
+					"lane": "call",
+					"description": "Return not-found for an unknown auth path.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"typed handler intent",
+						"typed handler result or thrown handler error"
+					],
+					"expectedOutputFields": [
+						"auth response"
+					]
+				},
+				{
+					"id": "shape-outcome:handler-error",
+					"lane": "failure",
+					"description": "Return authFailure when a dispatched handler throws an error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"typed handler intent",
+						"typed handler result or thrown handler error"
+					],
+					"expectedOutputFields": [
+						"auth response"
+					]
+				}
+			],
+			"proof": "call, failure, transition, flow-replay"
 		}
 	],
 	"sharedModules": [
@@ -285,90 +231,53 @@
 			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
 			"covers": [],
 			"usedBy": []
-		},
-		{
-			"id": "http:dispatch",
-			"name": "http:dispatch",
-			"does": "Handles the outside action http:dispatch; no shared module does yet",
-			"status": "new",
-			"where": null,
-			"covers": [
-				"http:dispatch"
-			],
-			"usedBy": [
-				"dispatch-exact-method"
-			]
 		}
 	],
 	"coverage": {
 		"complete": true,
 		"requiredRows": [
-			"step:receive-request",
-			"step:dispatch-exact-method",
-			"step:handle-dispatch-outcome",
-			"transition:received->ignored",
-			"transition:received->dispatched",
-			"transition:received->method-not-allowed",
-			"transition:received->not-found",
-			"transition:dispatched->responded",
-			"transition:dispatched->error-handled",
-			"flow:core-auth-dispatch",
-			"flow:email-proof-dispatch",
-			"flow:native-handoff-dispatch",
-			"flow:github-connection-dispatch",
-			"flow:non-auth-ignored",
-			"flow:unknown-auth-not-found",
-			"flow:method-not-allowed",
-			"flow:handler-error-handled",
-			"failure:register-extension-route",
-			"failure:receive-request",
-			"failure:dispatch-exact-method",
-			"failure:http:dispatch",
-			"permission:http:dispatch"
+			"step:classify-request",
+			"step:pick-route",
+			"step:shape-outcome",
+			"transition:request_received->classified",
+			"transition:classified->not_mine",
+			"transition:classified->dispatched",
+			"transition:dispatched->response_shaped",
+			"flow:dispatch-auth-request",
+			"failure:pick-route",
+			"failure:shape-outcome"
 		],
 		"coveredRows": [
-			"step:receive-request",
-			"step:dispatch-exact-method",
-			"step:handle-dispatch-outcome",
-			"transition:received->ignored",
-			"transition:received->dispatched",
-			"transition:received->method-not-allowed",
-			"transition:received->not-found",
-			"transition:dispatched->responded",
-			"transition:dispatched->error-handled",
-			"flow:core-auth-dispatch",
-			"flow:email-proof-dispatch",
-			"flow:native-handoff-dispatch",
-			"flow:github-connection-dispatch",
-			"flow:non-auth-ignored",
-			"flow:unknown-auth-not-found",
-			"flow:method-not-allowed",
-			"flow:handler-error-handled",
-			"failure:register-extension-route",
-			"failure:receive-request",
-			"failure:dispatch-exact-method",
-			"failure:http:dispatch",
-			"permission:http:dispatch"
+			"step:classify-request",
+			"step:pick-route",
+			"step:shape-outcome",
+			"transition:request_received->classified",
+			"transition:classified->not_mine",
+			"transition:classified->dispatched",
+			"transition:dispatched->response_shaped",
+			"flow:dispatch-auth-request",
+			"failure:pick-route",
+			"failure:shape-outcome"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "6858f0e3b702fda96eeb46cc0427314a2a4ba086073f750f8aa4a5efea08bfdb",
-	"judgeContentHash": "dcbc1caf60866c4462635e685c799c33b06c421c297cbdeceaca275c3e739d9a",
+	"approvalHash": "399ac727ac635c61f961baf35e3738a807c238fb8e735625814c3599b649e87d",
+	"judgeContentHash": "f25b20250adabdda485c06695428cf3a775e788be942a891c63f866bef8a80a0",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| DispatchExactMethod | adapter | factory-specific | Dispatch exact method matches to fixed core routes GET /api/auth/status, POST /api/auth/challenge, POST /api/auth/google, and POST /api/auth/logout, and to extension routes wired by composeHubAuth.ts: EmailProofController POST /api/auth/email/start and POST /api/auth/email/verify; NativeHandoffController POST /api/auth/native/start, POST /api/auth/native/approve, POST /api/auth/native/return, POST /api/auth/native/poll, POST /api/auth/native/exchange, GET and POST /api/auth/native/devices, and GET and POST /api/account/devices; and GithubConnectionController GET /api/github/status, GET /api/github/connect, GET /api/github/callback, GET /api/github/repositories, and POST /api/github/disconnect. | receive-request | step:dispatch-exact-method, permission:http:dispatch, failure:http:dispatch, flow:core-auth-dispatch, flow:email-proof-dispatch, flow:native-handoff-dispatch, flow:github-connection-dispatch, flow:handler-error-handled | call, failure |\n| HandleDispatchOutcome | service | factory-specific | Return the handler response when dispatched, return null for non-auth paths, return method-not-allowed when a path exists under another method, return not-found for unknown auth paths, and convert thrown errors via authFailure. | dispatch-exact-method | step:handle-dispatch-outcome, flow:core-auth-dispatch, flow:email-proof-dispatch, flow:native-handoff-dispatch, flow:github-connection-dispatch, flow:non-auth-ignored, flow:unknown-auth-not-found, flow:method-not-allowed, flow:handler-error-handled, transition:received->ignored, transition:received->dispatched, transition:received->method-not-allowed, transition:received->not-found, transition:dispatched->responded, transition:dispatched->error-handled, failure:register-extension-route, failure:receive-request, failure:dispatch-exact-method, failure:http:dispatch, permission:http:dispatch | call, failure, transition, flow-replay |\n| ReceiveRequest | service | factory-specific | Receive the HTTP request at /api/[...path] in HubAuthController.ts behind GatewayServerFactory and classify its method and path. | — | step:receive-request, flow:core-auth-dispatch, flow:email-proof-dispatch, flow:native-handoff-dispatch, flow:github-connection-dispatch, flow:non-auth-ignored, flow:unknown-auth-not-found, flow:method-not-allowed, flow:handler-error-handled | call, failure |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| ClassifyRequest | service | factory-specific | Classify the request method and path; return null for non-auth paths. | — | step:classify-request, flow:dispatch-auth-request | call, failure |\n| PickRoute | service | factory-specific | Match exact method and path against fixed core and extension routes, preventing core route shadowing and rejecting duplicate extension route names. | classify-request | step:pick-route, flow:dispatch-auth-request | call, failure |\n| ShapeOutcome | service | factory-specific | Return the dispatched handler result, method-not-allowed for a path registered under another method, not-found for unknown auth paths, or authFailure for a thrown handler error. | pick-route | step:shape-outcome, flow:dispatch-auth-request, transition:request_received->classified, transition:classified->not_mine, transition:classified->dispatched, transition:dispatched->response_shaped, failure:pick-route, failure:shape-outcome | call, failure, transition, flow-replay |",
 	"planPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/SignInServerFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/SignInServerFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/SignInServerFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/SignInServerFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (6858f0e3b702)?",
-		"approvalHash": "6858f0e3b702fda96eeb46cc0427314a2a4ba086073f750f8aa4a5efea08bfdb",
+		"question": "Review the plan (399ac727ac63)?",
+		"approvalHash": "399ac727ac635c61f961baf35e3738a807c238fb8e735625814c3599b649e87d",
 		"mode": "LIVE"
 	},
 	"modelCalls": [
 		{
 			"role": "part-contract",
-			"unitId": "service.signinserverfactory-receive-request",
+			"unitId": "service.signinserverfactory-classify-request",
 			"model": "gpt-6-luna",
 			"effort": "medium",
 			"costUsd": 0,
@@ -376,7 +285,7 @@
 		},
 		{
 			"role": "part-contract",
-			"unitId": "adapter.signinserverfactory-dispatch-exact-method",
+			"unitId": "service.signinserverfactory-pick-route",
 			"model": "gpt-6-luna",
 			"effort": "medium",
 			"costUsd": 0,
@@ -384,7 +293,7 @@
 		},
 		{
 			"role": "part-contract",
-			"unitId": "service.signinserverfactory-handle-dispatch-outcome",
+			"unitId": "service.signinserverfactory-shape-outcome",
 			"model": "gpt-6-luna",
 			"effort": "medium",
 			"costUsd": 0,

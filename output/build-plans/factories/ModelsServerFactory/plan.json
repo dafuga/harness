@@ -15,281 +15,275 @@
 		{
 			"name": "ConfirmPropagation",
 			"stepId": "confirm-propagation",
-			"unitId": "adapter.modelsserverfactory-confirm-propagation",
-			"unitKind": "adapter",
+			"unitId": "service.modelsserverfactory-confirm-propagation",
+			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Verify signed delivery receipts confirming published route-policy propagation to spokes, keeping unconfirmed updates distinct from applied versions, using only injected adapters and no sample-data fallback or direct network or provider calls outside those adapters.",
+				"responsibility": "Report confirmed and unconfirmed spoke deliveries from signed delivery receipts.",
 				"inputs": [
-					"published-version",
-					"delivery-receipts"
+					"signed spoke delivery receipts"
 				],
 				"outputs": [
-					"propagation-confirmation"
+					"confirmed and unconfirmed spoke status"
 				],
 				"errors": [
 					"UNAUTHORIZED",
-					"MALFORMED_PAYLOAD",
-					"UNKNOWN_KEY",
-					"CONFLICTING_PAYLOAD",
-					"VERSION_CONFLICT",
-					"STALE_FENCE",
-					"UNVERIFIED_RECEIPT",
-					"NO_ELIGIBLE_MODEL"
+					"INVALID_PAYLOAD",
+					"NOT_PUBLISHED",
+					"UNCONFIRMED_PROPAGATION"
 				]
 			},
 			"dependsOn": [
-				"validate-and-publish-model-status"
+				"confirm-published-version"
 			],
 			"designRowsCovered": [
 				"step:confirm-propagation",
-				"permission:model-status:confirm-propagation",
-				"failure:model-status:confirm-propagation",
-				"flow:confirm-propagation",
-				"transition:received->validating",
-				"transition:validating->rejected",
-				"transition:validating->published-unconfirmed",
-				"transition:validating->route-resolved",
-				"transition:published-unconfirmed->confirmed",
-				"transition:published-unconfirmed->route-resolved",
-				"failure:validate-and-publish-model-status",
+				"flow:confirm-spoke-propagation",
+				"transition:request_received->publish_validated",
+				"transition:request_received->rejected",
+				"transition:publish_validated->version_confirmed",
+				"transition:publish_validated->rejected",
+				"transition:version_confirmed->route_resolved",
+				"transition:version_confirmed->propagation_reported",
+				"failure:validate-publish-request",
+				"failure:confirm-published-version",
 				"failure:resolve-model-route",
 				"failure:confirm-propagation",
-				"failure:model-status:publish",
-				"failure:model-status:owner-switch",
-				"failure:model-status:route",
-				"permission:model-status:read",
 				"permission:model-status:publish",
-				"permission:model-status:owner-switch",
-				"permission:model-status:route"
+				"permission:model-status:read",
+				"permission:spoke:propagate"
 			],
 			"judgeRows": [
 				{
 					"id": "confirm-propagation:call",
 					"lane": "call",
-					"description": "Verify signed delivery receipts confirm propagation of the published route-policy version to spokes, with unconfirmed updates distinct from applied versions.",
+					"description": "Verify confirm-propagation returns the declared spoke delivery status for valid signed receipts.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"published-version",
-						"delivery-receipts"
+						"signed spoke delivery receipts"
 					],
 					"expectedOutputFields": [
-						"propagation-confirmation"
+						"confirmed and unconfirmed spoke status"
 					]
 				},
 				{
-					"id": "confirm-propagation:unverified-receipt",
+					"id": "confirm-propagation:refused-action",
 					"lane": "failure",
-					"description": "Reject delivery receipts that cannot be verified and leave the corresponding updates unconfirmed.",
-					"scenario": "failure",
+					"description": "Verify invalid or unauthorized receipts are rejected without reporting confirmed delivery.",
+					"scenario": "refused-action",
 					"checkMode": "contract",
 					"inputs": [
-						"published-version",
-						"delivery-receipts"
-					]
-				},
-				{
-					"id": "confirm-propagation:version-conflict",
-					"lane": "failure",
-					"description": "Reject receipts whose reported applied version conflicts with the published version.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"published-version",
-						"delivery-receipts"
+						"signed spoke delivery receipts"
 					]
 				}
 			],
 			"proof": "call, failure, transition, flow-replay"
 		},
 		{
-			"name": "ResolveModelRoute",
-			"stepId": "resolve-model-route",
-			"unitId": "adapter.modelsserverfactory-resolve-model-route",
-			"unitKind": "adapter",
+			"name": "ConfirmPublishedVersion",
+			"stepId": "confirm-published-version",
+			"unitId": "service.modelsserverfactory-confirm-published-version",
+			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Resolve the effective route deterministically with resolveModelRoute from the published version using configured taskRoutes, fixed coordinator, design and deploy rules, default policy and escape keywords, returning model, effort, reason, version, set_at and hash, and when the chosen model has no quota return the next eligible model with an explicit fallback reason without fabricating quota state.",
+				"responsibility": "Confirm publication only from a matching host write receipt.",
 				"inputs": [
-					"route-query",
-					"published-version"
+					"publish intent",
+					"host write receipt"
 				],
 				"outputs": [
-					"resolved-route"
+					"confirmed published version or not-published result"
 				],
 				"errors": [
 					"UNAUTHORIZED",
-					"MALFORMED_PAYLOAD",
-					"UNKNOWN_KEY",
-					"CONFLICTING_PAYLOAD",
-					"VERSION_CONFLICT",
-					"STALE_FENCE",
-					"UNVERIFIED_RECEIPT",
-					"NO_ELIGIBLE_MODEL"
+					"INVALID_PAYLOAD",
+					"NOT_PUBLISHED",
+					"UNCONFIRMED_PROPAGATION"
 				]
 			},
 			"dependsOn": [
-				"validate-and-publish-model-status"
+				"validate-publish-request"
 			],
 			"designRowsCovered": [
-				"step:resolve-model-route",
-				"permission:model-status:route",
-				"failure:model-status:route",
-				"flow:resolve-model-route"
+				"step:confirm-published-version",
+				"flow:publish-and-resolve-route",
+				"flow:confirm-spoke-propagation"
 			],
 			"judgeRows": [
 				{
-					"id": "resolve-model-route:success",
+					"id": "confirm-published-version:call",
 					"lane": "call",
-					"description": "Resolve the effective model route deterministically from the published version and configured routing policy.",
+					"description": "Verify confirmation returns the declared result when the host write receipt matches the publish intent.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"route-query",
-						"published-version"
+						"publish intent",
+						"host write receipt"
 					],
 					"expectedOutputFields": [
-						"resolved-route"
+						"confirmed published version or not-published result"
 					]
 				},
 				{
-					"id": "resolve-model-route:quota-fallback",
+					"id": "confirm-published-version:mismatch",
 					"lane": "call",
-					"description": "When the chosen model has no quota, return the next eligible model with an explicit fallback reason without fabricating quota state.",
-					"scenario": "success",
-					"checkMode": "contract",
-					"inputs": [
-						"route-query",
-						"published-version"
-					],
-					"expectedOutputFields": [
-						"resolved-route"
-					]
-				},
-				{
-					"id": "resolve-model-route:no-eligible-model",
-					"lane": "failure",
-					"description": "Return NO_ELIGIBLE_MODEL when no configured model is eligible for the route query.",
+					"description": "Verify confirmation returns a not-published result when the host write receipt does not match the publish intent.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
-						"route-query",
-						"published-version"
+						"publish intent",
+						"host write receipt"
+					],
+					"expectedOutputFields": [
+						"confirmed published version or not-published result"
 					]
 				}
 			],
 			"proof": "call, failure"
 		},
 		{
-			"name": "ValidateAndPublishModelStatus",
-			"stepId": "validate-and-publish-model-status",
-			"unitId": "adapter.modelsserverfactory-validate-and-publish-model-status",
-			"unitKind": "adapter",
+			"name": "ResolveModelRoute",
+			"stepId": "resolve-model-route",
+			"unitId": "service.modelsserverfactory-resolve-model-route",
+			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Require authorized ingest caller identity for publish and admin identity for owner switches, reject unauthorized, malformed, unknown-key, or conflicting payloads, validate task tables, markdown inputs, routing ladders, taskRoutes, ISO timestamps and effort values with validateModelStatus and validateModelStatusRouting, enforce expected_version, version and set_at monotonicity, idempotent replay by operation ID and active job-fence generation, then publish to model_status_versions through the tracker-hub model-status store contracts.",
+				"responsibility": "Resolve model, effort and reason deterministically from the confirmed version, selecting the next eligible model with an explicit fallback reason when quota is unavailable.",
 				"inputs": [
-					"publish-request",
-					"caller-identity"
+					"task kind",
+					"confirmed published version",
+					"quota status"
 				],
 				"outputs": [
-					"published-version"
+					"model",
+					"effort",
+					"reason",
+					"version",
+					"set_at",
+					"hash"
 				],
 				"errors": [
 					"UNAUTHORIZED",
-					"MALFORMED_PAYLOAD",
-					"UNKNOWN_KEY",
-					"CONFLICTING_PAYLOAD",
-					"VERSION_CONFLICT",
-					"STALE_FENCE",
-					"UNVERIFIED_RECEIPT",
-					"NO_ELIGIBLE_MODEL"
+					"INVALID_PAYLOAD",
+					"NOT_PUBLISHED",
+					"UNCONFIRMED_PROPAGATION"
+				]
+			},
+			"dependsOn": [
+				"confirm-published-version"
+			],
+			"designRowsCovered": [
+				"step:resolve-model-route",
+				"flow:publish-and-resolve-route"
+			],
+			"judgeRows": [
+				{
+					"id": "resolve-model-route:call",
+					"lane": "call",
+					"description": "Verify model, effort, reason, version, set_at, and hash are returned for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"task kind",
+						"confirmed published version",
+						"quota status"
+					],
+					"expectedOutputFields": [
+						"model",
+						"effort",
+						"reason",
+						"version",
+						"set_at",
+						"hash"
+					]
+				},
+				{
+					"id": "resolve-model-route:quota-fallback",
+					"lane": "call",
+					"description": "Verify the next eligible model is selected with an explicit fallback reason when quota is unavailable.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"task kind",
+						"confirmed published version",
+						"quota status"
+					],
+					"expectedOutputFields": [
+						"model",
+						"effort",
+						"reason",
+						"version",
+						"set_at",
+						"hash"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "ValidatePublishRequest",
+			"stepId": "validate-publish-request",
+			"unitId": "service.modelsserverfactory-validate-publish-request",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Validate caller identity and publish payload, then emit a typed publish intent.",
+				"inputs": [
+					"caller identity",
+					"publish request"
+				],
+				"outputs": [
+					"publish intent or rejection"
+				],
+				"errors": [
+					"UNAUTHORIZED",
+					"INVALID_PAYLOAD",
+					"NOT_PUBLISHED",
+					"UNCONFIRMED_PROPAGATION"
 				]
 			},
 			"dependsOn": [],
 			"designRowsCovered": [
-				"step:validate-and-publish-model-status",
-				"permission:model-status:publish",
-				"failure:model-status:publish",
-				"permission:model-status:owner-switch",
-				"failure:model-status:owner-switch",
-				"flow:publish-model-status",
-				"flow:owner-switch",
-				"flow:resolve-model-route",
-				"flow:confirm-propagation"
+				"step:validate-publish-request",
+				"flow:publish-and-resolve-route",
+				"flow:confirm-spoke-propagation"
 			],
 			"judgeRows": [
 				{
-					"id": "validate-and-publish-model-status:valid-publish",
+					"id": "validate-publish-request:call",
 					"lane": "call",
-					"description": "Authorized ingest caller publishes a valid model status and receives the published version.",
+					"description": "Validate caller identity and publish payload for a valid publish request.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"publish-request",
-						"caller-identity"
+						"caller identity",
+						"publish request"
 					],
 					"expectedOutputFields": [
-						"published-version"
+						"publish intent or rejection"
 					]
 				},
 				{
-					"id": "validate-and-publish-model-status:unauthorized-caller",
+					"id": "validate-publish-request:unauthorized",
 					"lane": "failure",
-					"description": "Reject a publish request when the caller identity is not authorized for ingest.",
-					"scenario": "refused-action",
-					"checkMode": "contract",
-					"inputs": [
-						"publish-request",
-						"caller-identity"
-					]
-				},
-				{
-					"id": "validate-and-publish-model-status:invalid-payload",
-					"lane": "failure",
-					"description": "Reject malformed, unknown-key, conflicting, or invalid model status payloads.",
+					"description": "Reject a publish request when the caller identity is unauthorized.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
-						"publish-request",
-						"caller-identity"
+						"caller identity",
+						"publish request"
 					]
 				},
 				{
-					"id": "validate-and-publish-model-status:version-or-fence-conflict",
+					"id": "validate-publish-request:invalid-payload",
 					"lane": "failure",
-					"description": "Reject stale expected versions or inactive job-fence generations.",
+					"description": "Reject a publish request with an invalid payload.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
-						"publish-request",
-						"caller-identity"
-					]
-				},
-				{
-					"id": "validate-and-publish-model-status:owner-switch",
-					"lane": "transition",
-					"description": "Allow an owner switch only when the caller identity is authorized as an admin.",
-					"scenario": "transition",
-					"checkMode": "contract",
-					"inputs": [
-						"publish-request",
-						"caller-identity"
-					]
-				},
-				{
-					"id": "validate-and-publish-model-status:idempotent-replay",
-					"lane": "flow-replay",
-					"description": "Replay an operation ID against the active job-fence generation and verify the published version is idempotent.",
-					"scenario": "success",
-					"checkMode": "contract",
-					"inputs": [
-						"publish-request",
-						"caller-identity"
-					],
-					"expectedOutputFields": [
-						"published-version"
+						"caller identity",
+						"publish request"
 					]
 				}
 			],
@@ -314,135 +308,71 @@
 			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
 			"covers": [],
 			"usedBy": []
-		},
-		{
-			"id": "model-status:publish",
-			"name": "model-status:publish",
-			"does": "Handles the outside action model-status:publish; no shared module does yet",
-			"status": "new",
-			"where": null,
-			"covers": [
-				"model-status:publish"
-			],
-			"usedBy": [
-				"validate-and-publish-model-status"
-			]
-		},
-		{
-			"id": "model-status:owner-switch",
-			"name": "model-status:owner-switch",
-			"does": "Handles the outside action model-status:owner-switch; no shared module does yet",
-			"status": "new",
-			"where": null,
-			"covers": [
-				"model-status:owner-switch"
-			],
-			"usedBy": [
-				"validate-and-publish-model-status"
-			]
-		},
-		{
-			"id": "model-status:route",
-			"name": "model-status:route",
-			"does": "Handles the outside action model-status:route; no shared module does yet",
-			"status": "new",
-			"where": null,
-			"covers": [
-				"model-status:route"
-			],
-			"usedBy": [
-				"resolve-model-route"
-			]
-		},
-		{
-			"id": "model-status:confirm-propagation",
-			"name": "model-status:confirm-propagation",
-			"does": "Handles the outside action model-status:confirm-propagation; no shared module does yet",
-			"status": "new",
-			"where": null,
-			"covers": [
-				"model-status:confirm-propagation"
-			],
-			"usedBy": [
-				"confirm-propagation"
-			]
 		}
 	],
 	"coverage": {
 		"complete": true,
 		"requiredRows": [
-			"step:validate-and-publish-model-status",
+			"step:validate-publish-request",
+			"step:confirm-published-version",
 			"step:resolve-model-route",
 			"step:confirm-propagation",
-			"transition:received->validating",
-			"transition:validating->rejected",
-			"transition:validating->published-unconfirmed",
-			"transition:validating->route-resolved",
-			"transition:published-unconfirmed->confirmed",
-			"transition:published-unconfirmed->route-resolved",
-			"flow:publish-model-status",
-			"flow:owner-switch",
-			"flow:resolve-model-route",
-			"flow:confirm-propagation",
-			"failure:validate-and-publish-model-status",
+			"transition:request_received->publish_validated",
+			"transition:request_received->rejected",
+			"transition:publish_validated->version_confirmed",
+			"transition:publish_validated->rejected",
+			"transition:version_confirmed->route_resolved",
+			"transition:version_confirmed->propagation_reported",
+			"flow:publish-and-resolve-route",
+			"flow:confirm-spoke-propagation",
+			"failure:validate-publish-request",
+			"failure:confirm-published-version",
 			"failure:resolve-model-route",
 			"failure:confirm-propagation",
-			"failure:model-status:publish",
-			"failure:model-status:owner-switch",
-			"failure:model-status:route",
-			"failure:model-status:confirm-propagation",
-			"permission:model-status:read",
 			"permission:model-status:publish",
-			"permission:model-status:owner-switch",
-			"permission:model-status:route",
-			"permission:model-status:confirm-propagation"
+			"permission:model-status:read",
+			"permission:spoke:propagate"
 		],
 		"coveredRows": [
-			"step:validate-and-publish-model-status",
+			"step:validate-publish-request",
+			"step:confirm-published-version",
 			"step:resolve-model-route",
 			"step:confirm-propagation",
-			"transition:received->validating",
-			"transition:validating->rejected",
-			"transition:validating->published-unconfirmed",
-			"transition:validating->route-resolved",
-			"transition:published-unconfirmed->confirmed",
-			"transition:published-unconfirmed->route-resolved",
-			"flow:publish-model-status",
-			"flow:owner-switch",
-			"flow:resolve-model-route",
-			"flow:confirm-propagation",
-			"failure:validate-and-publish-model-status",
+			"transition:request_received->publish_validated",
+			"transition:request_received->rejected",
+			"transition:publish_validated->version_confirmed",
+			"transition:publish_validated->rejected",
+			"transition:version_confirmed->route_resolved",
+			"transition:version_confirmed->propagation_reported",
+			"flow:publish-and-resolve-route",
+			"flow:confirm-spoke-propagation",
+			"failure:validate-publish-request",
+			"failure:confirm-published-version",
 			"failure:resolve-model-route",
 			"failure:confirm-propagation",
-			"failure:model-status:publish",
-			"failure:model-status:owner-switch",
-			"failure:model-status:route",
-			"failure:model-status:confirm-propagation",
-			"permission:model-status:read",
 			"permission:model-status:publish",
-			"permission:model-status:owner-switch",
-			"permission:model-status:route",
-			"permission:model-status:confirm-propagation"
+			"permission:model-status:read",
+			"permission:spoke:propagate"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "695e0cf7f1d0cb27aa5a20ff4938682269b3ef4229fd7e7f91a6978229b4c3de",
-	"judgeContentHash": "3fe4e4719757bb94925e0d876688a984d33d3e62c34458baafd7c6c742d08005",
+	"approvalHash": "1649520e97450afec3bc14d1a724775251ea082a572b947f257a3c1bae79633f",
+	"judgeContentHash": "3c288bb48b3bfbecb638bc81354bd2d97d1fe9eebd1f81b82acdf6b093735774",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| ConfirmPropagation | adapter | factory-specific | Verify signed delivery receipts confirming published route-policy propagation to spokes, keeping unconfirmed updates distinct from applied versions, using only injected adapters and no sample-data fallback or direct network or provider calls outside those adapters. | validate-and-publish-model-status | step:confirm-propagation, permission:model-status:confirm-propagation, failure:model-status:confirm-propagation, flow:confirm-propagation, transition:received->validating, transition:validating->rejected, transition:validating->published-unconfirmed, transition:validating->route-resolved, transition:published-unconfirmed->confirmed, transition:published-unconfirmed->route-resolved, failure:validate-and-publish-model-status, failure:resolve-model-route, failure:confirm-propagation, failure:model-status:publish, failure:model-status:owner-switch, failure:model-status:route, permission:model-status:read, permission:model-status:publish, permission:model-status:owner-switch, permission:model-status:route | call, failure, transition, flow-replay |\n| ResolveModelRoute | adapter | factory-specific | Resolve the effective route deterministically with resolveModelRoute from the published version using configured taskRoutes, fixed coordinator, design and deploy rules, default policy and escape keywords, returning model, effort, reason, version, set_at and hash, and when the chosen model has no quota return the next eligible model with an explicit fallback reason without fabricating quota state. | validate-and-publish-model-status | step:resolve-model-route, permission:model-status:route, failure:model-status:route, flow:resolve-model-route | call, failure |\n| ValidateAndPublishModelStatus | adapter | factory-specific | Require authorized ingest caller identity for publish and admin identity for owner switches, reject unauthorized, malformed, unknown-key, or conflicting payloads, validate task tables, markdown inputs, routing ladders, taskRoutes, ISO timestamps and effort values with validateModelStatus and validateModelStatusRouting, enforce expected_version, version and set_at monotonicity, idempotent replay by operation ID and active job-fence generation, then publish to model_status_versions through the tracker-hub model-status store contracts. | — | step:validate-and-publish-model-status, permission:model-status:publish, failure:model-status:publish, permission:model-status:owner-switch, failure:model-status:owner-switch, flow:publish-model-status, flow:owner-switch, flow:resolve-model-route, flow:confirm-propagation | call, failure |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| ConfirmPropagation | service | factory-specific | Report confirmed and unconfirmed spoke deliveries from signed delivery receipts. | confirm-published-version | step:confirm-propagation, flow:confirm-spoke-propagation, transition:request_received->publish_validated, transition:request_received->rejected, transition:publish_validated->version_confirmed, transition:publish_validated->rejected, transition:version_confirmed->route_resolved, transition:version_confirmed->propagation_reported, failure:validate-publish-request, failure:confirm-published-version, failure:resolve-model-route, failure:confirm-propagation, permission:model-status:publish, permission:model-status:read, permission:spoke:propagate | call, failure, transition, flow-replay |\n| ConfirmPublishedVersion | service | factory-specific | Confirm publication only from a matching host write receipt. | validate-publish-request | step:confirm-published-version, flow:publish-and-resolve-route, flow:confirm-spoke-propagation | call, failure |\n| ResolveModelRoute | service | factory-specific | Resolve model, effort and reason deterministically from the confirmed version, selecting the next eligible model with an explicit fallback reason when quota is unavailable. | confirm-published-version | step:resolve-model-route, flow:publish-and-resolve-route | call, failure |\n| ValidatePublishRequest | service | factory-specific | Validate caller identity and publish payload, then emit a typed publish intent. | — | step:validate-publish-request, flow:publish-and-resolve-route, flow:confirm-spoke-propagation | call, failure |",
 	"planPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/ModelsServerFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/ModelsServerFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/ModelsServerFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/ModelsServerFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (695e0cf7f1d0)?",
-		"approvalHash": "695e0cf7f1d0cb27aa5a20ff4938682269b3ef4229fd7e7f91a6978229b4c3de",
+		"question": "Review the plan (1649520e9745)?",
+		"approvalHash": "1649520e97450afec3bc14d1a724775251ea082a572b947f257a3c1bae79633f",
 		"mode": "LIVE"
 	},
 	"modelCalls": [
 		{
 			"role": "part-contract",
-			"unitId": "adapter.modelsserverfactory-validate-and-publish-model-status",
+			"unitId": "service.modelsserverfactory-validate-publish-request",
 			"model": "gpt-6-luna",
 			"effort": "medium",
 			"costUsd": 0,
@@ -450,7 +380,7 @@
 		},
 		{
 			"role": "part-contract",
-			"unitId": "adapter.modelsserverfactory-resolve-model-route",
+			"unitId": "service.modelsserverfactory-confirm-published-version",
 			"model": "gpt-6-luna",
 			"effort": "medium",
 			"costUsd": 0,
@@ -458,7 +388,15 @@
 		},
 		{
 			"role": "part-contract",
-			"unitId": "adapter.modelsserverfactory-confirm-propagation",
+			"unitId": "service.modelsserverfactory-resolve-model-route",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.modelsserverfactory-confirm-propagation",
 			"model": "gpt-6-luna",
 			"effort": "medium",
 			"costUsd": 0,

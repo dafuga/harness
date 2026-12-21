@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Build: PlansServerFactory</title><style>*{box-sizing:border-box}body{margin:0;background:#f6f5f2;color:#1d1d1f;font:15px/1.35 'Inter',system-ui,sans-serif}
+.w{padding:28px 32px 32px;max-width:1440px}h1{font-size:26px;margin:0 0 4px}.sum{font-size:14px;color:#5b5b60;margin:0}
+.lbl{font:700 13px system-ui;letter-spacing:.04em;text-transform:uppercase;color:#5b5b60;margin:24px 0 10px}
+.line{display:grid;grid-template-columns:repeat(var(--n),minmax(0,180px));gap:12px}
+.tile{background:#fff;border:1px solid #deddd8;border-radius:12px;padding:12px;aspect-ratio:1;display:flex;flex-direction:column;gap:6px;overflow:hidden;min-width:0}
+.step.ai{border-top:5px solid #6b4fd8}.step.code{border-top:5px solid #2f7d5b}
+.top{display:flex;justify-content:space-between;align-items:center}.no{font:700 13px system-ui;color:#5b5b60}.n{font-weight:700;font-size:15px;line-height:1.2;overflow-wrap:normal;word-break:normal}
+.chip{align-self:flex-start;font:600 12px system-ui;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip.ai{background:#ece8fb;color:#4c35b0}.chip.code{background:#e3f1ea;color:#1f5e43}
+.job{font-size:13px;line-height:1.3;color:#3a3a3f;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex-shrink:0}
+.groups{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}.grp{display:grid;gap:12px;grid-template-columns:repeat(var(--c),172px)}
+.gh{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-weight:700}
+.g-exists{background:#e3f1ea;color:#1f5e43}.g-move{background:#fdf0d5;color:#8a5a00}.g-new{background:#dbeafe;color:#1e40af}
+.sh.exists{border-top:5px solid #2f7d5b}.sh.move{border-top:5px solid #c98a00}.sh.new{border-top:5px solid #2f5fd0}
+.uses{margin-top:auto;display:flex;gap:4px;flex-wrap:wrap}.use{font:700 12px system-ui;min-width:22px;text-align:center;padding:2px 6px;border-radius:999px;background:#efeee9;color:#3a3a3f}
+.cov{font-size:13px;color:#1f5e43;margin-top:4px}.cov.gap{color:#b42318}
+@media (max-width:760px){.w{padding:20px 16px}.tile{aspect-ratio:auto}.line{grid-template-columns:repeat(2,1fr)}.groups{display:block}.grp{grid-template-columns:repeat(2,1fr);margin-bottom:16px}}
+.pair{display:grid;grid-template-columns:repeat(var(--n),minmax(0,180px));grid-template-rows:auto auto;grid-auto-flow:column;gap:12px}
+.built{border-top:5px solid #9a9aa0}.built.passed{border-top-color:#2f7d5b}.built.failed{border-top-color:#b42318}
+.chip.passed{background:#e3f1ea;color:#1f5e43}.chip.failed{background:#fde4e1;color:#b42318}.chip.none{background:#efeee9;color:#5b5b60}
+.fig{font-size:14px;color:#3a3a3f}.fig b{font-size:18px;color:#1d1d1f}.muted{color:#5b5b60}
+@media (max-width:760px){.pair{grid-template-columns:repeat(2,1fr);grid-auto-flow:row}}</style></head>
+<body><div class="w"><h1>Build: PlansServerFactory</h1><p class="sum">LIVE · complete · 6/6 parts passed · $0.00 · 0 paid calls</p>
+<div class="lbl">Plan tile, then the part built from it</div>
+<div class="pair" data-area="build" style="--n:6"><section class="tile step code" data-step="validate-actor-scope">
+<div class="top"><span class="no">1</span><span class="chip code">Code</span></div><span class="n">Validate<wbr>Actor<wbr>Scope</span>
+<span class="job">Check actor account, authorized scope and correlation id for the project before every read and write;</span></section>
+<section class="tile built passed" data-built="validate-actor-scope"><div class="top"><span class="no">1</span><span class="chip passed">Passed</span></div>
+<span class="fig"><b>3/3</b> test rows</span>
+<span class="fig">0 attempts · $0.00</span></section>
+<section class="tile step code" data-step="read-plans-and-design">
+<div class="top"><span class="no">2</span><span class="chip code">Code</span></div><span class="n">Read<wbr>Plans<wbr>And<wbr>Design</span>
+<span class="job">Transform validatedRequest and matched host receipts into plans using GET, POST, PUT /api/hub-home/doc and GET /api/hub-home/design.</span></section>
+<section class="tile built passed" data-built="read-plans-and-design"><div class="top"><span class="no">2</span><span class="chip passed">Passed</span></div>
+<span class="fig"><b>2/2</b> test rows</span>
+<span class="fig">0 attempts · $0.00</span></section>
+<section class="tile step code" data-step="read-map-and-tickets">
+<div class="top"><span class="no">3</span><span class="chip code">Code</span></div><span class="n">Read<wbr>Map<wbr>And<wbr>Tickets</span>
+<span class="job">Transform validatedRequest and githubIssuesReceipt into the Wayfinder map, tickets and assignees via GET /api/maps/[task];</span></section>
+<section class="tile built passed" data-built="read-map-and-tickets"><div class="top"><span class="no">3</span><span class="chip passed">Passed</span></div>
+<span class="fig"><b>3/3</b> test rows</span>
+<span class="fig">0 attempts · $0.00</span></section>
+<section class="tile step code" data-step="claim-ticket">
+<div class="top"><span class="no">4</span><span class="chip code">Code</span></div><span class="n">Claim<wbr>Ticket</span>
+<span class="job">Assign one ticket per agent: the first claim wins and the other agent takes the next available ticket, recording who has each ticket.</span></section>
+<section class="tile built passed" data-built="claim-ticket"><div class="top"><span class="no">4</span><span class="chip passed">Passed</span></div>
+<span class="fig"><b>4/4</b> test rows</span>
+<span class="fig">0 attempts · $0.00</span></section>
+<section class="tile step code" data-step="approve-or-answer">
+<div class="top"><span class="no">5</span><span class="chip code">Code</span></div><span class="n">Approve<wbr>Or<wbr>Answer</span>
+<span class="job">When supplied, emit scoped typed intents for POST /api/maps/[task]/approve, POST /api/maps/[task]/tickets/[id]/answer, answering and closing tickets on GitHub, and writing plan documents via POST and PUT /api/hub-home/doc;</span></section>
+<section class="tile built passed" data-built="approve-or-answer"><div class="top"><span class="no">5</span><span class="chip passed">Passed</span></div>
+<span class="fig"><b>2/2</b> test rows</span>
+<span class="fig">0 attempts · $0.00</span></section>
+<section class="tile step code" data-step="confirm-host-receipts">
+<div class="top"><span class="no">6</span><span class="chip code">Code</span></div><span class="n">Confirm<wbr>Host<wbr>Receipts</span>
+<span class="job">Require a matching trusted writeReceipt for the correlation id before reporting success;</span></section>
+<section class="tile built passed" data-built="confirm-host-receipts"><div class="top"><span class="no">6</span><span class="chip passed">Passed</span></div>
+<span class="fig"><b>3/3</b> test rows</span>
+<span class="fig">0 attempts · $0.00</span></section></div></div></body></html>

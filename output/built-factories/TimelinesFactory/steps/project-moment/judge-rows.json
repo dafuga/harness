@@ -1,0 +1,37 @@
+[
+	{
+		"id": "project-moment:valid-reply",
+		"lane": "call",
+		"description": "Project the current drawing and seen endings from a valid typed server reply and report availability.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"typed server reply"
+		],
+		"expectedOutputFields": [
+			"what to draw now",
+			"endings you have seen",
+			"availability state"
+		]
+	},
+	{
+		"id": "project-moment:error-reply",
+		"lane": "failure",
+		"description": "Return an unavailable state when the typed server reply is an error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"typed server reply"
+		]
+	},
+	{
+		"id": "project-moment:empty-reply",
+		"lane": "call",
+		"description": "Return an unavailable state when the typed server reply is empty.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"typed server reply"
+		]
+	}
+]

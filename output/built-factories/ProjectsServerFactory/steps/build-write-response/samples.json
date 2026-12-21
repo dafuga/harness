@@ -1,0 +1,73 @@
+{
+	"build-write-response:call": {
+		"verified-write-data": []
+	},
+	"build-write-response:missing-receipt": {
+		"verified-write-data": [
+			{
+				"output": "projects",
+				"intent": [],
+				"receipt": [],
+				"value": []
+			},
+			{
+				"output": "members",
+				"intent": [],
+				"receipt": [],
+				"value": []
+			},
+			{
+				"output": "repository",
+				"intent": {},
+				"value": {}
+			}
+		]
+	},
+	"build-write-response:receipt-mismatch": {
+		"verified-write-data": [
+			{
+				"output": "projects",
+				"intent": [],
+				"receipt": [
+					{}
+				],
+				"value": []
+			},
+			{
+				"output": "members",
+				"intent": [],
+				"receipt": [],
+				"value": []
+			},
+			{
+				"output": "repository",
+				"intent": {},
+				"receipt": {},
+				"value": {}
+			}
+		]
+	},
+	"build-write-response:host-read-failed": {
+		"verified-write-data": [
+			{
+				"output": "projects",
+				"hostReadFailed": true,
+				"intent": [],
+				"receipt": [],
+				"value": []
+			},
+			{
+				"output": "members",
+				"intent": [],
+				"receipt": [],
+				"value": []
+			},
+			{
+				"output": "repository",
+				"intent": {},
+				"receipt": {},
+				"value": {}
+			}
+		]
+	}
+}

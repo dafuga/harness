@@ -1,0 +1,29 @@
+[
+	{
+		"id": "read-plans-and-design:call",
+		"lane": "call",
+		"description": "Verify read-plans-and-design returns plans for valid request and matched host receipts.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"planDocumentReceipt",
+			"designReceipt"
+		],
+		"expectedOutputFields": [
+			"plans"
+		]
+	},
+	{
+		"id": "read-plans-and-design:failure",
+		"lane": "failure",
+		"description": "Verify read-plans-and-design stops on invalid request or missing host receipts.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"planDocumentReceipt",
+			"designReceipt"
+		]
+	}
+]

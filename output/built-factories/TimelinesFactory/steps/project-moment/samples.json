@@ -1,0 +1,16 @@
+{
+	"project-moment:valid-reply": {
+		"typed server reply": {
+			"what to draw now": {
+				"scene": "A lighthouse at sunset"
+			},
+			"endings you have seen": [
+				"safe harbor"
+			]
+		}
+	},
+	"project-moment:error-reply": {},
+	"project-moment:empty-reply": {
+		"typed server reply": {}
+	}
+}

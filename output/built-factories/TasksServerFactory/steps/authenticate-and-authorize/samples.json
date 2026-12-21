@@ -1,0 +1,36 @@
+{
+	"authenticate-and-authorize:call": {
+		"authenticated-scoped-request": {
+			"authenticated": true,
+			"authorized": true,
+			"scope": "personal",
+			"change": {
+				"type": "update",
+				"value": "example"
+			}
+		}
+	},
+	"authenticate-and-authorize:unauthorized": {
+		"authenticated-scoped-request": {
+			"authenticated": true,
+			"authorized": false,
+			"scope": "personal",
+			"change": {
+				"type": "update",
+				"value": "example"
+			}
+		}
+	},
+	"authenticate-and-authorize:invalid-change": {
+		"authenticated-scoped-request": {
+			"authenticated": true,
+			"authorized": true,
+			"scope": "personal",
+			"validChange": false,
+			"change": {
+				"type": "update",
+				"value": "example"
+			}
+		}
+	}
+}

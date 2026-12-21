@@ -1,0 +1,55 @@
+{
+	"chief-check:call": {
+		"pickup-intent": {
+			"owner": "daniel",
+			"question": "Can this be answered from the existing brief?"
+		},
+		"owner-time": "2026-12-21T14:30:00",
+		"chief-status": {
+			"status": "available",
+			"answer": "Yes, the brief contains the answer."
+		},
+		"fence-status": {
+			"owner": "daniel"
+		}
+	},
+	"chief-check:held-at-night": {
+		"pickup-intent": {
+			"owner": "daniel",
+			"question": "Can this be answered?"
+		},
+		"owner-time": "2026-12-21T23:30:00",
+		"chief-status": {
+			"status": "available"
+		},
+		"fence-status": {
+			"owner": "daniel"
+		}
+	},
+	"chief-check:held-when-chief-unavailable": {
+		"pickup-intent": {
+			"owner": "daniel",
+			"question": "Can this be answered?"
+		},
+		"owner-time": "2026-12-21T14:30:00",
+		"chief-status": {
+			"status": "away"
+		},
+		"fence-status": {
+			"owner": "daniel"
+		}
+	},
+	"chief-check:held-by-fence": {
+		"pickup-intent": {
+			"owner": "daniel",
+			"question": "Can this be answered?"
+		},
+		"owner-time": "2026-12-21T14:30:00",
+		"chief-status": {
+			"status": "available"
+		},
+		"fence-status": {
+			"owner": "another-owner"
+		}
+	}
+}

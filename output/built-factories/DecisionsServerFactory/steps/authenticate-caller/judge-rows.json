@@ -1,0 +1,27 @@
+[
+	{
+		"id": "authenticate-caller:call",
+		"lane": "call",
+		"description": "Verify authenticate-caller returns authenticated-caller for a valid caller and action.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"caller",
+			"action"
+		],
+		"expectedOutputFields": [
+			"authenticated-caller"
+		]
+	},
+	{
+		"id": "authenticate-caller:unauthenticated",
+		"lane": "failure",
+		"description": "Verify authenticate-caller rejects a caller without valid identity or owner session scope.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"caller",
+			"action"
+		]
+	}
+]

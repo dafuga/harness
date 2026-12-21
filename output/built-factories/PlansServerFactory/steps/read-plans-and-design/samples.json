@@ -1,0 +1,45 @@
+{
+	"read-plans-and-design:call": {
+		"validatedRequest": {
+			"operation": "read",
+			"resource": "project-summary"
+		},
+		"planDocumentReceipt": {
+			"method": "GET",
+			"path": "/api/hub-home/doc",
+			"status": 200,
+			"body": {
+				"plans": [
+					{
+						"id": "plan-1",
+						"name": "Sample project plan"
+					}
+				]
+			}
+		},
+		"designReceipt": {
+			"method": "GET",
+			"path": "/api/hub-home/design",
+			"status": 200,
+			"body": {
+				"design": {
+					"theme": "modern"
+				}
+			}
+		}
+	},
+	"read-plans-and-design:failure": {
+		"validatedRequest": {
+			"operation": "read",
+			"resource": "project-summary"
+		},
+		"planDocumentReceipt": {
+			"method": "GET",
+			"path": "/api/hub-home/doc",
+			"status": 200,
+			"body": {
+				"plans": []
+			}
+		}
+	}
+}

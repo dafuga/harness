@@ -1,0 +1,229 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 0,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "BuildDecisionIntent",
+			"stepId": "build-decision-intent",
+			"unitId": "adapter.vaultfactory-build-decision-intent",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854104207,
+			"finishedAt": 1797854121759,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "build-decision-intent:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [decisionIntent] for success.",
+					"sample": {
+						"decision": {
+							"id": "bd-1001",
+							"code": "A7K2",
+							"decision": "approve",
+							"expiresAt": "2099-06-01T12:00:00.000Z"
+						}
+					}
+				},
+				{
+					"rowId": "build-decision-intent:expired-decision",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [decisionIntent] for refused-action.",
+					"sample": {
+						"decision": {
+							"id": "bd-1002",
+							"code": "D4M9",
+							"decision": "deny",
+							"expiresAt": "2000-01-01T00:00:00.000Z"
+						}
+					}
+				},
+				{
+					"rowId": "build-decision-intent:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_DECISION.",
+					"sample": {
+						"decision": {
+							"code": "A7K2",
+							"decision": "approve",
+							"expiresAt": "2099-06-01T12:00:00.000Z"
+						}
+					}
+				},
+				{
+					"rowId": "build-decision-intent:approve",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [decisionIntent] for success.",
+					"sample": {
+						"decision": {
+							"id": "bd-1003",
+							"code": "A7K2",
+							"decision": "approve",
+							"expiresAt": "2099-06-01T12:00:00.000Z"
+						}
+					}
+				},
+				{
+					"rowId": "build-decision-intent:deny",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [decisionIntent] for success.",
+					"sample": {
+						"decision": {
+							"id": "bd-1004",
+							"code": "D4M9",
+							"decision": "deny",
+							"expiresAt": "2099-06-01T12:00:00.000Z"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 5.121,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultFactory/steps/build-decision-intent/build-decision-intent.ts",
+			"codeSha256": "dd8622d4c52e7588f830a75d69f6716a6b5703e0de4d04738e9630472488bbaa",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultFactory/steps/build-decision-intent/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultFactory/steps/build-decision-intent/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "ProjectRequests",
+			"stepId": "project-requests",
+			"unitId": "adapter.vaultfactory-project-requests",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854104207,
+			"finishedAt": 1797854119165,
+			"lanes": [
+				"call"
+			],
+			"verdicts": [
+				{
+					"rowId": "project-requests:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [requestsToShow] for success.",
+					"sample": {
+						"requests": [
+							{
+								"id": "request-1",
+								"lane": "call",
+								"description": "Review project access request",
+								"approved": true
+							},
+							{
+								"id": "request-2",
+								"lane": "review",
+								"description": "Pairing request",
+								"pairUntil": "2099-01-01T00:00:00Z"
+							},
+							{
+								"id": "request-3",
+								"lane": "call",
+								"description": "Expired pairing request",
+								"pairUntil": "2000-01-01T00:00:00Z"
+							},
+							{
+								"id": "request-4",
+								"lane": "call",
+								"description": "Malformed row",
+								"approved": false
+							}
+						]
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 30.858,
+				"memoryBytes": 5633649,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultFactory/steps/project-requests/project-requests.ts",
+			"codeSha256": "3e8eadb84ab96755e4eb15b213b456e2b16f458579e117f7f8ee04dac32fcbe2",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultFactory/steps/project-requests/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultFactory/steps/project-requests/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "VaultFactory",
+	"model": "gpt-6-luna",
+	"effort": "medium",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "adapter.vaultfactory-build-decision-intent",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.vaultfactory-project-requests",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		}
+	],
+	"judgeHash": "1fb1f71e0b014fd646c179c06edfb31ae4d78b9af4bdfe2491c6705d1e825fed",
+	"waves": [
+		[
+			"build-decision-intent",
+			"project-requests"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 2,
+	"run": {
+		"factory": "VaultFactory",
+		"runId": "build-mxx7xan4",
+		"mode": "live",
+		"commit": "239c88f1abdcc065751c7c03702831103b77bae4",
+		"recordedAt": "2026-12-21T11:55:21.773Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "project-requests",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 14958
+			},
+			{
+				"stepId": "build-decision-intent",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 17552
+			}
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultFactory/receipt.json"
+}

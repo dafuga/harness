@@ -1,0 +1,42 @@
+[
+	{
+		"id": "resolve-model-route:call",
+		"lane": "call",
+		"description": "Verify model, effort, reason, version, set_at, and hash are returned for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"task kind",
+			"confirmed published version",
+			"quota status"
+		],
+		"expectedOutputFields": [
+			"model",
+			"effort",
+			"reason",
+			"version",
+			"set_at",
+			"hash"
+		]
+	},
+	{
+		"id": "resolve-model-route:quota-fallback",
+		"lane": "call",
+		"description": "Verify the next eligible model is selected with an explicit fallback reason when quota is unavailable.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"task kind",
+			"confirmed published version",
+			"quota status"
+		],
+		"expectedOutputFields": [
+			"model",
+			"effort",
+			"reason",
+			"version",
+			"set_at",
+			"hash"
+		]
+	}
+]

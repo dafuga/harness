@@ -1,0 +1,15 @@
+[
+	{
+		"id": "emit-read-intents:call",
+		"lane": "call",
+		"description": "Verify scoped typed read intents are emitted for the three supported GET endpoints; the handler owns real IO.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-request"
+		],
+		"expectedOutputFields": [
+			"read-intents"
+		]
+	}
+]

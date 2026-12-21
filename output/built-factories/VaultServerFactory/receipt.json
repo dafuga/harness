@@ -1,0 +1,365 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 0,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "ValidateRequestAndEmitReadIntent",
+			"stepId": "validate-request-and-emit-read-intent",
+			"unitId": "service.vaultserverfactory-validate-request-and-emit-read-intent",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854213650,
+			"finishedAt": 1797854228620,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "validate-request-and-emit-read-intent:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [read intent] for success.",
+					"sample": {
+						"request": {
+							"account": "acct-123",
+							"scope": "profile:read"
+						},
+						"correlation id": "corr-456"
+					}
+				},
+				{
+					"rowId": "validate-request-and-emit-read-intent:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with SIGNED_ANSWER_INVALID.",
+					"sample": {
+						"request": {
+							"account": "acct-123",
+							"scope": "profile:write"
+						},
+						"correlation id": ""
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 32.597,
+				"memoryBytes": 5573322,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultServerFactory/steps/validate-request-and-emit-read-intent/validate-request-and-emit-read-intent.ts",
+			"codeSha256": "e14c488484fe00f991fc5e012997ca09762dc4f0d4c135280edc0383a4d5432b",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultServerFactory/steps/validate-request-and-emit-read-intent/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultServerFactory/steps/validate-request-and-emit-read-intent/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "ConsumeReadReceipt",
+			"stepId": "consume-read-receipt",
+			"unitId": "service.vaultserverfactory-consume-read-receipt",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854228620,
+			"finishedAt": 1797854243570,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "consume-read-receipt:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [trusted stored request] for success.",
+					"sample": {
+						"request": {
+							"id": "request-1",
+							"payload": {
+								"operation": "read"
+							}
+						},
+						"read receipt": {
+							"request": {
+								"id": "request-1",
+								"payload": {
+									"operation": "read"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "consume-read-receipt:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with READ_RECEIPT_MISMATCH.",
+					"sample": {
+						"request": {
+							"id": "request-1"
+						},
+						"read receipt": {
+							"request": {
+								"id": "request-2"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 5.153,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultServerFactory/steps/consume-read-receipt/consume-read-receipt.ts",
+			"codeSha256": "1b2cd58e809ca4aecec28ef617561b85e5bbd639cd09e4f0cdf8dc58867d249b",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultServerFactory/steps/consume-read-receipt/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultServerFactory/steps/consume-read-receipt/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "VerifySignedAnswer",
+			"stepId": "verify-signed-answer",
+			"unitId": "service.vaultserverfactory-verify-signed-answer",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854243570,
+			"finishedAt": 1797854266450,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "verify-signed-answer:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [write intent] for success.",
+					"sample": {
+						"trusted stored request": {
+							"id": "request-1",
+							"payload": {
+								"operation": "read"
+							}
+						},
+						"signed answer": {
+							"requestId": "request-1",
+							"payload": {
+								"operation": "read"
+							},
+							"signature": "signed-answer-sample",
+							"expiresAt": "2099-01-01T00:00:00.000Z"
+						}
+					}
+				},
+				{
+					"rowId": "verify-signed-answer:invalid-answer",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with READ_RECEIPT_MISMATCH.",
+					"sample": {
+						"trusted stored request": {
+							"id": "request-1",
+							"payload": {
+								"operation": "read"
+							}
+						},
+						"signed answer": {
+							"requestId": "request-1",
+							"payload": {
+								"operation": "write"
+							},
+							"signature": "invalid-signature",
+							"expiresAt": "2099-01-01T00:00:00.000Z"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 5.062,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultServerFactory/steps/verify-signed-answer/verify-signed-answer.ts",
+			"codeSha256": "13c4227725bb19e370974c82ce72fd8f446fc1f2ca8dc1db85fbda7bf593b32a",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultServerFactory/steps/verify-signed-answer/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultServerFactory/steps/verify-signed-answer/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 3,
+			"name": "RecordOutcomeAfterWriteReceipt",
+			"stepId": "record-outcome-after-write-receipt",
+			"unitId": "service.vaultserverfactory-record-outcome-after-write-receipt",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854266450,
+			"finishedAt": 1797854283901,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "record-outcome-after-write-receipt:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [approved, denied or expired] for success.",
+					"sample": {
+						"write receipt": {
+							"id": "receipt-123",
+							"status": "written"
+						},
+						"signed answer": {
+							"receiptId": "receipt-123",
+							"outcome": "approved",
+							"signature": "signed"
+						}
+					}
+				},
+				{
+					"rowId": "record-outcome-after-write-receipt:receipt-mismatch",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with WRITE_RECEIPT_MISMATCH.",
+					"sample": {
+						"write receipt": {
+							"id": "receipt-123",
+							"status": "written"
+						},
+						"signed answer": {
+							"receiptId": "receipt-456",
+							"outcome": "denied",
+							"signature": "signed"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 3.69,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultServerFactory/steps/record-outcome-after-write-receipt/record-outcome-after-write-receipt.ts",
+			"codeSha256": "c5ace21ca6cbaec0ef7e76c7268257dc18f7554e14105f5f8455a22c1987ff61",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultServerFactory/steps/record-outcome-after-write-receipt/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultServerFactory/steps/record-outcome-after-write-receipt/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "VaultServerFactory",
+	"model": "gpt-6-luna",
+	"effort": "medium",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "service.vaultserverfactory-validate-request-and-emit-read-intent",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "service.vaultserverfactory-consume-read-receipt",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "service.vaultserverfactory-verify-signed-answer",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "service.vaultserverfactory-record-outcome-after-write-receipt",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		}
+	],
+	"judgeHash": "d0b94a58e54a8b67a1e75e357c8e970092a0c3b24d48fb155f516b3553f54d0a",
+	"waves": [
+		[
+			"validate-request-and-emit-read-intent"
+		],
+		[
+			"consume-read-receipt"
+		],
+		[
+			"verify-signed-answer"
+		],
+		[
+			"record-outcome-after-write-receipt"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultServerFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultServerFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultServerFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 3,
+	"run": {
+		"factory": "VaultServerFactory",
+		"runId": "build-mxx80rr3",
+		"mode": "live",
+		"commit": "239c88f1abdcc065751c7c03702831103b77bae4",
+		"recordedAt": "2026-12-21T11:58:03.963Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "validate-request-and-emit-read-intent",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 14970
+			},
+			{
+				"stepId": "consume-read-receipt",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 14950
+			},
+			{
+				"stepId": "verify-signed-answer",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 22880
+			},
+			{
+				"stepId": "record-outcome-after-write-receipt",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 17451
+			}
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/VaultServerFactory/receipt.json"
+}

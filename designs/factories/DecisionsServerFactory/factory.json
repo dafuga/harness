@@ -1,542 +1,304 @@
 {
   "schemaVersion": 1,
   "name": "DecisionsServerFactory",
-  "summary": "Server-side Harness Hub factory whose Chief of Staff checks each question first so only real decisions reach the owner and not at night, persisting answers and queued alerts through existing tracker-hub contracts and confirming delivery only from a matching signed receipt.",
+  "summary": "Checks agent questions with Chief of Staff and sends only real decisions to the owner, holding delivery at night or when unavailable.",
   "context": {
-    "app": "harness-hub",
-    "environment": "live",
+    "app": "tracker-hub",
+    "environment": "mock",
     "actsFor": "owner",
     "readableData": [
-      "chief_inbox",
-      "chief_outbox"
+      "chief_inbox"
     ]
   },
   "budget": {
-    "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0.1
+    "maxRunUsd": 3,
+    "reserveBeforeCallUsd": 0
   },
   "permissions": [
     {
       "action": "chief_inbox:read",
-      "scope": "chief_inbox",
+      "scope": "tracker-hub",
       "limits": {
-        "maxPerRun": 100
+        "maxPerRun": 1
       }
     },
     {
       "action": "chief_outbox:write",
-      "scope": "chief_outbox",
+      "scope": "tracker-hub",
       "limits": {
-        "maxPerRun": 100
+        "maxPerRun": 1
       }
     },
     {
-      "action": "webhook:send",
-      "scope": "injected-transport",
+      "action": "webhook:deliver",
+      "scope": "https-or-loopback",
       "limits": {
-        "maxPerRun": 100
-      }
-    },
-    {
-      "action": "receipt:verify",
-      "scope": "chief_outbox",
-      "limits": {
-        "maxPerRun": 100
+        "maxPerRun": 1
       }
     }
   ],
   "steps": [
     {
       "id": "authenticate-caller",
-      "summary": "Require HMAC-authenticated caller identity or owner session scope before every pickup, ack, pause, resume, tick, or decision answer, and reject unauthenticated or foreign callers.",
+      "summary": "Require HMAC caller identity or owner session scope for pickup, ack, pause, resume, tick, or answer.",
       "kind": "code",
       "inputs": [
-        "caller-identity",
-        "owner-session-scope"
+        "caller",
+        "action"
       ],
       "outputs": [
         "authenticated-caller"
       ],
       "placement": "server",
       "mock": {
-        "mode": "local-fake"
-      },
-      "failurePolicy": "stop"
+        "mode": "noop"
+      }
     },
     {
-      "id": "pickup-waiting-questions",
-      "summary": "Read waiting questions from chief_inbox through the existing tracker-hub chiefInbox and chiefAlertsService contracts with no new worker routes, emit the pickup typed intent, and validate ack IDs.",
+      "id": "pick-up-question",
+      "summary": "Validate acknowledgement ids from host-read waiting questions and emit a typed pickup intent.",
       "kind": "code",
       "inputs": [
         "authenticated-caller",
-        "chief_inbox",
-        "ack-id"
+        "chief-inbox-receipt"
       ],
       "outputs": [
-        "picked-up-question"
+        "pickup-intent"
       ],
       "placement": "server",
       "mock": {
-        "mode": "local-fake"
-      },
-      "after": [
-        "authenticate-caller"
-      ],
-      "outsideActions": [
-        "chief_inbox:read"
-      ],
-      "failurePolicy": "stop"
+        "mode": "noop"
+      }
     },
     {
-      "id": "chief-check-question",
-      "summary": "Chief of Staff checks each question first so only real decisions reach the owner and not at night; when Chief of Staff is away, paused, or another owner holds the chief fence, hold the question in chief_inbox and chief_outbox and report held or unavailable status without dropping or double-sending.",
+      "id": "chief-check",
+      "summary": "Have Chief of Staff check the question; hold it at night, when Chief of Staff is away or paused, or when another owner holds the chief fence.",
       "kind": "code",
       "inputs": [
-        "picked-up-question",
+        "pickup-intent",
+        "owner-time",
+        "chief-status",
+        "fence-status"
+      ],
+      "outputs": [
+        "answer-or-held-status"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "queue-answer-and-alert",
+      "summary": "Emit a typed outbox write intent keyed by outbox row id and active fence generation for delivery via HTTPS or loopback webhook URLs.",
+      "kind": "code",
+      "inputs": [
+        "answer-or-held-status",
+        "outbox-row-id",
         "fence-generation"
       ],
       "outputs": [
-        "decision-or-held-status"
+        "outbox-write-intent"
       ],
       "placement": "server",
       "mock": {
-        "mode": "local-fake"
-      },
-      "after": [
-        "pickup-waiting-questions"
-      ],
-      "failurePolicy": "stop"
+        "mode": "noop"
+      }
     },
     {
-      "id": "persist-answer-and-alert",
-      "summary": "Persist answers and queued alerts in chief_outbox through the existing tracker-hub chiefRoutes contract with no new worker routes or live writes beyond that contract, emit the answer typed intent, and use the outbox row id as the idempotency key with the active fence generation.",
+      "id": "confirm-delivery",
+      "summary": "Report sent only after a signed delivery receipt matches the outbox row id, node header, and active fence generation; otherwise report held or unavailable.",
       "kind": "code",
       "inputs": [
-        "decision-or-held-status",
-        "answer"
+        "outbox-write-intent",
+        "delivery-receipt",
+        "active-fence-generation"
       ],
       "outputs": [
-        "chief-outbox-row"
+        "answered-or-sent-status"
       ],
       "placement": "server",
       "mock": {
-        "mode": "local-fake"
-      },
-      "after": [
-        "chief-check-question"
-      ],
-      "outsideActions": [
-        "chief_outbox:write"
-      ],
-      "failurePolicy": "stop"
-    },
-    {
-      "id": "deliver-alert",
-      "summary": "Deliver through the injected tracker-hub chiefWebhookSender transport only, reject non-HTTPS and non-loopback webhook URLs, and perform no direct external IO outside injected transports and no sample-data fallback.",
-      "kind": "code",
-      "inputs": [
-        "chief-outbox-row",
-        "webhook-url"
-      ],
-      "outputs": [
-        "delivery-attempt"
-      ],
-      "placement": "server",
-      "mock": {
-        "mode": "local-fake"
-      },
-      "after": [
-        "persist-answer-and-alert"
-      ],
-      "outsideActions": [
-        "webhook:send"
-      ],
-      "failurePolicy": "stop"
-    },
-    {
-      "id": "verify-signed-receipt",
-      "summary": "Verify signed delivery receipts by idempotency key (outbox row id), node header, and active fence generation, reject stale fence generations and missing or mismatched receipt payloads, and never confirm delivery without a matching trusted receipt.",
-      "kind": "code",
-      "inputs": [
-        "delivery-attempt",
-        "signed-receipt",
-        "idempotency-key",
-        "node-header",
-        "fence-generation"
-      ],
-      "outputs": [
-        "confirmed-delivery"
-      ],
-      "placement": "server",
-      "mock": {
-        "mode": "local-fake"
-      },
-      "after": [
-        "deliver-alert"
-      ],
-      "outsideActions": [
-        "receipt:verify"
-      ],
-      "failurePolicy": "stop"
-    },
-    {
-      "id": "report-status",
-      "summary": "Emit ack, pause, resume, and delivery-confirmation typed intents and report sent only after a matching signed delivery receipt confirms the exact outbox row ID and generation, otherwise report held or unavailable status without dropping or double-sending.",
-      "kind": "code",
-      "inputs": [
-        "confirmed-delivery"
-      ],
-      "outputs": [
-        "status-report",
-        "typed-intent"
-      ],
-      "placement": "server",
-      "mock": {
-        "mode": "local-fake"
-      },
-      "after": [
-        "verify-signed-receipt"
-      ],
-      "failurePolicy": "stop"
+        "mode": "noop"
+      }
     }
   ],
   "interface": {
     "inputs": [
       {
-        "name": "caller-identity",
+        "name": "question",
         "type": "string",
-        "description": "HMAC-authenticated caller identity required before pickup, ack, pause, resume, tick, or decision answer."
-      },
-      {
-        "name": "owner-session-scope",
-        "type": "string",
-        "description": "Owner session scope accepted as an alternative to HMAC-authenticated caller identity."
-      },
-      {
-        "name": "waiting-question",
-        "type": "object",
-        "description": "Waiting question read from chief_inbox."
-      },
-      {
-        "name": "answer",
-        "type": "string",
-        "description": "Chief of Staff answer to persist in chief_outbox for a real decision."
-      },
-      {
-        "name": "ack-id",
-        "type": "string",
-        "description": "Acknowledgement ID to validate; malformed ack IDs are rejected."
-      },
-      {
-        "name": "webhook-url",
-        "type": "string",
-        "description": "Webhook URL delivered through the injected chiefWebhookSender transport; it must be HTTPS or loopback."
-      },
-      {
-        "name": "signed-receipt",
-        "type": "object",
-        "description": "Signed delivery receipt payload containing the outbox row id, node header, and fence generation."
-      },
-      {
-        "name": "idempotency-key",
-        "type": "string",
-        "description": "Idempotency key equal to the chief_outbox row id used to verify a delivery receipt."
-      },
-      {
-        "name": "node-header",
-        "type": "string",
-        "description": "Node header verified against the signed delivery receipt."
-      },
-      {
-        "name": "fence-generation",
-        "type": "string",
-        "description": "Active chief fence generation; stale fence generations are rejected."
+        "description": "Question from an agent."
       }
     ],
     "outputs": [
       {
-        "name": "typed-intent",
-        "type": "object",
-        "description": "Typed intent emitted for pickup, ack, answer, pause, resume, or delivery confirmation."
-      },
-      {
-        "name": "chief-outbox-row",
-        "type": "object",
-        "description": "Persisted answer or queued alert row in chief_outbox."
-      },
-      {
-        "name": "held-status",
+        "name": "status",
         "type": "string",
-        "description": "Held or unavailable status reported without dropping or double-sending when Chief of Staff is away, paused, or another owner holds the chief fence."
-      },
-      {
-        "name": "sent-confirmation",
-        "type": "string",
-        "description": "Sent confirmation reported only after a matching signed delivery receipt confirms the exact outbox row ID and generation."
+        "description": "Answered, sent to the owner, held, or unavailable."
       }
     ],
     "errors": [
       {
-        "code": "UNAUTHENTICATED_CALLER",
-        "when": "Caller identity is not HMAC-authenticated and no owner session scope is present."
+        "code": "UNAUTHENTICATED",
+        "when": "Caller lacks a valid HMAC identity or owner session scope."
       },
       {
         "code": "FOREIGN_CALLER",
-        "when": "An authenticated caller is foreign to the chief fence or owner scope."
+        "when": "Caller is not authorized for the requested action."
       },
       {
-        "code": "STALE_FENCE_GENERATION",
-        "when": "The fence generation is stale and does not match the active chief fence generation."
+        "code": "INVALID_ACK",
+        "when": "Acknowledgement ids do not match the host-read waiting question."
       },
       {
-        "code": "MALFORMED_ACK_ID",
-        "when": "An ack ID is malformed."
-      },
-      {
-        "code": "INVALID_WEBHOOK_URL",
-        "when": "A webhook URL is neither HTTPS nor loopback."
-      },
-      {
-        "code": "MISSING_RECEIPT_PAYLOAD",
-        "when": "A signed delivery receipt payload is missing."
-      },
-      {
-        "code": "MISMATCHED_RECEIPT",
-        "when": "The receipt idempotency key, node header, generation, or payload does not match the chief_outbox row."
-      },
-      {
-        "code": "CHIEF_HELD_UNAVAILABLE",
-        "when": "Chief of Staff is away, paused, or another owner holds the chief fence, so the question is held in chief_inbox and chief_outbox."
+        "code": "INVALID_RECEIPT",
+        "when": "Delivery receipt is unsigned, mismatched, or from a stale fence generation."
       }
     ]
   },
   "states": {
     "initial": "waiting",
     "terminal": [
-      "confirmed-delivered"
+      "answered",
+      "sent",
+      "held",
+      "unavailable"
     ],
     "nodes": [
       {
         "id": "waiting",
-        "description": "Waiting in chief_inbox for pickup by an authenticated caller."
+        "description": "Waiting for an agent question or host-read waiting question."
       },
       {
-        "id": "picked-up",
-        "description": "Question picked up and pickup or ack typed intent emitted."
-      },
-      {
-        "id": "checked",
-        "description": "Chief of Staff checked the question; only real decisions proceed to the owner, and not at night."
+        "id": "checking",
+        "description": "Chief of Staff is checking the question."
       },
       {
         "id": "held",
-        "description": "Held in chief_inbox and chief_outbox when Chief of Staff is away, paused, or another owner holds the chief fence; held or unavailable status is reported without dropping or double-sending."
+        "description": "Question is held without being dropped or double-sent."
       },
       {
         "id": "queued",
-        "description": "Answer or queued alert persisted in chief_outbox with the outbox row id as idempotency key and the active fence generation."
+        "description": "Typed outbox write intent is queued."
       },
       {
-        "id": "awaiting-receipt",
-        "description": "Delivery attempted through the injected chiefWebhookSender transport and awaiting a signed delivery receipt."
+        "id": "answered",
+        "description": "Question was answered."
       },
       {
-        "id": "confirmed-delivered",
-        "description": "A matching trusted signed receipt confirms the exact outbox row ID, node header, and active fence generation, so sent is reported."
+        "id": "sent",
+        "description": "Owner was notified after matching signed delivery receipt."
+      },
+      {
+        "id": "unavailable",
+        "description": "Question cannot be processed or delivered currently."
       }
     ],
     "transitions": [
       {
         "from": "waiting",
-        "to": "picked-up",
-        "on": "pickup"
+        "to": "checking",
+        "on": "authenticated pickup with valid acknowledgement"
       },
       {
-        "from": "waiting",
-        "to": "picked-up",
-        "on": "tick"
-      },
-      {
-        "from": "waiting",
+        "from": "checking",
         "to": "held",
-        "on": "pause"
+        "on": "night hours, Chief of Staff away or paused, or chief fence held by another owner"
       },
       {
-        "from": "held",
-        "to": "waiting",
-        "on": "resume"
+        "from": "checking",
+        "to": "answered",
+        "on": "Chief of Staff answers the question"
       },
       {
-        "from": "held",
-        "to": "picked-up",
-        "on": "tick"
-      },
-      {
-        "from": "picked-up",
-        "to": "checked",
-        "on": "ack"
-      },
-      {
-        "from": "picked-up",
-        "to": "checked",
-        "on": "chief-check"
-      },
-      {
-        "from": "checked",
-        "to": "held",
-        "on": "pause"
-      },
-      {
-        "from": "checked",
+        "from": "checking",
         "to": "queued",
-        "on": "answer"
+        "on": "question is a real owner decision"
       },
       {
         "from": "queued",
-        "to": "awaiting-receipt",
-        "on": "send"
+        "to": "sent",
+        "on": "matching signed delivery receipt confirms delivery"
       },
       {
-        "from": "awaiting-receipt",
-        "to": "confirmed-delivered",
-        "on": "delivery-confirmation"
+        "from": "queued",
+        "to": "held",
+        "on": "delivery is not confirmed"
       },
       {
-        "from": "awaiting-receipt",
-        "to": "queued",
-        "on": "missing-or-mismatched-receipt"
+        "from": "queued",
+        "to": "unavailable",
+        "on": "delivery cannot be performed"
       }
     ]
   },
   "flows": [
     {
-      "name": "pickup-answer-deliver",
+      "name": "answer-or-escalate-question",
       "steps": [
         "authenticate-caller",
-        "pickup-waiting-questions",
-        "chief-check-question",
-        "persist-answer-and-alert",
-        "deliver-alert",
-        "verify-signed-receipt",
-        "report-status"
+        "pick-up-question",
+        "chief-check",
+        "queue-answer-and-alert",
+        "confirm-delivery"
       ],
-      "description": "Authenticate the caller, pick up a waiting question from chief_inbox, let Chief of Staff check it so only real decisions reach the owner and not at night, persist the answer or queued alert in chief_outbox, deliver through the injected chiefWebhookSender, verify the signed receipt, and report sent only after that receipt matches."
-    },
-    {
-      "name": "hold-pause-resume",
-      "steps": [
-        "authenticate-caller",
-        "pickup-waiting-questions",
-        "chief-check-question",
-        "persist-answer-and-alert",
-        "report-status"
-      ],
-      "description": "When Chief of Staff is away, paused, or another owner holds the chief fence, hold the question in chief_inbox and chief_outbox, report held or unavailable status without dropping or double-sending, and resume or tick later under the same authentication and fence checks."
-    },
-    {
-      "name": "ack-and-confirm-delivery",
-      "steps": [
-        "authenticate-caller",
-        "verify-signed-receipt",
-        "report-status"
-      ],
-      "description": "Validate an ack and verify a signed delivery receipt by idempotency key (outbox row id), node header, and active fence generation before emitting delivery confirmation or reporting sent."
+      "description": "Authenticate the caller, pick up a waiting question, have Chief of Staff check it first, queue an owner alert for real decisions, and confirm delivery using a matching signed receipt."
     }
   ],
   "failures": [
     {
       "action": "authenticate-caller",
-      "failure": "Unauthenticated or foreign caller attempts pickup, ack, pause, resume, tick, or a decision answer.",
-      "handling": "Reject before any pickup or answer and require HMAC-authenticated caller identity or owner session scope."
+      "failure": "Caller is unauthenticated or foreign.",
+      "handling": "Reject the request."
     },
     {
-      "action": "pickup-waiting-questions",
-      "failure": "A malformed ack ID is supplied.",
-      "handling": "Reject the ack and do not pick up or acknowledge the question."
+      "action": "pick-up-question",
+      "failure": "Acknowledgement ids are invalid.",
+      "handling": "Reject the pickup intent."
     },
     {
-      "action": "chief-check-question",
-      "failure": "Chief of Staff is away, paused, or another owner holds the chief fence.",
-      "handling": "Hold the question in chief_inbox and chief_outbox, report held or unavailable status, and do not drop or double-send it."
+      "action": "chief-check",
+      "failure": "It is 22:00-08:00 owner time, Chief of Staff is away or paused, or another owner holds the chief fence.",
+      "handling": "Hold the question and report held or unavailable without dropping or double-sending."
     },
     {
-      "action": "chief-check-question",
-      "failure": "The decision would reach the owner at night or is not a real decision after Chief of Staff checks it.",
-      "handling": "Hold or withhold the owner-facing decision and report held status through chief_outbox."
-    },
-    {
-      "action": "persist-answer-and-alert",
-      "failure": "A stale fence generation is used while persisting an answer or queued alert.",
-      "handling": "Reject the stale generation and keep the question held until the active fence generation is presented by an authorized caller."
-    },
-    {
-      "action": "deliver-alert",
-      "failure": "A webhook URL is non-HTTPS and non-loopback.",
-      "handling": "Reject delivery through chiefWebhookSender and report the invalid webhook URL without direct external IO outside injected transports."
-    },
-    {
-      "action": "deliver-alert",
-      "failure": "chief_inbox or the injected transport is unavailable.",
-      "handling": "Report unavailable status, keep the chief_outbox row queued, and use no sample-data fallback."
-    },
-    {
-      "action": "verify-signed-receipt",
-      "failure": "A signed receipt payload is missing or mismatched by idempotency key, node header, or fence generation.",
-      "handling": "Never confirm delivery, keep the row queued in chief_outbox, and do not report sent."
-    },
-    {
-      "action": "verify-signed-receipt",
-      "failure": "No matching trusted signed receipt confirms the exact outbox row ID and generation.",
-      "handling": "Do not emit delivery confirmation as sent and continue reporting awaiting-receipt or held status."
-    },
-    {
-      "action": "chief_inbox:read",
-      "failure": "chief_inbox is unavailable or a waiting question cannot be read through the existing tracker-hub chiefInbox contract, or an ack ID supplied with the read is malformed.",
-      "handling": "Report unavailable status, keep the question waiting in chief_inbox, reject malformed ack IDs, and make no pickup without an authenticated read."
-    },
-    {
-      "action": "chief_outbox:write",
-      "failure": "Persisting an answer or queued alert to chief_outbox fails or uses a stale fence generation.",
-      "handling": "Reject the write, keep the question held in chief_inbox and chief_outbox, and retry only with the active fence generation and the outbox row id as idempotency key."
-    },
-    {
-      "action": "webhook:send",
-      "failure": "Delivery through the injected chiefWebhookSender transport fails, is unavailable, or the webhook URL is non-HTTPS and non-loopback.",
-      "handling": "Reject invalid URLs, report unavailable status, keep the chief_outbox row queued, and perform no direct external IO outside injected transports and no sample-data fallback."
-    },
-    {
-      "action": "receipt:verify",
-      "failure": "A signed delivery receipt is missing or mismatched by idempotency key, node header, or fence generation, or no matching trusted receipt confirms the exact outbox row ID and generation.",
-      "handling": "Never confirm delivery, keep the row queued in chief_outbox, and do not report sent without a matching trusted signed receipt."
+      "action": "confirm-delivery",
+      "failure": "Receipt is unsigned, mismatched, or from a stale fence generation.",
+      "handling": "Reject the receipt and report held or unavailable."
     }
   ],
   "data": [
     {
-      "name": "chief_inbox",
-      "owner": "tracker-hub",
+      "name": "waiting-questions",
+      "owner": "chief_inbox",
       "fields": [
-        "id",
         "question",
-        "status",
-        "fenceGeneration",
-        "ackId"
+        "ack ids",
+        "caller identity"
       ],
-      "persistence": "database"
+      "persistence": "external"
     },
     {
-      "name": "chief_outbox",
-      "owner": "tracker-hub",
+      "name": "queued-answers",
+      "owner": "chief_outbox",
       "fields": [
-        "id",
-        "idempotencyKey",
+        "outbox row id",
         "answer",
-        "queuedAlert",
-        "status",
-        "fenceGeneration",
-        "nodeHeader",
-        "signedReceipt"
+        "active fence generation"
       ],
-      "persistence": "database"
+      "persistence": "external"
+    },
+    {
+      "name": "delivery-receipts",
+      "owner": "tracker-hub host",
+      "fields": [
+        "outbox row id",
+        "node header",
+        "fence generation",
+        "signature"
+      ],
+      "persistence": "external"
     }
   ]
 }

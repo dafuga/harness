@@ -1,0 +1,16 @@
+{
+	"validate-request-and-emit-read-intent:call": {
+		"request": {
+			"account": "acct-123",
+			"scope": "profile:read"
+		},
+		"correlation id": "corr-456"
+	},
+	"validate-request-and-emit-read-intent:failure": {
+		"request": {
+			"account": "acct-123",
+			"scope": "profile:write"
+		},
+		"correlation id": ""
+	}
+}

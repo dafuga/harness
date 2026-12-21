@@ -1,0 +1,126 @@
+{
+	"assemble-parts-inventory:call": {
+		"typedIntents": [
+			{
+				"type": "read_code",
+				"method": "GET",
+				"endpoint": "/api/explore",
+				"scope": {
+					"project": "demo",
+					"version": "1.0.0",
+					"actor": "alice",
+					"correlationId": "req-123"
+				},
+				"typedInputRecords": [
+					{
+						"name": "region",
+						"type": "string",
+						"value": "eu-west"
+					}
+				]
+			},
+			{
+				"type": "read_designs",
+				"method": "GET",
+				"endpoint": "/api/explore",
+				"scope": {
+					"project": "demo",
+					"version": "1.0.0",
+					"actor": "alice",
+					"correlationId": "req-123"
+				},
+				"typedInputRecords": [
+					{
+						"name": "region",
+						"type": "string",
+						"value": "eu-west"
+					}
+				]
+			},
+			{
+				"type": "read_screenshots",
+				"method": "GET",
+				"endpoint": "/api/explore",
+				"scope": {
+					"project": "demo",
+					"version": "1.0.0",
+					"actor": "alice",
+					"correlationId": "req-123"
+				},
+				"typedInputRecords": [
+					{
+						"name": "region",
+						"type": "string",
+						"value": "eu-west"
+					}
+				]
+			}
+		],
+		"hostReceipt": {
+			"scope": {
+				"project": "demo",
+				"version": "1.0.0"
+			},
+			"data": {
+				"parts": [
+					{
+						"name": "example-part",
+						"revision": "1.0.0"
+					}
+				],
+				"contracts": [
+					{
+						"part": "example-part",
+						"revision": "1.0.0"
+					}
+				],
+				"screenshots": [
+					{
+						"part": "example-part",
+						"revision": "1.0.0"
+					}
+				]
+			}
+		},
+		"correlationId": "req-123"
+	},
+	"assemble-parts-inventory:refused-action": {
+		"typedIntents": [
+			{
+				"type": "read_code",
+				"method": "GET",
+				"endpoint": "/api/explore",
+				"scope": {
+					"project": "demo",
+					"version": "1.0.0",
+					"actor": "alice",
+					"correlationId": "req-123"
+				}
+			}
+		],
+		"correlationId": "req-123"
+	},
+	"assemble-parts-inventory:handler-data-failure": {
+		"typedIntents": [
+			{
+				"type": "read_code",
+				"method": "GET",
+				"endpoint": "/api/explore",
+				"scope": {
+					"project": "demo",
+					"version": "1.0.0",
+					"actor": "alice",
+					"correlationId": "req-123"
+				}
+			}
+		],
+		"hostReceipt": {
+			"scope": {
+				"project": "demo",
+				"version": "1.0.0"
+			},
+			"data": {}
+		},
+		"correlationId": "req-123"
+	}
+}

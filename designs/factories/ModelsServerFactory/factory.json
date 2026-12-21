@@ -1,394 +1,92 @@
 {
   "schemaVersion": 1,
   "name": "ModelsServerFactory",
-  "summary": "Picks the cheapest eligible model that can do a task from versioned model_status_versions, publishes validated route policy through the tracker-hub model-status store, and confirms propagation with signed delivery receipts.",
+  "summary": "Picks the cheapest model that can do a task and identifies models that are out of quota; publishes and confirms model status and spoke propagation through typed host intents and receipts.",
   "context": {
-    "app": "Harness Hub",
+    "app": "tracker-hub",
     "environment": "live",
     "actsFor": "owner",
     "readableData": [
-      "model_status_versions",
+      "model-status store",
+      "task tables",
+      "routing ladders",
       "taskRoutes",
-      "routingLadders",
-      "deliveryReceipts"
+      "spoke delivery receipts"
     ]
   },
   "budget": {
-    "maxRunUsd": 2,
-    "reserveBeforeCallUsd": 0.1
+    "maxRunUsd": 3,
+    "reserveBeforeCallUsd": 0
   },
   "permissions": [
     {
-      "action": "model-status:read",
-      "scope": "model_status_versions",
-      "limits": {
-        "maxPerRun": 10
-      }
-    },
-    {
       "action": "model-status:publish",
-      "scope": "model_status_versions",
+      "scope": "tracker-hub",
       "limits": {
         "maxPerRun": 1
       }
     },
     {
-      "action": "model-status:owner-switch",
-      "scope": "model_status_versions",
+      "action": "model-status:read",
+      "scope": "tracker-hub",
       "limits": {
         "maxPerRun": 1
       }
     },
     {
-      "action": "model-status:route",
-      "scope": "taskRoutes",
+      "action": "spoke:propagate",
+      "scope": "tracker-hub",
       "limits": {
-        "maxPerRun": 10
-      }
-    },
-    {
-      "action": "model-status:confirm-propagation",
-      "scope": "deliveryReceipts",
-      "limits": {
-        "maxPerRun": 10
+        "maxPerRun": 1
       }
     }
   ],
   "steps": [
     {
-      "id": "validate-and-publish-model-status",
-      "summary": "Require authorized ingest caller identity for publish and admin identity for owner switches, reject unauthorized, malformed, unknown-key, or conflicting payloads, validate task tables, markdown inputs, routing ladders, taskRoutes, ISO timestamps and effort values with validateModelStatus and validateModelStatusRouting, enforce expected_version, version and set_at monotonicity, idempotent replay by operation ID and active job-fence generation, then publish to model_status_versions through the tracker-hub model-status store contracts.",
+      "id": "validate-publish-request",
+      "summary": "Validate caller identity and publish payload, then emit a typed publish intent.",
       "kind": "code",
       "inputs": [
-        "publish-request",
-        "caller-identity"
+        "caller identity",
+        "publish request"
       ],
       "outputs": [
-        "published-version"
+        "publish intent or rejection"
       ],
       "placement": "server",
       "mock": {
-        "mode": "local-fake"
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "confirm-published-version",
+      "summary": "Confirm publication only from a matching host write receipt.",
+      "kind": "code",
+      "inputs": [
+        "publish intent",
+        "host write receipt"
+      ],
+      "outputs": [
+        "confirmed published version or not-published result"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
       },
-      "outsideActions": [
-        "model-status:publish",
-        "model-status:owner-switch"
+      "after": [
+        "validate-publish-request"
       ]
     },
     {
       "id": "resolve-model-route",
-      "summary": "Resolve the effective route deterministically with resolveModelRoute from the published version using configured taskRoutes, fixed coordinator, design and deploy rules, default policy and escape keywords, returning model, effort, reason, version, set_at and hash, and when the chosen model has no quota return the next eligible model with an explicit fallback reason without fabricating quota state.",
+      "summary": "Resolve model, effort and reason deterministically from the confirmed version, selecting the next eligible model with an explicit fallback reason when quota is unavailable.",
       "kind": "code",
       "inputs": [
-        "route-query",
-        "published-version"
+        "task kind",
+        "confirmed published version",
+        "quota status"
       ],
       "outputs": [
-        "resolved-route"
-      ],
-      "placement": "server",
-      "mock": {
-        "mode": "local-fake"
-      },
-      "after": [
-        "validate-and-publish-model-status"
-      ],
-      "outsideActions": [
-        "model-status:route"
-      ]
-    },
-    {
-      "id": "confirm-propagation",
-      "summary": "Verify signed delivery receipts confirming published route-policy propagation to spokes, keeping unconfirmed updates distinct from applied versions, using only injected adapters and no sample-data fallback or direct network or provider calls outside those adapters.",
-      "kind": "code",
-      "inputs": [
-        "published-version",
-        "delivery-receipts"
-      ],
-      "outputs": [
-        "propagation-confirmation"
-      ],
-      "placement": "server",
-      "mock": {
-        "mode": "local-fake"
-      },
-      "after": [
-        "validate-and-publish-model-status"
-      ],
-      "outsideActions": [
-        "model-status:confirm-propagation"
-      ]
-    }
-  ],
-  "interface": {
-    "inputs": [
-      {
-        "name": "publish-request",
-        "type": "object",
-        "description": "Versioned model-status publish payload including task tables, markdown inputs, routing ladders, taskRoutes, ISO timestamps, effort values, expected_version, version, set_at and operation ID."
-      },
-      {
-        "name": "caller-identity",
-        "type": "string",
-        "description": "Authorized ingest caller identity for publish, or admin identity for owner switches."
-      },
-      {
-        "name": "route-query",
-        "type": "object",
-        "description": "Route query for a task, including any escape keywords, validated with validateModelStatusRouting."
-      },
-      {
-        "name": "delivery-receipts",
-        "type": "object",
-        "description": "Signed delivery receipts from spokes for a published version."
-      }
-    ],
-    "outputs": [
-      {
-        "name": "published-version",
-        "type": "object",
-        "description": "Versioned entry committed to model_status_versions with version, set_at and hash."
-      },
-      {
-        "name": "resolved-route",
-        "type": "object",
-        "description": "Effective route with model, effort, reason, version, set_at and hash, including the next eligible model and explicit fallback reason when the chosen model has no quota."
-      },
-      {
-        "name": "propagation-confirmation",
-        "type": "object",
-        "description": "Confirmation distinguishing unconfirmed published updates from applied versions with verified signed receipts."
-      }
-    ],
-    "errors": [
-      {
-        "code": "UNAUTHORIZED",
-        "when": "Caller identity is not an authorized ingest caller for publish or not an admin identity for an owner switch."
-      },
-      {
-        "code": "MALFORMED_PAYLOAD",
-        "when": "Payload, task tables, markdown inputs, routing ladders, taskRoutes, ISO timestamps, effort values or route query fail validateModelStatus or validateModelStatusRouting."
-      },
-      {
-        "code": "UNKNOWN_KEY",
-        "when": "Payload contains an unknown key."
-      },
-      {
-        "code": "CONFLICTING_PAYLOAD",
-        "when": "Payload conflicts with the published version or a replayed operation."
-      },
-      {
-        "code": "VERSION_CONFLICT",
-        "when": "expected_version, version or set_at monotonicity is violated."
-      },
-      {
-        "code": "STALE_FENCE",
-        "when": "The active job-fence generation does not match the update."
-      },
-      {
-        "code": "UNVERIFIED_RECEIPT",
-        "when": "A signed delivery receipt is missing or cannot be verified, so the update remains unconfirmed and distinct from applied versions."
-      },
-      {
-        "code": "NO_ELIGIBLE_MODEL",
-        "when": "The chosen model has no quota and no next eligible model can do the task."
-      }
-    ]
-  },
-  "states": {
-    "initial": "received",
-    "terminal": [
-      "confirmed",
-      "rejected",
-      "route-resolved"
-    ],
-    "nodes": [
-      {
-        "id": "received",
-        "description": "Publish, owner-switch, route or confirmation request received."
-      },
-      {
-        "id": "validating",
-        "description": "Checking caller or admin identity, payload shape and keys, taskRoutes and routing, optimistic concurrency, operation replay and active job-fence."
-      },
-      {
-        "id": "published-unconfirmed",
-        "description": "Version committed to model_status_versions but propagation not yet confirmed by verified signed receipts."
-      },
-      {
-        "id": "confirmed",
-        "description": "Signed delivery receipts verified and the update is applied."
-      },
-      {
-        "id": "route-resolved",
-        "description": "Effective model route resolved deterministically with model, effort, reason, version, set_at and hash."
-      },
-      {
-        "id": "rejected",
-        "description": "Request rejected for authorization, validation, unknown key, conflict, version or fencing failure."
-      }
-    ],
-    "transitions": [
-      {
-        "from": "received",
-        "to": "validating",
-        "on": "request-received"
-      },
-      {
-        "from": "validating",
-        "to": "rejected",
-        "on": "validation-or-authorization-failure"
-      },
-      {
-        "from": "validating",
-        "to": "published-unconfirmed",
-        "on": "publish-committed"
-      },
-      {
-        "from": "validating",
-        "to": "route-resolved",
-        "on": "resolveModelRoute-completed"
-      },
-      {
-        "from": "published-unconfirmed",
-        "to": "confirmed",
-        "on": "signed-receipt-verified"
-      },
-      {
-        "from": "published-unconfirmed",
-        "to": "route-resolved",
-        "on": "route-query-resolved"
-      }
-    ]
-  },
-  "flows": [
-    {
-      "name": "publish-model-status",
-      "steps": [
-        "validate-and-publish-model-status"
-      ],
-      "description": "Validate and publish a versioned model-status list to model_status_versions through the tracker-hub store, validation, routing and fencing contracts."
-    },
-    {
-      "name": "owner-switch",
-      "steps": [
-        "validate-and-publish-model-status"
-      ],
-      "description": "Apply an owner switch only for an admin identity, under the same validation, concurrency, replay and fencing checks."
-    },
-    {
-      "name": "resolve-model-route",
-      "steps": [
-        "validate-and-publish-model-status",
-        "resolve-model-route"
-      ],
-      "description": "Read the published version and resolve the cheapest eligible model deterministically, falling back to the next eligible model with an explicit reason when the chosen model has no quota."
-    },
-    {
-      "name": "confirm-propagation",
-      "steps": [
-        "validate-and-publish-model-status",
-        "confirm-propagation"
-      ],
-      "description": "Verify signed delivery receipts for propagation to spokes, keeping unconfirmed updates distinct from applied versions."
-    }
-  ],
-  "failures": [
-    {
-      "action": "validate-and-publish-model-status",
-      "failure": "Unauthorized, malformed, unknown-key or conflicting payload",
-      "handling": "Reject the request without committing any update."
-    },
-    {
-      "action": "validate-and-publish-model-status",
-      "failure": "expected_version, version or set_at monotonicity violated, or stale active job-fence generation",
-      "handling": "Reject as a concurrency or fencing conflict without committing."
-    },
-    {
-      "action": "validate-and-publish-model-status",
-      "failure": "Duplicate operation ID replay",
-      "handling": "Return the idempotent replay result for the already-applied operation instead of committing again."
-    },
-    {
-      "action": "resolve-model-route",
-      "failure": "Chosen model has no quota",
-      "handling": "Return the next eligible model that can do the task with an explicit fallback reason, never fabricating quota state; fail with NO_ELIGIBLE_MODEL if none exists."
-    },
-    {
-      "action": "confirm-propagation",
-      "failure": "Signed delivery receipt missing or unverifiable",
-      "handling": "Keep the published update in published-unconfirmed, distinct from applied versions, until a valid receipt is verified."
-    },
-    {
-      "action": "validate-and-publish-model-status",
-      "failure": "Store or adapter unavailable",
-      "handling": "Fail without sample-data fallback and without direct network or provider calls outside injected adapters."
-    },
-    {
-      "action": "model-status:publish",
-      "failure": "Unauthorized, malformed, unknown-key or conflicting payload, or expected_version, version or set_at monotonicity violated, or stale active job-fence generation",
-      "handling": "Reject the publish without committing any update to model_status_versions."
-    },
-    {
-      "action": "model-status:owner-switch",
-      "failure": "Caller is not an admin identity, or payload is malformed, conflicting, or violates version monotonicity or the active job-fence generation",
-      "handling": "Reject the owner switch without committing any update to model_status_versions."
-    },
-    {
-      "action": "model-status:route",
-      "failure": "Chosen model has no quota and no next eligible model can do the task",
-      "handling": "Return the next eligible model with an explicit fallback reason when one exists, never fabricating quota state; otherwise fail with NO_ELIGIBLE_MODEL."
-    },
-    {
-      "action": "model-status:confirm-propagation",
-      "failure": "Signed delivery receipt missing or unverifiable, or store or adapter unavailable",
-      "handling": "Keep the published update in published-unconfirmed, distinct from applied versions, until a valid receipt is verified; fail without sample-data fallback or direct network or provider calls outside injected adapters."
-    }
-  ],
-  "data": [
-    {
-      "name": "model_status_versions",
-      "owner": "tracker-hub model-status store",
-      "fields": [
-        "version",
-        "set_at",
-        "hash",
-        "taskRoutes",
-        "routing-ladders",
-        "task-tables",
-        "markdown-inputs",
-        "effort",
-        "model",
-        "quota-state"
-      ],
-      "persistence": "database"
-    },
-    {
-      "name": "operation-replay-records",
-      "owner": "tracker-hub model-status store",
-      "fields": [
-        "operationId",
-        "version",
-        "set_at",
-        "hash"
-      ],
-      "persistence": "database"
-    },
-    {
-      "name": "delivery-receipts",
-      "owner": "spokes via injected adapters",
-      "fields": [
-        "version",
-        "hash",
-        "signature",
-        "status"
-      ],
-      "persistence": "external"
-    },
-    {
-      "name": "resolved-routes",
-      "owner": "ModelsServerFactory",
-      "fields": [
         "model",
         "effort",
         "reason",
@@ -396,7 +94,218 @@
         "set_at",
         "hash"
       ],
-      "persistence": "memory"
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "confirm-published-version"
+      ]
+    },
+    {
+      "id": "confirm-propagation",
+      "summary": "Report confirmed and unconfirmed spoke deliveries from signed delivery receipts.",
+      "kind": "code",
+      "inputs": [
+        "signed spoke delivery receipts"
+      ],
+      "outputs": [
+        "confirmed and unconfirmed spoke status"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "confirm-published-version"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "task_kind",
+        "type": "string",
+        "description": "Kind of task to route to a model."
+      },
+      {
+        "name": "publish_request",
+        "type": "object",
+        "description": "Model status publish request and caller identity."
+      },
+      {
+        "name": "host_receipts",
+        "type": "array",
+        "description": "Matching typed host write and signed spoke delivery receipts."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "model_route",
+        "type": "object",
+        "description": "Selected model, effort, reason, version, set_at and hash."
+      },
+      {
+        "name": "publish_result",
+        "type": "object",
+        "description": "Publication confirmation or not-published result."
+      },
+      {
+        "name": "propagation_status",
+        "type": "object",
+        "description": "Confirmed and unconfirmed status per spoke."
+      }
+    ],
+    "errors": [
+      {
+        "code": "UNAUTHORIZED",
+        "when": "Caller identity is not authorized for the requested publish or owner switch."
+      },
+      {
+        "code": "INVALID_PAYLOAD",
+        "when": "Payload is malformed, contains unknown or conflicting keys, or has invalid task tables, routing ladders, taskRoutes, timestamps, effort values or expected_version."
+      },
+      {
+        "code": "NOT_PUBLISHED",
+        "when": "A matching host write receipt confirming version, set_at and hash is absent."
+      },
+      {
+        "code": "UNCONFIRMED_PROPAGATION",
+        "when": "A spoke has no matching signed delivery receipt."
+      }
+    ]
+  },
+  "states": {
+    "initial": "request_received",
+    "terminal": [
+      "route_resolved",
+      "propagation_reported",
+      "rejected"
+    ],
+    "nodes": [
+      {
+        "id": "request_received",
+        "description": "A task or publish request has been received."
+      },
+      {
+        "id": "publish_validated",
+        "description": "Caller and publish payload are validated and a typed publish intent is emitted."
+      },
+      {
+        "id": "version_confirmed",
+        "description": "A matching host write receipt confirms the published version, set_at and hash."
+      },
+      {
+        "id": "route_resolved",
+        "description": "A deterministic model route has been returned."
+      },
+      {
+        "id": "propagation_reported",
+        "description": "Spoke delivery receipts have been reported as confirmed or unconfirmed."
+      },
+      {
+        "id": "rejected",
+        "description": "The request was rejected or publication was not confirmed."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "request_received",
+        "to": "publish_validated",
+        "on": "publish request passes validation"
+      },
+      {
+        "from": "request_received",
+        "to": "rejected",
+        "on": "unauthorized or invalid publish request"
+      },
+      {
+        "from": "publish_validated",
+        "to": "version_confirmed",
+        "on": "matching host write receipt received"
+      },
+      {
+        "from": "publish_validated",
+        "to": "rejected",
+        "on": "matching host write receipt absent"
+      },
+      {
+        "from": "version_confirmed",
+        "to": "route_resolved",
+        "on": "model route resolved from confirmed version"
+      },
+      {
+        "from": "version_confirmed",
+        "to": "propagation_reported",
+        "on": "signed spoke delivery receipts evaluated"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "publish-and-resolve-route",
+      "steps": [
+        "validate-publish-request",
+        "confirm-published-version",
+        "resolve-model-route"
+      ],
+      "description": "Validate and publish a model-status update, confirm its version from the host receipt, then resolve the requested task route."
+    },
+    {
+      "name": "confirm-spoke-propagation",
+      "steps": [
+        "validate-publish-request",
+        "confirm-published-version",
+        "confirm-propagation"
+      ],
+      "description": "Validate and confirm publication, then report spoke propagation from signed delivery receipts."
+    }
+  ],
+  "failures": [
+    {
+      "action": "validate-publish-request",
+      "failure": "Caller is unauthorized or payload is malformed, unknown-key, conflicting or invalid.",
+      "handling": "Reject the request without emitting a publish intent."
+    },
+    {
+      "action": "confirm-published-version",
+      "failure": "No matching host write receipt confirms version, set_at and hash.",
+      "handling": "Report not published."
+    },
+    {
+      "action": "resolve-model-route",
+      "failure": "Chosen model has no quota.",
+      "handling": "Return the next eligible model with an explicit fallback reason."
+    },
+    {
+      "action": "confirm-propagation",
+      "failure": "A spoke lacks a matching signed delivery receipt.",
+      "handling": "Mark the update unconfirmed and keep it distinct from applied versions."
+    }
+  ],
+  "data": [
+    {
+      "name": "model-status",
+      "owner": "tracker-hub",
+      "fields": [
+        "task tables",
+        "routing ladders",
+        "taskRoutes",
+        "version",
+        "set_at",
+        "hash"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "spoke-delivery-receipts",
+      "owner": "tracker-hub",
+      "fields": [
+        "spoke",
+        "signed delivery receipt",
+        "confirmed status"
+      ],
+      "persistence": "database"
     }
   ]
 }

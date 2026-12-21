@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Build: PartsServerFactory</title><style>*{box-sizing:border-box}body{margin:0;background:#f6f5f2;color:#1d1d1f;font:15px/1.35 'Inter',system-ui,sans-serif}
+.w{padding:28px 32px 32px;max-width:1440px}h1{font-size:26px;margin:0 0 4px}.sum{font-size:14px;color:#5b5b60;margin:0}
+.lbl{font:700 13px system-ui;letter-spacing:.04em;text-transform:uppercase;color:#5b5b60;margin:24px 0 10px}
+.line{display:grid;grid-template-columns:repeat(var(--n),minmax(0,180px));gap:12px}
+.tile{background:#fff;border:1px solid #deddd8;border-radius:12px;padding:12px;aspect-ratio:1;display:flex;flex-direction:column;gap:6px;overflow:hidden;min-width:0}
+.step.ai{border-top:5px solid #6b4fd8}.step.code{border-top:5px solid #2f7d5b}
+.top{display:flex;justify-content:space-between;align-items:center}.no{font:700 13px system-ui;color:#5b5b60}.n{font-weight:700;font-size:15px;line-height:1.2;overflow-wrap:normal;word-break:normal}
+.chip{align-self:flex-start;font:600 12px system-ui;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip.ai{background:#ece8fb;color:#4c35b0}.chip.code{background:#e3f1ea;color:#1f5e43}
+.job{font-size:13px;line-height:1.3;color:#3a3a3f;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex-shrink:0}
+.groups{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}.grp{display:grid;gap:12px;grid-template-columns:repeat(var(--c),172px)}
+.gh{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-weight:700}
+.g-exists{background:#e3f1ea;color:#1f5e43}.g-move{background:#fdf0d5;color:#8a5a00}.g-new{background:#dbeafe;color:#1e40af}
+.sh.exists{border-top:5px solid #2f7d5b}.sh.move{border-top:5px solid #c98a00}.sh.new{border-top:5px solid #2f5fd0}
+.uses{margin-top:auto;display:flex;gap:4px;flex-wrap:wrap}.use{font:700 12px system-ui;min-width:22px;text-align:center;padding:2px 6px;border-radius:999px;background:#efeee9;color:#3a3a3f}
+.cov{font-size:13px;color:#1f5e43;margin-top:4px}.cov.gap{color:#b42318}
+@media (max-width:760px){.w{padding:20px 16px}.tile{aspect-ratio:auto}.line{grid-template-columns:repeat(2,1fr)}.groups{display:block}.grp{grid-template-columns:repeat(2,1fr);margin-bottom:16px}}
+.pair{display:grid;grid-template-columns:repeat(var(--n),minmax(0,180px));grid-template-rows:auto auto;grid-auto-flow:column;gap:12px}
+.built{border-top:5px solid #9a9aa0}.built.passed{border-top-color:#2f7d5b}.built.failed{border-top-color:#b42318}
+.chip.passed{background:#e3f1ea;color:#1f5e43}.chip.failed{background:#fde4e1;color:#b42318}.chip.none{background:#efeee9;color:#5b5b60}
+.fig{font-size:14px;color:#3a3a3f}.fig b{font-size:18px;color:#1d1d1f}.muted{color:#5b5b60}
+@media (max-width:760px){.pair{grid-template-columns:repeat(2,1fr);grid-auto-flow:row}}</style></head>
+<body><div class="w"><h1>Build: PartsServerFactory</h1><p class="sum">LIVE · complete · 4/4 parts passed · $0.00 · 0 paid calls</p>
+<div class="lbl">Plan tile, then the part built from it</div>
+<div class="pair" data-area="build" style="--n:4"><section class="tile step code" data-step="validate-scope-and-typed-inputs">
+<div class="top"><span class="no">1</span><span class="chip code">Code</span></div><span class="n">Validate<wbr>Scope<wbr>And<wbr>Typed<wbr>Inputs</span>
+<span class="job">Check the actor account and authorized scope for the project and version and validate typed input records and the correlation id;</span></section>
+<section class="tile built passed" data-built="validate-scope-and-typed-inputs"><div class="top"><span class="no">1</span><span class="chip passed">Passed</span></div>
+<span class="fig"><b>4/4</b> test rows</span>
+<span class="fig">2 attempts · $0.00</span></section>
+<section class="tile step code" data-step="emit-handler-read-intents">
+<div class="top"><span class="no">2</span><span class="chip code">Code</span></div><span class="n">Emit<wbr>Handler<wbr>Read<wbr>Intents</span>
+<span class="job">Emit scoped typed intents for the calling handler to read code and designs in git via GET /api/explore, screenshots via GET /api/explore/screenshot/[file] and measurements via GET /api/explore/measures;</span></section>
+<section class="tile built passed" data-built="emit-handler-read-intents"><div class="top"><span class="no">2</span><span class="chip passed">Passed</span></div>
+<span class="fig"><b>2/2</b> test rows</span>
+<span class="fig">1 attempt · $0.00</span></section>
+<section class="tile step code" data-step="assemble-parts-inventory">
+<div class="top"><span class="no">3</span><span class="chip code">Code</span></div><span class="n">Assemble<wbr>Parts<wbr>Inventory</span>
+<span class="job">Assemble every part from the handler-supplied code with its contract, screenshots, size and speed, saying Not measured for size and speed when no measurement exists for this version.</span></section>
+<section class="tile built passed" data-built="assemble-parts-inventory"><div class="top"><span class="no">3</span><span class="chip passed">Passed</span></div>
+<span class="fig"><b>3/3</b> test rows</span>
+<span class="fig">1 attempt · $0.00</span></section>
+<section class="tile step code" data-step="verify-receipt-before-reporting">
+<div class="top"><span class="no">4</span><span class="chip code">Code</span></div><span class="n">Verify<wbr>Receipt<wbr>Before<wbr>Reporting</span>
+<span class="job">Require a matching trusted host receipt for the correlation id and typed intents before reporting success, with no fallback to sample data if handler data is unavailable.</span></section>
+<section class="tile built passed" data-built="verify-receipt-before-reporting"><div class="top"><span class="no">4</span><span class="chip passed">Passed</span></div>
+<span class="fig"><b>4/4</b> test rows</span>
+<span class="fig">1 attempt · $0.00</span></section></div></div></body></html>

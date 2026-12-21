@@ -1,0 +1,33 @@
+[
+	{
+		"id": "approve-or-answer:call",
+		"lane": "call",
+		"description": "Verify approve-or-answer emits typed intents for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"plans",
+			"claimedTicket",
+			"approve",
+			"answer"
+		],
+		"expectedOutputFields": [
+			"typedIntents"
+		]
+	},
+	{
+		"id": "approve-or-answer:failure",
+		"lane": "failure",
+		"description": "Verify approve-or-answer reports a declared error for invalid request input.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"plans",
+			"claimedTicket",
+			"approve",
+			"answer"
+		]
+	}
+]
