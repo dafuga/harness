@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkGit } from './checkGit';
 import { gateCheckVerdict } from './checkReleaseJoin';
-import { buildHub } from './checkUnitBuild';
+import { buildHub, poolTemporaryDirectory } from './checkUnitBuild';
 import { servePool } from './checkUnitBroker';
 import { poolCall, runJobs } from './checkUnitClient';
 import { branchState, allPassed, recordBranch, resultKeys } from './checkUnitHistory';
@@ -40,13 +40,22 @@ export async function runUnits(args: string[], root = process.cwd()) {
 		);
 		return 0;
 	}
-	if (values.serve) {
-		if (!values.trial && checkGit(root, ['status', '--porcelain']))
-			throw Error('The approval pool requires a clean build');
-		await buildHub(root);
-		return servePool(root, process.platform === 'darwin' ? 8 : 4, !!values.trial);
-	}
+	if (values.serve) return startPool(root, !!values.trial);
 	return selected(root, values, state);
+}
+async function startPool(root: string, trial: boolean) {
+	if (!trial && checkGit(root, ['status', '--porcelain']))
+		throw Error('The approval pool requires a clean build');
+	const original = process.env.TMPDIR;
+	const fallback = process.platform === 'linux' ? poolTemporaryDirectory(root) : undefined;
+	if (fallback) process.env.TMPDIR = fallback;
+	try {
+		await buildHub(root);
+		return await servePool(root, process.platform === 'darwin' ? 8 : 4, trial);
+	} finally {
+		if (fallback && original === undefined) delete process.env.TMPDIR;
+		else if (fallback) process.env.TMPDIR = original;
+	}
 }
 async function selected(
 	root: string,

@@ -1,7 +1,8 @@
+import { runSourceFixture, sourceFixture } from './checkUnitFactoryFixtures';
 import { interactions } from './checkUnitRegistry';
 import { affected } from './checkUnitGraph';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { declaredContract } from '../../src/workflows/development-tooling/load-units/unit-index-service/deriveContract';
 import { scanExports } from '../../src/utils/development-tooling/scanExports';
@@ -55,6 +56,7 @@ export function unitJobs(root: string, changed?: string[]): UnitJob[] {
 	const paths = checkGit(root, ['ls-files', '-z']).split('\0');
 	const jobs: UnitJob[] = [];
 	const units = hubUnits(root, paths);
+	attachFixtureSources(units);
 	for (const unit of units) {
 		const files = [...unit.paths];
 		if (unit.kind === 'page') {
@@ -64,8 +66,7 @@ export function unitJobs(root: string, changed?: string[]): UnitJob[] {
 			}
 		}
 		if (unit.kind === 'factory') {
-			if (hasBuiltFactoryReplay(root, unit.name))
-				jobs.push({ id: unit.id, files, factory: unit.name });
+			jobs.push({ id: unit.id, files, factory: unit.name });
 		} else for (const shot of screenshots(unit)) jobs.push({ id: shot.id, shot, files });
 	}
 	addModules(root, jobs);
@@ -74,6 +75,22 @@ export function unitJobs(root: string, changed?: string[]): UnitJob[] {
 }
 function shape(fields: { name: string; type: string; required?: boolean }[]) {
 	return fields.map(({ name, type, required }) => ({ name, type, required }));
+}
+function forwardsExports(root: string, path: string) {
+	const file = join(root, path);
+	const code = readFileSync(file, 'utf8');
+	const refs = Array.from(
+		code.matchAll(/^(?:export\s+\*\s+from\s+|\/\/\/\s*<reference path=)['"](\.[^'"]+)['"]/gm)
+	);
+	return (
+		refs.length > 0 &&
+		refs.every(([, ref]) => {
+			const target = join(dirname(file), ref!);
+			return ['.ts', '.d.ts', '/index.ts', ...(target.endsWith('.ts') ? [''] : [])].some((ext) =>
+				existsSync(target + ext)
+			);
+		})
+	);
 }
 export function verifyContract(root: string, file: string) {
 	const spec = JSON.parse(readFileSync(join(root, file), 'utf8'));
@@ -93,7 +110,11 @@ export function verifyContract(root: string, file: string) {
 	const expected =
 		spec.contract.origin === 'declared' ? declaredContract(spec.contract, derived) : derived;
 	if (
-		(!symbols.length && !declarationOnly) ||
+		(!symbols.length &&
+			!declarationOnly &&
+			(spec.owns.symbols?.length ||
+				!spec.owns.source.length ||
+				!spec.owns.source.every((path: string) => forwardsExports(root, path)))) ||
 		!isDeepStrictEqual(shape(expected.inputs), shape(spec.contract.inputs)) ||
 		!isDeepStrictEqual(shape(expected.outputs), shape(spec.contract.outputs))
 	)
@@ -102,6 +123,7 @@ export function verifyContract(root: string, file: string) {
 export async function runContract(root: string, job: UnitJob) {
 	if (job.module) return verifyContract(root, job.module);
 	if (!job.factory) throw Error('Expected factory or module');
+	if (!hasBuiltFactoryReplay(root, job.factory)) return runSourceFixture(job.factory);
 	const replay = await replayJudgeBuiltFactory(job.factory, { root });
 	if (!replay.passed) throw Error('Mock replay failed ' + job.factory);
 }
@@ -113,5 +135,12 @@ function addModules(root: string, jobs: UnitJob[]) {
 		const data = JSON.parse(readFileSync(join(root, spec), 'utf8'));
 		if (data.kind === 'module')
 			jobs.push({ id: data.id, module: spec, files: [spec, ...data.owns.source] });
+	}
+}
+
+function attachFixtureSources(units: HubUnit[]) {
+	for (const unit of units) {
+		const fixture = unit.kind === 'factory' && sourceFixture(unit.name);
+		if (fixture && !unit.paths.includes(fixture[0])) unit.paths.push(fixture[0]);
 	}
 }

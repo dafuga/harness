@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, statfsSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { checkGit } from './checkGit';
 
@@ -31,4 +32,15 @@ export async function buildHub(root: string) {
 	}
 	if (checkGit(root, ['rev-parse', 'HEAD']) !== key) throw Error('Commit changed while building');
 	writeFileSync(stamp, key);
+}
+
+// Linux tmpfs can exhaust its inode quota even with gigabytes still available.
+export function poolTemporaryDirectory(
+	root: string,
+	storage: { files: number; ffree: number } = statfsSync(tmpdir())
+) {
+	if (storage.files <= 0 || storage.ffree >= Math.min(1024, storage.files * 0.01)) return;
+	const fallback = resolve(root, 'packages/hub/.cache/unit-temp');
+	mkdirSync(fallback, { recursive: true, mode: 0o700 });
+	return fallback;
 }

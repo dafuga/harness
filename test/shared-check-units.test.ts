@@ -5,6 +5,7 @@ import { contextLimit } from '../scripts/shared-checks/checkUnitCapacity';
 import {
 	hasBuiltFactoryReplay,
 	screenshots,
+	unitJobs,
 	verifyContract
 } from '../scripts/shared-checks/checkUnitJobs';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -175,6 +176,42 @@ test('verifyContract accepts declaration-only modules and honors declaredContrac
 
 		write('decl.ts', 'export function run(x = helper(), extra: string) { return x + extra; }\n');
 		expect(() => verifyContract(dir, 'decl.json')).toThrow('m.decl');
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+test('all Hub factories have a generated job even without a matching build plan', () => {
+	const jobs = unitJobs(process.cwd());
+	const names = jobs.flatMap((j) => (j.factory ? [j.factory] : []));
+	expect(names.length).toBeGreaterThanOrEqual(54);
+	expect(names).toEqual(
+		expect.arrayContaining(['TasksFactory', 'BackupServerFactory', 'MergesServerFactory'])
+	);
+	expect(jobs.find((j) => j.factory === 'BackupServerFactory')?.files).toContain(
+		'packages/tracker-hub/src/lib/projects-sessions/backup/backupVerify.ts'
+	);
+});
+
+test('empty module contracts require real re-exports or type references', () => {
+	const dir = mkdtempSync(join(tmpdir(), 'harness-forwarding-'));
+	try {
+		writeFileSync(
+			join(dir, 'unit.json'),
+			JSON.stringify({
+				id: 'wrapper',
+				owns: { source: ['wrapper.ts'], symbols: [] },
+				contract: { inputs: [], outputs: [] }
+			})
+		);
+		const verify = () => verifyContract(dir, 'unit.json');
+		writeFileSync(join(dir, 'wrapper.ts'), "export * from './core';");
+		expect(verify).toThrow();
+		writeFileSync(join(dir, 'core.ts'), 'export const ok=true;');
+		expect(verify).not.toThrow();
+		writeFileSync(join(dir, 'wrapper.ts'), '// empty');
+		expect(verify).toThrow();
+		writeFileSync(join(dir, 'wrapper.ts'), 'export function extra():number{return 0;}');
+		expect(verify).toThrow();
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
 	}
