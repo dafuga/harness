@@ -49,6 +49,12 @@ function message(prompt: string, images: readonly string[]) {
 	return JSON.stringify({ type: 'user', message: { role: 'user', content } }) + '\n';
 }
 
+/** Claude Code requires stream-json output with stream-json input; keep the final result event. */
+function resultEvent(stdout: string): string {
+	const lines = stdout.trim().split('\n').reverse();
+	return lines.find((line) => /^\{"type":"result"/.test(line.trim())) ?? stdout;
+}
+
 function decode(request: FactoryRunModelRequest, output: string) {
 	try {
 		const reply = JSON.parse(output);
@@ -101,7 +107,8 @@ export async function claudeSubscription(
 		'--input-format',
 		'stream-json',
 		'--output-format',
-		'json',
+		'stream-json',
+		'--verbose',
 		'--setting-sources',
 		'',
 		'--tools',
@@ -118,7 +125,7 @@ export async function claudeSubscription(
 			timeoutMs: 300000
 		})
 		.catch(() => undefined);
-	const output = result ? result.stdout.toString('utf8') : '';
+	const output = result ? resultEvent(result.stdout.toString('utf8')) : '';
 	if (result) request.onUsage?.(claudeModel, cliUsage('claude', output));
 	checkClaudeResult(result, output);
 	return { model: claudeModel, costUsd: 0, data: decode(request, output) };
