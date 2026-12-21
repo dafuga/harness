@@ -1,0 +1,154 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-screenshot-case-row",
+	"kind": "component",
+	"title": "ScreenshotCaseRow",
+	"responsibility": "Shows one screenshot test with its result and, when open, its captures.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-test-status-icon",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-figcaption",
+			"reports.component.shared-primitives-atoms-html-figure",
+			"reports.component.shared-primitives-atoms-html-img",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-strong"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/ScreenshotCaseRow.svelte"
+		],
+		"symbols": [
+			"ScreenshotCaseRow"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "ScreenshotCaseRow.row",
+				"type": "ScreenshotCaseData",
+				"required": true,
+				"description": "The screenshot case to show."
+			},
+			{
+				"name": "ScreenshotCaseRow.open",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Shows the captures when true."
+			},
+			{
+				"name": "ScreenshotCaseRow.onToggle",
+				"type": "(id: string) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Called with the case id on tap."
+			},
+			{
+				"name": "ScreenshotCaseRow.onCompare",
+				"type": "(id: string) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Adds Compare to screenshot cases."
+			},
+			{
+				"name": "ScreenshotCaseRow.onHistory",
+				"type": "(id: string) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Adds History to rows."
+			}
+		],
+		"outputs": [
+			{
+				"name": "ScreenshotCaseRow",
+				"type": "markup",
+				"description": "A tappable case line; open adds captures, failure, tolerance and actions."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-test-status-icon",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-figcaption",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-figure",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-img",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-strong",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-test-breakdown-format",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-test-breakdown-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/ScreenshotCaseRow.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/ScreenshotCaseRow.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

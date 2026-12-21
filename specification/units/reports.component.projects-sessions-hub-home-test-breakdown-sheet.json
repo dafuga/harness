@@ -1,0 +1,220 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-test-breakdown-sheet",
+	"kind": "component",
+	"title": "TestBreakdownSheet",
+	"responsibility": "Lists totals, screenshot cases and unit tests of one part on one version.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.projects-sessions-hub-home-detail-panel",
+			"reports.component.projects-sessions-hub-home-screenshot-case-row",
+			"reports.component.projects-sessions-hub-home-test-status-icon",
+			"reports.component.projects-sessions-hub-home-unit-test-row",
+			"reports.component.shared-primitives-atoms-html-code",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h3",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-detail-list"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/TestBreakdownSheet.css",
+			"packages/reports/src/components/projects-sessions/hub-home/TestBreakdownSheet.svelte"
+		],
+		"symbols": [
+			"TestBreakdownSheet",
+			"TestBreakdownSheet.label",
+			"TestBreakdownSheet.children"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"primitives": [
+			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.shared-primitives-detail-list"
+		],
+		"inputs": [
+			{
+				"name": "TestBreakdownSheet.data",
+				"type": "TestBreakdownData",
+				"required": true,
+				"description": "The breakdown to list."
+			},
+			{
+				"name": "TestBreakdownSheet.onClose",
+				"type": "() => void",
+				"required": true,
+				"description": "Called when the sheet closes."
+			},
+			{
+				"name": "TestBreakdownSheet.onBack",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Adds a Back button to the sheet."
+			},
+			{
+				"name": "TestBreakdownSheet.onCompare",
+				"type": "(id: string) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Adds Compare to screenshot cases."
+			},
+			{
+				"name": "TestBreakdownSheet.onHistory",
+				"type": "(id: string) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Adds History to rows."
+			}
+		],
+		"outputs": [
+			{
+				"name": "TestBreakdownSheet",
+				"type": "markup",
+				"description": "A detail panel with totals, then screenshot and unit test sections when present."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "TestBreakdownSheet.label",
+				"inputs": [
+					{
+						"name": "TestBreakdownSheet.label.row",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TestBreakdownSheet.label",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "TestBreakdownSheet.children",
+				"inputs": [
+					{
+						"name": "TestBreakdownSheet.children.row",
+						"type": "unknown",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "TestBreakdownSheet.children",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-pill",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-detail-panel",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-screenshot-case-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-test-status-icon",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-unit-test-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-code",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h3",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-detail-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-commit-build-format",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-test-breakdown-format",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-test-breakdown-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-test-run-format",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/TestBreakdownSheet.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/TestBreakdownSheet.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
