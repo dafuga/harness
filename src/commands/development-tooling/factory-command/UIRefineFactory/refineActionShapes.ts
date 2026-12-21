@@ -15,7 +15,7 @@ export const REFINE_ACTION_SHAPES: Record<string, FactoryActionShape> = {
 		['commit', 'elapsedMs', 'cases']
 	),
 	'pull-request:open': shape(
-		['branch', 'baseBranch', 'title', 'body', 'draft'],
+		['branch', 'baseBranch?', 'title', 'body', 'draft'],
 		['number', 'url', 'draft']
 	),
 	'land-factory:run': shape(['pr', 'targets', 'item?'], ['status', 'mergeCommit', 'note'])

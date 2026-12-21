@@ -24,6 +24,13 @@ async function openPull(root: string, branch: string) {
 	return z.array(pullSchema).parse(JSON.parse(text || '[]'))[0];
 }
 
+/** The build may have pushed this very commit already. That is not a failed push. */
+export async function branchHolds(root: string, branch: string, commit: string) {
+	const args = ['ls-remote', '--refs', 'origin', 'refs/heads/' + branch];
+	const { stdout } = await exec('git', args, { cwd: root, timeout: 60_000 });
+	return stdout.startsWith(commit + '\t');
+}
+
 /** `pull-request:open`: the branch's one open pull request, a draft while it needs review. */
 export async function refineOpenPull(root: string, request: FactoryJsonRecord) {
 	const { branch, baseBranch, title, body, draft } = openSchema.parse(request);

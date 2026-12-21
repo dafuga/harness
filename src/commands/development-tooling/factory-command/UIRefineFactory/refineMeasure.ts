@@ -1,11 +1,15 @@
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { PNG } from 'pngjs';
 import { z } from 'zod';
 import { unitJobs } from '../../../../../scripts/shared-checks/checkUnitJobs';
+import type { Shot } from '../../../../../scripts/shared-checks/checkUnitProtocol.types';
+import { readReference } from '../../../../../scripts/shared-checks/checkUnitReferences';
 import { designTarget } from '../../../planning-collaboration/design-command/prototypeDesignTarget';
 import type { FactoryJsonRecord } from '../factoryBuild.types';
 import { commandOutput } from '../LandFactory/landFactoryProcess';
+import { computeImageBoxDeltas } from './existingUiDiagnostics';
 
 const unreached = 'Prototype target not reached';
 // A refined picture always differs from the last approved one. Landing asks for that approval.
@@ -73,6 +77,12 @@ export async function refineMeasure(
 		const path = join(worktree, 'packages/hub/.cache/unit-candidates', id + suffix);
 		return existsSync(path) ? path : null;
 	};
+	const measured = (id: string, shot: Shot) => {
+		const result = caseResult(rows.get(id));
+		const image = picture(id, '.png');
+		const boxes = image && !result.passed ? boxChanges(worktree, shot, image) : [];
+		return { ...result, picture: image, difference: picture(id, '.diff.png'), boxes };
+	};
 	return {
 		commit,
 		elapsedMs: Math.round(result.elapsedMs),
@@ -83,11 +93,21 @@ export async function refineMeasure(
 			state: shot.state,
 			viewport: shot.viewport,
 			target: designTarget(shot.part),
-			...caseResult(rows.get(id)),
-			picture: picture(id, '.png'),
-			difference: picture(id, '.diff.png')
+			// The engine cannot compare test data yet, so it never claims a difference.
+			dataDiffers: false,
+			...measured(id, shot)
 		}))
 	};
+}
+
+/** Where the content sits compared with the prototype. No reference picture, no boxes. */
+function boxChanges(root: string, shot: Shot, image: string) {
+	try {
+		const expected = PNG.sync.read(readReference(root, shot).image);
+		return computeImageBoxDeltas(expected, PNG.sync.read(readFileSync(image)));
+	} catch {
+		return [];
+	}
 }
 
 /** Below target is a score, not an error; everything else the engine reports is one. */

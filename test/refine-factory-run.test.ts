@@ -28,7 +28,9 @@ const result = (commit: string, action: string, history: unknown[] = []) => ({
 function factory(replies: Reply[]) {
 	const runs: FactoryRunOptions[] = [];
 	let clock = 0;
+	const restore = vi.fn(() => Promise.resolve());
 	const deps: RefineDeps = {
+		restore,
 		now: () => clock,
 		runFactory: async (name, options) => {
 			expect(name).toBe('UIRefineFactory');
@@ -61,7 +63,7 @@ function factory(replies: Reply[]) {
 			};
 		}
 	};
-	return { runs, deps };
+	return { runs, deps, restore };
 }
 
 test('rounds repeat until the factory lands the page, with cost and time carried along', async () => {
@@ -93,7 +95,10 @@ test('rounds repeat until the factory lands the page, with cost and time carried
 			'max-minutes': 10
 		}
 	});
-	expect(runs[3].inputs).toMatchObject({ decision: 'land', best: { commit: 'c2' } });
+	expect(runs[3].inputs).toMatchObject({
+		decision: 'land: land now',
+		best: { commit: 'c2' }
+	});
 });
 
 test('a page that already passes makes no refine round', async () => {
@@ -112,18 +117,22 @@ test('a page that already passes makes no refine round', async () => {
 test.each(['PAGE_CAP_REACHED: time', 'E_BUDGET_CAP: 2 dollars'])(
 	'%s sends the best version to review',
 	async (error) => {
-		const { runs, deps } = factory([
+		const { runs, deps, restore } = factory([
 			{ outputs: result('c0', 'again') },
 			{ error, costUsd: 1 },
 			{ outputs: { outcome: { landed: false } } }
 		]);
 		expect(await refinePage(request, deps)).toMatchObject({
 			status: 'review',
-			reason: 'propose-edits: ' + error,
+			reason: 'A cap was reached at propose-edits: ' + error,
 			bestCommit: 'c0',
 			costUsd: 1
 		});
-		expect(runs[2].inputs).toMatchObject({ decision: 'review', best: { commit: 'c0' } });
+		expect(runs[2].inputs).toMatchObject({
+			decision: 'review: A cap was reached at propose-edits: ' + error,
+			best: { commit: 'c0' }
+		});
+		expect(restore).toHaveBeenCalledWith('', { worktree: '/tmp/w', commit: 'c0' });
 	}
 );
 
@@ -166,4 +175,13 @@ test('a model call stops when the time is up, and none starts after that', async
 	expect(caller).toHaveBeenCalledTimes(1);
 	const endless = () => new Promise<never>(() => undefined);
 	await expect(withinTime(endless, () => 5)(call)).rejects.toThrow('PAGE_CAP_REACHED');
+});
+
+test('a capture cut off by the time cap sends the best version to review', async () => {
+	const { deps } = factory([
+		{ outputs: result('c0', 'again') },
+		{ error: 'MEASUREMENT_FAILED', tookMs: 600_000 },
+		{ outputs: { outcome: { landed: false } } }
+	]);
+	expect(await refinePage(request, deps)).toMatchObject({ status: 'review', bestCommit: 'c0' });
 });
