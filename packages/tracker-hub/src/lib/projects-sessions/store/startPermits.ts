@@ -1,3 +1,4 @@
+import { canAcceptComputerWork } from '../protocol/computerModeStore';
 import { jobResult, recordJobResult } from './jobFence';
 import type { JobInput, StartRequest, StartSample } from './jobFence.types';
 
@@ -48,7 +49,11 @@ export function availablePeers(sql: SqlStorage, now: number) {
 			now - 135000
 		)
 		.toArray()
-		.filter((row) => eligible(JSON.parse(row.sample) as StartSample, now))
+		.filter(
+			(row) =>
+				eligible(JSON.parse(row.sample) as StartSample, now) &&
+				canAcceptComputerWork(sql, row.node).allowed
+		)
 		.map((row) => row.node);
 }
 

@@ -6,6 +6,8 @@ import type {
 	TrackerHubOperation,
 	TrackerHubStore
 } from '../../../models/projects-sessions/TrackerHub.types';
+import { isStaleSampleAt, readReportedWorkload } from '../protocol/computerModeSample';
+import { reconcileDrainingComputerSql } from '../protocol/computerModeStore';
 import { applyItemProjection } from './applyItemProjection';
 import { importJournalOps, importMetaRows, readImportStatus } from './trackerHubImport';
 import { initializeTrackerHub } from './trackerHubSchema';
@@ -116,7 +118,7 @@ export class TrackerHubSqlStore implements TrackerHubStore {
 	}
 
 	recordMachine(sample: Readonly<Record<string, unknown>> & { node: string }): void {
-		recordMachineSample(this.#sql, sample, this.#now());
+		recordMachineAndReconcile(this.#storage, this.#sql, sample, this.#now());
 	}
 
 	latestMachines(): readonly unknown[] {
@@ -153,4 +155,26 @@ export function insertJournalOperation(
 	);
 	applyItemProjection(sql, operation);
 	return true;
+}
+
+function recordMachineAndReconcile(
+	storage: DurableObjectStorage,
+	sql: SqlStorage,
+	sample: Readonly<Record<string, unknown>> & { node: string },
+	now: number
+): void {
+	storage.transactionSync(() => {
+		const previous = sql
+			.exec<{ sample: string }>('SELECT sample FROM machines WHERE node = ?', sample.node)
+			.toArray()[0]?.sample;
+		recordMachineSample(sql, sample, now);
+		const workload = readReportedWorkload(sample);
+		if (!workload || isStaleSampleAt(previous, sample)) return;
+		reconcileDrainingComputerSql(sql, {
+			computerId: sample.node,
+			activeAgents: workload.activeAgents,
+			activeTests: workload.activeTests,
+			now
+		});
+	});
 }
