@@ -72,7 +72,13 @@ async function verifyPages(review: ReturnType<typeof appReview>, commit: string,
 	const root = review.root,
 		pages = options.pages;
 	const result = await phase('units', () =>
-		runSelection(root, { commit, pages, share: options.share, design: true })
+		runSelection(root, {
+			commit,
+			pages,
+			share: options.share,
+			design: true,
+			dev: !!options.verifyOnly
+		})
 	);
 	for (const row of result.rows) collectProposal(review, row);
 	return {

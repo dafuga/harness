@@ -63,6 +63,7 @@ export interface UnitRunOptions {
 export interface UnitSelection extends UnitRunOptions {
 	pages?: string[];
 	design?: boolean;
+	dev?: boolean;
 	changed?: string[];
 	only?: string;
 	trial?: boolean;

@@ -2,7 +2,7 @@ import { poolSlots } from './checkUnitCapacity';
 import { runSelection, selectUnits } from './checkUnitRun';
 import { parseArgs } from 'node:util';
 import { checkGit } from './checkGit';
-import { buildHub, poolTemporaryDirectory } from './checkUnitBuild';
+import { buildHub, buildPreview, poolTemporaryDirectory, syncSharedHub } from './checkUnitBuild';
 import { servePool } from './checkUnitBroker';
 import { poolCall, runJobs } from './checkUnitClient';
 import { branchState, allPassed } from './checkUnitHistory';
@@ -28,6 +28,7 @@ function handleSpecialUnitFlag(
 		bridge?: boolean;
 		status?: boolean;
 		serve?: boolean;
+		dev?: boolean;
 		trial?: boolean;
 		contexts?: string;
 		screenshots?: boolean;
@@ -44,7 +45,8 @@ function handleSpecialUnitFlag(
 ) {
 	if (values.bridge) return import('./checkUnitPeer').then((m) => m.bridge(root, state.head));
 	if (values.status) return printUnitStatus(root, state);
-	if (values.serve) return startPool(root, !!values.trial, poolSlots(values.contexts));
+	if (values.serve)
+		return startPool(root, !!values.trial, poolSlots(values.contexts), !!values.dev);
 	if (values.screenshots && !values.trial) throw Error('Screenshot timing requires --trial');
 	if (values.screenshots) return benchmarkScreenshots(root, state.head, poolSlots(values.contexts));
 	if (values.list) {
@@ -63,6 +65,7 @@ export async function runUnits(args: string[], root = process.cwd()) {
 			base: { type: 'string' },
 			json: { type: 'boolean' },
 			serve: { type: 'boolean' },
+			dev: { type: 'boolean' },
 			contexts: { type: 'string' },
 			screenshots: { type: 'boolean' },
 			bridge: { type: 'boolean' },
@@ -82,15 +85,20 @@ export async function runUnits(args: string[], root = process.cwd()) {
 	console.log(JSON.stringify(result));
 	return result.completed ? 0 : 1;
 }
-async function startPool(root: string, trial: boolean, slots: number) {
+async function startPool(root: string, trial: boolean, slots: number, liveDev = false) {
 	if (!trial && checkGit(root, ['status', '--porcelain']))
 		throw Error('The approval pool requires a clean build');
 	const original = process.env.TMPDIR;
 	const fallback = process.platform === 'linux' ? poolTemporaryDirectory(root) : undefined;
 	if (fallback) process.env.TMPDIR = fallback;
 	try {
-		await buildHub(root);
-		return await servePool(root, slots, trial);
+		if (liveDev) {
+			await syncSharedHub(root);
+			await buildPreview(root);
+		} else {
+			await buildHub(root);
+		}
+		return await servePool(root, slots, trial, liveDev);
 	} finally {
 		if (fallback && original === undefined) delete process.env.TMPDIR;
 		else if (fallback) process.env.TMPDIR = original;
