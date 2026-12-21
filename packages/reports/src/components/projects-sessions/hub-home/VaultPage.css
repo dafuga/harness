@@ -118,7 +118,7 @@
 }
 .vp-toggle[aria-disabled='true'] {
 	cursor: default;
-	opacity: 1;
+	opacity: var(--hx-opacity-full);
 }
 .vp-toggle-knob {
 	display: block;
@@ -129,7 +129,7 @@
 	height: 19px;
 	border-radius: var(--hx-radius-round);
 	background: var(--hx-color-text);
-	transition: transform 0.16s ease;
+	transition: transform var(--hx-motion-fast) var(--hx-motion-ease);
 }
 .vp-toggle[aria-checked='true'] .vp-toggle-knob {
 	background: var(--hx-color-primary-contrast);

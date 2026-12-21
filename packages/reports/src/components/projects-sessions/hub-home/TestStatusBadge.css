@@ -35,7 +35,7 @@
 	height: var(--hx-space-18);
 	align-items: center;
 	justify-content: center;
-	font-style: normal;
+	font-style: var(--hx-style-font-normal);
 	color: var(--hx-color-text-muted);
 }
 .tst-mini[data-tone='ok'] {

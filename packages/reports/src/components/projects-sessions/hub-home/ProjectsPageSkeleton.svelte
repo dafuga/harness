@@ -31,7 +31,7 @@
 		border-radius: var(--hx-radius-sheet);
 		background: var(--oh-card, var(--hx-color-surface-raised));
 		border: var(--hx-border-thin) solid var(--oh-line, var(--hx-color-border));
-		animation: proj-sk-pulse var(--hx-motion-pulse, 1.2s) ease-in-out infinite alternate;
+		animation: proj-sk-pulse var(--hx-motion-pulse) var(--hx-motion-ease-in-out) infinite alternate;
 	}
 	.proj-sk-msg :global([data-part='EmptyMessage']) {
 		border: 0;
@@ -39,7 +39,7 @@
 	}
 	@keyframes proj-sk-pulse {
 		to {
-			opacity: 0.45;
+			opacity: var(--hx-opacity-disabled);
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

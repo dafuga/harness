@@ -209,8 +209,29 @@
  </hx-dialog>
 {/if}
 <style>
- .visual-review {width:min(96vw,1200px);max-width:96vw;max-height:94dvh;background:var(--surface,#202124);color:inherit;border:0;border-radius:16px;padding:20px;overflow:auto}
- .review-images{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:16px 0}
- .visual-review::backdrop{background:rgb(0 0 0 / 65%)}
- .review-images img{display:block;width:100%;margin-top:8px}
+	.visual-review {
+		width: min(96vw, 1200px);
+		max-width: 96vw;
+		max-height: 94dvh;
+		background: var(--hx-color-surface);
+		color: inherit;
+		border: 0;
+		border-radius: var(--hx-radius-xlarge);
+		padding: var(--hx-space-20);
+		overflow: auto;
+	}
+	.review-images {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+		gap: var(--hx-space-12);
+		margin: var(--hx-space-16) 0;
+	}
+	.visual-review::backdrop {
+		background: var(--hx-color-scrim);
+	}
+	.review-images img {
+		display: block;
+		width: 100%;
+		margin-top: var(--hx-space-8);
+	}
 </style>
