@@ -5,6 +5,7 @@ import { TrackerRunReadRepository } from '../../../repositories/projects-session
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { readTrackerApproval } from './trackerApprovalWaits';
+import { withCachedWatchdogAlerts } from './watchdogAlertsCache';
 import {
 	alertDependencyWait,
 	alertUnresolvedDependencyWait,
@@ -43,15 +44,18 @@ export function blockedWaitRef(item: TrackerDependencyWaitItem): string | undefi
 
 /** Resolve an item ref by exact id or unique prefix; an ambiguous prefix resolves to nothing. */
 export function resolveUpstreamId(database: SqliteDatabase, ref: string): string | undefined {
+	const key = ref.trim().toLowerCase();
+	if (!key) return undefined;
+	const exact = database
+		.prepare('SELECT id FROM items WHERE id = ? AND deleted = 0 AND title IS NOT NULL')
+		.get(key) as { id: string } | undefined;
+	if (exact) return exact.id;
 	const rows = database
 		.prepare(
-			`SELECT id FROM items WHERE deleted = 0 AND title IS NOT NULL
-			AND id LIKE ? || '%' ORDER BY (id = ?) DESC LIMIT 2`
+			'SELECT id FROM items WHERE id >= ? AND id < ? AND deleted = 0 AND title IS NOT NULL LIMIT 2'
 		)
-		.all(ref, ref) as { id: string }[];
-	const [first, second] = rows;
-	if (!first) return undefined;
-	return first.id === ref || !second ? first.id : undefined;
+		.all(key, `${key}\uffff`) as { id: string }[];
+	return rows.length === 1 ? rows[0].id : undefined;
 }
 
 /** Read the structured wait of a blocked item, resolving its upstream item when possible. */
@@ -197,12 +201,14 @@ export function sweepDependencyWaits(store: TrackerPersistenceService, now = sto
 			AND (blocked_on IS NOT NULL OR blocked_reason LIKE 'waiting on %')`
 		)
 		.all() as BlockedWaitRow[];
-	for (const row of rows) {
-		const wait = dependencyWaitFor(store.database, row);
-		if (!wait) continue;
-		const evaluation = evaluateDependencyWait(store, wait, now);
-		persistDependencyExit(store, row.id, evaluation);
-		if (['missed', 'failed', 'stale'].includes(evaluation.state))
-			alertDependencyWait(store, row.id, evaluation, now);
-	}
+	withCachedWatchdogAlerts(store, () => {
+		for (const row of rows) {
+			const wait = dependencyWaitFor(store.database, row);
+			if (!wait) continue;
+			const evaluation = evaluateDependencyWait(store, wait, now);
+			persistDependencyExit(store, row.id, evaluation);
+			if (['missed', 'failed', 'stale'].includes(evaluation.state))
+				alertDependencyWait(store, row.id, evaluation, now);
+		}
+	});
 }

@@ -1,5 +1,10 @@
 import { expect, test, vi } from 'vitest';
+import {
+	resolveUpstreamId,
+	sweepDependencyWaits
+} from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerDependencyWaits';
 import { trackerHostWatchdog } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdog';
+import { readWatchdogAlerts } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogState';
 import { withTempDir } from '../../support/temporary';
 import {
 	alert,
@@ -59,4 +64,55 @@ test('an alert pass checks each alert item without reading its notes, and keeps 
 			expect(ids.filter((id) => id.startsWith('stuck0001:'))).toHaveLength(perItem);
 			expect(ids.filter((id) => id.startsWith('done0001:'))).toHaveLength(0);
 		});
+	}, 'daniel-primary-mbp'));
+
+test('dependency wait sweeps avoid LIKE table scans and repeated watchdog_alerts reads', () =>
+	cosDeliveryFixture(async ({ store }) => {
+		const past = new Date(noon - 60_000).toISOString();
+		const count = 12;
+		store.appendLocal({ itemId: 'upitem', fields: { title: 'Exact', status: 'open' } });
+		store.appendLocal({ itemId: 'upitem01', fields: { title: 'Longer', status: 'open' } });
+		store.appendLocal({ itemId: 'ambig01', fields: { title: 'Ambig 1', status: 'open' } });
+		store.appendLocal({ itemId: 'ambig02', fields: { title: 'Ambig 2', status: 'open' } });
+		for (let i = 0; i < count; i++) {
+			const up = `depup${String(i).padStart(2, '0')}`;
+			const down = `depdn${String(i).padStart(2, '0')}`;
+			store.appendLocal({ itemId: up, fields: { title: `Up ${i}`, status: 'open' } });
+			store.appendLocal({
+				itemId: down,
+				fields: {
+					title: `Down ${i}`,
+					status: 'blocked',
+					blocked_on: up,
+					blocked_recheck_at: past
+				}
+			});
+		}
+		expect(resolveUpstreamId(store.database, 'upitem')).toBe('upitem');
+		expect(resolveUpstreamId(store.database, 'upitem0')).toBe('upitem01');
+		expect(resolveUpstreamId(store.database, 'depup00')).toBe('depup00');
+		expect(resolveUpstreamId(store.database, 'depup0')).toBeUndefined();
+		expect(resolveUpstreamId(store.database, 'ambig')).toBeUndefined();
+		expect(resolveUpstreamId(store.database, '')).toBeUndefined();
+
+		sweepDependencyWaits(store, noon);
+		const prepare = vi.spyOn(store.database, 'prepare');
+		const getMeta = vi.spyOn(store, 'getMeta');
+		sweepDependencyWaits(store, noon);
+
+		const likeIdScans = prepare.mock.calls.filter(([sql]) =>
+			String(sql).includes("id LIKE ? || '%'")
+		);
+		const alertBlobReads = getMeta.mock.calls.filter(([key]) => key === 'watchdog_alerts');
+		expect(likeIdScans).toHaveLength(0);
+		expect(alertBlobReads.length).toBeLessThanOrEqual(1);
+
+		const parseSpy = vi.spyOn(JSON, 'parse');
+		const first = readWatchdogAlerts(store);
+		const second = readWatchdogAlerts(store);
+		expect(parseSpy).not.toHaveBeenCalled();
+		expect(Object.keys(first)).toHaveLength(count);
+		delete first['depdn00:dependency-wait'];
+		expect(Object.keys(second)).toHaveLength(count);
+		expect(Object.keys(readWatchdogAlerts(store))).toHaveLength(count);
 	}, 'daniel-primary-mbp'));
