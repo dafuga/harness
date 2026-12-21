@@ -6,9 +6,7 @@ import {
 	aggregatePageSpeedHistory,
 	evaluatePageBudgets,
 	parsePageSpeedHistoryJsonl
-	// Loaded by vite.config.ts in Node before SvelteKit's $reports alias exists.
-	// eslint-disable-next-line harness/shared-reuse
-} from '../../../../reports/src/lib/projects-sessions/hub-home/pageSpeedProjection';
+} from '$reports/lib/projects-sessions/hub-home/pageSpeedProjection';
 import type {
 	PagePerformanceBudgets,
 	PageSpeedData,
