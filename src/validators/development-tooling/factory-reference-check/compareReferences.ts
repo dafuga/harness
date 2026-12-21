@@ -135,19 +135,37 @@ function emitUnusedIfMissing(
 	});
 }
 
+function collectPlannedReasons(refs: DeclaredFactoryRef[]): Map<string, string> {
+	const reasons = new Map<string, string>();
+	for (const ref of refs) {
+		if (ref.planned && !reasons.has(ref.name)) {
+			reasons.set(ref.name, ref.plannedReason ?? 'planned / not in repo yet');
+		}
+	}
+	return reasons;
+}
+
+function withPlannedReason(
+	ref: DeclaredFactoryRef,
+	plannedReasons: Map<string, string>
+): DeclaredFactoryRef {
+	const plannedReason = plannedReasons.get(ref.name);
+	return plannedReason ? { ...ref, planned: true, plannedReason } : ref;
+}
+
 function groupFactoryLevelRefs(
 	refs: DeclaredFactoryRef[]
 ): Map<string, { rep: DeclaredFactoryRef; pages: string[] }> {
+	const plannedReasons = collectPlannedReasons(refs);
 	const grouped = new Map<string, { rep: DeclaredFactoryRef; pages: string[] }>();
 	for (const ref of refs) {
-		const key = `${ref.name}|${ref.side}|${ref.group}|${ref.platform ?? ''}`;
+		const normalizedSide = ref.side === 'shared' ? 'client' : ref.side;
+		const key = `${ref.name}|${normalizedSide}|${ref.group}|${ref.platform ?? ''}`;
+		const normalizedRef = withPlannedReason(ref, plannedReasons);
 		const existing = grouped.get(key);
 		if (!existing) {
-			grouped.set(key, { rep: ref, pages: ref.page ? [ref.page] : [] });
+			grouped.set(key, { rep: normalizedRef, pages: ref.page ? [ref.page] : [] });
 			continue;
-		}
-		if (ref.planned && !existing.rep.planned) {
-			existing.rep = { ...existing.rep, planned: true, plannedReason: ref.plannedReason };
 		}
 		if (ref.page && !existing.pages.includes(ref.page)) existing.pages.push(ref.page);
 	}
