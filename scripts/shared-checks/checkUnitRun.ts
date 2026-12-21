@@ -1,19 +1,19 @@
 import { pageJobs } from '../../src/utils/development-tooling/appBuildWorker';
 import { scheduleNative } from './checkUnitCapacity';
 import { unitThread, runVitestFiles, nativeWorkerLimit } from './checkUnitThread';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { checkGit } from './checkGit';
 import { socketPath } from './checkUnitBroker';
 import { poolCall, runJobs } from './checkUnitClient';
-import { allPassed, branchState, recordBranch, resultKeys } from './checkUnitHistory';
+import { allPassed, branchState, recordSelection, resultKeys } from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
 import type { UnitRunOptions, UnitSelection, UnitJob } from './checkUnitProtocol.types';
 
-function assertPin(root: string, head: string) {
+export function pinError(root: string, head: string) {
 	if (checkGit(root, ['status', '--porcelain']) || checkGit(root, ['rev-parse', 'HEAD']) !== head)
-		throw Error('Unit tests require a clean checkout pinned to ' + head);
+		return 'Unit tests require a clean checkout pinned to ' + head;
 }
 
 function resolveChangedFiles(
@@ -110,36 +110,6 @@ async function withPool(
 	}
 }
 
-function recordSelection(
-	root: string,
-	state: ReturnType<typeof branchState>,
-	info: {
-		cache: string;
-		files: Map<string, string>;
-		rows: Awaited<ReturnType<typeof withPool>>;
-		passed: boolean;
-		partial: boolean;
-		elapsedMs: number;
-	}
-) {
-	assertPin(root, state.head);
-	mkdirSync(info.cache, { recursive: true });
-	for (const row of info.rows) {
-		if (
-			!(row.host && row.id.startsWith('vitest:')) &&
-			!row.error &&
-			row.buildPassed === undefined &&
-			info.files.has(row.id)
-		)
-			writeFileSync(info.files.get(row.id)!, state.head);
-	}
-	writeFileSync(
-		join(state.home, 'latest.json'),
-		JSON.stringify({ passed: info.passed, at: new Date().toISOString(), ms: info.elapsedMs })
-	);
-	if (info.passed && !info.partial) recordBranch(state);
-}
-
 // Give Playwright a third of the slots and reserve one for contract replay.
 export async function runLanes<T>(
 	slots: number,
@@ -165,7 +135,8 @@ export async function runSelection(root: string, options: UnitSelection) {
 	const { state, jobs, partial, base } = selectUnits(root, options);
 	const { branch, head, home } = state;
 	const trial = !!options.trial;
-	if (!trial) assertPin(root, head);
+	const initialError = !trial && pinError(root, head);
+	if (initialError) throw Error(initialError);
 	const tree = checkGit(root, ['rev-parse', head + '^{tree}']);
 	const keys = trial || !jobs.length ? [] : resultKeys(root, jobs);
 	const cache = join(home, 'passed');
@@ -195,10 +166,13 @@ export async function runSelection(root: string, options: UnitSelection) {
 		}
 	const order = new Map(jobs.map((job, i) => [job.id, i]));
 	rows.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
-	const passed = allPassed(pending, rows);
+	// Preserve failed diagnostics without authorizing cache or branch advancement.
+	const error = trial ? undefined : pinError(root, head);
+	const passed = !error && allPassed(pending, rows);
 	const elapsedMs = performance.now() - started;
-	if (!trial) recordSelection(root, state, { cache, files, rows, passed, partial, elapsedMs });
+	if (!trial && !error) recordSelection(state, { cache, files, rows, passed, partial, elapsedMs });
 	return {
+		error,
 		branch,
 		head,
 		tree,

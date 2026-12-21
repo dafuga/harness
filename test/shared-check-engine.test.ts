@@ -1,11 +1,12 @@
 import { nativeVitestArgs, runNativeBatch } from '../scripts/shared-checks/checkUnitThread';
 import { snapshot } from './support/resourceFixture';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { expect, test } from 'vitest';
 import {
+	pinError,
 	runLanes,
 	runAffectedUnits,
 	runSelection,
@@ -19,16 +20,10 @@ test('a passed branch with no changes returns a pinned receipt without starting 
 		execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 	try {
 		git('init', '-q', '-b', 'topic');
-		git(
-			'-c',
-			'user.name=test',
-			'-c',
-			'user.email=test@example.invalid',
-			'commit',
-			'--allow-empty',
-			'-m',
-			'initial'
-		);
+		copyFileSync('.gitignore', join(root, '.gitignore'));
+		git('add', '.gitignore');
+		const identity = ['-c', 'user.name=test', '-c', 'user.email=test@example.invalid'];
+		git(...identity, 'commit', '-m', 'initial');
 		const commit = git('rev-parse', 'HEAD');
 		await expect(runAffectedUnits(root, { commit, base: commit })).resolves.toMatchObject({
 			passed: true,
@@ -47,7 +42,12 @@ test('a passed branch with no changes returns a pinned receipt without starting 
 		await expect(runAffectedUnits(root, { commit: 'a'.repeat(40) })).rejects.toThrow('mismatch');
 		expect(() => selectUnits(root, { base: 'HEAD' })).toThrow('full base');
 		expect(() => selectUnits(root, { only: 'one', full: true })).toThrow('filtered');
+		const reports = join(root, '.harness/e2e-artifacts/harness-e2e-14c7fdb0');
+		mkdirSync(reports, { recursive: true });
+		writeFileSync(join(reports, 'run-summary.json'), '{}');
+		expect(pinError(root, commit)).toBeUndefined();
 		writeFileSync(join(root, 'dirty'), 'change');
+		expect(pinError(root, commit)).toContain('clean checkout');
 		await expect(runAffectedUnits(root, { commit })).rejects.toThrow('clean checkout');
 	} finally {
 		rmSync(root, { recursive: true, force: true });

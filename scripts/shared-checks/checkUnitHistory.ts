@@ -97,3 +97,31 @@ export function cacheKeys(
 		return hash.digest('hex');
 	});
 }
+
+export function recordSelection(
+	state: ReturnType<typeof branchState>,
+	info: {
+		cache: string;
+		files: Map<string, string>;
+		rows: Receipt[];
+		passed: boolean;
+		partial: boolean;
+		elapsedMs: number;
+	}
+) {
+	mkdirSync(info.cache, { recursive: true });
+	for (const row of info.rows) {
+		if (
+			!(row.host && row.id.startsWith('vitest:')) &&
+			!row.error &&
+			row.buildPassed === undefined &&
+			info.files.has(row.id)
+		)
+			writeFileSync(info.files.get(row.id)!, state.head);
+	}
+	writeFileSync(
+		join(state.home, 'latest.json'),
+		JSON.stringify({ passed: info.passed, at: new Date().toISOString(), ms: info.elapsedMs })
+	);
+	if (info.passed && !info.partial) recordBranch(state);
+}
