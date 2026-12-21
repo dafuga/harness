@@ -16,8 +16,9 @@ const match = {
 
 test('shows the miss, each part and each round, with no buttons it cannot run', () => {
 	const { body } = render(NeedsReviewBox, { props: { match } });
+	const text = body.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
 	expect(body).toContain('1 part under');
-	expect(body).toContain('78% of 95% · 1 difference to decide');
+	expect(text).toContain('78% of 95% · 1 difference to decide');
 	expect(body).toContain('Round 1');
 	expect(body).toContain('harness land');
 	expect(body).not.toContain('Rebuild');
