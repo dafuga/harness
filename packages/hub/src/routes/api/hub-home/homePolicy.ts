@@ -1,3 +1,4 @@
+import { visualReview } from './homeVisualReview';
 import { scheduleTarget } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
 import type {
 	HomeAgent,
@@ -66,17 +67,15 @@ async function dispatchHome(
 ) {
 	const actor = owner.actor.id;
 	const native = owner.kind === 'native' && owner.resource === 'projects';
-	if (
-		url.pathname === designPath &&
-		request.method === 'GET' &&
-		(native || owner.kind === 'browser')
-	) {
+	if (!native && owner.kind !== 'browser') return json({ error: 'not-found' }, 404);
+	if (url.pathname === root && url.search === '?visual-review')
+		return visualReview(request, deps, actor, native);
+	if (url.pathname === designPath && request.method === 'GET') {
 		const found = await readPlanDesign(url, deps, owner.actor);
 		return json(found.body, found.status);
 	}
 	if (native) return await nativeHome(request, url, deps, actor);
-	if (owner.kind === 'browser') return await browserHome(request, url, deps, owner.actor);
-	return json({ error: 'not-found' }, 404);
+	return browserHome(request, url, deps, owner.actor);
 }
 
 async function browserHome(request: Request, url: URL, deps: HomeDeps, actor: Actor) {

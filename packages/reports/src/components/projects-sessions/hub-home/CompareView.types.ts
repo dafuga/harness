@@ -113,3 +113,12 @@ export interface CompareViewProps {
 	readonly pins?: Snippet;
 	readonly sideSheet?: Snippet;
 }
+
+export interface VisualReview {
+	key: string;
+	id: string;
+	version: string;
+	reference: string;
+	actual: string;
+	diff: string;
+}
