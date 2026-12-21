@@ -64,13 +64,25 @@ export function buildReferenceCropsManifest(
 			fixedTime,
 			timezoneId: 'UTC',
 			locale: 'en-US',
-			theme: 'dark'
+			theme: 'dark',
+			designOnlyHidden: true
 		},
 		viewports: VIEWPORT_DIMENSIONS,
 		crops: collector.crops,
 		...(unresolved.length ? { missing: unresolved } : {})
 	};
 	return { ...body, manifestSha256: computeManifestSha256(body) };
+}
+
+// These Hub adapters share their filename with the renderer they wrap.
+// Pin the renderer so a build never guesses between the two Svelte files.
+export function prototypeRendererPath(artifact: string, name: string) {
+	if (
+		artifact !== 'Mkdmryjnj1QL6DHTYBZ91L' ||
+		!['PageHeader', 'ScopeSwitch', 'TaskCard'].includes(name)
+	)
+		return undefined;
+	return `packages/reports/src/components/projects-sessions/hub-home/${name}.svelte`;
 }
 
 export function writeReferencePlanDocument(
@@ -102,6 +114,7 @@ export function writeReferencePlanDocument(
 			referenceCrops: resolvePartReferenceCrops(manifest, name)
 		})),
 		shared: compParts.map((name) => ({
+			path: prototypeRendererPath(manifest.prototype.artifact, name),
 			name,
 			componentName: name,
 			content: `Approved prototype component ${name} from ${label}`,

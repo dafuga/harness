@@ -175,3 +175,36 @@ test('headless plan cropper rejects unapproved prototypes and crops approved bun
 		rmSync(dir, { recursive: true, force: true });
 	}
 }, 60_000);
+
+test('comparison removes design tools from layout but preserves explicitly public content', async () => {
+	const { comparisonCss } =
+		await import('../src/commands/planning-collaboration/design-command/prototypeComparisonMode');
+	const { chromium } = await import('@playwright/test');
+	const browser = await chromium.launch();
+	try {
+		for (const width of [390, 1440]) {
+			const page = await browser.newPage({ viewport: { width, height: 844 } });
+			await page.setContent(
+				'<body style="margin:0"><div data-design-only><div data-part="Inspector">Tools</div></div><section class="made" aria-label="How this page is made">Design</section><div data-design-only="false">Tasks</div>'
+			);
+			await page.addStyleTag({ content: comparisonCss });
+			expect(await page.locator('[data-part]').boundingBox()).toBeNull();
+			expect((await page.getByText('Tasks').boundingBox())?.y).toBe(0);
+			await page.close();
+		}
+	} finally {
+		await browser.close();
+	}
+});
+
+test('the Hub plan resolves ambiguous Tasks adapters to their renderer only for the Hub', async () => {
+	const { prototypeRendererPath } =
+		await import('../src/commands/planning-collaboration/design-command/prototypePlanArtifacts');
+	for (const name of ['PageHeader', 'TaskCard', 'ScopeSwitch']) {
+		const path = prototypeRendererPath('Mkdmryjnj1QL6DHTYBZ91L', name)!;
+		expect(
+			readFileSync('packages/hub/src/components/shared-primitives/' + name + '.svelte', 'utf8')
+		).toContain(path.replace('packages/reports/src/', '$reports/'));
+		expect(prototypeRendererPath('another', name)).toBeUndefined();
+	}
+});

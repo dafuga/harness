@@ -16,7 +16,7 @@ import design from '../../packages/reports/src/lib/projects-sessions/hub-home/hu
 
 export function screenshots(unit: HubUnit): Shot[] {
 	const { id, kind, name, pages } = unit;
-	if (kind === 'factory') return [];
+	if (kind === 'factory' || name === 'LabelOverlayToggle') return [];
 	const info = Object.values(design.contracts).find((item) => item.id === name);
 	const states = new Set<string>([
 		'default',

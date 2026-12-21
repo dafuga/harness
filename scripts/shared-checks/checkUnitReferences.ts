@@ -39,6 +39,7 @@ function checkedManifest(dir: string) {
 		artifact !== 'Mkdmryjnj1QL6DHTYBZ91L' ||
 		!version ||
 		!hex.test(sha256) ||
+		!m.mockFixture.designOnlyHidden ||
 		!hex.test(m.mockFixture.sha256)
 	)
 		throw Error('Unexpected prototype source');

@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { comparisonCss } from '../../planning-collaboration/design-command/prototypeComparisonMode';
 import { dirname, resolve } from 'node:path';
 import { z } from 'zod';
 import {
@@ -147,10 +148,21 @@ export function partDocumentHtml(
 		'"><link rel="icon" href="data:,">';
 	const runtime = '<script type="importmap">' + imports + '</script>';
 	const mount = '<script type="module" src="/mount.js"></script>';
-	if (!styles) return '<!doctype html>' + security + runtime + '<body>' + mount;
+	if (!styles)
+		return (
+			'<!doctype html>' +
+			security +
+			'<style>' +
+			comparisonCss +
+			'</style>' +
+			runtime +
+			'<body>' +
+			mount
+		);
 	const scope = styles.shared ? ' class="home-scheme"' : '';
 	const page = styles.shared ? ' class="home-page hh-home"' : '';
-	return `<!doctype html><html lang="en" data-theme="${styles.theme}"${scope}><head><meta charset="utf-8">${security}<style data-hub-theme>${styles.css}</style>${runtime}</head><body${page}${styles.slot ? ' data-hub-page' : ''}>${styles.slot ?? ''}${mount}</body></html>`;
+	return `<!doctype html><html lang="en" data-theme="${styles.theme}"${scope}><head><meta charset="utf-8">${security}<style data-hub-theme>${styles.css}
+${comparisonCss}</style>${runtime}</head><body${page}${styles.slot ? ' data-hub-page' : ''}>${styles.slot ?? ''}${mount}</body></html>`;
 }
 
 export function buildPartReviewReceipt(
