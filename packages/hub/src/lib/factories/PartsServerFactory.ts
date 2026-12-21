@@ -3,16 +3,12 @@ import type {
 	HarnessRevision,
 	HarnessMeasurement
 } from '$reports/models/explorer-ui/Harness.types';
-import { hubEvidenceScope } from '../../routes/api/[...path]/hub-projection-service/hub-evidence-service/hubEvidenceScope';
 import type { Context } from '../../routes/api/[...path]/hub-api-controller/HubApiController.types';
 import { hubFail } from '../../utils/development-tooling/hubJson';
 import { hubHttp } from '../../utils/networking-security/hub-http/hubHttp';
 import type { hubQuery } from '../../routes/api/[...path]/hub-api-controller/hubHttp';
 import { hostedCapabilities } from '../../../../desktop/src/utils/hostedCapabilities';
 import { executable } from './ProjectsServerFactory';
-export { readPartHistory } from '../explorer/readPartHistory';
-export { readCommitDetail } from '../explorer/readPartCommit';
-export { readBuiltStatus } from '../explorer/readPartBuilt';
 
 export async function readParts(
 	c: Context,
@@ -127,7 +123,7 @@ async function pageTimings(c: Context, snapshot: ProjectSnapshot) {
 		// Most commits have no check. Avoid opening the complete evidence history for those.
 		const notes = await base.source.tree(base.repository, pin.notesRevision);
 		if (!notes.some((entry) => entry.path.replaceAll('/', '') === commit)) return;
-		const { revisions } = await hubEvidenceScope(
+		const { revisions } = await projection.evidenceScope(
 			base,
 			{
 				projectId,
