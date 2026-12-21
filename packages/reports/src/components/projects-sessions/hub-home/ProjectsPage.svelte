@@ -26,7 +26,16 @@
 	import PrototypePage from './PrototypePage.svelte';
 	import { ProjectsCommitBuildController } from './projectsCommitBuild.svelte';
 
-	let { view, commitBuild, commitBuildFetch, readProject, readExplorer, readApps, trustedAppHosts }: ProjectsPageProps = $props();
+	let {
+		view,
+		commitBuild,
+		commitBuildFetch,
+		readProject,
+		readExplorer,
+		readApps,
+		trustedAppHosts,
+		prototypeLivePages
+	}: ProjectsPageProps = $props();
 	providePreview(() => view.native);
 	const proto = new PrototypesFactory();
 	const liveBuild = new ProjectsCommitBuildController();
@@ -195,10 +204,10 @@
 	<PartDetailSheet {part} showGroups={isCatalog} {projectId} {startingComment} allowedHosts={projectId ? trustedAppHosts?.[projectId] : undefined} platforms={info?.list.filter((p) => info?.rows.some((r) => r.part.id === part.id && r.on.includes(p.id))) ?? []} commit={detailMeta?.commit} build={detailMeta?.build} history={detailMeta?.history} historyCount={detailMeta?.historyCount} loadPartHistory={activeCommitBuild?.loadPartHistory} loadPartDiff={activeCommitBuild?.loadPartDiff} onOpenCompare={activeCommitBuild?.onOpenCompare} onOpenPr={activeCommitBuild?.onOpenPr} onOpenNearestMain={activeCommitBuild?.onOpenNearestMain} onPlatform={(id) => { detailPart = undefined; tab = 'Platforms'; platform = id; }} returnFocusTo={detailOrigin} onClose={() => { detailPart = undefined; startingComment = false; }} onBrowse={isCatalog ? browse : undefined} onOpenPart={openPartById} onReview={reviewPart(part)} />
 {/each}
 {#if plan && selection && selection.projectId === current.key && selection.commit === plan.prototype.revision}
-	<PrototypePage {selection} prototypeSlug={plan.prototype.project} allowedHosts={view.native?.projectPreviewHost ? [view.native.projectPreviewHost] : undefined} {nativeRequest} read={() => proto.readImport(plan.prototype.project, nativeRequest)} close={() => (selection = undefined)} commit={protoMeta?.commit?.commit} commitState={protoMeta?.commit?.stateInfo} build={protoMeta?.build} buildProgress={activeCommitBuild?.projectProgress} />
+	<PrototypePage {selection} livePages={prototypeLivePages} prototypeSlug={plan.prototype.project} allowedHosts={view.native?.projectPreviewHost ? [view.native.projectPreviewHost] : undefined} {nativeRequest} read={() => proto.readImport(plan.prototype.project, nativeRequest)} close={() => (selection = undefined)} commit={protoMeta?.commit?.commit} commitState={protoMeta?.commit?.stateInfo} build={protoMeta?.build} buildProgress={activeCommitBuild?.projectProgress} />
 {:else if !tracker && !selected && capture?.published && explorer?.includes(capture)}
 	{@const review = capture.published}
-	<PrototypePage selection={reviews.publishedSelection(capture.id, review)} read={async () => review} close={() => (capture = undefined)} commit={protoMeta?.commit?.commit} commitState={protoMeta?.commit?.stateInfo} build={protoMeta?.build} buildProgress={activeCommitBuild?.projectProgress} />
+	<PrototypePage selection={reviews.publishedSelection(capture.id, review)} livePages={prototypeLivePages} read={async () => review} close={() => (capture = undefined)} commit={protoMeta?.commit?.commit} commitState={protoMeta?.commit?.stateInfo} build={protoMeta?.build} buildProgress={activeCommitBuild?.projectProgress} />
 {:else if selection && reader && selected?.id === selection.projectId && snapshot?.revision.commit === selection.commit && snapshot.revision.branch === selection.branch}
-	<PrototypePage {selection} read={reader} close={() => (selection = undefined)} commit={protoMeta?.commit?.commit} commitState={protoMeta?.commit?.stateInfo} build={protoMeta?.build} buildProgress={activeCommitBuild?.projectProgress} />
+	<PrototypePage {selection} livePages={prototypeLivePages} read={reader} close={() => (selection = undefined)} commit={protoMeta?.commit?.commit} commitState={protoMeta?.commit?.stateInfo} build={protoMeta?.build} buildProgress={activeCommitBuild?.projectProgress} />
 {/if}
