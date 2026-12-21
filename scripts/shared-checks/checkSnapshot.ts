@@ -1,3 +1,4 @@
+import { lstat, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { formatCheckFailure } from './checkBatching';
@@ -52,4 +53,50 @@ export async function prepareSnapshot(
 		checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
 	}
 	return { snapshot: ready };
+}
+
+// Only the unreported prerequisites of one host's release share this closure.
+// Capture the successful output before the first shard can change or remove it.
+export function kernelPrerequisite(invoke = runCheck): typeof runCheck {
+	const files = ['impact-kernel', 'impact-kernel.wasm', 'build.json'];
+	const build = async (snapshot: CheckSnapshot, check: CheckPlan['checks'][number]) => {
+		const attempt = await invoke(snapshot, check);
+		if (attempt.status !== 'passed') return { attempt };
+		checkGit(snapshot.directory, ['diff', '--quiet', 'HEAD', '--']);
+		const outputs = await Promise.all(
+			files.map(async (name) => {
+				const file = join(snapshot.directory, 'target/kernel', name);
+				const stat = await lstat(file);
+				if (!stat.isFile()) throw new Error('Expected regular kernel output');
+				return { name, mode: stat.mode & 0o777, bytes: await readFile(file) };
+			})
+		);
+		return { attempt, outputs };
+	};
+	let first: ReturnType<typeof build> | undefined;
+	return async (snapshot, check) => {
+		if (
+			check.id !== 'build:kernel' ||
+			JSON.stringify(check.command) !== JSON.stringify(['bun', 'run', 'build:kernel'])
+		)
+			return invoke(snapshot, check);
+		if (!first) {
+			first = build(snapshot, check);
+			return (await first).attempt;
+		}
+		const { attempt, outputs } = await first;
+		if (!outputs) return attempt;
+		snapshot.signal.throwIfAborted();
+		const target = join(snapshot.directory, 'target');
+		if (existsSync(target)) return invoke(snapshot, check);
+		await mkdir(target);
+		await mkdir(join(target, 'kernel'));
+		for (const { name, mode, bytes } of outputs) {
+			await writeFile(join(target, 'kernel', name), bytes, {
+				flag: 'wx',
+				mode
+			});
+		}
+		return attempt;
+	};
 }

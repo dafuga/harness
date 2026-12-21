@@ -3,6 +3,7 @@ import { formatCheckFailure, runBatchedChecks } from './checkBatching';
 import { checkKey, type SharedCheckCache } from './checkCache';
 import type { CheckAttempt, CheckFailure, CheckSnapshot } from './checkExecution.types';
 import { checkGit } from './checkGit';
+import { kernelPrerequisite } from './checkSnapshot';
 import { runCheck } from './checkInvocation';
 import { isBuildStep, pendingShards } from './checkReleasePlan';
 import { planSharedShards } from './checkSharedPlan';
@@ -16,7 +17,9 @@ export async function runReleaseShards(run: ReleaseRun): Promise<CheckFailure | 
 	const pieces = new Map<string, Piece[]>();
 	const record = (id: string, piece: Piece) => pieces.set(id, [...(pieces.get(id) ?? []), piece]);
 	// Every shard settles before its checkout is removed, even when a sibling throws.
-	const start = (shard: ReleaseShard) => runShard(run, shard, record);
+	const prerequisite =
+		run.claims && run.plan.mode === 'release' && !run.invoke ? kernelPrerequisite() : run.invoke;
+	const start = (shard: ReleaseShard) => runShard({ ...run, prerequisite }, shard, record);
 	if (run.claims) await runClaimedShards(shards, run.claims, start, run.signal);
 	else await Promise.all(shards.map(start));
 	run.signal.throwIfAborted();
@@ -90,7 +93,8 @@ async function runReleaseSteps(
 	}
 	for (let next = 0; next < shard.steps.length; next++) {
 		const { check, reported } = shard.steps[next]!;
-		const piece = await runStep(run, snapshot, shard.name, check);
+		const invoke = reported ? run.invoke : run.prerequisite;
+		const piece = await runStep({ ...run, invoke }, snapshot, shard.name, check);
 		if (reported) record(check.id, piece);
 		if (piece.status !== 'passed' && endsShard(check, piece))
 			return { next: next + 1, blocked: piece.detail };

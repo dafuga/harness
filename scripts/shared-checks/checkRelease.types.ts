@@ -72,6 +72,7 @@ export interface ReleaseRun {
 	open: (checks: SharedCheck[], run: (snapshot: CheckSnapshot) => Promise<void>) => Promise<void>;
 	/** Set when other computers share this release: start shards as this computer wins them. */
 	claims?: ReleaseClaims;
+	prerequisite?: (snapshot: CheckSnapshot, check: SharedCheck) => Promise<CheckAttempt>;
 	invoke?: (snapshot: CheckSnapshot, check: SharedCheck) => Promise<CheckAttempt>;
 }
 
