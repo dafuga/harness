@@ -1,6 +1,6 @@
 import type { HomeView } from '../../../components/projects-sessions/hub-home/hubHomeView.types';
-import type { HomeAgent, HomePlan, HomeRun } from './hubHome.types';
-import type { HomeWorkProject, HomeWorkState } from './homeLive.types';
+import type { HomePlan } from './hubHome.types';
+import type { HomeWorkProject } from './homeLive.types';
 import type { OverviewCard } from '../project-overview/projectOverview.types';
 import { stateLabel } from '../../../components/projects-sessions/project-overview/projectOverviewPresentation';
 import {
@@ -10,29 +10,16 @@ import {
 	type ProjectPart,
 	type ProjectTab
 } from './ProjectsFactory';
+import { agentOverviewRows } from './AgentsFactory.overview';
+import { matchesProject } from './ProjectsFactory.nameMatch';
+import { jobOverviewRows } from '../../../../../hub/src/lib/factories/SchedulesFactory.overview';
+import { taskOverviewRows } from '../../../../../hub/src/lib/factories/TasksFactory.overview';
 
-const WORK_DOT: Partial<Record<HomeWorkState, ProjectOverviewTask['dotColor']>> = {
-	running: 'info',
-	queued: 'warn',
-	blocked: 'warn'
-};
-const ITEM_DOT: Partial<
-	Record<OverviewCard['items'][number]['status'], ProjectOverviewTask['dotColor']>
-> = {
-	in_progress: 'info',
-	blocked: 'warn'
-};
 const PLAN_DOT: Partial<Record<HomePlan['state'], ProjectOverviewTask['dotColor']>> = {
 	done: 'ok',
 	'in-progress': 'info',
 	'in-review': 'warn'
 };
-const AGENT_DOT: Partial<Record<HomeAgent['state'], ProjectOverviewTask['dotColor']>> = {
-	'needs-you': 'warn',
-	working: 'info',
-	idle: 'ok'
-};
-
 export function projectSummaryText(input: {
 	projectName: string;
 	tab: ProjectTab;
@@ -73,14 +60,6 @@ export function partsPlaceholder(input: {
 	return { kind: 'loading', text: 'Loading parts…' };
 }
 
-function norm(value: string | null | undefined): string {
-	return (value ?? '').trim().toLowerCase();
-}
-
-function matchesProject(candidate: string | null | undefined, target: string): boolean {
-	return Boolean(target) && norm(candidate) === norm(target);
-}
-
 function findLiveProject(view: HomeView, name: string): HomeWorkProject | undefined {
 	if (!view.trackerConnected) return undefined;
 	return view.computers?.snapshot?.liveOverview?.projects.find((p) =>
@@ -93,33 +72,6 @@ function findOverviewCard(view: HomeView, name: string): OverviewCard | undefine
 	return overview?.projects.find((p) => matchesProject(p.agent, name));
 }
 
-function taskRows(
-	live: HomeWorkProject | undefined,
-	card: OverviewCard | undefined,
-	projectName: string
-): ProjectOverviewTask[] {
-	if (live) {
-		return live.rows
-			.filter((row) => row.status !== 'done')
-			.map((row) => ({
-				id: row.key,
-				title: row.title,
-				quietLine: [projectName, row.model, row.state].filter(Boolean).join(' · '),
-				dotColor: WORK_DOT[row.state]
-			}));
-	}
-	return (card?.items ?? [])
-		.filter((item) => item.status !== 'done')
-		.map((item) => ({
-			id: item.id,
-			title: item.title,
-			quietLine: [projectName, item.workLabel ?? item.status.replace('_', ' ')]
-				.filter(Boolean)
-				.join(' · '),
-			dotColor: ITEM_DOT[item.status]
-		}));
-}
-
 function planRows(plans: HomePlan[] | null, projectName: string): ProjectOverviewTask[] {
 	return (plans ?? [])
 		.filter((plan) => matchesProject(plan.project, projectName))
@@ -128,35 +80,6 @@ function planRows(plans: HomePlan[] | null, projectName: string): ProjectOvervie
 			title: plan.title,
 			quietLine: `${plan.done} of ${plan.total} steps · ${plan.state}`,
 			dotColor: PLAN_DOT[plan.state]
-		}));
-}
-
-function jobRows(runs: HomeRun[], projectName: string): ProjectOverviewTask[] {
-	const seen = new Set<string>();
-	const result: ProjectOverviewTask[] = [];
-	for (const job of runs) {
-		if (!job.recurring || seen.has(job.id) || !matchesProject(job.agent, projectName)) continue;
-		seen.add(job.id);
-		result.push({
-			id: 'job:' + job.id,
-			title: job.title,
-			quietLine: [job.scheduleText, job.paused ? 'Paused' : 'Active'].filter(Boolean).join(' · '),
-			dotColor: job.paused ? undefined : 'ok'
-		});
-	}
-	return result;
-}
-
-function agentRows(agents: HomeAgent[] | null, projectName: string): ProjectOverviewTask[] {
-	return (agents ?? [])
-		.filter(
-			(agent) => matchesProject(agent.id, projectName) || matchesProject(agent.name, projectName)
-		)
-		.map((agent) => ({
-			id: agent.id,
-			title: agent.name,
-			quietLine: [agent.model, agent.state].filter(Boolean).join(' · '),
-			dotColor: AGENT_DOT[agent.state]
 		}));
 }
 
@@ -197,8 +120,8 @@ export function buildProjectOverview(
 	const runs = [...(view.schedule ?? []), ...(view.pastDue ?? [])];
 	return {
 		counts: resolveCounts(live?.counts ?? card?.counts, needsYou),
-		tasks: taskRows(live, card, projectName),
-		plansAndJobs: [...planRows(view.plans, projectName), ...jobRows(runs, projectName)],
-		agents: agentRows(view.agents, projectName)
+		tasks: taskOverviewRows(live, card, projectName),
+		plansAndJobs: [...planRows(view.plans, projectName), ...jobOverviewRows(runs, projectName)],
+		agents: agentOverviewRows(view.agents, projectName)
 	};
 }
