@@ -17,6 +17,7 @@ import { abandonedRunAlertKind, overdueAbandonedRuns } from './trackerWatchAband
 import type { LaunchRequest, LaunchRequestRow } from './trackerWatchLaunchRequests.types';
 
 export const launchWithoutRunKind = 'launch-without-run';
+const minimumWaitAlertGrace = 5 * requestGrace;
 const overdueQueueGrace = 30 * requestGrace;
 const urgentQueueGrace = 15 * requestGrace;
 const launchQueueStuckKind = 'launch-queue-stuck';
@@ -79,7 +80,7 @@ function launchWaitReason(
 		.join('; ');
 	const heldSuffix = detail ? ` Held: ${detail}.` : '';
 	if (kind === launchWithoutRunKind)
-		return `Launch request has had no run on ${computer} for at least 60 seconds.${heldSuffix}`;
+		return `Launch request has had no run on ${computer} for at least ${minutes} minutes.${heldSuffix}`;
 	if (!auto && !due)
 		return `Urgent task has had no started run for more than ${minutes} minutes.${heldSuffix}`;
 	const tag = run ? ` (run #${run.id}${run.failure_reason ? `: ${run.failure_reason}` : ''})` : '';
@@ -101,7 +102,7 @@ function classifyLaunchWait(
 	if (request.source !== 'manual' || attempts.length) return undefined;
 	return {
 		kind: launchWithoutRunKind,
-		reason: launchWaitReason(request, launchWithoutRunKind, 1)
+		reason: launchWaitReason(request, launchWithoutRunKind, minimumWaitAlertGrace / requestGrace)
 	};
 }
 
@@ -131,7 +132,7 @@ function claimableRequest(row: LaunchRequestRow, held: boolean, at: number, now:
 		Boolean(row.clock) &&
 		Boolean(at) &&
 		launchReady(row.auto, row.due, now) &&
-		now - at >= requestGrace
+		now - at >= minimumWaitAlertGrace
 	);
 }
 

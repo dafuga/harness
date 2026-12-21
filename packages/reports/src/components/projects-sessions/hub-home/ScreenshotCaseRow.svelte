@@ -1,9 +1,23 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
+<script module lang="ts">
+	import type { ScreenshotCaseData } from './testBreakdown.types';
+	/** @pure One line under a screenshot case: time, both matches and tolerance. */
+	function formatCaseSummary(row: ScreenshotCaseData): string {
+		if (row.result === 'run') return 'Taking the picture';
+		const parts: string[] = [];
+		if (row.durationMs != null) parts.push(formatDuration(row.durationMs));
+		if (row.matchPercent != null) parts.push(`${row.matchPercent}% like the prototype`);
+		if (row.referencePercent != null)
+			parts.push(`${row.referencePercent}% like the build reference`);
+		if (row.tolerance) parts.push(`tolerance ${row.tolerance}`);
+		return parts.join(' · ');
+	}
+</script>
+
 <script lang="ts">
 	import TestStatusIcon from './TestStatusIcon.svelte';
-	import type { ScreenshotCaseData } from './testBreakdown.types';
-	import { formatCaseResult, formatCaseSummary } from './testBreakdownFormat';
+	import { formatCaseResult, formatDuration } from './UnitTestRow.svelte';
 
 	let {
 		row,

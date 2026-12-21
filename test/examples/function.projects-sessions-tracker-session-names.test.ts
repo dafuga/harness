@@ -60,7 +60,13 @@ test('Normalizes candidate names and filters generic owners', () => {
 		project: 'alpha'
 	});
 	const output = [...names];
-	expect(output).toEqual(['abc123xyz', 'abc123', 'alpha: ship docs']);
+	expect(output).toEqual([
+		'abc123xyz',
+		'abc123',
+		'cos-abc123',
+		'cos-abc123xyz',
+		'alpha: ship docs'
+	]);
 	recordExampleCases(
 		{
 			...recorded,

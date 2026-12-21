@@ -7,12 +7,57 @@ import {
 	manualIntakeReason
 } from '../../../utils/projects-sessions/trackerScheduleHold';
 import { heldBlockReason } from '../../agents-providers/tracker-dispatcher-service/runBlocked';
+import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { isPlannedTrackerEnd } from './trackerStallEvents';
 import type { TrackerStallEvent } from './trackerStallRetros.types';
 
+const liveTmuxSessionsKey = 'tracker_live_tmux_sessions';
+const liveTmuxFreshMs = 5 * 60_000;
 const explicitScheduleHoldReasons =
 	/^(?:Never auto-launch|Run stopped by operator(?:\s+until\b|$)|Legacy automatic launch pause(?:\s+until\b|$))/i;
 const liveTmuxOwnerPattern = /(?:^|:\s*)(?:running\s+)?hand-started in tmux\s+([\w.:-]+)/i;
+
+/** Record live tmux session names seen by the host watchdog for cross-worker liveness checks. */
+export function recordLiveTmuxSessions(
+	store: Pick<TrackerPersistenceService, 'writeMeta'>,
+	panes: readonly { live: boolean; name: string }[],
+	windows: readonly { session: string }[] | undefined,
+	now: number
+): void {
+	const names = [
+		...panes.filter(({ live }) => live).map(({ name }) => name),
+		...(windows?.map(({ session }) => session) ?? [])
+	];
+	const unique = [...new Set(names.map((name) => name.trim().toLowerCase()).filter(Boolean))];
+	store.writeMeta({ [liveTmuxSessionsKey]: JSON.stringify({ at: now, sessions: unique }) });
+}
+
+/** True when the item has a live hand-started tmux session (e.g. `cos-<id>`) or live tmux owner. */
+export function hasLiveHandTmuxSession(
+	store: Pick<TrackerPersistenceService, 'getMeta'>,
+	item: Pick<TrackerItem, 'id' | 'status' | 'blocked_reason'>,
+	now: number
+): boolean {
+	if (item.status === 'blocked' && liveTmuxOwnerSession(item.blocked_reason)) return true;
+	const raw = store.getMeta(liveTmuxSessionsKey);
+	if (!raw) return false;
+	try {
+		const parsed = JSON.parse(raw) as { at?: number; sessions?: unknown };
+		if (
+			typeof parsed.at !== 'number' ||
+			now - parsed.at > liveTmuxFreshMs ||
+			!Array.isArray(parsed.sessions)
+		)
+			return false;
+		const short = item.id.slice(0, 6).toLowerCase();
+		const full = item.id.toLowerCase();
+		return parsed.sessions.some(
+			(name) => typeof name === 'string' && (name === `cos-${short}` || name === `cos-${full}`)
+		);
+	} catch {
+		return false;
+	}
+}
 
 /** Returns the tmux session name when a block reason marks a hand-started live tmux owner. */
 export function liveTmuxOwnerSession(reason: string | null | undefined): string | undefined {

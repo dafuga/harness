@@ -1,0 +1,139 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, test } from 'vitest';
+import {
+	checkHubArchitecture,
+	hubArchitectureReport
+} from '../src/audit/development-tooling/hubArchitectureCheck';
+import { COMMAND_ENTRIES } from '../src/audit/development-tooling/hubArchitectureCommands';
+import { auditHubArchitecture } from '../src/audit/development-tooling/hubArchitectureSources';
+import type { HubSources } from '../src/audit/development-tooling/hubArchitecture.types';
+
+const factory = 'packages/hub/src/lib/factories/TasksFactory.ts';
+const route = 'packages/hub/src/routes/api/tasks/+server.ts';
+const page = 'packages/hub/src/routes/tasks/+page.svelte';
+const card = 'packages/hub/src/components/TaskCard.svelte';
+
+function sources(extra: Record<string, string> = {}): HubSources {
+	return {
+		factoryNames: ['TasksFactory'],
+		packages: new Map(),
+		files: new Map(
+			Object.entries({
+				[factory]: 'export const list = () => [];',
+				[route]:
+					"import { list } from '$lib/factories/TasksFactory';\nexport const GET = () => list();",
+				[page]:
+					"<script>import TaskCard from '../../components/TaskCard.svelte';</script><TaskCard />",
+				[card]: '<script>let { title } = $props();</script>{title}',
+				...extra
+			})
+		)
+	};
+}
+
+const uses = (specifier: string) =>
+	`<script>import * as used from '${specifier}';</script><TaskCard />`;
+
+test('a thin route and props-only component pass', () => {
+	expect(hubArchitectureReport(sources())).toMatchObject({ logic: [], ui: [] });
+});
+
+test('planted behaviour, component network calls and thick routes fail', () => {
+	const planted = 'packages/hub/src/utils/planted.ts';
+	const planted_sources = sources({
+		[planted]: 'export const planted = () => 1;',
+		[page]: uses('../../utils/planted') + uses('../../components/TaskCard.svelte'),
+		[card]: "<script>import { list } from '$lib/factories/TasksFactory'; fetch('/x');</script>",
+		[route]: 'export const GET = (event) => { if (event) return 1; return 2; };'
+	});
+	const result = checkHubArchitecture(planted_sources, { logic: [], ui: [] });
+	expect(result.logic).toEqual([route, planted]);
+	expect(result.ui).toEqual([card]);
+	expect(result.findings).toHaveLength(3);
+});
+
+test('helpers, route markup and thick bridges cannot hide a violation', () => {
+	const helper = 'packages/hub/src/components/TaskCard.load.ts';
+	const effect = 'packages/hub/src/utils/effect.ts';
+	const bridge = 'packages/hub/src/adapters/NativeAdapter.ts';
+	const report = hubArchitectureReport(
+		sources({
+			[card]: "<script>import { load } from './TaskCard.load';</script>{load}",
+			[helper]: "import { effect } from '../utils/effect';\nexport const load = effect;",
+			[effect]: "export const effect = () => fetch('/x');",
+			[bridge]: 'export function open(id) { if (id) return 1; return 2; }',
+			[page]:
+				"<script>import TaskCard from '../../components/TaskCard.svelte';" +
+				"import { open } from '../../adapters/NativeAdapter';</script><div><TaskCard /></div>"
+		})
+	);
+	expect(report.ui).toEqual([helper, card, page]);
+	expect(report.logic).toEqual([bridge, effect]);
+});
+
+test('code the app never imports, and type imports, are not counted', () => {
+	const unused = 'packages/reports/src/utils/unused.ts';
+	const typed = 'packages/hub/src/utils/typed.ts';
+	const report = hubArchitectureReport(
+		sources({
+			[unused]: 'export const unused = () => 1;',
+			[typed]: 'export const value = 1;',
+			[page]: '<script lang="ts">import type { value } from \'../../utils/typed\';</script>'
+		})
+	);
+	expect(report.logic).toEqual([]);
+});
+
+test('the allow-list only shrinks and drops fixed entries', () => {
+	const planted = 'packages/hub/src/utils/planted.ts';
+	const listed = { logic: [planted, 'packages/hub/src/utils/gone.ts'], ui: [] };
+	const app = sources({
+		[planted]: 'export const planted = () => 1;',
+		[route]: "import { planted } from '../../../utils/planted';\nexport const GET = planted;"
+	});
+	const stale = checkHubArchitecture(app, listed).findings;
+	expect(stale.map((finding) => finding.path)).toEqual(['packages/hub/src/utils/gone.ts']);
+	const grown = checkHubArchitecture(app, { logic: [planted], ui: [] }, { logic: [], ui: [] });
+	expect(grown.findings[0]?.message).toContain('may only shrink');
+});
+
+test('command code outside factories fails, new or grown', () => {
+	const land = 'src/commands/projects-sessions/LandCommand.ts';
+	const loose = 'src/workflows/landPullRequest.ts';
+	const spawned = 'scripts/sweep.ts';
+	const step = 'src/factories/TasksFactory/step.ts';
+	const app = sources({
+		[land]:
+			"import { land } from '../../workflows/landPullRequest';\n" +
+			"import { step } from '../../factories/TasksFactory/step';\nexport const run = () => land(step);",
+		[loose]: "export const land = () => spawn('scripts/sweep.ts');",
+		[spawned]: 'export const sweep = () => 1;',
+		[step]: 'export const step = () => 1;'
+	});
+	const report = hubArchitectureReport(app);
+	expect(report.commands).toEqual({ [spawned]: 1, [loose]: 1 });
+	const listed = { logic: [], ui: [], commands: report.commands };
+	expect(checkHubArchitecture(app, listed).findings).toEqual([]);
+	const added = 'src/workflows/added.ts';
+	app.files.set(added, 'export const added = () => 1;');
+	app.files.set(loose, "import { added } from './added';\nexport const land = () => added;");
+	app.files.set(spawned, 'export const sweep = () => 1;');
+	const findings = checkHubArchitecture(app, listed).findings;
+	expect(findings.map((next) => [next.path, next.message])).toEqual([
+		[added, 'New COMMAND code outside factories.'],
+		[loose, 'Command code outside factories grew; write it as a factory step.'],
+		[spawned, 'Remove from the COMMAND allow-list: fixed or gone.']
+	]);
+	const raised = { ...listed, commands: { ...listed.commands, [loose]: 9 } };
+	expect(checkHubArchitecture(app, raised, listed).findings.map((next) => next.message)).toContain(
+		'The COMMAND allow-list may only shrink.'
+	);
+});
+
+test('this repository has no Hub violations beyond its allow-list', () => {
+	const root = fileURLToPath(new URL('..', import.meta.url));
+	expect(COMMAND_ENTRIES.filter((path) => !existsSync(join(root, path)))).toEqual([]);
+	expect(auditHubArchitecture(root)).toEqual([]);
+}, 30_000);

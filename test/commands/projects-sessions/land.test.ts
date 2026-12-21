@@ -35,6 +35,8 @@ test('lands a green PR using main last tested commit, merges with squash, update
 		worktree: '/tmp/wt-mock',
 		commit: head1,
 		base: lastMain,
+		against: base1,
+		targets: undefined,
 		full: undefined,
 		share: undefined
 	});

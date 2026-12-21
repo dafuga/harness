@@ -125,7 +125,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.function.projects-sessions-hub-home-test-breakdown-format",
+			"unit": "reports.component.projects-sessions-hub-home-unit-test-row",
 			"via": "import",
 			"origin": "derived"
 		},

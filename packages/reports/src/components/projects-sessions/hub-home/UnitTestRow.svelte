@@ -1,10 +1,29 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
+<script module lang="ts">
+	import type { TestCaseResult } from './testBreakdown.types';
+
+	/** @pure Milliseconds below one second, otherwise seconds with one decimal. */
+	export function formatDuration(ms: number): string {
+		return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`;
+	}
+
+	/** @pure Result label, tone and status icon word for one test. */
+	export function formatCaseResult(result: TestCaseResult): {
+		readonly label: string;
+		readonly tone: 'ok' | 'error' | 'info';
+		readonly word: 'ok' | 'fail' | 'run';
+	} {
+		if (result === 'ok') return { label: 'Passed', tone: 'ok', word: 'ok' };
+		if (result === 'fail') return { label: 'Failed', tone: 'error', word: 'fail' };
+		return { label: 'Running', tone: 'info', word: 'run' };
+	}
+</script>
+
 <script lang="ts">
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
 	import TestStatusIcon from './TestStatusIcon.svelte';
 	import type { UnitTestRowData } from './testBreakdown.types';
-	import { formatCaseResult, formatDuration } from './testBreakdownFormat';
 	import './TestStatusBadge.css';
 
 	let {

@@ -14,10 +14,8 @@ export type HubWorkerApiFactoryName =
 	| 'ChatServerFactory'
 	| 'AgentsServerFactory'
 	| 'TasksServerFactory'
-	| 'PersonalApiFactory'
-	| 'PushNotificationsFactory'
+	| 'NotificationsServerFactory'
 	| 'SpeechServerFactory'
-	| 'TrackerOverviewFactory'
 	| 'MessagesServerFactory'
 	| 'VaultServerFactory'
 	| 'DownloadsServerFactory'
@@ -36,7 +34,8 @@ export type LegacyServerFactoryName =
 	| 'CloudGrantsFactory'
 	| 'OutgoingDraftsFactory'
 	| 'ProtectedBrowserFactory'
-	| 'SpeechTranscriptionFactory';
+	| 'SpeechTranscriptionFactory'
+	| 'PushNotificationsFactory';
 
 export type HubNodeApiFactoryName = 'ExplorerFactory';
 
