@@ -1,0 +1,47 @@
+{
+	"name": "hd99x5-commit-build-components",
+	"goal": "Build CommitBadge, HistoryList, CommitDiffView, BuildBadge and BuildProgress in hub-home matching the Opus prototype with shared types, catalog states, and focused unit tests.",
+	"createdAt": "2026-12-21T00:14:30.542Z",
+	"updatedAt": "2026-12-21T00:31:19.867Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-21T00:29:48.151Z",
+			"evidence": "Scoped to CommitBadge, HistoryList, CommitDiffView, BuildBadge, BuildProgress plus shared commitBuild.types.ts matching Opus prototype f74c. No page wiring."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-21T00:30:35.064Z",
+			"evidence": "Implemented 5 components + pure helpers + split CommitDiffPictures/CommitDiffChecks using --hx-* tokens only, zero hardcoded colors, all files <=215 lines."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-21T00:31:19.867Z",
+			"evidence": "Unit tests 9/9 green (commit-build-components, commit-diff-build-badge); Playwright catalog capture 2/2 green at 1440px and 390px with zero console errors or overflow."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "pending"
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
