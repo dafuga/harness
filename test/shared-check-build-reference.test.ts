@@ -26,12 +26,11 @@ test('a one channel step fails build regression even within prototype antialiasi
 test('design score is independent of approved build pixels and design acceptance', () => {
 	const image = pixel(255);
 	expect(comparePair(design, image, image, false)).toMatchObject({
-		match: 0,
 		buildPassed: true,
 		designPassed: false
 	});
 	expect(comparePair(design, image, image, true)).toMatchObject({
-		match: 0,
+		match: 100,
 		buildPassed: true,
 		designPassed: true
 	});

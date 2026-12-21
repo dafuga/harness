@@ -100,6 +100,12 @@ export interface ToleranceApproval {
 }
 
 export interface CropComparisonResult {
+	match?: number;
+	exactMatch?: number;
+	perceptualMatch?: number;
+	offsetX?:number;
+	offsetY?:number;
+	designTarget?:number;
 	passed: boolean;
 	width: number;
 	height: number;
