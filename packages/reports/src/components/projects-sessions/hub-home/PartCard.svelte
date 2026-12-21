@@ -9,6 +9,7 @@
 	import StatusLabel from './StatusLabel.svelte';
 	import type { BuildBadgeData } from './commitBuild.types';
 	import type { PartCommitInfo } from './partCommitBuild.types';
+	import type { TestStatusData } from './testRun.types';
 	import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 	import { publishedGroups } from '$reports/lib/projects-sessions/hub-home/pageContracts';
 	import { formatPartRevision } from '$reports/lib/projects-sessions/hub-home/partHistory';
@@ -19,6 +20,7 @@
 		selected = false,
 		commit = null,
 		build = null,
+		test = null,
 		onOpen,
 		review,
 		browse
@@ -27,6 +29,7 @@
 		selected?: boolean;
 		commit?: PartCommitInfo | null;
 		build?: BuildBadgeData | null;
+		test?: TestStatusData | null;
 		onOpen?: (trigger: HTMLElement) => void;
 		review?: () => void;
 		browse?: (page: string, tab: ProjectPart['category'], query?: string) => void;
@@ -58,7 +61,7 @@
 	</hx-span>
 	<hx-strong class="title">{part.title}</hx-strong>
 	<hx-span class="sub mono">{part.id}</hx-span>
-	<PartCardMeta {commit} {build} {revision} />
+	<PartCardMeta {commit} {build} {test} {revision} />
 	{#if part.category === 'Factories' && part.summary}
 		<hx-span class="sub summary">{part.summary}</hx-span>
 	{/if}

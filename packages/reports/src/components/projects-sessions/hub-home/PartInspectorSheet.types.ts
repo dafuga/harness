@@ -8,6 +8,7 @@ export interface PartInspectorSheetProps {
 	readonly platformBuiltPercent?: number | null;
 	readonly commitBadge?: Snippet;
 	readonly buildBadge?: Snippet;
+	readonly testStatusBadge?: Snippet;
 	readonly onClose?: () => void;
 	readonly onOpenHistory?: (part: PreviewPartInfo) => void;
 	readonly onGoToPage?: (part: PreviewPartInfo) => void;
