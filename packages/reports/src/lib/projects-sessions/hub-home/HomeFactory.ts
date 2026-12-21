@@ -11,7 +11,7 @@ import type {
 import { HOME_BREAKPOINTS, HOME_TILE_DEFS, buildCountStatusChips } from './homeStatusChips';
 
 export type * from './HomeFactory.types';
-export { aggregateHomeOverview } from './homeOverviewProjection';
+export { aggregateHomeOverview, homePageTiles } from './homeOverviewProjection';
 
 function createHomeError(code: HomeFactoryErrorCode, message: string): Error {
 	return Object.assign(new Error(message), { code });

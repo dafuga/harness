@@ -22,6 +22,13 @@ const rowSchema = z.object({
 	error: z.string().optional()
 });
 
+const findingSchema = z.object({
+	id: z.string(),
+	reason: z.string(),
+	match: z.number().optional(),
+	baseMatch: z.number().optional()
+});
+
 const receiptSchema = z.object({
 	head: z.string().regex(shaPattern),
 	tree: z.string().regex(shaPattern).optional(),
@@ -31,7 +38,8 @@ const receiptSchema = z.object({
 	total: z.number().int().nonnegative().optional(),
 	cached: z.number().int().nonnegative().optional(),
 	elapsedMs: z.number().nonnegative(),
-	rows: z.array(rowSchema)
+	rows: z.array(rowSchema),
+	gate: z.object({ blocking: z.array(findingSchema), known: z.array(findingSchema) }).optional()
 });
 
 export function createLandUnitAdapter(signal?: AbortSignal): LandUnitAdapter {
@@ -134,6 +142,8 @@ function buildUnitArgs(prefix: string[], request: UnitRunRequest, shareAll: bool
 	const args = [...prefix, '--commit', request.commit, '--json'];
 	if (request.full) args.push('--full');
 	else if (request.base) args.push('--base', request.base);
+	args.push('--against', request.against);
+	for (const part of request.targets ?? []) args.push('--target', part);
 	if (shareAll) args.push('--share', 'all');
 	return args;
 }
@@ -208,6 +218,7 @@ function normalizeReceipt(
 		total,
 		cached,
 		elapsedMs: raw.elapsedMs,
-		rows: raw.rows
+		rows: raw.rows,
+		...(raw.gate ? { gate: raw.gate } : {})
 	};
 }

@@ -9,6 +9,7 @@
 	import { getContext } from 'svelte';
 	import { homePageData, homeTaskCounter, type HomeTaskCounter } from './homePageData';
 	import { summarizeAgentCards } from '$reports/lib/projects-sessions/hub-home/AgentsFactory';
+	import { homePageTiles } from '$reports/lib/projects-sessions/hub-home/HomeFactory';
 	import { formatModelName } from '$reports/lib/projects-sessions/hub-home/modelDisplayName';
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 	import { homeCosChat } from './hubHomeChatContext.svelte';
@@ -62,14 +63,15 @@
 		if (chat) chat.openAsk(event.currentTarget as HTMLElement, id);
 		else tasks();
 	}
-	// Work lists Tracker tasks. A single agent may have multiple runs or be waiting on a decision.
-	const agentActivity = $derived.by(() => {
-		if (scope === 'personal') {
-			return runningAgentCount === null ? 'Status unavailable' : runningAgentCount + ' running';
-		}
-		if (data.runningCount === null) return 'Runs unavailable';
-		return data.runningCount === 1 ? '1 running task' : data.runningCount + ' running tasks';
-	});
+	const tiles = $derived(
+		homePageTiles({
+			...data,
+			scope,
+			runningAgentCount,
+			vaultPending: vaultPending ?? null
+		})
+	);
+	const openTile = { tasks, reminders, agents, vault: () => openVault() };
 	const hour = $derived(new Date(view.now).getHours());
 	const time = new Intl.DateTimeFormat(undefined, {
 		month: 'short',
@@ -91,34 +93,15 @@
 		>
 	</hx-div>
 	<hx-div class="oh-tiles">
-		<NumberTile
-			id="tasks"
-			label="Tasks"
-			number={data.taskCount}
-			status={data.needs + ' need you'}
-			open={tasks}
-		/>
-		<NumberTile
-			id="reminders"
-			label="Reminders"
-			number={data.reminderCount}
-			status={data.due + ' due now'}
-			open={reminders}
-		/>
-		<NumberTile
-			id="agents"
-			label="Agents"
-			number={data.agentCount}
-			status={agentActivity}
-			open={agents}
-		/>
-		<NumberTile
-			id="vault"
-			label="Vault"
-			number={vaultPending ?? null}
-			status="waiting for approval"
-			open={openVault}
-		/>
+		{#each tiles as tile (tile.id)}
+			<NumberTile
+				id={tile.id}
+				label={tile.label}
+				number={tile.number}
+				status={tile.status}
+				open={openTile[tile.id]}
+			/>
+		{/each}
 	</hx-div>
 	<ListGroup title="Needs you" label="Open the board" open={tasks}>
 		{#each data.asks as ask (ask.itemId)}

@@ -96,6 +96,7 @@ function nativeDispatch(
 			policy,
 			grant,
 			permitAutomatic: permits.automatic,
+			releaseAutomaticSlot: permits.releaseAutomaticSlot,
 			alternateAdapterHost: role === 'hub' ? adapterFailover(options, now) : undefined
 		})
 	};
@@ -143,16 +144,37 @@ function dispatchPermits(
 		duePolicy?: () => TrackerDuePolicy;
 	}
 ) {
-	const localPermit = () =>
-		automaticEnabled(policy) &&
-		!trackerAutolaunchPaused(store, options.role) &&
-		!duePolicy?.().paused &&
-		repository.launches.reserveAutomaticSlot(policy.now());
+	const localSlots = new Map<string, number>();
+	const reserveLocalSlot = (id?: string, token?: string) => {
+		if (
+			!automaticEnabled(policy) ||
+			trackerAutolaunchPaused(store, options.role) ||
+			duePolicy?.().paused
+		)
+			return false;
+		const at = policy.now();
+		if (!repository.launches.reserveAutomaticSlot(at)) return false;
+		if (id && token) localSlots.set(`${id}:${token}`, at);
+		return true;
+	};
+	const releaseAutomaticSlot = (id: string, token: string) => {
+		const key = `${id}:${token}`;
+		const at = localSlots.get(key);
+		if (at === undefined) return;
+		localSlots.delete(key);
+		repository.launches.releaseAutomaticSlot(at);
+	};
+	const localPermit = () => reserveLocalSlot();
+	const schedulerLocalPermit = (id: string, token: string) => reserveLocalSlot(id, token);
 	if (options.role === 'spoke')
-		return { automatic: spokeAutomaticPermit(store, options, localPermit) ?? localPermit };
+		return {
+			automatic: spokeAutomaticPermit(store, options, localPermit) ?? schedulerLocalPermit,
+			releaseAutomaticSlot
+		};
 	return {
-		automatic: localPermit,
+		automatic: schedulerLocalPermit,
 		hubAutomatic: localPermit,
+		releaseAutomaticSlot,
 		// A due start also needs a fresh, healthy memory and storage reading from a peer that reports its resources.
 		permitDue: (id: string, token: string, target: string) =>
 			!machines?.peerStartHold(canonicalNode(target, policy)) &&

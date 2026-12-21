@@ -107,6 +107,41 @@ async function verify(browser: Browser, baseURL: string, shot: Shot): Promise<Re
 	}
 }
 
+const poolRounds = 5000;
+const capturesPerRound = 64;
+type LaneResult = { receipt?: Receipt; candidateResult?: CandidateRenderResult };
+
+async function captureWork(browser: Browser, baseURL: string, work: string): Promise<LaneResult> {
+	if (work.startsWith('{')) {
+		const job = JSON.parse(work) as CandidateRenderJob;
+		return { candidateResult: await renderCandidateOnBrowser(browser, job) };
+	}
+	const shot = shots.find((s) => s.id === work);
+	if (!shot) throw Error('Unknown screenshot ' + work);
+	return { receipt: await verify(browser, baseURL, shot) };
+}
+
+async function poolLane(
+	browser: Browser,
+	baseURL: string,
+	index: number,
+	progress: { captures: number }
+) {
+	let result: LaneResult = {};
+	while (true) {
+		const last = progress.captures >= capturesPerRound;
+		const body = JSON.stringify({ index, last, ...result });
+		const response = await fetch(broker!, { method: 'POST', body });
+		if (!response.ok) throw Error('Queue unavailable');
+		if (last) return;
+		result = {};
+		const work = await response.text();
+		if (!work) continue;
+		result = await captureWork(browser, baseURL, work);
+		progress.captures++;
+	}
+}
+
 test.describe.configure({ mode: 'parallel' });
 if (!broker) {
 	for (const shot of shots)
@@ -114,35 +149,16 @@ if (!broker) {
 			expect((await verify(browser, baseURL!, shot)).error).toBeUndefined();
 		});
 } else {
-	test('shared screenshot pool', async ({ browser, baseURL }) => {
-		test.setTimeout(0);
-		await Promise.all(
-			Array.from({ length: Number(process.env.HUB_SLOTS) }, async (_, index) => {
-				let receipt: Receipt | undefined;
-				let candidateResult: CandidateRenderResult | undefined;
-				while (true) {
-					const response = await fetch(broker, {
-						method: 'POST',
-						body: JSON.stringify({ index, receipt, candidateResult })
-					});
-					receipt = undefined;
-					candidateResult = undefined;
-					if (!response.ok) throw Error('Queue unavailable');
-					const payload = await response.text();
-					if (payload === 'stop') return;
-					if (!payload) continue;
-					if (payload.startsWith('{')) {
-						candidateResult = await renderCandidateOnBrowser(
-							browser,
-							JSON.parse(payload) as CandidateRenderJob
-						);
-						continue;
-					}
-					const shot = shots.find((s) => s.id === payload);
-					if (!shot) throw Error('Unknown screenshot ' + payload);
-					receipt = await verify(browser, baseURL!, shot);
-				}
-			})
-		);
-	});
+	// Playwright keeps every browser call of a test and rescans the list on each new one.
+	// End the test after a bounded number of captures so a warm pool never slows down.
+	for (let round = 0; round < poolRounds; round++)
+		test('shared screenshot pool ' + round, async ({ browser, baseURL }) => {
+			test.setTimeout(0);
+			const progress = { captures: 0 };
+			await Promise.all(
+				Array.from({ length: Number(process.env.HUB_SLOTS) }, (_, index) =>
+					poolLane(browser, baseURL!, index, progress)
+				)
+			);
+		});
 }

@@ -2,7 +2,7 @@ import { env } from '$env/dynamic/private';
 import { z } from 'zod';
 import { homeChatInput } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
 import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
-import { handleHome } from '../../routes/api/hub-home/handleHome';
+import { handleHome } from './HomeServerFactory';
 import { serveHubHome } from '../../routes/api/hub-home/homePolicy';
 import type { HomeDeps } from '../../routes/api/hub-home/homePolicy.types';
 import { readOverviewText } from '../../routes/api/tracker-overview/trackerOverviewBody';
@@ -134,8 +134,7 @@ async function dispatch(
 
 export const serveChat: HubApiFactoryHandler = async (event) => {
 	if (new URL(event.request.url).pathname !== '/api/hub-home/chat') return denied();
-	if (!event.request.headers.has('x-hub-chat'))
-		return handleHome(event as Parameters<typeof handleHome>[0]);
+	if (!event.request.headers.has('x-hub-chat')) return handleHome(event);
 	if (!['scoped', 'receipt'].includes(event.request.headers.get('x-hub-chat') ?? ''))
 		return denied();
 	const config = hubEnvConfig({ ...env, ...event.platform?.env });

@@ -63,6 +63,7 @@
 				: 'ready'}
 	aria-haspopup="dialog"
 	aria-label={'Quota, ' + label + (summary.low && !loading && !unavailable ? ', low' : '')}
+	title={display}
 	onclick={() => dialog.showModal()}
 >
 	<hx-span
@@ -71,7 +72,6 @@
 		data-low={summary.low && !loading && !unavailable}
 		aria-hidden="true"
 	></hx-span>
-	<hx-strong>{display}</hx-strong><hx-span class="oq-label">quota left</hx-span>
 </hx-button>
 <hx-dialog bind:this={dialog} class="oq-dialog" aria-label="Quota">
 	<hx-div class="oq-head"
@@ -137,14 +137,7 @@
 	@media (max-width: 640px) {
 		:global(.hs-shell .oq-phone .oq-button) {
 			padding: 0 var(--hx-space-6);
-			gap: var(--hx-space-6);
 			min-height: 44px;
-			font-size: var(--hx-type-size-base);
-		}
-		:global(.hs-shell .oq-phone .oq-button strong) {
-			font-size: var(--hx-type-size-phone-heading);
-			line-height: var(--hx-style-leading-normal);
-			font-weight: var(--hx-style-weight-demibold);
 		}
 		:global(.hs-shell .oq-phone .oq-ring) {
 			background: conic-gradient(
