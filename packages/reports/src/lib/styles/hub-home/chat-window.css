@@ -15,14 +15,14 @@
 	color-scheme: dark;
 	background: #212121;
 	color: var(--hx-color-text);
-	font:
-		14px/1.45 system-ui,
-		sans-serif;
+	font-size: var(--hx-type-size-sm);
+	line-height: var(--hx-style-leading-copy);
+	font-family: var(--hx-font-family-body);
 	width: min(370px, calc(100vw - 24px));
 	height: min(700px, 86dvh);
 	max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-	border-radius: 18px;
-	border: 1px solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-card-lg);
+	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
 	box-shadow: 0 12px 32px #0006;
 	right: clamp(12px, 2vw, 24px);
 	bottom: calc(16px + env(safe-area-inset-bottom));
@@ -30,8 +30,8 @@
 	left: auto;
 }
 .hp-chat-overlay .hp-chat-head {
-	padding: 8px 10px;
-	gap: 6px;
+	padding: var(--hx-space-8) var(--hx-space-10);
+	gap: var(--hx-space-6);
 }
 .hp-chat-overlay .hp-chat-who {
 	text-align: center;
@@ -64,29 +64,29 @@
 }
 .hp-chat-overlay .hh-msg p,
 .hp-chat-overlay .hp-chat-bubble {
-	border-radius: 16px;
+	border-radius: var(--hx-radius-xlarge);
 }
 .hp-chat-overlay .hd-compose {
-	padding: 10px;
+	padding: var(--hx-space-10);
 	min-width: 0;
 }
 .hp-chat-overlay .hh-composer {
-	border-radius: 30px;
-	padding: 4px 6px 4px 14px;
+	border-radius: var(--hx-radius-composer);
+	padding: var(--hx-space-4) var(--hx-space-6) var(--hx-space-4) var(--hx-space-14);
 }
 .hp-chat-overlay .hh-composer-input,
 .hp-chat-overlay .hp-chat-input {
 	color: inherit;
 }
 .hp-chat-overlay .hh-send {
-	border-radius: 24px;
-	padding-inline: 12px;
+	border-radius: var(--hx-radius-send);
+	padding-inline: var(--hx-space-12);
 	color: #191919;
 	background: #f5f4f1;
 }
 .hp-chat-overlay .po-item-meta {
-	margin: 8px 6px;
-	font-size: 13px;
+	margin: var(--hx-space-8) var(--hx-space-6);
+	font-size: var(--hx-type-size-compact);
 	color: var(--hx-color-text-muted);
 }
 @media (max-width: 420px) {
@@ -97,7 +97,7 @@
 
 .hp-chat-overlay .hp-chat-who select {
 	font: inherit;
-	font-weight: 600;
+	font-weight: var(--hx-style-weight-semibold);
 	max-width: 100%;
 	width: 100%;
 	color: inherit;

@@ -88,10 +88,14 @@
 	--hx-type-size-personal-row: 0.95rem;
 	--hx-type-size-tab-label: 10px;
 	--hx-type-size-compact-plus: 13.5px;
+	--hx-type-size-model: 12.5px;
 	--hx-type-size-setting: 14.5px;
 	--hx-type-size-phone-title: 19px;
+	--hx-type-size-detail-title: 20.5px;
+	--hx-type-size-page-title: 25px;
 	--hx-style-weight-regular: 400;
 	--hx-style-weight-medium: 500;
+	--hx-style-weight-medium-strong: 550;
 	--hx-style-weight-semibold: 600;
 	--hx-style-weight-demibold: 650;
 	--hx-style-weight-bold: 700;
@@ -104,6 +108,8 @@
 	--hx-style-leading-normal: 1.5;
 	--hx-style-leading-relaxed: 1.75;
 	--hx-style-leading-compact: 1.25;
+	--hx-style-leading-heading: 1.3;
+	--hx-style-leading-title: 1.35;
 	--hx-style-leading-copy: 1.45;
 	--hx-style-leading-label: 16px;
 	--hx-style-leading-tab: 20px;
@@ -177,6 +183,9 @@
 	--hx-radius-sheet: 14px;
 	--hx-radius-xlarge: 16px;
 	--hx-radius-card-lg: 18px;
+	--hx-radius-dialog: 20px;
+	--hx-radius-send: 24px;
+	--hx-radius-composer: 30px;
 	--hx-radius-device: 46px;
 	--hx-radius-pill: 999px;
 	--hx-radius-round: 50%;
@@ -198,6 +207,7 @@
 	--hx-effect-fade-out: opacity(0);
 	--hx-opacity-faint: 0.18;
 	--hx-opacity-preview-off: 0.34;
+	--hx-opacity-muted-action: 0.35;
 	--hx-opacity-disabled: 0.45;
 	--hx-opacity-half: 0.5;
 	--hx-opacity-dim: 0.55;
@@ -239,6 +249,7 @@
 	--hx-layout-personal-sheet-clearance: 84px;
 	--hx-layout-bar-clearance: 124px;
 	--hx-layout-bar-clearance-wrapped: 170px;
+	--hx-layout-tasks-phone-clearance: 168px;
 	--hx-layout-bar-clearance-stacked: 220px;
 	--hx-layout-bar-clearance-phone: 96px;
 	--hx-layout-zoom-view: max(320px, calc(100dvh - 340px));
