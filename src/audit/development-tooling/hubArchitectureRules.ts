@@ -107,6 +107,11 @@ export function breaksUiRule(sources: HubSources, path: string): boolean {
 	return reachesEffect(sources, path, !/Page\.[^/]*$/.test(path));
 }
 
+/** @pure True when a file that should only pass a request on makes decisions. */
+export function hasBranch(sources: HubSources, path: string): boolean {
+	return contains(parseScript(path, sources.files.get(path) ?? ''), isBranch);
+}
+
 /** @pure Behaviour outside a factory or component, or a route or bridge that does more than pass on. */
 export function breaksLogicRule(sources: HubSources, path: string): boolean {
 	const tree = parseScript(path, sources.files.get(path) ?? '');

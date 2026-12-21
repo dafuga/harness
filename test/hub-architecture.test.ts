@@ -1,9 +1,12 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import {
 	checkHubArchitecture,
 	hubArchitectureReport
 } from '../src/audit/development-tooling/hubArchitectureCheck';
+import { COMMAND_ENTRIES } from '../src/audit/development-tooling/hubArchitectureCommands';
 import { auditHubArchitecture } from '../src/audit/development-tooling/hubArchitectureSources';
 import type { HubSources } from '../src/audit/development-tooling/hubArchitecture.types';
 
@@ -96,6 +99,41 @@ test('the allow-list only shrinks and drops fixed entries', () => {
 	expect(grown.findings[0]?.message).toContain('may only shrink');
 });
 
+test('command code outside factories fails, new or grown', () => {
+	const land = 'src/commands/projects-sessions/LandCommand.ts';
+	const loose = 'src/workflows/landPullRequest.ts';
+	const spawned = 'scripts/sweep.ts';
+	const step = 'src/factories/TasksFactory/step.ts';
+	const app = sources({
+		[land]:
+			"import { land } from '../../workflows/landPullRequest';\n" +
+			"import { step } from '../../factories/TasksFactory/step';\nexport const run = () => land(step);",
+		[loose]: "export const land = () => spawn('scripts/sweep.ts');",
+		[spawned]: 'export const sweep = () => 1;',
+		[step]: 'export const step = () => 1;'
+	});
+	const report = hubArchitectureReport(app);
+	expect(report.commands).toEqual({ [spawned]: 1, [loose]: 1 });
+	const listed = { logic: [], ui: [], commands: report.commands };
+	expect(checkHubArchitecture(app, listed).findings).toEqual([]);
+	const added = 'src/workflows/added.ts';
+	app.files.set(added, 'export const added = () => 1;');
+	app.files.set(loose, "import { added } from './added';\nexport const land = () => added;");
+	app.files.set(spawned, 'export const sweep = () => 1;');
+	const findings = checkHubArchitecture(app, listed).findings;
+	expect(findings.map((next) => [next.path, next.message])).toEqual([
+		[added, 'New COMMAND code outside factories.'],
+		[loose, 'Command code outside factories grew; write it as a factory step.'],
+		[spawned, 'Remove from the COMMAND allow-list: fixed or gone.']
+	]);
+	const raised = { ...listed, commands: { ...listed.commands, [loose]: 9 } };
+	expect(checkHubArchitecture(app, raised, listed).findings.map((next) => next.message)).toContain(
+		'The COMMAND allow-list may only shrink.'
+	);
+});
+
 test('this repository has no Hub violations beyond its allow-list', () => {
-	expect(auditHubArchitecture(fileURLToPath(new URL('..', import.meta.url)))).toEqual([]);
+	const root = fileURLToPath(new URL('..', import.meta.url));
+	expect(COMMAND_ENTRIES.filter((path) => !existsSync(join(root, path)))).toEqual([]);
+	expect(auditHubArchitecture(root)).toEqual([]);
 }, 30_000);

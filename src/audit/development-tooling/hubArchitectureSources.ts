@@ -48,7 +48,8 @@ export function readHubSources(root: string): HubSources {
 		'--exclude-standard',
 		'--',
 		'packages',
-		'src'
+		'src',
+		'scripts'
 	]);
 	const paths = listed.split('\n').filter((path) => SOURCE.test(path));
 	const factories = join(root, 'designs/factories');

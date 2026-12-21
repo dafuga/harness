@@ -16,6 +16,8 @@ export interface HubPackage {
 export interface HubAllowList {
 	logic: string[];
 	ui: string[];
+	/** Command code outside factories: path to the most lines it may have. */
+	commands?: Record<string, number>;
 }
 
 export interface HubImport {
@@ -27,6 +29,7 @@ export interface HubArchitectureReport {
 	reached: number;
 	logic: string[];
 	ui: string[];
+	commands: Record<string, number>;
 }
 
 export interface HubArchitectureCheck extends HubArchitectureReport {
