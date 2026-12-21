@@ -1612,7 +1612,7 @@
 		"src/services/projects-sessions/tracker-native-runtime-service/trackerHostEffectsSchema.ts": 175,
 		"src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunchPort.ts": 185,
 		"src/services/projects-sessions/tracker-native-runtime-service/trackerHostLaunchSchema.ts": 47,
-		"src/services/projects-sessions/tracker-native-runtime-service/trackerHostResourceAdmission.ts": 81,
+		"src/services/projects-sessions/tracker-native-runtime-service/trackerHostResourceAdmission.ts": 96,
 		"src/services/projects-sessions/tracker-native-runtime-service/trackerHostRunLimits.ts": 12,
 		"src/services/projects-sessions/tracker-native-runtime-service/trackerHostVerifyPolicy.ts": 32,
 		"src/services/projects-sessions/tracker-native-runtime-service/trackerHostWatchdogAlerts.ts": 235,
