@@ -20,6 +20,12 @@ const pollReply = z.object({
 	requests: z.array(permitItem)
 });
 
+const pollWaitMs = 2_000;
+const pollTimeoutMs = 4_000;
+const resultTimeoutMs = 2_500;
+const startRecordTimeoutMs = 2_500;
+const pollRetryDelayMs = 1_000;
+
 /** Long-polls the hub for signed start permit requests and replies with fenced native decisions. */
 export async function runMacStartPermits(
 	data: TrackerNativeRuntimeService,
@@ -41,9 +47,9 @@ export async function runMacStartPermits(
 					{
 						method: 'POST',
 						pathAndQuery: '/sync/starts/poll',
-						body: JSON.stringify({ owner, generation, waitMs: 5_000 })
+						body: JSON.stringify({ owner, generation, waitMs: pollWaitMs })
 					},
-					8_000
+					pollTimeoutMs
 				)
 			);
 			if (!reply.active) return;
@@ -51,7 +57,7 @@ export async function runMacStartPermits(
 		} catch (error) {
 			if (term.signal.aborted || !term.valid()) return;
 			onError('starts-relay', error);
-			await delay(250, undefined, { signal: term.signal }).catch(() => {});
+			await delay(pollRetryDelayMs, undefined, { signal: term.signal }).catch(() => {});
 		}
 	}
 }
@@ -75,7 +81,7 @@ async function answerRequests(
 				pathAndQuery: '/sync/starts/result',
 				body: JSON.stringify({ owner, generation, operation: request.operation, allowed })
 			},
-			3_000
+			resultTimeoutMs
 		);
 	}
 }
@@ -129,7 +135,7 @@ export function recordTrackerStartOutcome(
 			result
 		});
 		const reply = jobDecision.parse(
-			await send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, 3_000)
+			await send({ method: 'POST', pathAndQuery: '/sync/job-fence', body }, startRecordTimeoutMs)
 		);
 		return classifyStartReply(reply, { generation, result, lifetime, term });
 	};
