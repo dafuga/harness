@@ -42,8 +42,13 @@
 				"name": "readTrackerSources.includeHomeFields",
 				"type": "boolean",
 				"required": false,
-				"default": false,
-				"description": "Also reads the fields Home needs, and keeps an item whose status is unknown as open."
+				"description": "Also reads the fields Home needs, and keeps an item whose status is unknown as open.",
+				"default": false
+			},
+			{
+				"name": "readTrackerSources.timeoutMs",
+				"type": "number | undefined",
+				"required": false
 			},
 			{
 				"name": "readTrackerList.fetcher",
@@ -117,8 +122,13 @@
 						"name": "readTrackerSources.includeHomeFields",
 						"type": "boolean",
 						"required": false,
-						"default": false,
-						"description": "Also reads the fields Home needs, and keeps an item whose status is unknown as open."
+						"description": "Also reads the fields Home needs, and keeps an item whose status is unknown as open.",
+						"default": false
+					},
+					{
+						"name": "readTrackerSources.timeoutMs",
+						"type": "number | undefined",
+						"required": false
 					}
 				],
 				"outputs": [

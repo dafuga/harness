@@ -12,10 +12,15 @@
 			"packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/homeTrackerChat.ts",
 			"packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/homeTrackerMessage.ts"
 		],
-		"symbols": ["deliverHomeChat", "deliverHomeMessage"]
+		"symbols": [
+			"deliverHomeChat",
+			"deliverHomeMessage",
+			"deliverWorkTask"
+		]
 	},
 	"contract": {
 		"origin": "derived",
+		"errorStatus": "unknown",
 		"inputs": [
 			{
 				"name": "deliverHomeChat.input",
@@ -24,7 +29,7 @@
 			},
 			{
 				"name": "deliverHomeChat.home",
-				"type": "Pick<OwnerHomeSnapshot, 'agents' | 'openAsks' | 'reminders'>",
+				"type": "Pick<OwnerHomeSnapshot, 'agents' | 'openAsks' | 'reminders'> & Partial<Pick<OwnerHomeSnapshot, 'scheduled' | 'overdue'>>",
 				"required": true
 			},
 			{
@@ -51,6 +56,26 @@
 				"name": "deliverHomeMessage.fetcher",
 				"type": "typeof fetch",
 				"required": true
+			},
+			{
+				"name": "deliverWorkTask.fetcher",
+				"type": "typeof fetch",
+				"required": true
+			},
+			{
+				"name": "deliverWorkTask.id",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "deliverWorkTask.project",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "deliverWorkTask.title",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -61,10 +86,13 @@
 			{
 				"name": "deliverHomeMessage",
 				"type": "Promise<HomeChatReceipt>"
+			},
+			{
+				"name": "deliverWorkTask",
+				"type": "Promise<HomeChatReceipt>"
 			}
 		],
 		"errors": [],
-		"errorStatus": "unknown",
 		"operations": [
 			{
 				"name": "deliverHomeChat",
@@ -76,7 +104,7 @@
 					},
 					{
 						"name": "deliverHomeChat.home",
-						"type": "Pick<OwnerHomeSnapshot, 'agents' | 'openAsks' | 'reminders'>",
+						"type": "Pick<OwnerHomeSnapshot, 'agents' | 'openAsks' | 'reminders'> & Partial<Pick<OwnerHomeSnapshot, 'scheduled' | 'overdue'>>",
 						"required": true
 					},
 					{
@@ -121,6 +149,39 @@
 				"outputs": [
 					{
 						"name": "deliverHomeMessage",
+						"type": "Promise<HomeChatReceipt>"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "deliverWorkTask",
+				"inputs": [
+					{
+						"name": "deliverWorkTask.fetcher",
+						"type": "typeof fetch",
+						"required": true
+					},
+					{
+						"name": "deliverWorkTask.id",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "deliverWorkTask.project",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "deliverWorkTask.title",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "deliverWorkTask",
 						"type": "Promise<HomeChatReceipt>"
 					}
 				],

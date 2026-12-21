@@ -11,7 +11,11 @@
 		"source": [
 			"packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts"
 		],
-		"symbols": ["shareHomeSources", "createHomeReads"]
+		"symbols": [
+			"shareHomeSources",
+			"showsWorkProject",
+			"createHomeReads"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -21,6 +25,16 @@
 				"type": "typeof fetch",
 				"required": false,
 				"description": "Reads the local Tracker. Defaults to the global fetch."
+			},
+			{
+				"name": "showsWorkProject.fetcher",
+				"type": "typeof fetch",
+				"required": true
+			},
+			{
+				"name": "showsWorkProject.project",
+				"type": "string",
+				"required": true
 			},
 			{
 				"name": "createHomeReads.fetcher",
@@ -70,6 +84,29 @@
 				],
 				"errors": [],
 				"errorStatus": "declared"
+			},
+			{
+				"name": "showsWorkProject",
+				"inputs": [
+					{
+						"name": "showsWorkProject.fetcher",
+						"type": "typeof fetch",
+						"required": true
+					},
+					{
+						"name": "showsWorkProject.project",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "showsWorkProject",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			},
 			{
 				"name": "createHomeReads",

@@ -3,6 +3,7 @@ import { affected } from './checkUnitGraph';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { declaredContract } from '../../src/workflows/development-tooling/load-units/unit-index-service/deriveContract';
 import { scanExports } from '../../src/utils/development-tooling/scanExports';
 import { replayJudgeBuiltFactory } from '../../src/commands/development-tooling/factory-command/factoryBuildReplayJudge';
 import { hubUnits } from './checkHubUnits';
@@ -79,14 +80,22 @@ export function verifyContract(root: string, file: string) {
 	const symbols = spec.owns.source.flatMap(
 		(path: string) => scanExports(readFileSync(join(root, path), 'utf8')).symbols
 	) as ReturnType<typeof scanExports>['symbols'];
-	const inputs = symbols.flatMap((s) => s.inputs);
-	const outputs = symbols
-		.filter((s) => s.output !== undefined && !s.name.endsWith('.constructor'))
-		.map((s) => ({ name: s.name, type: s.output ?? 'unknown' }));
+	const declarationOnly =
+		spec.owns.source.length > 0 && spec.owns.source.every((path: string) => path.endsWith('.d.ts'));
+	const derived = {
+		origin: 'derived' as const,
+		inputs: symbols.flatMap((s) => s.inputs),
+		outputs: symbols
+			.filter((s) => s.output !== undefined && !s.name.endsWith('.constructor'))
+			.map((s) => ({ name: s.name, type: s.output ?? 'unknown' })),
+		errors: []
+	};
+	const expected =
+		spec.contract.origin === 'declared' ? declaredContract(spec.contract, derived) : derived;
 	if (
-		!symbols.length ||
-		!isDeepStrictEqual(shape(inputs), shape(spec.contract.inputs)) ||
-		!isDeepStrictEqual(shape(outputs), shape(spec.contract.outputs))
+		(!symbols.length && !declarationOnly) ||
+		!isDeepStrictEqual(shape(expected.inputs), shape(spec.contract.inputs)) ||
+		!isDeepStrictEqual(shape(expected.outputs), shape(spec.contract.outputs))
 	)
 		throw Error('Module inputs or outputs differ from ' + spec.id);
 }

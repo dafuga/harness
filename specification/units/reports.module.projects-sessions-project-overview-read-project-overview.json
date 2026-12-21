@@ -11,7 +11,9 @@
 		"source": [
 			"packages/reports/src/lib/projects-sessions/project-overview/readProjectOverview.ts"
 		],
-		"symbols": ["readProjectOverview"]
+		"symbols": [
+			"readProjectOverview"
+		]
 	},
 	"contract": {
 		"origin": "declared",
@@ -27,6 +29,11 @@
 				"type": "number",
 				"required": false,
 				"description": "Epoch milliseconds used to compare tracker timestamps."
+			},
+			{
+				"name": "readProjectOverview.timeoutMs",
+				"type": "number",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -53,6 +60,11 @@
 						"type": "number",
 						"required": false,
 						"description": "Epoch milliseconds used to compare tracker timestamps."
+					},
+					{
+						"name": "readProjectOverview.timeoutMs",
+						"type": "number",
+						"required": false
 					}
 				],
 				"outputs": [
