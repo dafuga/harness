@@ -32,3 +32,12 @@ export function readTestRuns(root?: string): Map<string, unknown> {
 	}
 	return out;
 }
+
+/** Each part with its run record, when one was recorded at this checkout root. */
+export function withTestRuns<T extends { id: string }>(
+	parts: readonly T[],
+	root?: string
+): (T & { testRun?: unknown })[] {
+	const runs = readTestRuns(root);
+	return parts.map((part) => (runs.has(part.id) ? { ...part, testRun: runs.get(part.id) } : part));
+}
