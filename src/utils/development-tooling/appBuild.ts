@@ -73,15 +73,15 @@ async function dispatch(name: string, options: Options, out: string) {
 	const review = appReview(root, pages, out);
 	if (options.verifyOnly) {
 		const result = await activeAppReview.run(review, () =>
-			phase('capture', () =>
-				runSelection(root, { commit, pages, share: options.share, design: true, pageSlots: slots })
+			phase('units', () =>
+				runSelection(root, { commit, pages, share: options.share, design: true })
 			)
 		);
 		for (const row of result.rows) collectProposal(review, row);
 		return {
 			...info,
 			status: result.passed ? 'verified' : 'blocked',
-			proposals: exportProposals(review),
+			proposals: syncPhase('report', () => exportProposals(review)),
 			result
 		};
 	}
@@ -102,7 +102,7 @@ async function dispatch(name: string, options: Options, out: string) {
 	);
 	return {
 		...info,
-		proposals: exportProposals(review),
+		proposals: syncPhase('report', () => exportProposals(review)),
 		receipt,
 		status: 'landing' in receipt && receipt.landing?.status === 'landed' ? 'landed' : 'blocked'
 	};

@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 
 const labels = [
 	'prototype',
+	'selection',
 	'pool',
 	'capture',
 	'score',
