@@ -140,7 +140,14 @@ const options: Record<string, object> = {
 	SecureBrowser: {},
 	SpeakButton: { text: title },
 	CompareView: {
-		projection: { left: item, right: item, availableLeftPages: [], leftPageIndex: 0 }
+		projectName: 'Harness',
+		projection: {
+			projectId: 'harness',
+			left: item,
+			right: item,
+			availableLeftPages: [],
+			leftPageIndex: 0
+		}
 	},
 	VersionPicker: {
 		projectName: 'Atlas',

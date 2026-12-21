@@ -1,3 +1,4 @@
+import { reviewDifference } from '../../../../scripts/shared-checks/checkUnitReview';
 import { readReference, digest } from '../../../../scripts/shared-checks/checkUnitReferences';
 import { comparePixels } from '../../../../scripts/shared-checks/checkUnitPixels';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -66,7 +67,7 @@ function compare(shot: Shot, image: Buffer) {
 	rmSync(path + '.diff.png', { force: true });
 	rmSync(path + '.json', { force: true });
 	const reference = readReference(root, shot);
-	if (image.equals(reference.image)) return 100;
+	if (image.equals(reference.image)) return { match: 100, approved: false };
 	const { diff, match, total, different } = comparePixels(reference.image, image);
 	if (diff) {
 		writeFileSync(path + '.diff.png', diff);
@@ -83,7 +84,11 @@ function compare(shot: Shot, image: Buffer) {
 			})
 		);
 	}
-	return match;
+	return {
+		match,
+		approved:
+			!!diff && reviewDifference(root, shot.id, reference.prototype, [reference.image, image, diff])
+	};
 }
 async function verify(browser: Browser, baseURL: string, shot: Shot): Promise<Receipt> {
 	const start = performance.now();
@@ -91,8 +96,9 @@ async function verify(browser: Browser, baseURL: string, shot: Shot): Promise<Re
 	let match: number | undefined;
 	try {
 		const image = await capture(browser, baseURL, shot);
-		match = compare(shot, image);
-		if (match !== undefined && match < 100)
+		const result = compare(shot, image);
+		match = result?.match;
+		if (!result?.approved && match !== undefined && match < 100)
 			error = 'Unapproved prototype difference (' + match.toFixed(4) + '% match)';
 	} catch (e) {
 		error = String(e).split('\n')[0]?.slice(0, 180) || 'Failed';

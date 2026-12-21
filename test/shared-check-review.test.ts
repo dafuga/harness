@@ -1,0 +1,79 @@
+import { expect, test } from 'vitest';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { PNG } from 'pngjs';
+import { syncVisualReview } from '../packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/visualReviews';
+import { visualReview } from '../packages/hub/src/routes/api/hub-home/homeVisualReview';
+import type { HomeDeps } from '../packages/hub/src/routes/api/hub-home/homePolicy.types';
+import { reviewBody, submitReview } from '../scripts/shared-checks/checkUnitReview';
+import { digest } from '../scripts/shared-checks/checkUnitReferences';
+function setup() {
+	const map = new Map<string, string>();
+	const bucket = {
+		async get(key: string) {
+			const text = map.get(key);
+			return text ? { text: async () => text, etag: 'abc' } : null;
+		},
+		async put(key: string, text: string, options: { onlyIf: { etagDoesNotMatch?: string } }) {
+			if (options.onlyIf.etagDoesNotMatch && map.has(key)) return null;
+			map.set(key, text);
+			return { etag: 'abc' };
+		}
+	};
+	const deps = { bucket, now: 100000 } as unknown as HomeDeps;
+	return (body?: string, native = false, origin = 'https://test.example') =>
+		visualReview(
+			new Request('https://test.example/api/hub-home?visual-review', {
+				method: body ? 'PUT' : 'GET',
+				body,
+				headers: { 'content-type': 'application/json', origin }
+			}),
+			deps,
+			'fixture-owner',
+			native
+		);
+}
+const png = PNG.sync.write(new PNG({ width: 2, height: 2 }));
+const bodyFor = (version = 'v1', part = 'task') =>
+	reviewBody('page-TasksPage-default-phone', version, digest(part), digest('prototype'), [
+		png,
+		png,
+		png
+	]);
+test.each(['approve', 'reject'])(
+	'only the owner browser may %s the exact reviewed pixels',
+	async (action) => {
+		const dir = mkdtempSync(join(tmpdir(), 'review-'));
+		try {
+			const sibling = join(dir, 'sibling');
+			writeFileSync(sibling, 'safe');
+			const serve = setup(),
+				body = bodyFor(),
+				key = digest(body);
+			expect(submitReview(body, dir)).toBe(false);
+			const sync = () =>
+				syncVisualReview(
+					(b) => serve(b, true),
+					'fixture-owner',
+					() => true,
+					dir
+				);
+			await sync();
+			expect(await (await serve()).json()).toMatchObject({ key });
+			const choice = JSON.stringify({ action, key });
+			expect((await serve(choice, false, 'https://other.example')).status).toBe(403);
+			await expect(serve(choice, true)).rejects.toThrow();
+			expect((await serve(JSON.stringify({ action, key: digest('old') }))).status).toBe(409);
+			expect((await serve(choice)).ok).toBe(true);
+			expect((await serve(choice)).status).toBe(409);
+			await sync();
+			expect(submitReview(body, dir)).toBe(action === 'approve');
+			expect(submitReview(bodyFor('v2'), dir)).toBe(false);
+			expect(submitReview(bodyFor('v1', 'change'), dir)).toBe(false);
+			expect(readFileSync(sibling, 'utf8')).toBe('safe');
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	}
+);

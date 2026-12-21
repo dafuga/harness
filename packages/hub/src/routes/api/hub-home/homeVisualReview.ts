@@ -1,0 +1,107 @@
+import { z } from 'zod';
+import { readOverviewText } from '../tracker-overview/trackerOverviewBody';
+import { homeKey } from './homeStore';
+import type { HomeDeps } from './homePolicy.types';
+
+const hash = z.string().regex(/^[a-f0-9]{64}$/);
+const png = z
+	.string()
+	.max(4000000)
+	.regex(/^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/);
+const review = z.strictObject({
+	id: z
+		.string()
+		.max(200)
+		.regex(/^(component|page)-[\w.-]+-(phone|desktop)$/),
+	version: z.string().min(1).max(128),
+	partHash: hash,
+	prototypeHash: hash,
+	reference: png,
+	actual: png,
+	diff: png
+});
+const decision = z.strictObject({ key: hash, action: z.enum(['approve', 'reject']) });
+const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
+const json = (value: unknown, status = 200) => Response.json(value, { status, headers });
+async function keyFor(data: unknown) {
+	const bytes = new TextEncoder().encode(JSON.stringify(data));
+	const hash = await crypto.subtle.digest('SHA-256', bytes);
+	return Array.from(new Uint8Array(hash), (v) => v.toString(16).padStart(2, '0')).join('');
+}
+
+// serveHubHome authenticates the configured owner before dispatch. Only browser sessions decide.
+export async function visualReview(
+	request: Request,
+	deps: HomeDeps,
+	actor: string,
+	native: boolean
+) {
+	const bucket = deps.bucket;
+	if (!bucket) return json(null, 503);
+	const prefix = (await homeKey(actor)) + '/visual/';
+	const current = await bucket.get(prefix + 'pending');
+	const pending = current ? review.parse(JSON.parse(await current.text())) : null;
+	const key = pending ? await keyFor(pending) : null;
+	if (native && request.method === 'PUT')
+		return publishReview(request, bucket, { prefix, key, etag: current?.etag });
+	if (native) return json(null, 405);
+	return ownerReview(request, bucket, { prefix, key, pending, actor, now: deps.now });
+}
+async function publishReview(
+	request: Request,
+	bucket: NonNullable<HomeDeps['bucket']>,
+	{ prefix, key, etag }: { prefix: string; key: string | null; etag?: string }
+) {
+	const next = review.parse(JSON.parse(await readOverviewText(request, 12500000)));
+	const nextKey = await keyFor(next);
+	const receipt = await bucket.get(prefix + nextKey);
+	if (receipt) return json(JSON.parse(await receipt.text()));
+	if (key === nextKey) return json(null);
+	if (key && !(await bucket.get(prefix + key))) return json(null, 409);
+	const onlyIf = etag ? { etagMatches: etag } : { etagDoesNotMatch: '*' };
+	const saved = await bucket.put(prefix + 'pending', JSON.stringify(next), { onlyIf });
+	return json(null, saved ? 200 : 409);
+}
+
+async function ownerReview(
+	request: Request,
+	bucket: NonNullable<HomeDeps['bucket']>,
+	{
+		prefix,
+		key,
+		pending,
+		actor,
+		now
+	}: {
+		prefix: string;
+		key: string | null;
+		pending: z.infer<typeof review> | null;
+		actor: string;
+		now: number;
+	}
+) {
+	if (request.method === 'GET') {
+		if (!key || (await bucket.get(prefix + key))) return json(null);
+		return json({ key, ...pending });
+	}
+	if (request.method !== 'PUT') return json(null, 405);
+	if (request.headers.get('origin') !== new URL(request.url).origin) return json(null, 403);
+	const choice = decision.parse(JSON.parse(await readOverviewText(request, 512)));
+	if (!pending || choice.key !== key) return json(null, 409);
+	const { id, version, partHash, prototypeHash } = pending;
+	const record = {
+		key,
+		action: choice.action,
+		id,
+		version,
+		partHash,
+		prototypeHash,
+		actor,
+		at: new Date(now).toISOString(),
+		scope: 'exact-pixel-difference'
+	};
+	const stored = await bucket.put(prefix + key, JSON.stringify(record), {
+		onlyIf: { etagDoesNotMatch: '*' }
+	});
+	return stored ? json(record) : json(null, 409);
+}

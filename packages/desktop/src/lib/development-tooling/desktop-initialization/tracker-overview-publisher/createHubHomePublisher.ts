@@ -1,4 +1,5 @@
 // @harness-uid u_s7u2mjlzu4
+import { syncVisualReview } from './visualReviews';
 import type { TrackerSources } from '$reports/lib/projects-sessions/project-overview/projectOverviewTracker.types';
 import type { HomeChatInput } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import {
@@ -38,6 +39,11 @@ export function createHubHomePublisher(file?: string, sources?: QuotaSource[]) {
 			body: JSON.stringify(snapshot)
 		});
 		const result = (await response.json()) as HubHomeReply;
+		void syncVisualReview(
+			(body) => http.request(homePath + '?visual-review', credential, { method: 'PUT', body }),
+			credential.principalId,
+			current
+		).catch(() => undefined);
 		await uploadHomeDocuments(http, credential, result.wantDocs, current);
 		const messages = Array.isArray(result.messages) ? result.messages.slice(0, 10) : [];
 		for (const message of messages) {

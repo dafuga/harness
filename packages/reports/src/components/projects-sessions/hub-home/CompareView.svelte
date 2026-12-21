@@ -14,9 +14,31 @@
 		type ScrollSyncState
 	} from './CompareView';
 	import { buildPartTappedMessage, parsePartTappedMessage } from './previewOverlay';
-	import type { CompareViewProps } from './CompareView.types';
+	import {onMount} from 'svelte';
+ import type { CompareViewProps, VisualReview } from './CompareView.types';
 	import './CompareView.css';
 
+ const reviewUrl='/api/hub-home?visual-review';
+ let review=$state.raw<VisualReview|null>(null);
+ let dialog=$state<HTMLDialogElement>();
+ let saving=$state(false);
+ let problem=$state('');
+ onMount(()=>{
+  if((p.projectName??proj.projectId??'').toLowerCase()!=='harness')return;
+  void fetch(reviewUrl,{cache:'no-store'}).then(async r=>{if(r.ok)review=await r.json()}).catch(()=>undefined);
+ });
+ async function decide(action:'approve'|'reject'){
+  if(!review||saving)return;
+  saving=true;
+  problem='';
+  try{
+   const response=await fetch(reviewUrl,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,key:review.key})});
+   if(!response.ok)throw Error();
+   dialog?.close();
+   review=null;
+  }catch{problem='Could not save this decision. Reopen Compare to check the current difference.'}
+  finally{saving=false}
+ }
 	let p: CompareViewProps = $props();
 	let leftPane = $state<HTMLElement>();
 	let rightPane = $state<HTMLElement>();
@@ -114,7 +136,8 @@
 				<hx-span class="mut">{p.isApp ? 'You are working on this one' : 'Latest version'}</hx-span>
 			</hx-div>
 			<hx-span class="cvh0">
-				<hx-button type="button" class="cv-btn cvb" aria-label="Comment" onclick={() => p.onComment?.()}><hx-span aria-hidden="true">+</hx-span><hx-span>Comment</hx-span></hx-button>
+				 {#if review}<hx-button type="button" class="cv-chip" onclick={()=>dialog?.showModal()}>Review difference</hx-button>{/if}
+    <hx-button type="button" class="cv-btn cvb" aria-label="Comment"  onclick={() => p.onComment?.()}><hx-span aria-hidden="true">+</hx-span><hx-span>Comment</hx-span></hx-button>
 			</hx-span>
 		</hx-div>
 
@@ -163,3 +186,25 @@
 		<CompareSheetHost projectName={p.projectName} leftLabel={left.label} selectedKey={left.key} picker={proj.picker} availableLeftPages={proj.availableLeftPages} leftPageIndex={proj.leftPageIndex} {leftSize} pickerOpen={p.pickerOpen} pickerTab={p.pickerTab} leftMenuOpen={p.leftMenuOpen} sheetOpen={p.sheetOpen} sideSheet={p.sideSheet} onPickerTabChange={p.onPickerTabChange} onPickLeftKey={p.onPickLeftKey} onClosePicker={p.onClosePicker} onCloseLeftMenu={p.onCloseLeftMenu} onPickLeftScreenSize={p.onPickLeftScreenSize} onPickLeftPage={p.onPickLeftPage} />
 	</hx-div>
 </hx-div>
+
+{#if review}
+ <hx-dialog bind:this={dialog} aria-label="Review screenshot difference" class="visual-review">
+  <hx-h2>{review.id.replace(/^(component|page)-/, '').replaceAll('-', ' · ')}</hx-h2>
+  <hx-p>Prototype {review.version} · Approval covers only these changed pixels.</hx-p>
+  <hx-div class="review-images">
+   {#each [['Prototype',review.reference],['Built Hub',review.actual],['Difference',review.diff]] as pair}
+    <hx-div><hx-strong>{pair[0]}</hx-strong><hx-img alt={pair[0]} src={'data:image/png;base64,'+pair[1]} /></hx-div>
+   {/each}
+  </hx-div>
+  {#if problem}<hx-p role="alert">{problem}</hx-p>{/if}
+  <hx-button class="btn pri" disabled={saving} onclick={()=>decide('approve')}>Approve difference</hx-button>
+  <hx-button class="btn" disabled={saving} onclick={()=>decide('reject')}>Reject</hx-button>
+  <hx-button class="btn" disabled={saving} onclick={()=>dialog?.close()}>Close</hx-button>
+ </hx-dialog>
+{/if}
+<style>
+ .visual-review {width:min(96vw,1200px);max-width:96vw;max-height:94dvh;background:var(--surface,#202124);color:inherit;border:0;border-radius:16px;padding:20px;overflow:auto}
+ .review-images{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin:16px 0}
+ .visual-review::backdrop{background:rgb(0 0 0 / 65%)}
+ .review-images img{display:block;width:100%;margin-top:8px}
+</style>
