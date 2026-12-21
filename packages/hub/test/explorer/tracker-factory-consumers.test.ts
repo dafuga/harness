@@ -29,7 +29,7 @@ const hub = 'hub/src/components/accounts-access/login-panel/';
 const job = 'tracker-hub/src/lib/projects-sessions/reviews-drafts/';
 for (const [name, consumer, file, call, viewModule] of [
 	['SignInFactory', 'LoginPanel', hub + 'LoginPanel.svelte', 'signInState', 'signInView'],
-	['VaultFactory', 'VaultPage', ui + 'VaultPage.svelte', 'projectRequests'],
+	['VaultFactory', 'VaultPage', ui + 'VaultPage.ts', 'projectRequests'],
 	['VaultFactory', 'VaultRequest', ui + 'VaultRequest.svelte', 'VaultFactory'],
 	[
 		'NotificationsFactory',

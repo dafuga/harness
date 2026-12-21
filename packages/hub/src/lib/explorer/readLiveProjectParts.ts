@@ -31,6 +31,7 @@ const BUILD_PIPELINE_NAMES = new Set([
 	'DesignFactory',
 	'FactoryBuildFactory',
 	'FactoryPlanFactory',
+	'FactoryReferenceCheckFactory',
 	'PlanFactory',
 	'TestFactory',
 	'UIBuildFactory',
