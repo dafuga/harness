@@ -1,3 +1,43 @@
+import { projectSchedulesCalendar } from '../../src/lib/factories/SchedulesFactory.calendar';
+import { projectSchedulesJobs } from '../../src/lib/factories/SchedulesFactory.jobs';
+
+export function scheduleProps(name: string, state: string) {
+	if (name !== 'SchedulesCalendar' && name !== 'SchedulesJobs') return;
+	const at = '2026-12-21T12:00:00Z';
+	const job = {
+		id: 'morning',
+		title: 'Morning brief',
+		at,
+		agent: 'Ember',
+		machine: null,
+		source: 'tracker' as const,
+		paused: false,
+		recurring: true,
+		jobVersion: at,
+		scheduleText: 'Every day at 12:00'
+	};
+	const runs = state === 'default' ? [job] : [];
+	const input = {
+		scope: 'both' as const,
+		now: Date.parse(at),
+		timeZone: 'Europe/Lisbon',
+		loading: state === 'loading',
+		live: state === 'unavailable' ? null : [],
+		stored: [],
+		runs: state === 'unavailable' ? null : runs
+	};
+	const noop = () => {};
+	if (name === 'SchedulesJobs') return { view: projectSchedulesJobs(input), onChoose: noop };
+	return {
+		view: projectSchedulesCalendar(input),
+		onDayPicked: noop,
+		onMonthChanged: noop,
+		open: noop,
+		done: noop,
+		actionable: () => true
+	};
+}
+
 /** Supply the normal component's public inputs. Never draw a replacement for the subject. */
 export function withState(name: string, props: object, state: string) {
 	if (!['empty', 'loading', 'unavailable'].includes(state)) return props;
