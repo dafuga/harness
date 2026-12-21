@@ -29,7 +29,7 @@
 	<EmptyMessage
 		kind="empty"
 		title="No requests"
-		text="Agents ask here before they use a login."
+		text="No pending requests waiting on your iPhone."
 	/>
 {:else}
 	<ListGroup title="Waiting for you">
@@ -65,7 +65,7 @@
 							? 'ok'
 							: undefined}
 					buttons={canLaunch && row.status === 'Pending on iPhone'
-						? [{ label: row.actionLabel === 'Review on iPhone' ? 'Review' : row.actionLabel }]
+						? [{ label: historyRows.length > 0 ? row.actionLabel : row.actionLabel === 'Review on iPhone' ? 'Review' : row.actionLabel }]
 						: []}
 					buttonTapped={canLaunch ? () => onOpen?.() : undefined}
 				/>

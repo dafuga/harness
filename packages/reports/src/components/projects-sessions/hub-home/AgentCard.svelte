@@ -147,16 +147,17 @@
 	.chat {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--hx-space-6);
+		gap: 6px;
 		justify-self: start;
-		height: 36px;
-		min-height: 36px;
+		width: fit-content;
+		height: 32px;
+		min-height: 32px;
 		padding-inline: 12px;
-		font-size: var(--hx-type-size-compact);
-		font-weight: var(--hx-style-weight-semibold);
+		font-size: 13px;
+		font-weight: 600;
 		border-radius: var(--hx-radius-pill);
 		border: var(--hx-border-thin) solid var(--oh-line, var(--hx-color-border));
-		background: color-mix(in srgb, var(--hx-color-text-muted) 14%, var(--hx-color-surface-raised));
+		background: var(--hx-color-surface-raised);
 	}
 	@media (max-width: 640px) {
 		article.oh-group {
@@ -165,6 +166,10 @@
 		.chat {
 			height: 40px;
 			min-height: 40px;
+		}
+		article.oh-group :global(a[data-part="WayfinderMap"] > span:last-child) {
+			text-wrap: balance;
+			max-width: 32ch;
 		}
 	}
 	.chat:hover {
@@ -221,14 +226,19 @@
 		gap: 6px;
 		padding: 11px 12px;
 		margin: 0 0 12px;
-		background: rgba(128, 128, 128, 0.08);
+		background: rgba(128,128,128,.06);
 		border-radius: 12px;
 		line-height: 1.5;
 		font-size: 13px;
 	}
 	article.oh-group :global(a[data-part="WayfinderMap"] > strong) {
-		font-size: 14.5px;
+		font-size: 15px;
 		font-weight: 700;
+		line-height: 1.5;
+		overflow-wrap: anywhere;
+	}
+	article.oh-group :global(a[data-part="WayfinderMap"] > span:last-child) {
+		font-size: 13px;
 		line-height: 1.5;
 	}
 	article.oh-group :global(a[data-part="WayfinderMap"] .track),

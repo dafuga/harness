@@ -242,6 +242,8 @@
 	.vp-page :global(.actions button){background:var(--hx-color-primary);border-radius:999px;height:40px;padding:0 12px;font-size:13px;font-weight:600}
 	.vp-page :global(.vp-toggle){width:46px;height:27px;border:0}
 	.vp-page :global(.vp-toggle-knob){width:21px;height:21px;left:3px;top:3px}
+	.vp-page :global(.vp-toggle[aria-checked="false"]){background:color-mix(in srgb,var(--hx-color-text) 8%,var(--hx-color-surface-raised));}
+	.vp-page :global(.vp-toggle[aria-checked="false"] .vp-toggle-knob){background:var(--hx-color-text-muted)}
 	.vp-page :global(.vp-toggle[aria-checked="true"] .vp-toggle-knob){transform:translateX(19px);background:var(--hx-color-surface)}
 	@media (max-width: 640px) {
 		:global(.hs-shell[data-page="vault"] .hs-content) {gap: 8px;}
@@ -255,7 +257,8 @@
 		.vp-page :global(.actions button){height:40px}
 	}
 	@media (min-width: 1000px) {
-		:global(.hs-shell[data-page="vault"] .hs-content) {padding-inline: 28px;}
+		:global(.hs-shell[data-page="vault"] .hs-content) {gap:4px;padding-inline:28px;}
+		.vp-page {gap:18px;}
 		.vp-page :global(.oh-group){padding:16px}
 		.vp-page :global(.oh-two){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 		.vp-page :global(.actions button){height:32px;min-height:32px}

@@ -50,9 +50,9 @@
 	{:else if error || (!cards.length && live === null)}
 		<EmptyMessage
 			kind="error"
-			title="This page could not load"
+			title="Agents unavailable"
 			text={error || 'Could not load agent sessions.'}
-			{retry}
+			retry={retry ?? (() => window.location.reload())}
 		/>
 	{:else if !cards.length}
 		<EmptyMessage kind="empty" title="No agents yet" text="Ask Chief of Staff for one." />
@@ -82,15 +82,22 @@
 		justify-content: space-between;
 		flex-wrap: wrap;
 	}
+	.heading p {
+		margin: 0;
+		font-size: 13.5px;
+		line-height: 1.5;
+		color: var(--hx-color-text-muted);
+	}
 	.cards {
 		display: grid;
 		gap: var(--hx-space-14);
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
-		align-items: start;
+		align-items: stretch;
 	}
 	@media (min-width: 1000px) {
 		:global(.hs-shell[data-page="agents"] .hs-content) {
 			padding-inline: 28px;
+			gap: 4px;
 		}
 	}
 	@media (max-width: 640px) {
@@ -125,6 +132,12 @@
 		align-items: flex-start;
 		justify-items: start;
 		min-height: 20px;
+	}
+	section[data-part="AgentsPage"] :global([role="alert"]) {
+		margin-top: 20px;
+	}
+	section[data-part="AgentsPage"] :global([role="alert"] .em-text) {
+		color: var(--hx-color-text-muted);
 	}
 	section[data-part="AgentsPage"] :global(.oh-empty :is(h1, h2, h3)) {
 		font-size: 16px;

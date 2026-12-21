@@ -104,22 +104,23 @@
 	{#if errorMessage}
 		<div class="hx-notice" role="alert">
 			<div class="hx-notice-copy">
-				<strong>This page could not load</strong>
+				<strong>{computers.length > 0 ? 'Could not refresh' : 'This page could not load'}</strong>
 				<span>{errorMessage}</span>
 			</div>
 			{#if onRefresh}
 				<button type="button" class="hx-btn" disabled={loading} onclick={() => onRefresh?.()}>
-					{loading ? 'Retrying…' : 'Try again'}
+					{loading ? 'Retrying…' : computers.length > 0 ? 'Retry' : 'Try again'}
 				</button>
 			{/if}
 		</div>
-	{:else if loading && computers.length === 0}
+	{/if}
+	{#if loading && computers.length === 0 && !errorMessage}
 		<p class="hx-empty" role="status">Loading computers…</p>
-	{:else if computers.length === 0}
+	{:else if computers.length === 0 && !errorMessage}
 		<div class="hx-empty">
 			<strong>No computers yet</strong><span>Install Harness on a computer and connect it.</span>
 		</div>
-	{:else}
+	{:else if computers.length > 0}
 		<div class="hx-two" aria-label="Computer list">
 			{#each computers as card (card.id)}
 				{@const rows = computerRunRows(card)}
@@ -519,7 +520,7 @@
 		min-height: 42px;
 		border: none;
 		background: var(--hx-color-primary);
-		color: #000;
+		color: var(--hx-color-primary-contrast);
 	}
 	.hx-empty {
 		padding: var(--hx-space-24) var(--hx-space-16);
@@ -592,6 +593,9 @@
 		.hx-btn {
 			height: 40px;
 			min-height: 40px;
+		}
+		.hx-run-copy .hx-muted {
+			margin-top: 3px;
 		}
 	}
 </style>
