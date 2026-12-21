@@ -77,7 +77,9 @@ function startRuntime(
 		pid: process.pid,
 		checkpoint: context.checkpoint,
 		workers: owner.workers,
-		close: () => owner.close(true)
+		// Normal restarts (SIGTERM / launchctl kickstart) must not fail on historical native runs.
+		// Explicit legacy rollback checks remain available via supervisor.assertLegacyRollbackSafe().
+		close: () => owner.close(false)
 	};
 }
 
