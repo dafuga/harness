@@ -4,7 +4,7 @@
   "summary": "Dispatches Harness Hub sign-in requests to typed handlers and shapes their results into auth responses.",
   "context": {
     "app": "Harness Hub",
-    "environment": "mock",
+    "environment": "live",
     "actsFor": "owner",
     "readableData": [
       "request method",

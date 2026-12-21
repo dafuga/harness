@@ -32,7 +32,7 @@
         "today-and-later-groups",
         "calendar-days"
       ],
-      "placement": "server",
+      "placement": "client",
       "mock": {
         "mode": "fixture"
       },
@@ -57,7 +57,7 @@
       "outputs": [
         "typed-intents"
       ],
-      "placement": "server",
+      "placement": "client",
       "mock": {
         "mode": "noop"
       },
@@ -81,7 +81,7 @@
       "outputs": [
         "refreshed-reminders"
       ],
-      "placement": "server",
+      "placement": "client",
       "mock": {
         "mode": "noop"
       },

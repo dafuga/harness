@@ -28,7 +28,7 @@
       "outputs": [
         "computer-cards"
       ],
-      "placement": "server",
+      "placement": "client",
       "mock": {
         "mode": "noop"
       },
@@ -46,7 +46,7 @@
       "outputs": [
         "what-runs-on-each"
       ],
-      "placement": "server",
+      "placement": "client",
       "mock": {
         "mode": "noop"
       },
@@ -66,7 +66,7 @@
       "outputs": [
         "availability"
       ],
-      "placement": "server",
+      "placement": "client",
       "mock": {
         "mode": "noop"
       },
@@ -86,7 +86,7 @@
       "outputs": [
         "control-intents"
       ],
-      "placement": "server",
+      "placement": "client",
       "mock": {
         "mode": "noop"
       },
