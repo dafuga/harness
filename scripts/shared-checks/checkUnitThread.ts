@@ -160,7 +160,7 @@ async function runWorkspace(
 }
 
 // Keep each workspace's Vitest config and bound memory independently of browser workers.
-export async function runVitestFiles(root: string, jobs: UnitJob[], cap = () => Infinity) {
+export function nativeBatches(jobs: UnitJob[]) {
 	const groups = new Map<string, UnitJob[]>();
 	for (const job of jobs) {
 		const workspace = job.testFile!.match(/^packages\/[^/]+/)?.[0] ?? '';
@@ -168,8 +168,33 @@ export async function runVitestFiles(root: string, jobs: UnitJob[], cap = () => 
 		batch.push(job);
 		groups.set(workspace, batch);
 	}
+	return [...groups.values()].flatMap((group) => {
+		const batches: UnitJob[][] = [];
+		for (let i = 0; i < group.length; i += 64) batches.push(group.slice(i, i + 64));
+		return batches;
+	});
+}
+
+export async function runVitestFiles(
+	root: string,
+	jobs: UnitJob[],
+	cap = () => Infinity,
+	peerPin?: string
+) {
+	const queue = nativeBatches(jobs);
 	const rows: Receipt[] = [];
-	for (const [workspace, batch] of groups)
-		rows.push(...(await runWorkspace(realpathSync(root), workspace, batch, cap())));
+	const local = async () => {
+		for (let batch = queue.shift(); batch; batch = queue.shift()) {
+			const workspace = batch[0]!.testFile!.match(/^packages\/[^/]+/)?.[0] ?? '';
+			rows.push(...(await runWorkspace(realpathSync(root), workspace, batch, cap())));
+		}
+	};
+	if (peerPin && queue.length > 1) {
+		const { shareNative } = await import('./checkUnitPeer');
+		const [own, peer] = await Promise.allSettled([local(), shareNative(peerPin, queue)]);
+		if (own.status === 'rejected') throw own.reason;
+		if (peer.status === 'fulfilled') rows.push(...peer.value);
+	}
+	await local();
 	return rows;
 }
