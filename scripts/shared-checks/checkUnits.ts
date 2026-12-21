@@ -40,21 +40,22 @@ export async function runUnits(args: string[], root = process.cwd()) {
 		);
 		return 0;
 	}
-	if (values.serve) {
-		if (!values.trial && checkGit(root, ['status', '--porcelain']))
-			throw Error('The approval pool requires a clean build');
-		const original = process.env.TMPDIR;
-		const fallback = process.platform === 'linux' ? poolTemporaryDirectory(root) : undefined;
-		if (fallback) process.env.TMPDIR = fallback;
-		try {
-			await buildHub(root);
-			return await servePool(root, process.platform === 'darwin' ? 8 : 4, !!values.trial);
-		} finally {
-			if (fallback && original === undefined) delete process.env.TMPDIR;
-			else if (fallback) process.env.TMPDIR = original;
-		}
-	}
+	if (values.serve) return startPool(root, !!values.trial);
 	return selected(root, values, state);
+}
+async function startPool(root: string, trial: boolean) {
+	if (!trial && checkGit(root, ['status', '--porcelain']))
+		throw Error('The approval pool requires a clean build');
+	const original = process.env.TMPDIR;
+	const fallback = process.platform === 'linux' ? poolTemporaryDirectory(root) : undefined;
+	if (fallback) process.env.TMPDIR = fallback;
+	try {
+		await buildHub(root);
+		return await servePool(root, process.platform === 'darwin' ? 8 : 4, trial);
+	} finally {
+		if (fallback && original === undefined) delete process.env.TMPDIR;
+		else if (fallback) process.env.TMPDIR = original;
+	}
 }
 async function selected(
 	root: string,
