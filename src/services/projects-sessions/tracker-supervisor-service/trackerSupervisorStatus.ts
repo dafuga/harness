@@ -90,10 +90,12 @@ function trackerAutolaunchStatus(
 	const runs = activeRunCounts(runtime.store.database);
 	const now = runtime.now();
 	const samples = trackerMachineSamples(runtime);
-	const status = scheduler?.status();
+	const status = scheduler?.status(0);
+	const allRequests = status?.stuck ?? [];
+	const stuck = allRequests.filter((item) => now - Date.parse(item.requested_at) >= 300_000);
 	return {
 		enabled: status?.enabled ?? false,
-		stuck: (status?.stuck ?? []).map((item) => {
+		stuck: stuck.map((item) => {
 			if (item.reason !== 'ready but has not started') return item;
 			const sample = samples.get(canonicalNode(item.computer, {}));
 			const runner = trackerRunnerSample.safeParse(sample?.runner).data;
@@ -101,7 +103,7 @@ function trackerAutolaunchStatus(
 			return reason ? { ...item, reason } : item;
 		}),
 		active_runs: runs.active,
-		...trackerRequestWaits(runtime),
+		...trackerRequestWaits(runtime, allRequests),
 		computers: trackerFleetHealth(runtime, runs.started, { now, samples, scheduler })
 	};
 }
