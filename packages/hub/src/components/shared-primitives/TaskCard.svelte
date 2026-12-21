@@ -58,6 +58,7 @@
 	{selected}
 	context={task.commentContext?.trim() || undefined}
 	summary={column === 'wait' ? task.summary : undefined}
+	map={column === 'done' ? undefined : task.map}
 	open={() => onOpen(task)}
 	{action}
 />
