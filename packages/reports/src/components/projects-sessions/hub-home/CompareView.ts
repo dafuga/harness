@@ -120,3 +120,40 @@ export function isVisualReview(value: unknown): value is VisualReview {
 		typeof item.diff === 'string'
 	);
 }
+
+export function reviewPacket(input: unknown): VisualReview[] {
+	if (!Array.isArray(input) || !input.length || input.length > 500) throw Error();
+	const seen = new Set<string>();
+	for (const row of input) {
+		if (
+			!isVisualReview(row) ||
+			!row.build ||
+			row.build.previous !== null ||
+			!Number.isFinite(row.build.match) ||
+			row.build.match < 0 ||
+			row.build.match > 100 ||
+			!/^([a-f0-9]{64})$/.test(row.key) ||
+			!/^(page-|component-AppShell-)/.test(row.id) ||
+			row.version !== input[0].version ||
+			seen.has(row.id) ||
+			![row.reference, row.actual, row.diff].every((s) =>
+				/^iVBORw0KGgo[A-Za-z0-9+/]*={0,2}$/.test(s)
+			)
+		)
+			throw Error();
+		seen.add(row.id);
+	}
+	return input;
+}
+
+export async function saveReference(row: VisualReview, action: 'approve' | 'reject') {
+	const { key, ...candidate } = row;
+	const response = await fetch('/api/hub-home?visual-review', {
+		method: 'PUT',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ key, candidate, action })
+	});
+	if (!response.ok) return false;
+	const result = await response.json();
+	return result?.key === key && result.action === action && result.scope === 'build-reference';
+}

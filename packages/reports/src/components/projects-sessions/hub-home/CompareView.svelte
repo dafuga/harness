@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import HarnessIcon from '../../explorer-ui/HarnessIcon.svelte';
+	import CompareBatch from '../CompareBatch.svelte';
 	import CompareSheetHost from './CompareSheetHost.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import StepList from './StepList.svelte';
@@ -137,6 +138,7 @@
 				<hx-span class="mut">{p.isApp ? 'You are working on this one' : 'Latest version'}</hx-span>
 			</hx-div>
 			<hx-span class="cvh0">
+				 {#if (p.projectName??proj.projectId??'').toLowerCase()==='harness'}<CompareBatch />{/if}
 				 {#if review}<hx-button type="button" class="cv-chip" onclick={()=>dialog?.showModal()}>{review.build ? 'Review build' : 'Review difference'}</hx-button>{/if}
     <hx-button type="button" class="cv-btn cvb" aria-label="Comment"  onclick={() => p.onComment?.()}><hx-span aria-hidden="true">+</hx-span><hx-span>Comment</hx-span></hx-button>
 			</hx-span>
