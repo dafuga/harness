@@ -31,6 +31,16 @@ export function acquire(path: string) {
 	}
 }
 
+// A switch interrupted before HEAD moves can leave the entire target staged.
+// Only finish that exact switch. Never reset, stash, or overwrite local edits.
+function matchesTarget(directory: string, pin: string) {
+	return (
+		!checkGit(directory, ['diff', '--cached', '--name-only', pin, '--']) &&
+		!checkGit(directory, ['diff', '--name-only', '--']) &&
+		!checkGit(directory, ['ls-files', '--others', '--exclude-standard'])
+	);
+}
+
 export async function prepareWorktree(repo: string, directory: string, pin: string) {
 	if (!/^[a-f0-9]{40}$/.test(pin)) throw Error('Invalid main commit');
 	if (!existsSync(directory)) checkGit(repo, ['worktree', 'add', '--detach', directory, pin]);
@@ -41,7 +51,7 @@ export async function prepareWorktree(repo: string, directory: string, pin: stri
 		throw Error('Wrong pool worktree');
 	if (
 		checkGit(directory, ['branch', '--show-current']) ||
-		checkGit(directory, ['status', '--porcelain'])
+		(checkGit(directory, ['status', '--porcelain']) && !matchesTarget(directory, pin))
 	)
 		throw Error('Pool tree is not clean and detached');
 	if (checkGit(directory, ['rev-parse', 'HEAD']) !== pin)
