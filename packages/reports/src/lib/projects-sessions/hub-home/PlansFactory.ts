@@ -151,7 +151,7 @@ export function planCard(plan: HomePlan, agents: readonly HomeAgent[], map?: Map
 		? 'needs you'
 		: {
 				draft: 'draft',
-				approved: 'approved',
+				approved: 'queued',
 				'in-progress': 'running',
 				done: 'done',
 				'in-review': 'in review'
