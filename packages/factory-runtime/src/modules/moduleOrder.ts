@@ -23,7 +23,8 @@ function firstUse(code: string, maker: string): number | undefined {
 
 /**
  * The modules a source file calls, in the order their instances first appear.
- * A use that cannot be found sorts first, so an acting module then fails the order rule.
+ * A guard never called is left out. Any other use that cannot be found sorts first, so an
+ * acting module then fails the order rule.
  */
 export function moduleLineOf(source: string): string[] {
 	const code = source.replace(comments, '');
@@ -32,6 +33,7 @@ export function moduleLineOf(source: string): string[] {
 			name: file.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
 			at: firstUse(code, /^\{\s*(\w+)\s*,?\s*\}$/.exec(clause)?.[1] ?? '(?!)') ?? -1
 		}))
+		.filter((entry) => entry.at >= 0 || !guards.has(entry.name))
 		.sort((left, right) => left.at - right.at)
 		.map((entry) => entry.name);
 }
