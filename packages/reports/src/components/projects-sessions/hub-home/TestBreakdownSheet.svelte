@@ -1,5 +1,30 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
+<script module lang="ts">
+	import type { TestBreakdownData } from './testBreakdown.types';
+
+	/** @pure Totals over every screenshot case and unit test of a breakdown. */
+	function countBreakdown(data: TestBreakdownData): {
+		readonly total: number;
+		readonly running: number;
+		readonly passed: number;
+		readonly failed: number;
+		readonly seconds: number;
+	} {
+		const all = [...data.cases, ...data.units];
+		const running = all.filter((row) => row.result === 'run').length;
+		const failed = all.filter((row) => row.result === 'fail').length;
+		const ms = all.reduce((sum, row) => sum + (row.durationMs ?? 0), 0);
+		return {
+			total: all.length,
+			running,
+			passed: all.length - running - failed,
+			failed,
+			seconds: Math.round(ms / 100) / 10
+		};
+	}
+</script>
+
 <script lang="ts">
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
 	import DetailList from '../../shared-primitives/DetailList.svelte';
@@ -7,8 +32,6 @@
 	import ScreenshotCaseRow from './ScreenshotCaseRow.svelte';
 	import TestStatusIcon from './TestStatusIcon.svelte';
 	import UnitTestRow from './UnitTestRow.svelte';
-	import type { TestBreakdownData } from './testBreakdown.types';
-	import { countBreakdown } from './testBreakdownFormat';
 	import { formatTestStatus } from './testRunFormat';
 	import { pluralLabel, shortSha } from './commitBuildFormat';
 	import './TestStatusBadge.css';

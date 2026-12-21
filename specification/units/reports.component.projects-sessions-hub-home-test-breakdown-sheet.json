@@ -186,11 +186,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.function.projects-sessions-hub-home-test-breakdown-format",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.function.projects-sessions-hub-home-test-breakdown-types",
 			"via": "import",
 			"origin": "derived"
