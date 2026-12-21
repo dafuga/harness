@@ -78,11 +78,15 @@ function ambientDeclarationFiles(configPath: string, cwd: string): string[] {
 		.map((file) => relative(cwd, file));
 }
 
-export function needsSvelteKitSync(cwd: string): boolean {
+export function isSvelteKitTypeConfig(cwd: string): boolean {
 	const configPath = join(cwd, 'tsconfig.json');
 	if (!existsSync(configPath) || !existsSync(join(cwd, 'package.json'))) return false;
 	const read = ts.readConfigFile(configPath, ts.sys.readFile);
-	if (read.error || read.config?.extends !== './.svelte-kit/tsconfig.json') return false;
+	return !read.error && read.config?.extends === './.svelte-kit/tsconfig.json';
+}
+
+export function needsSvelteKitSync(cwd: string): boolean {
+	if (!isSvelteKitTypeConfig(cwd)) return false;
 	return (
 		!existsSync(join(cwd, '.svelte-kit', 'tsconfig.json')) ||
 		!existsSync(join(cwd, '.svelte-kit', 'ambient.d.ts'))
