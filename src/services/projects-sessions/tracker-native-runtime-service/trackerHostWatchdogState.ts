@@ -14,8 +14,8 @@ import type {
 import { createHash } from 'node:crypto';
 import { trackerSessionItemPrefix } from '../tracker-local-api-service/trackerLocalItemMutation';
 import type { TrackerHandoffAttempt } from './trackerWatchdogContext.types';
+import { readCachedWatchdogAlerts } from './watchdogAlertsCache';
 import { heldTrackerProviders } from './trackerProviderHolds';
-import { trackerWatchdogAlerts } from './trackerHostWatchdogSchema';
 import { trackerMachineSample } from './trackerFleetSampleSchema';
 import { staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
 import { trackerStallFields } from './trackerStallEvents';
@@ -69,7 +69,7 @@ export function localWatchdogRuns(store: TrackerPersistenceService): WatchdogRun
 }
 
 export function readWatchdogAlerts(store: TrackerPersistenceService) {
-	return trackerWatchdogAlerts.parse(JSON.parse(store.getMeta('watchdog_alerts') ?? '{}'));
+	return readCachedWatchdogAlerts(store);
 }
 
 export function finishObservedRuns(

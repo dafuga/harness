@@ -10,6 +10,7 @@ import type { WatchdogScan } from '../WatchdogPaneService.types';
 import type { TrackerHandoffTarget } from './trackerWatchdogContext.types';
 import { trackerContextLimits } from './trackerHandoffTarget';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
+import { readCachedWatchdogAlert, writeWatchdogAlerts } from './watchdogAlertsCache';
 import { watchdogAlertJournalFields } from './trackerStallEvents';
 
 export const urgentQueueAlertKind = 'urgent-launch-queue-stuck';
@@ -25,7 +26,7 @@ export function retainLaunchAlerts(
 		([key, alert]) => alert.kind !== kind || active.has(key)
 	);
 	if (retained.length !== Object.keys(previous).length)
-		store.writeMeta({ watchdog_alerts: JSON.stringify(Object.fromEntries(retained)) });
+		writeWatchdogAlerts(store, Object.fromEntries(retained));
 	return previous;
 }
 
@@ -61,7 +62,7 @@ function clearStartupAlert(
 ): void {
 	const alerts = readWatchdogAlerts(store);
 	delete alerts[`${id}:startup`];
-	const persist = () => store.writeMeta({ watchdog_alerts: JSON.stringify(alerts) });
+	const persist = () => writeWatchdogAlerts(store, alerts);
 	if (clearQuestion)
 		store.appendLocal({ itemId: id, fields: { needs_daniel: 0, question: null } }, persist);
 	else persist();
@@ -89,8 +90,8 @@ export function recordWatchdogAlert(
 ): void {
 	const { itemId, kind, reason, identity, session, localOnly } = input;
 	const key = input.key ?? `${itemId}:${kind}`;
-	const alerts = readWatchdogAlerts(store);
-	if (alerts[key]?.identity === identity && alerts[key]?.reason === reason) return;
+	const current = readCachedWatchdogAlert(store, key);
+	if (current?.identity === identity && current?.reason === reason) return;
 	const alert = {
 		id: `${store.node}:${key}:${at}`,
 		item_id: itemId,
@@ -107,7 +108,7 @@ export function recordWatchdogAlert(
 		...(hold && { status: 'blocked', blocked_reason: hold })
 	};
 	const persist = () => {
-		store.writeMeta({ watchdog_alerts: JSON.stringify({ ...alerts, [key]: alert }) });
+		writeWatchdogAlerts(store, { ...readWatchdogAlerts(store), [key]: alert });
 		input.persist?.();
 	};
 	if (localOnly) persist();
