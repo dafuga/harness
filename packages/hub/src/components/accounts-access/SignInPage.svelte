@@ -53,7 +53,9 @@
 		box-sizing: border-box;
 		min-height: 100dvh;
 		display: grid;
-		place-items: center;
+		grid-template-rows: 1fr auto 2.5fr;
+		justify-items: center;
+		align-items: start;
 		font-family: var(--hx-font-family-body);
 		padding: max(var(--hx-space-16), env(safe-area-inset-top)) var(--hx-space-16)
 			max(var(--hx-space-16), env(safe-area-inset-bottom));
@@ -66,6 +68,7 @@
 	}
 	.card {
 		box-sizing: border-box;
+		grid-row: 2;
 		display: grid;
 		justify-items: center;
 		gap: var(--hx-space-14);
@@ -78,12 +81,16 @@
 		border-radius: var(--hx-radius-xlarge);
 		box-shadow: var(--hx-shadow-float);
 	}
+	.card.join {
+		padding: var(--hx-space-38) var(--hx-space-28) var(--hx-space-48, 48px);
+	}
 	.logo {
 		display: grid;
 		place-items: center;
 		width: 44px;
 		height: 44px;
 		color: var(--hx-color-primary);
+		background: #14233b;
 		border-radius: var(--hx-radius-medium);
 	}
 	.title {

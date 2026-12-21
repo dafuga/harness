@@ -215,4 +215,3 @@
 	<PrototypePage {selection} livePages={prototypeLivePages} read={reader} close={() => (selection = undefined)} commit={protoMeta?.commit?.commit} commitState={protoMeta?.commit?.stateInfo} build={protoMeta?.build} buildProgress={activeCommitBuild?.projectProgress} />
 {/if}
 
-<style>.proj-page { --oh-card: var(--hx-color-surface-raised); }</style>

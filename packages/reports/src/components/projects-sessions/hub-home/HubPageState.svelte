@@ -68,10 +68,5 @@
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
-	@media (max-width: 640px) {
-		.hps-error,
-		.hps-empty {
-			margin-top: calc(var(--hx-space-20) + var(--hx-space-14));
-		}
-	}
+
 </style>

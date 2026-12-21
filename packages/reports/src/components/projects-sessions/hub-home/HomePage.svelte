@@ -8,7 +8,7 @@
 	import HubPageState from './HubPageState.svelte';
 	import ListGroup from './ListGroup.svelte';
 	import { getContext } from 'svelte';
-	import { homePageData, homeTaskCounter, type HomeTaskCounter } from './homePageData';
+	import { homePageData, homeRowMaps, homeTaskCounter, type HomeTaskCounter } from './homePageData';
 	import { summarizeAgentCards } from '$reports/lib/projects-sessions/hub-home/AgentsFactory';
 	import { formatModelName } from '$reports/lib/projects-sessions/hub-home/modelDisplayName';
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
@@ -60,6 +60,7 @@
 			if (agent.itemId && agent.model) byItem.set(agent.itemId, agent.model);
 		return byItem;
 	});
+	const maps = $derived(homeRowMaps(view));
 	const tasks = () => navigate('tasks');
 	const agents = () => navigate('agents');
 	const reminders = () => navigate('reminders');
@@ -87,12 +88,11 @@
 </script>
 
 <hx-div data-part="HomePage" class="oh-page" data-scope={scope}>
-	{#if loading}
-		<HubPageState kind="loading" />
-	{:else if isUnavailable}
-		<HubPageState kind="unavailable" {retry} />
-	{:else if isEmpty}
-		<HubPageState kind="empty" title="Nothing to do" text="New tasks and reminders will show here." />
+	{#if loading || isUnavailable || isEmpty}
+		<hx-div class="oh-heading"><hx-h2>Home</hx-h2></hx-div>
+		{#if loading}<HubPageState kind="loading" />
+		{:else if isUnavailable}<HubPageState kind="unavailable" {retry} />
+		{:else}<HubPageState kind="empty" title="Nothing to do" text="New tasks and reminders will show here." />{/if}
 	{:else}
 	<hx-div class="oh-heading">
 		<hx-h2
@@ -141,7 +141,8 @@
 				id={ask.itemId}
 				title={ask.title}
 				project={formatProjectName(ask.agentName)}
-				status={formatModelName(models.get(ask.itemId)) ?? ''}
+				status={[formatModelName(models.get(ask.itemId)), 'needs you'].filter(Boolean).join(' · ')}
+				map={maps.get(ask.itemId)}
 				open={(event) => answer(event, ask.itemId)}
 				action={{
 					label: chat ? (ask.options.length ? 'Choose' : 'Answer') : 'Open board',
@@ -205,6 +206,11 @@
 
 <style>
 	.oh-page { --oh-card: var(--hx-color-surface-raised); }
+	.oh-page :global(.oh-tile) { min-height: 115px; display: flex; flex-direction: column; justify-content: space-between; }
+	@media (max-width: 719px) {
+		.oh-page :global(.oh-group [data-task-id] .li) { flex-wrap: wrap; }
+		.oh-page :global(.oh-group [data-task-id] .actions) { width: 100%; max-width: none; padding-left: var(--hx-space-20); }
+	}
 	@media (min-width: 720px) {
 		.oh-page :global(.oh-group .li:has(.actions)) { flex-wrap: nowrap; }
 		.oh-page :global(.oh-group .actions) { flex: none; width: auto; padding-left: 0; }

@@ -172,3 +172,16 @@ export function visibleAgentCards(agents: readonly DirectoryAgent[], live: Agent
 	const folded = [...rows.values()].map((row) => ({ ...row, actionable: false }));
 	return [...direct, ...folded];
 }
+
+export function homeRowMaps(view: HomeView) {
+	const out = new Map<string, { state: 'on'; tk: { s: string }[] }>();
+	const live = view.trackerConnected && view.computers?.snapshot?.liveOverview;
+	if (!live) return out;
+	for (const p of live.projects) for (const r of p.rows) {
+		const m = r.mapProgress;
+		if (!m || !m.total) continue;
+		const rest = Math.max(0, m.total - m.done - m.working - m.blocked);
+		out.set(r.itemId, { state: 'on', tk: [...Array(m.done).fill({ s: 'done' }), ...Array(m.working).fill({ s: 'work' }), ...Array(m.blocked).fill({ s: 'you' }), ...Array(rest).fill({ s: 'wait' })] });
+	}
+	return out;
+}

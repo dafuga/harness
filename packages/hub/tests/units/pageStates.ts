@@ -93,16 +93,12 @@ async function applySettingsPush(page: Page, mode: string) {
 					subscribe: async () => subscription
 				}
 			};
-			Object.defineProperty(navigator, 'serviceWorker', {
-				value: {
-					getRegistration: async () => reg,
-					register: async () => reg,
-					ready: Promise.resolve(reg),
-					addEventListener: () => {},
-					removeEventListener: () => {}
-				},
-				configurable: true
-			});
+			const sw = navigator.serviceWorker;
+			if (sw) {
+				Object.defineProperty(sw, 'getRegistration', { value: async () => reg, configurable: true });
+				Object.defineProperty(sw, 'register', { value: async () => reg, configurable: true });
+				Object.defineProperty(sw, 'ready', { get: () => Promise.resolve(reg), configurable: true });
+			}
 		},
 		[PUSH_ENDPOINT]
 	);

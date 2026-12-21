@@ -101,6 +101,7 @@
 			buttons={action ? [{ label: action.label, tone: action.tone }] : []}
 			buttonTapped={(_, event) => action?.run(event)}
 		/>
+		{#if map?.state === 'on' && mapTickets.length}<hx-div class="home-map">{@render cardDetails()}</hx-div>{/if}
 	{:else if layout === 'row'}
 		<hx-i class={'dot ' + tone} aria-hidden="true"></hx-i>
 		<hx-div class="tk-main">
@@ -125,6 +126,11 @@
 </hx-article>
 
 <style>
+	:global(.home-map) { padding: 0 0 var(--hx-space-10) var(--hx-space-20); max-width: 340px; }
+	:global(.home-map .mgrid) { display: grid; gap: var(--hx-space-4); }
+	:global(.home-map .mbar) { display: flex; gap: var(--hx-space-4); }
+	:global(.home-map .mbar .map-ticket) { flex: 1; height: 6px; border-radius: var(--hx-radius-xsmall); }
+	:global(.home-map .mut) { color: var(--oh-muted, var(--hx-color-text-muted)); font-size: var(--hx-type-size-xs); }
 	:global(.tc .mgrid),
 	:global(.tk-row .mgrid) {
 		display: grid;
