@@ -1,0 +1,77 @@
+{
+	"validate-body:snapshot-valid": {
+		"route": "/snapshot",
+		"method": "POST",
+		"parsed-body": {
+			"snapshot": {
+				"version": 1,
+				"services": []
+			}
+		},
+		"owner-verification": {
+			"granted": true
+		}
+	},
+	"validate-body:chat-valid": {
+		"route": "/chat",
+		"method": "POST",
+		"parsed-body": {
+			"message": "Please review this screenshot.",
+			"reviewScreenshot": "data:image/png;base64,aGVsbG8="
+		},
+		"owner-verification": {
+			"granted": true
+		}
+	},
+	"validate-body:agents-valid": {
+		"route": "/agents",
+		"method": "POST",
+		"parsed-body": {
+			"agents": [
+				"assistant"
+			]
+		},
+		"owner-verification": {
+			"granted": true
+		}
+	},
+	"validate-body:invalid-schema": {
+		"route": "/chat",
+		"method": "POST",
+		"parsed-body": null,
+		"owner-verification": {
+			"granted": true
+		}
+	},
+	"validate-body:snapshot-oversize": {
+		"route": "/snapshot",
+		"method": "POST",
+		"owner-verification": {
+			"granted": true
+		}
+	},
+	"validate-body:chat-oversize": {
+		"route": "/chat",
+		"method": "POST",
+		"owner-verification": {
+			"granted": true
+		}
+	},
+	"validate-body:agents-oversize": {
+		"route": "/agents",
+		"method": "POST",
+		"owner-verification": {
+			"granted": true
+		}
+	},
+	"validate-body:owner-not-verified": {
+		"route": "/chat",
+		"method": "POST",
+		"parsed-body": {
+			"message": "Hello"
+		},
+		"owner-verification": {
+			"granted": false
+		}
+	}
+}

@@ -1,0 +1,80 @@
+[
+	{
+		"id": "return-response:call",
+		"lane": "call",
+		"description": "Verify the response returns the declared JSON reply, private no-store headers, store intents, and sync channel for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"owner-verification",
+			"browser-result",
+			"browser-store-intents",
+			"native-result",
+			"native-store-intents",
+			"wanted-plan-documents"
+		],
+		"expectedOutputFields": [
+			"json-reply",
+			"headers",
+			"store-intents",
+			"sync-channel"
+		]
+	},
+	{
+		"id": "return-response:browser-intents",
+		"lane": "call",
+		"description": "Verify browser results and store intents are reflected in the response.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"owner-verification",
+			"browser-result",
+			"browser-store-intents",
+			"native-result",
+			"native-store-intents",
+			"wanted-plan-documents"
+		],
+		"expectedOutputFields": [
+			"json-reply",
+			"headers",
+			"store-intents",
+			"sync-channel"
+		]
+	},
+	{
+		"id": "return-response:native-intents",
+		"lane": "call",
+		"description": "Verify native results and store intents are reflected in the response.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"owner-verification",
+			"browser-result",
+			"browser-store-intents",
+			"native-result",
+			"native-store-intents",
+			"wanted-plan-documents"
+		],
+		"expectedOutputFields": [
+			"json-reply",
+			"headers",
+			"store-intents",
+			"sync-channel"
+		]
+	},
+	{
+		"id": "return-response:failure",
+		"lane": "failure",
+		"description": "Verify the step stops when processing inputs fails.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"owner-verification",
+			"browser-result",
+			"browser-store-intents",
+			"native-result",
+			"native-store-intents",
+			"wanted-plan-documents"
+		]
+	}
+]

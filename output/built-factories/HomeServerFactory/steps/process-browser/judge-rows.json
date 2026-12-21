@@ -1,0 +1,121 @@
+[
+	{
+		"id": "process-browser:snapshot",
+		"lane": "call",
+		"description": "Build a snapshot reply from stored rows and return both declared outputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"validated-body",
+			"stored-rows"
+		],
+		"expectedOutputFields": [
+			"browser-result",
+			"browser-store-intents"
+		]
+	},
+	{
+		"id": "process-browser:chat-ask",
+		"lane": "call",
+		"description": "Accept chat matching a current published ask.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"validated-body",
+			"stored-rows"
+		],
+		"expectedOutputFields": [
+			"browser-result",
+			"browser-store-intents"
+		]
+	},
+	{
+		"id": "process-browser:chat-schedule",
+		"lane": "call",
+		"description": "Accept chat matching a current published schedule.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"validated-body",
+			"stored-rows"
+		],
+		"expectedOutputFields": [
+			"browser-result",
+			"browser-store-intents"
+		]
+	},
+	{
+		"id": "process-browser:chat-agent",
+		"lane": "call",
+		"description": "Accept chat matching a current published agent.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"validated-body",
+			"stored-rows"
+		],
+		"expectedOutputFields": [
+			"browser-result",
+			"browser-store-intents"
+		]
+	},
+	{
+		"id": "process-browser:unmatched-chat",
+		"lane": "failure",
+		"description": "Refuse chat that does not match a current published ask, schedule, or agent.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"validated-body",
+			"stored-rows"
+		],
+		"expectedOutputFields": [
+			"browser-result",
+			"browser-store-intents"
+		]
+	},
+	{
+		"id": "process-browser:controlled-agent-change",
+		"lane": "transition",
+		"description": "Produce store intents for a controlled-agent change.",
+		"scenario": "transition",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"validated-body",
+			"stored-rows"
+		],
+		"expectedOutputFields": [
+			"browser-result",
+			"browser-store-intents"
+		]
+	},
+	{
+		"id": "process-browser:full-agent-list",
+		"lane": "call",
+		"description": "Report the full agent list from stored rows.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"validated-body",
+			"stored-rows"
+		],
+		"expectedOutputFields": [
+			"browser-result",
+			"browser-store-intents"
+		]
+	}
+]

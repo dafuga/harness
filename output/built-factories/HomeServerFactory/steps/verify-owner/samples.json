@@ -1,0 +1,42 @@
+{
+	"verify-owner:browser-owner": {
+		"route": {
+			"ownerId": "owner-123"
+		},
+		"method": "GET",
+		"owner-session": {
+			"type": "browser",
+			"userId": "owner-123"
+		}
+	},
+	"verify-owner:native-owner": {
+		"route": {
+			"ownerId": "owner-123"
+		},
+		"method": "GET",
+		"owner-session": {
+			"type": "native-projects",
+			"userId": "owner-123"
+		}
+	},
+	"verify-owner:stranger-get": {
+		"route": {
+			"ownerId": "owner-123"
+		},
+		"method": "GET",
+		"owner-session": {
+			"type": "browser",
+			"userId": "stranger-456"
+		}
+	},
+	"verify-owner:unauthorized-other-method": {
+		"route": {
+			"ownerId": "owner-123"
+		},
+		"method": "POST",
+		"owner-session": {
+			"type": "browser",
+			"userId": "stranger-456"
+		}
+	}
+}
