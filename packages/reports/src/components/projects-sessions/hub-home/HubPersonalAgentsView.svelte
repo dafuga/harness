@@ -3,7 +3,7 @@
 <!-- @harness-uid u_p9agview01 -->
 <!-- @harness-uid u_nrnvkk6bdm -->
 <script lang="ts">
-	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
+	import type { HomeLiveOverview } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
 	import '$reports/lib/styles/hub-home/personal-agents.css';
 	import '$reports/lib/styles/hub-home/personal-workspace.css';
 	import { filterByScope } from '$reports/lib/projects-sessions/hub-home/hubScope';
@@ -22,7 +22,7 @@
 	import type { PersonalAgentDetail } from './personalAgents.types';
 
 	let {
-		maps,
+		overview,
 		agents,
 		live = null,
 		openWork,
@@ -34,7 +34,7 @@
 		actions
 	}: {
 		agents: readonly DirectoryAgent[];
-		maps?: ReadonlyMap<string, MapSummary>;
+		overview?: HomeLiveOverview | null;
 		live?: HomeAgent[] | null;
 		openWork?: (id: string) => void;
 		scope: HubScope;
@@ -114,6 +114,6 @@
 	/>
 {:else}
 	<hx-section class="hp-section" aria-label="Agents" data-harness-component="personal-agents-view">
-		<AgentsPage {maps} agents={visible} {live} open={detail} {chat} {canChat} />
+		<AgentsPage {overview} agents={visible} {live} open={detail} {chat} {canChat} />
 	</hx-section>
 {/if}

@@ -5,7 +5,7 @@
 		HomeAgent,
 		HomePlan
 	} from '../../../../src/lib/projects-sessions/hub-home/hubHome.types';
-	import type { MapSummary } from '../../../../src/lib/projects-sessions/hub-home/PlansFactory';
+	import type { HomeLiveOverview } from '../../../../src/lib/projects-sessions/hub-home/homeLive.types';
 
 	const params = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
 	const mode = params.get('state') ?? 'default';
@@ -101,25 +101,33 @@
 		agent('opus-p7', 'p7', 'Opus 5.5'),
 		agent('opus-p8', 'p8', 'Opus 5.5')
 	];
-	const maps = new Map<string, MapSummary>([
-		[
-			'p6',
+	// Rows as a linked Mac reports them; the page reads each map with PlansFactory.
+	const overview = {
+		readAt: '',
+		machines: [],
+		hiddenRuns: 0,
+		omittedRows: 0,
+		projects: [
 			{
-				itemId: 'p6',
-				title: 'Agree the shared parts for every Hub page',
-				url: 'https://github.com/example/hub/issues/42',
-				progress: {
-					total: 9,
-					done: 4,
-					working: 2,
-					blocked: 1,
-					checkedAt: '2026-12-20T10:00:00Z',
-					error: null,
-					failedAt: null
-				}
+				rows: [
+					{
+						itemId: 'p6',
+						title: 'Agree the shared parts for every Hub page',
+						map: 'https://github.com/example/hub/issues/42',
+						mapProgress: {
+							total: 9,
+							done: 4,
+							working: 2,
+							blocked: 1,
+							checkedAt: '2026-12-20T10:00:00Z',
+							error: null,
+							failedAt: null
+						}
+					}
+				]
 			}
 		]
-	]);
+	} as unknown as HomeLiveOverview;
 	const shown = mode === 'empty' ? [] : mode === 'loading' || mode === 'error' ? null : plans;
 </script>
 
@@ -132,7 +140,7 @@
 	onScopeChange={noop}
 >
 	<PlansPage
-		{maps}
+		{overview}
 		plans={shown}
 		{agents}
 		open={noop}

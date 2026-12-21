@@ -8,6 +8,7 @@
 	import ListGroup from './ListGroup.svelte';
 	import { getContext } from 'svelte';
 	import { homePageData, homeTaskCounter, type HomeTaskCounter } from './homePageData';
+	import { summarizeAgentCards } from '$reports/lib/projects-sessions/hub-home/AgentsFactory';
 	import { formatModelName } from '$reports/lib/projects-sessions/hub-home/modelDisplayName';
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 	import { homeCosChat } from './hubHomeChatContext.svelte';
@@ -38,6 +39,10 @@
 	const chat = homeCosChat();
 	const countTasks = getContext<HomeTaskCounter | undefined>(homeTaskCounter);
 	const data = $derived(homePageData(view, personal, scope, countTasks));
+	// Same running rule as the Agents page: offline sessions never count as running.
+	const runningAgentCount = $derived(
+		data.agentCount === null ? null : summarizeAgentCards(data.agentCards, view.agents).running
+	);
 	const models = $derived.by(() => {
 		const byItem = new Map<string, string>();
 		if (scope === 'personal') return byItem;
@@ -60,9 +65,7 @@
 	// Work lists Tracker tasks. A single agent may have multiple runs or be waiting on a decision.
 	const agentActivity = $derived.by(() => {
 		if (scope === 'personal') {
-			return data.runningAgentCount === null
-				? 'Status unavailable'
-				: data.runningAgentCount + ' running';
+			return runningAgentCount === null ? 'Status unavailable' : runningAgentCount + ' running';
 		}
 		if (data.runningCount === null) return 'Runs unavailable';
 		return data.runningCount === 1 ? '1 running task' : data.runningCount + ' running tasks';

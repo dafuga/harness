@@ -4,6 +4,8 @@ import {
 	saveTaskPreferences
 } from '../../src/lib/projects-sessions/hub-home/SettingsFactory';
 import type { homeCosChat } from '../../src/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
+import type { HomeLiveOverview } from '../../src/lib/projects-sessions/hub-home/homeLive.types';
+import type { MapSummary } from '../../src/lib/projects-sessions/hub-home/PlansFactory';
 import type { HomeView } from '../../src/components/projects-sessions/hub-home/hubHomeView.types';
 import type {
 	PersonalWorkspaceActions,
@@ -191,4 +193,22 @@ export function openOwnerChat(): NonNullable<ReturnType<typeof homeCosChat>> {
 			}
 		}
 	};
+}
+
+/** A live overview whose work rows carry the given Wayfinder maps, as a linked Mac reports them. */
+export function overviewWithMaps(maps: readonly MapSummary[]): HomeLiveOverview {
+	const rows = maps.map(({ itemId, title, url, progress }) => ({
+		itemId,
+		title,
+		map: url,
+		mapProgress: progress
+	}));
+	const overview = {
+		readAt: '',
+		machines: [],
+		hiddenRuns: 0,
+		omittedRows: 0,
+		projects: [{ rows }]
+	};
+	return overview as unknown as HomeLiveOverview;
 }

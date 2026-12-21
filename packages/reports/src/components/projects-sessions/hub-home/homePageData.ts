@@ -141,7 +141,7 @@ export function homePageData(
 			missing: unavailable || missingWork
 		}),
 		agentCount: visibleCount(missingAgents, cards.length),
-		runningAgentCount: visibleCount(missingAgents, countRunningAgents(cards)),
+		agentCards: cards,
 		reminderCount: visibleCount(unavailable || !view.reminders, entries.length),
 		runningCount: missingWork ? null : total(projects.map((p) => p.running))
 	};
@@ -171,10 +171,4 @@ export function visibleAgentCards(agents: readonly DirectoryAgent[], live: Agent
 	for (const { id } of live ?? []) rows.delete(id);
 	const folded = [...rows.values()].map((row) => ({ ...row, actionable: false }));
 	return [...direct, ...folded];
-}
-
-function countRunningAgents(cards: ReturnType<typeof visibleAgentCards>) {
-	return cards.filter(
-		({ agent, source }) => source?.state !== 'offline' && agent.status.tone === 'working'
-	).length;
 }

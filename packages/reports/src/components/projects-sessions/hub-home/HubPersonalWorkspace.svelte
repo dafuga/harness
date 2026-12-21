@@ -8,7 +8,6 @@
 	import Modal from '$reports/components/Modal.svelte';
 	import ProjectsPage from './ProjectsPage.svelte';
 	import HomePage from './HomePage.svelte';
-	import { linkedMaps } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import PlansPage from './PlansPage.svelte';
 	import SettingsPage from './SettingsPage.svelte';
 	import type { TaskPreferences } from '$reports/lib/projects-sessions/hub-home/SettingsFactory.types';
@@ -165,7 +164,7 @@
 	const calendarEntries = $derived(mergedCalendarEntries(view, personal));
 	const replyPairs = $derived(buildReplyPairs(personal));
 	/** The web Vault is a status page; the Mac app hands off to the paired iPhone instead. */
-	const maps = $derived(linkedMaps(view.computers?.snapshot?.liveOverview));
+	const overview = $derived(view.computers?.snapshot?.liveOverview);
 	const openVault = $derived(onOpenVault ?? (() => navigate('vault')));
 	const chatAgent = $derived(agents.find((agent) => agent.id === navigation.chatAgentId) ?? null);
 	const selectedDetail = $derived(
@@ -289,7 +288,7 @@
 		{@render pageOverrides.agents({ scope, preferences })}
 	{:else}
 		<HubPersonalAgentsView
-			{maps}
+			{overview}
 			live={view.agents}
 			openWork={(id) => open('agents', id)}
 			{agents}
@@ -322,7 +321,7 @@
 		{@render pageOverrides.plans({ scope, preferences })}
 	{:else}
 		<PlansPage
-			{maps}
+			{overview}
 			plans={view.plans}
 			agents={view.agents}
 			loading={plansLoading}
