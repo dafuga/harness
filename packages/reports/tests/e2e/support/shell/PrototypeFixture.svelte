@@ -1,14 +1,17 @@
 <!-- @harness-tier organism -->
+<!-- @harness-atoms ../../../../src/components/shared-primitives/atoms -->
 <script lang="ts">
-	import PrototypePage from '../../../../src/components/projects-sessions/hub-home/PrototypePage.svelte';
+	import '$reports/lib/styles/home-scheme.css';
+	import '$reports/lib/styles/hub-home/index.css';
+	import HubComputersPage from '$hub/built/pages/HubComputersPage.svelte';
+	import { computersPageExample } from '$hub/built/pages/HubComputersPage.examples';
+	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
+	import { provideHomeCosChat } from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
+	import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
+	import { sharedProps } from '../../../../test/components/hub-personal-workspace.fixture';
 
-	const selection = {
-		part: 'hub.home',
-		projectId: '00000000-1111-4111-8111-000000000000',
-		commit: 'a'.repeat(40),
-		branch: 'main',
-		version: 'v001'
-	};
+	provideHomeCosChat();
+
 	const pixel =
 		'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=';
 	const review = {
@@ -19,16 +22,37 @@
 		consumers: [],
 		image: async () => pixel
 	};
-	async function read() {
-		return review;
-	}
+	const explorer: ProjectPart[] = [
+		{
+			id: 'HomePage',
+			title: 'Home',
+			category: 'Pages',
+			status: 'built',
+			summary: 'Hub home page.',
+			published: review
+		}
+	];
+	const workspaceView = {
+		...sharedProps.view,
+		owner: false
+	};
 </script>
 
-{#snippet liveHome()}
-	<section data-testid="live-home">
-		<h2>Live home marker</h2>
-		<p>Today live Home body</p>
-	</section>
+{#snippet liveComputers()}
+	<HubComputersPage
+		computers={computersPageExample.computers}
+		summary={computersPageExample.summary}
+	/>
 {/snippet}
 
-<PrototypePage {selection} {read} close={() => {}} livePages={{ home: liveHome }} />
+<hx-div class="home-scheme">
+	<HubPersonalWorkspace
+		{...sharedProps}
+		view={workspaceView}
+		accountId="fixture"
+		accountName="Daniel Fugere"
+		initialPage="projects"
+		readExplorer={async () => explorer}
+		pageOverrides={{ computers: liveComputers }}
+	/>
+</hx-div>
