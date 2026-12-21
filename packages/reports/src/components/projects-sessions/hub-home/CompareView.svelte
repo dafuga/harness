@@ -136,7 +136,7 @@
 				<hx-span class="mut">{p.isApp ? 'You are working on this one' : 'Latest version'}</hx-span>
 			</hx-div>
 			<hx-span class="cvh0">
-				 {#if review}<hx-button type="button" class="cv-chip" onclick={()=>dialog?.showModal()}>Review difference</hx-button>{/if}
+				 {#if review}<hx-button type="button" class="cv-chip" onclick={()=>dialog?.showModal()}>{review.build ? 'Review build' : 'Review difference'}</hx-button>{/if}
     <hx-button type="button" class="cv-btn cvb" aria-label="Comment"  onclick={() => p.onComment?.()}><hx-span aria-hidden="true">+</hx-span><hx-span>Comment</hx-span></hx-button>
 			</hx-span>
 		</hx-div>
@@ -190,14 +190,19 @@
 {#if review}
  <hx-dialog bind:this={dialog} aria-label="Review screenshot difference" class="visual-review">
   <hx-h2>{review.id.replace(/^(component|page)-/, '').replaceAll('-', ' · ')}</hx-h2>
-  <hx-p>Prototype {review.version} · Approval covers only these changed pixels.</hx-p>
+  {#if review.build}
+   <hx-p>Design match {review.build.match.toFixed(2)}% · Prototype {review.version}</hx-p>
+   <hx-p>Approval {review.build.previous ? 'replaces' : 'sets'} the regression reference for this state and size. The design target stays unchanged.</hx-p>
+  {:else}
+   <hx-p>Prototype {review.version} · Approval covers only this design difference. The build reference stays unchanged.</hx-p>
+  {/if}
   <hx-div class="review-images">
-   {#each [['Prototype',review.reference],['Built Hub',review.actual],['Difference',review.diff]] as pair}
+   {#each [[review.build?.previous ? 'Approved build' : 'Prototype',review.reference],['Built Hub',review.actual],['Difference',review.diff]] as pair}
     <hx-div><hx-strong>{pair[0]}</hx-strong><hx-img alt={pair[0]} src={'data:image/png;base64,'+pair[1]} /></hx-div>
    {/each}
   </hx-div>
   {#if problem}<hx-p role="alert">{problem}</hx-p>{/if}
-  <hx-button class="btn pri" disabled={saving} onclick={()=>decide('approve')}>Approve difference</hx-button>
+  <hx-button class="btn pri" disabled={saving} onclick={()=>decide('approve')}>{review.build ? 'Approve build reference' : 'Approve difference'}</hx-button>
   <hx-button class="btn" disabled={saving} onclick={()=>decide('reject')}>Reject</hx-button>
   <hx-button class="btn" disabled={saving} onclick={()=>dialog?.close()}>Close</hx-button>
  </hx-dialog>

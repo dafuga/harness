@@ -16,6 +16,11 @@ export interface UnitJob {
 export interface Receipt {
 	host?: string;
 	match?: number;
+	buildMatch?: number;
+	buildPassed?: boolean;
+	designPassed?: boolean;
+	designRequired?: boolean;
+	designError?: string;
 	id: string;
 	elapsedMs: number;
 	error?: string;
@@ -47,6 +52,7 @@ export interface UnitRunOptions {
 	share?: string;
 }
 export interface UnitSelection extends UnitRunOptions {
+	design?: boolean;
 	changed?: string[];
 	only?: string;
 	trial?: boolean;

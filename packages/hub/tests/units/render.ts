@@ -65,6 +65,8 @@ export async function isolated(page: Page, name: string, state: string) {
 				)
 			});
 		if (url.origin !== origin) return route.abort();
+		if (url.search === '?visual-review')
+			return route.fulfill({ body: 'null', contentType: 'application/json' });
 		if (url.pathname.startsWith('/api/'))
 			return route.fulfill({
 				json: { environmentsInOrder: [], scenes: [], voices: [], available: false }

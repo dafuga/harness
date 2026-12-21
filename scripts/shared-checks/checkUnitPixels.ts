@@ -1,15 +1,15 @@
 import { PNG } from 'pngjs';
 
-function matches(a: PNG, b: PNG, x: number, y: number) {
+function matches(a: PNG, b: PNG, x: number, y: number, threshold: number) {
 	if (x >= Math.min(a.width, b.width) || y >= Math.min(a.height, b.height)) return false;
 	const i = (y * a.width + x) * 4,
 		j = (y * b.width + x) * 4;
 	for (let channel = 0; channel < 4; channel++)
-		if (Math.abs(a.data[i + channel]! - b.data[j + channel]!) > 3) return false;
+		if (Math.abs(a.data[i + channel]! - b.data[j + channel]!) > threshold) return false;
 	return true;
 }
 
-export function comparePixels(reference: Buffer, actual: Buffer) {
+export function comparePixels(reference: Buffer, actual: Buffer, threshold = 3) {
 	const a = PNG.sync.read(reference),
 		b = PNG.sync.read(actual);
 	const width = Math.max(a.width, b.width),
@@ -21,7 +21,7 @@ export function comparePixels(reference: Buffer, actual: Buffer) {
 		for (let x = 0; x < width; x++) {
 			if ((x >= a.width || y >= a.height) && (x >= b.width || y >= b.height)) continue;
 			total++;
-			const same = matches(a, b, x, y);
+			const same = matches(a, b, x, y, threshold);
 			if (!same) different++;
 			const k = (y * width + x) * 4;
 			const grey = 18 + Math.round((b.data[(y * b.width + x) * 4] ?? 0) * 0.29);

@@ -12,6 +12,7 @@ export async function runUnits(args: string[], root = process.cwd()) {
 	const { values } = parseArgs({
 		args,
 		options: {
+			design: { type: 'boolean' },
 			commit: { type: 'string' },
 			base: { type: 'string' },
 			json: { type: 'boolean' },

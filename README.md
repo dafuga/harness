@@ -996,7 +996,16 @@ to rerun every registered unit, including cached results.
   The landing check verifies the revision, tree and results. GitHub Relevant checks
   selects from a previous successful branch run or runs all units. Harness evidence
   validates the artifact as data and summarizes it without write access.
-  Trial captures and unapproved prototype differences cannot establish a pass.
+  Trial captures cannot establish a pass.
+- A selected page or component is captured once. Compare its pixels strictly with
+  the approved build and report its design match against the approved prototype.
+  Use `harness test units --design --only TasksPage` to enforce the prototype
+  target in a build iteration. Changing the prototype or part design requires
+  reaching that target and approving a new build reference.
+- In Compare, **Approve difference** accepts one exact design difference.
+  **Approve build reference** updates regression pixels for the displayed part,
+  state and viewport only. Neither decision implies the other. Missing approvals
+  fail closed. A worker without a synchronized reference cannot attest a pass.
 
 ## The console, its installer and the edge runtime
 

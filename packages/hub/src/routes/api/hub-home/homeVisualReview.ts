@@ -18,7 +18,10 @@ const review = z.strictObject({
 	prototypeHash: hash,
 	reference: png,
 	actual: png,
-	diff: png
+	diff: png,
+	build: z
+		.strictObject({ previous: hash.nullable(), design: hash, match: z.number().min(0).max(100) })
+		.optional()
 });
 const decision = z.strictObject({ key: hash, action: z.enum(['approve', 'reject']) });
 const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
@@ -55,7 +58,16 @@ async function publishReview(
 	const next = review.parse(JSON.parse(await readOverviewText(request, 12500000)));
 	const nextKey = await keyFor(next);
 	const receipt = await bucket.get(prefix + nextKey);
-	if (receipt) return json(JSON.parse(await receipt.text()));
+	if (receipt) {
+		const result = JSON.parse(await receipt.text());
+		if (
+			next.build &&
+			result.action === 'approve' &&
+			!(await updateBuild(bucket, prefix, next, result))
+		)
+			return json(null, 409);
+		return json(result);
+	}
 	if (key === nextKey) return json(null);
 	if (key && !(await bucket.get(prefix + key))) return json(null, 409);
 	const onlyIf = etag ? { etagMatches: etag } : { etagDoesNotMatch: '*' };
@@ -87,7 +99,7 @@ async function ownerReview(
 	if (request.method !== 'PUT') return json(null, 405);
 	if (request.headers.get('origin') !== new URL(request.url).origin) return json(null, 403);
 	const choice = decision.parse(JSON.parse(await readOverviewText(request, 512)));
-	if (!pending || choice.key !== key) return json(null, 409);
+	if (!pending || choice.key !== key || (await bucket.get(prefix + key))) return json(null, 409);
 	const { id, version, partHash, prototypeHash } = pending;
 	const record = {
 		key,
@@ -98,10 +110,41 @@ async function ownerReview(
 		prototypeHash,
 		actor,
 		at: new Date(now).toISOString(),
-		scope: 'exact-pixel-difference'
+		scope: pending.build ? 'build-reference' : 'exact-pixel-difference',
+		build: pending.build
 	};
+	if (pending.build && choice.action === 'approve') {
+		const current = await bucket.get(prefix + 'build/' + id);
+		if ((current ? JSON.parse(await current.text()).key : null) !== pending.build.previous)
+			return json(null, 409);
+	}
+	// The immutable choice wins before any baseline is replaced. A concurrent reject cannot publish pixels.
 	const stored = await bucket.put(prefix + key, JSON.stringify(record), {
 		onlyIf: { etagDoesNotMatch: '*' }
 	});
-	return stored ? json(record) : json(null, 409);
+	if (!stored) return json(null, 409);
+	if (
+		pending.build &&
+		choice.action === 'approve' &&
+		!(await updateBuild(bucket, prefix, pending, record))
+	)
+		return json(null, 409);
+	return json(record);
+}
+
+async function updateBuild(
+	bucket: NonNullable<HomeDeps['bucket']>,
+	prefix: string,
+	pending: z.infer<typeof review>,
+	record: { key: string | null }
+) {
+	const path = prefix + 'build/' + pending.id;
+	const current = await bucket.get(path);
+	const previous = current ? JSON.parse(await current.text()).key : null;
+	if (previous === record.key) return true;
+	if (previous !== pending.build?.previous) return false;
+	const onlyIf = current ? { etagMatches: current.etag } : { etagDoesNotMatch: '*' };
+	return !!(await bucket.put(path, JSON.stringify({ ...record, actual: pending.actual }), {
+		onlyIf
+	}));
 }
