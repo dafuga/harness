@@ -1,11 +1,9 @@
 // @harness-uid u_kw7hf3onif
 import { comparisonCss } from '../../planning-collaboration/design-command/prototypeComparisonMode';
-import { dirname, resolve } from 'node:path';
 import { z } from 'zod';
 import {
 	partReferenceCropLinkSchema,
 	readAndVerifyReferenceCrops,
-	toleranceApprovalSchema,
 	verifyCropFile
 } from '../../planning-collaboration/design-command/prototypeReferenceCropsSchema';
 import { designTarget } from '../../planning-collaboration/design-command/prototypeDesignTarget';
@@ -15,32 +13,22 @@ import type {
 	ReferenceCropsManifest,
 	ToleranceApproval
 } from '../../planning-collaboration/design-command/prototypeReferenceCrops.types';
-import type { ReferenceCropComparisonRecord } from './factoryRunUiReferenceCompare.types';
+import type {
+	DesignMatchSummary,
+	ReferenceCropComparisonRecord
+} from './factoryRunUiReferenceCompare.types';
+import { collectCapturedCropPngs, parseApprovals, resolvePlanDir } from './factoryRunUiDesignMatch';
 
-const renderedPngSchema = z.record(z.string(), z.string().min(1));
+export {
+	compareCropPercent,
+	normalizeCropMatch,
+	resolveDesignMaxRounds,
+	resolveDesignTarget
+} from './factoryRunUiDesignMatch';
+export { comparePartTesterReferenceCrops } from './factoryRunUiDesignMatchTester';
 
 function fail(message: string): never {
 	throw Object.assign(new Error(message), { code: 'PART_REVIEW_FAILED' });
-}
-
-function resolvePlanDir(root: string, request: Record<string, unknown>): string | undefined {
-	if (typeof request.referenceCropsDir === 'string' && request.referenceCropsDir.trim()) {
-		return resolve(root, request.referenceCropsDir);
-	}
-	if (typeof request.planPath === 'string' && request.planPath.trim()) {
-		return dirname(resolve(root, request.planPath));
-	}
-	return undefined;
-}
-
-function parseApprovals(raw: unknown): Map<string, ToleranceApproval> {
-	const map = new Map<string, ToleranceApproval>();
-	if (!Array.isArray(raw)) return map;
-	for (const entry of raw) {
-		const parsed = toleranceApprovalSchema.parse(entry);
-		map.set(parsed.cropId, parsed);
-	}
-	return map;
 }
 
 function verifySingleCrop(
@@ -98,31 +86,9 @@ export function verifyReferenceCrops(
 }
 
 /**
- * Extracts captured PNG buffers keyed by crop ID from TestFactory / part-tester inputs.
- */
-export function collectCapturedCropPngs(
-	shots: Array<{ width: number; height: number; bytes: Buffer }>,
-	referenceCrops: PartReferenceCropLink[] | undefined,
-	explicitBase64?: unknown
-): Map<string, Buffer> {
-	const map = new Map<string, Buffer>();
-	if (explicitBase64 !== undefined) {
-		const parsed = renderedPngSchema.parse(explicitBase64);
-		for (const [id, b64] of Object.entries(parsed)) {
-			map.set(id, Buffer.from(b64, 'base64'));
-		}
-		return map;
-	}
-	for (const crop of referenceCrops ?? []) {
-		const expectedWidth = crop.viewport === 'phone' ? 390 : 1440;
-		const matched = shots.find((s) => s.width === expectedWidth);
-		if (matched) map.set(crop.id, matched.bytes);
-	}
-	return map;
-}
-
-/**
- * Runs optional reference crop verification for a rendered UI part-tester target.
+ * Runs optional strict (zero-tolerance) reference crop verification for a
+ * rendered UI part-tester target. Percent-mode callers use
+ * comparePartTesterReferenceCrops from factoryRunUiDesignMatch instead.
  */
 export function verifyPartTesterReferenceCrops(
 	root: string,
@@ -169,7 +135,10 @@ export function buildPartReviewReceipt(
 	proof: Record<string, unknown>,
 	screenshots: unknown,
 	comparisons: unknown,
-	refs: { referenceComparisons?: ReferenceCropComparisonRecord[] }
+	refs: {
+		referenceComparisons?: ReferenceCropComparisonRecord[];
+		designMatch?: DesignMatchSummary;
+	}
 ) {
 	return {
 		ok: true,
@@ -189,7 +158,8 @@ export const PART_TESTER_PINS = [
 	'visualFixture',
 	'uiTheme',
 	'referenceCropsDir',
-	'toleranceApprovals'
+	'toleranceApprovals',
+	'designTarget'
 ] as const;
 
 /**

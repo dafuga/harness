@@ -12,6 +12,25 @@ import { runFactory } from './factoryRunRunner';
 import { runInputs, readJsonFile } from './registerFactoryRun';
 import type { FactoryRunOptions } from './factoryRun.types';
 import { uiHost } from './uiCommandFactoryHost';
+import {
+	DEFAULT_DESIGN_MAX_ROUNDS,
+	resolveDesignMaxRounds,
+	resolveDesignTarget
+} from './factoryRunUiDesignMatch';
+
+/** Design-match target/rounds for harness build: CLI option, then --input, then Daniel's defaults (90%, 3). */
+export function resolveDesignMatchInputs(
+	options: { designTarget?: string; designMaxRounds?: string },
+	supplied: Record<string, unknown>
+) {
+	return {
+		designTarget: resolveDesignTarget(options.designTarget ?? supplied.designTarget),
+		designMaxRounds: resolveDesignMaxRounds(
+			options.designMaxRounds ?? supplied.designMaxRounds,
+			DEFAULT_DESIGN_MAX_ROUNDS
+		)
+	};
+}
 
 const factories = { design: 'UIDesignFactory', plan: 'UIPlanFactory', build: 'UIBuildFactory' };
 const root = builtinFactoryRoot();
@@ -86,6 +105,7 @@ function buildInputs(
 		mode: options.mode ?? supplied.mode ?? 'create',
 		target: options.target ?? supplied.target ?? kind,
 		concurrency: supplied.concurrency ?? 1,
+		...resolveDesignMatchInputs(options, supplied),
 		...resolveOptionalBuildBudgets(options.budget, supplied),
 		...resolveOptionalHistoryPath(options.benchmarkHistory, supplied)
 	};

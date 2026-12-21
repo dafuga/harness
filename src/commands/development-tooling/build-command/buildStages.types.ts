@@ -42,6 +42,8 @@ export interface BuildOptions {
 	budget?: string;
 	benchmarkHistory?: string;
 	budgetUsd?: string;
+	designTarget?: string;
+	designMaxRounds?: string;
 }
 
 export interface BuildRequest {

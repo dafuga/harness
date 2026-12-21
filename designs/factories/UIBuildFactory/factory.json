@@ -238,11 +238,12 @@
 		},
 		{
 			"id": "code-part",
-			"summary": "Code one UI part after reserving spend for the part.",
+			"summary": "Code one UI part after reserving spend for the part; on design-match retries it also receives design-match-feedback with the below-target crop diffs from the previous attempt.",
 			"inputs": [
 				"wave-work",
 				"prepared-targets",
-				"judge-rows"
+				"judge-rows",
+				"design-match-feedback"
 			],
 			"outputs": [
 				"ui-part-code"
@@ -308,7 +309,7 @@
 		},
 		{
 			"id": "test-part-and-eye-review",
-			"summary": "Run the UI part tester against the judge rows and perform AI eye review on visual failures.",
+			"summary": "Run the UI part tester against the judge rows and perform AI eye review on visual failures; the tester also screenshots each part against its approved prototype reference crops, and below-target design matches loop back to code-part with the diff until the target percent or max rounds.",
 			"inputs": [
 				"module-test-result",
 				"ui-part-code",
@@ -324,6 +325,10 @@
 			"outsideActions": [
 				"part-tester:run"
 			],
+			"fixLoop": {
+				"maxRounds": 3,
+				"exitCheck": "design-match-target"
+			},
 			"mock": {
 				"mode": "fixture"
 			},

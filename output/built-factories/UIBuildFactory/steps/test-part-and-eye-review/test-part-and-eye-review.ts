@@ -7,6 +7,30 @@ function record(value: unknown) {
 	return value as Record<string, unknown>;
 }
 
+function designMatchOf(result: Record<string, unknown>) {
+	const dm = result.designMatch;
+	if (!dm || typeof dm !== 'object' || Array.isArray(dm)) return undefined;
+	if (typeof (dm as Record<string, unknown>).minMatchPercent !== 'number') return undefined;
+	return dm as Record<string, unknown>;
+}
+
+function aggregateDesignMatch(results: Record<string, unknown>[]) {
+	const matches = results
+		.map((r) => r.designMatch)
+		.filter((dm): dm is Record<string, unknown> => !!dm);
+	if (!matches.length) return undefined;
+	return {
+		targetPercent: matches[0].targetPercent,
+		passed: matches.every((m) => m.passed === true),
+		minMatchPercent: Math.min(
+			...matches.map((m) => m.minMatchPercent as number)
+		),
+		comparisons: matches.flatMap((m) =>
+			Array.isArray(m.comparisons) ? m.comparisons : []
+		)
+	};
+}
+
 function passed(result: Record<string, unknown>) {
 	return (
 		result.refused !== true &&
@@ -82,13 +106,20 @@ export async function executeTestPartAndEyeReview(
 	if (typeof code !== 'string' || !code.trim() || !Array.isArray(judge) || !judge.length)
 		fail('Missing code or judge rows', 'INVALID_BUILD_REQUEST');
 	const rows = judge.map(record);
-	const testerResults = [];
+	const testerResults: Record<string, unknown>[] = [];
 	for (const { part, target } of rows) {
 		if (typeof part !== 'string' || !part.trim() || typeof target !== 'string' || !target.trim())
 			fail('Missing judge row part or target', 'INVALID_BUILD_REQUEST');
-		const result = await deps['part-tester']('run', { part, target });
-		if (!passed(record(result))) fail('Part tester did not pass');
-		testerResults.push({ part, target, ok: result.ok, passed: result.passed });
+		const result = record(await deps['part-tester']('run', { part, target }));
+		if (!passed(result)) fail('Part tester did not pass');
+		const designMatch = designMatchOf(result);
+		testerResults.push({
+			part,
+			target,
+			ok: result.ok,
+			passed: result.passed,
+			...(designMatch ? { designMatch } : {})
+		});
 	}
 	const reply = await deps.model({
 		prompt:
@@ -101,5 +132,9 @@ export async function executeTestPartAndEyeReview(
 		}
 	});
 	const request = input['validated-request'] as Record<string, unknown> | undefined;
-	return { 'part-review-result': checkResults(record(reply), rows, request?.mock === true) };
+	const review = checkResults(record(reply), rows, request?.mock === true);
+	const designMatch = aggregateDesignMatch(testerResults);
+	return {
+		'part-review-result': { ...review, ...(designMatch ? { designMatch } : {}) }
+	};
 }

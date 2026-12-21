@@ -23,6 +23,7 @@ import {
 	partDocumentHtml,
 	verifyPartTesterReferenceCrops
 } from './factoryRunUiReferenceCompare';
+import { comparePartTesterReferenceCrops } from './factoryRunUiDesignMatchTester';
 
 const hash = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
 const text = z.string().regex(/\S/);
@@ -158,6 +159,17 @@ function comparePage(
 	});
 }
 
+function partTesterRefs(
+	root: string,
+	request: Record<string, unknown>,
+	shots: Awaited<ReturnType<typeof render>>,
+	crops: z.infer<typeof row>['referenceCrops']
+) {
+	if (request.designTarget === undefined || !crops?.length)
+		return verifyPartTesterReferenceCrops(root, request, shots, crops);
+	return comparePartTesterReferenceCrops(root, request, shots, crops);
+}
+
 /** Render the exact generated target in an isolated browser before eye review. */
 export async function runUiPartTester(
 	root: string,
@@ -201,12 +213,7 @@ export async function runUiPartTester(
 		const comparisons = styles?.design
 			? comparePage(styles.design, shots, input.selected)
 			: undefined;
-		const refs = verifyPartTesterReferenceCrops(
-			root,
-			request,
-			shots,
-			input.selected.referenceCrops
-		);
+		const refs = partTesterRefs(root, request, shots, input.selected.referenceCrops);
 		return buildPartReviewReceipt(input.proof, screenshots, comparisons, refs);
 	} catch (error) {
 		forgetUiRuntime(outDir);

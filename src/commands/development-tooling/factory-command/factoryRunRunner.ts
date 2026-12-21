@@ -24,6 +24,7 @@ import { resolvePlanModelLadder } from './factoryPlanContracts';
 import { finishFactoryCalls, stepFactoryCalls } from './factoryRunCallFactory';
 import { runFactoryRunStep } from './factoryRunStep';
 import { prepareDesignStep, runWithDesignRecheck } from '../build-command/designSelfCheckShell';
+import { runWithDesignMatchLoop } from '../build-command/designMatchLoop';
 import { factorySharedInputs, factoryStepInput } from './factorySharedInputs';
 
 export { factoryStepInput };
@@ -172,6 +173,19 @@ async function runFlowStep(
 	return result;
 }
 
+// The design-match loop owns UIBuildFactory eye review; the redraw recheck owns every other step.
+async function runStepWithLoops(call: {
+	factoryName: string;
+	bag: FactoryJsonRecord;
+	step: FactoryRunStepSpec;
+	receipts: FactoryRunStepReceipt[];
+	runStep: (id: string) => ReturnType<typeof runFlowStep>;
+}): Promise<boolean> {
+	return call.factoryName === 'UIBuildFactory' && call.step.id === 'test-part-and-eye-review'
+		? runWithDesignMatchLoop(call)
+		: runWithDesignRecheck(call);
+}
+
 /** Run one factory flow's built steps in order and write `<out>/run-receipt.json`. */
 export async function runFactory(name: string, options: FactoryRunOptions) {
 	const cfg = parseRunConfig(name, options);
@@ -198,7 +212,7 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 			runStep
 		};
 		if (stoppedAt) ctx.receipts.push(skipped(id, `not run: ${stoppedAt} stopped the run`));
-		else if (await runWithDesignRecheck(call)) stoppedAt = id;
+		else if (await runStepWithLoops(call)) stoppedAt = id;
 	}
 	for (const step of cfg.spec.steps.filter((s) => !flow.steps.includes(s.id)))
 		ctx.receipts.push(skipped(step.id, `not in flow ${flow.name}`));

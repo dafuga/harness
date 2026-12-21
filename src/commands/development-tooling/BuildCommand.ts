@@ -95,8 +95,9 @@ export class BuildCommand {
 					.addOption(new Option('--plan').conflicts(['design', 'dryRun']))
 					.addOption(new Option('--design').conflicts(['plan', 'dryRun']))
 					.option('--budget <file>', 'Performance budget JSON file.')
-					.option('--benchmark-history <file>', 'Validated E2E history v1 JSONL file.')
-					.option('--dry-run', 'Preview the inventory without starting a factory.');
+					.option('--benchmark-history <file>', 'Validated E2E history v1 JSONL file.');
+			registerBuildDesignMatchOptions(target);
+			target.option('--dry-run', 'Preview the inventory without starting a factory.');
 			target.action(async (name: string, options: BuildOptions) => {
 				if (kind !== 'ui') printLegacyUiAliasHint(mode, kind);
 				const targetKind = kind === 'ui' ? (options.kind ?? 'page') : kind;
@@ -204,6 +205,15 @@ function registerOfflineTests(program: Command, print: (result: object) => void)
 			} else print(await testUiBundle(kind, name, readJsonFile(options.inputs), options.out));
 		});
 	}
+}
+
+function registerBuildDesignMatchOptions(target: Command) {
+	target
+		.option('--design-target <percent>', 'Design-match target percent per crop (default 90).')
+		.option(
+			'--design-max-rounds <n>',
+			'Max design-match rounds feeding diffs back to the build model (default 3).'
+		);
 }
 
 function printLegacyUiAliasHint(

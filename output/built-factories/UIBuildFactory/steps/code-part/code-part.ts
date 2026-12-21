@@ -37,6 +37,7 @@ export async function executeCodePart(
 	const waveWork = input['wave-work'];
 	const preparedTargets = input['prepared-targets'];
 	const judgeRows = input['judge-rows'];
+	const feedback = input['design-match-feedback'];
 	if (
 		!waveWork ||
 		typeof waveWork !== 'object' ||
@@ -48,13 +49,18 @@ export async function executeCodePart(
 		error.code = 'INVALID_BUILD_REQUEST';
 		throw error;
 	}
+	const hasFeedback = typeof feedback === 'string' && feedback.trim().length > 0;
 	const reply = await deps.model({
 		prompt:
-			'Code one UI part for the UI build factory after reserving spend for the part. Use the wave-work, prepared-targets, and judge-rows facts to code the next queued UI part for the prepared target and return the ui-part-code output.',
+			'Code one UI part for the UI build factory after reserving spend for the part. Use the wave-work, prepared-targets, and judge-rows facts to code the next queued UI part for the prepared target and return the ui-part-code output.' +
+			(hasFeedback
+				? ' A previous attempt scored below the design-match target against the approved prototype crops; use the design-match-feedback fact to fix the listed crops.'
+				: ''),
 		facts: {
 			'wave-work': waveWork,
 			'prepared-targets': preparedTargets,
-			'judge-rows': judgeRows
+			'judge-rows': judgeRows,
+			...(hasFeedback ? { 'design-match-feedback': feedback } : {})
 		}
 	});
 	return { 'ui-part-code': codeFromReply(reply) };
