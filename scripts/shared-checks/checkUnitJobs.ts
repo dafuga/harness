@@ -31,14 +31,16 @@ export function screenshots(unit: HubUnit): Shot[] {
 	if (kind === 'page' && ['home', 'tasks'].includes(pages[0]!))
 		for (const state of home.states) states.add(state.id);
 	const cases = [...states].flatMap((state) =>
-		(['phone', 'desktop'] as const).map((viewport): Shot => ({
-			id: [id, state, viewport].join('-'),
-			kind,
-			part: name,
-			route: pages[0] ?? '',
-			state,
-			viewport
-		}))
+		(['phone', 'desktop'] as const).map(
+			(viewport): Shot => ({
+				id: [id, state, viewport].join('-'),
+				kind,
+				part: name,
+				route: pages[0] ?? '',
+				state,
+				viewport
+			})
+		)
 	);
 	if (kind !== 'page') return cases;
 	return cases.flatMap((shot) => {
