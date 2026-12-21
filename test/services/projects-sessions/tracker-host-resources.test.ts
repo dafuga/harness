@@ -169,6 +169,10 @@ test('starts a budgeted worker under nice with parallelism limits', () =>
 			expect(budgeted).toContain('MAKEFLAGS=-j4');
 			expect(budgeted.slice(-4)).toEqual(['/usr/bin/nice', '-n', '10', '/fixture/worker']);
 			expect(plain.join(' ')).not.toMatch(/TRACKER_CPU_BUDGET|nice/);
+			const tmpBase = join(root, '.cache', 'harness-tmp');
+			expect(plain).toContain(`TMPDIR=${tmpBase}`);
+			expect(plain).toContain(`NODE_COMPILE_CACHE=${join(tmpBase, 'node-compile-cache')}`);
+			expect(plain).toContain(`PWTEST_CACHE_DIR=${join(tmpBase, 'playwright-transform-cache')}`);
 		})
 	));
 

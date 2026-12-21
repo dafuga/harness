@@ -1,7 +1,7 @@
 // @harness-uid u_sbz3zzk4fx
 import { ExpectedCliError } from '../../src/core/errors';
 import { spawnSync } from 'node:child_process';
-import { realpathSync, mkdtempSync, rmdirSync } from 'node:fs';
+import { realpathSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import type { CandidateTree, CheckRequest } from './sharedCheck.types';
 
@@ -198,7 +198,20 @@ export async function inCheckWorktree<T>(
 		added = true;
 		return await run(directory);
 	} finally {
-		if (added) checkGit(candidate.repo, ['worktree', 'remove', '--force', directory]);
-		rmdirSync(temporary);
+		if (added) {
+			try {
+				checkGit(candidate.repo, ['worktree', 'remove', '--force', directory]);
+			} catch {
+				/* Fall through to forced directory removal and worktree prune. */
+			}
+		}
+		rmSync(temporary, { recursive: true, force: true, maxRetries: 3 });
+		if (added) {
+			try {
+				checkGit(candidate.repo, ['worktree', 'prune']);
+			} catch {
+				/* Ignore prune failure when cleanup already succeeded. */
+			}
+		}
 	}
 }

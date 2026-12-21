@@ -50,8 +50,16 @@ function unitDirectory({ home }: TrackerHostInstallInput): string {
 	return join(home, '.config', 'systemd', 'user');
 }
 
-function units({ executable, config, role }: TrackerHostInstallInput): string[] {
+function units({ executable, config, role, home }: TrackerHostInstallInput): string[] {
 	const command = (...words: string[]) => [executable, ...words].map(systemdWord).join(' ');
+	const tmpBase = join(home, '.cache', 'harness-tmp');
+	const tmpEnvironment = [
+		`Environment=${systemdWord(`TMPDIR=${tmpBase}`)}`,
+		`Environment=${systemdWord(`TMP=${tmpBase}`)}`,
+		`Environment=${systemdWord(`TEMP=${tmpBase}`)}`,
+		`Environment=${systemdWord(`NODE_COMPILE_CACHE=${join(tmpBase, 'node-compile-cache')}`)}`,
+		`Environment=${systemdWord(`PWTEST_CACHE_DIR=${join(tmpBase, 'playwright-transform-cache')}`)}`
+	].join('\n');
 	const slots = trackerHealthTimes.map(
 		(time) => `OnCalendar=*-*-* ${time}:00 ${danielQuietHours.tz}`
 	);
@@ -62,6 +70,7 @@ After=network-online.target
 StartLimitIntervalSec=0
 
 [Service]
+${tmpEnvironment}
 ExecStart=${command('tracker', 'serve', '--config', config, '--role', role)}
 Restart=always
 RestartSec=5
