@@ -47,3 +47,22 @@ test('the phone Tasks list runs under the bottom tabs', async ({ page }) => {
 	const launchers = (await page.locator('.oh-actions').boundingBox())!;
 	expect(last.y + last.height).toBeLessThanOrEqual(launchers.y);
 });
+
+for (const mode of ['loading', 'unavailable'] as const) {
+	test('Tasks recovers from ' + mode + ' without showing a false empty board', async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		const session = await hubHomeFixture(page, mode);
+		await page.routeWebSocket('**/api/sync/v1/live', () => {});
+		await page.goto('/?page=tasks');
+		const tasks = page.locator('[data-part=TasksPage]');
+		const retry = tasks.getByRole('button', { name: 'Try again' });
+		if (mode === 'loading') await expect(tasks.locator('[aria-busy=true]')).toBeVisible();
+		else await expect(retry).toBeVisible();
+		await expect(tasks.locator('[data-part=TaskBoard]')).toHaveCount(0);
+		session.release();
+		if (mode === 'unavailable') await retry.click();
+		await expect(tasks.locator('[data-part=TaskBoard]')).toBeVisible();
+		await expect(tasks.locator('[aria-busy=true]')).toHaveCount(0);
+		await expect(retry).toHaveCount(0);
+	});
+}

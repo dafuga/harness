@@ -51,9 +51,7 @@
 		selectedId = hit.id;
 	});
 	const active = $derived(splitWorkPersonal ? (chosen ?? scope) : scope);
-	const uncached = $derived(
-		!!source && !source.snapshot && !tasks.length && active !== 'personal'
-	);
+	const uncached = $derived(!!source && !source.snapshot && !tasks.length && active !== 'personal');
 	const loading = $derived(uncached && !source?.home);
 	const unavailable = $derived(uncached && !!source?.home?.granted && !!source?.live);
 	const offerConnection = $derived(
@@ -78,7 +76,12 @@
 
 <hx-div class="opus-tasks" data-part="TasksPage" data-harness-component="tasks-page">
 	<hx-main class="page fit">
-		<PageHeader title="Tasks" summary={loading ? 'Loading…' : unavailable ? '\u00A0' : view.summary} bind:search={query} placeholder={loading || unavailable ? undefined : 'Find a task'}>
+		<PageHeader
+			title="Tasks"
+			summary={loading ? 'Loading…' : unavailable ? '\u00A0' : view.summary}
+			bind:search={query}
+			placeholder={loading || unavailable ? undefined : 'Find a task'}
+		>
 			{#if splitWorkPersonal && !loading && !unavailable}<ScopeSwitch
 					scope={active}
 					onChange={(s) => {
@@ -98,9 +101,13 @@
 		{:else if unavailable}
 			<hx-div class="tasks-unavailable">
 				<hx-h2>This page could not load</hx-h2>
-				<hx-p class="mut" style="margin: 6px 0 14px">The main Mac is not answering. Your tasks are safe.</hx-p>
+				<hx-p class="mut" style="margin: 6px 0 14px"
+					>The main Mac is not answering. Your tasks are safe.</hx-p
+				>
 				<hx-div class="tasks-actions">
-					<hx-button type="button" class="btn pri" onclick={() => source?.refresh?.()}>Try again</hx-button>
+					<hx-button type="button" class="btn pri" onclick={() => source?.refresh?.()}
+						>Try again</hx-button
+					>
 					{#if offerConnection}
 						<hx-a class="btn sm pri" href={homeDownloadConfig.mac.path} data-sveltekit-reload
 							>Connect a computer</hx-a
@@ -109,43 +116,43 @@
 				</hx-div>
 			</hx-div>
 		{:else}
-		<hx-div class="tasks-toolbar">
-			<hx-div class="chips" role="group" aria-label="Projects">
-				{#each [null, ...view.projects] as name (name)}
-					<hx-button
-						type="button"
-						class="project-filter"
-						aria-pressed={view.selected === name}
-						onclick={() => {
-							project = name;
-							selectedId = null;
-						}}
-						><Pill variant="chip" tone={view.selected === name ? 'on' : ''}>{name ?? 'All'}</Pill
-						></hx-button
-					>
-				{/each}
-			</hx-div>
-			{#if offerConnection}
-				<hx-div class="tasks-actions">
-					<hx-a class="btn sm pri" href={homeDownloadConfig.mac.path} data-sveltekit-reload
-						>Connect a computer</hx-a
-					>
+			<hx-div class="tasks-toolbar">
+				<hx-div class="chips" role="group" aria-label="Projects">
+					{#each [null, ...view.projects] as name (name)}
+						<hx-button
+							type="button"
+							class="project-filter"
+							aria-pressed={view.selected === name}
+							onclick={() => {
+								project = name;
+								selectedId = null;
+							}}
+							><Pill variant="chip" tone={view.selected === name ? 'on' : ''}>{name ?? 'All'}</Pill
+							></hx-button
+						>
+					{/each}
 				</hx-div>
-			{/if}
-		</hx-div>
-		<TaskBoard
-			columns={view.columns}
-			{layout}
-			{query}
-			{selectedId}
-			onOpen={(task) => (selectedId = task.id)}
-			{onDone}
-			onResume={onResume
-				? (task) => {
-						if (!busy?.has(task.id)) onResume(task);
-					}
-				: undefined}
-		/>
+				{#if offerConnection}
+					<hx-div class="tasks-actions">
+						<hx-a class="btn sm pri" href={homeDownloadConfig.mac.path} data-sveltekit-reload
+							>Connect a computer</hx-a
+						>
+					</hx-div>
+				{/if}
+			</hx-div>
+			<TaskBoard
+				columns={view.columns}
+				{layout}
+				{query}
+				{selectedId}
+				onOpen={(task) => (selectedId = task.id)}
+				{onDone}
+				onResume={onResume
+					? (task) => {
+							if (!busy?.has(task.id)) onResume(task);
+						}
+					: undefined}
+			/>
 		{/if}
 	</hx-main>
 	{#if detail.selectedTask}

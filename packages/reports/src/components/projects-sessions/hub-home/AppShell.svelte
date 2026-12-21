@@ -295,9 +295,9 @@
 	data-selected-kind={search.selectedItem?.kind}
 >
 	<hx-nav class="hs-sidebar" aria-label="Pages">
-		<hx-div class="hs-brand"><BrandMark size={22} /> Harness Hub</hx-div>
+		<hx-div class="hs-brand"><BrandMark size={24} /> Harness Hub</hx-div>
+		{@render searchAction()}
 		<hx-div class="hs-nav-group">
-			{@render searchAction()}
 			{#each navPages as page (page.id)}{@render pageLink(page)}{/each}
 			{#if onOpenVault}{@render vaultAction()}{/if}
 			{#each settingsPages as page (page.id)}{@render pageLink(page)}{/each}
@@ -356,3 +356,32 @@
 		onRetry={() => void search.run(search.text, search.kind)}
 	/>
 </hx-div>
+<style>
+	@media (min-width: 980px) {
+		:global(.hs-shell .hs-sidebar .hs-nav-item) {
+			font-size: 14.5px;
+			padding: 0 var(--hx-space-11);
+		}
+		:global(.hs-shell .hs-sidebar .hs-nav-item[aria-label="Search everything"]) {
+			border: 1px solid var(--hx-color-border);
+		}
+	}
+	:global(.hs-shell .oh-actions button[aria-label^="Notifications"]) {
+		background: var(--hx-color-selected);
+		border-color: var(--hx-color-border-strong);
+	}
+	:global(.hs-shell .oh-actions button[aria-label^="Notifications"] svg) {
+		width: 23px;
+		height: 23px;
+	}
+	:global(.hs-shell .oh-actions button[aria-label^="Notifications"] span) {
+		top: -4px;
+		right: -3px;
+		min-width: 21px;
+		height: 21px;
+		line-height: 21px;
+		padding: 0 5px;
+		font-size: 12px;
+		font-weight: 700;
+	}
+</style>
