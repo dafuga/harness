@@ -76,9 +76,34 @@ test('validates existing Hub renderers and their imported styles against a real 
 	};
 	try {
 		await expect(run({})).resolves.toMatchObject({ status: 'preview', measurements: 1 });
+		const proposal = ['packages/hub/src/components/projects-sessions/TasksPage.svelte'];
+		await expect(run({ proposal, styles: [] })).resolves.toMatchObject({
+			status: 'preview',
+			proposal
+		});
+		await expect(run({ proposal })).rejects.toThrow(/separately/);
+		await expect(
+			run({ proposal: ['packages/hub/src/Elsewhere.svelte'], styles: [] })
+		).rejects.toThrow(/Unbound/);
 		await expect(run({ planCommit: '0'.repeat(40) })).rejects.toThrow(/HEAD/);
 		await expect(run({ styles: ['packages/hub/src/elsewhere.css'] })).rejects.toThrow(/Unbound/);
 	} finally {
 		fs.rmSync(dir, { recursive: true, force: true });
 	}
+});
+
+test('proposed component replacements are review-only and reject stale or ambiguous ranges', async () => {
+	const { reviewChanges } =
+		await import('../src/commands/development-tooling/build-command/existingUiProposal');
+	const sources = new Map([['Card.svelte', 'a\nb\nc\n']]);
+	const change = { file: 'Card.svelte', start: 2, end: 2, text: 'updated' };
+	expect(reviewChanges(sources, [change])[0]?.source).toBe('a\nupdated\nc\n');
+	expect(sources.get('Card.svelte')).toBe('a\nb\nc\n');
+	for (const edits of [
+		[change, change],
+		[{ ...change, file: '../outside' }],
+		[{ ...change, end: 10 }],
+		[{ ...change, start: 0 }]
+	])
+		expect(() => reviewChanges(sources, edits)).toThrow();
 });
