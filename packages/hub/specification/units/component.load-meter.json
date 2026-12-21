@@ -1,0 +1,49 @@
+{
+	"schemaVersion": 1,
+	"id": "component.load-meter",
+	"uid": "u_loadmeter86z",
+	"kind": "component",
+	"title": "LoadMeter",
+	"responsibility": "Display CPU, memory and disk load meters with warning tone from 85%, detail lines, loading state and offline/missing metric scrubbing.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/built/components/shared-primitives/LoadMeter.svelte",
+			"src/built/components/shared-primitives/LoadMeter.types.ts"
+		],
+		"symbols": ["LoadMeter", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{ "name": "LoadMeter.cpu", "type": "number | null" },
+			{ "name": "LoadMeter.memory", "type": "number | null" },
+			{ "name": "LoadMeter.disk", "type": "number | null" },
+			{ "name": "LoadMeter.offline", "type": "boolean" },
+			{ "name": "LoadMeter.loading", "type": "boolean" },
+			{ "name": "LoadMeter.warningThreshold", "type": "number" },
+			{ "name": "LoadMeter.label", "type": "string" },
+			{ "name": "LoadMeter.cpuDetail", "type": "string" },
+			{ "name": "LoadMeter.memoryDetail", "type": "string" },
+			{ "name": "LoadMeter.diskDetail", "type": "string" }
+		],
+		"outputs": [{ "name": "LoadMeter", "type": "markup" }],
+		"states": ["default", "empty", "loading", "unavailable"],
+		"errors": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/built/components/shared-primitives/LoadMeter.svelte",
+		"targets": [
+			{ "kind": "module", "entry": "src/built/components/shared-primitives/LoadMeter.svelte" }
+		]
+	},
+	"scenarios": ["component-LoadMeter-default-phone", "component-LoadMeter-default-desktop"],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

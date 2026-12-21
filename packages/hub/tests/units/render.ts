@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { expect, type Page } from '../../../../test/support/browserTest';
+import { computersPageExampleRows } from '../../src/built/pages/HubComputersPage.sample';
 import { listProjectPlatforms } from '../../src/lib/factories/PlatformsServerFactory';
 import { fixture, publishHome } from '../e2e/hub-catalog-fixture';
 import { enter } from '../e2e/hub-catalog-flow';
@@ -138,6 +139,34 @@ export async function showState(
 		await openPage(page, 'computers');
 		await expect(page.getByText(/1200 MiB RSS/).first()).toBeVisible();
 		await expect(page.getByText(/Untested f1e2d3/).first()).toBeVisible();
+		return;
+	}
+	if (route === 'computers' && ['default', 'empty', 'loading', 'unavailable'].includes(state)) {
+		await prepare(page, baseURL, viewport, 'default');
+		await page.route('**/api/computers', (routeReq) => {
+			if (state === 'loading') return new Promise(() => {});
+			if (state === 'empty') return routeReq.fulfill({ json: { ok: true, computers: [] } });
+			if (state === 'unavailable')
+				return routeReq.fulfill({
+					status: 500,
+					json: { ok: false, code: 'COMPUTER_OFFLINE', error: 'The main Mac is not answering.' }
+				});
+			return routeReq.fulfill({ json: { ok: true, computers: computersPageExampleRows } });
+		});
+		await page.goto('/?page=computers');
+		await expect(page.locator('[data-part="ComputersPage"]')).toBeVisible({ timeout: 15000 });
+		if (state === 'default')
+			await expect(page.getByText('daniel-primary-mbp').first()).toBeVisible();
+		if (state === 'empty') await expect(page.getByText('No computers yet').first()).toBeVisible();
+		if (state === 'loading')
+			await expect(page.getByText('Loading computers…').first()).toBeVisible();
+		if (state === 'unavailable')
+			await expect(page.getByText('This page could not load').first()).toBeVisible();
+		await page.mouse.move(0, 0);
+		await page.evaluate(async () => {
+			await document.fonts.ready;
+			window.scrollTo({ top: 0, behavior: 'instant' });
+		});
 		return;
 	}
 	if (!['default', 'empty', 'loading', 'busy', 'unavailable'].includes(state))

@@ -1,5 +1,13 @@
 import type { ComputerCard, ComputerModeAction } from '../../lib/factories/ComputersFactory.types';
 
+export interface ComputerRunRowItem {
+	key: string;
+	title: string;
+	sub: string;
+	end?: string;
+	lead: 'agents' | 'okc';
+}
+
 export interface HubComputersPageProps {
 	computers?: readonly ComputerCard[];
 	loading?: boolean;

@@ -1,0 +1,68 @@
+{
+	"schemaVersion": 1,
+	"id": "page.hub-computers-page",
+	"uid": "u_computersp86",
+	"kind": "page",
+	"title": "HubComputersPage",
+	"responsibility": "Show each connected computer's status, load meters, running work, test slots and mode controls across default, empty, loading, unavailable and pool-status states.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/built/pages/HubComputersPage.svelte",
+			"src/built/pages/HubComputersPage.types.ts",
+			"src/built/pages/HubComputersPage.examples.ts",
+			"src/built/pages/HubComputersPage.sample.ts",
+			"src/built/pages/HubComputersPage.css",
+			"src/built/pages/HubComputersPage.parts.css",
+			"src/built/components/shared-primitives/ComputerCard.svelte",
+			"src/built/components/shared-primitives/ComputerDetailPanel.svelte",
+			"src/built/components/shared-primitives/ComputerModeActions.svelte",
+			"src/built/components/shared-primitives/ComputerRunRow.svelte"
+		],
+		"symbols": ["HubComputersPage", "example"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{ "name": "HubComputersPage.computers", "type": "readonly ComputerCard[]" },
+			{ "name": "HubComputersPage.loading", "type": "boolean" },
+			{ "name": "HubComputersPage.errorMessage", "type": "string | null" },
+			{ "name": "HubComputersPage.pendingComputerId", "type": "string | null" },
+			{ "name": "HubComputersPage.pendingAction", "type": "ComputerModeAction | null" },
+			{ "name": "HubComputersPage.summary", "type": "string | null" },
+			{ "name": "HubComputersPage.readOnly", "type": "boolean" },
+			{ "name": "HubComputersPage.onRefresh", "type": "() => void" },
+			{
+				"name": "HubComputersPage.onModeIntent",
+				"type": "(computer: ComputerCard, action: ComputerModeAction) => void"
+			}
+		],
+		"outputs": [{ "name": "HubComputersPage", "type": "markup" }],
+		"states": ["default", "empty", "loading", "unavailable", "pool-status"],
+		"errors": []
+	},
+	"dependencies": [{ "unit": "component.load-meter", "via": "import", "origin": "derived" }],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/built/pages/HubComputersPage.svelte",
+		"targets": [{ "kind": "module", "entry": "src/built/pages/HubComputersPage.svelte" }]
+	},
+	"scenarios": [
+		"page-HubComputersPage-default-phone",
+		"page-HubComputersPage-default-desktop",
+		"page-HubComputersPage-empty-phone",
+		"page-HubComputersPage-empty-desktop",
+		"page-HubComputersPage-loading-phone",
+		"page-HubComputersPage-loading-desktop",
+		"page-HubComputersPage-unavailable-phone",
+		"page-HubComputersPage-unavailable-desktop",
+		"page-HubComputersPage-pool-status-phone",
+		"page-HubComputersPage-pool-status-desktop"
+	],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

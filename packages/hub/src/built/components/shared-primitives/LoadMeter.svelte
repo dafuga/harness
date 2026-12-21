@@ -182,7 +182,7 @@
 	.load-track {
 		position: relative;
 		height: var(--hx-space-6);
-		border-radius: var(--hx-radius-round);
+		border-radius: var(--hx-radius-pill);
 		background: var(--hx-color-surface-raised);
 		overflow: hidden;
 	}
@@ -194,7 +194,7 @@
 
 	.load-fill {
 		height: 100%;
-		border-radius: var(--hx-radius-round);
+		border-radius: var(--hx-radius-pill);
 		background: var(--hx-color-info);
 		transition: width var(--hx-motion-fast) var(--hx-motion-ease);
 	}

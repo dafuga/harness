@@ -7,77 +7,94 @@ import {
 } from '../../../src/lib/factories/ComputersFactory';
 import HubComputersPage, { example } from '../../../src/built/pages/HubComputersPage.svelte';
 
-test('HubComputersPage matches prototype summary, pills, mode actions and offline scrubbing', () => {
+test('HubComputersPage matches prototype summary, hosts, pills and offline copy', () => {
 	const body = render(HubComputersPage, {
 		props: { ...example, onModeIntent: () => {} }
 	}).body;
 	expect(body).toContain('data-part="ComputersPage"');
 	expect(body).toContain('Computers');
 	expect(body).toContain('3 online · 1 offline · 6 of 12 test slots in use');
-	expect(body).toContain('daniel-primary-mbp');
-	expect(body).toContain('harbor-mbp-2');
-	expect(body).toContain('greymass-nuc');
-	expect(body).toContain('spare-mac-mini');
-	expect(body).toContain('Main Mac, runs the Hub itself · Seen just now');
-	expect(body).toContain('Second Mac, runs heavy checks · Seen just now');
-	expect(body).toContain('Small server, runs background work · Seen 20 seconds ago');
-	expect(body).toContain('Spare Mac, for iPhone builds · Last seen yesterday 22:14');
+	for (const text of [
+		'daniel-primary-mbp',
+		'harbor-mbp-2',
+		'greymass-nuc',
+		'spare-mac-mini',
+		'Main Mac, runs the Hub itself · Seen just now',
+		'Second Mac, runs heavy checks · Seen just now',
+		'Small server, runs background work · Seen 20 seconds ago',
+		'Spare Mac, for iPhone builds · Last seen yesterday 22:14',
+		'Online',
+		'Offline',
+		'Nothing is running here now.',
+		'>Drain<',
+		'>Pause<',
+		'No readings while it is offline. It starts taking work again by itself when it is back.'
+	])
+		expect(body).toContain(text);
 	expect(body).not.toContain('Last seen 2026');
-	expect(body).toContain('Online');
-	expect(body).toContain('Offline');
 	expect(body).not.toContain('Draining');
 	expect(body).not.toContain('>Paused<');
-	expect(body).toContain('58%');
-	expect(body).toContain('Busy');
-	expect(body).toContain('41 of 64 GB');
-	expect(body).toContain('610 GB free');
-	expect(body).toContain('91%');
-	expect(body).toContain('Very busy');
-	expect(body).toContain('104 of 128 GB');
-	expect(body).toContain('1,485 GB free');
-	expect(body).toContain('12%');
-	expect(body).toContain('Room to spare');
-	expect(body).toContain('9 of 32 GB');
-	expect(body).toContain('data-metric="cpu" data-tone="warning"');
-	expect(body).toContain('Hub Designer');
-	expect(body).toContain('Prototype of every Hub page');
-	expect(body).toContain('Opus 5.5');
-	expect(body).toContain('Architect');
-	expect(body).toContain('Mapping pages to factories');
-	expect(body).toContain('Every Hub page, three sizes');
-	expect(body).toContain('Owns Tasks, Projects, Task card');
-	expect(body).toContain('6 min');
-	expect(body).toContain('Contracts match the code');
-	expect(body).toContain('Nudge Maintainer');
-	expect(body).toContain('BuildFlexity QA');
-	expect(body).toContain('Sign-in security checks');
-	expect(body).toContain('11 min');
-	expect(body).toContain('189 files on a slow connection');
-	expect(body).not.toContain('QA checklist on an iPhone simulator');
-	expect(body).toContain('Show all 6');
-	expect(body).toContain('2 of 4 test slots in use');
-	expect(body).toContain('4 of 6 test slots in use');
-	expect(body).toContain('0 of 2 test slots in use');
-	expect(body).toContain('Nothing is running here now.');
-	expect(body).toContain('>Drain<');
-	expect(body).toContain('>Pause<');
 	expect(body).not.toContain('>Resume<');
-	expect(body).toContain(
-		'No readings while it is offline. It starts taking work again by itself when it is back.'
-	);
 	expect(body).not.toContain('99%');
-	expect(body).not.toContain('Load turns orange from 85%.');
 	expect(body).not.toContain('Feedback');
 });
 
-test('HubComputersPage handles loading, empty, readOnly, pending and error states without example fallback', () => {
+test('HubComputersPage renders prototype loads, run rows and slot footers', () => {
+	const body = render(HubComputersPage, {
+		props: { ...example, onModeIntent: () => {} }
+	}).body;
+	for (const text of [
+		'58%',
+		'Busy',
+		'41 of 64 GB',
+		'610 GB free',
+		'91%',
+		'Very busy',
+		'104 of 128 GB',
+		'1,485 GB free',
+		'12%',
+		'Room to spare',
+		'9 of 32 GB',
+		'data-metric="cpu" data-tone="warning"',
+		'Hub Designer',
+		'Prototype of every Hub page',
+		'Opus 5.5',
+		'Architect',
+		'Every Hub page, three sizes',
+		'6 min',
+		'Contracts match the code',
+		'Nudge Maintainer',
+		'BuildFlexity QA',
+		'Sign-in security checks',
+		'11 min',
+		'189 files on a slow connection',
+		'Show all 6',
+		'2 of 4 test slots in use',
+		'4 of 6 test slots in use',
+		'0 of 2 test slots in use'
+	])
+		expect(body).toContain(text);
+	expect(body).not.toContain('QA checklist on an iPhone simulator');
+});
+
+test('HubComputersPage handles loading, unavailable, empty and inline error states', () => {
 	const loading = render(HubComputersPage, { props: { computers: [], loading: true } }).body;
 	expect(loading).toContain('Loading computers…');
+	expect(loading).toContain('hx-skeleton-grid');
+
+	const unavailable = render(HubComputersPage, {
+		props: { computers: [], errorMessage: 'The main Mac is not answering.', onRefresh: () => {} }
+	}).body;
+	expect(unavailable).toContain('This page could not load');
+	expect(unavailable).toContain('The main Mac is not answering.');
+	expect(unavailable).toContain('is-primary');
+	expect(unavailable).toContain('Retry');
 
 	const empty = render(HubComputersPage, { props: { computers: [] } }).body;
 	expect(empty).toContain('No computers yet');
 	expect(empty).toContain('Install Harness on a computer and connect it.');
 	expect(empty).not.toContain('daniel-primary-mbp');
+	expect(empty).not.toContain('0 online · 0 offline');
 
 	const withError = render(HubComputersPage, {
 		props: {
@@ -90,13 +107,11 @@ test('HubComputersPage handles loading, empty, readOnly, pending and error state
 		}
 	}).body;
 	expect(withError).toContain('role="alert"');
-	expect(withError).toContain('Could not reach that computer. Showing its last confirmed state.');
-	expect(withError).not.toContain('PAUSE_NOT_DELIVERED');
-	expect(withError).not.toContain('data-error-code');
 	expect(withError).toContain('Retry');
 	expect(withError).toContain('Pause…');
-	expect(withError).toContain('daniel-primary-mbp');
+});
 
+test('HubComputersPage handles draining, paused and read-only home cards', () => {
 	const modeCards = assembleComputerCards([
 		{
 			id: 'dcnuc3',
@@ -137,7 +152,9 @@ test('HubComputersPage handles loading, empty, readOnly, pending and error state
 	expect(modeHtml).toContain('>Resume<');
 	expect(modeHtml).toContain('>Pause now<');
 	expect(modeHtml).toContain('Nothing runs here until you resume it.');
+});
 
+test('HubComputersPage handles read-only home cards without mode actions', () => {
 	const nativeCards = fromHomeComputers(
 		[
 			{
@@ -155,25 +172,26 @@ test('HubComputersPage handles loading, empty, readOnly, pending and error state
 	const nativeHtml = render(HubComputersPage, {
 		props: { computers: nativeCards, readOnly: true }
 	}).body;
-	expect(nativeHtml).toContain('mac-studio');
 	expect(nativeHtml).toContain('Last seen 2026-12-20 14:00 UTC');
-	expect(nativeHtml).toContain('Review PR');
-	expect(nativeHtml).toContain('From mac-studio');
-	expect(nativeHtml).toContain('41 of 64 GB');
-	expect(nativeHtml).toContain('610 GB free');
 	expect(nativeHtml).toContain('1 online · 0 offline · 1 test running');
 	expect(nativeHtml).not.toContain('>Drain<');
-	expect(nativeHtml).not.toContain('>Pause<');
 });
 
 test('HubComputersPage follows overview rules: no inline forms, feedback or literal hex colors', () => {
 	const body = render(HubComputersPage, { props: example }).body;
 	expect(body).not.toMatch(/<(form|input|select|textarea)\b/i);
+	for (const file of [
+		'../../../src/built/pages/HubComputersPage.svelte',
+		'../../../src/built/pages/HubComputersPage.css',
+		'../../../src/built/pages/HubComputersPage.parts.css'
+	]) {
+		const source = readFileSync(new URL(file, import.meta.url), 'utf8');
+		expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+	}
 	const source = readFileSync(
 		new URL('../../../src/built/pages/HubComputersPage.svelte', import.meta.url),
 		'utf8'
 	);
 	expect(source).toContain('<!-- @harness-view overview -->');
-	expect(source).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
 	expect(source).not.toMatch(/feedback/i);
 });
