@@ -1,4 +1,4 @@
-import { syncPhase } from '../../../utils/development-tooling/buildTiming';
+import { syncPhase, identifyPage } from '../../../utils/development-tooling/buildTiming';
 import { proposalSources, reviewProposal } from './existingUiProposal';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
@@ -162,6 +162,7 @@ export async function refineExistingPage(name: string, options: BuildOptions) {
 	assertRefineOptions(options);
 	const root = realpathSync(process.cwd());
 	const pin = input.parse(JSON.parse(readFileSync(options.inputs!, 'utf8')));
+	identifyPage(pin.parts);
 	const targets = syncPhase('prototype', () => approvedTargets(root, name, pin));
 	const targetPaths = targets.map((t) => t.path);
 	const files = loadPinnedStyles(root, targetPaths, pin.styles);

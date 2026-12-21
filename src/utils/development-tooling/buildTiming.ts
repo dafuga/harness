@@ -32,6 +32,8 @@ type Span = {
 const scope = new AsyncLocalStorage<{
 	start: number;
 	events: Span[];
+	page?: string;
+	writers: ((timing: unknown) => void)[];
 	part?: string;
 	round?: number;
 }>();
@@ -108,11 +110,11 @@ export function timingSnapshot(page: string) {
 	const header = labels
 		.map((k) => k + ' ' + (phases[k] === null ? '—' : phases[k] + 'ms'))
 		.join(' · ');
-	return { page, wallMs, unattributedMs, header, phases, events };
+	return { page: trace.page ?? page, wallMs, unattributedMs, header, phases, events };
 }
 
 export async function buildTiming<T>(page: string, run: () => Promise<T>, out?: string) {
-	return scope.run({ start: performance.now(), events: [] }, async () => {
+	return scope.run({ start: performance.now(), events: [], writers: [] }, async () => {
 		let result: T;
 		try {
 			result = await run();
@@ -133,6 +135,7 @@ export function timingDirectory(out?: string) {
 }
 
 function saveTiming(dir: string, timing: ReturnType<typeof timingSnapshot>) {
+	for (const write of scope.getStore()?.writers ?? []) write(timing);
 	mkdirSync(dir, { recursive: true });
 	writeFileSync(join(dir, 'page-timing.json'), JSON.stringify(timing, null, 2) + '\n');
 }
@@ -160,4 +163,13 @@ export function includeLandPhases(output: string) {
 	} catch {
 		/* Older land commands return only the aggregate result. */
 	}
+}
+
+export function identifyPage(parts: string[]) {
+	const trace = scope.getStore();
+	const page = parts.find((p) => p.endsWith('Page'));
+	if (trace && page) trace.page = page;
+}
+export function onBuildTiming(write: (timing: unknown) => void) {
+	scope.getStore()?.writers.push(write);
 }
