@@ -74,7 +74,7 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 	),
 	bind('SearchServerFactory', ['/api/search'], ['GET']),
 	bind(
-		'HomeFactory',
+		'HomeServerFactory',
 		['/api/hub-home', '/api/hub-home/design', '/api/hub-home/doc'],
 		['GET', 'POST', 'PUT']
 	),
@@ -120,7 +120,7 @@ const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	QuotaServerFactory: handleQuota,
 	PlansServerFactory: mapRoute('PlansServerFactory', 'read'),
 	SearchServerFactory: handleSearch,
-	HomeFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
+	HomeServerFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
 	ChatServerFactory: serveChat,
 	TimelinesServerFactory: serveTimelines,
 	AgentsServerFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),

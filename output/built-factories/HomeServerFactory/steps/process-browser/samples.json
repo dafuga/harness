@@ -1,0 +1,117 @@
+{
+	"process-browser:snapshot": {
+		"route": "/snapshot",
+		"method": "GET",
+		"validated-body": {
+			"snapshot": {
+				"version": 1,
+				"services": []
+			}
+		},
+		"stored-rows": {
+			"services": [
+				{
+					"id": "service-1",
+					"name": "Home"
+				}
+			]
+		}
+	},
+	"process-browser:chat-ask": {
+		"route": "/chat",
+		"method": "POST",
+		"validated-body": {
+			"targetId": "ask-1",
+			"message": "Hello"
+		},
+		"stored-rows": {
+			"asks": [
+				{
+					"id": "ask-1",
+					"published": true
+				}
+			]
+		}
+	},
+	"process-browser:chat-schedule": {
+		"route": "/chat",
+		"method": "POST",
+		"validated-body": {
+			"targetId": "schedule-1",
+			"message": "Hello"
+		},
+		"stored-rows": {
+			"schedules": [
+				{
+					"id": "schedule-1",
+					"published": true
+				}
+			]
+		}
+	},
+	"process-browser:chat-agent": {
+		"route": "/chat",
+		"method": "POST",
+		"validated-body": {
+			"targetId": "agent-1",
+			"message": "Hello"
+		},
+		"stored-rows": {
+			"agents": [
+				{
+					"id": "agent-1",
+					"published": true
+				}
+			]
+		}
+	},
+	"process-browser:unmatched-chat": {
+		"route": "/chat",
+		"method": "POST",
+		"validated-body": {
+			"targetId": "missing",
+			"message": "Hello"
+		},
+		"stored-rows": {
+			"agents": [],
+			"asks": [],
+			"schedules": []
+		}
+	},
+	"process-browser:controlled-agent-change": {
+		"route": "/agents/control",
+		"method": "POST",
+		"validated-body": {
+			"agentId": "agent-1",
+			"controlled": true
+		},
+		"stored-rows": {
+			"agents": [
+				{
+					"id": "agent-1",
+					"controlled": false
+				}
+			]
+		}
+	},
+	"process-browser:full-agent-list": {
+		"route": "/agents",
+		"method": "GET",
+		"validated-body": {
+			"snapshot": {
+				"version": 1,
+				"services": []
+			}
+		},
+		"stored-rows": {
+			"agents": [
+				{
+					"id": "agent-1"
+				},
+				{
+					"id": "agent-2"
+				}
+			]
+		}
+	}
+}

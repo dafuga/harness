@@ -1,0 +1,82 @@
+{
+	"return-response:call": {
+		"owner-verification": {
+			"verified": true,
+			"sync-channel": "home"
+		},
+		"browser-result": {
+			"status": "ready"
+		},
+		"browser-store-intents": [],
+		"native-result": {
+			"status": "ready"
+		},
+		"native-store-intents": [],
+		"wanted-plan-documents": []
+	},
+	"return-response:browser-intents": {
+		"owner-verification": {
+			"verified": true,
+			"sync-channel": "home"
+		},
+		"browser-result": {
+			"status": "ready",
+			"plan": "standard"
+		},
+		"browser-store-intents": [
+			{
+				"store": "browser",
+				"operation": "save",
+				"plan": "standard"
+			}
+		],
+		"native-result": {
+			"status": "unchanged"
+		},
+		"native-store-intents": [],
+		"wanted-plan-documents": [
+			{
+				"id": "standard"
+			}
+		]
+	},
+	"return-response:native-intents": {
+		"owner-verification": {
+			"verified": true,
+			"sync-channel": "chat"
+		},
+		"browser-result": {
+			"status": "unchanged"
+		},
+		"browser-store-intents": [],
+		"native-result": {
+			"status": "ready",
+			"plan": "standard"
+		},
+		"native-store-intents": [
+			{
+				"store": "native",
+				"operation": "save",
+				"plan": "standard"
+			}
+		],
+		"wanted-plan-documents": [
+			{
+				"id": "standard"
+			}
+		]
+	},
+	"return-response:failure": {
+		"owner-verification": {
+			"verified": true
+		},
+		"browser-result": {
+			"status": "ready"
+		},
+		"browser-store-intents": [],
+		"native-result": {
+			"status": "ready"
+		},
+		"native-store-intents": []
+	}
+}

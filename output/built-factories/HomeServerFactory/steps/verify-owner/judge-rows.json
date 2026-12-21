@@ -1,0 +1,59 @@
+[
+	{
+		"id": "verify-owner:browser-owner",
+		"lane": "call",
+		"description": "A browser session belonging to the overview owner is granted access.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"owner-session"
+		],
+		"expectedOutputFields": [
+			"owner-verification"
+		]
+	},
+	{
+		"id": "verify-owner:native-owner",
+		"lane": "call",
+		"description": "A native projects session belonging to the overview owner is granted access.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"owner-session"
+		],
+		"expectedOutputFields": [
+			"owner-verification"
+		]
+	},
+	{
+		"id": "verify-owner:stranger-get",
+		"lane": "call",
+		"description": "A stranger's GET returns owner-verification with granted false.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"owner-session"
+		],
+		"expectedOutputFields": [
+			"owner-verification"
+		]
+	},
+	{
+		"id": "verify-owner:unauthorized-other-method",
+		"lane": "failure",
+		"description": "An unauthorized request using a method other than GET returns not-found (404).",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"owner-session"
+		]
+	}
+]

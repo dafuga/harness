@@ -1,0 +1,115 @@
+[
+	{
+		"id": "validate-body:snapshot-valid",
+		"lane": "call",
+		"description": "Validate a schema-valid snapshot body within the 8 MB route size cap.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"parsed-body",
+			"owner-verification"
+		],
+		"expectedOutputFields": [
+			"validated-body"
+		]
+	},
+	{
+		"id": "validate-body:chat-valid",
+		"lane": "call",
+		"description": "Validate a schema-valid chat body within the 8 KB route size cap, including a permitted review screenshot.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"parsed-body",
+			"owner-verification"
+		],
+		"expectedOutputFields": [
+			"validated-body"
+		]
+	},
+	{
+		"id": "validate-body:agents-valid",
+		"lane": "call",
+		"description": "Validate a schema-valid agents body within the 1 KB route size cap.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"parsed-body",
+			"owner-verification"
+		],
+		"expectedOutputFields": [
+			"validated-body"
+		]
+	},
+	{
+		"id": "validate-body:invalid-schema",
+		"lane": "failure",
+		"description": "Reject a body that fails the applicable route's zod schema.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"parsed-body",
+			"owner-verification"
+		]
+	},
+	{
+		"id": "validate-body:snapshot-oversize",
+		"lane": "failure",
+		"description": "Reject a snapshot body exceeding the 8 MB route size cap.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"parsed-body",
+			"owner-verification"
+		]
+	},
+	{
+		"id": "validate-body:chat-oversize",
+		"lane": "failure",
+		"description": "Reject a chat body exceeding its applicable size cap, including the review screenshot allowance.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"parsed-body",
+			"owner-verification"
+		]
+	},
+	{
+		"id": "validate-body:agents-oversize",
+		"lane": "failure",
+		"description": "Reject an agents body exceeding the 1 KB route size cap.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"parsed-body",
+			"owner-verification"
+		]
+	},
+	{
+		"id": "validate-body:owner-not-verified",
+		"lane": "failure",
+		"description": "Do not produce a validated body when owner verification has failed.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"parsed-body",
+			"owner-verification"
+		]
+	}
+]

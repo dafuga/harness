@@ -55,7 +55,8 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	SearchFactory: ['SearchWindow'],
 	CommentsFactory: ['CommentsFactory.waiting'],
 	FeedbackServerFactory: ['/api/feedback'],
-	HomeFactory: ['HubHomePage', '/api/hub-home', '/api/hub-home/design', '/api/hub-home/doc'],
+	HomeFactory: ['HubHomePage'],
+	HomeServerFactory: ['/api/hub-home', '/api/hub-home/design', '/api/hub-home/doc'],
 	ChatServerFactory: ['/api/hub-home/chat'],
 	ChatFactory: ['HubAgentsPage', 'HubHomePage'],
 	AgentsFactory: ['HubAgentsPage'],
@@ -150,7 +151,6 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 const WIRED_API_FACTORY_NAMES = new Set([
 	...Object.keys(trackerFactoryConsumers),
 	...Object.keys(FACTORY_CONSUMERS).filter((key) => key.endsWith('ServerFactory')),
-	'HomeFactory',
 	'PushNotificationsFactory',
 	'ExplorerFactory'
 ]);

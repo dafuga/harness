@@ -28,6 +28,7 @@
 					"VaultFactory"
 				],
 				"s": [
+					"HomeServerFactory",
 					"TasksServerFactory",
 					"SchedulesServerFactory",
 					"AgentsServerFactory",

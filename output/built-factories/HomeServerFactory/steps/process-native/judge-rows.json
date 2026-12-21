@@ -1,0 +1,69 @@
+[
+	{
+		"id": "process-native:home-snapshot-put",
+		"lane": "call",
+		"description": "Verify a valid Home snapshot PUT produces a native result, a store-snapshot intent, and the wanted plan document list.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"validated-body",
+			"stored-rows"
+		],
+		"expectedOutputFields": [
+			"native-result",
+			"native-store-intents",
+			"wanted-plan-documents"
+		]
+	},
+	{
+		"id": "process-native:chat-outcome",
+		"lane": "call",
+		"description": "Verify a valid chat outcome produces the appropriate store intent and declared outputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"validated-body",
+			"stored-rows"
+		],
+		"expectedOutputFields": [
+			"native-result",
+			"native-store-intents",
+			"wanted-plan-documents"
+		]
+	},
+	{
+		"id": "process-native:plan-document-upload",
+		"lane": "call",
+		"description": "Verify a valid plan document upload produces the appropriate store intent and declared outputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"validated-body",
+			"stored-rows"
+		],
+		"expectedOutputFields": [
+			"native-result",
+			"native-store-intents",
+			"wanted-plan-documents"
+		]
+	},
+	{
+		"id": "process-native:failure",
+		"lane": "failure",
+		"description": "Verify processing stops when an error occurs for the supplied route, method, validated body, and stored rows.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"route",
+			"method",
+			"validated-body",
+			"stored-rows"
+		]
+	}
+]

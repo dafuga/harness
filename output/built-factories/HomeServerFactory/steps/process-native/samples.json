@@ -1,0 +1,40 @@
+{
+	"process-native:home-snapshot-put": {
+		"route": "/home/snapshot",
+		"method": "PUT",
+		"validated-body": {
+			"snapshot": {
+				"version": 1,
+				"services": []
+			}
+		},
+		"stored-rows": []
+	},
+	"process-native:chat-outcome": {
+		"route": "/chat/outcome",
+		"method": "POST",
+		"validated-body": {
+			"outcome": {
+				"message": "Plan ready"
+			}
+		},
+		"stored-rows": []
+	},
+	"process-native:plan-document-upload": {
+		"route": "/plan/documents",
+		"method": "PUT",
+		"validated-body": {
+			"document": {
+				"name": "plan.md",
+				"content": "# Plan"
+			}
+		},
+		"stored-rows": []
+	},
+	"process-native:failure": {
+		"route": "/home/snapshot",
+		"method": "PUT",
+		"validated-body": {},
+		"stored-rows": []
+	}
+}
