@@ -47,6 +47,17 @@ async function mockProjects(page: Page) {
 	await page.route(`**/api/projects/${atlas}/snapshot`, (route) =>
 		route.fulfill({ json: { revision, entities: [entity], commits: [] } })
 	);
+	await page.route(`**/api/projects/${atlas}/platforms`, (route) =>
+		route.fulfill({ json: { projectId: atlas, revision: revision.commit, platforms: [] } })
+	);
+	await page.route(`**/api/projects/${atlas}/apps`, (route) =>
+		route.fulfill({
+			json: { projectId: atlas, revision: revision.commit, environmentsInOrder: [] }
+		})
+	);
+	await page.route(`**/api/projects/${atlas}/comments?*`, (route) =>
+		route.fulfill({ json: { comments: [], replies: [] } })
+	);
 	await page.route(`**/api/prototypes/${part}?*`, (route) =>
 		route.fulfill({
 			json: {
