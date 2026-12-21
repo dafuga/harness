@@ -102,7 +102,11 @@ export function registerSharedTests(test: Command) {
 		const { runUnits } = await import('../../../scripts/shared-checks/checkUnits');
 		process.exitCode = await runUnits(args);
 	};
-	test.action(() => units([]));
+	// Commander runs this action for a misspelled kind too; refuse it instead of running all units.
+	test.allowUnknownOption().action((_options, command: Command) => {
+		if (command.args.length) command.error(`error: unknown command '${command.args[0]}'`);
+		return units([]);
+	});
 	test
 		.command('units')
 		.description('Run affected TestFactory units or manage the warm test pool.')

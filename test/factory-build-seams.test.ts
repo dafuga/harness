@@ -211,6 +211,10 @@ it.each([
 		},
 		modelCaller: vi.fn().mockRejectedValue(Error('unexpected model call'))
 	});
+	// The run got past a passing reference check, so the refusal below is the design approval.
+	expect(result.steps.find((step) => step.stepId === 'check-factory-references')?.status).toBe(
+		'passed'
+	);
 	expect(result.stoppedAt).toBe('load-and-capture');
 	const failed = result.steps.find((step) => step.status === 'failed');
 	expect(failed?.errorCode).toBe('DESIGN_NOT_APPROVED');

@@ -42,7 +42,8 @@ for (const [verb, factory] of Object.entries({
 			await cli().parseAsync([verb, kind, 'Demo', '--mock', '--json', '--budget-usd', '1'], {
 				from: 'user'
 			});
-			expect(JSON.parse(log.mock.calls[0][0])).toEqual({ status: 'passed' });
+			// A build also reports its timing, so only the outcome is pinned here.
+			expect(JSON.parse(log.mock.calls[0][0])).toMatchObject({ status: 'passed' });
 			expect(runFactory).toHaveBeenCalledExactlyOnceWith(
 				factory,
 				expect.objectContaining({
@@ -143,7 +144,9 @@ test('the installed CLI resolves bundled factory definitions and steps outside t
 		const dir = 'output/built-factories/' + factory + '/steps';
 		expect(files).toContain(dir);
 		for (const step of JSON.parse(readFileSync(join(root, spec), 'utf8')).steps) {
-			for (const file of [step.id + '.ts', 'samples.json', 'judge-rows.json'])
+			// A call to another factory ships no samples of its own: the called factory has them.
+			const own = step.kind === 'call-factory' ? [] : ['samples.json', 'judge-rows.json'];
+			for (const file of [step.id + '.ts', ...own])
 				expect(existsSync(join(root, dir, step.id, file))).toBe(true);
 		}
 	}

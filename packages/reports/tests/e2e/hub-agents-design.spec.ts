@@ -1,9 +1,10 @@
 import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
 import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { PNG } from 'pngjs';
 import { createServer, type Plugin, type ViteDevServer } from 'vite';
+import { expect, test } from '../../../../test/support/browserTest';
 import { atomicComponents } from '../../../../src/templates/development-tooling/atomicPreprocess.js';
 
 const ARTIFACT_DIR = process.env.AGENTS_DESIGN_SHOTS_DIR ?? 'test-results/agents-design';
