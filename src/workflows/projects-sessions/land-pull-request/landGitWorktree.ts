@@ -1,4 +1,12 @@
-import { existsSync, mkdtempSync, rmSync, symlinkSync } from 'node:fs';
+import {
+	cpSync,
+	existsSync,
+	mkdtempSync,
+	readdirSync,
+	realpathSync,
+	rmSync,
+	symlinkSync
+} from 'node:fs';
 import { hostname, tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
@@ -11,10 +19,10 @@ export async function createCleanWorktree(
 	cwd: string,
 	commit: string
 ): Promise<string> {
-	const dir = mkdtempSync(join(tmpdir(), 'harness-land-'));
+	const dir = mkdtempSync(join(realpathSync(tmpdir()), 'harness-land-'));
 	try {
 		await git(['worktree', 'add', '--detach', dir, commit]);
-		linkNodeModules(cwd, dir);
+		linkWorkspaceArtifacts(cwd, dir);
 		return dir;
 	} catch (error) {
 		rmSync(dir, { recursive: true, force: true });
@@ -22,10 +30,23 @@ export async function createCleanWorktree(
 	}
 }
 
-function linkNodeModules(sourceRoot: string, worktree: string): void {
-	const src = join(sourceRoot, 'node_modules');
-	const dst = join(worktree, 'node_modules');
-	if (existsSync(src) && !existsSync(dst)) symlinkSync(src, dst, 'dir');
+function linkWorkspaceArtifacts(sourceRoot: string, worktree: string): void {
+	const rootModules = join(sourceRoot, 'node_modules');
+	const targetModules = join(worktree, 'node_modules');
+	if (existsSync(rootModules) && !existsSync(targetModules)) {
+		symlinkSync(rootModules, targetModules, 'dir');
+	}
+	const packagesDir = join(sourceRoot, 'packages');
+	if (!existsSync(packagesDir)) return;
+	for (const entry of readdirSync(packagesDir)) {
+		const srcKit = join(packagesDir, entry, '.svelte-kit');
+		const dstPkg = join(worktree, 'packages', entry);
+		const dstKit = join(dstPkg, '.svelte-kit');
+		if (existsSync(srcKit) && existsSync(dstPkg) && !existsSync(dstKit)) {
+			// Copy as a real directory so trailing-slash **/.svelte-kit/ .gitignore rules ignore it.
+			cpSync(srcKit, dstKit, { recursive: true });
+		}
+	}
 }
 
 export async function removeCleanWorktree(git: GitExec, worktree: string): Promise<void> {

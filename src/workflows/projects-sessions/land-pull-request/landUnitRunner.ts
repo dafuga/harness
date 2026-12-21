@@ -17,6 +17,8 @@ const rowSchema = z.object({
 	elapsedMs: z.number(),
 	host: z.string().optional(),
 	match: z.number().optional(),
+	designPassed: z.boolean().optional(),
+	designError: z.string().optional(),
 	error: z.string().optional()
 });
 
@@ -152,12 +154,23 @@ async function runUnitCli(
 		});
 		return { ok: true, stdout: stdout.trim(), reason: '' };
 	} catch (error) {
-		const stdout =
-			typeof error === 'object' && error && 'stdout' in error
-				? String((error as { stdout?: unknown }).stdout ?? '').trim()
-				: '';
-		return { ok: false, stdout, reason: describeCommandFailure(error) };
+		const stdout = readOutputField(error, 'stdout');
+		const firstErr = firstErrorLine(readOutputField(error, 'stderr'));
+		const detail = describeCommandFailure(error);
+		return { ok: false, stdout, reason: firstErr ? `${detail} (${firstErr})` : detail };
 	}
+}
+
+function readOutputField(error: unknown, key: 'stdout' | 'stderr'): string {
+	if (typeof error !== 'object' || !error || !(key in error)) return '';
+	return String((error as Record<string, unknown>)[key] ?? '').trim();
+}
+
+function firstErrorLine(stderr: string): string | undefined {
+	return stderr
+		.split('\n')
+		.map((line) => line.trim())
+		.find((line) => line.startsWith('error:') || line.startsWith('Error:'));
 }
 
 export function parseUnitReceipt(

@@ -4,6 +4,7 @@ export interface LandPullRequestOptions {
 	pr: number;
 	item?: string;
 	skipTests?: boolean;
+	acceptTolerances?: boolean;
 	by?: string;
 	full?: boolean;
 	share?: 'all' | 'local';
@@ -32,6 +33,8 @@ export interface UnitFailureRow {
 	elapsedMs: number;
 	host?: string;
 	match?: number;
+	designPassed?: boolean;
+	designError?: string;
 	error?: string;
 }
 
@@ -77,6 +80,9 @@ export interface LandResult {
 	rebased: boolean;
 	skippedTests: boolean;
 	skippedBy?: string;
+	acceptedTolerances: boolean;
+	acceptedBy?: string;
+	toleratedUnits: string[];
 	testsRun: number;
 	testsTotal: number;
 	testsCached: number;
@@ -136,6 +142,7 @@ export interface LandAttemptContext {
 	repo: string;
 	gitCommonDir: string;
 	skippedBy?: string;
+	acceptedBy?: string;
 	previousTestedBase?: string;
 	attempt: number;
 	started: number;

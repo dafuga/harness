@@ -32,7 +32,10 @@ export function formatSuccessNote(result: Omit<LandResult, 'note'>): string {
 		result.testsTotal === 0
 			? '0 affected units'
 			: `${result.testsRun}/${result.testsTotal} units run, ${result.testsCached} cached`;
-	return `Landed ${result.repo}#${result.pr} (merge ${mergeShort}): passed (${scope}) in ${elapsed} [base ${shortCommit(result.baseSha)}..head ${headShort}].`;
+	const toleranceNote = result.acceptedTolerances
+		? `; tolerances accepted by ${result.acceptedBy ?? 'unknown'} (${result.toleratedUnits.length} visual)`
+		: '';
+	return `Landed ${result.repo}#${result.pr} (merge ${mergeShort}): passed (${scope}${toleranceNote}) in ${elapsed} [base ${shortCommit(result.baseSha)}..head ${headShort}].`;
 }
 
 export function formatFailureNote(input: {
