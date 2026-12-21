@@ -18,7 +18,7 @@
 
 <hx-main data-part="SignInPage" class="gate" aria-label="Sign in to Harness">
 	<hx-div class={pairing ? 'card join' : 'card'}>
-		<hx-span class="logo"><BrandMark size={pairing ? 44 : 36} label="Harness" /></hx-span>
+		<hx-span class="logo"><BrandMark size={pairing ? 28 : 36} label="Harness" /></hx-span>
 		{#if pairing}
 			<hx-h1 class="title">Connect this device</hx-h1>
 			<hx-p class="lead">Enter this code on a device you already use.</hx-p>
@@ -53,7 +53,7 @@
 		box-sizing: border-box;
 		min-height: 100dvh;
 		display: grid;
-		grid-template-rows: 1fr auto 3.9fr;
+		grid-template-rows: 1fr auto 2.5fr;
 		justify-items: center;
 		align-items: start;
 		font-family: var(--hx-font-family-body);
@@ -82,7 +82,7 @@
 		box-shadow: var(--hx-shadow-float);
 	}
 	.card.join {
-		padding: var(--hx-space-38) var(--hx-space-28) var(--hx-space-48, 48px);
+		padding: var(--hx-space-38) var(--hx-space-28) var(--hx-space-96, 96px);
 	}
 	.logo {
 		display: grid;
@@ -184,7 +184,7 @@
 		margin: 0;
 	}
 	@media (max-width: 600px) {
-		.gate { grid-template-rows: 1fr auto 4.2fr; }
+		.gate { grid-template-rows: 1fr auto 2.4fr; }
 		.card {
 			gap: var(--hx-space-15);
 		}

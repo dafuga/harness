@@ -80,12 +80,7 @@
 	const isUnavailable = $derived(!loading && !view.trackerConnected && view.overview?.status === 'unavailable' && !data.needs && data.reminderCount === null);
 	const isEmpty = $derived(!loading && view.trackerConnected && data.taskCount === 0 && data.reminderCount === 0 && !data.needs && !data.running.length);
 	const hour = $derived(new Date(view.now).getHours());
-	const time = new Intl.DateTimeFormat(undefined, {
-		month: 'short',
-		day: 'numeric',
-		hour: 'numeric',
-		minute: '2-digit'
-	});
+	const time = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 </script>
 
 <hx-div data-part="HomePage" class="oh-page" data-scope={scope}>
@@ -208,9 +203,10 @@
 
 <style>
 	.oh-page { --oh-card: var(--hx-color-surface-raised); }
-	.oh-page:has(.hps-error) { gap: var(--hx-space-10); }
+
 	.oh-page :global(.oh-tile) { min-height: 115px; display: flex; flex-direction: column; justify-content: space-between; }
 	@media (max-width: 719px) {
+		.oh-page :global(.oh-tile) { min-height: 96px; }
 		.oh-page :global(.oh-group [data-task-id] .li) { flex-wrap: wrap; }
 		.oh-page :global(.oh-group [data-task-id] .actions) { width: 100%; max-width: none; padding-left: var(--hx-space-20); }
 	}

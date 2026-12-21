@@ -203,7 +203,7 @@
 		}
 		.choices button {
 			flex: 1 0 auto;
-			min-height: 36px;
+			min-height: 44px;
 		}
 		.inp {
 			flex: 1 0 100%;
