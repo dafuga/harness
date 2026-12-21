@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "target": "HarnessHub",
+  "inventory": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlansPage\"] .summary",
+      "label": "Plans and number waiting for you"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlansPage\"] .cards",
+      "label": "Plan titles, project, status, progress and linked artifacts",
+      "list": {
+        "itemFields": [
+          "id",
+          "title",
+          "project",
+          "status",
+          "model",
+          "progress",
+          "images",
+          "map",
+          "prototypeReady",
+          "comments"
+        ]
+      }
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"PlanCard\"]",
+      "label": "Open plan details"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlansPage\"]",
+      "label": "Plan list state and count"
+    },
+    {
+      "kind": "action",
+      "selector": ".plans-error button",
+      "label": "Try again"
+    }
+  ],
+  "bindings": [
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlansPage\"] .summary",
+      "label": "Plans and number waiting for you",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+      "prop": "summary",
+      "factory": "PlansFactory",
+      "step": "read-plans",
+      "port": "plans-with-progress",
+      "module": "output/built-factories/PlansFactory/steps/read-plans/read-plans.ts",
+      "moduleSha256": "6e2d971e9482311bb6d504d9b799ed79f3751ebc5ed4fde2b1865c7bab6a711e",
+      "definitionSha256": "193c2efbff2b900459b9778c7842a61fd47f5ea33e1f6f5392b6428f42da0493"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlansPage\"] .cards",
+      "list": {
+        "itemFields": [
+          "id",
+          "title",
+          "project",
+          "status",
+          "model",
+          "progress",
+          "images",
+          "map",
+          "prototypeReady",
+          "comments"
+        ]
+      },
+      "label": "Plan titles, project, status, progress and linked artifacts",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+      "prop": "plans",
+      "factory": "PlansFactory",
+      "step": "read-plans",
+      "port": "plans-with-progress",
+      "module": "output/built-factories/PlansFactory/steps/read-plans/read-plans.ts",
+      "moduleSha256": "6e2d971e9482311bb6d504d9b799ed79f3751ebc5ed4fde2b1865c7bab6a711e",
+      "definitionSha256": "193c2efbff2b900459b9778c7842a61fd47f5ea33e1f6f5392b6428f42da0493"
+    },
+    {
+      "kind": "action",
+      "selector": "[data-part=\"PlanCard\"]",
+      "label": "Open plan details",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+      "prop": "open",
+      "factory": "PlansFactory",
+      "step": "load-plan-detail",
+      "port": "selected-plan",
+      "module": "output/built-factories/PlansFactory/steps/load-plan-detail/load-plan-detail.ts",
+      "moduleSha256": "7c14d436e8dc184ec9727a1b4ad6ed94d961cad82e7012ec017340980e9e4e72",
+      "definitionSha256": "193c2efbff2b900459b9778c7842a61fd47f5ea33e1f6f5392b6428f42da0493"
+    },
+    {
+      "kind": "field",
+      "selector": "[data-part=\"PlansPage\"]",
+      "label": "Plan list state and count",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+      "prop": "planState",
+      "factory": "PlansFactory",
+      "step": "handle-plan-states",
+      "port": "plan-state",
+      "module": "output/built-factories/PlansFactory/steps/handle-plan-states/handle-plan-states.ts",
+      "moduleSha256": "9e0690562b6f4cb730557e6a500b9f5b23ccde227ee23e479994041f34be9317",
+      "definitionSha256": "193c2efbff2b900459b9778c7842a61fd47f5ea33e1f6f5392b6428f42da0493"
+    },
+    {
+      "kind": "action",
+      "selector": ".plans-error button",
+      "label": "Try again",
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+      "prop": "retry",
+      "factory": "PlansServerFactory",
+      "step": "validate-actor-scope",
+      "port": "request",
+      "module": "output/built-factories/PlansServerFactory/steps/validate-actor-scope/validate-actor-scope.ts",
+      "moduleSha256": "a2b88aaa04bf4e62e2a4ce616fe6e49ad833ef03dac7d8db13d2eff50606ba1b",
+      "definitionSha256": "82505b62a72ff989ab1369c1f5ec4eeba216e059f6ac45bb6d6e8a5921887ce7"
+    }
+  ],
+  "components": [
+    {
+      "component": "packages/reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+      "actions": [
+        "open -> PlansFactory.load-plan-detail",
+        "retry -> PlansServerFactory.validate-actor-scope"
+      ],
+      "fields": [
+        "summary -> PlansFactory.read-plans",
+        "plans[] -> PlansFactory.read-plans",
+        "planState -> PlansFactory.handle-plan-states"
+      ],
+      "missingFactories": []
+    }
+  ],
+  "states": [
+    {
+      "name": "loading",
+      "when": "List request pending",
+      "shows": "Loading status and skeleton cards"
+    },
+    {
+      "name": "empty",
+      "when": "No plans visible",
+      "shows": "No plans yet"
+    },
+    {
+      "name": "error",
+      "when": "Plan read failed",
+      "shows": "Unavailable message and retry"
+    },
+    {
+      "name": "populated",
+      "when": "Plans visible",
+      "shows": "Plan cards, progress and waiting count"
+    },
+    {
+      "name": "offline",
+      "when": "Host unreachable",
+      "shows": "Unavailable message and retry"
+    },
+    {
+      "name": "pending approval",
+      "when": "A plan awaits review",
+      "shows": "Waiting count and card status"
+    },
+    {
+      "name": "disabled",
+      "notApplicable": "The list only offers opening a visible plan and retrying a failed read."
+    }
+  ],
+  "issues": []
+}
