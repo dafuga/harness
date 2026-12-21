@@ -1,3 +1,4 @@
+import { publish } from './checkUnitMetrics';
 import { unitThread } from './checkUnitThread';
 import { hostMemory } from '../../src/services/execution-runtimes/resource-queue-service/resource-monitor-service/host-resources-adapter/hostMemory';
 import { contextLimit } from './checkUnitCapacity';
@@ -32,7 +33,7 @@ async function dispatch() {
 	};
 	await sample();
 	const monitor = setInterval(sample, 5000);
-	return { waiting, queue, busy, ready, wake, monitor, capacity: () => limit };
+	return { contracts: 0, waiting, queue, busy, ready, wake, monitor, capacity: () => limit };
 }
 function browserChannel(pool: Awaited<ReturnType<typeof dispatch>>, slots: number, secret: string) {
 	const { waiting, queue, busy, ready, wake } = pool;
@@ -78,7 +79,7 @@ function localChannel(
 		vitest: ReturnType<typeof unitThread>;
 	}
 ) {
-	const { waiting, queue, busy, ready, wake } = pool;
+	const { waiting, queue, ready, wake } = pool;
 	const { slots, pin, trial, ids, shots, vitest } = options;
 	return createServer(async (request, response) => {
 		const id = request.url?.slice(1) ?? '';
@@ -92,10 +93,11 @@ function localChannel(
 					unitPid: vitest.pid,
 					capacity: Math.min(slots, pool.capacity()),
 					ready: ready.size,
-					busy: busy.size
+					busy: waiting.size + pool.contracts
 				})
 			);
 		if (id === 'contracts' && request.headers['x-commit'] === pin) {
+			pool.contracts++;
 			try {
 				let body = '';
 				for await (const chunk of request) {
@@ -108,6 +110,8 @@ function localChannel(
 			} catch {
 				response.writeHead(500);
 				return response.end('Vitest request failed');
+			} finally {
+				pool.contracts--;
 			}
 		}
 		if (!shots.has(id) || request.headers['x-commit'] !== pin || waiting.has(id)) {
@@ -162,6 +166,21 @@ export async function servePool(root: string, slots: number, trial: boolean) {
 	api.listen(socket, () => chmodSync(socket, 0o600));
 	try {
 		const child = launch(root, slots, trial, workers.port + secret);
+		const report = () => {
+			if (process.env.HARNESS_SUPERVISED_POOL === '1' && pool.ready.size)
+				try {
+					publish(
+						root,
+						Math.min(slots, pool.capacity()),
+						pool.busy.size + Number(pool.contracts > 0),
+						vitest.ready()
+					);
+				} catch {
+					/* Monitoring must not stop tests. */
+				}
+		};
+		const heartbeat = setInterval(report, 10000);
+		child.exited.finally(() => clearInterval(heartbeat));
 		const stop = () => child.kill('SIGTERM');
 		process.once('SIGTERM', stop);
 		process.once('SIGINT', stop);

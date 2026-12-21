@@ -10,6 +10,8 @@ export async function buildHub(root: string) {
 		existsSync(stamp) &&
 		readFileSync(stamp, 'utf8') === key &&
 		existsSync(resolve(cwd, '.svelte-kit/cloudflare/_worker.js')) &&
+		existsSync(resolve(cwd, '.svelte-kit/output/server/index.js')) &&
+		existsSync(resolve(cwd, '.svelte-kit/cloudflare-tmp/manifest.js')) &&
 		existsSync(resolve(cwd, '.cache/unit-preview/preview.js'))
 	)
 		return;

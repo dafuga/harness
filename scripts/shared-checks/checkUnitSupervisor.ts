@@ -1,0 +1,108 @@
+import { existsSync, mkdirSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { checkGit } from './checkGit';
+import { poolCall } from './checkUnitClient';
+import { socketPath } from './checkUnitBroker';
+
+const home = join(homedir(), '.local/state/harness/test-units');
+const root = join(home, 'main');
+const lock = join(home, 'owner');
+const upstream = () => checkGit(process.cwd(), ['rev-parse', 'refs/remotes/origin/main^{commit}']);
+
+export function acquire(path: string) {
+	try {
+		if (existsSync(path)) {
+			const pid = Number(readFileSync(path, 'utf8'));
+			if (!Number.isSafeInteger(pid) || pid < 1) return false;
+			try {
+				process.kill(pid, 0);
+				return false;
+			} catch (error) {
+				if ((error as NodeJS.ErrnoException).code !== 'ESRCH') return false;
+				unlinkSync(path);
+			}
+		}
+		writeFileSync(path, String(process.pid), { flag: 'wx', mode: 0o600 });
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+export async function prepareWorktree(repo: string, directory: string, pin: string) {
+	if (!/^[a-f0-9]{40}$/.test(pin)) throw Error('Invalid main commit');
+	if (!existsSync(directory)) checkGit(repo, ['worktree', 'add', '--detach', directory, pin]);
+	if (
+		checkGit(directory, ['rev-parse', '--path-format=absolute', '--git-common-dir']) !==
+		checkGit(repo, ['rev-parse', '--path-format=absolute', '--git-common-dir'])
+	)
+		throw Error('Wrong pool worktree');
+	if (
+		checkGit(directory, ['branch', '--show-current']) ||
+		checkGit(directory, ['status', '--porcelain'])
+	)
+		throw Error('Pool tree is not clean and detached');
+	if (checkGit(directory, ['rev-parse', 'HEAD']) !== pin)
+		checkGit(directory, ['switch', '--detach', pin]);
+}
+
+async function status() {
+	return poolCall(root, '', 'status')
+		.then((body) => JSON.parse(body))
+		.catch(() => null);
+}
+async function boot(pin: string) {
+	await prepareWorktree(process.cwd(), root, pin);
+	const socket = socketPath(root);
+	if (existsSync(socket) && !(await status())) unlinkSync(socket);
+	const install = Bun.spawn(['bun', 'install', '--frozen-lockfile'], {
+		cwd: root,
+		stdout: 'ignore',
+		stderr: 'ignore'
+	});
+	if (await install.exited) throw Error('Unit worker dependencies unavailable');
+	return Bun.spawn(['bun', 'src/cli/index.ts', 'test', 'units', '--serve'], {
+		cwd: root,
+		env: { ...process.env, HARNESS_SUPERVISED_POOL: '1' },
+		stdout: 'ignore',
+		stderr: 'ignore'
+	});
+}
+async function watch() {
+	let child: Awaited<ReturnType<typeof boot>> | undefined;
+	let stopping = false;
+	process.once('SIGTERM', () => {
+		stopping = true;
+		child?.kill();
+	});
+	while (!stopping) {
+		try {
+			const pin = upstream();
+			const pool = await status();
+			if (pool && pool.pin !== pin && !pool.busy && child) {
+				child.kill();
+				await child.exited;
+			}
+			if (!(await status()) && (!child || child.exitCode !== null)) child = await boot(pin);
+		} catch {
+			/* The host stays available while dependencies or main are unavailable. */
+		}
+		await delay(15000);
+	}
+}
+
+if (import.meta.main) {
+	const remote = checkGit(process.cwd(), ['remote', 'get-url', 'origin']);
+	if (!/^(https:\/\/github.com\/|git@github.com:)dafuga\/harness(?:\.git)?$/i.test(remote))
+		process.exit(1);
+	mkdirSync(home, { recursive: true, mode: 0o700 });
+	if (acquire(lock)) {
+		try {
+			await watch();
+		} finally {
+			unlinkSync(lock);
+		}
+	}
+}

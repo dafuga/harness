@@ -20,6 +20,16 @@ import { readBuiltFactoriesCount } from './factory-command/factoryBuildStatus';
 import { registerFactoryBuild } from './factory-command/registerFactoryBuild';
 import { registerFactoryRun } from './factory-command/registerFactoryRun';
 import { registerFactoryPlan } from './factory-command/registerFactoryPlan';
+export function registerServe(program: Command) {
+	program
+		.command('serve')
+		.description('Keep the local Harness test pool and built Hub preview ready.')
+		.action(async () => {
+			const { runUnits } = await import('../../../scripts/shared-checks/checkUnits');
+			process.exitCode = await runUnits(['--serve']);
+		});
+}
+
 export class BuildCommand {
 	register(program: Command) {
 		const build = program

@@ -24,6 +24,10 @@ export const commandLoaders = {
 		const { BuildCommand } = await import('../commands/development-tooling/BuildCommand');
 		new BuildCommand().registerPlan(program);
 	},
+	serve: async (program: Command) => {
+		const { registerServe } = await import('../commands/development-tooling/BuildCommand');
+		registerServe(program);
+	},
 	test: async (program: Command) => {
 		const { BuildCommand } = await import('../commands/development-tooling/BuildCommand');
 		new BuildCommand().registerTest(program);

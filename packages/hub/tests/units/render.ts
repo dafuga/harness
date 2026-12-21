@@ -90,6 +90,50 @@ export async function showState(
 	baseURL: string,
 	viewport: string
 ) {
+	if (state === 'pool-status') {
+		await prepare(page, baseURL, viewport, 'default');
+		await page.route('**/api/computers', (route) =>
+			route.fulfill({
+				json: {
+					ok: true,
+					computers: [
+						{
+							id: 'work-mac',
+							project: 'harness',
+							status: 'online',
+							mode: 'active',
+							revision: 1,
+							online: true,
+							lastSeenAt: 1797811200000,
+							load: { cpu: 34, memory: 49, disk: 51 },
+							activeAgents: 0,
+							activeTests: 2,
+							testSlots: { used: 2, limit: 8 },
+							timersOwned: [],
+							testParts: [
+								{
+									id: 'Test pool a1b2c3',
+									role: '1 browser / 1 Vitest / 1200 MiB RSS',
+									status: '2 active / 8 slots'
+								},
+								{
+									id: 'Last run',
+									role: 'Pass 2026-12-21T06:00:00Z in 870 ms',
+									status: 'Harness test'
+								},
+								{ id: 'Branch main', role: 'Passed a1b2c3', status: 'Current' },
+								{ id: 'Branch feature', role: 'Never tested', status: 'Untested f1e2d3' }
+							]
+						}
+					]
+				}
+			})
+		);
+		await openPage(page, 'computers');
+		await expect(page.getByText(/1200 MiB RSS/).first()).toBeVisible();
+		await expect(page.getByText(/Untested f1e2d3/).first()).toBeVisible();
+		return;
+	}
 	if (!['default', 'empty', 'loading', 'busy', 'unavailable'].includes(state))
 		throw Error('No fixture for ' + state);
 	const actor = await prepare(page, baseURL, viewport, state as Parameters<typeof fixture>[2]);
