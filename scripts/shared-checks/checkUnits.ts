@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { checkGit } from './checkGit';
 import { gateCheckVerdict } from './checkReleaseJoin';
-import { buildHub } from './checkUnitBuild';
+import { buildHub, poolTemporaryDirectory } from './checkUnitBuild';
 import { servePool } from './checkUnitBroker';
 import { poolCall, runJobs } from './checkUnitClient';
 import { branchState, allPassed, recordBranch, resultKeys } from './checkUnitHistory';
@@ -43,8 +43,16 @@ export async function runUnits(args: string[], root = process.cwd()) {
 	if (values.serve) {
 		if (!values.trial && checkGit(root, ['status', '--porcelain']))
 			throw Error('The approval pool requires a clean build');
-		await buildHub(root);
-		return servePool(root, process.platform === 'darwin' ? 8 : 4, !!values.trial);
+		const original = process.env.TMPDIR;
+		const fallback = process.platform === 'linux' ? poolTemporaryDirectory(root) : undefined;
+		if (fallback) process.env.TMPDIR = fallback;
+		try {
+			await buildHub(root);
+			return await servePool(root, process.platform === 'darwin' ? 8 : 4, !!values.trial);
+		} finally {
+			if (fallback && original === undefined) delete process.env.TMPDIR;
+			else if (fallback) process.env.TMPDIR = original;
+		}
 	}
 	return selected(root, values, state);
 }
