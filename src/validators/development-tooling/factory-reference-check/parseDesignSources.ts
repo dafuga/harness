@@ -76,7 +76,58 @@ function loadDesignFolder(root: string, folder: string, spec: ParsedDesignSpec):
 	}
 }
 
-/** Loads all relevant prototype and design sheet factory declarations for a workspace. */
+function isSafeRelativePath(path: string): boolean {
+	return !path.startsWith('/') && !path.includes('..') && !path.includes('\\');
+}
+
+function findSnapshotInPlanDir(dir: string): string | undefined {
+	const planPath = join(dir, 'plan.json');
+	if (existsSync(planPath)) {
+		const raw = safeJson(planPath);
+		if (isRecord(raw) && typeof raw.snapshotPath === 'string') {
+			const rel = raw.snapshotPath.trim();
+			if (rel && isSafeRelativePath(rel) && existsSync(join(dir, rel))) {
+				return join(dir, rel);
+			}
+		}
+	}
+	for (const candidate of [
+		'prototype-snapshot.json',
+		'prototype-snapshot.html',
+		'prototype.json',
+		'index.html'
+	]) {
+		const full = join(dir, candidate);
+		if (existsSync(full) && statSync(full).isFile()) return full;
+	}
+	return undefined;
+}
+
+function loadStoredPrototypeSnapshots(root: string, spec: ParsedDesignSpec): void {
+	for (const folder of ['output/build-plans/prototypes', 'output/prototypes']) {
+		const base = join(root, folder);
+		if (!existsSync(base) || !statSync(base).isDirectory()) continue;
+		for (const entry of readdirSync(base).sort()) {
+			const dir = join(base, entry);
+			if (!statSync(dir).isDirectory()) continue;
+			const snapshot = findSnapshotInPlanDir(dir);
+			if (snapshot) loadPrototypeFile(root, relative(root, snapshot), spec);
+		}
+	}
+}
+
+function loadDefaultRepoDesigns(root: string, spec: ParsedDesignSpec): void {
+	loadStoredPrototypeSnapshots(root, spec);
+	const contractsFull = join(root, HUB_CONTRACTS_PATH);
+	if (!existsSync(contractsFull)) return;
+	const raw = safeJson(contractsFull);
+	if (!isRecord(raw)) return;
+	const parsed = parseHubContractsJson(raw, HUB_CONTRACTS_PATH);
+	spec.standaloneFactories.push(...parsed.standaloneFactories);
+	appendParsed(spec, HUB_CONTRACTS_PATH, parsed.pages);
+}
+
+/** Loads all relevant prototype snapshots and design sheet factory declarations for a workspace. */
 export function loadDesignSpec(options: FactoryReferenceCheckOptions): ParsedDesignSpec {
 	const { root } = options;
 	const spec: ParsedDesignSpec = {
@@ -88,15 +139,8 @@ export function loadDesignSpec(options: FactoryReferenceCheckOptions): ParsedDes
 	if (options.prototypePath) loadPrototypeFile(root, options.prototypePath, spec);
 	if (options.manifestPath) loadPrototypeFile(root, options.manifestPath, spec);
 	for (const path of options.designPaths ?? []) loadPrototypeFile(root, path, spec);
-	const contractsFull = join(root, HUB_CONTRACTS_PATH);
-	if (existsSync(contractsFull) && !options.prototypePath && !options.designPaths?.length) {
-		const raw = safeJson(contractsFull);
-		if (isRecord(raw)) {
-			const parsed = parseHubContractsJson(raw, HUB_CONTRACTS_PATH);
-			spec.standaloneFactories.push(...parsed.standaloneFactories);
-			appendParsed(spec, HUB_CONTRACTS_PATH, parsed.pages);
-		}
-	}
+	const hasExplicit = Boolean(options.prototypePath ?? options.designPaths?.length);
+	if (!hasExplicit) loadDefaultRepoDesigns(root, spec);
 	loadDesignFolder(root, 'designs/pages', spec);
 	loadDesignFolder(root, 'designs/components', spec);
 	return spec;

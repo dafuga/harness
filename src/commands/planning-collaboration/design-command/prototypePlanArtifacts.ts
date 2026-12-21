@@ -85,6 +85,21 @@ export function prototypeRendererPath(artifact: string, name: string) {
 	return `packages/reports/src/components/projects-sessions/hub-home/${name}.svelte`;
 }
 
+function writePrototypeSnapshot(
+	outDir: string,
+	source: LoadedPrototypeSource
+): { snapshotPath: string; snapshotSha256: string } {
+	if (source.kind === 'bundle' && source.bundle) {
+		const snapshotPath = 'prototype-snapshot.json';
+		const content = JSON.stringify(source.bundle, null, 2) + '\n';
+		writeFileSync(join(outDir, snapshotPath), content);
+		return { snapshotPath, snapshotSha256: sha256Hex(content) };
+	}
+	const snapshotPath = 'prototype-snapshot.html';
+	writeFileSync(join(outDir, snapshotPath), source.html);
+	return { snapshotPath, snapshotSha256: sha256Hex(source.html) };
+}
+
 export function writeReferencePlanDocument(
 	outDir: string,
 	source: LoadedPrototypeSource,
@@ -98,12 +113,15 @@ export function writeReferencePlanDocument(
 	);
 	const compParts = parts.filter((part) => !pageParts.includes(part));
 	const label = `${manifest.prototype.artifact}@${manifest.prototype.version}`;
+	const snapshot = writePrototypeSnapshot(outDir, source);
 	const plan = {
 		schemaVersion: 1,
 		name: planName ?? source.artifact,
 		prototype: manifest.prototype,
 		approval: manifest.approval,
 		mockFixture: manifest.mockFixture,
+		snapshotPath: snapshot.snapshotPath,
+		snapshotSha256: snapshot.snapshotSha256,
 		referenceCropsPath: 'reference-crops.json',
 		referenceCropsSha256: manifest.manifestSha256,
 		parts,
