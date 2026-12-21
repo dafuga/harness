@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { moduleLineFindings } from '../src/commands/development-tooling/factory-command/factoryModuleLineCheck';
+import { moduleLineFindings } from '../src/commands/development-tooling/factory-command/FactoryReferenceCheckFactory.moduleLines';
 import { runFactoryReferenceCheck } from '../src/commands/development-tooling/factory-command/factoryReferenceCli';
 
 const from = (name: string) => `from '@dafuga01/factory-runtime/modules/${name}';\n`;
