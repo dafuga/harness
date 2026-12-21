@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { expect, test, vi } from 'vitest';
 import PrototypePage, {
@@ -49,6 +50,21 @@ test('only the initial Hub page (or compare) shows the saved canvas; other pages
 	expect(prototypeCanvasVisible(true, true, 'tasks', 'home')).toBe(true);
 	expect(prototypeCanvasVisible(false, false, 'hub.home.tiles', undefined)).toBe(true);
 	expect(prototypeCanvasVisible(true, false, undefined, 'home')).toBe(true);
+});
+
+test('the workspace wires a live snippet for every Hub page into ProjectsPage', () => {
+	const source = readFileSync(
+		new URL(
+			'../../src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte',
+			import.meta.url
+		),
+		'utf8'
+	);
+	for (const option of hubPageOptions) {
+		expect(source, option.id).toMatch(
+			new RegExp(`${option.id}: live${option.id[0].toUpperCase()}${option.id.slice(1)}`)
+		);
+	}
 });
 
 test('a generic part keeps its part-name title and gets no Hub page switcher', () => {

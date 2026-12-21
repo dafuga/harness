@@ -1,7 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script module lang="ts">
-	/** @pure Whether the saved-picture canvas shows: always for a generic part or while comparing, and for a Hub page only on the initial page. Other Hub pages have no live render yet. */
+	/** @pure Whether the saved-picture canvas shows: always for a generic part or while comparing, and for a Hub page only on the initial page. A Hub page without a live snippet shows the honest empty state instead. */
 	export function prototypeCanvasVisible(
 		isHubPage: boolean,
 		comparing: boolean,
