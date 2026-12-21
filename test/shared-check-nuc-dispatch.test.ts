@@ -1,3 +1,4 @@
+import { scheduleNative } from '../scripts/shared-checks/checkUnitCapacity';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import type * as Os from 'node:os';
 import { tmpdir } from 'node:os';
@@ -46,4 +47,37 @@ describe.skipIf(process.platform !== 'darwin')('nucEnabled Mac host allowlist', 
 		expect(nucEnabled(setup('daniel-primary-mbp', 'dcnuc3', 'exact-worker'))).toBe(false);
 		expect(nucEnabled(setup('daniel-primary-mbp', 'dcnuc3', 'exact-pull'))).toBe(false);
 	});
+});
+
+test('NUC overlaps other workspaces with serial desktop only when there is room', async () => {
+	const jobs = ['packages/desktop/test/a', 'test/b', 'packages/desktop/test/c'].map((id) => ({
+		id,
+		testFile: id,
+		files: [id]
+	}));
+	for (const [platform, slots, expected] of [
+		['linux', 3, [1, 2]],
+		['linux', 1, [1]],
+		['darwin', 3, [3]]
+	] as const) {
+		const caps: number[] = [];
+		let active = 0,
+			peak = 0;
+		const rows = await scheduleNative(
+			jobs,
+			() => slots,
+			async () => slots,
+			async (batch, cap) => {
+				caps.push(cap());
+				peak = Math.max(peak, ++active);
+				await Promise.resolve();
+				active--;
+				return batch.map(({ id }) => ({ id, elapsedMs: 0 }));
+			},
+			platform
+		);
+		expect(caps).toEqual(expected);
+		expect(peak).toBe(expected.length);
+		expect(rows.map((r) => r.id).sort()).toEqual(jobs.map((j) => j.id).sort());
+	}
 });

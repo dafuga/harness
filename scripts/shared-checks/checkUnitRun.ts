@@ -1,3 +1,4 @@
+import { scheduleNative } from './checkUnitCapacity';
 import { unitThread, runVitestFiles, nativeWorkerLimit } from './checkUnitThread';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -167,8 +168,14 @@ export async function runSelection(root: string, options: UnitSelection) {
 	);
 	const filesToRun = pending.filter((job) => job.testFile);
 	const pooled = pending.filter((job) => !job.testFile);
-	const runNative = (cap?: () => number) =>
-		runVitestFiles(root, filesToRun, cap, options.share === 'all' && !trial ? head : undefined);
+	const runNative = (cap = () => Infinity) =>
+		scheduleNative(
+			filesToRun,
+			cap,
+			() => nativeWorkerLimit(filesToRun.length),
+			(batch, limit) =>
+				runVitestFiles(root, batch, limit, options.share === 'all' && !trial ? head : undefined)
+		);
 	const runPool = (contexts = Infinity) => withPool(root, head, pooled, options, contexts);
 	const rows =
 		filesToRun.length && pooled.length
