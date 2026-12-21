@@ -26,6 +26,8 @@ export interface PartCommitBuildData {
 }
 
 export interface ProjectCommitBuildContext {
+	readonly projectCommit?: string | null;
+	readonly projectBranch?: string | null;
 	readonly projectProgress?: BuildProgressData | null;
 	readonly parts?: Readonly<Record<string, PartCommitBuildData>>;
 	readonly platforms?: Readonly<Record<string, PartCommitBuildData>>;

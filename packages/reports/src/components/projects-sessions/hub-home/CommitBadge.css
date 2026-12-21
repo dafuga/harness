@@ -6,6 +6,7 @@
 	color: var(--hx-color-text-muted);
 	min-width: 0;
 	max-width: 100%;
+	flex: none;
 }
 .cb-compact {
 	gap: var(--hx-space-5);
@@ -91,6 +92,9 @@
 }
 .cb-spacer {
 	flex: 1 1 auto;
+}
+.cb-pill-wrap {
+	flex: none;
 }
 .cb-pill-wrap .pill {
 	display: inline-flex;

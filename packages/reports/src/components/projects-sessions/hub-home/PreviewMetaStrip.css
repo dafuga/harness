@@ -14,11 +14,14 @@
 	overflow: hidden;
 	min-width: 0;
 }
+.pvcm-row > :not(.pvcm-text) {
+	flex: none;
+}
 .pvcm-text {
 	overflow: hidden;
 	text-overflow: ellipsis;
 	min-width: 0;
-	flex: 0 1 auto;
+	flex: 1 1 auto;
 }
 .pvcm-sha {
 	font-family: var(--hx-font-family-code);

@@ -8,6 +8,7 @@
 	import * as contracts from '$reports/lib/projects-sessions/hub-home/pageContracts';
 	import * as PF from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
+	import { resolveAppMeta } from '$reports/lib/projects-sessions/hub-home/resolveAppMeta';
 	import * as PO from '$reports/lib/projects-sessions/hub-home/projectOverviewData';
 	import { PrototypesFactory } from '$reports/lib/projects-sessions/hub-home/PrototypesFactory';
 	import * as reviews from '$reports/lib/projects-sessions/hub-home/prototypeReview';
@@ -115,7 +116,7 @@
 		liveBuild.hydrateParts(ids, activeFetch);
 	});
 	const detailMeta = $derived(detailPart ? activeCommitBuild?.parts?.[detailPart.id] : undefined);
-	const appMeta = $derived(activeCommitBuild?.parts?.ProjectsPage);
+	const appMeta = $derived(resolveAppMeta(activeCommitBuild));
 	const protoMeta = $derived((selection?.part ?? capture?.id) ? activeCommitBuild?.parts?.[selection?.part ?? capture?.id ?? ''] : undefined);
 	function browse(id: string, nextTab: PF.ProjectPart['category'], search = '') {
 		filter = contracts.pageFilter(id);

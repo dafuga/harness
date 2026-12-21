@@ -2,7 +2,9 @@ import { createRawSnippet } from 'svelte';
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 const emptySnippet = createRawSnippet(() => ({ render: () => '' }));
+import AppPage from '../../src/components/projects-sessions/hub-home/AppPage.svelte';
 import PageHeader from '../../src/components/projects-sessions/hub-home/PageHeader.svelte';
+import { resolveAppMeta } from '../../src/lib/projects-sessions/hub-home/resolveAppMeta';
 import PartCard from '../../src/components/projects-sessions/hub-home/PartCard.svelte';
 import PartDetailSheet from '../../src/components/projects-sessions/hub-home/PartDetailSheet.svelte';
 import PartDetailTabs from '../../src/components/projects-sessions/hub-home/PartDetailTabs.svelte';
@@ -159,4 +161,30 @@ test('PageHeader expanded composition shows CommitBadge, BuildBadge summary and 
 		'not built'
 	])
 		expect(html).toContain(expected);
+});
+
+test('AppPage renders PreviewMetaStrip commit line resolved when ProjectsPage is absent', () => {
+	const meta = resolveAppMeta({
+		projectCommit: mainCommit.commit.sha,
+		projectBranch: 'main',
+		projectProgress: commitBuild.projectProgress,
+		parts: { HubHomePage: { commit: mainCommit } }
+	});
+	const html = render(AppPage, {
+		props: {
+			projectId: 'harness',
+			projectName: 'Harness',
+			environments: [],
+			commit: meta?.commit?.commit,
+			commitState: meta?.commit?.stateInfo,
+			build: meta?.build,
+			buildProgress: commitBuild.projectProgress,
+			pageName: 'Projects'
+		}
+	}).body;
+	expect(html).toContain('data-part="PreviewHeaderMeta"');
+	expect(html).toContain('data-part="CommitBadge"');
+	expect(html).toContain('507a93e');
+	expect(html).toContain('main');
+	expect(html).toContain(mainCommit.commit.message);
 });

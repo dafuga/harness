@@ -8,6 +8,7 @@ import {
 	mergePartHistory
 } from '../../src/lib/projects-sessions/hub-home/projectCommitBuildLoader';
 import { fetchPartHistory } from '../../src/lib/projects-sessions/hub-home/PartsHistoryFactory';
+import { resolveAppMeta } from '../../src/lib/projects-sessions/hub-home/resolveAppMeta';
 
 const SHA_A = 'a'.repeat(40);
 const SHA_B = 'b'.repeat(40);
@@ -150,4 +151,55 @@ test('loadPartCommitSummaries skips failing parts and merges loaded commits into
 		commit: { commit: { sha: SHA_B } }
 	});
 	await expect(fetchPartHistory('ProjectsPage', {}, send)).rejects.toThrow();
+});
+
+test('resolveAppMeta falls back from ProjectsPage to projectCommit match, latest hydrated part, or bare HEAD commit', () => {
+	const baseProgress = toBuildProgressData(builtFixture);
+	const commitA = {
+		commit: {
+			sha: SHA_A,
+			message: 'feat: head commit',
+			author: 'A',
+			time: '2026-12-20T10:00:00Z',
+			branch: 'main'
+		},
+		stateInfo: { state: 'main' as const, branch: 'main' }
+	};
+	const commitB = {
+		commit: {
+			sha: SHA_B,
+			message: 'feat: newer part commit',
+			author: 'B',
+			time: '2026-12-21T10:00:00Z',
+			branch: 'main'
+		},
+		stateInfo: { state: 'main' as const, branch: 'main' }
+	};
+	expect(
+		resolveAppMeta({
+			projectCommit: SHA_A,
+			projectBranch: 'main',
+			projectProgress: baseProgress,
+			parts: { HubHomePage: { commit: commitA }, HubAgentsPage: { commit: commitB } }
+		})?.commit?.commit.sha
+	).toBe(SHA_A);
+	expect(
+		resolveAppMeta({
+			projectCommit: 'c'.repeat(40),
+			projectBranch: 'main',
+			projectProgress: baseProgress,
+			parts: { HubHomePage: { commit: commitA }, HubAgentsPage: { commit: commitB } }
+		})?.commit?.commit.sha
+	).toBe(SHA_B);
+	expect(
+		resolveAppMeta({
+			projectCommit: SHA_A,
+			projectBranch: 'main',
+			projectProgress: baseProgress,
+			parts: {}
+		})?.commit
+	).toMatchObject({
+		commit: { sha: SHA_A, branch: 'main' },
+		stateInfo: { state: 'main', branch: 'main' }
+	});
 });

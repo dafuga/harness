@@ -42,7 +42,13 @@ export function buildContextFromStatus(
 	for (const badge of view.parts) {
 		parts[badge.partId] = { build: badge };
 	}
-	return { projectProgress: view.progress, parts, ...handlers };
+	return {
+		projectCommit: view.commit,
+		projectBranch: view.branch,
+		projectProgress: view.progress,
+		parts,
+		...handlers
+	};
 }
 
 /** @pure Merge a fetched part history view into an existing ProjectCommitBuildContext. */
