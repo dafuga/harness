@@ -53,24 +53,24 @@
 .vp-tabs button[aria-selected='true'] {
 	background: var(--oh-line);
 }
-.vp-page :global(.oh-group) {
+.vp-page .oh-group {
 	padding: var(--hx-space-16);
 }
-.vp-page :global(.oh-group .li) {
+.vp-page .oh-group .li {
 	flex-wrap: nowrap;
 	align-items: center;
 	gap: var(--hx-space-12);
 }
-.vp-page :global(.oh-group .t) {
+.vp-page .oh-group .t {
 	flex: 1 1 auto;
 	min-width: 0;
 }
-.vp-page :global(.oh-group .actions) {
+.vp-page .oh-group .actions {
 	flex: none;
 	width: auto;
 	padding-left: 0;
 }
-.vp-page :global(.actions button) {
+.vp-page .actions button {
 	min-height: 36px;
 	padding: 0 var(--hx-space-14);
 	background: var(--hx-color-primary);
@@ -81,7 +81,7 @@
 	font-weight: var(--hx-style-weight-semibold);
 	white-space: nowrap;
 }
-.vp-page :global(.li:not(:has(.dot)) > .t) {
+.vp-page .li:not(:has(.dot)) > .t {
 	padding-inline-start: 0;
 }
 .vp-decision-row {
@@ -93,7 +93,7 @@
 .vp-decision-row + .vp-decision-row {
 	border-top: var(--hx-border-thin) solid var(--oh-line);
 }
-.vp-dot-err {
+.vp-page .dot.vp-dot-err {
 	background: var(--hx-color-error);
 }
 .vp-decision-label {
@@ -108,7 +108,7 @@
 	height: 25px;
 	padding: 0;
 	border-radius: var(--hx-radius-pill);
-	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
 	background: var(--hx-color-surface-raised);
 	cursor: pointer;
 }
@@ -118,9 +118,10 @@
 }
 .vp-toggle[aria-disabled='true'] {
 	cursor: default;
-	opacity: var(--hx-opacity-half);
+	opacity: 1;
 }
 .vp-toggle-knob {
+	display: block;
 	position: absolute;
 	top: 2px;
 	left: 2px;
@@ -177,17 +178,17 @@
 	}
 }
 @media (max-width: 640px) {
-	.vp-page :global(.oh-group) {
+	.vp-page .oh-group {
 		padding: var(--hx-space-14);
 	}
-	.vp-page :global(.actions button) {
+	.vp-page .actions button {
 		min-height: 36px;
 		padding: 0 var(--hx-space-12);
 	}
-	.vp-page :global(.oh-two .oh-group .li) {
+	.vp-page .oh-two .oh-group .li {
 		padding-inline-end: 0;
 	}
-	.vp-page :global(.oh-two .oh-group-head) {
+	.vp-page .oh-two .oh-group-head {
 		padding-inline-end: 0;
 	}
 }

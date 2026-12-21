@@ -106,7 +106,7 @@
 		<hx-div class="vp-skeleton-grid" aria-hidden="true">
 			{#each [1, 2, 3, 4, 5, 6] as slot (slot)}<hx-div class="vp-skeleton-card"></hx-div>{/each}
 		</hx-div>
-	{:else}
+	{:else if !canShowRequests}
 		<ListGroup title="Waiting for you">
 			<hx-div class="vp-status-row">
 				<StatusLabel state={statusTone} label={statusWord} />

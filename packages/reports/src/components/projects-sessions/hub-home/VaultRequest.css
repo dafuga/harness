@@ -49,31 +49,32 @@
 	background: var(--hx-color-surface-raised);
 	border: var(--hx-border-thin) solid var(--hx-color-border);
 }
-.vr-card :global(.vr-grid) {
+.vr-card .vr-grid {
 	display: grid;
+	grid-template-columns: minmax(0, 1fr);
 	gap: var(--hx-space-12);
 }
-.vr-card :global(.vr-grid .detail-row) {
+.vr-card .vr-grid .detail-row {
 	display: grid;
 	grid-template-columns: 92px minmax(0, 1fr);
 	align-items: baseline;
 	gap: var(--hx-space-12);
 }
-.vr-card :global(.vr-grid dt) {
+.vr-card .vr-grid dt {
 	font-size: var(--hx-type-size-sm);
 	color: var(--hx-color-text-muted);
 }
-.vr-card :global(.vr-grid dd) {
+.vr-card .vr-grid dd {
 	font-size: var(--hx-type-size-sm);
 	font-weight: var(--hx-style-weight-medium);
 	color: var(--hx-color-text);
 	overflow-wrap: anywhere;
 }
-.vr-card :global(.vr-num),
-.vr-card :global(.vr-code) {
+.vr-card .vr-num,
+.vr-card .vr-code {
 	font-variant-numeric: var(--hx-style-numeric-tabular);
 }
-.vr-card :global(.vr-code) {
+.vr-card .vr-code {
 	font-family: var(--hx-font-family-code);
 	letter-spacing: var(--hx-style-tracking-label);
 }
@@ -132,7 +133,7 @@
 	.vr-card {
 		padding: var(--hx-space-16);
 	}
-	.vr-card :global(.vr-grid .detail-row) {
+	.vr-card .vr-grid .detail-row {
 		grid-template-columns: 76px minmax(0, 1fr);
 		gap: var(--hx-space-8);
 	}

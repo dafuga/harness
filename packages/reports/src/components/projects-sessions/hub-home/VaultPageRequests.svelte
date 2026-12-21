@@ -25,7 +25,7 @@
 	} = $props();
 </script>
 
-<ListGroup title="Requests">
+<ListGroup title="Waiting for you">
 	<hx-div class="vp-tabs" role="tablist" aria-label="Vault request views">
 		<hx-button
 			type="button"
@@ -49,7 +49,7 @@
 		{#each visibleRows as row (row.key)}
 			<ListRow
 				title={row.task}
-				quietLine={[row.agent, row.time, row.outcome || row.status].filter(Boolean).join(' · ')}
+				quietLine={[row.agent, row.time, row.outcome].filter(Boolean).join(' · ')}
 				dotColor={row.status === 'Pending on iPhone'
 					? 'warn'
 					: row.status === 'Approved'
