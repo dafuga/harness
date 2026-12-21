@@ -39,6 +39,9 @@
 >
 
 <style>
+	.status-label {
+		display: inline-flex;
+	}
 	.status-label :global(.pill) {
 		display: inline-flex;
 		align-items: center;
