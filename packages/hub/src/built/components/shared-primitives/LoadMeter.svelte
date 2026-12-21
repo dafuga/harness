@@ -1,10 +1,12 @@
 <!-- @harness-uid u_loadmeter86z -->
 <script module lang="ts">
 	export const example = {
-		cpu: 42,
-		memory: 88,
-		disk: 85,
-		offline: false
+		cpu: 58,
+		memory: 64,
+		disk: 69,
+		offline: false,
+		memoryDetail: '41 of 64 GB',
+		diskDetail: '610 GB free'
 	};
 </script>
 
@@ -18,14 +20,22 @@
 		memory = null,
 		disk = null,
 		offline = false,
+		loading = false,
 		warningThreshold = DEFAULT_THRESHOLD,
-		label = 'Computer load'
+		label = 'Computer load',
+		cpuDetail,
+		memoryDetail,
+		diskDetail
 	}: LoadMeterProps = $props();
+
+	const cpuDefaultDetail = (raw: number) =>
+		raw >= warningThreshold ? 'Very busy' : raw >= 50 ? 'Busy' : 'Room to spare';
 
 	function toRow(
 		key: 'cpu' | 'memory' | 'disk',
 		metricLabel: string,
-		raw: number | null | undefined
+		raw: number | null | undefined,
+		detail?: string
 	): LoadMeterRow {
 		if (offline) {
 			return {
@@ -33,6 +43,7 @@
 				label: metricLabel,
 				value: null,
 				displayValue: 'Unavailable',
+				detail: '',
 				widthPct: 0,
 				tone: 'unavailable'
 			};
@@ -43,6 +54,7 @@
 				label: metricLabel,
 				value: null,
 				displayValue: 'Not reported',
+				detail: detail ?? '',
 				widthPct: 0,
 				tone: 'unavailable'
 			};
@@ -55,15 +67,16 @@
 			label: metricLabel,
 			value: rounded,
 			displayValue: `${rounded}%`,
+			detail: detail ?? (key === 'cpu' ? cpuDefaultDetail(raw) : ''),
 			widthPct: clamped,
 			tone
 		};
 	}
 
 	const rows = $derived<LoadMeterRow[]>([
-		toRow('cpu', 'CPU', cpu),
-		toRow('memory', 'Memory', memory),
-		toRow('disk', 'Disk', disk)
+		toRow('cpu', 'CPU', cpu, cpuDetail),
+		toRow('memory', 'Memory', memory, memoryDetail),
+		toRow('disk', 'Disk', disk, diskDetail)
 	]);
 
 	const allUnavailable = $derived(rows.every((row) => row.tone === 'unavailable'));
@@ -76,7 +89,9 @@
 	aria-label={label}
 	data-offline={offline ? 'true' : 'false'}
 >
-	{#if allUnavailable}
+	{#if loading}
+		<p class="load-empty" role="status">Loading…</p>
+	{:else if allUnavailable}
 		<p class="load-empty" role="status">
 			{offline ? 'Current load unavailable while offline.' : 'Load metrics not reported.'}
 		</p>
@@ -108,6 +123,7 @@
 				{:else}
 					<div class="load-track is-unavailable" aria-hidden="true"></div>
 				{/if}
+				{#if row.detail}<span class="load-detail">{row.detail}</span>{/if}
 			</div>
 		{/each}
 	{/if}
@@ -116,9 +132,11 @@
 <style>
 	.load-meter {
 		display: grid;
-		gap: var(--hx-space-8);
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: var(--hx-space-16);
 		min-width: 0;
 		color: var(--hx-color-text);
+		font-size: var(--hx-type-size-sm);
 	}
 
 	.load-empty {
@@ -129,7 +147,7 @@
 
 	.load-row {
 		display: grid;
-		gap: var(--hx-space-4);
+		gap: var(--hx-space-6);
 		min-width: 0;
 	}
 
@@ -137,8 +155,8 @@
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
-		gap: var(--hx-space-8);
-		font-size: var(--hx-type-size-xs);
+		gap: var(--hx-space-6);
+		white-space: nowrap;
 	}
 
 	.load-label {
@@ -155,24 +173,29 @@
 		color: var(--hx-color-warning-ink);
 	}
 
+	.load-detail {
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-xs);
+		overflow-wrap: anywhere;
+	}
+
 	.load-track {
 		position: relative;
 		height: var(--hx-space-6);
 		border-radius: var(--hx-radius-round);
 		background: var(--hx-color-surface-raised);
-		border: var(--hx-border-thin) solid var(--hx-color-border);
 		overflow: hidden;
 	}
 
 	.load-track.is-unavailable {
-		border-style: dashed;
+		border: var(--hx-border-thin) dashed var(--hx-color-border);
 		background: transparent;
 	}
 
 	.load-fill {
 		height: 100%;
 		border-radius: var(--hx-radius-round);
-		background: var(--hx-color-text-muted);
+		background: var(--hx-color-info);
 		transition: width var(--hx-motion-fast) var(--hx-motion-ease);
 	}
 

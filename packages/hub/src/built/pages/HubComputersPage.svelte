@@ -16,9 +16,10 @@
 		cardSubtitle,
 		computerRunRows,
 		derivedSummary,
+		diskDetailLine,
 		formatLastSeen,
 		idleCopy,
-		loadDetailLine
+		memoryDetailLine
 	} from './HubComputersPage.examples';
 	import type { HubComputersPageProps } from './HubComputersPage.types';
 
@@ -40,15 +41,39 @@
 		!readOnly && card.online && card.canControl && Boolean(onModeIntent);
 	const isPrimaryAction = (action: ComputerModeAction) => action === 'resume';
 	const modeHelp = [
-		{ key: 'Drain', value: 'Lets running work finish and starts nothing new.' },
-		{ key: 'Pause', value: 'Stops everything now until you resume.' }
+		{
+			key: 'Drain',
+			value:
+				'Lets running work finish and starts nothing new. Use it before a restart or an update.'
+		},
+		{
+			key: 'Pause',
+			value:
+				'Stops everything now. Agents continue where they were when you resume, and tests start again.'
+		}
 	];
 	const detailRows = (card: ComputerCard) => [
 		...(card.system ? [{ key: 'System', value: card.system }] : []),
-		{ key: 'Last seen', value: formatLastSeen(card.lastSeenAt) },
+		{ key: 'Last seen', value: card.seenLabel || formatLastSeen(card.lastSeenAt) },
 		...(card.reasons?.length ? [{ key: 'Notes', value: card.reasons.join(' · ') }] : [])
 	];
 </script>
+
+{#snippet runIcon(lead: 'agents' | 'okc')}
+	<span class="hx-icon" aria-hidden="true">
+		{#if lead === 'agents'}
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+				<circle cx="9" cy="8.5" r="3.2" /><path
+					d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"
+				/><circle cx="16.8" cy="9.5" r="2.3" /><path d="M16.5 14.3c2 .4 3.5 1.8 4 4.2" />
+			</svg>
+		{:else}
+			<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+				<circle cx="12" cy="12" r="8.5" /><path d="m8.5 12.2 2.4 2.4 4.6-5" />
+			</svg>
+		{/if}
+	</span>
+{/snippet}
 
 {#snippet modeButtons(card: ComputerCard)}
 	{#each card.availableActions as action (action)}
@@ -93,7 +118,6 @@
 		<div class="hx-two" aria-label="Computer list">
 			{#each computers as card (card.id)}
 				{@const rows = computerRunRows(card)}
-				{@const detailLine = loadDetailLine(card)}
 				<section
 					class="hx-card"
 					class:is-sel={selectedId === card.id}
@@ -119,15 +143,17 @@
 								cpu={card.load.cpu}
 								memory={card.load.memory}
 								disk={card.load.disk}
+								memoryDetail={memoryDetailLine(card)}
+								diskDetail={diskDetailLine(card)}
 								offline={false}
 								label={`${card.id} load`}
 							/>
-							{#if detailLine}<p class="hx-muted hx-detail-line">{detailLine}</p>{/if}
 						</div>
 						{#if rows.length > 0}
 							<div class="hx-runs">
 								{#each rows.slice(0, 4) as run (run.key)}
 									<div class="hx-run-row">
+										{@render runIcon(run.lead)}
 										<div class="hx-run-copy">
 											<strong>{run.title}</strong><span class="hx-muted">{run.sub}</span>
 										</div>
@@ -182,6 +208,8 @@
 						cpu={selected.load.cpu}
 						memory={selected.load.memory}
 						disk={selected.load.disk}
+						memoryDetail={memoryDetailLine(selected)}
+						diskDetail={diskDetailLine(selected)}
 						offline={false}
 						label={`${selected.id} load details`}
 					/>
@@ -197,9 +225,11 @@
 				<div class="hx-box-list">
 					{#each computerRunRows(selected) as run (run.key)}
 						<div class="hx-run-row">
+							{@render runIcon(run.lead)}
 							<div class="hx-run-copy">
 								<strong>{run.title}</strong><span class="hx-muted">{run.sub}</span>
 							</div>
+							{#if run.end}<span class="hx-muted">{run.end}</span>{/if}
 						</div>
 					{/each}
 				</div>
@@ -309,18 +339,22 @@
 	.hx-loads {
 		padding: var(--hx-space-4) 0 var(--hx-space-12);
 	}
-	.hx-loads :global(.load-meter) {
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: var(--hx-space-12);
+	.hx-icon {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 34px;
+		height: 34px;
+		border-radius: var(--hx-radius-large);
+		background: var(--hx-color-surface-raised);
+		color: var(--hx-color-text-muted);
 	}
-	.hx-loads :global(.load-fill) {
-		background: var(--hx-color-info);
+	.hx-icon svg {
+		width: 17px;
+		height: 17px;
 	}
-	.hx-loads :global(.load-fill.is-warning) {
-		background: var(--hx-color-warning);
-	}
-	.hx-detail-line {
-		margin-top: var(--hx-space-6);
+	.hx-run-copy {
+		flex: 1 1 auto;
 	}
 	.hx-ldx {
 		padding: var(--hx-space-12) 0;

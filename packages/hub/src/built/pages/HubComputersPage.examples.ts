@@ -6,6 +6,7 @@ export interface ComputerRunRow {
 	title: string;
 	sub: string;
 	end?: string;
+	lead: 'agents' | 'okc';
 }
 
 export const countLabel = (n: number, s: string) => `${n} ${n === 1 ? s : `${s}s`}`;
@@ -19,19 +20,21 @@ export function derivedSummary(list: readonly ComputerCard[], summary: string | 
 }
 
 export function cardSubtitle(card: ComputerCard): string {
-	const parts = [card.description || card.project, formatLastSeen(card.lastSeenAt)].filter(Boolean);
+	const seen = card.seenLabel || formatLastSeen(card.lastSeenAt);
+	const parts = [card.description || card.project, seen].filter(Boolean);
 	return parts.join(' · ');
 }
 
-export function loadDetailLine(card: ComputerCard): string {
+export function memoryDetailLine(card: ComputerCard): string {
 	const d = card.loadDetails;
-	if (!d) return '';
-	const parts: string[] = [];
-	if (d.memoryUsedGb != null && d.memoryTotalGb != null)
-		parts.push(`${d.memoryUsedGb} of ${d.memoryTotalGb} GB memory`);
-	if (d.diskFreeGb != null)
-		parts.push(`${Math.round(d.diskFreeGb).toLocaleString('en-GB')} GB free`);
-	return parts.join(' · ');
+	return d?.memoryUsedGb != null && d?.memoryTotalGb != null
+		? `${d.memoryUsedGb} of ${d.memoryTotalGb} GB`
+		: '';
+}
+
+export function diskDetailLine(card: ComputerCard): string {
+	const free = card.loadDetails?.diskFreeGb;
+	return free != null ? `${Math.round(free).toLocaleString('en-GB')} GB free` : '';
 }
 
 export function idleCopy(card: ComputerCard): string {
@@ -48,92 +51,162 @@ export function computerRunRows(card: ComputerCard): ComputerRunRow[] {
 		rows.push({
 			key: `s:${s.key}`,
 			title: s.title,
-			sub: s.origin ? `From ${s.origin}` : 'Active session'
+			sub: s.detail || (s.origin ? `From ${s.origin}` : 'Active session'),
+			end: s.end ?? undefined,
+			lead: 'agents'
 		});
 	const extraAgents = Math.max(0, w.activeAgents - w.sessions.length);
 	if (extraAgents > 0)
 		rows.push({
 			key: 'agents',
 			title: countLabel(extraAgents, 'agent'),
-			sub: 'Running on this computer'
+			sub: 'Running on this computer',
+			lead: 'agents'
 		});
 	for (const p of w.testParts)
 		rows.push({
 			key: `p:${p.id}`,
 			title: p.id,
-			sub: [p.role, p.status].filter(Boolean).join(' · ') || 'Test part'
+			sub: p.detail || [p.role, p.status].filter(Boolean).join(' · ') || 'Test part',
+			end: p.end ?? undefined,
+			lead: 'okc'
 		});
 	const extraTests = Math.max(0, w.activeTests - w.testParts.length);
 	if (extraTests > 0)
 		rows.push({
 			key: 'tests',
 			title: countLabel(extraTests, 'test'),
-			sub: w.testSlotsLabel ? `Slots ${w.testSlotsLabel}` : 'Running'
+			sub: w.testSlotsLabel ? `Slots ${w.testSlotsLabel}` : 'Running',
+			lead: 'okc'
 		});
-	for (const t of w.timersOwned) rows.push({ key: `t:${t}`, title: t, sub: 'Repeating job timer' });
 	return rows;
 }
 
 export const computersPageExample: { computers: ComputerCard[]; summary: string } = {
-	summary: '3 online · 1 offline · 2 of 7 test slots in use',
+	summary: '3 online · 1 offline · 6 of 12 test slots in use',
 	computers: assembleComputerCards([
 		{
 			id: 'daniel-primary-mbp',
 			project: 'harness',
+			description: 'Main Mac, runs the Hub itself',
+			seenLabel: 'Seen just now',
+			system: 'macOS, 14 cores, 64 GB',
 			status: 'online',
 			mode: 'active',
 			revision: 4,
 			online: true,
 			lastSeenAt: 1797762855000,
-			load: { cpu: 42, memory: 88, disk: 85 },
-			activeAgents: 3,
-			activeTests: 1,
-			testSlots: { used: 1, limit: 2 },
-			testParts: [{ id: 'hub-e2e', role: 'browser', status: 'running' }],
-			timersOwned: ['watchdog-tick']
-		},
-		{
-			id: 'dcnuc3',
-			project: 'harness',
-			status: 'draining',
-			mode: 'draining',
-			revision: 7,
-			online: true,
-			lastSeenAt: 1797762850000,
-			load: { cpu: 64, memory: 28, disk: 71 },
-			activeAgents: 1,
-			activeTests: 1,
-			testSlots: { used: 1, limit: 3 },
-			testParts: [{ id: 'unit-suite', role: 'worker', status: 'running' }],
-			timersOwned: []
-		},
-		{
-			id: 'grok-box',
-			project: 'harness',
-			status: 'paused',
-			mode: 'paused',
-			revision: 2,
-			online: true,
-			lastSeenAt: 1797762840000,
-			load: { cpu: 12, memory: 22, disk: 46 },
-			activeAgents: 0,
-			activeTests: 0,
-			testSlots: { used: 0, limit: 2 },
-			testParts: [],
+			load: { cpu: 58, memory: 64, disk: 69 },
+			loadDetails: { memoryUsedGb: 41, memoryTotalGb: 64, diskFreeGb: 610 },
+			activeAgents: 2,
+			activeTests: 2,
+			testSlots: { used: 2, limit: 4 },
+			sessions: [
+				{
+					key: 'des',
+					title: 'Hub Designer',
+					detail: 'Prototype of every Hub page',
+					end: 'Opus 5.5'
+				},
+				{ key: 'arc', title: 'Architect', detail: 'Mapping pages to factories', end: 'Astra' }
+			],
+			testParts: [
+				{
+					id: 'Every Hub page, three sizes',
+					detail: 'Owns Tasks, Projects, Task card',
+					end: '6 min'
+				},
+				{
+					id: 'Contracts match the code',
+					detail: 'Owns Pages, components and factories',
+					end: '2 min'
+				}
+			],
 			timersOwned: []
 		},
 		{
 			id: 'harbor-mbp-2',
 			project: 'harness',
+			description: 'Second Mac, runs heavy checks',
+			seenLabel: 'Seen just now',
+			system: 'macOS, 16 cores, 128 GB',
+			status: 'online',
+			mode: 'active',
+			revision: 4,
+			online: true,
+			lastSeenAt: 1797762855000,
+			load: { cpu: 91, memory: 81, disk: 63 },
+			loadDetails: { memoryUsedGb: 104, memoryTotalGb: 128, diskFreeGb: 1485 },
+			activeAgents: 2,
+			activeTests: 4,
+			testSlots: { used: 4, limit: 6 },
+			sessions: [
+				{
+					key: 'nud',
+					title: 'Nudge Maintainer',
+					detail: 'Fixing the remaining security findings',
+					end: 'Opus 5.5'
+				},
+				{
+					key: 'bfq',
+					title: 'BuildFlexity QA',
+					detail: 'Reading the QA checklist results',
+					end: 'Ember'
+				}
+			],
+			testParts: [
+				{ id: 'Sign-in security checks', detail: 'Owns Sign-in and accounts', end: '11 min' },
+				{
+					id: '189 files on a slow connection',
+					detail: 'Owns Downloads and sync, Offline downloads',
+					end: '8 min'
+				},
+				{
+					id: 'QA checklist on an iPhone simulator',
+					detail: 'Owns QA checklist, One check',
+					end: '4 min'
+				},
+				{ id: 'Reminder calls, 20 at once', detail: 'Owns Places and records calls', end: '1 min' }
+			],
+			timersOwned: []
+		},
+		{
+			id: 'greymass-nuc',
+			project: 'harness',
+			description: 'Small server, runs background work',
+			seenLabel: 'Seen 20 seconds ago',
+			system: 'Linux, 8 cores, 32 GB',
+			status: 'online',
+			mode: 'active',
+			revision: 2,
+			online: true,
+			lastSeenAt: 1797762840000,
+			load: { cpu: 12, memory: 28, disk: 44 },
+			loadDetails: { memoryUsedGb: 9, memoryTotalGb: 32, diskFreeGb: 270 },
+			activeAgents: 0,
+			activeTests: 0,
+			testSlots: { used: 0, limit: 2 },
+			sessions: [],
+			testParts: [],
+			timersOwned: []
+		},
+		{
+			id: 'spare-mac-mini',
+			project: 'harness',
+			description: 'Spare Mac, for iPhone builds',
+			seenLabel: 'Last seen yesterday 22:14',
+			system: 'macOS, 8 cores, 16 GB',
 			status: 'offline',
 			mode: 'active',
 			revision: 1,
 			online: false,
 			lastSeenAt: 1797750000000,
-			load: { cpu: 99, memory: 99, disk: 99 },
+			load: { cpu: 0, memory: 0, disk: 0 },
+			loadDetails: { memoryUsedGb: 0, memoryTotalGb: 16, diskFreeGb: 0 },
 			activeAgents: 0,
 			activeTests: 0,
-			testSlots: { used: 0, limit: null },
+			testSlots: { used: 0, limit: 2 },
+			sessions: [],
 			testParts: [],
 			timersOwned: []
 		}

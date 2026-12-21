@@ -32,12 +32,16 @@ export interface ComputerSessionEntry {
 	key: string;
 	title: string;
 	origin?: string | null;
+	detail?: string | null;
+	end?: string | null;
 }
 
 export interface ComputerWorkloadPart {
 	id: string;
 	role?: string;
 	status?: string;
+	detail?: string | null;
+	end?: string | null;
 }
 
 export interface ComputerTestSlots {
@@ -56,6 +60,7 @@ export interface ComputerProjectionRow {
 	load: ComputerLoadMetrics;
 	loadDetails?: ComputerLoadDetails;
 	description?: string | null;
+	seenLabel?: string | null;
 	system?: string | null;
 	reasons?: readonly string[];
 	sessions?: readonly ComputerSessionEntry[];
@@ -106,6 +111,7 @@ export interface ComputerCard {
 	load: ComputerLoadMetrics;
 	loadDetails?: ComputerLoadDetails;
 	description?: string | null;
+	seenLabel?: string | null;
 	system?: string | null;
 	reasons?: readonly string[];
 	leftCount: number;
