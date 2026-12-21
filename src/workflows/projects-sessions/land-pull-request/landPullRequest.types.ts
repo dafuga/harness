@@ -7,6 +7,7 @@ export interface LandPullRequestOptions {
 	acceptTolerances?: boolean;
 	by?: string;
 	full?: boolean;
+	prDiff?: boolean;
 	share?: 'all' | 'local';
 	repo?: string;
 	cwd?: string;
@@ -68,6 +69,16 @@ export interface LandAttemptSummary {
 	elapsedMs: number;
 }
 
+export interface LandStepTimings {
+	prReadMs: number;
+	fetchMs: number;
+	worktreeMs: number;
+	unitsMs: number;
+	pushMs: number;
+	mergeMs: number;
+	finalizeMs: number;
+}
+
 export interface LandResult {
 	status: 'merged';
 	repo: string;
@@ -87,6 +98,7 @@ export interface LandResult {
 	testsTotal: number;
 	testsCached: number;
 	elapsedMs: number;
+	steps?: LandStepTimings;
 	attempts: number;
 	historyUpdated: boolean;
 	note: string;

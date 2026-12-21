@@ -4,6 +4,7 @@ export interface LandCommandFlags {
 	acceptTolerances?: boolean;
 	by?: string;
 	full?: boolean;
+	prDiff?: boolean;
 	share?: string;
 	repo?: string;
 	json?: boolean;

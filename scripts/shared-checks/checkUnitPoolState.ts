@@ -1,104 +1,25 @@
-import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
-import { request } from 'node:http';
-import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { existsSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { checkGit } from './checkGit';
 import { buildPreview, uiTreeHash } from './checkUnitBuild';
-import type {
-	ActiveWarmPoolRecord,
-	LocalChannelState,
-	PoolStatusPayload
-} from './checkUnitPoolState.types';
+import {
+	readActivePoolRecord,
+	readSocketStatus,
+	registerActivePool,
+	sendPoolControl,
+	shutdownPoolSocket,
+	unregisterActivePool
+} from './checkUnitPoolRegistry';
+import type { LocalChannelState, PoolStatusPayload } from './checkUnitPoolState.types';
 
-const activePoolFile = () =>
-	join(homedir(), '.local/state/harness/test-units/active-warm-pool.json');
-
-export function sendPoolControl(
-	socket: string,
-	path: string,
-	payload?: Record<string, unknown>
-): Promise<{ status: number; body: string }> {
-	return new Promise((resolve, reject) => {
-		const data = payload ? JSON.stringify(payload) : undefined;
-		const req = request(
-			{
-				socketPath: socket,
-				path,
-				method: data ? 'POST' : 'GET',
-				headers: data ? { 'content-type': 'application/json' } : undefined
-			},
-			(res) => {
-				let body = '';
-				res.setEncoding('utf8');
-				res.on('data', (chunk) => {
-					body += chunk;
-				});
-				res.on('end', () => resolve({ status: res.statusCode ?? 0, body }));
-			}
-		);
-		req.setTimeout(30000, () => req.destroy(Error('Pool control timeout')));
-		req.on('error', reject);
-		req.end(data);
-	});
-}
-
-export async function readSocketStatus(socket: string): Promise<PoolStatusPayload | null> {
-	if (!existsSync(socket)) return null;
-	try {
-		const res = await sendPoolControl(socket, '/status');
-		return res.status === 200 ? (JSON.parse(res.body) as PoolStatusPayload) : null;
-	} catch {
-		return null;
-	}
-}
-
-export async function shutdownPoolSocket(socket: string, timeoutMs = 15000): Promise<void> {
-	if (!existsSync(socket)) return;
-	if (!(await readSocketStatus(socket))) {
-		try {
-			unlinkSync(socket);
-		} catch {
-			/* Socket already removed. */
-		}
-		return;
-	}
-	await sendPoolControl(socket, '/shutdown', {}).catch(() => undefined);
-	const deadline = Date.now() + timeoutMs;
-	while (Date.now() < deadline && existsSync(socket)) await delay(150);
-}
-
-export function readActivePoolRecord(path = activePoolFile()): ActiveWarmPoolRecord | null {
-	if (!existsSync(path)) return null;
-	try {
-		return JSON.parse(readFileSync(path, 'utf8')) as ActiveWarmPoolRecord;
-	} catch {
-		return null;
-	}
-}
-
-export async function registerActivePool(
-	record: ActiveWarmPoolRecord,
-	path = activePoolFile()
-): Promise<void> {
-	const previous = readActivePoolRecord(path);
-	if (previous && previous.socket !== record.socket && existsSync(previous.socket)) {
-		const status = await readSocketStatus(previous.socket);
-		if (!status || status.busy === 0) await shutdownPoolSocket(previous.socket, 8000);
-	}
-	mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
-	writeFileSync(path, JSON.stringify(record), { mode: 0o600 });
-}
-
-export function unregisterActivePool(socket: string, path = activePoolFile()): void {
-	const current = readActivePoolRecord(path);
-	if (current?.socket !== socket) return;
-	try {
-		unlinkSync(path);
-	} catch {
-		/* Already removed. */
-	}
-}
+export {
+	readActivePoolRecord,
+	readSocketStatus,
+	registerActivePool,
+	sendPoolControl,
+	shutdownPoolSocket,
+	unregisterActivePool
+};
 
 export function poolIdleTimeoutMs(env: Record<string, string | undefined> = process.env): number {
 	const parsed = Number(env.HARNESS_UNIT_POOL_IDLE_MS);
@@ -108,23 +29,30 @@ export function poolIdleTimeoutMs(env: Record<string, string | undefined> = proc
 
 export function createPoolState(root: string, trial: boolean, liveDev: boolean) {
 	const pin = checkGit(root, ['rev-parse', 'HEAD']).trim();
+	const tree = checkGit(root, ['rev-parse', pin + '^{tree}']).trim();
 	let lastActivityAt = Date.now();
 	let stopFn: () => void = () => {};
 	const state: LocalChannelState = {
 		pin,
+		tree,
 		uiTree: uiTreeHash(root, pin),
 		liveDev,
 		touch: () => {
 			lastActivityAt = Date.now();
 		},
-		repin: async (nextPin: string, needPreview: boolean) => {
-			if (checkGit(root, ['rev-parse', 'HEAD']).trim() !== nextPin) return false;
+		repin: async (nextPin: string, needPreview: boolean, expectedTree?: string) => {
+			const headNow = checkGit(root, ['rev-parse', 'HEAD']).trim();
+			const treeNow = checkGit(root, ['rev-parse', 'HEAD^{tree}']).trim();
+			const sameHead = headNow === nextPin;
+			const sameTree = Boolean(expectedTree && treeNow === expectedTree);
+			if (!sameHead && !sameTree) return false;
 			if (!trial && checkGit(root, ['status', '--porcelain'])) return false;
-			const nextTree = uiTreeHash(root, nextPin);
-			if (!liveDev && nextTree !== state.uiTree) return false;
-			if (liveDev && needPreview && nextTree !== state.uiTree) await buildPreview(root);
+			const nextUiTree = sameTree ? state.uiTree : uiTreeHash(root, nextPin);
+			if (!liveDev && nextUiTree !== state.uiTree) return false;
+			if (liveDev && needPreview && nextUiTree !== state.uiTree) await buildPreview(root);
 			state.pin = nextPin;
-			state.uiTree = nextTree;
+			state.tree = treeNow;
+			state.uiTree = nextUiTree;
 			return true;
 		},
 		shutdown: () => stopFn()
@@ -138,11 +66,32 @@ export function createPoolState(root: string, trial: boolean, liveDev: boolean) 
 	};
 }
 
+async function tryReuseActiveSocket(
+	activeSocket: string,
+	head: string,
+	opts: { trial: boolean; dev: boolean; needPreview: boolean; tree?: string }
+): Promise<boolean> {
+	const active = await readSocketStatus(activeSocket);
+	if (!active || active.trial !== opts.trial || (opts.dev && !active.liveDev)) return false;
+	if (active.pin === head && active.ready > 0) return true;
+	if (!opts.tree || active.tree !== opts.tree) return false;
+	const repin = await sendPoolControl(activeSocket, '/repin', {
+		pin: head,
+		tree: opts.tree,
+		needPreview: opts.needPreview
+	}).catch(() => null);
+	return repin?.status === 200;
+}
+
 export async function tryReuseLocalPool(
 	socket: string,
 	head: string,
-	opts: { trial: boolean; dev: boolean; needPreview: boolean }
+	opts: { trial: boolean; dev: boolean; needPreview: boolean; tree?: string }
 ): Promise<boolean> {
+	const activeSocket = readActivePoolRecord()?.socket;
+	if (!existsSync(socket) && activeSocket && activeSocket !== socket && existsSync(activeSocket)) {
+		if (await tryReuseActiveSocket(activeSocket, head, opts)) return true;
+	}
 	if (!existsSync(socket)) return false;
 	const local = await readSocketStatus(socket);
 	if (!local) {
@@ -153,6 +102,7 @@ export async function tryReuseLocalPool(
 		if (local.pin === head && local.ready > 0) return true;
 		const repin = await sendPoolControl(socket, '/repin', {
 			pin: head,
+			tree: opts.tree,
 			needPreview: opts.needPreview
 		}).catch(() => null);
 		if (repin?.status === 200) return true;

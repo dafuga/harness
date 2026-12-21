@@ -98,6 +98,49 @@ export function cacheKeys(
 	});
 }
 
+export function treeUnitFile(home: string, tree: string, id: string): string {
+	const key = createHash('sha256').update(id).digest('hex');
+	return join(home, 'tree-passed', tree, key + '.json');
+}
+
+export function hasGreenTreeUnit(home: string, tree: string, id: string, design: boolean): boolean {
+	const file = treeUnitFile(home, tree, id);
+	if (!existsSync(file)) return false;
+	try {
+		const parsed = JSON.parse(readFileSync(file, 'utf8')) as {
+			tree?: string;
+			error?: string;
+			designPassed?: boolean;
+		};
+		if (parsed.tree !== tree || parsed.error) return false;
+		if (design && parsed.designPassed === false) return false;
+		return true;
+	} catch {
+		return false;
+	}
+}
+
+export function recordTreePassed(home: string, tree: string, rows: readonly Receipt[]): void {
+	if (!/^[a-f0-9]{40}$/.test(tree)) return;
+	const dir = join(home, 'tree-passed', tree);
+	mkdirSync(dir, { recursive: true });
+	for (const row of rows) {
+		if (row.error) continue;
+		if (row.designPassed === false) continue;
+		writeFileSync(
+			treeUnitFile(home, tree, row.id),
+			JSON.stringify({
+				id: row.id,
+				tree,
+				designPassed: row.designPassed,
+				match: row.match,
+				elapsedMs: row.elapsedMs,
+				host: row.host
+			})
+		);
+	}
+}
+
 export function recordSelection(
 	state: ReturnType<typeof branchState>,
 	info: {
@@ -107,6 +150,7 @@ export function recordSelection(
 		passed: boolean;
 		partial: boolean;
 		elapsedMs: number;
+		tree?: string;
 	}
 ) {
 	mkdirSync(info.cache, { recursive: true });
@@ -119,6 +163,7 @@ export function recordSelection(
 		)
 			writeFileSync(info.files.get(row.id)!, state.head);
 	}
+	if (info.tree) recordTreePassed(state.home, info.tree, info.rows);
 	writeFileSync(
 		join(state.home, 'latest.json'),
 		JSON.stringify({ passed: info.passed, at: new Date().toISOString(), ms: info.elapsedMs })

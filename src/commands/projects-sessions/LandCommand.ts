@@ -22,6 +22,7 @@ export class LandCommand {
 			)
 			.option('--by <who>', 'Actor recorded when --skip-tests or --accept-tolerances is used.')
 			.option('--full', 'Bypass the unit result cache and test every affected unit.')
+			.option('--pr-diff', 'Test only units affected by this PR diff (base..head).')
 			.option('--share <mode>', 'Peer sharing mode: all or local.')
 			.option('--repo <owner/name>', 'GitHub repository override (defaults to origin).')
 			.option('--json', 'Print the structured landing receipt as JSON.')
@@ -39,21 +40,7 @@ export class LandCommand {
 		process.once('SIGTERM', abort);
 		try {
 			const run = () =>
-				landPullRequest(
-					{
-						pr,
-						item: flags.item,
-						skipTests: Boolean(flags.skipTests),
-						acceptTolerances: Boolean(flags.acceptTolerances),
-						by: flags.by,
-						full: Boolean(flags.full),
-						share,
-						repo: flags.repo,
-						json: Boolean(flags.json),
-						signal: controller.signal
-					},
-					deps
-				);
+				landPullRequest(buildLandOptions(pr, flags, share, controller.signal), deps);
 			const result =
 				process.env.HARNESS_BUILD_LAND_TIMING === '1'
 					? await buildTiming('land', run)
@@ -67,6 +54,27 @@ export class LandCommand {
 			process.off('SIGTERM', abort);
 		}
 	}
+}
+
+function buildLandOptions(
+	pr: number,
+	flags: LandCommandFlags,
+	share: 'all' | 'local' | undefined,
+	signal: AbortSignal
+) {
+	return {
+		pr,
+		item: flags.item,
+		skipTests: Boolean(flags.skipTests),
+		acceptTolerances: Boolean(flags.acceptTolerances),
+		by: flags.by,
+		full: Boolean(flags.full),
+		prDiff: Boolean(flags.prDiff),
+		share,
+		repo: flags.repo,
+		json: Boolean(flags.json),
+		signal
+	};
 }
 
 export function parsePrNumber(raw: string): number {

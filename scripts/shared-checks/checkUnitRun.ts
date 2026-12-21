@@ -8,7 +8,13 @@ import { checkGit } from './checkGit';
 import { socketPath } from './checkUnitBroker';
 import { spawnDetachedPool, tryReuseLocalPool } from './checkUnitPoolState';
 import { poolCall, runJobs } from './checkUnitClient';
-import { allPassed, branchState, recordSelection, resultKeys } from './checkUnitHistory';
+import {
+	allPassed,
+	branchState,
+	hasGreenTreeUnit,
+	recordSelection,
+	resultKeys
+} from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
 import type { UnitRunOptions, UnitSelection, UnitJob } from './checkUnitProtocol.types';
 
@@ -76,7 +82,7 @@ async function withPool(
 	root: string,
 	head: string,
 	pending: UnitJob[],
-	options: UnitSelection,
+	options: UnitSelection & { tree?: string },
 	contexts: number
 ) {
 	if (!pending.length) return [];
@@ -97,7 +103,12 @@ async function withPool(
 		(j) => j.shot?.kind === 'component' && j.shot.part !== 'AppShell'
 	);
 	const reused = await phase('pool', () =>
-		tryReuseLocalPool(socketPath(root), head, { trial, dev: !!options.dev, needPreview })
+		tryReuseLocalPool(socketPath(root), head, {
+			trial,
+			dev: !!options.dev,
+			needPreview,
+			tree: options.tree
+		})
 	);
 	if (reused) return run();
 	const cleanup = await phase('pool', () =>
@@ -143,9 +154,12 @@ export async function runSelection(root: string, options: UnitSelection) {
 	const keys = cacheable.length ? resultKeys(root, cacheable) : [];
 	const cache = join(home, 'passed');
 	const files = new Map(cacheable.map((job, i) => [job.id, join(cache, keys[i]!)]));
-	const pending = jobs.filter(
-		(job) => job.shot || trial || options.full || !existsSync(files.get(job.id)!)
-	);
+	const pending = jobs.filter((job) => {
+		if (trial || options.full) return true;
+		if (hasGreenTreeUnit(home, tree, job.id, !!options.design)) return false;
+		if (job.shot) return true;
+		return !existsSync(files.get(job.id)!);
+	});
 	const filesToRun = pending.filter((job) => job.testFile);
 	const pooled = pending.filter((job) => !job.testFile);
 	const runNative = (cap = () => Infinity) =>
@@ -156,7 +170,8 @@ export async function runSelection(root: string, options: UnitSelection) {
 			(batch, limit) =>
 				runVitestFiles(root, batch, limit, options.share === 'all' && !trial ? head : undefined)
 		);
-	const runPool = (contexts = Infinity) => withPool(root, head, pooled, options, contexts);
+	const runPool = (contexts = Infinity) =>
+		withPool(root, head, pooled, { ...options, tree }, contexts);
 	const rows =
 		filesToRun.length && pooled.length
 			? await runLanes(await nativeWorkerLimit(pending.length + 1), runNative, runPool)
@@ -171,7 +186,8 @@ export async function runSelection(root: string, options: UnitSelection) {
 	const error = trial ? undefined : pinError(root, head);
 	const passed = !error && allPassed(pending, rows);
 	const elapsedMs = performance.now() - started;
-	if (!trial && !error) recordSelection(state, { cache, files, rows, passed, partial, elapsedMs });
+	if (!trial && !error)
+		recordSelection(state, { cache, files, rows, passed, partial, elapsedMs, tree });
 	return {
 		error,
 		branch,

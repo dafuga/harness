@@ -21,12 +21,27 @@ export function formatDuration(ms: number): string {
 	return `${(ms / 1000).toFixed(1)}s`;
 }
 
+export function formatLandSteps(result: Omit<LandResult, 'note'>): string {
+	if (!result.steps) return '';
+	const s = result.steps;
+	const parts = [
+		`pr-read ${formatDuration(s.prReadMs)}`,
+		`fetch ${formatDuration(s.fetchMs)}`,
+		`worktree ${formatDuration(s.worktreeMs)}`,
+		`units ${formatDuration(s.unitsMs)} (${result.testsRun} run, ${result.testsCached} cached)`,
+		`push ${formatDuration(s.pushMs)}`,
+		`merge ${formatDuration(s.mergeMs)}`
+	];
+	return ` Steps: ${parts.join(' · ')}.`;
+}
+
 export function formatSuccessNote(result: Omit<LandResult, 'note'>): string {
 	const elapsed = formatDuration(result.elapsedMs);
 	const mergeShort = shortCommit(result.mergeSha);
 	const headShort = shortCommit(result.headSha);
+	const stepText = formatLandSteps(result);
 	if (result.skippedTests) {
-		return `Landed ${result.repo}#${result.pr} (merge ${mergeShort}): tests skipped by ${result.skippedBy ?? 'unknown'} in ${elapsed} [head ${headShort}].`;
+		return `Landed ${result.repo}#${result.pr} (merge ${mergeShort}): tests skipped by ${result.skippedBy ?? 'unknown'} in ${elapsed} [head ${headShort}].${stepText}`;
 	}
 	const scope =
 		result.testsTotal === 0
@@ -35,7 +50,7 @@ export function formatSuccessNote(result: Omit<LandResult, 'note'>): string {
 	const toleranceNote = result.acceptedTolerances
 		? `; tolerances accepted by ${result.acceptedBy ?? 'unknown'} (${result.toleratedUnits.length} visual)`
 		: '';
-	return `Landed ${result.repo}#${result.pr} (merge ${mergeShort}): passed (${scope}${toleranceNote}) in ${elapsed} [base ${shortCommit(result.baseSha)}..head ${headShort}].`;
+	return `Landed ${result.repo}#${result.pr} (merge ${mergeShort}): passed (${scope}${toleranceNote}) in ${elapsed} [base ${shortCommit(result.baseSha)}..head ${headShort}].${stepText}`;
 }
 
 export function formatFailureNote(input: {
