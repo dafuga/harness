@@ -92,6 +92,9 @@
 .cb-spacer {
 	flex: 1 1 auto;
 }
+.cb-pill-wrap {
+	flex: none;
+}
 .cb-pill-wrap .pill {
 	display: inline-flex;
 	align-items: center;

@@ -22,6 +22,9 @@
 .bbg-spacer {
 	flex: 1 1 auto;
 }
+.bbg-pill-wrap {
+	flex: none;
+}
 .bbg-pill-wrap .pill {
 	display: inline-flex;
 	align-items: center;
