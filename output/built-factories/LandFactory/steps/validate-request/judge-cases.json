@@ -1,0 +1,206 @@
+[
+	{
+		"id": "validate-request:land",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Defaults are filled and #12 becomes the number 12.",
+		"input": {
+			"mode": "land",
+			"pr": "#12"
+		},
+		"expect": {
+			"output": {
+				"validated-request": {
+					"mode": "land",
+					"pr": 12,
+					"batchBranch": "hub-finish-batch",
+					"targets": [],
+					"item": null,
+					"skipTests": false,
+					"acceptTolerances": false,
+					"by": null,
+					"full": false,
+					"share": "auto"
+				}
+			}
+		}
+	},
+	{
+		"id": "validate-request:sweep",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A sweep has no pull request.",
+		"input": {
+			"mode": "sweep"
+		},
+		"expect": {
+			"output": {
+				"validated-request": {
+					"mode": "sweep",
+					"pr": null,
+					"batchBranch": "hub-finish-batch",
+					"targets": [],
+					"item": null,
+					"skipTests": false,
+					"acceptTolerances": false,
+					"by": null,
+					"full": false,
+					"share": "auto"
+				}
+			}
+		}
+	},
+	{
+		"id": "validate-request:skip-tests-with-by",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A named exception is accepted and the name is trimmed.",
+		"input": {
+			"mode": "land",
+			"pr": 12,
+			"skipTests": true,
+			"by": " Lead "
+		},
+		"expect": {
+			"output": {
+				"validated-request": {
+					"mode": "land",
+					"pr": 12,
+					"batchBranch": "hub-finish-batch",
+					"targets": [],
+					"item": null,
+					"skipTests": true,
+					"acceptTolerances": false,
+					"by": "Lead",
+					"full": false,
+					"share": "auto"
+				}
+			}
+		}
+	},
+	{
+		"id": "validate-request:skip-tests-without-by",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Skipping tests needs a name.",
+		"input": {
+			"mode": "land",
+			"pr": 12,
+			"skipTests": true
+		},
+		"expect": {
+			"error": "AUTHORIZATION_REQUIRED"
+		}
+	},
+	{
+		"id": "validate-request:accept-tolerances-without-by",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A blank name is no name.",
+		"input": {
+			"mode": "land",
+			"pr": 12,
+			"acceptTolerances": true,
+			"by": "   "
+		},
+		"expect": {
+			"error": "AUTHORIZATION_REQUIRED"
+		}
+	},
+	{
+		"id": "validate-request:missing-pr",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "direct needs a pull request.",
+		"input": {
+			"mode": "direct"
+		},
+		"expect": {
+			"error": "INVALID_REQUEST"
+		}
+	},
+	{
+		"id": "validate-request:held-direct",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Every option is kept, trimmed and without duplicates.",
+		"heldOut": true,
+		"input": {
+			"mode": "direct",
+			"pr": 4096,
+			"batchBranch": "batch/next.2",
+			"targets": [
+				"VaultPage",
+				"PlansPage",
+				"VaultPage"
+			],
+			"item": " q7 ",
+			"full": true,
+			"share": "local"
+		},
+		"expect": {
+			"output": {
+				"validated-request": {
+					"mode": "direct",
+					"pr": 4096,
+					"batchBranch": "batch/next.2",
+					"targets": [
+						"VaultPage",
+						"PlansPage"
+					],
+					"item": "q7",
+					"skipTests": false,
+					"acceptTolerances": false,
+					"by": null,
+					"full": true,
+					"share": "local"
+				}
+			}
+		}
+	},
+	{
+		"id": "validate-request:held-main-batch",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "main cannot be the batch branch.",
+		"heldOut": true,
+		"input": {
+			"mode": "sweep",
+			"batchBranch": "main"
+		},
+		"expect": {
+			"error": "INVALID_REQUEST"
+		}
+	},
+	{
+		"id": "validate-request:held-sweep-pr",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A sweep refuses a pull request number.",
+		"heldOut": true,
+		"input": {
+			"mode": "sweep",
+			"pr": 3
+		},
+		"expect": {
+			"error": "INVALID_REQUEST"
+		}
+	},
+	{
+		"id": "validate-request:held-nameless-both",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Two exceptions without a name are refused.",
+		"heldOut": true,
+		"input": {
+			"mode": "direct",
+			"pr": 8,
+			"skipTests": true,
+			"acceptTolerances": true,
+			"by": ""
+		},
+		"expect": {
+			"error": "AUTHORIZATION_REQUIRED"
+		}
+	}
+]

@@ -1,0 +1,1561 @@
+[
+	{
+		"id": "compare-with-main:clear",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Everything passes.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u1",
+						"kind": "code"
+					},
+					{
+						"id": "u2",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 95,
+						"designPassed": true
+					}
+				],
+				"baseline": [
+					{
+						"id": "u1",
+						"kind": "code"
+					},
+					{
+						"id": "u2",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 95,
+						"designPassed": true
+					}
+				],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "clear",
+					"blocking": [],
+					"known": [],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:known-failure",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A code unit that failed on both commits is known.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u1",
+						"kind": "code",
+						"error": "expected 2"
+					}
+				],
+				"baseline": [
+					{
+						"id": "u1",
+						"kind": "code",
+						"error": "expected 3"
+					}
+				],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "clear",
+					"blocking": [],
+					"known": [
+						{
+							"id": "u1",
+							"reason": "expected 2",
+							"match": null,
+							"baseMatch": null
+						}
+					],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:new-failure",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A code unit that fails only now blocks.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u1",
+						"kind": "code",
+						"error": "expected 2"
+					}
+				],
+				"baseline": [
+					{
+						"id": "u1",
+						"kind": "code"
+					}
+				],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "blocked",
+					"blocking": [
+						{
+							"id": "u1",
+							"reason": "expected 2",
+							"match": null,
+							"baseMatch": null
+						}
+					],
+					"known": [],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:score-drop",
+		"lane": "call",
+		"scenario": "success",
+		"description": "0.6 lower blocks; exactly 0.5 lower does not.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u1",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 94.4,
+						"designPassed": true
+					},
+					{
+						"id": "u2",
+						"kind": "visual",
+						"part": "HomePage",
+						"match": 94.5,
+						"designPassed": true
+					}
+				],
+				"baseline": [
+					{
+						"id": "u1",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 95,
+						"designPassed": true
+					},
+					{
+						"id": "u2",
+						"kind": "visual",
+						"part": "HomePage",
+						"match": 95,
+						"designPassed": true
+					}
+				],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "blocked",
+					"blocking": [
+						{
+							"id": "u1",
+							"reason": "Scores lower than the base",
+							"match": 94.4,
+							"baseMatch": 95
+						}
+					],
+					"known": [],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:target-below",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A targeted part at 89.9 blocks even when the base scored the same.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [
+					"ListPage"
+				],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u1",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 89.9,
+						"designPassed": false
+					}
+				],
+				"baseline": [
+					{
+						"id": "u1",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 89.9,
+						"designPassed": false
+					}
+				],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "blocked",
+					"blocking": [
+						{
+							"id": "u1",
+							"reason": "Targeted part is below its design target",
+							"match": 89.9,
+							"baseMatch": 89.9
+						}
+					],
+					"known": [],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:cancelled",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A cancelled unit blocks even when the base failed.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u1",
+						"kind": "code",
+						"error": "Run was cancelled"
+					}
+				],
+				"baseline": [
+					{
+						"id": "u1",
+						"kind": "code",
+						"error": "Broken before"
+					}
+				],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "blocked",
+					"blocking": [
+						{
+							"id": "u1",
+							"reason": "Run was cancelled",
+							"match": null,
+							"baseMatch": null
+						}
+					],
+					"known": [],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:target-tolerance",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Accepted tolerances never cover a targeted part.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [
+					"ListPage"
+				],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": true,
+				"by": "Lead",
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u1",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 88,
+						"designPassed": false
+					}
+				],
+				"baseline": [
+					{
+						"id": "u1",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 91,
+						"designPassed": true
+					}
+				],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "blocked",
+					"blocking": [
+						{
+							"id": "u1",
+							"reason": "Targeted part is below its design target",
+							"match": 88,
+							"baseMatch": 91
+						}
+					],
+					"known": [],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:target-unmeasured",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Skipped tests cannot prove a targeted part.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [
+					"ListPage"
+				],
+				"item": null,
+				"skipTests": true,
+				"acceptTolerances": false,
+				"by": "Lead",
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "skipped",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [],
+				"baseline": [],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": "Tests skipped by Lead"
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "blocked",
+					"blocking": [
+						{
+							"id": "ListPage",
+							"reason": "Targeted part was not measured",
+							"match": null,
+							"baseMatch": null
+						}
+					],
+					"known": [],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:missing-result",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A selected unit without a result blocks.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u1",
+						"kind": "code"
+					}
+				],
+				"baseline": [],
+				"missing": [
+					"u2"
+				],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "blocked",
+					"blocking": [
+						{
+							"id": "u2",
+							"reason": "No result was returned",
+							"match": null,
+							"baseMatch": null
+						}
+					],
+					"known": [],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:receipt-failed",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A failed receipt blocks.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "failed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [],
+				"baseline": [],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": "Engine stopped"
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "blocked",
+					"blocking": [
+						{
+							"id": "unit-engine",
+							"reason": "Engine stopped",
+							"match": null,
+							"baseMatch": null
+						}
+					],
+					"known": [],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:held-lost-pass",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A part that passed on the base must still pass.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u4",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 89.9,
+						"designPassed": false
+					}
+				],
+				"baseline": [
+					{
+						"id": "u4",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 90.1,
+						"designPassed": true
+					}
+				],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u4"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "blocked",
+					"blocking": [
+						{
+							"id": "u4",
+							"reason": "Passed on the base and fails now",
+							"match": 89.9,
+							"baseMatch": 90.1
+						}
+					],
+					"known": [],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:held-tolerated",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Tolerances cover a score, never a code failure.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": true,
+				"by": "Lead",
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u4",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 92,
+						"designPassed": true
+					},
+					{
+						"id": "u5",
+						"kind": "code",
+						"error": "expected 9"
+					}
+				],
+				"baseline": [
+					{
+						"id": "u4",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 97,
+						"designPassed": true
+					}
+				],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u4",
+					"u5"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "blocked",
+					"blocking": [
+						{
+							"id": "u5",
+							"reason": "expected 9",
+							"match": null,
+							"baseMatch": null
+						}
+					],
+					"known": [],
+					"tolerated": [
+						"u4"
+					],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:held-other-host",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A score from another host is no base.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u4",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 80,
+						"designPassed": false,
+						"host": "mac"
+					}
+				],
+				"baseline": [
+					{
+						"id": "u4",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 95,
+						"designPassed": true,
+						"host": "nuc"
+					}
+				],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u4"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "clear",
+					"blocking": [],
+					"known": [
+						{
+							"id": "u4",
+							"reason": "Failed design check",
+							"match": 80,
+							"baseMatch": null
+						}
+					],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:held-timed-out",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A visual unit that timed out blocks.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u6",
+						"kind": "visual",
+						"part": "HomePage",
+						"error": "Capture timed out"
+					}
+				],
+				"baseline": [
+					{
+						"id": "u6",
+						"kind": "visual",
+						"part": "HomePage",
+						"error": "Capture failed"
+					}
+				],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u6"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "blocked",
+					"blocking": [
+						{
+							"id": "u6",
+							"reason": "Capture timed out",
+							"match": null,
+							"baseMatch": null
+						}
+					],
+					"known": [],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:held-no-picture",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A targeted part without a prototype picture has no proof.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [
+					"ListPage"
+				],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u6",
+						"kind": "visual",
+						"part": "ListPage",
+						"error": "Missing prototype reference"
+					}
+				],
+				"baseline": [],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u6"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "blocked",
+					"blocking": [
+						{
+							"id": "ListPage",
+							"reason": "Targeted part was not measured",
+							"match": null,
+							"baseMatch": null
+						}
+					],
+					"known": [
+						{
+							"id": "u6",
+							"reason": "Missing prototype reference",
+							"match": null,
+							"baseMatch": null
+						}
+					],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:held-target-ninety",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A targeted part at its design target passes.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [
+					"ListPage"
+				],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u7",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 90,
+						"designPassed": true
+					}
+				],
+				"baseline": [
+					{
+						"id": "u7",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 99,
+						"designPassed": true
+					}
+				],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u7"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "clear",
+					"blocking": [],
+					"known": [],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	}
+]
