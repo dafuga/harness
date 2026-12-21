@@ -64,6 +64,43 @@ test('threshold is 85% and offline rows never expose stale load readings', () =>
 	expect(summarizeComputers(native)).toBe('1 online · 1 offline · 1 test running');
 });
 
+test('assembleComputerCards passes through seen label and run-row detail/end labels', () => {
+	const [card] = assembleComputerCards([
+		{
+			...onlineRow,
+			seenLabel: 'Seen just now',
+			sessions: [
+				{
+					key: 'des',
+					title: 'Hub Designer',
+					detail: 'Prototype of every Hub page',
+					end: 'Opus 5.5'
+				}
+			],
+			testParts: [
+				{
+					id: 'Every Hub page, three sizes',
+					detail: 'Owns Tasks, Projects, Task card',
+					end: '6 min'
+				}
+			]
+		}
+	]);
+	expect(card.seenLabel).toBe('Seen just now');
+	expect(card.workload.sessions[0]).toMatchObject({
+		detail: 'Prototype of every Hub page',
+		end: 'Opus 5.5'
+	});
+	expect(card.workload.testParts[0]).toMatchObject({
+		detail: 'Owns Tasks, Projects, Task card',
+		end: '6 min'
+	});
+	const [off] = assembleComputerCards([{ ...offlineRow, seenLabel: 'Last seen yesterday 22:14' }]);
+	expect(off.seenLabel).toBe('Last seen yesterday 22:14');
+	expect(off.load).toEqual({ cpu: null, memory: null, disk: null });
+	expect(off.loadDetails).toBeUndefined();
+});
+
 test('prepareControlIntent validates project scope and state availability', () => {
 	const [online, offline] = assembleComputerCards([onlineRow, offlineRow]);
 	expect(prepareControlIntent(online, 'drain', 'req-1')).toEqual({

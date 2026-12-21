@@ -86,6 +86,7 @@ export function assembleComputerCards(rows: readonly ComputerProjectionRow[]): C
 			load,
 			loadDetails: a.status === 'offline' ? undefined : row.loadDetails,
 			description: row.description ?? null,
+			seenLabel: row.seenLabel ?? null,
 			system: row.system ?? null,
 			reasons: row.reasons ? [...row.reasons] : undefined,
 			leftCount: leftOn(row),
