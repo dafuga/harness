@@ -68,6 +68,40 @@ export function pageFilter(id: string): PageFilter {
 	};
 }
 
+export interface HubPageOption {
+	id: string;
+	label: string;
+}
+
+// Shell destinations only: prototype, app, sign-in and platforms are viewer or
+// nested surfaces, so they never appear as switchable Hub pages.
+const shellPageIds = [
+	'home',
+	'tasks',
+	'projects',
+	'agents',
+	'computers',
+	'reminders',
+	'plans',
+	'vault',
+	'settings'
+] as const;
+
+export const hubPageOptions: HubPageOption[] = shellPageIds
+	.filter((id) => Object.hasOwn(pages, id) && pages[id].name)
+	.map((id) => ({ id, label: pages[id].name }));
+
+export function hubPageIdFor(partOrName: string): string | undefined {
+	const key = partOrName
+		.trim()
+		.toLowerCase()
+		.replace(/^hub[.-]/, '')
+		.replace(/^hub(?=[a-z])/, '')
+		.replace(/page$/, '');
+	const route = key === 'scheduled' || key === 'schedules' ? 'reminders' : key;
+	return hubPageOptions.some((option) => option.id === route) ? route : undefined;
+}
+
 // The nested tab and its shell header share a workspace-scoped selection.
 export const projectComposition = Symbol('project composition');
 export interface ProjectComposition {

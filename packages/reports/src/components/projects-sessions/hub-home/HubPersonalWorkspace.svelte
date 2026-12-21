@@ -169,6 +169,19 @@
 	}
 </script>
 
+{#snippet liveHome()}
+	<HomePage
+		firstName={names[0]}
+		{view}
+		{personal}
+		{scope}
+		{navigate}
+		{openVault}
+		{vaultPending}
+		openReply={(id) => (navigation.homeReplyId = id)}
+	/>
+{/snippet}
+
 <AppShell
 	{accountId}
 	pageScope={pageHeaders.includes(activePage) && Boolean(pageOverrides?.[activePage])}
@@ -207,16 +220,7 @@
 		{/if}
 	{/snippet}
 	{#snippet home()}
-		<HomePage
-			firstName={names[0]}
-			{view}
-			{personal}
-			{scope}
-			{navigate}
-			{openVault}
-			{vaultPending}
-			openReply={(id) => (navigation.homeReplyId = id)}
-		/>
+		{@render liveHome()}
 	{/snippet}
 	{#if pageOverrides?.[activePage]}
 		{@render pageOverrides[activePage]?.({ scope, preferences })}
@@ -278,7 +282,14 @@
 			{actions}
 		/>
 	{:else if activePage === 'projects'}
-		{#key accountId}<ProjectsPage {view} {commitBuild} {commitBuildFetch} {readProject} {readExplorer} />{/key}
+		{#key accountId}<ProjectsPage
+				{view}
+				{commitBuild}
+				{commitBuildFetch}
+				{readProject}
+				{readExplorer}
+				prototypeLivePages={{ home: liveHome }}
+			/>{/key}
 	{:else if activePage === 'plans'}
 		<PlansPage {maps} plans={view.plans} agents={view.agents} open={(id) => open('plans', id)} />
 	{:else if activePage === 'settings'}

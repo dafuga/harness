@@ -1,22 +1,28 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack, type Snippet } from 'svelte';
 	import { comparisonAccess, usePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import { attachImportSessionSender } from '$reports/lib/projects-sessions/hub-home/prototypeSessionComment';
 	import type { CompareLastUsedStore } from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
 	import type { Review, ReviewReader, PrototypeRevisionRequest, ReviewTarget, Selection } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import { formatPartRevision } from '$reports/lib/projects-sessions/hub-home/partHistory';
+	import {
+		hubPageIdFor,
+		hubPageOptions
+	} from '$reports/lib/projects-sessions/hub-home/pageContracts';
 	import { PrototypePageReview } from './prototypePageReview.svelte';
 	import type { PreviewMotion } from './AppWindow.types';
 	import CommentList from './CommentList.svelte';
 	import ComparePreview from './ComparePreview.svelte';
 	import DetailPanel from './DetailPanel.svelte';
+	import EmptyMessage from './EmptyMessage.svelte';
 	import HarnessIcon from '../../explorer-ui/HarnessIcon.svelte';
 	import Select from '../../shared-primitives/Select.svelte';
 	import PartInspectorSheet from './PartInspectorSheet.svelte';
 	import PreviewHeaderControls from './PreviewHeaderControls.svelte';
 	import PreviewMetaStrip from './PreviewMetaStrip.svelte';
+	import PreviewPlatformFrame from './PreviewPlatformFrame.svelte';
 	import PrototypeCanvas, { createImageSelector } from './PrototypeCanvas.svelte';
 	import PrototypeHistory from './PrototypeHistory.svelte';
 	import { platformEffectiveScreenSize } from './previewPlatform';
@@ -38,10 +44,12 @@
 		selection, read, close, prototypeSlug, nativeRequest, allowedHosts,
 		platforms, selectedPlatformId, partPlacements, inspectedPart, commit, commitState, build, buildProgress,
 		pageName, pageFactory, urlHost, endpoints, commitLine, buildLine,
-		onPlatformChange, onPartTap, onCloseInspector, onOpenPartHistory, onGoToPartPage, onComparePage
+		onPlatformChange, onPartTap, onCloseInspector, onOpenPartHistory, onGoToPartPage, onComparePage,
+		livePages
 	}: PreviewHeaderProps & {
 		prototypeSlug?: string; nativeRequest?: PrototypeRevisionRequest;
 		allowedHosts?: readonly string[]; selection: Selection; read: ReviewReader; close: () => void;
+		livePages?: Partial<Record<string, Snippet>>;
 	} = $props();
 
 	const bridges = usePreview();
@@ -55,7 +63,28 @@
 	const activePlatformId = $derived(selectedPlatformId !== undefined ? selectedPlatformId : localPlatformId);
 	const activePlatform = $derived(platforms?.find((item) => item.id === activePlatformId && !item.disabled) ?? null);
 	const effectiveSize = $derived<'desktop' | 'tablet' | 'phone'>(platformEffectiveScreenSize(size, activePlatform?.id) as 'desktop' | 'tablet' | 'phone');
-	const subtitle = $derived(formatPartRevision(selection) ?? selection.version);
+	const initialPageId = untrack(() => hubPageIdFor(pageName || selection.part));
+	let currentPageId = $state<string | undefined>(initialPageId);
+	const isHubPage = initialPageId !== undefined;
+	const currentPage = $derived(
+		hubPageOptions.find((option) => option.id === currentPageId) ?? null
+	);
+	const displayTitle = $derived(isHubPage ? (currentPage?.label ?? 'Home') : selection.part);
+	const subtitle = $derived(
+		isHubPage
+			? 'Every Hub page from one set of parts'
+			: (formatPartRevision(selection) ?? selection.version)
+	);
+	const liveSnippet = $derived(isHubPage && currentPageId ? livePages?.[currentPageId] : undefined);
+	const pageMotion = $derived(isHubPage && currentPageId ? { page: currentPageId } : undefined);
+	function switchPage(next: string) {
+		if (viewer.sending || !hubPageOptions.some((option) => option.id === next)) return;
+		currentPageId = next;
+		viewer.target = undefined;
+		viewer.replying = undefined;
+		viewer.notice = '';
+		viewer.clearComparison();
+	}
 	const selectImage = createImageSelector();
 	const images = $derived(viewer.review?.images ?? []);
 	const sharedVersion = $derived(images.every((image) => image.state === selection.version));
@@ -76,9 +105,21 @@
 	onMount(() => { dialog.showModal(); void viewer.refresh(); });
 </script>
 
-<hx-dialog class="prototype" bind:this={dialog} aria-label={selection.part} onclose={close}>
-	<DetailPanel kind="part" title={selection.part} {subtitle} onBack={() => dialog.close()}>
+<hx-dialog class="prototype" bind:this={dialog} aria-label={displayTitle} onclose={close}>
+	<DetailPanel kind="part" title={displayTitle} {subtitle} onBack={() => dialog.close()}>
 		{#snippet actions()}
+			{#if isHubPage}
+				<Select
+					label="Hub page"
+					title="Hub page"
+					value={currentPage?.id}
+					onchange={(event) => switchPage(event.currentTarget.value)}
+				>
+					{#each hubPageOptions as option (option.id)}<hx-option value={option.id}
+						>{option.label}</hx-option
+					>{/each}
+				</Select>
+			{/if}
 			{#if viewer.review}
 				<PreviewHeaderControls projectName={selection.part} {platforms} selectedPlatformId={activePlatform?.id ?? null} screenSize={effectiveSize} {platformMenuOpen} {labelsOn} onTogglePlatformMenu={(next) => (platformMenuOpen = next)} onSelectPlatform={(next) => { localPlatformId = next; onPlatformChange?.(next); }} onSelectScreenSize={(next) => { if (next !== 'auto') size = next; }} onToggleLabels={(next) => (labelsOn = next)} />
 				<hx-button class="toggle" type="button" aria-label="Compare two versions" aria-pressed={comparing} onclick={() => { comparing = !comparing; viewer.clearComparison(); }}>Compare</hx-button>
@@ -100,7 +141,7 @@
 		{/snippet}
 		<hx-section class="oh-page" data-part="PrototypePage" data-harness-component="prototype-page">
 			{#if viewer.review}
-				<PreviewMetaStrip subject={pageName || selection.part} platformName={activePlatform?.name ?? null} {commit} {commitState} {build} {buildProgress} {commitLine} {buildLine} showCompare={!comparing} {onComparePage} />
+				<PreviewMetaStrip subject={isHubPage ? displayTitle : pageName || selection.part} platformName={activePlatform?.name ?? null} {commit} {commitState} {build} {buildProgress} {commitLine} {buildLine} showCompare={!comparing} {onComparePage} />
 			{/if}
 			{#if viewer.notice}<hx-p role="status">{viewer.notice}</hx-p>{/if}
 			{#if viewer.error}
@@ -111,7 +152,44 @@
 				{@const slug = prototypeSlug ?? selection.projectId.toLowerCase()}
 				<hx-div class="layout" class:comments>
 					{#snippet canvas(motion?: PreviewMotion, onMotion?: (value: PreviewMotion) => void)}
-						<PrototypeCanvas {motion} {onMotion} target={viewer.target} {pick} sending={viewer.sending} {labelsOn} platform={activePlatform} {partPlacements} pageName={pageName || selection.part} {pageFactory} projectName={selection.projectId} {urlHost} {endpoints} {onPartTap} review={selected ? { ...current, images: [selected] } : current} title={selection.part} />
+						{#if liveSnippet && !comparing}
+							<PreviewPlatformFrame
+								from="prototype"
+								projectId={selection.projectId}
+								projectName={selection.projectId}
+								pageName={displayTitle}
+								{pageFactory}
+								{urlHost}
+								{endpoints}
+								{labelsOn}
+								platform={activePlatform}
+								{partPlacements}
+								{onPartTap}
+							>
+								{@render liveSnippet()}
+							</PreviewPlatformFrame>
+						{:else if !isHubPage || comparing || !currentPageId || currentPageId === initialPageId || current.html}
+							<PrototypeCanvas
+								motion={motion ?? pageMotion}
+								{onMotion}
+								target={viewer.target}
+								{pick}
+								sending={viewer.sending}
+								{labelsOn}
+								platform={activePlatform}
+								{partPlacements}
+								pageName={isHubPage ? displayTitle : pageName || selection.part}
+								{pageFactory}
+								projectName={selection.projectId}
+								{urlHost}
+								{endpoints}
+								{onPartTap}
+								review={selected ? { ...current, images: [selected] } : current}
+								title={displayTitle}
+							/>
+						{:else}
+							<EmptyMessage text={`No live render for ${currentPage?.label ?? 'this page'} yet.`} />
+						{/if}
 					{/snippet}
 					{#if comparing}
 						<ComparePreview activeCommentId={viewer.activeCommentId} projectId={prototypeSlug ?? (selection.projectId === 'Harness' ? 'harness' : selection.projectId)} prototypeSlug={slug} {nativeRequest} {allowedHosts} projectName={selection.part} rightKey={`p:${slug}:${selection.commit || selection.version}`} bind:stored commentMode={viewer.commentMode && !labelsOn} {labelsOn} platform={activePlatform} {partPlacements} {urlHost} {endpoints} {onPartTap} size={selected?.viewport === 'tablet' || selected?.viewport === 'phone' ? selected.viewport : effectiveSize} onComment={(value, version, page) => { viewer.selectComparison(value, version, page, selection.part); comments = true; }}>

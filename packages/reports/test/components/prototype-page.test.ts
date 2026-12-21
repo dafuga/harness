@@ -153,12 +153,14 @@ test('the header identifies a shared build once and distinct states stay visible
 	expect(labels()).toEqual([version + ' · desktop', version + ' · phone', 'After · tablet']);
 });
 
-test('the loading viewer has a single Back action and keeps the part and version visible', () => {
+test('the loading viewer has a single Back action and keeps the Hub page title and switcher visible', () => {
 	const props = { selection, read: vi.fn(), close: vi.fn() };
 	const html = render(PrototypePage, { props }).body;
 	expect(html).toContain('Loading design…');
-	expect(html).toContain(selection.part);
-	expect(html).toContain(selection.version);
+	expect(html).toContain('Every Hub page from one set of parts');
+	expect(html).toContain('aria-label="Hub page"');
+	expect(html.match(/<option\b[^>]*>([^<]+)<\/option>/g)).toHaveLength(9);
+	expect(html).toContain('Schedules');
 	expect(html.match(/<button\b[^>]*>/g)).toEqual([expect.stringContaining('aria-label="Back"')]);
 });
 

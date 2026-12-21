@@ -93,6 +93,7 @@ export type ProjectsPageProps = {
 	commitBuildFetch?: typeof fetch;
 	readProject?: ReadHomeProject;
 	readExplorer?: () => Promise<ProjectPart[]>;
+	prototypeLivePages?: Partial<Record<string, Snippet>>;
 };
 
 export interface HomeCardsProps {

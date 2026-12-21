@@ -86,4 +86,10 @@
 	.prototype .sizes {
 		display: none;
 	}
+	.prototype .hx-detail-panel-head {
+		flex-wrap: wrap;
+	}
+	.prototype .hx-detail-panel-actions {
+		flex: 1 1 100%;
+	}
 }

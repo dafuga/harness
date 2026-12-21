@@ -34,7 +34,7 @@ export default defineConfig(async (): Promise<UserConfig> => {
 			...(data ? { __COMPONENT_PREVIEW_DATA__: data } : {})
 		},
 		plugins: [page === 'catalog' && contextStyles, fixtureMedia(data), revisionStamp, svelte()],
-		resolve: ['components', 'catalog', 'outgoing'].includes(page)
+		resolve: ['components', 'catalog', 'outgoing', 'prototype'].includes(page)
 			? {
 					alias: {
 						'$app/environment': fileURLToPath(

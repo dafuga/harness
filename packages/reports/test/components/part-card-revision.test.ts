@@ -62,7 +62,7 @@ test('ScreenGallery offers a Labels toggle beside the cards', () => {
 	expect(html).toContain('aria-pressed="true"');
 });
 
-test('the prototype header identifies version, branch and short commit', () => {
+test('the prototype header names the Hub page instead of the raw part and revision', () => {
 	const selection = {
 		part: 'hub.home',
 		projectId: '00000000-1111-4111-8111-000000000000',
@@ -73,5 +73,7 @@ test('the prototype header identifies version, branch and short commit', () => {
 	const html = render(PrototypePage, {
 		props: { selection, read: vi.fn(), close: vi.fn() }
 	}).body;
-	expect(html).toContain('main · aaaaaaa · v001');
+	expect(html).toContain('Every Hub page from one set of parts');
+	expect(html).toContain('aria-label="Hub page"');
+	expect(html).not.toContain('main · aaaaaaa · v001');
 });

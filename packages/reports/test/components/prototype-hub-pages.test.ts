@@ -1,0 +1,51 @@
+import { render } from 'svelte/server';
+import { expect, test, vi } from 'vitest';
+import PrototypePage from '../../src/components/projects-sessions/hub-home/PrototypePage.svelte';
+import {
+	hubPageIdFor,
+	hubPageOptions
+} from '../../src/lib/projects-sessions/hub-home/pageContracts';
+
+const selection = {
+	part: 'hub.home',
+	projectId: '00000000-1111-4111-8111-000000000000',
+	commit: 'a'.repeat(40),
+	branch: 'main',
+	version: 'v001'
+};
+
+test('hub page resolution maps part names and page names to shell pages only', () => {
+	expect(hubPageOptions.map((option) => option.id)).toEqual([
+		'home',
+		'tasks',
+		'projects',
+		'agents',
+		'computers',
+		'reminders',
+		'plans',
+		'vault',
+		'settings'
+	]);
+	for (const [input, expected] of [
+		['hub.home', 'home'],
+		['HubHomePage', 'home'],
+		['Home', 'home'],
+		['hub.tasks', 'tasks'],
+		['scheduled', 'reminders'],
+		['Schedules', 'reminders'],
+		['HubVaultPage', 'vault']
+	] as const)
+		expect(hubPageIdFor(input), input).toBe(expected);
+	for (const input of ['hub.home.tiles', 'HubHomeDashboard', 'hub.prototype', 'SignInPage', ''])
+		expect(hubPageIdFor(input), input).toBeUndefined();
+});
+
+test('a generic part keeps its part-name title and gets no Hub page switcher', () => {
+	const generic = { ...selection, part: 'hub.home.tiles' };
+	const html = render(PrototypePage, {
+		props: { selection: generic, read: vi.fn(), close: vi.fn() }
+	}).body;
+	expect(html).toContain('hub.home.tiles');
+	expect(html).not.toContain('aria-label="Hub page"');
+	expect(html).not.toContain('Every Hub page from one set of parts');
+});
