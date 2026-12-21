@@ -52,28 +52,31 @@ export function homePageTiles(params: {
 			id: 'tasks',
 			label: 'Tasks',
 			number: taskCount,
-			status: `${needs} need you`,
+			status: taskCount === null ? 'Unavailable' : `${needs} need you`,
 			target: 'tasks'
 		},
 		{
 			id: 'reminders',
 			label: 'Reminders',
 			number: reminderCount,
-			status: `${due} due now`,
+			status: reminderCount === null ? 'Unavailable' : `${due} due now`,
 			target: 'reminders'
 		},
 		{
 			id: 'agents',
 			label: 'Agents',
 			number: agentCount,
-			status: agentActivityLabel(params.scope, params.runningAgentCount, params.runningCount),
+			status:
+				agentCount === null
+					? 'Unavailable'
+					: agentActivityLabel(params.scope, params.runningAgentCount, params.runningCount),
 			target: 'agents'
 		},
 		{
 			id: 'vault',
 			label: 'Vault',
 			number: vaultPending,
-			status: 'waiting for approval',
+			status: vaultPending === null ? 'Unavailable' : 'waiting for approval',
 			target: 'vault'
 		}
 	];
