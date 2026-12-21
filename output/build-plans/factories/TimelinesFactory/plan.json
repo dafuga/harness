@@ -17,7 +17,7 @@
 			"stepId": "detect-timeline-need",
 			"unitId": "adapter.timelinesfactory-detect-timeline-need",
 			"unitKind": "adapter",
-			"reuseMark": "factory-specific",
+			"reuseMark": "reuse-existing",
 			"contract": {
 				"responsibility": "Decide whether the plan's idea plays out over time and return the step, time and path.",
 				"inputs": [
@@ -36,13 +36,14 @@
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:detect-timeline-need",
-				"flow:prepare timeline for page"
+				"flow:timeline playback",
+				"flow:no timeline needed"
 			],
 			"judgeRows": [
 				{
 					"id": "detect-timeline-need:call",
 					"lane": "call",
-					"description": "Verify detect-timeline-need returns the declared outputs for valid inputs.",
+					"description": "Verify the decision returns its declared outputs for the supplied idea, conversations, and answers.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
@@ -51,6 +52,96 @@
 						"your answers"
 					],
 					"expectedOutputFields": [
+						"needs a timeline",
+						"step",
+						"time",
+						"path"
+					]
+				},
+				{
+					"id": "detect-timeline-need:failure",
+					"lane": "failure",
+					"description": "Verify unavailable handling when timeline-need detection fails for the supplied inputs.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"idea of the plan",
+						"declared conversations",
+						"your answers"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "BuildPlayerRequest",
+			"stepId": "build-player-request",
+			"unitId": "adapter.timelinesfactory-build-player-request",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Build the typed request for the page to send to TimelinesServerFactory, or no request when no timeline is needed.",
+				"inputs": [
+					"needs a timeline",
+					"step",
+					"time",
+					"path"
+				],
+				"outputs": [
+					"typed server request"
+				],
+				"errors": [
+					"UNAVAILABLE"
+				]
+			},
+			"dependsOn": [
+				"detect-timeline-need"
+			],
+			"designRowsCovered": [
+				"step:build-player-request",
+				"flow:timeline playback",
+				"flow:no timeline needed"
+			],
+			"judgeRows": [
+				{
+					"id": "build-player-request:call",
+					"lane": "call",
+					"description": "Build the typed server request when a timeline is needed.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"needs a timeline",
+						"step",
+						"time",
+						"path"
+					],
+					"expectedOutputFields": [
+						"typed server request"
+					]
+				},
+				{
+					"id": "build-player-request:no-timeline",
+					"lane": "call",
+					"description": "Return no request when no timeline is needed.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"needs a timeline",
+						"step",
+						"time",
+						"path"
+					],
+					"expectedOutputFields": [
+						"typed server request"
+					]
+				},
+				{
+					"id": "build-player-request:failure",
+					"lane": "failure",
+					"description": "Report UNAVAILABLE when the request cannot be built.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
 						"needs a timeline",
 						"step",
 						"time",
@@ -67,36 +158,60 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Turn the typed reply into what to draw now and the endings seen.",
+				"responsibility": "Project what to draw now and the endings seen from the typed server reply; an error or empty reply gives an unavailable state.",
 				"inputs": [
-					"player and prepared moments reply"
+					"typed server reply"
 				],
 				"outputs": [
 					"what to draw now",
-					"endings you have seen"
+					"endings you have seen",
+					"availability state"
 				],
-				"errors": []
+				"errors": [
+					"UNAVAILABLE"
+				]
 			},
 			"dependsOn": [
-				"request-player"
+				"build-player-request"
 			],
 			"designRowsCovered": [
 				"step:project-moment",
-				"flow:prepare timeline for page"
+				"flow:timeline playback"
 			],
 			"judgeRows": [
 				{
-					"id": "project-moment:call",
+					"id": "project-moment:valid-reply",
 					"lane": "call",
-					"description": "Verify project-moment returns the declared outputs for a valid player and prepared moments reply.",
+					"description": "Project the current drawing and seen endings from a valid typed server reply and report availability.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"player and prepared moments reply"
+						"typed server reply"
 					],
 					"expectedOutputFields": [
 						"what to draw now",
-						"endings you have seen"
+						"endings you have seen",
+						"availability state"
+					]
+				},
+				{
+					"id": "project-moment:error-reply",
+					"lane": "failure",
+					"description": "Return an unavailable state when the typed server reply is an error.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"typed server reply"
+					]
+				},
+				{
+					"id": "project-moment:empty-reply",
+					"lane": "call",
+					"description": "Return an unavailable state when the typed server reply is empty.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"typed server reply"
 					]
 				}
 			],
@@ -111,108 +226,56 @@
 			"contract": {
 				"responsibility": "Return an intent to record place and speed on this device without network or storage side effects.",
 				"inputs": [
-					"player and prepared moments reply"
+					"place",
+					"speed"
 				],
 				"outputs": [
-					"place and speed intent"
+					"place and speed recording intent"
 				],
-				"errors": []
+				"errors": [
+					"UNAVAILABLE"
+				]
 			},
 			"dependsOn": [
-				"request-player"
+				"project-moment"
 			],
 			"designRowsCovered": [
 				"step:project-place-and-speed-intent",
-				"flow:prepare timeline for page",
-				"transition:received->timeline-detected",
-				"transition:timeline-detected->player-prepared",
-				"transition:player-prepared->projected",
-				"failure:request-player"
+				"flow:timeline playback",
+				"transition:checking->timeline-not-needed",
+				"transition:checking->request-ready",
+				"transition:request-ready->ready",
+				"transition:request-ready->unavailable",
+				"failure:project-moment"
 			],
 			"judgeRows": [
 				{
 					"id": "project-place-and-speed-intent:call",
 					"lane": "call",
-					"description": "Verify the place and speed intent is returned from the player and prepared moments reply without network or storage side effects.",
+					"description": "Verify the intent is returned for valid place and speed inputs without network or storage side effects.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
-						"player and prepared moments reply"
+						"place",
+						"speed"
 					],
 					"expectedOutputFields": [
-						"place and speed intent"
+						"place and speed recording intent"
+					]
+				},
+				{
+					"id": "project-place-and-speed-intent:unavailable",
+					"lane": "failure",
+					"description": "Verify UNAVAILABLE is returned when recording place and speed cannot be supported on this device.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"place",
+						"speed"
 					]
 				}
 			],
 			"proof": "call, failure, transition, flow-replay"
-		},
-		{
-			"name": "RequestPlayer",
-			"stepId": "request-player",
-			"unitId": "adapter.timelinesfactory-request-player",
-			"unitKind": "adapter",
-			"reuseMark": "factory-specific",
-			"contract": {
-				"responsibility": "Build a typed Hub API request for TimelinesServerFactory and read its typed reply to add the shared player and prepare each moment.",
-				"inputs": [
-					"idea of the plan",
-					"declared conversations",
-					"your answers",
-					"step",
-					"time",
-					"path"
-				],
-				"outputs": [
-					"player and prepared moments reply"
-				],
-				"errors": []
-			},
-			"dependsOn": [
-				"detect-timeline-need"
-			],
-			"designRowsCovered": [
-				"step:request-player",
-				"flow:prepare timeline for page"
-			],
-			"judgeRows": [
-				{
-					"id": "request-player:call",
-					"lane": "call",
-					"description": "Verify request-player calls TimelinesServerFactory with the mapped inputs and returns the typed player and prepared moments reply.",
-					"scenario": "success",
-					"checkMode": "contract",
-					"inputs": [
-						"idea of the plan",
-						"declared conversations",
-						"your answers",
-						"step",
-						"time",
-						"path"
-					],
-					"expectedTools": [
-						"TimelinesServerFactory"
-					],
-					"expectedOutputFields": [
-						"player and prepared moments reply"
-					]
-				},
-				{
-					"id": "request-player:failure",
-					"lane": "failure",
-					"description": "Verify request-player stops when TimelinesServerFactory returns an error.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"idea of the plan",
-						"declared conversations",
-						"your answers",
-						"step",
-						"time",
-						"path"
-					]
-				}
-			],
-			"proof": "call, failure"
 		}
 	],
 	"sharedModules": [
@@ -239,39 +302,43 @@
 		"complete": true,
 		"requiredRows": [
 			"step:detect-timeline-need",
-			"step:request-player",
+			"step:build-player-request",
 			"step:project-moment",
 			"step:project-place-and-speed-intent",
-			"transition:received->timeline-detected",
-			"transition:timeline-detected->player-prepared",
-			"transition:player-prepared->projected",
-			"flow:prepare timeline for page",
-			"failure:request-player"
+			"transition:checking->timeline-not-needed",
+			"transition:checking->request-ready",
+			"transition:request-ready->ready",
+			"transition:request-ready->unavailable",
+			"flow:timeline playback",
+			"flow:no timeline needed",
+			"failure:project-moment"
 		],
 		"coveredRows": [
 			"step:detect-timeline-need",
-			"step:request-player",
+			"step:build-player-request",
 			"step:project-moment",
 			"step:project-place-and-speed-intent",
-			"transition:received->timeline-detected",
-			"transition:timeline-detected->player-prepared",
-			"transition:player-prepared->projected",
-			"flow:prepare timeline for page",
-			"failure:request-player"
+			"transition:checking->timeline-not-needed",
+			"transition:checking->request-ready",
+			"transition:request-ready->ready",
+			"transition:request-ready->unavailable",
+			"flow:timeline playback",
+			"flow:no timeline needed",
+			"failure:project-moment"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "2990e8d151603ab389e79816148e4cb7e7c1668ae8ecffe9345dae5c0e3b0aba",
-	"judgeContentHash": "434784b04e2837dc39398ff40c98affb52e3872b92161447af1bae3fb899f1bc",
+	"approvalHash": "ed04a81a62144f070b83c955ec69df92a0e3672b2e44833331996e9ef4c0fa4a",
+	"judgeContentHash": "b3a310f7a5655f56c3d0fe33f9c23f9547912fe4caccc64ae7912adc83542d75",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| DetectTimelineNeed | adapter | factory-specific | Decide whether the plan's idea plays out over time and return the step, time and path. | — | step:detect-timeline-need, flow:prepare timeline for page | call, failure |\n| ProjectMoment | adapter | factory-specific | Turn the typed reply into what to draw now and the endings seen. | request-player | step:project-moment, flow:prepare timeline for page | call, failure |\n| ProjectPlaceAndSpeedIntent | adapter | factory-specific | Return an intent to record place and speed on this device without network or storage side effects. | request-player | step:project-place-and-speed-intent, flow:prepare timeline for page, transition:received->timeline-detected, transition:timeline-detected->player-prepared, transition:player-prepared->projected, failure:request-player | call, failure, transition, flow-replay |\n| RequestPlayer | adapter | factory-specific | Build a typed Hub API request for TimelinesServerFactory and read its typed reply to add the shared player and prepare each moment. | detect-timeline-need | step:request-player, flow:prepare timeline for page | call, failure |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| DetectTimelineNeed | adapter | reuse-existing | Decide whether the plan's idea plays out over time and return the step, time and path. | — | step:detect-timeline-need, flow:timeline playback, flow:no timeline needed | call, failure |\n| BuildPlayerRequest | adapter | factory-specific | Build the typed request for the page to send to TimelinesServerFactory, or no request when no timeline is needed. | detect-timeline-need | step:build-player-request, flow:timeline playback, flow:no timeline needed | call, failure |\n| ProjectMoment | adapter | factory-specific | Project what to draw now and the endings seen from the typed server reply; an error or empty reply gives an unavailable state. | build-player-request | step:project-moment, flow:timeline playback | call, failure |\n| ProjectPlaceAndSpeedIntent | adapter | factory-specific | Return an intent to record place and speed on this device without network or storage side effects. | project-moment | step:project-place-and-speed-intent, flow:timeline playback, transition:checking->timeline-not-needed, transition:checking->request-ready, transition:request-ready->ready, transition:request-ready->unavailable, failure:project-moment | call, failure, transition, flow-replay |",
 	"planPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/TimelinesFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/TimelinesFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/TimelinesFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/TimelinesFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (2990e8d15160)?",
-		"approvalHash": "2990e8d151603ab389e79816148e4cb7e7c1668ae8ecffe9345dae5c0e3b0aba",
+		"question": "Review the plan (ed04a81a6214)?",
+		"approvalHash": "ed04a81a62144f070b83c955ec69df92a0e3672b2e44833331996e9ef4c0fa4a",
 		"mode": "LIVE"
 	},
 	"modelCalls": [
@@ -285,7 +352,7 @@
 		},
 		{
 			"role": "part-contract",
-			"unitId": "adapter.timelinesfactory-request-player",
+			"unitId": "adapter.timelinesfactory-build-player-request",
 			"model": "gpt-6-luna",
 			"effort": "medium",
 			"costUsd": 0,
