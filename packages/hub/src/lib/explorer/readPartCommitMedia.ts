@@ -1,7 +1,8 @@
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { LiveProjectPartsSnapshot } from './readLiveProjectParts.types';
-import { readPageSpeedMeasures } from './readPageSpeedMeasures';
+import { readPageSpeedHistoryRows } from './readPageSpeedMeasures';
+import type { PageSpeedHistoryRow } from '$reports/lib/projects-sessions/hub-home/pageSpeedProjection.types';
 import type {
 	CommitMeasurePoint,
 	CommitMeasures,
@@ -37,11 +38,7 @@ export function resolveCommitScreenshots(
 		: { status: 'none', message: NO_PICTURE, before: null, after: null };
 }
 
-type HistoryEntry = NonNullable<
-	ReturnType<typeof readPageSpeedMeasures> extends Map<string, infer V> ? V['history'] : never
->[number];
-
-function toPoint(entry: HistoryEntry | undefined): CommitMeasurePoint | null {
+function toPoint(entry: PageSpeedHistoryRow | undefined): CommitMeasurePoint | null {
 	if (!entry) return null;
 	return {
 		commit: entry.commit,
@@ -71,11 +68,11 @@ function emptyMeasures(): CommitMeasures {
 	};
 }
 
-function resolveMeasureRows(part: string, historyDir?: string) {
+function resolveMeasureRows(part: string, historyDir?: string): PageSpeedHistoryRow[] {
 	const dir =
 		historyDir ??
 		(process.env.HUB_PAGE_SPEED_HISTORY_DIR || join(homedir(), '.local/state/harness/page-speed'));
-	return readPageSpeedMeasures({ historyDir: dir, pageId: part }).get(part)?.history ?? [];
+	return readPageSpeedHistoryRows({ historyDir: dir, pageId: part });
 }
 
 export function resolveCommitMeasures(
