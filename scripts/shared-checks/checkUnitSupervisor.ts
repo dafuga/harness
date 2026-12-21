@@ -80,6 +80,20 @@ async function boot(pin: string) {
 		stderr: 'ignore'
 	});
 }
+/** A pool that ignores the stop signal must not keep the host on an old commit. */
+export async function stopPool(
+	child: { kill: (signal?: NodeJS.Signals) => void; exited: Promise<unknown> },
+	graceMs = 30000
+) {
+	child.kill();
+	const stopped = await Promise.race([
+		child.exited.then(() => true),
+		delay(graceMs, false, { ref: false })
+	]);
+	if (stopped) return;
+	child.kill('SIGKILL');
+	await child.exited;
+}
 async function watch() {
 	let child: Awaited<ReturnType<typeof boot>> | undefined;
 	let stopping = false;
@@ -91,10 +105,7 @@ async function watch() {
 		try {
 			const pin = upstream();
 			const pool = await status();
-			if (pool && pool.pin !== pin && !pool.busy && child) {
-				child.kill();
-				await child.exited;
-			}
+			if (pool && pool.pin !== pin && !pool.busy && child) await stopPool(child);
 			if (!(await status()) && (!child || child.exitCode !== null)) child = await boot(pin);
 		} catch {
 			/* The host stays available while dependencies or main are unavailable. */

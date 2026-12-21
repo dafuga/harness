@@ -31,6 +31,16 @@ export async function executeSquashMerge(
 	throw new ExpectedCliError(`PR #${pr} merge could not be confirmed on GitHub.`);
 }
 
+function unitCounts(receipt: UnitRunReceipt | undefined) {
+	if (!receipt) return { testsRun: 0, testsTotal: 0, testsCached: 0, knownFailures: 0 };
+	return {
+		testsRun: receipt.rows.length,
+		testsTotal: receipt.total,
+		testsCached: receipt.cached,
+		knownFailures: receipt.gate?.known.length ?? 0
+	};
+}
+
 function buildLandSummary(
 	ctx: LandAttemptContext,
 	data: {
@@ -63,9 +73,7 @@ function buildLandSummary(
 		acceptedTolerances,
 		acceptedBy: ctx.options.acceptTolerances ? ctx.acceptedBy : undefined,
 		toleratedUnits: data.toleratedUnits,
-		testsRun: data.receipt?.rows.length ?? 0,
-		testsTotal: data.receipt?.total ?? 0,
-		testsCached: data.receipt?.cached ?? 0,
+		...unitCounts(data.receipt),
 		elapsedMs: ctx.now() - ctx.started,
 		steps: data.steps,
 		attempts: ctx.attempt,

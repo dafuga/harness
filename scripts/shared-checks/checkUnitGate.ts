@@ -2,7 +2,7 @@ import type { Receipt, UnitJob } from './checkUnitProtocol.types';
 import { scoreHost, type TreeScores } from './checkUnitScores';
 import type { GateFinding, GateResult, UnitScore } from './checkUnitScores.types';
 
-/** Smaller drops are rendering noise between two runs of the same page. */
+/** Captures repeat to within 0.001 points. This allows for changes nobody can see on a page. */
 export const regressionTolerance = 0.5;
 const missingReference = /Missing prototype reference/;
 

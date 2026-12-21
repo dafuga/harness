@@ -50,7 +50,10 @@ export function formatSuccessNote(result: Omit<LandResult, 'note'>): string {
 	const toleranceNote = result.acceptedTolerances
 		? `; tolerances accepted by ${result.acceptedBy ?? 'unknown'} (${result.toleratedUnits.length} visual)`
 		: '';
-	return `Landed ${result.repo}#${result.pr} (merge ${mergeShort}): passed (${scope}${toleranceNote}) in ${elapsed} [base ${shortCommit(result.baseSha)}..head ${headShort}].${stepText}`;
+	const knownNote = result.knownFailures
+		? `; ${result.knownFailures} already failing on ${result.baseBranch}, none worse`
+		: '';
+	return `Landed ${result.repo}#${result.pr} (merge ${mergeShort}): passed (${scope}${knownNote}${toleranceNote}) in ${elapsed} [base ${shortCommit(result.baseSha)}..head ${headShort}].${stepText}`;
 }
 
 export function formatFailureNote(input: {
@@ -59,9 +62,10 @@ export function formatFailureNote(input: {
 	headSha: string;
 	diffBase: string;
 	receipt: UnitRunReceipt;
+	failing: UnitFailureRow[];
 	diff: string;
 }): string {
-	const failing = input.receipt.rows.filter((row) => row.error);
+	const { failing } = input;
 	const elapsed = formatDuration(input.receipt.elapsedMs);
 	const unitsText = failing.length
 		? failing.slice(0, 12).map(formatFailingRow).join('; ')

@@ -13,7 +13,6 @@ import {
 	unregisterActivePool
 } from '../scripts/shared-checks/checkUnitPoolState';
 import { createCandidateQueue } from '../scripts/shared-checks/checkUnitCandidate';
-import { hasGreenTreeUnit, recordTreePassed } from '../scripts/shared-checks/checkUnitHistory';
 
 function makeTestPoolServer(socket: string, onStop: () => void) {
 	let pin = 'a'.repeat(40);
@@ -110,38 +109,6 @@ test('warm pool local channel supports /repin, /shutdown, and reuse without rest
 	} finally {
 		server.close();
 		rmSync(dir, { recursive: true, force: true });
-	}
-});
-
-test('same-tree green unit cache records passing shots and skips failures or other trees', () => {
-	const home = mkdtempSync(join(tmpdir(), 'tree-cache-'));
-	const treeA = '1'.repeat(40);
-	const treeB = '2'.repeat(40);
-	try {
-		recordTreePassed(home, treeA, [
-			{ id: 'page-PlansPage-default-desktop', elapsedMs: 120, designPassed: true, match: 95.1 },
-			{
-				id: 'page-PlansPage-unavailable-phone',
-				elapsedMs: 120,
-				designPassed: false,
-				match: 88.2,
-				error: 'Prototype target not reached'
-			},
-			{ id: 'vitest:packages/reports/test/components/plans-page.test.ts', elapsedMs: 45 }
-		]);
-		expect(hasGreenTreeUnit(home, treeA, 'page-PlansPage-default-desktop', true)).toBe(true);
-		expect(hasGreenTreeUnit(home, treeA, 'page-PlansPage-unavailable-phone', true)).toBe(false);
-		expect(
-			hasGreenTreeUnit(
-				home,
-				treeA,
-				'vitest:packages/reports/test/components/plans-page.test.ts',
-				false
-			)
-		).toBe(true);
-		expect(hasGreenTreeUnit(home, treeB, 'page-PlansPage-default-desktop', true)).toBe(false);
-	} finally {
-		rmSync(home, { recursive: true, force: true });
 	}
 });
 

@@ -16,6 +16,8 @@ test('landPullRequest with --pr-diff tests only baseSha..head and posts per-step
 		worktree: '/tmp/wt-mock',
 		commit: head1,
 		base: base1,
+		against: base1,
+		targets: undefined,
 		full: undefined,
 		share: undefined
 	});

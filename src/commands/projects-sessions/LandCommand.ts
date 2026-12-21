@@ -23,6 +23,10 @@ export class LandCommand {
 			.option('--by <who>', 'Actor recorded when --skip-tests or --accept-tolerances is used.')
 			.option('--full', 'Bypass the unit result cache and test every affected unit.')
 			.option('--pr-diff', 'Test only units affected by this PR diff (base..head).')
+			.option(
+				'--target <part...>',
+				'Parts this PR builds. Each must reach its design target to land.'
+			)
 			.option('--share <mode>', 'Peer sharing mode: all or local.')
 			.option('--repo <owner/name>', 'GitHub repository override (defaults to origin).')
 			.option('--json', 'Print the structured landing receipt as JSON.')
@@ -70,6 +74,7 @@ function buildLandOptions(
 		by: flags.by,
 		full: Boolean(flags.full),
 		prDiff: Boolean(flags.prDiff),
+		targets: flags.target,
 		share,
 		repo: flags.repo,
 		json: Boolean(flags.json),

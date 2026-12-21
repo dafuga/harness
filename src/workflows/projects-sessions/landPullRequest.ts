@@ -154,6 +154,8 @@ async function verifyUnits(
 			worktree: target.worktree,
 			commit: target.head,
 			base: testBase,
+			against: target.baseSha,
+			targets: ctx.options.targets,
 			full: ctx.options.full,
 			share: ctx.options.share
 		})
@@ -161,7 +163,7 @@ async function verifyUnits(
 	if (receipt.head !== target.head || (receipt.tree && receipt.tree !== expectedTree))
 		throw new ExpectedCliError('Unit test receipt does not match the checked PR commit.');
 	if (receipt.passed) return { receipt, toleratedUnits: [] };
-	const failing = receipt.rows.filter((row) => row.error);
+	const failing = blockingRows(receipt);
 	if (ctx.options.acceptTolerances && failing.length > 0 && failing.every(isVisualToleranceRow)) {
 		return { receipt, toleratedUnits: failing.map((row) => row.id) };
 	}
@@ -173,6 +175,7 @@ async function verifyUnits(
 		headSha: target.head,
 		diffBase,
 		receipt,
+		failing,
 		diff
 	});
 	if (ctx.options.item) await ctx.deps.tracker.postNote(ctx.options.item, note);
@@ -186,6 +189,17 @@ async function verifyUnits(
 		elapsedMs: receipt.elapsedMs
 	};
 	throw new LandFailedError(note, details);
+}
+
+/** The gate names what this change made worse. Without one every failed unit blocks. */
+export function blockingRows(receipt: UnitRunReceipt): UnitFailureRow[] {
+	if (!receipt.gate) return receipt.rows.filter((row) => row.error);
+	const rows = new Map(receipt.rows.map((row) => [row.id, row]));
+	return receipt.gate.blocking.map(({ id, reason, match, baseMatch }) => {
+		const row = rows.get(id) ?? { id, elapsedMs: 0, match };
+		const before = baseMatch === undefined ? '' : ` (main ${baseMatch.toFixed(2)}%)`;
+		return { ...row, error: reason + before };
+	});
 }
 
 export function isVisualToleranceRow(row: UnitFailureRow): boolean {

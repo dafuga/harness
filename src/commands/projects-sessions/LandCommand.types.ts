@@ -5,6 +5,7 @@ export interface LandCommandFlags {
 	by?: string;
 	full?: boolean;
 	prDiff?: boolean;
+	target?: string[];
 	share?: string;
 	repo?: string;
 	json?: boolean;

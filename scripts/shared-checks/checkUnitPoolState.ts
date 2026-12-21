@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { checkGit } from './checkGit';
-import { buildPreview, uiTreeHash } from './checkUnitBuild';
+import { uiTreeHash } from './checkUnitBuild';
 import {
 	readActivePoolRecord,
 	readSocketStatus,
@@ -40,19 +40,14 @@ export function createPoolState(root: string, trial: boolean, liveDev: boolean) 
 		touch: () => {
 			lastActivityAt = Date.now();
 		},
-		repin: async (nextPin: string, needPreview: boolean, expectedTree?: string) => {
+		repin: async (nextPin: string, _needPreview: boolean, expectedTree?: string) => {
 			const headNow = checkGit(root, ['rev-parse', 'HEAD']).trim();
 			const treeNow = checkGit(root, ['rev-parse', 'HEAD^{tree}']).trim();
-			const sameHead = headNow === nextPin;
-			const sameTree = Boolean(expectedTree && treeNow === expectedTree);
-			if (!sameHead && !sameTree) return false;
+			if (headNow !== nextPin && treeNow !== expectedTree) return false;
+			// Loaded modules stay in memory, so only an identical tree can be served without a restart.
+			if (treeNow !== state.tree) return false;
 			if (!trial && checkGit(root, ['status', '--porcelain'])) return false;
-			const nextUiTree = sameTree ? state.uiTree : uiTreeHash(root, nextPin);
-			if (!liveDev && nextUiTree !== state.uiTree) return false;
-			if (liveDev && needPreview && nextUiTree !== state.uiTree) await buildPreview(root);
 			state.pin = nextPin;
-			state.tree = treeNow;
-			state.uiTree = nextUiTree;
 			return true;
 		},
 		shutdown: () => stopFn()
@@ -115,15 +110,16 @@ export async function tryReuseLocalPool(
 export async function spawnDetachedPool(
 	root: string,
 	head: string,
-	opts: { trial: boolean; dev: boolean },
+	opts: { trial: boolean; dev: boolean; ephemeral?: boolean },
 	probe: () => Promise<PoolStatusPayload | null | undefined>
 ): Promise<(() => Promise<void>) | undefined> {
 	const args = ['bun', 'src/cli/index.ts', 'test', 'units', '--serve'];
 	if (opts.trial) args.push('--trial');
 	if (opts.dev) args.push('--dev');
-	const ephemeral = process.env.HARNESS_UNIT_POOL_EPHEMERAL === '1';
+	const ephemeral = opts.ephemeral || process.env.HARNESS_UNIT_POOL_EPHEMERAL === '1';
 	const child = Bun.spawn(args, {
 		cwd: root,
+		env: { ...process.env, ...(ephemeral ? { HARNESS_UNIT_POOL_EPHEMERAL: '1' } : {}) },
 		stdin: 'ignore',
 		stdout: 'ignore',
 		stderr: ephemeral ? 'inherit' : 'ignore',

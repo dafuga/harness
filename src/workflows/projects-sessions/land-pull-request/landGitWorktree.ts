@@ -10,15 +10,31 @@ import {
 import { hostname, tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { lastingCheckout } from '../../../../scripts/shared-checks/checkUnitCheckout';
 import type { GitExec } from './landPullRequest.types';
 
 const shaSchema = z.string().regex(/^[a-f0-9]{40}$/);
 
-export async function createCleanWorktree(
+const releases = new Map<string, () => void>();
+
+/** Prefer the lasting checkout. A temporary one starts without a compile cache. */
+export async function openLandWorktree(
 	git: GitExec,
 	cwd: string,
-	commit: string
+	commit: string,
+	signal?: AbortSignal
 ): Promise<string> {
+	try {
+		const { directory, release } = await lastingCheckout(cwd, 'land', commit, { signal });
+		releases.set(directory, release);
+		return directory;
+	} catch {
+		signal?.throwIfAborted();
+		return createCleanWorktree(git, cwd, commit);
+	}
+}
+
+async function createCleanWorktree(git: GitExec, cwd: string, commit: string): Promise<string> {
 	const dir = mkdtempSync(join(realpathSync(tmpdir()), 'harness-land-'));
 	try {
 		await git(['worktree', 'add', '--detach', dir, commit]);
@@ -49,7 +65,13 @@ function linkWorkspaceArtifacts(sourceRoot: string, worktree: string): void {
 	}
 }
 
-export async function removeCleanWorktree(git: GitExec, worktree: string): Promise<void> {
+export async function closeLandWorktree(git: GitExec, worktree: string): Promise<void> {
+	const release = releases.get(worktree);
+	if (release) {
+		releases.delete(worktree);
+		release();
+		return;
+	}
 	await git(['worktree', 'remove', '--force', worktree]).catch(() => {});
 	rmSync(worktree, { recursive: true, force: true });
 }
