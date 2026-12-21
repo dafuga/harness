@@ -24,10 +24,12 @@
 	import ProjectOverviewTab from './ProjectOverviewTab.svelte';
 	import ProjectPartsToolbar from './ProjectPartsToolbar.svelte';
 	import PrototypePage from './PrototypePage.svelte';
+	import { ProjectsCommitBuildController } from './projectsCommitBuild.svelte';
 
-	let { view, commitBuild, readProject, readExplorer, readApps, trustedAppHosts }: ProjectsPageProps = $props();
+	let { view, commitBuild, commitBuildFetch, readProject, readExplorer, readApps, trustedAppHosts }: ProjectsPageProps = $props();
 	providePreview(() => view.native);
 	const proto = new PrototypesFactory();
+	const liveBuild = new ProjectsCommitBuildController();
 	let imported = $state.raw<PrototypeImportSummary[]>([]);
 	const nativeRequest = $derived(view.native?.prototypeRequest);
 	const canList = $derived(view.native ? !!nativeRequest : view.owner);
@@ -101,7 +103,20 @@
 	const summary = $derived(PO.projectSummaryText({ projectName, tab: activeTab, parts, tracker, platformCount: info?.list.filter(platforms.enabled).length }));
 	const emptyText = $derived(PO.partsEmptyMessage(category, query, onlyWork && !!work));
 	const placeholder = $derived(PO.partsPlaceholder({ view, selected, readExplorer: !!(readExplorer || nativeCatalog) }));
-	const detailMeta = $derived(detailPart ? commitBuild?.parts?.[detailPart.id] : undefined);
+	const activeFetch = $derived(commitBuild ? undefined : commitBuildFetch);
+	$effect(() => {
+		liveBuild.start(activeFetch && isCatalog ? projectId : undefined, activeFetch);
+		return () => liveBuild.stop();
+	});
+	const activeCommitBuild = $derived(commitBuild ?? liveBuild.withPlatforms(info?.rows));
+	$effect(() => {
+		if (!activeFetch || !isCatalog || !liveBuild.context) return;
+		const ids = activeTab === 'Platforms' ? (info?.rows.map((r) => r.part.id) ?? []) : visible.map((p) => p.id);
+		liveBuild.hydrateParts(ids, activeFetch);
+	});
+	const detailMeta = $derived(detailPart ? activeCommitBuild?.parts?.[detailPart.id] : undefined);
+	const appMeta = $derived(activeCommitBuild?.parts?.ProjectsPage);
+	const protoMeta = $derived((selection?.part ?? capture?.id) ? activeCommitBuild?.parts?.[selection?.part ?? capture?.id ?? ''] : undefined);
 	function browse(id: string, nextTab: PF.ProjectPart['category'], search = '') {
 		filter = contracts.pageFilter(id);
 		query = search;
@@ -147,21 +162,15 @@
 <hx-section class="oh-page" aria-label="Projects" data-part="ProjectsPage" data-harness-component="projects-page">
 	<hx-div class="proj-head">
 		<hx-p class="proj-summary">{summary}</hx-p>
-		{#if appId}{#key appId}<AppPageModal projectId={appId} {projectName} allowedHosts={trustedAppHosts?.[appId]} {readApps} />{/key}{/if}
+		{#if appId}{#key appId}<AppPageModal projectId={appId} {projectName} allowedHosts={trustedAppHosts?.[appId]} {readApps} commit={appMeta?.commit?.commit} commitState={appMeta?.commit?.stateInfo} build={appMeta?.build} buildProgress={activeCommitBuild?.projectProgress} pageName="Projects" />{/key}{/if}
 	</hx-div>
 	<hx-div class="strip" role="group" aria-label="Choose a project">
-		{#each choices as row (row.key)}
-			<hx-button type="button" aria-pressed={current === row} onclick={() => select(row.key)}>{row.label}</hx-button>
-		{/each}
+		{#each choices as row (row.key)}<hx-button type="button" aria-pressed={current === row} onclick={() => select(row.key)}>{row.label}</hx-button>{/each}
 	</hx-div>
-	{#if commitBuild?.projectProgress}
-		<BuildProgress data={commitBuild.projectProgress} variant="card" />
-	{/if}
-	{#if parts?.length || projectId}
-		<ProjectPartsToolbar {activeTab} {filter} workCount={work ? count : undefined} {onlyWork} bind:query onTab={(next) => (tab = next)} onClearFilter={() => (filter = undefined)} onToggleWork={() => (onlyWork = !onlyWork)} />
-	{/if}
+	{#if activeCommitBuild?.projectProgress}<BuildProgress data={activeCommitBuild.projectProgress} variant="card" />{/if}
+	{#if parts?.length || projectId}<ProjectPartsToolbar {activeTab} {filter} workCount={work ? count : undefined} {onlyWork} bind:query onTab={(next) => (tab = next)} onClearFilter={() => (filter = undefined)} onToggleWork={() => (onlyWork = !onlyWork)} />{/if}
 	{#if activeTab === 'Platforms'}
-		{#if info}<PlatformsPage {projectId} {commitBuild} allowedHosts={projectId ? trustedAppHosts?.[projectId] : undefined} platforms={info.list} rows={info.rows} bind:selected={platform} onOpen={showPart} />
+		{#if info}<PlatformsPage {projectId} commitBuild={activeCommitBuild} allowedHosts={projectId ? trustedAppHosts?.[projectId] : undefined} platforms={info.list} rows={info.rows} bind:selected={platform} onOpen={showPart} />
 		{:else}<EmptyMessage text={unavailable || !projectId ? 'Platforms unavailable.' : 'Loading platforms…'} />{/if}
 	{:else if plan || activeTab === 'Overview'}
 		<ProjectOverviewTab {projectName} overview={projectOverview} initial={plan} onPrototype={() => { if (plan) selection = PF.importSelection(current.key, plan.prototype); }} />
@@ -170,48 +179,19 @@
 		{#if failed}<EmptyMessage kind="error" text={parts ? 'Showing the last available snapshot.' : 'Parts unavailable.'} retry={() => retry++} />{/if}
 		{#if parts}
 			{#if visible.length}
-				<hx-div class="cards">
-					{#each visible as part (part.id)}
-						{@const meta = commitBuild?.parts?.[part.id]}
-						<PartCard {part} commit={meta?.commit} build={meta?.build} selected={detailPart?.id === part.id} onOpen={(trigger) => showPart(part, trigger)} />
-					{/each}
-				</hx-div>
+				<hx-div class="cards">{#each visible as part (part.id)}{@const meta = activeCommitBuild?.parts?.[part.id]}<PartCard {part} commit={meta?.commit} build={meta?.build} selected={detailPart?.id === part.id} onOpen={(trigger) => showPart(part, trigger)} />{/each}</hx-div>
 			{:else}<EmptyMessage text={emptyText} />{/if}
-		{:else if !failed}
-			<EmptyMessage kind={placeholder.kind} text={placeholder.text} />
-		{/if}
+		{:else if !failed}<EmptyMessage kind={placeholder.kind} text={placeholder.text} />{/if}
 	{/if}
 </hx-section>
 {#each detailPart ? [detailPart] : [] as part (part.id)}
-	<PartDetailSheet
-		{part}
-		showGroups={isCatalog}
-		{projectId}
-		{startingComment}
-		allowedHosts={projectId ? trustedAppHosts?.[projectId] : undefined}
-		platforms={info?.list.filter((p) => info?.rows.some((r) => r.part.id === part.id && r.on.includes(p.id))) ?? []}
-		commit={detailMeta?.commit}
-		build={detailMeta?.build}
-		history={detailMeta?.history}
-		historyCount={detailMeta?.historyCount}
-		loadPartHistory={commitBuild?.loadPartHistory}
-		loadPartDiff={commitBuild?.loadPartDiff}
-		onOpenCompare={commitBuild?.onOpenCompare}
-		onOpenPr={commitBuild?.onOpenPr}
-		onOpenNearestMain={commitBuild?.onOpenNearestMain}
-		onPlatform={(id) => { detailPart = undefined; tab = 'Platforms'; platform = id; }}
-		returnFocusTo={detailOrigin}
-		onClose={() => { detailPart = undefined; startingComment = false; }}
-		onBrowse={isCatalog ? browse : undefined}
-		onOpenPart={openPartById}
-		onReview={reviewPart(part)}
-	/>
+	<PartDetailSheet {part} showGroups={isCatalog} {projectId} {startingComment} allowedHosts={projectId ? trustedAppHosts?.[projectId] : undefined} platforms={info?.list.filter((p) => info?.rows.some((r) => r.part.id === part.id && r.on.includes(p.id))) ?? []} commit={detailMeta?.commit} build={detailMeta?.build} history={detailMeta?.history} historyCount={detailMeta?.historyCount} loadPartHistory={activeCommitBuild?.loadPartHistory} loadPartDiff={activeCommitBuild?.loadPartDiff} onOpenCompare={activeCommitBuild?.onOpenCompare} onOpenPr={activeCommitBuild?.onOpenPr} onOpenNearestMain={activeCommitBuild?.onOpenNearestMain} onPlatform={(id) => { detailPart = undefined; tab = 'Platforms'; platform = id; }} returnFocusTo={detailOrigin} onClose={() => { detailPart = undefined; startingComment = false; }} onBrowse={isCatalog ? browse : undefined} onOpenPart={openPartById} onReview={reviewPart(part)} />
 {/each}
 {#if plan && selection && selection.projectId === current.key && selection.commit === plan.prototype.revision}
-	<PrototypePage {selection} prototypeSlug={plan.prototype.project} allowedHosts={view.native?.projectPreviewHost ? [view.native.projectPreviewHost] : undefined} {nativeRequest} read={() => proto.readImport(plan.prototype.project, nativeRequest)} close={() => (selection = undefined)} />
+	<PrototypePage {selection} prototypeSlug={plan.prototype.project} allowedHosts={view.native?.projectPreviewHost ? [view.native.projectPreviewHost] : undefined} {nativeRequest} read={() => proto.readImport(plan.prototype.project, nativeRequest)} close={() => (selection = undefined)} commit={protoMeta?.commit?.commit} commitState={protoMeta?.commit?.stateInfo} build={protoMeta?.build} buildProgress={activeCommitBuild?.projectProgress} />
 {:else if !tracker && !selected && capture?.published && explorer?.includes(capture)}
 	{@const review = capture.published}
-	<PrototypePage selection={reviews.publishedSelection(capture.id, review)} read={async () => review} close={() => (capture = undefined)} />
+	<PrototypePage selection={reviews.publishedSelection(capture.id, review)} read={async () => review} close={() => (capture = undefined)} commit={protoMeta?.commit?.commit} commitState={protoMeta?.commit?.stateInfo} build={protoMeta?.build} buildProgress={activeCommitBuild?.projectProgress} />
 {:else if selection && reader && selected?.id === selection.projectId && snapshot?.revision.commit === selection.commit && snapshot.revision.branch === selection.branch}
-	<PrototypePage {selection} read={reader} close={() => (selection = undefined)} />
+	<PrototypePage {selection} read={reader} close={() => (selection = undefined)} commit={protoMeta?.commit?.commit} commitState={protoMeta?.commit?.stateInfo} build={protoMeta?.build} buildProgress={activeCommitBuild?.projectProgress} />
 {/if}

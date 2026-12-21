@@ -1,3 +1,4 @@
+import type { ExploreGitSnapshot } from './explorerGitSnapshot';
 import type { LiveProjectPartsSnapshot } from './readLiveProjectParts.types';
 
 export type CommitStateKind = 'latest' | 'behind' | 'branch' | 'detached';
@@ -119,6 +120,7 @@ export interface ReadPartHistoryInput {
 	part: string;
 	commit?: string | null;
 	limit?: number;
+	gitSnapshot?: ExploreGitSnapshot | null;
 }
 
 export interface ReadCommitDetailInput {
@@ -129,4 +131,5 @@ export interface ReadCommitDetailInput {
 	to?: string | null;
 	part?: string | null;
 	historyDir?: string;
+	gitSnapshot?: ExploreGitSnapshot | null;
 }

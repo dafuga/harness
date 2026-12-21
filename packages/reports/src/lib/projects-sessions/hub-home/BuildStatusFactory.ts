@@ -59,7 +59,7 @@ export function toBuildBadgeData(entry: PartBuiltWireEntry): BuildBadgeData {
 		location: mapLocation(entry),
 		visual: entry.kind !== 'factory',
 		matchPercent: entry.matchPercent,
-		comparedLabel: compared ? `${entry.matchPercent}% match` : 'Not compared',
+		comparedLabel: compared ? null : 'Not compared',
 		builtPercent: entry.percentBuilt,
 		builtCount: entry.builtParts,
 		totalCount: entry.totalParts,
@@ -70,9 +70,11 @@ export function toBuildBadgeData(entry: PartBuiltWireEntry): BuildBadgeData {
 
 /** @pure Map server project built response directly into BuildProgressData for BuildProgress. */
 export function toBuildProgressData(raw: ProjectBuiltWireResponse): BuildProgressData {
+	const name = raw.project.trim();
+	const title = name.toLowerCase() === 'harness' ? 'Harness Hub' : name;
 	const summary = `${raw.builtParts} of ${raw.totalParts} parts built (${raw.connectedParts} connected, ${raw.notConnectedParts} not connected).`;
 	return {
-		title: `${raw.project}: ${raw.percentBuilt}% built`,
+		title,
 		percent: raw.percentBuilt,
 		builtCount: raw.builtParts,
 		totalCount: raw.totalParts,
@@ -135,7 +137,7 @@ function toInputBadge(part: BuildStatusInputPart): BuildBadgeData {
 		location: part.built ? { kind: 'unrecorded' } : { kind: 'none' },
 		visual: part.kind !== 'factory',
 		matchPercent,
-		comparedLabel: hasMatch ? `${matchPercent}% match` : 'Not compared',
+		comparedLabel: hasMatch ? null : 'Not compared',
 		canCompare: part.built && !hasMatch,
 		missingParts: []
 	};

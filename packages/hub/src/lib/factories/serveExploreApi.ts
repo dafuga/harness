@@ -4,6 +4,7 @@ import { overviewSessions } from '../../routes/api/tracker-overview/trackerOverv
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { json } from '@sveltejs/kit';
+import type { ExploreGitSnapshot } from '../explorer/explorerGitSnapshot';
 import { readLiveProjectParts } from '../explorer/readLiveProjectParts';
 import type { HubApiFactoryEvent } from './hubApiFactoryDispatch.types';
 
@@ -12,6 +13,7 @@ const SAFE_PNG_RE = /^[a-z0-9-]+\.png$/;
 declare const __HUB_CATALOG__: {
 	snapshot: ReturnType<typeof readLiveProjectParts>;
 	images: Record<string, string>;
+	gitSnapshot?: ExploreGitSnapshot | null;
 };
 
 const headers = { 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' };
@@ -27,6 +29,10 @@ export async function explorerAllowed({ request, platform }: HubApiFactoryEvent)
 
 export function projectCatalog() {
 	return typeof __HUB_CATALOG__ === 'undefined' ? readLiveProjectParts() : __HUB_CATALOG__.snapshot;
+}
+
+export function projectGitSnapshot(): ExploreGitSnapshot | null {
+	return typeof __HUB_CATALOG__ === 'undefined' ? null : (__HUB_CATALOG__.gitSnapshot ?? null);
 }
 
 export async function serveExplorePartsRoute(event: HubApiFactoryEvent) {

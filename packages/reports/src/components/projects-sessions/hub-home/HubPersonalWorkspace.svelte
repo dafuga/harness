@@ -47,6 +47,8 @@
 		view,
 		readProject,
 		readExplorer,
+		commitBuild,
+		commitBuildFetch,
 		personal = null,
 		actions,
 		open,
@@ -276,7 +278,7 @@
 			{actions}
 		/>
 	{:else if activePage === 'projects'}
-		{#key accountId}<ProjectsPage {view} {readProject} {readExplorer} />{/key}
+		{#key accountId}<ProjectsPage {view} {commitBuild} {commitBuildFetch} {readProject} {readExplorer} />{/key}
 	{:else if activePage === 'plans'}
 		<PlansPage {maps} plans={view.plans} agents={view.agents} open={(id) => open('plans', id)} />
 	{:else if activePage === 'settings'}
