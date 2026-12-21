@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { dependencies, graph } from '../scripts/shared-checks/checkUnitGraph';
 import { allPassed } from '../scripts/shared-checks/checkUnitHistory';
-import { contextLimit } from '../scripts/shared-checks/checkUnitCapacity';
+import { contextLimit, poolSlots } from '../scripts/shared-checks/checkUnitCapacity';
 import {
 	hasBuiltFactoryReplay,
 	screenshots,
@@ -57,7 +57,11 @@ test('missing, duplicate or failed results cannot advance the branch', () => {
 test('RAM headroom and CPU govern extra contexts', () => {
 	const gb = 1024 ** 3;
 	expect(contextLimit(gb, 32 * gb, 8)).toBe(1);
-	expect(contextLimit(12 * gb, 32 * gb, 8)).toBe(7);
+	expect(contextLimit(12 * gb, 32 * gb, 8)).toBe(8);
+	expect(poolSlots('8', 'linux', 8)).toBe(8);
+	expect(poolSlots('16', 'darwin', 18)).toBe(16);
+	for (const invalid of ['0', '1.5', '9', 'NaN'])
+		expect(() => poolSlots(invalid, 'linux', 8)).toThrow();
 });
 
 test('module contract and sibling changes reach factory, parent components and pages', () => {
