@@ -15,6 +15,7 @@ export interface RepoSnapshotPayload {
 	adapterPaths: string[];
 	pageFiles: Array<{ file: string; component: string; content: string }>;
 	componentFiles: Array<{ file: string; component: string; content: string }>;
+	nonTestSources?: Array<{ file: string; content: string }>;
 }
 
 export interface SnapshotOptions {

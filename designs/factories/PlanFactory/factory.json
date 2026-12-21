@@ -103,6 +103,13 @@
 				"maxPerRun": 1,
 				"readOnly": true
 			}
+		},
+		{
+			"action": "factory:run-factory-reference-check",
+			"scope": "factory:FactoryReferenceCheckFactory",
+			"limits": {
+				"maxPerRun": 1
+			}
 		}
 	],
 	"parallelGroups": [
@@ -147,6 +154,33 @@
 			"kind": "code"
 		},
 		{
+			"id": "check-factory-references",
+			"summary": "Call FactoryReferenceCheckFactory in pure mock mode to verify design/prototype factory references and wiring.",
+			"inputs": [],
+			"outputs": [
+				"factory-check-result"
+			],
+			"after": [
+				"check-inputs"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"factory:run-factory-reference-check"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "call-factory",
+			"callFactory": {
+				"factory": "FactoryReferenceCheckFactory",
+				"modes": [
+					"mock"
+				],
+				"timeoutMs": 60000
+			}
+		},
+		{
 			"id": "find-rework",
 			"summary": "Read the tracker review item and any rework feedback.",
 			"inputs": [
@@ -157,7 +191,7 @@
 				"rework-feedback"
 			],
 			"after": [
-				"check-inputs"
+				"check-factory-references"
 			],
 			"placement": "client",
 			"placementDetails": {
@@ -1260,6 +1294,7 @@
 			"name": "plan-run",
 			"steps": [
 				"check-inputs",
+				"check-factory-references",
 				"find-rework",
 				"load-and-capture",
 				"infer-data",
@@ -1281,6 +1316,7 @@
 			"name": "mock-replay",
 			"steps": [
 				"check-inputs",
+				"check-factory-references",
 				"find-rework",
 				"load-and-capture",
 				"infer-data",

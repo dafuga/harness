@@ -61,6 +61,13 @@ function commandSpec(name: string) {
 		throw new ExpectedCliError(name + ' invalid: ' + checked.errors.join('; '));
 	return spec;
 }
+function isAllowedStepKind(step: FactorySpec['steps'][number]): boolean {
+	return (
+		step.kind === 'code' ||
+		(step.kind === 'call-factory' && step.callFactory?.factory === 'FactoryReferenceCheckFactory')
+	);
+}
+
 function validateSteps(spec: FactorySpec, grants: Record<string, string[]>) {
 	const { name } = spec;
 	for (const [index, step] of spec.steps.entries()) {
@@ -68,7 +75,7 @@ function validateSteps(spec: FactorySpec, grants: Record<string, string[]>) {
 			throw new ExpectedCliError(name + ' missing dependency for ' + step.id);
 		const declared = step.outsideActions ?? [];
 		if (
-			step.kind !== 'code' ||
+			!isAllowedStepKind(step) ||
 			declared.join() !== (grants[step.id] ?? []).join() ||
 			declared.some((action) => !spec.permissions.some((p) => p.action === action))
 		)

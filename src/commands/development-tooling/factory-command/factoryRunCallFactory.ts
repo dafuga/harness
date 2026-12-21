@@ -12,6 +12,7 @@ import type {
 import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.types';
 import { uiTestChild } from './factoryRunUiModuleTests';
 import { runModuleUnitTestFactory } from './moduleUnitTestFactory';
+import { collectDesignSourcesSnapshot, collectRepoSnapshot } from './factoryReferenceSnapshot';
 import type { runFactory } from './factoryRunRunner';
 import {
 	finishFactoryCalls,
@@ -27,6 +28,43 @@ function coded(code: string, message: string): Error {
 function subFactoryExists(root: string, name: string): boolean {
 	const design = join(root, 'designs', 'factories', name, 'factory.json');
 	return existsSync(design) && existsSync(join(root, 'output', 'built-factories', name, 'steps'));
+}
+
+function pickString(...values: unknown[]): string | undefined {
+	return values.find((v): v is string => typeof v === 'string');
+}
+
+function collectSourceNames(ds: Record<string, unknown>): string[] {
+	const list = (key: string) =>
+		Array.isArray(ds[key])
+			? (ds[key] as Array<{ source?: string }>).map((f) => f.source ?? '')
+			: [];
+	const hub = ds.hubContracts as { source?: string } | undefined;
+	return [...list('prototypeFiles'), ...(hub?.source ? [hub.source] : []), ...list('designSheets')];
+}
+
+function referenceCheckInputs(
+	cfg: FactoryRunConfig,
+	options: FactoryRunOptions,
+	request: FactoryCallFactoryRequest
+): Record<string, unknown> {
+	const projectRoot = options.uiProjectRoot ?? cfg.root;
+	const prototypePath = pickString(request.inputs.prototype, request.inputs.prototypePath);
+	const manifestPath = pickString(request.inputs.manifestPath, request.inputs.manifest);
+	const designSources = (request.inputs['design-sources'] ??
+		collectDesignSourcesSnapshot({ root: projectRoot, prototypePath, manifestPath })) as Record<
+		string,
+		unknown
+	>;
+	const target =
+		pickString(request.inputs.target, request.inputs['target name'], request.inputs.name) ?? '';
+	return {
+		'design-sources': designSources,
+		'repo-snapshot': request.inputs['repo-snapshot'] ?? collectRepoSnapshot(projectRoot),
+		target,
+		phase: pickString(request.inputs.phase) ?? 'cli',
+		'checked-sources': collectSourceNames(designSources)
+	};
 }
 
 function buildSubFactoryInputs(
@@ -65,12 +103,29 @@ function childTarget(
 		const budgetUsd = mode === 'mock' ? 0 : request.budgetUsd;
 		return { ...ui, inputs: { ...ui.inputs, mode, budgetUsd } };
 	}
+	const inputs =
+		request.factory === 'FactoryReferenceCheckFactory'
+			? referenceCheckInputs(cfg, options, request)
+			: buildSubFactoryInputs(mode, cfg.spec.name, request);
 	return {
-		inputs: buildSubFactoryInputs(mode, cfg.spec.name, request),
+		inputs,
 		outsideAdapter: options.outsideAdapter,
 		testActions: options.testActions ? new Set<string>() : undefined,
 		checked: () => true
 	};
+}
+
+function defaultChildFlow(factory: string, isMock: boolean, explicit?: string) {
+	if (explicit) return explicit;
+	if (factory === 'TestFactory') return isMock ? 'mock-test' : 'ai-test';
+	return factory === 'FactoryReferenceCheckFactory' ? 'check-factory-references' : undefined;
+}
+
+function assertRefCheckPassed(factory: string, childBag: Record<string, unknown>) {
+	if (factory !== 'FactoryReferenceCheckFactory' || childBag.valid !== false) return;
+	const msg =
+		typeof childBag.summary === 'string' ? childBag.summary : 'Factory reference check failed.';
+	throw coded('FACTORY_REFERENCE_CHECK_FAILED', msg);
 }
 
 async function runSingleSubMode(
@@ -84,9 +139,9 @@ async function runSingleSubMode(
 	mode: 'mock' | 'live'
 ): Promise<FactoryRunReceipt> {
 	const isMock = mode === 'mock';
-	let flow = request.flow;
-	if (!flow && request.factory === 'TestFactory') flow = isMock ? 'mock-test' : 'ai-test';
+	const flow = defaultChildFlow(request.factory, isMock, request.flow);
 	const target = childTarget(deps.cfg, deps.options, request, mode);
+	const childBag: Record<string, unknown> = {};
 	const childReceipt = await deps.runChild(request.factory, {
 		root: deps.cfg.root,
 		outDir: join(deps.cfg.outDir, 'sub-factories', request.factory, mode),
@@ -101,12 +156,16 @@ async function runSingleSubMode(
 		museAdapter: deps.options.museAdapter,
 		outsideAdapter: target.outsideAdapter,
 		testActions: target.testActions,
-		sleep: deps.options.sleep
+		sleep: deps.options.sleep,
+		onStepOutput: (_stepId, out) => {
+			if (request.factory === 'FactoryReferenceCheckFactory') Object.assign(childBag, out);
+		}
 	});
 	deps.ctx.tally.costUsd += childReceipt.costUsd;
 	deps.ctx.tally.paidCalls += childReceipt.paidCalls;
 	deps.ctx.tally.modelCalls += childReceipt.modelCalls;
 	appendChildUsage(deps.ctx.tally, childReceipt.tokenUsage);
+	assertRefCheckPassed(request.factory, childBag);
 	if (childReceipt.status !== 'passed' || !target.checked()) {
 		throw coded(
 			'E_SUB_FACTORY_FAILED',

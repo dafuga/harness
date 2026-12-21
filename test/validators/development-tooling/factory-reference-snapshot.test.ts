@@ -93,3 +93,74 @@ test('validator auto-discovers stored prototype snapshots and merges planned mar
 			'NotificationsServerFactory'
 		]);
 	}));
+
+function writeText(root: string, rel: string, text: string): void {
+	const full = join(root, rel);
+	mkdirSync(join(full, '..'), { recursive: true });
+	writeFileSync(full, text);
+}
+
+test('does not flag type-only factory imports after an earlier value import', () =>
+	withTempDir('factory-ref-type-import-', async (root) => {
+		writeJson(root, 'designs/factories/FooFactory/factory.json', {
+			schemaVersion: 1,
+			name: 'FooFactory',
+			summary: 'Foo fixture',
+			steps: [{ id: 'run', placement: 'client', inputs: [], outputs: [] }],
+			interface: { inputs: [], outputs: [], errors: [] }
+		});
+		writeText(
+			root,
+			'output/built-factories/FooFactory/steps/run/run.ts',
+			'export function executeRun() {}\n'
+		);
+		writeText(
+			root,
+			'packages/hub/src/built/components/RowItem.svelte',
+			`<script lang="ts">\n\timport ListRow from './ListRow.svelte';\n\timport type { FooRow } from './FooFactory';\n</script><div>Row</div>`
+		);
+		writeText(
+			root,
+			'prototype.html',
+			`<section data-page="HomePage"><h2>Factories used</h2><ul><li>FooFactory</li></ul></section>`
+		);
+		const result = await runFactoryReferenceCheck({ root, prototypePath: 'prototype.html' });
+		expect(result.errors.filter((e) => e.code === 'component-references-factory')).toEqual([]);
+	}));
+
+test('treats server factories imported by non-test sources outside their module as wired', () =>
+	withTempDir('factory-ref-server-indirect-', async (root) => {
+		for (const name of ['IndirectServerFactory', 'UnwiredServerFactory']) {
+			writeJson(root, `designs/factories/${name}/factory.json`, {
+				schemaVersion: 1,
+				name,
+				summary: name,
+				steps: [{ id: 'run', placement: 'server', inputs: [], outputs: [] }],
+				interface: { inputs: [], outputs: [], errors: [] }
+			});
+			writeText(
+				root,
+				`output/built-factories/${name}/steps/run/run.ts`,
+				'export function executeRun() {}\n'
+			);
+		}
+		writeText(
+			root,
+			'packages/hub/src/routes/api/auth/HubAuthController.ts',
+			`import { handleAuth } from '../../../lib/factories/IndirectServerFactory';\nexport const run = handleAuth;\n`
+		);
+		writeText(
+			root,
+			'packages/hub/src/built/pages/SignInPage.svelte',
+			'<main data-part="SignInPage"></main>'
+		);
+		writeText(
+			root,
+			'prototype.html',
+			`<section data-page="SignInPage"><h2>Factories used</h2><h3>Server (Cloudflare)</h3><ul><li>IndirectServerFactory</li><li>UnwiredServerFactory</li></ul></section>`
+		);
+		const result = await runFactoryReferenceCheck({ root, prototypePath: 'prototype.html' });
+		expect(
+			result.errors.filter((e) => e.code === 'design-lists-unused-factory').map((e) => e.factory)
+		).toEqual(['UnwiredServerFactory']);
+	}));

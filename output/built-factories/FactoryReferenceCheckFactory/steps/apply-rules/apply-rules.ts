@@ -29,7 +29,8 @@ const KNOWN_PLATFORMS = ['web', 'ios', 'android', 'desktop'];
 const PLANNED_RE = /\b(?:planned|not\s+in\s+repo(?:\s+yet)?|not\s+built(?:\s+yet)?|tbd|todo)\b/i;
 const API_RELAY_RE = /\b((?:GET|POST|PUT|PATCH|DELETE)\s+\/api\/[^\s.,;)]+)/i;
 const IDENT_PORT_RE = /^[A-Za-z_][A-Za-z0-9._/-]*$/;
-const VALUE_IMPORT_RE = /import\s+(?!type\b)([\s\S]*?)\s+from\s+['"]([^'"]*[Ff]actory[^'"]*)['"]/g;
+const VALUE_IMPORT_RE =
+	/import\s+(?!type\b)((?:(?!\bimport\b)[^;])*?)\s+from\s+['"]([^'"]*[Ff]actory[^'"]*)['"]/g;
 const DATA_PART_RE = /\bdata-part=["']([^"']+)["']/gi;
 const CALL_OBJECT_RE = /\b([A-Z][A-Za-z0-9]*Factory)\s*\(\s*\{([\s\S]{0,400}?)\}/g;
 
@@ -180,6 +181,14 @@ function buildRepoState(snap: Rec) {
 	}
 	const tracker = typeof snap.trackerText === 'string' ? snap.trackerText : '';
 	for (const m of tracker.matchAll(/^\s*([A-Z][A-Za-z0-9]*Factory)\s*:/gm)) workerFactories.add(m[1]);
+	for (const sf of Array.isArray(snap.nonTestSources) ? snap.nonTestSources.filter(isRecord) : []) {
+		const file = String(sf.file ?? '');
+		const stem = (file.split('/').pop()?.replace(/\.[a-z]+$/, '') ?? '').split('.')[0] ?? '';
+		const own = stem ? stem.charAt(0).toUpperCase() + stem.slice(1) : '';
+		for (const imp of extractImports(String(sf.content ?? ''))) {
+			if (imp.endsWith('ServerFactory') && imp !== own) workerFactories.add(imp);
+		}
+	}
 	const platformIds: string[] = [];
 	const platformStatuses: Record<string, string> = {};
 	if (typeof snap.platformsJson === 'string' && snap.platformsJson.trim()) {

@@ -83,6 +83,13 @@
 			"limits": {
 				"maxPerRun": 1
 			}
+		},
+		{
+			"action": "factory-reference-check:invoke",
+			"scope": "factory:FactoryReferenceCheckFactory",
+			"limits": {
+				"maxPerRun": 2
+			}
 		}
 	],
 	"steps": [
@@ -112,6 +119,33 @@
 			"kind": "code"
 		},
 		{
+			"id": "check-factory-references-start",
+			"summary": "Call FactoryReferenceCheckFactory in pure mock mode to verify design/prototype factory references and wiring.",
+			"inputs": [],
+			"outputs": [
+				"factory-check-start"
+			],
+			"after": [
+				"validate-build-request"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"factory-reference-check:invoke"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "call-factory",
+			"callFactory": {
+				"factory": "FactoryReferenceCheckFactory",
+				"modes": [
+					"mock"
+				],
+				"timeoutMs": 60000
+			}
+		},
+		{
 			"id": "resolve-tracker-item",
 			"summary": "Resolve the tracker item for the approved UI page.",
 			"inputs": [
@@ -122,7 +156,7 @@
 				"tracker-item"
 			],
 			"after": [
-				"validate-build-request"
+				"check-factory-references-start"
 			],
 			"placement": "server",
 			"outsideActions": [
@@ -435,6 +469,33 @@
 			}
 		},
 		{
+			"id": "check-factory-references-before-land",
+			"summary": "Call FactoryReferenceCheckFactory in pure mock mode to verify design/prototype factory references and wiring.",
+			"inputs": [],
+			"outputs": [
+				"factory-check-before-land"
+			],
+			"after": [
+				"run-test-factory"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"factory-reference-check:invoke"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "call-factory",
+			"callFactory": {
+				"factory": "FactoryReferenceCheckFactory",
+				"modes": [
+					"mock"
+				],
+				"timeoutMs": 60000
+			}
+		},
+		{
 			"id": "finish-build",
 			"summary": "Settle failures, compute the build outcome and build sheet, and push the final build.json receipt.",
 			"inputs": [
@@ -448,7 +509,7 @@
 				"build-sheet"
 			],
 			"after": [
-				"run-test-factory"
+				"check-factory-references-before-land"
 			],
 			"placement": "host:local",
 			"outsideActions": [
@@ -742,6 +803,7 @@
 			"name": "build-approved-ui-page",
 			"steps": [
 				"validate-build-request",
+				"check-factory-references-start",
 				"resolve-tracker-item",
 				"write-initial-receipt",
 				"verify-plan-and-settle-parts",
@@ -754,6 +816,7 @@
 				"land-wave",
 				"benchmark-page-and-modules",
 				"run-test-factory",
+				"check-factory-references-before-land",
 				"finish-build"
 			],
 			"description": "Approved UI page built bottom-up in dependency waves and gated by TestFactory before the final receipt."

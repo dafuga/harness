@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { runHarness } from '../../support/cli';
@@ -10,8 +10,29 @@ function writeJson(root: string, rel: string, value: unknown): void {
 	writeFileSync(full, JSON.stringify(value, null, 2));
 }
 
+test('plan and build factories declare FactoryReferenceCheckFactory and enforce it via runFactory', () => {
+	for (const name of [
+		'UIPlanFactory',
+		'PlanFactory',
+		'FactoryPlanFactory',
+		'UIBuildFactory',
+		'BuildFactory',
+		'FactoryBuildFactory'
+	]) {
+		const spec = JSON.parse(readFileSync(join('designs/factories', name, 'factory.json'), 'utf8'));
+		const refs = spec.steps.filter(
+			(s: { kind?: string; callFactory?: { factory?: string } }) =>
+				s.kind === 'call-factory' && s.callFactory?.factory === 'FactoryReferenceCheckFactory'
+		);
+		expect(
+			refs.length,
+			`${name} should declare FactoryReferenceCheckFactory`
+		).toBeGreaterThanOrEqual(name.includes('Build') ? 2 : 1);
+	}
+});
+
 test(
-	'harness plan fails early and build check-factories exits non-zero on invalid factory refs',
+	'harness plan ui and build ui fail through their own FactoryReferenceCheckFactory steps',
 	() =>
 		withTempDir('factory-ref-cli-', async (root) => {
 			writeJson(root, 'designs/pages/DemoPage.json', {
@@ -32,9 +53,6 @@ test(
 			);
 			expect(buildRun.exitCode).not.toBe(0);
 			expect(buildRun.stderr + buildRun.stdout).toContain('DoesNotExistFactory');
-			const checkRun = await runHarness(['build', 'check-factories'], root, false);
-			expect(checkRun.exitCode).not.toBe(0);
-			expect(checkRun.stdout).toContain('missing-factory');
 		}),
 	60_000
 );

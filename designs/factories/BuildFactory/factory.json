@@ -122,6 +122,13 @@
 			"limits": {
 				"maxPerRun": 1
 			}
+		},
+		{
+			"action": "factory:run-factory-reference-check",
+			"scope": "factory:FactoryReferenceCheckFactory",
+			"limits": {
+				"maxPerRun": 2
+			}
 		}
 	],
 	"parallelGroups": [
@@ -155,6 +162,33 @@
 			"kind": "code"
 		},
 		{
+			"id": "check-factory-references-start",
+			"summary": "Call FactoryReferenceCheckFactory in pure mock mode to verify design/prototype factory references and wiring.",
+			"inputs": [],
+			"outputs": [
+				"factory-check-start"
+			],
+			"after": [
+				"validate-request"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"factory:run-factory-reference-check"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "call-factory",
+			"callFactory": {
+				"factory": "FactoryReferenceCheckFactory",
+				"modes": [
+					"mock"
+				],
+				"timeoutMs": 60000
+			}
+		},
+		{
 			"id": "resolve-build-item",
 			"summary": "Resolve the approved page or feature plan for the item.",
 			"inputs": [
@@ -167,7 +201,7 @@
 				"resolved-plan"
 			],
 			"after": [
-				"validate-request"
+				"check-factory-references-start"
 			],
 			"placement": "host:local",
 			"outsideActions": [
@@ -569,6 +603,33 @@
 			}
 		},
 		{
+			"id": "check-factory-references-before-land",
+			"summary": "Call FactoryReferenceCheckFactory in pure mock mode to verify design/prototype factory references and wiring.",
+			"inputs": [],
+			"outputs": [
+				"factory-check-before-land"
+			],
+			"after": [
+				"run-test-factory"
+			],
+			"placement": "server",
+			"outsideActions": [
+				"factory:run-factory-reference-check"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "fixture"
+			},
+			"kind": "call-factory",
+			"callFactory": {
+				"factory": "FactoryReferenceCheckFactory",
+				"modes": [
+					"mock"
+				],
+				"timeoutMs": 60000
+			}
+		},
+		{
 			"id": "record-outcome",
 			"summary": "Write the build outcome and build sheet and push the final build.json receipt.",
 			"inputs": [
@@ -584,7 +645,7 @@
 				"build-receipt"
 			],
 			"after": [
-				"run-test-factory"
+				"check-factory-references-before-land"
 			],
 			"placement": "host:local",
 			"outsideActions": [
@@ -893,6 +954,7 @@
 			"name": "main",
 			"steps": [
 				"validate-request",
+				"check-factory-references-start",
 				"resolve-build-item",
 				"prepare-task-build",
 				"write-receipt",
@@ -908,6 +970,7 @@
 				"requeue-blamed-children",
 				"benchmark-page-and-modules",
 				"run-test-factory",
+				"check-factory-references-before-land",
 				"record-outcome"
 			],
 			"description": "Build the approved item wave by wave, repeating wave-pool per part and wave, then pass the TestFactory gate and record the outcome."

@@ -19,6 +19,7 @@ import { readApprovedFactoryDesign, readApprovedFactoryPlan } from './factoryPla
 import { renderFactoryBuildSheet } from './factoryBuildSheet';
 import { findMissingAdapters } from './factoryRunAdapterRegistry';
 import { recordFactoryRun } from './recordFactoryRun';
+import { runFactoryReferenceCheck } from './factoryReferenceCli';
 import {
 	buildDeps,
 	buildStatus,
@@ -50,6 +51,11 @@ export async function runFactoryBuild(
 		{ name: factory, budgetUsd, onReceipt: options.onReceipt },
 		{ name, root },
 		{
+			'check-factory-references-start': async () => {
+				const result = await runFactoryReferenceCheck({ root, phase: 'build-start' });
+				if (!result.valid) throw new ExpectedCliError(result.summary);
+				return { output: { factoryCheckStart: result } };
+			},
 			'check-approvals': () => ({
 				output: {
 					plan: readApprovedFactoryPlan(name, root),
@@ -70,10 +76,17 @@ export async function runFactoryBuild(
 				return { output: { waves: computeDependencyWaves(plan.parts) } };
 			},
 			'build-and-judge': buildStep(name, outDir, config, options),
+			'check-factory-references-before-land': async () => {
+				const result = await runFactoryReferenceCheck({ root, phase: 'build-end' });
+				if (!result.valid) throw new ExpectedCliError(result.summary);
+				return { output: { factoryCheckBeforeLand: result } };
+			},
 			'record-and-review': reviewStep(name, outDir, config, options)
 		},
 		{
+			'check-factory-references-start': ['factory-reference-check:invoke'],
 			'build-and-judge': ['model-call:coder', 'tracker:issue'],
+			'check-factory-references-before-land': ['factory-reference-check:invoke'],
 			'record-and-review': ['git:open-pr']
 		}
 	);
