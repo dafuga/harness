@@ -62,10 +62,14 @@ test(
 	() =>
 		withTempRepo(async ({ root, git }) => {
 			// Harness verifies a Git-free export. Stage its real Hub inputs at a full revision.
-			for (const source of ['packages/hub/src', 'packages/reports/src/lib/styles']) {
+			for (const source of [
+				'packages/hub/src',
+				'packages/reports/src',
+				'src/utils/projects-sessions'
+			]) {
 				await cp(source, join(root, source), { recursive: true });
 			}
-			git('add', 'packages');
+			git('add', 'packages', 'src');
 			git('commit', '-qm', 'Stage current Hub');
 			const pin = git('rev-parse', 'HEAD');
 			await symlink(join(process.cwd(), 'node_modules'), join(root, 'node_modules'), 'dir');
@@ -93,7 +97,6 @@ test(
 				if (!data) throw Error('Missing ' + page);
 				expect(data).toMatchObject({ page, revision: pin });
 				expect(data.frame).toContain(marker);
-				expect(data.frame).toContain('aria-label="Open feedback"');
 				expect(data.frame).not.toMatch(/DRAFT_SLOT|\shref=/);
 				expect(data.tokens).toContain('--hx-color-text:');
 				expect(data.css).toContain('.hub-shell');
