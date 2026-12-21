@@ -25,6 +25,8 @@ export interface Receipt {
 	offsetY?: number;
 	buildMatch?: number;
 	buildPassed?: boolean;
+	proposalKey?: string;
+	buildProposed?: boolean;
 	designPassed?: boolean;
 	designRequired?: boolean;
 	designError?: string;
