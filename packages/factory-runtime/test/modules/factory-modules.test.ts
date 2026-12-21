@@ -2,9 +2,10 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { findFactoryModule, listFactoryModules } from '../../src/modules/factoryModules';
 
-const root = resolve(__dirname, '../../../..');
+const root = fileURLToPath(new URL('../../../../', import.meta.url));
 
 describe('factory module library', () => {
 	it('lists each module once, with a file that exists and the factories using it', () => {

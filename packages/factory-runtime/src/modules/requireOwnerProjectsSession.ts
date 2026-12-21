@@ -7,9 +7,5 @@ export function requireOwnerProjectsSession(
 	session: OwnerSession | null | undefined,
 	ownerId: string | null | undefined
 ): OwnerDecision {
-	return identifyOwner(
-		session,
-		ownerId,
-		(session) => session.resource === 'projects'
-	);
+	return identifyOwner(session, ownerId, (session) => session.resource === 'projects');
 }

@@ -4,7 +4,10 @@ import { requireOwnerProjectsSession as check } from '../../src/modules/requireO
 
 describe('requireOwnerProjectsSession', () => {
 	it('allows the owner on each allowed session', () => {
-		for (const session of [{ actor: { id: 'owner-1' }, kind: 'browser', resource: 'projects' }, { actor: { id: 'owner-1' }, kind: 'native', resource: 'projects' }])
+		for (const session of [
+			{ actor: { id: 'owner-1' }, kind: 'browser', resource: 'projects' },
+			{ actor: { id: 'owner-1' }, kind: 'native', resource: 'projects' }
+		])
 			expect(check(session, 'owner-1')).toBe('allowed');
 	});
 	it('refuses a missing session, another actor and a blank or missing owner', () => {
@@ -15,7 +18,10 @@ describe('requireOwnerProjectsSession', () => {
 		expect(check({ ...session, actor: { id: ' ' } }, ' ')).toBe('not-owner');
 	});
 	it('refuses the owner on any other session', () => {
-		for (const session of [{ actor: { id: 'owner-1' }, kind: 'browser' }, { actor: { id: 'owner-1' }, kind: 'native', resource: 'sync' }])
+		for (const session of [
+			{ actor: { id: 'owner-1' }, kind: 'browser' },
+			{ actor: { id: 'owner-1' }, kind: 'native', resource: 'sync' }
+		])
 			expect(check(session, 'owner-1')).toBe('wrong-scope');
 	});
 });

@@ -9,7 +9,13 @@ const modules: readonly FactoryModuleEntry[] = [
 		inputs: ['session', 'ownerId'],
 		outputs: ['OwnerDecision'],
 		file: 'packages/factory-runtime/src/modules/requireOwnerWebOrProjectsApp.ts',
-		factories: ['ComputersServerFactory', 'PrototypesServerFactory', 'QuotaServerFactory', 'SchedulesServerFactory', 'SearchServerFactory']
+		factories: [
+			'ComputersServerFactory',
+			'PrototypesServerFactory',
+			'QuotaServerFactory',
+			'SchedulesServerFactory',
+			'SearchServerFactory'
+		]
 	},
 	{
 		name: 'require-owner-projects-session',

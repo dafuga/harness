@@ -7,9 +7,5 @@ export function requireOwnerBrowser(
 	session: OwnerSession | null | undefined,
 	ownerId: string | null | undefined
 ): OwnerDecision {
-	return identifyOwner(
-		session,
-		ownerId,
-		(session) => session.kind === 'browser'
-	);
+	return identifyOwner(session, ownerId, (session) => session.kind === 'browser');
 }

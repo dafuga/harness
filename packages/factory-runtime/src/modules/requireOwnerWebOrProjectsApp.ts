@@ -10,6 +10,7 @@ export function requireOwnerWebOrProjectsApp(
 	return identifyOwner(
 		session,
 		ownerId,
-		(session) => session.kind === 'browser' || (session.kind === 'native' && session.resource === 'projects')
+		(session) =>
+			session.kind === 'browser' || (session.kind === 'native' && session.resource === 'projects')
 	);
 }
