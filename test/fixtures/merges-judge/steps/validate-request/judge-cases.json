@@ -17,9 +17,7 @@
 					"token": "manual:one",
 					"node": "spoke-7",
 					"attempt": 1,
-					"areas": [
-						"src/a.ts"
-					],
+					"areas": ["src/a.ts"],
 					"inferred": []
 				}
 			}
@@ -85,9 +83,7 @@
 					"token": "manual:one",
 					"node": "spoke-7",
 					"attempt": 1,
-					"areas": [
-						"src"
-					],
+					"areas": ["src"],
 					"inferred": []
 				}
 			}
