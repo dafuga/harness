@@ -4737,17 +4737,12 @@
 		{
 			"unit": "function.project",
 			"entry": "src/workflows/projects-sessions/generate-code/project.ts",
-			"exports": [
-				"detectProjectKind"
-			]
+			"exports": ["detectProjectKind"]
 		},
 		{
 			"unit": "function.exports",
 			"entry": "src/workflows/projects-sessions/generate-code/exports.ts",
-			"exports": [
-				"applyExports",
-				"appendMissingExports"
-			]
+			"exports": ["applyExports", "appendMissingExports"]
 		},
 		{
 			"unit": "function.validation",
@@ -7006,6 +7001,22 @@
 			"commit": "d3bafa1faaed555a2cf76bb9f9b7b64a3513f719",
 			"reason": "Later committed behaviour: feat: connect Hub plans, shared controls, device storage and verified project evidence (#2683); cleanup: name deferred operation return types (#448)",
 			"definition": "150fe77187c58bbd20938cd61028ca9490833841df62caf6d8573c740408e45d"
+		},
+		{
+			"unit": "reports.function.trackpad-zoom",
+			"name": "imageAnchor",
+			"commit": "2d5c92d6f6011258cd07d2082b412f25d0523606",
+			"reason": "Scanner counts it as part of ImageZoom under this name; definition unchanged.",
+			"definition": "19ee7ec1cbcec229281046327dc254613ae9c8f17cbe0fe116c792b1d79708a3",
+			"to": "packages/reports/src/components/shared-primitives/image-zoom/ImageZoom.anchor.ts"
+		},
+		{
+			"unit": "reports.function.trackpad-zoom",
+			"name": "keepPointerInPlace",
+			"commit": "2d5c92d6f6011258cd07d2082b412f25d0523606",
+			"reason": "Scanner counts it as part of ImageZoom under this name; definition unchanged.",
+			"definition": "87f64a711d685ad18f57b0b4257f9a911f7e9e937db15666cee26b9663402bbb",
+			"to": "packages/reports/src/components/shared-primitives/image-zoom/ImageZoom.anchor.ts"
 		}
 	],
 	"retiredOwners": [
