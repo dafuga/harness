@@ -30,11 +30,10 @@ export async function fixture(
 	baseURL: string,
 	mode: Parameters<typeof hubHomeFixture>[1] = 'default'
 ) {
-	// Requests to the Hub itself match no route, so they skip a round trip through the test.
-	await page.route(
-		(url) => url.origin !== baseURL,
-		(route) => route.abort()
-	);
+	// The browser server matches a pattern itself. A callback would send every Hub request
+	// through the test, and each one is recorded as a test step.
+	const hub = new URL(baseURL).origin.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	await page.route(new RegExp('^(?!' + hub + '/)'), (route) => route.abort());
 	await page.routeWebSocket(/.*/, (socket) => {
 		if (new URL(socket.url()).host === new URL(baseURL).host) socket.connectToServer();
 		else return socket.close();
