@@ -5,8 +5,8 @@ import {
 	factoriesUsingModule,
 	findFactoryModule,
 	listFactoryModules
-} from '../src/workflows/factory-modules/factoryModules';
-import { moduleOrderProblem } from '../src/workflows/factory-modules/moduleOrder';
+} from '../src/workflows/factory-line/modules/factoryModules';
+import { moduleOrderProblem } from '../src/workflows/factory-line/modules/moduleOrder';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 

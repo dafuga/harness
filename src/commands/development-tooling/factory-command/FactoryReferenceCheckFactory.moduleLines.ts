@@ -3,7 +3,7 @@ import { basename, join, relative } from 'node:path';
 import {
 	moduleLineOf,
 	moduleOrderProblem
-} from '../../../../packages/factory-runtime/src/workflows/factory-modules/moduleOrder';
+} from '../../../../packages/factory-runtime/src/workflows/factory-line/modules/moduleOrder';
 import type { FactoryRefFinding, FactoryReferenceCheckResult } from './factoryReferenceCli';
 
 /** What there is to report when no design source names a factory. */

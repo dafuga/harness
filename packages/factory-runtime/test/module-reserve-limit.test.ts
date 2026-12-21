@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reserveLimit } from '../src/workflows/factory-modules/reserveLimit';
+import { reserveLimit } from '../src/workflows/factory-line/modules/reserveLimit';
 
 const day = reserveLimit({ defaultLimit: 300, maxLimit: 3600, maxPerUse: 120 });
 

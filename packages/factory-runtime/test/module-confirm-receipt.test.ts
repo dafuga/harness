@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { confirmReceipt } from '../src/workflows/factory-modules/confirmReceipt';
+import { confirmReceipt } from '../src/workflows/factory-line/modules/confirmReceipt';
 
 const confirm = confirmReceipt({ outcomes: ['sent', 'failed'] });
 const parse = (value: unknown) =>
