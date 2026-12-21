@@ -1,0 +1,30 @@
+{
+	"normalize-device-approval:pending-valid": {
+		"request": {
+			"status": "pending"
+		},
+		"code": "abcd1234",
+		"blocked": false
+	},
+	"normalize-device-approval:blocked": {
+		"request": {
+			"status": "pending"
+		},
+		"code": "abcd1234",
+		"blocked": true
+	},
+	"normalize-device-approval:not-pending": {
+		"request": {
+			"status": "approved"
+		},
+		"code": "abcd1234",
+		"blocked": false
+	},
+	"normalize-device-approval:malformed": {
+		"request": {
+			"status": "pending"
+		},
+		"code": "bad",
+		"blocked": false
+	}
+}

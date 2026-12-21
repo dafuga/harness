@@ -1,0 +1,77 @@
+[
+	{
+		"id": "project-sign-in-screen:checking",
+		"lane": "call",
+		"description": "Verify a null or undefined status projects the checking screen.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"status",
+			"hasEmailProof"
+		],
+		"expectedOutputFields": [
+			"screen"
+		],
+		"fixture": "status is null or undefined"
+	},
+	{
+		"id": "project-sign-in-screen:signed-in",
+		"lane": "call",
+		"description": "Verify a status with an actor projects the signed-in screen.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"status",
+			"hasEmailProof"
+		],
+		"expectedOutputFields": [
+			"screen"
+		],
+		"fixture": "status.actor exists"
+	},
+	{
+		"id": "project-sign-in-screen:unavailable",
+		"lane": "call",
+		"description": "Verify an unconfigured status or missing clientId projects the unavailable screen.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"status",
+			"hasEmailProof"
+		],
+		"expectedOutputFields": [
+			"screen"
+		],
+		"fixture": "configured is false or clientId is missing"
+	},
+	{
+		"id": "project-sign-in-screen:email-proof",
+		"lane": "call",
+		"description": "Verify email proof projects the email-proof screen.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"status",
+			"hasEmailProof"
+		],
+		"expectedOutputFields": [
+			"screen"
+		],
+		"fixture": "hasEmailProof is true"
+	},
+	{
+		"id": "project-sign-in-screen:google",
+		"lane": "call",
+		"description": "Verify a configured status without email proof projects the Google screen.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"status",
+			"hasEmailProof"
+		],
+		"expectedOutputFields": [
+			"screen"
+		],
+		"fixture": "configured is true, clientId exists, status.actor does not exist, and hasEmailProof is false"
+	}
+]

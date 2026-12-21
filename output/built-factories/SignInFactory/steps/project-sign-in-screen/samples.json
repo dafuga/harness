@@ -1,0 +1,37 @@
+{
+	"project-sign-in-screen:checking": {
+		"status": null,
+		"hasEmailProof": false
+	},
+	"project-sign-in-screen:signed-in": {
+		"status": {
+			"actor": {
+				"id": "actor-1"
+			},
+			"configured": true,
+			"clientId": "client-1"
+		},
+		"hasEmailProof": false
+	},
+	"project-sign-in-screen:unavailable": {
+		"status": {
+			"configured": false,
+			"clientId": "client-1"
+		},
+		"hasEmailProof": false
+	},
+	"project-sign-in-screen:email-proof": {
+		"status": {
+			"configured": true,
+			"clientId": "client-1"
+		},
+		"hasEmailProof": true
+	},
+	"project-sign-in-screen:google": {
+		"status": {
+			"configured": true,
+			"clientId": "client-1"
+		},
+		"hasEmailProof": false
+	}
+}
