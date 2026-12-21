@@ -1,5 +1,5 @@
 {
-	"seal": "8cd8e4028b8b2cf2b07b035c54bf0842c621516034a89addecdd8f0f72812b8e",
+	"seal": "2c2c748ccb400019eb617e99ae689511bc6ae5fd13d2852d48de9d7dd5bcc22e",
 	"entries": [
 		{
 			"path": "deploy/container-browser/install-linux.sh",
@@ -4467,22 +4467,10 @@
 			"value": 223
 		},
 		{
-			"path": "src/commands/development-tooling/factory-command/factoryPlanNormalize.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 221
-		},
-		{
 			"path": "src/commands/development-tooling/factory-command/factoryRun.types.ts",
 			"rule": "small-file",
 			"subject": "file",
 			"value": 235
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryRunCallFactory.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 221
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/factoryRunDeps.ts",
@@ -4515,12 +4503,6 @@
 			"value": 12
 		},
 		{
-			"path": "src/commands/development-tooling/factory-command/factoryRunUiTargetApis.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 222
-		},
-		{
 			"path": "src/commands/development-tooling/factory-command/factoryRunUiTargets.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -4531,12 +4513,6 @@
 			"rule": "max-complexity",
 			"subject": "extractGridFields",
 			"value": 13
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/uiWiringGuard.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 221
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/uiWiringManifest.ts",
