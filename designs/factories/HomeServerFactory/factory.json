@@ -1,0 +1,300 @@
+{
+  "schemaVersion": 1,
+  "name": "HomeServerFactory",
+  "summary": "Builds Home snapshot, plan document, chat, and controlled-agent replies from owner session inputs and stored rows, returning store intents and sync-channel instructions.",
+  "context": {
+    "app": "Home",
+    "environment": "live",
+    "actsFor": "signed-in owner",
+    "readableData": [
+      "published Home snapshot",
+      "controlled agent list",
+      "chat receipts",
+      "owner session",
+      "route",
+      "method",
+      "parsed body"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 1,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "store-intent",
+      "scope": "R2 bucket and D1 database",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "verify-owner-session",
+      "summary": "Verify the session is the overview owner; grant a stranger's GET and return not-found for anything else.",
+      "kind": "code",
+      "inputs": [
+        "route",
+        "method",
+        "owner session"
+      ],
+      "outputs": [
+        "owner verification result"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "validate-request-body",
+      "summary": "Validate the request body with zod under the route's size cap.",
+      "kind": "code",
+      "inputs": [
+        "route",
+        "parsed body"
+      ],
+      "outputs": [
+        "validated body"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "verify-owner-session"
+      ]
+    },
+    {
+      "id": "build-browser-reply-and-intents",
+      "summary": "Build browser snapshot replies, accept chat only when it matches a current Home ask, schedule, or agent, and add or remove controlled agents; return a full-list conflict when needed.",
+      "kind": "code",
+      "inputs": [
+        "route",
+        "validated body",
+        "published Home snapshot",
+        "controlled agent list",
+        "chat receipts"
+      ],
+      "outputs": [
+        "JSON reply",
+        "store intents",
+        "sync channel"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "validate-request-body"
+      ]
+    },
+    {
+      "id": "build-native-intents-and-reply",
+      "summary": "Turn native snapshot PUT, chat outcomes, and plan document uploads into store intents and a JSON reply.",
+      "kind": "code",
+      "inputs": [
+        "route",
+        "validated body",
+        "published Home snapshot",
+        "controlled agent list",
+        "chat receipts"
+      ],
+      "outputs": [
+        "JSON reply",
+        "store intents",
+        "sync channel"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "validate-request-body"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "object",
+        "description": "Route, method, owner session, parsed body, and stored rows read by the Worker."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "result",
+        "type": "object",
+        "description": "JSON reply with private no-store headers, store intents, and whether to ring the owner's home or chat sync channel."
+      }
+    ],
+    "errors": [
+      {
+        "code": "400",
+        "when": "Request body is invalid or exceeds its route size cap."
+      },
+      {
+        "code": "404",
+        "when": "The session is the wrong owner or the route is not found."
+      },
+      {
+        "code": "409",
+        "when": "The controlled agent list is full."
+      },
+      {
+        "code": "503",
+        "when": "Storage is unavailable."
+      }
+    ]
+  },
+  "states": {
+    "initial": "received",
+    "terminal": [
+      "returned"
+    ],
+    "nodes": [
+      {
+        "id": "received",
+        "description": "Route request and stored rows are received."
+      },
+      {
+        "id": "owner-verified",
+        "description": "Session is verified as the overview owner."
+      },
+      {
+        "id": "validated",
+        "description": "Body is validated under the route size cap."
+      },
+      {
+        "id": "returned",
+        "description": "JSON reply, store intents, and sync-channel instruction are returned."
+      },
+      {
+        "id": "refused",
+        "description": "Request is refused or returns an error."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "received",
+        "to": "owner-verified",
+        "on": "owner session verified"
+      },
+      {
+        "from": "received",
+        "to": "returned",
+        "on": "stranger GET granted"
+      },
+      {
+        "from": "received",
+        "to": "refused",
+        "on": "wrong owner or route"
+      },
+      {
+        "from": "owner-verified",
+        "to": "validated",
+        "on": "body valid"
+      },
+      {
+        "from": "owner-verified",
+        "to": "refused",
+        "on": "bad input"
+      },
+      {
+        "from": "validated",
+        "to": "returned",
+        "on": "reply and store intents built"
+      },
+      {
+        "from": "validated",
+        "to": "refused",
+        "on": "chat refused, agent list full, or storage unavailable"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "browser-home",
+      "steps": [
+        "verify-owner-session",
+        "validate-request-body",
+        "build-browser-reply-and-intents"
+      ],
+      "description": "Verify the owner, validate the body, and handle browser snapshot, chat, or controlled-agent changes."
+    },
+    {
+      "name": "native-home",
+      "steps": [
+        "verify-owner-session",
+        "validate-request-body",
+        "build-native-intents-and-reply"
+      ],
+      "description": "Verify the owner, validate the body, and build intents for native snapshot, chat outcome, or plan document uploads."
+    }
+  ],
+  "failures": [
+    {
+      "action": "verify owner session",
+      "failure": "Session is a stranger or route is wrong.",
+      "handling": "Grant a stranger's GET; return not-found for anything else."
+    },
+    {
+      "action": "validate request body",
+      "failure": "Body is invalid or exceeds the route size cap.",
+      "handling": "Return 400."
+    },
+    {
+      "action": "accept chat message",
+      "failure": "Message does not match a current ask, schedule, or agent in published Home.",
+      "handling": "Refuse the message."
+    },
+    {
+      "action": "add controlled agent",
+      "failure": "Controlled agent list is full.",
+      "handling": "Return 409."
+    },
+    {
+      "action": "read or apply storage intents",
+      "failure": "Storage is unavailable.",
+      "handling": "Return 503."
+    }
+  ],
+  "data": [
+    {
+      "name": "Home snapshot",
+      "owner": "Worker storage",
+      "fields": [
+        "published Home snapshot"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "Controlled agents",
+      "owner": "Worker storage",
+      "fields": [
+        "controlled agent list"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "Chat receipts",
+      "owner": "Worker storage",
+      "fields": [
+        "chat receipts"
+      ],
+      "persistence": "database"
+    },
+    {
+      "name": "Plan documents and designs",
+      "owner": "Worker storage",
+      "fields": [
+        "wanted plan documents",
+        "plan document uploads",
+        "designs"
+      ],
+      "persistence": "external"
+    }
+  ]
+}
