@@ -120,6 +120,10 @@ export const commandLoaders = {
 		const { TrackerCommand } = await import('../commands/projects-sessions/TrackerCommand');
 		new TrackerCommand().register(program);
 	},
+	land: async (program: Command) => {
+		const { LandCommand } = await import('../commands/projects-sessions/LandCommand');
+		new LandCommand().register(program);
+	},
 	deploy: async (program: Command) => {
 		const m = await import('../commands/execution-runtimes/DeployCommand');
 		new m.DeployCommand().register(program);
