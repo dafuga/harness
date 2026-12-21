@@ -1,13 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { z } from 'zod';
 import { checkAccess } from '../../src/modules/checkAccess';
 import { confirmReceipt } from '../../src/modules/confirmReceipt';
-import { hubSource } from '../../src/modules/hubSource';
-import { readSource } from '../../src/modules/readSource';
 import { reserveLimit } from '../../src/modules/reserveLimit';
 import { respond } from '../../src/modules/respond';
 import { sendCommand } from '../../src/modules/sendCommand';
-import { validateInput } from '../../src/modules/validateInput';
 
 const ada = { actor: { id: 'u-ada' }, kind: 'browser' };
 const phone = { actor: { id: 'u-ada' }, kind: 'native', resource: 'projects' };
@@ -47,15 +43,6 @@ describe('checkAccess', () => {
 		expect(signed(ada, undefined)).toEqual(no('wrong-scope'));
 		expect(signed(undefined, undefined)).toEqual(no('no-session'));
 		expect(signed({ ...ada, actor: { id: '  ' } }, undefined)).toEqual(no('not-owner'));
-	});
-});
-
-describe('validateInput', () => {
-	const check = validateInput({ schema: z.strictObject({ note: z.string().min(2) }) });
-	it('accepts valid input and refuses the rest', () => {
-		expect(check.value({ note: 'ok' })).toEqual({ note: 'ok' });
-		for (const bad of [{ note: 'x' }, { note: 'ok', extra: 1 }, null, 'ok', undefined])
-			expect(check.value(bad)).toBeUndefined();
 	});
 });
 
@@ -142,36 +129,5 @@ describe('respond', () => {
 		expect(ok.status).toBe(200);
 		expect(await ok.json()).toEqual({ n: 3 });
 		headers(ok);
-	});
-});
-
-describe('readSource and hubSource', () => {
-	const read = readSource({
-		parse: (body: unknown) => z.strictObject({ n: z.number() }).parse(body)
-	});
-	const unavailable = (status: number) => new Error(`hub ${status}`);
-	it('checks the adapter value and passes errors through', async () => {
-		await expect(read(async () => ({ n: 4 }))).resolves.toEqual({ n: 4 });
-		await expect(read(async () => ({ n: '4' }))).rejects.toThrow(z.ZodError);
-		const boom = new Error('boom');
-		await expect(read(async () => Promise.reject(boom))).rejects.toBe(boom);
-	});
-	it('GETs an /api/ path without following redirects', async () => {
-		const send = vi.fn(async (_path: string, _init: RequestInit) => Response.json({ n: 9 }));
-		await expect(read(hubSource('/api/things?a=1', { unavailable, send }))).resolves.toEqual({
-			n: 9
-		});
-		expect(send).toHaveBeenCalledTimes(1);
-		expect(send.mock.calls[0][0]).toBe('/api/things?a=1');
-		expect(send.mock.calls[0][1].redirect).toBe('error');
-		expect(send.mock.calls[0][1].method ?? 'GET').toBe('GET');
-	});
-	it('uses the caller error and refuses other paths', async () => {
-		const down = async () => new Response('', { status: 503 });
-		await expect(read(hubSource('/api/x', { unavailable, send: down }))).rejects.toThrow('hub 503');
-		const send = vi.fn(async () => Response.json({ n: 1 }));
-		for (const path of ['https://evil.test/api/x', '//evil.test/api/x', '/admin', 'api/x'])
-			await expect((async () => read(hubSource(path, { unavailable, send })))()).rejects.toThrow();
-		expect(send).not.toHaveBeenCalled();
 	});
 });

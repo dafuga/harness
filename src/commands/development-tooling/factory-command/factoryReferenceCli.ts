@@ -8,6 +8,7 @@ import type { BuildOptions } from '../build-command/buildStages.types';
 import { builtinFactoryRoot } from './factoryRunLoad';
 import { runFactory } from './factoryRunRunner';
 import { collectDesignSourcesSnapshot, collectRepoSnapshot } from './factoryReferenceSnapshot';
+import { withModuleLines } from './factoryModuleLineCheck';
 
 export interface FactoryRefFinding {
 	code: string;
@@ -90,8 +91,15 @@ function sourceNames(designSources: ReturnType<typeof collectDesignSourcesSnapsh
 	];
 }
 
-/** Runs the built FactoryReferenceCheckFactory in pure mock mode on disk snapshots. */
+/** Design references, plus the order of shared modules in the Hub's factories. */
 export async function runFactoryReferenceCheck(
+	options: FactoryReferenceCheckInput
+): Promise<FactoryReferenceCheckResult> {
+	return withModuleLines(options.root, await runDesignReferenceCheck(options));
+}
+
+/** Runs the built FactoryReferenceCheckFactory in pure mock mode on disk snapshots. */
+async function runDesignReferenceCheck(
 	options: FactoryReferenceCheckInput
 ): Promise<FactoryReferenceCheckResult> {
 	const phase = options.phase ?? 'cli';

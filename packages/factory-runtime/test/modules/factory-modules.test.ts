@@ -27,9 +27,7 @@ describe('factory module library', () => {
 		expect(factoriesUsingModule('unknown', sources)).toEqual([]);
 	});
 	it('fails a server line that acts before any guard', () => {
-		expect(moduleOrderProblem(['validate-input', 'read-source', 'respond'])).toContain(
-			'read-source'
-		);
+		expect(moduleOrderProblem(['respond', 'send-command'])).toContain('send-command');
 		expect(moduleOrderProblem(['send-command', 'check-access'])).toContain('send-command');
 		expect(moduleOrderProblem(['verify-signature', 'apply-change-once'])).toBeUndefined();
 		expect(moduleOrderProblem(['check-access', 'reserve-limit'])).toBeUndefined();

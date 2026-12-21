@@ -177,4 +177,4 @@ export {
 	listFactoryModules
 } from './modules/factoryModules';
 export type { FactoryModuleEntry } from './modules/factoryModules.types';
-export { moduleOrderProblem } from './modules/moduleOrder';
+export { moduleLineOf, moduleOrderProblem } from './modules/moduleOrder';

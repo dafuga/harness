@@ -1,6 +1,4 @@
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
-import { validateInput } from '@dafuga01/factory-runtime/modules/validateInput';
-import { z } from 'zod';
 import {
 	clipSeconds,
 	SpeechServerFactory,
@@ -49,18 +47,11 @@ function normalizeMime(raw: string): string {
 	return raw.split(';')[0]?.trim().toLowerCase() ?? '';
 }
 
-function isValidAudio(audio: unknown): audio is File {
+function isValidAudio(audio: FormDataEntryValue | null): audio is File {
 	if (!(audio instanceof File)) return false;
 	if (audio.size === 0 || audio.size > MAX_AUDIO_BYTES) return false;
 	return ALLOWED_MIME.has(normalizeMime(audio.type));
 }
-
-const clips = validateInput({
-	schema: z.object({
-		audio: z.custom<File>(isValidAudio),
-		durationSeconds: z.number().min(1).max(MAX_CLIP_SECONDS)
-	})
-});
 
 function readOptionalText(form: FormData, key: string): string | undefined {
 	const value = form.get(key);
@@ -75,14 +66,14 @@ async function parseTranscribeInput(request: Request): Promise<SpeechTranscribeI
 	} catch {
 		return null;
 	}
-	const clip = clips.value({
-		audio: form.get('audio'),
-		durationSeconds: Number(form.get('durationSeconds'))
-	});
-	if (!clip) return null;
+	const audio = form.get('audio');
+	const rawDuration = Number(form.get('durationSeconds'));
+	if (!isValidAudio(audio)) return null;
+	if (!Number.isFinite(rawDuration) || rawDuration < 1 || rawDuration > MAX_CLIP_SECONDS)
+		return null;
 	return {
-		audio: clip.audio,
-		durationSeconds: Math.ceil(clip.durationSeconds),
+		audio,
+		durationSeconds: Math.ceil(rawDuration),
 		lang: readOptionalText(form, 'lang'),
 		fixture: readOptionalText(form, 'fixture')
 	};

@@ -2,7 +2,6 @@ import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { sendCommand } from '@dafuga01/factory-runtime/modules/sendCommand';
-import { validateInput } from '@dafuga01/factory-runtime/modules/validateInput';
 import { z } from 'zod';
 import { forwardOutgoingDraft } from '../../routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway';
 import type { OutgoingDraftDeps } from '../../routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.types';
@@ -39,7 +38,6 @@ const record = z
 	);
 
 const access = checkAccess({ who: 'owner', allow: [{ resource: 'projects' }] });
-const changes = validateInput({ schema: change });
 const command = sendCommand({ rejected: [400, 403, 404, 409, 413] });
 const confirm = confirmReceipt({ outcomes: ['sent', 'failed', 'unconfirmed', 'applied'] });
 const replies = respond({
@@ -54,6 +52,14 @@ const replies = respond({
 
 type Change = z.infer<typeof change>;
 type Draft = z.infer<typeof record>;
+
+function parseChange(body: string) {
+	try {
+		return change.safeParse(JSON.parse(body)).data;
+	} catch {
+		return undefined;
+	}
+}
 
 function sendOutcome(revision: number, row: Draft) {
 	const same = row.revision === revision;
@@ -99,7 +105,7 @@ export class MessagesServerFactory {
 		if (method !== 'POST') return replies.refuse('method');
 		const body = await read(request);
 		if (body instanceof Response) return body;
-		const action = changes.json(body);
+		const action = parseChange(body);
 		if (!action) return replies.refuse('invalid');
 		return this.forward(body, action);
 	}

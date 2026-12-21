@@ -8,3 +8,30 @@ export function moduleOrderProblem(line: readonly string[]): string | undefined 
 	const open = line.find((name, index) => acts.has(name) && (guard < 0 || index < guard));
 	return open ? `${open} runs before check-access or verify-signature` : undefined;
 }
+
+const imports = /import\s+([^;]*?)\s+from\s+'@dafuga01\/factory-runtime\/modules\/(\w+)'/g;
+const comments = /\/\*[\s\S]*?\*\/|(?<!:)\/\/.*$/gm;
+
+function firstUse(code: string, maker: string): number | undefined {
+	const made = new RegExp(`(?:const|let)\\s+(\\w+)\\s*=\\s*${maker}\\(`, 'g');
+	const uses = [...code.matchAll(made)].map(([, name]) =>
+		code.search(new RegExp(`(?<![\\w.])${name}(?:\\.\\w+)?\\(`))
+	);
+	const found = uses.filter((index) => index >= 0);
+	return found.length ? Math.min(...found) : undefined;
+}
+
+/**
+ * The modules a source file calls, in the order their instances first appear.
+ * A use that cannot be found sorts first, so an acting module then fails the order rule.
+ */
+export function moduleLineOf(source: string): string[] {
+	const code = source.replace(comments, '');
+	return [...code.matchAll(imports)]
+		.map(([, clause, file]) => ({
+			name: file.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`),
+			at: firstUse(code, /^\{\s*(\w+)\s*,?\s*\}$/.exec(clause)?.[1] ?? '(?!)') ?? -1
+		}))
+		.sort((left, right) => left.at - right.at)
+		.map((entry) => entry.name);
+}

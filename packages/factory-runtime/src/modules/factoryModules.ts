@@ -11,25 +11,11 @@ const modules: readonly FactoryModuleEntry[] = [
 		file: 'packages/factory-runtime/src/modules/checkAccess.ts'
 	},
 	{
-		name: 'validate-input',
-		job: 'Check one typed input',
-		inputs: ['input'],
-		outputs: ['value or refused'],
-		file: 'packages/factory-runtime/src/modules/validateInput.ts'
-	},
-	{
 		name: 'reserve-limit',
 		job: 'Hold a capped amount and settle it',
 		inputs: ['configured limit', 'amount'],
 		outputs: ['held or refused', 'settlement'],
 		file: 'packages/factory-runtime/src/modules/reserveLimit.ts'
-	},
-	{
-		name: 'read-source',
-		job: 'Read through an adapter and check the shape',
-		inputs: ['adapter'],
-		outputs: ['value'],
-		file: 'packages/factory-runtime/src/modules/readSource.ts'
 	},
 	{
 		name: 'send-command',

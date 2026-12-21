@@ -1,5 +1,4 @@
 import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
-import { readSource } from '@dafuga01/factory-runtime/modules/readSource';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { env } from '$env/dynamic/private';
 import { quotaSummary } from '$reports/lib/projects-sessions/hub-home/QuotaFactory';
@@ -42,15 +41,8 @@ export async function serveQuota(request: Request, deps: OverviewDeps) {
 	try {
 		const session = await deps.sessions?.resolve(request);
 		if (!access(session, ownerId).allowed) return replies.refuse('denied');
-		const published = readSource({
-			parse: (home) => {
-				const quota = (home as Awaited<ReturnType<typeof readPublishedHome>>)?.providers.quota;
-				return quotaSummary(quota ?? null, now);
-			}
-		});
-		const summary = await published(async () =>
-			bucket ? readPublishedHome(bucket, ownerId, now) : null
-		);
+		const snapshot = bucket ? await readPublishedHome(bucket, ownerId, now) : null;
+		const summary = quotaSummary(snapshot?.providers.quota ?? null, now);
 		return replies.json(partitionQuota(summary));
 	} catch {
 		return replies.refuse('unavailable');
