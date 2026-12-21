@@ -3,6 +3,7 @@ import type { ExploreGitSnapshot } from './explorerGitSnapshot';
 import { findGitRoot, isMainRef, resolveInternalRef, resolveMainRef, tryGit } from './explorerGit';
 import type { ExplorerReadResult } from './readPartHistory.types';
 import { resolveDesignMatchMap } from './readDesignMatchStore';
+import { readTestRuns } from '../factories/TestFactory.readRuns';
 import type {
 	PartBuildInfo,
 	PartBuildRecord,
@@ -227,6 +228,10 @@ export function readBuiltStatus(
 	const building = new Set(options.buildingParts ?? []);
 	const designMatches = resolveDesignMatchMap(options.root, options.designMatchReports);
 	const initial = rows.map((r) => buildEntry(r, building, options, fallback, designMatches));
-	const parts = initial.map((e) => rollupPage(e, initial, usedBy));
+	const runs = readTestRuns(options.root);
+	const parts = initial.map((e) => ({
+		...rollupPage(e, initial, usedBy),
+		...(runs.has(e.id) ? { testRun: runs.get(e.id) } : {})
+	}));
 	return { ok: true, data: summarizeBuilt(project, commit, branch, parts) };
 }
