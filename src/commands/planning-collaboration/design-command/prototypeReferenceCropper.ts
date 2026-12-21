@@ -1,0 +1,160 @@
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { basename, dirname, join, relative, resolve } from 'node:path';
+import type { Browser, Page } from '@playwright/test';
+import { ExpectedCliError } from '../../../core/errors';
+import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
+import { bundleSchema } from './prototypeSchema';
+import { prototypeHtml } from './prototypeView';
+import { sha256Hex } from './prototypeReferenceCropsSchema';
+import { waitForStableFrame } from './prototypeDriver';
+import {
+	captureBundleViewport,
+	captureHubViewport,
+	VIEWPORT_DIMENSIONS
+} from './prototypeCaptureFlows';
+import { buildReferenceCropsManifest, writeReferencePlanDocument } from './prototypePlanArtifacts';
+import type {
+	CaptureCollector,
+	CropViewport,
+	LoadedPrototypeSource,
+	LoadedWithBundle,
+	PrototypeCropOptions,
+	ReferenceCropsManifest
+} from './prototypeReferenceCrops.types';
+
+const FIXED_TIME = '2026-12-21T10:30:00Z';
+const MIME: Record<string, string> = {
+	'.png': 'image/png',
+	'.jpg': 'image/jpeg',
+	'.jpeg': 'image/jpeg',
+	'.svg': 'image/svg+xml',
+	'.css': 'text/css; charset=utf-8',
+	'.js': 'text/javascript; charset=utf-8'
+};
+
+function resolveSourceFile(rawPath: string): string {
+	if (!statSync(rawPath).isDirectory()) return rawPath;
+	const jsonPath = join(rawPath, 'prototype.json');
+	return existsSync(jsonPath) ? jsonPath : join(rawPath, 'index.html');
+}
+
+function loadPrototypeSource(options: PrototypeCropOptions): LoadedWithBundle {
+	const filePath = resolveSourceFile(resolve(options.root, options.source));
+	const bytes = readFileSync(filePath);
+	const sha256 = sha256Hex(bytes);
+	const rel = relative(options.root, filePath);
+	const sourcePath = rel.startsWith('..') ? basename(filePath) : rel;
+	if (filePath.endsWith('.json')) {
+		const bundle = bundleSchema.parse(JSON.parse(bytes.toString('utf8')));
+		return {
+			kind: 'bundle',
+			html: prototypeHtml(bundle),
+			assetDir: dirname(filePath),
+			sourcePath,
+			artifact: options.artifact ?? bundle.design.title,
+			version: options.version ?? bundle.revision,
+			sha256,
+			bundle
+		};
+	}
+	const dirName = basename(dirname(filePath));
+	const version = options.version ?? (dirName.replace(/^source-/, '') || sha256.slice(0, 12));
+	return {
+		kind: 'html',
+		html: bytes.toString('utf8'),
+		assetDir: dirname(filePath),
+		sourcePath,
+		artifact: options.artifact ?? dirName,
+		version,
+		sha256
+	};
+}
+
+function mimeType(path: string): string {
+	const hit = Object.entries(MIME).find(([ext]) => path.endsWith(ext));
+	return hit ? hit[1] : 'application/octet-stream';
+}
+
+async function openPrototypePage(
+	browser: Browser,
+	source: LoadedPrototypeSource,
+	viewport: CropViewport
+): Promise<Page> {
+	const origin = 'https://prototype.local';
+	const dim = VIEWPORT_DIMENSIONS[viewport];
+	const context = await browser.newContext({
+		viewport: { width: dim.width, height: dim.height },
+		deviceScaleFactor: 1,
+		timezoneId: 'UTC',
+		locale: 'en-US',
+		reducedMotion: 'reduce',
+		colorScheme: 'dark',
+		serviceWorkers: 'block'
+	});
+	const page = await context.newPage();
+	await page.clock.setFixedTime(new Date(FIXED_TIME));
+	await page.route('**/*', (route) => {
+		const url = new URL(route.request().url());
+		if (url.origin !== origin) return route.abort();
+		if (url.pathname === '/' || url.pathname === '/index.html') {
+			return route.fulfill({ contentType: 'text/html; charset=utf-8', body: source.html });
+		}
+		const rel = url.pathname.replace(/^\/+/, '');
+		if (!rel || rel.includes('..')) return route.abort();
+		const target = resolve(source.assetDir, rel);
+		if (!target.startsWith(source.assetDir) || !existsSync(target)) return route.abort();
+		return route.fulfill({ contentType: mimeType(target), body: readFileSync(target) });
+	});
+	await page.goto(origin + '/', { waitUntil: 'load', timeout: 30_000 });
+	await waitForStableFrame(page);
+	return page;
+}
+
+/**
+ * Renders an approved prototype headless across phone (390x844) and desktop (1440x900) DPR 1,
+ * crops every page and marked component across states, and writes reference-crops.json + plan.json.
+ */
+export async function renderPrototypeReferenceCrops(options: PrototypeCropOptions): Promise<{
+	outDir: string;
+	manifestPath: string;
+	planPath: string;
+	manifest: ReferenceCropsManifest;
+}> {
+	if (options.approval.status !== 'approved') {
+		throw new ExpectedCliError(
+			'Prototype must be approved before generating plan reference crops.'
+		);
+	}
+	const source = loadPrototypeSource(options);
+	const outDir = resolve(options.root, options.outDir);
+	mkdirSync(join(outDir, 'reference-crops'), { recursive: true });
+	const chromium = await loadChromium(options.root);
+	const browser = await chromium.launch({ headless: true, timeout: 30_000 });
+	const collector: CaptureCollector = { crops: {}, missing: [] };
+	const viewports: CropViewport[] = options.viewports?.length
+		? options.viewports
+		: ['phone', 'desktop'];
+	try {
+		await Promise.all(
+			viewports.map(async (viewport) => {
+				const page = await openPrototypePage(browser, source, viewport);
+				try {
+					if (source.kind === 'bundle' && source.bundle) {
+						await captureBundleViewport(page, source.bundle, viewport, { options, collector });
+					} else {
+						await captureHubViewport(page, viewport, options, collector);
+					}
+				} finally {
+					await page.context().close();
+				}
+			})
+		);
+	} finally {
+		await browser.close();
+	}
+	const manifest = buildReferenceCropsManifest(source, options, collector, FIXED_TIME);
+	const manifestPath = join(outDir, 'reference-crops.json');
+	writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+	const planPath = writeReferencePlanDocument(outDir, source, manifest, options.planName);
+	return { outDir, manifestPath, planPath, manifest };
+}

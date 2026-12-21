@@ -16,12 +16,24 @@ import { uiPartMount } from './factoryRunUiFixtureMount';
 import { assertUiTargetApis } from './factoryRunUiTargetApis';
 import { canRunWebReview } from './factoryRunUiPartHost';
 import { uiRuntime, forgetUiRuntime } from './factoryRunUiRuntime';
+import { partReferenceCropLinkSchema } from '../../planning-collaboration/design-command/prototypeReferenceCropsSchema';
+import {
+	buildPartReviewReceipt,
+	PART_TESTER_PINS,
+	partDocumentHtml,
+	verifyPartTesterReferenceCrops
+} from './factoryRunUiReferenceCompare';
 
 const hash = (bytes: string | Buffer) => createHash('sha256').update(bytes).digest('hex');
 const text = z.string().regex(/\S/);
 const identity = { part: text, target: text, path: text, componentName: text, content: text };
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
-const row = z.strictObject({ ...identity, sharedDependencies: z.array(text), planSha256: digest });
+const row = z.strictObject({
+	...identity,
+	sharedDependencies: z.array(text),
+	planSha256: digest,
+	referenceCrops: z.array(partReferenceCropLinkSchema).optional()
+});
 const file = z.strictObject({ path: text, content: text });
 
 function requireProof(condition: unknown, reason: string): asserts condition {
@@ -101,10 +113,11 @@ export function bindPartTester({ bag, outsideAdapter }: FactoryRunContext): Fact
 	return (family, action, request) => {
 		if (family !== 'part-tester' || action !== 'run')
 			return outsideAdapter(family, action, request);
-		const pins = ['item', 'planCommit', 'planPath', 'planSha256', 'visualFixture', 'uiTheme'];
 		const evidence = ['prepared-targets', 'judge-rows', 'ui-part-code', 'module-test-result'];
 		const { part, target } = request;
-		const bound = Object.fromEntries([...pins, ...evidence].map((key) => [key, bag[key]]));
+		const bound = Object.fromEntries(
+			[...PART_TESTER_PINS, ...evidence].map((key) => [key, bag[key]])
+		);
 		return outsideAdapter(family, action, { part, target, ...bound });
 	};
 }
@@ -178,7 +191,7 @@ export async function runUiPartTester(
 			!!styles?.slot
 		);
 		const imports = await uiRuntime(outDir, modules);
-		modules.set('/', documentHtml(imports, styles));
+		modules.set('/', partDocumentHtml(imports, styles));
 		modules.set('/mount.js', mounted.entry);
 		const shots = await render(root, modules, input.proof.part, {
 			...mounted,
@@ -188,31 +201,16 @@ export async function runUiPartTester(
 		const comparisons = styles?.design
 			? comparePage(styles.design, shots, input.selected)
 			: undefined;
-		return {
-			ok: true,
-			passed: true,
-			...input.proof,
-			screenshots,
-			...(comparisons ? { comparisons } : {})
-		};
+		const refs = verifyPartTesterReferenceCrops(
+			root,
+			request,
+			shots,
+			input.selected.referenceCrops
+		);
+		return buildPartReviewReceipt(input.proof, screenshots, comparisons, refs);
 	} catch (error) {
 		forgetUiRuntime(outDir);
 		if ((error as Error & { code?: string })?.code === 'PART_REVIEW_FAILED') throw error;
 		throw Object.assign(new Error('UI part verification failed'), { code: 'PART_REVIEW_FAILED' });
 	}
-}
-
-function documentHtml(imports: string, styles: ReturnType<typeof hubStyles>) {
-	const csp =
-		"default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'";
-	const security =
-		'<meta http-equiv="Content-Security-Policy" content="' +
-		csp +
-		'"><link rel="icon" href="data:,">';
-	const runtime = '<script type="importmap">' + imports + '</script>';
-	const mount = '<script type="module" src="/mount.js"></script>';
-	if (!styles) return '<!doctype html>' + security + runtime + '<body>' + mount;
-	const scope = styles.shared ? ' class="home-scheme"' : '';
-	const page = styles.shared ? ' class="home-page hh-home"' : '';
-	return `<!doctype html><html lang="en" data-theme="${styles.theme}"${scope}><head><meta charset="utf-8">${security}<style data-hub-theme>${styles.css}</style>${runtime}</head><body${page}${styles.slot ? ' data-hub-page' : ''}>${styles.slot ?? ''}${mount}</body></html>`;
 }

@@ -1,0 +1,114 @@
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+	computeManifestSha256,
+	resolvePartReferenceCrops,
+	sha256Hex
+} from './prototypeReferenceCropsSchema';
+import { VIEWPORT_DIMENSIONS } from './prototypeCaptureFlows';
+import type {
+	CaptureCollector,
+	LoadedPrototypeSource,
+	PrototypeCropOptions,
+	ReferenceCropsManifest
+} from './prototypeReferenceCrops.types';
+
+function normalizeApproval(
+	source: LoadedPrototypeSource,
+	approval: PrototypeCropOptions['approval']
+): PrototypeCropOptions['approval'] {
+	if (approval.status !== 'approved') return { status: 'unapproved' };
+	const approvedAt = approval.approvedAt ?? new Date().toISOString();
+	const proofSha256 =
+		approval.proofSha256 ??
+		sha256Hex(
+			JSON.stringify({
+				artifact: source.artifact,
+				version: source.version,
+				sha256: source.sha256,
+				approvedBy: approval.approvedBy,
+				approvedAt,
+				trackerItem: approval.trackerItem
+			})
+		);
+	return {
+		status: 'approved',
+		...(approval.approvedBy ? { approvedBy: approval.approvedBy } : {}),
+		approvedAt,
+		...(approval.trackerItem ? { trackerItem: approval.trackerItem } : {}),
+		proofSha256
+	};
+}
+
+export function buildReferenceCropsManifest(
+	source: LoadedPrototypeSource,
+	options: PrototypeCropOptions,
+	collector: CaptureCollector,
+	fixedTime: string
+): ReferenceCropsManifest {
+	const unresolved = collector.missing.filter((item) => !collector.crops[item.id]);
+	const body: Omit<ReferenceCropsManifest, 'manifestSha256'> = {
+		schemaVersion: 1,
+		generatedAt: new Date().toISOString(),
+		prototype: {
+			artifact: source.artifact,
+			version: source.version,
+			sha256: source.sha256,
+			sourcePath: source.sourcePath,
+			markerContract: source.kind === 'bundle' ? 'data-part' : 'data-part-or-data-m'
+		},
+		approval: normalizeApproval(source, options.approval),
+		mockFixture: {
+			source: options.mockFixtureSource ?? 'prototype-inline-seed',
+			sha256: source.sha256,
+			fixedTime,
+			timezoneId: 'UTC',
+			locale: 'en-US',
+			theme: 'dark'
+		},
+		viewports: VIEWPORT_DIMENSIONS,
+		crops: collector.crops,
+		...(unresolved.length ? { missing: unresolved } : {})
+	};
+	return { ...body, manifestSha256: computeManifestSha256(body) };
+}
+
+export function writeReferencePlanDocument(
+	outDir: string,
+	source: LoadedPrototypeSource,
+	manifest: ReferenceCropsManifest,
+	planName?: string
+): string {
+	const entries = Object.values(manifest.crops);
+	const parts = [...new Set(entries.map((c) => c.part))].sort();
+	const pageParts = parts.filter((part) =>
+		entries.some((c) => c.part === part && c.kind === 'page')
+	);
+	const compParts = parts.filter((part) => !pageParts.includes(part));
+	const label = `${manifest.prototype.artifact}@${manifest.prototype.version}`;
+	const plan = {
+		schemaVersion: 1,
+		name: planName ?? source.artifact,
+		prototype: manifest.prototype,
+		approval: manifest.approval,
+		mockFixture: manifest.mockFixture,
+		referenceCropsPath: 'reference-crops.json',
+		referenceCropsSha256: manifest.manifestSha256,
+		parts,
+		sections: pageParts.map((name) => ({
+			id: name,
+			componentName: name,
+			content: `Approved prototype page ${name} from ${label}`,
+			referenceCrops: resolvePartReferenceCrops(manifest, name)
+		})),
+		shared: compParts.map((name) => ({
+			name,
+			componentName: name,
+			content: `Approved prototype component ${name} from ${label}`,
+			referenceCrops: resolvePartReferenceCrops(manifest, name)
+		}))
+	};
+	const planFile = join(outDir, 'plan.json');
+	writeFileSync(planFile, JSON.stringify(plan, null, 2) + '\n');
+	return planFile;
+}

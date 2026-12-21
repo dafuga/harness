@@ -26,7 +26,20 @@ function liveDeclarations(plan: z.infer<typeof wiring>) {
 		declaration: 'let { ' + Array.from(props).join(', ') + ' } = $props();'
 	}));
 }
-export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) {
+function referenceCropNote(referenceCrops: unknown): string {
+	if (!Array.isArray(referenceCrops) || !referenceCrops.length) return '';
+	return [
+		'Visual reference crops from the approved prototype are pinned below. Render the part with its exact data-part attribute so the built output matches these reference crops strictly:',
+		JSON.stringify(referenceCrops)
+	].join('\n');
+}
+
+export function buildInstructions(
+	plan: z.infer<typeof wiring>,
+	draft: boolean,
+	referenceCrops?: unknown
+) {
+	const cropNote = referenceCropNote(referenceCrops);
 	if (draft)
 		return [
 			'Preserve the exact pinned visual prop contracts and assigned file schema. The runtime factories below await registration at assembly. Do not add callbacks or change props. No manual API glue. Put data-action="declaredProp" on each rendered button, link or interactive element using the matching action prop below. Annotate inputs with data-field="declaredProp". Do not render shell actions or unavailable content.',
@@ -36,8 +49,11 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 			JSON.stringify(
 				plan.bindings.map(({ component, kind, label, prop }) => ({ component, kind, label, prop }))
 			),
-			reminderExamples(plan)
-		].join('\n');
+			reminderExamples(plan),
+			cropNote
+		]
+			.filter(Boolean)
+			.join('\n');
 
 	return [
 		'Each file uses one instance script with the matching declaration below. A TypeScript annotation before the equals sign is allowed. No additional props, aliases, defaults, state, functions, module scripts or runtime imports. If a file has no bindings omit its script. Use only static markup for unbound content.',
@@ -45,6 +61,9 @@ export function buildInstructions(plan: z.infer<typeof wiring>, draft: boolean) 
 		'Use each action and field exactly once in its own file. Pair an input field and action on one element with value={field} and oninput={action}. Never use bind:, function calls, event directives or raw HTML. Use native elements for interactive controls.',
 		'Use only direct Svelte $props() bindings for these actions and fields. No inline callbacks, runtime imports or glue. Add data-action="propName" with onclick={propName} or the appropriate event. Add data-field="propName" to the element displaying {propName}. Return ui-part-code as JSON text {files:[{path,content}]}.',
 		JSON.stringify(plan.bindings),
-		JSON.stringify(plan.states)
-	].join('\n');
+		JSON.stringify(plan.states),
+		cropNote
+	]
+		.filter(Boolean)
+		.join('\n');
 }
