@@ -11,7 +11,6 @@ export type * from './homeChat.types';
 export type HomeAgentState = 'needs-you' | 'working' | 'idle' | 'offline';
 export type HomePlanState = 'draft' | 'in-review' | 'approved' | 'in-progress' | 'done';
 export type HomeSection = 'agents' | 'quota' | 'plans' | 'scheduled' | 'projects' | 'wip';
-
 /** One task an agent has a live run on right now. */
 export interface HomeAgentTask {
 	itemId: string;
@@ -180,6 +179,7 @@ export interface HomeProviderPreference {
 
 export interface OwnerHomeSnapshot {
 	overview: OverviewSnapshot;
+	vaultPending?: number;
 	/** An overview-only fallback has no authoritative Home rows. */
 	incomplete?: true;
 	/** Absent when no preference is on, and from older Mac apps. */

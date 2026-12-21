@@ -6,6 +6,7 @@ import type {
 	BuildProgressData,
 	BuildStatusKind
 } from '../../../components/projects-sessions/hub-home/commitBuild.types';
+import type { OpenBranch } from '../../../components/projects-sessions/hub-home/OpenBranch.types';
 
 export type { BuildBadgeData, BuildLocation, BuildMissingPart, BuildProgressData, BuildStatusKind };
 
@@ -68,6 +69,15 @@ export const partBuiltEntrySchema = z.object({
 	totalParts: z.number().int().nonnegative().nullable(),
 	stillToBuild: z.array(partBuiltChildSchema)
 });
+export const openBranchSchema = z.object({
+	branch: z.string(),
+	partsChanged: z.number().int().nonnegative(),
+	lastTestedSha: z.string(),
+	testingNow: z.boolean().optional(),
+	notTested: z.number().int().nonnegative().optional(),
+	commitsBehind: z.number().int().nonnegative().optional(),
+	prNumber: z.number().int().positive().nullable().optional()
+});
 export const projectBuiltResponseSchema = z.object({
 	project: z.string(),
 	commit: z.string().nullable(),
@@ -80,7 +90,8 @@ export const projectBuiltResponseSchema = z.object({
 	matchPercent: z.number().min(0).max(100).nullable(),
 	comparisonStatus: comparisonStatusSchema,
 	comparisonNote: z.string().nullable(),
-	parts: z.array(partBuiltEntrySchema)
+	parts: z.array(partBuiltEntrySchema),
+	branches: z.array(openBranchSchema).optional()
 });
 
 export type PartBuiltWireEntry = z.infer<typeof partBuiltEntrySchema>;
@@ -104,4 +115,5 @@ export interface ProjectBuildView {
 	readonly parts: readonly BuildBadgeData[];
 	readonly connectedParts: number;
 	readonly notConnectedParts: number;
+	readonly branches?: readonly OpenBranch[];
 }

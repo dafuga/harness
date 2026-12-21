@@ -47,7 +47,8 @@ export function buildContextFromStatus(
 		parts,
 		...handlers,
 		projectCommit: view.commit ?? null,
-		projectBranch: view.branch ?? null
+		projectBranch: view.branch ?? null,
+		...(view.branches ? { branches: view.branches } : {})
 	};
 }
 

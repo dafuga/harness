@@ -93,7 +93,8 @@ export function toProjectBuildView(raw: ProjectBuiltWireResponse): ProjectBuildV
 		progress: toBuildProgressData(raw),
 		parts: raw.parts.map(toBuildBadgeData),
 		connectedParts: raw.connectedParts,
-		notConnectedParts: raw.notConnectedParts
+		notConnectedParts: raw.notConnectedParts,
+		...(raw.branches ? { branches: raw.branches } : {})
 	};
 }
 

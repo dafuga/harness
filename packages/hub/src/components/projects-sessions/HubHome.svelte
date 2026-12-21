@@ -291,6 +291,7 @@
 			send={source.send}
 			receipt={source.receipt}
 			{initialPage}
+			vaultPending={snapshot?.vaultPending}
 			plansLoading={!settled}
 			onRetryPlans={source.refresh}
 			pageHeaders={['tasks', 'reminders']}
