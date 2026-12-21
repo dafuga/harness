@@ -48,7 +48,7 @@ test('planted behaviour, component network calls and thick routes fail', () => {
 		[card]: "<script>import { list } from '$lib/factories/TasksFactory'; fetch('/x');</script>",
 		[route]: 'export const GET = (event) => { if (event) return 1; return 2; };'
 	});
-	const result = checkHubArchitecture(planted_sources, { logic: [], ui: [] });
+	const result = checkHubArchitecture(planted_sources, { logic: {}, ui: {} });
 	expect(result.logic).toEqual([route, planted]);
 	expect(result.ui).toEqual([card]);
 	expect(result.findings).toHaveLength(3);
@@ -88,15 +88,20 @@ test('code the app never imports, and type imports, are not counted', () => {
 
 test('the allow-list only shrinks and drops fixed entries', () => {
 	const planted = 'packages/hub/src/utils/planted.ts';
-	const listed = { logic: [planted, 'packages/hub/src/utils/gone.ts'], ui: [] };
+	const listed = { logic: { [planted]: 1, 'packages/hub/src/utils/gone.ts': 1 }, ui: {} };
 	const app = sources({
 		[planted]: 'export const planted = () => 1;',
 		[route]: "import { planted } from '../../../utils/planted';\nexport const GET = planted;"
 	});
 	const stale = checkHubArchitecture(app, listed).findings;
 	expect(stale.map((finding) => finding.path)).toEqual(['packages/hub/src/utils/gone.ts']);
-	const grown = checkHubArchitecture(app, { logic: [planted], ui: [] }, { logic: [], ui: [] });
-	expect(grown.findings[0]?.message).toContain('may only shrink');
+	const only = { logic: { [planted]: 1 }, ui: {} };
+	const added = checkHubArchitecture(app, only, { logic: {}, ui: {} });
+	expect(added.findings[0]?.message).toContain('may only shrink');
+	app.files.set(planted, 'export const planted = () => 1;\nexport const more = () => 2;');
+	expect(checkHubArchitecture(app, only).findings.map((next) => next.message)).toEqual([
+		'LOGIC code outside factories and components grew; write it as a factory step.'
+	]);
 });
 
 test('command code outside factories fails, new or grown', () => {
@@ -114,7 +119,7 @@ test('command code outside factories fails, new or grown', () => {
 	});
 	const report = hubArchitectureReport(app);
 	expect(report.commands).toEqual({ [spawned]: 1, [loose]: 1 });
-	const listed = { logic: [], ui: [], commands: report.commands };
+	const listed = { logic: {}, ui: {}, commands: report.commands };
 	expect(checkHubArchitecture(app, listed).findings).toEqual([]);
 	const added = 'src/workflows/added.ts';
 	app.files.set(added, 'export const added = () => 1;');

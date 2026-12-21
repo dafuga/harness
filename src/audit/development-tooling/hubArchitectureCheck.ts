@@ -1,11 +1,12 @@
-import { commandViolations } from './hubArchitectureCommands';
+import { commandViolations, lineCount } from './hubArchitectureCommands';
 import { reachableFiles } from './hubArchitectureGraph';
 import { breaksLogicRule, breaksUiRule } from './hubArchitectureRules';
 import type {
 	HubAllowList,
 	HubArchitectureCheck,
 	HubArchitectureReport,
-	HubSources
+	HubSources,
+	LineLimits
 } from './hubArchitecture.types';
 import type { AuditFinding } from './types';
 
@@ -22,57 +23,45 @@ export function hubArchitectureReport(sources: HubSources): HubArchitectureRepor
 	};
 }
 
-function listFindings(
-	kind: 'logic' | 'ui',
-	found: readonly string[],
-	allowed: HubAllowList,
-	base: HubAllowList | undefined
-): AuditFinding[] {
-	const label = kind === 'ui' ? 'UI' : 'LOGIC';
-	const listed = new Set(allowed[kind]);
-	const violating = new Set(found);
-	const merged = base && new Set(base[kind]);
-	const finding = (path: string, message: string) => ({
-		path,
-		rule: 'hub-architecture',
-		message
-	});
-	return [
-		...found
-			.filter((path) => !listed.has(path))
-			.map((path) => finding(path, `New ${label} code outside factories and components.`)),
-		...allowed[kind]
-			.filter((path) => !violating.has(path))
-			.map((path) => finding(path, `Remove from the ${label} allow-list: fixed or gone.`)),
-		...allowed[kind]
-			.filter((path) => merged && !merged.has(path))
-			.map((path) => finding(path, `The ${label} allow-list may only shrink.`))
-	];
-}
+const WORDING = {
+	LOGIC: {
+		added: 'New LOGIC code outside factories and components.',
+		grown: 'LOGIC code outside factories and components grew; write it as a factory step.'
+	},
+	UI: {
+		added: 'New UI code outside factories and components.',
+		grown: 'UI code outside factories and components grew; move it into them.'
+	},
+	COMMAND: {
+		added: 'New COMMAND code outside factories.',
+		grown: 'Command code outside factories grew; write it as a factory step.'
+	}
+};
 
-function commandFindings(
-	sources: HubSources,
-	found: Record<string, number>,
-	allowed: Record<string, number>,
-	base: Record<string, number> | undefined
+/** @pure Holds one list's loose files to their line limits and to the limits on main. */
+function listFindings(
+	label: keyof typeof WORDING,
+	found: LineLimits,
+	allowed: LineLimits,
+	base: LineLimits | undefined
 ): AuditFinding[] {
 	const finding = (path: string, message: string) => ({
 		path,
 		rule: 'hub-architecture',
 		message
 	});
-	const grown = 'Command code outside factories grew; write it as a factory step.';
+	const { added, grown } = WORDING[label];
 	return [
 		...Object.entries(found).flatMap(([path, lines]) => {
-			if (!(path in allowed)) return [finding(path, 'New COMMAND code outside factories.')];
+			if (!(path in allowed)) return [finding(path, added)];
 			return lines > allowed[path] ? [finding(path, grown)] : [];
 		}),
 		...Object.keys(allowed)
 			.filter((path) => !(path in found))
-			.map((path) => finding(path, 'Remove from the COMMAND allow-list: fixed or gone.')),
+			.map((path) => finding(path, `Remove from the ${label} allow-list: fixed or gone.`)),
 		...Object.entries(allowed)
 			.filter(([path, lines]) => base && !(lines <= (base[path] ?? 0)))
-			.map(([path]) => finding(path, 'The COMMAND allow-list may only shrink.'))
+			.map(([path]) => finding(path, `The ${label} allow-list may only shrink.`))
 	];
 }
 
@@ -83,12 +72,14 @@ export function checkHubArchitecture(
 	base?: HubAllowList
 ): HubArchitectureCheck {
 	const report = hubArchitectureReport(sources);
+	const sized = (paths: string[]) =>
+		Object.fromEntries(paths.map((path) => [path, lineCount(sources, path)]));
 	return {
 		...report,
 		findings: [
-			...listFindings('logic', report.logic, allowed, base),
-			...listFindings('ui', report.ui, allowed, base),
-			...commandFindings(sources, report.commands, allowed.commands ?? {}, base?.commands)
+			...listFindings('LOGIC', sized(report.logic), allowed.logic, base?.logic),
+			...listFindings('UI', sized(report.ui), allowed.ui, base?.ui),
+			...listFindings('COMMAND', report.commands, allowed.commands ?? {}, base?.commands)
 		]
 	};
 }

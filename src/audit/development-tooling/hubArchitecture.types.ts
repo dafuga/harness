@@ -14,11 +14,13 @@ export interface HubPackage {
 }
 
 export interface HubAllowList {
-	logic: string[];
-	ui: string[];
-	/** Command code outside factories: path to the most lines it may have. */
-	commands?: Record<string, number>;
+	logic: LineLimits;
+	ui: LineLimits;
+	commands?: LineLimits;
 }
+
+/** Loose file path to the most lines it may have. */
+export type LineLimits = Record<string, number>;
 
 export interface HubImport {
 	specifier: string;

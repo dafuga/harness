@@ -55,12 +55,17 @@ export function breaksCommandRule(sources: HubSources, path: string): boolean {
 	return COMMAND_SHELL.test(path) ? hasBranch(sources, path) : breaksLogicRule(sources, path);
 }
 
+/** @pure Lines of one source file. */
+export function lineCount(sources: HubSources, path: string): number {
+	return (sources.files.get(path) ?? '').trimEnd().split('\n').length;
+}
+
 /** @pure Every loose command file with its size, so new code cannot hide in a listed one. */
 export function commandViolations(sources: HubSources): Record<string, number> {
 	return Object.fromEntries(
 		[...commandFiles(sources)]
 			.filter((path) => breaksCommandRule(sources, path))
 			.sort()
-			.map((path) => [path, (sources.files.get(path) ?? '').trimEnd().split('\n').length])
+			.map((path) => [path, lineCount(sources, path)])
 	);
 }
