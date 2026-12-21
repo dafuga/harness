@@ -18,16 +18,8 @@ import {
 const MODE_COLUMNS =
 	'computer_id, project, mode, revision, active_agents, active_tests, updated_at, updated_by';
 
-const schemaSql = `
-CREATE TABLE IF NOT EXISTS computer_modes(
-	computer_id TEXT PRIMARY KEY, project TEXT NOT NULL, mode TEXT NOT NULL,
-	revision INTEGER NOT NULL, active_agents INTEGER NOT NULL DEFAULT 0,
-	active_tests INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL, updated_by TEXT NOT NULL
-);
-CREATE TABLE IF NOT EXISTS computer_mode_receipts(
-	request_id TEXT PRIMARY KEY, payload_hash TEXT NOT NULL,
-	decision_json TEXT NOT NULL, recorded_at INTEGER NOT NULL
-);`;
+const schemaSql = `CREATE TABLE IF NOT EXISTS computer_modes(computer_id TEXT PRIMARY KEY, project TEXT NOT NULL, mode TEXT NOT NULL, revision INTEGER NOT NULL, active_agents INTEGER NOT NULL DEFAULT 0, active_tests INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL, updated_by TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS computer_mode_receipts(request_id TEXT PRIMARY KEY, payload_hash TEXT NOT NULL, decision_json TEXT NOT NULL, recorded_at INTEGER NOT NULL);`;
 
 export function ensureComputerModeSchema(sql: SqlStorage): void {
 	sql.exec(schemaSql);
@@ -78,11 +70,12 @@ function commitModeChange(
 	const currentMode: ComputerOperatingMode = existing?.mode ?? 'active';
 	const currentRevision = existing?.revision ?? 0;
 	if (req.revision !== currentRevision) {
+		const error = 'Write revision does not match current revision';
 		return {
 			ok: false,
 			status: 409,
 			code: 'REVISION_CONFLICT',
-			error: 'Write revision does not match current revision',
+			error,
 			mode: currentMode,
 			revision: currentRevision
 		};
@@ -145,42 +138,57 @@ function persistDecision(
 	return decision;
 }
 
+const MODE_EXISTS_SQL = "SELECT 1 FROM sqlite_master WHERE type='table' AND name='computer_modes'";
+
+function hasComputerModeTable(sql: SqlStorage): boolean {
+	return sql.exec(MODE_EXISTS_SQL).toArray().length > 0;
+}
+
 /** Update active workloads for a computer and auto-pause a draining computer once idle. */
 export function reconcileDrainingComputer(
 	storage: DurableObjectStorage,
 	input: { computerId: string; activeAgents: number; activeTests: number; now: number }
 ): ComputerOperatingMode | null {
-	return storage.transactionSync(() => {
-		const { sql } = storage;
-		ensureComputerModeSchema(sql);
-		const existing = sql
-			.exec<StoredModeSummary>(
-				`SELECT ${MODE_COLUMNS} FROM computer_modes WHERE computer_id = ?`,
-				input.computerId
-			)
-			.toArray()[0];
-		if (!existing) return null;
-		const drained =
-			existing.mode === 'draining' && input.activeAgents === 0 && input.activeTests === 0;
-		const nextMode: ComputerOperatingMode = drained ? 'paused' : existing.mode;
-		const nextRevision = drained ? existing.revision + 1 : existing.revision;
-		sql.exec(
-			`UPDATE computer_modes SET mode=?, revision=?, active_agents=?, active_tests=?, updated_at=?
-			 WHERE computer_id=?`,
-			nextMode,
-			nextRevision,
-			input.activeAgents,
-			input.activeTests,
-			input.now,
-			input.computerId
-		);
-		return nextMode;
-	});
+	return storage.transactionSync(() => reconcileDrainingComputerSql(storage.sql, input));
+}
+
+/** Same-transaction SQL helper for reconciling draining mode on machine telemetry reports. */
+export function reconcileDrainingComputerSql(
+	sql: SqlStorage,
+	input: {
+		computerId: string;
+		activeAgents: number | null;
+		activeTests: number | null;
+		now: number;
+	}
+): ComputerOperatingMode | null {
+	if (!hasComputerModeTable(sql)) return null;
+	const existing = sql
+		.exec<
+			StoredModeSummary & { active_agents: number; active_tests: number }
+		>(`SELECT ${MODE_COLUMNS} FROM computer_modes WHERE computer_id = ?`, input.computerId)
+		.toArray()[0];
+	if (!existing) return null;
+	const activeAgents = input.activeAgents ?? existing.active_agents;
+	const activeTests = input.activeTests ?? existing.active_tests;
+	const drained = existing.mode === 'draining' && activeAgents === 0 && activeTests === 0;
+	const nextMode: ComputerOperatingMode = drained ? 'paused' : existing.mode;
+	const nextRevision = drained ? existing.revision + 1 : existing.revision;
+	sql.exec(
+		`UPDATE computer_modes SET mode=?, revision=?, active_agents=?, active_tests=?, updated_at=? WHERE computer_id=?`,
+		nextMode,
+		nextRevision,
+		activeAgents,
+		activeTests,
+		input.now,
+		input.computerId
+	);
+	return nextMode;
 }
 
 /** Check whether a computer may accept a new agent or test slot. */
 export function canAcceptComputerWork(sql: SqlStorage, computerId: string): ComputerWorkAdmission {
-	ensureComputerModeSchema(sql);
+	if (!hasComputerModeTable(sql)) return { allowed: true, mode: 'active' };
 	const row = sql
 		.exec<
 			Pick<StoredModeSummary, 'mode'>

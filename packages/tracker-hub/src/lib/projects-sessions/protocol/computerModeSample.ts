@@ -168,6 +168,36 @@ function readNonNegInt(value: unknown): number | null {
 	return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0 ? value : null;
 }
 
+/** Return explicitly reported workload counts, or null when a sample omits both. */
+export function readReportedWorkload(
+	sample: Readonly<Record<string, unknown>>
+): { activeAgents: number | null; activeTests: number | null } | null {
+	const activeAgents = readNonNegInt(sample.activeAgents ?? sample.agents);
+	const activeTests = readNonNegInt(sample.activeTests ?? sample.testsRunning);
+	if (activeAgents === null && activeTests === null) return null;
+	return { activeAgents, activeTests };
+}
+
+/** Return true when both samples carry parseable timestamps and incoming is older. */
+export function isStaleSampleAt(
+	previousRaw: string | undefined,
+	incoming: Readonly<Record<string, unknown>>
+): boolean {
+	if (!previousRaw) return false;
+	const prevAt = parseSampleTime(parseComputerSample(previousRaw).at);
+	const nextAt = parseSampleTime(incoming.at);
+	return prevAt !== null && nextAt !== null && nextAt < prevAt;
+}
+
+function parseSampleTime(value: unknown): number | null {
+	if (typeof value === 'number' && Number.isFinite(value)) return value;
+	if (typeof value === 'string') {
+		const parsed = Date.parse(value);
+		return Number.isFinite(parsed) ? parsed : null;
+	}
+	return null;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
