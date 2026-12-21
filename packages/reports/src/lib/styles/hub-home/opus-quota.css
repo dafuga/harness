@@ -46,12 +46,16 @@
 .oq-ring[data-low='true']::after {
 	content: '';
 	position: absolute;
-	right: -2px;
-	top: -2px;
-	width: 7px;
-	height: 7px;
-	background: var(--hx-color-error);
+	right: -3px;
+	top: -3px;
+	width: 8px;
+	height: 8px;
+	background: var(--hx-color-warning);
 	border-radius: var(--hx-radius-round);
+}
+.oq-button[data-state='loading'] .oq-ring,
+.oq-button[data-state='unavailable'] .oq-ring {
+	opacity: 0.45;
 }
 .oq-dialog {
 	box-sizing: border-box;
