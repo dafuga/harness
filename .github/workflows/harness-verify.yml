@@ -22,10 +22,13 @@ env:
   COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
 
 jobs:
-  focused:
-    name: Relevant checks
+  select:
+    name: Choose affected units
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
+    outputs:
+      parts: ${{ steps.units.outputs.parts }}
+      against: ${{ steps.units.outputs.against }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -60,21 +63,14 @@ jobs:
           node-version: 24
       - run: npm install --global bun@1.2.18
       - run: bun install --frozen-lockfile
-      - run: node node_modules/@playwright/test/cli.js install --with-deps chromium
-      - name: Restore the scores main had before this change
-        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
-        with:
-          path: .git/harness-unit-results/tree-scores
-          key: unit-scores-${{ env.COMMIT }}-${{ github.run_id }}
-          restore-keys: |
-            unit-scores-${{ github.event.pull_request.base.sha || github.event.before }}-
-            unit-scores-
-      - name: Run affected units or the complete registry
+      - name: Split affected units or the complete registry into parts
+        id: units
         env:
           FULL: ${{ inputs.release == true }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           BEFORE_SHA: ${{ github.event.before }}
         run: |
+          AGAINST=
           args=(--full)
           if [[ "$FULL" != true && -n "$LAST_TESTED" ]]; then
             args=(--base "$LAST_TESTED")
@@ -86,21 +82,136 @@ jobs:
           if [[ "$FULL" != true ]]; then
             for sha in "${MERGE_BASE:-}" "$BASE_SHA" "$BEFORE_SHA"; do
               if [[ "$sha" =~ ^[a-f0-9]{40}$ ]] && git merge-base --is-ancestor "$sha" HEAD; then
-                args+=(--against "$sha")
+                AGAINST="$sha"
                 break
               fi
             done
           fi
-          bun src/cli/index.ts test units --commit "$COMMIT" --json "${args[@]}" > "$RUNNER_TEMP/units.json"
-      - name: Keep these scores for the next change
-        if: ${{ !cancelled() && github.event_name == 'push' }}
-        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+          bun src/cli/index.ts test units --commit "$COMMIT" --list "${args[@]}" | tail -n 1 > "$RUNNER_TEMP/units.json"
+          mkdir -p "$RUNNER_TEMP/parts"
+          # At most 8 parts of about 90 units. Every unit is in exactly one part.
+          count="$(jq '([([(length / 90 | ceil), 8] | min), 1] | max)' "$RUNNER_TEMP/units.json")"
+          for ((part = 0; part < count; part++)); do
+            jq -c --argjson part "$part" --argjson count "$count" \
+              '[to_entries[] | select(.key % $count == $part) | .value]' "$RUNNER_TEMP/units.json" > "$RUNNER_TEMP/parts/$part.json"
+          done
+          test "$(jq -s 'add | sort' "$RUNNER_TEMP"/parts/*.json)" = "$(jq 'sort' "$RUNNER_TEMP/units.json")"
+          echo "parts=$(jq -nc --argjson count "$count" '[range($count)]')" >> "$GITHUB_OUTPUT"
+          echo "against=$AGAINST" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: harness-unit-parts
+          path: ${{ runner.temp }}/parts
+          if-no-files-found: error
+
+  units:
+    name: Units ${{ matrix.part }}
+    needs: select
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.select.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ env.COMMIT }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - run: npm install --global bun@1.2.18
+      - run: bun install --frozen-lockfile
+      - run: node node_modules/@playwright/test/cli.js install --with-deps chromium
+      - name: Restore the scores main had before this change
+        if: ${{ inputs.release != true }}
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: .git/harness-unit-results/tree-scores
           key: unit-scores-${{ env.COMMIT }}-${{ github.run_id }}
+          restore-keys: |
+            unit-scores-${{ github.event.pull_request.base.sha || github.event.before }}-
+            unit-scores-
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: harness-unit-parts
+          path: ${{ runner.temp }}/parts
+      - name: Run this part's units
+        env:
+          PART: ${{ matrix.part }}
+          AGAINST: ${{ needs.select.outputs.against }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$COMMIT"
+          file="$RUNNER_TEMP/parts/$PART.json"
+          if [[ "$(jq length "$file")" == 0 ]]; then
+            jq -n --arg head "$COMMIT" --arg tree "$(git rev-parse 'HEAD^{tree}')" '{head: $head, tree: $tree, trial: false, passed: true, completed: true, total: 0, cached: 0, rows: []}' > "$RUNNER_TEMP/units.json"
+            exit 0
+          fi
+          args=(--units-file "$file")
+          # Failures main already has are reported. Only what this change made worse blocks.
+          if [[ -n "$AGAINST" ]]; then args+=(--against "$AGAINST"); fi
+          bun src/cli/index.ts test units --commit "$COMMIT" --json "${args[@]}" > "$RUNNER_TEMP/units.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: harness-units-part-${{ matrix.part }}
+          path: |
+            ${{ runner.temp }}/units.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() && github.event_name == 'push' }}
+        with:
+          name: harness-scores-part-${{ matrix.part }}
+          path: .git/harness-unit-results/tree-scores
+          include-hidden-files: true
+          if-no-files-found: ignore
+
+  focused:
+    name: Relevant checks
+    needs: [select, units]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: harness-units-part-*
+          path: ${{ runner.temp }}/results
+      - name: Join the parts into one result
+        env:
+          PARTS: ${{ needs.select.outputs.parts }}
+          AGAINST: ${{ needs.select.outputs.against }}
+        run: |
+          shopt -s nullglob
+          files=("$RUNNER_TEMP"/results/*/units.json)
+          for file in "${files[@]}"; do tail -n 1 "$file" | jq -c . || true; done > "$RUNNER_TEMP/lines.json"
+          jq -s --arg head "$COMMIT" --arg base "$AGAINST" --argjson parts "${PARTS:-[]}" '{
+            head: $head, tree: (map(.tree // empty) | first), base: (if $base == "" then null else $base end),
+            trial: any(.[]; .trial != false),
+            passed: (length > 0 and length == ($parts | length) and all(.[]; .head == $head and .passed == true)),
+            total: (map(.total) | add), cached: (map(.cached) | add), elapsedMs: (map(.elapsedMs // 0) | max),
+            rows: (map(.rows) | add // []), known: (map(.gate.known // []) | add // []), blocking: (map(.gate.blocking // []) | add // [])
+          }' "$RUNNER_TEMP/lines.json" > "$RUNNER_TEMP/units.json"
+          jq '{passed, total, cached, known, blocking}' "$RUNNER_TEMP/units.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: ${{ !cancelled() }}
         with:
           name: harness-unit-results
           path: ${{ runner.temp }}/units.json
           if-no-files-found: error
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: ${{ !cancelled() && github.event_name == 'push' }}
+        with:
+          pattern: harness-scores-part-*
+          merge-multiple: true
+          path: .git/harness-unit-results/tree-scores
+      - name: Keep these scores for the next change
+        if: ${{ !cancelled() && github.event_name == 'push' }}
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: .git/harness-unit-results/tree-scores
+          key: unit-scores-${{ env.COMMIT }}-${{ github.run_id }}
+      - name: Fail when a part failed, was cancelled or is missing
+        run: jq -e '.passed' "$RUNNER_TEMP/units.json"

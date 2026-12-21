@@ -33,7 +33,8 @@ jobs:
               (.cached | type == "number" and . >= 0 and floor == .) and
               .total == (.cached + (.rows | length)) and
               (.total > 0 or (.base | test("^[a-f0-9]{40}$"))) and
-              (.rows | all(.error == null and (.id | type == "string"))) and
+              ([.known[]? | if type == "string" then . else .id end] as $known
+                | .rows | all((.id | type == "string") and (.error == null or IN(.id; $known[])))) and
               (.rows | length == (unique_by(.id) | length))
             )' "$RUNNER_TEMP/receipts/units.json"
           jq -r '"Passed \(.total) Harness units for \(.head) (\(.cached) cached)."' \
