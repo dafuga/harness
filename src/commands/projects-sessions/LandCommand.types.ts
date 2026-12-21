@@ -1,4 +1,6 @@
 export interface LandCommandFlags {
+	mode?: string;
+	batch?: string;
 	item?: string;
 	skipTests?: boolean;
 	acceptTolerances?: boolean;

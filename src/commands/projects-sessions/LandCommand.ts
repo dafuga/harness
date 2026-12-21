@@ -12,7 +12,7 @@ import type { LandDependencies } from '../../workflows/projects-sessions/land-pu
 export class LandCommand {
 	register(program: Command): void {
 		program
-			.command('land <pr>')
+			.command('land [pr]')
 			.description('Test affected Harness units, squash-merge a PR, and record the result.')
 			.option('--item <id>', 'Tracker item ID to record the landing result on.')
 			.option('--skip-tests', 'Bypass unit tests and record tests skipped by <who>.')
@@ -27,11 +27,18 @@ export class LandCommand {
 				'--target <part...>',
 				'Parts this PR builds. Each must reach its design target to land.'
 			)
+			.option(
+				'--mode <mode>',
+				'direct: merge into the batch branch after the changed parts pass. sweep: check the batch and merge it to main.'
+			)
+			.option('--batch <branch>', 'Batch branch for --mode direct and sweep.')
 			.option('--share <mode>', 'Peer sharing mode: all or local.')
 			.option('--repo <owner/name>', 'GitHub repository override (defaults to origin).')
 			.option('--json', 'Print the structured landing receipt as JSON.')
-			.action(async (prArg: string, flags: LandCommandFlags) => {
-				process.exitCode = await this.run(prArg, flags);
+			.action(async (prArg: string | undefined, flags: LandCommandFlags) => {
+				process.exitCode = flags.mode
+					? await runLandMode(prArg, flags)
+					: await this.run(prArg ?? '', flags);
 			});
 	}
 
@@ -58,6 +65,23 @@ export class LandCommand {
 			process.off('SIGTERM', abort);
 		}
 	}
+}
+
+function parseLandMode(raw?: string): 'land' | 'direct' | 'sweep' {
+	if (raw === 'land' || raw === 'direct' || raw === 'sweep') return raw;
+	throw new ExpectedCliError(`Expected --mode land, direct or sweep, got "${raw}".`);
+}
+
+/** Batch landings run through LandFactory. */
+async function runLandMode(pr: string | undefined, flags: LandCommandFlags): Promise<number> {
+	const { runLandFactory } = await import('../development-tooling/factory-command/landFactoryRun');
+	const mode = parseLandMode(flags.mode);
+	const { item, skipTests, acceptTolerances, by, full } = flags;
+	const options = { item, skipTests, acceptTolerances, by, full, targets: flags.target };
+	const request = { mode, pr, batchBranch: flags.batch, share: parseShareMode(flags.share) };
+	const result = await runLandFactory({ ...request, ...options });
+	console.log(flags.json ? JSON.stringify(result) : result.note);
+	return result.status === 'merged' ? 0 : 1;
 }
 
 function buildLandOptions(
