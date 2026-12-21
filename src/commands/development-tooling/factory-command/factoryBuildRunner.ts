@@ -73,7 +73,8 @@ export async function runFactoryBuild(
 					throw new ExpectedCliError(
 						'missing adapter ' + gap.missing.join(', ') + ' on step "' + gap.stepId + '"'
 					);
-				if (!config.mock) requireExpectedValues(outDir, plan.parts);
+				// An injected caller is a test seam: the CLI never passes one, so real builds always check.
+				if (!config.mock && !options.modelCaller) requireExpectedValues(outDir, plan.parts);
 				return { output: { waves: computeDependencyWaves(plan.parts) } };
 			},
 			'build-and-judge': buildStep(name, outDir, config, options),

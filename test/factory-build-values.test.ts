@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, expect, test } from 'vitest';
 import { createMockBuildCaller } from '../src/commands/development-tooling/factory-command/factoryBuildCode';
 import {
@@ -11,12 +12,12 @@ import { judgeFactoryStep } from '../src/commands/development-tooling/factory-co
 import { runFactoryBuild } from '../src/commands/development-tooling/factory-command/factoryBuildRunner';
 import type { FactoryPlannedPart } from '../src/commands/development-tooling/factory-command/factoryPlan.types';
 import { factoryRepos } from './support/factories/factoryDesignRepo';
-import { approvedPlanRepo } from './support/factories/factoryBuildRepo';
+import { approvedPlanRepo, readDoorLockPlan } from './support/factories/factoryBuildRepo';
 
 const repos = factoryRepos();
 afterEach(() => repos.cleanup());
 
-const root = resolve(__dirname, '..');
+const root = fileURLToPath(new URL('..', import.meta.url));
 const outDir = join(root, 'output/built-factories/MergesServerFactory');
 const plan = JSON.parse(
 	readFileSync(join(root, 'output/build-plans/factories/MergesServerFactory/plan.json'), 'utf8')
@@ -94,7 +95,7 @@ test('a build never shows a held-out case to the builder or keeps it in samples'
 	mkdirSync(dir, { recursive: true });
 	writeFileSync(join(dir, 'judge-cases.json'), JSON.stringify([held]));
 	const prompts: string[] = [];
-	const mock = createMockBuildCaller();
+	const mock = createMockBuildCaller(readDoorLockPlan(repo).parts);
 	const receipt = await runFactoryBuild('DoorLock', {
 		root: repo,
 		mock: true,

@@ -40,6 +40,8 @@ export interface FactoryJudgeRowVerdict {
 	sample?: Record<string, unknown>;
 }
 
+type FactoryCaseRow = import('./factoryPlan.types').FactoryJudgeRow;
+
 /** Input values per judge row id, written by the build model beside the code. */
 export type FactoryRowSamples = Record<string, Record<string, unknown>>;
 
@@ -72,7 +74,7 @@ export interface FactoryJudgeOptions {
 	/** Step's declared outsideActions from factory.json (overrides plan coverage rows). */
 	outsideActions?: string[];
 	/** Exact expected values for this step, from its judge-cases.json. */
-	cases?: FactoryJudgeRow[];
+	cases?: FactoryCaseRow[];
 }
 
 export interface FactoryFailureSort {

@@ -50,10 +50,22 @@ async function judgeCodeRow(
 	const outcome = await settle(() => fn(input, scripted?.deps));
 	const missing = scripted && unscriptedActionReason(scripted.record, actions);
 	const judged = {
-		...codeRowVerdict(part, row, outcome, { failure, missing }),
+		...outcomeVerdict(part, row, outcome, { failure, missing }),
 		sample: keptSample(input, script, actions)
 	};
 	return { verdict: judged, output: passingOutput(judged.passed, failure, outcome.value) };
+}
+
+/** A row with an exact expectation is judged on that alone; others on their declared shape. */
+function outcomeVerdict(
+	part: FactoryPlannedPart,
+	row: FactoryJudgeRow,
+	outcome: Outcome,
+	context: { failure: boolean; missing?: string }
+) {
+	return row.expect
+		? valueVerdict(row, outcome, context.missing)
+		: codeRowVerdict(part, row, outcome, context);
 }
 
 /** A refused-action or transition row passes with a declared refusal (a stop), on any lane. */
@@ -63,7 +75,6 @@ function codeRowVerdict(
 	outcome: Outcome,
 	{ failure, missing }: { failure: boolean; missing?: string }
 ) {
-	if (row.expect) return valueVerdict(row, outcome, missing);
 	const exclusive = callOutcome(part, row, outcome.value);
 	if (exclusive !== undefined) {
 		if (missing) return verdict(row, false, missing);
@@ -78,8 +89,9 @@ function codeRowVerdict(
 }
 
 function valueVerdict(row: FactoryJudgeRow, outcome: Outcome, missing?: string) {
-	const problem = (!outcome.error && missing) || expectationProblem(row, outcome);
-	return verdict(row, !problem, problem || 'Gave exactly the expected result.');
+	const unscripted = outcome.error ? undefined : missing;
+	const problem = unscripted ?? expectationProblem(row, outcome);
+	return verdict(row, !problem, problem ?? 'Gave exactly the expected result.');
 }
 
 /** An expected output also needs the tool checks to pass; an expected error replaces them. */

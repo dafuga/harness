@@ -16,8 +16,11 @@ test('replays written samples and reports broken code without regenerating any f
 	const files = build.steps.flatMap((s) => [s.modulePath, s.judgeRowsPath, s.samplesPath]);
 	const snapshot = () => files.map((path) => readFileSync(path, 'utf8'));
 	const before = snapshot();
+	// No step has judge cases yet, so a replay says so instead of passing on shape alone.
 	const result = await replayJudgeBuiltFactory('DoorLock', { root, outDir });
-	expect(result.passed).toBe(true);
+	expect(result.passed).toBe(false);
+	for (const part of result.parts)
+		expect(part.verdicts.filter((row) => !row.passed).map((row) => row.rowId)).toEqual(['values']);
 	expect(result.parts).toHaveLength(build.steps.length);
 	expect(snapshot()).toEqual(before);
 	const step = build.steps[0];
