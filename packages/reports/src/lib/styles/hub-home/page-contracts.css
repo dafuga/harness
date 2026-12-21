@@ -89,7 +89,7 @@
 
 /* Workspace contract browser. Keep the strip scrollable without shrinking the cards. */
 [data-harness-component='projects-page'] {
-	gap: 14px;
+	gap: var(--hx-space-14);
 	.proj-head {
 		display: flex;
 		align-items: center;
@@ -147,7 +147,7 @@
 	}
 	.proj-find {
 		width: 100%;
-		padding-inline-start: 34px;
+		padding-inline-start: var(--hx-space-34);
 		min-height: 36px;
 	}
 	.proj-find:focus-visible {
@@ -176,7 +176,7 @@
 		width: fit-content;
 		max-width: 100%;
 		gap: var(--hx-space-2);
-		padding: 3px;
+		padding: var(--hx-space-3);
 		border: var(--hx-border-thin) solid var(--oh-line);
 		border-radius: var(--hx-radius-pill);
 		background: var(--oh-card);
@@ -185,7 +185,7 @@
 		font-size: var(--hx-type-size-compact);
 		font-weight: var(--hx-style-weight-medium);
 		color: var(--oh-muted);
-		padding: 0 var(--hx-space-13, 13px);
+		padding: 0 var(--hx-space-13);
 		min-height: 32px;
 		border: none;
 		white-space: nowrap;
@@ -246,7 +246,7 @@
 			width: 100%;
 		}
 		.tabs button {
-			padding-inline: 5px;
+			padding-inline: var(--hx-space-5);
 			font-size: var(--hx-type-size-xs);
 		}
 	}

@@ -5,8 +5,8 @@
 	--oh-ok: var(--hx-color-success);
 	--oh-warn: var(--hx-color-warning);
 	--oh-info: var(--hx-color-info);
-	--oh-gold: #f3c33b;
-	--oh-on-gold: #191919;
+	--oh-gold: var(--hx-color-primary);
+	--oh-on-gold: var(--hx-color-inverse-text);
 	color: var(--hx-color-text);
 	width: min(100%, 720px);
 	margin: 0;
@@ -65,7 +65,7 @@
 .oh-page.settings .settings-chevron {
 	color: var(--hx-color-text-muted);
 	font-size: var(--hx-type-size-xl);
-	line-height: 1;
+	line-height: var(--hx-style-leading-none);
 }
 .oh-page.settings .settings-logout {
 	display: flex;

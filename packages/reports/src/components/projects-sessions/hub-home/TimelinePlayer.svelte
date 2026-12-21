@@ -96,7 +96,7 @@
 		--tlp-soft: color-mix(in srgb, var(--hx-color-primary) 16%, var(--hx-color-background));
 		--tlp-line: var(--hx-color-border-strong);
 		--tlp-good: var(--hx-color-success);
-		--tlp-height: clamp(360px, 68dvh, 680px);
+		--tlp-height: var(--hx-layout-timeline-height);
 		--tlp-bg: var(--hx-color-background);
 	}
 	.timeline :global(.timeline-scene) {

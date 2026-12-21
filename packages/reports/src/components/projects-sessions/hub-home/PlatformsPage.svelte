@@ -211,7 +211,7 @@
 	.pf-grid {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
-		gap: 12px;
-		margin-bottom: 14px;
+		gap: var(--hx-space-12);
+		margin-bottom: var(--hx-space-14);
 	}
 </style>

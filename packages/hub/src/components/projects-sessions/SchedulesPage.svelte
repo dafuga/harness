@@ -192,18 +192,18 @@
 	}
 	dialog {
 		width: min(390px, 90vw);
-		border: 1px solid var(--line);
-		border-radius: 18px;
+		border: var(--hx-border-thin) solid var(--line);
+		border-radius: var(--hx-radius-card-lg);
 		color: var(--ink);
 		background: var(--surface);
-		padding: 22px;
+		padding: var(--hx-space-22);
 		overflow-wrap: anywhere;
 	}
 	dialog::backdrop {
 		background: var(--scrim);
 	}
 	dialog :global(.row) {
-		margin-top: 18px;
+		margin-top: var(--hx-space-18);
 		justify-content: flex-end;
 	}
 </style>

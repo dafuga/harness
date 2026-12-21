@@ -424,7 +424,7 @@
 		color: var(--hx-color-primary-contrast);
 	}
 	.hx-btn:disabled {
-		opacity: 0.55;
+		opacity: var(--hx-opacity-dim);
 		cursor: not-allowed;
 	}
 	.hx-lnk {

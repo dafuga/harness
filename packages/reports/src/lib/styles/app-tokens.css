@@ -87,9 +87,13 @@
 	--hx-type-size-personal-caption: 0.8rem;
 	--hx-type-size-personal-row: 0.95rem;
 	--hx-type-size-tab-label: 10px;
+	--hx-type-size-compact-plus: 13.5px;
+	--hx-type-size-setting: 14.5px;
+	--hx-type-size-phone-title: 19px;
 	--hx-style-weight-regular: 400;
 	--hx-style-weight-medium: 500;
 	--hx-style-weight-semibold: 600;
+	--hx-style-weight-demibold: 650;
 	--hx-style-weight-bold: 700;
 	--hx-style-font-normal: normal;
 	--hx-style-font-italic: italic;
@@ -145,6 +149,7 @@
 	--hx-space-28: 28px;
 	--hx-space-30: 30px;
 	--hx-space-32: 32px;
+	--hx-space-34: 34px;
 	--hx-space-36: 36px;
 	--hx-space-38: 38px;
 	--hx-space-40: 40px;
@@ -171,6 +176,8 @@
 	--hx-radius-large: 12px;
 	--hx-radius-sheet: 14px;
 	--hx-radius-xlarge: 16px;
+	--hx-radius-card-lg: 18px;
+	--hx-radius-device: 46px;
 	--hx-radius-pill: 999px;
 	--hx-radius-round: 50%;
 	--hx-shadow-popover: 0 8px 24px var(--hx-color-shadow);
@@ -186,8 +193,11 @@
 	--hx-effect-blur-strong: blur(5px);
 	--hx-effect-hover-dim: brightness(0.95);
 	--hx-effect-pressed: brightness(0.83);
+	--hx-effect-grayscale: grayscale(1);
+	--hx-effect-diff-old: saturate(0.5) brightness(0.9);
 	--hx-effect-fade-out: opacity(0);
 	--hx-opacity-faint: 0.18;
+	--hx-opacity-preview-off: 0.34;
 	--hx-opacity-disabled: 0.45;
 	--hx-opacity-half: 0.5;
 	--hx-opacity-dim: 0.55;
@@ -200,6 +210,7 @@
 	--hx-motion-stagger: 0.3s;
 	--hx-motion-collapse: 320ms;
 	--hx-motion-spin: 0.9s;
+	--hx-motion-skeleton: 1.4s;
 	--hx-motion-pulse: 1.6s;
 	--hx-motion-linear: linear;
 	--hx-motion-ease: ease;
@@ -232,6 +243,7 @@
 	--hx-layout-bar-clearance-phone: 96px;
 	--hx-layout-zoom-view: max(320px, calc(100dvh - 340px));
 	--hx-layout-zoom-view-compact: max(320px, calc(100dvh - 132px));
+	--hx-layout-timeline-height: clamp(360px, 68dvh, 680px);
 	/* A media query cannot read a variable, so each threshold repeats its breakpoint literally. */
 	--hx-breakpoint-phone-small: 480px;
 	--hx-breakpoint-phone: 560px;

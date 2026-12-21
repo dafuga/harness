@@ -7,7 +7,7 @@
 	min-width: 0;
 }
 .pcm-rev {
-	font-family: ui-monospace, Menlo, monospace;
+	font-family: var(--hx-font-family-code);
 	font-size: var(--hx-type-size-compact);
 	color: var(--hx-color-text-muted);
 	overflow-wrap: anywhere;

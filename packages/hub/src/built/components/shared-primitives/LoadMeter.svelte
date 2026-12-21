@@ -164,7 +164,7 @@
 	}
 
 	.load-value {
-		font-variant-numeric: tabular-nums;
+		font-variant-numeric: var(--hx-style-numeric-tabular);
 		font-weight: var(--hx-style-weight-semibold);
 		color: var(--hx-color-text);
 	}

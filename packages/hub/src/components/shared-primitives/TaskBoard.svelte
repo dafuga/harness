@@ -212,6 +212,6 @@
 		gap: var(--hx-space-6);
 	}
 	.col-count {
-		font-variant-numeric: tabular-nums;
+		font-variant-numeric: var(--hx-style-numeric-tabular);
 	}
 </style>

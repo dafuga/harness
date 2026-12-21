@@ -101,14 +101,14 @@
 	.proj-overview {
 		display: flex;
 		flex-direction: column;
-		gap: 14px;
+		gap: var(--hx-space-14);
 		min-width: 0;
 		overflow-wrap: anywhere;
 	}
 	.proj-ov-side {
 		display: flex;
 		flex-direction: column;
-		gap: 14px;
+		gap: var(--hx-space-14);
 		min-width: 0;
 	}
 	.proj-tiles {
