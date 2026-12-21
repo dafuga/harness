@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { replayJudgeBuiltFactory } from './factoryBuildReplayJudge';
 import { factoryCommandModel } from './registerFactoryRun';
+import { registerFactoryReferenceCheck } from './factoryReferenceCli';
 import type { Command } from 'commander';
 import type { FactoryBuildCliOptions } from './factoryBuild.types';
 import { runFactoryBuild } from './factoryBuildRunner';
@@ -8,6 +9,7 @@ import { runFactoryBuild } from './factoryBuildRunner';
 /** Registers `harness build factory <name>`. */
 export function registerFactoryBuild(build: Command): void {
 	registerReplay(build);
+	registerFactoryReferenceCheck(build, 'build');
 	build
 		.command('factory <name>')
 		.description(
