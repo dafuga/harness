@@ -118,6 +118,10 @@ test('SchedulesPage omits New reminder button and guards dialog actions', () => 
 	expect(builtSource).toContain('result.id === id');
 	expect(builtSource).toContain('scheduleReminders({ live: reminders, stored, scope, now })');
 	expect(builtSource).toContain('if (!draft) acted.set(item.key, item.reminder.at)');
+	expect(builtSource).toContain('loading = false');
+	expect(builtSource).toContain('{loading}');
+	const homeSource = readFileSync('src/components/projects-sessions/HubHome.svelte', 'utf8');
+	expect(homeSource).toContain('loading={!settled}');
 });
 test('Hub URLs cannot switch Tasks or Schedules to the retired page implementations', () => {
 	for (const [bridge, current, obsolete] of [

@@ -8,6 +8,7 @@
 	import { jobCommand, jobSummary } from '../../lib/factories/SchedulesFactory';
 	import type { SchedulesCalendarView } from '../../lib/factories/SchedulesFactory.calendar';
 	import type { BuiltReminderItem } from './builtRemindersView.types';
+	import '../shared-primitives/schedules-switch.css';
 	let {
 		view,
 		timeZone = 'Europe/Lisbon',
@@ -35,9 +36,12 @@
 </script>
 
 <hx-div data-part="SchedulesCalendar" data-harness-component="schedules-calendar">
-	{#if view.state === 'loading' || view.state === 'error' || !view.model}
+	{#if view.state === 'loading' || !view.model}
 		<hx-p class="sub" role="status">{view.message}</hx-p>
 	{:else}
+		{#if view.state === 'error' && view.message}
+			<hx-p class="sub" role="status">{view.message}</hx-p>
+		{/if}
 		<ScheduleCalendar model={view.model} {onDayPicked} {onMonthChanged}>
 			<hx-section class="card">
 				<hx-div class="sec"><hx-h2>{view.model.dayHeading}</hx-h2></hx-div>
@@ -55,7 +59,7 @@
 					{:else if row.job && interactiveJobs && onJobChoose}
 						<ListRow
 							title={row.title}
-							quietLine={jobSummary(row.job, timeZone)}
+							quietLine={jobSummary(row.job, timeZone, view.now ?? undefined)}
 							dotColor={row.job.paused ? undefined : 'ok'}
 						>
 							{#snippet actions()}
@@ -84,7 +88,7 @@
 					{:else if row.job}
 						<ListRow
 							title={row.title}
-							quietLine={jobSummary(row.job, timeZone)}
+							quietLine={jobSummary(row.job, timeZone, view.now ?? undefined)}
 							dotColor={row.job.paused ? undefined : 'ok'}
 						/>
 					{/if}

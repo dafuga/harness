@@ -109,6 +109,8 @@ export interface HomePlan {
 export interface HomeRun {
 	jobVersion?: string;
 	lastRunAt?: string;
+	/** Reported outcome of the latest run (for example "sent" or "11 of 12 passed"). */
+	lastRunResult?: string;
 	scheduleText?: string;
 	id: string;
 	title: string;

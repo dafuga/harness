@@ -14,7 +14,8 @@ const job = {
 	recurring: true,
 	jobVersion: '2026-12-19T08:00:00Z',
 	scheduleText: 'Every day at 08:00',
-	lastRunAt: '2026-12-20T09:00:00Z'
+	lastRunAt: '2026-12-20T09:00:00Z',
+	lastRunResult: 'sent'
 };
 const base = {
 	now: Date.parse(at),
@@ -22,7 +23,10 @@ const base = {
 	live: [],
 	stored: [],
 	scope: 'both' as const,
-	runs: [job, { ...job, id: 'j2', title: 'Exam page watch', paused: true }]
+	runs: [
+		job,
+		{ ...job, id: 'j2', title: 'Exam page watch', paused: true, lastRunResult: undefined }
+	]
 };
 const renderJobs = (view: ReturnType<typeof projectSchedulesJobs>, interactive = true) =>
 	render(SchedulesJobs, { props: { view, interactive, onChoose: () => {} } }).body;
@@ -31,8 +35,8 @@ test('default jobs list shows Run now and a switch per job, as in the prototype'
 	expect(body).toContain('data-part="SchedulesJobs"');
 	expect(body).toContain('Morning brief');
 	expect(body).toContain('Ember · Every day at 08:00 · daniel-primary-mbp');
-	expect(body).toContain('Next:');
-	expect(body).toContain('Paused · Last:');
+	expect(body).toContain('Next: Tomorrow 08:00 · Last: Today 09:00, sent');
+	expect(body).toContain('Paused · Last: Today 09:00');
 	expect(body.match(/>Run now</g)).toHaveLength(2);
 	expect(body).toContain('role="switch"');
 	expect(body).toContain('aria-checked="true"');

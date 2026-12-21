@@ -24,6 +24,7 @@ export const homeRunPayload = z.object({
 	paused: z.boolean(),
 	jobVersion: time.optional(),
 	lastRunAt: time.optional(),
+	lastRunResult: short.optional(),
 	scheduleText: short.optional(),
 	whenDue: z
 		.object({

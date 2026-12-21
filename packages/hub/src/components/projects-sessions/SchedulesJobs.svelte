@@ -5,6 +5,7 @@
 	import ListRow from '$reports/components/projects-sessions/hub-home/ListRow.svelte';
 	import type { HomeRun } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { SchedulesJobsView } from '../../lib/factories/SchedulesFactory.jobs';
+	import '../shared-primitives/schedules-switch.css';
 	let {
 		view,
 		interactive = false,
