@@ -1,5 +1,16 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
+<script module lang="ts">
+	/** @pure Whether the saved-picture canvas shows: always for a generic part or while comparing, and for a Hub page only on the initial page. Other Hub pages have no live render yet. */
+	export function prototypeCanvasVisible(
+		isHubPage: boolean,
+		comparing: boolean,
+		currentPageId: string | undefined,
+		initialPageId: string | undefined
+	): boolean {
+		return !isHubPage || comparing || !currentPageId || currentPageId === initialPageId;
+	}
+</script>
 <script lang="ts">
 	import { onMount, untrack, type Snippet } from 'svelte';
 	import { comparisonAccess, usePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
@@ -168,7 +179,7 @@
 							>
 								{@render liveSnippet()}
 							</PreviewPlatformFrame>
-						{:else if !isHubPage || comparing || !currentPageId || currentPageId === initialPageId || current.html}
+						{:else if prototypeCanvasVisible(isHubPage, comparing, currentPageId, initialPageId)}
 							<PrototypeCanvas
 								motion={motion ?? pageMotion}
 								{onMotion}

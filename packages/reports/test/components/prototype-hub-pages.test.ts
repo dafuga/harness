@@ -1,6 +1,8 @@
 import { render } from 'svelte/server';
 import { expect, test, vi } from 'vitest';
-import PrototypePage from '../../src/components/projects-sessions/hub-home/PrototypePage.svelte';
+import PrototypePage, {
+	prototypeCanvasVisible
+} from '../../src/components/projects-sessions/hub-home/PrototypePage.svelte';
 import {
 	hubPageIdFor,
 	hubPageOptions
@@ -38,6 +40,15 @@ test('hub page resolution maps part names and page names to shell pages only', (
 		expect(hubPageIdFor(input), input).toBe(expected);
 	for (const input of ['hub.home.tiles', 'HubHomeDashboard', 'hub.prototype', 'SignInPage', ''])
 		expect(hubPageIdFor(input), input).toBeUndefined();
+});
+
+test('only the initial Hub page (or compare) shows the saved canvas; other pages say no live render', () => {
+	expect(prototypeCanvasVisible(true, false, 'home', 'home')).toBe(true);
+	expect(prototypeCanvasVisible(true, false, 'tasks', 'home')).toBe(false);
+	expect(prototypeCanvasVisible(true, false, 'computers', 'home')).toBe(false);
+	expect(prototypeCanvasVisible(true, true, 'tasks', 'home')).toBe(true);
+	expect(prototypeCanvasVisible(false, false, 'hub.home.tiles', undefined)).toBe(true);
+	expect(prototypeCanvasVisible(true, false, undefined, 'home')).toBe(true);
 });
 
 test('a generic part keeps its part-name title and gets no Hub page switcher', () => {

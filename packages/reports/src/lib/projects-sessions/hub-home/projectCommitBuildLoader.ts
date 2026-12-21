@@ -42,7 +42,33 @@ export function buildContextFromStatus(
 	for (const badge of view.parts) {
 		parts[badge.partId] = { build: badge };
 	}
-	return { projectProgress: view.progress, parts, ...handlers };
+	return {
+		projectProgress: view.progress,
+		parts,
+		...handlers,
+		projectCommit: view.commit ?? null,
+		projectBranch: view.branch ?? null
+	};
+}
+
+/** @pure The app viewer header commit: the deployed build commit, using the viewer's own part summary when it matches. Never another part's latest commit. */
+export function resolveAppViewerCommit(
+	context: ProjectCommitBuildContext | undefined,
+	ownPartId = 'ProjectsPage'
+): PartCommitInfo | null {
+	if (!context) return null;
+	const own = context.parts?.[ownPartId]?.commit ?? null;
+	const deployed = context.projectCommit?.trim();
+	if (!deployed) return own;
+	return own?.commit.sha === deployed ? own : deployedCommitInfo(deployed, context.projectBranch);
+}
+
+function deployedCommitInfo(sha: string, branchRaw: string | null | undefined): PartCommitInfo {
+	const branch = branchRaw?.trim() || 'main';
+	return {
+		commit: { sha, message: '', author: '', time: '', branch },
+		stateInfo: branch === 'main' ? { state: 'main' } : { state: 'branch', branch }
+	};
 }
 
 /** @pure Merge a fetched part history view into an existing ProjectCommitBuildContext. */

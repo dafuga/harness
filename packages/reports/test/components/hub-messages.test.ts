@@ -83,6 +83,24 @@ test('groups replies under their thread with thread numbers and safe links', () 
 	expect(html).toContain('Replying to comment 2');
 });
 
+test('raw account ids and emails never render as comment authors', () => {
+	const review = makeReview(
+		[
+			{ id: 'm1', threadId: 't1', authorName: '117234567890123456789', text: 'One' },
+			{ id: 'm2', threadId: 't2', authorName: 'someone@example.com', text: 'Two' },
+			{ id: 'm3', threadId: 't3', authorName: 'Daniel Fugere', text: 'Three' }
+		],
+		async () => 'shared'
+	);
+	const html = render(CommentList, {
+		props: { review, draft: '', sending: false, send: async () => {} }
+	}).body;
+	expect(html).not.toContain('117234567890123456789');
+	expect(html).not.toContain('someone@example.com');
+	expect(html.match(/Contributor/g)).toHaveLength(2);
+	expect(html).toContain('Daniel Fugere');
+});
+
 test('shows Resolve only when commenting and resolving are both allowed', () => {
 	const messages = [{ id: 'm1', threadId: 't1', text: 'Tighten margin' }];
 	const viewer = render(CommentList, {

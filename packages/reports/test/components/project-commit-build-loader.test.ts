@@ -5,7 +5,8 @@ import {
 	derivePlatformStatuses,
 	loadPartCommitSummaries,
 	loadProjectCommitBuild,
-	mergePartHistory
+	mergePartHistory,
+	resolveAppViewerCommit
 } from '../../src/lib/projects-sessions/hub-home/projectCommitBuildLoader';
 import { fetchPartHistory } from '../../src/lib/projects-sessions/hub-home/PartsHistoryFactory';
 
@@ -150,4 +151,60 @@ test('loadPartCommitSummaries skips failing parts and merges loaded commits into
 		commit: { commit: { sha: SHA_B } }
 	});
 	await expect(fetchPartHistory('ProjectsPage', {}, send)).rejects.toThrow();
+});
+
+test('app viewer commit is the deployed build commit, never another part latest commit', () => {
+	const computersPage = {
+		commit: {
+			commit: {
+				sha: SHA_B,
+				message: 'Hub Computers Page',
+				author: 'Test Author',
+				time: '2026-12-21T09:00:00Z',
+				branch: 'main'
+			},
+			stateInfo: { state: 'main' as const }
+		},
+		build: null
+	};
+	const ctx = buildContextFromStatus({
+		project: 'harness',
+		commit: SHA_A,
+		branch: 'main',
+		progress: toBuildProgressData(builtFixture),
+		parts: [],
+		connectedParts: 0,
+		notConnectedParts: 0
+	});
+	expect(ctx.projectCommit).toBe(SHA_A);
+	expect(ctx.projectBranch).toBe('main');
+
+	const onlyOtherPart = { ...ctx, parts: { ComputersPage: computersPage } };
+	const deployed = resolveAppViewerCommit(onlyOtherPart);
+	expect(deployed?.commit.sha).toBe(SHA_A);
+	expect(deployed?.stateInfo.state).toBe('main');
+
+	const ownMatching = {
+		...ctx,
+		parts: {
+			ProjectsPage: {
+				commit: {
+					commit: {
+						sha: SHA_A,
+						message: 'Wire live build status',
+						author: 'Test Author',
+						time: '2026-12-20T12:00:00Z',
+						branch: 'main'
+					},
+					stateInfo: { state: 'main' as const }
+				},
+				build: null
+			},
+			ComputersPage: computersPage
+		}
+	};
+	expect(resolveAppViewerCommit(ownMatching)?.commit.message).toBe('Wire live build status');
+
+	expect(resolveAppViewerCommit({ parts: { ComputersPage: computersPage } })).toBeNull();
+	expect(resolveAppViewerCommit(undefined)).toBeNull();
 });
