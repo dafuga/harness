@@ -18,10 +18,8 @@ import { urgentWorkstreamAlertKind } from '../../../utils/projects-sessions/trac
 import { cosSendWindowStart } from '../../../utils/projects-sessions/trackerCosSendWindow';
 import type { TrackerTmuxWindow } from '../../../utils/projects-sessions/trackerSessionNames.types';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
-import type { WatchdogPane } from '../WatchdogPaneService.types';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 import type { TrackerChiefChannel } from '../TrackerNotificationService.types';
-import { WatchdogPaneService } from '../WatchdogPaneService';
 import { chiefReviewEmergency } from './trackerCosDelivery';
 import { cosReceiptReference } from './trackerHostCos';
 import { cosMessage, plainCosText as plain, selectCosBatch } from './trackerCosMessage';
@@ -29,8 +27,7 @@ import {
 	channelWatchdogPort,
 	deliverWatchdogViaChiefChannel
 } from './trackerChiefWatchdogDelivery';
-
-const panes = new WatchdogPaneService();
+import { deliverToSession } from './trackerWatchdogDeliver';
 
 /** Hand-session names are supporting evidence: a failed listing reads as unknown, never as empty. */
 export async function trackerWatchdogWindows(
@@ -181,40 +178,4 @@ function skipsCosTick(alert: TrackerWatchdogAlert) {
 function cosAlertLine({ item_id, kind, host, reason }: TrackerWatchdogAlert) {
 	const label = kind === staleDispatchHeartbeatKind ? 'scheduler' : item_id.slice(0, 6);
 	return `[${label}] ${host}: ${plain(reason).slice(0, 500)}`;
-}
-
-/** Only one pane of exactly that name and owned by this run. */
-async function deliverToSession(
-	tmux: TrackerTmuxAdapter,
-	{
-		session,
-		message,
-		expected,
-		waitForIdle,
-		observeOnly
-	}: Parameters<NonNullable<TrackerWatchdogPort['deliver']>>[0],
-	signal: AbortSignal
-): ReturnType<NonNullable<TrackerWatchdogPort['deliver']>> {
-	if (!/^[A-Za-z0-9._-]{1,100}$/.test(session)) return 'missing';
-	const names = new RegExp(`^${session.replace(/[.]/g, '\\.')}$`);
-	const found = await tmux.scan(signal, names);
-	const [pane] = found;
-	if (found.length !== 1 || !matchesAnswerPane(pane, expected)) return 'missing';
-	const cli = expected?.cli ?? panes.deliveryPrompt(pane);
-	if (!cli) return 'busy';
-	const delivery = expected && (observeOnly ? 'observe' : 'submit');
-	return tmux.submitNudge({ pane, cli, message, names, delivery, waitForIdle }, signal);
-}
-
-function matchesAnswerPane(
-	pane: WatchdogPane,
-	expected: Parameters<NonNullable<TrackerWatchdogPort['deliver']>>[0]['expected']
-) {
-	if (!expected) return true;
-	const { startedAt, key } = expected;
-	return (
-		startedAt >= pane.createdAt - 1000 &&
-		startedAt <= pane.createdAt + 60_000 &&
-		(!key || key === pane.key)
-	);
 }

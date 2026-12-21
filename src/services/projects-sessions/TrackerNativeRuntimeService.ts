@@ -3,9 +3,6 @@ import type { SqliteDatabase } from '../../core/development-tooling/sqliteTypes'
 import type { TrackerLadderConfig } from '../../utils/agents-providers/parseTrackerModelSpec.types';
 import type { TrackerDispatcherService } from '../agents-providers/TrackerDispatcherService';
 import type { TrackerDispatchSchedulerService } from './TrackerDispatchSchedulerService';
-import { TrackerItemReadRepository } from '../../repositories/projects-sessions/TrackerItemReadRepository';
-import { TrackerNotificationQueueRepository } from '../../repositories/projects-sessions/TrackerNotificationQueueRepository';
-import { TrackerNotificationSourceRepository } from '../../repositories/projects-sessions/TrackerNotificationSourceRepository';
 import { TrackerRunReadRepository } from '../../repositories/projects-sessions/TrackerRunReadRepository';
 import { TrackerRecurringRepository } from '../../repositories/projects-sessions/TrackerRecurringRepository';
 import { composeTrackerBackups } from './tracker-backup-service/composeTrackerBackups';
@@ -13,7 +10,6 @@ import type { TrackerAdapterPollService } from './TrackerAdapterPollService';
 import type { TrackerHubSyncService } from './TrackerHubSyncService';
 import { composeOutgoingDrafts } from './tracker-native-runtime-service/composeOutgoingDrafts';
 import { TrackerLocalApiService } from './TrackerLocalApiService';
-import { TrackerPhoneReplicaService } from './TrackerPhoneReplicaService';
 import type {
 	TrackerDuePreviewPolicy,
 	TrackerNativeRuntimeOptions
@@ -35,18 +31,18 @@ import {
 } from './tracker-native-runtime-service/trackerHostWatchdog';
 import { configuredHostDispatch } from './tracker-native-runtime-service/trackerHostLaunch';
 import { composeTrackerDispatch } from './tracker-native-runtime-service/nativeTrackerDispatch';
-import { trackerItemViews } from './tracker-native-runtime-service/trackerLaunchWait';
 import {
 	composeTrackerLinks,
 	trackerSpokeStatus
 } from './tracker-native-runtime-service/nativeTrackerLinks';
 import { TrackerMachineService } from './TrackerMachineService';
 import { composeTrackerFleet } from './tracker-native-runtime-service/composeTrackerFleet';
-import { composeTrackerWatches } from './tracker-native-runtime-service/composeTrackerWatches';
-import { configuredTrackerReminderHost } from './tracker-native-runtime-service/configuredTrackerReminderHost';
 import { openTrackerReviewStore } from './tracker-native-runtime-service/openTrackerReviewStore';
-import { configuredTrackerDestinations } from './tracker-native-runtime-service/configuredTrackerDestinations';
-import { watchTrackerStalls } from './tracker-native-runtime-service/trackerStallRetros';
+import {
+	composeItemApi,
+	composeNotifications,
+	validateLinks
+} from './tracker-native-runtime-service/composeNativeRuntime';
 
 export class TrackerNativeRuntimeService {
 	readonly outgoingDrafts: ReturnType<typeof composeOutgoingDrafts>;
@@ -136,88 +132,6 @@ export class TrackerNativeRuntimeService {
 			await Promise.allSettled(links);
 		}
 	}
-}
-
-function composeItemApi(
-	runtime: TrackerNativeRuntimeService,
-	runs: TrackerRunReadRepository,
-	options: TrackerNativeRuntimeOptions,
-	extras: {
-		recurring?: ReturnType<typeof composeTrackerRecurrence>;
-		dispatch?: TrackerNativeRuntimeOptions['dispatch'];
-	}
-) {
-	const { recurring, dispatch } = extras;
-	const { store, now: runtimeNow } = runtime;
-	const items = new TrackerItemReadRepository(store.database, runtimeNow);
-	startStallWatcher(runtime, options);
-	return new TrackerLocalApiService(store, items, {
-		...options,
-		phoneReplica: composePhoneReplica(runtime, options),
-		...trackerItemViews(runtime, dispatch?.policy.pickModel),
-		reject: runtime.dispatch && ((id, reason) => runtime.dispatch!.reject(id, reason)),
-		runs,
-		machines: runtime.machines,
-		jobs: recurring?.jobs,
-		watches: composeTrackerWatches(store, items, runtimeNow, options.watchAdapters),
-		recurring: {
-			role: options.role,
-			history: recurring && ((id, limit) => recurring.repo.history(id, limit))
-		}
-	});
-}
-
-function startStallWatcher(
-	runtime: TrackerNativeRuntimeService,
-	{ role, planLaunch, validateModel }: TrackerNativeRuntimeOptions
-) {
-	if (role !== 'hub' || runtime.hostEffectsHeld) return;
-	const retroLaunch = runtime.watchdog?.chiefOfStaff ? planLaunch : undefined;
-	watchTrackerStalls(runtime.store, { planLaunch: retroLaunch, validateModel });
-}
-
-function composePhoneReplica(
-	runtime: TrackerNativeRuntimeService,
-	{ role, ownsJob, phoneWrite }: TrackerNativeRuntimeOptions
-) {
-	if (role !== 'hub' || ownsJob?.('phone-replica') === false) return undefined;
-	return new TrackerPhoneReplicaService(runtime.store, runtime.now, phoneWrite);
-}
-
-function validateLinks({
-	links = [],
-	role,
-	recurring,
-	notification
-}: TrackerNativeRuntimeOptions): void {
-	if (role === 'hub' && links.length) throw new TypeError('A Tracker hub cannot have spoke links');
-	if (recurring && (role !== 'hub' || !notification?.webhook))
-		throw new TypeError('Tracker recurrence needs a hub with a configured notification outbox');
-	const kinds = new Set(links.map((link) => link.link ?? 'hub'));
-	if (kinds.size !== links.length) throw new TypeError('Duplicate Tracker spoke link');
-}
-function composeNotifications(
-	store: TrackerPersistenceService,
-	options: TrackerNativeRuntimeOptions
-) {
-	const notification = configuredTrackerReminderHost(options);
-	if (!notification) return undefined;
-	const { resolveDestination, legacyDestinations, queue, ...delivery } = notification;
-	const resolve = resolveDestination ?? configuredTrackerDestinations(legacyDestinations ?? {});
-	const now = options.now ?? Date.now;
-	return new TrackerNotificationService({
-		...delivery,
-		ownsJob: options.ownsJob,
-		role: options.role,
-		now,
-		queue:
-			queue ??
-			new TrackerNotificationQueueRepository(store.database, { resolveDestination: resolve, now }),
-		source: new TrackerNotificationSourceRepository(store, {
-			timeZone: options.timeZone ?? 'Europe/Lisbon',
-			resolveDestination: resolve
-		})
-	});
 }
 
 export {

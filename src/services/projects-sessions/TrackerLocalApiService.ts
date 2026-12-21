@@ -6,33 +6,16 @@ import {
 } from '../../repositories/projects-sessions/tracker-item-read-repository/readHomeItems';
 import { readHiddenTrackerItems } from '../../repositories/projects-sessions/tracker-item-read-repository/readHiddenTrackerItems';
 import { checkTrackerItem } from '../../utils/projects-sessions/checkTrackerItem';
-import { trackerHostWorkEndpoint } from './tracker-local-api-service/trackerHostWorkEndpoint';
 import { readTrackerMachineEndpoint } from './tracker-local-api-service/readTrackerMachineEndpoint';
 import { readTrackerAttachmentEndpoint } from './tracker-local-api-service/readTrackerAttachmentEndpoint';
-import { trackerJobResponse } from './tracker-local-api-service/trackerLocalJobResponse';
-import { trackerWatchEndpoint } from './tracker-local-api-service/trackerWatchEndpoint';
-import { trackerDefaultBranchEndpoint } from './tracker-local-api-service/trackerDefaultBranchFailure';
-import { trackerMessageEndpoint } from './tracker-local-api-service/trackerLocalMessages';
-import { trackerChatSessionEndpoint } from './tracker-local-api-service/trackerLocalChatSessions';
 import {
 	trackerFailureResponse,
 	trackerResponse
 } from './tracker-local-api-service/trackerLocalResponse';
-import { readChiefReviews } from './tracker-local-api-service/readTrackerChiefReviews';
 import { writeTrackerItem } from './tracker-local-api-service/writeTrackerItem';
-import { readActor } from './tracker-local-api-service/trackerLocalActor';
-import { trackerRejectItem } from './tracker-local-api-service/trackerLocalRejection';
-import {
-	isTrackerAlert,
-	trackerAlertResponse
-} from './tracker-local-api-service/trackerLocalAlert';
 import { phoneReplicaResponse } from './tracker-local-api-service/trackerPhoneReplicaResponse';
-import { trackerInboxItem } from './tracker-local-api-service/trackerLocalInbox';
-import { writeTrackerPlanning } from './tracker-local-api-service/trackerLocalPlanning';
-import type {
-	TrackerLocalApiDependencies,
-	TrackerLocalApiOptions
-} from './TrackerLocalApiService.types';
+import { trackerSpecialResponse } from './tracker-local-api-service/trackerLocalSpecialRoutes';
+import type { TrackerLocalApiOptions } from './TrackerLocalApiService.types';
 import {
 	readTrackerItemDetail,
 	readTrackerRunEndpoint
@@ -152,71 +135,4 @@ function readDigestResponse(
 	const brief = query.brief === '1' || query.brief === 'true';
 	if (query.format === 'text') return items.digestText(now, options.timeZone, brief);
 	return brief ? items.digestBrief(now, options.timeZone) : items.digest(now, options.timeZone);
-}
-
-function trackerSpecialResponse(
-	request: Request,
-	parts: string[],
-	dependencies: TrackerLocalApiDependencies
-) {
-	if (parts.length === 1 && parts[0] === 'host-work' && dependencies.options.machines)
-		return trackerHostWorkEndpoint(request, dependencies.options.machines);
-	if (request.method === 'GET' && parts[0] === 'review' && parts.length <= 2)
-		return Promise.resolve(readChiefReviews(dependencies, parts[1], readActor(request.headers)));
-	if (parts[0] === 'jobs') return trackerJobResponse(request, parts, dependencies);
-	if (isTrackerAlert(request, parts)) return trackerAlertResponse(request, parts[1], dependencies);
-	if (parts[0] === 'messages')
-		return trackerMessageEndpoint(request, parts, {
-			...dependencies,
-			actor: readActor(request.headers)
-		}).then((result) =>
-			result
-				? trackerResponse(result.status, result.body)
-				: trackerResponse(404, { error: `no route ${request.method} /${parts.join('/')}` })
-		);
-	return trackerExtraResponse(request, parts, dependencies);
-}
-
-function trackerExtraResponse(
-	request: Request,
-	parts: string[],
-	dependencies: TrackerLocalApiDependencies
-): Promise<Response> | undefined {
-	if (parts[0] === 'chat-sessions')
-		return trackerChatSessionEndpoint(request, parts, {
-			...dependencies,
-			actor: readActor(request.headers)
-		});
-	if (parts[0] === 'default-branch-failures')
-		return trackerDefaultBranchEndpoint(request, parts, dependencies);
-	if (parts[0] === 'watches')
-		return trackerWatchEndpoint(request, parts, dependencies.options.watches);
-	return trackerItemSpecialResponse(request, parts, dependencies);
-}
-
-function trackerItemSpecialResponse(
-	request: Request,
-	parts: string[],
-	dependencies: TrackerLocalApiDependencies
-): Promise<Response> | undefined {
-	if (!/^items\/[^/]+\/(?:inbox|stage|artifact|reject)$/.test(parts.join('/'))) return undefined;
-	const [, id, verb] = parts;
-	const actor = readActor(request.headers);
-	if (verb === 'inbox')
-		return trackerInboxItem(request, id, { ...dependencies, actor }).then((item) =>
-			trackerResponse(200, item)
-		);
-	if (request.method === 'POST' && verb === 'reject')
-		return trackerRejectItem(request, id, { ...dependencies, actor }).then((item) =>
-			trackerResponse(200, item)
-		);
-	if (request.method !== 'POST' || (verb !== 'stage' && verb !== 'artifact')) return undefined;
-	return writeTrackerPlanning(
-		request,
-		{ id, verb, actor },
-		{
-			...dependencies,
-			now: dependencies.options.now?.() ?? Date.now()
-		}
-	).then((item) => trackerResponse(200, item));
 }

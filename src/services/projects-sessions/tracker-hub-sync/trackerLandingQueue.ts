@@ -1,12 +1,6 @@
 // @harness-uid u_jkomno4o5u
-import type {
-	LandingDecision,
-	LandingRequest,
-	ReplayRequest,
-	Entry
-} from './trackerLandingQueue.types';
+import type { LandingDecision, LandingRequest, Entry } from './trackerLandingQueue.types';
 import { observeTrackerWait } from '../tracker-native-runtime-service/trackerHostWatchdogAlerts';
-import { z } from 'zod';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerEmberLandingReview } from './trackerEmberLandingReview';
 import { TrackerHubInputError } from './TrackerHubInputError';
@@ -15,60 +9,19 @@ import {
 	receiptSchema,
 	recordLandingReceipt
 } from './trackerLandingReceipts';
-import { changeFreeze, readFreeze, replayRequest, replaySchema } from './trackerReplayFreeze';
+import { changeFreeze, readFreeze, replaySchema } from './trackerReplayFreeze';
+import { isReplayRequest, landingRequest, validActionFields } from './trackerLandingQueueSchema';
+export {
+	checkReceipt,
+	landingDecision,
+	landingRequest,
+	mergeRequest
+} from './trackerLandingQueueSchema';
 export {
 	replayRequest,
 	trackerReplayFreezeAlerts,
 	trackerReplayFreezeAlertKind
 } from './trackerReplayFreeze';
-
-const sha = z.string().regex(/^[a-f0-9]{40}$/);
-export const checkReceipt = z.object({
-	base: sha,
-	tree: sha,
-	head: sha,
-	mode: z.enum(['focused', 'release']),
-	host: z.string().min(1),
-	checkCount: z.int().positive(),
-	requestId: z.string().max(120).optional(),
-	recordedAt: z.int().nonnegative()
-});
-export const mergeRequest = z.strictObject({
-	action: z.enum([
-		'wait',
-		'renew',
-		'authorize',
-		'release',
-		'inspect',
-		'lookup-receipt',
-		'record-receipt'
-	]),
-	ticket: z.uuid(),
-	id: z
-		.string()
-		.regex(/^[a-z0-9-]{1,80}$/i)
-		.optional(),
-	repo: z
-		.string()
-		.regex(/^[\w.-]+\/[\w.-]+$/)
-		.max(200),
-	pr: z.int().positive().optional(),
-	base: sha.optional(),
-	head: sha.optional(),
-	tree: sha.optional(),
-	mode: z.enum(['focused', 'release']).optional(),
-	checkCount: z.int().positive().optional(),
-	requestId: z.string().max(120).optional()
-});
-export const landingRequest = z.union([mergeRequest, replayRequest]);
-export const landingDecision = z.object({
-	allowed: z.boolean(),
-	holders: z.array(z.string()).optional(),
-	reason: z.string(),
-	freezeTicket: z.uuid().optional(),
-	pinned: z.object({ ticket: z.uuid(), base: sha, head: sha }).nullish(),
-	receipt: checkReceipt.nullish()
-});
 const schema = `CREATE TABLE IF NOT EXISTS tracker_landing_queue (
 position INTEGER PRIMARY KEY AUTOINCREMENT, ticket TEXT NOT NULL UNIQUE, id TEXT NOT NULL,
 node TEXT NOT NULL, repo TEXT NOT NULL, pr INTEGER NOT NULL, phase TEXT NOT NULL,
@@ -107,15 +60,6 @@ export function trackerLandingAuthority(
 			);
 		return decision;
 	};
-}
-
-const isReplayRequest = (req: LandingRequest | ReplayRequest): req is ReplayRequest =>
-	req.action === 'freeze' || req.action === 'thaw';
-
-function validActionFields(req: LandingRequest | ReplayRequest): boolean {
-	if (isReplayRequest(req)) return Boolean(req.id);
-	if (req.action === 'lookup-receipt' || req.action === 'record-receipt') return true;
-	return Boolean(req.id && req.pr);
 }
 
 function advance(
