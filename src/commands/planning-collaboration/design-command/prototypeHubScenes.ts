@@ -71,7 +71,8 @@ export const HUB_COMPONENT_SCENES: HubComponentScene[] = [
 	scene(
 		'projects-parts@projects',
 		[...FILL, 'go:projects', 'xp:Harness', 'xk:Component'],
-		['PartCard', 'BuildBadge', 'BuildProgress', 'CommitBadge', 'TestStatusBadge']
+		['PartCard', 'BuildBadge', 'BuildProgress', 'CommitBadge', 'TestStatusBadge'],
+		{ clickSelectors: ['[data-a="pbo:pg:Harness:Component:Cards"]:not([aria-expanded="true"])'] }
 	),
 	scene(
 		'projects-platforms@platforms',

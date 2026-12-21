@@ -127,6 +127,27 @@ export async function renderPrototypeReferenceCrops(options: PrototypeCropOption
 			'Prototype must be approved before generating plan reference crops.'
 		);
 	}
+	const { manifest, source, outDir } = await captureReferences(options);
+	const manifestPath = join(outDir, 'reference-crops.json');
+	writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
+	const planPath = writeReferencePlanDocument(outDir, source, manifest, options.planName);
+	return { outDir, manifestPath, planPath, manifest };
+}
+
+/** Non-authoritative review output. Never write a plan or overwrite an existing reference set. */
+export async function previewReferenceCrops(options: PrototypeCropOptions) {
+	if (options.approval.status !== 'unapproved')
+		throw new ExpectedCliError('Preview cannot record approval.');
+	const outDir = resolve(options.root, options.outDir);
+	mkdirSync(dirname(outDir), { recursive: true });
+	mkdirSync(outDir);
+	const { manifest } = await captureReferences({ ...options, outDir });
+	const manifestPath = join(outDir, 'preview-crops.json');
+	writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx' });
+	return { outDir, manifestPath, manifest, planPath: undefined };
+}
+
+async function captureReferences(options: PrototypeCropOptions) {
 	const source = loadPrototypeSource(options);
 	const outDir = resolve(options.root, options.outDir);
 	mkdirSync(join(outDir, 'reference-crops'), { recursive: true });
@@ -155,8 +176,5 @@ export async function renderPrototypeReferenceCrops(options: PrototypeCropOption
 		await browser.close();
 	}
 	const manifest = buildReferenceCropsManifest(source, options, collector, FIXED_TIME);
-	const manifestPath = join(outDir, 'reference-crops.json');
-	writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n');
-	const planPath = writeReferencePlanDocument(outDir, source, manifest, options.planName);
-	return { outDir, manifestPath, planPath, manifest };
+	return { manifest, source, outDir };
 }

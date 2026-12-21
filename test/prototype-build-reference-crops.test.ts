@@ -1,3 +1,4 @@
+import { HUB_COMPONENT_SCENES } from '../src/commands/planning-collaboration/design-command/prototypeHubScenes';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -193,3 +194,22 @@ test('Hub TaskCard build target, builder instructions, and TestFactory strictly 
 		);
 	});
 }, 30_000);
+
+test('preview cannot write into existing plan directories or sign off a prototype', async () => {
+	const { previewReferenceCrops } =
+		await import('../src/commands/planning-collaboration/design-command/prototypeReferenceCropper');
+	const opts = { root: process.cwd(), outDir: HUB_PLAN_DIR, source: 'unused' };
+	await expect(
+		previewReferenceCrops({ ...opts, approval: { status: 'approved' } })
+	).rejects.toThrow(/cannot record approval/);
+	await expect(
+		previewReferenceCrops({ ...opts, approval: { status: 'unapproved' } })
+	).rejects.toThrow(/EEXIST/);
+});
+
+test('PartCard scene opens the collapsed Cards group without closing an open group', () => {
+	const scene = HUB_COMPONENT_SCENES.find((item) => item.parts.includes('PartCard'));
+	expect(scene?.clickSelectors).toContain(
+		'[data-a="pbo:pg:Harness:Component:Cards"]:not([aria-expanded="true"])'
+	);
+});
