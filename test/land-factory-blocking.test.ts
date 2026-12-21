@@ -50,6 +50,33 @@ const cases: [string, Row, World, string][] = [
 		{},
 		{ rows: [{ id: 'u1', kind: 'code', error: 'expected 2' }] },
 		'expected 2'
+	],
+	[
+		'a measured part whose prototype reference was deleted',
+		{},
+		{
+			rows: [{ id: 'u1', kind: 'visual', part: 'PlansPage', error: 'Missing prototype reference' }],
+			baseline: [visual(97)]
+		},
+		'The prototype reference is missing but the base was measured'
+	],
+	[
+		'a new error on a part that keeps its score',
+		{},
+		{ rows: [visual(97, { error: 'Console error' })], baseline: [visual(97)] },
+		'Console error'
+	],
+	[
+		'a base that was only measured on another host',
+		{},
+		{ rows: [visual(97, { host: 'mac' })], baseline: [visual(97, { host: 'nuc' })] },
+		'Measured on another host'
+	],
+	[
+		'an unreadable result next to a passing one',
+		{},
+		{ rows: [null as unknown as Row, { id: 'u1', kind: 'code' }] },
+		'A result could not be read'
 	]
 ];
 test.each(cases)('%s', async (_name, request, world, reason) => {
@@ -117,4 +144,17 @@ test('the receipt names the parts and pull requests, also when the graph fails',
 	};
 	const blind = await land({}, { ...world, reach });
 	expect(blind.receipt).toMatchObject({ status: 'blocked', blocking: [{ id: 'u1', parts: [] }] });
+});
+
+test('a failure whose error changed lands, with both messages in the receipt', async () => {
+	const { receipt, merged } = await land(
+		{},
+		{
+			rows: [{ id: 'u1', kind: 'code', error: 'new crash' }],
+			baseline: [{ id: 'u1', kind: 'code', error: 'old failure' }]
+		}
+	);
+	expect(merged).toBe(true);
+	expect(receipt.known).toBe(1);
+	expect(receipt.note).toContain('Now: new crash Base: old failure');
 });

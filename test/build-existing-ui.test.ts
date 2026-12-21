@@ -1,9 +1,9 @@
 import { expect, test, vi } from 'vitest';
 import {
 	proposeStyles,
-	applyStyles,
-	applyUsableStyles
+	applyStyles
 } from '../src/commands/development-tooling/build-command/existingUiStyles';
+import { applyUsableStyles } from '../src/commands/development-tooling/build-command/UIBuildFactory/existingUiUsableStyles';
 const css = '.task { gap: 8px; color: #fff; }';
 test('refinement only alters existing presentation values, never source or wiring', () => {
 	const files = new Map([['tasks.css', css]]);

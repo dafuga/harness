@@ -98,6 +98,11 @@ export async function executeRecordReceipt(input: Record<string, unknown>, deps:
     if (blockingList.length > 20) lines.push('and ' + String(blockingList.length - 20) + ' more');
   }
 
+  const oneLine = (v: unknown): string => String(v).replace(/\s+/g, ' ').trim().slice(0, 300);
+  const changed = (Array.isArray(knownRaw) ? knownRaw : []).map(asRecord).filter((entry) => typeof entry.baseReason === 'string');
+  for (const entry of changed.slice(0, 20)) lines.push('- ' + String(entry.id) + ' fails here and on the base with different errors. Now: ' + oneLine(entry.reason) + ' Base: ' + oneLine(entry.baseReason));
+  if (changed.length > 20) lines.push('and ' + String(changed.length - 20) + ' more with different errors');
+
   const note = lines.join('\n');
 
   let noteRecorded = false;

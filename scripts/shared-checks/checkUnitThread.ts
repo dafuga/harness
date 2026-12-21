@@ -3,9 +3,9 @@ import {
 	signalProcesses
 } from '../../src/utils/development-tooling/processDescendants';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
-import { nativeBatches } from './checkUnitBatches';
-import { landingUnitWorkers } from './checkUnitWorkers';
-import { runWorkspace } from './checkUnitWorkspace';
+import { nativeBatches } from './TestFactory/checkUnitBatches';
+import { landingUnitWorkers } from '../../src/commands/development-tooling/factory-command/LandFactory/landWorkers';
+import { runWorkspace } from './TestFactory/checkUnitWorkspace';
 import { realpathSync } from 'node:fs';
 import { signalGroup } from '../../src/utils/reports-media/groupTeardown';
 

@@ -19,7 +19,7 @@
 			"unitKind": "service",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Pure comparison; no outside calls and NEVER throws. Return {\"comparison\": {status, blocking, known, tolerated, comparedWith}} with comparedWith = change.baseCommit. blocking, known are arrays of {id, reason, match, baseMatch} (match and baseMatch null when absent); tolerated is an array of ids. unit-receipt.status 'skipped' gives status 'clear' with empty arrays, except that each name in validated-request.targets then blocks as {id: the target, reason: 'Targeted part was not measured'}. 'failed' gives status 'blocked' with one blocking entry {id: 'unit-engine', reason: the receipt reason}. Otherwise judge every row; base means the baseline row with the same id and the same host (both absent counts as same). A row is targeted when validated-request.targets includes row.part and kind is 'visual'. A row is failing when it has an error or designPassed is false. An error containing 'Missing prototype reference' is a missing crop. TARGETED: with a match, designPassed true passes and anything else blocks 'Targeted part is below its design target'; without a match, no error passes, a missing crop is known, any other error blocks with that error. In addition each name in validated-request.targets that has no visual row with a numeric match blocks as {id: the target, reason: 'Targeted part was not measured'}. CANCELLED comes before every other rule: a row whose error matches /cancel|abort|timed out|interrupted/i always blocks with that error, even when the base has an error. OTHER VISUAL without a match: not failing passes; known if base exists with no match and an error, or if it is a missing crop; otherwise blocks with the error. OTHER VISUAL with a match: if base has a match, block 'Passed on the base and fails now' when base.designPassed is true and the row's is not, else block 'Scores lower than the base' when base.match - match is greater than 0.5 (exactly 0.5 does not block); otherwise known when failing, else passes. CODE: no error passes; an error is known when base has an error, otherwise blocks with the error. Each id in missing blocks 'No result was returned'. When acceptTolerances is true, a blocking entry whose row is visual with a numeric match and is NOT targeted moves from blocking to tolerated; a targeted part below its target always stays blocking. status is 'blocked' when blocking is not empty, else 'clear'. A failing visual row without an error text uses the reason 'Failed design check'. Never compare against values from the samples; samples are only examples.",
+				"responsibility": "Pure comparison; no outside calls and NEVER throws. Return {\"comparison\": {status, blocking, known, tolerated, comparedWith}} with comparedWith = change.baseCommit. blocking, known are arrays of {id, reason, match, baseMatch} (match and baseMatch null when absent); a known entry whose row and base row have different errors also has baseReason, the base row's error; tolerated is an array of ids. unit-receipt.status 'skipped' gives status 'clear' with empty arrays, except that each name in validated-request.targets then blocks as {id: the target, reason: 'Targeted part was not measured'}. 'failed' gives status 'blocked' with one blocking entry {id: 'unit-engine', reason: the receipt reason}. An entry of rows that is not an object with a non-empty string id blocks as {id: 'unknown', reason: 'A result could not be read'}; such an entry in baseline blocks once, before the rows, with 'A base result could not be read'; an entry of missing that is not a non-empty string blocks with id 'unknown' and 'A missing result could not be read'. Otherwise judge every row; base means the baseline row with the same id and the same host (both absent counts as same). A row is targeted when validated-request.targets includes row.part and kind is 'visual'. A row is failing when it has an error or designPassed is false. An error containing 'Missing prototype reference' is a missing crop. TARGETED: with a match, designPassed true passes and anything else blocks 'Targeted part is below its design target'; without a match, no error passes, a missing crop is known, any other error blocks with that error; a targeted part needs no base from its own host. In addition each name in validated-request.targets that has no visual row with a numeric match blocks as {id: the target, reason: 'Targeted part was not measured'}. MEASURED BEFORE: a visual row without a match whose id has a baseline row with a match on any host blocks, with the baseMatch of that row: 'The prototype reference is missing but the base was measured' for a missing crop, 'Measured on the base but not now' without an error, otherwise its error. ANOTHER HOST: a visual row that is not targeted and has no base, while baseline has a row with its id from another host, blocks 'Measured on another host' with that row's match as baseMatch. NEW ERROR: a visual row with a match and an error, when base has no error, or when there is no base and designPassed is not false, blocks with its error before scores are compared, and tolerances never cover it; the error 'Prototype target not reached' with designPassed false is not a new error. These three come before the visual rules, except that a targeted part below its design target always gets that reason. CANCELLED comes before every other rule: a row whose error matches /cancel|abort|timed out|interrupted/i always blocks with that error, even when the base has an error. OTHER VISUAL without a match: not failing passes; known if base exists with no match and an error, or if it is a missing crop; otherwise blocks with the error. OTHER VISUAL with a match: if base has a match, block 'Passed on the base and fails now' when base.designPassed is true and the row's is not, else block 'Scores lower than the base' when base.match - match is greater than 0.5 (exactly 0.5 does not block); otherwise known when failing, else passes. CODE: no error passes; an error is known when base has an error, otherwise blocks with the error. Each id in missing blocks 'No result was returned'. When acceptTolerances is true, a blocking entry whose row is visual with a numeric match and is NOT targeted moves from blocking to tolerated; a targeted part below its target always stays blocking. status is 'blocked' when blocking is not empty, else 'clear'. A failing visual row without an error text uses the reason 'Failed design check'. Never compare against values from the samples; samples are only examples.",
 				"inputs": [
 					"validated-request",
 					"unit-receipt",
@@ -189,6 +189,86 @@
 					"id": "compare-with-main:receipt-failed",
 					"lane": "call",
 					"description": "A failed unit receipt gives status blocked and does not throw.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"unit-receipt",
+						"change",
+						"selected-units"
+					],
+					"expectedOutputFields": [
+						"comparison"
+					]
+				},
+				{
+					"id": "compare-with-main:reference-deleted",
+					"lane": "call",
+					"description": "The prototype reference was deleted but the base was measured: blocked.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"unit-receipt",
+						"change",
+						"selected-units"
+					],
+					"expectedOutputFields": [
+						"comparison"
+					]
+				},
+				{
+					"id": "compare-with-main:new-error-same-score",
+					"lane": "call",
+					"description": "The score and design check hold but a new error appears: blocked.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"unit-receipt",
+						"change",
+						"selected-units"
+					],
+					"expectedOutputFields": [
+						"comparison"
+					]
+				},
+				{
+					"id": "compare-with-main:other-host",
+					"lane": "call",
+					"description": "The base was only measured on another host: blocked.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"unit-receipt",
+						"change",
+						"selected-units"
+					],
+					"expectedOutputFields": [
+						"comparison"
+					]
+				},
+				{
+					"id": "compare-with-main:unreadable-row",
+					"lane": "call",
+					"description": "A null entry in rows: blocked.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"unit-receipt",
+						"change",
+						"selected-units"
+					],
+					"expectedOutputFields": [
+						"comparison"
+					]
+				},
+				{
+					"id": "compare-with-main:unreadable-missing",
+					"lane": "call",
+					"description": "A null entry in missing: blocked.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
@@ -548,7 +628,7 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Return {\"receipt\": {status, mode, pr, item, baseBranch, baseCommit, headCommit, mergeCommit, unitsRun, reused, unitsMs, known, blocking, tolerated, skippedBy, skipReason, acceptedBy, noteRecorded, note}}. status, baseCommit, headCommit and mergeCommit come from merge-result; mode, pr and baseBranch from change; item from validated-request; unitsRun is the number of unit-receipt rows; reused is cached; unitsMs is elapsedMs; known is the number of comparison.known; blocking is blocking-parts; tolerated from comparison; skippedBy is by and skipReason is validated-request.skipReason when skipTests is true, else both null; acceptedBy is by when acceptTolerances is true, else null. note is plain text: the first line says what happened (merged with the first 12 characters of the merge commit, blocked, or must be retried) with '#'+pr or 'sweep'; then a line with units run, reused and known failures; then who skipped tests and why, and who accepted tolerances; then for a blocked run one line per blocking unit with its parts, pull requests and reason, at most 20, then 'and N more'. A blocked or retry run also gets merge-result.reason. When item is set call deps.tracker('note', {item, body: note}) once; noteRecorded is true only when it succeeds. With no item make no call. This step NEVER throws; a failed note only makes noteRecorded false. Exact note lines, joined by newlines, with X as '#'+pr or 'sweep': 'Merged X ' + the first 12 characters, 'Blocked X: ' + reason or 'Must be retried X: ' + reason; then 'Units checked: N, reused from earlier runs: N, known failures: N'; then 'Tests skipped by ' + by + ': ' + skipReason; then 'Tolerances accepted by ' + by; then per blocking unit '- ' + id + ': ' + the parts joined by ', ' + '; pulls #1, #2' (left out without pulls) + '; ' + reason. Never compare against values from the samples; samples are only examples.",
+				"responsibility": "Return {\"receipt\": {status, mode, pr, item, baseBranch, baseCommit, headCommit, mergeCommit, unitsRun, reused, unitsMs, known, blocking, tolerated, skippedBy, skipReason, acceptedBy, noteRecorded, note}}. status, baseCommit, headCommit and mergeCommit come from merge-result; mode, pr and baseBranch from change; item from validated-request; unitsRun is the number of unit-receipt rows; reused is cached; unitsMs is elapsedMs; known is the number of comparison.known; blocking is blocking-parts; tolerated from comparison; skippedBy is by and skipReason is validated-request.skipReason when skipTests is true, else both null; acceptedBy is by when acceptTolerances is true, else null. note is plain text: the first line says what happened (merged with the first 12 characters of the merge commit, blocked, or must be retried) with '#'+pr or 'sweep'; then a line with units run, reused and known failures; then who skipped tests and why, and who accepted tolerances; then for a blocked run one line per blocking unit with its parts, pull requests and reason, at most 20, then 'and N more'. A blocked or retry run also gets merge-result.reason. When item is set call deps.tracker('note', {item, body: note}) once; noteRecorded is true only when it succeeds. With no item make no call. This step NEVER throws; a failed note only makes noteRecorded false. Exact note lines, joined by newlines, with X as '#'+pr or 'sweep': 'Merged X ' + the first 12 characters, 'Blocked X: ' + reason or 'Must be retried X: ' + reason; then 'Units checked: N, reused from earlier runs: N, known failures: N'; then 'Tests skipped by ' + by + ': ' + skipReason; then 'Tolerances accepted by ' + by; then per blocking unit '- ' + id + ': ' + the parts joined by ', ' + '; pulls #1, #2' (left out without pulls) + '; ' + reason; then per comparison.known entry with a baseReason '- ' + id + ' fails here and on the base with different errors. Now: ' + reason + ' Base: ' + baseReason, both on one line and cut to 300 characters, at most 20, then 'and N more with different errors'. Never compare against values from the samples; samples are only examples.",
 				"inputs": [
 					"validated-request",
 					"change",
@@ -674,6 +754,24 @@
 					"id": "record-receipt:no-item",
 					"lane": "call",
 					"description": "Without an item no outside call is made.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"change",
+						"unit-receipt",
+						"comparison",
+						"blocking-parts",
+						"merge-result"
+					],
+					"expectedOutputFields": [
+						"receipt"
+					]
+				},
+				{
+					"id": "record-receipt:changed-known",
+					"lane": "call",
+					"description": "A known failure with a different error is written with both messages.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [

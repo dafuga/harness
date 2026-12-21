@@ -1,7 +1,7 @@
 import { syncPhase, identifyPage } from '../../../utils/development-tooling/buildTiming';
 import { proposalSources, reviewProposal } from './existingUiProposal';
 import { execFileSync } from 'node:child_process';
-import { imports, pinned } from './existingUiFiles';
+import { imports, pinned } from './UIBuildFactory/existingUiFiles';
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { z } from 'zod';
@@ -12,12 +12,8 @@ import {
 	sha256Hex
 } from '../../planning-collaboration/design-command/prototypeReferenceCropsSchema';
 import { designTarget } from '../../planning-collaboration/design-command/prototypeDesignTarget';
-import {
-	applyUsableStyles,
-	editableSelectors,
-	editableStyles,
-	proposeStyles
-} from './existingUiStyles';
+import { editableSelectors, editableStyles, proposeStyles } from './existingUiStyles';
+import { applyUsableStyles } from './UIBuildFactory/existingUiUsableStyles';
 import { boxDeltaSchema, collectRefineDiagnostics } from './existingUiDiagnostics';
 import type { BuildOptions } from './buildStages.types';
 

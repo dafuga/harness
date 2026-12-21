@@ -10,7 +10,7 @@ import { gateRows } from './checkUnitGateRun';
 import { carryScores, readScores, recordScores, scoreHost, toScore } from './checkUnitScores';
 import { allPassed, branchState, recordSelection, resultKeys } from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
-import { changedFiles, chosenJobs, isPartial } from './checkUnitSelection';
+import { changedFiles, chosenJobs, isPartial } from './TestFactory/checkUnitSelection';
 import type { Receipt, UnitRunOptions, UnitSelection, UnitJob } from './checkUnitProtocol.types';
 
 export function pinError(root: string, head: string) {

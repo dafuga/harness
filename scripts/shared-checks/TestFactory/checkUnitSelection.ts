@@ -1,7 +1,8 @@
-import { checkGit } from './checkGit';
-import type { branchState } from './checkUnitHistory';
-import { unitJobs } from './checkUnitJobs';
-import type { UnitSelection } from './checkUnitProtocol.types';
+import { readFileSync } from 'node:fs';
+import { checkGit } from '../checkGit';
+import type { branchState } from '../checkUnitHistory';
+import { unitJobs } from '../checkUnitJobs';
+import type { UnitSelection } from '../checkUnitProtocol.types';
 
 /** Whether only some units are asked for. Refuses filters that conflict or would select nothing. */
 export function isPartial(options: UnitSelection): boolean {
@@ -25,6 +26,11 @@ export function changedFiles(
 	return checkGit(root, ['diff', '--no-renames', '--name-only', '-z', options.base, state.head])
 		.split('\0')
 		.filter(Boolean);
+}
+
+/** Unit names from the file of `--units-file`, which can be longer than a command line. */
+export function chosenUnits(file: string | undefined): string[] | undefined {
+	return file ? (JSON.parse(readFileSync(file, 'utf8')) as string[]) : undefined;
 }
 
 /** Units the caller already chose. An unknown name is an error, never a silent skip. */

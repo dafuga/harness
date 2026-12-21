@@ -1,4 +1,4 @@
-import type { UnitJob } from './checkUnitProtocol.types';
+import type { UnitJob } from '../checkUnitProtocol.types';
 
 /** Small enough to finish well inside the time limit on one worker, and to share between computers. */
 export const nativeBatchFiles = 24;

@@ -30,78 +30,82 @@ export async function executeCompareWithMain(input: Record<string, unknown>): Pr
     };
     const hasMatch = (r: any) => !!r && r.match !== null && r.match !== undefined;
     const isNum = (r: any) => !!r && typeof r.match === 'number';
-    const findBase = (row: any) => baseline.find((b: any) => b && String(b.id) === String(row.id) && b.host === row.host) || null;
+    const readable = (r: any) => !!r && typeof r === 'object' && !Array.isArray(r) && typeof r.id === 'string' && r.id !== '';
+    const sameUnit = (row: any) => baseline.filter((b: any) => readable(b) && b.id === row.id);
+    // Below its design target is a score, not an error of its own.
+    const targetOnly = (r: any) => r.designPassed === false && r.error === 'Prototype target not reached';
+    const addKnown = (row: any, base: any, reason: string) => {
+      const entry: any = makeEntry(row.id, reason, row.match, base?.match);
+      const baseError = errOf(base);
+      if (errOf(row) && baseError && baseError !== errOf(row)) entry.baseReason = baseError;
+      known.push(entry);
+    };
+    if (!baseline.every(readable)) blocking.push(makeEntry('unknown', 'A base result could not be read', null, null));
     for (const row of rows) {
-      if (!row || typeof row !== 'object') continue;
-      const base = findBase(row);
+      if (!readable(row)) {
+        blocking.push(makeEntry('unknown', 'A result could not be read', null, null));
+        continue;
+      }
+      const candidates = sameUnit(row);
+      const base = candidates.find((b: any) => b.host === row.host) ?? null;
       const error = errOf(row);
       const baseError = errOf(base);
-      const entryMatch = row.match ?? null;
-      const entryBaseMatch = base ? (base.match ?? null) : null;
-      const id = row.id ?? row.part ?? 'unknown';
       const isVisual = row.kind === 'visual';
       const targeted = isVisual && targets.includes(String(row.part));
       const failing = !!error || row.designPassed === false;
       const missingCrop = !!error && error.includes('Missing prototype reference');
-      const cancelled = !!error && /cancel|abort|timed out|interrupted/i.test(error);
-      if (cancelled) {
-        blocking.push(makeEntry(id, error as string, entryMatch, entryBaseMatch));
-        if (targeted && row.part) handledTargetParts.add(String(row.part));
+      const block = (reason: string, from: any = base) => {
+        blocking.push(makeEntry(row.id, reason, row.match, from?.match));
+        if (targeted) handledTargetParts.add(String(row.part));
+      };
+      if (error && /cancel|abort|timed out|interrupted/i.test(error)) {
+        block(error);
         continue;
       }
-      if (targeted) {
-        if (hasMatch(row)) {
-          if (row.designPassed === true) {
-            continue;
-          }
-          blocking.push(makeEntry(id, 'Targeted part is below its design target', entryMatch, entryBaseMatch));
-          if (row.part) handledTargetParts.add(String(row.part));
-          continue;
-        }
+      if (!isVisual) {
         if (!error) continue;
-        if (missingCrop) {
-          known.push(makeEntry(id, error, entryMatch, entryBaseMatch));
-        } else {
-          blocking.push(makeEntry(id, error, entryMatch, entryBaseMatch));
-          if (row.part) handledTargetParts.add(String(row.part));
+        if (baseError) addKnown(row, base, error);
+        else block(error);
+        continue;
+      }
+      if (!hasMatch(row)) {
+        const measuredBase = hasMatch(base) ? base : candidates.find(hasMatch);
+        if (measuredBase && (missingCrop || !error)) {
+          block(missingCrop ? 'The prototype reference is missing but the base was measured' : 'Measured on the base but not now', measuredBase);
+        } else if (!targeted && !base && candidates.length) {
+          block('Measured on another host', candidates[0]);
+        } else if (missingCrop) {
+          addKnown(row, base, error as string);
+        } else if (failing) {
+          if (!targeted && base && baseError) addKnown(row, base, error ?? 'Failed design check');
+          else block(error ?? 'Failed design check');
         }
         continue;
       }
-      if (isVisual) {
-        if (!hasMatch(row)) {
-          if (!failing) continue;
-          if (missingCrop) { known.push(makeEntry(id, error as string, entryMatch, entryBaseMatch)); continue; }
-          if (base && !hasMatch(base) && !!baseError) { known.push(makeEntry(id, error as string, entryMatch, entryBaseMatch)); continue; }
-          blocking.push(makeEntry(id, error ?? 'Failed design check', entryMatch, entryBaseMatch));
-          continue;
-        }
-        let blockReason: string | null = null;
-        if (base && hasMatch(base)) {
-          if (base.designPassed === true && row.designPassed !== true) {
-            blockReason = 'Passed on the base and fails now';
-          } else if (typeof base.match === 'number' && typeof row.match === 'number' && (base.match - row.match > 0.5)) {
-            blockReason = 'Scores lower than the base';
-          }
-        }
-        if (blockReason) {
-          if (acceptTolerances && isNum(row)) {
-            tolerated.push(String(id));
-          } else {
-            blocking.push(makeEntry(id, blockReason, entryMatch, entryBaseMatch));
-          }
-          continue;
-        }
-        if (failing) {
-          known.push(makeEntry(id, error ?? 'Failed design check', entryMatch, entryBaseMatch));
-        }
+      if (targeted && row.designPassed !== true) {
+        block('Targeted part is below its design target');
         continue;
       }
-      if (!error) continue;
-      if (base && !!baseError) {
-        known.push(makeEntry(id, error, entryMatch, entryBaseMatch));
-      } else {
-        blocking.push(makeEntry(id, error, entryMatch, entryBaseMatch));
+      // A targeted part is held to its design target, so it needs no base from this host.
+      if (!targeted && !base && candidates.length) {
+        block('Measured on another host', candidates[0]);
+        continue;
       }
+      if (error && !baseError && !targetOnly(row) && (base || row.designPassed !== false)) {
+        block(error);
+        continue;
+      }
+      if (!targeted && hasMatch(base)) {
+        let worse: string | null = null;
+        if (base.designPassed === true && row.designPassed !== true) worse = 'Passed on the base and fails now';
+        else if (isNum(base) && isNum(row) && base.match - row.match > 0.5) worse = 'Scores lower than the base';
+        if (worse) {
+          if (acceptTolerances && isNum(row)) tolerated.push(row.id);
+          else block(worse);
+          continue;
+        }
+      }
+      if (failing) addKnown(row, base, error ?? 'Failed design check');
     }
     for (const target of targets) {
       const measured = rows.some((r: any) => r && r.kind === 'visual' && String(r.part) === target && hasMatch(r));
@@ -110,9 +114,8 @@ export async function executeCompareWithMain(input: Record<string, unknown>): Pr
       }
     }
     for (const m of missing) {
-      const mid = m && typeof m === 'object' ? (m.id ?? m.part ?? 'unknown') : m;
-      if (mid === null || mid === undefined) continue;
-      blocking.push(makeEntry(mid, 'No result was returned', null, null));
+      const named = typeof m === 'string' && m !== '';
+      blocking.push(named ? makeEntry(m, 'No result was returned', null, null) : makeEntry('unknown', 'A missing result could not be read', null, null));
     }
     return { comparison: { status: blocking.length ? 'blocked' : 'clear', blocking, known, tolerated, comparedWith } };
   } catch {

@@ -1,5 +1,5 @@
 import { shareNative } from '../scripts/shared-checks/checkUnitPeer';
-import { nativeBatches } from '../scripts/shared-checks/checkUnitBatches';
+import { nativeBatches } from '../scripts/shared-checks/TestFactory/checkUnitBatches';
 import { runNativeBatch } from '../scripts/shared-checks/checkUnitThread';
 import { poolTemporaryDirectory } from '../scripts/shared-checks/checkUnitBuild';
 import { expect, test } from 'vitest';

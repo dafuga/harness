@@ -15,7 +15,7 @@ import {
 	unwiredOutsideActions
 } from './factoryRunAdapterRegistry';
 import { readTrackerWithRetry } from './factoryRunTrackerRetry';
-import { landGitRead } from './landFactoryActions';
+import { landGitRead } from './LandFactory/landFactoryActions';
 import { runArtifacts } from './factoryRunCommit';
 import { shootSheetPng } from './factoryPlanTable';
 
@@ -56,11 +56,7 @@ function gitAction(
 	action: string,
 	request: Record<string, unknown>
 ) {
-	if (action === 'read' && request.query) return landGitRead(root, request);
-	if (action === 'read') {
-		const staged = run('git', ['diff', '--cached', '--name-only'], root);
-		return { staged: staged ? staged.split('\n') : [] };
-	}
+	if (action === 'read') return landGitRead(root, request);
 	if (action !== 'commit') throw coded('E_ACTION_NOT_WIRED', `git:${action} has no live adapter`);
 	return artifacts.commit(request);
 }

@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import type { UnitJob } from '../scripts/shared-checks/checkUnitProtocol.types';
-import { runWorkspace } from '../scripts/shared-checks/checkUnitWorkspace';
+import { runWorkspace } from '../scripts/shared-checks/TestFactory/checkUnitWorkspace';
 
 let root = '';
 afterEach(() => rmSync(root, { recursive: true, force: true }));
