@@ -625,7 +625,7 @@
 			"name": "Settings",
 			"own": {
 				"c": ["ListGroup", "ListRow", "SettingRow"],
-				"a": ["SettingsFactory", "SignInFactory", "FeedbackFactory"],
+				"a": ["SettingsFactory", "SignInFactory"],
 				"s": [
 					"NotificationsServerFactory",
 					"ModelsServerFactory",
@@ -1647,19 +1647,6 @@
 				"errors": [
 					"A subscription cannot be read — Shows Not measured and leaves it out of the number."
 				]
-			}
-		},
-		"FeedbackFactory": {
-			"id": "FeedbackFactory",
-			"name": "Feedback",
-			"description": "Opens your agent with the Hub as the subject, and checks the text before sending.",
-			"contract": {
-				"inputs": ["text", "what it is about"],
-				"outputs": ["feedback to send"],
-				"reads": [],
-				"saves": [],
-				"states": [],
-				"errors": ["Sending fails — Keeps the text and offers Try again."]
 			}
 		},
 		"GatewayServerFactory": {
