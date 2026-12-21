@@ -43,9 +43,9 @@ export interface ClaimOptions {
 
 export interface ReleaseClaims {
 	/** Names of parts that some computer already runs. */
-	taken: () => Set<string>;
+	taken: () => Set<string> | Promise<Set<string>>;
 	/** Active and finished part sets, allowing expired claims to be reclaimed automatically. */
-	status?: () => ClaimStatus;
+	status?: () => ClaimStatus | Promise<ClaimStatus>;
 	/** Win one part, or atomically take over an expired claim. */
 	claim: (part: string) => boolean | ClaimLease | Promise<boolean | ClaimLease>;
 	/** Whether this computer can start one more part next to the ones it runs. */

@@ -1,3 +1,6 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { ExpectedCliError } from '../../src/core/errors';
 import { setTimeout as delay } from 'node:timers/promises';
 import { checkGit, emptyCheckCommit } from './checkGit';
 import type { ClaimLease } from './checkRelease.types';
@@ -40,6 +43,26 @@ export async function patiently<T>(
 	}
 }
 
+// Remote calls can take seconds. Keep the worker responsive to other shards and heartbeats.
+const git = promisify(execFile);
+async function remoteGit(repo: string, args: string[]) {
+	try {
+		const { stdout } = await git(
+			process.platform === 'darwin' ? '/usr/bin/git' : 'git',
+			['-C', repo, ...args],
+			{
+				encoding: 'utf8',
+				timeout: 60_000,
+				maxBuffer: 8 * 1024 * 1024,
+				env: { ...process.env, GIT_TERMINAL_PROMPT: '0', GIT_LFS_SKIP_SMUDGE: '1' }
+			}
+		);
+		return stdout.trimEnd();
+	} catch {
+		throw new ExpectedCliError(`git ${args[0]} failed during release coordination`);
+	}
+}
+
 export async function pushClaim(
 	repo: string,
 	ref: string,
@@ -49,21 +72,21 @@ export async function pushClaim(
 	const oid = emptyCheckCommit(repo, message, true);
 	try {
 		const lease = `--force-with-lease=${ref}:${expected}`;
-		checkGit(repo, ['push', '--quiet', '--no-verify', lease, 'origin', `${oid}:${ref}`]);
+		await remoteGit(repo, ['push', '--quiet', '--no-verify', lease, 'origin', `${oid}:${ref}`]);
 		return oid;
 	} catch {
 		// Another computer won it, or the push reached origin and only its answer was lost.
-		const held = await patiently(() => checkGit(repo, ['ls-remote', '--refs', 'origin', ref]));
+		const held = await patiently(() => remoteGit(repo, ['ls-remote', '--refs', 'origin', ref]));
 		return held.split('\t')[0] === oid ? oid : undefined;
 	}
 }
 
-export function readClaimEntries(
+export async function readClaimEntries(
 	repo: string,
 	refs: string,
 	parsed: Map<string, { done: boolean; expires: number }>
-): [string, string][] {
-	const listed = checkGit(repo, ['ls-remote', '--refs', 'origin', refs + '*']);
+): Promise<[string, string][]> {
+	const listed = await remoteGit(repo, ['ls-remote', '--refs', 'origin', refs + '*']);
 	const entries = listed
 		.split('\n')
 		.map((line) => line.split('\t'))
@@ -71,7 +94,7 @@ export function readClaimEntries(
 	const missing = entries.filter(([oid]) => !parsed.has(oid)).map(([, ref]) => ref);
 	if (!missing.length) return entries;
 	try {
-		checkGit(repo, [
+		await remoteGit(repo, [
 			'fetch',
 			'--no-tags',
 			'--no-auto-gc',
@@ -85,7 +108,7 @@ export function readClaimEntries(
 	for (const [oid] of entries) {
 		if (parsed.has(oid)) continue;
 		try {
-			parsed.set(oid, parseClaimMessage(checkGit(repo, ['show', '-s', '--format=%B', oid])));
+			parsed.set(oid, parseClaimMessage(await remoteGit(repo, ['show', '-s', '--format=%B', oid])));
 		} catch {
 			// Leave unparsed until the next poll reads the updated ref.
 		}
@@ -107,21 +130,31 @@ export function makeClaimLease(
 	}
 ): ClaimLease {
 	let currentOid = initialOid;
+	let pending: Promise<boolean> | undefined;
+	let finishing = false;
+	const renew = async () => {
+		const expires = ctx.now() + ctx.leaseMs;
+		const msg = activeClaimMessage(ctx.node, ctx.owner, expires);
+		const nextOid = await pushClaim(repo, ref, currentOid, msg);
+		if (nextOid) {
+			currentOid = nextOid;
+			ctx.parsed.set(nextOid, { done: false, expires });
+			return true;
+		}
+		const held = (await remoteGit(repo, ['ls-remote', '--refs', 'origin', ref])).split('\t')[0];
+		return held === currentOid;
+	};
 	return {
 		renewMs: ctx.renewMs,
-		renew: async () => {
-			const expires = ctx.now() + ctx.leaseMs;
-			const msg = activeClaimMessage(ctx.node, ctx.owner, expires);
-			const nextOid = await pushClaim(repo, ref, currentOid, msg);
-			if (nextOid) {
-				currentOid = nextOid;
-				ctx.parsed.set(nextOid, { done: false, expires });
-				return true;
-			}
-			const held = checkGit(repo, ['ls-remote', '--refs', 'origin', ref]).split('\t')[0];
-			return held === currentOid;
+		renew: () => {
+			if (finishing) return Promise.resolve(false);
+			return (pending ??= renew().finally(() => {
+				pending = undefined;
+			}));
 		},
 		finish: async () => {
+			finishing = true;
+			await pending?.catch(() => false);
 			const doneOid = await pushClaim(repo, ref, currentOid, doneClaimMessage(ctx.node, ctx.owner));
 			if (!doneOid) return;
 			currentOid = doneOid;
