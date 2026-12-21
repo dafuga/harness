@@ -3,7 +3,6 @@ import type {
 	FactoryJudgeOptions,
 	FactoryRowOutcome as Outcome,
 	FactoryStepFn as StepFn,
-	FactoryJudgeRowVerdict,
 	FactoryStepJudgement
 } from './factoryBuild.types';
 import { directProviderCall, hostAccess, loadStepExport } from './factoryBuildCode';
@@ -20,7 +19,8 @@ import {
 	rowInput,
 	splitScripts
 } from './factoryBuildRowSamples';
-import { expectationProblem, hideHeldOut, withJudgeCases } from './factoryBuildRowCases';
+import { evaluateRows } from './FactoryBuildFactory.rows';
+import { aiValueVerdict, valueVerdict } from './FactoryBuildFactory.values';
 import { factoryStepExportName, isAiPart, outsideActionFamilies } from './factoryBuildJudge';
 import { judgeUpstreamSeam, settleStepCall as settle } from './factoryBuildSeam';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
@@ -50,22 +50,11 @@ async function judgeCodeRow(
 	const outcome = await settle(() => fn(input, scripted?.deps));
 	const missing = scripted && unscriptedActionReason(scripted.record, actions);
 	const judged = {
-		...outcomeVerdict(part, row, outcome, { failure, missing }),
+		...(valueVerdict(row, outcome, missing) ??
+			codeRowVerdict(part, row, outcome, { failure, missing })),
 		sample: keptSample(input, script, actions)
 	};
 	return { verdict: judged, output: passingOutput(judged.passed, failure, outcome.value) };
-}
-
-/** A row with an exact expectation is judged on that alone; others on their declared shape. */
-function outcomeVerdict(
-	part: FactoryPlannedPart,
-	row: FactoryJudgeRow,
-	outcome: Outcome,
-	context: { failure: boolean; missing?: string }
-) {
-	return row.expect
-		? valueVerdict(row, outcome, context.missing)
-		: codeRowVerdict(part, row, outcome, context);
 }
 
 /** A refused-action or transition row passes with a declared refusal (a stop), on any lane. */
@@ -86,18 +75,6 @@ function codeRowVerdict(
 		return failureVerdict(part, row, outcome);
 	if (outcome.error) return verdict(row, false, `Threw: ${outcome.error.message}`);
 	return shapeVerdict(part, row, outcome.value);
-}
-
-function valueVerdict(row: FactoryJudgeRow, outcome: Outcome, missing?: string) {
-	const unscripted = outcome.error ? undefined : missing;
-	const problem = unscripted ?? expectationProblem(row, outcome);
-	return verdict(row, !problem, problem ?? 'Gave exactly the expected result.');
-}
-
-/** An expected output also needs the tool checks to pass; an expected error replaces them. */
-function aiValueVerdict(row: FactoryJudgeRow, replayed: Awaited<ReturnType<typeof replayAiRow>>) {
-	if (!row.expect || (!replayed.verdict.passed && 'output' in row.expect)) return replayed.verdict;
-	return valueVerdict(row, { value: replayed.output, error: replayed.error });
 }
 
 /** AI parts: run the code with recording tools and a scripted fake model; wording is never compared. */
@@ -146,31 +123,6 @@ async function judgeRow(
 		: judgeCodeRow(part, row, fn, options);
 }
 
-const isPassingSuccessSample = (row: FactoryJudgeRow, v: FactoryJudgeRowVerdict) =>
-	!row.heldOut &&
-	v.passed &&
-	row.lane !== 'failure' &&
-	row.scenario !== 'failure' &&
-	Boolean(v.sample);
-
-async function evaluateRows(
-	part: FactoryPlannedPart,
-	fn: StepFn | string,
-	options: FactoryJudgeOptions
-) {
-	const verdicts: FactoryJudgeRowVerdict[] = [];
-	let sampleOutputs: Record<string, unknown> | undefined;
-	let firstSuccessSample: Record<string, unknown> | undefined;
-	for (const row of part.judgeRows) {
-		const res = await judgeRow(part, row, fn, options);
-		verdicts.push(hideHeldOut(row, res.verdict));
-		if (!row.heldOut) sampleOutputs ??= res.output;
-		if (!firstSuccessSample && isPassingSuccessSample(row, res.verdict))
-			firstSuccessSample = res.verdict.sample;
-	}
-	return { verdicts, sampleOutputs, firstSuccessSample };
-}
-
 /** Run the written code on every test row of a part and measure the workload. */
 export async function judgeFactoryStep(
 	part: FactoryPlannedPart,
@@ -183,8 +135,11 @@ export async function judgeFactoryStep(
 		directProviderCall(code) ??
 		hostAccess(code) ??
 		(await loadStepExport(code, factoryStepExportName(part)));
-	const judged = withJudgeCases(part, options.cases);
-	const { verdicts, firstSuccessSample, ...rest } = await evaluateRows(judged, fn, options);
+	const { verdicts, firstSuccessSample, ...rest } = await evaluateRows(
+		part,
+		options,
+		(judged, row) => judgeRow(judged, row, fn, options)
+	);
 	let sampleOutputs = rest.sampleOutputs;
 	if (typeof fn !== 'string' && firstSuccessSample && verdicts.every((v) => v.passed)) {
 		const seam = await judgeUpstreamSeam(part, fn, firstSuccessSample, options);

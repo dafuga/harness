@@ -72,6 +72,7 @@ export interface FactoryJudgeOptions {
 	/** Step's declared outsideActions from factory.json (overrides plan coverage rows). */
 	outsideActions?: string[];
 	/** Exact expected values for this step, from its judge-cases.json. */
+	outDir?: string;
 	cases?: FactoryJudgeRow[];
 }
 

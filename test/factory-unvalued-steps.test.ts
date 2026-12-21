@@ -6,9 +6,12 @@ import { expect, test } from 'vitest';
 import {
 	missingValues,
 	readJudgeCases
-} from '../src/commands/development-tooling/factory-command/factoryBuildRowCases';
+} from '../src/commands/development-tooling/factory-command/FactoryBuildFactory.values';
 import type { FactoryPlannedPart } from '../src/commands/development-tooling/factory-command/factoryPlan.types';
-import { gateReplay, unvaluedSteps } from '../scripts/shared-checks/checkUnvaluedSteps';
+import {
+	gateReplay,
+	unvaluedSteps
+} from '../src/commands/development-tooling/factory-command/FactoryBuildFactory.unvalued';
 import listed from '../scripts/shared-checks/unvaluedSteps.json' with { type: 'json' };
 
 const root = fileURLToPath(new URL('..', import.meta.url));

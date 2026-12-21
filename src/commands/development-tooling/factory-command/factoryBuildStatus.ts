@@ -11,7 +11,6 @@ import type {
 	FactoryStepJudgement
 } from './factoryBuild.types';
 import { compileStepCode } from './factoryBuildCode';
-import { readJudgeCases } from './factoryBuildRowCases';
 import { judgeFactoryStep } from './factoryBuildRows';
 import type { FactoryPlannedPart } from './factoryPlan.types';
 import { publishBuiltFactoryPart } from './factoryPlanRegistry';
@@ -121,8 +120,7 @@ export async function tryReusePassedStep(
 	} catch {
 		return undefined;
 	}
-	const cases = readJudgeCases(ctx.outDir, ctx.part.stepId);
-	const judged = await judgeFactoryStep(ctx.part, code, { samples: written, cases });
+	const judged = await judgeFactoryStep(ctx.part, code, { samples: written, outDir: ctx.outDir });
 	if (judged.verdicts.some((v) => !v.passed)) return undefined;
 	const samples = rowSamples(ctx.part, judged, written);
 	const paths = writeStepFiles(ctx.outDir, ctx.part, code, samples);

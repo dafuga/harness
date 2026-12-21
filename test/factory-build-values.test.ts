@@ -7,7 +7,7 @@ import {
 	missingValues,
 	readJudgeCases,
 	withJudgeCases
-} from '../src/commands/development-tooling/factory-command/factoryBuildRowCases';
+} from '../src/commands/development-tooling/factory-command/FactoryBuildFactory.values';
 import { judgeFactoryStep } from '../src/commands/development-tooling/factory-command/factoryBuildRows';
 import { createFakeIssueOpener } from '../src/commands/development-tooling/factory-command/factoryBuildIssue';
 import { runFactoryBuild } from '../src/commands/development-tooling/factory-command/factoryBuildRunner';

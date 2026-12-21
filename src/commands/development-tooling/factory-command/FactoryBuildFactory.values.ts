@@ -4,7 +4,13 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/errors';
-import type { FactoryJudgeRowVerdict, FactoryRowOutcome } from './factoryBuild.types';
+import type {
+	FactoryJudgeRowVerdict,
+	FactoryRowOutcome,
+	FactoryStepBuildContext
+} from './factoryBuild.types';
+import { computeDependencyWaves, buildFactoryTaskPrompt } from './factoryBuildJudge';
+import { verdict } from './factoryBuildRowSamples';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
 const record = z.record(z.string(), z.unknown());
@@ -111,4 +117,40 @@ export function requireExpectedValues(outDir: string, parts: FactoryPlannedPart[
 		return problem ? [`${part.stepId}: ${problem}`] : [];
 	});
 	if (open.length) throw new ExpectedCliError(`Cannot judge values. ${open.join('; ')}.`);
+}
+
+/** The builder's prompt: the part with its visible cases, never a held-out one. */
+export function shownPrompt(
+	ctx: FactoryStepBuildContext,
+	options: Parameters<typeof buildFactoryTaskPrompt>[1]
+): string {
+	const cases = readJudgeCases(ctx.outDir, ctx.part.stepId).filter((row) => !row.heldOut);
+	return buildFactoryTaskPrompt(withJudgeCases(ctx.part, cases), options);
+}
+
+/** The exact verdict for a row that states what it expects; undefined for the others. */
+export function valueVerdict(row: FactoryJudgeRow, outcome: FactoryRowOutcome, missing?: string) {
+	if (!row.expect) return undefined;
+	const unscripted = outcome.error ? undefined : missing;
+	const problem = unscripted ?? expectationProblem(row, outcome);
+	return verdict(row, !problem, problem ?? 'Gave exactly the expected result.');
+}
+
+/** An expected output also needs the tool checks to pass; an expected error replaces them. */
+export function aiValueVerdict(
+	row: FactoryJudgeRow,
+	replayed: {
+		verdict: FactoryJudgeRowVerdict;
+		output?: unknown;
+		error?: FactoryRowOutcome['error'];
+	}
+) {
+	if (!row.expect || (!replayed.verdict.passed && 'output' in row.expect)) return replayed.verdict;
+	return valueVerdict(row, { value: replayed.output, error: replayed.error }) ?? replayed.verdict;
+}
+
+/** A real build stops here while a step has no values; an injected caller is a test seam. */
+export function buildWaves(parts: FactoryPlannedPart[], outDir: string, live: boolean) {
+	if (live) requireExpectedValues(outDir, parts);
+	return computeDependencyWaves(parts);
 }
