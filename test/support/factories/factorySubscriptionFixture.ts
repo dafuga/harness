@@ -65,18 +65,19 @@ echo "$@" >> "$HOME/calls"
 	const result = '{"draft":"ready"}';
 	mock.set(
 		'reply',
-		JSON.stringify({
-			type: 'result',
-			subtype: 'success',
-			is_error: false,
-			result,
-			usage: {
-				input_tokens: 20,
-				cache_read_input_tokens: 30,
-				cache_creation_input_tokens: 5,
-				output_tokens: 7
-			}
-		})
+		'{"type":"system","subtype":"init"}\n' +
+			JSON.stringify({
+				type: 'result',
+				subtype: 'success',
+				is_error: false,
+				result,
+				usage: {
+					input_tokens: 20,
+					cache_read_input_tokens: 30,
+					cache_creation_input_tokens: 5,
+					output_tokens: 7
+				}
+			})
 	);
 	const request = {
 		stepId: 'draft',

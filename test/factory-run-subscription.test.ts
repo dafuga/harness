@@ -135,6 +135,9 @@ it('pins Claude Code Haiku and delivers the prompt and eye images with no paid e
 	});
 	expect(read('calls')).toContain('-p --model ' + haiku);
 	expect(read('calls')).toContain('--strict-mcp-config');
+	expect(read('calls')).toContain(
+		'--input-format stream-json --output-format stream-json --verbose'
+	);
 	set('reply', '{}');
 	await expect(caller(request)).rejects.toMatchObject({ code: 'E_MODEL_OUTPUT' });
 	expect(JSON.parse(read('input')).message.content).toEqual([
