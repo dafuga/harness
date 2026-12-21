@@ -117,7 +117,12 @@ function recordSelection(
 	assertPin(root, state.head);
 	mkdirSync(info.cache, { recursive: true });
 	for (const row of info.rows) {
-		if (!row.error && row.buildPassed === undefined && info.files.has(row.id))
+		if (
+			!(row.host && row.id.startsWith('vitest:')) &&
+			!row.error &&
+			row.buildPassed === undefined &&
+			info.files.has(row.id)
+		)
 			writeFileSync(info.files.get(row.id)!, state.head);
 	}
 	writeFileSync(
@@ -162,7 +167,8 @@ export async function runSelection(root: string, options: UnitSelection) {
 	);
 	const filesToRun = pending.filter((job) => job.testFile);
 	const pooled = pending.filter((job) => !job.testFile);
-	const runNative = (cap?: () => number) => runVitestFiles(root, filesToRun, cap);
+	const runNative = (cap?: () => number) =>
+		runVitestFiles(root, filesToRun, cap, options.share === 'all' && !trial ? head : undefined);
 	const runPool = (contexts = Infinity) => withPool(root, head, pooled, options, contexts);
 	const rows =
 		filesToRun.length && pooled.length

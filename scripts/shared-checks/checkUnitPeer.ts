@@ -1,3 +1,5 @@
+import { checkGit } from './checkGit';
+import { runVitestFiles } from './checkUnitThread';
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { readFileSync } from 'node:fs';
@@ -24,13 +26,31 @@ export function unitPeer(
 export async function bridge(root: string, pin: string) {
 	const pool = JSON.parse(await poolCall(root, pin, 'status'));
 	if (pool.pin !== pin) throw Error('Pool commit mismatch');
-	const allowed = new Set(unitJobs(root).map((j) => j.id));
-	console.log(JSON.stringify({ pin, slots: pool.slots, trial: pool.trial }));
+	const allowed = new Map(unitJobs(root, undefined, true).map((j) => [j.id, j]));
+	let running = false;
+	console.log(JSON.stringify({ pin, native: true, slots: pool.slots, trial: pool.trial }));
 	const input = createInterface({ input: process.stdin });
 	input.on('line', (line) => {
 		const ids = JSON.parse(line) as string[];
 		if (!Array.isArray(ids) || !ids.length || !ids.every((id) => allowed.has(id)))
 			throw Error('Invalid unit');
+		if (ids[0]?.startsWith('vitest:')) {
+			if (running || pool.trial || ids.length > 64 || new Set(ids).size !== ids.length)
+				throw Error('Invalid native batch');
+			running = true;
+			void nativeReply(
+				root,
+				pin,
+				ids.map((id) => allowed.get(id)!)
+			)
+				.then((body) => {
+					running = false;
+					process.stdout.write(body + '\n');
+				})
+				.catch(() => process.exit(1));
+			return;
+		}
+		if (ids.some((id) => allowed.get(id)?.testFile)) throw Error('Mixed batch');
 		const screenshot = /^(component|page)-/.test(ids[0]!);
 		const query = screenshot ? poolCall(root, pin, ids[0]!) : poolCall(root, pin, 'contracts', ids);
 		void query
@@ -106,4 +126,69 @@ async function collect(
 			if (job.shot) submit();
 		}
 	}
+}
+
+function portable(job: UnitJob) {
+	return job.testFile && !job.testFile.startsWith('packages/desktop/');
+}
+
+async function nativeReply(root: string, pin: string, batch: UnitJob[]) {
+	const clean = () =>
+		checkGit(root, ['rev-parse', 'HEAD']) === pin && !checkGit(root, ['status', '--porcelain']);
+	if (!clean() || !batch.every(portable)) throw Error('Invalid native request');
+	const rows = await runVitestFiles(root, batch, () => 2);
+	if (!clean()) throw Error('Peer checkout changed');
+	return JSON.stringify(rows);
+}
+
+const nativeRows = z.array(
+	z.object({
+		id: z.string(),
+		elapsedMs: z.number().finite().nonnegative(),
+		error: z.string().min(1).optional()
+	})
+);
+
+export async function shareNative(pin: string, queue: UnitJob[][], peer = unitPeer()) {
+	const { command, node } = peer;
+	const child = spawn(command[0]!, [...command.slice(1), '--bridge'], {
+		stdio: ['pipe', 'pipe', 'inherit']
+	});
+	const lines = createInterface({ input: child.stdout });
+	const input = lines[Symbol.asyncIterator]();
+	const stop = () => {
+		lines.close();
+		child.kill();
+	};
+	child.on('error', stop);
+	child.stdin.on('error', stop);
+	let timer = setTimeout(stop, 10000);
+	const rows: Receipt[] = [];
+	let active: UnitJob[] | undefined;
+	try {
+		const hello = JSON.parse((await input.next()).value);
+		if (!hello.native || hello.pin !== pin || hello.trial !== false) return rows;
+		clearTimeout(timer);
+		for (;;) {
+			const index = queue.findIndex((b) => b.every(portable));
+			if (index < 0) break;
+			active = queue.splice(index, 1)[0]!;
+			const ids = active.map((j) => j.id);
+			timer = setTimeout(stop, 620000);
+			child.stdin.write(JSON.stringify(ids) + '\n');
+			const batch = nativeRows.parse(JSON.parse((await input.next()).value));
+			clearTimeout(timer);
+			if (batch.length !== ids.length || batch.some((r, i) => r.id !== ids[i])) break;
+			rows.push(...batch.map((r) => ({ ...r, host: node })));
+			active = undefined;
+		}
+	} catch {
+		// Retry only unacknowledged work locally if the peer exits or sends malformed data.
+	} finally {
+		clearTimeout(timer);
+		if (active) queue.unshift(active);
+		child.stdin.end();
+		stop();
+	}
+	return rows;
 }
