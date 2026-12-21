@@ -165,3 +165,21 @@ test('app test wrappers route through Harness and guest commands cannot recurse 
 	}
 	expect(config.suites['desktop-electron'].runtime).toBe('macos-vm');
 });
+
+test('workspace resource wrappers start the CLI without loading compatibility exports', async () => {
+	const { existsSync } = await import('node:fs');
+	const { readdir, readFile } = await import('node:fs/promises');
+	const wrappers: string[] = [];
+	for (const name of await readdir('packages')) {
+		const path = join('packages', name, 'package.json');
+		if (!existsSync(path)) continue;
+		const manifest = await readFile(path, 'utf8');
+		const scripts = JSON.parse(manifest).scripts ?? {};
+		for (const command of Object.values<string>(scripts)) {
+			if (command.includes('index.ts resources run ')) wrappers.push(command);
+		}
+	}
+	expect(wrappers.length).toBeGreaterThan(0);
+	for (const wrapper of wrappers)
+		expect(wrapper).toContain('bun ../../src/cli/index.ts resources run ');
+});
