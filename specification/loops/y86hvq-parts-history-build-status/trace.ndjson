@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-21T00:13:47.591Z","name":"y86hvq-parts-history-build-status","goal":"Serve real git commit history, commit diffs with measures/screenshots, and built-status projections via explore APIs and PartsHistoryFactory/BuildStatusFactory","template":"bug-fix","templateLineage":["bug-fix"]}
