@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { syncPhase } from '../../../utils/development-tooling/buildTiming';
 import type { FactoryRunReceipt } from './factoryRun.types';
 import type { DesignMatchPartReport } from './factoryRunUiDesignDiff.types';
 import {
@@ -86,7 +87,7 @@ function attemptAutoLand(ctx: {
 	deps?: BuildLandingDeps;
 }): BuildLandingSummary {
 	const land = ctx.deps?.runHarnessLand ?? ((n, id) => invokeHarnessLand(ctx.root, n, id));
-	const res = land(ctx.pr.number, ctx.item);
+	const res = syncPhase('landing', () => land(ctx.pr.number, ctx.item));
 	if (res.ok) {
 		const landed: BuildLandingSummary = {
 			status: 'landed',
@@ -143,7 +144,7 @@ function resolvePrForBuild(ctx: {
 }) {
 	if (!ctx.branch) return null;
 	const ensurePr = ctx.deps?.ensurePr ?? ((b, t, s) => ensureBuildPr(ctx.root, b, t, s));
-	return ensurePr(ctx.branch, ctx.title, ctx.body);
+	return syncPhase('pr', () => ensurePr(ctx.branch!, ctx.title, ctx.body));
 }
 
 function unlandedSummary(ctx: {

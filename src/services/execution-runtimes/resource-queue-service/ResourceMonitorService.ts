@@ -1,3 +1,4 @@
+import { phase } from '../../../utils/development-tooling/buildTiming';
 // @harness-uid u_o3ryl56fze
 import { setTimeout as delay } from 'node:timers/promises';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
@@ -85,7 +86,9 @@ export class ResourceMonitorService {
 				stated = job.notice;
 				options.onWaiting?.(stated);
 			}
-			await delay(config.pollMs, undefined, { signal: options.signal });
+			await phase(/memory|ram\b|mib|gib/i.test(job.notice ?? '') ? 'memory' : 'queue', () =>
+				delay(config.pollMs, undefined, { signal: options.signal })
+			);
 		}
 	}
 }

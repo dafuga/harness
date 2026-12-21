@@ -1,3 +1,4 @@
+import { syncPhase, identifyPage } from '../../../utils/development-tooling/buildTiming';
 import { proposalSources, reviewProposal } from './existingUiProposal';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
@@ -139,7 +140,9 @@ async function applyStyleRefinement(
 	const edits = [...changes].filter(([f, s]) => files.get(f) !== s);
 	approvedTargets(root, name, pin);
 	for (const [file] of edits) pinned(root, file);
-	for (const [file, text] of edits) writeFileSync(resolve(root, file), text);
+	syncPhase('edits', () => {
+		for (const [file, text] of edits) writeFileSync(resolve(root, file), text);
+	});
 	return {
 		status: edits.length ? 'needs-verification' : 'blocked',
 		mode: 'refine',
@@ -159,7 +162,8 @@ export async function refineExistingPage(name: string, options: BuildOptions) {
 	assertRefineOptions(options);
 	const root = realpathSync(process.cwd());
 	const pin = input.parse(JSON.parse(readFileSync(options.inputs!, 'utf8')));
-	const targets = approvedTargets(root, name, pin);
+	identifyPage(pin.parts);
+	const targets = syncPhase('prototype', () => approvedTargets(root, name, pin));
 	const targetPaths = targets.map((t) => t.path);
 	const files = loadPinnedStyles(root, targetPaths, pin.styles);
 	const parts = targets.map((t) => ({ part: t.part, target: designTarget(t.part), path: t.path }));

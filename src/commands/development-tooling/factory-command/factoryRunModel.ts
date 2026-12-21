@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { phase } from '../../../utils/development-tooling/buildTiming';
 import { usageRecorder } from './factoryRunUsage';
 import type { FactoryJsonValue } from './factoryBuild.types';
 import { claudeSubscription, isClaudeModel } from './factoryRunClaude';
@@ -85,12 +86,17 @@ async function callModelOnce(
 	const held = reserve(ctx, step, rung);
 	const usage = usageRecorder(ctx.tally, ctx.spec.name, step.id);
 	try {
-		const res = await ctx.caller({
-			...params,
-			onUsage: usage.report,
-			stepId: step.id,
-			maxBudgetUsd: held
-		});
+		const res = await phase(
+			'model',
+			() =>
+				ctx.caller({
+					...params,
+					onUsage: usage.report,
+					stepId: step.id,
+					maxBudgetUsd: held
+				}),
+			params.model
+		);
 		usage.finish(res.model, res.usage);
 		ctx.ledger.settle(held, res.costUsd);
 		if (res.costUsd > 0) ctx.tally.paidCalls += 1;

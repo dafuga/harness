@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { phase } from '../../../utils/development-tooling/buildTiming';
 import { bindBenchmarkStep, recordFactoryStepTiming } from './factoryRunUiBenchmark';
 import { buildStepAdapter } from './factoryRunUiBuildPush';
 import { ensureInitialLiveBuildReceipt } from './uiInitialBuildReceipt';
@@ -139,8 +140,14 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	)
 		await ensureInitialLiveBuildReceipt(options.uiProjectRoot, String(ctx.bag.name), ctx.bag);
 	let stoppedAt: string | undefined;
-	const runStep = (id: string) =>
-		runFlowStep(cfg, ctx, cfg.spec.steps.find((s) => s.id === id)!, options);
+	const runStep = (id: string) => {
+		const run = () => runFlowStep(cfg, ctx, cfg.spec.steps.find((s) => s.id === id)!, options);
+		if (cfg.spec.name !== 'UIBuildFactory') return run();
+		if (['run-module-unit-tests', 'run-test-factory'].includes(id)) return phase('units', run, id);
+		if (id === 'land-wave') return phase('edits', run, id);
+		if (id === 'prepare-targets-and-judge') return phase('prototype', run, id);
+		return run();
+	};
 	const rerunCodePart = (lockedRung?: FactoryAiLadderRung) =>
 		runFlowStep(cfg, ctx, cfg.spec.steps.find((s) => s.id === 'code-part')!, {
 			...options,

@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { onBuildTiming } from '../../../utils/development-tooling/buildTiming';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -99,6 +100,12 @@ export function persistDesignMatchReports(
 	const runFile = join(outDir, 'design-match-report.json');
 	writeFileSync(runFile, `${JSON.stringify({ schemaVersion: 1, parts: cleaned }, null, '\t')}\n`);
 
+	onBuildTiming((timing) =>
+		writeFileSync(
+			runFile,
+			JSON.stringify({ schemaVersion: 1, timing, parts: cleaned }, null, '\t') + '\n'
+		)
+	);
 	const cacheDir = join(root, '.cache', 'harness', 'design-match');
 	mkdirSync(cacheDir, { recursive: true });
 	const indexPath = join(cacheDir, 'index.json');

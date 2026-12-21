@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { includeLandPhases } from '../../../utils/development-tooling/buildTiming';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -35,8 +36,10 @@ export function invokeHarnessLand(root: string, prNumber: number, item?: string)
 			cwd: root,
 			encoding: 'utf8',
 			timeout: 300_000,
+			env: { ...process.env, HARNESS_BUILD_LAND_TIMING: '1' },
 			stdio: ['ignore', 'pipe', 'pipe']
 		}).trim();
+		includeLandPhases(output);
 		return { ok: true, output };
 	} catch (error) {
 		return { ok: false, output: error instanceof Error ? error.message : 'harness land failed' };
