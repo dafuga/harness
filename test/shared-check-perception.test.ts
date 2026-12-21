@@ -43,3 +43,30 @@ test('missing details or area cannot hide behind a matching background', () => {
 	expect(designTarget('TaskCard', { TaskCard: 97 })).toBe(97);
 	expect(() => designTarget('TaskCard', { TaskCard: 101 })).toThrow();
 });
+
+test('fixed header and footer with a displaced body keep their own alignment', () => {
+	const screen = (offset: number, erase = false) => {
+		const png = new PNG({ width: 192, height: 384 });
+		for (let y = 0; y < 384; y++)
+			for (let x = 0; x < 192; x++) {
+				const row = y >= 64 && y < 320 ? y - offset : y;
+				const foreground =
+					row % 64 >= 24 && row % 64 < 35 && x > 12 && x < 155 && (!erase || y < 64 || y >= 320);
+				const v = foreground ? 244 : 26;
+				png.data.set([v, v, v, 255], 4 * (y * 192 + x));
+			}
+		return png;
+	};
+	const a = screen(0),
+		b = screen(14),
+		m = perception(a, b);
+	expect(m.perceptualMatch).toBeGreaterThan(95);
+	expect(m.perceptualMatch).toBeLessThan(100);
+	expect(m.exactMatch).toBeLessThan(90);
+	expect(perception(a, screen(14, true)).perceptualMatch).toBeLessThan(90);
+	expect(
+		comparePngStrict(PNG.sync.write(b), PNG.sync.write(a), {
+			cropId: 'page-TasksPage-default-phone'
+		}).passed
+	).toBe(false);
+});
