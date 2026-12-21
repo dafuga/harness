@@ -48,6 +48,8 @@
 	--hx-color-inverse-text: #191919;
 	--hx-color-hover: color-mix(in srgb, var(--hx-color-text) 5%, transparent);
 	--hx-color-selected: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
+	--hx-color-neutral-tint: rgba(128, 128, 128, 0.1);
+	--hx-color-neutral-tint-strong: rgba(128, 128, 128, 0.14);
 	--hx-color-text-supporting: #cbd5e1;
 	--hx-color-text-muted: #8fa1b8;
 	--hx-color-text-dialog: var(--hx-color-text);
@@ -112,7 +114,11 @@
 	--hx-style-leading-title: 1.35;
 	--hx-style-leading-copy: 1.45;
 	--hx-style-leading-label: 16px;
+	--hx-style-leading-chip: 18px;
+	--hx-style-leading-meter: 19.5px;
 	--hx-style-leading-tab: 20px;
+	--hx-style-leading-body: 24px;
+	--hx-style-leading-title-lg: 30px;
 	--hx-style-tracking-tight: -0.02em;
 	--hx-style-tracking-normal: normal;
 	--hx-style-tracking-wide: 0.04em;
@@ -120,6 +126,7 @@
 	--hx-style-tracking-caps: 0.1em;
 	--hx-style-tracking-code: 0.15em;
 	--hx-style-numeric-tabular: tabular-nums;
+	--hx-style-numeric-proportional: proportional-nums;
 	--hx-style-synthesis-none: none;
 	--hx-style-body-small: var(--hx-type-size-sm)/var(--hx-style-leading-normal)
 		var(--hx-font-family-body);

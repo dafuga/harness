@@ -214,36 +214,36 @@
 		justify-content: space-between;
 	}
 	.schedules :global(.li) {
-		gap: 12px;
-		padding: 12px 0;
+		gap: var(--hx-space-12);
+		padding: var(--hx-space-12) 0;
 	}
 	.schedules :global(.li:not(:has(.dot))::before) {
 		content: '';
 		flex: none;
 		width: 8px;
 		height: 8px;
-		border-radius: 50%;
+		border-radius: var(--hx-radius-round);
 		background: color-mix(in srgb, var(--ink) 35%, transparent);
 	}
 	.schedules :global(.li .t strong) {
-		font-size: 14.5px;
-		line-height: 1.5;
+		font-size: var(--hx-type-size-setting);
+		line-height: var(--hx-style-leading-normal);
 	}
 	.schedules :global(.li .sub) {
-		font-size: 13.5px;
-		line-height: 1.5;
-		margin-top: 2px;
+		font-size: var(--hx-type-size-compact-plus);
+		line-height: var(--hx-style-leading-normal);
+		margin-top: var(--hx-space-2);
 	}
 	.schedules :global(.li:has(.dot) .sub) {
 		color: var(--warn);
 	}
 	.schedules :global(.li .actions) {
-		gap: 12px;
+		gap: var(--hx-space-12);
 	}
 	.schedules :global(.li .actions .btn) {
-		font-size: 13px;
-		font-weight: 600;
-		padding: 0 12px;
+		font-size: var(--hx-type-size-compact);
+		font-weight: var(--hx-style-weight-semibold);
+		padding: 0 var(--hx-space-12);
 		height: 32px;
 	}
 	.schedules :global(.li .actions .btn.ok::before) {
@@ -269,7 +269,7 @@
 	@media (min-width: 641px) {
 		.schedules .compact-head {
 			min-height: 30px;
-			padding-bottom: 20px;
+			padding-bottom: var(--hx-space-20);
 		}
 		.schedules .compact-title {
 			display: block;
@@ -277,7 +277,7 @@
 	}
 	.schedules .compact-nav {
 		display: flex;
-		gap: 16px;
+		gap: var(--hx-space-16);
 		margin: 0;
 	}
 	.schedules .compact-link {
@@ -285,36 +285,36 @@
 		border: 0;
 		background: transparent;
 		color: var(--ink);
-		font-size: 13px;
+		font-size: var(--hx-type-size-compact);
 	}
 	.schedules .compact-empty,
 	.schedules .compact-unavailable {
 		margin-top: 0;
 	}
 	.schedules .compact-loading {
-		margin-top: 20px;
+		margin-top: var(--hx-space-20);
 	}
 	.schedules .compact-empty {
-		padding: 24px 16px;
-		border: 1px dashed var(--line);
+		padding: var(--hx-space-24) var(--hx-space-16);
+		border: var(--hx-border-thin) dashed var(--line);
 		background: transparent;
 	}
 	.schedules .compact-unavailable {
 		text-align: left;
 	}
 	.schedules .compact-unavailable hx-h2 {
-		font-size: 16px;
+		font-size: var(--hx-type-size-base);
 	}
 	.schedules .compact-unavailable .sub {
-		font-size: 13.5px;
-		line-height: 1.5;
+		font-size: var(--hx-type-size-compact-plus);
+		line-height: var(--hx-style-leading-normal);
 		color: var(--hx-color-text-muted);
 	}
 	.schedules .compact-retry {
 		height: 42px;
-		margin-top: 12px;
-		padding: 0 18px;
-		border-radius: 999px;
+		margin-top: var(--hx-space-12);
+		padding: 0 var(--hx-space-18);
+		border-radius: var(--hx-radius-pill);
 		background: var(--accent);
 		color: var(--bg);
 	}
@@ -323,11 +323,11 @@
 	}
 	.skeleton {
 		display: grid;
-		gap: 12px;
+		gap: var(--hx-space-12);
 	}
 	.skel-line {
 		height: 14px;
-		border-radius: 6px;
+		border-radius: var(--hx-radius-compact);
 		background: color-mix(in srgb, var(--ink) 12%, transparent);
 	}
 	.skel-line.short {
@@ -354,10 +354,10 @@
 			justify-content: flex-end;
 		}
 		.schedules :global(.card) {
-			padding: 14px;
+			padding: var(--hx-space-14);
 		}
 		.schedules :global(.li .sub) {
-			margin-top: 3px;
+			margin-top: var(--hx-space-3);
 		}
 		.schedules :global(.li:has(.dot) .sub) {
 			color: var(--hx-color-text-muted);
