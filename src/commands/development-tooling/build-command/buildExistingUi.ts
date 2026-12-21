@@ -54,7 +54,7 @@ function imports(root: string, files: string[]) {
 	for (const file of files) {
 		const source = pinned(root, file);
 		for (const m of source.matchAll(/^\s*import\s+['"]([^'"]+\.css)['"];?/gm)) {
-			const ref = m[1]!;
+			const ref = m[1];
 			const path = ref.startsWith('$reports/')
 				? resolve(root, 'packages/reports/src', ref.slice(9))
 				: resolve(root, dirname(file), ref);
@@ -62,6 +62,22 @@ function imports(root: string, files: string[]) {
 		}
 	}
 	return css;
+}
+
+function verifyTargetCrops(
+	prepared: ReturnType<typeof prepareUiTargets>['prepared'],
+	manifest: ReturnType<typeof readAndVerifyReferenceCrops>,
+	measurements: z.infer<typeof input>['measurements']
+) {
+	for (const row of prepared) {
+		if (!row.referenceCrops?.length || !measurements.some((m) => m.part === row.part))
+			throw Error('Missing capture: ' + row.part);
+		for (const link of row.referenceCrops) {
+			const crop = manifest.crops[link.id];
+			if (crop?.part !== row.part || crop.sha256 !== link.sha256)
+				throw Error('Mismatched target reference');
+		}
+	}
 }
 
 function approvedTargets(root: string, name: string, pin: z.infer<typeof input>) {
@@ -80,21 +96,11 @@ function approvedTargets(root: string, name: string, pin: z.infer<typeof input>)
 	});
 	if (manifest.manifestSha256 !== pin.approvedPlan.referenceCropsSha256)
 		throw Error('Prototype plan changed');
-	for (const row of prepared) {
-		if (!row.referenceCrops?.length || !pin.measurements.some((m) => m.part === row.part))
-			throw Error('Missing capture: ' + row.part);
-		for (const link of row.referenceCrops) {
-			const crop = manifest.crops[link.id];
-			if (crop?.part !== row.part || crop.sha256 !== link.sha256)
-				throw Error('Mismatched target reference');
-		}
-	}
+	verifyTargetCrops(prepared, manifest, pin.measurements);
 	return prepared;
 }
 
-// Existing pages already own their event handlers and imports. Unlike a new component
-// build, this mode can change only CSS values in styles imported by pinned targets.
-export async function refineExistingPage(name: string, options: BuildOptions) {
+function assertRefineOptions(options: BuildOptions) {
 	if (
 		!options.inputs ||
 		options.publish !== false ||
@@ -105,38 +111,26 @@ export async function refineExistingPage(name: string, options: BuildOptions) {
 		options.maxModel
 	)
 		throw Error('Refine requires --inputs and --no-publish, without factory overrides');
-	const root = realpathSync(process.cwd());
-	const pin = input.parse(JSON.parse(readFileSync(options.inputs, 'utf8')));
-	const targets = approvedTargets(root, name, pin);
-	const allowed = imports(
-		root,
-		targets.map((t) => t.path)
-	);
+}
+
+function loadPinnedStyles(root: string, targetPaths: string[], styles: string[]) {
+	const allowed = imports(root, targetPaths);
 	const files = new Map<string, string>();
-	for (const file of pin.styles) {
+	for (const file of styles) {
 		if (!allowed.has(file) || !/^packages\/(?:hub|reports)\/src\/[\w./-]+\.css$/.test(file))
 			throw Error('Unbound style: ' + file);
 		files.set(file, pinned(root, file));
 	}
-	const parts = targets.map((t) => ({ part: t.part, target: designTarget(t.part), path: t.path }));
-	const declarations = [...files].flatMap(([file, css]) => editableStyles(file, css));
-	const measurements = pin.measurements.filter((m) => pin.parts.includes(m.part));
-	const facts = JSON.stringify({ parts, measurements, declarations, goal: options.goal });
-	if (pin.proposal) {
-		if (pin.styles.length) throw Error('Review and style changes must run separately');
-		const sources = proposalSources(
-			root,
-			targets.map((t) => t.path),
-			pin.proposal,
-			pinned
-		);
-		if (options.dryRun) return { status: 'preview', parts, proposal: pin.proposal };
-		const result = await reviewProposal(liveModelCaller(root), sources, facts, options.model);
-		return { ...result, head: pin.planCommit, parts };
-	}
-	if (!files.size) throw Error('Missing styles');
-	if (options.dryRun)
-		return { status: 'preview', parts, styles: pin.styles, measurements: measurements.length };
+	return files;
+}
+
+async function applyStyleRefinement(
+	root: string,
+	name: string,
+	options: BuildOptions,
+	ctx: { pin: z.infer<typeof input>; files: Map<string, string>; facts: string; parts: unknown }
+) {
+	const { pin, files, facts, parts } = ctx;
 	const answer = await proposeStyles(liveModelCaller(root), facts, options.model);
 	const changes = applyStyles(
 		files,
@@ -157,4 +151,30 @@ export async function refineExistingPage(name: string, options: BuildOptions) {
 		costUsd: answer.costUsd,
 		changes: edits.map(([file, css]) => ({ file, sha256: sha256Hex(css) }))
 	};
+}
+
+// Existing pages already own their event handlers and imports. Unlike a new component
+// build, this mode can change only CSS values in styles imported by pinned targets.
+export async function refineExistingPage(name: string, options: BuildOptions) {
+	assertRefineOptions(options);
+	const root = realpathSync(process.cwd());
+	const pin = input.parse(JSON.parse(readFileSync(options.inputs!, 'utf8')));
+	const targets = approvedTargets(root, name, pin);
+	const targetPaths = targets.map((t) => t.path);
+	const files = loadPinnedStyles(root, targetPaths, pin.styles);
+	const parts = targets.map((t) => ({ part: t.part, target: designTarget(t.part), path: t.path }));
+	const declarations = [...files].flatMap(([file, css]) => editableStyles(file, css));
+	const measurements = pin.measurements.filter((m) => pin.parts.includes(m.part));
+	const facts = JSON.stringify({ parts, measurements, declarations, goal: options.goal });
+	if (pin.proposal) {
+		if (pin.styles.length) throw Error('Review and style changes must run separately');
+		const sources = proposalSources(root, targetPaths, pin.proposal, pinned);
+		if (options.dryRun) return { status: 'preview', parts, proposal: pin.proposal };
+		const result = await reviewProposal(liveModelCaller(root), sources, facts, options.model);
+		return { ...result, head: pin.planCommit, parts };
+	}
+	if (!files.size) throw Error('Missing styles');
+	if (options.dryRun)
+		return { status: 'preview', parts, styles: pin.styles, measurements: measurements.length };
+	return applyStyleRefinement(root, name, options, { pin, files, facts, parts });
 }

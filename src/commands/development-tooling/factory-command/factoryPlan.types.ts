@@ -1,17 +1,21 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryRunStepReceipt as HostReceipt } from '../../../../packages/factory-runtime/src';
-import type { writePartContracts } from './factoryPlanContracts';
-import type { FactorySpec } from '../../../../packages/factory-runtime/src';
 import type { z } from 'zod';
 import type {
 	FactoryAiEffort,
 	FactoryAiLadderRung
 } from '../../../../packages/factory-runtime/src';
-import type {
-	AskNotifier,
-	CommitAndAskResult
-} from '../../../services/planning-collaboration/factory-review-service/commitAndAsk.types';
-import type { FactorySharedModule } from './factoryPlanShared.types';
+import type { AskNotifier } from '../../../services/planning-collaboration/factory-review-service/commitAndAsk.types';
+import type { FactoryPlanReceipt } from './factoryPlanReceipt.types';
+
+export type {
+	Design,
+	FactoryPlanCliOptions,
+	FactoryPlanEmitContext,
+	FactoryPlanReceipt,
+	FactoryPlanRunResult,
+	Written
+} from './factoryPlanReceipt.types';
 
 export type FactoryPlanModelId = string;
 export type FactoryPlanEffortLevel = FactoryAiEffort;
@@ -169,60 +173,4 @@ export interface FactoryPlanOptions {
 	/** Tracker item that receives the review question. */
 	item?: string;
 	notifier?: AskNotifier;
-}
-
-export interface FactoryPlanCliOptions {
-	budgetUsd?: string;
-	out?: string;
-	mock?: boolean;
-	json?: boolean;
-	item?: string;
-	approve?: string;
-	maxModel?: string;
-	model?: string;
-}
-
-export interface FactoryPlanEmitContext {
-	name: string;
-	root: string;
-	mock: boolean;
-	designPath: string;
-	modelLadder: FactoryAiLadderRung[];
-	costUsd: number;
-	modelCalls: FactoryPlanModelCall[];
-	sharedModules: FactorySharedModule[];
-}
-
-export interface FactoryPlanReceipt {
-	mode: 'MOCK' | 'LIVE';
-	name: string;
-	model: FactoryPlanModelId;
-	effort: FactoryPlanEffortLevel;
-	modelLadder?: FactoryAiLadderRung[];
-	designPath: string;
-	costUsd: number;
-	parts: FactoryPlannedPart[];
-	/** Shared modules the factory needs, each marked exists, move or new. */
-	sharedModules: FactorySharedModule[];
-	coverage: FactoryPlanCoverage;
-	approvalHash: string;
-	judgeContentHash: string;
-	approvalDiff: FactoryPlanApprovalDiff | null;
-	tableMarkdown: string;
-	planPath: string;
-	tableHtmlPath: string;
-	tablePngPath: string | null;
-	/** Phone-width (390px) picture of the same sheet; null when pictures are skipped. */
-	phonePngPath?: string | null;
-	review: FactoryPlanReviewResult;
-	modelCalls: FactoryPlanModelCall[];
-	paidCalls: number;
-}
-
-/** plan.json plus the review commit and question (the ask is not stored in plan.json). */
-export type Design = FactorySpec;
-export type Written = Awaited<ReturnType<typeof writePartContracts>>;
-export interface FactoryPlanRunResult extends FactoryPlanReceipt {
-	factory: 'FactoryPlanFactory';
-	ask: CommitAndAskResult;
 }
