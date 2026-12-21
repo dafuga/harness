@@ -2,7 +2,7 @@
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { isCosQuestion, staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
+import { isCosQuestion } from './trackerCosAlertKinds';
 import { chiefReviewEmergency } from './trackerCosDelivery';
 import { trackerCosInboxKinds } from './trackerCosInbox';
 import { cosMessageVersioned, recordCosReceipts, unsentCosAlerts } from './trackerHostCos';
@@ -95,12 +95,17 @@ function foldSameText(waiting: readonly TrackerWatchdogAlert[], folds: TrackerCo
 	return covered;
 }
 
+const combinableAlertKinds = new Set([
+	...trackerCosInboxKinds,
+	'dependency-wait',
+	'launch-queue-stuck',
+	'launch-without-run',
+	'session-stall',
+	'quota-hold'
+]);
+
 function combinable(alert: TrackerWatchdogAlert): boolean {
-	return (
-		alert.item_id !== 'unknown' &&
-		alert.kind !== 'chief-review' &&
-		alert.kind !== staleDispatchHeartbeatKind
-	);
+	return alert.item_id !== 'unknown' && combinableAlertKinds.has(alert.kind);
 }
 
 function relatedAlertKey(alert: TrackerWatchdogAlert): string {

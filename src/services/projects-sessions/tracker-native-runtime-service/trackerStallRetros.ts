@@ -25,7 +25,8 @@ import {
 	linksExistingPrerequisite,
 	matchingRetro,
 	matchingSharedCauseRetro,
-	rememberSharedCauseRetro
+	rememberSharedCauseRetro,
+	sharedStallCause
 } from './trackerStallRetroEligibility';
 import type {
 	StallReportContext,
@@ -122,12 +123,19 @@ function applyStallReport(context: StallReportContext) {
 		.filter(({ title }) => title?.startsWith('Retro: '));
 	if (alreadyReported({ store, parent, fresh, retros, receipt, cause, event, now }))
 		return { result: undefined };
-	const shared = matchingSharedCauseRetro(store, items, cause);
-	if (shared && shared.parent !== parent.id) return appendSharedRetro(context, shared);
-	return writeLocalRetro(context, shared ?? matchingRetro(retros, cause, now));
+	const sharedCause = sharedStallCause(event.kind, context.reason);
+	const shared = sharedCause
+		? matchingSharedCauseRetro(store, items, sharedCause, cause)
+		: undefined;
+	if (shared && shared.parent !== parent.id) return appendSharedRetro(context, shared, sharedCause);
+	return writeLocalRetro(context, shared ?? matchingRetro(retros, cause, now), sharedCause);
 }
 
-function writeLocalRetro(context: StallReportContext, retro: TrackerItem | undefined) {
+function writeLocalRetro(
+	context: StallReportContext,
+	retro: TrackerItem | undefined,
+	sharedCause: string | undefined
+) {
 	const { store, launch, op, parent, now, cause, summary, note, reason } = context;
 	const itemId = retro?.id ?? randomUUID().replace(/-/g, '').slice(0, 10);
 	const creation = retro
@@ -136,7 +144,7 @@ function writeLocalRetro(context: StallReportContext, retro: TrackerItem | undef
 				...retroFields(parent, { itemId, now, store }, launch),
 				notes: `${retroBrief}\n\n${summary}`
 			};
-	rememberSharedCauseRetro(store, cause, itemId);
+	if (sharedCause) rememberSharedCauseRetro(store, sharedCause, itemId);
 	writeStallAlert(store, { itemId, parent, cause, reason, host: op.node }, now);
 	return {
 		result: undefined,
@@ -144,7 +152,11 @@ function writeLocalRetro(context: StallReportContext, retro: TrackerItem | undef
 	};
 }
 
-function appendSharedRetro(context: StallReportContext, shared: TrackerItem) {
+function appendSharedRetro(
+	context: StallReportContext,
+	shared: TrackerItem,
+	sharedCause: string | undefined
+) {
 	const { store, parent, op, event, reason, cause, receipt } = context;
 	if (
 		shared.notes_log.some(
@@ -155,7 +167,7 @@ function appendSharedRetro(context: StallReportContext, shared: TrackerItem) {
 		)
 	)
 		return { result: undefined };
-	rememberSharedCauseRetro(store, cause, shared.id);
+	if (sharedCause) rememberSharedCauseRetro(store, sharedCause, shared.id);
 	const note = `Stall on ${op.node} (${event.kind}) for ${parent.id.slice(0, 6)} (${parent.title}): ${reason}\nStall cause ${cause}, report ${receipt}`;
 	return {
 		result: undefined,
