@@ -17,12 +17,10 @@
 	import { attachImportSessionSender } from '$reports/lib/projects-sessions/hub-home/prototypeSessionComment';
 	import type { CompareLastUsedStore } from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
 	import { readLastComparison, recordLastComparison } from '$reports/lib/projects-sessions/hub-home/CompareFactory';
-	import type { Review, ReviewReader, PrototypeRevisionReader, PrototypeRevisionRequest, ReviewTarget, Selection } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
+	import type { Review, ReviewReader, PrototypeRevisionRequest, ReviewTarget, Selection } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import { formatPartRevision } from '$reports/lib/projects-sessions/hub-home/partHistory';
-	import {
-		hubPageIdFor,
-		hubPageOptions
-	} from '$reports/lib/projects-sessions/hub-home/pageContracts';
+	import { hubPageIdFor, hubPageOptions } from '$reports/lib/projects-sessions/hub-home/pageContracts';
+	import { PrototypesFactory } from '$reports/lib/projects-sessions/hub-home/PrototypesFactory';
 	import { PrototypePageReview } from './prototypePageReview.svelte';
 	import type { PreviewMotion } from './AppWindow.types';
 	import CommentList from './CommentList.svelte';
@@ -57,14 +55,16 @@
 		platforms, selectedPlatformId, partPlacements, inspectedPart, commit, commitState, build, buildProgress,
 		pageName, pageFactory, urlHost, endpoints, commitLine, buildLine,
 		onPlatformChange, onPartTap, onCloseInspector, onOpenPartHistory, onGoToPartPage, onComparePage,
-		livePages, prototypes
+		livePages
 	}: PreviewHeaderProps & {
 		prototypeSlug?: string; nativeRequest?: PrototypeRevisionRequest;
 		allowedHosts?: readonly string[]; selection: Selection; read: ReviewReader; close: () => void;
-		livePages?: Partial<Record<string, Snippet>>; prototypes?: PrototypeRevisionReader;
+		livePages?: Partial<Record<string, Snippet>>;
 	} = $props();
 
 	const bridges = usePreview();
+	/** Revision history for an imported prototype; PrototypeHistory takes the reader as a prop. */
+	const prototypes = new PrototypesFactory();
 	const viewer = new PrototypePageReview(async () =>
 		attachImportSessionSender(await read(selection), {
 			slug: prototypeSlug,
@@ -216,7 +216,7 @@
 						</hx-section>
 					{/if}
 				</hx-div>
-				{#if prototypeSlug && prototypes}<PrototypeHistory slug={prototypeSlug} {nativeRequest} {prototypes} />{/if}
+				{#if prototypeSlug}<PrototypeHistory slug={prototypeSlug} {nativeRequest} {prototypes} />{/if}
 			{:else}<hx-p role="status">Loading design…</hx-p>{/if}
 		</hx-section>
 	</DetailPanel>
