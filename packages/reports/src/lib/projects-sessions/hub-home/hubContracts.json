@@ -2078,19 +2078,6 @@
 				]
 			}
 		},
-		"BackupServerFactory": {
-			"id": "BackupServerFactory",
-			"name": "Backups",
-			"description": "Copies the tracker database on a timer, checks the copy opens, and can load one into a new server.",
-			"contract": {
-				"inputs": ["clock"],
-				"outputs": ["backup", "checked or failed"],
-				"reads": ["whole tracker database"],
-				"saves": ["backups"],
-				"states": [],
-				"errors": ["A copy does not open — Keeps the last good one and alerts."]
-			}
-		},
 		"DesignFactory": {
 			"id": "DesignFactory",
 			"name": "Design a part",
