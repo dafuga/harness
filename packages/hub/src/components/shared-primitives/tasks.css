@@ -760,9 +760,10 @@
 	align-items: center;
 }
 
-/* Inside AppShell, .hs-content supplies outer inline padding; avoid double padding. */
+/* Inside AppShell, .hs-content supplies the outer padding and the gap under the shell header;
+   the page adds none on top, so the title row sits where the prototype puts it. */
 .hs-shell .hs-content .opus-tasks .page {
-	padding: var(--hx-space-18) 0 var(--hx-space-20);
+	padding: 0 0 var(--hx-space-20);
 }
 .hs-shell .hs-content .opus-tasks .board .col ul {
 	padding-bottom: calc(var(--hx-space-16) + var(--hx-space-64));
@@ -773,7 +774,7 @@
 		padding: var(--hx-space-4) var(--hx-space-16);
 	}
 	.hs-shell .hs-content .opus-tasks .page {
-		padding: var(--hx-space-12) 0 168px;
+		padding: 0 0 168px;
 	}
 	.hs-shell .hs-content .opus-tasks .board .col ul {
 		padding-bottom: 0;
