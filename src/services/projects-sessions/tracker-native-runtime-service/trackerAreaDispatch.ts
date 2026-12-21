@@ -99,6 +99,16 @@ function admissionBrief(id: string, { reason, recorded, warnings }: AreaDecision
 		.join('\n');
 }
 
+const areaWaitAlertGraceMs = 5 * 60_000;
+
+interface AreaAdmissionRecord {
+	key: string;
+	waits: string[];
+	waitSince?: Record<string, number>;
+	alerted?: string[];
+	brief?: string;
+}
+
 export function trackerAreaDispatch(
 	store: TrackerPersistenceService,
 	options: TrackerNativeRuntimeOptions
@@ -109,35 +119,19 @@ export function trackerAreaDispatch(
 			token: start.run.auto_token,
 			attempt: start.run.attempt
 		});
-		const { allowed: granted, reason } = decision;
 		const receiptKey = 'tracker_area_admission:' + item.id;
 		const raw = store.getMeta(receiptKey);
-		const last = raw
-			? (JSON.parse(raw) as { key: string; waits: string[]; brief?: string })
-			: undefined;
-		const waits = last?.key === start.key ? last.waits : [];
-		const waitKey = `${item.id}:area-wait`;
-		if (granted) {
-			const brief = admissionBrief(item.id, decision, waits);
-			clearAreaWaitAlert(store, waitKey);
-			store.writeMeta({ [receiptKey]: JSON.stringify({ key: start.key, waits, brief }) });
-		} else if (!waits.includes(reason)) {
-			recordWatchdogAlert(
-				store,
-				{
-					itemId: item.id,
-					key: waitKey,
-					kind: 'cos-message',
-					reason,
-					identity: `${start.key}:${reason}`
-				},
-				options.now?.() ?? Date.now()
-			);
-			store.writeMeta({
-				[receiptKey]: JSON.stringify({ key: start.key, waits: [...waits, reason] })
-			});
-		}
-		return { allowed: granted, reason };
+		const last = raw ? (JSON.parse(raw) as AreaAdmissionRecord) : undefined;
+		const prior = last?.key === start.key ? last : { key: start.key, waits: [] };
+		const next = recordAreaDecision(store, {
+			itemId: item.id,
+			startKey: start.key,
+			decision,
+			prior,
+			now: options.now?.() ?? Date.now()
+		});
+		store.writeMeta({ [receiptKey]: JSON.stringify(next) });
+		return { allowed: decision.allowed, reason: decision.reason };
 	};
 	return {
 		commands,
@@ -150,6 +144,42 @@ export function trackerAreaDispatch(
 			return `No area check is recorded for this start. Run tracker claim ${start.run.item_id} <path...> before editing.`;
 		}
 	};
+}
+
+function recordAreaDecision(
+	store: TrackerPersistenceService,
+	input: {
+		itemId: string;
+		startKey: string;
+		decision: AreaDecision;
+		prior: AreaAdmissionRecord;
+		now: number;
+	}
+): AreaAdmissionRecord {
+	const { itemId, startKey, decision, prior, now } = input;
+	const waitKey = `${itemId}:area-wait`;
+	if (decision.allowed) {
+		clearAreaWaitAlert(store, waitKey);
+		return {
+			key: startKey,
+			waits: prior.waits,
+			brief: admissionBrief(itemId, decision, prior.waits)
+		};
+	}
+	const { reason } = decision;
+	const waits = prior.waits.includes(reason) ? prior.waits : [...prior.waits, reason];
+	const waitSince = { ...(prior.waitSince ?? {}) };
+	const since = (waitSince[reason] ??= now);
+	const alerted = [...(prior.alerted ?? [])];
+	if (!alerted.includes(reason) && now - since >= areaWaitAlertGraceMs) {
+		recordWatchdogAlert(
+			store,
+			{ itemId, key: waitKey, kind: 'cos-message', reason, identity: `${startKey}:${reason}` },
+			now
+		);
+		alerted.push(reason);
+	}
+	return { key: startKey, waits, waitSince, alerted };
 }
 
 function clearAreaWaitAlert(store: TrackerPersistenceService, waitKey: string) {
