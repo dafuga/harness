@@ -111,7 +111,9 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 				'aria-pressed',
 				'true'
 			);
-			await scopeGroup.getByRole('button', { name: 'Both' }).click();
+			const all = scopeGroup.getByRole('button', { name: 'All', exact: true });
+			await all.click();
+			await expect(all).toHaveAttribute('aria-pressed', 'true');
 			await expect(
 				page.getByText('Reply to Camille about the January visit').first()
 			).toBeVisible();
