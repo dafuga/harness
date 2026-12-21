@@ -1,0 +1,14 @@
+.pcm-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--hx-space-6) var(--hx-space-8);
+	margin-top: var(--hx-space-2);
+	min-width: 0;
+}
+.pcm-rev {
+	font-family: ui-monospace, Menlo, monospace;
+	font-size: var(--hx-type-size-compact);
+	color: var(--hx-color-text-muted);
+	overflow-wrap: anywhere;
+}

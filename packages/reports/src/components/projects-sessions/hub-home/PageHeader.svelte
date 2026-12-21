@@ -1,21 +1,28 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import { getContext,type Snippet } from 'svelte';
-	import SpotPicker from './SpotPicker.svelte';
- import DetailPanel from './DetailPanel.svelte';
+	import { getContext, type Snippet } from 'svelte';
+	import DetailPanel from './DetailPanel.svelte';
+	import PageCompositionBody from './PageCompositionBody.svelte';
 	import PartContract from './PartContract.svelte';
+	import PartDetailTabs from './PartDetailTabs.svelte';
+	import SpotPicker from './SpotPicker.svelte';
+	import type { ProjectCommitBuildContext } from './partCommitBuild.types';
 	import {
-		projectComposition,type ProjectComposition,pageParts,
+		projectComposition,
+		type ProjectComposition,
+		pageParts,
 		consumersOf,
 		recommendations,
 		type PagePart
 	} from '$reports/lib/projects-sessions/hub-home/pageContracts';
 	import '$reports/lib/styles/hub-home/page-contracts.css';
+
 	let {
 		title,
 		composition,
 		expanded = $bindable(false),
+		commitBuild,
 		summary,
 		shell = false,
 		embedded = false,
@@ -26,6 +33,7 @@
 		title: string;
 		composition?: string;
 		expanded?: boolean;
+		commitBuild?: ProjectCommitBuildContext;
 		summary?: string;
 		shell?: boolean;
 		embedded?: boolean;
@@ -33,20 +41,30 @@
 		placeholder?: string;
 		children?: Snippet;
 	} = $props();
-	const project=getContext<ProjectComposition|undefined>(projectComposition);
- const route=$derived(composition==='projects'&&project?.platforms?'platforms':composition);
- const groups=$derived(route?pageParts(route):[]);
+
+	const project = getContext<ProjectComposition | undefined>(projectComposition);
+	const route = $derived(composition === 'projects' && project?.platforms ? 'platforms' : composition);
+	const groups = $derived(route ? pageParts(route) : []);
+	const pageId = $derived.by(() => {
+		if (!route) return '';
+		const key = route === 'scheduled' ? 'reminders' : route;
+		const name = key.charAt(0).toUpperCase() + key.slice(1);
+		return name === 'Sign-in' ? 'SignInPage' : `${name}Page`;
+	});
 	let selected = $state<PagePart>();
+	let selectedTab = $state<'overview' | 'history'>('overview');
 	let ideas = $state(false);
 	let origin = $state<HTMLElement>();
-	let contractBody=$state<HTMLElement>();
- let dialog = $state<HTMLDialogElement>();
+	let contractBody = $state<HTMLElement>();
+	let dialog = $state<HTMLDialogElement>();
+	const selectedMeta = $derived(selected ? commitBuild?.parts?.[selected.id] : undefined);
 	$effect(() => {
 		if (dialog && !dialog.open) dialog.showModal();
 	});
 	function close() {
 		dialog?.close();
 		selected = undefined;
+		selectedTab = 'overview';
 		ideas = false;
 	}
 </script>
@@ -69,33 +87,20 @@
 				>
 			</hx-summary>
 			{#if expanded}
-				{#each groups as group}
-					<hx-section>
-						<hx-h3>{group.title} <hx-span>{group.hint}</hx-span></hx-h3>
-						{#each group.sections as section}
-							{#if section.title}<hx-p>{section.title}</hx-p>{/if}
-							<hx-div class="part-buttons">
-								{#each section.parts as part}
-									<hx-button
-										type="button"
-										data-contract={part.id}
-										onclick={(event) => {
-											origin = event.currentTarget;
-											selected = part;
-										}}>{part.name}</hx-button
-									>
-								{/each}
-							</hx-div>
-						{/each}
-					</hx-section>
-				{/each}
-				<hx-button
-					type="button"
-					onclick={(event) => {
-						origin = event.currentTarget;
+				<PageCompositionBody
+					{pageId}
+					{groups}
+					{commitBuild}
+					onSelectPart={(part, trigger, openHistory) => {
+						origin = trigger;
+						selected = part;
+						selectedTab = openHistory ? 'history' : 'overview';
+					}}
+					onOpenRecommendations={(trigger) => {
+						origin = trigger;
 						ideas = true;
-					}}>See all recommendations</hx-button
-				>
+					}}
+				/>
 			{/if}
 		</hx-details>
 	{/if}
@@ -114,22 +119,41 @@
 					returnFocusTo={origin}
 					onClose={close}
 				>
-					<hx-div bind:this={contractBody}><hx-p>{selected.description}</hx-p>
-					<PartContract
-						contract={selected.contract}
-						factory={selected.id.endsWith('Factory')}
-						usedBy={consumersOf(selected.id)}
-     /></hx-div>
-     {#snippet footer()}{#if selected}{#key selected.id}<SpotPicker projectId="harness" partId={selected.id} body={contractBody}/>{/key}{/if}{/snippet}
+					<hx-div bind:this={contractBody}>
+						<PartDetailTabs
+							partId={selected.id}
+							partLabel={selected.name}
+							commit={selectedMeta?.commit}
+							build={selectedMeta?.build}
+							history={selectedMeta?.history}
+							historyCount={selectedMeta?.historyCount}
+							initialTab={selectedTab}
+							loadPartHistory={commitBuild?.loadPartHistory}
+							loadPartDiff={commitBuild?.loadPartDiff}
+							onOpenCompare={commitBuild?.onOpenCompare}
+							onOpenPr={commitBuild?.onOpenPr}
+							onOpenNearestMain={commitBuild?.onOpenNearestMain}
+						>
+							{#snippet overview()}
+								<hx-p>{selected?.description}</hx-p>
+								{#if selected}
+									<PartContract
+										contract={selected.contract}
+										factory={selected.id.endsWith('Factory')}
+										usedBy={consumersOf(selected.id)}
+									/>
+								{/if}
+							{/snippet}
+						</PartDetailTabs>
+					</hx-div>
+					{#snippet footer()}{#if selected}{#key selected.id}<SpotPicker
+									projectId="harness"
+									partId={selected.id}
+									body={contractBody}
+								/>{/key}{/if}{/snippet}
 				</DetailPanel>
 			{:else if ideas}
-				<DetailPanel
-					title="Recommendations"
-					subtitle="Hub design"
-					kind="part"
-					returnFocusTo={origin}
-					onClose={close}
-				>
+				<DetailPanel title="Recommendations" subtitle="Hub design" kind="part" returnFocusTo={origin} onClose={close}>
 					{#each recommendations as entry, i}
 						{#if recommendations[i - 1]?.group !== entry.group}<hx-h2>{entry.group}</hx-h2>{/if}
 						<hx-h3>{entry.title}</hx-h3><hx-p>{entry.reason}</hx-p>

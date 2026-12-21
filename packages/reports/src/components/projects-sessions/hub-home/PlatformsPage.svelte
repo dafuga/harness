@@ -13,12 +13,14 @@
 		readProjectAppComments
 	} from '$reports/lib/projects-sessions/hub-home/appViewerAdapter';
 	import { usePreview, previewFetcher } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
+	import type { ProjectCommitBuildContext } from './partCommitBuild.types';
 	let {
 		projectId,
 		allowedHosts,
 		counts,
 		platforms,
 		rows,
+		commitBuild,
 		selected = $bindable(),
 		onOpen
 	}: {
@@ -27,6 +29,7 @@
 		counts?: ReadonlyMap<string, number>;
 		platforms: PF.Platform[];
 		rows: PF.Placement[];
+		commitBuild?: ProjectCommitBuildContext;
 		selected?: string;
 		onOpen: (part: ProjectPart, origin: HTMLElement, comment?: boolean) => void;
 	} = $props();
@@ -94,7 +97,14 @@
 	{:else if !p}
 		<hx-div class="pf-grid">
 			{#each platforms as platform (platform.id)}
-				<PlatformCard p={platform} {rows} choose={() => choose(platform.id)}>
+				{@const meta = commitBuild?.platforms?.[platform.id]}
+				<PlatformCard
+					p={platform}
+					{rows}
+					commit={meta?.commit}
+					build={meta?.build}
+					choose={() => choose(platform.id)}
+				>
 					<CommentBadge
 						count={(counts ?? loaded)?.get(platform.id) ?? 0}
 						open={(e) => details(platform, e.currentTarget)}
@@ -102,13 +112,14 @@
 				</PlatformCard>
 			{/each}
 		</hx-div>
-		<PlatformMatrix {platforms} {rows} {choose} />
+		<PlatformMatrix {platforms} {rows} platformStatus={commitBuild?.platforms} {choose} />
 	{:else}
 		{@const item = p}
+		{@const meta = commitBuild?.platforms?.[item.id]}
 		<hx-div class="pf-row"
 			><hx-button type="button" onclick={() => choose()}>← All platforms</hx-button></hx-div
 		>
-		<PlatformCard {p} {rows}>
+		<PlatformCard {p} {rows} commit={meta?.commit} build={meta?.build}>
 			<hx-div class="pf-row">
 				<hx-button type="button" onclick={(e) => details(item, e.currentTarget, true)}>+ Comment</hx-button>
 				<hx-button type="button" onclick={(e) => details(item, e.currentTarget)}>Details</hx-button>
@@ -139,7 +150,13 @@
 			</hx-div>
 			<hx-div class="cards">
 				{#each list as row (row.part.id)}
-					<PartCard part={row.part} onOpen={(trigger) => onOpen(row.part, trigger)} />
+					{@const partMeta = commitBuild?.parts?.[row.part.id]}
+					<PartCard
+						part={row.part}
+						commit={partMeta?.commit}
+						build={partMeta?.build}
+						onOpen={(trigger) => onOpen(row.part, trigger)}
+					/>
 				{:else}
 					<EmptyMessage
 						text={scope === 'only' && current.kind !== 'Adapters' && !work && !query

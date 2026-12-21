@@ -2,6 +2,10 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import DetailList from '../../shared-primitives/DetailList.svelte';
+	import BuildBadge from './BuildBadge.svelte';
+	import CommitBadge from './CommitBadge.svelte';
+	import type { BuildBadgeData } from './commitBuild.types';
+	import type { PartCommitInfo } from './partCommitBuild.types';
 	import {
 		counts,
 		iconFor,
@@ -12,10 +16,18 @@
 	let {
 		p,
 		rows,
+		commit = null,
+		build = null,
 		choose,
 		children
-	}: { p: Platform; rows: Placement[]; choose?: () => void; children?: import('svelte').Snippet } =
-		$props();
+	}: {
+		p: Platform;
+		rows: Placement[];
+		commit?: PartCommitInfo | null;
+		build?: BuildBadgeData | null;
+		choose?: () => void;
+		children?: import('svelte').Snippet;
+	} = $props();
 	const release = $derived(platformRelease(p));
 	function statusTone(status: string) {
 		const s = status.trim().toLowerCase();
@@ -57,6 +69,12 @@
 	{/snippet}
 	{#if choose}
 		<hx-p>{@render version()}</hx-p>
+		{#if commit || build}
+			<hx-div class="pf-status-row">
+				{#if commit}<CommitBadge commit={commit.commit} stateInfo={commit.stateInfo} variant="mini" />{/if}
+				{#if build}<BuildBadge data={build} variant="pill" />{/if}
+			</hx-div>
+		{/if}
 		<hx-div class="pf-row">
 			{#each counts(rows, p.id) as c}
 				<hx-span
@@ -68,6 +86,12 @@
 		</hx-div>
 	{:else}
 		<hx-p>{p.description}</hx-p>
+		{#if commit || build}
+			<hx-div class="pf-status-row">
+				{#if commit}<CommitBadge commit={commit.commit} stateInfo={commit.stateInfo} variant="mini" />{/if}
+				{#if build}<BuildBadge data={build} variant="pill" />{/if}
+			</hx-div>
+		{/if}
 		<DetailList rows={['Version', 'Built with', 'Code']} rowKey={(row) => row} grouped={false}>
 			{#snippet label(row)}{row}{/snippet}
 			{#snippet children(row)}{#if row === 'Version'}{@render version()}{:else}{row === 'Code'
@@ -84,6 +108,13 @@
 	}
 	.pf-head .pd-pill {
 		flex: none;
+	}
+	.pf-status-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--hx-space-6) var(--hx-space-8);
+		min-width: 0;
 	}
 
 	.pf-head {
