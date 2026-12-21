@@ -114,3 +114,55 @@
 .hs-more summary::-webkit-details-marker {
 	display: none;
 }
+
+/* Only AppShell owns the outer gutters, title row and account actions. */
+@media (min-width: 1000px) {
+	.hs-shell .hs-main > .hs-content {
+		padding-inline: var(--hx-space-28);
+	}
+	.hs-shell:is([data-page='agents'], [data-page='vault']) .hs-content {
+		gap: var(--hx-space-4);
+	}
+}
+@media (max-width: 640px) {
+	.hs-shell[data-layout='AppShell'] .hs-main > .hs-content {
+		gap: var(--hx-space-8);
+		padding-inline: max(var(--hx-space-16), env(safe-area-inset-left))
+			max(var(--hx-space-16), env(safe-area-inset-right));
+		padding-top: calc(var(--hx-space-8) + env(safe-area-inset-top));
+	}
+	.hs-shell[data-layout='AppShell'] .hs-content > .hs-page-head {
+		box-sizing: border-box;
+		width: auto;
+		min-height: 58px;
+		margin: calc(-1 * var(--hx-space-8)) calc(-1 * var(--hx-space-16)) 0;
+		padding: var(--hx-space-10) var(--hx-space-16) var(--hx-space-4);
+	}
+	.hs-shell .hs-content > .hs-page-head :is(.hs-page-title, .hs-phone-title) {
+		font-size: 17.5px;
+		font-weight: 700;
+		line-height: 1.5;
+	}
+
+	.hs-shell .hs-page-head .oq-phone {
+		gap: 2px;
+		padding: 0;
+	}
+	.hs-shell .hs-page-head .oq-phone .hs-nav-item,
+	.hs-shell .hs-page-head .oq-phone .oq-profile {
+		width: 44px;
+		height: 44px;
+		min-height: 44px;
+		padding: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	.hs-shell .hs-page-head .oq-phone .oq-profile span {
+		font-weight: 700;
+	}
+	.hs-shell .hs-page-head .oq-phone .hs-nav-item svg {
+		width: 18px;
+		height: 18px;
+	}
+}

@@ -94,31 +94,6 @@
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
 		align-items: stretch;
 	}
-	@media (min-width: 1000px) {
-		:global(.hs-shell[data-page="agents"] .hs-content) {
-			padding-inline: 28px;
-			gap: 4px;
-		}
-	}
-	@media (max-width: 640px) {
-		:global(.hs-shell[data-page="agents"] .hs-content) {
-			gap: 8px;
-		}
-		:global(.hs-shell[data-page="agents"] .hs-content > .hs-page-head) {
-			box-sizing: border-box;
-			width: auto;
-			height: 58px;
-			margin: -8px -16px 0;
-			padding: 10px 16px 4px;
-		}
-		:global(.hs-shell[data-page="agents"] .hs-content > .hs-page-head),
-		:global(.hs-shell[data-page="agents"] .hs-content > .hs-page-head .hs-page-title),
-		:global(.hs-shell[data-page="agents"] .hs-content > .hs-page-head .hs-phone-title) {
-			font-size: 17.5px;
-			font-weight: 700;
-			line-height: 1.5;
-		}
-	}
 	section[data-part="AgentsPage"] .heading {
 		min-height: 20px;
 	}

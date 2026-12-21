@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { unitJobs } from '../scripts/shared-checks/checkUnitJobs';
 import { test, expect } from 'vitest';
 import { PNG } from 'pngjs';
@@ -110,4 +111,22 @@ test('Hub prototype preview labels the shared layout once and preserves default 
 	expect(describeHubLayout(updated)).toBe(updated);
 	expect(previewDocument(hub, false, false)).toContain(hub);
 	expect(previewDocument(hub, false, true)).toContain(updated);
+});
+
+test('registered page styles cannot override the shared header, navigation or outer spacing', () => {
+	const sources = new Set(
+		unitJobs(process.cwd())
+			.filter((j) => j.shot?.kind === 'page')
+			.flatMap((j) => j.files)
+			.filter((f) => f.endsWith('Page.svelte'))
+	);
+	sources.add('packages/reports/src/components/projects-sessions/hub-home/QuotaMeter.svelte');
+	sources.add('packages/hub/src/components/shared-primitives/tasks.css');
+	for (const file of sources) {
+		const css = readFileSync(file, 'utf8').split('<style').at(-1)!;
+		expect(
+			css.match(/[^{}]*\.(?:hs-page-head|hs-content|hs-sidebar|hs-tabbar|oh-actions)\)?\s*\{/g),
+			file
+		).toBeNull();
+	}
 });

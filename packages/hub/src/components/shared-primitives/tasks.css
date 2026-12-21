@@ -771,10 +771,6 @@
 	padding-bottom: calc(var(--hx-space-16) + var(--hx-space-64));
 }
 @media (max-width: 640px) {
-	.hs-shell .hs-content:has(.opus-tasks) > .hs-page-head {
-		margin: calc(-1 * var(--hx-space-8)) calc(-1 * var(--hx-space-16)) 0;
-		padding: var(--hx-space-4) var(--hx-space-16);
-	}
 	.hs-shell .hs-content .opus-tasks .page {
 		padding: 0 0 var(--hx-layout-tasks-phone-clearance);
 	}

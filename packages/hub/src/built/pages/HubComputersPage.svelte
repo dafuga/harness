@@ -553,33 +553,12 @@
 		margin: 0;
 		overflow-wrap: anywhere;
 	}
-	@media (min-width: 1000px) {
-		:global(.hs-shell[data-page="computers"] .hs-content) {
-			padding-inline: 28px;
-		}
-	}
 	@media (max-width: 960px) {
 		.hx-two {
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 	@media (max-width: 640px) {
-		:global(.hs-shell[data-page="computers"] .hs-content) {
-			gap: 8px;
-		}
-		:global(.hs-shell[data-page="computers"] .hs-content > .hs-page-head) {
-			box-sizing: border-box;
-			width: auto;
-			height: 58px;
-			margin: -8px -16px 0;
-			padding: 10px 16px 4px;
-		}
-		:global(.hs-shell[data-page="computers"] .hs-content > .hs-page-head .hs-page-title),
-		:global(.hs-shell[data-page="computers"] .hs-content > .hs-page-head .hs-phone-title) {
-			font-size: 17.5px;
-			font-weight: 700;
-			line-height: 1.5;
-		}
 		.hx-page {
 			padding: 0;
 			gap: 14px;

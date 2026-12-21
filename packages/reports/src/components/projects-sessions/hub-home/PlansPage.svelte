@@ -102,21 +102,6 @@
 		}
 	}
 	@media (max-width: 640px) {
-		:global(.hs-shell[data-page="plans"] .hs-content) {
-			gap: 8px;
-		}
-		:global(.hs-shell[data-page="plans"] .hs-content > .hs-page-head) {
-			box-sizing: border-box;
-			width: auto;
-			height: 58px;
-			margin: -8px -16px 0;
-			padding: 10px 16px 4px;
-		}
-		:global(.hs-shell[data-page="plans"] .hs-content > .hs-page-head .hs-page-title) {
-			font-size: 17.5px;
-			font-weight: 700;
-			line-height: 1.5;
-		}
 		section.oh-page .summary {
 			font-size: 13.5px;
 			line-height: 1.5;

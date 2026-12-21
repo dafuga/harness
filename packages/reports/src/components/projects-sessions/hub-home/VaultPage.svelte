@@ -246,18 +246,11 @@
 	.vp-page :global(.vp-toggle[aria-checked="false"] .vp-toggle-knob){background:var(--hx-color-text-muted)}
 	.vp-page :global(.vp-toggle[aria-checked="true"] .vp-toggle-knob){transform:translateX(19px);background:var(--hx-color-surface)}
 	@media (max-width: 640px) {
-		:global(.hs-shell[data-page="vault"] .hs-content) {gap: 8px;}
-		:global(.hs-shell[data-page="vault"] .hs-content > .hs-page-head) {box-sizing: border-box;width: auto;height: 58px;margin: -8px -16px 0;padding: 10px 16px 4px;}
-		:global(.hs-shell[data-page="vault"] .hs-content > .hs-page-head .hs-page-title) {font-size: 17.5px;font-weight: 700;line-height: 1.5;}
-		:global(.hs-shell[data-page="vault"] .hs-content > .hs-page-head .hs-phone-title) {font-size: 17.5px;font-weight: 700;line-height: 1.5;}
-		:global(.hs-shell[data-page="vault"] .hs-content .hs-page-title) {font-size: 17.5px;font-weight: 700;line-height: 1.5;}
-		:global(.hs-shell[data-page="vault"] .hs-content .hs-phone-title) {font-size: 17.5px;font-weight: 700;line-height: 1.5;}
 		.vp-page :global(.oh-group){padding:14px}
 		.vp-page :global(.oh-two){grid-template-columns:1fr}
 		.vp-page :global(.actions button){height:40px}
 	}
 	@media (min-width: 1000px) {
-		:global(.hs-shell[data-page="vault"] .hs-content) {gap:4px;padding-inline:28px;}
 		.vp-page {gap:18px;}
 		.vp-page :global(.oh-group){padding:16px}
 		.vp-page :global(.oh-two){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
