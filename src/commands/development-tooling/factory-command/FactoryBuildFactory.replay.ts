@@ -1,0 +1,42 @@
+import type { FactoryJudgeOptions } from './factoryBuild.types';
+import { missingValues, readJudgeCases } from './FactoryBuildFactory.values';
+import { judgeFactoryStep } from './factoryBuildRows';
+import type { FactoryPlannedPart } from './factoryPlan.types';
+
+export type ReplayStepStatus = 'passed' | 'failed' | 'no-expected-values';
+
+/** A wrong value outranks a missing one; only neither is a pass. */
+function stepStatus(failed: boolean, unvalued: boolean): ReplayStepStatus {
+	if (failed) return 'failed';
+	return unvalued ? 'no-expected-values' : 'passed';
+}
+
+export async function replayStep(
+	part: FactoryPlannedPart,
+	code: string,
+	options: FactoryJudgeOptions & { outDir: string }
+) {
+	const cases = readJudgeCases(options.outDir, part.stepId);
+	const judged = await judgeFactoryStep(part, code, { ...options, cases });
+	const verdicts = judged.verdicts.map(({ rowId, lane, passed, reason }) => ({
+		rowId,
+		lane,
+		passed,
+		reason
+	}));
+	const missing = missingValues(part, cases);
+	const failed = !verdicts.length || verdicts.some((row) => !row.passed);
+	const status = stepStatus(failed, !!missing);
+	return { status, passed: status === 'passed', missing, verdicts };
+}
+
+export function replayTotals(parts: { status: ReplayStepStatus }[]) {
+	const count = (status: ReplayStepStatus) => parts.filter((part) => part.status === status).length;
+	const counts = {
+		passed: count('passed'),
+		failed: count('failed'),
+		noExpectedValues: count('no-expected-values')
+	};
+	const status = stepStatus(counts.failed > 0, counts.noExpectedValues > 0);
+	return { status, passed: status === 'passed', counts };
+}

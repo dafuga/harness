@@ -13,7 +13,7 @@ import type {
 	FactoryAiLadderRung,
 	FactoryRunSummary
 } from '../../../../packages/factory-runtime/src';
-import type { FactoryJudgeLane } from './factoryPlan.types';
+import type { FactoryJudgeLane, FactoryJudgeRow } from './factoryPlan.types';
 import type {
 	FactoryPrResult,
 	FactoryPrRunner
@@ -71,6 +71,9 @@ export interface FactoryJudgeOptions {
 	upstreamOutputs?: Record<string, unknown>;
 	/** Step's declared outsideActions from factory.json (overrides plan coverage rows). */
 	outsideActions?: string[];
+	/** Exact expected values for this step, from its judge-cases.json. */
+	outDir?: string;
+	cases?: FactoryJudgeRow[];
 }
 
 export interface FactoryFailureSort {

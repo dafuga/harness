@@ -33,8 +33,6 @@ export function trackerHostResourceAdmission(
 ) {
 	const budget = config.nonHarborSessionLimit;
 	return (item: TrackerDispatchItem, route: TrackerHostTarget): string | null => {
-		const missing = missingCheckoutHold(store.node, config, route);
-		if (missing) return missing;
 		const project = (item.project ?? item.agent)?.trim().toLowerCase();
 		if (budget && trackerBudgetNode(store.node) && project !== trackerHomeProject) {
 			if (budgetedRuns(store, occupied()) >= budget)
@@ -51,6 +49,8 @@ export function trackerHostPressureHold(
 	{ resources, route }: { resources?: TrackerHostResources; route: TrackerHostTarget }
 ): string | null {
 	if (!resources) return null;
+	const missing = missingCheckoutHold(node, config, route);
+	if (missing) return missing;
 	const hold = trackerHostResourceHold(resources, {
 		node,
 		paths: [homedir(), ...launchPaths(config, route)],
