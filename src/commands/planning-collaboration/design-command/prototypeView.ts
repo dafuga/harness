@@ -1,3 +1,4 @@
+import { prototypeDesignModeCss, prototypeDesignModeScript } from './prototypeComparisonMode';
 import { playerAssets, playerHost } from './prototypePlayer';
 import { galleryScript, galleryStyles } from './prototypeGallery';
 import type { PrototypeBundle } from './prototypeSchema';
@@ -96,7 +97,7 @@ function render(){
  const layouts=el(nav,'div','','layouts');
  for(const choice of modes)button(layouts,choice,()=>{mode=choice;render()},(mode||page.layout)===choice?'active':'')
  }
- el(nav,'small','Mock data · '+revision.slice(0,7),'accent');
+ const badge=el(nav,'small','Mock data · '+revision.slice(0,7),'accent');badge.dataset.designOnly='true';
  const main=document.querySelector('main');
  const state=$('state').value;
  main.dataset.page=page.id;main.dataset.state=stateMap[state]||'default';
@@ -147,10 +148,10 @@ export function prototypeHtml(bundle: PrototypeBundle) {
 	const assets = playerAssets(bundle.design);
 	return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
- <title>Prototype review</title><style>${styles}${galleryStyles}</style>
+ <title>Prototype review</title><style>${styles}${galleryStyles}${prototypeDesignModeCss}</style>
  <aside id="pages" data-part="AppShell"></aside><main><header data-part="PageHeader"><div><h1 id="title"></h1><p id="sub"></p></div>
- <input type="search" aria-label="Search" placeholder="Find a record" id="q" data-part="SearchWindow"><select aria-label="State" id="state"><option>Filled</option><option>Empty</option><option>Loading</option><option>Error</option></select>
- <button id="toggle">Plan</button><button id="comment">Comment</button></header><nav id="filters" data-part="ScopeSwitch"></nav><div id="playback"${assets ? ' data-part="TimelinePlayer"' : ''} hidden></div><nav id="tabs" data-part="TabBar"></nav><div id="grid"></div></main>
- <section id="plans" hidden></section><dialog id="detail" data-part="DetailPanel"></dialog>
- ${assets}<script type="application/json" id="bundle">${JSON.stringify(bundle).replaceAll('<', '\\u003c')}</script><script>${assets ? playerHost : 'function playback(){}'}${script}</script></html>`;
+ <input type="search" aria-label="Search" placeholder="Find a record" id="q" data-part="SearchWindow"><select aria-label="State" id="state" data-design-only="true"><option>Filled</option><option>Empty</option><option>Loading</option><option>Error</option></select>
+ <button id="toggle" data-design-only="true">Plan</button><button id="comment" data-design-only="true">Comment</button></header><nav id="filters" data-part="ScopeSwitch"></nav><div id="playback"${assets ? ' data-part="TimelinePlayer"' : ''} hidden></div><nav id="tabs" data-part="TabBar"></nav><div id="grid"></div></main>
+ <section id="plans" data-design-only="true" hidden></section><dialog id="detail" data-part="DetailPanel"></dialog>
+ ${assets}<script type="application/json" id="bundle">${JSON.stringify(bundle).replaceAll('<', '\\u003c')}</script><script>${prototypeDesignModeScript}${assets ? playerHost : 'function playback(){}'}${script}</script></html>`;
 }

@@ -37,7 +37,7 @@
 	} = $props();
 
 	let frameEl = $state<HTMLIFrameElement>();
-	const srcdoc = $derived(review.html ? previewDocument(review.html, !!onMotion) : undefined);
+	const srcdoc = $derived(review.html ? previewDocument(review.html, !!onMotion, labelsOn) : undefined);
 	let connection = $state.raw<ReturnType<typeof connectFrame>>();
 	function attach(frame: HTMLIFrameElement) {
 		frameEl = frame;

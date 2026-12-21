@@ -149,3 +149,7 @@
 	text-overflow: ellipsis;
 	box-shadow: var(--hx-shadow-float);
 }
+[data-preview-from='prototype']:not([data-labels-on='true'])
+	[data-design-only]:not([data-design-only='false']) {
+	display: none;
+}

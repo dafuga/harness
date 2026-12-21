@@ -7,7 +7,10 @@ import {
 } from '../src/commands/development-tooling/factory-command/factoryRunUiDualReference';
 import { DEFAULT_DESIGN_MATCH_TARGET } from '../src/commands/development-tooling/factory-command/factoryRunUiDesignMatchConfig';
 import { buildInstructions } from '../src/commands/development-tooling/factory-command/uiWiringInstructions';
+import { isDesignModeUrl } from '../src/commands/planning-collaboration/design-command/prototypeComparisonMode';
 import { sha256Hex } from '../src/commands/planning-collaboration/design-command/prototypeReferenceCropsSchema';
+import { revision } from '../src/commands/planning-collaboration/design-command/prototypeSchema';
+import { prototypeHtml } from '../src/commands/planning-collaboration/design-command/prototypeView';
 import { withTempDir } from './support/temporary';
 
 function solidPng(width: number, height: number, rgb: [number, number, number]): Buffer {
@@ -127,3 +130,76 @@ test('dual references: same capture checks prototype design % and strict build-r
 		expect(dualCheck(root, link, prototypePng, builtV2).buildReference.regressionPassed).toBe(true);
 	});
 });
+
+function sampleProtoHtml(): string {
+	const part = {
+		name: 'TaskCard',
+		responsibility: 'Show one task',
+		inputs: 'task',
+		outputs: 'select',
+		errors: 'Retry',
+		reads: 'tasks',
+		writes: 'none',
+		recommendation: 'Reuse',
+		sources: []
+	};
+	const data = {
+		version: 1 as const,
+		parent: null,
+		model: 'gpt-6.1-terra',
+		planner: 'muse-ember-1.1',
+		changedPageIds: ['tasks'],
+		design: {
+			title: 'Harness Hub',
+			pages: [
+				{
+					id: 'tasks',
+					title: 'Tasks',
+					subtitle: 'Active work',
+					layout: 'board' as const,
+					sections: [
+						{
+							title: 'Open',
+							records: [
+								{ title: 'Item', project: 'Hub', meta: 'Open', detail: 'Details', action: 'Done' }
+							]
+						}
+					]
+				}
+			]
+		},
+		plans: { tasks: { components: [part], app: [], server: [], evidence: [] } }
+	};
+	return prototypeHtml({ ...data, revision: revision(data) });
+}
+
+test('generated prototypes hide design-only parts by default and show them only with ?design=1 or #design', async () => {
+	expect(isDesignModeUrl('', '')).toBe(false);
+	expect(isDesignModeUrl('?design=1', '')).toBe(true);
+	expect(isDesignModeUrl('', '#design')).toBe(true);
+	const html = sampleProtoHtml();
+	const { chromium } = await import('@playwright/test');
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+		await page.route('https://prototype.local/**', (route) =>
+			route.fulfill({ contentType: 'text/html; charset=utf-8', body: html })
+		);
+		await page.goto('https://prototype.local/');
+		expect(await page.locator('#toggle').isVisible()).toBe(false);
+		expect(await page.locator('#state').isVisible()).toBe(false);
+		expect(await page.locator('#comment').isVisible()).toBe(false);
+		expect(await page.locator('aside small[data-design-only="true"]').isVisible()).toBe(false);
+
+		await page.goto('https://prototype.local/?design=1');
+		expect(await page.locator('#toggle').isVisible()).toBe(true);
+		expect(await page.locator('#state').isVisible()).toBe(true);
+		expect(await page.locator('aside small[data-design-only="true"]').isVisible()).toBe(true);
+
+		await page.goto('https://prototype.local/#design');
+		expect(await page.locator('#toggle').isVisible()).toBe(true);
+		expect(await page.locator('#comment').isVisible()).toBe(true);
+	} finally {
+		await browser.close();
+	}
+}, 30_000);
