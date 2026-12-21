@@ -49,6 +49,11 @@ const result = await build({
 	write: false,
 	platform: 'node',
 	format: 'esm',
+	alias: {
+		$reports: join(root, 'packages/reports/src'),
+		$desktop: join(root, 'packages/desktop/src'),
+		$shared: join(root, 'packages/reports/src/components')
+	},
 	plugins: [components]
 });
 const { frame }: { frame(page: string): string } = await import(

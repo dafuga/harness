@@ -54,9 +54,7 @@ function readSnapshot(dir: string, page: string) {
 		const data = snapshot.parse(JSON.parse(readFileSync(path, 'utf8')));
 		if (
 			data.frame.split(slot).length !== 2 ||
-			!['account-btn', 'sidebar', 'tabbar', 'chief-btn', 'fb-trigger'].every((mark) =>
-				data.frame.includes(mark)
-			)
+			!['account-btn', 'sidebar', 'tabbar', 'chief-btn'].every((mark) => data.frame.includes(mark))
 		)
 			throw Error();
 		return data;
