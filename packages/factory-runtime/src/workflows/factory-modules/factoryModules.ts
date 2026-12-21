@@ -8,35 +8,35 @@ const modules: readonly FactoryModuleEntry[] = [
 		job: 'Decide who may act',
 		inputs: ['session', 'ownerId'],
 		outputs: ['allowed or reason'],
-		file: 'packages/factory-runtime/src/modules/checkAccess.ts'
+		file: 'packages/factory-runtime/src/workflows/factory-modules/checkAccess.ts'
 	},
 	{
 		name: 'reserve-limit',
 		job: 'Hold a capped amount and settle it',
 		inputs: ['configured limit', 'amount'],
 		outputs: ['held or refused', 'settlement'],
-		file: 'packages/factory-runtime/src/modules/reserveLimit.ts'
+		file: 'packages/factory-runtime/src/workflows/factory-modules/reserveLimit.ts'
 	},
 	{
 		name: 'send-command',
 		job: 'Send a command once and classify the reply',
 		inputs: ['send'],
 		outputs: ['reply, rejected or lost'],
-		file: 'packages/factory-runtime/src/modules/sendCommand.ts'
+		file: 'packages/factory-runtime/src/workflows/factory-modules/sendCommand.ts'
 	},
 	{
 		name: 'confirm-receipt',
 		job: 'Accept only a listed outcome proved by a receipt',
 		inputs: ['receipt', 'match'],
 		outputs: ['outcome or unconfirmed'],
-		file: 'packages/factory-runtime/src/modules/confirmReceipt.ts'
+		file: 'packages/factory-runtime/src/workflows/factory-modules/confirmReceipt.ts'
 	},
 	{
 		name: 'respond',
 		job: 'Reply with private JSON and mapped refusals',
 		inputs: ['body or reason'],
 		outputs: ['Response'],
-		file: 'packages/factory-runtime/src/modules/respond.ts'
+		file: 'packages/factory-runtime/src/workflows/factory-modules/respond.ts'
 	}
 ];
 

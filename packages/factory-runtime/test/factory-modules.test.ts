@@ -5,10 +5,10 @@ import {
 	factoriesUsingModule,
 	findFactoryModule,
 	listFactoryModules
-} from '../../src/modules/factoryModules';
-import { moduleOrderProblem } from '../../src/modules/moduleOrder';
+} from '../src/workflows/factory-modules/factoryModules';
+import { moduleOrderProblem } from '../src/workflows/factory-modules/moduleOrder';
 
-const root = fileURLToPath(new URL('../../../../', import.meta.url));
+const root = fileURLToPath(new URL('../../../', import.meta.url));
 
 describe('factory module library', () => {
 	it('lists each module once with a file that exists', () => {

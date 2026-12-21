@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { checkAccess } from '../../src/modules/checkAccess';
+import { checkAccess } from '../src/workflows/factory-modules/checkAccess';
 
 const owner = checkAccess({
 	who: 'owner',

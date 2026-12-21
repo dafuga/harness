@@ -9,18 +9,7 @@
 		"maxComplexity": 10,
 		"maxClassesPerFile": 1
 	},
-	"ignore": [
-		{
-			"path": "src/modules/",
-			"rule": "harness-source-structure",
-			"reason": "The shared factory module library lives in one folder; every other rule and limit still applies."
-		},
-		{
-			"path": "test/modules/",
-			"rule": "harness-test-structure",
-			"reason": "Tests of the module library mirror src/modules/; every other rule still applies."
-		}
-	],
+	"ignore": [],
 	"cleanCode": {
 		"mode": "off",
 		"model": "jev-1.13.0",

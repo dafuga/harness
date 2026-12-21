@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { respond } from '../../src/modules/respond';
+import { respond } from '../src/workflows/factory-modules/respond';
 
 const replies = respond({ refusals: { denied: [404, 'not-found'] } });
 const read = async (response: Response) => [

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sendCommand } from '../../src/modules/sendCommand';
+import { sendCommand } from '../src/workflows/factory-modules/sendCommand';
 
 const command = sendCommand({ rejected: [403, 409] });
 

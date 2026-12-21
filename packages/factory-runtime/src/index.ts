@@ -175,6 +175,6 @@ export {
 	factoriesUsingModule,
 	findFactoryModule,
 	listFactoryModules
-} from './modules/factoryModules';
-export type { FactoryModuleEntry } from './modules/factoryModules.types';
-export { moduleLineOf, moduleOrderProblem } from './modules/moduleOrder';
+} from './workflows/factory-modules/factoryModules';
+export type { FactoryModuleEntry } from './workflows/factory-modules/factoryModules.types';
+export { moduleLineOf, moduleOrderProblem } from './workflows/factory-modules/moduleOrder';

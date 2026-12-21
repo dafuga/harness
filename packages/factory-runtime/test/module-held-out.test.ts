@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { checkAccess } from '../../src/modules/checkAccess';
-import { confirmReceipt } from '../../src/modules/confirmReceipt';
-import { reserveLimit } from '../../src/modules/reserveLimit';
-import { respond } from '../../src/modules/respond';
-import { sendCommand } from '../../src/modules/sendCommand';
+import { checkAccess } from '../src/workflows/factory-modules/checkAccess';
+import { confirmReceipt } from '../src/workflows/factory-modules/confirmReceipt';
+import { reserveLimit } from '../src/workflows/factory-modules/reserveLimit';
+import { respond } from '../src/workflows/factory-modules/respond';
+import { sendCommand } from '../src/workflows/factory-modules/sendCommand';
 
 const ada = { actor: { id: 'u-ada' }, kind: 'browser' };
 const phone = { actor: { id: 'u-ada' }, kind: 'native', resource: 'projects' };
