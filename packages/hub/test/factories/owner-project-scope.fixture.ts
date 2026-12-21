@@ -108,10 +108,10 @@ export async function setupOwnerScope() {
 	const ctx = { bucket, ownerId: OWNER.id, config: HUB_CONFIG, hubVersion: 'hub-v1', now };
 	const ownerToken = await f.native(OWNER);
 	const otherToken = await f.native(OTHER);
-	const commentDeps = (hasRelayGateway: boolean) => ({
+	const commentDeps = () => ({
 		ownerId: OWNER.id,
 		sessions: f.homeDeps().sessions,
-		store: createProvisionedOwnerCommentsStore(ctx, { hasRelayGateway })
+		store: createProvisionedOwnerCommentsStore(ctx)
 	});
 	const getReq = (path: string, token = ownerToken) =>
 		new Request(`${ORIGIN}${path}`, { headers: { authorization: `Bearer ${token}` } });

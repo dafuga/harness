@@ -203,10 +203,7 @@ export function handleCommentsOperation(
 	const now = Date.now();
 	const bucket = config.CACHE;
 	const store = bucket
-		? createProvisionedOwnerCommentsStore(
-				{ bucket, ownerId, config, hubVersion: version, now },
-				{ hasRelayGateway: Boolean(gateway) }
-			)
+		? createProvisionedOwnerCommentsStore({ bucket, ownerId, config, hubVersion: version, now })
 		: null;
 	const relay = { gateway, fetcher: fetch, now };
 	return serveCommentsServer(
