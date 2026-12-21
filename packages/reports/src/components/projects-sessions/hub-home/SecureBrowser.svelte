@@ -114,13 +114,19 @@
 			{ key: 'site', label: 'Site', value: target.origin },
 			{ key: 'time', label: 'Time left', value: timing.label, mono: true }
 		];
-		if (computerLabel.trim()) list.push({ key: 'computer', label: 'Computer', value: computerLabel.trim() });
+		if (computerLabel.trim())
+			list.push({ key: 'computer', label: 'Computer', value: computerLabel.trim() });
 		if (taskTitle.trim()) list.push({ key: 'task', label: 'Task', value: taskTitle.trim() });
 		return list;
 	});
 </script>
 
-<hx-section class="sb-card" data-part="SecureBrowser" data-harness-component="secure-browser" aria-label="Secure browser">
+<hx-section
+	class="sb-card"
+	data-part="SecureBrowser"
+	data-harness-component="secure-browser"
+	aria-label="Secure browser"
+>
 	{#if !target}
 		<EmptyMessage text="Secure browser unavailable." />
 	{:else}
@@ -143,13 +149,17 @@
 		{#if effectiveStatus === 'computer-off'}
 			<hx-p class="sb-notice" role="status">The browser computer is off. Nothing was changed.</hx-p>
 		{:else if effectiveStatus === 'expired'}
-			<hx-p class="sb-notice" role="status">This sign-in window expired. Start a new request to continue.</hx-p>
+			<hx-p class="sb-notice" role="status"
+				>This sign-in window expired. Start a new request to continue.</hx-p
+			>
 		{:else if effectiveStatus === 'stopped'}
 			<hx-p class="sb-notice" role="status">Session stopped. The agent has no access.</hx-p>
 		{:else if effectiveStatus === 'unavailable'}
 			<hx-p class="sb-notice" role="status">Browser session status unavailable.</hx-p>
 		{:else}
-			<hx-p class="sb-boundary">The agent cannot watch this browser step. Hand it back when you are finished.</hx-p>
+			<hx-p class="sb-boundary"
+				>The agent cannot watch this browser step. Hand it back when you are finished.</hx-p
+			>
 		{/if}
 		{#if error}<hx-p class="sb-error" role="alert">{error}</hx-p>{/if}
 		<hx-footer class="sb-actions">
@@ -159,34 +169,125 @@
 				disabled={!canHandBack}
 				onclick={() => onHandBack?.()}>Hand back</hx-button
 			>
-			<hx-button
-				type="button"
-				class="sb-btn sb-stop"
-				disabled={!canStop}
-				onclick={() => onStop?.()}>Stop</hx-button
+			<hx-button type="button" class="sb-btn sb-stop" disabled={!canStop} onclick={() => onStop?.()}
+				>Stop</hx-button
 			>
 		</hx-footer>
 	{/if}
 </hx-section>
 
 <style>
-	.sb-card { display: grid; gap: 14px; min-width: 0; padding: 16px; border-radius: 16px; border: 1px solid var(--hx-color-border, var(--oh-line, #31312e)); background: var(--hx-color-surface, var(--oh-card, #212121)); color: var(--hx-color-text, #f5f4f1); box-sizing: border-box; }
-	.sb-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-	.sb-title { display: grid; gap: 4px; min-width: 0; flex: 1 1 180px; }
-	h3 { margin: 0; font-size: 16px; font-weight: 650; line-height: 1.3; }
-	.sb-site, .sb-boundary { margin: 0; font-size: 13px; color: var(--hx-color-text-muted, var(--oh-muted, #a3a19a)); overflow-wrap: anywhere; }
-	.sb-card :global(.sb-grid) { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px 16px; padding-top: 12px; border-top: 1px solid var(--hx-color-border, var(--oh-line, #31312e)); }
-	.sb-card :global(.sb-grid .detail-row) { gap: 2px; }
-	.sb-card :global(.sb-grid .detail-row:first-child) { grid-column: 1 / -1; }
-	.sb-card :global(.sb-grid dt) { font-size: 12px; color: var(--hx-color-text-muted, var(--oh-muted, #a3a19a)); }
-	.sb-card :global(.sb-grid dd) { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
-	.sb-card :global(.sb-num) { font-variant-numeric: tabular-nums; }
-	.sb-notice { margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--hx-color-background, #181817); border: 1px solid var(--hx-color-border, var(--oh-line, #31312e)); font-size: 13.5px; font-weight: 500; overflow-wrap: anywhere; }
-	.sb-error { margin: 0; font-size: 13px; font-weight: 600; color: var(--hx-color-error-ink, var(--err, #ff7a80)); }
-	.sb-actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 12px; border-top: 1px solid var(--hx-color-border, var(--oh-line, #31312e)); }
-	.sb-btn { flex: 1 1 140px; min-height: 44px; padding: 0 16px; border-radius: 22px; font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; }
-	.sb-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-	.sb-primary { background: var(--hx-color-primary, var(--oh-warn, #f3c33b)); color: var(--hx-color-primary-contrast, #0d1a26); border: 1px solid transparent; }
-	.sb-stop { background: transparent; color: var(--hx-color-error-ink, #ff7a80); border: 1px solid var(--hx-color-error-line, color-mix(in srgb, #ff7a80 45%, transparent)); }
-	.sb-card :focus-visible { outline: 2px solid var(--hx-color-primary, #f3c33b); outline-offset: 2px; }
+	.sb-card {
+		display: grid;
+		gap: var(--hx-space-14);
+		min-width: 0;
+		padding: var(--hx-space-16);
+		border-radius: var(--hx-radius-xlarge);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text);
+		box-sizing: border-box;
+	}
+	.sb-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--hx-space-12);
+		flex-wrap: wrap;
+	}
+	.sb-title {
+		display: grid;
+		gap: var(--hx-space-4);
+		min-width: 0;
+		flex: 1 1 180px;
+	}
+	h3 {
+		margin: 0;
+		font-size: var(--hx-type-size-base);
+		font-weight: var(--hx-style-weight-semibold);
+		line-height: var(--hx-style-leading-compact);
+	}
+	.sb-site,
+	.sb-boundary {
+		margin: 0;
+		font-size: var(--hx-type-size-compact);
+		color: var(--hx-color-text-muted);
+		overflow-wrap: anywhere;
+	}
+	.sb-card :global(.sb-grid) {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+		gap: var(--hx-space-10) var(--hx-space-16);
+		padding-top: var(--hx-space-12);
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	}
+	.sb-card :global(.sb-grid .detail-row) {
+		gap: var(--hx-space-2);
+	}
+	.sb-card :global(.sb-grid .detail-row:first-child) {
+		grid-column: 1 / -1;
+	}
+	.sb-card :global(.sb-grid dt) {
+		font-size: var(--hx-type-size-xs);
+		color: var(--hx-color-text-muted);
+	}
+	.sb-card :global(.sb-grid dd) {
+		font-size: var(--hx-type-size-sm);
+		font-weight: var(--hx-style-weight-semibold);
+		overflow-wrap: anywhere;
+	}
+	.sb-card :global(.sb-num) {
+		font-variant-numeric: var(--hx-style-numeric-tabular);
+	}
+	.sb-notice {
+		margin: 0;
+		padding: var(--hx-space-10) var(--hx-space-12);
+		border-radius: var(--hx-radius);
+		background: var(--hx-color-background);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		font-size: var(--hx-type-size-sm);
+		font-weight: var(--hx-style-weight-medium);
+		overflow-wrap: anywhere;
+	}
+	.sb-error {
+		margin: 0;
+		font-size: var(--hx-type-size-compact);
+		font-weight: var(--hx-style-weight-semibold);
+		color: var(--hx-color-error-ink);
+	}
+	.sb-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--hx-space-10);
+		padding-top: var(--hx-space-12);
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	}
+	.sb-btn {
+		flex: 1 1 140px;
+		min-height: 44px;
+		padding: 0 var(--hx-space-16);
+		border-radius: var(--hx-radius-pill);
+		font: inherit;
+		font-size: var(--hx-type-size-sm);
+		font-weight: var(--hx-style-weight-semibold);
+		cursor: pointer;
+	}
+	.sb-btn:disabled {
+		opacity: var(--hx-opacity-half);
+		cursor: not-allowed;
+	}
+	.sb-primary {
+		background: var(--hx-color-primary);
+		color: var(--hx-color-primary-contrast);
+		border: var(--hx-border-thin) solid transparent;
+	}
+	.sb-stop {
+		background: transparent;
+		color: var(--hx-color-error-ink);
+		border: var(--hx-border-thin) solid var(--hx-color-error-line);
+	}
+	.sb-card :focus-visible {
+		outline: var(--hx-border-thick) solid var(--hx-color-primary);
+		outline-offset: var(--hx-space-2);
+	}
 </style>
