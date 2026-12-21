@@ -19,7 +19,7 @@ import { readApprovedFactoryDesign, readApprovedFactoryPlan } from './factoryPla
 import { renderFactoryBuildSheet } from './factoryBuildSheet';
 import { findMissingAdapters } from './factoryRunAdapterRegistry';
 import { recordFactoryRun } from './recordFactoryRun';
-import { runFactoryReferenceCheck } from './factoryReferenceCli';
+import { checkFactoryReferences } from './factoryReferenceScope';
 import {
 	buildDeps,
 	buildStatus,
@@ -52,8 +52,7 @@ export async function runFactoryBuild(
 		{ name, root },
 		{
 			'check-factory-references-start': async () => {
-				const result = await runFactoryReferenceCheck({ root, phase: 'build-start' });
-				if (!result.valid) throw new ExpectedCliError(result.summary);
+				const result = await checkFactoryReferences(root, name, 'build-start');
 				return { output: { factoryCheckStart: result } };
 			},
 			'check-approvals': () => ({
@@ -77,8 +76,7 @@ export async function runFactoryBuild(
 			},
 			'build-and-judge': buildStep(name, outDir, config, options),
 			'check-factory-references-before-land': async () => {
-				const result = await runFactoryReferenceCheck({ root, phase: 'build-end' });
-				if (!result.valid) throw new ExpectedCliError(result.summary);
+				const result = await checkFactoryReferences(root, name, 'build-end');
 				return { output: { factoryCheckBeforeLand: result } };
 			},
 			'record-and-review': reviewStep(name, outDir, config, options)
