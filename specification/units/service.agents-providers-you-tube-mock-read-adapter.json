@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "service.agents-providers-you-tube-mock-read-adapter",
+	"uid": "u_cg6yyfv7ve",
 	"kind": "service",
 	"title": "YouTubeMockReadAdapter",
 	"responsibility": "Serves YouTube recommendations and captions from fixed fixtures, without network, only in development mock mode.",

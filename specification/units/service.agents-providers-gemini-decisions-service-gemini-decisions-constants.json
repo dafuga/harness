@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "service.agents-providers-gemini-decisions-service-gemini-decisions-constants",
+	"uid": "u_xdfozcdcnx",
 	"kind": "service",
 	"title": "geminiDecisionsConstants",
 	"responsibility": "Fixes the Gemini decision model, its endpoint, input token price and the default monthly budget and alert level.",

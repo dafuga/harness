@@ -1,3 +1,4 @@
+// @harness-uid u_6dnhu6x5ls
 import type { YouTubeCaptionProvenance } from '../../../core/agents-providers/mediaReadContracts.types';
 
 export type YouTubeMockCase =

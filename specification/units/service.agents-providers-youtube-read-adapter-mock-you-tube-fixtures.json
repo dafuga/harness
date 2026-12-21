@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "service.agents-providers-youtube-read-adapter-mock-you-tube-fixtures",
+	"uid": "u_6dnhu6x5ls",
 	"kind": "service",
 	"title": "mockYouTubeFixtures",
 	"responsibility": "Holds the invented YouTube recommendation and caption fixtures and normalizes and selects from them.",

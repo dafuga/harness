@@ -1,3 +1,4 @@
+// @harness-uid u_cg6yyfv7ve
 import type { YouTubeMockCase } from './youtube-read-adapter/mockYouTubeFixtures';
 
 export interface YouTubeMockAdapterOptions {

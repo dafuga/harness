@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "service.agents-providers-media-read-broker-service-authorize-scope",
+	"uid": "u_ah7fyfvdd3",
 	"kind": "service",
 	"title": "authorizeScope",
 	"responsibility": "Decides whether a media read is allowed and builds its refusal, provenance, page-size cap and cooldown answers.",

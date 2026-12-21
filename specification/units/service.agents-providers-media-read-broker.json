@@ -1,6 +1,7 @@
 {
 	"schemaVersion": 1,
 	"id": "service.agents-providers-media-read-broker",
+	"uid": "u_dqayvqfnjc",
 	"kind": "service",
 	"title": "MediaReadBrokerService",
 	"responsibility": "Gates X and YouTube reads behind scoped grants, caches results, holds cooldowns and forwards allowed reads to the adapter.",
