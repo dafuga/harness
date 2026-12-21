@@ -100,3 +100,10 @@ export interface ShareInput {
 	/** Override local browser capability in tests. */
 	localAllowsBrowser?: boolean;
 }
+
+export interface Renewal {
+	ref: string;
+	expected: string;
+	message: string;
+	oid: string;
+}

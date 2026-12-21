@@ -3,7 +3,7 @@ import { promisify } from 'node:util';
 import { ExpectedCliError } from '../../src/core/errors';
 import { setTimeout as delay } from 'node:timers/promises';
 import { checkGit, emptyCheckCommit } from './checkGit';
-import type { ClaimLease } from './checkRelease.types';
+import type { ClaimLease, Renewal } from './checkRelease.types';
 
 export const claimRefPrefix = 'refs/harness/release-part/v1/';
 /** GitHub may be unreachable for a while. Give up only after this many tries in a row. */
@@ -115,8 +115,6 @@ export async function readClaimEntries(
 	}
 	return entries;
 }
-
-type Renewal = { ref: string; expected: string; message: string; oid: string };
 
 // Git can accept a subset of the refs. Reconcile each lease independently after a rejection.
 async function sendRenewals(repo: string, batch: Renewal[]) {
