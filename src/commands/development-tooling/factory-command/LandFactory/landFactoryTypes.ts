@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { checkGit } from '../../../../scripts/shared-checks/checkGit';
+import { checkGit } from '../../../../../scripts/shared-checks/checkGit';
 import { commandOutput } from './landFactoryProcess';
 
 export const typesPrefix = 'types:';

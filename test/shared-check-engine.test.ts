@@ -85,6 +85,21 @@ function initReaderRepository(
 	);
 	write('specification/units/.keep', '');
 }
+/** What LandFactory decides about results that had no failure on the base. */
+async function landingOf(base: string, rows: object[]) {
+	const { comparison } = await executeCompareWithMain({
+		change: { baseCommit: base },
+		'validated-request': { targets: [], acceptTolerances: true },
+		'unit-receipt': {
+			status: 'completed',
+			rows: rows.map((row) => ({ ...row, kind: 'code' })),
+			baseline: [],
+			missing: []
+		}
+	});
+	return comparison;
+}
+
 test('a failing cross-package reader blocks landing even with visual tolerance', async () => {
 	const root = mkdtempSync(join(tmpdir(), 'units-readers-'));
 	const git = (...args: string[]) =>
@@ -123,17 +138,11 @@ test('a failing cross-package reader blocks landing even with visual tolerance',
 		const result = await runSelection(root, { only: id });
 		expect(result.passed).toBe(false);
 		expect(result.rows[0]?.error).toContain('contrast');
-		const { comparison } = await executeCompareWithMain({
-			change: { baseCommit: base },
-			'validated-request': { targets: [], acceptTolerances: true },
-			'unit-receipt': {
-				status: 'completed',
-				rows: result.rows.map((row) => ({ ...row, kind: 'code' })),
-				baseline: [],
-				missing: []
-			}
+		expect(await landingOf(base, result.rows)).toMatchObject({
+			status: 'blocked',
+			tolerated: [],
+			blocking: [{ id }]
 		});
-		expect(comparison).toMatchObject({ status: 'blocked', tolerated: [], blocking: [{ id }] });
 		write(vault, 'contrast');
 		git('commit', '-qam', 'repair');
 		expect((await runSelection(root, { only: id })).passed).toBe(true);

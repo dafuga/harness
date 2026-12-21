@@ -156,9 +156,10 @@ function askedAt(row: TrackerItemRow) {
 }
 
 function blockedWaitFields(row: TrackerItemRow) {
-	if (row.status !== 'blocked' || !row.blocked_on) return {};
+	const hasWait = [row.blocked_on, row.blocked_recheck_at, row.blocked_owner].some(Boolean);
+	if (row.status !== 'blocked' || !hasWait) return {};
 	return {
-		blocked_on: row.blocked_on,
+		...(row.blocked_on && { blocked_on: row.blocked_on }),
 		blocked_owner: nullIfEmpty(row.blocked_owner),
 		blocked_recheck_at: nullIfEmpty(row.blocked_recheck_at),
 		...(row.blocked_approval && { blocked_approval: row.blocked_approval })
@@ -174,10 +175,7 @@ function ignoredFields(row: TrackerItemRow) {
 		ignored_until: nullIfEmpty(row.ignored_until)
 	};
 }
-
-function nullIfEmpty(value: string | null): string | null {
-	return value === '' ? null : value;
-}
+const nullIfEmpty = (value: string | null): string | null => (value === '' ? null : value);
 
 function hlcMilliseconds(hlc: string): number {
 	const match = /^(\d{15})-\d{6}-.+$/.exec(hlc);

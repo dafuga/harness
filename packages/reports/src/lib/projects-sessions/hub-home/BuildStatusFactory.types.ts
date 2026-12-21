@@ -49,6 +49,10 @@ export const partDesignMatchSummarySchema = z.object({
 	needsReview: z.boolean().optional(),
 	reviewSummary: z.string().nullable().optional(),
 	manualLandCommand: z.string().nullable().optional(),
+	/** Shared by the parts of one build; differences counts those nobody has approved. */
+	buildId: z.string().optional(),
+	planTitle: z.string().nullable().optional(),
+	differences: z.number().int().nonnegative().optional(),
 	rounds: z.array(partDesignMatchRoundSchema)
 });
 export const partBuiltEntrySchema = z.object({

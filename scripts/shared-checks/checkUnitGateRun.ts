@@ -65,11 +65,7 @@ export async function gateRows(
 		measured = await judge();
 	}
 	const ran = new Set([...pending, ...known].map((unit) => unit.id));
-	const gate = regressionGate(
-		jobs.filter((job) => ran.has(job.id)),
-		[...known, ...rows],
-		measured.scores,
-		targets
-	);
+	const judged = jobs.filter((job) => ran.has(job.id));
+	const gate = regressionGate(judged, [...known, ...rows], measured.scores, targets);
 	return { ...gate, baseline: measured.scores.rows().filter((row) => ran.has(row.id)) };
 }

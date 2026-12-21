@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryModelScript } from './factoryBuild.types';
 import type { FactoryActionCall, FactoryActionShape } from './factoryActionShapes.types';
+import { LAND_ACTION_SHAPES } from './LandFactory/landActionShapes';
 
 const shape = (takes: string[], returns: string[]): FactoryActionShape => ({ takes, returns });
 const FS_READ = shape(['path'], ['content']);
@@ -18,43 +19,7 @@ const FIXED: Record<string, FactoryActionShape> = {
 	'git:commit-approved': GIT_COMMIT,
 	'tracker:request-review': TRACKER_COMMENT,
 	'tracker:read-approval': TRACKER_READ,
-	'git:read': shape(
-		['query?', 'baseBranch?', 'headBranch?', 'pr?', 'headCommit?', 'baseCommit?', 'worktree?'],
-		['staged', 'baseCommit', 'sourceCommit', 'headCommit', 'rebased', 'worktree', 'files', 'parts']
-	),
-	'github:read': shape(['query', 'mode', 'pr?', 'batchBranch'], ['pulls', 'headCommit', 'state']),
-	'dependency-graph:read': shape(
-		[
-			'query',
-			'worktree',
-			'baseCommit',
-			'headCommit',
-			'scope?',
-			'files?',
-			'targets?',
-			'units?',
-			'pulls?'
-		],
-		['units', 'parts', 'reach']
-	),
-	'unit-engine:run': shape(
-		['worktree', 'headCommit', 'baseCommit', 'units', 'scope'],
-		['headCommit', 'rows', 'baseline', 'cached', 'elapsedMs']
-	),
-	'pull-request:merge': shape(
-		[
-			'mode',
-			'method',
-			'sourceCommit',
-			'headCommit',
-			'baseCommit',
-			'baseBranch',
-			'headBranch',
-			'worktree',
-			'pr?'
-		],
-		['status', 'mergeCommit']
-	),
+	...LAND_ACTION_SHAPES,
 	'git:commit': GIT_COMMIT,
 	'git:push': GIT_PUSH,
 	'tracker:read-item': TRACKER_READ,
@@ -201,9 +166,8 @@ export function actionShapeReason(
 	scripts: Record<string, FactoryModelScript> = {}
 ): string | undefined {
 	for (const call of calls) {
-		const reason =
-			actionRequestReason(call) ?? actionReplyReason(call.action, scripts[call.action]);
-		if (reason) return reason;
+		const why = actionRequestReason(call) ?? actionReplyReason(call.action, scripts[call.action]);
+		if (why) return why;
 	}
 	return undefined;
 }

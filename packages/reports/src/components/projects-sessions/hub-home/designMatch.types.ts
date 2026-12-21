@@ -1,3 +1,4 @@
+// @harness-uid u_un4x7pyzag
 export interface BuildDesignMatchRound {
 	readonly round: number;
 	readonly matchPercent: number;
@@ -6,6 +7,14 @@ export interface BuildDesignMatchRound {
 	readonly targetMet: boolean;
 	readonly model?: string | null;
 	readonly summary?: string | null;
+}
+
+export interface BuildDesignMatchPart {
+	readonly id: string;
+	readonly label: string;
+	readonly matchPercent: number;
+	/** Differences nobody has approved or rejected yet. */
+	readonly differences: number;
 }
 
 export interface BuildDesignMatchData {
@@ -20,4 +29,10 @@ export interface BuildDesignMatchData {
 	readonly reviewSummary?: string | null;
 	readonly manualLandCommand?: string | null;
 	readonly rounds: readonly BuildDesignMatchRound[];
+	/** Match per part, shown when the build needs review. */
+	readonly parts?: readonly BuildDesignMatchPart[];
+	readonly branch?: string | null;
+	/** Shown in place of the branch when the build came from a plan. */
+	readonly planTitle?: string | null;
+	readonly prNumber?: number | null;
 }

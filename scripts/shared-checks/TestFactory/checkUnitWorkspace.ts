@@ -1,8 +1,8 @@
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { nativeVitestArgs, runNativeBatch } from './checkUnitThread';
-import type { Receipt, UnitJob } from './checkUnitProtocol.types';
+import { nativeVitestArgs, runNativeBatch } from '../checkUnitThread';
+import type { Receipt, UnitJob } from '../checkUnitProtocol.types';
 import type { Suite } from './checkUnitWorkspace.types';
 
 /** One batch may take ten minutes. A file it left unfinished gets five minutes of its own. */
