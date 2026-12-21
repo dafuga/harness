@@ -113,7 +113,7 @@ test('runLandingCheck throws CandidateBehindBaseError on behind-base blocked rec
 				signal: new AbortController().signal,
 				command: async (_bin, args) =>
 					args[0] === 'show'
-						? JSON.stringify({ scripts: { check: 'bun scripts/shared-checks.ts' } })
+						? JSON.stringify({ scripts: { check: 'bun src/cli/index.ts test units' } })
 						: tree1,
 				tryCommand: async (bin) =>
 					bin === 'git'

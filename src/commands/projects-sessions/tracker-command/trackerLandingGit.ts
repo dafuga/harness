@@ -146,12 +146,7 @@ function landingCommands(runner: ReturnType<typeof landingRunner>, options?: Lan
 		check: (id: string, head: string, base: string) =>
 			runLandingCheck(runner, { id, head, base }, options),
 		async checkFactories(base: string, head: string) {
-			const output = await runner.command(
-				'bun',
-				['src/index.ts', 'test', 'gate', '--mode', 'auto', '--base', base, '--head', head],
-				options?.checkTimeoutMs ?? 3_600_000
-			);
-			if (output) console.log(output);
+			await runLandingCheck(runner, { id: 'factory', head, base }, options);
 		},
 		merge(repo: string, pr: number, head: string) {
 			return runner.command('gh', [

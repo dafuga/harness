@@ -30,7 +30,7 @@ test('runLandingCheck surfaces stdout receipt detail when local shared check fai
 		signal: new AbortController().signal,
 		command: async (_bin: string, args: string[]) =>
 			args[0] === 'show'
-				? JSON.stringify({ scripts: { check: 'bun scripts/shared-checks.ts' } })
+				? JSON.stringify({ scripts: { check: 'bun src/cli/index.ts test units' } })
 				: '5'.repeat(40),
 		tryCommand: async (bin: string) =>
 			bin === 'git'
@@ -47,6 +47,6 @@ test('runLandingCheck surfaces stdout receipt detail when local shared check fai
 	await expect(
 		runLandingCheck(runner, { id: 'k0wzfz', head: sha, base: '1'.repeat(40) })
 	).rejects.toThrow(
-		'Landing command failed: bun run (exit 1): fixture gate rejected the candidate'
+		'Landing command failed: harness test units (exit 1): fixture gate rejected the candidate'
 	);
 });

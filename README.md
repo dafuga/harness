@@ -644,7 +644,7 @@ or the pinned toolchain they fail and say what is missing.
 
 ```bash
 bun run build:kernel            # native process and core Wasm into target/kernel
-bun run check:kernel            # cargo fmt --check, clippy -D warnings, cargo test
+harness test units             # affected registered units
 harness kernel parity           # built kernels against the reference
 harness kernel bench --write    # measure this machine and record the run
 harness kernel default          # the runtime those measurements select
@@ -977,53 +977,26 @@ The same command adds a commit-msg hook that measures a commit message. Each sta
 into on its own, so a worktree that asked an earlier Harness for pushes only is never handed a
 stage that was offered later; run `harness hooks install` there again to adopt it.
 
-**Shared checks.** From a committed Harness worktree, run `bun run check --item <tracker-id>`.
-Tracker runs supply their item via `TRACKER_ITEM_ID`. Use `--commit <sha>` to pin an explicit
-revision and `--priority urgent|normal|low` to order waiting requests. Use `--exact` when a landing gate requires proof of only that candidate on current `main`. One worker per host
-batches compatible waiting commits on a refreshed `main`, checks the combined tree in a
-disposable worktree, and splits a failed batch to identify the failing candidates. Each failing
-tree is executed at most once during the split. The normal
-plan runs dependency-selected tests and scenarios, smoke and type/lint checks on touched files.
-Unknown impact requires broad proof from the combined release or matching CI. Submit the combined release with
-`bun run check --release` through the same queue.
+**Harness repository verification.** Run `harness test units` or `bun run check` on a
+clean, committed checkout. The engine selects affected units from changes since
+the last green commit on this branch. Without a known result it selects the full
+registry. Content hashes permit reuse across rebases. Use `harness test units --full`
+to rerun every registered unit, including cached results.
 
-**Linux checks and Mac spot tests.** Harbor-mbp-2 owns the queue. Start the reviewed MB2
-publisher from a live Tracker run with `bun scripts/shared-checks/checkNucPublisher.ts --publish`.
-It serves the existing queue under its normal latch. The registered dcnuc3 worker pulls one
-leased offer at a time. Both hosts must have the same reviewed runner and configuration.
-The NUC recomputes the exact tree and plan before executing installed Vitest, Node scenario,
-lint, type, and headless Chromium checks. Linux browser commands prefer `headless-run` when
-available without a display. The release path requires the complete installed command order.
-
-The focused Mac list in [the checks configuration](scripts/run-checks.ts) covers Electron
-launch, native desktop, Tracker inbox, Tracker realtime and project publishing. Keep native
-Safari and iOS device checks on MB2 when adding platform coverage. A new runner or changed
-scenario stays with the authority until its command is reviewed. Static commands stay intact.
-MB2 verifies the receipt and completes remaining checks before recording success. If the peer
-is disabled or returns no proof, the ordinary queue can run the checks locally. A local pass
-does not establish Linux execution. Check the result detail for the dcnuc3 count and receipt.
-
-Each check's deadline grows with host load up to twice its configured value. A command deadline
-or a Vitest run with only test and hook timeouts gets one retry with a single worker. The receipt
-keeps both logs when it retries. A timed-out batch skips failure isolation if the retry also times out.
-
-The submission prints a request ID. From a Harness worktree on the same host, use
-`bun run check --cancel <request-id>` to cancel it, or add `--supersede <request-id>` to a new
-submission on the same Tracker item. The worker stops the running batch and rebuilds it from
-the remaining requests. Tracker records the cancelled request and any replacement ID.
-
-The queue elects one active worker even across worktrees. A foreground `bun run check --serve`
-worker can keep serving the host and retry Tracker delivery after submitters leave. Results report
-the exact tested tree, check IDs, cache sources, logs and elapsed time. Matching successful GitHub
-checks can satisfy a request. The Macs share compatible successful check receipts through
-`refs/harness/check-cache/v1/`; the objects contain result keys and carry no source tree. A short renewable Git lease lets one Mac check an uncached tree while the other waits for its proof.
-
-**CI.** `.github/workflows/harness-verify.yml` runs the relevant check plan for pull requests
-and pushes to `main`. Dispatch it with `release` for the complete matrix
-(`bun run check --part <name>`, defined in `scripts/run-checks.ts`).
-The `Full check` job passes only when every part does. The separate exact-commit verification
-job runs with read-only access. `harness-evidence.yml` validates and publishes its data from
-trusted code on the default branch. Performance budgets still require a reviewed machine profile.
+- `harness test units --list` prints the selected IDs. Use `--only factory-TasksFactory`
+  for a single contract. Filtered runs cannot advance branch history.
+- `harness test units --status` reports the revision, untested changes and pool state.
+  Desktop starts the warm pool. For a dedicated worker use `harness test units --serve`.
+  The CLI starts a temporary pool when needed. Contract-only work uses Vitest.
+- For `--share all`, run the unit server on the same revision on the NUC. Configure
+  `~/.local/state/harness/test-units/unit-peer.json` locally with a `node` name and
+  a `command` array for a trusted transport ending in `harness test units`.
+  The client appends `--bridge` and verifies the remote revision and trial mode.
+- `harness test units --commit SHA --json` pins the checkout and emits a receipt.
+  The landing check verifies the revision, tree and results. GitHub Relevant checks
+  selects from a previous successful branch run or runs all units. Harness evidence
+  validates the artifact as data and summarizes it without write access.
+  Trial captures and unapproved prototype differences cannot establish a pass.
 
 ## The console, its installer and the edge runtime
 
@@ -1351,10 +1324,10 @@ From the Harness repository root:
 ```sh
 harness report serve
 bun run test:reports
-bun run check:reports
+harness test units
 ```
 
-`bun run check` selects affected Harness and reporting checks. See
+`bun run check` selects affected registered units. See
 [the reporting guide](packages/reports/README.md) for the CLI and configuration.
 
 ```sh

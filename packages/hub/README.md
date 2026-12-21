@@ -99,7 +99,7 @@ injected data can support verification of other release requirements.
 
 ## Validation
 
-`bun run check:collaboration`, `bun run check:hub` and `bun run check:desktop` are included in the root check. Security tests use generated keys and synthetic provider/HTTP fixtures, without live credentials or invitations. Browser/native screenshots are external evidence and are not committed. Live provider registration and authorized hosted publication are separate acceptance layers.
+Run `harness test units` on the committed branch to test changes since its last passing commit. Run `harness test units --full` for all units. Record the pinned result on the tracker item. Security tests use generated keys and synthetic provider/HTTP fixtures, without live credentials or invitations. Browser/native screenshots are external evidence and are not committed. Live provider registration and authorized hosted publication are separate acceptance layers.
 
 The browser suite (`bun run --cwd packages/hub test:e2e`) starts its own preview on a free loopback port and refuses a server that is already there; it never uses the development server on 5798. `HARNESS_HUB_TEST_PORT=<port>` names a specific port from 1024 to 65535.
 

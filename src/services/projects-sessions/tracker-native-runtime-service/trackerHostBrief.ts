@@ -109,10 +109,10 @@ export function formatTrackerHostBrief(
 		.filter((line) => line !== null && line !== undefined && line !== false)
 		.join('\n');
 }
-function trackerCheckRules(item: TrackerItem, id: string): string | false {
+function trackerCheckRules(item: TrackerItem, _id: string): string | false {
 	const rules = [
 		item.agent === 'harness' &&
-			`Submit commits with \`bun run check --item ${id}\` for affected checks. Use the same host queue with \`--release\` for the combined release and never start the full check directly.`,
+			'Run `harness test units` on the committed branch to test changes since its last passing commit. Run `harness test units --full` for all units. Record the pinned result on the tracker item.',
 		needsQueueFixRule(item) && `\n${trackerQueueFixRule}\n`
 	].filter(Boolean);
 	return rules.length > 0 && rules.join('\n');

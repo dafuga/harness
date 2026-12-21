@@ -171,7 +171,7 @@ rows replace them. Escalation is two Haiku rounds, one Sonnet attempt
 layouts, command-line rows, stores and endpoints had no tester lane. The missing lane is added
 to the tester; no one-off test stands in. Page builds therefore wait for the page lane.
 
-Then `harness units check`, audit, typecheck and `bun run check --item <item>`. UI screenshots
+Then `harness units check`, audit, typecheck and `harness test units`. UI screenshots
 come from the contract states (`contract-capture-states.ts`, on the #738 branch). Then a PR.
 Merging and deploying keep their existing approvals.
 
