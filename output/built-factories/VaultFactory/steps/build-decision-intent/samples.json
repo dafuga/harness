@@ -1,0 +1,41 @@
+{
+	"build-decision-intent:call": {
+		"decision": {
+			"id": "bd-1001",
+			"code": "A7K2",
+			"decision": "approve",
+			"expiresAt": "2099-06-01T12:00:00.000Z"
+		}
+	},
+	"build-decision-intent:expired-decision": {
+		"decision": {
+			"id": "bd-1002",
+			"code": "D4M9",
+			"decision": "deny",
+			"expiresAt": "2000-01-01T00:00:00.000Z"
+		}
+	},
+	"build-decision-intent:failure": {
+		"decision": {
+			"code": "A7K2",
+			"decision": "approve",
+			"expiresAt": "2099-06-01T12:00:00.000Z"
+		}
+	},
+	"build-decision-intent:approve": {
+		"decision": {
+			"id": "bd-1003",
+			"code": "A7K2",
+			"decision": "approve",
+			"expiresAt": "2099-06-01T12:00:00.000Z"
+		}
+	},
+	"build-decision-intent:deny": {
+		"decision": {
+			"id": "bd-1004",
+			"code": "D4M9",
+			"decision": "deny",
+			"expiresAt": "2099-06-01T12:00:00.000Z"
+		}
+	}
+}

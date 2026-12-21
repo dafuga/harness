@@ -1,0 +1,47 @@
+{
+	"deduplicate-and-project:call": {
+		"accepted-changes": [
+			{
+				"item": "task-1",
+				"body": {
+					"title": "Review proposal"
+				}
+			}
+		],
+		"$actions": {
+			"tracker:write": {
+				"reply": {
+					"ok": true,
+					"item": {
+						"id": "task-1",
+						"title": "Review proposal"
+					}
+				}
+			}
+		}
+	},
+	"deduplicate-and-project:legacy-caller": {
+		"accepted-changes": [
+			{
+				"item": "task-2",
+				"body": {
+					"title": "Prepare report"
+				}
+			}
+		],
+		"$actions": {
+			"tracker:write": {
+				"reply": {
+					"ok": true,
+					"item": {
+						"id": "task-2",
+						"title": "Prepare report"
+					}
+				}
+			}
+		}
+	},
+	"deduplicate-and-project:failure": {
+		"accepted-changes": "invalid"
+	}
+}

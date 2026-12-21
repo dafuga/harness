@@ -1,0 +1,27 @@
+[
+	{
+		"id": "record-outcome-after-write-receipt:call",
+		"lane": "call",
+		"description": "Verify the outcome is reported for a valid matching write receipt and signed answer.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"write receipt",
+			"signed answer"
+		],
+		"expectedOutputFields": [
+			"approved, denied or expired"
+		]
+	},
+	{
+		"id": "record-outcome-after-write-receipt:receipt-mismatch",
+		"lane": "failure",
+		"description": "Reject a write receipt that does not match the signed answer.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"write receipt",
+			"signed answer"
+		]
+	}
+]

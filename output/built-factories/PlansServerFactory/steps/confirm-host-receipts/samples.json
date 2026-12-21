@@ -1,0 +1,73 @@
+{
+	"confirm-host-receipts:matching-receipt": {
+		"validatedRequest": {
+			"operation": "read",
+			"resource": "project-summary",
+			"correlationId": "corr-1"
+		},
+		"typedIntents": [
+			{
+				"method": "POST",
+				"path": "/api/hub-home/doc",
+				"body": {
+					"plans": [
+						{
+							"id": "plan-1",
+							"name": "Sample project plan"
+						}
+					]
+				}
+			}
+		],
+		"writeReceipt": {
+			"correlationId": "corr-1",
+			"trusted": true
+		}
+	},
+	"confirm-host-receipts:missing-receipt": {
+		"validatedRequest": {
+			"operation": "read",
+			"resource": "project-summary",
+			"correlationId": "corr-1"
+		},
+		"typedIntents": [
+			{
+				"method": "POST",
+				"path": "/api/hub-home/doc",
+				"body": {
+					"plans": [
+						{
+							"id": "plan-1",
+							"name": "Sample project plan"
+						}
+					]
+				}
+			}
+		]
+	},
+	"confirm-host-receipts:mismatched-receipt": {
+		"validatedRequest": {
+			"operation": "read",
+			"resource": "project-summary",
+			"correlationId": "corr-1"
+		},
+		"typedIntents": [
+			{
+				"method": "POST",
+				"path": "/api/hub-home/doc",
+				"body": {
+					"plans": [
+						{
+							"id": "plan-1",
+							"name": "Sample project plan"
+						}
+					]
+				}
+			}
+		],
+		"writeReceipt": {
+			"correlationId": "corr-other",
+			"trusted": true
+		}
+	}
+}

@@ -1,0 +1,38 @@
+[
+	{
+		"id": "accept-task-changes:valid",
+		"lane": "call",
+		"description": "Accept valid authorized changes and return accepted-changes.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-request",
+			"scoped-task-changes"
+		],
+		"expectedOutputFields": [
+			"accepted-changes"
+		]
+	},
+	{
+		"id": "accept-task-changes:invalid-change",
+		"lane": "failure",
+		"description": "Reject invalid changes without writing.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-request",
+			"scoped-task-changes"
+		]
+	},
+	{
+		"id": "accept-task-changes:unauthorized",
+		"lane": "failure",
+		"description": "Reject an unauthorized request without writing.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-request",
+			"scoped-task-changes"
+		]
+	}
+]

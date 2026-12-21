@@ -1,0 +1,30 @@
+{
+	"project-requests:call": {
+		"requests": [
+			{
+				"id": "request-1",
+				"lane": "call",
+				"description": "Review project access request",
+				"approved": true
+			},
+			{
+				"id": "request-2",
+				"lane": "review",
+				"description": "Pairing request",
+				"pairUntil": "2099-01-01T00:00:00Z"
+			},
+			{
+				"id": "request-3",
+				"lane": "call",
+				"description": "Expired pairing request",
+				"pairUntil": "2000-01-01T00:00:00Z"
+			},
+			{
+				"id": "request-4",
+				"lane": "call",
+				"description": "Malformed row",
+				"approved": false
+			}
+		]
+	}
+}

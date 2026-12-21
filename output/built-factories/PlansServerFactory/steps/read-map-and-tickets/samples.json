@@ -1,0 +1,74 @@
+{
+	"read-map-and-tickets:call": {
+		"validatedRequest": {
+			"operation": "read",
+			"resource": "project-summary"
+		},
+		"githubIssuesReceipt": {
+			"available": true,
+			"map": {
+				"title": "Wayfinder map",
+				"destination": "Deliver project summary read API",
+				"decisions": [
+					"Use GitHub issues as the source of truth"
+				],
+				"outOfScope": []
+			},
+			"tickets": [
+				{
+					"id": "123",
+					"title": "Build project summary endpoint",
+					"state": "open",
+					"url": "https://github.com/example/project/issues/123"
+				}
+			],
+			"assignees": [
+				{
+					"login": "alex",
+					"name": "Alex Example"
+				}
+			],
+			"lastCopy": {
+				"savedAt": "2026-12-20T10:00:00Z",
+				"source": "github"
+			}
+		}
+	},
+	"read-map-and-tickets:github-down-last-copy": {
+		"validatedRequest": {
+			"operation": "read",
+			"resource": "project-summary"
+		},
+		"githubIssuesReceipt": {
+			"available": false,
+			"lastCopy": {
+				"savedAt": "2026-12-20T10:00:00Z",
+				"map": {
+					"title": "Wayfinder map",
+					"destination": "Deliver project summary read API"
+				},
+				"tickets": [
+					{
+						"id": "123",
+						"title": "Build project summary endpoint",
+						"state": "open"
+					}
+				],
+				"assignees": [
+					{
+						"login": "alex"
+					}
+				]
+			}
+		}
+	},
+	"read-map-and-tickets:missing-last-copy": {
+		"validatedRequest": {
+			"operation": "read",
+			"resource": "project-summary"
+		},
+		"githubIssuesReceipt": {
+			"available": false
+		}
+	}
+}

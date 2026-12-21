@@ -1,0 +1,38 @@
+[
+	{
+		"id": "deduplicate-and-project:call",
+		"lane": "call",
+		"description": "Verify valid accepted changes are deduplicated and projected to the declared output.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"accepted-changes"
+		],
+		"expectedOutputFields": [
+			"projected-tasks"
+		]
+	},
+	{
+		"id": "deduplicate-and-project:legacy-caller",
+		"lane": "call",
+		"description": "Verify a legacy caller using the accepted-changes input retains compatibility and receives projected tasks.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"accepted-changes"
+		],
+		"expectedOutputFields": [
+			"projected-tasks"
+		]
+	},
+	{
+		"id": "deduplicate-and-project:failure",
+		"lane": "failure",
+		"description": "Verify invalid accepted changes produce a declared contract error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"accepted-changes"
+		]
+	}
+]

@@ -1,0 +1,72 @@
+{
+	"claim-ticket:first-claim-wins": {
+		"validatedRequest": {
+			"operation": "claim",
+			"resource": "ticket"
+		},
+		"tickets": [
+			{
+				"id": "123",
+				"title": "Build project summary endpoint",
+				"state": "open",
+				"url": "https://github.com/example/project/issues/123"
+			}
+		],
+		"claimReceipt": {
+			"authorized": true,
+			"ticketId": "123",
+			"agent": "agent-1"
+		}
+	},
+	"claim-ticket-next-available": {
+		"validatedRequest": {
+			"operation": "claim",
+			"resource": "ticket"
+		},
+		"tickets": [
+			{
+				"id": "123",
+				"title": "Build project summary endpoint",
+				"state": "claimed",
+				"url": "https://github.com/example/project/issues/123"
+			},
+			{
+				"id": "124",
+				"title": "Add project summary tests",
+				"state": "open",
+				"url": "https://github.com/example/project/issues/124"
+			}
+		],
+		"claimReceipt": {
+			"authorized": true,
+			"ticketId": "124",
+			"agent": "agent-2"
+		}
+	},
+	"claim-ticket-no-receipt": {
+		"validatedRequest": {
+			"operation": "claim",
+			"resource": "ticket"
+		},
+		"tickets": [
+			{
+				"id": "123",
+				"title": "Build project summary endpoint",
+				"state": "open",
+				"url": "https://github.com/example/project/issues/123"
+			}
+		]
+	},
+	"claim-ticket-no-available-ticket": {
+		"validatedRequest": {
+			"operation": "claim",
+			"resource": "ticket"
+		},
+		"tickets": [],
+		"claimReceipt": {
+			"authorized": true,
+			"ticketId": "123",
+			"agent": "agent-1"
+		}
+	}
+}

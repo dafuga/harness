@@ -1,0 +1,25 @@
+{
+	"emit-handler-read-intents:call": {
+		"scopedRequest": {
+			"project": "demo",
+			"version": "1.0.0",
+			"actor": "alice",
+			"correlationId": "req-123",
+			"typedInputRecords": [
+				{
+					"name": "region",
+					"type": "string",
+					"value": "eu-west"
+				}
+			]
+		}
+	},
+	"emit-handler-read-intents:failure": {
+		"scopedRequest": {
+			"project": "demo",
+			"version": "1.0.0",
+			"actor": "alice",
+			"correlationId": "req-124"
+		}
+	}
+}

@@ -1,0 +1,34 @@
+{
+	"verify-signed-answer:call": {
+		"trusted stored request": {
+			"id": "request-1",
+			"payload": {
+				"operation": "read"
+			}
+		},
+		"signed answer": {
+			"requestId": "request-1",
+			"payload": {
+				"operation": "read"
+			},
+			"signature": "signed-answer-sample",
+			"expiresAt": "2099-01-01T00:00:00.000Z"
+		}
+	},
+	"verify-signed-answer:invalid-answer": {
+		"trusted stored request": {
+			"id": "request-1",
+			"payload": {
+				"operation": "read"
+			}
+		},
+		"signed answer": {
+			"requestId": "request-1",
+			"payload": {
+				"operation": "write"
+			},
+			"signature": "invalid-signature",
+			"expiresAt": "2099-01-01T00:00:00.000Z"
+		}
+	}
+}

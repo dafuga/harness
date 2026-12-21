@@ -1,0 +1,45 @@
+[
+	{
+		"id": "assemble-parts-inventory:call",
+		"lane": "call",
+		"description": "Verify the inventory includes each part and its contract, screenshots, size, and speed for the exact requested revision; report size and speed as Not measured when unavailable.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntents",
+			"hostReceipt",
+			"correlationId"
+		],
+		"expectedOutputFields": [
+			"parts",
+			"contracts",
+			"screenshots",
+			"size",
+			"speed"
+		]
+	},
+	{
+		"id": "assemble-parts-inventory:refused-action",
+		"lane": "failure",
+		"description": "Verify assembly stops when the host receipt is missing or the request is outside scope.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntents",
+			"hostReceipt",
+			"correlationId"
+		]
+	},
+	{
+		"id": "assemble-parts-inventory:handler-data-failure",
+		"lane": "failure",
+		"description": "Verify assembly stops when handler-supplied data for the requested revision is unavailable.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"typedIntents",
+			"hostReceipt",
+			"correlationId"
+		]
+	}
+]

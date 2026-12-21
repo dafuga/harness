@@ -1,0 +1,27 @@
+[
+	{
+		"id": "validate-request-and-emit-read-intent:call",
+		"lane": "call",
+		"description": "Verify a valid typed request and correlation id produce a scoped read intent.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"correlation id"
+		],
+		"expectedOutputFields": [
+			"read intent"
+		]
+	},
+	{
+		"id": "validate-request-and-emit-read-intent:failure",
+		"lane": "failure",
+		"description": "Verify invalid request scope or correlation id fails validation.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"correlation id"
+		]
+	}
+]

@@ -1,0 +1,27 @@
+[
+	{
+		"id": "verify-signed-answer:call",
+		"lane": "call",
+		"description": "Verify a valid signed answer against the trusted stored request and emit a write intent.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"trusted stored request",
+			"signed answer"
+		],
+		"expectedOutputFields": [
+			"write intent"
+		]
+	},
+	{
+		"id": "verify-signed-answer:invalid-answer",
+		"lane": "failure",
+		"description": "Reject an invalid signed answer for the trusted stored request.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"trusted stored request",
+			"signed answer"
+		]
+	}
+]

@@ -1,0 +1,37 @@
+[
+	{
+		"id": "emit-scoped-write-intents:call",
+		"lane": "call",
+		"description": "Verify scoped typed write intents are emitted for a valid authorized request without arbitrary paths, command execution, or secrets.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-request"
+		],
+		"expectedOutputFields": [
+			"write-intents"
+		]
+	},
+	{
+		"id": "emit-scoped-write-intents:refused-action",
+		"lane": "failure",
+		"description": "Verify unauthorized membership or scope is refused without emitting write intents.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-request"
+		],
+		"expectedOutputFields": []
+	},
+	{
+		"id": "emit-scoped-write-intents:receipt-failure",
+		"lane": "failure",
+		"description": "Verify missing or mismatched receipts prevent write intents from being emitted.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-request"
+		],
+		"expectedOutputFields": []
+	}
+]

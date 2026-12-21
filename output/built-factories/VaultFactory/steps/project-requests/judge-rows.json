@@ -1,0 +1,15 @@
+[
+	{
+		"id": "project-requests:call",
+		"lane": "call",
+		"description": "Verify project-requests returns requestsToShow for valid requests.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"requests"
+		],
+		"expectedOutputFields": [
+			"requestsToShow"
+		]
+	}
+]

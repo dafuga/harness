@@ -1,0 +1,19 @@
+{
+	"emit-read-intents:call": {
+		"authorized-request": {
+			"actor": {
+				"account": "alice",
+				"member": true
+			},
+			"authorizedScope": {
+				"account": "alice",
+				"scope": "projects"
+			},
+			"correlationId": "corr-123",
+			"request": {
+				"action": "list-projects",
+				"scope": "projects"
+			}
+		}
+	}
+}

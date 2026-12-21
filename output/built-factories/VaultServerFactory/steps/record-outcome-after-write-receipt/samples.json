@@ -1,0 +1,24 @@
+{
+	"record-outcome-after-write-receipt:call": {
+		"write receipt": {
+			"id": "receipt-123",
+			"status": "written"
+		},
+		"signed answer": {
+			"receiptId": "receipt-123",
+			"outcome": "approved",
+			"signature": "signed"
+		}
+	},
+	"record-outcome-after-write-receipt:receipt-mismatch": {
+		"write receipt": {
+			"id": "receipt-123",
+			"status": "written"
+		},
+		"signed answer": {
+			"receiptId": "receipt-456",
+			"outcome": "denied",
+			"signature": "signed"
+		}
+	}
+}

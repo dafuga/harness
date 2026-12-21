@@ -1,0 +1,35 @@
+[
+	{
+		"id": "authenticate-and-authorize:call",
+		"lane": "call",
+		"description": "Verify a valid authenticated, scoped request produces an authorized request.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"authenticated-scoped-request"
+		],
+		"expectedOutputFields": [
+			"authorized-request"
+		]
+	},
+	{
+		"id": "authenticate-and-authorize:unauthorized",
+		"lane": "failure",
+		"description": "Verify an unauthorized request is rejected.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authenticated-scoped-request"
+		]
+	},
+	{
+		"id": "authenticate-and-authorize:invalid-change",
+		"lane": "failure",
+		"description": "Verify an invalid change is rejected.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authenticated-scoped-request"
+		]
+	}
+]

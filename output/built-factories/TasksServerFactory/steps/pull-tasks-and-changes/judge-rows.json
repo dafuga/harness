@@ -1,0 +1,53 @@
+[
+	{
+		"id": "pull-tasks-and-changes:call",
+		"lane": "call",
+		"description": "Verify an authorized request returns tasks and changes since the supplied cursor.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-request",
+			"last-seen-cursor"
+		],
+		"expectedOutputFields": [
+			"authorized-tasks",
+			"changes-since-cursor"
+		]
+	},
+	{
+		"id": "pull-tasks-and-changes:unauthorized",
+		"lane": "failure",
+		"description": "Verify an unauthorized request is rejected.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-request",
+			"last-seen-cursor"
+		],
+		"fixture": "Request is not authorized."
+	},
+	{
+		"id": "pull-tasks-and-changes:invalid-change",
+		"lane": "failure",
+		"description": "Verify invalid changes are reported as INVALID_CHANGE.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-request",
+			"last-seen-cursor"
+		],
+		"fixture": "Tracker returns an invalid change."
+	},
+	{
+		"id": "pull-tasks-and-changes:unavailable",
+		"lane": "failure",
+		"description": "Verify unavailable tracker data is reported as UNAVAILABLE.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authorized-request",
+			"last-seen-cursor"
+		],
+		"fixture": "Tracker read is unavailable."
+	}
+]

@@ -1,0 +1,58 @@
+[
+	{
+		"id": "claim-ticket:first-claim-wins",
+		"lane": "call",
+		"description": "Verify the first authorized claim assigns the available ticket and records its assignee, using the exact host receipt.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"tickets",
+			"claimReceipt"
+		],
+		"expectedOutputFields": [
+			"claimedTicket",
+			"assignees"
+		]
+	},
+	{
+		"id": "claim-ticket-next-available",
+		"lane": "call",
+		"description": "Verify a second agent receives the next available ticket after the first ticket is claimed.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"tickets",
+			"claimReceipt"
+		],
+		"expectedOutputFields": [
+			"claimedTicket",
+			"assignees"
+		]
+	},
+	{
+		"id": "claim-ticket-no-receipt",
+		"lane": "failure",
+		"description": "Verify the claim is not reported without the exact host receipt.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"tickets",
+			"claimReceipt"
+		]
+	},
+	{
+		"id": "claim-ticket-no-available-ticket",
+		"lane": "failure",
+		"description": "Verify the claim fails when no ticket is available.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"tickets",
+			"claimReceipt"
+		]
+	}
+]

@@ -1,0 +1,686 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 0,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "ValidateScopeAndTypedInputs",
+			"stepId": "validate-scope-and-typed-inputs",
+			"unitId": "service.partsserverfactory-validate-scope-and-typed-inputs",
+			"attempts": 2,
+			"costUsd": 0,
+			"startedAt": 1797854724479,
+			"finishedAt": 1797854781590,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "validate-scope-and-typed-inputs:valid-scoped-inputs",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [scopedRequest] for success.",
+					"sample": {
+						"project": "demo",
+						"version": "1.0.0",
+						"actor": "alice",
+						"authorizedScope": {
+							"actor": "alice",
+							"project": "demo",
+							"version": "1.0.0"
+						},
+						"correlationId": "req-123",
+						"typedInputRecords": [
+							{
+								"name": "region",
+								"type": "string",
+								"value": "eu-west"
+							}
+						]
+					}
+				},
+				{
+					"rowId": "validate-scope-and-typed-inputs:scope-denied",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with SCOPE_DENIED.",
+					"sample": {
+						"project": "demo",
+						"version": "1.0.0",
+						"actor": "mallory",
+						"authorizedScope": {
+							"actor": "alice",
+							"project": "demo",
+							"version": "1.0.0"
+						},
+						"correlationId": "req-124",
+						"typedInputRecords": [
+							{
+								"name": "region",
+								"type": "string",
+								"value": "eu-west"
+							}
+						]
+					}
+				},
+				{
+					"rowId": "validate-scope-and-typed-inputs:arbitrary-path-or-command",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with SCOPE_DENIED.",
+					"sample": {
+						"project": "demo",
+						"version": "1.0.0",
+						"actor": "alice",
+						"authorizedScope": {
+							"actor": "alice",
+							"project": "demo",
+							"version": "1.0.0"
+						},
+						"correlationId": "req-125",
+						"typedInputRecords": [
+							{
+								"name": "command",
+								"type": "string",
+								"value": "run"
+							}
+						]
+					}
+				},
+				{
+					"rowId": "validate-scope-and-typed-inputs:invalid-typed-records-or-correlation",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with HANDLER_DATA_UNAVAILABLE.",
+					"sample": {
+						"project": "demo",
+						"version": "1.0.0",
+						"actor": "alice",
+						"authorizedScope": {
+							"actor": "alice",
+							"project": "demo",
+							"version": "1.0.0"
+						},
+						"correlationId": "bad id",
+						"typedInputRecords": [
+							{
+								"name": "region",
+								"type": "string",
+								"value": "eu-west"
+							}
+						]
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 18.669,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PartsServerFactory/steps/validate-scope-and-typed-inputs/validate-scope-and-typed-inputs.ts",
+			"codeSha256": "220038619f349415dc5d027f6b77a61d288ab3d80f66a687a9f1ffb64ddfa51c",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PartsServerFactory/steps/validate-scope-and-typed-inputs/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PartsServerFactory/steps/validate-scope-and-typed-inputs/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "EmitHandlerReadIntents",
+			"stepId": "emit-handler-read-intents",
+			"unitId": "service.partsserverfactory-emit-handler-read-intents",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854781591,
+			"finishedAt": 1797854798143,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "emit-handler-read-intents:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [typedIntents] for success.",
+					"sample": {
+						"scopedRequest": {
+							"project": "demo",
+							"version": "1.0.0",
+							"actor": "alice",
+							"correlationId": "req-123",
+							"typedInputRecords": [
+								{
+									"name": "region",
+									"type": "string",
+									"value": "eu-west"
+								}
+							]
+						}
+					}
+				},
+				{
+					"rowId": "emit-handler-read-intents:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with HANDLER_DATA_UNAVAILABLE.",
+					"sample": {
+						"scopedRequest": {
+							"project": "demo",
+							"version": "1.0.0",
+							"actor": "alice",
+							"correlationId": "req-124"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 3.658,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PartsServerFactory/steps/emit-handler-read-intents/emit-handler-read-intents.ts",
+			"codeSha256": "8a6ddf82acf39eabf84df6401bad5a58fbdbd3997e9968d0096906bc756434d8",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PartsServerFactory/steps/emit-handler-read-intents/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PartsServerFactory/steps/emit-handler-read-intents/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "AssemblePartsInventory",
+			"stepId": "assemble-parts-inventory",
+			"unitId": "service.partsserverfactory-assemble-parts-inventory",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854798143,
+			"finishedAt": 1797854830325,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "assemble-parts-inventory:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [parts, contracts, screenshots, size, speed] for success.",
+					"sample": {
+						"typedIntents": [
+							{
+								"type": "read_code",
+								"method": "GET",
+								"endpoint": "/api/explore",
+								"scope": {
+									"project": "demo",
+									"version": "1.0.0",
+									"actor": "alice",
+									"correlationId": "req-123"
+								},
+								"typedInputRecords": [
+									{
+										"name": "region",
+										"type": "string",
+										"value": "eu-west"
+									}
+								]
+							},
+							{
+								"type": "read_designs",
+								"method": "GET",
+								"endpoint": "/api/explore",
+								"scope": {
+									"project": "demo",
+									"version": "1.0.0",
+									"actor": "alice",
+									"correlationId": "req-123"
+								},
+								"typedInputRecords": [
+									{
+										"name": "region",
+										"type": "string",
+										"value": "eu-west"
+									}
+								]
+							},
+							{
+								"type": "read_screenshots",
+								"method": "GET",
+								"endpoint": "/api/explore",
+								"scope": {
+									"project": "demo",
+									"version": "1.0.0",
+									"actor": "alice",
+									"correlationId": "req-123"
+								},
+								"typedInputRecords": [
+									{
+										"name": "region",
+										"type": "string",
+										"value": "eu-west"
+									}
+								]
+							}
+						],
+						"hostReceipt": {
+							"scope": {
+								"project": "demo",
+								"version": "1.0.0"
+							},
+							"data": {
+								"parts": [
+									{
+										"name": "example-part",
+										"revision": "1.0.0"
+									}
+								],
+								"contracts": [
+									{
+										"part": "example-part",
+										"revision": "1.0.0"
+									}
+								],
+								"screenshots": [
+									{
+										"part": "example-part",
+										"revision": "1.0.0"
+									}
+								]
+							}
+						},
+						"correlationId": "req-123"
+					}
+				},
+				{
+					"rowId": "assemble-parts-inventory:refused-action",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with HOST_RECEIPT_MISSING.",
+					"sample": {
+						"typedIntents": [
+							{
+								"type": "read_code",
+								"method": "GET",
+								"endpoint": "/api/explore",
+								"scope": {
+									"project": "demo",
+									"version": "1.0.0",
+									"actor": "alice",
+									"correlationId": "req-123"
+								}
+							}
+						],
+						"correlationId": "req-123"
+					}
+				},
+				{
+					"rowId": "assemble-parts-inventory:handler-data-failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with HANDLER_DATA_UNAVAILABLE.",
+					"sample": {
+						"typedIntents": [
+							{
+								"type": "read_code",
+								"method": "GET",
+								"endpoint": "/api/explore",
+								"scope": {
+									"project": "demo",
+									"version": "1.0.0",
+									"actor": "alice",
+									"correlationId": "req-123"
+								}
+							}
+						],
+						"hostReceipt": {
+							"scope": {
+								"project": "demo",
+								"version": "1.0.0"
+							},
+							"data": {}
+						},
+						"correlationId": "req-123"
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 6.741,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PartsServerFactory/steps/assemble-parts-inventory/assemble-parts-inventory.ts",
+			"codeSha256": "f3843cc1bafc878e12c0e168bf9a4b5d6da336cc3530b57350ba09ab02341017",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PartsServerFactory/steps/assemble-parts-inventory/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PartsServerFactory/steps/assemble-parts-inventory/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 3,
+			"name": "VerifyReceiptBeforeReporting",
+			"stepId": "verify-receipt-before-reporting",
+			"unitId": "service.partsserverfactory-verify-receipt-before-reporting",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797854830326,
+			"finishedAt": 1797854862255,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "verify-receipt-before-reporting:valid-matching-receipt",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [parts, contracts, screenshots, size, speed] for success.",
+					"sample": {
+						"parts": [
+							{
+								"name": "example-part",
+								"revision": "1.0.0"
+							}
+						],
+						"contracts": [
+							{
+								"part": "example-part",
+								"revision": "1.0.0"
+							}
+						],
+						"screenshots": [
+							{
+								"part": "example-part",
+								"revision": "1.0.0"
+							}
+						],
+						"size": "Not measured",
+						"speed": "Not measured",
+						"correlationId": "corr-123",
+						"hostReceipt": {
+							"trusted": true,
+							"correlationId": "corr-123",
+							"typedIntents": {
+								"parts": [
+									{
+										"name": "example-part",
+										"revision": "1.0.0"
+									}
+								],
+								"contracts": [
+									{
+										"part": "example-part",
+										"revision": "1.0.0"
+									}
+								],
+								"screenshots": [
+									{
+										"part": "example-part",
+										"revision": "1.0.0"
+									}
+								],
+								"size": "Not measured",
+								"speed": "Not measured"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "verify-receipt-before-reporting:missing-receipt",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with HOST_RECEIPT_MISSING.",
+					"sample": {
+						"parts": [
+							{
+								"name": "example-part",
+								"revision": "1.0.0"
+							}
+						],
+						"contracts": [
+							{
+								"part": "example-part",
+								"revision": "1.0.0"
+							}
+						],
+						"screenshots": [
+							{
+								"part": "example-part",
+								"revision": "1.0.0"
+							}
+						],
+						"size": "Not measured",
+						"speed": "Not measured",
+						"correlationId": "corr-123"
+					}
+				},
+				{
+					"rowId": "verify-receipt-before-reporting:receipt-mismatch",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with SCOPE_DENIED.",
+					"sample": {
+						"parts": [
+							{
+								"name": "example-part",
+								"revision": "1.0.0"
+							}
+						],
+						"contracts": [
+							{
+								"part": "example-part",
+								"revision": "1.0.0"
+							}
+						],
+						"screenshots": [
+							{
+								"part": "example-part",
+								"revision": "1.0.0"
+							}
+						],
+						"size": "Not measured",
+						"speed": "Not measured",
+						"correlationId": "corr-123",
+						"hostReceipt": {
+							"trusted": true,
+							"correlationId": "corr-other",
+							"typedIntents": {
+								"parts": [
+									{
+										"name": "example-part",
+										"revision": "1.0.0"
+									}
+								],
+								"contracts": [
+									{
+										"part": "example-part",
+										"revision": "1.0.0"
+									}
+								],
+								"screenshots": [
+									{
+										"part": "example-part",
+										"revision": "1.0.0"
+									}
+								],
+								"size": "Not measured",
+								"speed": "Not measured"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "verify-receipt-before-reporting:handler-data-unavailable",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with HANDLER_DATA_UNAVAILABLE.",
+					"sample": {
+						"contracts": [
+							{
+								"part": "example-part",
+								"revision": "1.0.0"
+							}
+						],
+						"screenshots": [
+							{
+								"part": "example-part",
+								"revision": "1.0.0"
+							}
+						],
+						"size": "Not measured",
+						"speed": "Not measured",
+						"correlationId": "corr-123",
+						"hostReceipt": {
+							"trusted": true,
+							"correlationId": "corr-123",
+							"typedIntents": {
+								"contracts": [
+									{
+										"part": "example-part",
+										"revision": "1.0.0"
+									}
+								],
+								"screenshots": [
+									{
+										"part": "example-part",
+										"revision": "1.0.0"
+									}
+								],
+								"size": "Not measured",
+								"speed": "Not measured"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 4.805,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PartsServerFactory/steps/verify-receipt-before-reporting/verify-receipt-before-reporting.ts",
+			"codeSha256": "1e0036a14fb97d5e8a6f366b398219b86ff1945716f5501f60c37a0d2eaddc9a",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PartsServerFactory/steps/verify-receipt-before-reporting/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PartsServerFactory/steps/verify-receipt-before-reporting/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "PartsServerFactory",
+	"model": "gpt-6-luna",
+	"effort": "medium",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "service.partsserverfactory-validate-scope-and-typed-inputs",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "retry",
+			"unitId": "service.partsserverfactory-validate-scope-and-typed-inputs",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "service.partsserverfactory-emit-handler-read-intents",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "service.partsserverfactory-assemble-parts-inventory",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "code",
+			"unitId": "service.partsserverfactory-verify-receipt-before-reporting",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		}
+	],
+	"judgeHash": "0949f9a0009f51f3c1ef1ce6d93f4d06fd16ade0124114acb84ffcf5d3c9a7e9",
+	"waves": [
+		[
+			"validate-scope-and-typed-inputs"
+		],
+		[
+			"emit-handler-read-intents"
+		],
+		[
+			"assemble-parts-inventory"
+		],
+		[
+			"verify-receipt-before-reporting"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PartsServerFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PartsServerFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PartsServerFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 5,
+	"run": {
+		"factory": "PartsServerFactory",
+		"runId": "build-mxx8d60i",
+		"mode": "live",
+		"commit": "239c88f1abdcc065751c7c03702831103b77bae4",
+		"recordedAt": "2026-12-21T12:07:42.273Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "validate-scope-and-typed-inputs",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 2,
+				"costUsd": 0,
+				"durationMs": 57111
+			},
+			{
+				"stepId": "emit-handler-read-intents",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 16552
+			},
+			{
+				"stepId": "assemble-parts-inventory",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 32182
+			},
+			{
+				"stepId": "verify-receipt-before-reporting",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 31929
+			}
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/PartsServerFactory/receipt.json"
+}

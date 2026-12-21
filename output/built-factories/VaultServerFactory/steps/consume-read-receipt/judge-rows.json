@@ -1,0 +1,27 @@
+[
+	{
+		"id": "consume-read-receipt:call",
+		"lane": "call",
+		"description": "Verify consume-read-receipt returns the trusted stored request when the request and read receipt match.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"read receipt"
+		],
+		"expectedOutputFields": [
+			"trusted stored request"
+		]
+	},
+	{
+		"id": "consume-read-receipt:failure",
+		"lane": "failure",
+		"description": "Verify consume-read-receipt refuses mismatched request and read receipt inputs.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"read receipt"
+		]
+	}
+]

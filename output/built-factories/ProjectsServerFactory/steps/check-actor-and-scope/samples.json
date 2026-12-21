@@ -1,0 +1,28 @@
+{
+	"check-actor-and-scope:call": {
+		"actor": {
+			"account": "alice",
+			"member": true
+		},
+		"authorizedScope": {
+			"account": "alice",
+			"scope": "projects"
+		},
+		"correlationId": "corr-123",
+		"request": {
+			"action": "list-projects",
+			"scope": "projects"
+		}
+	},
+	"check-actor-and-scope:failure": {
+		"actor": null,
+		"authorizedScope": {
+			"scope": "projects"
+		},
+		"correlationId": "corr-456",
+		"request": {
+			"action": "list-projects",
+			"scope": "projects"
+		}
+	}
+}

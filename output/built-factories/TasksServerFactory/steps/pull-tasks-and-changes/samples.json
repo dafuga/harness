@@ -1,0 +1,67 @@
+{
+	"pull-tasks-and-changes:call": {
+		"authorized-request": {
+			"authorized": true,
+			"principal": "user-1"
+		},
+		"last-seen-cursor": "cursor-12",
+		"$actions": {
+			"tracker:read": {
+				"reply": {
+					"content": {
+						"tasks": [
+							{
+								"id": "task-1",
+								"title": "Review delivery"
+							}
+						],
+						"changes": [
+							{
+								"id": "change-13",
+								"taskId": "task-1",
+								"cursor": "cursor-13"
+							}
+						]
+					}
+				}
+			}
+		}
+	},
+	"pull-tasks-and-changes:unauthorized": {
+		"authorized-request": {
+			"authorized": false
+		},
+		"last-seen-cursor": "cursor-12"
+	},
+	"pull-tasks-and-changes:invalid-change": {
+		"authorized-request": {
+			"authorized": true,
+			"principal": "user-1"
+		},
+		"last-seen-cursor": "cursor-12",
+		"$actions": {
+			"tracker:read": {
+				"reply": {
+					"content": {
+						"tasks": [],
+						"changes": [
+							null
+						]
+					}
+				}
+			}
+		}
+	},
+	"pull-tasks-and-changes:unavailable": {
+		"authorized-request": {
+			"authorized": true,
+			"principal": "user-1"
+		},
+		"last-seen-cursor": "cursor-12",
+		"$actions": {
+			"tracker:read": {
+				"error": "UNAVAILABLE"
+			}
+		}
+	}
+}

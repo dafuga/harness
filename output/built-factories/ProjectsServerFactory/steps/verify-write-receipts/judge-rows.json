@@ -1,0 +1,68 @@
+[
+	{
+		"id": "verify-write-receipts:matching-project-receipt",
+		"lane": "call",
+		"description": "Verify a matching trusted host receipt for the authorized project write before returning verified data.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"write-intents",
+			"projectWriteReceipt",
+			"invitationWriteReceipt"
+		],
+		"expectedOutputFields": [
+			"verified-write-data"
+		]
+	},
+	{
+		"id": "verify-write-receipts:matching-invitation-receipt",
+		"lane": "call",
+		"description": "Verify a matching trusted host receipt for the authorized invitation write before returning verified data.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"write-intents",
+			"projectWriteReceipt",
+			"invitationWriteReceipt"
+		],
+		"expectedOutputFields": [
+			"verified-write-data"
+		]
+	},
+	{
+		"id": "verify-write-receipts:missing-receipt",
+		"lane": "failure",
+		"description": "Reject a project or invitation write when its matching trusted host receipt is missing.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"write-intents",
+			"projectWriteReceipt",
+			"invitationWriteReceipt"
+		]
+	},
+	{
+		"id": "verify-write-receipts:receipt-mismatch",
+		"lane": "failure",
+		"description": "Reject a receipt that does not match this operation, actor, project, correlation id, or authorized scope.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"write-intents",
+			"projectWriteReceipt",
+			"invitationWriteReceipt"
+		]
+	},
+	{
+		"id": "verify-write-receipts:host-read-failed",
+		"lane": "failure",
+		"description": "Propagate a trusted host receipt read failure without reporting the write as successful.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"write-intents",
+			"projectWriteReceipt",
+			"invitationWriteReceipt"
+		]
+	}
+]

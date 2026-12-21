@@ -1,0 +1,47 @@
+[
+	{
+		"id": "read-map-and-tickets:call",
+		"lane": "call",
+		"description": "Verify valid inputs produce the declared map, tickets, assignees, and lastCopy outputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"githubIssuesReceipt"
+		],
+		"expectedOutputFields": [
+			"map",
+			"tickets",
+			"assignees",
+			"lastCopy"
+		]
+	},
+	{
+		"id": "read-map-and-tickets:github-down-last-copy",
+		"lane": "call",
+		"description": "When GitHub is unavailable, return the last copy with its time and do not fall back to sample data.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"githubIssuesReceipt"
+		],
+		"expectedOutputFields": [
+			"map",
+			"tickets",
+			"assignees",
+			"lastCopy"
+		]
+	},
+	{
+		"id": "read-map-and-tickets:missing-last-copy",
+		"lane": "failure",
+		"description": "When GitHub is unavailable and no last copy exists, return NO_LAST_COPY.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validatedRequest",
+			"githubIssuesReceipt"
+		]
+	}
+]

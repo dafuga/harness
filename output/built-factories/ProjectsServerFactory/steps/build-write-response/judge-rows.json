@@ -1,0 +1,50 @@
+[
+	{
+		"id": "build-write-response:call",
+		"lane": "call",
+		"description": "Return the project, members, and repository after verified write receipts match the emitted intents.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"verified-write-data"
+		],
+		"expectedOutputFields": [
+			"projects",
+			"members",
+			"repository"
+		]
+	},
+	{
+		"id": "build-write-response:missing-receipt",
+		"lane": "failure",
+		"description": "Do not report write results when a required receipt is missing.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"verified-write-data"
+		],
+		"fixture": "A required write receipt is missing."
+	},
+	{
+		"id": "build-write-response:receipt-mismatch",
+		"lane": "failure",
+		"description": "Do not report write results when a receipt does not match its emitted intent.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"verified-write-data"
+		],
+		"fixture": "A write receipt mismatches its emitted intent."
+	},
+	{
+		"id": "build-write-response:host-read-failed",
+		"lane": "failure",
+		"description": "Do not report write results when reading host data fails.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"verified-write-data"
+		],
+		"fixture": "Host data read fails."
+	}
+]

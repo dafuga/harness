@@ -1,0 +1,27 @@
+[
+	{
+		"id": "build-projects-response:call",
+		"lane": "call",
+		"description": "Verify the response is built from valid scoped read data without sample-data fallback.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-read-data"
+		],
+		"expectedOutputFields": [
+			"projects",
+			"members",
+			"repository"
+		]
+	},
+	{
+		"id": "build-projects-response:failure",
+		"lane": "failure",
+		"description": "Verify the step fails when scoped read data is invalid or unavailable.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"scoped-read-data"
+		]
+	}
+]

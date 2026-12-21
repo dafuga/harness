@@ -1,0 +1,47 @@
+[
+	{
+		"id": "validate-actor-scope:valid-request",
+		"lane": "call",
+		"description": "Accept a request when the actor, authorized scope, project and correlation id are valid; return the validated request.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"project",
+			"correlationId",
+			"request"
+		],
+		"expectedOutputFields": [
+			"validatedRequest"
+		]
+	},
+	{
+		"id": "validate-actor-scope:scope-denied",
+		"lane": "failure",
+		"description": "Reject a request when the actor is outside the authorized scope for the project.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"project",
+			"correlationId",
+			"request"
+		]
+	},
+	{
+		"id": "validate-actor-scope:invalid-request",
+		"lane": "failure",
+		"description": "Reject an invalid request, including arbitrary paths, command execution or requests for secret output.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"project",
+			"correlationId",
+			"request"
+		]
+	}
+]

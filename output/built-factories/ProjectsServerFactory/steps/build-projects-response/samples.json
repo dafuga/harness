@@ -1,0 +1,24 @@
+{
+	"build-projects-response:call": {
+		"scoped-read-data": {
+			"project": {
+				"id": "project-1",
+				"allowedScopes": [
+					"projects"
+				]
+			},
+			"members": [
+				{
+					"account": "alice"
+				}
+			],
+			"githubRepositories": [],
+			"githubStatus": {
+				"status": "ready"
+			}
+		}
+	},
+	"build-projects-response:failure": {
+		"scoped-read-data": null
+	}
+}

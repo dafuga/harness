@@ -1,0 +1,28 @@
+{
+	"consume-read-receipt:call": {
+		"request": {
+			"id": "request-1",
+			"payload": {
+				"operation": "read"
+			}
+		},
+		"read receipt": {
+			"request": {
+				"id": "request-1",
+				"payload": {
+					"operation": "read"
+				}
+			}
+		}
+	},
+	"consume-read-receipt:failure": {
+		"request": {
+			"id": "request-1"
+		},
+		"read receipt": {
+			"request": {
+				"id": "request-2"
+			}
+		}
+	}
+}

@@ -1,0 +1,31 @@
+[
+	{
+		"id": "check-actor-and-scope:call",
+		"lane": "call",
+		"description": "Verify valid actor, authorized scope, correlation id, and request produce an authorized request.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"request"
+		],
+		"expectedOutputFields": [
+			"authorized-request"
+		]
+	},
+	{
+		"id": "check-actor-and-scope:failure",
+		"lane": "failure",
+		"description": "Verify invalid actor or scope is rejected before any read or write.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"actor",
+			"authorizedScope",
+			"correlationId",
+			"request"
+		]
+	}
+]

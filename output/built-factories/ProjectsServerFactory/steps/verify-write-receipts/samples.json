@@ -1,0 +1,96 @@
+{
+	"verify-write-receipts:matching-project-receipt": {
+		"write-intents": [
+			{
+				"kind": "project",
+				"operation": "update_project",
+				"actor": "user-1",
+				"project": "project-1",
+				"correlationId": "corr-1",
+				"scope": "project:write"
+			}
+		],
+		"projectWriteReceipt": {
+			"operation": "update_project",
+			"actor": "user-1",
+			"project": "project-1",
+			"correlationId": "corr-1",
+			"scope": "project:write",
+			"success": true
+		},
+		"invitationWriteReceipt": null
+	},
+	"verify-write-receipts:matching-invitation-receipt": {
+		"write-intents": [
+			{
+				"kind": "invitation",
+				"operation": "create_invitation",
+				"actor": "user-1",
+				"project": "project-1",
+				"correlationId": "corr-2",
+				"scope": "invitation:write"
+			}
+		],
+		"projectWriteReceipt": null,
+		"invitationWriteReceipt": {
+			"operation": "create_invitation",
+			"actor": "user-1",
+			"project": "project-1",
+			"correlationId": "corr-2",
+			"scope": "invitation:write",
+			"success": true
+		}
+	},
+	"verify-write-receipts:missing-receipt": {
+		"write-intents": [
+			{
+				"kind": "project",
+				"operation": "update_project",
+				"actor": "user-1",
+				"project": "project-1",
+				"correlationId": "corr-3",
+				"scope": "project:write"
+			}
+		],
+		"projectWriteReceipt": null,
+		"invitationWriteReceipt": null
+	},
+	"verify-write-receipts:receipt-mismatch": {
+		"write-intents": [
+			{
+				"kind": "project",
+				"operation": "update_project",
+				"actor": "user-1",
+				"project": "project-1",
+				"correlationId": "corr-4",
+				"scope": "project:write"
+			}
+		],
+		"projectWriteReceipt": {
+			"operation": "update_project",
+			"actor": "user-1",
+			"project": "project-1",
+			"correlationId": "wrong-correlation",
+			"scope": "project:write",
+			"success": true
+		},
+		"invitationWriteReceipt": null
+	},
+	"verify-write-receipts:host-read-failed": {
+		"write-intents": [
+			{
+				"kind": "project",
+				"operation": "update_project",
+				"actor": "user-1",
+				"project": "project-1",
+				"correlationId": "corr-5",
+				"scope": "project:write"
+			}
+		],
+		"projectWriteReceipt": {
+			"success": false,
+			"error": "host unavailable"
+		},
+		"invitationWriteReceipt": null
+	}
+}

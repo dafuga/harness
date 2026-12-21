@@ -1,0 +1,68 @@
+[
+	{
+		"id": "build-decision-intent:call",
+		"lane": "call",
+		"description": "Verify a valid, unexpired approve or deny decision with id, code, and expiresAt returns a decision intent.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"decision"
+		],
+		"expectedOutputFields": [
+			"decisionIntent"
+		]
+	},
+	{
+		"id": "build-decision-intent:expired-decision",
+		"lane": "call",
+		"description": "Verify an expired decision does not return a decision intent.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"decision"
+		],
+		"expectedOutputFields": [
+			"decisionIntent"
+		],
+		"fixture": "decision is an approve or deny decision with id, code, and expiresAt in the past"
+	},
+	{
+		"id": "build-decision-intent:failure",
+		"lane": "failure",
+		"description": "Verify a malformed decision is rejected.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"decision"
+		],
+		"fixture": "decision is missing required id, code, or expiresAt"
+	},
+	{
+		"id": "build-decision-intent:approve",
+		"lane": "call",
+		"description": "Verify an unexpired approve decision returns an intent.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"decision"
+		],
+		"expectedOutputFields": [
+			"decisionIntent"
+		],
+		"fixture": "decision is approve with id, code, and expiresAt in the future"
+	},
+	{
+		"id": "build-decision-intent:deny",
+		"lane": "call",
+		"description": "Verify an unexpired deny decision returns an intent.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"decision"
+		],
+		"expectedOutputFields": [
+			"decisionIntent"
+		],
+		"fixture": "decision is deny with id, code, and expiresAt in the future"
+	}
+]

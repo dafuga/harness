@@ -1,0 +1,51 @@
+{
+	"issue-durable-receipts:call": {
+		"projected-tasks": [
+			{
+				"id": "task-1",
+				"title": "Review proposal"
+			}
+		],
+		"$actions": {
+			"tracker:read": {
+				"reply": {
+					"content": {
+						"id": "task-1",
+						"title": "Review proposal"
+					}
+				}
+			}
+		}
+	},
+	"issue-durable-receipts:no-sample-data": {
+		"projected-tasks": [
+			{
+				"id": "task-1",
+				"title": "Review proposal"
+			}
+		],
+		"$actions": {
+			"tracker:read": {
+				"error": "UNAVAILABLE"
+			}
+		}
+	},
+	"issue-durable-receipts:no-new-hub": {
+		"projected-tasks": [
+			{
+				"id": "task-1",
+				"title": "Review proposal"
+			}
+		],
+		"$actions": {
+			"tracker:read": {
+				"reply": {
+					"content": {
+						"id": "task-1",
+						"title": "Review proposal"
+					}
+				}
+			}
+		}
+	}
+}

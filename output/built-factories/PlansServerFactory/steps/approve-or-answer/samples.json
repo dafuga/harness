@@ -1,0 +1,52 @@
+{
+	"approve-or-answer:call": {
+		"validatedRequest": {
+			"operation": "read",
+			"resource": "project-summary"
+		},
+		"plans": {
+			"planDocumentReceipt": {
+				"method": "GET",
+				"path": "/api/hub-home/doc",
+				"status": 200,
+				"body": {
+					"plans": [
+						{
+							"id": "plan-1",
+							"name": "Sample project plan"
+						}
+					]
+				}
+			},
+			"designReceipt": {
+				"method": "GET",
+				"path": "/api/hub-home/design",
+				"status": 200,
+				"body": {
+					"design": {
+						"theme": "modern"
+					}
+				}
+			}
+		},
+		"claimedTicket": null,
+		"approve": null,
+		"answer": null
+	},
+	"approve-or-answer:failure": {
+		"validatedRequest": {},
+		"plans": {
+			"planDocumentReceipt": {
+				"method": "GET",
+				"path": "/api/hub-home/doc",
+				"status": 200,
+				"body": {
+					"plans": []
+				}
+			}
+		},
+		"claimedTicket": null,
+		"approve": null,
+		"answer": null
+	}
+}

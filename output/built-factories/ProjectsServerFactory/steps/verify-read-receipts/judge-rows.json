@@ -1,0 +1,89 @@
+[
+	{
+		"id": "verify-read-receipts:valid-matching-receipts",
+		"lane": "call",
+		"description": "Return scoped read data when every trusted host receipt matches this operation, actor, project, and correlation id, and scope and membership checks pass.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"read-intents",
+			"projectsReceipt",
+			"membersReceipt",
+			"githubRepositoriesReceipt",
+			"githubStatusReceipt"
+		],
+		"expectedOutputFields": [
+			"scoped-read-data"
+		]
+	},
+	{
+		"id": "verify-read-receipts:non-member",
+		"lane": "failure",
+		"description": "Treat a non-member as if the project does not exist.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"read-intents",
+			"projectsReceipt",
+			"membersReceipt",
+			"githubRepositoriesReceipt",
+			"githubStatusReceipt"
+		]
+	},
+	{
+		"id": "verify-read-receipts:scope-forbidden",
+		"lane": "failure",
+		"description": "Reject the read when re-checking scope fails.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"read-intents",
+			"projectsReceipt",
+			"membersReceipt",
+			"githubRepositoriesReceipt",
+			"githubStatusReceipt"
+		]
+	},
+	{
+		"id": "verify-read-receipts:missing-receipt",
+		"lane": "failure",
+		"description": "Reject the read when any required trusted host receipt is missing.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"read-intents",
+			"projectsReceipt",
+			"membersReceipt",
+			"githubRepositoriesReceipt",
+			"githubStatusReceipt"
+		]
+	},
+	{
+		"id": "verify-read-receipts:receipt-mismatch",
+		"lane": "failure",
+		"description": "Reject receipts not bound to this operation, actor, project, or correlation id.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"read-intents",
+			"projectsReceipt",
+			"membersReceipt",
+			"githubRepositoriesReceipt",
+			"githubStatusReceipt"
+		]
+	},
+	{
+		"id": "verify-read-receipts:host-read-failed",
+		"lane": "failure",
+		"description": "Reject the read when a host read fails.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"read-intents",
+			"projectsReceipt",
+			"membersReceipt",
+			"githubRepositoriesReceipt",
+			"githubStatusReceipt"
+		]
+	}
+]

@@ -1,0 +1,53 @@
+{
+	"validate-actor-scope:valid-request": {
+		"actor": {
+			"accountId": "acct-123"
+		},
+		"authorizedScope": {
+			"actorId": "acct-123",
+			"projectId": "proj-456"
+		},
+		"project": {
+			"id": "proj-456"
+		},
+		"correlationId": "corr-789",
+		"request": {
+			"operation": "read",
+			"resource": "project-summary"
+		}
+	},
+	"validate-actor-scope:scope-denied": {
+		"actor": {
+			"accountId": "acct-outside"
+		},
+		"authorizedScope": {
+			"actorId": "acct-123",
+			"projectId": "proj-456"
+		},
+		"project": {
+			"id": "proj-456"
+		},
+		"correlationId": "corr-789",
+		"request": {
+			"operation": "read",
+			"resource": "project-summary"
+		}
+	},
+	"validate-actor-scope:invalid-request": {
+		"actor": {
+			"accountId": "acct-123"
+		},
+		"authorizedScope": {
+			"actorId": "acct-123",
+			"projectId": "proj-456"
+		},
+		"project": {
+			"id": "proj-456"
+		},
+		"correlationId": "corr-789",
+		"request": {
+			"operation": "read",
+			"path": "../../secrets"
+		}
+	}
+}
