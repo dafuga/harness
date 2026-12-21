@@ -185,4 +185,10 @@
 			display: none;
 		}
 	}
+	:global(.opus-tasks .page .tlist) { flex: 1; min-height: 0; display: grid; grid-auto-rows: max-content; gap: 14px; align-content: start; overflow-y: auto; }
+	:global(.opus-tasks .page .tlist .col) { background: var(--surface, var(--raised)); border: 1px solid var(--line); border-radius: 16px; padding: 16px; min-height: max-content; }
+	:global(.opus-tasks .page .tlist .col .tlist-head) { display: flex; align-items: center; text-align: left; padding: 0 0 10px; font-weight: 650; font-size: 16px; }
+	:global(.opus-tasks .page .tlist .col .tlist-head .n) { margin-left: auto; }
+	:global(.opus-tasks .page .tlist .col ul:not(.tb-win)) { display: block; margin: 0; padding: 0; overflow: visible; flex: none; list-style: none; }
+	@media (max-width: 640px) { :global(.opus-tasks .page .tlist .col) { padding: 14px; } }
 </style>

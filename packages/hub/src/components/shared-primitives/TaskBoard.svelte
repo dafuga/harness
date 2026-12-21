@@ -215,41 +215,4 @@
 	.col-count {
 		font-variant-numeric: var(--hx-style-numeric-tabular);
 	}
-	:global(.opus-tasks .tlist) {
-		flex: 1;
-		min-height: 0;
-		display: grid;
-		gap: 14px;
-		align-content: start;
-		overflow-y: auto;
-	}
-	:global(.opus-tasks .tlist .col) {
-		background: var(--surface, var(--raised));
-		border: 1px solid var(--line);
-		border-radius: 16px;
-		padding: 16px;
-	}
-	:global(.opus-tasks .tlist .tlist-head) {
-		display: flex;
-		align-items: center;
-		text-align: left;
-		font-size: 15px;
-		font-weight: 700;
-		padding-bottom: 10px;
-	}
-	:global(.opus-tasks .tlist .tlist-head .n) {
-		margin-left: auto;
-	}
-	:global(.opus-tasks .tlist .col hx-ul) {
-		display: grid;
-		gap: 0;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-	@media (max-width: 760px) {
-		:global(.opus-tasks .tlist .col) {
-			padding: 14px;
-		}
-	}
 </style>
