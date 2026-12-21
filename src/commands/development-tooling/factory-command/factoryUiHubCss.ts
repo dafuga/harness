@@ -111,6 +111,32 @@ function blobs(root: string, commit: string, paths: string[]) {
 	return files;
 }
 
+function verifySelection(
+	root: string,
+	info: z.infer<typeof pins>,
+	selected: { part: string; target: string },
+	approved: z.infer<typeof plan>
+) {
+	const rows = [...approved.sections, ...approved.shared.map((r) => ({ ...r, id: r.name }))];
+	const matches = rows.filter((r) => r.id === selected.part);
+	if (matches.length !== 1) refuse();
+	const match = matches[0];
+	const prototype =
+		approved.name === 'HarnessHub' &&
+		info.planPath === 'output/build-plans/prototypes/harness-hub/plan.json';
+	if (!prototype && rows.some((row) => !row.path)) refuse();
+	if (!match.path && prototype && match.componentName) {
+		const { files } = planSnapshot(root, info);
+		match.path = resolveUiTargetFile(root, files, match.componentName);
+	}
+	if (match.path !== selected.target) refuse();
+	return (
+		prototype ||
+		rows.some((r) =>
+			/^packages\/hub\/src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/.test(String(r.path))
+		)
+	);
+}
 function hubScope(
 	root: string,
 	info: z.infer<typeof pins>,
@@ -126,25 +152,9 @@ function hubScope(
 	const bytes = blobs(root, planCommit, [planPath]).get(planPath);
 	if (!bytes || createHash('sha256').update(bytes).digest('hex') !== planSha256) refuse();
 	const approved = plan.parse(JSON.parse(bytes));
-	const rows = [...approved.sections, ...approved.shared.map((r) => ({ ...r, id: r.name }))];
-	const matches = rows.filter((r) => r.id === selected.part);
-	if (matches.length !== 1) refuse();
-	const match = matches[0];
-	const prototype =
-		approved.name === 'HarnessHub' &&
-		planPath === 'output/build-plans/prototypes/harness-hub/plan.json';
-	if (!match.path && prototype && match.componentName) {
-		const { files } = planSnapshot(root, info);
-		match.path = resolveUiTargetFile(root, files, match.componentName);
-	}
-	if (match.path !== selected.target) refuse();
+	const hubTarget = verifySelection(root, info, selected, approved);
 	const section = approved.sections.find((r) => r.id === selected.part);
 	const page = section && pageRoot(approved.name, selected.target);
-	const hubTarget =
-		prototype ||
-		rows.some((r) =>
-			/^packages\/hub\/src\/(?:[\w-][\w.-]*\/)*[A-Za-z]\w*\.svelte$/.test(r.path ?? '')
-		);
 	if (!page || !section) return { page, hubTarget };
 	const wiring = z
 		.object({ target: z.literal(page), views: z.array(annotatedViewSchema).max(60) })

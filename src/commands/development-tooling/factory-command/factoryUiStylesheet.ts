@@ -86,7 +86,7 @@ export function styleFiles(shared: boolean, slot = false, target = '') {
 		appShell,
 		home + 'opus-shell.css',
 		home + 'opus-home.css',
-		...(target.startsWith(sharedHub) && target.endsWith('Page.svelte') ? [target] : []),
+		...(sharedPage(target) ? [target] : []),
 		...[...feature, ...personal].map(resolve),
 		...sheets.map((s) => home + s + '.css')
 	];
@@ -160,24 +160,28 @@ function flatten(css: string, load: (spec: string) => string) {
 	return chunks.join('') + css.slice(offset);
 }
 
+function sharedPage(target: string) {
+	return (
+		target.startsWith(sharedHub) && /^[A-Za-z]\w*Page\.svelte$/.test(target.slice(sharedHub.length))
+	);
+}
+function addShellStyles(files: Map<string, string>, target: string, roots: string[]) {
+	if (files.has(appShell)) {
+		roots.push(
+			...imports(required(files, appShell), [
+				...personal,
+				'$reports/lib/styles/hub-home/opus-shell.css'
+			])
+		);
+		if (sharedPage(target) && required(files, target).includes(opusHome))
+			roots.push(...imports(required(files, target), [opusHome]));
+	} else roots.push(...imports(required(files, shell), personal));
+}
 export function hubCascade(files: Map<string, string>, shared: boolean, slot = false, target = '') {
 	const roots = imports(required(files, layout), entries);
 	if (shared) {
 		roots.push(...imports(required(files, owner), feature));
-		if (files.has(appShell)) {
-			roots.push(
-				...imports(required(files, appShell), [
-					...personal,
-					'$reports/lib/styles/hub-home/opus-shell.css'
-				])
-			);
-			if (
-				target.startsWith(sharedHub) &&
-				target.endsWith('Page.svelte') &&
-				required(files, target).includes(opusHome)
-			)
-				roots.push(...imports(required(files, target), [opusHome]));
-		} else roots.push(...imports(required(files, shell), personal));
+		addShellStyles(files, target, roots);
 	}
 	if (slot) roots.push(...slotSheets(files));
 	const used = new Set<string>();
