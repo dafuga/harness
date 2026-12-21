@@ -8,6 +8,7 @@ import {
 	makeClaimLease,
 	patiently,
 	pushClaim,
+	renewalBatch,
 	readClaimEntries
 } from './checkClaimRefs';
 import type {
@@ -57,6 +58,7 @@ export function releaseClaims(
 	const renewMs = options.renewMs ?? defaultRenewMs;
 	const now = options.now ?? Date.now;
 	const parsed = new Map<string, { done: boolean; expires: number }>();
+	const batch = renewalBatch(repo);
 	const expired = new Map<string, string>();
 	let startedAt = 0;
 
@@ -91,7 +93,7 @@ export function releaseClaims(
 			parsed.set(oid, { done: false, expires });
 			expired.delete(part);
 			startedAt = now();
-			return makeClaimLease(repo, ref, oid, { node, owner, leaseMs, renewMs, now, parsed });
+			return makeClaimLease(repo, ref, oid, { batch, node, owner, leaseMs, renewMs, now, parsed });
 		},
 		room: (running) => hasHostRoom(snapshot, running, now() - startedAt >= settleMs)
 	};
@@ -125,24 +127,28 @@ export function claimOrder(
 	return [...shards].sort((a, b) => position(a) - position(b) || rank(a) - rank(b));
 }
 
-async function runWithLease(
-	lease: boolean | ClaimLease,
-	start: () => Promise<void>,
-	signal: AbortSignal
-): Promise<void> {
-	const timer =
-		typeof lease === 'object'
-			? setInterval(
-					() => void lease.renew().catch(() => undefined),
-					lease.renewMs ?? defaultRenewMs
-				)
-			: undefined;
-	try {
-		await start();
-		if (typeof lease === 'object' && !signal.aborted) await lease.finish().catch(() => undefined);
-	} finally {
-		if (timer) clearInterval(timer);
-	}
+// One clock per host release lets all active claims share a single guarded Git push.
+function leaseRunner() {
+	const leases = new Set<ClaimLease>();
+	let timer: ReturnType<typeof setInterval> | undefined;
+	const tick = () => {
+		for (const lease of leases) void lease.renew().catch(() => undefined);
+	};
+	return async (lease: boolean | ClaimLease, start: () => Promise<void>, signal: AbortSignal) => {
+		if (typeof lease !== 'object') return start();
+		leases.add(lease);
+		timer ??= setInterval(tick, lease.renewMs ?? defaultRenewMs);
+		try {
+			await start();
+			if (!signal.aborted) await lease.finish().catch(() => undefined);
+		} finally {
+			leases.delete(lease);
+			if (!leases.size) {
+				clearInterval(timer);
+				timer = undefined;
+			}
+		}
+	};
 }
 
 function nextOpenShard(
@@ -158,6 +164,7 @@ async function tryStartNext(
 	ordered: readonly ReleaseShard[],
 	state: ClaimStatus,
 	ctx: {
+		run: ReturnType<typeof leaseRunner>;
 		claims: ReleaseClaims;
 		finished: Set<string>;
 		running: Map<string, Promise<void>>;
@@ -168,7 +175,8 @@ async function tryStartNext(
 	const next = nextOpenShard(ordered, state.taken, ctx.finished, ctx.running);
 	const lease = next ? await ctx.claims.claim(next.name) : false;
 	if (!next || !lease) return;
-	const work = runWithLease(lease, () => ctx.start(next), ctx.signal)
+	const work = ctx
+		.run(lease, () => ctx.start(next), ctx.signal)
 		.then(() => void ctx.finished.add(next.name))
 		.finally(() => ctx.running.delete(next.name));
 	ctx.running.set(next.name, work);
@@ -179,12 +187,14 @@ export async function runClaimedShards(
 	shards: readonly ReleaseShard[],
 	claims: ReleaseClaims,
 	start: (shard: ReleaseShard) => Promise<void>,
-	signal: AbortSignal
+	signal: AbortSignal,
+	node = localCheckNode()
 ): Promise<void> {
+	const run = leaseRunner();
 	const running = new Map<string, Promise<void>>();
 	const finished = new Set<string>();
 	const waitMs = claims.pollMs ?? pollMs;
-	const ordered = claimOrder(shards);
+	const ordered = claimOrder(shards, node);
 	const readState = async () =>
 		claims.status ? claims.status() : { taken: await claims.taken(), done: new Set<string>() };
 	while (!signal.aborted) {
@@ -193,7 +203,8 @@ export async function runClaimedShards(
 			const state = await patiently(readState, waitMs, signal);
 			const settled = claims.status ? state.done : state.taken;
 			if (ordered.every(({ name }) => settled.has(name) || finished.has(name))) break;
-			if (canAdd) await tryStartNext(ordered, state, { claims, finished, running, start, signal });
+			if (canAdd)
+				await tryStartNext(ordered, state, { run, claims, finished, running, start, signal });
 		}
 		await delay(waitMs, undefined, { signal }).catch(() => undefined);
 	}

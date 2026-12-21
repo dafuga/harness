@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
@@ -163,5 +163,36 @@ test('two concurrent readers see all finished parts after racing renewals', asyn
 		clock += 1_000;
 		const states = await Promise.all(hosts.map(async (host) => host.status!()));
 		for (const state of states) expect(state.done).toEqual(new Set(parts));
+	});
+}, 30_000);
+
+test('one renewal push preserves a peer takeover and renews the other part', async () => {
+	await withTempDir('claim-batch-', async (root) => {
+		const { mac, nuc } = initPair(root);
+		let clock = 1_000;
+		const local = makeClaims(mac, () => clock);
+		const peer = makeClaims(nuc, () => clock);
+		const third = await local.claim('reports');
+		if (typeof third !== 'object') throw new Error('No third lease');
+		const first = await local.claim('apps');
+		const second = await local.claim('hub');
+		if (typeof first !== 'object' || typeof second !== 'object') throw new Error('No leases');
+		clock += 600;
+		await peer.status!();
+		const takeover = await peer.claim('apps');
+		if (typeof takeover !== 'object') throw new Error('No takeover');
+		await takeover.finish();
+		writeFileSync(join(root, 'origin.git/hooks/pre-receive'), '#!/bin/sh\necho push >> count\n', {
+			mode: 0o755
+		});
+		expect(await Promise.all([first.renew(), second.renew(), third.renew()])).toEqual([
+			false,
+			true,
+			true
+		]);
+		expect(readFileSync(join(root, 'origin.git/count'), 'utf8')).toBe('push\n');
+		const state = await peer.status!();
+		expect(state.done).toEqual(new Set(['apps']));
+		expect(state.taken).toEqual(new Set(['apps', 'hub', 'reports']));
 	});
 }, 30_000);

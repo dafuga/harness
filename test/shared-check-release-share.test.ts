@@ -50,12 +50,12 @@ test('two computers claim every part exactly once through the shared repository'
 	await withTempDir('release-share-', async (root) => {
 		const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
 		git('init', '-q', '--bare', 'origin.git');
-		const computers = ['mac', 'nuc'].map((host) => {
+		const computers = ['daniel-primary-mbp', 'dcnuc3'].map((host) => {
 			git('clone', '-q', 'origin.git', host);
 			return { host, repo: join(root, host), ran: [] as string[] };
 		});
 		await Promise.all(
-			computers.map(async ({ repo, ran }) => {
+			computers.map(async ({ repo, ran, host }) => {
 				const candidate = { repo, base: 'b', commit: 'c', tree: 't', share };
 				const claims = releaseClaims(candidate, () => Promise.reject(new Error('not used')));
 				const run = async ({ name }: { name: string }) => {
@@ -64,7 +64,7 @@ test('two computers claim every part exactly once through the shared repository'
 				};
 				const room = (running: number) => Promise.resolve(running < 2);
 				const shards = planReleaseShards(plan.checks);
-				await runClaimedShards(shards, { ...claims, room, pollMs: 5 }, run, signal);
+				await runClaimedShards(shards, { ...claims, room, pollMs: 5 }, run, signal, host);
 			})
 		);
 		expect(computers.flatMap(({ ran }) => ran).sort()).toEqual(names().sort());
