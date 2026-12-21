@@ -317,6 +317,22 @@
         "when": "skipTests or acceptTolerances is set without by; refuse in validate-request before reading anything."
       },
       {
+        "code": "INVALID_REQUEST",
+        "when": "A flag or input is missing or not valid for the mode; refuse in validate-request before reading anything."
+      },
+      {
+        "code": "CHANGE_NOT_LANDABLE",
+        "when": "The pull request is not open, is a draft or comes from a fork, or its base is not the branch this mode merges into."
+      },
+      {
+        "code": "CHANGE_UNREADABLE",
+        "when": "The pull request, branch, files or commits could not be read."
+      },
+      {
+        "code": "UNITS_NOT_SELECTED",
+        "when": "The dependency graph could not be read, so the units to run are unknown."
+      },
+      {
         "code": "UNIT_RECEIPT_FAILED_OR_MISSING",
         "when": "A unit receipt failed or is missing; do not merge, and record the receipt."
       },
