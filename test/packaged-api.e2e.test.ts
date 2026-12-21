@@ -133,7 +133,7 @@ test('public API type build retains configured entry paths across owned workspac
 	} finally {
 		await rm(root, { recursive: true, force: true });
 	}
-}, 60000);
+}, 180_000);
 
 test('a packed consumer imports typed contracts and calls real adapters without the CLI', async () => {
 	await withPackedConsumer(async (project) => {

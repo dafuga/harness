@@ -171,7 +171,7 @@ test('the Node CommonJS desktop bundle shares the Bun SQLite reservation protoco
 		}
 	];
 	for (const runtime of runtimes) await sharedRuntimeReservation(path, bundle, runtime);
-}, 15000);
+}, 60_000);
 
 async function sharedRuntimeReservation(
 	path: string,

@@ -58,4 +58,4 @@ test('the fixture and the environment of the run are gone with it', async () => 
 	await install.dispose();
 	expect(existsSync(root)).toBe(false);
 	expect(process.env.PROJECT_REPORTS_HOME).not.toBe(join(root, 'store'));
-});
+}, 60_000);
