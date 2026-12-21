@@ -53,7 +53,7 @@
 		box-sizing: border-box;
 		min-height: 100dvh;
 		display: grid;
-		grid-template-rows: 1fr auto 4.2fr;
+		grid-template-rows: 1fr auto 3.9fr;
 		justify-items: center;
 		align-items: start;
 		font-family: var(--hx-font-family-body);
@@ -103,7 +103,7 @@
 	.lead {
 		margin: 0;
 		color: var(--hx-color-text);
-		font-size: var(--hx-type-size-sm);
+		font-size: var(--hx-type-size-base);
 		font-weight: var(--hx-style-weight-medium);
 		line-height: var(--hx-style-leading-normal);
 	}
@@ -184,7 +184,7 @@
 		margin: 0;
 	}
 	@media (max-width: 600px) {
-		.gate { grid-template-rows: 1fr auto 5.4fr; }
+		.gate { grid-template-rows: 1fr auto 4.2fr; }
 		.card {
 			gap: var(--hx-space-15);
 		}

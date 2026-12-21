@@ -185,3 +185,11 @@ export function homeRowMaps(view: HomeView) {
 	}
 	return out;
 }
+
+export function homeRowContext(view: HomeView) {
+	const out = new Map<string, string>();
+	const live = view.trackerConnected && view.computers?.snapshot?.liveOverview;
+	if (!live) return out;
+	for (const p of live.projects) for (const r of p.rows) if (r.now) out.set(r.itemId, r.now);
+	return out;
+}

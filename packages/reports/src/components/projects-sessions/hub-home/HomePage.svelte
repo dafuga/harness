@@ -8,7 +8,7 @@
 	import HubPageState from './HubPageState.svelte';
 	import ListGroup from './ListGroup.svelte';
 	import { getContext } from 'svelte';
-	import { homePageData, homeRowMaps, homeTaskCounter, type HomeTaskCounter } from './homePageData';
+	import { homePageData, homeRowContext, homeRowMaps, homeTaskCounter, type HomeTaskCounter } from './homePageData';
 	import { summarizeAgentCards } from '$reports/lib/projects-sessions/hub-home/AgentsFactory';
 	import { formatModelName } from '$reports/lib/projects-sessions/hub-home/modelDisplayName';
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
@@ -61,6 +61,7 @@
 		return byItem;
 	});
 	const maps = $derived(homeRowMaps(view));
+	const contexts = $derived(homeRowContext(view));
 	const tasks = () => navigate('tasks');
 	const agents = () => navigate('agents');
 	const reminders = () => navigate('reminders');
@@ -142,6 +143,7 @@
 				title={ask.title}
 				project={formatProjectName(ask.agentName)}
 				status={[formatModelName(models.get(ask.itemId)), 'needs you'].filter(Boolean).join(' · ')}
+				context={contexts.get(ask.itemId)}
 				map={maps.get(ask.itemId)}
 				open={(event) => answer(event, ask.itemId)}
 				action={{
@@ -206,6 +208,7 @@
 
 <style>
 	.oh-page { --oh-card: var(--hx-color-surface-raised); }
+	.oh-page:has(.hps-error) { gap: var(--hx-space-10); }
 	.oh-page :global(.oh-tile) { min-height: 115px; display: flex; flex-direction: column; justify-content: space-between; }
 	@media (max-width: 719px) {
 		.oh-page :global(.oh-group [data-task-id] .li) { flex-wrap: wrap; }

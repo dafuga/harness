@@ -152,6 +152,7 @@ export function buildLiveOverview() {
 	});
 	const askModelRows = PROTOTYPE_ASKS.map(([id, , title, model]) => ({
 		...makeRow(id, title, 'open', model, null),
+		...(id === 'bf189' ? { now: 'From your comment on Staging' } : {}),
 		...(id === 'wfmap'
 			? {
 					mapProgress: {

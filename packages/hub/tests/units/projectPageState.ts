@@ -167,8 +167,8 @@ export async function applyProjectsFixture(page: Page, snapshot: OwnerHomeSnapsh
 		return;
 	}
 	if (mode === 'unavailable') {
-		await page.route('**/api/projects', (route) => route.fulfill({ json: null }));
-		await page.route('**/api/explore', (route) => route.fulfill({ json: null }));
+		await page.route('**/api/projects', (route) => route.fulfill({ json: [] }));
+		await page.route('**/api/explore', (route) => route.fulfill({ json: {} }));
 		return;
 	}
 	const baseProject = hostedData().projects[0];

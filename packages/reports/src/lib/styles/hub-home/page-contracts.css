@@ -184,9 +184,10 @@
 
 .proj-page { --oh-card: var(--hx-color-surface-raised); }
 @media (min-width: 720px) {
-	.proj-page:has(.proj-head) { margin-top: calc(-1 * var(--hx-space-24) - var(--hx-space-8)); }
-	.proj-page .proj-head { align-items: flex-start; min-height: 44px; }
-	.proj-page .proj-summary { padding-top: 22px; }
+	.proj-page:has(.proj-head) { margin-top: calc(-1 * var(--hx-space-24) - var(--hx-space-12)); }
+	.proj-page .proj-head { align-items: flex-start; min-height: 40px; }
+	.proj-page .proj-summary { padding-top: 16px; }
 	.proj-page [data-action="open-app"] { margin-top: calc(-1 * var(--hx-space-12)); }
-	.proj-page .ob-box { margin-top: var(--hx-space-12); }
+	.proj-page .ob-box { margin-top: var(--hx-space-14); }
+	.proj-page .ob-toggle { margin-top: var(--hx-space-10); }
 }
