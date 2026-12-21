@@ -1,3 +1,6 @@
+import { existsSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
 import { shareQueue } from './checkUnitPeer';
 import { request } from 'node:http';
 import { socketPath } from './checkUnitBroker';
@@ -7,7 +10,9 @@ export function poolCall(root: string, pin: string, id: string, ids?: string[]):
 	return new Promise((resolve, reject) => {
 		const req = request(
 			{
-				socketPath: socketPath(root),
+				socketPath: existsSync(socketPath(root))
+					? socketPath(root)
+					: socketPath(join(homedir(), '.local/state/harness/test-units/main')),
 				path: '/' + id,
 				method: ids ? 'POST' : 'GET',
 				headers: { 'x-commit': pin }

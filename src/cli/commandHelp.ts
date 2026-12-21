@@ -6,6 +6,7 @@ export const commandHelp = [
 	plainHelp('harbor', 'Use Harbor capabilities from its installed CLI and SDK.'),
 	plainHelp('plan', 'Plan a page, component, feature or factory from its approved designs.'),
 	plainHelp('build', 'Design, review and build a page, component or feature.'),
+	plainHelp('serve', 'Keep the local Harness test pool and built Hub preview ready.'),
 	plainHelp('test', 'Shared E2E and offline tests.'),
 	plainHelp('benchmark', 'Compare subagents against fixed component contracts.'),
 	plainHelp('resources', 'Shared CPU and memory admission for managed work.'),

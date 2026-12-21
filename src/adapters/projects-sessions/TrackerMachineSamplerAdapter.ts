@@ -1,4 +1,5 @@
 // @harness-uid u_fnfvgcje7d
+import { readUnitPool } from '../../services/execution-runtimes/unitPoolStatus';
 import { existsSync, statfsSync, statSync } from 'node:fs';
 import { availableParallelism, cpus, loadavg } from 'node:os';
 import {
@@ -44,6 +45,7 @@ export class TrackerMachineSamplerAdapter {
 			load: loadavg().map(round),
 			cpu_busy_pct: busy,
 			...memory,
+			...readUnitPool(undefined, now),
 			disks,
 			agents: agentCounts(groups),
 			top_cpu: top(groups, 'cpu'),

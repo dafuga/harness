@@ -1,4 +1,5 @@
 // @harness-uid u_ipklfyqj7h
+import { poolPart } from '../../../services/execution-runtimes/unitPoolStatus';
 import { z } from 'zod';
 
 const amount = z.number().nonnegative();
@@ -47,5 +48,8 @@ export const trackerResourceSample = z.object({
 	disks: z.array(disk).max(10),
 	agents: z.object({ claude: count, codex: count, test_runners: count, browsers: count }),
 	top_cpu: z.array(group).max(5),
-	top_rss: z.array(group).max(5)
+	top_rss: z.array(group).max(5),
+	activeTests: count.optional(),
+	testSlotLimit: count.optional(),
+	testParts: z.array(poolPart).max(20).optional()
 });

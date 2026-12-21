@@ -21,6 +21,9 @@ export interface TrackerDiskSample {
 
 /** What one computer reports about itself. It never carries command lines. */
 export interface TrackerResourceSample {
+	activeTests?: number;
+	testSlotLimit?: number;
+	testParts?: { id: string; role: string; status: string }[];
 	at: string;
 	platform: string;
 	cores: number;

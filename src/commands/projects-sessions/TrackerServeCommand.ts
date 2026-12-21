@@ -1,4 +1,5 @@
 // @harness-uid u_fqfcxer6ml
+import { startUnitPool } from '../../services/execution-runtimes/unitPoolService';
 import { parseArgs } from 'node:util';
 import { TrackerNodeService } from '../../services/projects-sessions/TrackerNodeService';
 import type { TrackerNodeOwner } from '../../services/projects-sessions/TrackerNodeService.types';
@@ -25,6 +26,7 @@ export class TrackerServeCommand {
 		process.once('SIGTERM', onSignal);
 		try {
 			const owner = await new TrackerNodeService().start(config);
+			startUnitPool();
 			await superviseTrackerNode(owner, stop.signal);
 			return 0;
 		} catch {

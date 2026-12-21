@@ -10,7 +10,7 @@ import { ContainerBrowserCommand } from '../commands/execution-runtimes/Containe
 import { E2eCommand } from '../commands/execution-runtimes/E2eCommand';
 import { MythosCommand } from '../commands/execution-runtimes/MythosCommand';
 import { DesignCommand } from '../commands/planning-collaboration/DesignCommand';
-import { BuildCommand } from '../commands/development-tooling/BuildCommand';
+import { BuildCommand, registerServe } from '../commands/development-tooling/BuildCommand';
 import { ContractsCommand } from '../commands/development-tooling/ContractsCommand';
 import { OptimizeCommand } from '../commands/development-tooling/OptimizeCommand';
 import { ProviderSignInCommand } from '../commands/agents-providers/ProviderSignInCommand';
@@ -68,6 +68,7 @@ function registerCoreCommands(program: Command): void {
 	new BuildCommand().registerPlan(program);
 	new BuildCommand().register(program);
 	new BuildCommand().registerTest(program);
+	registerServe(program);
 	registerBenchmarkCommand(program);
 	registerResourcesCommand(program);
 	new JobsCommand().register(program);

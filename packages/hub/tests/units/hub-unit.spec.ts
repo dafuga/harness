@@ -32,6 +32,15 @@ async function capture(browser: Browser, baseURL: string, shot: Shot) {
 	try {
 		if (shot.kind === 'component') await isolated(page, shot.part, shot.state);
 		else await showState(page, shot.route, shot.state, baseURL, shot.viewport);
+		await page.evaluate(async () => {
+			await document.fonts.ready;
+			await Promise.all(
+				[...document.images].filter((img) => img.getClientRects().length).map((img) => img.decode())
+			);
+			await new Promise<void>((resolve) =>
+				requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+			);
+		});
 		const image = await page.screenshot({ animations: 'disabled', caret: 'hide' });
 		if (errors.length) throw Error('Browser error: ' + errors[0]?.slice(0, 120));
 		return image;

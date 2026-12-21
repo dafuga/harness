@@ -1,0 +1,72 @@
+import { expect, test } from 'vitest';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { acquire, prepareWorktree } from '../scripts/shared-checks/checkUnitSupervisor';
+import { rssMiB } from '../scripts/shared-checks/checkUnitMetrics';
+import { readUnitPool, statusFile } from '../src/services/execution-runtimes/unitPoolStatus';
+import { recordBranch, branchState } from '../scripts/shared-checks/checkUnitHistory';
+
+test('the dedicated checkout follows main without modifying sibling files or a user tree', async () => {
+	const home = mkdtempSync(join(tmpdir(), 'pool-home-'));
+	const repo = join(home, 'project');
+	const pool = join(home, 'main');
+	const sibling = join(home, 'sibling');
+	const git = (...args: string[]) =>
+		execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8' }).trim();
+	try {
+		mkdirSync(repo);
+		writeFileSync(sibling, 'preserve');
+		git('init', '-qb', 'main');
+		git('config', 'user.name', 'Test');
+		git('config', 'user.email', 'test@example.invalid');
+		git('config', 'commit.gpgsign', 'false');
+		writeFileSync(join(repo, 'sample'), 'one');
+		git('add', 'sample');
+		git('commit', '-qm', 'one');
+		const first = branchState(repo);
+		recordBranch(first);
+		expect(branchState(repo).changed).toEqual([]);
+		await prepareWorktree(repo, pool, first.head);
+		writeFileSync(join(repo, 'sample'), 'two');
+		git('commit', '-qam', 'two');
+		const next = branchState(repo);
+		expect(next.changed).toEqual(['sample']);
+		await prepareWorktree(repo, pool, next.head);
+		expect(readFileSync(join(pool, 'sample'), 'utf8')).toBe('two');
+		await expect(prepareWorktree(repo, repo, first.head)).rejects.toThrow('detached');
+		expect(readFileSync(sibling, 'utf8')).toBe('preserve');
+		expect(readFileSync(join(repo, 'sample'), 'utf8')).toBe('two');
+		expect(acquire(join(home, 'owner'))).toBe(true);
+		expect(acquire(join(home, 'owner'))).toBe(false);
+	} finally {
+		rmSync(home, { recursive: true, force: true });
+	}
+});
+test('memory counts descendants only, independent of ps order', () => {
+	expect(rssMiB(2, '4 3 1024\n2 1 1024\n9 1 4096\n3 2 1024')).toBe(3);
+});
+test('fresh bounded pool reports reach Computers and expire after a missed heartbeat', () => {
+	const home = mkdtempSync(join(tmpdir(), 'pool-report-'));
+	try {
+		const path = statusFile(home);
+		mkdirSync(dirname(path), { recursive: true });
+		const part = {
+			id: 'Test pool abc123',
+			role: '1 browser / 1 Vitest / 480 MiB RSS',
+			status: '1 active / 4 slots'
+		};
+		writeFileSync(path, JSON.stringify({ activeTests: 1, testSlotLimit: 4, testParts: [part] }));
+		expect(readUnitPool(home)).toMatchObject({
+			activeTests: 1,
+			testSlotLimit: 4,
+			testParts: [part]
+		});
+		expect(readUnitPool(home, Date.now() + 60000)).toEqual({});
+		writeFileSync(path, 'invalid');
+		expect(readUnitPool(home)).toEqual({});
+	} finally {
+		rmSync(home, { recursive: true, force: true });
+	}
+});

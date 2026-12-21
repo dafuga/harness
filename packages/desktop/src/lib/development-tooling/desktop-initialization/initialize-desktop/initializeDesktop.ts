@@ -1,5 +1,6 @@
 // @harness-uid u_3en7p2purk
 import type { Backend } from './initializeDesktop.types';
+import { startUnitPool } from '../../../../../../../src/services/execution-runtimes/unitPoolService';
 import { NativeConnectionService } from '../NativeConnectionService';
 import { ProjectRegistryService } from '../../../../services/projects-sessions/ProjectRegistryService';
 import { CommentOutboxService } from '../../../../services/projects-sessions/CommentOutboxService';
@@ -52,6 +53,7 @@ export async function initializeDesktop(): Promise<BrowserWindow | null> {
 		window?.focus();
 	});
 	if (!(await prepareDesktopStorage(app))) return null;
+	startUnitPool();
 	const backend = desktopBackend(),
 		port = await backend.transport.listen(),
 		assets = resolve(app.getAppPath(), 'build');

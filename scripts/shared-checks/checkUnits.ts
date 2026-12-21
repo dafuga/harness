@@ -41,6 +41,8 @@ export async function runUnits(args: string[], root = process.cwd()) {
 		return 0;
 	}
 	if (values.serve) {
+		if (!values.trial && checkGit(root, ['status', '--porcelain']))
+			throw Error('The approval pool requires a clean build');
 		await buildHub(root);
 		return servePool(root, process.platform === 'darwin' ? 8 : 4, !!values.trial);
 	}
@@ -109,6 +111,10 @@ async function execute(
 		mkdirSync(cache, { recursive: true });
 		for (const row of rows)
 			if (!row.error && files.has(row.id)) writeFileSync(files.get(row.id)!, state.head);
+		writeFileSync(
+			join(state.home, 'latest.json'),
+			JSON.stringify({ passed, at: new Date().toISOString(), ms: performance.now() - started })
+		);
 		if (passed && !partial) recordBranch(state);
 	}
 	console.log(
