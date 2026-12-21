@@ -12,6 +12,7 @@ import '$reports/lib/styles/hub-home/personal-shell-scope.css';
 import '$reports/lib/styles/hub-home/personal-shell-responsive.css';
 import '$reports/lib/styles/hub-home/opus-shell.css';
 import '$reports/lib/styles/hub-home/opus-home.css';
+import '$reports/lib/styles/hub-home/settings-page.css';
 import { propsFor } from './componentProps';
 const modules = import.meta.glob<{ default: Component; example?: Record<string, unknown> }>([
 	'../../../reports/src/components/projects-sessions/hub-home/*.svelte',
@@ -35,21 +36,60 @@ async function render() {
 		'EmptyMessage',
 		'QuotaMeter',
 		'PageHeader',
-		'SearchWindow'
+		'SearchWindow',
+		'AgentCard',
+		'SettingRow',
+		'ScopeSwitch',
+		'ListRow',
+		'ListGroup'
 	]);
 	if (hubShellParts.has(name)) {
 		document.body.classList.add('hs-shell');
 		document.body.dataset.harnessComponent = 'app-shell';
 		document.body.style.display = 'block';
 		document.body.style.minHeight = '0';
-		if (name !== 'StatusLabel') target.classList.add('oh-page');
+		if (name !== 'StatusLabel' && name !== 'ScopeSwitch') target.classList.add('oh-page');
 	}
 	if (hubContentParts.has(name)) {
 		target.style.boxSizing = 'content-box';
 		target.style.maxWidth = '1168px';
 	}
 	let mountTarget: HTMLElement = target;
-	if (name === 'QuotaMeter') {
+	if (name === 'AgentCard') {
+		const holder = document.createElement('div');
+		holder.style.width = window.innerWidth <= 640 ? '358px' : '380px';
+		holder.style.display = 'grid';
+		if (window.innerWidth > 640) holder.style.minHeight = '278px';
+		target.appendChild(holder);
+		mountTarget = holder;
+	} else if (name === 'SettingRow') {
+		target.classList.add('settings');
+		const holder = document.createElement('div');
+		holder.className = 'oh-group';
+		holder.style.width = window.innerWidth <= 640 ? '328px' : '686px';
+		holder.style.padding = '0';
+		holder.style.border = '0';
+		holder.style.background = 'var(--hx-color-surface)';
+		target.appendChild(holder);
+		mountTarget = holder;
+	} else if (name === 'ScopeSwitch') {
+		document.body.classList.add('opus-tasks');
+		const holder = document.createElement('div');
+		holder.className = 'head';
+		holder.style.display = 'inline-flex';
+		target.appendChild(holder);
+		mountTarget = holder;
+	} else if (name === 'ListRow') {
+		document.body.classList.add('opus-tasks', 'schedules');
+		const holder = document.createElement('div');
+		holder.className = 'card';
+		holder.style.width = window.innerWidth <= 640 ? '328px' : '543px';
+		holder.style.padding = '0';
+		holder.style.border = '0';
+		holder.style.background = 'transparent';
+		target.appendChild(holder);
+		mountTarget = holder;
+	} else if (name === 'QuotaMeter') {
 		const holder = document.createElement('div');
 		if (window.innerWidth <= 640) {
 			holder.className = 'oq-phone';

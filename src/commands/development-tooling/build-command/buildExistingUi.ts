@@ -11,7 +11,8 @@ import {
 	sha256Hex
 } from '../../planning-collaboration/design-command/prototypeReferenceCropsSchema';
 import { designTarget } from '../../planning-collaboration/design-command/prototypeDesignTarget';
-import { applyStyles, editableStyles, proposeStyles } from './existingUiStyles';
+import { applyStyles, editableSelectors, editableStyles, proposeStyles } from './existingUiStyles';
+import { boxDeltaSchema, collectRefineDiagnostics } from './existingUiDiagnostics';
 import type { BuildOptions } from './buildStages.types';
 
 const input = z.object({
@@ -31,7 +32,11 @@ const input = z.object({
 				viewport: z.enum(['phone', 'desktop']),
 				match: z.number().min(0).max(100),
 				expected: z.array(z.number()),
-				actual: z.array(z.number())
+				actual: z.array(z.number()),
+				diffImage: z.string().optional(),
+				referenceImage: z.string().optional(),
+				actualImage: z.string().optional(),
+				boxDeltas: z.array(boxDeltaSchema).optional()
 			})
 		)
 		.min(1)
@@ -134,10 +139,16 @@ async function applyStyleRefinement(
 	root: string,
 	name: string,
 	options: BuildOptions,
-	ctx: { pin: z.infer<typeof input>; files: Map<string, string>; facts: string; parts: unknown }
+	ctx: {
+		pin: z.infer<typeof input>;
+		files: Map<string, string>;
+		facts: string;
+		parts: unknown;
+		images: readonly string[];
+	}
 ) {
-	const { pin, files, facts, parts } = ctx;
-	const answer = await proposeStyles(liveModelCaller(root), facts, options.model);
+	const { pin, files, facts, parts, images } = ctx;
+	const answer = await proposeStyles(liveModelCaller(root), facts, options.model, { images });
 	const changes = applyStyles(
 		files,
 		z.object({ edits: z.array(z.unknown()) }).parse(answer.data).edits
@@ -173,8 +184,20 @@ export async function refineExistingPage(name: string, options: BuildOptions) {
 	const files = loadPinnedStyles(root, targetPaths, pin.styles);
 	const parts = targets.map((t) => ({ part: t.part, target: designTarget(t.part), path: t.path }));
 	const declarations = [...files].flatMap(([file, css]) => editableStyles(file, css));
+	const selectors = [...files].flatMap(([file, css]) => editableSelectors(file, css));
 	const measurements = pin.measurements.filter((m) => pin.parts.includes(m.part));
-	const facts = JSON.stringify({ parts, measurements, declarations, goal: options.goal });
+	const cropFiles = new Map(
+		targets.flatMap((t) => (t.referenceCrops ?? []).map((c) => [c.id, c.file] as const))
+	);
+	const diagnostics = collectRefineDiagnostics(root, pin.planPath, cropFiles, measurements);
+	const facts = JSON.stringify({
+		parts,
+		measurements,
+		worstCrops: diagnostics.worstCrops,
+		selectors,
+		declarations,
+		goal: options.goal
+	});
 	if (pin.proposal) {
 		if (pin.styles.length) throw Error('Review and style changes must run separately');
 		const sources = proposalSources(root, targetPaths, pin.proposal, pinned);
@@ -185,5 +208,11 @@ export async function refineExistingPage(name: string, options: BuildOptions) {
 	if (!files.size) throw Error('Missing styles');
 	if (options.dryRun)
 		return { status: 'preview', parts, styles: pin.styles, measurements: measurements.length };
-	return applyStyleRefinement(root, name, options, { pin, files, facts, parts });
+	return applyStyleRefinement(root, name, options, {
+		pin,
+		files,
+		facts,
+		parts,
+		images: diagnostics.images
+	});
 }

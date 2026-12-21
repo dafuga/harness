@@ -39,8 +39,12 @@
 		flex: 1;
 	}
 	.lnk {
-		color: var(--ink3);
+		color: var(--warn);
 		font-size: var(--hx-type-size-compact-plus);
+		background: var(--gold-soft);
+		border-radius: 999px;
+		padding: 3px 10px;
+		font-weight: 600;
 	}
 	.lnk:hover {
 		color: var(--ink);
@@ -128,6 +132,7 @@
 	}
 	.seg {
 		max-width: 100%;
+		width: fit-content;
 	}
 	@container app (max-width:560px) {
 		.stackp {
@@ -146,16 +151,16 @@
 			grid-template-columns: 1fr;
 		}
 		.row > .seg {
-			flex: 1 1 auto;
+			flex: 0 0 auto;
 		}
 		.row > .seg button {
-			flex: 1 1 auto;
+			flex: 0 0 auto;
 			white-space: normal;
 		}
 		@container app (max-width:360px) {
 			.row > .seg button {
-				padding: var(--hx-space-4) var(--hx-space-8);
-				font-size: var(--hx-type-size-xs);
+				padding: 6px 14px;
+				font-size: var(--hx-type-size-compact-plus);
 			}
 		}
 		.cal button {

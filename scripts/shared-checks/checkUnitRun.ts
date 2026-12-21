@@ -4,9 +4,9 @@ import { scheduleNative } from './checkUnitCapacity';
 import { unitThread, runVitestFiles, nativeWorkerLimit } from './checkUnitThread';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
 import { checkGit } from './checkGit';
 import { socketPath } from './checkUnitBroker';
+import { spawnDetachedPool, tryReuseLocalPool } from './checkUnitPoolState';
 import { poolCall, runJobs } from './checkUnitClient';
 import { allPassed, branchState, recordSelection, resultKeys } from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
@@ -80,11 +80,11 @@ async function withPool(
 	contexts: number
 ) {
 	if (!pending.length) return [];
-	const usable = (pool: Awaited<ReturnType<typeof poolStatus>>) =>
-		pool?.pin === head && pool.trial === !!options.trial;
+	const trial = !!options.trial;
 	const run = () =>
 		phase('capture', () => runJobs(root, head, pending, options.share === 'all', contexts));
-	if (usable(await phase('pool', () => poolStatus(root, head)))) return run();
+	const initial = await phase('pool', () => poolStatus(root, head));
+	if (initial?.pin === head && initial.trial === trial) return run();
 	if (!pending.some((job) => job.shot) && options.share !== 'all') {
 		const worker = unitThread(root);
 		try {
@@ -93,25 +93,20 @@ async function withPool(
 			worker.close();
 		}
 	}
-	if (existsSync(socketPath(root)))
-		throw Error('Local pool has a different revision or trial mode');
-	const args = ['bun', 'src/cli/index.ts', 'test', 'units', '--serve'];
-	if (options.trial) args.push('--trial');
-	const child = Bun.spawn(args, { cwd: root, stdout: 'ignore', stderr: 'inherit' });
+	const needPreview = pending.some(
+		(j) => j.shot?.kind === 'component' && j.shot.part !== 'AppShell'
+	);
+	const reused = await phase('pool', () =>
+		tryReuseLocalPool(socketPath(root), head, { trial, dev: !!options.dev, needPreview })
+	);
+	if (reused) return run();
+	const cleanup = await phase('pool', () =>
+		spawnDetachedPool(root, head, { trial, dev: !!options.dev }, () => poolStatus(root, head))
+	);
 	try {
-		await phase('pool', async () => {
-			const deadline = Date.now() + 240000;
-			while (Date.now() < deadline && child.exitCode === null) {
-				await delay(150);
-				const pool = await poolStatus(root, head);
-				if (usable(pool) && pool.ready && pool.unitReady) return;
-			}
-			throw Error('Unit pool did not become ready for ' + head);
-		});
 		return await run();
 	} finally {
-		child.kill('SIGTERM');
-		await child.exited;
+		if (cleanup) await cleanup();
 	}
 }
 
