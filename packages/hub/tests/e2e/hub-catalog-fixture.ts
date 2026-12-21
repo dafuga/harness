@@ -1,0 +1,150 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { chooseTheme } from '../../../../test/support/chooseTheme';
+import { hubHomeFixture } from './hub-home-fixture';
+import { homeClock } from './hub-home-fixture-data';
+import { ada, atlas } from './hosted-fixture';
+import contracts from '../../../reports/src/lib/projects-sessions/hub-home/hubContracts.json' with { type: 'json' };
+import type { Page } from '@playwright/test';
+import type { Capture } from './hub-catalog-fixture.types';
+export const account = {
+	currentDeviceId: 'Phone',
+	devices: ['Phone', 'Laptop'].map((name) => ({
+		id: name,
+		name,
+		lastSeenAt: new Date(homeClock).toISOString()
+	}))
+};
+export const reminder = {
+	itemId: 'demo',
+	title: 'Review the sample release',
+	project: 'Atlas',
+	group: 'work' as const,
+	at: new Date(homeClock + 3600000).toISOString(),
+	updatedAt: new Date(homeClock).toISOString(),
+	repeats: null
+};
+
+export async function fixture(
+	page: Page,
+	baseURL: string,
+	mode: Parameters<typeof hubHomeFixture>[1] = 'default'
+) {
+	await page.route('**/*', (route) =>
+		new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort()
+	);
+	await page.routeWebSocket(/.*/, (socket) => {
+		if (new URL(socket.url()).host === new URL(baseURL).host) socket.connectToServer();
+		else return socket.close();
+	});
+	await chooseTheme(page, 'dark');
+	const { state, snapshot } = await hubHomeFixture(page, mode);
+	await page.route('**/api/account/devices', (route) => route.fulfill({ json: account }));
+	await page.route('**/api/computers', (route) =>
+		route.fulfill({
+			json: {
+				ok: true,
+				computers: [
+					{
+						id: 'work-mac',
+						project: 'harness',
+						status: 'online',
+						mode: 'active',
+						revision: 1,
+						online: true,
+						lastSeenAt: homeClock,
+						load: { cpu: 34, memory: 49, disk: 51 },
+						activeAgents: 1,
+						activeTests: 0,
+						testSlots: { used: 0, limit: 2 },
+						testParts: [],
+						timersOwned: []
+					}
+				]
+			}
+		})
+	);
+	await page.route('**/api/projects/*/apps', (route) =>
+		route.fulfill({
+			json: {
+				projectId: atlas,
+				revision: 'sample',
+				environmentsInOrder: [
+					{
+						order: 0,
+						environment: 'staging',
+						address: 'https://staging.example.test/',
+						version: 'v1.0',
+						health: 'asleep',
+						live: false,
+						asleep: true,
+						secureBrowser: true
+					}
+				]
+			}
+		})
+	);
+	await page.route('**/api/projects/' + atlas + '/comments?*', (route) =>
+		route.fulfill({ json: { comments: [], replies: [] } })
+	);
+	state.actor = ada;
+	if (mode === 'default') snapshot.reminders = [reminder];
+	// Work badges decorate cards. The decorated card must still open its original review.
+	Object.assign(snapshot, {
+		projectDirectory: [
+			{
+				name: 'harness',
+				state: 'quiet',
+				needsYou: 0,
+				partWork: [{ id: 'HomePage', queued: 1, running: 0 }]
+			}
+		]
+	});
+	return { state, snapshot };
+}
+
+export async function publishHome(
+	page: Page,
+	home: Capture,
+	previous: Capture[],
+	directory: string
+) {
+	const path = '/api/explore/screenshot/' + home.file;
+	const body = readFileSync(join(directory, home.file));
+	await page.route('**' + path, (route) => route.fulfill({ contentType: 'image/png', body }));
+	previous.push(home);
+	const captures = previous.map((image) => ({
+		...image,
+		state: 'Default',
+		path: '/api/explore/screenshot/' + image.file
+	}));
+	const row = {
+		name: 'HomePage',
+		kind: 'page',
+		status: 'verified',
+		usedBy: [],
+		summary: 'Home dashboard',
+		screenshots: Object.fromEntries(captures.map((image) => [image.viewport, image.path])),
+		captures
+	};
+	const source = (name: string, kind: string) => ({
+		name,
+		kind,
+		status: 'Source',
+		usedBy: [],
+		summary: ''
+	});
+	const pages = Object.values(contracts.pages).map(({ name }) =>
+		name === 'Home' ? row : source(name.replace('Sign-in', 'SignIn') + 'Page', 'page')
+	);
+	const names = Object.keys(contracts.contracts);
+	const components = names
+		.filter((name) => !name.endsWith('Factory'))
+		.map((name) => source(name, 'component'));
+	const factories = names
+		.filter((name) => name.endsWith('Factory'))
+		.map((name) => source(name, 'factory'));
+	await page.route('**/api/explore', (route) =>
+		route.fulfill({ json: { pages, components, factories } })
+	);
+}

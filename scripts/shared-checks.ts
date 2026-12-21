@@ -29,10 +29,8 @@ import type {
 	CheckCliDependencies,
 	CheckRequest
 } from './shared-checks/sharedCheck.types';
-
 const usage =
 	'bun run check [--commit SHA] [--item ID] [--priority urgent|normal|low] [--release [--parts NAMES]] [--share all] [--exact] [--supersede REQUEST_ID] [--json]';
-
 export async function runSharedChecks(
 	deps: CheckCliDependencies = {
 		home: sharedCheckHome,
@@ -42,6 +40,8 @@ export async function runSharedChecks(
 	args = process.argv.slice(2),
 	parent?: AbortSignal
 ): Promise<number> {
+	if (args[0] === '--units')
+		return (await import('./shared-checks/checkUnits')).runUnits(args.slice(1));
 	if (args[0] === '--part') return runCiPart(args);
 	const values = parseSharedCheckArgs(args);
 	if (values['ci-base'] && process.env.GITHUB_ACTIONS !== 'true')

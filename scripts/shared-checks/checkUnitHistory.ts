@@ -1,0 +1,77 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { hostname } from 'node:os';
+import { join, resolve } from 'node:path';
+import { checkGit } from './checkGit';
+import type { Receipt, UnitJob } from './checkUnitProtocol.types';
+import { dependencies, graph } from './checkUnitGraph';
+
+export function branchState(root: string) {
+	const branch = checkGit(root, ['branch', '--show-current']);
+	const head = checkGit(root, ['rev-parse', 'HEAD']);
+	const home = resolve(
+		root,
+		checkGit(root, ['rev-parse', '--git-common-dir']),
+		'harness-unit-results'
+	);
+	const key = createHash('sha256')
+		.update(branch || head)
+		.digest('hex');
+	const file = join(home, 'branches', key + '.json');
+	const last = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).head : undefined;
+	let changed: string[] | undefined;
+	if (last && /^[a-f0-9]{40}$/.test(last)) {
+		try {
+			changed = checkGit(root, ['diff', '--no-renames', '--name-only', '-z', last, head])
+				.split('\0')
+				.filter(Boolean);
+		} catch {
+			changed = undefined;
+		}
+	}
+	return { branch, head, home, file, last, changed };
+}
+export function allPassed(jobs: UnitJob[], rows: Receipt[]) {
+	const expected = new Set(jobs.map((j) => j.id));
+	return (
+		expected.size === jobs.length &&
+		rows.every((row) => !row.error && expected.delete(row.id)) &&
+		!expected.size
+	);
+}
+export function recordBranch(state: ReturnType<typeof branchState>) {
+	const { home, file, branch, head } = state;
+	if (!branch) return;
+	mkdirSync(join(home, 'branches'), { recursive: true });
+	const tmp = file + '.' + randomUUID();
+	writeFileSync(
+		tmp,
+		JSON.stringify({ branch, head, host: hostname(), at: new Date().toISOString() })
+	);
+	renameSync(tmp, file);
+}
+export function resultKeys(root: string, jobs: UnitJob[]) {
+	const tracked = checkGit(root, ['ls-files', '--stage', '-z']).split('\0');
+	const hashes = new Map<string, string>();
+	for (const record of tracked) {
+		const [metadata, path] = record.split('\t');
+		if (path && metadata) hashes.set(path, metadata);
+	}
+	const paths = [...hashes.keys()];
+	const imports = graph(
+		root,
+		paths.filter((p) => p.startsWith('src/') || p.includes('/src/'))
+	);
+	const shared = paths.filter((p) =>
+		/^(bun.lock|package.json|scripts\/shared-checks\/checkUnit|packages\/hub\/(playwright|tests\/(units\/[^/]+\.|e2e\/hub-(home|catalog))))/.test(
+			p
+		)
+	);
+	return jobs.map((job) => {
+		const hash = createHash('sha256').update(process.platform + '-' + process.arch + '-' + job.id);
+		const files = dependencies(imports, [...shared, ...job.files]);
+		if (job.shot) files.push('packages/hub/tests/units/baselines/' + job.id + '.png');
+		for (const file of files) hash.update(file + '\0' + (hashes.get(file) ?? 'absent') + '\0');
+		return hash.digest('hex');
+	});
+}
