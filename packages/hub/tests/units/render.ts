@@ -1,3 +1,4 @@
+import { plansSnapshot, planMap } from './componentStates';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -10,9 +11,18 @@ export async function prepare(
 	page: Page,
 	baseURL: string,
 	viewport: string,
-	mode: Parameters<typeof fixture>[2]
+	mode: Parameters<typeof fixture>[2],
+	route?: string
 ) {
-	const { state } = await fixture(page, baseURL, mode);
+	const { state, snapshot } = await fixture(page, baseURL, mode);
+	if (route === 'plans') {
+		state.actor = { ...state.actor, name: 'Daniel Fugere' };
+		plansSnapshot(snapshot, mode ?? 'default');
+		if (mode === 'default') {
+			planImages(snapshot);
+			planMap(snapshot);
+		}
+	}
 	await page.route('**/api/explore/built/harness*', (route) =>
 		route.fulfill({ json: { parts: [] } })
 	);
@@ -147,9 +157,20 @@ export async function showState(
 	}
 	if (!['default', 'empty', 'loading', 'busy', 'unavailable'].includes(state))
 		throw Error('No fixture for ' + state);
-	const actor = await prepare(page, baseURL, viewport, state as Parameters<typeof fixture>[2]);
+	const actor = await prepare(
+		page,
+		baseURL,
+		viewport,
+		state as Parameters<typeof fixture>[2],
+		route
+	);
 	actor.signedIn = route !== 'signin';
-	if (state === 'default' || route === 'signin') return openPage(page, route);
+	if (state === 'default' || route === 'signin') {
+		await openPage(page, route);
+		if (route === 'plans')
+			await expect(page.locator('[data-part="PlansPage"] [data-part="PlanCard"]')).toHaveCount(8);
+		return;
+	}
 	await page.goto('/?page=' + route);
 	await expect(page.locator('.hs-shell[data-page="' + route + '"]')).toBeVisible();
 	if (route === 'tasks') {
@@ -166,4 +187,26 @@ export async function showState(
 	await page.evaluate(async () => {
 		await document.fonts.ready;
 	});
+}
+
+function planImages(snapshot: Parameters<typeof plansSnapshot>[0]) {
+	const pictures: Record<string, string[]> = {
+		p1: ['Home', 'Task board', 'Schedules', 'Projects', 'Vault', 'Agents'],
+		p2: ['Offline downloads', 'QA checklist'],
+		p3: ['Genesis accounts', 'HarborID wallet', 'Wallet recovery'],
+		p5: ['Reminders', 'Repeating jobs', 'Calendar']
+	};
+	for (const plan of snapshot.plans) {
+		const labels = pictures[plan.id];
+		if (!labels) continue;
+		const links = labels.map((label, i) => ({
+			kind: 'image',
+			label,
+			url: 'https://design.example.test/' + plan.id + '-' + i + '.png'
+		}));
+		Object.assign(plan, {
+			stage: 'design',
+			planning: { promotions: [], artifacts: { design: { summary: plan.title, links } } }
+		});
+	}
 }
