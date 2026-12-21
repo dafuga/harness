@@ -2,6 +2,7 @@ import { createRawSnippet } from 'svelte';
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
 import CompareView from '../../src/components/projects-sessions/hub-home/CompareView.svelte';
+import { isVisualReview } from '../../src/components/projects-sessions/hub-home/CompareView';
 import type { CompareProjection } from '../../src/components/projects-sessions/hub-home/CompareView.types';
 import {
 	buildPartTappedMessage,
@@ -83,4 +84,24 @@ describe('CompareView labels and platform integration', () => {
 			).toBeNull();
 		}
 	});
+});
+
+test('validates visual review payloads before rendering the review dialog', () => {
+	expect(
+		isVisualReview({
+			key: 'rev-1',
+			id: 'component-CompareView-default-phone',
+			version: 'v1',
+			reference: 'ref',
+			actual: 'act',
+			diff: 'dif'
+		})
+	).toBe(true);
+	expect(isVisualReview(null)).toBe(false);
+	expect(
+		isVisualReview({ environmentsInOrder: [], scenes: [], voices: [], available: false })
+	).toBe(false);
+	expect(
+		isVisualReview({ key: '', id: 'x', version: 'v1', reference: '', actual: '', diff: '' })
+	).toBe(false);
 });

@@ -8,6 +8,7 @@
 	import {
 		computeElementPath,
 		computeSpotCoordinates,
+		isVisualReview,
 		leftPageChipLabel,
 		shouldShowCompareBefore,
 		syncScrollOffset,
@@ -25,7 +26,7 @@
  let problem=$state('');
  onMount(()=>{
   if((p.projectName??proj.projectId??'').toLowerCase()!=='harness')return;
-  void fetch(reviewUrl,{cache:'no-store'}).then(async r=>{if(r.ok)review=await r.json()}).catch(()=>undefined);
+  void fetch(reviewUrl,{cache:'no-store'}).then(async r=>{if(!r.ok)return;const data:unknown=await r.json();review=isVisualReview(data)?data:null}).catch(()=>undefined);
  });
  async function decide(action:'approve'|'reject'){
   if(!review||saving)return;
