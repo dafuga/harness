@@ -1,7 +1,7 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script module lang="ts">
-	import { VaultFactory } from '../../../../../hub/src/lib/factories/VaultFactory';
+	import { VaultFactory } from '../../../lib/projects-sessions/hub-home/VaultFactory';
 	import type { VaultRequestView } from './VaultRequest.types';
 	export type { VaultRequestView };
 

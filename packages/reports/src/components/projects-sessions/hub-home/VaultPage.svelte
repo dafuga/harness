@@ -1,7 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script module lang="ts">
-	import { projectRequests } from '../../../../../hub/src/lib/factories/VaultFactory';
+	import { projectRequests } from '../../../lib/projects-sessions/hub-home/VaultFactory';
 	import type { VaultRequestView } from './VaultRequest.types';
 	import type { SecretKind, SecretRequirement, SecretSavedSummary } from './SecretForm.types';
 	import type { SecureBrowserStatus } from './SecureBrowser.types';
