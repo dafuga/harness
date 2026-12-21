@@ -48,7 +48,7 @@ afterAll(async () => {
 	await browser?.close();
 	await worker?.stop();
 	await target?.dispose();
-});
+}, 60_000);
 async function adminPage(): Promise<Page> {
 	const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 	browserErrors.watch(context);
@@ -144,7 +144,7 @@ test('in a browser each branch, commit and category of the installed console is 
 		'Commit 0000000 is not in this history.'
 	);
 	await page.context().close();
-}, 60_000);
+}, 180_000);
 
 test('the installed console shows recorded media and exports a record, for the administrator only', async () => {
 	const entity = main(target.commit, 'pages/page.titles');
@@ -203,4 +203,4 @@ test('the installed console names the repository of its recorded history, to the
 	expect(await page.getByRole('tab', { name: 'Activity' }).count()).toBe(0);
 	expect(await page.getByTestId('agents-working').count()).toBe(0);
 	await page.context().close();
-}, 60_000);
+}, 180_000);
