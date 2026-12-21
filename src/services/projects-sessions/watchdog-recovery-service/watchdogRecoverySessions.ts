@@ -89,6 +89,8 @@ function hasSessionAlias(input: RecoverySnapshot, stopped: readonly string[]): b
 		short,
 		`auto-${short}`,
 		`auto-${item.id}`,
+		`cos-${short}`,
+		`cos-${item.id}`,
 		...(item.sessionAliases ?? [])
 	];
 	const local = new Set(input.localSessionNames?.map(sessionKey));
