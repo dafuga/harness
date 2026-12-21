@@ -1,9 +1,9 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { expect, test } from 'vitest';
-import { runAffectedUnits, selectUnits } from '../scripts/shared-checks/checkUnitRun';
+import { runAffectedUnits, runSelection, selectUnits } from '../scripts/shared-checks/checkUnitRun';
 import { branchState, recordBranch } from '../scripts/shared-checks/checkUnitHistory';
 
 test('a passed branch with no changes returns a pinned receipt without starting a pool', async () => {
@@ -46,3 +46,81 @@ test('a passed branch with no changes returns a pinned receipt without starting 
 		rmSync(root, { recursive: true, force: true });
 	}
 });
+
+import { createMockLandDeps } from './commands/projects-sessions/land.fixture';
+import {
+	landPullRequest,
+	LandFailedError
+} from '../src/workflows/projects-sessions/landPullRequest';
+
+const vault = 'packages/reports/src/components/projects-sessions/hub-home/VaultPage.svelte';
+const counts = 'packages/reports/test/components/home-counts.test.ts';
+
+test('Vault rebuild includes the existing home counts source reader', () => {
+	const ids = selectUnits(process.cwd(), { changed: [vault] }).jobs.map((j) => j.id);
+	expect(ids.includes('vitest:' + counts)).toBe(true);
+	expect(ids).toContain('page-VaultPage-default-phone');
+}, 30000);
+
+test('a failing cross-package reader blocks landing even with visual tolerance', async () => {
+	const root = mkdtempSync(join(tmpdir(), 'units-readers-'));
+	const git = (...args: string[]) =>
+		execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+	const write = (path: string, text: string) => {
+		mkdirSync(dirname(join(root, path)), { recursive: true });
+		writeFileSync(join(root, path), text);
+	};
+	try {
+		git('init', '-qb', 'main');
+		git('config', 'user.name', 'Fixture');
+		git('config', 'user.email', 'test@example.invalid');
+		git('config', 'commit.gpgsign', 'false');
+		write('.gitignore', 'node_modules/\nnode_modules\n');
+		symlinkSync(join(process.cwd(), 'node_modules'), join(root, 'node_modules'), 'dir');
+		write(
+			'packages/reports/src/lib/projects-sessions/hub-home/hubContracts.json',
+			'{"contracts":{},"pages":{}}'
+		);
+		write('specification/units/.keep', '');
+		write(vault, 'contrast');
+		write(
+			'packages/hub/test/read.ts',
+			`import {readFileSync} from 'node:fs';
+			import {resolve} from 'node:path';
+			export const page = readFileSync(resolve(import.meta.dirname,
+				'../../reports/src/components/projects-sessions/hub-home/VaultPage.svelte'), 'utf8');`
+		);
+		write('packages/hub/test/barrel.ts', "export {page} from './read.js';");
+		const reader = 'packages/hub/test/reader.test.ts';
+		write(
+			reader,
+			`import {expect,test} from 'vitest'; import {page} from './barrel';
+			test('contrast', () => expect(page).toContain('contrast'));`
+		);
+		write('packages/hub/test/other.test.ts', "throw Error('unrelated')");
+		git('add', '.');
+		git('commit', '-qm', 'before');
+		const base = git('rev-parse', 'HEAD');
+		write(vault, 'broken');
+		git('commit', '-qam', 'rebuild');
+		const id = 'vitest:' + reader;
+		const selection = selectUnits(root, { base }).jobs.map((j) => j.id);
+		expect(selection).toContain(id);
+		expect(selection).not.toContain('vitest:packages/hub/test/other.test.ts');
+		const result = await runSelection(root, { only: id });
+		expect(result.passed).toBe(false);
+		expect(result.rows[0]?.error).toContain('contrast');
+		const mock = createMockLandDeps({
+			receipt: { passed: false, rows: result.rows, total: 1, cached: 0 }
+		});
+		await expect(
+			landPullRequest({ pr: 42, acceptTolerances: true, by: 'Daniel' }, mock.deps)
+		).rejects.toThrow(LandFailedError);
+		expect(mock.git.mergePull).not.toHaveBeenCalled();
+		write(vault, 'contrast');
+		git('commit', '-qam', 'repair');
+		expect((await runSelection(root, { only: id })).passed).toBe(true);
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
+}, 30000);
