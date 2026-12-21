@@ -145,3 +145,23 @@ test('a slow claim lets other lease timers run and a racing finish stays final',
 		expect(first).toBe('timer');
 	});
 }, 30000);
+
+test('two concurrent readers see all finished parts after racing renewals', async () => {
+	await withTempDir('claim-read-', async (root) => {
+		const { mac, nuc } = initPair(root);
+		let clock = 1_000;
+		const hosts = [mac, nuc].map((repo) => makeClaims(repo, () => clock));
+		const parts = Array.from({ length: 18 }, (_, index) => 'part-' + index);
+		const leases = await Promise.all(parts.map(async (name, i) => hosts[i % 2].claim(name)));
+		clock += 200;
+		await Promise.all(
+			leases.map(async (lease) => {
+				if (typeof lease !== 'object') throw new Error('Expected a live claim');
+				await Promise.all([lease.renew(), lease.finish()]);
+			})
+		);
+		clock += 1_000;
+		const states = await Promise.all(hosts.map(async (host) => host.status!()));
+		for (const state of states) expect(state.done).toEqual(new Set(parts));
+	});
+}, 30_000);

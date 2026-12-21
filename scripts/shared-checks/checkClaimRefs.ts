@@ -108,7 +108,7 @@ export async function readClaimEntries(
 	for (const [oid] of entries) {
 		if (parsed.has(oid)) continue;
 		try {
-			parsed.set(oid, parseClaimMessage(checkGit(repo, ['show', '-s', '--format=%B', oid])));
+			parsed.set(oid, parseClaimMessage(await remoteGit(repo, ['show', '-s', '--format=%B', oid])));
 		} catch {
 			// Leave unparsed until the next poll reads the updated ref.
 		}
