@@ -132,3 +132,23 @@
 		</hx-section>
 	{/each}
 </hx-dialog>
+
+<style>
+	@media (max-width: 640px) {
+		:global(.hs-shell .oq-phone .oq-button) {
+			padding: 0 var(--hx-space-6);
+			gap: var(--hx-space-6);
+			min-height: 44px;
+			font-size: 16px;
+		}
+		:global(.hs-shell .oq-phone .oq-button strong) {
+			font-weight: 650;
+		}
+		:global(.hs-shell .oq-phone .oq-ring) {
+			background: conic-gradient(var(--hx-color-primary) var(--q), var(--line2, var(--hx-color-border)) 0);
+		}
+		:global(.hs-shell .oq-phone .oq-ring)::before {
+			background: var(--hx-color-background, var(--hx-color-surface));
+		}
+	}
+</style>

@@ -79,7 +79,7 @@
 <hx-div class="opus-tasks" data-part="TasksPage" data-harness-component="tasks-page">
 	<hx-main class="page fit">
 		<PageHeader title="Tasks" summary={loading ? 'Loading…' : unavailable ? '\u00A0' : view.summary} bind:search={query} placeholder={loading || unavailable ? undefined : 'Find a task'}>
-			{#if splitWorkPersonal && !loading}<ScopeSwitch
+			{#if splitWorkPersonal && !loading && !unavailable}<ScopeSwitch
 					scope={active}
 					onChange={(s) => {
 						chosen = s;
