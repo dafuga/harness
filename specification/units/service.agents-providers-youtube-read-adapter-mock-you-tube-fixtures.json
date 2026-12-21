@@ -30,7 +30,7 @@
 		"inputs": [
 			{
 				"name": "normalizeYouTubeItem.raw",
-				"type": "unknown",
+				"type": "any JSON value",
 				"required": true,
 				"description": "Unchecked recommendation record."
 			},
@@ -77,7 +77,7 @@
 				"inputs": [
 					{
 						"name": "normalizeYouTubeItem.raw",
-						"type": "unknown",
+						"type": "any JSON value",
 						"required": true,
 						"description": "Unchecked recommendation record."
 					}
