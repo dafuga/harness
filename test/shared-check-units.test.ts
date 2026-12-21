@@ -11,7 +11,6 @@ import {
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-
 test('a new registered component inherits the full viewport matrix without a new test', () => {
 	const jobs = screenshots({
 		id: 'component-Example',
@@ -63,7 +62,6 @@ test('RAM headroom and CPU govern extra contexts', () => {
 	for (const invalid of ['0', '1.5', '9', 'NaN'])
 		expect(() => poolSlots(invalid, 'linux', 8)).toThrow();
 });
-
 test('module contract and sibling changes reach factory, parent components and pages', () => {
 	const dir = mkdtempSync(join(tmpdir(), 'harness-ownership-'));
 	try {
@@ -104,7 +102,6 @@ test('module contract and sibling changes reach factory, parent components and p
 		rmSync(dir, { recursive: true, force: true });
 	}
 });
-
 test('factory replay jobs include matching and partial builds, skipping unbuilt or replaced plans', () => {
 	const dir = mkdtempSync(join(tmpdir(), 'harness-factory-replay-'));
 	const write = (rel: string, body: string) => {
@@ -150,7 +147,6 @@ test('verifyContract accepts declaration-only modules and honors declaredContrac
 			})
 		);
 		expect(() => verifyContract(dir, 'dts.json')).not.toThrow();
-
 		write('empty.ts', '// nothing exported\n');
 		write(
 			'empty.json',
@@ -161,7 +157,6 @@ test('verifyContract accepts declaration-only modules and honors declaredContrac
 			})
 		);
 		expect(() => verifyContract(dir, 'empty.json')).toThrow('m.empty');
-
 		write('decl.ts', 'export function run(x = helper()) { return x; }\n');
 		write(
 			'decl.json',
@@ -177,7 +172,6 @@ test('verifyContract accepts declaration-only modules and honors declaredContrac
 			})
 		);
 		expect(() => verifyContract(dir, 'decl.json')).not.toThrow();
-
 		write('decl.ts', 'export function run(x = helper(), extra: string) { return x + extra; }\n');
 		expect(() => verifyContract(dir, 'decl.json')).toThrow('m.decl');
 	} finally {
@@ -195,7 +189,6 @@ test('all Hub factories have a generated job even without a matching build plan'
 		'packages/tracker-hub/src/lib/projects-sessions/backup/backupVerify.ts'
 	);
 });
-
 test('empty module contracts require real re-exports or type references', () => {
 	const dir = mkdtempSync(join(tmpdir(), 'harness-forwarding-'));
 	try {
