@@ -184,8 +184,8 @@
 		margin: 0;
 	}
 	@media (max-width: 600px) {
-		.gate { grid-template-rows: 1fr auto 3.6fr; }
-		.card.join { padding: var(--hx-space-28) var(--hx-space-24) 108px; }
+		.gate { grid-template-rows: 1fr auto 3.0fr; }
+		.card.join { padding: var(--hx-space-34, 34px) var(--hx-space-24) 102px; }
 		.card {
 			gap: var(--hx-space-15);
 		}

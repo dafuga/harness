@@ -204,7 +204,6 @@
 <style>
 	.oh-page { --oh-card: var(--hx-color-surface-raised); }
 	.oh-page :global(.oh-tile) { min-height: 115px; display: flex; flex-direction: column; justify-content: space-between; }
-	.oh-page :global(.oh-group-head) { margin-bottom: var(--hx-space-4); }
 	@media (max-width: 719px) {
 		.oh-page :global(.oh-group [data-task-id] .li) { flex-wrap: wrap; }
 		.oh-page :global(.oh-group [data-task-id] .actions) { width: 100%; max-width: none; padding-left: var(--hx-space-20); }

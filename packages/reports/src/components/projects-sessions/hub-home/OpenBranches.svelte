@@ -67,7 +67,7 @@
 		gap: var(--hx-space-12);
 		width: 100%;
 		min-height: 44px;
-		padding: var(--hx-space-12) 0;
+		padding: var(--hx-space-14) 0;
 		border: 0;
 		border-top: var(--hx-border-thin) solid var(--oh-line, var(--hx-color-border));
 		background: transparent;
