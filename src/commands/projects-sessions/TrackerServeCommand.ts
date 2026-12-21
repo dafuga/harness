@@ -3,6 +3,7 @@ import { parseArgs } from 'node:util';
 import { TrackerNodeService } from '../../services/projects-sessions/TrackerNodeService';
 import type { TrackerNodeOwner } from '../../services/projects-sessions/TrackerNodeService.types';
 import { loadTrackerNodeConfig } from '../../services/projects-sessions/tracker-node-service/trackerNodeConfig';
+import { trackerFailureCause } from '../../utils/projects-sessions/trackerFailureCause';
 
 const usage = 'Usage: harness tracker serve --config <private absolute path> --role hub|spoke';
 
@@ -23,12 +24,16 @@ export class TrackerServeCommand {
 		const onSignal = () => stop.abort();
 		process.once('SIGINT', onSignal);
 		process.once('SIGTERM', onSignal);
+		let phase: 'startup' | 'drain' = 'startup';
 		try {
 			const owner = await new TrackerNodeService().start(config);
+			phase = 'drain';
 			await superviseTrackerNode(owner, stop.signal);
 			return 0;
-		} catch {
-			console.error('tracker: native service startup, drain, or rollback check failed');
+		} catch (error) {
+			console.error(
+				`tracker: ${new Date().toISOString()} native service ${phase} failed: ${trackerFailureCause(error)}`
+			);
 			return 1;
 		} finally {
 			process.removeListener('SIGINT', onSignal);
