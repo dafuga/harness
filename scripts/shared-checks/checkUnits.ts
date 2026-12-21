@@ -1,5 +1,6 @@
 import { poolSlots } from './checkUnitCapacity';
 import { runSelection, selectUnits } from './checkUnitRun';
+import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { checkGit } from './checkGit';
 import { buildHub, buildPreview, poolTemporaryDirectory, syncSharedHub } from './checkUnitBuild';
@@ -81,13 +82,16 @@ export async function runUnits(args: string[], root = process.cwd()) {
 			full: { type: 'boolean' },
 			trial: { type: 'boolean' },
 			only: { type: 'string' },
+			'units-file': { type: 'string' },
 			changed: { type: 'string', multiple: true }
 		}
 	});
 	const state = branchState(root);
 	const special = handleSpecialUnitFlag(root, values, state);
 	if (special) return special;
-	const result = await runSelection(root, values);
+	const chosen = values['units-file'];
+	const units = chosen ? (JSON.parse(readFileSync(chosen, 'utf8')) as string[]) : undefined;
+	const result = await runSelection(root, { ...values, units });
 	console.log(JSON.stringify(result));
 	return result.completed ? 0 : 1;
 }

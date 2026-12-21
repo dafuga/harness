@@ -31,12 +31,21 @@ function resolveChangedFiles(
 		.filter(Boolean);
 }
 
+/** Units the caller already chose. An unknown name is an error, never a silent skip. */
+function chosenJobs(root: string, ids: string[]) {
+	const wanted = new Set(ids);
+	const jobs = unitJobs(root, undefined, true).filter((job) => wanted.delete(job.id));
+	if (wanted.size) throw Error('Unknown units: ' + [...wanted].slice(0, 5).join(', '));
+	return jobs;
+}
+
 export function selectUnits(root: string, options: UnitSelection) {
 	const state = branchState(root);
 	if (options.commit !== undefined && options.commit !== state.head)
 		throw Error('Unit commit mismatch');
 	const partial =
 		!!options.pages ||
+		!!options.units ||
 		options.only !== undefined ||
 		!!options.changed ||
 		options.base !== undefined;
@@ -54,15 +63,17 @@ export function selectUnits(root: string, options: UnitSelection) {
 			j.shot?.kind === 'page' && j.shot.part === options.only ? [j.shot.route] : []
 		)
 	);
-	const jobs = options.pages
-		? pageJobs(root, options.pages, catalog)
-		: catalog.filter(
-				(j) =>
-					!options.only ||
-					j.id === options.only ||
-					j.shot?.part === options.only ||
-					(j.shot?.part === 'AppShell' && layoutRoutes.has(j.shot.route))
-			);
+	const jobs = options.units
+		? chosenJobs(root, options.units)
+		: options.pages
+			? pageJobs(root, options.pages, catalog)
+			: catalog.filter(
+					(j) =>
+						!options.only ||
+						j.id === options.only ||
+						j.shot?.part === options.only ||
+						(j.shot?.part === 'AppShell' && layoutRoutes.has(j.shot.route))
+				);
 	if (!jobs.length && changed?.length !== 0) throw Error('No matching unit');
 	return { state, jobs, base: changed ? base : undefined, partial };
 }
@@ -177,9 +188,18 @@ export async function runSelection(root: string, options: UnitSelection) {
 		total: jobs.length,
 		elapsedMs,
 		cached: jobs.length - pending.length,
-		...(gate ? { gate } : {}),
+		...(gate ? { gate, reused: reusedRows(jobs, pending, known) } : {}),
 		rows
 	};
+}
+
+/** Results from earlier runs on the same content, so a caller can tell reused from missing. */
+function reusedRows(jobs: UnitJob[], pending: UnitJob[], known: Receipt[]): Receipt[] {
+	const ran = new Set(pending.map((job) => job.id));
+	const scored = new Map(known.map((row) => [row.id, row]));
+	return jobs.flatMap((job) =>
+		ran.has(job.id) ? [] : [scored.get(job.id) ?? { id: job.id, elapsedMs: 0 }]
+	);
 }
 
 function recordScoresFor(
@@ -196,7 +216,7 @@ function recordScoresFor(
 	const { tree, base, jobs, rows, options } = run;
 	recordScores(state.home, tree, rows.map(toScore));
 	// A filtered run says nothing about the units it left out.
-	if (!base || options.pages || options.only || options.changed) return;
+	if (!base || options.units || options.pages || options.only || options.changed) return;
 	const baseTree = checkGit(root, ['rev-parse', base + '^{tree}']);
 	carryScores(state.home, { base: baseTree, head: tree }, new Set(jobs.map((job) => job.id)));
 }
