@@ -1,3 +1,5 @@
+import { nativeVitestArgs, runNativeBatch } from '../scripts/shared-checks/checkUnitThread';
+import { snapshot } from './support/resourceFixture';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -127,3 +129,37 @@ test('a failing cross-package reader blocks landing even with visual tolerance',
 		rmSync(root, { recursive: true, force: true });
 	}
 }, 30000);
+
+test('native affected suites scale to free resources and respect the enclosing reservation', async () => {
+	const idle = snapshot({
+		usableCores: 8,
+		logicalCores: 8,
+		cpuAvailableCores: 8,
+		memoryTotalBytes: 64 * 2 ** 30,
+		memoryAvailableBytes: 48 * 2 ** 30
+	});
+	const monitor = { home: tmpdir(), snapshot: async () => idle };
+	expect(await nativeVitestArgs(403, {}, monitor)).toContain('--maxWorkers=4');
+	expect(await nativeVitestArgs(2, {}, monitor)).toContain('--maxWorkers=2');
+	expect(await nativeVitestArgs(100, { HARNESS_RESOURCE_CPUS: '2' }, monitor)).toContain(
+		'--maxWorkers=2'
+	);
+	expect(await nativeVitestArgs(100, { HARNESS_RESOURCE_MEMORY_MIB: '3072' }, monitor)).toContain(
+		'--maxWorkers=1'
+	);
+	expect(
+		await nativeVitestArgs(
+			100,
+			{},
+			{ ...monitor, snapshot: async () => ({ ...idle, memoryAvailableBytes: 7 * 2 ** 30 }) }
+		)
+	).toContain('--maxWorkers=1');
+});
+
+test('a native batch deadline is reported separately from test assertions', async () => {
+	expect(await runNativeBatch(process.cwd(), ['-e', 'setTimeout(()=>{},30000)'], 250)).toBe(
+		'timeout'
+	);
+	expect(await runNativeBatch(process.cwd(), ['-e', 'process.exit(1)'], 5000)).toBe('failed');
+	expect(await runNativeBatch(process.cwd(), ['-e', 'process.exit(0)'], 5000)).toBe('passed');
+});
