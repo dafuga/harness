@@ -1,5 +1,6 @@
 export {
 	aggregateHomeOverview,
+	homePageTiles,
 	deriveStatusChips,
 	formatSummaryTiles,
 	preserveEmptyOfflineStates,

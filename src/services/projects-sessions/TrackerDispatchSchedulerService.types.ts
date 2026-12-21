@@ -53,5 +53,6 @@ export interface TrackerDispatchSchedulerOptions {
 		signal: AbortSignal,
 		source: TrackerLaunchIntent['source']
 	): Promise<boolean> | boolean;
+	releaseAutomaticSlot?(itemId: string, token: string): void;
 	grant?(itemId: string, token: string, signal: AbortSignal): Promise<TrackerDueGrant>;
 }
