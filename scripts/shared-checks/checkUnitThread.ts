@@ -1,6 +1,11 @@
-import { spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, realpathSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { promisify } from 'node:util';
+
+import { execFile, spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import type { Receipt } from './checkUnitProtocol.types';
+import type { UnitJob, Receipt } from './checkUnitProtocol.types';
 
 export function unitThread(root: string) {
 	const process = spawn('node', ['scripts/shared-checks/checkUnitVitest.ts'], {
@@ -39,13 +44,6 @@ export function unitThread(root: string) {
 	};
 	return { run, ready: () => ready, close: () => process.stdin.end(), pid: process.pid };
 }
-
-import { execFile } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, realpathSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { promisify } from 'node:util';
-import type { UnitJob } from './checkUnitProtocol.types';
 
 interface Suite {
 	name: string;

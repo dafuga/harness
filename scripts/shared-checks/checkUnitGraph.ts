@@ -29,7 +29,7 @@ function references(path: string, source: string) {
 		const workspace = path.match(/^packages\/[^/]+/)?.[0] ?? '';
 		const literals = source.replace(/['"]\s*,\s*['"](?=[\w.-]+(?:\/|['"]))/g, '/');
 		for (const match of (source + '\n' + literals).matchAll(
-			/['"` ]([.\w@/-]+\.[a-zA-Z0-9]+)['"`]/g
+			/['"`]([.\w@/-]+\.[a-zA-Z0-9]+)['"`]/g
 		)) {
 			const value = match[1]!;
 			refs.push(posix.join(dirname(path), value), posix.join(workspace, value), value);
@@ -111,9 +111,12 @@ export function affected(root: string, jobs: UnitJob[], changed: string[]) {
 		changed.filter((f) => !paths.includes(f))
 	);
 	const touched = consumers(imports, changed);
+	const referenced = new Set([...imports.values()].flat());
 	const selected = jobs.filter((job) => job.files.some((f) => touched.has(f)));
 	const readers = vitestJobs(paths, touched);
-	const unknown = changed.some((f) => !imports.has(f) && !jobs.some((j) => j.files.includes(f)));
+	const unknown = changed.some(
+		(f) => !imports.has(f) && !referenced.has(f) && !jobs.some((j) => j.files.includes(f))
+	);
 	return [...(unknown || (!selected.length && !readers.length) ? jobs : selected), ...readers];
 }
 

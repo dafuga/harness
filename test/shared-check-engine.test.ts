@@ -57,9 +57,12 @@ const vault = 'packages/reports/src/components/projects-sessions/hub-home/VaultP
 const counts = 'packages/reports/test/components/home-counts.test.ts';
 
 test('Vault rebuild includes the existing home counts source reader', () => {
-	const ids = selectUnits(process.cwd(), { changed: [vault] }).jobs.map((j) => j.id);
-	expect(ids.includes('vitest:' + counts)).toBe(true);
-	expect(ids).toContain('page-VaultPage-default-phone');
+	for (const file of [vault, vault.replace('.svelte', '.css')]) {
+		const ids = selectUnits(process.cwd(), { changed: [file] }).jobs.map((j) => j.id);
+		expect(ids.includes('vitest:' + counts)).toBe(true);
+		expect(ids).toContain('page-VaultPage-default-phone');
+		expect(ids.includes('page-TasksPage-default-phone')).toBe(false);
+	}
 }, 30000);
 
 test('a failing cross-package reader blocks landing even with visual tolerance', async () => {
