@@ -14,6 +14,11 @@
 	import HubBuiltTasksDuet from '$hub/components/projects-sessions/HubBuiltTasksDuet.svelte';
 	import HubComputersPage from '$hub/built/pages/HubComputersPage.svelte';
 	import { fromHomeComputers } from '$hub/lib/factories/ComputersFactory';
+	import { personalTaskSession } from '$hub/lib/factories/TasksFactory';
+	import {
+		readTaskPreferences,
+		saveTaskPreferences
+	} from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
 	import HubHomeDialogs from '$reports/components/projects-sessions/hub-home/HubHomeDialogs.svelte';
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
 	import {
@@ -134,6 +139,7 @@
 			accountId={account?.accountId}
 			{accountName}
 			{view}
+			taskPreferences={{ read: readTaskPreferences, save: saveTaskPreferences }}
 			actions={personalActions}
 			{open}
 			send={source.send}
@@ -184,6 +190,7 @@
 
 {#snippet builtTasks({ scope, preferences }: HubPageContext)}<HubBuiltTasksDuet
 		personalTasks={source.personalTasks}
+		openPersonalTasks={personalTaskSession}
 		openAsks={view.openAsks}
 		pastDue={view.pastDue}
 		schedule={view.schedule}

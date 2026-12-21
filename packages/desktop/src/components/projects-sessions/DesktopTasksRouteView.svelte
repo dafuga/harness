@@ -13,6 +13,7 @@
 	} from '$hub/built/components/tasks-duet/duetTasks.types';
 	import HubTasksDuetPage from '$hub/built/pages/HubTasksDuetPage.svelte';
 	import HubBuiltTasksDuet from '$hub/components/projects-sessions/HubBuiltTasksDuet.svelte';
+	import { personalTaskSession } from '$hub/lib/factories/TasksFactory';
 	import { sharedNativeHome } from '../../lib/stores/projects-sessions/nativeHome.svelte';
 
 	const source = sharedNativeHome();
@@ -91,6 +92,7 @@
 {:else}
 	<HubBuiltTasksDuet
 		personalTasks={source.personalTasks}
+		openPersonalTasks={personalTaskSession}
 		openAsks={liveData.openAsks}
 		pastDue={liveData.pastDue}
 		schedule={liveData.schedule}

@@ -4,9 +4,9 @@
 	import {
 		buildMapSegments,
 		formatMapReadAt,
-		isValidMapProgress,
-		type MapSummary
-	} from '$reports/lib/projects-sessions/hub-home/PlansFactory';
+		isValidMapProgress
+	} from '$reports/lib/projects-sessions/hub-home/plansView';
+	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import { onMount } from 'svelte';
 	import {
 		readMap,
@@ -55,9 +55,11 @@
 		}
 		if (receipt) await refresh();
 	}
-	const editable = $derived(detail && !error && !loading && !sending && !detail.stale && detail.canWrite);
+	const editable = $derived(
+		detail && !error && !loading && !sending && !detail.stale && detail.canWrite
+	);
 
-const progress = $derived(map?.progress);
+	const progress = $derived(map?.progress);
 	const valid = $derived(isValidMapProgress(progress));
 	const segments = $derived(
 		isValidMapProgress(progress)
@@ -89,36 +91,40 @@ const progress = $derived(map?.progress);
 </script>
 
 {#if map}
-<hx-a
-	href={map.url}
-	target="_blank"
-	rel="noopener noreferrer"
-	data-harness-component="wayfinder-map"
-	data-part="WayfinderMap"
->
-	<hx-span>Wayfinder map</hx-span>
-	<hx-strong>{map.title}</hx-strong>
-	{#if valid && progress}
-		{#if segments.length}
-			<hx-span
-				class="track"
-				data-field="map-progress"
-				role="img"
-				aria-label={`${progress.done} of ${progress.total} tickets done`}
-			>
-				{#each segments as state, index (index)}
-					<hx-span class="segment" data-segment={state}></hx-span>
-				{/each}
-			</hx-span>
-		{/if}
-		<hx-span>{countsText}</hx-span>
-		{#if progress.error || progress.failedAt}
-			<hx-span class="stale">{staleText}</hx-span>
-		{/if}
-	{:else}<hx-span>Ticket counts unavailable</hx-span>{/if}
-</hx-a>
+	<hx-a
+		href={map.url}
+		target="_blank"
+		rel="noopener noreferrer"
+		data-harness-component="wayfinder-map"
+		data-part="WayfinderMap"
+	>
+		<hx-span>Wayfinder map</hx-span>
+		<hx-strong>{map.title}</hx-strong>
+		{#if valid && progress}
+			{#if segments.length}
+				<hx-span
+					class="track"
+					data-field="map-progress"
+					role="img"
+					aria-label={`${progress.done} of ${progress.total} tickets done`}
+				>
+					{#each segments as state, index (index)}
+						<hx-span class="segment" data-segment={state}></hx-span>
+					{/each}
+				</hx-span>
+			{/if}
+			<hx-span>{countsText}</hx-span>
+			{#if progress.error || progress.failedAt}
+				<hx-span class="stale">{staleText}</hx-span>
+			{/if}
+		{:else}<hx-span>Ticket counts unavailable</hx-span>{/if}
+	</hx-a>
 {:else if plan}
-	<hx-section data-part="WayfinderMap" aria-label="Wayfinder map" data-harness-component="wayfinder-map">
+	<hx-section
+		data-part="WayfinderMap"
+		aria-label="Wayfinder map"
+		data-harness-component="wayfinder-map"
+	>
 		<hx-strong>Wayfinder map</hx-strong>
 		{#if receipt}
 			<hx-div role="status"
@@ -129,9 +135,12 @@ const progress = $derived(map?.progress);
 		{/if}
 		{#if error}<hx-p role="alert">{error}</hx-p>{/if}
 		{#if loading || (!detail && !error)}<hx-p role="status">Loading map…</hx-p>
-		{:else}<hx-button type="button" disabled={sending} onclick={refresh}>Refresh map</hx-button>{/if}
+		{:else}<hx-button type="button" disabled={sending} onclick={refresh}>Refresh map</hx-button
+			>{/if}
 		{#if detail}
-			<hx-a href={detail.url} target="_blank" rel="noopener noreferrer">{detail.title} #{detail.id}</hx-a>
+			<hx-a href={detail.url} target="_blank" rel="noopener noreferrer"
+				>{detail.title} #{detail.id}</hx-a
+			>
 			<hx-span>{detail.stale || error ? 'Last known map' : 'Read'} · {detail.fetchedAt}</hx-span>
 			{#if detail.stale}<hx-p role="status">GitHub unavailable · Read only</hx-p>
 			{:else if !detail.canWrite}<hx-p>Read only</hx-p>{/if}
@@ -186,7 +195,9 @@ const progress = $derived(map?.progress);
 							? 'Confirm approval'
 							: 'Answer and close ticket'}</hx-button
 				>
-				<hx-button type="button" disabled={sending} onclick={() => (decision = undefined)}>Cancel</hx-button>
+				<hx-button type="button" disabled={sending} onclick={() => (decision = undefined)}
+					>Cancel</hx-button
+				>
 			{/if}
 		{/if}
 	</hx-section>

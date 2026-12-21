@@ -11,11 +11,7 @@
 	import { linkedMaps } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import PlansPage from './PlansPage.svelte';
 	import SettingsPage from './SettingsPage.svelte';
-	import {
-		readTaskPreferences,
-		saveTaskPreferences,
-		type TaskPreferences
-	} from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
+	import type { TaskPreferences } from '$reports/lib/projects-sessions/hub-home/SettingsFactory.types';
 	import VaultPage from './VaultPage.svelte';
 	import type { VaultRequestView } from './VaultRequest.types';
 	import type { SecretKind, SecretRequirement, SecretSavedSummary } from './SecretForm.types';
@@ -65,7 +61,8 @@
 		onRetryPlans,
 		vault,
 		pageHeaders = [],
-		pageOverrides
+		pageOverrides,
+		taskPreferences
 	}: PersonalWorkspaceProps & {
 		vault?: {
 			paired?: boolean;
@@ -105,12 +102,12 @@
 	let preferences = $state<TaskPreferences>({ split: true, layout: 'board' });
 	let saved = $state(true);
 	$effect(() => {
-		preferences = readTaskPreferences(accountId);
+		preferences = taskPreferences.read(accountId);
 		saved = true;
 	});
 	function change(next: TaskPreferences) {
 		preferences = next;
-		saved = saveTaskPreferences(accountId, next);
+		saved = taskPreferences.save(accountId, next);
 		return saved;
 	}
 	provideWorkspace({ target: () => navigation.target, navigate, change });

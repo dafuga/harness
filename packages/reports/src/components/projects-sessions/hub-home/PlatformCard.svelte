@@ -9,9 +9,11 @@
 	import {
 		counts,
 		iconFor,
-		platformRelease,
-		type Platform,
-		type Placement
+		platformRelease
+	} from '$reports/lib/projects-sessions/hub-home/platformsView';
+	import type {
+		Platform,
+		Placement
 	} from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
 	let {
 		p,

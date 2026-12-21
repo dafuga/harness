@@ -2,23 +2,27 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { PrototypesFactory } from '$reports/lib/projects-sessions/hub-home/PrototypesFactory';
 	import {
 		buildPartHistory,
 		textDiff,
 		type PartHistoryEntry
 	} from '$reports/lib/projects-sessions/hub-home/partHistory';
-	import type { PrototypeRevisionRequest } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
+	import type {
+		PrototypeRevisionReader,
+		PrototypeRevisionRequest
+	} from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
 	import PartHistory from './PartHistory.svelte';
 	let {
 		slug,
-		nativeRequest
+		nativeRequest,
+		prototypes: factory
 	}: {
 		/** The imported prototype whose recorded revisions this history lists. */
 		slug: string;
 		nativeRequest?: PrototypeRevisionRequest;
+		/** Reads recorded revisions; the page passes its prototypes factory. */
+		prototypes: PrototypeRevisionReader;
 	} = $props();
-	const factory = new PrototypesFactory();
 	let entries = $state<PartHistoryEntry[] | null>(null);
 	let failed = $state(false);
 	onMount(() => {

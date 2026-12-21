@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_xj7a4ijomv -->
 <script lang="ts">
-	import { deviceApproval } from '../../../lib/factories/SignInFactory';
+	import { deviceApproval } from '../../../lib/factories/signInView';
 	import { onMount } from 'svelte';
 	import { browserAuth } from '../../../utils/accounts-access/browserAuth';
 	import { browserContext } from '../../../utils/development-tooling/browserContext';

@@ -1,4 +1,5 @@
 import type { DesignImage } from '../../../../../desktop/src/models/planning-collaboration/DesignVersion.types';
+import type { PrototypesFactory } from './PrototypesFactory';
 import type { Region } from '../../../../../desktop/src/models/development-tooling/Desktop.types';
 export type ReviewTarget = {
 	imageSha256: string;
@@ -92,3 +93,9 @@ export type PrototypeRevisionRequest = (input: {
 	history?: boolean;
 	body?: string;
 }) => Promise<unknown>;
+
+/** The revision reads PrototypeHistory needs from the prototypes factory. */
+export type PrototypeRevisionReader = Pick<
+	PrototypesFactory,
+	'listImportRevisions' | 'readImportRevision'
+>;

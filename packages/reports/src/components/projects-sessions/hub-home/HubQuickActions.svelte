@@ -8,7 +8,7 @@
 	import PageHeader from './PageHeader.svelte';
 	import ScopeSwitch from './ScopeSwitch.svelte';
 	import NotificationList from './NotificationList.svelte';
-	import { summarizeNotifications } from '$reports/lib/projects-sessions/hub-home/NotificationsFactory';
+	import { summarizeNotifications } from '$reports/lib/projects-sessions/hub-home/notificationsView';
 	import Modal from '$reports/components/Modal.svelte';
 	let {
 		title,

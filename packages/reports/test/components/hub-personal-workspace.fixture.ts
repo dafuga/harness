@@ -1,4 +1,8 @@
 import { SvelteMap } from 'svelte/reactivity';
+import {
+	readTaskPreferences,
+	saveTaskPreferences
+} from '../../src/lib/projects-sessions/hub-home/SettingsFactory';
 import type { homeCosChat } from '../../src/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
 import type { HomeView } from '../../src/components/projects-sessions/hub-home/hubHomeView.types';
 import type {
@@ -134,7 +138,17 @@ const actions: PersonalWorkspaceActions = {
 };
 
 const receipt = async () => ({ id: 'r1', status: 'sent' as const, messageId: 'm1' });
-export const sharedProps = { view, personal, actions, open: () => {}, send: receipt, receipt };
+export const taskPreferences = { read: readTaskPreferences, save: saveTaskPreferences };
+
+export const sharedProps = {
+	view,
+	personal,
+	actions,
+	open: () => {},
+	send: receipt,
+	receipt,
+	taskPreferences
+};
 
 export const native: HomeView['native'] = {
 	projects: null,

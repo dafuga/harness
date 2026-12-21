@@ -1,10 +1,8 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import {
-		timelinePlayer,
-		type TimelineScene
-	} from '$reports/lib/projects-sessions/hub-home/TimelinesFactory';
+	import { timelinePlayer } from '$reports/lib/projects-sessions/hub-home/timelinesView';
+	import type { TimelineScene } from '$reports/lib/projects-sessions/hub-home/TimelinesFactory';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import '../../../../../../designs/prototype-player/1.0.0/timeline-player.css';
 
@@ -82,7 +80,12 @@
 		<EmptyMessage kind="error" text="Timeline unavailable." />
 	</hx-div>
 {:else}
-	<hx-div bind:this={root} class="timeline" data-part="TimelinePlayer" data-harness-component="timeline-player"></hx-div>
+	<hx-div
+		bind:this={root}
+		class="timeline"
+		data-part="TimelinePlayer"
+		data-harness-component="timeline-player"
+	></hx-div>
 {/if}
 
 <style>

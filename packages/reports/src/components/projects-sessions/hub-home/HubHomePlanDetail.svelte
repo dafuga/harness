@@ -6,7 +6,7 @@
 	import TimelineCard from './TimelineCard.svelte';
 	import StepList from './StepList.svelte';
 	import ScreenGallery from './ScreenGallery.svelte';
-	import { planOwner, planPictures } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
+	import { planOwner, planPictures } from '$reports/lib/projects-sessions/hub-home/plansView';
 	import DetailPanel from './DetailPanel.svelte';
 	import TrackerPlanningDetails from '$reports/components/projects-sessions/TrackerPlanningDetails.svelte';
 	import type { HomeAgent, HomePlan } from '$reports/lib/projects-sessions/hub-home/hubHome.types';

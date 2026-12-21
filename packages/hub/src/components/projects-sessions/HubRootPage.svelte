@@ -8,20 +8,33 @@
 	import { browser, version } from '$app/environment';
 	import { hostedPreviewKey } from '$reports/components/projects-sessions/hub-home/AppWindow';
 	import type { HostedPreview } from '$reports/components/projects-sessions/hub-home/AppWindow.types';
-	import { setContext } from 'svelte';
+	import { setContext, type Component } from 'svelte';
 	import {
 		homeTaskCounter,
 		type HomeTaskCounter
 	} from '$reports/components/projects-sessions/hub-home/homePageData';
 	import { buildReplyPairs } from '$reports/components/projects-sessions/hub-home/hubPersonalWorkspace';
-	import { openTaskCount } from '../../lib/factories/TasksFactory';
+	import { openTaskCount, personalTaskSession } from '../../lib/factories/TasksFactory';
+	import * as computers from '../../lib/factories/ComputersFactory';
+	import * as settings from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
+	import { explorerParts } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
+	import type { HubHomeServices } from './hubHomeSource.types';
 	import HubHome from './HubHome.svelte';
 
 	let { defaultPage = 'home' }: { defaultPage?: HubPageId } = $props();
-	const { session } = browserContext();
+	const { api, session } = browserContext();
+	const services: HubHomeServices = {
+		computers,
+		readExplorer: async () => explorerParts(await api.get('/api/explore')),
+		settingsStorage: settings,
+		taskPreferences: { read: settings.readTaskPreferences, save: settings.saveTaskPreferences },
+		openPersonalTasks: personalTaskSession
+	};
+	// The hosted preview mounts Home without props, so it gets the same factory-backed services.
+	const HostedHome: Component = (internals, props) => HubHome(internals, { ...props, ...services });
 	if (browser)
 		setContext<HostedPreview>(hostedPreviewKey, {
-			component: HubHome,
+			component: HostedHome,
 			projectId: 'harness',
 			origin: location.origin,
 			version
@@ -43,7 +56,7 @@
 
 <svelte:head><title>{session.actor ? 'Harness · Home' : 'Harness · Sign in'}</title></svelte:head>
 {#if session.actor}
-	{#key session.actor.id}<HubHome {defaultPage} />{/key}
+	{#key session.actor.id}<HubHome {defaultPage} {...services} />{/key}
 {:else if session.status || session.error}
 	<SignInPage><LoginPanel compact /></SignInPage>
 {:else}

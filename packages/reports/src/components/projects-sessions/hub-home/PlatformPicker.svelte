@@ -3,7 +3,7 @@
 <!-- @harness-uid u_vfsx6aq7fc -->
 <script lang="ts">
 	import HarnessIcon from '../../explorer-ui/HarnessIcon.svelte';
-	import { iconFor } from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
+	import { iconFor } from '$reports/lib/projects-sessions/hub-home/platformsView';
 	import { PREVIEW_SCREEN_SIZES, platformEffectiveScreenSize } from './previewPlatform';
 	import type { PreviewPlatformOption } from './previewHeader.types';
 	import type { PlatformPickerProps } from './PlatformPicker.types';

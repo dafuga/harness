@@ -127,8 +127,15 @@ export interface PairedReplyItem {
 	task: PersonalWorkspaceReplyTask;
 }
 
+/** Device-local task preference storage; the page wires it to the settings factory. */
+export interface TaskPreferenceStore {
+	read: (account?: string) => TaskPreferences;
+	save: (account: string | undefined, next: TaskPreferences) => boolean;
+}
+
 export interface PersonalWorkspaceProps {
 	view: HomeView;
+	taskPreferences: TaskPreferenceStore;
 	readProject?: ReadHomeProject;
 	readExplorer?: () => Promise<ProjectPart[]>;
 	commitBuild?: ProjectCommitBuildContext;

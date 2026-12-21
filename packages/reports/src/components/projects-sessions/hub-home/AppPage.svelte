@@ -3,6 +3,7 @@
 <script lang="ts">
 	import ComparePreview from './ComparePreview.svelte';
 	import type { CompareLastUsedStore } from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
+	import { readLastComparison, recordLastComparison } from '$reports/lib/projects-sessions/hub-home/CompareFactory';
 	import type { PreviewMotion } from './AppWindow.types';
 	import { computeOpenCommentCounts, SCREEN_SIZE_OPTIONS } from './AppPage';
 	import type { AppPageProps } from './AppPage.types';
@@ -91,7 +92,7 @@
 			{/snippet}
 			{#if comparing && activeEnv}
 				{#key activeEnv.id + activeEnv.version}
-					<ComparePreview activeCommentId={controls.activeComparison[scopeKey]} projectId={p.projectId} projectName={p.projectName} rightKey={`e:${activeEnv.id}`} allowedHosts={p.allowedHosts} size={screenSize} bind:stored commentMode={commentMode && !labelsOn} {labelsOn} platform={activePlatform} partPlacements={p.partPlacements} urlHost={p.urlHost} endpoints={p.endpoints} onPartTap={p.onPartTap} onComment={(value, version, page) => { commentsOpen = true; comparison = { note: value, version, page }; commentMode = value.endsWith('whole page'); selectedPart = null; replying = undefined; }}>
+					<ComparePreview lastUsed={{ read: readLastComparison, record: recordLastComparison }} activeCommentId={controls.activeComparison[scopeKey]} projectId={p.projectId} projectName={p.projectName} rightKey={`e:${activeEnv.id}`} allowedHosts={p.allowedHosts} size={screenSize} bind:stored commentMode={commentMode && !labelsOn} {labelsOn} platform={activePlatform} partPlacements={p.partPlacements} urlHost={p.urlHost} endpoints={p.endpoints} onPartTap={p.onPartTap} onComment={(value, version, page) => { commentsOpen = true; comparison = { note: value, version, page }; commentMode = value.endsWith('whole page'); selectedPart = null; replying = undefined; }}>
 						{#snippet children(motion, report)}{@render app(motion, report)}{/snippet}
 					</ComparePreview>
 				{/key}
