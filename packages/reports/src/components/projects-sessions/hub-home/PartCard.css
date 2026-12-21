@@ -21,7 +21,7 @@
 .pc-media .ic-img {
 	aspect-ratio: 16 / 10;
 	object-fit: contain;
-	background: var(--hx-color-surface-sunken, var(--hx-color-surface));
+	background: var(--hx-color-inset);
 	border-radius: var(--hx-radius-large);
 	border-color: var(--oh-line, var(--hx-color-border));
 }

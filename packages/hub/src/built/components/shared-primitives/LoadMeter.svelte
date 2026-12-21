@@ -173,7 +173,7 @@
 		height: 100%;
 		border-radius: var(--hx-radius-round);
 		background: var(--hx-color-text-muted);
-		transition: width var(--hx-motion-duration-fast, 120ms) ease;
+		transition: width var(--hx-motion-fast) var(--hx-motion-ease);
 	}
 
 	.load-fill.is-warning {

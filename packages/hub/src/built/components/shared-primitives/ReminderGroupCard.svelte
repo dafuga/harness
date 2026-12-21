@@ -57,10 +57,10 @@
 
 <style>
 	.reminder-group-card-frame {
-		background: var(--hx-surface);
-		border: 1px solid var(--hx-border);
-		border-radius: var(--hx-radius-card);
+		background: var(--hx-color-surface);
+		border: 1px solid var(--hx-color-border);
+		border-radius: var(--hx-radius-panel);
 		overflow: hidden;
-		color: var(--hx-text);
+		color: var(--hx-color-text);
 	}
 </style>
