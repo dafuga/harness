@@ -130,6 +130,7 @@
 	class={className}
 	class:plf-frame={frameKind !== 'none'}
 	class:plf-ios={frameKind === 'phone'}
+	data-preview-from={from}
 	data-labels-on={labelsOn ? 'true' : undefined}
 	data-platform={platform?.id}
 >

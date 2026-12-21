@@ -1,7 +1,10 @@
 import { expect, test, vi } from 'vitest';
+import { render } from 'svelte/server';
+import PrototypeCanvas from '../../src/components/projects-sessions/hub-home/PrototypeCanvas.svelte';
 import {
 	connectFrame,
-	previewDocument
+	previewDocument,
+	withDesignModeParam
 } from '../../src/lib/projects-sessions/hub-home/prototypeFrame';
 
 test('runs the bridge only inside compare and keeps sandbox policy before any script', () => {
@@ -76,4 +79,32 @@ test('player navigation and scroll work in both directions without mirroring a s
 	expect(viewport.scrollTop).toBe(300);
 	events.get('scroll')!({ target: doc });
 	expect(port.postMessage).toHaveBeenCalledTimes(2);
+});
+
+test('preview hides design-only parts by default and enables them when Hub labels toggle is on', () => {
+	const html = '<!doctype html><html><body><div data-design-only="true">Plan</div></body></html>';
+	const hidden = previewDocument(html, false);
+	expect(hidden).toContain('data-harness-design-only');
+	expect(hidden).not.toContain('data-harness-design-mode');
+	const shown = previewDocument(html, false, true);
+	expect(shown).not.toContain('data-harness-design-only');
+	expect(shown).toContain('data-harness-design-mode');
+	expect(shown).toContain('#design');
+
+	expect(withDesignModeParam('/proto', true)).toBe('/proto?design=1');
+	expect(withDesignModeParam('/proto?design=1', false)).toBe('/proto');
+	expect(withDesignModeParam('/proto', true, 'hash')).toBe('/proto#design');
+	expect(withDesignModeParam('/proto#design', false, 'hash')).toBe('/proto');
+
+	const review = { images: [], messages: [], consumers: [], html, image: async () => '' };
+	const offHtml = render(PrototypeCanvas, {
+		props: { title: 'Tasks', review, labelsOn: false }
+	}).body;
+	expect(offHtml).toContain('data-harness-design-only');
+	expect(offHtml).not.toContain('data-harness-design-mode');
+	const onHtml = render(PrototypeCanvas, {
+		props: { title: 'Tasks', review, labelsOn: true }
+	}).body;
+	expect(onHtml).toContain('data-harness-design-mode');
+	expect(onHtml).not.toContain('data-harness-design-only');
 });

@@ -30,7 +30,7 @@ function liveDeclarations(plan: z.infer<typeof wiring>) {
 function referenceCropNote(referenceCrops: unknown): string {
 	if (!Array.isArray(referenceCrops) || !referenceCrops.length) return '';
 	return [
-		'Visual reference crops from the approved prototype are pinned below. Render the part with its exact data-part attribute so the built output matches these reference crops. Never render design-only prototype sections (marked data-design-only, such as "How this page is made", labels toggle overlays, or prototype-only tools); they are hidden during reference comparison and do not belong in the built app:',
+		'Visual reference crops from the approved prototype are pinned below. Render the part with its exact data-part attribute so the built output matches these reference crops. Never render design-only prototype sections (marked data-design-only, such as "How this page is made", factory/module lists, labels toggle overlays, inspectors, or mock-data tools); they are hidden by default (only shown under ?design=1 or #design) and do not belong in the built app:',
 		JSON.stringify(referenceCrops)
 	].join('\n');
 }

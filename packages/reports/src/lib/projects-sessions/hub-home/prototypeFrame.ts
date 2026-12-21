@@ -1,7 +1,33 @@
 const PROTOTYPE_CSP =
 	"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data: blob:; media-src data: blob:; connect-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'";
-export function previewDocument(html: string, compare: boolean): string {
-	const meta = `<meta http-equiv="Content-Security-Policy" content="${PROTOTYPE_CSP}">${compare ? bridge : ''}`;
+const DESIGN_ONLY_HIDE_STYLE =
+	'<style data-harness-design-only>[data-design-only]:not([data-design-only="false"]),.made[aria-label="How this page is made"],.page-contracts,#pvlb,[data-m~="LabelOverlayToggle"],[data-part="LabelOverlayToggle"],[data-a="pvlbl"],button.mut:is([data-a="part:Harness:AppPage"],[data-a="part:Harness:PrototypePage"]){display:none!important}</style>';
+const DESIGN_MODE_ENABLE_SCRIPT =
+	"<script data-harness-design-mode>document.documentElement.dataset.designModeHost='1';document.documentElement.dataset.designMode='1';if(!location.hash)location.hash='#design';</script>";
+
+export function withDesignModeParam(
+	url: string,
+	enabled: boolean,
+	mode: 'query' | 'hash' = 'query'
+): string {
+	const parsed = new URL(url, 'https://preview.local');
+	if (mode === 'hash') {
+		const isDesignHash = /(?:^|#)design$/i.test(parsed.hash);
+		if (enabled && !parsed.hash) parsed.hash = 'design';
+		else if (!enabled && isDesignHash) parsed.hash = '';
+	} else if (enabled) {
+		parsed.searchParams.set('design', '1');
+	} else {
+		parsed.searchParams.delete('design');
+	}
+	return /^[a-z]+:/i.test(url)
+		? parsed.toString()
+		: `${parsed.pathname}${parsed.search}${parsed.hash}`;
+}
+
+export function previewDocument(html: string, compare: boolean, designMode = false): string {
+	const designMarkup = designMode ? DESIGN_MODE_ENABLE_SCRIPT : DESIGN_ONLY_HIDE_STYLE;
+	const meta = `<meta http-equiv="Content-Security-Policy" content="${PROTOTYPE_CSP}">${compare ? bridge : ''}${designMarkup}`;
 	const trimmed = html.replace(/^\uFEFF?\s*/, '');
 	const match = /^<!doctype[^>]*>/i.exec(trimmed);
 	if (match) return match[0] + meta + trimmed.slice(match[0].length);
@@ -46,7 +72,7 @@ const bridge = `<script>
   if(!value||value===page)return;
   page=value;report();
  }
- function fragment(hash){change(hash.slice(1).split('/')[0])}
+ function fragment(hash){const next=hash.slice(1).split('/')[0];if(next&&next!=='design')change(next)}
  const original=history.replaceState.bind(history);
  history.replaceState=(state,title,url)=>{
    if(typeof url==='string'&&url.startsWith('#'))fragment(url);
