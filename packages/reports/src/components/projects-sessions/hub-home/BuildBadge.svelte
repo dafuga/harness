@@ -171,8 +171,7 @@
 								<hx-div class="bbg-round-list">
 									{#each designMatch.rounds as round (round.round)}
 										<hx-span class="bbg-round-chip" data-met={round.targetMet ? 'true' : 'false'}>
-											R{round.round}
-											{round.matchPercent.toFixed(1)}% ({formatSec(round.elapsedMs)})
+											{`R${round.round} ${round.matchPercent.toFixed(1)}% (${formatSec(round.elapsedMs)})`}
 										</hx-span>
 									{/each}
 								</hx-div>
