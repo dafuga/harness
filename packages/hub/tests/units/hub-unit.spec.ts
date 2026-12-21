@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, expect, type Browser } from '../../../../test/support/browserTest';
 import { hubUnits } from '../../../../scripts/shared-checks/checkHubUnits';
@@ -61,7 +61,8 @@ async function verify(browser: Browser, baseURL: string, shot: Shot): Promise<Re
 			writeFileSync(resolve(candidates, file), image);
 			throw Error('Missing baseline');
 		}
-		expect(image).toMatchSnapshot(file, { threshold: 0.1, maxDiffPixelRatio: 0.001 });
+		if (!image.equals(readFileSync(baseline)))
+			expect(image).toMatchSnapshot(file, { threshold: 0.1, maxDiffPixelRatio: 0.001 });
 	} catch (e) {
 		error = String(e).split('\n')[0]?.slice(0, 180) || 'Failed';
 	}
