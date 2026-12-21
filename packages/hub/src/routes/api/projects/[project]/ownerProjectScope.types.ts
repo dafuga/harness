@@ -28,12 +28,7 @@ export interface ResolveOwnerProjectContext {
 	readonly now: number;
 }
 
-export interface EnsureOwnerCommentsOptions {
-	readonly hasRelayGateway?: boolean;
-}
-
 export interface CommentProjectBuildOptions {
 	readonly trusted: TrustedOwnerProject;
-	readonly hasRelayGateway?: boolean;
 	readonly existing?: CommentProjectRecord | null;
 }

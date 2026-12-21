@@ -86,14 +86,14 @@ test('scopes private app builds to owner and rejects non-owner and unknown hosts
 	const badHost = await serveCommentsServer(
 		s.getReq('/api/projects/proj-private/comments?host=evil.example'),
 		'list',
-		s.commentDeps(true),
+		s.commentDeps(),
 		{ project: 'proj-private' }
 	);
 	expect(badHost.status).toBe(403);
 	const nonOwnerComments = await serveCommentsServer(
 		s.getReq('/api/projects/proj-private/comments?host=app.private.example', s.otherToken),
 		'list',
-		s.commentDeps(true),
+		s.commentDeps(),
 		{ project: 'proj-private' }
 	);
 	expect(nonOwnerComments.status).toBe(404);
@@ -110,7 +110,7 @@ test('syncs comments project revision on private app update while preserving com
 				s.ownerToken
 			),
 			'create',
-			s.commentDeps(true),
+			s.commentDeps(),
 			{ project: 'proj-private' }
 		);
 	expect((await create('c-app-1', 'rev-1')).status).toBe(202);
@@ -122,7 +122,7 @@ test('syncs comments project revision on private app update while preserving com
 	const listed = await serveCommentsServer(
 		s.getReq('/api/projects/proj-private/comments?host=app.private.example'),
 		'list',
-		s.commentDeps(true),
+		s.commentDeps(),
 		{ project: 'proj-private' }
 	);
 	expect(listed.status).toBe(200);
@@ -143,18 +143,21 @@ test('bridges imported private prototypes read-only into owner comments with hub
 		await resolveOwnerProject('nk-proto', { ...s.ctx, config: { HARNESS_ENVIRONMENT: 'staging' } })
 	).toBeNull();
 	expect(await resolveOwnerProject('nk-proto', { ...s.ctx, ownerId: OTHER.id })).toBeNull();
-	const waiting = await serveCommentsServer(
+	const created = await serveCommentsServer(
 		postJson(
 			'/api/projects/nk-proto/comments',
 			commentBody('c-proto-1', v1.revision, v1.revision, 'hub.example'),
 			s.ownerToken
 		),
 		'create',
-		s.commentDeps(false),
+		s.commentDeps(),
 		{ project: 'nk-proto' }
 	);
-	expect(waiting.status).toBe(503);
-	expect(await waiting.json()).toMatchObject({ error: 'NO_AGENT_FREE', status: 'waiting' });
+	expect(created.status).toBe(202);
+	expect(await created.json()).toMatchObject({
+		comment: { id: 'c-proto-1', status: 'waiting' },
+		bundle: { replayed: false, typedIntentOnly: true, liveCall: false }
+	});
 	const v2 = await importProto(
 		s.bucket,
 		s.now,
@@ -169,7 +172,7 @@ test('bridges imported private prototypes read-only into owner comments with hub
 	const list = await serveCommentsServer(
 		s.getReq('/api/projects/nk-proto/comments?host=hub.example'),
 		'list',
-		s.commentDeps(false),
+		s.commentDeps(),
 		{ project: 'nk-proto' }
 	);
 	expect(list.status).toBe(200);

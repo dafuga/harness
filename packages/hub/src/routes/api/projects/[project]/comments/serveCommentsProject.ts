@@ -5,7 +5,6 @@ import type {
 import { resolveOwnerProject } from '../ownerProjectScope';
 import type {
 	CommentProjectBuildOptions,
-	EnsureOwnerCommentsOptions,
 	ResolveOwnerProjectContext,
 	TrustedOwnerProject
 } from '../ownerProjectScope.types';
@@ -31,21 +30,18 @@ const isRecordMap = (value: unknown): boolean =>
 const sameProject = (a: CommentProjectRecord, b: CommentProjectRecord): boolean =>
 	JSON.stringify(a) === JSON.stringify(b);
 
-function defaultAgents(
-	projectId: string,
-	hasRelayGateway?: boolean
-): readonly CommentProjectAgentRecord[] {
-	return hasRelayGateway ? [{ id: TRACKER_OWNER_AGENT_ID, projectId, available: true }] : [];
+function defaultAgents(projectId: string): readonly CommentProjectAgentRecord[] {
+	return [{ id: TRACKER_OWNER_AGENT_ID, projectId, available: true }];
 }
 
-/** Builds an owner-only CommentProjectRecord bound to the trusted project revision and hosts. */
+/** Builds an owner-only CommentProjectRecord bound to the trusted project revision and hosts.
+ * The default agent is always provisioned: typed-only intent bundles make no live call, so a
+ * plain save needs no Tracker gateway; only send-to-session relay dispatch requires one. */
 export function buildOwnerCommentsProject(
 	options: CommentProjectBuildOptions
 ): CommentProjectRecord {
-	const { trusted, existing, hasRelayGateway } = options;
-	const agents = existing?.agents?.length
-		? existing.agents
-		: defaultAgents(trusted.projectId, hasRelayGateway);
+	const { trusted, existing } = options;
+	const agents = existing?.agents?.length ? existing.agents : defaultAgents(trusted.projectId);
 	return {
 		id: trusted.projectId,
 		ownerId: trusted.ownerId,
@@ -103,17 +99,13 @@ async function writeDoc(
 /** Seeds or reconciles owner comments project metadata while preserving comments and receipts. */
 export async function ensureOwnerCommentsProject(
 	bucket: CommentsBucket,
-	trusted: TrustedOwnerProject,
-	options: EnsureOwnerCommentsOptions = {}
+	trusted: TrustedOwnerProject
 ): Promise<CommentProjectRecord> {
 	const key = await commentsObjectKey(trusted.ownerId, trusted.projectId);
 	for (let attempt = 0; attempt < MAX_SYNC_ATTEMPTS; attempt++) {
 		const stored = await bucket.get(key);
 		if (!stored) {
-			const project = buildOwnerCommentsProject({
-				trusted,
-				hasRelayGateway: options.hasRelayGateway
-			});
+			const project = buildOwnerCommentsProject({ trusted });
 			const fresh: StoredCommentsDocument = {
 				schemaVersion: 1,
 				project,
@@ -128,11 +120,7 @@ export async function ensureOwnerCommentsProject(
 		if (doc.project.ownerId !== trusted.ownerId) {
 			throw new CommentsStoreConflictError('Comments record owner mismatch.');
 		}
-		const nextProject = buildOwnerCommentsProject({
-			trusted,
-			existing: doc.project,
-			hasRelayGateway: options.hasRelayGateway
-		});
+		const nextProject = buildOwnerCommentsProject({ trusted, existing: doc.project });
 		if (sameProject(doc.project, nextProject)) return doc.project;
 		if (await writeDoc(bucket, key, { ...doc, project: nextProject }, { etagMatches: stored.etag }))
 			return nextProject;
@@ -142,11 +130,10 @@ export async function ensureOwnerCommentsProject(
 
 /** Creates an owner CommentsRouteStore provisioned from trusted Apps, deployed Hub, or prototype data. */
 export function createProvisionedOwnerCommentsStore(
-	ctx: ResolveOwnerProjectContext,
-	options: EnsureOwnerCommentsOptions = {}
+	ctx: ResolveOwnerProjectContext
 ): CommentsRouteStore {
 	return createOwnerCommentsStore(ctx.bucket, ctx.ownerId, async (projectId) => {
 		const trusted = await resolveOwnerProject(projectId, ctx);
-		return trusted ? ensureOwnerCommentsProject(ctx.bucket, trusted, options) : null;
+		return trusted ? ensureOwnerCommentsProject(ctx.bucket, trusted) : null;
 	});
 }
