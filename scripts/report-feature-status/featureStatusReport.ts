@@ -110,7 +110,7 @@ function git(root: string, args: string[]): string {
 	return execFileSync('git', ['-C', root, ...args], {
 		encoding: 'utf8',
 		maxBuffer: 16 * 1024 * 1024,
-		timeout: 30000
+		timeout: 120000
 	});
 }
 
