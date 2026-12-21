@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { executeCompareReferences } from '../output/built-factories/FactoryReferenceCheckFactory/steps/compare-references/compare-references';
 import { runFactoryReferenceCheck } from '../src/commands/development-tooling/factory-command/factoryReferenceCli';
-import { collectHostUse } from '../src/commands/development-tooling/factory-command/factoryReferenceHosts';
+import { collectHostUse } from '../src/commands/development-tooling/factory-command/FactoryReferenceCheckFactory.hosts';
 
 const PAGE = 'packages/reports/src/components/projects-sessions/hub-home/AppPage.svelte';
 

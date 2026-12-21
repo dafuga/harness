@@ -1,6 +1,9 @@
 import { posix } from 'node:path';
 import ts from 'typescript';
-import type { HubImport, HubSources } from './hubArchitecture.types';
+import type {
+	HubImport,
+	HubSources
+} from '../../../audit/development-tooling/hubArchitecture.types';
 
 const SHELL_ENTRY =
 	/^packages\/(hub|desktop)\/src\/(routes\/(.*\/)?\+[^/]+\.(ts|svelte)|hooks[^/]*\.ts|initializers\/initialize(Desktop|Preload)\.ts)$/;

@@ -6,8 +6,8 @@ import {
 	reachableFiles,
 	readImports,
 	resolveImport
-} from '../../../audit/development-tooling/hubArchitectureGraph';
-import { readHubSources } from '../../../audit/development-tooling/hubArchitectureSources';
+} from './FactoryReferenceCheckFactory.graph';
+import { readHubSources } from './FactoryReferenceCheckFactory.sources';
 import type { HubSources } from '../../../audit/development-tooling/hubArchitecture.types';
 import type { FactoryHostUse } from './factoryReferenceSnapshot.types';
 
