@@ -12,7 +12,10 @@ const roundSchema = z.object({
 	targetPercent: z.number().min(1).max(100),
 	targetMet: z.boolean(),
 	model: z.string().nullable().optional(),
-	summary: z.string().nullable().optional()
+	summary: z.string().nullable().optional(),
+	crops: z
+		.array(z.object({ toleranceApproved: z.boolean(), differences: z.array(z.unknown()) }))
+		.optional()
 });
 
 const partReportSchema = z.object({
@@ -27,6 +30,8 @@ const partReportSchema = z.object({
 	needsReview: z.boolean().optional(),
 	reviewSummary: z.string().nullable().optional(),
 	manualLandCommand: z.string().nullable().optional(),
+	buildId: z.string().min(1).optional(),
+	planTitle: z.string().nullable().optional(),
 	rounds: z.array(roundSchema).min(1)
 });
 
@@ -35,8 +40,20 @@ const indexSchema = z.object({
 	parts: z.record(z.string(), partReportSchema)
 });
 
+/** @pure Unapproved differences of the last round; undefined when it recorded no screenshots. */
+function openDifferences(rounds: z.infer<typeof roundSchema>[]): number | undefined {
+	const crops = rounds.at(-1)?.crops;
+	return crops
+		?.filter((crop) => !crop.toleranceApproved)
+		.reduce((total, crop) => total + crop.differences.length, 0);
+}
+
 function toSummary(raw: z.infer<typeof partReportSchema>): PartDesignMatchSummary {
+	const differences = openDifferences(raw.rounds);
 	return {
+		...(raw.buildId ? { buildId: raw.buildId } : {}),
+		...(raw.planTitle ? { planTitle: raw.planTitle } : {}),
+		...(differences !== undefined ? { differences } : {}),
 		part: raw.part,
 		model: raw.model ?? null,
 		targetPercent: raw.targetPercent,

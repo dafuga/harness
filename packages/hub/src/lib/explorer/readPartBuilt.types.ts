@@ -40,6 +40,9 @@ export interface PartDesignMatchSummary {
 	needsReview?: boolean;
 	reviewSummary?: string | null;
 	manualLandCommand?: string | null;
+	buildId?: string;
+	planTitle?: string;
+	differences?: number;
 	rounds: PartDesignMatchRound[];
 }
 

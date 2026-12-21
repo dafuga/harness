@@ -10,6 +10,7 @@ import {
 	type ProjectBuiltWireResponse,
 	type ProjectBuildView
 } from './BuildStatusFactory.types';
+import { toDesignMatchData } from './BuildStatusFactory.designMatch';
 
 export type * from './BuildStatusFactory.types';
 
@@ -48,8 +49,12 @@ function mapMissingParts(entry: PartBuiltWireEntry): BuildMissingPart[] {
 }
 
 /** @pure Map server built-status entry directly into BuildBadgeData for BuildBadge. */
-export function toBuildBadgeData(entry: PartBuiltWireEntry): BuildBadgeData {
+export function toBuildBadgeData(
+	entry: PartBuiltWireEntry,
+	entries: readonly PartBuiltWireEntry[] = [entry]
+): BuildBadgeData {
 	const status = mapStatusKind(entry);
+	const designMatch = toDesignMatchData(entry, entries);
 	const compared = entry.comparisonStatus === 'compared' && entry.matchPercent !== null;
 	return {
 		partId: entry.id,
@@ -60,7 +65,7 @@ export function toBuildBadgeData(entry: PartBuiltWireEntry): BuildBadgeData {
 		visual: entry.kind !== 'factory',
 		matchPercent: entry.matchPercent,
 		comparedLabel: compared ? null : 'Not compared',
-		...(entry.designMatch ? { designMatch: entry.designMatch } : {}),
+		...(designMatch ? { designMatch } : {}),
 		builtPercent: entry.percentBuilt,
 		builtCount: entry.builtParts,
 		totalCount: entry.totalParts,
@@ -91,7 +96,7 @@ export function toProjectBuildView(raw: ProjectBuiltWireResponse): ProjectBuildV
 		commit: raw.commit,
 		branch: raw.branch,
 		progress: toBuildProgressData(raw),
-		parts: raw.parts.map(toBuildBadgeData),
+		parts: raw.parts.map((entry) => toBuildBadgeData(entry, raw.parts)),
 		connectedParts: raw.connectedParts,
 		notConnectedParts: raw.notConnectedParts
 	};
