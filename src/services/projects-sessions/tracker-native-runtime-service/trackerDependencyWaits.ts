@@ -3,6 +3,7 @@ import type { SqliteDatabase } from '../../../core/development-tooling/sqliteTyp
 import { liveLaunchRun } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchCommit';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
+import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { readTrackerApproval } from './trackerApprovalWaits';
 import { hasLiveHandTmuxSession } from './trackerExpectedWait';
@@ -35,6 +36,7 @@ export type {
 const leadingWait = /^waiting on (?:item )?([a-z0-9]{6,10})\b/i;
 const quietStates = new Set<TrackerDependencyWaitState>(['active', 'ready', 'awaiting-approval']);
 const failedOutcomes = new Set(['failed', 'abandoned', 'timed_out']);
+const dependencyWaitAlertGraceMs = 5 * 60_000;
 
 /** The upstream ref of a blocked wait: the structured field, else a leading `waiting on <id>`. */
 export function blockedWaitRef(item: TrackerDependencyWaitItem): string | undefined {
@@ -199,20 +201,40 @@ export function sweepDependencyWaits(store: TrackerPersistenceService, now = sto
 	const rows = store.database
 		.prepare(
 			`SELECT id, blocked_on, blocked_owner, blocked_recheck_at, blocked_approval, blocked_reason,
-			owner FROM items
+			owner, clocks FROM items
 			WHERE deleted = 0 AND title IS NOT NULL AND title NOT LIKE 'Retro: %' AND status = 'blocked'
 			AND (needs_daniel = 0 OR resolved = 1) AND chief_review IS NULL
 			AND (blocked_on IS NOT NULL OR blocked_reason LIKE 'waiting on %')`
 		)
-		.all() as BlockedWaitRow[];
+		.all() as (BlockedWaitRow & { clocks?: string | null })[];
 	withCachedWatchdogAlerts(store, () => {
 		for (const row of rows) {
 			const wait = dependencyWaitFor(store.database, row);
 			if (!wait) continue;
 			const evaluation = evaluateDependencyWait(store, wait, now);
 			if (evaluation.state !== 'active') persistDependencyExit(store, row.id, evaluation);
-			if (['missed', 'failed', 'stale'].includes(evaluation.state))
+			if (
+				['missed', 'failed', 'stale'].includes(evaluation.state) &&
+				!withinWaitAlertGrace(row.clocks, evaluation, now)
+			)
 				alertDependencyWait(store, row.id, evaluation, now);
 		}
 	});
+}
+
+function withinWaitAlertGrace(
+	clocksJson: string | null | undefined,
+	evaluation: TrackerDependencyEvaluation,
+	now: number
+): boolean {
+	if (evaluation.state === 'missed') return false;
+	const endedAt = evaluation.latestFinished?.ended_at ?? 0;
+	if (endedAt && now - endedAt < dependencyWaitAlertGraceMs) return true;
+	const clocks = JSON.parse(clocksJson ?? '{}') as Record<string, string>;
+	const blockedAt = Math.max(
+		...['status', 'blocked_on', 'blocked_reason'].map((field) =>
+			trackerClockMilliseconds(clocks[field] ?? '')
+		)
+	);
+	return blockedAt > 0 && now - blockedAt < dependencyWaitAlertGraceMs;
 }
