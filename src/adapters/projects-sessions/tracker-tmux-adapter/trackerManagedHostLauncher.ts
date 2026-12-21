@@ -1,6 +1,5 @@
 // @harness-uid u_fyf7e7kyi5
 import { existsSync, realpathSync } from 'node:fs';
-import { setImmediate as yieldToHost } from 'node:timers/promises';
 import { join } from 'node:path';
 import { controlledTrackerExecutable } from '../tracker-host-process-adapter/trackerHostCommand';
 import type { TrackerManagedLaunchConfig } from '../../../services/projects-sessions/tracker-native-runtime-service/nativeTrackerHostEffects.types';
@@ -10,12 +9,7 @@ import type {
 	TrackerHostSession,
 	TrackerHostStartRequest
 } from '../../../services/projects-sessions/tracker-native-runtime-service/trackerHostLaunch.types';
-import {
-	checkTrackerManagedReceipt,
-	confirmManagedClaudeStartup,
-	trackerManagedEvidence,
-	trackerManagedToken
-} from './trackerManagedLaunchReceipt';
+import { trackerManagedToken } from './trackerManagedLaunchReceipt';
 import type {
 	TrackerManagedCommand,
 	TrackerManagedLauncherOptions,
@@ -26,13 +20,8 @@ import { isTrackerCheckoutActive } from './trackerCheckoutGate';
 import { trackerManagedUsage } from './trackerManagedUsage';
 import { trackerStartupCause } from './trackerStartupCause';
 import { trackerManagedVerification } from './trackerManagedVerification';
-import {
-	confirmManagedStartupAbsent,
-	probeManagedTmuxSession,
-	launchTmux,
-	trackerSocket
-} from './trackerManagedWorkerProcess';
-import { managedSessionListing } from './trackerManagedSessionList';
+import { confirmManagedStartupAbsent, launchTmux } from './trackerManagedWorkerProcess';
+import { inspectManagedSession, inspectManagedSessions } from './trackerManagedSessionInspect';
 import { stopManagedRun } from './trackerTmuxClose';
 import { sweepFinishedRunProcesses } from './trackerFinishedRunProcesses';
 import { trackerMuseBudgetHold } from '../../../utils/projects-sessions/trackerMuseBudget';
@@ -184,42 +173,4 @@ function validStartInput(input: TrackerHostStartRequest): boolean {
 	return (
 		/^[a-z0-9]{6,10}$/.test(input.itemId) && Number.isSafeInteger(input.runId) && input.runId > 0
 	);
-}
-
-async function inspectManagedSessions(
-	input: { directory: string; tmux: string; node: string; keys: readonly string[] },
-	signal: AbortSignal
-) {
-	const { directory, tmux, node, keys } = input;
-	const sessions = [];
-	const unlisted = managedSessionListing(tmux, signal);
-	for (const key of keys) {
-		// Missing and unlisted sessions can complete entirely in microtasks.
-		await yieldToHost(undefined, { signal });
-		const session = await inspectManagedSession({ directory, tmux, node, key }, signal, unlisted);
-		if (session) sessions.push(session);
-	}
-	return sessions;
-}
-
-async function inspectManagedSession(
-	{ directory, tmux, node, key }: { directory: string; tmux: string; node: string; key: string },
-	signal: AbortSignal,
-	unlisted?: ReturnType<typeof managedSessionListing>
-) {
-	const path = join(directory, trackerManagedToken(node, key));
-	const record = checkTrackerManagedReceipt(path, node, key);
-	if (!record) return undefined;
-	const socket = trackerSocket(node, record.socket);
-	const presence = (await unlisted?.(socket, record.tmux))
-		? 'absent'
-		: await probeManagedTmuxSession({ tmux, socket }, record.tmux, record.token, signal);
-	const session = trackerManagedEvidence(path, record, presence);
-	return session && record.checkClaudeStartup
-		? confirmManagedClaudeStartup(
-				{ path, receipt: record, tmux, socket, live: presence === 'live' },
-				session,
-				signal
-			)
-		: session;
 }

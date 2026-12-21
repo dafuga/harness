@@ -3,16 +3,11 @@ import type { Command } from 'commander';
 import { FactoryReferenceCheckValidator } from '../../../validators/development-tooling/FactoryReferenceCheckValidator';
 import type { FactoryReferenceCheckValidatorResult } from '../../../validators/development-tooling/FactoryReferenceCheckValidator.types';
 import type { BuildOptions } from '../build-command/buildStages.types';
+import type { CheckFactoriesCliOptions } from './factoryReferenceCli.types';
+
+export type { CheckFactoriesCliOptions };
 
 const validator = new FactoryReferenceCheckValidator();
-
-export interface CheckFactoriesCliOptions {
-	prototype?: string;
-	manifest?: string;
-	design?: string[];
-	page?: string;
-	json?: boolean;
-}
 
 /** Runs factory-reference verification for `harness plan` and start/end of `harness build`. */
 export function checkUiFactoryReferences(
