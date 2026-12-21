@@ -1,3 +1,4 @@
+import { staticDesignModeStyle } from '../../../commands/planning-collaboration/design-command/prototypeComparisonMode';
 // @harness-uid u_wd5jkouu2k
 import {
 	artboardPresets,
@@ -19,7 +20,23 @@ const sizeMeta = ({ width, height }: ArtboardSize) =>
  */
 export function artboardSource({ html, size, title = 'Artboard' }: ArtboardChange): string {
 	if (html === undefined) return starterArtboard(title, sizeMeta(size ?? artboardPresets.desktop));
-	return checked(sized(html, size));
+	return checked(withDesignMode(sized(html, size)));
+}
+
+// Static artboards forbid scripts. The artifact viewer passes a plain hash.
+function withDesignMode(html: string) {
+	if (!/\sdata-design-only(?:[\s=>])/i.test(html) || html.includes('data-harness-design-style'))
+		return html;
+	const marker =
+		'<style data-harness-design-style>' +
+		staticDesignModeStyle +
+		'</style><span id="design" hidden></span>';
+	const body = /<body\b[^>]*>/i;
+	if (body.test(html)) return html.replace(body, (tag) => tag + marker);
+	return html.replace(
+		/^(\s*(?:<!doctype[^>]*>)?(?:\s*<html[^>]*>)?(?:\s*<head[^>]*>[\s\S]*?<\/head>)?)/i,
+		(tag) => tag + marker
+	);
 }
 
 function sized(html: string, size: ArtboardSize | undefined): string {

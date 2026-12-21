@@ -1,3 +1,4 @@
+import { comparisonCss } from '../../planning-collaboration/design-command/prototypeComparisonMode';
 // @harness-uid u_kw7hf3onif
 import type { Page } from '@playwright/test';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
@@ -16,6 +17,7 @@ export async function inspectPlanBoard<T>(
 		await context.route('**/*', (route) => route.abort());
 		const page = await context.newPage();
 		await page.setContent(html, { waitUntil: 'load' });
+		await page.addStyleTag({ content: comparisonCss });
 		return await run(page);
 	} finally {
 		await browser.close();
