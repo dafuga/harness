@@ -134,3 +134,24 @@ test('Hub URLs cannot switch Tasks or Schedules to the retired page implementati
 		expect(source).not.toContain("get('hub')");
 	}
 });
+
+test('only eligible reminders offer the agent action and retain Snooze', () => {
+	const at = '2026-12-20T12:00:00Z';
+	const reminder = { itemId: 'a', at, updatedAt: at, title: 'Review', repeats: null };
+	const live = [reminder, { ...reminder, itemId: 'b', title: 'Read' }];
+	const { body } = render(SchedulesPage, {
+		props: {
+			input: { live, scope: 'both', now: Date.parse(at), stored: [] },
+			runs: [],
+			open: () => {},
+			done: () => {},
+			actionable: () => true,
+			sessionFor: ({ reminder }) =>
+				reminder.itemId === 'a' ? { agent: 'Reviewer', start: () => {} } : undefined
+		}
+	});
+	expect(body).toContain('Reviewer can do this');
+	expect(body.match(/Start session/g)).toHaveLength(1);
+	expect(body.match(/Snooze/g)).toHaveLength(2);
+	expect(body).toContain('Done');
+});

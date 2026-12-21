@@ -93,28 +93,34 @@
 	<header class="hx-head">
 		<div class="hx-head-copy">
 			<h1>Computers</h1>
-			<p class="hx-muted">{derivedSummary(computers, summary)}</p>
+			{#if computers.length === 0}
+				<p class="hx-muted hx-summary hx-summary-blank" aria-hidden="true"></p>
+			{:else}
+				<p class="hx-muted hx-summary">{derivedSummary(computers, summary)}</p>
+			{/if}
 		</div>
 	</header>
 
 	{#if errorMessage}
 		<div class="hx-notice" role="alert">
-			<span>{errorMessage}</span>
+			<div class="hx-notice-copy">
+				<strong>{computers.length > 0 ? 'Could not refresh' : 'This page could not load'}</strong>
+				<span>{errorMessage}</span>
+			</div>
 			{#if onRefresh}
 				<button type="button" class="hx-btn" disabled={loading} onclick={() => onRefresh?.()}>
-					{loading ? 'Retrying…' : 'Retry'}
+					{loading ? 'Retrying…' : computers.length > 0 ? 'Retry' : 'Try again'}
 				</button>
 			{/if}
 		</div>
 	{/if}
-
-	{#if loading && computers.length === 0}
+	{#if loading && computers.length === 0 && !errorMessage}
 		<p class="hx-empty" role="status">Loading computers…</p>
-	{:else if computers.length === 0}
+	{:else if computers.length === 0 && !errorMessage}
 		<div class="hx-empty">
 			<strong>No computers yet</strong><span>Install Harness on a computer and connect it.</span>
 		</div>
-	{:else}
+	{:else if computers.length > 0}
 		<div class="hx-two" aria-label="Computer list">
 			{#each computers as card (card.id)}
 				{@const rows = computerRunRows(card)}
@@ -253,8 +259,8 @@
 		align-content: start;
 		box-sizing: border-box;
 		min-width: 0;
-		gap: var(--hx-space-16);
-		padding: var(--hx-space-24);
+		gap: 18px;
+		padding: 0;
 		overflow-x: hidden;
 		color: var(--hx-color-text);
 	}
@@ -288,9 +294,9 @@
 	.hx-card,
 	.hx-panel,
 	.hx-notice {
-		border-radius: var(--hx-radius-large);
+		border-radius: 16px;
 		border: var(--hx-border-thin) solid var(--hx-color-border);
-		background: var(--hx-color-surface);
+		background: var(--hx-color-surface-raised);
 	}
 	.hx-card {
 		display: flex;
@@ -305,7 +311,11 @@
 	.hx-sec {
 		align-items: flex-start;
 		flex-wrap: nowrap;
-		padding-bottom: var(--hx-space-12);
+		padding-bottom: 12px;
+		gap: 10px;
+	}
+	.hx-sec .hx-muted {
+		margin-top: 3px;
 	}
 	.hx-title-btn {
 		background: none;
@@ -324,20 +334,40 @@
 		margin: 0;
 	}
 	.hx-head h1 {
-		font-size: var(--hx-type-size-2xl);
+		font-size: 24px;
+		font-weight: 650;
+		line-height: 30px;
+	}
+	.hx-head {
+		justify-content: flex-start;
+		text-align: left;
+		padding-bottom: 0;
+	}
+	.hx-head-copy {
+		gap: 3px;
+		justify-items: start;
+	}
+	.hx-title-col {
+		gap: 0;
 	}
 	.hx-sec h2,
 	.hx-panel h2 {
-		font-size: var(--hx-type-size-base);
+		font-size: 16px;
+		font-weight: 650;
+		line-height: 1.5;
 		overflow-wrap: anywhere;
 	}
 	.hx-muted {
 		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-xs);
+		font-size: 13.5px;
+		line-height: 1.5;
 		overflow-wrap: anywhere;
 	}
+	.hx-summary-blank {
+		min-height: 20px;
+	}
 	.hx-loads {
-		padding: var(--hx-space-4) 0 var(--hx-space-12);
+		padding: 0;
 	}
 	.hx-icon {
 		display: grid;
@@ -345,51 +375,73 @@
 		flex: none;
 		width: 34px;
 		height: 34px;
-		border-radius: var(--hx-radius-large);
-		background: var(--hx-color-surface-raised);
+		border-radius: 10px;
+		background: rgba(128, 128, 128, 0.1);
 		color: var(--hx-color-text-muted);
 	}
 	.hx-icon svg {
-		width: 17px;
-		height: 17px;
+		width: 16px;
+		height: 16px;
 	}
 	.hx-run-copy {
 		flex: 1 1 auto;
+		gap: 0;
+	}
+	.hx-run-copy strong {
+		font-size: 14.5px;
+		font-weight: 600;
+		line-height: 1.5;
+	}
+	.hx-run-copy .hx-muted {
+		margin-top: 2px;
+	}
+	.hx-run-row > .hx-muted {
+		white-space: nowrap;
 	}
 	.hx-ldx {
-		padding: var(--hx-space-12) 0;
+		padding: 12px 0;
 		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	}
+	.hx-ldx:last-child {
+		padding-bottom: 0;
 	}
 	.hx-runs {
 		display: grid;
 	}
 	.hx-run-row {
-		padding: var(--hx-space-10) 0;
+		flex-wrap: nowrap;
+		gap: 12px;
+		padding: 12px 0;
 		border-top: var(--hx-border-thin) solid var(--hx-color-border);
 		font-size: var(--hx-type-size-sm);
 	}
 	.hx-cft {
+		flex-wrap: nowrap;
+		gap: 8px;
 		border-top: var(--hx-border-thin) solid var(--hx-color-border);
 		padding-top: var(--hx-space-12);
 		min-height: 44px;
 	}
 	.hx-slot {
-		flex: 1 1 auto;
+		flex: 1 1 0;
+		min-width: 0;
 	}
 	.hx-actions {
+		flex: none;
 		justify-content: flex-end;
 	}
 	.hx-pill {
 		display: inline-flex;
 		flex: none;
 		align-items: center;
-		padding: var(--hx-space-4) var(--hx-space-10);
+		padding: 2px 9px;
 		border-radius: var(--hx-radius-pill);
-		border: var(--hx-border-thin) solid var(--hx-color-border);
+		border: none;
 		background: var(--hx-color-surface-raised);
 		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-xs);
-		font-weight: var(--hx-style-weight-semibold);
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 18px;
 		white-space: nowrap;
 	}
 	.hx-pill[data-status='online'] {
@@ -403,18 +455,23 @@
 		background: var(--hx-color-warning-soft);
 		color: var(--hx-color-warning-ink);
 	}
+	.hx-pill[data-status='offline'] {
+		background: rgba(128, 128, 128, 0.14);
+		color: var(--hx-color-text);
+	}
 	.hx-btn {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		min-height: 36px;
-		padding: 0 var(--hx-space-12);
+		height: 32px;
+		min-height: 32px;
+		padding: 0 12px;
 		border-radius: var(--hx-radius-pill);
-		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
-		background: var(--hx-color-surface-raised);
+		border: 1px solid var(--hx-color-border);
+		background: rgba(128, 128, 128, 0.1);
 		color: var(--hx-color-text);
-		font-size: var(--hx-type-size-xs);
-		font-weight: var(--hx-style-weight-semibold);
+		font-size: 13px;
+		font-weight: 600;
 		cursor: pointer;
 		white-space: nowrap;
 	}
@@ -432,14 +489,38 @@
 		border: 0;
 		padding: 0;
 		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-xs);
+		font-size: 13.5px;
+		white-space: nowrap;
 		cursor: pointer;
 	}
 	.hx-notice {
-		padding: var(--hx-space-12) var(--hx-space-16);
-		border-color: var(--hx-color-warning-line);
-		background: var(--hx-color-warning-soft);
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 12px;
+		padding: 16px;
+		border-color: var(--hx-color-border);
+		background: var(--hx-color-surface-raised);
 		font-size: var(--hx-type-size-sm);
+	}
+	.hx-notice-copy {
+		display: grid;
+		gap: 2px;
+	}
+	.hx-notice-copy strong {
+		font-size: 16px;
+		line-height: 24px;
+	}
+	.hx-notice-copy span {
+		color: var(--hx-color-text-muted);
+		font-size: 13.5px;
+		line-height: 20px;
+	}
+	.hx-notice .hx-btn {
+		height: 42px;
+		min-height: 42px;
+		border: none;
+		background: var(--hx-color-primary);
+		color: var(--hx-color-primary-contrast);
 	}
 	.hx-empty {
 		padding: var(--hx-space-24) var(--hx-space-16);
@@ -472,17 +553,49 @@
 		margin: 0;
 		overflow-wrap: anywhere;
 	}
+	@media (min-width: 1000px) {
+		:global(.hs-shell[data-page="computers"] .hs-content) {
+			padding-inline: 28px;
+		}
+	}
 	@media (max-width: 960px) {
 		.hx-two {
 			grid-template-columns: minmax(0, 1fr);
 		}
 	}
 	@media (max-width: 640px) {
+		:global(.hs-shell[data-page="computers"] .hs-content) {
+			gap: 8px;
+		}
+		:global(.hs-shell[data-page="computers"] .hs-content > .hs-page-head) {
+			box-sizing: border-box;
+			width: auto;
+			height: 58px;
+			margin: -8px -16px 0;
+			padding: 10px 16px 4px;
+		}
+		:global(.hs-shell[data-page="computers"] .hs-content > .hs-page-head .hs-page-title),
+		:global(.hs-shell[data-page="computers"] .hs-content > .hs-page-head .hs-phone-title) {
+			font-size: 17.5px;
+			font-weight: 700;
+			line-height: 1.5;
+		}
 		.hx-page {
-			padding: var(--hx-space-16);
+			padding: 0;
+			gap: 14px;
+		}
+		.hx-card {
+			padding: 14px;
+		}
+		:global(.hs-shell[data-page="computers"]) .hx-head h1 {
+			display: none;
 		}
 		.hx-btn {
-			min-height: 44px;
+			height: 40px;
+			min-height: 40px;
+		}
+		.hx-run-copy .hx-muted {
+			margin-top: 3px;
 		}
 	}
 </style>

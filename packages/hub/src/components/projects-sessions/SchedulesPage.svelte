@@ -28,7 +28,8 @@
 		jobTapped,
 		jobDisabled,
 		done,
-		actionable
+		actionable,
+		sessionFor
 	}: {
 		input: BuiltRemindersInput;
 		runs: HomeRun[] | null;
@@ -39,6 +40,7 @@
 		open: (item: BuiltReminderItem, event: MouseEvent) => void;
 		done: (item: BuiltReminderItem) => void;
 		actionable: (item: BuiltReminderItem) => boolean;
+		sessionFor?: (item: BuiltReminderItem) => { agent: string; start: () => void } | undefined;
 	} = $props();
 	const tabs = ['Reminders', 'Repeating jobs', 'Calendar'];
 	let tab = $state('Reminders');
@@ -55,6 +57,7 @@
 	let filter = $state<BuiltRemindersInput['scope']>();
 	const scope = $derived(filter ?? input.scope);
 	const model = $derived(projectSchedules({ ...input, scope, runs, timeZone, selected }));
+	const compact = $derived(tab === tabs[0] && !model.reminders.length && input.scope === 'both' && scope === 'both' && !runs?.length && !input.stored.length);
 	const calendarView = $derived(
 		projectSchedulesCalendar({ ...input, scope, runs, timeZone, selected, loading })
 	);
@@ -103,15 +106,16 @@
 		</hx-div>
 		{#each rows as row (row.key)}
 			{@const item = row.item}
+			{@const session = item ? sessionFor?.(item) : undefined}
 			<hx-div data-id={item?.reminder.itemId}
 				>{#if item}
 					<ListRow
 						title={item.title}
-						quietLine={[item.dueLabel, item.sourceLabel].filter(Boolean).join(' · ')}
+						quietLine={[item.dueLabel, item.sourceLabel, session ? session.agent + ' can do this' : ''].filter(Boolean).join(' · ')}
 						dotColor={item.dueNow ? 'warn' : undefined}
 						open={(event) => open(item, event)}
-						buttons={actionable(item) ? [{ label: 'Snooze' }, { label: 'Done', tone: 'ok' }] : []}
-						buttonTapped={(index, event) => (index === 0 ? open(item, event) : done(item))}
+						buttons={actionable(item) ? [{ label: 'Snooze' }, session ? { label: 'Start session' } : { label: 'Done', tone: 'ok' }] : []}
+						buttonTapped={(index, event) => (index === 0 ? open(item, event) : session ? session.start() : done(item))}
 					/>
 				{/if}</hx-div
 			>
@@ -126,25 +130,24 @@
 	data-harness-component="schedules-page"
 >
 	<hx-main class="page">
-		<PageHeader title="Schedules" {summary}
-			><ScopeSwitch
-				scope={scope === 'both' ? 'all' : scope}
-				onChange={(value) => (filter = value === 'all' ? 'both' : value)}
-			/></PageHeader
-		>
-		<hx-div class="row controls"
-			><hx-div class="seg" role="group" aria-label="Schedule view">
-				{#each tabs as name (name)}<hx-button
-						type="button"
-						class={tab === name ? 'on' : ''}
-						aria-pressed={tab === name}
-						onclick={() => (tab = name)}>{name}</hx-button
-					>{/each}
-			</hx-div></hx-div
-		>
-		{#if input.live === null && tab === tabs[0]}<hx-p class="sub" role="status"
-				>Live reminders unavailable.</hx-p
-			>{/if}
+		{#if !compact}
+			<PageHeader title="Schedules" {summary}>
+				<ScopeSwitch scope={scope === 'both' ? 'all' : scope} onChange={(value) => (filter = value === 'all' ? 'both' : value)} />
+			</PageHeader>
+			<hx-div class="row controls">
+				<hx-div class="seg" role="group" aria-label="Schedule view">
+					{#each tabs as name (name)}<hx-button type="button" class={tab === name ? 'on' : ''} aria-pressed={tab === name} onclick={() => (tab = name)}>{name}</hx-button>{/each}
+				</hx-div>
+			</hx-div>
+		{:else}
+			<hx-div class="compact-head">
+				<hx-h1 class="compact-title">Schedules</hx-h1>
+				<hx-div class="compact-nav" role="group" aria-label="Schedule view">
+					<hx-button type="button" class="compact-link" onclick={() => (tab = tabs[1])}>Repeating jobs</hx-button>
+					<hx-button type="button" class="compact-link" onclick={() => (tab = tabs[2])}>Calendar</hx-button>
+				</hx-div>
+			</hx-div>
+		{/if}
 		{#if tab === tabs[2]}
 			<SchedulesCalendar
 				view={calendarView}
@@ -161,15 +164,35 @@
 		{:else if tab === tabs[1]}
 			<SchedulesJobs view={jobsView} interactive={!!jobTapped} {jobDisabled} onChoose={choose} />
 		{:else}
-			<hx-div class={scope === 'both' ? 'two' : ''}>
-				{#each areas as area (area)}
-					{@render list(
-						area === 'work' ? 'Work' : 'Personal',
-						model.reminders.filter((row) => row.area === area),
-						'No reminders here.'
-					)}
-				{/each}
-			</hx-div>
+			{#if compact && loading}
+				<hx-p class="sub compact-loading" role="status">Loading…</hx-p>
+				<hx-div class={scope === 'both' ? 'two' : ''}>
+					{#each [1, 2, 3, 4, 5, 6] as n (n)}<hx-section class="card skeleton compact-skeleton" aria-hidden="true"></hx-section>{/each}
+				</hx-div>
+			{:else if compact && input.live === null}
+				<hx-section class="card compact-unavailable"><hx-h2>This page could not load</hx-h2><hx-p class="sub">Live reminders unavailable.</hx-p><hx-button type="button" class="btn compact-retry" onclick={() => location.reload()}>Try again</hx-button></hx-section>
+			{:else if compact}
+				<hx-section class="card center compact-empty"><hx-h2>Nothing scheduled</hx-h2><hx-p class="sub">Ask an agent to remind you, or to do something every day.</hx-p></hx-section>
+			{:else if loading && !model.reminders.length}
+				<hx-p class="sub" role="status">Loading…</hx-p>
+				<hx-div class={scope === 'both' ? 'two' : ''}>
+					{#each [1, 2, 3, 4, 5, 6] as n (n)}<hx-section class="card skeleton" aria-hidden="true"><hx-div class="skel-line"></hx-div><hx-div class="skel-line short"></hx-div></hx-section>{/each}
+				</hx-div>
+			{:else if input.live === null && !model.reminders.length}
+				<hx-section class="card center"><hx-h2>This page could not load</hx-h2><hx-p class="sub">Live reminders unavailable.</hx-p><hx-button type="button" class="btn" onclick={() => location.reload()}>Try again</hx-button></hx-section>
+			{:else if !model.reminders.length}
+				<hx-section class="card center"><hx-h2>No reminders</hx-h2><hx-p class="sub">Keep a date or a repeating task here.</hx-p></hx-section>
+			{:else}
+				<hx-div class={scope === 'both' ? 'two' : ''}>
+					{#each areas as area (area)}
+						{@render list(
+							area === 'work' ? 'Work' : 'Personal',
+							model.reminders.filter((row) => row.area === area),
+							'No reminders here.'
+						)}
+					{/each}
+				</hx-div>
+			{/if}
 		{/if}
 		<hx-dialog bind:this={confirmation} aria-labelledby="job-title" onclose={() => (chosen = null)}>
 			{#if chosen}
@@ -187,8 +210,128 @@
 </hx-div>
 
 <style>
-	:global(.controls) {
+	:global(.schedules .controls) {
 		justify-content: space-between;
+	}
+	.schedules :global(.li) {
+		gap: 12px;
+		padding: 12px 0;
+	}
+	.schedules :global(.li:not(:has(.dot))::before) {
+		content: '';
+		flex: none;
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--ink) 35%, transparent);
+	}
+	.schedules :global(.li .t strong) {
+		font-size: 14.5px;
+		line-height: 1.5;
+	}
+	.schedules :global(.li .sub) {
+		font-size: 13.5px;
+		line-height: 1.5;
+		margin-top: 2px;
+	}
+	.schedules :global(.li:has(.dot) .sub) {
+		color: var(--warn);
+	}
+	.schedules :global(.li .actions) {
+		gap: 12px;
+	}
+	.schedules :global(.li .actions .btn) {
+		font-size: 13px;
+		font-weight: 600;
+		padding: 0 12px;
+		height: 32px;
+	}
+	.schedules :global(.li .actions .btn.ok::before) {
+		content: '✓ ';
+	}
+	.schedules :global(.li .actions .btn:last-child:not(.ok)) {
+		background: var(--accent);
+		color: var(--bg);
+	}
+	.center {
+		text-align: center;
+	}
+	.schedules .compact-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 20px;
+	}
+	.schedules .compact-title {
+		display: none;
+		margin: 0;
+	}
+	@media (min-width: 641px) {
+		.schedules .compact-head {
+			min-height: 30px;
+			padding-bottom: 20px;
+		}
+		.schedules .compact-title {
+			display: block;
+		}
+	}
+	.schedules .compact-nav {
+		display: flex;
+		gap: 16px;
+		margin: 0;
+	}
+	.schedules .compact-link {
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--ink);
+		font-size: 13px;
+	}
+	.schedules .compact-empty,
+	.schedules .compact-unavailable {
+		margin-top: 0;
+	}
+	.schedules .compact-loading {
+		margin-top: 20px;
+	}
+	.schedules .compact-empty {
+		padding: 24px 16px;
+		border: 1px dashed var(--line);
+		background: transparent;
+	}
+	.schedules .compact-unavailable {
+		text-align: left;
+	}
+	.schedules .compact-unavailable hx-h2 {
+		font-size: 16px;
+	}
+	.schedules .compact-unavailable .sub {
+		font-size: 13.5px;
+		line-height: 1.5;
+		color: var(--hx-color-text-muted);
+	}
+	.schedules .compact-retry {
+		height: 42px;
+		margin-top: 12px;
+		padding: 0 18px;
+		border-radius: 999px;
+		background: var(--accent);
+		color: var(--bg);
+	}
+	.schedules .compact-skeleton {
+		height: 120px;
+	}
+	.skeleton {
+		display: grid;
+		gap: 12px;
+	}
+	.skel-line {
+		height: 14px;
+		border-radius: 6px;
+		background: color-mix(in srgb, var(--ink) 12%, transparent);
+	}
+	.skel-line.short {
+		width: 55%;
 	}
 	dialog {
 		width: min(390px, 90vw);
@@ -202,8 +345,25 @@
 	dialog::backdrop {
 		background: var(--scrim);
 	}
-	dialog :global(.row) {
+	:global(.schedules dialog .row) {
 		margin-top: var(--hx-space-18);
 		justify-content: flex-end;
+	}
+	@media (max-width: 640px) {
+		.schedules .compact-head {
+			justify-content: flex-end;
+		}
+		.schedules :global(.card) {
+			padding: 14px;
+		}
+		.schedules :global(.li .sub) {
+			margin-top: 3px;
+		}
+		.schedules :global(.li:has(.dot) .sub) {
+			color: var(--hx-color-text-muted);
+		}
+		.schedules :global(.li .actions .btn) {
+			height: 40px;
+		}
 	}
 </style>

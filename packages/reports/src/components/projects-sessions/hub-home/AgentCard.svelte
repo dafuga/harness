@@ -89,30 +89,35 @@
 	article.oh-group {
 		display: grid;
 		align-content: start;
-		gap: var(--hx-space-12);
+		gap: 0;
 		overflow-wrap: anywhere;
-		background: var(--oh-card, var(--hx-color-surface));
+		text-align: left;
+		background: var(--hx-color-surface-raised);
 		border: var(--hx-border-thin) solid var(--oh-line, var(--hx-color-border));
+		border-radius: 16px;
+		padding: 16px;
 	}
 	.top {
-		min-height: var(--hx-space-24);
+		min-height: 24px;
 		min-width: 0;
 		display: flex;
 		align-items: center;
 		gap: var(--hx-space-8);
 	}
 	.body {
+		margin: 10px 0 12px;
 		display: grid;
-		gap: var(--hx-space-2);
+		gap: 2px;
 		min-width: 0;
 	}
 	.activity {
-		font-size: var(--hx-type-size-sm);
-		line-height: var(--hx-style-leading-snug);
+		font-size: 14.5px;
+		line-height: 1.5;
 	}
 	.meta {
 		color: var(--oh-muted, var(--hx-color-text-muted));
-		font-size: var(--hx-type-size-compact);
+		font-size: 13.5px;
+		line-height: 1.5;
 	}
 	button {
 		font: inherit;
@@ -126,8 +131,8 @@
 	.name {
 		min-width: 0;
 		margin-inline-end: auto;
-		font-size: var(--hx-type-size-base);
-		font-weight: var(--hx-style-weight-semibold);
+		font-size: 16px;
+		font-weight: 650;
 		text-align: left;
 	}
 	button.name {
@@ -142,19 +147,29 @@
 	.chat {
 		display: inline-flex;
 		align-items: center;
-		gap: var(--hx-space-6);
+		gap: 6px;
 		justify-self: start;
-		min-height: var(--hx-space-32);
-		padding-inline: var(--hx-space-12);
-		font-size: var(--hx-type-size-compact);
-		font-weight: var(--hx-style-weight-semibold);
+		width: fit-content;
+		height: 32px;
+		min-height: 32px;
+		padding-inline: 12px;
+		font-size: 13px;
+		font-weight: 600;
 		border-radius: var(--hx-radius-pill);
 		border: var(--hx-border-thin) solid var(--oh-line, var(--hx-color-border));
-		background: var(--hx-color-surface-raised, var(--oh-line, var(--hx-color-border)));
+		background: var(--hx-color-surface-raised);
 	}
 	@media (max-width: 640px) {
+		article.oh-group {
+			padding: 14px;
+		}
 		.chat {
-			min-height: var(--hx-space-40);
+			height: 40px;
+			min-height: 40px;
+		}
+		article.oh-group :global(a[data-part="WayfinderMap"] > span:last-child) {
+			text-wrap: pretty;
+			max-width: 28ch;
 		}
 	}
 	.chat:hover {
@@ -205,5 +220,29 @@
 	}
 	.state-dot[data-tone='offline'] {
 		background: var(--oh-muted, var(--hx-color-text-muted));
+	}
+	article.oh-group :global(a[data-part="WayfinderMap"]) {
+		display: grid;
+		gap: 6px;
+		padding: 11px 12px;
+		margin: 0 0 12px;
+		background: rgba(128,128,128,.06);
+		border-radius: 12px;
+		line-height: 1.5;
+		font-size: 13px;
+	}
+	article.oh-group :global(a[data-part="WayfinderMap"] > strong) {
+		font-size: 15px;
+		font-weight: 700;
+		line-height: 1.5;
+		overflow-wrap: anywhere;
+	}
+	article.oh-group :global(a[data-part="WayfinderMap"] > span:last-child) {
+		font-size: 13px;
+		line-height: 1.5;
+	}
+	article.oh-group :global(a[data-part="WayfinderMap"] .track),
+	article.oh-group :global(a[data-part="WayfinderMap"] [data-part="WayfinderMapTrack"]) {
+		height: 7px;
 	}
 </style>

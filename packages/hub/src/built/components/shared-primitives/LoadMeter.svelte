@@ -134,9 +134,11 @@
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: var(--hx-space-16);
+		padding: 4px 0 14px;
 		min-width: 0;
 		color: var(--hx-color-text);
-		font-size: var(--hx-type-size-sm);
+		font-size: 13.5px;
+		line-height: 19.5px;
 	}
 
 	.load-empty {
@@ -165,25 +167,27 @@
 
 	.load-value {
 		font-variant-numeric: var(--hx-style-numeric-tabular);
-		font-weight: var(--hx-style-weight-semibold);
+		font-weight: 700;
+		line-height: 19.5px;
 		color: var(--hx-color-text);
 	}
 
 	.load-value.is-warning {
-		color: var(--hx-color-warning-ink);
+		color: var(--hx-color-text);
 	}
 
 	.load-detail {
 		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-xs);
+		font-size: 13.5px;
+		line-height: 19.5px;
 		overflow-wrap: anywhere;
 	}
 
 	.load-track {
 		position: relative;
 		height: var(--hx-space-6);
-		border-radius: var(--hx-radius-round);
-		background: var(--hx-color-surface-raised);
+		border-radius: var(--hx-radius-pill);
+		background: color-mix(in srgb, var(--hx-color-text) 8%, transparent);
 		overflow: hidden;
 	}
 
@@ -194,7 +198,7 @@
 
 	.load-fill {
 		height: 100%;
-		border-radius: var(--hx-radius-round);
+		border-radius: var(--hx-radius-pill);
 		background: var(--hx-color-info);
 		transition: width var(--hx-motion-fast) var(--hx-motion-ease);
 	}
