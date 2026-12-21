@@ -240,7 +240,7 @@
     },
     {
       "id": "render-result-sheet",
-      "summary": "Record per-step pass/fail, costUsd, paidCalls, outputs, and render a phone-width result sheet.png (reusing factoryBuildSheet style) plus test-receipt.json.",
+      "summary": "Record per-step pass/fail, costUsd, paidCalls, outputs, and render a phone-width result-sheet.png (reusing factoryBuildSheet style) plus test-receipt.json.",
       "kind": "code",
       "inputs": [
         "stepResults",
@@ -369,7 +369,7 @@
       {
         "name": "resultSheetPng",
         "type": "string",
-        "description": "Path to the phone-width result sheet.png rendered under output/test-runs."
+        "description": "Path to the phone-width result-sheet.png rendered under output/test-runs."
       },
       {
         "name": "testReceiptJson",
@@ -464,7 +464,7 @@
       },
       {
         "id": "rendering",
-        "description": "Recording per-step results and rendering result sheet.png plus test-receipt.json via render-result-sheet, then applying gate-exit."
+        "description": "Recording per-step results and rendering result-sheet.png plus test-receipt.json via render-result-sheet, then applying gate-exit."
       },
       {
         "id": "passed",
@@ -613,7 +613,7 @@
     },
     {
       "action": "write-test-artifacts",
-      "failure": "Cannot write result sheet.png or test-receipt.json under output/test-runs.",
+      "failure": "Cannot write result-sheet.png or test-receipt.json under output/test-runs.",
       "handling": "Stop rendering, never write outside output/test-runs only, record the rendering failure, and gate-exit non-zero to failed."
     },
     {
@@ -638,7 +638,8 @@
         "outputs",
         "declaredSchemas"
       ],
-      "persistence": "memory"
+      "persistence": "memory",
+      "shape": "The parsed target file spread in, plus {targetType: 'factory'|'module'; targetPath: string; inputs: {name: string; type: string; description: string}[]; outputs: the same, [] when absent; declaredSchemas}."
     },
     {
       "name": "budgetLedger",
@@ -650,19 +651,21 @@
         "paidCalls",
         "reserveBeforeCallUsd"
       ],
-      "persistence": "memory"
+      "persistence": "memory",
+      "shape": "{mode: 'mock'|'ai'; budgetUsd: number; costUsd: number (0 at start); paidCalls: integer (0 at start); reserveBeforeCallUsd: 0.05}. budgetUsd above the cap throws BUDGET_CAP_EXCEEDED, never clamps."
     },
     {
       "name": "stepResults",
       "owner": "run-target-steps",
       "fields": [
         "stepId",
-        "passFail",
+        "status",
         "outputs",
         "costUsd",
         "paidCalls"
       ],
-      "persistence": "memory"
+      "persistence": "memory",
+      "shape": "{stepId: string; status: 'passed'|'failed'; outputs?; costUsd?: number; paidCalls?: integer; error?; errorCode?; attempts?}[], the adapter's items passed through. A failed target step is a 'failed' row, not a throw; with failurePolicy 'stop' no later step runs. Throw only if the adapter itself throws."
     },
     {
       "name": "baselineDiff",
@@ -672,7 +675,8 @@
         "structuralDiff",
         "baselinePassed"
       ],
-      "persistence": "memory"
+      "persistence": "memory",
+      "shape": "{baselineOutput: json; structuralDiff: {path: string; expected: unknown; actual: unknown}[]; baselinePassed: boolean; skipped?: true}. With neither input: {baselineOutput: null, structuralDiff: [], baselinePassed: true, skipped: true}. baselineOutput wins over compareCommand, which is then not run; a command reply is JSON.parse(stdout), and a parse failure is baselinePassed false."
     },
     {
       "name": "diagnosis",
@@ -682,7 +686,8 @@
         "seamFindings",
         "contractFindings"
       ],
-      "persistence": "memory"
+      "persistence": "memory",
+      "shape": "{rootCauseFindings: string[]; seamFindings: string[]; contractFindings: string[]; unavailable?: string}. All three empty when everything passed; 'unavailable' says why when no diagnosis could be made."
     },
     {
       "name": "testReceipt",
@@ -694,10 +699,10 @@
         "diagnosis",
         "resultSheetPng",
         "costUsd",
-        "paidCalls",
-        "exitCode"
+        "paidCalls"
       ],
-      "persistence": "external"
+      "persistence": "external",
+      "shape": "test-receipt.json: {stepSummary, seamChecks, baselineDiff, diagnosis, resultSheetPng, costUsd, paidCalls}, no exitCode. stepSummary is exactly {total: number; passed: number}. costUsd and paidCalls are the ledger's plus the sum over stepResults. resultSheetPng and testReceiptJson are the written paths of result-sheet.png and test-receipt.json."
     },
     {
       "name": "placementDecision",
@@ -708,7 +713,63 @@
         "usedFallback",
         "reason"
       ],
-      "persistence": "memory"
+      "persistence": "memory",
+      "shape": "{host: 'daniel-primary-mbp'|'dcnuc3'|'harbor-mbp-2'|null; partKey: string; usedFallback: boolean; reason: non-empty string}. An invalid request throws {code: 'PLACEMENT_REQUEST_INVALID'}."
+    },
+    {
+      "name": "declaredSchemas",
+      "owner": "load-target",
+      "fields": [
+        "declaredSchemas"
+      ],
+      "persistence": "memory",
+      "shape": "Record<stepId, {inputs: string[]; outputs: string[]}>; a module target uses the module name as its one key."
+    },
+    {
+      "name": "environmentGuard",
+      "owner": "prepare-env",
+      "fields": [
+        "environmentGuard"
+      ],
+      "persistence": "memory",
+      "shape": "{mode: 'mock'|'ai'; refusePaidCalls: boolean (true in mock, false in ai); ready: true}. A failure throws. No other keys."
+    },
+    {
+      "name": "targetOutputs",
+      "owner": "run-target-steps",
+      "fields": [
+        "targetOutputs"
+      ],
+      "persistence": "memory",
+      "shape": "The adapter reply's targetOutputs object, unchanged."
+    },
+    {
+      "name": "seamChecks",
+      "owner": "check-handoff-seams",
+      "fields": [
+        "seamChecks"
+      ],
+      "persistence": "memory",
+      "shape": "{fromStep: string; toStep: string; field: string; passed: boolean}[], one per declared field, in flow order, passing ones included."
+    },
+    {
+      "name": "seamFailures",
+      "owner": "check-handoff-seams",
+      "fields": [
+        "seamFailures"
+      ],
+      "persistence": "memory",
+      "shape": "{fromStep: string; toStep: string; field: string; kind: 'type-mismatch'|'missing-field'|'undeclared-error'; expected: string; actual: string}[]; [] when clean."
+    },
+    {
+      "name": "gate",
+      "owner": "gate-exit",
+      "fields": [
+        "exitCode",
+        "gateResult"
+      ],
+      "persistence": "memory",
+      "shape": "{exitCode: 0|1; gateResult: 'passed'|'failed'}, returned, never thrown. Passed only when stepResults is not empty, every status is 'passed', stepSummary.passed equals total, seamFailures is empty and baselinePassed is true."
     }
   ]
 }
