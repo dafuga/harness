@@ -9,7 +9,12 @@ import type { CheckAttempt, CheckSnapshot } from './checkExecution.types';
 import { assignBrowserTestPorts } from './checkPorts';
 import { runUnitAcrossHosts } from './checkPrimaryDispatch';
 import { closeCheckScratch, openCheckScratch } from './checkScratchEnv';
-import { backgroundArguments, checkEnvironment, checkTypeConfig } from './checkScheduling';
+import {
+	backgroundArguments,
+	checkEnvironment,
+	checkTypeConfig,
+	isSvelteKitTypeConfig
+} from './checkScheduling';
 import { trackCheckStep } from './checkStall';
 import {
 	canRetryCheckTimeout,
@@ -105,9 +110,7 @@ export async function invokeCheck(
 		check.command[0] === 'tsc-files'
 			? checkTypeConfig(snapshot.directory, cwd, check.command.slice(1))
 			: undefined;
-	const args = config
-		? ['bun', 'x', '--no-install', 'tsc', '--noEmit', '-p', config]
-		: unitWorkerArguments(check, workers);
+	const args = config ? typeCheckArguments(cwd, config) : unitWorkerArguments(check, workers);
 	const env = checkEnvironment(context.env);
 	const scratch = openCheckScratch(env);
 	if (usesVitestConfig(check)) env.HARNESS_RESOURCE_UNIT_WORKERS = String(workers);
@@ -134,6 +137,13 @@ export async function invokeCheck(
 		if (config) unlinkSync(config);
 		closeCheckScratch(scratch);
 	}
+}
+
+export function typeCheckArguments(cwd: string, config: string): string[] {
+	// SvelteKit packages expose named `<script module>` exports that plain `tsc` cannot resolve.
+	return isSvelteKitTypeConfig(cwd)
+		? ['bun', 'x', '--no-install', 'svelte-check', '--tsconfig', config]
+		: ['bun', 'x', '--no-install', 'tsc', '--noEmit', '-p', config];
 }
 
 function displayArguments(

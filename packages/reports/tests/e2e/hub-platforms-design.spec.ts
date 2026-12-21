@@ -39,7 +39,8 @@ mount(Preview, { target: root });`;
 		},
 		configureServer(server) {
 			server.middlewares.use(async (req, res, next) => {
-				if (req.url !== '/' && !req.url.startsWith('/__platforms_design__')) return next();
+				if (!req.url || (req.url !== '/' && !req.url.startsWith('/__platforms_design__')))
+					return next();
 				const transformed = await server.transformIndexHtml(req.url, HTML);
 				res.statusCode = 200;
 				res.setHeader('Content-Type', 'text/html');
