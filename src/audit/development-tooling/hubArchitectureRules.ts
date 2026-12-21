@@ -3,9 +3,10 @@ import ts from 'typescript';
 import { parseScript, readImports, resolveImport } from './hubArchitectureGraph';
 import type { HubSources } from './hubArchitecture.types';
 
-const EXEMPT = /(^|\/)(configs|initializers|adapters)\/|\.config\.ts$|\.d\.ts$/;
+const EXEMPT = /(^|\/)(configs|initializers)\/|\.config\.ts$|\.d\.ts$/;
 const ROUTE = /\/routes\/(.*\/)?\+[^/]+\.(ts|svelte)$|\/hooks[^/]*\.ts$/;
 const BRIDGE = /(^|\/)adapters\//;
+const MARKUP = /<(?!svelte:|script\b|style\b)[a-z][a-z0-9-]*[\s/>]/;
 const IO_GLOBALS = new Set(['fetch', 'localStorage', 'sessionStorage', 'indexedDB']);
 const IO_CLASSES = new Set(['WebSocket', 'EventSource']);
 
@@ -65,26 +66,51 @@ function isNetworkOrStorage(node: ts.Node): boolean {
 	);
 }
 
-function importsFactory(sources: HubSources, path: string, tree: ts.SourceFile): boolean {
-	return readImports(tree).some((next) => {
-		if (next.typeOnly) return false;
-		const target = resolveImport(sources, path, next.specifier);
-		return Boolean(target && isFactoryPart(target, sources.factoryNames));
+function runtimeTargets(sources: HubSources, path: string): string[] {
+	const tree = parseScript(path, sources.files.get(path) ?? '');
+	return readImports(tree).flatMap((next) => {
+		const target = next.typeOnly ? undefined : resolveImport(sources, path, next.specifier);
+		return target ? [target] : [];
 	});
 }
 
-/** @pure A component that talks to the network, storage or (unless it is a page) a factory. */
+/** Follows plain modules (not other components) to a network or storage call, or to a factory. */
+function reachesEffect(sources: HubSources, path: string, factoriesCount: boolean): boolean {
+	const seen = new Set<string>();
+	const queue = [path];
+	while (queue.length) {
+		const current = queue.pop() as string;
+		if (seen.has(current)) continue;
+		seen.add(current);
+		if (current !== path && current.endsWith('.svelte')) continue;
+		if (current !== path && isFactoryPart(current, sources.factoryNames)) {
+			if (factoriesCount) return true;
+			continue;
+		}
+		const tree = parseScript(current, sources.files.get(current) ?? '');
+		if (contains(tree, isNetworkOrStorage)) return true;
+		queue.push(...runtimeTargets(sources, current));
+	}
+	return false;
+}
+
+/** @pure Route markup with elements of its own is UI that no component owns. */
+function routeMarkup(path: string, contents: string): boolean {
+	const markup = contents.replace(/<(script|style)\b[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, '');
+	return path.endsWith('.svelte') && MARKUP.test(markup);
+}
+
+/** @pure UI outside a component, or a component reaching the network, storage or a factory. */
 export function breaksUiRule(sources: HubSources, path: string): boolean {
-	if (ROUTE.test(path) || !isComponentPart(sources, path)) return false;
-	const tree = parseScript(path, sources.files.get(path) ?? '');
-	if (contains(tree, isNetworkOrStorage)) return true;
-	return !/Page\.[^/]*$/.test(path) && importsFactory(sources, path, tree);
+	if (ROUTE.test(path)) return routeMarkup(path, sources.files.get(path) ?? '');
+	if (!isComponentPart(sources, path)) return false;
+	return reachesEffect(sources, path, !/Page\.[^/]*$/.test(path));
 }
 
 /** @pure Behaviour outside a factory or component, or a route or bridge that does more than pass on. */
 export function breaksLogicRule(sources: HubSources, path: string): boolean {
 	const tree = parseScript(path, sources.files.get(path) ?? '');
-	if (ROUTE.test(path) || BRIDGE.test(path)) return !BRIDGE.test(path) && contains(tree, isBranch);
+	if (ROUTE.test(path) || BRIDGE.test(path)) return contains(tree, isBranch);
 	if (EXEMPT.test(path) || !hasRuntime(tree)) return false;
 	return !isFactoryPart(path, sources.factoryNames) && !isComponentPart(sources, path);
 }

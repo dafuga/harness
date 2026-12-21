@@ -51,6 +51,25 @@ test('planted behaviour, component network calls and thick routes fail', () => {
 	expect(result.findings).toHaveLength(3);
 });
 
+test('helpers, route markup and thick bridges cannot hide a violation', () => {
+	const helper = 'packages/hub/src/components/TaskCard.load.ts';
+	const effect = 'packages/hub/src/utils/effect.ts';
+	const bridge = 'packages/hub/src/adapters/NativeAdapter.ts';
+	const report = hubArchitectureReport(
+		sources({
+			[card]: "<script>import { load } from './TaskCard.load';</script>{load}",
+			[helper]: "import { effect } from '../utils/effect';\nexport const load = effect;",
+			[effect]: "export const effect = () => fetch('/x');",
+			[bridge]: 'export function open(id) { if (id) return 1; return 2; }',
+			[page]:
+				"<script>import TaskCard from '../../components/TaskCard.svelte';" +
+				"import { open } from '../../adapters/NativeAdapter';</script><div><TaskCard /></div>"
+		})
+	);
+	expect(report.ui).toEqual([helper, card, page]);
+	expect(report.logic).toEqual([bridge, effect]);
+});
+
 test('code the app never imports, and type imports, are not counted', () => {
 	const unused = 'packages/reports/src/utils/unused.ts';
 	const typed = 'packages/hub/src/utils/typed.ts';
