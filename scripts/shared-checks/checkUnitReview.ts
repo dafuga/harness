@@ -5,7 +5,7 @@ import { digest } from './checkUnitReferences';
 import { resultKeys } from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
 let keys: Map<string, string> | undefined;
-function partKey(root: string, id: string) {
+export function partKey(root: string, id: string) {
 	if (!keys) {
 		const jobs = unitJobs(root).filter((job) => job.shot);
 		const hashes = resultKeys(root, jobs);

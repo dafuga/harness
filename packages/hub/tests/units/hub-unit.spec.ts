@@ -1,6 +1,4 @@
-import { reviewDifference } from '../../../../scripts/shared-checks/checkUnitReview';
-import { readReference, digest } from '../../../../scripts/shared-checks/checkUnitReferences';
-import { comparePixels } from '../../../../scripts/shared-checks/checkUnitPixels';
+import { compareCapture } from '../../../../scripts/shared-checks/checkUnitBuildReference';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, expect, type Browser } from '../../../../test/support/browserTest';
@@ -66,44 +64,23 @@ function compare(shot: Shot, image: Buffer) {
 	if (trial) return;
 	rmSync(path + '.diff.png', { force: true });
 	rmSync(path + '.json', { force: true });
-	const reference = readReference(root, shot);
-	if (image.equals(reference.image)) return { match: 100, approved: false };
-	const { diff, match, total, different } = comparePixels(reference.image, image);
-	if (diff) {
-		writeFileSync(path + '.diff.png', diff);
-		writeFileSync(
-			path + '.json',
-			JSON.stringify({
-				shot,
-				prototype: reference.prototype,
-				reference: reference.sha256,
-				actual: digest(image),
-				match,
-				total,
-				different
-			})
-		);
-	}
-	return {
-		match,
-		approved:
-			!!diff && reviewDifference(root, shot.id, reference.prototype, [reference.image, image, diff])
-	};
+	rmSync(path + '.build-diff.png', { force: true });
+	return compareCapture(root, shot, image, path);
 }
 async function verify(browser: Browser, baseURL: string, shot: Shot): Promise<Receipt> {
 	const start = performance.now();
-	let error: string | undefined;
-	let match: number | undefined;
+	const elapsed = () => Math.round(performance.now() - start);
 	try {
 		const image = await capture(browser, baseURL, shot);
 		const result = compare(shot, image);
-		match = result?.match;
-		if (!result?.approved && match !== undefined && match < 100)
-			error = 'Unapproved prototype difference (' + match.toFixed(4) + '% match)';
+		return { id: shot.id, ...result, elapsedMs: elapsed() };
 	} catch (e) {
-		error = String(e).split('\n')[0]?.slice(0, 180) || 'Failed';
+		return {
+			id: shot.id,
+			elapsedMs: elapsed(),
+			error: String(e).split('\n')[0]?.slice(0, 180) || 'Failed'
+		};
 	}
-	return { id: shot.id, match, elapsedMs: Math.round(performance.now() - start), error };
 }
 
 test.describe.configure({ mode: 'parallel' });

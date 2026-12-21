@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { lstat, readdir, readFile, writeFile } from 'node:fs/promises';
+import { lstat, readdir, readFile, writeFile, rename } from 'node:fs/promises';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 let busy = false;
@@ -20,6 +20,26 @@ export async function syncVisualReview(
 		if (!response.ok || !current()) return;
 		const result = await verifiedDecision(response, key, actor);
 		if (!result || !current()) return;
+		const request = JSON.parse(body);
+		if (request.build && result.action === 'approve') {
+			if (
+				result.scope !== 'build-reference' ||
+				result.id !== request.id ||
+				result.partHash !== request.partHash ||
+				result.prototypeHash !== request.prototypeHash ||
+				result.version !== request.version ||
+				!Number.isFinite(Date.parse(result.at))
+			)
+				return;
+			const index = join(dir, createHash('sha256').update(request.id).digest('hex') + '.build');
+			const previous = await readFile(index, 'utf8').catch((e) => {
+				if (e.code === 'ENOENT') return null;
+				throw e;
+			});
+			if (previous !== request.build.previous && previous !== key) return;
+			await writeFile(index + '.tmp', key, { mode: 0o600 });
+			await rename(index + '.tmp', index);
+		}
 		await writeFile(join(dir, key + '.receipt'), JSON.stringify(result), {
 			flag: 'wx',
 			mode: 0o600

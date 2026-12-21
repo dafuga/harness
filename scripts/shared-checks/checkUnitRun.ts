@@ -23,7 +23,9 @@ export function selectUnits(root: string, options: UnitSelection) {
 	if (options.share !== undefined && options.share !== 'all') throw Error('Expected --share all');
 	if (options.full && partial) throw Error('Full runs cannot be filtered');
 	const base =
-		options.full || options.only || options.changed ? undefined : (options.base ?? state.last);
+		options.full || options.design || options.only || options.changed
+			? undefined
+			: (options.base ?? state.last);
 	let changed = options.changed ?? (base ? state.changed : undefined);
 	if (options.base !== undefined) {
 		if (!/^[a-f0-9]{40}$/.test(options.base)) throw Error('Expected a full base SHA');
@@ -97,15 +99,22 @@ export async function runSelection(root: string, options: UnitSelection) {
 	const keys = trial || !jobs.length ? [] : resultKeys(root, jobs);
 	const cache = join(home, 'passed');
 	const files = new Map(jobs.map((job, i) => [job.id, join(cache, keys[i] ?? job.id)]));
-	const pending = jobs.filter((job) => trial || options.full || !existsSync(files.get(job.id)!));
+	const pending = jobs.filter(
+		(job) => job.shot || trial || options.full || !existsSync(files.get(job.id)!)
+	);
 	const rows = await withPool(root, head, pending, options);
+	if (options.design)
+		for (const row of rows) {
+			if (row.designPassed === false) row.error = row.designError ?? 'Prototype target not reached';
+		}
 	const passed = allPassed(pending, rows);
 	const elapsedMs = performance.now() - started;
 	if (!trial) {
 		assertPin(root, head);
 		mkdirSync(cache, { recursive: true });
 		for (const row of rows)
-			if (!row.error && files.has(row.id)) writeFileSync(files.get(row.id)!, head);
+			if (!row.error && row.buildPassed === undefined && files.has(row.id))
+				writeFileSync(files.get(row.id)!, head);
 		writeFileSync(
 			join(home, 'latest.json'),
 			JSON.stringify({ passed, at: new Date().toISOString(), ms: elapsedMs })

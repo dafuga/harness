@@ -115,6 +115,7 @@ export interface CompareViewProps {
 }
 
 export interface VisualReview {
+	build?: { previous: string | null; design: string; match: number };
 	key: string;
 	id: string;
 	version: string;
