@@ -138,6 +138,8 @@ test('ChatWindow keeps live work agents on the scoped dock thread and disables p
 	const liveHtml = render(ChatWindow, {
 		props: { ...common, agent: atlas, agents: [atlas, dad], scope: 'work', personal }
 	}).body;
+	expect(liveHtml).toContain('data-part="ChatWindow"');
+	expect(liveHtml).not.toContain('display: contents');
 	expect(liveHtml).toContain('hd-chat');
 	expect(liveHtml).toContain('Message Atlas');
 

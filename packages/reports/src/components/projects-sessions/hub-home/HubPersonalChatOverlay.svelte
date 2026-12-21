@@ -33,7 +33,8 @@
 		onSendMessage,
 		onOpenDetail,
 		onClose,
-		draftActions
+		draftActions,
+		part
 	}: {
 		agent: PersonalAgentSummary;
 		agents?: PersonalAgentSummary[];
@@ -47,6 +48,7 @@
 		onOpenDetail: (agentId: string) => void;
 		onClose: () => void;
 		draftActions: Pick<HomeOutgoingActions, 'send' | 'discard' | 'edit'>;
+		part?: string;
 	} = $props();
 
 	const hidden = $derived(Math.max(0, messages.length - 8));
@@ -112,6 +114,7 @@
 	class="hp-chat-overlay"
 	class:hh-home={Boolean(liveChat)}
 	aria-label={`${agent.name} chat`}
+	data-part={part}
 	data-harness-component="personal-chat-overlay"
 >
 	<hx-header class="hp-chat-head">
