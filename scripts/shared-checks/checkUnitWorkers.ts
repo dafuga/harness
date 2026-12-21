@@ -48,20 +48,27 @@ export async function preferredUnitWorkers(
 		Number(env.HARNESS_SHARED_CHECK_MAX_WORKERS)
 	].filter((value): value is number => value !== undefined && Number.isInteger(value) && value > 0);
 	const ceiling = bounds.length ? Math.min(...bounds) : undefined;
-	return unitWorkerBudget(await resources.snapshot(), resourceConfig(resources.home), ceiling);
+	return unitWorkerBudget(
+		await resources.snapshot(),
+		resourceConfig(resources.home),
+		ceiling,
+		env.GITHUB_ACTIONS === 'true'
+	);
 }
 
 export function unitWorkerBudget(
 	sample: ResourceSnapshot,
 	config: ResourceConfig,
-	ceiling?: number
+	ceiling?: number,
+	dedicated = false
 ): number {
 	if (sample.status !== 'available' || sample.memoryPressure !== 'normal') return 1;
-	const cpuReserve = Math.max(
-		(sample.usableCores * config.cpuReservePercent) / 100,
-		minReserveCores
-	);
-	const memReserve = Math.max(memoryReserve(sample, config), minReserveMemoryMiB * mib);
+	const cpuReserve = dedicated
+		? 0
+		: Math.max((sample.usableCores * config.cpuReservePercent) / 100, minReserveCores);
+	const memReserve = dedicated
+		? 2048 * mib
+		: Math.max(memoryReserve(sample, config), minReserveMemoryMiB * mib);
 	const availableCpu = sample.cpuAvailableCores - cpuReserve;
 	const availableMemory = sample.memoryAvailableBytes - memReserve;
 	const cap = ceiling ?? Number.POSITIVE_INFINITY;

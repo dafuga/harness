@@ -32,7 +32,12 @@ async function dispatch() {
 			const m = await hostMemory();
 			limit =
 				m.memoryPressure === 'normal'
-					? contextLimit(m.memoryAvailableBytes, m.memoryTotalBytes)
+					? contextLimit(
+							m.memoryAvailableBytes,
+							m.memoryTotalBytes,
+							undefined,
+							process.env.GITHUB_ACTIONS === 'true'
+						)
 					: 1;
 		} catch {
 			limit = 1;

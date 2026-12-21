@@ -36,12 +36,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BRANCH: ${{ github.head_ref || github.ref_name }}
+          BASE_BRANCH: ${{ github.base_ref }}
           SOURCE: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
         run: |
           test "$(git rev-parse HEAD)" = "$COMMIT"
+          : > "$RUNNER_TEMP/heads"
           gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/harness-verify.yml/runs" \
             -f status=success -f branch="$BRANCH" -f event="$GITHUB_EVENT_NAME" \
-            | jq -r --arg source "$SOURCE" '.workflow_runs[] | select(.head_repository.full_name == $source) | .head_sha' > "$RUNNER_TEMP/heads"
+            | jq -r --arg source "$SOURCE" '.workflow_runs[] | select(.head_repository.full_name == $source) | .head_sha' >> "$RUNNER_TEMP/heads"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request && -n "$BASE_BRANCH" ]]; then
+            gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/harness-verify.yml/runs" \
+              -f status=success -f branch="$BASE_BRANCH" -f event=push \
+              | jq -r --arg source "$GITHUB_REPOSITORY" '.workflow_runs[] | select(.head_repository.full_name == $source) | .head_sha' >> "$RUNNER_TEMP/heads"
+          fi
           while read -r sha; do
             if [[ "$sha" =~ ^[a-f0-9]{40}$ ]] && git merge-base --is-ancestor "$sha" HEAD; then
               echo "LAST_TESTED=$sha" >> "$GITHUB_ENV"
@@ -57,9 +64,15 @@ jobs:
       - name: Run affected units or the complete registry
         env:
           FULL: ${{ inputs.release == true }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           args=(--full)
-          if [[ "$FULL" != true && -n "$LAST_TESTED" ]]; then args=(--base "$LAST_TESTED"); fi
+          if [[ "$FULL" != true && -n "$LAST_TESTED" ]]; then
+            args=(--base "$LAST_TESTED")
+          elif [[ "$FULL" != true && "$GITHUB_EVENT_NAME" == pull_request && "$BASE_SHA" =~ ^[a-f0-9]{40}$ ]] && git cat-file -e "$BASE_SHA^{commit}"; then
+            MERGE_BASE="$(git merge-base "$BASE_SHA" HEAD)"
+            if [[ "$MERGE_BASE" =~ ^[a-f0-9]{40}$ ]]; then args=(--base "$MERGE_BASE"); fi
+          fi
           bun src/cli/index.ts test units --commit "$COMMIT" --json "${args[@]}" > "$RUNNER_TEMP/units.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: ${{ !cancelled() }}
