@@ -154,6 +154,12 @@ test('desktop layout crops the visible title when the phone header is clipped', 
 		expect(png.data[(200 * png.width + 120) * 4 + 3]).toBe(0);
 		await page.locator('.oh-heading').evaluate((e) => e.remove());
 		await expect(layoutCrop(page, 'home')).rejects.toThrow('Missing AppShell region');
+		await page.locator('.hs-content').evaluate((e) => {
+			e.innerHTML =
+				'<section data-part="SchedulesPage"><div class="compact-head" style="left:110px;top:40px;width:800px">Schedules</div></section>';
+		});
+		const compact = PNG.sync.read((await layoutCrop(page, 'reminders')).bytes);
+		expect(compact.data[(50 * compact.width + 120) * 4 + 3]).toBe(255);
 	} finally {
 		await browser.close();
 	}
