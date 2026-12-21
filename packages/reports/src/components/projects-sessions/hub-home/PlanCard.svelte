@@ -154,7 +154,7 @@
 		background: var(--oh-info, var(--hx-color-info));
 	}
 	.segment[data-segment='you'] {
-		background: var(--hx-color-primary);
+		background: var(--oh-warn, var(--hx-color-warning));
 	}
 	.segment[data-segment='blocked'] {
 		background: var(--oh-warn, var(--hx-color-warning));
