@@ -16,6 +16,7 @@ import { OptimizeCommand } from '../commands/development-tooling/OptimizeCommand
 import { ProviderSignInCommand } from '../commands/agents-providers/ProviderSignInCommand';
 import { registerTaskCommand } from './program/TaskCommand';
 import { TrackerCommand } from '../commands/projects-sessions/TrackerCommand';
+import { LandCommand } from '../commands/projects-sessions/LandCommand';
 import { ModulesStatusCommand } from '../commands/projects-sessions/ModulesStatusCommand';
 import { ModuleCommand } from '../commands/module-system/ModuleCommand';
 import { ApiCommand } from '../commands/networking-security/ApiCommand';
@@ -94,6 +95,7 @@ function registerCoreCommands(program: Command): void {
 function registerOperationalCommands(program: Command): void {
 	registerTaskCommand(program);
 	new TrackerCommand().register(program);
+	new LandCommand().register(program);
 	new DeployCommand().register(program);
 	new ModuleCommand().register(program);
 	new ModulesStatusCommand().register(program);

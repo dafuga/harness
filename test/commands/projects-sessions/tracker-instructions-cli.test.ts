@@ -107,6 +107,10 @@ test('every command named in the canonical block exists natively', async () => {
 	expect(text).toContain('plain English');
 	expect(text).toContain('what you want to do and why in one sentence');
 	expect(text).toContain('tool or process questions to Chief of Staff');
+	expect(text).toContain('harness land <PR> --item <id>');
+	expect(text).toContain('harness test units');
+	expect(text).toContain('--skip-tests');
+	expect(text).toContain('never run `shared-checks.ts`');
 });
 
 test('instructions rejects unknown options', async () => {

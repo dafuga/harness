@@ -106,6 +106,13 @@ export const commandHelp = [
 		aliases: []
 	},
 	{
+		name: 'land',
+		signature: 'land <pr>',
+		description: 'Test affected Harness units, squash-merge a PR, and record the result.',
+		term: 'land [options] <pr>',
+		aliases: []
+	},
+	{
 		name: 'deploy',
 		signature: 'deploy [project] [environment]',
 		description: 'Prepare and deploy one project release with reviewed Docker scripts.',

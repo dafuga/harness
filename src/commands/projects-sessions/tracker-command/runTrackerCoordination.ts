@@ -5,11 +5,14 @@ import {
 	landingDecision,
 	replayRequest
 } from '../../../services/projects-sessions/tracker-hub-sync/trackerLandingQueue';
+import { parseArgs } from 'node:util';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import { fetchNativeTracker } from './fetchNativeTracker';
-import { trackerLandingGit, trackerLandingRepository } from './trackerLandingGit';
-import { trackerLandPull, reconcileLanding } from './trackerLandPull';
-import { sanitizeTrackerText } from '../../../utils/projects-sessions/sanitizeTrackerText';
+import { trackerLandingRepository } from './trackerLandingGit';
+import { LandCommand } from '../LandCommand';
+import { createLandGitAdapter } from '../../../workflows/projects-sessions/land-pull-request/landGitAdapter';
+import { createLandTrackerReporter } from '../../../workflows/projects-sessions/land-pull-request/landTrackerReporter';
+import { createLandUnitAdapter } from '../../../workflows/projects-sessions/land-pull-request/landUnitRunner';
 
 export function isTrackerCoordinationCommand(verb: string) {
 	return verb === 'land' || verb === 'claim' || verb === 'replay';
@@ -120,52 +123,36 @@ async function replay(config: TrackerNodeConfig, action: string, words: string[]
 const replayUsage = 'Usage: tracker replay freeze ITEM SHA | tracker replay thaw ITEM SHA TICKET';
 
 async function land(config: TrackerNodeConfig, id: string, words: string[]) {
-	const reconcile = words.length === 2 && words[1] === '--reconcile';
-	const direct = words.length === 2 && words[1] === '--direct';
-	if ((!reconcile && !direct && words.length !== 1) || !/^[1-9]\d{0,9}$/.test(words[0]))
-		throw new ExpectedCliError('Usage: tracker land ITEM PR [--direct | --reconcile]');
-	const controller = new AbortController();
-	const abort = () => controller.abort();
-	process.once('SIGINT', abort);
-	process.once('SIGTERM', abort);
-	try {
-		const result = await (reconcile ? reconcileLanding : trackerLandPull)(
-			{ id, pr: Number(words[0]), direct },
-			(req) => send(config, 'landing', { ...req }),
-			trackerLandingGit(process.cwd(), controller.signal),
-			controller.signal
-		);
-		console.log(result);
-		await reportLandingExit(config, id, `Tracker land #${words[0]} exited 0: ${result}`, 'note');
-		return 0;
-	} catch (error) {
-		const detail = sanitizeTrackerText(error instanceof Error ? error.message : 'Landing failed');
-		console.error(detail);
-		const report = `Tracker land #${words[0]} exited 1: ${detail}`;
-		await reportLandingExit(config, id, report, 'note');
-		await reportLandingExit(config, id, report, 'alert');
-		return 1;
-	} finally {
-		process.off('SIGINT', abort);
-		process.off('SIGTERM', abort);
+	const { values, positionals } = parseArgs({
+		args: words,
+		allowPositionals: true,
+		options: {
+			'skip-tests': { type: 'boolean' },
+			by: { type: 'string' },
+			full: { type: 'boolean' },
+			share: { type: 'string' },
+			repo: { type: 'string' },
+			json: { type: 'boolean' }
+		}
+	});
+	if (positionals.length !== 1) {
+		throw new ExpectedCliError('Usage: tracker land ITEM PR [--skip-tests] [--by WHO] [--full]');
 	}
-}
-
-async function reportLandingExit(
-	config: TrackerNodeConfig,
-	id: string,
-	text: string,
-	verb: 'note' | 'alert'
-) {
-	try {
-		const response = await fetchNativeTracker(
-			config,
-			{ method: 'POST', path: `/items/${encodeURIComponent(id)}/${verb}`, body: { text } },
-			config.node
-		);
-		if (response.ok) return;
-	} catch {
-		// The landing outcome still holds if reporting to the local service is unavailable.
-	}
-	console.error(`Tracker could not post the landing exit: ${text}`);
+	return new LandCommand().run(
+		positionals[0],
+		{
+			item: id,
+			skipTests: Boolean(values['skip-tests']),
+			by: values.by,
+			full: Boolean(values.full),
+			share: values.share,
+			repo: values.repo,
+			json: Boolean(values.json)
+		},
+		{
+			git: createLandGitAdapter(process.cwd()),
+			units: createLandUnitAdapter(),
+			tracker: createLandTrackerReporter(config)
+		}
+	);
 }
