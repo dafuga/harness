@@ -73,3 +73,19 @@ for (const mode of ['loading', 'unavailable'] as const) {
 		await expect(retry).toHaveCount(0);
 	});
 }
+
+test('Tasks distinguishes a linked empty workspace from a connection request', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await hubHomeFixture(page, 'empty');
+	await page.routeWebSocket('**/api/sync/v1/live', () => {});
+	await page.route(/\/api\/remote\/hosts\?linked=1$/, (route) =>
+		route.fulfill({
+			json: { computers: [{ hostId: 'b'.repeat(40), name: 'Desk Mac', online: false }] }
+		})
+	);
+	await page.goto('/?page=tasks');
+	const tasks = page.locator('[data-part=TasksPage]');
+	await expect(tasks.getByRole('heading', { name: 'No tasks yet' })).toBeVisible();
+	await expect(tasks.getByRole('link', { name: 'Connect a computer' })).toHaveCount(0);
+	await expect(tasks.getByText('Try again')).toHaveCount(0);
+});

@@ -62,6 +62,10 @@
 			!tasks.length &&
 			!query.trim()
 	);
+	const emptyWorkspace = $derived(
+		active === 'all' && !tasks.length && !query.trim() && !!source?.snapshot && !offerConnection
+	);
+	const bareHeader = $derived(loading || unavailable || emptyWorkspace);
 	const scoped = $derived(
 		resolveTaskDetail({ tasks, scope: active, selectedId: null, desktopSplit: false }).visibleTasks
 	);
@@ -78,11 +82,11 @@
 	<hx-main class="page fit">
 		<PageHeader
 			title="Tasks"
-			summary={loading ? 'Loading…' : unavailable ? '\u00A0' : view.summary}
+			summary={loading ? 'Loading…' : unavailable || emptyWorkspace ? '\u00A0' : view.summary}
 			bind:search={query}
-			placeholder={loading || unavailable ? undefined : 'Find a task'}
+			placeholder={bareHeader ? undefined : 'Find a task'}
 		>
-			{#if splitWorkPersonal && !loading && !unavailable}<ScopeSwitch
+			{#if splitWorkPersonal && !bareHeader}<ScopeSwitch
 					scope={active}
 					onChange={(s) => {
 						chosen = s;
@@ -93,27 +97,20 @@
 				/>{/if}
 		</PageHeader>
 		{#if loading}
-			<hx-div class="tasks-loading" aria-busy="true">
-				{#each Array(6) as _, i (i)}
-					<hx-div class="task-skeleton" aria-hidden="true"></hx-div>
-				{/each}
-			</hx-div>
+			<hx-div class="tasks-loading" aria-busy="true">{#each Array(6) as _, i (i)}<hx-div class="task-skeleton" aria-hidden="true"></hx-div>{/each}</hx-div>
 		{:else if unavailable}
 			<hx-div class="tasks-unavailable">
 				<hx-h2>This page could not load</hx-h2>
-				<hx-p class="mut" style="margin: 6px 0 14px"
-					>The main Mac is not answering. Your tasks are safe.</hx-p
-				>
+				<hx-p class="mut" style="margin: 6px 0 14px">The main Mac is not answering. Your tasks are safe.</hx-p>
 				<hx-div class="tasks-actions">
-					<hx-button type="button" class="btn pri" onclick={() => source?.refresh?.()}
-						>Try again</hx-button
-					>
-					{#if offerConnection}
-						<hx-a class="btn sm pri" href={homeDownloadConfig.mac.path} data-sveltekit-reload
-							>Connect a computer</hx-a
-						>
-					{/if}
+					<hx-button type="button" class="btn pri" onclick={() => source?.refresh?.()}>Try again</hx-button>
+					{#if offerConnection}<hx-a class="btn sm pri" href={homeDownloadConfig.mac.path} data-sveltekit-reload>Connect a computer</hx-a>{/if}
 				</hx-div>
+			</hx-div>
+		{:else if emptyWorkspace}
+			<hx-div class="empty" data-part="EmptyMessage">
+				<hx-h2 style="color:var(--ink)">No tasks yet</hx-h2>
+				<hx-p>Tell an agent what you need and it adds the task.</hx-p>
 			</hx-div>
 		{:else}
 			<hx-div class="tasks-toolbar">
