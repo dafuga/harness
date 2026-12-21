@@ -60,7 +60,15 @@ export function resultKeys(root: string, jobs: UnitJob[]) {
 	}
 	const paths = [...hashes.keys()];
 	const imports = graph(root, paths);
-	const shared = paths.filter((p) =>
+	return cacheKeys(imports, hashes, jobs);
+}
+
+export function cacheKeys(
+	imports: Map<string, string[]>,
+	hashes: Map<string, string>,
+	jobs: UnitJob[]
+) {
+	const shared = [...hashes.keys()].filter((p) =>
 		/^(bun.lock|package.json|scripts\/shared-checks\/checkUnit|packages\/hub\/(playwright|tests\/(units\/[^/]+\.|e2e\/hub-(home|catalog))))/.test(
 			p
 		)
