@@ -40,8 +40,13 @@
 	});
 	const openCount = $derived(part.openCommentCount ?? part.commentPreviews?.length ?? 0);
 	const buildData = $derived(part.build ?? { partId: part.id, status: 'not-built' as const });
+	const designMatch = $derived(
+		part.build?.designMatch?.rounds?.length ? part.build.designMatch : null
+	);
+	const formatSec = (ms: number) => `${(Math.max(0, ms) / 1000).toFixed(1)}s`;
 	const detailRows = $derived([
 		'Built',
+		...(designMatch ? ['Design match'] : []),
 		'Platforms',
 		...(part.factories?.length ? ['Factories'] : []),
 		...(platformName ? [`On ${platformName}`] : []),
@@ -118,6 +123,15 @@
 										· {part.build.matchPercent}% match</hx-span
 									>{/if}
 							{/if}
+						{:else if row === 'Design match' && designMatch}
+							<hx-div class="pis-pfb">
+								{#each designMatch.rounds as r (r.round)}
+									<hx-span class="pis-chip">R{r.round} {r.matchPercent.toFixed(1)}% ({formatSec(r.elapsedMs)})</hx-span>
+								{/each}
+							</hx-div>
+							<hx-span class="pis-mut">
+								Target {designMatch.targetPercent}% · {formatSec(designMatch.totalElapsedMs)}{designMatch.model ? ` · ${designMatch.model}` : ''}
+							</hx-span>
 						{:else if row === 'Platforms'}
 							{#if part.platforms?.length}
 								<hx-div class="pis-pfb">

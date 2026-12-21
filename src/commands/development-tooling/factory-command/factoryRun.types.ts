@@ -11,6 +11,12 @@ import type {
 	MuseOutputMode
 } from '../../../../packages/factory-runtime/src';
 import type { FactoryModelScript } from './factoryBuild.types';
+import type { BuildLandingSummary } from './factoryRunUiBuildLand';
+import type {
+	DesignMatchCandidateRenderer,
+	DesignMatchPartReport
+} from './factoryRunUiDesignDiff.types';
+import type { TrackerNoteWriter } from './factoryRunUiDesignMatchStore';
 
 /** One paid structured model call for an AI step (structuredDesignCall by default). */
 export interface FactoryRunModelRequest {
@@ -25,6 +31,7 @@ export interface FactoryRunModelRequest {
 	maxTokens?: number;
 	temperature?: number;
 	outputMode?: MuseOutputMode;
+	images?: readonly string[];
 }
 
 export type FactoryRunModelCaller = (
@@ -118,6 +125,10 @@ export interface FactoryRunOptions {
 	onStepOutput?: (stepId: string, outputs: Record<string, unknown>) => void;
 	/** Optional override for `call-factory` steps ("one factory using another"). */
 	callFactory?: FactoryCallFactoryCaller;
+	/** Optional renderer override for UIBuildFactory design-match iterations (defaults to warm pool). */
+	designMatchRenderer?: DesignMatchCandidateRenderer;
+	/** Optional tracker note writer for UIBuildFactory design-match round reporting. */
+	designMatchTrackerWriter?: TrackerNoteWriter;
 	sleep?: (ms: number) => Promise<void>;
 }
 
@@ -174,6 +185,8 @@ export interface FactoryRunReceipt {
 		adapter?: string;
 	};
 	actions: FactoryRecordedAction[];
+	designMatch?: DesignMatchPartReport[];
+	landing?: BuildLandingSummary;
 	receiptPath: string;
 }
 
@@ -181,6 +194,7 @@ export interface FactoryRunReceipt {
 export interface FactoryRunTally {
 	tokenCalls?: FactoryTokenCall[];
 	uiWiring?: FactoryRunReceipt['uiWiring'];
+	designMatch?: DesignMatchPartReport[];
 	costUsd: number;
 	paidCalls: number;
 	modelCalls: number;

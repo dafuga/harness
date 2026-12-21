@@ -8,6 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { ExpectedCliError } from '../../../core/errors';
 import type { BuildKind, BuildOptions } from '../build-command/buildStages.types';
 import { recordBuild } from './uiBuildReceipt';
+import { finalizeBuildLanding } from './factoryRunUiBuildLand';
 import { runFactory } from './factoryRunRunner';
 import { runInputs, readJsonFile } from './registerFactoryRun';
 import type { FactoryRunOptions } from './factoryRun.types';
@@ -74,6 +75,17 @@ function modeInputs(
 		};
 	return buildInputs(options, supplied, name, kind);
 }
+function designMatchFlags(options: BuildOptions) {
+	return {
+		...(options.designMatchTarget !== undefined
+			? { designMatchTarget: Number(options.designMatchTarget) }
+			: {}),
+		...(options.designMatchMaxRounds !== undefined
+			? { designMatchMaxRounds: Number(options.designMatchMaxRounds) }
+			: {})
+	};
+}
+
 function buildInputs(
 	options: BuildOptions,
 	supplied: Record<string, unknown>,
@@ -86,9 +98,38 @@ function buildInputs(
 		mode: options.mode ?? supplied.mode ?? 'create',
 		target: options.target ?? supplied.target ?? kind,
 		concurrency: supplied.concurrency ?? 1,
+		...designMatchFlags(options),
 		...resolveOptionalBuildBudgets(options.budget, supplied),
 		...resolveOptionalHistoryPath(options.benchmarkHistory, supplied)
 	};
+}
+
+function attachBuildLanding(
+	name: string,
+	inputs: Record<string, unknown>,
+	mock: boolean,
+	receipt: Awaited<ReturnType<typeof runFactory>>
+) {
+	const landing = finalizeBuildLanding({
+		root: process.cwd(),
+		name,
+		item: typeof inputs.item === 'string' ? inputs.item : undefined,
+		mock,
+		noPublish: inputs['no-publish'] === true,
+		receipt
+	});
+	receipt.landing = landing;
+	if (landing.needsReview) process.exitCode = 1;
+}
+
+function finishUiBuild(
+	name: string,
+	inputs: Record<string, unknown>,
+	mock: boolean,
+	receipt: Awaited<ReturnType<typeof runFactory>>
+) {
+	attachBuildLanding(name, inputs, mock, receipt);
+	return recordBuild(String(inputs.item ?? randomUUID()), mock, receipt);
 }
 
 export async function runUiCommand(kind: BuildKind, name: string, options: BuildOptions) {
@@ -117,9 +158,7 @@ export async function runUiCommand(kind: BuildKind, name: string, options: Build
 		outsideAdapter: mock ? undefined : uiHost(outDir, mode, inputs)
 	});
 	if (receipt.status === 'failed') process.exitCode = 1;
-	return mode === 'build'
-		? recordBuild(String(inputs.item ?? randomUUID()), mock, receipt)
-		: receipt;
+	return mode === 'build' ? finishUiBuild(name, inputs, mock, receipt) : receipt;
 }
 
 function checkHubDesign(mode: string, options: BuildOptions, inputs: Record<string, unknown>) {

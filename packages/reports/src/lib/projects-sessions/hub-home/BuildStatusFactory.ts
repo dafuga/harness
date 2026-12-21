@@ -60,6 +60,7 @@ export function toBuildBadgeData(entry: PartBuiltWireEntry): BuildBadgeData {
 		visual: entry.kind !== 'factory',
 		matchPercent: entry.matchPercent,
 		comparedLabel: compared ? null : 'Not compared',
+		...(entry.designMatch ? { designMatch: entry.designMatch } : {}),
 		builtPercent: entry.percentBuilt,
 		builtCount: entry.builtParts,
 		totalCount: entry.totalParts,

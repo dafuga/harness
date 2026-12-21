@@ -71,7 +71,7 @@
 
 {#if composition}
 	{#if groups.length}
-		<hx-details class="page-contracts" bind:open={expanded}>
+		<hx-details class="page-contracts" data-design-only="true" bind:open={expanded}>
 			<hx-summary>
 				<hx-svg
 					width="16"

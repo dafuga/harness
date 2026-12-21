@@ -160,3 +160,27 @@
 .bbg-chip-state[data-status='building'] {
 	color: var(--hx-color-info);
 }
+.bbg-rounds {
+	display: grid;
+	gap: var(--hx-space-6);
+	margin-top: var(--hx-space-6);
+	font-size: var(--hx-type-size-xs);
+}
+.bbg-round-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--hx-space-6);
+}
+.bbg-round-chip {
+	padding: var(--hx-space-2) var(--hx-space-8);
+	border-radius: var(--hx-radius-pill);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	background: var(--hx-color-surface);
+	color: var(--hx-color-text-supporting);
+	font-variant-numeric: var(--hx-style-numeric-tabular);
+}
+.bbg-round-chip[data-met='true'] {
+	background: var(--hx-color-success-soft);
+	color: var(--hx-color-success);
+	border-color: var(--hx-color-success-soft);
+}

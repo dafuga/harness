@@ -4,6 +4,11 @@ import { BoundedCommandAdapter } from '../../../adapters/execution-runtimes/Boun
 import type { FactoryRunModelRequest } from './factoryRun.types';
 
 export const HAIKU = 'claude-haiku-5-5';
+const CLAUDE_MODEL_RE = /^claude-(?:haiku|sonnet|opus)-[\w.-]+$/i;
+
+export function isClaudeModel(model: string): boolean {
+	return CLAUDE_MODEL_RE.test(model);
+}
 const env = {
 	NODE_OPTIONS: undefined,
 	NODE_PATH: undefined,
@@ -63,6 +68,20 @@ function decode(request: FactoryRunModelRequest, output: string) {
 	return fail('E_MODEL_OUTPUT', 'Invalid Claude Code factory response.');
 }
 
+function checkClaudeResult(
+	result: { code: number | null; stderr: string | Buffer } | undefined,
+	output: string
+): void {
+	if (!result) fail('E_MODEL_EXEC', 'Claude Code unavailable.');
+	if (result.code === 0 && !/"is_error"\s*:\s*true/.test(output)) return;
+	const combined = output + ' ' + String(result.stderr);
+	if (
+		/(?:usage|weekly|rate|session|credit)[ _-]*limit|hit your limit|out of.*usage/i.test(combined)
+	)
+		fail('E_MODEL_LIMIT', 'Claude subscription usage limit reached.');
+	fail('E_MODEL_EXEC', 'Claude Code subscription request failed.');
+}
+
 export async function claudeSubscription(
 	cwd: string,
 	request: FactoryRunModelRequest & { images?: readonly string[] },
@@ -74,10 +93,11 @@ export async function claudeSubscription(
 		.catch(() => undefined);
 	if (login?.code !== 0 || !subscribed(login.stdout.toString('utf8')))
 		return fail('E_MODEL_AUTH', 'Sign in to a Claude Code subscription.');
+	const claudeModel = isClaudeModel(request.model) ? request.model : HAIKU;
 	const args = [
 		'-p',
 		'--model',
-		HAIKU,
+		claudeModel,
 		'--input-format',
 		'stream-json',
 		'--output-format',
@@ -98,17 +118,8 @@ export async function claudeSubscription(
 			timeoutMs: 300000
 		})
 		.catch(() => undefined);
-	if (!result) return fail('E_MODEL_EXEC', 'Claude Code unavailable.');
-	const output = result.stdout.toString('utf8');
-	request.onUsage?.(HAIKU, cliUsage('claude', output));
-	if (result.code !== 0 || /"is_error"\s*:\s*true/.test(output)) {
-		if (
-			/(?:usage|weekly|rate|session|credit)[ _-]*limit|hit your limit|out of.*usage/i.test(
-				output + ' ' + result.stderr
-			)
-		)
-			return fail('E_MODEL_LIMIT', 'Claude subscription usage limit reached.');
-		return fail('E_MODEL_EXEC', 'Claude Code subscription request failed.');
-	}
-	return { model: HAIKU, costUsd: 0, data: decode(request, output) };
+	const output = result ? result.stdout.toString('utf8') : '';
+	if (result) request.onUsage?.(claudeModel, cliUsage('claude', output));
+	checkClaudeResult(result, output);
+	return { model: claudeModel, costUsd: 0, data: decode(request, output) };
 }

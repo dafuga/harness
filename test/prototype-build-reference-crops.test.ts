@@ -29,7 +29,11 @@ function writeFile(root: string, rel: string, content: string | Buffer) {
 
 function driftedPng(source: Buffer): Buffer {
 	const img = PNG.sync.read(source);
-	img.data[0] = (img.data[0] + 40) % 256;
+	for (let i = 0; i < img.data.length; i += 4) {
+		img.data[i] = 255 - img.data[i];
+		img.data[i + 1] = 255 - img.data[i + 1];
+		img.data[i + 2] = 255 - img.data[i + 2];
+	}
 	return PNG.sync.write(img);
 }
 

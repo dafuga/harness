@@ -189,7 +189,10 @@ export const PART_TESTER_PINS = [
 	'visualFixture',
 	'uiTheme',
 	'referenceCropsDir',
-	'toleranceApprovals'
+	'toleranceApprovals',
+	'designMatchTarget',
+	'designMatchMaxRounds',
+	'designMatchTargets'
 ] as const;
 
 /**

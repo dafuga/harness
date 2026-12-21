@@ -13,7 +13,7 @@ import { planUi, uiStates, wiring } from './uiWiringPlan';
 import { publishWiringArtifacts, wiringText } from './uiWiringSheet';
 import { resolveProjectMarks } from './uiProjectMark';
 import { bindUiDelivery } from './factoryRunUiRegistry';
-import { buildInstructions } from './uiWiringInstructions';
+import { buildInstructions, designMatchFeedbackPrompt } from './uiWiringInstructions';
 export { buildInstructions } from './uiWiringInstructions';
 import { verifyUi } from './uiWiringSource';
 import { readWiring } from './uiWiringProof';
@@ -23,7 +23,7 @@ const infer = 'infer-data output: non-visual data and behaviour needs';
 const write = 'filesystem.write-plan';
 const record = z.record(z.string(), z.unknown());
 const contract = 'Apply this UI ownership contract even when examples differ.';
-function promptModel(deps: unknown, extra: string) {
+function promptModel(deps: unknown, extra: string, extraFacts?: Record<string, unknown>) {
 	const host = record.parse(deps);
 	const model = host.model as FactoryStepFn;
 	return {
@@ -31,6 +31,7 @@ function promptModel(deps: unknown, extra: string) {
 		model: (req: Record<string, unknown>) =>
 			model({
 				...req,
+				...(extraFacts ? { facts: { ...record.safeParse(req.facts).data, ...extraFacts } } : {}),
 				systemPrompt: [req.systemPrompt, contract, extra].filter(Boolean).join('\n')
 			})
 	};
@@ -147,8 +148,10 @@ function buildStep(
 			plan.bindings.every((b) => b.moduleSha256 === null)
 		);
 		const crops = collectTargetCrops(input);
+		const fb = ctx.bag.designMatchFeedback;
+		const extraFacts = fb ? { designMatchFeedback: fb } : undefined;
 		const output = record.parse(
-			await fn(input, promptModel(deps, buildInstructions(plan, draft, crops)))
+			await fn(input, promptModel(deps, buildInstructions(plan, draft, crops, fb), extraFacts))
 		);
 		if (draft) output['ui-part-code'] = resolveProjectMarks(output['ui-part-code']);
 		const issues = verifyUi(plan, output['ui-part-code'], draft ? input.approvedPlan : undefined);
@@ -158,6 +161,20 @@ function buildStep(
 				code: 'INVALID_BUILD_REQUEST'
 			});
 		return output;
+	};
+}
+
+function wrapCodePart(
+	root: string,
+	cfg: FactoryRunConfig,
+	ctx: FactoryRunContext,
+	fn: FactoryStepFn
+): FactoryStepFn {
+	if (!cfg.mock || ctx.bag.wiringPath || ctx.bag.planCommit) return buildStep(root, cfg, ctx, fn);
+	if (!ctx.bag.designMatchFeedback) return fn;
+	return (input, deps) => {
+		const fb = ctx.bag.designMatchFeedback;
+		return fn(input, promptModel(deps, designMatchFeedbackPrompt(fb), { designMatchFeedback: fb }));
 	};
 }
 
@@ -196,11 +213,7 @@ export function wireStep(
 				return result;
 			};
 		}
-		if (
-			operation === 'UIBuildFactory/code-part' &&
-			(!cfg.mock || ctx.bag.wiringPath || ctx.bag.planCommit)
-		)
-			loaded.fn = buildStep(root, cfg, ctx, fn);
+		if (operation === 'UIBuildFactory/code-part') loaded.fn = wrapCodePart(root, cfg, ctx, fn);
 		return loaded;
 	};
 }

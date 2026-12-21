@@ -87,16 +87,7 @@ export class BuildCommand {
 					'--hub-build <commit>',
 					'Require a Hub design snapshot from this build commit.'
 				);
-			if (mode === 'build')
-				target
-					.option('--verbose')
-					.option('--video')
-					.addOption(new Option('--design-tier <tier>').choices(['variant', 'page', 'core']))
-					.addOption(new Option('--plan').conflicts(['design', 'dryRun']))
-					.addOption(new Option('--design').conflicts(['plan', 'dryRun']))
-					.option('--budget <file>', 'Performance budget JSON file.')
-					.option('--benchmark-history <file>', 'Validated E2E history v1 JSONL file.')
-					.option('--dry-run', 'Preview the inventory without starting a factory.');
+			if (mode === 'build') this.addBuildOptions(target);
 			target.action(async (name: string, options: BuildOptions) => {
 				if (kind !== 'ui') printLegacyUiAliasHint(mode, kind);
 				const targetKind = kind === 'ui' ? (options.kind ?? 'page') : kind;
@@ -108,6 +99,20 @@ export class BuildCommand {
 				);
 			});
 		}
+	}
+
+	private addBuildOptions(target: Command) {
+		target
+			.option('--verbose')
+			.option('--video')
+			.addOption(new Option('--design-tier <tier>').choices(['variant', 'page', 'core']))
+			.addOption(new Option('--plan').conflicts(['design', 'dryRun']))
+			.addOption(new Option('--design').conflicts(['plan', 'dryRun']))
+			.option('--budget <file>', 'Performance budget JSON file.')
+			.option('--benchmark-history <file>', 'Validated E2E history v1 JSONL file.')
+			.option('--design-match-target <pct>', 'Target design match % (default 90).')
+			.option('--design-match-max-rounds <n>', 'Max design match rounds (default 5).')
+			.option('--dry-run', 'Preview the inventory without starting a factory.');
 	}
 
 	private uiTarget(command: Command, kind: string, mode: string) {

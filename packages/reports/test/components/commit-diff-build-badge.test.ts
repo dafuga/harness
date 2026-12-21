@@ -193,3 +193,31 @@ describe('BuildBadge and BuildProgress', () => {
 		expect(cardHtml).toContain('aria-valuenow="48"');
 	});
 });
+
+test('renders per-round design match % and elapsed time in BuildBadge', () => {
+	const html = render(BuildBadge, {
+		props: {
+			data: {
+				...DIFFERS_BADGE,
+				partId: 'PlansPage',
+				status: 'built-match',
+				matchPercent: 98,
+				designMatch: {
+					model: 'gemini-4-neon',
+					targetPercent: 98,
+					maxRounds: 5,
+					status: 'matched',
+					finalMatchPercent: 98.4,
+					totalElapsedMs: 4200,
+					rounds: [
+						{ round: 1, matchPercent: 74.0, elapsedMs: 1400, targetPercent: 98, targetMet: false },
+						{ round: 2, matchPercent: 98.4, elapsedMs: 2800, targetPercent: 98, targetMet: true }
+					]
+				}
+			}
+		}
+	}).body;
+	expect(html).toContain('Target 98% · 2/5 rounds · 4.2s · gemini-4-neon');
+	expect(html).toContain('R1 74.0% (1.4s)');
+	expect(html).toContain('R2 98.4% (2.8s)');
+});

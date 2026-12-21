@@ -32,7 +32,8 @@ const row = z.strictObject({
 	...identity,
 	sharedDependencies: z.array(text),
 	planSha256: digest,
-	referenceCrops: z.array(partReferenceCropLinkSchema).optional()
+	referenceCrops: z.array(partReferenceCropLinkSchema).optional(),
+	designMatchTarget: z.number().min(1).max(100).optional()
 });
 const file = z.strictObject({ path: text, content: text });
 

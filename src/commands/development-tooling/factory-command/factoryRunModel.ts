@@ -1,9 +1,10 @@
 // @harness-uid u_kw7hf3onif
 import { codexMessage, usageRecorder } from './factoryRunUsage';
 import type { FactoryJsonValue } from './factoryBuild.types';
-import { HAIKU, claudeSubscription } from './factoryRunClaude';
+import { claudeSubscription, isClaudeModel } from './factoryRunClaude';
 import { geminiSubscription, isGeminiModel } from './factoryRunGemini';
 import { isMuseModel, museSubscription } from './factoryRunMuse';
+import { feedbackDiffImages } from './uiWiringInstructions';
 import { z } from 'zod';
 import { uiCodeFields } from './factoryRunOutputSchema';
 import { stepFields, modelShape, shapeHint } from './factoryRunLoad';
@@ -87,7 +88,7 @@ export function liveModelCaller(
 	return async (request) => {
 		const cwd = await mkdtemp(join(tmpdir(), 'factory-subscription-'));
 		try {
-			if (request.model === HAIKU)
+			if (isClaudeModel(request.model))
 				return await claudeSubscription(cwd, request, subscriptionInput(request));
 			if (isGeminiModel(request.model))
 				return await geminiSubscription(cwd, request, subscriptionInput(request));
@@ -181,9 +182,7 @@ function modelFacts(name: string, spec: Run.FactoryRunStepSpec, facts: Record<st
 	}
 	if (name === 'UIPlanFactory' && step === 'plan-sections' && spec.inputs?.length) {
 		const keys = new Set(spec.inputs);
-		return JSON.stringify(
-			Object.fromEntries(Object.entries(facts).filter(([key]) => keys.has(key)))
-		);
+		return JSON.stringify(Object.fromEntries(Object.entries(facts).filter(([k]) => keys.has(k))));
 	}
 	const diagnosis = name === 'TestFactory' && step === 'diagnose-failures';
 	return JSON.stringify(facts, diagnosis ? diagnosisFact : undefined, 2);
@@ -201,6 +200,15 @@ function responseFields(
 	return { ...fields, prompt: undefined, hint: shapeHint(example) + fields.hint };
 }
 
+const HUB_BOUNDARY =
+	'Hub page scope overrides conflicting plan rows, examples and sheet chrome. Generate and judge the content area only. Never add or require the sidebar, top bar, account menu, phone tabs, Chief of Staff button or dock, or Work/Personal switch. The assembled shell supplies them. Keep in-content headings, back links, local filters and required actions. Never duplicate a shared shell inside a page. Evaluate shell placement only at assembly. ';
+
+function stepBoundary(specName: string, stepId: string): string {
+	return specName === 'UIBuildFactory' && ['code-part', 'test-part-and-eye-review'].includes(stepId)
+		? HUB_BOUNDARY
+		: '';
+}
+
 /** deps.model for one AI step in a live run: reserve, call, settle the real cost on the ledger. */
 export function paidStepModel(
 	ctx: FactoryPaidModelContext,
@@ -210,6 +218,7 @@ export function paidStepModel(
 ) {
 	const model = rung?.model ?? step.ai?.model ?? LUNA;
 	const effort = rung?.effort ?? step.ai?.effort ?? 'medium';
+	const boundary = stepBoundary(ctx.spec.name, step.id);
 	return async (
 		request: Pick<
 			Run.FactoryRunModelRequest,
@@ -218,24 +227,19 @@ export function paidStepModel(
 	) => {
 		const fields = responseFields(ctx.spec.name, step, model, shapeExample);
 		const text = request.outputMode === 'text';
-		const schema = text ? z.string() : fields.schema;
 		const facts = modelFacts(ctx.spec.name, step, request.facts);
 		const promptText = text ? request.prompt : (fields.prompt ?? request.prompt);
-		const boundary =
-			ctx.spec.name === 'UIBuildFactory' &&
-			['code-part', 'test-part-and-eye-review'].includes(step.id)
-				? 'Hub page scope overrides conflicting plan rows, examples and sheet chrome. Generate and judge the content area only. Never add or require the sidebar, top bar, account menu, phone tabs, Chief of Staff button or dock, or Work/Personal switch. The assembled shell supplies them. Keep in-content headings, back links, local filters and required actions. Never duplicate a shared shell inside a page. Evaluate shell placement only at assembly. '
-				: '';
-		const basePrompt = `${boundary}${promptText}${text ? '' : fields.hint}\n\nFacts:\n${facts}`;
+		const images = feedbackDiffImages(request.facts);
 		const data = await callModelOnce(ctx, step, rung, {
 			systemPrompt: request.systemPrompt,
 			outputMode: request.outputMode,
 			maxTokens: request.maxTokens,
 			temperature: request.temperature,
+			...(images ? { images } : {}),
 			model,
 			effort,
-			prompt: basePrompt,
-			schema
+			prompt: `${boundary}${promptText}${text ? '' : fields.hint}\n\nFacts:\n${facts}`,
+			schema: text ? z.string() : fields.schema
 		});
 		return text ? data : fields.restore(data);
 	};

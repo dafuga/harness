@@ -10,11 +10,14 @@ export function writeRunReceipt(cfg: FactoryRunConfig, parts: FactoryRunReceiptP
 	const receiptPath = join(cfg.outDir, 'run-receipt.json');
 	const failed = parts.stoppedAt ?? parts.receipts.find((r) => r.status === 'failed')?.stepId;
 	const { name, flow, stoppedAt, receipts: steps, tally } = parts;
-	const { costUsd, paidCalls, modelCalls, actions, tokenCalls, uiWiring } = tally;
+	const { costUsd, paidCalls, modelCalls, actions, tokenCalls, uiWiring, designMatch } = tally;
 	const status: FactoryRunReceipt['status'] = failed ? 'failed' : 'passed';
 	const mode: FactoryRunReceipt['mode'] = cfg.mock ? 'mock' : 'live';
 	const tokenUsage = tokenReport(tokenCalls);
-	const extra = uiWiring ? { uiWiring } : {};
+	const extra = {
+		...(uiWiring ? { uiWiring } : {}),
+		...(designMatch?.length ? { designMatch } : {})
+	};
 	const receipt: FactoryRunReceipt = {
 		...{ name, flow, mode, status, stoppedAt, steps, costUsd, paidCalls, modelCalls },
 		...{ tokenUsage, ...extra, actions, receiptPath }

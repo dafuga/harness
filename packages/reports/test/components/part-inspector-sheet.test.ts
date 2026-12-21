@@ -113,3 +113,41 @@ describe('PartInspectorSheet slots', () => {
 		expect(slotted).toContain('SLOT_TEST_BADGE');
 	});
 });
+
+test('PartInspectorSheet renders Design match rounds when present on part.build', () => {
+	const html = render(PartInspectorSheet, {
+		props: {
+			part: {
+				...PART_INFO,
+				build: {
+					partId: 'PlansPage',
+					status: 'built-match',
+					matchPercent: 98,
+					designMatch: {
+						model: 'gemini-4-neon',
+						targetPercent: 98,
+						maxRounds: 5,
+						status: 'matched',
+						finalMatchPercent: 98.4,
+						totalElapsedMs: 3200,
+						rounds: [
+							{
+								round: 1,
+								matchPercent: 74.0,
+								elapsedMs: 1200,
+								targetPercent: 98,
+								targetMet: false
+							},
+							{ round: 2, matchPercent: 98.4, elapsedMs: 2000, targetPercent: 98, targetMet: true }
+						]
+					}
+				}
+			},
+			onClose: () => {}
+		}
+	}).body;
+	expect(html).toContain('Design match');
+	expect(html).toContain('R1 74.0% (1.2s)');
+	expect(html).toContain('R2 98.4% (2.0s)');
+	expect(html).toContain('Target 98% · 3.2s · gemini-4-neon');
+});

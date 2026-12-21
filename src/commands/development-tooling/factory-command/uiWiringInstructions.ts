@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import type { DesignMatchFeedback } from './factoryRunUiDesignDiff.types';
 import type { wiring } from './uiWiringPlan';
 function reminderExamples(plan: z.infer<typeof wiring>) {
 	if (plan.target !== 'Reminders') return '';
@@ -29,17 +30,43 @@ function liveDeclarations(plan: z.infer<typeof wiring>) {
 function referenceCropNote(referenceCrops: unknown): string {
 	if (!Array.isArray(referenceCrops) || !referenceCrops.length) return '';
 	return [
-		'Visual reference crops from the approved prototype are pinned below. Render the part with its exact data-part attribute so the built output matches these reference crops strictly:',
+		'Visual reference crops from the approved prototype are pinned below. Render the part with its exact data-part attribute so the built output matches these reference crops. Never render design-only prototype sections (marked data-design-only, such as "How this page is made", labels toggle overlays, or prototype-only tools); they are hidden during reference comparison and do not belong in the built app:',
 		JSON.stringify(referenceCrops)
+	].join('\n');
+}
+
+export function feedbackDiffImages(facts: Record<string, unknown>): string[] | undefined {
+	const raw = (facts.designMatchFeedback as { diffImagesBase64?: unknown } | undefined)
+		?.diffImagesBase64;
+	const imgs = Array.isArray(raw) ? raw.filter((v): v is string => typeof v === 'string') : [];
+	return imgs.length ? imgs : undefined;
+}
+
+export function designMatchFeedbackPrompt(feedback: unknown): string {
+	if (!feedback || typeof feedback !== 'object') return '';
+	const fb = feedback as Partial<DesignMatchFeedback>;
+	if (typeof fb.part !== 'string' || typeof fb.nextRound !== 'number') return '';
+	const cropLines = (fb.crops ?? []).map((c) => {
+		const diffRef = c.diffPngPath ? ` [diff: ${c.diffPngPath}]` : '';
+		return `- ${c.cropId} (${c.state}/${c.viewport}): ${c.matchPercent.toFixed(1)}% vs target ${c.targetPercent}%${diffRef} — ${c.summary}`;
+	});
+	return [
+		`Design-match iteration round ${fb.nextRound} of ${fb.maxRounds ?? 5} for ${fb.part}:`,
+		`Previous round matched ${Number(fb.currentMatchPercent ?? 0).toFixed(1)}% (target ${fb.targetPercent ?? 90}%).`,
+		'Fix the biggest visual differences listed below (sizes, spacing, missing/extra elements, text) so the rendered part matches its approved prototype crop (do not add design-only banners like "How this page is made" or prototype toolbars):',
+		...cropLines,
+		'Refine the previous Svelte code in facts.designMatchFeedback.previousCode rather than discarding working structure.'
 	].join('\n');
 }
 
 export function buildInstructions(
 	plan: z.infer<typeof wiring>,
 	draft: boolean,
-	referenceCrops?: unknown
+	referenceCrops?: unknown,
+	designMatchFeedback?: unknown
 ) {
 	const cropNote = referenceCropNote(referenceCrops);
+	const feedbackNote = designMatchFeedbackPrompt(designMatchFeedback);
 	if (draft)
 		return [
 			'Preserve the exact pinned visual prop contracts and assigned file schema. The runtime factories below await registration at assembly. Do not add callbacks or change props. No manual API glue. Put data-action="declaredProp" on each rendered button, link or interactive element using the matching action prop below. Annotate inputs with data-field="declaredProp". Do not render shell actions or unavailable content.',
@@ -50,7 +77,8 @@ export function buildInstructions(
 				plan.bindings.map(({ component, kind, label, prop }) => ({ component, kind, label, prop }))
 			),
 			reminderExamples(plan),
-			cropNote
+			cropNote,
+			feedbackNote
 		]
 			.filter(Boolean)
 			.join('\n');
@@ -62,7 +90,8 @@ export function buildInstructions(
 		'Use only direct Svelte $props() bindings for these actions and fields. No inline callbacks, runtime imports or glue. Add data-action="propName" with onclick={propName} or the appropriate event. Add data-field="propName" to the element displaying {propName}. Return ui-part-code as JSON text {files:[{path,content}]}.',
 		JSON.stringify(plan.bindings),
 		JSON.stringify(plan.states),
-		cropNote
+		cropNote,
+		feedbackNote
 	]
 		.filter(Boolean)
 		.join('\n');

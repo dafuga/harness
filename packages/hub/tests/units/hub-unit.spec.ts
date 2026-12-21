@@ -6,6 +6,11 @@ import { test, expect, type Browser } from '../../../../test/support/browserTest
 import { hubUnits } from '../../../../scripts/shared-checks/checkHubUnits';
 import { screenshots } from '../../../../scripts/shared-checks/checkUnitJobs';
 import type { Shot, Receipt } from '../../../../scripts/shared-checks/checkUnitProtocol.types';
+import type {
+	CandidateRenderJob,
+	CandidateRenderResult
+} from '../../../../scripts/shared-checks/checkUnitCandidate';
+import { renderCandidateOnBrowser } from './renderCandidate';
 import { showState, isolated } from './render';
 const root = resolve(import.meta.dirname, '../../../..');
 const shots = hubUnits(root, []).flatMap(screenshots);
@@ -97,17 +102,27 @@ if (!broker) {
 		await Promise.all(
 			Array.from({ length: Number(process.env.HUB_SLOTS) }, async (_, index) => {
 				let receipt: Receipt | undefined;
+				let candidateResult: CandidateRenderResult | undefined;
 				while (true) {
 					const response = await fetch(broker, {
 						method: 'POST',
-						body: JSON.stringify({ index, receipt })
+						body: JSON.stringify({ index, receipt, candidateResult })
 					});
+					receipt = undefined;
+					candidateResult = undefined;
 					if (!response.ok) throw Error('Queue unavailable');
-					const id = await response.text();
-					if (id === 'stop') return;
-					if (!id) continue;
-					const shot = shots.find((s) => s.id === id);
-					if (!shot) throw Error('Unknown screenshot ' + id);
+					const payload = await response.text();
+					if (payload === 'stop') return;
+					if (!payload) continue;
+					if (payload.startsWith('{')) {
+						candidateResult = await renderCandidateOnBrowser(
+							browser,
+							JSON.parse(payload) as CandidateRenderJob
+						);
+						continue;
+					}
+					const shot = shots.find((s) => s.id === payload);
+					if (!shot) throw Error('Unknown screenshot ' + payload);
 					receipt = await verify(browser, baseURL!, shot);
 				}
 			})

@@ -1,3 +1,7 @@
+import type { BuildDesignMatchData, BuildDesignMatchRound } from './designMatch.types';
+
+export type { BuildDesignMatchData, BuildDesignMatchRound };
+
 export type CommitBranchState = 'main' | 'behind' | 'branch' | 'detached';
 
 export type CommitPillTone = 'ok' | 'warn' | 'info' | 'neutral' | 'error';
@@ -175,6 +179,7 @@ export interface BuildBadgeData {
 	readonly visual?: boolean;
 	readonly matchPercent?: number | null;
 	readonly comparedLabel?: string | null;
+	readonly designMatch?: BuildDesignMatchData | null;
 	readonly builtPercent?: number | null;
 	readonly builtCount?: number | null;
 	readonly totalCount?: number | null;

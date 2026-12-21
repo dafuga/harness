@@ -1,3 +1,10 @@
+import {
+	createCandidateQueue,
+	handleCandidateRequest,
+	settleCandidateResult,
+	takeNextPoolWork,
+	type CandidateRenderResult
+} from './checkUnitCandidate';
 import { publish } from './checkUnitMetrics';
 import { unitThread } from './checkUnitThread';
 import { hostMemory } from '../../src/services/execution-runtimes/resource-queue-service/resource-monitor-service/host-resources-adapter/hostMemory';
@@ -33,10 +40,21 @@ async function dispatch() {
 	};
 	await sample();
 	const monitor = setInterval(sample, 5000);
-	return { contracts: 0, waiting, queue, busy, ready, wake, monitor, capacity: () => limit };
+	const candidates = createCandidateQueue();
+	return {
+		contracts: 0,
+		waiting,
+		queue,
+		candidates,
+		busy,
+		ready,
+		wake,
+		monitor,
+		capacity: () => limit
+	};
 }
 function browserChannel(pool: Awaited<ReturnType<typeof dispatch>>, slots: number, secret: string) {
-	const { waiting, queue, busy, ready, wake } = pool;
+	const { waiting, queue, candidates, busy, ready, wake } = pool;
 	return Bun.serve({
 		hostname: '127.0.0.1',
 		port: 0,
@@ -44,15 +62,21 @@ function browserChannel(pool: Awaited<ReturnType<typeof dispatch>>, slots: numbe
 		async fetch(req) {
 			if (new URL(req.url).pathname !== secret || req.method !== 'POST')
 				return new Response(null, { status: 404 });
-			const { index, receipt } = (await req.json()) as { index: number; receipt?: Receipt };
+			const { index, receipt, candidateResult } = (await req.json()) as {
+				index: number;
+				receipt?: Receipt;
+				candidateResult?: CandidateRenderResult;
+			};
+			if (settleCandidateResult(candidates, candidateResult)) busy.delete(index);
 			if (receipt && busy.get(index) === receipt.id) {
 				waiting.get(receipt.id)?.(receipt);
 				waiting.delete(receipt.id);
 				busy.delete(index);
 			}
 			ready.add(index);
-			if (receipt && queue.length) wake.values().next().value?.();
-			if (!queue.length || busy.size >= pool.capacity())
+			const hasWork = () => queue.length > 0 || candidates.pending.length > 0;
+			if ((receipt || candidateResult) && hasWork()) wake.values().next().value?.();
+			if (!hasWork() || busy.size >= pool.capacity())
 				await new Promise<void>((done) => {
 					const resume = () => {
 						clearTimeout(timer);
@@ -62,9 +86,11 @@ function browserChannel(pool: Awaited<ReturnType<typeof dispatch>>, slots: numbe
 					const timer = setTimeout(resume, 15000);
 					wake.add(resume);
 				});
-			const id = busy.size < Math.min(slots, pool.capacity()) ? queue.shift() : undefined;
-			if (id) busy.set(index, id);
-			return new Response(id ?? '');
+			const body =
+				busy.size < Math.min(slots, pool.capacity())
+					? takeNextPoolWork(queue, candidates, busy, index)
+					: '';
+			return new Response(body);
 		}
 	});
 }
@@ -113,6 +139,11 @@ function localChannel(
 			} finally {
 				pool.contracts--;
 			}
+		}
+		if (id === 'render-candidate' && request.method === 'POST') {
+			return handleCandidateRequest(request, response, pool.candidates, () =>
+				wake.values().next().value?.()
+			);
 		}
 		if (!shots.has(id) || request.headers['x-commit'] !== pin || waiting.has(id)) {
 			response.writeHead(409);

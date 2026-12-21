@@ -2,6 +2,7 @@ import type { LiveProjectPartsSnapshot } from './readLiveProjectParts.types';
 import type { ExploreGitSnapshot } from './explorerGitSnapshot';
 import { findGitRoot, isMainRef, resolveInternalRef, resolveMainRef, tryGit } from './explorerGit';
 import type { ExplorerReadResult } from './readPartHistory.types';
+import { resolveDesignMatchMap } from './readDesignMatchStore';
 import type {
 	PartBuildInfo,
 	PartBuildRecord,
@@ -9,6 +10,7 @@ import type {
 	PartBuiltChildRef,
 	PartBuiltEntry,
 	PartComparisonRecord,
+	PartDesignMatchSummary,
 	ProjectBuiltResponse,
 	ReadBuiltStatusOptions
 } from './readPartBuilt.types';
@@ -104,9 +106,19 @@ function buildEntry(
 	row: ReturnType<typeof snapshotRows>[number],
 	building: Set<string>,
 	options: ReadBuiltStatusOptions,
-	fallback: PartBuildInfo | null
+	fallback: PartBuildInfo | null,
+	designMatches: Map<string, PartDesignMatchSummary>
 ): PartBuiltEntry {
-	const cmp = pickComparison(options.comparisons, row.id);
+	const designMatch = designMatches.get(row.id) ?? null;
+	const cmp =
+		pickComparison(options.comparisons, row.id) ??
+		(designMatch
+			? {
+					part: row.id,
+					matchPercent: designMatch.finalMatchPercent,
+					comparedAt: designMatch.recordedAt
+				}
+			: null);
 	const status = resolveState(BUILT_STATUSES.has(row.status), building.has(row.id), cmp);
 	const built = isBuiltState(status);
 	const connected = row.kind === 'page' ? built || row.usedBy.length > 0 : row.usedBy.length > 0;
@@ -121,6 +133,7 @@ function buildEntry(
 		matchPercent: cmp ? clampPercent(cmp.matchPercent) : null,
 		comparisonStatus: cmp ? 'compared' : 'not-compared',
 		comparisonNote: cmp ? null : 'Not compared',
+		...(designMatch ? { designMatch } : {}),
 		percentBuilt: null,
 		builtParts: null,
 		totalParts: null,
@@ -212,7 +225,8 @@ export function readBuiltStatus(
 	const rows = snapshotRows(options.snapshot);
 	const usedBy = new Map(rows.map((r) => [r.id, r.usedBy]));
 	const building = new Set(options.buildingParts ?? []);
-	const initial = rows.map((r) => buildEntry(r, building, options, fallback));
+	const designMatches = resolveDesignMatchMap(options.root, options.designMatchReports);
+	const initial = rows.map((r) => buildEntry(r, building, options, fallback, designMatches));
 	const parts = initial.map((e) => rollupPage(e, initial, usedBy));
 	return { ok: true, data: summarizeBuilt(project, commit, branch, parts) };
 }
