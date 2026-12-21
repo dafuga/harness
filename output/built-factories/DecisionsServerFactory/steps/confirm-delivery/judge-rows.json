@@ -1,0 +1,47 @@
+[
+	{
+		"id": "confirm-delivery:valid-receipt",
+		"lane": "call",
+		"description": "Report sent when the signed receipt matches the outbox row id, node header, and active fence generation.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"outbox-write-intent",
+			"delivery-receipt",
+			"active-fence-generation"
+		],
+		"expectedOutputFields": [
+			"answered-or-sent-status"
+		]
+	},
+	{
+		"id": "confirm-delivery:receipt-mismatch",
+		"lane": "call",
+		"description": "Hold delivery when the signed receipt does not match the outbox row id, node header, or active fence generation.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"outbox-write-intent",
+			"delivery-receipt",
+			"active-fence-generation"
+		],
+		"expectedOutputFields": [
+			"answered-or-sent-status"
+		]
+	},
+	{
+		"id": "confirm-delivery:receipt-unavailable",
+		"lane": "call",
+		"description": "Report unavailable when a valid delivery receipt cannot be obtained.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"outbox-write-intent",
+			"delivery-receipt",
+			"active-fence-generation"
+		],
+		"expectedOutputFields": [
+			"answered-or-sent-status"
+		]
+	}
+]

@@ -1,0 +1,285 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 0,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "ClassifyRequest",
+			"stepId": "classify-request",
+			"unitId": "service.signinserverfactory-classify-request",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797856135566,
+			"finishedAt": 1797856135658,
+			"lanes": [
+				"call"
+			],
+			"verdicts": [
+				{
+					"rowId": "classify-request:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [classified request or null] for success.",
+					"sample": {
+						"request method": "POST",
+						"request path": "/signin"
+					}
+				},
+				{
+					"rowId": "classify-request:non-auth-path",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [classified request or null] for success.",
+					"sample": {
+						"request method": "GET",
+						"request path": "/health"
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 38.706,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInServerFactory/steps/classify-request/classify-request.ts",
+			"codeSha256": "371d27dabc1c1395af0eb1908f26d16f6855fa6f321bdf9df47f209b0b12c381",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInServerFactory/steps/classify-request/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInServerFactory/steps/classify-request/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "PickRoute",
+			"stepId": "pick-route",
+			"unitId": "service.signinserverfactory-pick-route",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797856135658,
+			"finishedAt": 1797856135679,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "pick-route:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [typed handler intent] for success.",
+					"sample": {
+						"classified request": {
+							"method": "GET",
+							"path": "/signin",
+							"core routes": [
+								{
+									"name": "signin",
+									"method": "GET",
+									"path": "/signin",
+									"handler": "signinHandler"
+								}
+							],
+							"extension routes": []
+						}
+					}
+				},
+				{
+					"rowId": "pick-route:duplicate-route",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with DUPLICATE_AUTHENTICATION_ROUTE.",
+					"sample": {
+						"classified request": {
+							"method": "GET",
+							"path": "/signin",
+							"core routes": [
+								{
+									"name": "signin",
+									"method": "GET",
+									"path": "/signin",
+									"handler": "coreSignin"
+								}
+							],
+							"extension routes": [
+								{
+									"name": "ext-a",
+									"method": "GET",
+									"path": "/a",
+									"handler": "aHandler"
+								},
+								{
+									"name": "ext-a",
+									"method": "POST",
+									"path": "/b",
+									"handler": "bHandler"
+								}
+							]
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 10.382,
+				"memoryBytes": 7185100,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInServerFactory/steps/pick-route/pick-route.ts",
+			"codeSha256": "cc1fe9ae406d2a74472796d90ea92f1d9404f887c432992b7f470b9adcd328fa",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInServerFactory/steps/pick-route/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInServerFactory/steps/pick-route/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "ShapeOutcome",
+			"stepId": "shape-outcome",
+			"unitId": "service.signinserverfactory-shape-outcome",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797856135679,
+			"finishedAt": 1797856135693,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "shape-outcome:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [auth response] for success.",
+					"sample": {
+						"typed handler intent": {
+							"kind": "dispatch",
+							"method": "POST",
+							"path": "/auth/login"
+						},
+						"typed handler result or thrown handler error": {
+							"status": 200,
+							"body": {
+								"authenticated": true
+							}
+						}
+					}
+				},
+				{
+					"rowId": "shape-outcome:method-not-allowed",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [auth response] for refused-action.",
+					"sample": {
+						"typed handler intent": {
+							"kind": "method-not-allowed",
+							"method": "GET",
+							"path": "/auth/login"
+						},
+						"typed handler result or thrown handler error": null
+					}
+				},
+				{
+					"rowId": "shape-outcome:not-found",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [auth response] for refused-action.",
+					"sample": {
+						"typed handler intent": {
+							"kind": "not-found",
+							"method": "GET",
+							"path": "/auth/unknown"
+						},
+						"typed handler result or thrown handler error": null
+					}
+				},
+				{
+					"rowId": "shape-outcome:handler-error",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with DUPLICATE_AUTHENTICATION_ROUTE.",
+					"sample": {
+						"typed handler intent": {
+							"kind": "dispatch",
+							"method": "POST",
+							"path": "/auth/login"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 6.962,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInServerFactory/steps/shape-outcome/shape-outcome.ts",
+			"codeSha256": "632dbc31022242bc9a6f5f070c07041039c09b5f18b550c92b488a5aef7c79c7",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInServerFactory/steps/shape-outcome/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInServerFactory/steps/shape-outcome/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "SignInServerFactory",
+	"model": "gpt-6.1-terra",
+	"effort": "low",
+	"modelCalls": [],
+	"judgeHash": "f25b20250adabdda485c06695428cf3a775e788be942a891c63f866bef8a80a0",
+	"waves": [
+		[
+			"classify-request"
+		],
+		[
+			"pick-route"
+		],
+		[
+			"shape-outcome"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInServerFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInServerFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInServerFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 11,
+	"run": {
+		"factory": "SignInServerFactory",
+		"runId": "build-mxx94glq",
+		"mode": "live",
+		"commit": "1976b4e720ce60e3637524d4e14f4b894c8d6cda",
+		"recordedAt": "2026-12-21T12:28:55.713Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "classify-request",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 92
+			},
+			{
+				"stepId": "pick-route",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 21
+			},
+			{
+				"stepId": "shape-outcome",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 14
+			}
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/SignInServerFactory/receipt.json"
+}

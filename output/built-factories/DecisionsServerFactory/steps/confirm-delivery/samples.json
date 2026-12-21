@@ -1,0 +1,36 @@
+{
+	"confirm-delivery:valid-receipt": {
+		"outbox-write-intent": {
+			"outbox-row-id": "row-42",
+			"node-header": "node-a"
+		},
+		"delivery-receipt": {
+			"outbox-row-id": "row-42",
+			"node-header": "node-a",
+			"fence-generation": 7,
+			"signature": "signed-receipt"
+		},
+		"active-fence-generation": 7
+	},
+	"confirm-delivery:receipt-mismatch": {
+		"outbox-write-intent": {
+			"outbox-row-id": "row-42",
+			"node-header": "node-a"
+		},
+		"delivery-receipt": {
+			"outbox-row-id": "row-42",
+			"node-header": "node-b",
+			"fence-generation": 7,
+			"signature": "signed-receipt"
+		},
+		"active-fence-generation": 7
+	},
+	"confirm-delivery:receipt-unavailable": {
+		"outbox-write-intent": {
+			"outbox-row-id": "row-42",
+			"node-header": "node-a"
+		},
+		"delivery-receipt": null,
+		"active-fence-generation": 7
+	}
+}

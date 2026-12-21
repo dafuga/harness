@@ -1,0 +1,30 @@
+[
+	{
+		"id": "confirm-published-version:call",
+		"lane": "call",
+		"description": "Verify confirmation returns the declared result when the host write receipt matches the publish intent.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"publish intent",
+			"host write receipt"
+		],
+		"expectedOutputFields": [
+			"confirmed published version or not-published result"
+		]
+	},
+	{
+		"id": "confirm-published-version:mismatch",
+		"lane": "call",
+		"description": "Verify confirmation returns a not-published result when the host write receipt does not match the publish intent.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"publish intent",
+			"host write receipt"
+		],
+		"expectedOutputFields": [
+			"confirmed published version or not-published result"
+		]
+	}
+]

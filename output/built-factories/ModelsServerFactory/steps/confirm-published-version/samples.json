@@ -1,0 +1,24 @@
+{
+	"confirm-published-version:call": {
+		"publish intent": {
+			"version": "1.2.3",
+			"host": "models.example.com"
+		},
+		"host write receipt": {
+			"version": "1.2.3",
+			"host": "models.example.com",
+			"success": true
+		}
+	},
+	"confirm-published-version:mismatch": {
+		"publish intent": {
+			"version": "1.2.3",
+			"host": "models.example.com"
+		},
+		"host write receipt": {
+			"version": "1.2.2",
+			"host": "models.example.com",
+			"success": true
+		}
+	}
+}

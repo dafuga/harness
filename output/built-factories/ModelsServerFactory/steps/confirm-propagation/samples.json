@@ -1,0 +1,28 @@
+{
+	"confirm-propagation:call": {
+		"signed spoke delivery receipts": [
+			{
+				"spoke": "spoke-east",
+				"signature": "signed-receipt-east",
+				"verified": true,
+				"delivered": true
+			},
+			{
+				"spoke": "spoke-west",
+				"signature": "signed-receipt-west",
+				"verified": true,
+				"delivered": false
+			}
+		]
+	},
+	"confirm-propagation:refused-action": {
+		"signed spoke delivery receipts": [
+			{
+				"spoke": "spoke-east",
+				"signature": "invalid-signature",
+				"verified": false,
+				"delivered": true
+			}
+		]
+	}
+}

@@ -1,0 +1,15 @@
+{
+	"authenticate-caller:call": {
+		"caller": {
+			"hmacAuthenticated": true,
+			"id": "caller-1"
+		},
+		"action": "pickup"
+	},
+	"authenticate-caller:unauthenticated": {
+		"caller": {
+			"id": "caller-unauthenticated"
+		},
+		"action": "pickup"
+	}
+}

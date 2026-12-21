@@ -1,0 +1,25 @@
+[
+	{
+		"id": "confirm-propagation:call",
+		"lane": "call",
+		"description": "Verify confirm-propagation returns the declared spoke delivery status for valid signed receipts.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"signed spoke delivery receipts"
+		],
+		"expectedOutputFields": [
+			"confirmed and unconfirmed spoke status"
+		]
+	},
+	{
+		"id": "confirm-propagation:refused-action",
+		"lane": "failure",
+		"description": "Verify invalid or unauthorized receipts are rejected without reporting confirmed delivery.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"signed spoke delivery receipts"
+		]
+	}
+]

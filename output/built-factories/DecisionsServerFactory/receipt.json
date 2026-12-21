@@ -1,0 +1,425 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 0,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "AuthenticateCaller",
+			"stepId": "authenticate-caller",
+			"unitId": "service.decisionsserverfactory-authenticate-caller",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797856137424,
+			"finishedAt": 1797856137593,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "authenticate-caller:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [authenticated-caller] for success.",
+					"sample": {
+						"caller": {
+							"hmacAuthenticated": true,
+							"id": "caller-1"
+						},
+						"action": "pickup"
+					}
+				},
+				{
+					"rowId": "authenticate-caller:unauthenticated",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with UNAUTHENTICATED.",
+					"sample": {
+						"caller": {
+							"id": "caller-unauthenticated"
+						},
+						"action": "pickup"
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 94.629,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/steps/authenticate-caller/authenticate-caller.ts",
+			"codeSha256": "5df1f7779b352fffbaf1d52d765606909e38adf50cabfdb6e833b8a842bbc55d",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/steps/authenticate-caller/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/steps/authenticate-caller/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "ChiefCheck",
+			"stepId": "chief-check",
+			"unitId": "service.decisionsserverfactory-chief-check",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797856137525,
+			"finishedAt": 1797856137602,
+			"lanes": [
+				"call"
+			],
+			"verdicts": [
+				{
+					"rowId": "chief-check:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [answer-or-held-status] for success.",
+					"sample": {
+						"pickup-intent": {
+							"owner": "daniel",
+							"question": "Can this be answered from the existing brief?"
+						},
+						"owner-time": "2026-12-21T14:30:00",
+						"chief-status": {
+							"status": "available",
+							"answer": "Yes, the brief contains the answer."
+						},
+						"fence-status": {
+							"owner": "daniel"
+						}
+					}
+				},
+				{
+					"rowId": "chief-check:held-at-night",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [answer-or-held-status] for success.",
+					"sample": {
+						"pickup-intent": {
+							"owner": "daniel",
+							"question": "Can this be answered?"
+						},
+						"owner-time": "2026-12-21T23:30:00",
+						"chief-status": {
+							"status": "available"
+						},
+						"fence-status": {
+							"owner": "daniel"
+						}
+					}
+				},
+				{
+					"rowId": "chief-check:held-when-chief-unavailable",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [answer-or-held-status] for success.",
+					"sample": {
+						"pickup-intent": {
+							"owner": "daniel",
+							"question": "Can this be answered?"
+						},
+						"owner-time": "2026-12-21T14:30:00",
+						"chief-status": {
+							"status": "away"
+						},
+						"fence-status": {
+							"owner": "daniel"
+						}
+					}
+				},
+				{
+					"rowId": "chief-check:held-by-fence",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [answer-or-held-status] for success.",
+					"sample": {
+						"pickup-intent": {
+							"owner": "daniel",
+							"question": "Can this be answered?"
+						},
+						"owner-time": "2026-12-21T14:30:00",
+						"chief-status": {
+							"status": "available"
+						},
+						"fence-status": {
+							"owner": "another-owner"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 57.05,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/steps/chief-check/chief-check.ts",
+			"codeSha256": "283049bc5c4a0cb9b933aeff7ace71acce62a9489f4992fa4de763079c6aee28",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/steps/chief-check/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/steps/chief-check/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "ConfirmDelivery",
+			"stepId": "confirm-delivery",
+			"unitId": "service.decisionsserverfactory-confirm-delivery",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797856137550,
+			"finishedAt": 1797856137607,
+			"lanes": [
+				"call"
+			],
+			"verdicts": [
+				{
+					"rowId": "confirm-delivery:valid-receipt",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [answered-or-sent-status] for success.",
+					"sample": {
+						"outbox-write-intent": {
+							"outbox-row-id": "row-42",
+							"node-header": "node-a"
+						},
+						"delivery-receipt": {
+							"outbox-row-id": "row-42",
+							"node-header": "node-a",
+							"fence-generation": 7,
+							"signature": "signed-receipt"
+						},
+						"active-fence-generation": 7
+					}
+				},
+				{
+					"rowId": "confirm-delivery:receipt-mismatch",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [answered-or-sent-status] for refused-action.",
+					"sample": {
+						"outbox-write-intent": {
+							"outbox-row-id": "row-42",
+							"node-header": "node-a"
+						},
+						"delivery-receipt": {
+							"outbox-row-id": "row-42",
+							"node-header": "node-b",
+							"fence-generation": 7,
+							"signature": "signed-receipt"
+						},
+						"active-fence-generation": 7
+					}
+				},
+				{
+					"rowId": "confirm-delivery:receipt-unavailable",
+					"lane": "call",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_RECEIPT.",
+					"sample": {
+						"outbox-write-intent": {
+							"outbox-row-id": "row-42",
+							"node-header": "node-a"
+						},
+						"delivery-receipt": null,
+						"active-fence-generation": 7
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 49.238,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/steps/confirm-delivery/confirm-delivery.ts",
+			"codeSha256": "831db645c7b15b85049725cb919bf23502c0dc96aa899e32d46242cf67bd725e",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/steps/confirm-delivery/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/steps/confirm-delivery/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "PickUpQuestion",
+			"stepId": "pick-up-question",
+			"unitId": "service.decisionsserverfactory-pick-up-question",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797856137563,
+			"finishedAt": 1797856137610,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "pick-up-question:valid-acknowledgement",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [pickup-intent] for success.",
+					"sample": {
+						"authenticated-caller": "caller-1",
+						"chief-inbox-receipt": {
+							"authenticated-caller": "caller-1",
+							"acknowledgement-id": "ack-123",
+							"waiting-question-id": "question-456",
+							"host-read": true
+						}
+					}
+				},
+				{
+					"rowId": "pick-up-question:invalid-acknowledgement",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_ACK.",
+					"sample": {
+						"authenticated-caller": "caller-1",
+						"chief-inbox-receipt": {
+							"authenticated-caller": "caller-1",
+							"acknowledgement-id": "ack-invalid",
+							"waiting-question-id": "question-456",
+							"host-read": false
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 41.134,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/steps/pick-up-question/pick-up-question.ts",
+			"codeSha256": "f59c27669933ec3781360eec3a8196273c48a57b59ec4c31870284ff6dc1bc6b",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/steps/pick-up-question/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/steps/pick-up-question/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "QueueAnswerAndAlert",
+			"stepId": "queue-answer-and-alert",
+			"unitId": "service.decisionsserverfactory-queue-answer-and-alert",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797856137572,
+			"finishedAt": 1797856137613,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "queue-answer-and-alert:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [outbox-write-intent] for success.",
+					"sample": {
+						"answer-or-held-status": "answered",
+						"outbox-row-id": "outbox-2026-001",
+						"fence-generation": 7
+					}
+				},
+				{
+					"rowId": "queue-answer-and-alert:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_RECEIPT.",
+					"sample": {
+						"answer-or-held-status": "held",
+						"outbox-row-id": "",
+						"fence-generation": 7
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 33.396,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/steps/queue-answer-and-alert/queue-answer-and-alert.ts",
+			"codeSha256": "67fc009227841d3f49a8f75d3d3234b040a230b7a2d02efd0dedbd8adcc7b481",
+			"judgeRowsPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/steps/queue-answer-and-alert/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/steps/queue-answer-and-alert/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "DecisionsServerFactory",
+	"model": "gpt-6.1-terra",
+	"effort": "low",
+	"modelCalls": [],
+	"judgeHash": "5d76dcf0ef4d0bf8e55f1fcb449a30b6ee16640af137026ac3b34b247dc906c3",
+	"waves": [
+		[
+			"authenticate-caller",
+			"chief-check",
+			"confirm-delivery",
+			"pick-up-question",
+			"queue-answer-and-alert"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 11,
+	"run": {
+		"factory": "DecisionsServerFactory",
+		"runId": "build-mxx94i33",
+		"mode": "live",
+		"commit": "1976b4e720ce60e3637524d4e14f4b894c8d6cda",
+		"recordedAt": "2026-12-21T12:28:57.649Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "authenticate-caller",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 169
+			},
+			{
+				"stepId": "pick-up-question",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 47
+			},
+			{
+				"stepId": "chief-check",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 77
+			},
+			{
+				"stepId": "queue-answer-and-alert",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 41
+			},
+			{
+				"stepId": "confirm-delivery",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 57
+			}
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/built-factories/DecisionsServerFactory/receipt.json"
+}

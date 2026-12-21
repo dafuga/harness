@@ -1,0 +1,13 @@
+{
+	"project-place-and-speed-intent:call": {
+		"place": {
+			"latitude": 14.5995,
+			"longitude": 120.9842
+		},
+		"speed": 5.2
+	},
+	"project-place-and-speed-intent:unavailable": {
+		"place": null,
+		"speed": null
+	}
+}

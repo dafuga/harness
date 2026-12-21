@@ -1,0 +1,28 @@
+[
+	{
+		"id": "pick-up-question:valid-acknowledgement",
+		"lane": "call",
+		"description": "Accept a valid acknowledgement from the authenticated caller for a host-read waiting question and emit a typed pickup intent.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"authenticated-caller",
+			"chief-inbox-receipt"
+		],
+		"expectedOutputFields": [
+			"pickup-intent"
+		]
+	},
+	{
+		"id": "pick-up-question:invalid-acknowledgement",
+		"lane": "failure",
+		"description": "Reject an acknowledgement that does not match a host-read waiting question.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"authenticated-caller",
+			"chief-inbox-receipt"
+		],
+		"fixture": "invalid-acknowledgement"
+	}
+]

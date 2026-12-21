@@ -1,0 +1,38 @@
+[
+	{
+		"id": "validate-publish-request:call",
+		"lane": "call",
+		"description": "Validate caller identity and publish payload for a valid publish request.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"caller identity",
+			"publish request"
+		],
+		"expectedOutputFields": [
+			"publish intent or rejection"
+		]
+	},
+	{
+		"id": "validate-publish-request:unauthorized",
+		"lane": "failure",
+		"description": "Reject a publish request when the caller identity is unauthorized.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"caller identity",
+			"publish request"
+		]
+	},
+	{
+		"id": "validate-publish-request:invalid-payload",
+		"lane": "failure",
+		"description": "Reject a publish request with an invalid payload.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"caller identity",
+			"publish request"
+		]
+	}
+]

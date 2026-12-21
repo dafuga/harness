@@ -1,0 +1,27 @@
+[
+	{
+		"id": "project-place-and-speed-intent:call",
+		"lane": "call",
+		"description": "Verify the intent is returned for valid place and speed inputs without network or storage side effects.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"place",
+			"speed"
+		],
+		"expectedOutputFields": [
+			"place and speed recording intent"
+		]
+	},
+	{
+		"id": "project-place-and-speed-intent:unavailable",
+		"lane": "failure",
+		"description": "Verify UNAVAILABLE is returned when recording place and speed cannot be supported on this device.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"place",
+			"speed"
+		]
+	}
+]

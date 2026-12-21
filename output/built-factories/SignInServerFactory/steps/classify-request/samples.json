@@ -1,0 +1,10 @@
+{
+	"classify-request:call": {
+		"request method": "POST",
+		"request path": "/signin"
+	},
+	"classify-request:non-auth-path": {
+		"request method": "GET",
+		"request path": "/health"
+	}
+}

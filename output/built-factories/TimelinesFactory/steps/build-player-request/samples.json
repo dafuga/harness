@@ -1,0 +1,20 @@
+{
+	"build-player-request:call": {
+		"needs a timeline": true,
+		"step": "sequence",
+		"time": "unspecified",
+		"path": "timeline"
+	},
+	"build-player-request:no-timeline": {
+		"needs a timeline": false,
+		"step": "sequence",
+		"time": "unspecified",
+		"path": "timeline"
+	},
+	"build-player-request:failure": {
+		"needs a timeline": true,
+		"step": "sequence",
+		"time": "unspecified",
+		"path": null
+	}
+}

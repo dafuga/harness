@@ -1,0 +1,58 @@
+[
+	{
+		"id": "shape-outcome:call",
+		"lane": "call",
+		"description": "Return the dispatched handler result as an auth response.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"typed handler intent",
+			"typed handler result or thrown handler error"
+		],
+		"expectedOutputFields": [
+			"auth response"
+		]
+	},
+	{
+		"id": "shape-outcome:method-not-allowed",
+		"lane": "call",
+		"description": "Return method-not-allowed when the path is registered under another method.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"typed handler intent",
+			"typed handler result or thrown handler error"
+		],
+		"expectedOutputFields": [
+			"auth response"
+		]
+	},
+	{
+		"id": "shape-outcome:not-found",
+		"lane": "call",
+		"description": "Return not-found for an unknown auth path.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"typed handler intent",
+			"typed handler result or thrown handler error"
+		],
+		"expectedOutputFields": [
+			"auth response"
+		]
+	},
+	{
+		"id": "shape-outcome:handler-error",
+		"lane": "failure",
+		"description": "Return authFailure when a dispatched handler throws an error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"typed handler intent",
+			"typed handler result or thrown handler error"
+		],
+		"expectedOutputFields": [
+			"auth response"
+		]
+	}
+]

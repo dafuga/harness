@@ -1,0 +1,15 @@
+{
+	"detect-timeline-need:call": {
+		"idea of the plan": "Help a new team member learn the workflow gradually over the first two weeks, beginning with orientation and then shadowing.",
+		"declared conversations": [
+			"They asked for a clear sequence and timing."
+		],
+		"your answers": [
+			"Start with orientation, then shadowing, over two weeks."
+		]
+	},
+	"detect-timeline-need:failure": {
+		"idea of the plan": "Create a plan to launch a community garden.",
+		"declared conversations": []
+	}
+}
