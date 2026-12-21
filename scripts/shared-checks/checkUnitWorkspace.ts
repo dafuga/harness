@@ -3,14 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeVitestArgs, runNativeBatch } from './checkUnitThread';
 import type { Receipt, UnitJob } from './checkUnitProtocol.types';
-
-interface Suite {
-	name: string;
-	status: string;
-	startTime: number;
-	endTime: number;
-	assertionResults: { status: string; title: string }[];
-}
+import type { Suite } from './checkUnitWorkspace.types';
 
 /** One batch may take ten minutes. A file it left unfinished gets five minutes of its own. */
 const defaultLimits = { batchMs: 600000, fileMs: 300000 };

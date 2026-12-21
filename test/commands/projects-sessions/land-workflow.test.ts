@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import { runLandFactory } from '../../../src/commands/development-tooling/factory-command/landFactoryRun';
 import type { LandFactoryRequest } from '../../../src/commands/development-tooling/factory-command/landFactoryRun.types';
+import { engine, gh } from '../../support/landPrograms';
 
 const created: string[] = [];
 afterEach(() => {
@@ -26,55 +27,6 @@ const git = (cwd: string, ...args: string[]) =>
 		stdio: ['ignore', 'pipe', 'pipe']
 	}).trim();
 
-/** Prints the engine's receipt for the units it is given. */
-const engine = `import { execFileSync } from 'node:child_process';
-import { appendFileSync, existsSync, readFileSync } from 'node:fs';
-const args = process.argv.slice(2);
-const units = JSON.parse(readFileSync(args[args.indexOf('--units-file') + 1], 'utf8'));
-const head = execFileSync('/usr/bin/git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-const against = args[args.indexOf('--against') + 1];
-appendFileSync(process.env.FIXTURE_ROOT + '/runs.jsonl', JSON.stringify({ head, against, units }) + '\\n');
-const failing = existsSync(process.env.FIXTURE_ROOT + '/fail');
-const rows = units.map((id) => ({ id, ...(failing ? { error: 'expected 2' } : {}) }));
-console.log(JSON.stringify({ head, elapsedMs: 5, rows, reused: [], gate: { baseline: [] } }));
-process.exit(failing ? 1 : 0);
-`;
-
-const gh = `#!/usr/bin/env node
-const { execFileSync } = require('node:child_process');
-const { readFileSync, writeFileSync } = require('node:fs');
-const root = process.env.FIXTURE_ROOT;
-const file = root + '/pulls.json';
-const pulls = JSON.parse(readFileSync(file, 'utf8'));
-const args = process.argv.slice(2);
-const after = (name) => args[args.indexOf(name) + 1];
-const git = (dir, ...rest) => execFileSync('/usr/bin/git', ['-C', root + '/' + dir, ...rest], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
-const head = (pull) => git('origin.git', 'rev-parse', 'refs/heads/' + pull.branch);
-if (args[0] === 'api') {
-	const pull = pulls[/pulls\\/(\\d+)/.exec(args.join(' '))[1]];
-	console.log(pull.files.join('\\n'));
-} else if (args[1] === 'list') {
-	const merged = Object.entries(pulls).filter(([, p]) => p.merged && p.base === after('--base'));
-	console.log(JSON.stringify(merged.map(([n, p]) => ({ number: Number(n), title: 'PR ' + n, mergeCommit: { oid: p.merged } }))));
-} else if (args[1] === 'view') {
-	const pull = pulls[args[2]];
-	// The merge commit appears one read after the merge, as it can on GitHub.
-	const named = pull.merged && pull.read;
-	if (pull.merged) { pull.read = true; writeFileSync(file, JSON.stringify(pulls)); }
-	console.log(JSON.stringify({ number: Number(args[2]), title: 'PR ' + args[2], state: pull.merged ? 'MERGED' : 'OPEN', isDraft: false, isCrossRepository: false, baseRefName: pull.base, headRefName: pull.branch, headRefOid: head(pull), mergeCommit: named ? { oid: pull.merged } : null }));
-} else {
-	const pull = pulls[args[2]];
-	if (after('--match-head-commit') !== head(pull)) { console.error('head branch was modified'); process.exit(1); }
-	git('publisher', 'fetch', 'origin');
-	git('publisher', 'checkout', '-q', '--detach', 'origin/' + pull.base);
-	git('publisher', 'merge', '--squash', 'origin/' + pull.branch);
-	git('publisher', 'commit', '-qm', 'squash ' + args[2]);
-	git('publisher', 'push', 'origin', 'HEAD:refs/heads/' + pull.base);
-	pull.merged = git('publisher', 'rev-parse', 'HEAD');
-	writeFileSync(file, JSON.stringify(pulls));
-}
-`;
-
 const files = {
 	'src/cli/index.ts': engine,
 	'src/list.ts': 'export const list = 1;\n',
@@ -86,6 +38,26 @@ const files = {
 	'specification/units/.keep': '',
 	'.gitignore': 'node_modules\n.cache\n'
 };
+
+/** Fake GitHub and tracker programs; git is real apart from the address of its remote. */
+function installPrograms(root: string, bin: string) {
+	const pulls = {
+		7: { branch: 'topic/main', base: 'main', files: ['src/list.ts'] },
+		9: { branch: 'topic/batch', base: 'hub-finish-batch', files: ['src/list.ts'] }
+	};
+	writeFileSync(join(root, 'pulls.json'), JSON.stringify(pulls));
+	const remote =
+		'if test "$1 $2" = "remote get-url"; then echo https://github.com/fixture/harness;';
+	const shims = {
+		git: `#!/bin/sh\n${remote} else exec /usr/bin/git "$@"; fi\n`,
+		gh,
+		tracker: '#!/bin/sh\nprintf "%s\\n" "$@" >> "$FIXTURE_ROOT/notes"\n'
+	};
+	for (const [name, text] of Object.entries(shims))
+		writeFileSync(join(bin, name), text, { mode: 0o700 });
+	vi.stubEnv('PATH', `${bin}:${process.env.PATH ?? ''}`);
+	vi.stubEnv('FIXTURE_ROOT', root);
+}
 
 /** Main and a batch branch, each with one open pull request, and main has moved since. */
 function repository() {
@@ -123,22 +95,7 @@ function repository() {
 	git(author, 'checkout', '-q', '--detach', start);
 	write('docs/main.md', 'main moved\n');
 	commit('main', 'docs: move main');
-	const pulls = {
-		7: { branch: 'topic/main', base: 'main', files: ['src/list.ts'] },
-		9: { branch: 'topic/batch', base: 'hub-finish-batch', files: ['src/list.ts'] }
-	};
-	writeFileSync(join(root, 'pulls.json'), JSON.stringify(pulls));
-	const remote =
-		'if test "$1 $2" = "remote get-url"; then echo https://github.com/fixture/harness;';
-	const shims = {
-		git: `#!/bin/sh\n${remote} else exec /usr/bin/git "$@"; fi\n`,
-		gh,
-		tracker: '#!/bin/sh\nprintf "%s\\n" "$@" >> "$FIXTURE_ROOT/notes"\n'
-	};
-	for (const [name, text] of Object.entries(shims))
-		writeFileSync(join(bin, name), text, { mode: 0o700 });
-	vi.stubEnv('PATH', `${bin}:${process.env.PATH ?? ''}`);
-	vi.stubEnv('FIXTURE_ROOT', root);
+	installPrograms(root, bin);
 	const read = (name: string) =>
 		existsSync(join(root, name)) ? readFileSync(join(root, name), 'utf8') : '';
 	return {

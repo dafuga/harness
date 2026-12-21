@@ -168,11 +168,13 @@ async function checkTypes(root: string, id: string) {
 	return { id, kind: 'code', ...(ok ? {} : { error: text.trim().slice(-600) || 'Types failed' }) };
 }
 
-type EngineResult = z.infer<typeof engineSchema>;
 const notRun = { rows: [], reused: [], gate: { baseline: [] } };
 
 /** Rows carry the computer they ran on, because scores only compare on the same one. */
-function describeRows(root: string, result: Pick<EngineResult, 'rows' | 'reused' | 'gate'>) {
+function describeRows(
+	root: string,
+	result: Pick<z.infer<typeof engineSchema>, 'rows' | 'reused' | 'gate'>
+) {
 	const shots = new Map(unitJobs(root).map((job) => [job.id, job.shot]));
 	const describe = (row: z.infer<typeof rowSchema>) => {
 		const shot = shots.get(row.id);
