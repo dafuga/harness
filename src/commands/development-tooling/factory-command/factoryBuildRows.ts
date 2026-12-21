@@ -6,11 +6,10 @@ import type {
 	FactoryJudgeRowVerdict,
 	FactoryStepJudgement
 } from './factoryBuild.types';
-import type { FactoryReplayInput } from './factoryBuildDeps.types';
 import { directProviderCall, hostAccess, loadStepExport } from './factoryBuildCode';
 import { copiedDocShape } from './factoryBuildDocShapes';
-import { replayDeps, scriptedFactoryDeps, unscriptedActionReason } from './factoryBuildDeps';
-import type { ReplayRun } from './factoryBuildRows.types';
+import { scriptedFactoryDeps, unscriptedActionReason } from './factoryBuildDeps';
+import { replayAiRow } from './factoryBuildRowsAi';
 import {
 	callOutcome,
 	failureVerdict,
@@ -21,12 +20,7 @@ import {
 	rowInput,
 	splitScripts
 } from './factoryBuildRowSamples';
-import {
-	factoryStepExportName,
-	isAiPart,
-	judgeAiStepReplay,
-	outsideActionFamilies
-} from './factoryBuildJudge';
+import { factoryStepExportName, isAiPart, outsideActionFamilies } from './factoryBuildJudge';
 import { judgeUpstreamSeam, settleStepCall as settle } from './factoryBuildSeam';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
@@ -112,59 +106,6 @@ async function judgeAiRow(
 	const output =
 		passedSuccess && !copied && isRecord(replayed.output) ? replayed.output : undefined;
 	return { verdict: { ...judged, sample: keptSample(input, kept, actions) }, output };
-}
-
-/** A model-failure row, or a row whose $model sample scripts the error the step stopped with. */
-function stoppedOnModelFailure(scenario: string, code: unknown, script: unknown, tools: string[]) {
-	return scenario === 'model-failure' || (Boolean(script) && code === script && !tools.length);
-}
-
-/** Replay one AI row; the last model reply comes back so a passing success row can keep it. */
-async function replayAiRow(
-	part: FactoryPlannedPart,
-	row: FactoryJudgeRow,
-	fn: StepFn,
-	replay: FactoryReplayInput & { outsideActions?: string[] }
-) {
-	const { scenario, deps, record } = replayDeps(part, row, replay, replay.outsideActions);
-	const outcome = await settle(() => fn(replay.input, deps));
-	const missing = scenario === 'success' && unscriptedActionReason(record, replay.actions);
-	const result = missing
-		? verdict(row, false, missing)
-		: replayVerdict(part, row, replay, { scenario, record, outcome });
-	return { verdict: result, reply: record.modelReplies.at(-1), output: outcome.value };
-}
-
-function replayErrorVerdict(
-	part: FactoryPlannedPart,
-	row: FactoryJudgeRow,
-	replay: FactoryReplayInput,
-	run: ReplayRun
-) {
-	const code = run.outcome.error && (run.outcome.error.code ?? run.outcome.error.message);
-	if (stoppedOnModelFailure(run.scenario, code, replay.model?.error, run.record.toolsCalled))
-		return verdict(row, true, 'Model failure stopped the step.');
-	if (run.scenario === 'refused-action') return failureVerdict(part, row, run.outcome);
-	return verdict(row, false, `Threw: ${run.outcome.error?.message}`);
-}
-
-function replayVerdict(
-	part: FactoryPlannedPart,
-	row: FactoryJudgeRow,
-	replay: FactoryReplayInput,
-	run: ReplayRun
-) {
-	if (run.record.modelCalls === 0)
-		return verdict(row, false, 'Never called deps.model (structuredDesignCall).');
-	if (run.outcome.error) return replayErrorVerdict(part, row, replay, run);
-	if (!isRecord(run.outcome.value)) return verdict(row, false, 'Returned no output object.');
-	return judgeAiStepReplay(row, {
-		scenario: run.scenario,
-		toolsCalled: run.record.toolsCalled,
-		toolInputs: run.record.toolInputs,
-		output: run.outcome.value,
-		wording: replay.wording
-	});
 }
 
 async function judgeRow(

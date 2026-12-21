@@ -1,0 +1,90 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, isAbsolute, resolve } from 'node:path';
+import { z } from 'zod';
+import { VIEWPORT_SIZES } from './uiWiringViews';
+
+const record = z.record(z.string(), z.unknown());
+
+export function str(v: unknown): string {
+	return typeof v === 'string' ? v.trim() : '';
+}
+
+function readSafe(file: string): string | undefined {
+	if (!existsSync(file)) return undefined;
+	try {
+		return readFileSync(file, 'utf8');
+	} catch {
+		return undefined;
+	}
+}
+
+function parseSize(html: string, name: string): { width: number; height: number } {
+	const m = /<meta[^>]+name=["']artboard-size["'][^>]+content=["'](\d+)x(\d+)["']/i.exec(html);
+	if (m && Number(m[1]) > 0 && Number(m[2]) > 0) {
+		return { width: Number(m[1]), height: Number(m[2]) };
+	}
+	const lower = name.toLowerCase();
+	if (/phone|mobile/.test(lower)) return VIEWPORT_SIZES.phone;
+	if (/tablet|ipad/.test(lower)) return VIEWPORT_SIZES.tablet;
+	return VIEWPORT_SIZES.desktop;
+}
+
+function loadBoardHtml(root: string, baseDir: string, rel: string): string | undefined {
+	const full = isAbsolute(rel) ? rel : resolve(root, rel);
+	return readSafe(full) ?? readSafe(resolve(baseDir, rel));
+}
+
+function firstStr(entry: Record<string, unknown>, keys: string[]): string {
+	for (const k of keys) {
+		const val = str(entry[k]);
+		if (val) return val;
+	}
+	return '';
+}
+
+function hydrateArtboard(root: string, baseDir: string, raw: unknown): unknown {
+	const entry = record.safeParse(raw).data;
+	if (!entry || firstStr(entry, ['html', 'content']).includes('<')) return raw;
+	const rel = firstStr(entry, ['path', 'file']);
+	const html = rel ? loadBoardHtml(root, baseDir, rel) : undefined;
+	if (!html) return entry;
+	const size = parseSize(html, firstStr(entry, ['name', 'title']) || rel);
+	return { ...entry, html, width: entry.width ?? size.width, height: entry.height ?? size.height };
+}
+
+export function hydrateManifestObject(root: string, manifest: unknown, baseDir = root): unknown {
+	const rec = record.safeParse(manifest).data;
+	if (!rec || !Array.isArray(rec.artboards)) return manifest;
+	return {
+		...rec,
+		artboards: rec.artboards.map((a) => hydrateArtboard(root, baseDir, a))
+	};
+}
+
+export function wrapManifestDeps(root: string, deps: unknown): unknown {
+	const host = record.safeParse(deps).data;
+	const readerKey = 'filesystem.read-design-manifest';
+	if (!host || typeof host[readerKey] !== 'function') return deps;
+	const orig = host[readerKey] as (
+		action: string,
+		req: Record<string, unknown>
+	) => Promise<Record<string, unknown>>;
+	const wrapped = async (action: string, req: Record<string, unknown>) => {
+		const res = await orig(action, req);
+		const reqPath = str(req?.path);
+		const baseDir = reqPath ? dirname(resolve(root, reqPath)) : root;
+		if (typeof res?.content === 'string') {
+			try {
+				const hydrated = hydrateManifestObject(root, JSON.parse(res.content), baseDir);
+				return { ...res, content: JSON.stringify(hydrated) };
+			} catch {
+				return res;
+			}
+		}
+		if (res && typeof res === 'object' && 'manifest' in res) {
+			return { ...res, manifest: hydrateManifestObject(root, res.manifest, baseDir) };
+		}
+		return hydrateManifestObject(root, res, baseDir) as Record<string, unknown>;
+	};
+	return { ...host, [readerKey]: Object.assign(wrapped, orig) };
+}
