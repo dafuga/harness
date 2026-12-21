@@ -8,6 +8,7 @@
 	import * as contracts from '$reports/lib/projects-sessions/hub-home/pageContracts';
 	import * as PF from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
+	import { resolveAppViewerCommit } from '$reports/lib/projects-sessions/hub-home/projectCommitBuildLoader';
 	import * as PO from '$reports/lib/projects-sessions/hub-home/projectOverviewData';
 	import { PrototypesFactory } from '$reports/lib/projects-sessions/hub-home/PrototypesFactory';
 	import * as reviews from '$reports/lib/projects-sessions/hub-home/prototypeReview';
@@ -120,18 +121,13 @@
 	const activeCommitBuild = $derived(commitBuild ?? liveBuild.withPlatforms(info?.rows));
 	$effect(() => {
 		if (!activeFetch || !isCatalog || !liveBuild.context) return;
-		const ids = activeTab === 'Platforms' ? (info?.rows.map((r) => r.part.id) ?? []) : visible.map((p) => p.id);
+		const base = activeTab === 'Platforms' ? (info?.rows.map((r) => r.part.id) ?? []) : visible.map((p) => p.id);
+		const ids = base.includes('ProjectsPage') ? base : [...base, 'ProjectsPage'];
 		liveBuild.hydrateParts(ids, activeFetch);
 	});
 	const detailMeta = $derived(detailPart ? activeCommitBuild?.parts?.[detailPart.id] : undefined);
 	const appPartMeta = $derived(activeCommitBuild?.parts?.ProjectsPage);
-	const appCommit = $derived.by(() => {
-		if (appPartMeta?.commit) return appPartMeta.commit;
-		const commits = Object.values(activeCommitBuild?.parts ?? {})
-			.map((entry) => entry.commit)
-			.filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
-		return commits.sort((a, b) => Date.parse(b.commit.time || '') - Date.parse(a.commit.time || ''))[0] ?? null;
-	});
+	const appCommit = $derived(resolveAppViewerCommit(activeCommitBuild));
 	const protoMeta = $derived((selection?.part ?? capture?.id) ? activeCommitBuild?.parts?.[selection?.part ?? capture?.id ?? ''] : undefined);
 	function browse(id: string, nextTab: PF.ProjectPart['category'], search = '') {
 		filter = contracts.pageFilter(id);

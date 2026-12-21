@@ -38,7 +38,13 @@
 	const resolvedSet = $derived(new Set(resolvedThreadIds));
 	const allowResolve = $derived(Boolean(review.comment && resolve && (canResolve ?? true)));
 	const replyingIndex = $derived(replying ? threads.findIndex((t) => t.id === replying) : -1);
-	const authorLabel = (name?: string | null) => name?.trim() || 'Contributor';
+	const authorLabel = (name?: string | null) => {
+		const label = name?.trim();
+		// Raw account ids and email addresses are identifiers, never display names.
+		if (!label || label.includes('@') || /^\d{10,}$/.test(label) || /^[0-9a-f]{32,}$/i.test(label))
+			return 'Contributor';
+		return label;
+	};
 	const replyBusy = $derived(sending || Boolean(resolvingId));
 	const replyBanner = $derived(
 		replyingIndex >= 0 ? `Replying to comment ${replyingIndex + 1}` : 'Replying to selected thread'

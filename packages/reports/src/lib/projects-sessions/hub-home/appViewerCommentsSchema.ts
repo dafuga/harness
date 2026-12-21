@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { projectCommentsView } from '../../../../../hub/src/lib/factories/CommentsFactory';
 import type { ReviewMessage } from './prototypeReview.types';
+import { toReviewMessages } from './appViewerCommentMessages';
 import type {
 	AppCommentsLoadOptions,
 	AppCommentWriteReceipt,
@@ -55,11 +56,6 @@ const REPLY_RECEIPT_SCHEMA = z.object({
 	status: z.object({ commentId: str, revision: str }),
 	replayed: z.boolean()
 });
-const toMsg = (
-	row: { id: string; authorId: string; createdAt: string },
-	threadId: string,
-	text: string
-): ReviewMessage => ({ id: row.id, threadId, authorName: row.authorId, text, at: row.createdAt });
 function rowsMatchScope(
 	data: z.infer<typeof LIST_COMMENTS_SCHEMA>,
 	scope: ResolvedCommentScope
@@ -75,12 +71,11 @@ export function projectAppCommentMessages(
 	options: AppCommentsLoadOptions
 ): { messages: ReviewMessage[]; openCount: number; openByPart: Map<string, number> } | null {
 	if (!rowsMatchScope(data, scope)) return null;
-	const env = options.environment;
 	const pageId = options.pageId?.trim() || 'app';
-	const appVersion = env.version.trim() || 'unversioned';
+	const appVersion = options.environment.version.trim() || 'unversioned';
 	const view = projectCommentsView({
 		pickedPart: { id: options.partId?.trim() || pageId, pageId, revision: scope.revision },
-		target: { environment: env.id, appVersion, revision: scope.revision },
+		target: { environment: options.environment.id, appVersion, revision: scope.revision },
 		scope: {
 			projectId: scope.projectId,
 			authorized: true,
@@ -90,16 +85,12 @@ export function projectAppCommentMessages(
 		},
 		comments: data.comments.map((c) => ({ ...c, text: c.body }))
 	});
-	const byId = new Map(data.comments.map((c) => [c.id, c]));
-	const repliesBy = new Map<string, z.infer<typeof REPLY_SCHEMA>[]>();
-	for (const r of data.replies)
-		repliesBy.set(r.commentId, [...(repliesBy.get(r.commentId) ?? []), r]);
-	const messages = view.commentThreads.flatMap((t) => {
-		const root = byId.get(t.id);
-		if (!root) return [];
-		const replies = (repliesBy.get(root.id) ?? []).map((r) => toMsg(r, root.id, r.body));
-		return [toMsg(root, root.id, t.text), ...replies];
-	});
+	const messages = toReviewMessages(
+		view.commentThreads,
+		data.comments,
+		data.replies,
+		options.viewerName
+	);
 	const openByPart = new Map<string, number>();
 	const open = data.comments.filter(
 		(c) =>

@@ -90,6 +90,8 @@ export type AppCommentsFailureReason =
 	| 'invalid-response';
 
 export interface AppCommentsLoadOptions {
+	/** Display name for the signed-in owner; defaults to "You". Raw account ids are never shown. */
+	readonly viewerName?: string;
 	readonly projectId: string;
 	readonly environment: AppEnvironmentItem;
 	readonly revision?: string | null;

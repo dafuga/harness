@@ -27,6 +27,9 @@ export interface PartCommitBuildData {
 
 export interface ProjectCommitBuildContext {
 	readonly projectProgress?: BuildProgressData | null;
+	/** Commit the current build was made from (deploy-time snapshot head), when the server reported it. */
+	readonly projectCommit?: string | null;
+	readonly projectBranch?: string | null;
 	readonly parts?: Readonly<Record<string, PartCommitBuildData>>;
 	readonly platforms?: Readonly<Record<string, PartCommitBuildData>>;
 	readonly loadPartHistory?: (partId: string) => Promise<PartHistoryData | null>;
