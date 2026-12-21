@@ -37,6 +37,8 @@ section:nth-child(2){--dot:#aaa}section:nth-child(3){--dot:#89bfff}section:nth-c
 @media(max-width:800px){.layouts{display:flex;margin:0;padding:0;border:0}body{display:block;overflow:auto}aside{flex-direction:row;align-items:center;width:100%;min-width:0;overflow:auto;padding:10px;white-space:nowrap}aside strong{padding:0}main{padding:16px}input{width:100%}#plans{width:100%}}
 `;
 
+export const PROTOTYPE_PART_ATTRIBUTE = 'data-part';
+
 const script = `
 const {design,plans,revision}=JSON.parse(document.getElementById('bundle').textContent);
 const $=id=>document.getElementById(id);
@@ -44,18 +46,27 @@ function el(parent,tag,text,cls){
  const n=document.createElement(tag);n.textContent=text||'';n.className=cls||'';parent.append(n);return n
 }
 function button(parent,label,fn,cls){const n=el(parent,'button',label,cls);n.onclick=fn;return n}
-let page=design.pages.at(-1),filter='',tab=0,mode='';
+const stateMap={Filled:'default',Empty:'empty',Loading:'loading',Error:'unavailable'};
+const reverseState={default:'Filled',empty:'Empty',loading:'Loading',unavailable:'Error'};
+const params=new URLSearchParams(location.search);
+let page=design.pages.find(p=>p.id===params.get('page'))||design.pages.at(-1),filter='',tab=0,mode='';
+if(params.get('state')&&reverseState[params.get('state')])$('state').value=reverseState[params.get('state')];
 const modes=['board','list'];
 const done=new Set();
+function partName(pattern,fallback){
+ const found=(plans[page.id]?.components||[]).find(c=>pattern.test(c.name));
+ return found?found.name:fallback;
+}
 function openItem(record){
- const d=$('detail');d.replaceChildren();
+ const d=$('detail');d.replaceChildren();d.dataset.part=partName(/(Detail|Panel|Dialog|Sheet)$/i,'DetailPanel');
  button(d,'Close',()=>d.close());el(d,'small',record.project);el(d,'h2',record.title);el(d,'p',record.detail);
  button(d,done.has(record)?'Undo':record.action,()=>{if(done.has(record))done.delete(record);else done.add(record);d.close();render()});
  d.showModal()
 }
 ${galleryScript}
 function card(parent,r){
- const tile=el(parent,'div','','tile');const n=button(tile,'',()=>openItem(r),'card');
+ const tile=el(parent,'div','','tile');tile.dataset.part=partName(/Card$/,'RecordCard');
+ const n=button(tile,'',()=>openItem(r),'card');
  n.dataset.initial=r.title[0];if(r.preview||parent.classList.contains('gallery'))thumbnail(n,r);
  el(n,'span',r.project,'tag');el(n,'b',r.title);el(n,'small',done.has(r)?'✓ '+r.action:r.meta);
  if(parent.parentElement.className==='board'&&parent===parent.parentElement.firstChild)button(tile,done.has(r)?'Undo':'✓ '+r.action,()=>{if(done.has(r))done.delete(r);else done.add(r);render()},'quick');
@@ -86,14 +97,19 @@ function render(){
  for(const choice of modes)button(layouts,choice,()=>{mode=choice;render()},(mode||page.layout)===choice?'active':'')
  }
  el(nav,'small','Mock data · '+revision.slice(0,7),'accent');
+ const main=document.querySelector('main');
+ const state=$('state').value;
+ main.dataset.page=page.id;main.dataset.state=stateMap[state]||'default';
+ main.dataset.part=page.id.charAt(0).toUpperCase()+page.id.slice(1)+'Page';
  $('title').textContent=page.title;$('sub').textContent=page.subtitle;
  const filters=$('filters');filters.replaceChildren();
  for(const label of ['',...new Set(page.sections.flatMap(s=>s.records.map(r=>r.project)))])
  button(filters,label||'All',()=>{filter=label;render()},filter===label?'active':'');
  const tabs=$('tabs');tabs.replaceChildren();const tabbed=['gallery','tabs'].includes(page.layout);tabs.hidden=!tabbed;
  const grid=$('grid');grid.replaceChildren();grid.className=mode||(page.layout==='gallery'?'tabs':page.layout);
- drawPlan();const state=$('state').value;playback(page.timeline&&state==='Filled'?page:null);
- if(state!=='Filled'){el(grid,'p',state==='Loading'?'Loading…':state==='Error'?'Unable to load records.':'No records.');button(grid,'Reset',()=>{$('state').value='Filled';render()});return}
+ grid.dataset.part=partName(/(Board|List|Grid|Gallery|Calendar|Table)$/i,page.layout==='board'?'TaskBoard':'ListGroup');
+ drawPlan();playback(page.timeline&&state==='Filled'?page:null);
+ if(state!=='Filled'){const empty=el(grid,'p',state==='Loading'?'Loading…':state==='Error'?'Unable to load records.':'No records.');empty.dataset.part='EmptyMessage';button(grid,'Reset',()=>{$('state').value='Filled';render()});return}
  page.sections.forEach((s,i)=>{
  if(tabbed){button(tabs,s.title,()=>{tab=i;render()},tab===i?'active':'');if(tab!==i)return}
  const records=s.records.filter(r=>(!filter||r.project===filter)&&r.title.toLowerCase().includes($('q').value.toLowerCase()));
@@ -103,9 +119,16 @@ function render(){
  if(!tabbed)el(el(parent,'h2',s.title),'span',String(records.length),'tag');
  records.forEach(r=>card(parent,r))
  });
- if(!grid.querySelector('.card'))el(grid,'p','No matches.');
+ if(!grid.querySelector('.card')){const none=el(grid,'p','No matches.');none.dataset.part='EmptyMessage'}
 
 }
+window.__harnessPrototype={
+ setPage(id){const next=design.pages.find(p=>p.id===id);if(!next)return false;page=next;filter='';tab=0;mode='';$('q').value='';render();return true},
+ setState(name){$('state').value=reverseState[name]||name;render();return $('state').value},
+ openDetail(){const first=page.sections[0]?.records[0];if(!first)return false;openItem(first);return true},
+ closeDetail(){const d=$('detail');if(d.open)d.close()},
+ listParts(){return [...new Set([...document.querySelectorAll('[data-part]')].map(n=>n.dataset.part).filter(Boolean))]}
+};
 $('comment').onclick=()=>{
  const d=$('detail');d.replaceChildren();button(d,'Close',()=>d.close());el(d,'h2','Comment on '+page.title);
  const field=el(d,'textarea');field.rows=5;field.maxLength=4000;field.placeholder='What should change?';
@@ -125,9 +148,9 @@ export function prototypeHtml(bundle: PrototypeBundle) {
 	return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
  <title>Prototype review</title><style>${styles}${galleryStyles}</style>
- <aside id="pages"></aside><main><header><div><h1 id="title"></h1><p id="sub"></p></div>
- <input type="search" aria-label="Search" placeholder="Find a record" id="q"><select aria-label="State" id="state"><option>Filled</option><option>Empty</option><option>Loading</option><option>Error</option></select>
- <button id="toggle">Plan</button><button id="comment">Comment</button></header><nav id="filters"></nav><div id="playback" hidden></div><nav id="tabs"></nav><div id="grid"></div></main>
- <section id="plans" hidden></section><dialog id="detail"></dialog>
+ <aside id="pages" data-part="AppShell"></aside><main><header data-part="PageHeader"><div><h1 id="title"></h1><p id="sub"></p></div>
+ <input type="search" aria-label="Search" placeholder="Find a record" id="q" data-part="SearchWindow"><select aria-label="State" id="state"><option>Filled</option><option>Empty</option><option>Loading</option><option>Error</option></select>
+ <button id="toggle">Plan</button><button id="comment">Comment</button></header><nav id="filters" data-part="ScopeSwitch"></nav><div id="playback"${assets ? ' data-part="TimelinePlayer"' : ''} hidden></div><nav id="tabs" data-part="TabBar"></nav><div id="grid"></div></main>
+ <section id="plans" hidden></section><dialog id="detail" data-part="DetailPanel"></dialog>
  ${assets}<script type="application/json" id="bundle">${JSON.stringify(bundle).replaceAll('<', '\\u003c')}</script><script>${assets ? playerHost : 'function playback(){}'}${script}</script></html>`;
 }

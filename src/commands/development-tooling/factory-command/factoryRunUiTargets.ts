@@ -3,6 +3,7 @@ import { verifiedPageDependency } from './factoryUiPageDependencies';
 import { basename } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
+import { partReferenceCropLinkSchema } from '../../planning-collaboration/design-command/prototypeReferenceCropsSchema';
 import {
 	invalidUiTarget as invalid,
 	parseCommittedPlan,
@@ -17,12 +18,15 @@ const component = z.object({
 	componentName: text.optional(),
 	content: text.optional(),
 	description: z.string().optional(),
-	sharedDependencies: names.optional()
+	sharedDependencies: names.optional(),
+	referenceCrops: z.array(partReferenceCropLinkSchema).optional()
 });
 const uiPlan = z.object({
 	schemaVersion: z.literal(1),
 	item: text.optional(),
 	name: text,
+	referenceCropsPath: text.optional(),
+	referenceCropsSha256: text.optional(),
 	parts: names,
 	sections: z.array(component.extend({ id: text })),
 	shared: z.array(component.extend({ name: text }))
@@ -101,10 +105,65 @@ function settled(plan: z.infer<typeof binding>['plan'], allowed: string[]) {
 
 function checkBinding(value: z.infer<typeof part>, row: z.infer<typeof component>) {
 	if (typeof value === 'string') return;
-	for (const key of ['path', 'componentName', 'content', 'sharedDependencies'] as const) {
+	for (const key of [
+		'path',
+		'componentName',
+		'content',
+		'sharedDependencies',
+		'referenceCrops'
+	] as const) {
 		if (value[key] !== undefined && !isDeepStrictEqual(value[key], row[key]))
 			invalid('Part differs from the committed plan');
 	}
+}
+
+function validateSharedDeps(
+	deps: string[],
+	partKey: string,
+	ctx: { files: Map<string, string>; planSha256: string; shared: Set<string> }
+) {
+	const ok = (name: string) =>
+		name !== partKey &&
+		(ctx.shared.has(name) || verifiedPageDependency(ctx.files, ctx.planSha256, partKey, name));
+	if (deps.some((name) => !ok(name))) invalid('Unknown shared dependency');
+}
+
+function buildPreparedRow(
+	ctx: {
+		root: string;
+		files: Map<string, string>;
+		request: z.infer<typeof binding>;
+		shared: Set<string>;
+		entries: Map<string, z.infer<typeof component>>;
+	},
+	value: z.infer<typeof part>
+) {
+	const partKey = partName(value);
+	const entry = ctx.entries.get(partKey);
+	if (!entry) invalid('Missing component definition');
+	const componentName =
+		entry.componentName ?? (entry.path ? basename(entry.path, '.svelte') : partKey);
+	const path = resolveFile(ctx.root, ctx.files, componentName, entry.path);
+	const content = entry.content ?? entry.description;
+	if (!content?.trim()) invalid('Missing component content');
+	const sharedDependencies = entry.sharedDependencies ?? [];
+	validateSharedDeps(sharedDependencies, partKey, {
+		files: ctx.files,
+		planSha256: ctx.request.planSha256,
+		shared: ctx.shared
+	});
+	const crops = entry.referenceCrops?.length ? { referenceCrops: entry.referenceCrops } : {};
+	const row = {
+		part: partKey,
+		target: path,
+		path,
+		componentName,
+		content,
+		sharedDependencies,
+		...crops
+	};
+	checkBinding(value, row);
+	return { ...row, planSha256: ctx.request.planSha256 };
 }
 
 /** Prepare only the remaining files and their review criteria. Approval belongs to the caller. */
@@ -116,24 +175,9 @@ export function prepareUiTargets(root: string, req: Record<string, unknown>) {
 	const approved = parseCommittedPlan(bytes, req.approvedPlan, uiPlan);
 	checkIdentity(request, approved);
 	const { shared, entries } = catalog(approved);
-	const prepared = settled(request.plan, approved.parts).map((value) => {
-		const part = partName(value);
-		const entry = entries.get(part);
-		if (!entry) invalid('Missing component definition');
-		const componentName =
-			entry.componentName ?? (entry.path ? basename(entry.path, '.svelte') : part);
-		const path = resolveFile(root, files, componentName, entry.path);
-		const content = entry.content ?? entry.description;
-		if (!content?.trim()) invalid('Missing component content');
-		const sharedDependencies = entry.sharedDependencies ?? [];
-		const verified = (name: string) =>
-			verifiedPageDependency(files, request.planSha256, part, name);
-		if (sharedDependencies.some((name) => name === part || !(shared.has(name) || verified(name))))
-			invalid('Unknown shared dependency');
-		const row = { part, target: path, path, componentName, content, sharedDependencies };
-		checkBinding(value, row);
-		return { ...row, planSha256: request.planSha256 };
-	});
+	const prepared = settled(request.plan, approved.parts).map((value) =>
+		buildPreparedRow({ root, files, request, shared, entries }, value)
+	);
 	const target = request.targets[0];
 	if (
 		!['page', 'component', 'feature'].includes(target) &&

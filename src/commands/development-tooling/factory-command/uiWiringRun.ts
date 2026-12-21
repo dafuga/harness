@@ -122,6 +122,16 @@ async function save(
 		);
 	return { plan, result: { ...result, uiWiring: plan } };
 }
+function collectTargetCrops(input: Record<string, unknown>): unknown[] {
+	const targets = input['prepared-targets'];
+	if (!Array.isArray(targets)) return [];
+	return targets.flatMap((row) =>
+		row && typeof row === 'object' && Array.isArray((row as Record<string, unknown>).referenceCrops)
+			? ((row as Record<string, unknown>).referenceCrops as unknown[])
+			: []
+	);
+}
+
 function buildStep(
 	root: string,
 	cfg: FactoryRunConfig,
@@ -136,7 +146,10 @@ function buildStep(
 			plan.bindings.length &&
 			plan.bindings.every((b) => b.moduleSha256 === null)
 		);
-		const output = record.parse(await fn(input, promptModel(deps, buildInstructions(plan, draft))));
+		const crops = collectTargetCrops(input);
+		const output = record.parse(
+			await fn(input, promptModel(deps, buildInstructions(plan, draft, crops)))
+		);
 		if (draft) output['ui-part-code'] = resolveProjectMarks(output['ui-part-code']);
 		const issues = verifyUi(plan, output['ui-part-code'], draft ? input.approvedPlan : undefined);
 		await publishWiringArtifacts(cfg, ctx, { ...plan, issues }, true);

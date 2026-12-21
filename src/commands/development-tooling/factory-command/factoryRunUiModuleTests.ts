@@ -7,6 +7,7 @@ import type { FactoryJsonRecord } from './factoryBuild.types';
 import type { FactoryOutsideAdapter, FactoryRunReceipt } from './factoryRun.types';
 import { checkedTestFactoryReceipt as checkedReceipt } from './factoryRunUiTestReceipts';
 import { runModuleUnitTestFactory } from './moduleUnitTestFactory';
+import { verifyTestFactoryReferenceCrops } from './factoryRunUiReferenceCompare';
 
 const childProof = Symbol('TestFactory invocation');
 const targetFactory = 'ModuleUnitTestFactory';
@@ -87,6 +88,18 @@ async function writeArtifact(outDir: string | undefined, request: FactoryJsonRec
 	return hostOutsideAdapter(outDir, outDir)('write-test-artifacts', 'write', request);
 }
 
+async function runCheckedTarget(inputs: FactoryJsonRecord, target: ReturnType<typeof uiTarget>) {
+	const output = await runModuleUnitTestFactory({ factory: targetFactory, inputs }, ['mock']);
+	if (
+		output.codeSha256 !== target.codeSha256 ||
+		output.planSha256 !== target.planSha256 ||
+		!isDeepStrictEqual(output.paths, (inputs['landed-parts'] as FactoryJsonRecord).paths)
+	)
+		fail('TestFactory ran a different module');
+	const referenceComparisons = verifyTestFactoryReferenceCrops(process.cwd(), inputs);
+	return referenceComparisons ? { ...output, referenceComparisons } : output;
+}
+
 /** Give TestFactory a local module contract, never a path to execute or the parent factory itself. */
 export function uiTestChild(inputs: FactoryJsonRecord, liveDir?: string) {
 	const target = uiTarget(inputs);
@@ -99,18 +112,12 @@ export function uiTestChild(inputs: FactoryJsonRecord, liveDir?: string) {
 			return { content: JSON.stringify(contract) };
 		if (key !== 'run-target-factory:run' || request.name !== targetFactory || checked)
 			fail('Unexpected UI test action');
-		const output = await runModuleUnitTestFactory({ factory: targetFactory, inputs }, ['mock']);
-		if (
-			output.codeSha256 !== target.codeSha256 ||
-			output.planSha256 !== target.planSha256 ||
-			!isDeepStrictEqual(output.paths, (inputs['landed-parts'] as FactoryJsonRecord).paths)
-		)
-			fail('TestFactory ran a different module');
+		const enriched = await runCheckedTarget(inputs, target);
 		checked = true;
 		return {
 			ok: true,
-			stepResults: [{ stepId: 'module-tests', status: 'passed', output }],
-			targetOutputs: output
+			stepResults: [{ stepId: 'module-tests', status: 'passed', output: enriched }],
+			targetOutputs: enriched
 		};
 	};
 	return {

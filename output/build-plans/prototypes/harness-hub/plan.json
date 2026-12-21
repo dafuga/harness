@@ -1,0 +1,4892 @@
+{
+  "schemaVersion": 1,
+  "name": "HarnessHub",
+  "prototype": {
+    "artifact": "Mkdmryjnj1QL6DHTYBZ91L",
+    "version": "1797841759-30dd",
+    "sha256": "b0ae91f3ae3fcda2a43bf1aeced01f2c53236bb6ca555c790add1021e829299c",
+    "sourcePath": "index.html",
+    "markerContract": "data-part-or-data-m"
+  },
+  "approval": {
+    "status": "approved",
+    "approvedBy": "daniel",
+    "approvedAt": "2026-12-21T09:07:00.691Z",
+    "trackerItem": "2varxk",
+    "proofSha256": "32d95c5b140571baefb257fc18d1a77cbea09150d535b5398a01b2949413357e"
+  },
+  "mockFixture": {
+    "source": "prototype-hub-seed-1797841759-30dd",
+    "sha256": "b0ae91f3ae3fcda2a43bf1aeced01f2c53236bb6ca555c790add1021e829299c",
+    "fixedTime": "2026-12-21T10:30:00Z",
+    "timezoneId": "UTC",
+    "locale": "en-US",
+    "theme": "dark"
+  },
+  "referenceCropsPath": "reference-crops.json",
+  "referenceCropsSha256": "2e99c1f5b1ea2dc4116421db147b6c2c4b8fccdfeb01961040869501840a7f64",
+  "parts": [
+    "AgentCard",
+    "AgentsPage",
+    "AppPage",
+    "AppShell",
+    "AppWindow",
+    "BrowserBar",
+    "BuildBadge",
+    "BuildProgress",
+    "ChatWindow",
+    "ChessBoard",
+    "ChoiceList",
+    "CommentBadge",
+    "CommentList",
+    "CommitBadge",
+    "CommitDiffView",
+    "CompareView",
+    "DesignMatchView",
+    "DetailPanel",
+    "DraftCard",
+    "EmptyMessage",
+    "FeedbackButton",
+    "HistoryList",
+    "HomePage",
+    "HubComputersPage",
+    "ImageCard",
+    "LabelOverlayToggle",
+    "ListGroup",
+    "ListRow",
+    "LoadMeter",
+    "MessageBox",
+    "MessageBubble",
+    "NotificationList",
+    "NumberTile",
+    "PageHeader",
+    "PageSpeed",
+    "PartCard",
+    "PartContract",
+    "PartDetailSheet",
+    "PartInspectorSheet",
+    "PlanCard",
+    "PlansPage",
+    "PlatformBadges",
+    "PlatformCard",
+    "PlatformMatrix",
+    "PlatformPicker",
+    "PlatformsPage",
+    "ProjectsPage",
+    "PrototypeCanvas",
+    "PrototypePage",
+    "QuotaMeter",
+    "ScheduleCalendar",
+    "SchedulesPage",
+    "ScopeSwitch",
+    "ScreenGallery",
+    "SearchWindow",
+    "SecretForm",
+    "SecureBrowser",
+    "SettingRow",
+    "SettingsPage",
+    "SignInPage",
+    "SpeakButton",
+    "SpotPicker",
+    "StatusLabel",
+    "StepList",
+    "TaskBoard",
+    "TaskCard",
+    "TasksPage",
+    "TestRunList",
+    "TestStatusBadge",
+    "TimelineCard",
+    "TimelinePlayer",
+    "UndoMessage",
+    "VaultPage",
+    "VaultRequest",
+    "VersionPicker",
+    "WayfinderMap"
+  ],
+  "sections": [
+    {
+      "id": "AgentsPage",
+      "componentName": "AgentsPage",
+      "content": "Approved prototype page AgentsPage from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "page-AgentsPage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-AgentsPage-default-desktop.png",
+          "sha256": "6e4ce348c4d06c01d2cfc0c26971738af5b646287f9caae6f82511320e475292",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AgentsPage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-AgentsPage-default-phone.png",
+          "sha256": "d526920de1d623a0f9124cfc0c5dd6f0d1058187a0200b91b8f1c6038af82fb7",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AgentsPage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-AgentsPage-empty-desktop.png",
+          "sha256": "55e69c266e01fd0a21916937657614032f718addfd53e16949fc07412c6bd7e5",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AgentsPage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-AgentsPage-empty-phone.png",
+          "sha256": "835048ebe3ee72374b44169f1ab6cce1d8151c4b674ab191c0e14e2afb116347",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AgentsPage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-AgentsPage-loading-desktop.png",
+          "sha256": "78e3eb0b61727fc3f26e13f96d8272a151e5ce04d3013fe3e5dcc787dfd48177",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AgentsPage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-AgentsPage-loading-phone.png",
+          "sha256": "6f50bdd03afeff12d25458c255e7251ea64f124cc6ac31b1a2f2d1177c82c796",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AgentsPage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-AgentsPage-unavailable-desktop.png",
+          "sha256": "5bc717485a7afc16ac87cf47d7d45c7324f646f12f11dba2e72f1aa8edd54da0",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AgentsPage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-AgentsPage-unavailable-phone.png",
+          "sha256": "008eb002088b54687d67395affc5f7610bb7af289a3e8d6c878721f4a426da2b",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AppPage",
+      "componentName": "AppPage",
+      "content": "Approved prototype page AppPage from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "page-AppPage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-AppPage-default-desktop.png",
+          "sha256": "2e94a99e778278007dba28be3f31e75444db9fddedf6c55edd3b6d98618c558d",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AppPage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-AppPage-default-phone.png",
+          "sha256": "01b4212a191adf03ca6abb1e3f72046e0b5823a7e810fc3a8743c09fa6fa410c",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AppPage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-AppPage-empty-desktop.png",
+          "sha256": "2e94a99e778278007dba28be3f31e75444db9fddedf6c55edd3b6d98618c558d",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AppPage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-AppPage-empty-phone.png",
+          "sha256": "01b4212a191adf03ca6abb1e3f72046e0b5823a7e810fc3a8743c09fa6fa410c",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AppPage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-AppPage-loading-desktop.png",
+          "sha256": "2e94a99e778278007dba28be3f31e75444db9fddedf6c55edd3b6d98618c558d",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AppPage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-AppPage-loading-phone.png",
+          "sha256": "01b4212a191adf03ca6abb1e3f72046e0b5823a7e810fc3a8743c09fa6fa410c",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AppPage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-AppPage-unavailable-desktop.png",
+          "sha256": "2e94a99e778278007dba28be3f31e75444db9fddedf6c55edd3b6d98618c558d",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AppPage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-AppPage-unavailable-phone.png",
+          "sha256": "01b4212a191adf03ca6abb1e3f72046e0b5823a7e810fc3a8743c09fa6fa410c",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    },
+    {
+      "id": "HomePage",
+      "componentName": "HomePage",
+      "content": "Approved prototype page HomePage from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "page-HomePage-busy-desktop",
+          "state": "busy",
+          "viewport": "desktop",
+          "file": "reference-crops/page-HomePage-busy-desktop.png",
+          "sha256": "fd3db1a0c6e5174bb638bedd65c628b9b51258d3b4482632a0078826a0cbea83",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HomePage-busy-phone",
+          "state": "busy",
+          "viewport": "phone",
+          "file": "reference-crops/page-HomePage-busy-phone.png",
+          "sha256": "03183a28ee73e24c805e8406e71dd2b15ce5c71bee4122a3d35b522b4da50448",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HomePage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-HomePage-default-desktop.png",
+          "sha256": "7e189bd107c7af387a068ef8abc0553027f902c4d36409ab594e949ee19d0850",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HomePage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-HomePage-default-phone.png",
+          "sha256": "03183a28ee73e24c805e8406e71dd2b15ce5c71bee4122a3d35b522b4da50448",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HomePage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-HomePage-empty-desktop.png",
+          "sha256": "d01644d9ba2bd55720d71b1f26eaa94c1b359a385ef930cab970c7abf91f7f84",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HomePage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-HomePage-empty-phone.png",
+          "sha256": "7b1e17dc394d874c94f3ac029ce3762c32a30ed574d97659ecb76cfffc93ecdb",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HomePage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-HomePage-loading-desktop.png",
+          "sha256": "529c94ddd3d477b8fbcb7e12d6263f6a53d1cd387cfd19362a78d5b8417faee8",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HomePage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-HomePage-loading-phone.png",
+          "sha256": "684eddf861977a2f1ef25f86aefb63c0da577010a588e6626fb87caf77cea895",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HomePage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-HomePage-unavailable-desktop.png",
+          "sha256": "d35261bff8246a2522177bc521c45a55a5d4a3f835acaf61b272022bfdc92469",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HomePage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-HomePage-unavailable-phone.png",
+          "sha256": "18ee6cd47f927856f08cf9a4fc84b05886d00c6b0e5e8ae88d11a4acf4f84925",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    },
+    {
+      "id": "HubComputersPage",
+      "componentName": "HubComputersPage",
+      "content": "Approved prototype page HubComputersPage from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "page-HubComputersPage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-HubComputersPage-default-desktop.png",
+          "sha256": "b8b7bd440eab48f36eaa3573be6ac2aa3516240326ed9ffb732b366c2dfda539",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HubComputersPage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-HubComputersPage-default-phone.png",
+          "sha256": "c2c29a4b0f1437084494add45bf7a6a237a93f55421fc8ef562107919278db06",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HubComputersPage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-HubComputersPage-empty-desktop.png",
+          "sha256": "ced3786ab77c9a7327dd89bd9428469f9184616cdd3fc5123ba47c7699667769",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HubComputersPage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-HubComputersPage-empty-phone.png",
+          "sha256": "915ac16d7d05661c6cf5ef6b4712853302029448fd1cb2bd905dd819e749c7d6",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HubComputersPage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-HubComputersPage-loading-desktop.png",
+          "sha256": "23f37cb082fd7af2b1b9c225365aa57a60e27e7f95e3577f38fea91bee487e78",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HubComputersPage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-HubComputersPage-loading-phone.png",
+          "sha256": "0ffcd637b30571a3b25ba3698807a8e5e35db713a96056effb965cfdafba08dd",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HubComputersPage-pool-status-desktop",
+          "state": "pool-status",
+          "viewport": "desktop",
+          "file": "reference-crops/page-HubComputersPage-pool-status-desktop.png",
+          "sha256": "b8b7bd440eab48f36eaa3573be6ac2aa3516240326ed9ffb732b366c2dfda539",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HubComputersPage-pool-status-phone",
+          "state": "pool-status",
+          "viewport": "phone",
+          "file": "reference-crops/page-HubComputersPage-pool-status-phone.png",
+          "sha256": "c2c29a4b0f1437084494add45bf7a6a237a93f55421fc8ef562107919278db06",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HubComputersPage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-HubComputersPage-unavailable-desktop.png",
+          "sha256": "189e66d6aabcca631653fb3648b3bc543be59ad46c5d8d0ca332c12033a54604",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-HubComputersPage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-HubComputersPage-unavailable-phone.png",
+          "sha256": "7a1d8b72b02cb0c36aaeaea8f1d60e5d0c109d4894a05a77df30c2bf8c5c642c",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    },
+    {
+      "id": "PlansPage",
+      "componentName": "PlansPage",
+      "content": "Approved prototype page PlansPage from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "page-PlansPage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-PlansPage-default-desktop.png",
+          "sha256": "d33286db354a37ab0fe1a55a0858086d54fb36a41e144be0f4304caab2890e67",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlansPage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-PlansPage-default-phone.png",
+          "sha256": "be02d707439c8b7f17a6bb39fa5e420471b2d3860cc9a28fc94e5e6c992f7e75",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlansPage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-PlansPage-empty-desktop.png",
+          "sha256": "de2358ad4c6e9429f6fe2d67b5fbbde6d147e94183e5571110770a5359efd516",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlansPage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-PlansPage-empty-phone.png",
+          "sha256": "9afd7e6b0cdc1ceec3a0cff31f86dac5b971d35f80601e9dfd6e710c94e5ee45",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlansPage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-PlansPage-loading-desktop.png",
+          "sha256": "65aaa3f6430fb93d7c0f7f0cf33475221e511a61f50bbad254b3caab000dd959",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlansPage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-PlansPage-loading-phone.png",
+          "sha256": "23ebb150408840eea4308624b17d1aae30eed71f83232151013f9c70c4670535",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlansPage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-PlansPage-unavailable-desktop.png",
+          "sha256": "db4568d1c3882c99df1018d67e3dd127b8afd8ec05667cb44370cc61c1a08bdb",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlansPage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-PlansPage-unavailable-phone.png",
+          "sha256": "104518eba2ac4ba67c066c7acba0262c640c0cba8ab2e75eb4ad24249bf35bca",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    },
+    {
+      "id": "PlatformsPage",
+      "componentName": "PlatformsPage",
+      "content": "Approved prototype page PlatformsPage from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "page-PlatformsPage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-PlatformsPage-default-desktop.png",
+          "sha256": "105ea0d33307b26d5a1e467b5aca1dd8a3d1f5958007f6749248aef492675105",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-PlatformsPage-default-phone.png",
+          "sha256": "dd30b0e759f86a210a1cd4034a463d39caa40e7b8183d04e869f8d82cb23b0ec",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-PlatformsPage-empty-desktop.png",
+          "sha256": "49daaa8e8d5f2db5273d61f52fdb7b94717c361a0ee95845e20b04077616a996",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-PlatformsPage-empty-phone.png",
+          "sha256": "81c52e557efac4177f3ec956934420ad8ce0f38f267a898710917a5b02d2902b",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-PlatformsPage-loading-desktop.png",
+          "sha256": "07ca4272044a27843b6ca22ea7eda9cda5e5d01ffafd42e9e20f03845440e1be",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-PlatformsPage-loading-phone.png",
+          "sha256": "deacb3f652d700a5ed969b2303907f4cde3016e952a3024bea120d102f0c44bb",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-PlatformsPage-unavailable-desktop.png",
+          "sha256": "19d5155358c592d0b9a1802fd2b961eda74967058f5bbca235abd12b836896de",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-PlatformsPage-unavailable-phone.png",
+          "sha256": "257c857ee2fa659d1cb7fb518b9252ed0cac59fa96c69c1f94d1723deb947235",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ProjectsPage",
+      "componentName": "ProjectsPage",
+      "content": "Approved prototype page ProjectsPage from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "page-ProjectsPage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-ProjectsPage-default-desktop.png",
+          "sha256": "0ceedaccd33f3388ee7efac49178de3a22c33626c57bf12494427d7297b471a4",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-ProjectsPage-default-phone.png",
+          "sha256": "5f65e6a20fc82a347518852ca424150075fdf6a7f0c0becc05f1e9280d578bc2",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-ProjectsPage-empty-desktop.png",
+          "sha256": "a03e96632f9e2c19d14cead07f43d6f83ac0660b96054ee4fe3f23468c26ff1a",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-ProjectsPage-empty-phone.png",
+          "sha256": "81c52e557efac4177f3ec956934420ad8ce0f38f267a898710917a5b02d2902b",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-ProjectsPage-loading-desktop.png",
+          "sha256": "246068a65dcb48cc4f6428438f5393ab99c5dad79e44203d25e74517cdc3a59f",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-ProjectsPage-loading-phone.png",
+          "sha256": "deacb3f652d700a5ed969b2303907f4cde3016e952a3024bea120d102f0c44bb",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-ProjectsPage-unavailable-desktop.png",
+          "sha256": "dbca628f11d330bdce591cd52780b20a1e5c9ef8fbf5e154bbea12a44eb650b2",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-ProjectsPage-unavailable-phone.png",
+          "sha256": "257c857ee2fa659d1cb7fb518b9252ed0cac59fa96c69c1f94d1723deb947235",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    },
+    {
+      "id": "PrototypePage",
+      "componentName": "PrototypePage",
+      "content": "Approved prototype page PrototypePage from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "page-PrototypePage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-PrototypePage-default-desktop.png",
+          "sha256": "bcd00921673e0561973cf4725a90382b04182f2f2fe41ae7397ffe8b82c14247",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PrototypePage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-PrototypePage-default-phone.png",
+          "sha256": "fabf20527b807d855b4d819a4d5e05d4c472f019516b4212d66e032902d9c8a2",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PrototypePage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-PrototypePage-empty-desktop.png",
+          "sha256": "bcd00921673e0561973cf4725a90382b04182f2f2fe41ae7397ffe8b82c14247",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PrototypePage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-PrototypePage-empty-phone.png",
+          "sha256": "fabf20527b807d855b4d819a4d5e05d4c472f019516b4212d66e032902d9c8a2",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PrototypePage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-PrototypePage-loading-desktop.png",
+          "sha256": "bcd00921673e0561973cf4725a90382b04182f2f2fe41ae7397ffe8b82c14247",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PrototypePage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-PrototypePage-loading-phone.png",
+          "sha256": "fabf20527b807d855b4d819a4d5e05d4c472f019516b4212d66e032902d9c8a2",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PrototypePage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-PrototypePage-unavailable-desktop.png",
+          "sha256": "bcd00921673e0561973cf4725a90382b04182f2f2fe41ae7397ffe8b82c14247",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PrototypePage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-PrototypePage-unavailable-phone.png",
+          "sha256": "fabf20527b807d855b4d819a4d5e05d4c472f019516b4212d66e032902d9c8a2",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    },
+    {
+      "id": "SchedulesPage",
+      "componentName": "SchedulesPage",
+      "content": "Approved prototype page SchedulesPage from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "page-SchedulesPage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-SchedulesPage-default-desktop.png",
+          "sha256": "eaa4fa1b3ec2a777ac019bc28a224e2889707169e638100d4ab82b81ce2f2c88",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SchedulesPage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-SchedulesPage-default-phone.png",
+          "sha256": "a30b18a68a288d89c09b75c5b9ecde4b8f059b67f6d0d168a8e12f01341a7150",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SchedulesPage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-SchedulesPage-empty-desktop.png",
+          "sha256": "976863fa39a3b68fe0dbfb2beeed6719e71013180f572734375797d57c224e19",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SchedulesPage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-SchedulesPage-empty-phone.png",
+          "sha256": "26d1638be10f302eb4a86c3d86144583e065bb179886d2b21bef7448b35e09dd",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SchedulesPage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-SchedulesPage-loading-desktop.png",
+          "sha256": "93220ce2c9e43ec606070a1d2ec9ebafb13d147d37ff9c332ba12f798c96fcdb",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SchedulesPage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-SchedulesPage-loading-phone.png",
+          "sha256": "b4ddb23a8f6f8c234b9555b4d37975205d76ec40cda3f88c0c421adcf879694f",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SchedulesPage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-SchedulesPage-unavailable-desktop.png",
+          "sha256": "ec9b187524b311911472408f6367a19073ebcbc4f546ba7e13db1ecc5b416687",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SchedulesPage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-SchedulesPage-unavailable-phone.png",
+          "sha256": "561b2bfcfd6e2a32545940769faaef050e6b4d7b1f49d9adfdf7c97ca20aaa37",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    },
+    {
+      "id": "SettingsPage",
+      "componentName": "SettingsPage",
+      "content": "Approved prototype page SettingsPage from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "page-SettingsPage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-SettingsPage-default-desktop.png",
+          "sha256": "520bc824ec687d41ec0ebd14eb9c57e58a73de126a9b8ac02c6fccbe70eb644a",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SettingsPage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-SettingsPage-default-phone.png",
+          "sha256": "4a9e984196e678ec2c0fe062516cc73d09837f5a36fa132b2e21c9ad95d5bd47",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SettingsPage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-SettingsPage-empty-desktop.png",
+          "sha256": "59e4f39956e4fac3e4f11cb6ab3d5732e741044655db43b87292f36a2c3f355b",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SettingsPage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-SettingsPage-empty-phone.png",
+          "sha256": "f61f48a725832b36c38e8bbabe425d6c7e2f2e3ae66cdbf45fb9def5b346de2b",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SettingsPage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-SettingsPage-loading-desktop.png",
+          "sha256": "5f865a7c1d422aa08a66296021221a4bdc211037a7b6aa5395b9722eee5164a5",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SettingsPage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-SettingsPage-loading-phone.png",
+          "sha256": "f2a762e92eab06d784f6848b5dbfb7f929fa2353ddb2b187f4f48085c0b4e529",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SettingsPage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-SettingsPage-unavailable-desktop.png",
+          "sha256": "dc26428b99a0321a2e48d8d85028791ddb866a7e0ae80f386e8790489654b690",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SettingsPage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-SettingsPage-unavailable-phone.png",
+          "sha256": "231ebe9c76b710586a2ca533ed6176ed98de31ff68fd98af8fa3f6691ea82b63",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    },
+    {
+      "id": "SignInPage",
+      "componentName": "SignInPage",
+      "content": "Approved prototype page SignInPage from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "page-SignInPage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-SignInPage-default-desktop.png",
+          "sha256": "0d98e61786d98dd7e16eacb55e0937951c3141fba0cd6ac11409f83242f34b31",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SignInPage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-SignInPage-default-phone.png",
+          "sha256": "4bbeedd5b77e71c3c5fd5922df24a55e486837222b33716ade9d864d5c91503b",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SignInPage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-SignInPage-empty-desktop.png",
+          "sha256": "0d98e61786d98dd7e16eacb55e0937951c3141fba0cd6ac11409f83242f34b31",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SignInPage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-SignInPage-empty-phone.png",
+          "sha256": "4bbeedd5b77e71c3c5fd5922df24a55e486837222b33716ade9d864d5c91503b",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SignInPage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-SignInPage-loading-desktop.png",
+          "sha256": "0d98e61786d98dd7e16eacb55e0937951c3141fba0cd6ac11409f83242f34b31",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SignInPage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-SignInPage-loading-phone.png",
+          "sha256": "4bbeedd5b77e71c3c5fd5922df24a55e486837222b33716ade9d864d5c91503b",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SignInPage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-SignInPage-unavailable-desktop.png",
+          "sha256": "0d98e61786d98dd7e16eacb55e0937951c3141fba0cd6ac11409f83242f34b31",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-SignInPage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-SignInPage-unavailable-phone.png",
+          "sha256": "4bbeedd5b77e71c3c5fd5922df24a55e486837222b33716ade9d864d5c91503b",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    },
+    {
+      "id": "TasksPage",
+      "componentName": "TasksPage",
+      "content": "Approved prototype page TasksPage from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "page-TasksPage-busy-desktop",
+          "state": "busy",
+          "viewport": "desktop",
+          "file": "reference-crops/page-TasksPage-busy-desktop.png",
+          "sha256": "3764ac15788dbc0542c9b2d12c238e9f6312be5d5f5c8781184cee32d2e494cc",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-TasksPage-busy-phone",
+          "state": "busy",
+          "viewport": "phone",
+          "file": "reference-crops/page-TasksPage-busy-phone.png",
+          "sha256": "ee3a6c2c4901928e839b00964bb768fafc1ef15ce22389084a210e4c495a87d7",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-TasksPage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-TasksPage-default-desktop.png",
+          "sha256": "069e948abbb077769f4c0894bfb731934dbd4a2a684a0c9eb408b8889e1f819d",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-TasksPage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-TasksPage-default-phone.png",
+          "sha256": "ee3a6c2c4901928e839b00964bb768fafc1ef15ce22389084a210e4c495a87d7",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-TasksPage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-TasksPage-empty-desktop.png",
+          "sha256": "8aa4b96ab8ccf84c8f811271cd7792837e91ced35ba79c877320a3d908a02180",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-TasksPage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-TasksPage-empty-phone.png",
+          "sha256": "c52bee7a9fb4a225708da24ebb06ba74c315564e61861e27a1b3fa833b4d0fb8",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-TasksPage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-TasksPage-loading-desktop.png",
+          "sha256": "adf4eadb63b4895261ae2f4b95138ef7da73dac1017a2678de0433ed9e9075ed",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-TasksPage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-TasksPage-loading-phone.png",
+          "sha256": "ca122c89c9e9199399ff503dfb6ca9d82ca3be60ee01ee230a99725fda0b3431",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-TasksPage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-TasksPage-unavailable-desktop.png",
+          "sha256": "17d7f0371cdbceca19525429acfb0e4bad48c3d8a7ef5955fa0fbe3e220034b5",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-TasksPage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-TasksPage-unavailable-phone.png",
+          "sha256": "1ef3ff00c8c3baef49eec337d07abdcc9d0f8698fc4efffda8d1c044a7eed255",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VaultPage",
+      "componentName": "VaultPage",
+      "content": "Approved prototype page VaultPage from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "page-VaultPage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-VaultPage-default-desktop.png",
+          "sha256": "327acafc6d7a293555298d6820fbf4cb41b8d66e833d805c89a90452e8b2fb92",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-VaultPage-default-phone.png",
+          "sha256": "a369121035f14741762ddbe670ce4c3d0b780dd36490626917fbc078712130f2",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-VaultPage-empty-desktop.png",
+          "sha256": "5c0a51a2c5389ffaea54c510a3896b75dd173a6d5b2911f240cde7c8942053dc",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-VaultPage-empty-phone.png",
+          "sha256": "92465afaf688f363ca47443968e9c023dfa80e1304fb1588fc8a5c7976d0ef99",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-VaultPage-loading-desktop.png",
+          "sha256": "ebfceabeb4d19bb8a6d5c1b67d3218a96bf12b1500300a0f5524dbca96246011",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-VaultPage-loading-phone.png",
+          "sha256": "9460d2ef74906edd03e256db573fe19f6a0aa5fc898223a28c77f75cb9494691",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-VaultPage-unavailable-desktop.png",
+          "sha256": "09018f30587ffec2032862419d4ffc08a54b60bdc52ef24758e3f091595733b3",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-VaultPage-unavailable-phone.png",
+          "sha256": "9c8ce647057b4940d4349173a56b38f8feab5d37c4ca6b2ab0b7aa0bc166df2e",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "name": "AgentCard",
+      "componentName": "AgentCard",
+      "content": "Approved prototype component AgentCard from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-AgentCard-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AgentCard-default-desktop.png",
+          "sha256": "7610779708680daa4f94a5e4ade415e6601155199a33507e24a39a3f9b225a0a",
+          "width": 380,
+          "height": 278,
+          "crop": {
+            "x": 244,
+            "y": 171,
+            "width": 380,
+            "height": 277,
+            "selector": "[data-m~=\"AgentCard\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-AgentCard-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-AgentCard-default-phone.png",
+          "sha256": "84427e7ce3c1a8d67073c120edf1c86eb144d5e5eb1186ee8e5bbfb6c857fca4",
+          "width": 358,
+          "height": 159,
+          "crop": {
+            "x": 16,
+            "y": 162,
+            "width": 358,
+            "height": 159,
+            "selector": "[data-m~=\"AgentCard\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AppShell",
+      "componentName": "AppShell",
+      "content": "Approved prototype component AppShell from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-AppShell-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-default-desktop.png",
+          "sha256": "7e189bd107c7af387a068ef8abc0553027f902c4d36409ab594e949ee19d0850",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "#shell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-default-phone.png",
+          "sha256": "03183a28ee73e24c805e8406e71dd2b15ce5c71bee4122a3d35b522b4da50448",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "#shell",
+            "method": "bbox"
+          }
+        }
+      ]
+    },
+    {
+      "name": "AppWindow",
+      "componentName": "AppWindow",
+      "content": "Approved prototype component AppWindow from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-AppWindow-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppWindow-default-desktop.png",
+          "sha256": "a2c1284cb9861dcacb4e8faf8fe8edbaabc875be243ae641e12f21f76909b197",
+          "width": 1440,
+          "height": 729,
+          "crop": {
+            "x": 0,
+            "y": 171,
+            "width": 1440,
+            "height": 729,
+            "selector": "[data-m~=\"AppWindow\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-AppWindow-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppWindow-default-phone.png",
+          "sha256": "c8c6f52a24275640a67497dc6f64e95d68d28d657b69290359a7118be8969b36",
+          "width": 390,
+          "height": 667,
+          "crop": {
+            "x": 0,
+            "y": 177,
+            "width": 390,
+            "height": 667,
+            "selector": "[data-m~=\"AppWindow\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "BrowserBar",
+      "componentName": "BrowserBar",
+      "content": "Approved prototype component BrowserBar from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-BrowserBar-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-BrowserBar-default-desktop.png",
+          "sha256": "a92b75fdb6e353967303c06ac8f33800075b5deaa4157d7db674d738b74aa28a",
+          "width": 1440,
+          "height": 47,
+          "crop": {
+            "x": 0,
+            "y": 123,
+            "width": 1440,
+            "height": 47,
+            "selector": "[data-m~=\"BrowserBar\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-BrowserBar-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-BrowserBar-default-phone.png",
+          "sha256": "17a3e1b37df4f6b5708b67fc8a081a8b8eba9d745ad216467e6aca3a153a6175",
+          "width": 390,
+          "height": 53,
+          "crop": {
+            "x": 0,
+            "y": 123,
+            "width": 390,
+            "height": 53,
+            "selector": "[data-m~=\"BrowserBar\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "BuildBadge",
+      "componentName": "BuildBadge",
+      "content": "Approved prototype component BuildBadge from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-BuildBadge-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-BuildBadge-default-desktop.png",
+          "sha256": "cdb4812beb0578c115b315d26520bfb44c04c7e23e37e6d8b8b0b3de2c476192",
+          "width": 45,
+          "height": 23,
+          "crop": {
+            "x": 381,
+            "y": 834,
+            "width": 45,
+            "height": 22,
+            "selector": "[data-m~=\"BuildBadge\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-BuildBadge-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-BuildBadge-default-phone.png",
+          "sha256": "cdb4812beb0578c115b315d26520bfb44c04c7e23e37e6d8b8b0b3de2c476192",
+          "width": 45,
+          "height": 23,
+          "crop": {
+            "x": 151,
+            "y": 563,
+            "width": 45,
+            "height": 22,
+            "selector": "[data-m~=\"BuildBadge\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "BuildProgress",
+      "componentName": "BuildProgress",
+      "content": "Approved prototype component BuildProgress from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-BuildProgress-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-BuildProgress-default-desktop.png",
+          "sha256": "b880ce6c36c27b6765d12d1e4869b5b45631e772aedf4113077273f3ed3c6303",
+          "width": 1168,
+          "height": 89,
+          "crop": {
+            "x": 244,
+            "y": 0,
+            "width": 1168,
+            "height": 88,
+            "selector": "[data-m~=\"BuildProgress\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-BuildProgress-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-BuildProgress-default-phone.png",
+          "sha256": "ebbc3259cc2e6dd0f1e4954a7689fd4597efdbc49bcfd016c290e5b9d1546abe",
+          "width": 358,
+          "height": 135,
+          "crop": {
+            "x": 16,
+            "y": 244,
+            "width": 358,
+            "height": 135,
+            "selector": "[data-m~=\"BuildProgress\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChatWindow",
+      "componentName": "ChatWindow",
+      "content": "Approved prototype component ChatWindow from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-ChatWindow-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-ChatWindow-default-desktop.png",
+          "sha256": "639a0e715fdcc84f008eebc5dd6e8a444a80eca0cb7f7e0e1b7025115882028e",
+          "width": 370,
+          "height": 700,
+          "crop": {
+            "x": 1048,
+            "y": 180,
+            "width": 370,
+            "height": 700,
+            "selector": "[data-m~=\"ChatWindow\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-ChatWindow-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-ChatWindow-default-phone.png",
+          "sha256": "7e80b94fb61753f32f41a16b2285d8e89995c4226d6d42d160d57bd7d224f748",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "[data-m~=\"ChatWindow\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChessBoard",
+      "componentName": "ChessBoard",
+      "content": "Approved prototype component ChessBoard from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-ChessBoard-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-ChessBoard-default-desktop.png",
+          "sha256": "25570637212791a192ae7992f2ebf911677b0a703bd4ee26f7124ab4d29c8086",
+          "width": 399,
+          "height": 680,
+          "crop": {
+            "x": 1021,
+            "y": 148,
+            "width": 399,
+            "height": 679,
+            "selector": "[data-m~=\"ChessBoard\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-ChessBoard-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-ChessBoard-default-phone.png",
+          "sha256": "010348a6d3b08d53e14beddbc0b74e459f2fa5a8208aa01f1b4e760ea12985d7",
+          "width": 350,
+          "height": 697,
+          "crop": {
+            "x": 20,
+            "y": 69,
+            "width": 350,
+            "height": 696,
+            "selector": "[data-m~=\"ChessBoard\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ChoiceList",
+      "componentName": "ChoiceList",
+      "content": "Approved prototype component ChoiceList from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-ChoiceList-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-ChoiceList-default-desktop.png",
+          "sha256": "012c93eb1e73740774f9b2a1ab35b4729f86310793c372cfce88644cc49a5ecd",
+          "width": 369,
+          "height": 209,
+          "crop": {
+            "x": 1036,
+            "y": 396,
+            "width": 369,
+            "height": 208,
+            "selector": "[data-m~=\"ChoiceList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-ChoiceList-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-ChoiceList-default-phone.png",
+          "sha256": "ee355247b3e3eb079882ba939b7b80d2d829614f6791992aa6cc975c063fcf52",
+          "width": 320,
+          "height": 266,
+          "crop": {
+            "x": 35,
+            "y": 95,
+            "width": 320,
+            "height": 265,
+            "selector": "[data-m~=\"ChoiceList\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CommentBadge",
+      "componentName": "CommentBadge",
+      "content": "Approved prototype component CommentBadge from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-CommentBadge-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CommentBadge-default-desktop.png",
+          "sha256": "8e1a659a396bd963013a368c01e67b459c2d5604356bed6b43ee531b0eb7e7b9",
+          "width": 44,
+          "height": 27,
+          "crop": {
+            "x": 564,
+            "y": 568,
+            "width": 43,
+            "height": 26,
+            "selector": "[data-m~=\"CommentBadge\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommentBadge-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-CommentBadge-default-phone.png",
+          "sha256": "585212f3d2d746723ce7d60759af5ab90cb2db3b6cca4b2f30c6f5acc22bcdee",
+          "width": 44,
+          "height": 27,
+          "crop": {
+            "x": 316,
+            "y": 438,
+            "width": 43,
+            "height": 26,
+            "selector": "[data-m~=\"CommentBadge\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CommentList",
+      "componentName": "CommentList",
+      "content": "Approved prototype component CommentList from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-CommentList-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CommentList-default-desktop.png",
+          "sha256": "100360c9e1b0a7370312970197d1a790bbfecb555b0e76aa590720d01fc8e498",
+          "width": 560,
+          "height": 260,
+          "crop": {
+            "x": 440,
+            "y": 641,
+            "width": 560,
+            "height": 259,
+            "selector": "[data-m~=\"CommentList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommentList-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-CommentList-default-phone.png",
+          "sha256": "3d753f98e8361f9ba7f4b10715be8af5af656a369dd05c531cbeacec149880f5",
+          "width": 390,
+          "height": 334,
+          "crop": {
+            "x": 0,
+            "y": 511,
+            "width": 390,
+            "height": 333,
+            "selector": "[data-m~=\"CommentList\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CommitBadge",
+      "componentName": "CommitBadge",
+      "content": "Approved prototype component CommitBadge from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-CommitBadge-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CommitBadge-default-desktop.png",
+          "sha256": "a3700c29514f43f6f5c2323a9ea4501d203a58b705a9726a969b2aa7e9ded2b3",
+          "width": 113,
+          "height": 21,
+          "crop": {
+            "x": 261,
+            "y": 874,
+            "width": 112,
+            "height": 20,
+            "selector": "[data-m~=\"CommitBadge\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommitBadge-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-CommitBadge-default-phone.png",
+          "sha256": "04dfe76aa5c0a751fcee1afd021525b0ea09a961dd0f69f0c826d1bcddcb1b35",
+          "width": 113,
+          "height": 21,
+          "crop": {
+            "x": 31,
+            "y": 441,
+            "width": 112,
+            "height": 20,
+            "selector": "[data-m~=\"CommitBadge\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CommitDiffView",
+      "componentName": "CommitDiffView",
+      "content": "Approved prototype component CommitDiffView from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-CommitDiffView-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CommitDiffView-default-desktop.png",
+          "sha256": "9ccf072aa1e831d155d051a38f2cab4f68bc25a7d3406993cbb271109337e2da",
+          "width": 439,
+          "height": 780,
+          "crop": {
+            "x": 1001,
+            "y": 57,
+            "width": 439,
+            "height": 780,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommitDiffView-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-CommitDiffView-default-phone.png",
+          "sha256": "82c95cdea08a7215bdf7fe3407c301fea3236e2c0af3e6dd5766a06cc392c993",
+          "width": 390,
+          "height": 710,
+          "crop": {
+            "x": 0,
+            "y": 65,
+            "width": 390,
+            "height": 710,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CompareView",
+      "componentName": "CompareView",
+      "content": "Approved prototype component CompareView from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-CompareView-compare-open-desktop",
+          "state": "compare-open",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CompareView-compare-open-desktop.png",
+          "sha256": "51de5fefe7546679ea42fba9693360f0ffda522f436e66daeb8502119efebef8",
+          "width": 442,
+          "height": 51,
+          "crop": {
+            "x": 734,
+            "y": 127,
+            "width": 442,
+            "height": 49,
+            "selector": "[data-m~=\"CompareView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CompareView-compare-open-phone",
+          "state": "compare-open",
+          "viewport": "phone",
+          "file": "reference-crops/component-CompareView-compare-open-phone.png",
+          "sha256": "1cb92b006258df9a3a2fc1d212f0a0c5baff86123deb042bd73b046eb9abfb88",
+          "width": 114,
+          "height": 51,
+          "crop": {
+            "x": 12,
+            "y": 125,
+            "width": 114,
+            "height": 49,
+            "selector": "[data-m~=\"CompareView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CompareView-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CompareView-default-desktop.png",
+          "sha256": "51de5fefe7546679ea42fba9693360f0ffda522f436e66daeb8502119efebef8",
+          "width": 442,
+          "height": 51,
+          "crop": {
+            "x": 734,
+            "y": 127,
+            "width": 442,
+            "height": 49,
+            "selector": "[data-m~=\"CompareView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CompareView-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-CompareView-default-phone.png",
+          "sha256": "1cb92b006258df9a3a2fc1d212f0a0c5baff86123deb042bd73b046eb9abfb88",
+          "width": 114,
+          "height": 51,
+          "crop": {
+            "x": 12,
+            "y": 125,
+            "width": 114,
+            "height": 49,
+            "selector": "[data-m~=\"CompareView\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "DesignMatchView",
+      "componentName": "DesignMatchView",
+      "content": "Approved prototype component DesignMatchView from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-DesignMatchView-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-DesignMatchView-default-desktop.png",
+          "sha256": "053a1a4ccad5e863d3e7c0b2f9239bcc9e193fe59254de98eab279ac777ca99f",
+          "width": 136,
+          "height": 33,
+          "crop": {
+            "x": 1184,
+            "y": 136,
+            "width": 135,
+            "height": 32,
+            "selector": "[data-m~=\"DesignMatchView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-DesignMatchView-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-DesignMatchView-default-phone.png",
+          "sha256": "3ac43d945c26dfd68db409314192116679b7f02daa8c4206f821dab905c08af1",
+          "width": 136,
+          "height": 41,
+          "crop": {
+            "x": 134,
+            "y": 130,
+            "width": 135,
+            "height": 40,
+            "selector": "[data-m~=\"DesignMatchView\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "DetailPanel",
+      "componentName": "DetailPanel",
+      "content": "Approved prototype component DetailPanel from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-DetailPanel-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-DetailPanel-default-desktop.png",
+          "sha256": "61c3cb0f2a8f964845110ba9e6abef44a2e4d9b55d881d920a913c8c6e58f950",
+          "width": 439,
+          "height": 771,
+          "crop": {
+            "x": 1001,
+            "y": 57,
+            "width": 439,
+            "height": 771,
+            "selector": "[data-m~=\"DetailPanel\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-DetailPanel-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-DetailPanel-default-phone.png",
+          "sha256": "0c6fe866560d022b446161d76f3d8c671ed1f385ec135daeaf7f242c225b9e7c",
+          "width": 390,
+          "height": 701,
+          "crop": {
+            "x": 0,
+            "y": 65,
+            "width": 390,
+            "height": 701,
+            "selector": "[data-m~=\"DetailPanel\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "DraftCard",
+      "componentName": "DraftCard",
+      "content": "Approved prototype component DraftCard from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-DraftCard-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-DraftCard-default-desktop.png",
+          "sha256": "c2fd0781b517ce81bfee4543634042004d4ef753a994b0963bd6a5321253f0ba",
+          "width": 399,
+          "height": 401,
+          "crop": {
+            "x": 1021,
+            "y": 243,
+            "width": 399,
+            "height": 400,
+            "selector": "[data-m~=\"DraftCard\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-DraftCard-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-DraftCard-default-phone.png",
+          "sha256": "f0c0d1b257890c883290edb3cb4fc3e3ab9edc5e6babf9d9042e34fad322de32",
+          "width": 350,
+          "height": 438,
+          "crop": {
+            "x": 20,
+            "y": 197,
+            "width": 350,
+            "height": 437,
+            "selector": "[data-m~=\"DraftCard\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "EmptyMessage",
+      "componentName": "EmptyMessage",
+      "content": "Approved prototype component EmptyMessage from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-EmptyMessage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-EmptyMessage-default-desktop.png",
+          "sha256": "34ac7bcb16c451436282f0bf58ae8a6b15b1fc3d3e667e275ad4caebffe6a8a4",
+          "width": 1168,
+          "height": 97,
+          "crop": {
+            "x": 244,
+            "y": 171,
+            "width": 1168,
+            "height": 96,
+            "selector": "[data-m~=\"EmptyMessage\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-EmptyMessage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-EmptyMessage-default-phone.png",
+          "sha256": "8845c2f6b6f9584d5adb4576da7ba81d7b2871d342b80cece3d10ccc49b0a6bb",
+          "width": 358,
+          "height": 97,
+          "crop": {
+            "x": 16,
+            "y": 162,
+            "width": 358,
+            "height": 96,
+            "selector": "[data-m~=\"EmptyMessage\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "FeedbackButton",
+      "componentName": "FeedbackButton",
+      "content": "Approved prototype component FeedbackButton from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-FeedbackButton-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-FeedbackButton-default-desktop.png",
+          "sha256": "0cc0429004b81dd59c1bab42ae4858a0e41449a33c5842b20502acd662122c3e",
+          "width": 720,
+          "height": 103,
+          "crop": {
+            "x": 244,
+            "y": 657,
+            "width": 720,
+            "height": 102,
+            "selector": "[data-m~=\"FeedbackButton\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-FeedbackButton-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-FeedbackButton-default-phone.png",
+          "sha256": "513427dbc16fa01316ae3464bcc1f5202170f76bc32a8aee0e09127817271047",
+          "width": 358,
+          "height": 151,
+          "crop": {
+            "x": 16,
+            "y": 467,
+            "width": 358,
+            "height": 150,
+            "selector": "[data-m~=\"FeedbackButton\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "HistoryList",
+      "componentName": "HistoryList",
+      "content": "Approved prototype component HistoryList from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-HistoryList-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-HistoryList-default-desktop.png",
+          "sha256": "36c2581eb0b9238670744fe180094341806f044dc716cb726c382955096dd956",
+          "width": 399,
+          "height": 490,
+          "crop": {
+            "x": 1021,
+            "y": 348,
+            "width": 399,
+            "height": 489,
+            "selector": "[data-m~=\"HistoryList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-HistoryList-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-HistoryList-default-phone.png",
+          "sha256": "298c7e41ed42d0465e4e18f1d7089bc5514398228065ef81c19799aca2ec0a3b",
+          "width": 350,
+          "height": 614,
+          "crop": {
+            "x": 20,
+            "y": 162,
+            "width": 350,
+            "height": 613,
+            "selector": "[data-m~=\"HistoryList\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ImageCard",
+      "componentName": "ImageCard",
+      "content": "Approved prototype component ImageCard from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-ImageCard-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-ImageCard-default-desktop.png",
+          "sha256": "969e95cef6db62f6c2d9ecfbca03b24bd5a0499d14d6c1c911a5806544572566",
+          "width": 399,
+          "height": 199,
+          "crop": {
+            "x": 1021,
+            "y": 223,
+            "width": 399,
+            "height": 198,
+            "selector": "[data-m=\"ScreenGallery\"] img, .shot, [data-m=\"ScreenGallery\"]",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-ImageCard-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-ImageCard-default-phone.png",
+          "sha256": "962398e861aee3eeb2533c6cfc561c3f3de442897ebc1a7ce7102c5edd8048ad",
+          "width": 350,
+          "height": 183,
+          "crop": {
+            "x": 20,
+            "y": 231,
+            "width": 350,
+            "height": 183,
+            "selector": "[data-m=\"ScreenGallery\"] img, .shot, [data-m=\"ScreenGallery\"]",
+            "method": "bbox"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LabelOverlayToggle",
+      "componentName": "LabelOverlayToggle",
+      "content": "Approved prototype component LabelOverlayToggle from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-LabelOverlayToggle-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-LabelOverlayToggle-default-desktop.png",
+          "sha256": "cc5d356882241ec90814c5f98c2388ad0fb36f6fb829023c8739f5a552276f0d",
+          "width": 93,
+          "height": 32,
+          "crop": {
+            "x": 1110,
+            "y": 17,
+            "width": 91,
+            "height": 32,
+            "selector": "[data-m~=\"LabelOverlayToggle\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-LabelOverlayToggle-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-LabelOverlayToggle-default-phone.png",
+          "sha256": "fc8ef1d3241ec95bc3675183ca3c9f90e57cc5a732deae7ff7cfd0ddb0619744",
+          "width": 44,
+          "height": 40,
+          "crop": {
+            "x": 217,
+            "y": 13,
+            "width": 43,
+            "height": 40,
+            "selector": "[data-m~=\"LabelOverlayToggle\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-LabelOverlayToggle-labels-on-desktop",
+          "state": "labels-on",
+          "viewport": "desktop",
+          "file": "reference-crops/component-LabelOverlayToggle-labels-on-desktop.png",
+          "sha256": "dbfb83aada49c2165b8c2cbce1746d1b778c07a98d1202280708849e176134fa",
+          "width": 93,
+          "height": 32,
+          "crop": {
+            "x": 1110,
+            "y": 17,
+            "width": 91,
+            "height": 32,
+            "selector": "[data-m~=\"LabelOverlayToggle\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-LabelOverlayToggle-labels-on-phone",
+          "state": "labels-on",
+          "viewport": "phone",
+          "file": "reference-crops/component-LabelOverlayToggle-labels-on-phone.png",
+          "sha256": "2665f3b0feaf7bd26b8923d1baefb3cfca98b6c206ee2ef3449339395632917d",
+          "width": 44,
+          "height": 40,
+          "crop": {
+            "x": 217,
+            "y": 13,
+            "width": 43,
+            "height": 40,
+            "selector": "[data-m~=\"LabelOverlayToggle\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ListGroup",
+      "componentName": "ListGroup",
+      "content": "Approved prototype component ListGroup from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-ListGroup-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-ListGroup-default-desktop.png",
+          "sha256": "1936c765c74ba4ab92d3a3766a07799daa79354ef80957c622ba59cc20e236c8",
+          "width": 1168,
+          "height": 678,
+          "crop": {
+            "x": 244,
+            "y": 224,
+            "width": 1168,
+            "height": 677,
+            "selector": "[data-m~=\"ListGroup\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-ListGroup-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-ListGroup-default-phone.png",
+          "sha256": "6277fc579b489513ebb052e3d9e286c001c5be7b6ada460a8891de83ab5ed182",
+          "width": 358,
+          "height": 1133,
+          "crop": {
+            "x": 16,
+            "y": 58,
+            "width": 358,
+            "height": 1132,
+            "selector": "[data-m~=\"ListGroup\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ListRow",
+      "componentName": "ListRow",
+      "content": "Approved prototype component ListRow from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-ListRow-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-ListRow-default-desktop.png",
+          "sha256": "943a1425bea9ffd73846e5b7e6c075ef1a33a11275d7e351d9b13a322ce0ed09",
+          "width": 543,
+          "height": 71,
+          "crop": {
+            "x": 852,
+            "y": 518,
+            "width": 543,
+            "height": 69,
+            "selector": "[data-m~=\"ListRow\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-ListRow-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-ListRow-default-phone.png",
+          "sha256": "6328e275bebd655eed880cc650773d7d2be869415294a089e4cf615b428abb5a",
+          "width": 328,
+          "height": 123,
+          "crop": {
+            "x": 31,
+            "y": 390,
+            "width": 328,
+            "height": 121,
+            "selector": "[data-m~=\"ListRow\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "LoadMeter",
+      "componentName": "LoadMeter",
+      "content": "Approved prototype component LoadMeter from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-LoadMeter-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-LoadMeter-default-desktop.png",
+          "sha256": "b582631eb571630c61b9ef8f802cfaa5b386c06b0b92088ea394a454e3bac2d0",
+          "width": 543,
+          "height": 75,
+          "crop": {
+            "x": 261,
+            "y": 246,
+            "width": 543,
+            "height": 75,
+            "selector": "[data-m~=\"LoadMeter\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-LoadMeter-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-LoadMeter-default-phone.png",
+          "sha256": "54e338e967f5679afb148c3a3642919d8f70853c1395ef0d1b846bfbe2d1facf",
+          "width": 328,
+          "height": 76,
+          "crop": {
+            "x": 31,
+            "y": 255,
+            "width": 328,
+            "height": 75,
+            "selector": "[data-m~=\"LoadMeter\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "MessageBox",
+      "componentName": "MessageBox",
+      "content": "Approved prototype component MessageBox from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-MessageBox-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-MessageBox-default-desktop.png",
+          "sha256": "cf61f92164d0cd6b2ff20cf58ebea6aa9f389d2315882e04c41fe1f6ec73ce1f",
+          "width": 407,
+          "height": 46,
+          "crop": {
+            "x": 1017,
+            "y": 840,
+            "width": 407,
+            "height": 46,
+            "selector": "[data-m~=\"MessageBox\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-MessageBox-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-MessageBox-default-phone.png",
+          "sha256": "c80c9f286711734d0fc9c71feb9cab3bfcdf7d636c4207a0b74317ce0fd89c3b",
+          "width": 358,
+          "height": 52,
+          "crop": {
+            "x": 16,
+            "y": 778,
+            "width": 358,
+            "height": 52,
+            "selector": "[data-m~=\"MessageBox\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "MessageBubble",
+      "componentName": "MessageBubble",
+      "content": "Approved prototype component MessageBubble from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-MessageBubble-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-MessageBubble-default-desktop.png",
+          "sha256": "3557e443164102f8dec736fdb90d2de22d0695c42d079f6cb484c8653f89ed33",
+          "width": 399,
+          "height": 148,
+          "crop": {
+            "x": 1021,
+            "y": 659,
+            "width": 399,
+            "height": 147,
+            "selector": "[data-m~=\"MessageBubble\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-MessageBubble-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-MessageBubble-default-phone.png",
+          "sha256": "c5a132fdf35664e0c763587726c0593ceba530b494faf082e10122ae8dea1931",
+          "width": 350,
+          "height": 148,
+          "crop": {
+            "x": 20,
+            "y": 597,
+            "width": 350,
+            "height": 147,
+            "selector": "[data-m~=\"MessageBubble\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "NotificationList",
+      "componentName": "NotificationList",
+      "content": "Approved prototype component NotificationList from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-NotificationList-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-NotificationList-default-desktop.png",
+          "sha256": "55ed642478e0135c38bad9214e762e407d323df953cc222014d5132d8b81bce5",
+          "width": 370,
+          "height": 700,
+          "crop": {
+            "x": 1048,
+            "y": 180,
+            "width": 370,
+            "height": 700,
+            "selector": "[data-m~=\"NotificationList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-NotificationList-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-NotificationList-default-phone.png",
+          "sha256": "5d5e1bae2b957f464cb601be2845f5409b9313a88e8c1d5be4cac928f5079e0d",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "[data-m~=\"NotificationList\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "NumberTile",
+      "componentName": "NumberTile",
+      "content": "Approved prototype component NumberTile from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-NumberTile-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-NumberTile-default-desktop.png",
+          "sha256": "877281f2408f2061b8c8b808ee954d3e2de650e640fea841af0b2f8376a3e2fb",
+          "width": 282,
+          "height": 115,
+          "crop": {
+            "x": 244,
+            "y": 171,
+            "width": 282,
+            "height": 114,
+            "selector": "[data-m~=\"NumberTile\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-NumberTile-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-NumberTile-default-phone.png",
+          "sha256": "7441815b9fd02fb2d2d9e9bab8ea604cf9bd77331cbd27b000ed97d02185fdf4",
+          "width": 174,
+          "height": 111,
+          "crop": {
+            "x": 16,
+            "y": 162,
+            "width": 174,
+            "height": 110,
+            "selector": "[data-m~=\"NumberTile\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PageHeader",
+      "componentName": "PageHeader",
+      "content": "Approved prototype component PageHeader from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-PageHeader-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PageHeader-default-desktop.png",
+          "sha256": "c6a840f4ab0e8494ae32783b2452012d0f4c02962fe965825a81b7a9b15386ca",
+          "width": 1168,
+          "height": 54,
+          "crop": {
+            "x": 244,
+            "y": 100,
+            "width": 1168,
+            "height": 53,
+            "selector": "[data-m~=\"PageHeader\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PageHeader-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-PageHeader-default-phone.png",
+          "sha256": "492ffc439f1ebece5a110a94a352d2d4cc8754608518bbbb3d77020a1abb6c61",
+          "width": 358,
+          "height": 21,
+          "crop": {
+            "x": 16,
+            "y": 128,
+            "width": 358,
+            "height": 20,
+            "selector": "[data-m~=\"PageHeader\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PageSpeed",
+      "componentName": "PageSpeed",
+      "content": "Approved prototype component PageSpeed from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-PageSpeed-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PageSpeed-default-desktop.png",
+          "sha256": "aaf25b58179943e05bf23be8534056b2500172e2a7bf98b9121881520c603501",
+          "width": 399,
+          "height": 247,
+          "crop": {
+            "x": 1021,
+            "y": 425,
+            "width": 399,
+            "height": 247,
+            "selector": "[data-m~=\"PageSpeed\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PageSpeed-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-PageSpeed-default-phone.png",
+          "sha256": "1c453d9b6e24e96dbad3a79f1bbe3569b49817aeabf152c2fbda4497cc8abb6e",
+          "width": 350,
+          "height": 248,
+          "crop": {
+            "x": 20,
+            "y": 364,
+            "width": 350,
+            "height": 247,
+            "selector": "[data-m~=\"PageSpeed\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PartCard",
+      "componentName": "PartCard",
+      "content": "Approved prototype component PartCard from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-PartCard-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PartCard-default-desktop.png",
+          "sha256": "04d15e1d5f0e559d0d149ac881a8121a97906f1ca7dd25f2d5930ae1e5b7ae20",
+          "width": 380,
+          "height": 366,
+          "crop": {
+            "x": 244,
+            "y": 534,
+            "width": 380,
+            "height": 366,
+            "selector": "[data-m~=\"PartCard\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PartCard-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-PartCard-default-phone.png",
+          "sha256": "a0625ec15e2132b5b21f91055cfc51fa42078a03375a5ac770779e8f9d7e3412",
+          "width": 358,
+          "height": 353,
+          "crop": {
+            "x": 16,
+            "y": 275,
+            "width": 358,
+            "height": 352,
+            "selector": "[data-m~=\"PartCard\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PartContract",
+      "componentName": "PartContract",
+      "content": "Approved prototype component PartContract from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-PartContract-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PartContract-default-desktop.png",
+          "sha256": "87ebd47b669ce7345866c39e4715039d5ba8fc8945afed5b0da267bd400e541e",
+          "width": 399,
+          "height": 238,
+          "crop": {
+            "x": 1021,
+            "y": 328,
+            "width": 399,
+            "height": 237,
+            "selector": "[data-m~=\"PartContract\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PartContract-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-PartContract-default-phone.png",
+          "sha256": "ea649bce822080a6bc94ed1342fa0d02054d6776080fa5de112895bf31376886",
+          "width": 350,
+          "height": 238,
+          "crop": {
+            "x": 20,
+            "y": 301,
+            "width": 350,
+            "height": 237,
+            "selector": "[data-m~=\"PartContract\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PartDetailSheet",
+      "componentName": "PartDetailSheet",
+      "content": "Approved prototype component PartDetailSheet from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-PartDetailSheet-component-detail-desktop",
+          "state": "component-detail",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PartDetailSheet-component-detail-desktop.png",
+          "sha256": "4ae083ee369e32e2f2621fdefcd1198a9f3f9d1573d6597cb1b7a9c03e50c654",
+          "width": 440,
+          "height": 900,
+          "crop": {
+            "x": 1000,
+            "y": 0,
+            "width": 440,
+            "height": 900,
+            "selector": "#panel",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-PartDetailSheet-component-detail-phone",
+          "state": "component-detail",
+          "viewport": "phone",
+          "file": "reference-crops/component-PartDetailSheet-component-detail-phone.png",
+          "sha256": "2dfe95d0b7dbbfb37c32bd3434e095156006c682bf8ad422b3e5d74fe898b397",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "#panel",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-PartDetailSheet-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PartDetailSheet-default-desktop.png",
+          "sha256": "792c33a29598776139ac811c47caece166fc4c07c4da8a89c32c42a8256895c5",
+          "width": 440,
+          "height": 900,
+          "crop": {
+            "x": 1000,
+            "y": 0,
+            "width": 440,
+            "height": 900,
+            "selector": "#panel",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-PartDetailSheet-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-PartDetailSheet-default-phone.png",
+          "sha256": "53a798caa949b9e41a5b0d3301f6c30864b911b6726d723dff5c87b9fdf00ed1",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "#panel",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-PartDetailSheet-factory-detail-desktop",
+          "state": "factory-detail",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PartDetailSheet-factory-detail-desktop.png",
+          "sha256": "5c40b6e2d727cfc6f9afa8a86c4185c1054c15560a91b48add637445dc00c677",
+          "width": 440,
+          "height": 900,
+          "crop": {
+            "x": 1000,
+            "y": 0,
+            "width": 440,
+            "height": 900,
+            "selector": "#panel",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-PartDetailSheet-factory-detail-phone",
+          "state": "factory-detail",
+          "viewport": "phone",
+          "file": "reference-crops/component-PartDetailSheet-factory-detail-phone.png",
+          "sha256": "b44139b5397a14d6dd4ccdfe248c310a373b090afde0b026e2749bbe13d06788",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "#panel",
+            "method": "bbox"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PartInspectorSheet",
+      "componentName": "PartInspectorSheet",
+      "content": "Approved prototype component PartInspectorSheet from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-PartInspectorSheet-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PartInspectorSheet-default-desktop.png",
+          "sha256": "26db790134c06d7d07ea44c8ca09c8e08eff48d884eb3d7a0a04ae489f1be6fc",
+          "width": 560,
+          "height": 445,
+          "crop": {
+            "x": 440,
+            "y": 456,
+            "width": 560,
+            "height": 444,
+            "selector": "[data-m~=\"PartInspectorSheet\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PartInspectorSheet-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-PartInspectorSheet-default-phone.png",
+          "sha256": "0624346775b7df0c58c50cf1fc1419759bfe777f4ddd614d4bc2150366dad37c",
+          "width": 390,
+          "height": 533,
+          "crop": {
+            "x": 0,
+            "y": 311,
+            "width": 390,
+            "height": 533,
+            "selector": "[data-m~=\"PartInspectorSheet\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PlanCard",
+      "componentName": "PlanCard",
+      "content": "Approved prototype component PlanCard from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-PlanCard-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PlanCard-default-desktop.png",
+          "sha256": "69acb9cc700a3e7147506ffb584aebfaa4b6c8be4f76d528a86ef3b1021345b9",
+          "width": 1168,
+          "height": 148,
+          "crop": {
+            "x": 244,
+            "y": 171,
+            "width": 1168,
+            "height": 147,
+            "selector": "[data-m~=\"PlanCard\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlanCard-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-PlanCard-default-phone.png",
+          "sha256": "36c6753fc8196d2ff144c085abc3cfd09965e776f923cd70a7db54c16da0a647",
+          "width": 358,
+          "height": 165,
+          "crop": {
+            "x": 16,
+            "y": 162,
+            "width": 358,
+            "height": 164,
+            "selector": "[data-m~=\"PlanCard\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PlatformBadges",
+      "componentName": "PlatformBadges",
+      "content": "Approved prototype component PlatformBadges from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-PlatformBadges-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PlatformBadges-default-desktop.png",
+          "sha256": "430bbcb75cd6aa214f64a2d715eca45a38e363340a5bf42cfa35315ed2929d38",
+          "width": 399,
+          "height": 97,
+          "crop": {
+            "x": 1021,
+            "y": 399,
+            "width": 399,
+            "height": 96,
+            "selector": "[data-m~=\"PlatformBadges\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformBadges-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-PlatformBadges-default-phone.png",
+          "sha256": "0f0686315c3d8ef6ea999c3ba427403faf1b6d0d66b8e482d036c177dc547a48",
+          "width": 350,
+          "height": 105,
+          "crop": {
+            "x": 20,
+            "y": 368,
+            "width": 350,
+            "height": 104,
+            "selector": "[data-m~=\"PlatformBadges\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PlatformCard",
+      "componentName": "PlatformCard",
+      "content": "Approved prototype component PlatformCard from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-PlatformCard-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PlatformCard-default-desktop.png",
+          "sha256": "6c6064e595542c797c9a7f5041fcc7ef735c6b0ad86eeca21ab51e7aae3de4c9",
+          "width": 380,
+          "height": 169,
+          "crop": {
+            "x": 244,
+            "y": 573,
+            "width": 380,
+            "height": 168,
+            "selector": "[data-m~=\"PlatformCard\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformCard-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-PlatformCard-default-phone.png",
+          "sha256": "314ce4a50161b48817cb826d1092fb56817bb432cc9701528d4786a28b677bb5",
+          "width": 358,
+          "height": 166,
+          "crop": {
+            "x": 16,
+            "y": 58,
+            "width": 358,
+            "height": 164,
+            "selector": "[data-m~=\"PlatformCard\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PlatformMatrix",
+      "componentName": "PlatformMatrix",
+      "content": "Approved prototype component PlatformMatrix from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-PlatformMatrix-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PlatformMatrix-default-desktop.png",
+          "sha256": "8e5dc82c0b90119a2629986a48b9dd1c92872d7dfbd4b3c3ee3c7e03a0bc7f6c",
+          "width": 1168,
+          "height": 384,
+          "crop": {
+            "x": 244,
+            "y": 430,
+            "width": 1168,
+            "height": 383,
+            "selector": "[data-m~=\"PlatformMatrix\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformMatrix-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-PlatformMatrix-default-phone.png",
+          "sha256": "152ed0708f1ec9ff2eac6217a35c388b89a16967489b60047d77d1c36d24635f",
+          "width": 358,
+          "height": 400,
+          "crop": {
+            "x": 16,
+            "y": 278,
+            "width": 358,
+            "height": 399,
+            "selector": "[data-m~=\"PlatformMatrix\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PlatformPicker",
+      "componentName": "PlatformPicker",
+      "content": "Approved prototype component PlatformPicker from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-PlatformPicker-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PlatformPicker-default-desktop.png",
+          "sha256": "0e7bf6f93869b17eb9b8fdb3cae647e97f80dccccfe7a8ab8f2fa9243532bc6f",
+          "width": 105,
+          "height": 32,
+          "crop": {
+            "x": 997,
+            "y": 17,
+            "width": 104,
+            "height": 32,
+            "selector": "[data-m~=\"PlatformPicker\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformPicker-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-PlatformPicker-default-phone.png",
+          "sha256": "8a2f826a951591a1f7711f1dbc84ca4d6a09bf0fe0fc6c5580d44ce17f1c85d5",
+          "width": 44,
+          "height": 40,
+          "crop": {
+            "x": 166,
+            "y": 13,
+            "width": 43,
+            "height": 40,
+            "selector": "[data-m~=\"PlatformPicker\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PrototypeCanvas",
+      "componentName": "PrototypeCanvas",
+      "content": "Approved prototype component PrototypeCanvas from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-PrototypeCanvas-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PrototypeCanvas-default-desktop.png",
+          "sha256": "abdc804913f2de94bdbd73ddca3fe92e5950c1b07f373853ec2f99101829bcb2",
+          "width": 1440,
+          "height": 776,
+          "crop": {
+            "x": 0,
+            "y": 124,
+            "width": 1440,
+            "height": 776,
+            "selector": "[data-m~=\"PrototypeCanvas\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PrototypeCanvas-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-PrototypeCanvas-default-phone.png",
+          "sha256": "47f2ac485ad073d84bbda3c523f0a8c45b0c19075338c5b9279cd7a3b90eb58f",
+          "width": 390,
+          "height": 720,
+          "crop": {
+            "x": 0,
+            "y": 124,
+            "width": 390,
+            "height": 720,
+            "selector": "[data-m~=\"PrototypeCanvas\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PrototypeCanvas-labels-on-desktop",
+          "state": "labels-on",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PrototypeCanvas-labels-on-desktop.png",
+          "sha256": "1d83a9eb69acfcf4a8786636702bf875e7e692d9f0b709f6947e84b361d196f0",
+          "width": 1440,
+          "height": 776,
+          "crop": {
+            "x": 0,
+            "y": 124,
+            "width": 1440,
+            "height": 776,
+            "selector": "[data-m~=\"PrototypeCanvas\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PrototypeCanvas-labels-on-phone",
+          "state": "labels-on",
+          "viewport": "phone",
+          "file": "reference-crops/component-PrototypeCanvas-labels-on-phone.png",
+          "sha256": "b8039bc73236da8fcbd4f0889004f1512602402a304ff2bd582f2449979d840c",
+          "width": 390,
+          "height": 720,
+          "crop": {
+            "x": 0,
+            "y": 124,
+            "width": 390,
+            "height": 720,
+            "selector": "[data-m~=\"PrototypeCanvas\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "QuotaMeter",
+      "componentName": "QuotaMeter",
+      "content": "Approved prototype component QuotaMeter from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-QuotaMeter-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-QuotaMeter-default-desktop.png",
+          "sha256": "191bda38d2bb8dcb4e377817a89481a0dbf2a76fb00869d88daa487358efda91",
+          "width": 191,
+          "height": 36,
+          "crop": {
+            "x": 12,
+            "y": 800,
+            "width": 191,
+            "height": 36,
+            "selector": "[data-m~=\"QuotaMeter\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-QuotaMeter-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-QuotaMeter-default-phone.png",
+          "sha256": "88a54724b7e3517fbe197b179d301d912bba5c0ab139ecc984b44e8eb87c3e89",
+          "width": 79,
+          "height": 44,
+          "crop": {
+            "x": 250,
+            "y": 10,
+            "width": 78,
+            "height": 44,
+            "selector": "[data-m~=\"QuotaMeter\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ScheduleCalendar",
+      "componentName": "ScheduleCalendar",
+      "content": "Approved prototype component ScheduleCalendar from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-ScheduleCalendar-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-ScheduleCalendar-default-desktop.png",
+          "sha256": "f29b9880c47f67b39eb0646aa2aac75df26be6ad27870a68ff357d5dd8967a49",
+          "width": 1168,
+          "height": 505,
+          "crop": {
+            "x": 244,
+            "y": 281,
+            "width": 1168,
+            "height": 504,
+            "selector": "[data-m~=\"ScheduleCalendar\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-ScheduleCalendar-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-ScheduleCalendar-default-phone.png",
+          "sha256": "c086c8b182cb91214f2f3e644b37ea6837176a99373f870a594dc3bbe57191a2",
+          "width": 358,
+          "height": 302,
+          "crop": {
+            "x": 16,
+            "y": 314,
+            "width": 358,
+            "height": 302,
+            "selector": "[data-m~=\"ScheduleCalendar\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ScopeSwitch",
+      "componentName": "ScopeSwitch",
+      "content": "Approved prototype component ScopeSwitch from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-ScopeSwitch-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-ScopeSwitch-default-desktop.png",
+          "sha256": "20b4fd5c13a256072c4df5b4c70cf9dd0322c0ea1de317e0b84cef0a4822a022",
+          "width": 132,
+          "height": 37,
+          "crop": {
+            "x": 1280,
+            "y": 109,
+            "width": 132,
+            "height": 36,
+            "selector": "[data-m~=\"ScopeSwitch\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-ScopeSwitch-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-ScopeSwitch-default-phone.png",
+          "sha256": "6d51ed58987a639e28b67680f71d257f5cdd0dc5b8d9edc9cd412e93e8adeeeb",
+          "width": 144,
+          "height": 51,
+          "crop": {
+            "x": 230,
+            "y": 160,
+            "width": 144,
+            "height": 50,
+            "selector": "[data-m~=\"ScopeSwitch\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ScreenGallery",
+      "componentName": "ScreenGallery",
+      "content": "Approved prototype component ScreenGallery from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-ScreenGallery-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-ScreenGallery-default-desktop.png",
+          "sha256": "969e95cef6db62f6c2d9ecfbca03b24bd5a0499d14d6c1c911a5806544572566",
+          "width": 399,
+          "height": 199,
+          "crop": {
+            "x": 1021,
+            "y": 223,
+            "width": 399,
+            "height": 198,
+            "selector": "[data-m~=\"ScreenGallery\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-ScreenGallery-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-ScreenGallery-default-phone.png",
+          "sha256": "962398e861aee3eeb2533c6cfc561c3f3de442897ebc1a7ce7102c5edd8048ad",
+          "width": 350,
+          "height": 183,
+          "crop": {
+            "x": 20,
+            "y": 231,
+            "width": 350,
+            "height": 183,
+            "selector": "[data-m~=\"ScreenGallery\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SearchWindow",
+      "componentName": "SearchWindow",
+      "content": "Approved prototype component SearchWindow from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-SearchWindow-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-SearchWindow-default-desktop.png",
+          "sha256": "8f4ea65c04350f3a3abea5b223aea0cc8cf5eb6d0a864d17cccaa3cc615e3ba9",
+          "width": 660,
+          "height": 640,
+          "crop": {
+            "x": 390,
+            "y": 81,
+            "width": 660,
+            "height": 640,
+            "selector": "[data-m~=\"SearchWindow\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SearchWindow-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-SearchWindow-default-phone.png",
+          "sha256": "9dbf0e76ed4ef41039e3cf80bd7f3e800de64e177ea1d6c0b1ca0ef0470add19",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "[data-m~=\"SearchWindow\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SecretForm",
+      "componentName": "SecretForm",
+      "content": "Approved prototype component SecretForm from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-SecretForm-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-SecretForm-default-desktop.png",
+          "sha256": "0ef8f8ebef28c0f03148058561f1a63e8062b331904bf540f9dc70fa1afc69fd",
+          "width": 500,
+          "height": 490,
+          "crop": {
+            "x": 470,
+            "y": 205,
+            "width": 500,
+            "height": 489,
+            "selector": "[data-m~=\"SecretForm\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecretForm-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-SecretForm-default-phone.png",
+          "sha256": "956584e4aead4ef61fdfdf7d308331f360b055ee1592fdbcbf19b03620b2e6a9",
+          "width": 358,
+          "height": 503,
+          "crop": {
+            "x": 16,
+            "y": 326,
+            "width": 358,
+            "height": 502,
+            "selector": "[data-m~=\"SecretForm\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SecureBrowser",
+      "componentName": "SecureBrowser",
+      "content": "Approved prototype component SecureBrowser from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-SecureBrowser-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-SecureBrowser-default-desktop.png",
+          "sha256": "8f5e53ae9d119048fb281ad9b6b2f4993a77e3138c00773ef3500b55067d85bc",
+          "width": 1412,
+          "height": 872,
+          "crop": {
+            "x": 14,
+            "y": 14,
+            "width": 1412,
+            "height": 872,
+            "selector": "[data-m~=\"SecureBrowser\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecureBrowser-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-SecureBrowser-default-phone.png",
+          "sha256": "fbd20b17187d32da3ea83987cf3bcc7f7cb65249243ed7b7aeb7bc409f63e182",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "[data-m~=\"SecureBrowser\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SettingRow",
+      "componentName": "SettingRow",
+      "content": "Approved prototype component SettingRow from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-SettingRow-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-SettingRow-default-desktop.png",
+          "sha256": "212a262adb7ccdbef2f2149618721b4c1d908256c1ee7cac72ea99cc0f4474b6",
+          "width": 686,
+          "height": 70,
+          "crop": {
+            "x": 261,
+            "y": 219,
+            "width": 686,
+            "height": 69,
+            "selector": "[data-m~=\"SettingRow\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SettingRow-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-SettingRow-default-phone.png",
+          "sha256": "fe5d4e5f22d07fa7841fb3cba8548903fd734bcb3a9d0b35a15ed067ae3f012f",
+          "width": 328,
+          "height": 92,
+          "crop": {
+            "x": 31,
+            "y": 208,
+            "width": 328,
+            "height": 92,
+            "selector": "[data-m~=\"SettingRow\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SpeakButton",
+      "componentName": "SpeakButton",
+      "content": "Approved prototype component SpeakButton from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-SpeakButton-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-SpeakButton-default-desktop.png",
+          "sha256": "dc938703b357601ebad37d1c7d6a18bf22f16e74372b8922572b3806392f9a1f",
+          "width": 36,
+          "height": 36,
+          "crop": {
+            "x": 1342,
+            "y": 845,
+            "width": 36,
+            "height": 36,
+            "selector": "[data-m~=\"SpeakButton\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SpeakButton-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-SpeakButton-default-phone.png",
+          "sha256": "bf86c6e68cc7413594d1e031fbd2ffa94da956afed56b787c7e9d585c949e69c",
+          "width": 42,
+          "height": 42,
+          "crop": {
+            "x": 280,
+            "y": 783,
+            "width": 42,
+            "height": 42,
+            "selector": "[data-m~=\"SpeakButton\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SpotPicker",
+      "componentName": "SpotPicker",
+      "content": "Approved prototype component SpotPicker from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-SpotPicker-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-SpotPicker-default-desktop.png",
+          "sha256": "ef06c2ebe0ead9c336905b4c3bddf17d549936f5ef3d81fac9ef8efffcbba841",
+          "width": 439,
+          "height": 66,
+          "crop": {
+            "x": 1001,
+            "y": 835,
+            "width": 439,
+            "height": 66,
+            "selector": "[data-m~=\"SpotPicker\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SpotPicker-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-SpotPicker-default-phone.png",
+          "sha256": "f44e1836fa3a9136b8fe39a9157a3a181133212ba5fb1684b6be599bac0fdd6b",
+          "width": 390,
+          "height": 106,
+          "crop": {
+            "x": 0,
+            "y": 738,
+            "width": 390,
+            "height": 106,
+            "selector": "[data-m~=\"SpotPicker\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "StatusLabel",
+      "componentName": "StatusLabel",
+      "content": "Approved prototype component StatusLabel from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-StatusLabel-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-StatusLabel-default-desktop.png",
+          "sha256": "1bc9ce45a3127e0b329c5c7ed7697d312dded05d3192656d57e2ea1e07d9814b",
+          "width": 56,
+          "height": 23,
+          "crop": {
+            "x": 748,
+            "y": 188,
+            "width": 56,
+            "height": 22,
+            "selector": "[data-m~=\"StatusLabel\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-StatusLabel-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-StatusLabel-default-phone.png",
+          "sha256": "1bc9ce45a3127e0b329c5c7ed7697d312dded05d3192656d57e2ea1e07d9814b",
+          "width": 56,
+          "height": 23,
+          "crop": {
+            "x": 303,
+            "y": 177,
+            "width": 56,
+            "height": 22,
+            "selector": "[data-m~=\"StatusLabel\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "StepList",
+      "componentName": "StepList",
+      "content": "Approved prototype component StepList from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-StepList-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-StepList-default-desktop.png",
+          "sha256": "c355d4475575aa19dd88617e6e67391bbf2d5c54978e93ef309480f4f23c9e62",
+          "width": 399,
+          "height": 195,
+          "crop": {
+            "x": 1021,
+            "y": 633,
+            "width": 399,
+            "height": 195,
+            "selector": "[data-m~=\"StepList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-StepList-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-StepList-default-phone.png",
+          "sha256": "a151f9cefcf7749c721765bb1007b6f58079c5a5151d0b441287720aa9282a0e",
+          "width": 350,
+          "height": 196,
+          "crop": {
+            "x": 20,
+            "y": 389,
+            "width": 350,
+            "height": 195,
+            "selector": "[data-m~=\"StepList\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TaskBoard",
+      "componentName": "TaskBoard",
+      "content": "Approved prototype component TaskBoard from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-TaskBoard-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-TaskBoard-default-desktop.png",
+          "sha256": "c805fc0c9bcbf2a042afba1c0fb7f9d444775488d8c7371996abea99c10ba69f",
+          "width": 1168,
+          "height": 654,
+          "crop": {
+            "x": 244,
+            "y": 227,
+            "width": 1168,
+            "height": 653,
+            "selector": "[data-m~=\"TaskBoard\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-TaskBoard-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-TaskBoard-default-phone.png",
+          "sha256": "e3dfd716046151775c9028d1d0303caa0d2decc492387bb3f28cbbe9dae8720e",
+          "width": 358,
+          "height": 332,
+          "crop": {
+            "x": 16,
+            "y": 344,
+            "width": 358,
+            "height": 332,
+            "selector": "[data-m~=\"TaskBoard\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-TaskBoard-list-desktop",
+          "state": "list",
+          "viewport": "desktop",
+          "file": "reference-crops/component-TaskBoard-list-desktop.png",
+          "sha256": "9018952f318b3fdb2bb39870dde64a942ff64c2f6441adaa59c599955f1641b0",
+          "width": 1168,
+          "height": 654,
+          "crop": {
+            "x": 244,
+            "y": 227,
+            "width": 1168,
+            "height": 653,
+            "selector": "[data-m~=\"TaskBoard\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-TaskBoard-list-phone",
+          "state": "list",
+          "viewport": "phone",
+          "file": "reference-crops/component-TaskBoard-list-phone.png",
+          "sha256": "1724d94b704df80d64ac9568ac1d8fabd15100448ee0e73a1020eb34192237be",
+          "width": 358,
+          "height": 2949,
+          "crop": {
+            "x": 16,
+            "y": 58,
+            "width": 358,
+            "height": 2948,
+            "selector": "[data-m~=\"TaskBoard\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TaskCard",
+      "componentName": "TaskCard",
+      "content": "Approved prototype component TaskCard from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-TaskCard-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-TaskCard-default-desktop.png",
+          "sha256": "65ffa66f1207c6e51ca07b0f32533a274147a4df49b9b2cf2dcb0a4a5c554ede",
+          "width": 169,
+          "height": 223,
+          "crop": {
+            "x": 253,
+            "y": 271,
+            "width": 168,
+            "height": 222,
+            "selector": "[data-m~=\"TaskCard\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-TaskCard-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-TaskCard-default-phone.png",
+          "sha256": "9757b7bd255409d7513be38b91f81e6ced785a9dc9868d014abb59a15ac0aa4f",
+          "width": 358,
+          "height": 173,
+          "crop": {
+            "x": 16,
+            "y": 344,
+            "width": 358,
+            "height": 172,
+            "selector": "[data-m~=\"TaskCard\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-TaskCard-selected-desktop",
+          "state": "selected",
+          "viewport": "desktop",
+          "file": "reference-crops/component-TaskCard-selected-desktop.png",
+          "sha256": "156fdc7d98e84d5824bff7b49bacc6bea286f1bde903a09f1ea3ba1563f56c60",
+          "width": 162,
+          "height": 223,
+          "crop": {
+            "x": 253,
+            "y": 271,
+            "width": 162,
+            "height": 222,
+            "selector": "[data-m~=\"TaskCard\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-TaskCard-selected-phone",
+          "state": "selected",
+          "viewport": "phone",
+          "file": "reference-crops/component-TaskCard-selected-phone.png",
+          "sha256": "2991c66acb217001f19fcffa6b4df0855ad053c813fb0b5356d92c98a8c324de",
+          "width": 358,
+          "height": 173,
+          "crop": {
+            "x": 16,
+            "y": 344,
+            "width": 358,
+            "height": 172,
+            "selector": "[data-m~=\"TaskCard\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TestRunList",
+      "componentName": "TestRunList",
+      "content": "Approved prototype component TestRunList from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-TestRunList-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-TestRunList-default-desktop.png",
+          "sha256": "58d239bbe79f16bb7a423a899a9307dbda26dccb5d3a39435c529563c5a8b44c",
+          "width": 728,
+          "height": 380,
+          "crop": {
+            "x": 244,
+            "y": 0,
+            "width": 728,
+            "height": 379,
+            "selector": "[data-m~=\"TestRunList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-TestRunList-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-TestRunList-default-phone.png",
+          "sha256": "59bcd0787ce270a44b71953a77535ab726142d3119f887edc39505ed423c3afe",
+          "width": 358,
+          "height": 658,
+          "crop": {
+            "x": 16,
+            "y": 122,
+            "width": 358,
+            "height": 658,
+            "selector": "[data-m~=\"TestRunList\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TestStatusBadge",
+      "componentName": "TestStatusBadge",
+      "content": "Approved prototype component TestStatusBadge from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-TestStatusBadge-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-TestStatusBadge-default-desktop.png",
+          "sha256": "0a9fb1bbbd2c2ba7ced1909c9d1201f96755aa0015082f58f96c63395ff13699",
+          "width": 100,
+          "height": 23,
+          "crop": {
+            "x": 434,
+            "y": 873,
+            "width": 98,
+            "height": 22,
+            "selector": "[data-m~=\"TestStatusBadge\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-TestStatusBadge-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-TestStatusBadge-default-phone.png",
+          "sha256": "0a9fb1bbbd2c2ba7ced1909c9d1201f96755aa0015082f58f96c63395ff13699",
+          "width": 100,
+          "height": 23,
+          "crop": {
+            "x": 204,
+            "y": 440,
+            "width": 98,
+            "height": 22,
+            "selector": "[data-m~=\"TestStatusBadge\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TimelineCard",
+      "componentName": "TimelineCard",
+      "content": "Approved prototype component TimelineCard from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-TimelineCard-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-TimelineCard-default-desktop.png",
+          "sha256": "c92c1f45e4f7e330a10d1fbe5a883c8cb1fb618f67b8b99255ab49f47009408c",
+          "width": 399,
+          "height": 323,
+          "crop": {
+            "x": 1021,
+            "y": 247,
+            "width": 399,
+            "height": 322,
+            "selector": "[data-m~=\"TimelineCard\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-TimelineCard-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-TimelineCard-default-phone.png",
+          "sha256": "e63c7c4abd8b44eabbdc3fc5c74be6f2825472da67dbda9e2c46ef0194b2128d",
+          "width": 350,
+          "height": 345,
+          "crop": {
+            "x": 20,
+            "y": 261,
+            "width": 350,
+            "height": 344,
+            "selector": "[data-m~=\"TimelineCard\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TimelinePlayer",
+      "componentName": "TimelinePlayer",
+      "content": "Approved prototype component TimelinePlayer from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-TimelinePlayer-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-TimelinePlayer-default-desktop.png",
+          "sha256": "bd1871013fc53d2d6a0f5a197cab40ed0197b43ed7996474aa102da0ed1f8701",
+          "width": 1384,
+          "height": 677,
+          "crop": {
+            "x": 28,
+            "y": 118,
+            "width": 1384,
+            "height": 677,
+            "selector": "[data-m~=\"TimelinePlayer\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-TimelinePlayer-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-TimelinePlayer-default-phone.png",
+          "sha256": "67071033ca95b02d880f8a5fe54ecbcd89b4b41dfb1a1e978920f2d36104bd58",
+          "width": 358,
+          "height": 1083,
+          "crop": {
+            "x": 16,
+            "y": 98,
+            "width": 358,
+            "height": 1083,
+            "selector": "[data-m~=\"TimelinePlayer\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "UndoMessage",
+      "componentName": "UndoMessage",
+      "content": "Approved prototype component UndoMessage from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-UndoMessage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-UndoMessage-default-desktop.png",
+          "sha256": "7169c0e867b70a187c0f8cbba41ce1a2cd67bc199714bbcda54976324d3c186f",
+          "width": 170,
+          "height": 41,
+          "crop": {
+            "x": 635,
+            "y": 833,
+            "width": 170,
+            "height": 41,
+            "selector": "#toast",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-UndoMessage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-UndoMessage-default-phone.png",
+          "sha256": "6b713208dfad67cd933ddfd34bc9c94c1b18a4f3a1e8d7a84bd3e02ec95b2a60",
+          "width": 170,
+          "height": 41,
+          "crop": {
+            "x": 110,
+            "y": 657,
+            "width": 170,
+            "height": 41,
+            "selector": "#toast",
+            "method": "bbox"
+          }
+        }
+      ]
+    },
+    {
+      "name": "VaultRequest",
+      "componentName": "VaultRequest",
+      "content": "Approved prototype component VaultRequest from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-VaultRequest-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-VaultRequest-default-desktop.png",
+          "sha256": "e983e45326b3da327ef8dfd4ad0f1adf46ee67451059a64d641c82853c1dba9d",
+          "width": 399,
+          "height": 55,
+          "crop": {
+            "x": 1021,
+            "y": 75,
+            "width": 399,
+            "height": 55,
+            "selector": "[data-m~=\"VaultRequest\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-VaultRequest-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-VaultRequest-default-phone.png",
+          "sha256": "49a296b3346e8d81ecd17266ae48d231728a954362818ea6e930c971ae661895",
+          "width": 350,
+          "height": 55,
+          "crop": {
+            "x": 20,
+            "y": 83,
+            "width": 350,
+            "height": 55,
+            "selector": "[data-m~=\"VaultRequest\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "VersionPicker",
+      "componentName": "VersionPicker",
+      "content": "Approved prototype component VersionPicker from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-VersionPicker-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-VersionPicker-default-desktop.png",
+          "sha256": "b008243d03ce0e713f2a9c30e3cb85e61d8fc4991cbd89ecc963d255bfdb85d7",
+          "width": 617,
+          "height": 51,
+          "crop": {
+            "x": 12,
+            "y": 127,
+            "width": 617,
+            "height": 49,
+            "selector": "[data-m~=\"VersionPicker\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-VersionPicker-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-VersionPicker-default-phone.png",
+          "sha256": "d260c86fc0c41fed44a4609a3e61d2116ba6f72bcbc6ae9c6c7e2a19f1d81709",
+          "width": 287,
+          "height": 51,
+          "crop": {
+            "x": 12,
+            "y": 486,
+            "width": 287,
+            "height": 49,
+            "selector": "[data-m~=\"VersionPicker\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "WayfinderMap",
+      "componentName": "WayfinderMap",
+      "content": "Approved prototype component WayfinderMap from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
+      "referenceCrops": [
+        {
+          "id": "component-WayfinderMap-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-WayfinderMap-default-desktop.png",
+          "sha256": "b21fa7bf50a4b7d7ed5b1880faa01ca19ccf0c4384348012bd39b16324be988b",
+          "width": 399,
+          "height": 1097,
+          "crop": {
+            "x": 1021,
+            "y": 57,
+            "width": 399,
+            "height": 1096,
+            "selector": "[data-m~=\"WayfinderMap\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-WayfinderMap-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-WayfinderMap-default-phone.png",
+          "sha256": "736d66c2bf4daedd05982b933ccd25748d77ccb13f9416671b218a8fe822c118",
+          "width": 350,
+          "height": 1224,
+          "crop": {
+            "x": 20,
+            "y": 65,
+            "width": 350,
+            "height": 1223,
+            "selector": "[data-m~=\"WayfinderMap\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    }
+  ]
+}
