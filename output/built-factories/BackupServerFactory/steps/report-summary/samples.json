@@ -1,0 +1,14 @@
+{
+	"report-summary:call": {
+		"verified-snapshot": {
+			"formatVersion": 1,
+			"cadence": "daily",
+			"sequence": 7,
+			"hash": "sha256:abc123",
+			"tables": []
+		},
+		"restore-eligibility": {
+			"eligible": true
+		}
+	}
+}

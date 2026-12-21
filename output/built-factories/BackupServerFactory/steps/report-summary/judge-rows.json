@@ -1,0 +1,16 @@
+[
+	{
+		"id": "report-summary:call",
+		"lane": "call",
+		"description": "Report the verified tables, row counts, and taken-at time without returning row data.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"verified-snapshot",
+			"restore-eligibility"
+		],
+		"expectedOutputFields": [
+			"verified-summary"
+		]
+	}
+]

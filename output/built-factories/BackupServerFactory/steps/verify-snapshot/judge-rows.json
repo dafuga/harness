@@ -1,0 +1,38 @@
+[
+	{
+		"id": "verify-snapshot:call",
+		"lane": "call",
+		"description": "Verify a valid snapshot and matching backup pointer returns the verified snapshot.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot",
+			"backup-pointer"
+		],
+		"expectedOutputFields": [
+			"verified-snapshot"
+		]
+	},
+	{
+		"id": "verify-snapshot:corrupt",
+		"lane": "failure",
+		"description": "Reject a snapshot with an invalid format version, table checksum, or row count.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot",
+			"backup-pointer"
+		]
+	},
+	{
+		"id": "verify-snapshot:pointer-mismatch",
+		"lane": "failure",
+		"description": "Reject a snapshot whose cadence, sequence, or hash differs from the backup pointer.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"snapshot",
+			"backup-pointer"
+		]
+	}
+]

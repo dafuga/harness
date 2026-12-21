@@ -1,0 +1,27 @@
+[
+	{
+		"id": "check-restore-target:call",
+		"lane": "call",
+		"description": "Verify check-restore-target returns restore-eligibility for a valid verified snapshot and an empty target store.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"verified-snapshot",
+			"target-store"
+		],
+		"expectedOutputFields": [
+			"restore-eligibility"
+		]
+	},
+	{
+		"id": "check-restore-target:target-not-empty",
+		"lane": "failure",
+		"description": "Verify check-restore-target reports TARGET_NOT_EMPTY when the target store contains items, ops, notes, machines, runs, drafts, pending state, or a native snapshot.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"verified-snapshot",
+			"target-store"
+		]
+	}
+]

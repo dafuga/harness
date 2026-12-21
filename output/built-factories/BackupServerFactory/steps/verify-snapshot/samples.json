@@ -1,0 +1,44 @@
+{
+	"verify-snapshot:call": {
+		"snapshot": {
+			"formatVersion": 1,
+			"cadence": "daily",
+			"sequence": 7,
+			"hash": "sha256:abc123",
+			"tables": []
+		},
+		"backup-pointer": {
+			"cadence": "daily",
+			"sequence": 7,
+			"hash": "sha256:abc123"
+		}
+	},
+	"verify-snapshot:corrupt": {
+		"snapshot": {
+			"formatVersion": 2,
+			"cadence": "daily",
+			"sequence": 7,
+			"hash": "sha256:abc123",
+			"tables": []
+		},
+		"backup-pointer": {
+			"cadence": "daily",
+			"sequence": 7,
+			"hash": "sha256:abc123"
+		}
+	},
+	"verify-snapshot:pointer-mismatch": {
+		"snapshot": {
+			"formatVersion": 1,
+			"cadence": "daily",
+			"sequence": 7,
+			"hash": "sha256:abc123",
+			"tables": []
+		},
+		"backup-pointer": {
+			"cadence": "weekly",
+			"sequence": 7,
+			"hash": "sha256:abc123"
+		}
+	}
+}
