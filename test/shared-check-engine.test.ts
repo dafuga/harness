@@ -54,11 +54,7 @@ test('a passed branch with no changes returns a pinned receipt without starting 
 	}
 });
 
-import { createMockLandDeps } from './commands/projects-sessions/land.fixture';
-import {
-	landPullRequest,
-	LandFailedError
-} from '../src/workflows/projects-sessions/landPullRequest';
+import { executeCompareWithMain } from '../output/built-factories/LandFactory/steps/compare-with-main/compare-with-main';
 
 const vault = 'packages/reports/src/components/projects-sessions/hub-home/VaultPage.svelte';
 const counts = 'packages/reports/test/components/home-counts.test.ts';
@@ -127,13 +123,17 @@ test('a failing cross-package reader blocks landing even with visual tolerance',
 		const result = await runSelection(root, { only: id });
 		expect(result.passed).toBe(false);
 		expect(result.rows[0]?.error).toContain('contrast');
-		const mock = createMockLandDeps({
-			receipt: { passed: false, rows: result.rows, total: 1, cached: 0 }
+		const { comparison } = await executeCompareWithMain({
+			change: { baseCommit: base },
+			'validated-request': { targets: [], acceptTolerances: true },
+			'unit-receipt': {
+				status: 'completed',
+				rows: result.rows.map((row) => ({ ...row, kind: 'code' })),
+				baseline: [],
+				missing: []
+			}
 		});
-		await expect(
-			landPullRequest({ pr: 42, acceptTolerances: true, by: 'Daniel' }, mock.deps)
-		).rejects.toThrow(LandFailedError);
-		expect(mock.git.mergePull).not.toHaveBeenCalled();
+		expect(comparison).toMatchObject({ status: 'blocked', tolerated: [], blocking: [{ id }] });
 		write(vault, 'contrast');
 		git('commit', '-qam', 'repair');
 		expect((await runSelection(root, { only: id })).passed).toBe(true);

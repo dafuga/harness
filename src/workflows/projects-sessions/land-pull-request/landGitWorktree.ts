@@ -7,7 +7,7 @@ import {
 	rmSync,
 	symlinkSync
 } from 'node:fs';
-import { hostname, tmpdir, userInfo } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { lastingCheckout } from '../../../../scripts/shared-checks/checkUnitCheckout';
@@ -126,26 +126,4 @@ export async function pushRebasedHead(
 		],
 		worktree
 	);
-}
-
-export async function buildDiffSummary(
-	git: GitExec,
-	worktree: string,
-	base: string,
-	head: string
-): Promise<string> {
-	const stat = await git(['diff', '--stat', base, head], worktree).catch(() => '');
-	const patch = await git(['diff', '--unified=1', '--no-color', base, head], worktree).catch(
-		() => ''
-	);
-	const excerpt = patch.length > 1200 ? `${patch.slice(0, 1200)}\n... [truncated]` : patch;
-	return [stat, excerpt].filter(Boolean).join('\n');
-}
-
-export async function resolveDefaultActor(git: GitExec): Promise<string> {
-	const envActor = process.env.HARNESS_LAND_BY ?? process.env.TRACKER_ACTOR;
-	if (envActor?.trim()) return envActor.trim();
-	const gitName = await git(['config', '--get', 'user.name']).catch(() => '');
-	if (gitName) return `${gitName}@${hostname()}`;
-	return `${userInfo().username}@${hostname()}`;
 }

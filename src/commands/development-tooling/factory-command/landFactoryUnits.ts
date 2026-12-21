@@ -10,6 +10,7 @@ import { dependencies, graph } from '../../../../scripts/shared-checks/checkUnit
 import { unitJobs } from '../../../../scripts/shared-checks/checkUnitJobs';
 import type { UnitJob } from '../../../../scripts/shared-checks/checkUnitProtocol.types';
 import { scoreHost } from '../../../../scripts/shared-checks/checkUnitScores';
+import { phase } from '../../../utils/development-tooling/buildTiming';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 
 const exec = promisify(execFile);
@@ -142,10 +143,12 @@ async function runEngine(root: string, request: FactoryJsonRecord, units: string
 	try {
 		writeFileSync(file, JSON.stringify(units));
 		const peer = join(process.env.HOME ?? '', '.local/state/harness/test-units/unit-peer.json');
-		const share = existsSync(peer) ? ['--share', 'all'] : [];
+		const share = request.share !== 'local' && existsSync(peer) ? ['--share', 'all'] : [];
 		const pins = ['--commit', String(request.headCommit), '--against', String(request.baseCommit)];
 		const args = ['src/cli/index.ts', 'test', 'units', '--json', '--units-file', file];
-		const { text } = await output('bun', [...args, ...pins, ...share], root, 45 * minutes);
+		const { text } = await phase('units', () =>
+			output('bun', [...args, ...pins, ...share], root, 45 * minutes)
+		);
 		const last = text
 			.trim()
 			.split('\n')

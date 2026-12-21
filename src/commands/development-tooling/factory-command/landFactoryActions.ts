@@ -1,9 +1,12 @@
 import { execFile } from 'node:child_process';
+import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
+import { phase } from '../../../utils/development-tooling/buildTiming';
 import {
 	BaseMovedError,
 	createLandGitAdapter
 } from '../../../workflows/projects-sessions/land-pull-request/landGitAdapter';
+import type { LandGitAdapter } from '../../../workflows/projects-sessions/land-pull-request/landPullRequest.types';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 
 const exec = promisify(execFile);
@@ -145,6 +148,16 @@ async function mergeSweep(root: string, request: FactoryJsonRecord) {
 	return { status: 'merged', mergeCommit: merge };
 }
 
+/** GitHub can take a moment to name the merge commit. */
+async function mergedCommit(git: LandGitAdapter, repo: string, pr: number) {
+	for (let read = 0; read < 10; read++) {
+		const { state, mergeCommit } = await git.readPull(repo, pr);
+		if (state === 'MERGED' && mergeCommit) return mergeCommit.oid;
+		await delay(500);
+	}
+	throw Error('GitHub did not confirm the merge');
+}
+
 /** `pull-request:merge`: merge exactly the checked commit, or report that something moved. */
 export async function landMerge(root: string, request: FactoryJsonRecord) {
 	const git = createLandGitAdapter(root);
@@ -158,9 +171,8 @@ export async function landMerge(root: string, request: FactoryJsonRecord) {
 			const branch = String(request.headBranch);
 			await git.pushBranch(String(request.worktree), branch, String(request.sourceCommit));
 		}
-		await git.mergePull(repo, pr, head);
-		const merged = await git.readPull(repo, pr);
-		return { status: 'merged', mergeCommit: merged.mergeCommit?.oid };
+		await phase('merge', () => git.mergePull(repo, pr, head));
+		return { status: 'merged', mergeCommit: await mergedCommit(git, repo, pr) };
 	} catch (error) {
 		const text = error instanceof Error ? error.message : '';
 		if (error instanceof BaseMovedError || /non-fast-forward|fetch first|stale info/.test(text))

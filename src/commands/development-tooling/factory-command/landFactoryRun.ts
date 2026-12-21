@@ -14,6 +14,23 @@ const receiptSchema = z.looseObject({
 });
 const maxAttempts = 4;
 
+/** An interrupted landing still gives its checkout back. */
+function releaseOnSignal(release: () => Promise<void>) {
+	const stop = () => void release().finally(() => process.exit(130));
+	process.once('SIGINT', stop);
+	process.once('SIGTERM', stop);
+	return () => {
+		process.off('SIGINT', stop);
+		process.off('SIGTERM', stop);
+	};
+}
+
+/** Where units may run is the caller's choice, so it joins the engine request here. */
+function withShare(adapter: FactoryOutsideAdapter, share?: string): FactoryOutsideAdapter {
+	return (family, action, request) =>
+		adapter(family, action, family === 'unit-engine' ? { ...request, share } : request);
+}
+
 /** Run LandFactory once. A stopped run never counts as merged. */
 async function attempt(request: LandFactoryRequest, outside?: FactoryOutsideAdapter) {
 	const { mode, root = process.cwd(), ...inputs } = request;
@@ -23,6 +40,12 @@ async function attempt(request: LandFactoryRequest, outside?: FactoryOutsideAdap
 	let last = performance.now();
 	let worktree: string | undefined;
 	let receipt: unknown;
+	const release = async () => {
+		const used = worktree;
+		worktree = undefined;
+		if (used && !outside) await createLandGitAdapter(root).removeWorktree(used);
+	};
+	const ignoreSignals = releaseOnSignal(release);
 	try {
 		const run = await runFactory('LandFactory', {
 			root,
@@ -30,7 +53,7 @@ async function attempt(request: LandFactoryRequest, outside?: FactoryOutsideAdap
 			flow: mode,
 			planPath: join(built, 'designs/factories/LandFactory/factory.json'),
 			stepsDir: join(built, 'output/built-factories/LandFactory/steps'),
-			outsideAdapter: outside ?? hostOutsideAdapter(root, outDir),
+			outsideAdapter: withShare(outside ?? hostOutsideAdapter(root, outDir), inputs.share),
 			inputs: { mode, ...inputs },
 			onStepOutput: (id, outputs) => {
 				steps[id] = Math.round(performance.now() - last);
@@ -49,7 +72,8 @@ async function attempt(request: LandFactoryRequest, outside?: FactoryOutsideAdap
 		}
 		return { ...parsed.data, steps };
 	} finally {
-		if (worktree && !outside) await createLandGitAdapter(root).removeWorktree(worktree);
+		ignoreSignals();
+		await release();
 	}
 }
 

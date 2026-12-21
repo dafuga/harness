@@ -7,9 +7,7 @@ export interface LandCommandFlags {
 	by?: string;
 	reason?: string;
 	full?: boolean;
-	prDiff?: boolean;
 	target?: string[];
 	share?: string;
-	repo?: string;
 	json?: boolean;
 }
