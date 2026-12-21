@@ -33,7 +33,7 @@ import { planSharedModules } from './factoryPlanShared';
 import { synthesizeFactoryParts } from './factoryPlanSynthesis';
 import { emitFactoryPlan, sortPartsForReview } from './factoryPlanTable';
 import { liveModelCaller } from './factoryRunModel';
-import { runFactoryReferenceCheck } from './factoryReferenceCli';
+import { checkFactoryReferences } from './factoryReferenceScope';
 
 export const FACTORY_PLAN_MODEL_LADDER = factoryAiModelLadder;
 export const FACTORY_PLAN_MODEL = factoryAiModelLadder[0].model;
@@ -89,8 +89,7 @@ export async function runFactoryPlan(
 		{ approvedDesign, approvalHashes, root, outDir, trackerItem: options.item ?? '' },
 		{
 			'check-factory-references': async () => {
-				const result = await runFactoryReferenceCheck({ root, phase: 'plan' });
-				if (!result.valid) throw new ExpectedCliError(result.summary);
+				const result = await checkFactoryReferences(root, name, 'plan');
 				return { output: { factoryCheckResult: result } };
 			},
 			'read-approved-design': () => ({
