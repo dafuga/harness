@@ -1,16 +1,16 @@
-import { phase, syncPhase } from '../../src/utils/development-tooling/buildTiming';
+import { syncPhase } from '../../src/utils/development-tooling/buildTiming';
 import { pageJobs } from '../../src/utils/development-tooling/appBuildWorker';
 import { scheduleNative } from './checkUnitCapacity';
-import { unitThread, runVitestFiles, nativeWorkerLimit } from './checkUnitThread';
+import { runVitestFiles, nativeWorkerLimit } from './checkUnitThread';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkGit } from './checkGit';
-import { socketPath } from './checkUnitBroker';
-import { spawnDetachedPool, tryReuseLocalPool } from './checkUnitPoolState';
-import { poolCall, runJobs } from './checkUnitClient';
+import { withPool } from './checkUnitPoolRun';
+import { gateRows } from './checkUnitGateRun';
+import { carryScores, readScores, recordScores, scoreHost, toScore } from './checkUnitScores';
 import { allPassed, branchState, recordSelection, resultKeys } from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
-import type { UnitRunOptions, UnitSelection, UnitJob } from './checkUnitProtocol.types';
+import type { Receipt, UnitRunOptions, UnitSelection, UnitJob } from './checkUnitProtocol.types';
 
 export function pinError(root: string, head: string) {
 	if (checkGit(root, ['status', '--porcelain']) || checkGit(root, ['rev-parse', 'HEAD']) !== head)
@@ -67,49 +67,6 @@ export function selectUnits(root: string, options: UnitSelection) {
 	return { state, jobs, base: changed ? base : undefined, partial };
 }
 
-async function poolStatus(root: string, head: string) {
-	const body = await poolCall(root, head, 'status').catch(() => undefined);
-	return body && JSON.parse(body);
-}
-
-async function withPool(
-	root: string,
-	head: string,
-	pending: UnitJob[],
-	options: UnitSelection,
-	contexts: number
-) {
-	if (!pending.length) return [];
-	const trial = !!options.trial;
-	const run = () =>
-		phase('capture', () => runJobs(root, head, pending, options.share === 'all', contexts));
-	const initial = await phase('pool', () => poolStatus(root, head));
-	if (initial?.pin === head && initial.trial === trial) return run();
-	if (!pending.some((job) => job.shot) && options.share !== 'all') {
-		const worker = unitThread(root);
-		try {
-			return await worker.run(pending.map((job) => job.id));
-		} finally {
-			worker.close();
-		}
-	}
-	const needPreview = pending.some(
-		(j) => j.shot?.kind === 'component' && j.shot.part !== 'AppShell'
-	);
-	const reused = await phase('pool', () =>
-		tryReuseLocalPool(socketPath(root), head, { trial, dev: !!options.dev, needPreview })
-	);
-	if (reused) return run();
-	const cleanup = await phase('pool', () =>
-		spawnDetachedPool(root, head, { trial, dev: !!options.dev }, () => poolStatus(root, head))
-	);
-	try {
-		return await run();
-	} finally {
-		if (cleanup) await cleanup();
-	}
-}
-
 // Give Playwright a third of the slots and reserve one for contract replay.
 export async function runLanes<T>(
 	slots: number,
@@ -130,22 +87,27 @@ export async function runLanes<T>(
 	return [...tests.value, ...shots.value];
 }
 
-export async function runSelection(root: string, options: UnitSelection) {
-	const started = performance.now();
-	const { state, jobs, partial, base } = syncPhase('selection', () => selectUnits(root, options));
-	const { branch, head, home } = state;
+/** Results already measured on this exact tree. A failed code unit always runs again. */
+function knownRows(home: string, tree: string, jobs: UnitJob[], options: UnitSelection) {
+	if (options.trial || options.full) return [];
+	const scores = readScores(home, tree);
+	return jobs.flatMap((job): Receipt[] => {
+		const score = scores.get(job.id, scoreHost({}));
+		if (!score || (score.error && score.match === undefined)) return [];
+		const usable = options.against || options.design || !score.error;
+		if (!usable || (options.design && score.designPassed === false)) return [];
+		const { match, designPassed, error } = score;
+		return [{ id: job.id, match, designPassed, error, elapsedMs: 0 }];
+	});
+}
+
+async function runPending(
+	root: string,
+	head: string,
+	pending: UnitJob[],
+	options: UnitSelection & { tree?: string }
+) {
 	const trial = !!options.trial;
-	const initialError = !trial && pinError(root, head);
-	if (initialError) throw Error(initialError);
-	const tree = checkGit(root, ['rev-parse', head + '^{tree}']);
-	// Screenshots always run and never use the file-result cache.
-	const cacheable = trial ? [] : jobs.filter((job) => !job.shot);
-	const keys = cacheable.length ? resultKeys(root, cacheable) : [];
-	const cache = join(home, 'passed');
-	const files = new Map(cacheable.map((job, i) => [job.id, join(cache, keys[i]!)]));
-	const pending = jobs.filter(
-		(job) => job.shot || trial || options.full || !existsSync(files.get(job.id)!)
-	);
 	const filesToRun = pending.filter((job) => job.testFile);
 	const pooled = pending.filter((job) => !job.testFile);
 	const runNative = (cap = () => Infinity) =>
@@ -157,19 +119,50 @@ export async function runSelection(root: string, options: UnitSelection) {
 				runVitestFiles(root, batch, limit, options.share === 'all' && !trial ? head : undefined)
 		);
 	const runPool = (contexts = Infinity) => withPool(root, head, pooled, options, contexts);
-	const rows =
-		filesToRun.length && pooled.length
-			? await runLanes(await nativeWorkerLimit(pending.length + 1), runNative, runPool)
-			: [...(await runNative()), ...(await runPool())];
-	if (options.design)
-		for (const row of rows) {
+	return filesToRun.length && pooled.length
+		? runLanes(await nativeWorkerLimit(pending.length + 1), runNative, runPool)
+		: [...(await runNative()), ...(await runPool())];
+}
+
+function finishRows(jobs: UnitJob[], rows: Receipt[], design: boolean) {
+	if (design)
+		for (const row of rows)
 			if (row.designPassed === false) row.error = row.designError ?? 'Prototype target not reached';
-		}
 	const order = new Map(jobs.map((job, i) => [job.id, i]));
-	rows.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
+	return rows.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
+}
+
+export async function runSelection(root: string, options: UnitSelection) {
+	const started = performance.now();
+	const { state, jobs, partial, base } = syncPhase('selection', () => selectUnits(root, options));
+	const { branch, head, home } = state;
+	const trial = !!options.trial;
+	const initialError = !trial && pinError(root, head);
+	if (initialError) throw Error(initialError);
+	const tree = checkGit(root, ['rev-parse', head + '^{tree}']);
+	const cacheable = trial ? [] : jobs.filter((job) => !job.shot);
+	const keys = cacheable.length ? resultKeys(root, cacheable) : [];
+	const cache = join(home, 'passed');
+	const files = new Map(cacheable.map((job, i) => [job.id, join(cache, keys[i]!)]));
+	const known = knownRows(home, tree, jobs, options);
+	const seen = new Set(known.map((row) => row.id));
+	const pending = jobs.filter((job) => {
+		if (trial || options.full) return true;
+		return !seen.has(job.id) && (job.shot || !existsSync(files.get(job.id)!));
+	});
+	const rows = finishRows(
+		jobs,
+		await runPending(root, head, pending, { ...options, tree }),
+		!!options.design
+	);
 	// Preserve failed diagnostics without authorizing cache or branch advancement.
 	const error = trial ? undefined : pinError(root, head);
-	const passed = !error && allPassed(pending, rows);
+	if (!trial && !error) recordScoresFor(root, state, { tree, base, jobs, rows, options });
+	const gate =
+		options.against && !trial && !error
+			? await gateRows(root, { home, jobs, pending, rows, known, options })
+			: undefined;
+	const passed = !error && (gate ? gate.passed : allPassed(pending, rows));
 	const elapsedMs = performance.now() - started;
 	if (!trial && !error) recordSelection(state, { cache, files, rows, passed, partial, elapsedMs });
 	return {
@@ -184,11 +177,32 @@ export async function runSelection(root: string, options: UnitSelection) {
 		total: jobs.length,
 		elapsedMs,
 		cached: jobs.length - pending.length,
+		...(gate ? { gate } : {}),
 		rows
 	};
 }
 
+function recordScoresFor(
+	root: string,
+	state: ReturnType<typeof branchState>,
+	run: {
+		tree: string;
+		base?: string;
+		jobs: UnitJob[];
+		rows: Receipt[];
+		options: UnitSelection;
+	}
+) {
+	const { tree, base, jobs, rows, options } = run;
+	recordScores(state.home, tree, rows.map(toScore));
+	// A filtered run says nothing about the units it left out.
+	if (!base || options.pages || options.only || options.changed) return;
+	const baseTree = checkGit(root, ['rev-parse', base + '^{tree}']);
+	carryScores(state.home, { base: baseTree, head: tree }, new Set(jobs.map((job) => job.id)));
+}
+
 /** Landing API. Only complete, non-trial selections can advance local history. */
-export function runAffectedUnits(root: string, { commit, full, share, base }: UnitRunOptions = {}) {
-	return runSelection(root, { commit, full, share, base });
+export function runAffectedUnits(root: string, options: UnitRunOptions = {}) {
+	const { commit, full, share, base, against, target } = options;
+	return runSelection(root, { commit, full, share, base, against, target });
 }
