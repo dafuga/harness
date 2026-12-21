@@ -34,6 +34,7 @@ import {
 	recheckTrackerRecovery
 } from './trackerSessionHealthRuntime';
 import type { TrackerWatchdogLaunch } from './trackerSessionHealth.types';
+import { recordLiveTmuxSessions } from './trackerExpectedWait';
 import { trackerWatchdogWindows } from './trackerWatchdogPort';
 import type { WatchdogSessionHost, WatchdogSessionScan } from './trackerWatchHostSessions.types';
 
@@ -117,6 +118,7 @@ async function inspectHostSessions(
 	await watchIdleCodexDrafts(store, driver, snapshot, signal);
 	const windows = await trackerWatchdogWindows(driver, signal);
 	signal.throwIfAborted();
+	recordLiveTmuxSessions(store, snapshot.panes, windows, snapshot.now);
 	await applyTrackerSessionHealth(
 		store,
 		readTrackerSessionHealth(store, rows, { panes: snapshot.panes, now: snapshot.now, windows }),

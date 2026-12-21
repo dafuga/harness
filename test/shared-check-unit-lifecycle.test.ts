@@ -128,7 +128,7 @@ test('stopping the pool releases its Playwright preview server', () => {
  `
 		);
 		const script = `
- import {launchPoolRunner} from './scripts/shared-checks/checkUnitBroker'
+ import {launchPoolRunner} from './scripts/shared-checks/checkUnitPoolRunner'
  const root=process.argv.at(-1)
  const runner=launchPoolRunner(root,1,true,'unused')
  try{

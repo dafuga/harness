@@ -10,6 +10,7 @@ import type { TrackerListedRun } from '../../../repositories/projects-sessions/T
 import { redactSecrets } from '../../../utils/agents-providers/redactSecrets';
 import { trackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
+import { hasLiveHandTmuxSession } from './trackerExpectedWait';
 import { trackerProviderHold } from './trackerProviderHolds';
 import type { AbandonedItemRow } from './trackerWatchAbandonedRuns.types';
 
@@ -38,7 +39,10 @@ function abandonedAlertFor(
 	context: { now: number; canAutoLaunch: boolean }
 ) {
 	const { now } = context;
-	if (history.some((run) => run.started_at != null && liveLaunchRun(run, store.node, now)))
+	if (
+		hasLiveHandTmuxSession(store, row, now) ||
+		history.some((run) => run.started_at != null && liveLaunchRun(run, store.node, now))
+	)
 		return [];
 	const latest = history
 		.filter((run) => run.started_at != null || run.outcome === 'abandoned')

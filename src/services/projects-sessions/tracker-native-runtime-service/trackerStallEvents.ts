@@ -153,7 +153,7 @@ export function readTrackerStall(op: TrackerOperation): TrackerStallEvent | unde
 	return undefined;
 }
 
-/** Normalized cause identity: case, whitespace, and run numbers never split one cause. */
+/** Normalized cause identity: case, whitespace, run numbers and item-specific tokens never split one cause. */
 export function stallCause(kind: TrackerStallEvent['kind'], reason: string): string {
 	if (kind === 'idle' || /idle at (?:the|its) composer/i.test(reason))
 		return stallDigest('idle composer');
@@ -161,6 +161,9 @@ export function stallCause(kind: TrackerStallEvent['kind'], reason: string): str
 		reason
 			.toLowerCase()
 			.replace(/\brun #\d+\b/g, 'run')
+			.replace(/\bauto-[a-z0-9]{6,10}(?:-r\d+)?\b/g, 'session')
+			.replace(/\btracker (?:stop|launch) [a-z0-9]{6,10}\b/g, 'tracker cmd')
+			.replace(/\bitem [a-z0-9]{6,10}\b/g, 'item')
 			.replace(/\s+/g, ' ')
 	);
 }

@@ -55,12 +55,18 @@ export function localChannel(
 			return response.end('Pool is busy');
 		}
 		try {
-			const body = (await readJsonBody(request)) as { pin?: string; needPreview?: boolean };
-			if (!body.pin || !(await state.repin(body.pin, !!body.needPreview))) {
+			const body = (await readJsonBody(request)) as {
+				pin?: string;
+				tree?: string;
+				needPreview?: boolean;
+			};
+			if (!body.pin || !(await state.repin(body.pin, !!body.needPreview, body.tree))) {
 				response.writeHead(409);
 				return response.end('Pool requires restart for this revision');
 			}
-			return response.end(JSON.stringify({ ok: true, pin: state.pin, liveDev: state.liveDev }));
+			return response.end(
+				JSON.stringify({ ok: true, pin: state.pin, tree: state.tree, liveDev: state.liveDev })
+			);
 		} catch {
 			response.writeHead(409);
 			return response.end('Repin rejected');
@@ -74,6 +80,7 @@ export function localChannel(
 			return response.end(
 				JSON.stringify({
 					pin: state.pin,
+					tree: state.tree,
 					uiTree: state.uiTree,
 					liveDev: state.liveDev,
 					slots,

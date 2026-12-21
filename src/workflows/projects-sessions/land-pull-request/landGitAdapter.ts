@@ -8,10 +8,10 @@ import { repositoryName } from '../../../commands/projects-sessions/tracker-comm
 import {
 	buildDiffSummary,
 	checkAncestor,
-	createCleanWorktree,
+	closeLandWorktree,
+	openLandWorktree,
 	pushRebasedHead,
 	rebaseIfNeeded,
-	removeCleanWorktree,
 	resolveDefaultActor
 } from './landGitWorktree';
 import type { GitExec, LandGitAdapter, PullRequestInfo } from './landPullRequest.types';
@@ -48,8 +48,8 @@ export function createLandGitAdapter(cwd: string, signal?: AbortSignal): LandGit
 		readPull: (repo, pr) => readPullInfo(run, repo, pr),
 		fetchRefs: (baseBranch, headRefName, pr) => fetchPullRefs(git, baseBranch, headRefName, pr),
 		remoteBranchSha: (branch) => readRemoteBranchSha(git, branch),
-		createWorktree: (commit) => createCleanWorktree(git, cwd, commit),
-		removeWorktree: (worktree) => removeCleanWorktree(git, worktree),
+		createWorktree: (commit) => openLandWorktree(git, cwd, commit, signal),
+		removeWorktree: (worktree) => closeLandWorktree(git, worktree),
 		isAncestor: (ancestor, descendant, dir) => checkAncestor(git, ancestor, descendant, dir),
 		rebase: (worktree, base) => rebaseIfNeeded(git, worktree, base),
 		treeSha: async (worktree, commit) =>
