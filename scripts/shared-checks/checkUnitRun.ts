@@ -1,3 +1,4 @@
+import { pageJobs } from '../../src/utils/development-tooling/appBuildWorker';
 import { scheduleNative } from './checkUnitCapacity';
 import { unitThread, runVitestFiles, nativeWorkerLimit } from './checkUnitThread';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -33,12 +34,16 @@ export function selectUnits(root: string, options: UnitSelection) {
 	const state = branchState(root);
 	if (options.commit !== undefined && options.commit !== state.head)
 		throw Error('Unit commit mismatch');
-	const partial = options.only !== undefined || !!options.changed || options.base !== undefined;
+	const partial =
+		!!options.pages ||
+		options.only !== undefined ||
+		!!options.changed ||
+		options.base !== undefined;
 	if (options.changed?.length === 0 || options.only === '') throw Error('Empty unit filter');
 	if (options.share !== undefined && options.share !== 'all') throw Error('Expected --share all');
 	if (options.full && partial) throw Error('Full runs cannot be filtered');
 	const base =
-		options.full || options.design || options.only || options.changed
+		options.full || options.pages || options.design || options.only || options.changed
 			? undefined
 			: (options.base ?? state.last);
 	const changed = resolveChangedFiles(root, options, state, base);
@@ -48,13 +53,15 @@ export function selectUnits(root: string, options: UnitSelection) {
 			j.shot?.kind === 'page' && j.shot.part === options.only ? [j.shot.route] : []
 		)
 	);
-	const jobs = catalog.filter(
-		(j) =>
-			!options.only ||
-			j.id === options.only ||
-			j.shot?.part === options.only ||
-			(j.shot?.part === 'AppShell' && layoutRoutes.has(j.shot.route))
-	);
+	const jobs = options.pages
+		? pageJobs(root, options.pages, catalog)
+		: catalog.filter(
+				(j) =>
+					!options.only ||
+					j.id === options.only ||
+					j.shot?.part === options.only ||
+					(j.shot?.part === 'AppShell' && layoutRoutes.has(j.shot.route))
+			);
 	if (!jobs.length && changed?.length !== 0) throw Error('No matching unit');
 	return { state, jobs, base: changed ? base : undefined, partial };
 }
@@ -176,7 +183,8 @@ export async function runSelection(root: string, options: UnitSelection) {
 			(batch, limit) =>
 				runVitestFiles(root, batch, limit, options.share === 'all' && !trial ? head : undefined)
 		);
-	const runPool = (contexts = Infinity) => withPool(root, head, pooled, options, contexts);
+	const runPool = (contexts = options.pageSlots ?? Infinity) =>
+		withPool(root, head, pooled, options, contexts);
 	const rows =
 		filesToRun.length && pooled.length
 			? await runLanes(await nativeWorkerLimit(pending.length + 1), runNative, runPool)
