@@ -27,6 +27,7 @@
 			"src/services/agents-providers/tracker-dispatcher-service/runResume.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/runReview.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/runReview.types.ts",
+			"src/services/agents-providers/tracker-dispatcher-service/runStartupProgress.ts",
 			"src/services/agents-providers/tracker-dispatcher-service/runTransition.ts"
 		],
 		"symbols": [
@@ -157,7 +158,12 @@
 			"creditHumanRedo",
 			"rejectionReason",
 			"Clock",
-			"transitionRun"
+			"transitionRun",
+			"startupPhaseOf",
+			"cancelledBeforeStart",
+			"expiredStart",
+			"recordStartupProgress",
+			"launchStartupWarningAfter"
 		]
 	},
 	"contract": {
@@ -1172,6 +1178,60 @@
 				"name": "transitionRun.clock",
 				"type": "{ policy: TrackerDispatchPolicy; now: number }",
 				"required": true
+			},
+			{
+				"name": "startupPhaseOf.run",
+				"type": "TrackerRunReceipt",
+				"required": true,
+				"description": "Receipt of one launch attempt."
+			},
+			{
+				"name": "cancelledBeforeStart.item",
+				"type": "TrackerDispatchSnapshot['item']",
+				"required": true,
+				"description": "Item the run belongs to, if it still exists."
+			},
+			{
+				"name": "cancelledBeforeStart.run",
+				"type": "TrackerRunReceipt",
+				"required": true,
+				"description": "Receipt of one launch attempt."
+			},
+			{
+				"name": "expiredStart.run",
+				"type": "TrackerRunReceipt",
+				"required": true,
+				"description": "Receipt of one launch attempt."
+			},
+			{
+				"name": "expiredStart.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in epoch milliseconds."
+			},
+			{
+				"name": "recordStartupProgress.snapshot",
+				"type": "TrackerDispatchSnapshot",
+				"required": true,
+				"description": "Tracker item and runs as stored."
+			},
+			{
+				"name": "recordStartupProgress.run",
+				"type": "TrackerRunReceipt",
+				"required": true,
+				"description": "Receipt of one launch attempt."
+			},
+			{
+				"name": "recordStartupProgress.policy",
+				"type": "TrackerDispatchPolicy",
+				"required": true,
+				"description": "Dispatch policy used to match the run to the item request."
+			},
+			{
+				"name": "recordStartupProgress.now",
+				"type": "number",
+				"required": true,
+				"description": "Current time in epoch milliseconds."
 			}
 		],
 		"outputs": [
@@ -3064,6 +3124,116 @@
 				],
 				"errors": [],
 				"errorStatus": "unknown"
+			},
+			{
+				"name": "startupPhaseOf",
+				"inputs": [
+					{
+						"name": "startupPhaseOf.run",
+						"type": "TrackerRunReceipt",
+						"required": true,
+						"description": "Receipt of one launch attempt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "startupPhaseOf",
+						"type": "string",
+						"description": "Stored startup phase, or one derived from dispatch time and failure."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "cancelledBeforeStart",
+				"inputs": [
+					{
+						"name": "cancelledBeforeStart.item",
+						"type": "TrackerDispatchSnapshot['item']",
+						"required": true,
+						"description": "Item the run belongs to, if it still exists."
+					},
+					{
+						"name": "cancelledBeforeStart.run",
+						"type": "TrackerRunReceipt",
+						"required": true,
+						"description": "Receipt of one launch attempt."
+					}
+				],
+				"outputs": [
+					{
+						"name": "cancelledBeforeStart",
+						"type": "unknown",
+						"description": "True when the item is gone, inactive or now holds another launch token."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "expiredStart",
+				"inputs": [
+					{
+						"name": "expiredStart.run",
+						"type": "TrackerRunReceipt",
+						"required": true,
+						"description": "Receipt of one launch attempt."
+					},
+					{
+						"name": "expiredStart.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in epoch milliseconds."
+					}
+				],
+				"outputs": [
+					{
+						"name": "expiredStart",
+						"type": "unknown",
+						"description": "Abandoned outcome with the wait and cause, marked expired."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "recordStartupProgress",
+				"inputs": [
+					{
+						"name": "recordStartupProgress.snapshot",
+						"type": "TrackerDispatchSnapshot",
+						"required": true,
+						"description": "Tracker item and runs as stored."
+					},
+					{
+						"name": "recordStartupProgress.run",
+						"type": "TrackerRunReceipt",
+						"required": true,
+						"description": "Receipt of one launch attempt."
+					},
+					{
+						"name": "recordStartupProgress.policy",
+						"type": "TrackerDispatchPolicy",
+						"required": true,
+						"description": "Dispatch policy used to match the run to the item request."
+					},
+					{
+						"name": "recordStartupProgress.now",
+						"type": "number",
+						"required": true,
+						"description": "Current time in epoch milliseconds."
+					}
+				],
+				"outputs": [
+					{
+						"name": "recordStartupProgress",
+						"type": "TrackerDispatchDecision",
+						"description": "Updated phase, an ignored reason, or one Chief of Staff stall alert."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
 			}
 		],
 		"initialization": [
@@ -3131,7 +3301,9 @@
 			}
 		]
 	},
-	"scenarios": ["tracker-dispatcher"],
+	"scenarios": [
+		"tracker-dispatcher"
+	],
 	"budgets": {
 		"size": "frozen",
 		"complexity": "frozen",

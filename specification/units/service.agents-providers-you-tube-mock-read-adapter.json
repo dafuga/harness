@@ -1,0 +1,179 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-you-tube-mock-read-adapter",
+	"kind": "service",
+	"title": "YouTubeMockReadAdapter",
+	"responsibility": "Serves YouTube recommendations and captions from fixed fixtures, without network, only in development mock mode.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/agents-providers/YouTubeMockReadAdapter.ts",
+			"src/services/agents-providers/YouTubeMockReadAdapter.types.ts"
+		],
+		"symbols": [
+			"YouTubeMockReadAdapter",
+			"YouTubeMockReadAdapter.constructor",
+			"YouTubeMockReadAdapter.listRecommendations",
+			"YouTubeMockReadAdapter.getCaptions",
+			"YouTubeMockAdapterOptions"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "YouTubeMockReadAdapter.constructor.options",
+				"type": "YouTubeMockAdapterOptions",
+				"required": true,
+				"description": "Development flag, mock switch, scripted case, environment and clock."
+			},
+			{
+				"name": "YouTubeMockReadAdapter.listRecommendations.scope",
+				"type": "MediaReadScope",
+				"required": true,
+				"description": "Who is reading what: app, user, linked account, provider and operation."
+			},
+			{
+				"name": "YouTubeMockReadAdapter.listRecommendations.request",
+				"type": "YouTubeRecommendationsRequest",
+				"required": true,
+				"description": "Recommendation listing request with its pagination."
+			},
+			{
+				"name": "YouTubeMockReadAdapter.getCaptions.scope",
+				"type": "MediaReadScope",
+				"required": true,
+				"description": "Who is reading what: app, user, linked account, provider and operation."
+			},
+			{
+				"name": "YouTubeMockReadAdapter.getCaptions.request",
+				"type": "YouTubeCaptionsRequest",
+				"required": true,
+				"description": "Video and preferred caption language to read."
+			}
+		],
+		"outputs": [
+			{
+				"name": "YouTubeMockReadAdapter.listRecommendations",
+				"type": "Promise<MediaReadResult<YouTubeRecommendationsData>>",
+				"description": "Fixture page for the account, or the scripted failure."
+			},
+			{
+				"name": "YouTubeMockReadAdapter.getCaptions",
+				"type": "Promise<MediaReadResult<YouTubeCaptionsData>>",
+				"description": "Fixture caption track, or not-found, unavailable or scripted failure."
+			}
+		],
+		"errors": [
+			{
+				"name": "RangeError",
+				"type": "thrown",
+				"description": "Construction in production, outside development, or without the mock switch."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "YouTubeMockReadAdapter.listRecommendations",
+				"inputs": [
+					{
+						"name": "YouTubeMockReadAdapter.listRecommendations.scope",
+						"type": "MediaReadScope",
+						"required": true,
+						"description": "Who is reading what: app, user, linked account, provider and operation."
+					},
+					{
+						"name": "YouTubeMockReadAdapter.listRecommendations.request",
+						"type": "YouTubeRecommendationsRequest",
+						"required": true,
+						"description": "Recommendation listing request with its pagination."
+					}
+				],
+				"outputs": [
+					{
+						"name": "YouTubeMockReadAdapter.listRecommendations",
+						"type": "Promise<MediaReadResult<YouTubeRecommendationsData>>",
+						"description": "Fixture page for the account, or the scripted failure."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "YouTubeMockReadAdapter.getCaptions",
+				"inputs": [
+					{
+						"name": "YouTubeMockReadAdapter.getCaptions.scope",
+						"type": "MediaReadScope",
+						"required": true,
+						"description": "Who is reading what: app, user, linked account, provider and operation."
+					},
+					{
+						"name": "YouTubeMockReadAdapter.getCaptions.request",
+						"type": "YouTubeCaptionsRequest",
+						"required": true,
+						"description": "Video and preferred caption language to read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "YouTubeMockReadAdapter.getCaptions",
+						"type": "Promise<MediaReadResult<YouTubeCaptionsData>>",
+						"description": "Fixture caption track, or not-found, unavailable or scripted failure."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "YouTubeMockReadAdapter.constructor",
+				"inputs": [
+					{
+						"name": "YouTubeMockReadAdapter.constructor.options",
+						"type": "YouTubeMockAdapterOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "YouTubeMockReadAdapter.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "function.agents-providers-media-read-contracts",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-youtube-read-adapter-mock-you-tube-fixtures",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/YouTubeMockReadAdapter.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/YouTubeMockReadAdapter.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

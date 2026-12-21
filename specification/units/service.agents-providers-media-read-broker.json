@@ -1,0 +1,301 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-media-read-broker",
+	"kind": "service",
+	"title": "MediaReadBrokerService",
+	"responsibility": "Gates X and YouTube reads behind scoped grants, caches results, holds cooldowns and forwards allowed reads to the adapter.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/agents-providers/MediaReadBrokerService.ts",
+			"src/services/agents-providers/MediaReadBrokerService.types.ts"
+		],
+		"symbols": [
+			"scopeKey",
+			"MediaReadBrokerService",
+			"MediaReadBrokerService.constructor",
+			"MediaReadBrokerService.grant",
+			"MediaReadBrokerService.revoke",
+			"MediaReadBrokerService.readXFeed",
+			"MediaReadBrokerService.listYouTubeRecommendations",
+			"MediaReadBrokerService.getYouTubeCaptions",
+			"MediaReadBrokerOptions",
+			"CacheEntry"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "MediaReadBrokerService.constructor.options",
+				"type": "MediaReadBrokerOptions",
+				"required": true,
+				"description": "Mode, adapters, account ownership check and optional limits and clock."
+			},
+			{
+				"name": "MediaReadBrokerService.grant.scope",
+				"type": "MediaReadScope",
+				"required": true,
+				"description": "Who is reading what: app, user, linked account, provider and operation."
+			},
+			{
+				"name": "MediaReadBrokerService.grant.expiresAt",
+				"type": "string",
+				"required": false,
+				"description": "ISO time when the grant ends; omitted grants do not expire."
+			},
+			{
+				"name": "MediaReadBrokerService.revoke.scope",
+				"type": "MediaReadScope",
+				"required": true,
+				"description": "Who is reading what: app, user, linked account, provider and operation."
+			},
+			{
+				"name": "MediaReadBrokerService.readXFeed.scope",
+				"type": "MediaReadScope",
+				"required": true,
+				"description": "Who is reading what: app, user, linked account, provider and operation."
+			},
+			{
+				"name": "MediaReadBrokerService.readXFeed.request",
+				"type": "XFeedReadRequest",
+				"required": true,
+				"description": "X read request with its pagination."
+			},
+			{
+				"name": "MediaReadBrokerService.listYouTubeRecommendations.scope",
+				"type": "MediaReadScope",
+				"required": true,
+				"description": "Who is reading what: app, user, linked account, provider and operation."
+			},
+			{
+				"name": "MediaReadBrokerService.listYouTubeRecommendations.request",
+				"type": "YouTubeRecommendationsRequest",
+				"required": true,
+				"description": "Recommendation listing request with its pagination."
+			},
+			{
+				"name": "MediaReadBrokerService.getYouTubeCaptions.scope",
+				"type": "MediaReadScope",
+				"required": true,
+				"description": "Who is reading what: app, user, linked account, provider and operation."
+			},
+			{
+				"name": "MediaReadBrokerService.getYouTubeCaptions.request",
+				"type": "YouTubeCaptionsRequest",
+				"required": true,
+				"description": "Video and preferred caption language to read."
+			}
+		],
+		"outputs": [
+			{
+				"name": "MediaReadBrokerService.grant",
+				"type": "MediaReadGrant",
+				"description": "The stored grant with its scope, grant time and expiry."
+			},
+			{
+				"name": "MediaReadBrokerService.revoke",
+				"type": "boolean",
+				"description": "True when a grant existed; cached results for the scope are dropped either way."
+			},
+			{
+				"name": "MediaReadBrokerService.readXFeed",
+				"type": "Promise<MediaReadResult<XFeedReadData>>",
+				"description": "Feed page from cache or adapter, or a refusal, throttle or provider failure."
+			},
+			{
+				"name": "MediaReadBrokerService.listYouTubeRecommendations",
+				"type": "Promise<MediaReadResult<YouTubeRecommendationsData>>",
+				"description": "Recommendation page from cache or adapter, or a failure result."
+			},
+			{
+				"name": "MediaReadBrokerService.getYouTubeCaptions",
+				"type": "Promise<MediaReadResult<YouTubeCaptionsData>>",
+				"description": "Caption text from cache or adapter, or a failure result."
+			}
+		],
+		"errors": [
+			{
+				"name": "RangeError",
+				"type": "thrown",
+				"description": "An allowed read reaches a provider with no configured adapter."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "MediaReadBrokerService.grant",
+				"inputs": [
+					{
+						"name": "MediaReadBrokerService.grant.scope",
+						"type": "MediaReadScope",
+						"required": true,
+						"description": "Who is reading what: app, user, linked account, provider and operation."
+					},
+					{
+						"name": "MediaReadBrokerService.grant.expiresAt",
+						"type": "string",
+						"required": false,
+						"description": "ISO time when the grant ends; omitted grants do not expire."
+					}
+				],
+				"outputs": [
+					{
+						"name": "MediaReadBrokerService.grant",
+						"type": "MediaReadGrant",
+						"description": "The stored grant with its scope, grant time and expiry."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "MediaReadBrokerService.revoke",
+				"inputs": [
+					{
+						"name": "MediaReadBrokerService.revoke.scope",
+						"type": "MediaReadScope",
+						"required": true,
+						"description": "Who is reading what: app, user, linked account, provider and operation."
+					}
+				],
+				"outputs": [
+					{
+						"name": "MediaReadBrokerService.revoke",
+						"type": "boolean",
+						"description": "True when a grant existed; cached results for the scope are dropped either way."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "MediaReadBrokerService.readXFeed",
+				"inputs": [
+					{
+						"name": "MediaReadBrokerService.readXFeed.scope",
+						"type": "MediaReadScope",
+						"required": true,
+						"description": "Who is reading what: app, user, linked account, provider and operation."
+					},
+					{
+						"name": "MediaReadBrokerService.readXFeed.request",
+						"type": "XFeedReadRequest",
+						"required": true,
+						"description": "X read request with its pagination."
+					}
+				],
+				"outputs": [
+					{
+						"name": "MediaReadBrokerService.readXFeed",
+						"type": "Promise<MediaReadResult<XFeedReadData>>",
+						"description": "Feed page from cache or adapter, or a refusal, throttle or provider failure."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "MediaReadBrokerService.listYouTubeRecommendations",
+				"inputs": [
+					{
+						"name": "MediaReadBrokerService.listYouTubeRecommendations.scope",
+						"type": "MediaReadScope",
+						"required": true,
+						"description": "Who is reading what: app, user, linked account, provider and operation."
+					},
+					{
+						"name": "MediaReadBrokerService.listYouTubeRecommendations.request",
+						"type": "YouTubeRecommendationsRequest",
+						"required": true,
+						"description": "Recommendation listing request with its pagination."
+					}
+				],
+				"outputs": [
+					{
+						"name": "MediaReadBrokerService.listYouTubeRecommendations",
+						"type": "Promise<MediaReadResult<YouTubeRecommendationsData>>",
+						"description": "Recommendation page from cache or adapter, or a failure result."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "MediaReadBrokerService.getYouTubeCaptions",
+				"inputs": [
+					{
+						"name": "MediaReadBrokerService.getYouTubeCaptions.scope",
+						"type": "MediaReadScope",
+						"required": true,
+						"description": "Who is reading what: app, user, linked account, provider and operation."
+					},
+					{
+						"name": "MediaReadBrokerService.getYouTubeCaptions.request",
+						"type": "YouTubeCaptionsRequest",
+						"required": true,
+						"description": "Video and preferred caption language to read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "MediaReadBrokerService.getYouTubeCaptions",
+						"type": "Promise<MediaReadResult<YouTubeCaptionsData>>",
+						"description": "Caption text from cache or adapter, or a failure result."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": [
+			{
+				"name": "MediaReadBrokerService.constructor",
+				"inputs": [
+					{
+						"name": "MediaReadBrokerService.constructor.options",
+						"type": "MediaReadBrokerOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "MediaReadBrokerService.constructor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "function.agents-providers-media-read-contracts",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "service.agents-providers-media-read-broker-service-authorize-scope",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/MediaReadBrokerService.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/MediaReadBrokerService.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

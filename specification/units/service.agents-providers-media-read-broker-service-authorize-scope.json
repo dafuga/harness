@@ -1,0 +1,291 @@
+{
+	"schemaVersion": 1,
+	"id": "service.agents-providers-media-read-broker-service-authorize-scope",
+	"kind": "service",
+	"title": "authorizeScope",
+	"responsibility": "Decides whether a media read is allowed and builds its refusal, provenance, page-size cap and cooldown answers.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/services/agents-providers/media-read-broker-service/authorizeScope.ts"
+		],
+		"symbols": [
+			"scopeKey",
+			"buildProvenance",
+			"failureResult",
+			"authorizeScope",
+			"clampRequestLimit",
+			"checkScopeCooldown"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "scopeKey.scope",
+				"type": "MediaReadScope",
+				"required": true,
+				"description": "Who is reading what: app, user, linked account, provider and operation."
+			},
+			{
+				"name": "buildProvenance.input",
+				"type": "{ scope: MediaReadScope; mode: 'mock' | 'live'; source: 'cache' | 'origin'; nowMs: number; ttlMs?: number; }",
+				"required": true,
+				"description": "Scope, mode, source, time and optional freshness period of one result."
+			},
+			{
+				"name": "failureResult.scope",
+				"type": "MediaReadScope",
+				"required": true,
+				"description": "Who is reading what: app, user, linked account, provider and operation."
+			},
+			{
+				"name": "failureResult.mode",
+				"type": "'mock' | 'live'",
+				"required": true,
+				"description": "Whether the read is served by mock data or the live provider."
+			},
+			{
+				"name": "failureResult.nowMs",
+				"type": "number",
+				"required": true,
+				"description": "Current time in epoch milliseconds, supplied by the caller."
+			},
+			{
+				"name": "failureResult.detail",
+				"type": "{ code: MediaReadFailureCode; message: string; retryable: boolean; retryAfterMs?: number }",
+				"required": true,
+				"description": "Failure code, message, whether a retry can work and how long to wait."
+			},
+			{
+				"name": "authorizeScope.input",
+				"type": "{ scope: MediaReadScope; expectedOp: MediaReadOperation; nowMs: number; mode: 'mock' | 'live'; grants: ReadonlyMap<string, MediaReadGrant>; isAccountOwnedByUser: (userId: string, accountId: string, provider: MediaReadProvider) => boolean; }",
+				"required": true,
+				"description": "Scope, expected operation, time, mode, current grants and the account ownership check."
+			},
+			{
+				"name": "clampRequestLimit.request",
+				"type": "Req",
+				"required": true,
+				"description": "Read request that may carry a page limit."
+			},
+			{
+				"name": "clampRequestLimit.maxPageSize",
+				"type": "number",
+				"required": true,
+				"description": "Largest page the provider limits allow."
+			},
+			{
+				"name": "checkScopeCooldown.input",
+				"type": "{ scope: MediaReadScope; mode: 'mock' | 'live'; nowMs: number; minCooldownMs: number; inFlight: boolean; lastFetchMs?: number; }",
+				"required": true,
+				"description": "Scope, mode, time, minimum gap, whether a read is running and when the last one started."
+			}
+		],
+		"outputs": [
+			{
+				"name": "scopeKey",
+				"type": "string",
+				"description": "The five scope parts joined into one lookup key."
+			},
+			{
+				"name": "buildProvenance",
+				"type": "MediaReadProvenance",
+				"description": "Where and when a result came from and until when it is fresh."
+			},
+			{
+				"name": "failureResult",
+				"type": "MediaReadFailure",
+				"description": "Error result carrying the failure detail and provenance."
+			},
+			{
+				"name": "authorizeScope",
+				"type": "MediaReadFailure | undefined",
+				"description": "Refusal for a bad identity, wrong account, missing or ended grant; nothing when allowed."
+			},
+			{
+				"name": "clampRequestLimit",
+				"type": "Req",
+				"description": "The request with its page limit held between one and the maximum."
+			},
+			{
+				"name": "checkScopeCooldown",
+				"type": "MediaReadFailure | undefined",
+				"description": "Throttled result while a read runs or the gap has not passed; otherwise nothing."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [
+			{
+				"name": "scopeKey",
+				"inputs": [
+					{
+						"name": "scopeKey.scope",
+						"type": "MediaReadScope",
+						"required": true,
+						"description": "Who is reading what: app, user, linked account, provider and operation."
+					}
+				],
+				"outputs": [
+					{
+						"name": "scopeKey",
+						"type": "string",
+						"description": "The five scope parts joined into one lookup key."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "buildProvenance",
+				"inputs": [
+					{
+						"name": "buildProvenance.input",
+						"type": "{ scope: MediaReadScope; mode: 'mock' | 'live'; source: 'cache' | 'origin'; nowMs: number; ttlMs?: number; }",
+						"required": true,
+						"description": "Scope, mode, source, time and optional freshness period of one result."
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildProvenance",
+						"type": "MediaReadProvenance",
+						"description": "Where and when a result came from and until when it is fresh."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "failureResult",
+				"inputs": [
+					{
+						"name": "failureResult.scope",
+						"type": "MediaReadScope",
+						"required": true,
+						"description": "Who is reading what: app, user, linked account, provider and operation."
+					},
+					{
+						"name": "failureResult.mode",
+						"type": "'mock' | 'live'",
+						"required": true,
+						"description": "Whether the read is served by mock data or the live provider."
+					},
+					{
+						"name": "failureResult.nowMs",
+						"type": "number",
+						"required": true,
+						"description": "Current time in epoch milliseconds, supplied by the caller."
+					},
+					{
+						"name": "failureResult.detail",
+						"type": "{ code: MediaReadFailureCode; message: string; retryable: boolean; retryAfterMs?: number }",
+						"required": true,
+						"description": "Failure code, message, whether a retry can work and how long to wait."
+					}
+				],
+				"outputs": [
+					{
+						"name": "failureResult",
+						"type": "MediaReadFailure",
+						"description": "Error result carrying the failure detail and provenance."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "authorizeScope",
+				"inputs": [
+					{
+						"name": "authorizeScope.input",
+						"type": "{ scope: MediaReadScope; expectedOp: MediaReadOperation; nowMs: number; mode: 'mock' | 'live'; grants: ReadonlyMap<string, MediaReadGrant>; isAccountOwnedByUser: (userId: string, accountId: string, provider: MediaReadProvider) => boolean; }",
+						"required": true,
+						"description": "Scope, expected operation, time, mode, current grants and the account ownership check."
+					}
+				],
+				"outputs": [
+					{
+						"name": "authorizeScope",
+						"type": "MediaReadFailure | undefined",
+						"description": "Refusal for a bad identity, wrong account, missing or ended grant; nothing when allowed."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "clampRequestLimit",
+				"inputs": [
+					{
+						"name": "clampRequestLimit.request",
+						"type": "Req",
+						"required": true,
+						"description": "Read request that may carry a page limit."
+					},
+					{
+						"name": "clampRequestLimit.maxPageSize",
+						"type": "number",
+						"required": true,
+						"description": "Largest page the provider limits allow."
+					}
+				],
+				"outputs": [
+					{
+						"name": "clampRequestLimit",
+						"type": "Req",
+						"description": "The request with its page limit held between one and the maximum."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "checkScopeCooldown",
+				"inputs": [
+					{
+						"name": "checkScopeCooldown.input",
+						"type": "{ scope: MediaReadScope; mode: 'mock' | 'live'; nowMs: number; minCooldownMs: number; inFlight: boolean; lastFetchMs?: number; }",
+						"required": true,
+						"description": "Scope, mode, time, minimum gap, whether a read is running and when the last one started."
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkScopeCooldown",
+						"type": "MediaReadFailure | undefined",
+						"description": "Throttled result while a read runs or the gap has not passed; otherwise nothing."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.agents-providers-media-read-contracts",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/services/agents-providers/media-read-broker-service/authorizeScope.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/services/agents-providers/media-read-broker-service/authorizeScope.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
