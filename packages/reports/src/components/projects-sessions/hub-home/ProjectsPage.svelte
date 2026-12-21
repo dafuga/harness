@@ -20,6 +20,7 @@
 	import AppPageModal from './AppPageModal.svelte';
 	import BuildProgress from './BuildProgress.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
+	import HubPageState from './HubPageState.svelte';
 	import OpenBranches from './OpenBranches.svelte';
 	import PartCard from './PartCard.svelte';
 	import PartDetailSheet from './PartDetailSheet.svelte';
@@ -112,6 +113,7 @@
 	const projectOverview = $derived(PO.buildProjectOverview(view, tracker?.name ?? projectName, tracker?.needsYou));
 	const summary = $derived(PO.projectSummaryText({ projectName, tab: activeTab, parts, tracker, platformCount: info?.list.filter(platforms.enabled).length }));
 	const emptyText = $derived(PO.partsEmptyMessage(category, query, onlyWork && !!work));
+	const isEmptyCatalog = $derived(!failed && Array.isArray(parts) && !parts.length && choices.length <= 1 && !selected && !query.trim() && !onlyWork);
 	const placeholder = $derived(PO.partsPlaceholder({ view, selected, readExplorer: !!(readExplorer || nativeCatalog) }));
 	const activeFetch = $derived(commitBuild ? undefined : commitBuildFetch);
 	$effect(() => {
@@ -171,7 +173,10 @@
 	}
 </script>
 
-<hx-section class="oh-page" aria-label="Projects" data-part="ProjectsPage" data-harness-component="projects-page">
+<hx-section class="oh-page proj-page" aria-label="Projects" data-part="ProjectsPage" data-harness-component="projects-page">
+	{#if failed && !parts}<HubPageState kind="unavailable" retry={() => retry++} />
+	{:else if isEmptyCatalog}<HubPageState kind="empty" title="No projects yet" text="Ask an agent to start one." />
+	{:else}
 	<hx-div class="proj-head">
 		<hx-p class="proj-summary">{summary}</hx-p>
 		{#if appId}{#key appId}<AppPageModal projectId={appId} {projectName} allowedHosts={trustedAppHosts?.[appId]} {readApps} commit={appCommit?.commit} commitState={appCommit?.stateInfo} build={appPartMeta?.build} buildProgress={activeCommitBuild?.projectProgress} pageName="Projects" />{/key}{/if}
@@ -196,6 +201,7 @@
 		{:else if !failed && placeholder.kind === 'loading'}<ProjectsPageSkeleton label={placeholder.text} />
 		{:else if !failed}<EmptyMessage kind={placeholder.kind} title="No projects yet" text={placeholder.text} />{/if}
 	{/if}
+	{/if}
 </hx-section>
 {#each detailPart ? [detailPart] : [] as part (part.id)}
 	<PartDetailSheet {part} showGroups={isCatalog} {projectId} {startingComment} allowedHosts={projectId ? trustedAppHosts?.[projectId] : undefined} platforms={info?.list.filter((p) => info?.rows.some((r) => r.part.id === part.id && r.on.includes(p.id))) ?? []} commit={detailMeta?.commit} build={detailMeta?.build} history={detailMeta?.history} historyCount={detailMeta?.historyCount} loadPartHistory={activeCommitBuild?.loadPartHistory} loadPartDiff={activeCommitBuild?.loadPartDiff} onOpenCompare={activeCommitBuild?.onOpenCompare} onOpenPr={activeCommitBuild?.onOpenPr} onOpenNearestMain={activeCommitBuild?.onOpenNearestMain} onPlatform={(id) => { detailPart = undefined; tab = 'Platforms'; platform = id; }} returnFocusTo={detailOrigin} onClose={() => { detailPart = undefined; startingComment = false; }} onBrowse={isCatalog ? browse : undefined} onOpenPart={openPartById} onReview={reviewPart(part)} />
@@ -208,3 +214,4 @@
 {:else if selection && reader && selected?.id === selection.projectId && snapshot?.revision.commit === selection.commit && snapshot.revision.branch === selection.branch}
 	<PrototypePage {selection} livePages={prototypeLivePages} read={reader} close={() => (selection = undefined)} commit={protoMeta?.commit?.commit} commitState={protoMeta?.commit?.stateInfo} build={protoMeta?.build} buildProgress={activeCommitBuild?.projectProgress} />
 {/if}
+

@@ -155,7 +155,12 @@
 	padding: 0 var(--hx-space-32) var(--hx-space-32);
 }
 
-.hs-shell[data-harness-component='app-shell'] {
+.hs-shell[data-harness-component='app-shell'],
+.hs-public[data-part='AppShell'] {
+	--hx-color-inset: #262624;
+	--hx-color-bubble: #2a2a28;
+	--hx-color-border-strong: #5c5b55;
+	--hx-color-info: #73b7ff;
 	--hx-color-surface: #191919;
 	--hx-color-background: #191919;
 	--hx-color-text: #f5f4f1;
@@ -164,7 +169,8 @@
 	--hx-color-text-muted: #a3a19a;
 	--hx-color-selected: #30302e;
 }
-:root[data-theme='light'] .hs-shell[data-harness-component='app-shell'] {
+:root[data-theme='light'] .hs-shell[data-harness-component='app-shell'],
+:root[data-theme='light'] .hs-public[data-part='AppShell'] {
 	--hx-color-surface: #fbfaf8;
 	--hx-color-background: #fbfaf8;
 	--hx-color-text: #191919;
@@ -183,10 +189,12 @@
 	--oh-ok: #1c6b54;
 	color: #191919;
 }
-.hs-shell[data-harness-component='app-shell'] {
+.hs-shell[data-harness-component='app-shell'],
+.hs-public[data-part='AppShell'] {
 	--hx-color-surface-raised: #212121;
 }
-:root[data-theme='light'] .hs-shell[data-harness-component='app-shell'] {
+:root[data-theme='light'] .hs-shell[data-harness-component='app-shell'],
+:root[data-theme='light'] .hs-public[data-part='AppShell'] {
 	--hx-color-surface-raised: #f1f0ed;
 }
 .hs-brand:has(.brand-tiles) {

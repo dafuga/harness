@@ -201,6 +201,8 @@
 		{navigate}
 		{openVault}
 		{vaultPending}
+		loading={plansLoading}
+		retry={onRetryPlans}
 		openReply={(id) => (navigation.homeReplyId = id)}
 	/>
 {/snippet}

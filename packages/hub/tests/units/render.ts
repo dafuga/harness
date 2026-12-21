@@ -1,4 +1,6 @@
+import { applyPageState, waitPageState } from './pageStates';
 import { plansSnapshot, planMap } from './componentStates';
+import { planImages } from './pageStateData';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -31,15 +33,23 @@ export async function prepare(
 	await page.route('**/api/projects/harness/platforms', (route) =>
 		route.fulfill({ json: projection.data })
 	);
-	const directory = resolve(import.meta.dirname, '../../../../design-snapshots/2026-12-18-built');
-	const file = 'home-' + viewport + '.png';
-	const body = readFileSync(join(directory, file));
-	await publishHome(
-		page,
-		{ file, viewport, bytes: body.length, sha256: createHash('sha256').update(body).digest('hex') },
-		[],
-		directory
-	);
+	await applyPageState(page, state, snapshot, mode ?? 'default', route);
+	if (route !== 'projects') {
+		const dir = resolve(import.meta.dirname, '../../../../design-snapshots/2026-12-18-built');
+		const file = 'home-' + viewport + '.png';
+		const body = readFileSync(join(dir, file));
+		await publishHome(
+			page,
+			{
+				file,
+				viewport,
+				bytes: body.length,
+				sha256: createHash('sha256').update(body).digest('hex')
+			},
+			[],
+			dir
+		);
+	}
 	return state;
 }
 export async function openPage(page: Page, slug: string) {
@@ -165,6 +175,7 @@ export async function showState(
 		route
 	);
 	actor.signedIn = route !== 'signin';
+	if (await waitPageState(page, route, state)) return;
 	if (state === 'default' || route === 'signin') {
 		await openPage(page, route);
 		if (route === 'plans')
@@ -172,7 +183,7 @@ export async function showState(
 		return;
 	}
 	await page.goto('/?page=' + route);
-	await expect(page.locator('.hs-shell[data-page="' + route + '"]')).toBeVisible();
+	await expect(page.locator('.hs-shell[data-page="' + route + '"]')).toBeVisible({ timeout: 15000 });
 	if (route === 'tasks') {
 		if (state === 'loading')
 			await expect(page.locator('[data-part=TasksPage] [aria-busy=true]')).toBeVisible();
@@ -187,26 +198,4 @@ export async function showState(
 	await page.evaluate(async () => {
 		await document.fonts.ready;
 	});
-}
-
-function planImages(snapshot: Parameters<typeof plansSnapshot>[0]) {
-	const pictures: Record<string, string[]> = {
-		p1: ['Home', 'Task board', 'Schedules', 'Projects', 'Vault', 'Agents'],
-		p2: ['Offline downloads', 'QA checklist'],
-		p3: ['Genesis accounts', 'HarborID wallet', 'Wallet recovery'],
-		p5: ['Reminders', 'Repeating jobs', 'Calendar']
-	};
-	for (const plan of snapshot.plans) {
-		const labels = pictures[plan.id];
-		if (!labels) continue;
-		const links = labels.map((label, i) => ({
-			kind: 'image',
-			label,
-			url: 'https://design.example.test/' + plan.id + '-' + i + '.png'
-		}));
-		Object.assign(plan, {
-			stage: 'design',
-			planning: { promotions: [], artifacts: { design: { summary: plan.title, links } } }
-		});
-	}
 }

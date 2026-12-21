@@ -172,3 +172,38 @@ export function visibleAgentCards(agents: readonly DirectoryAgent[], live: Agent
 	const folded = [...rows.values()].map((row) => ({ ...row, actionable: false }));
 	return [...direct, ...folded];
 }
+
+export function homeRowMaps(view: HomeView) {
+	const out = new Map<string, { state: 'on'; tk: { s: string }[] }>();
+	const live = view.trackerConnected && view.computers?.snapshot?.liveOverview;
+	if (!live) return out;
+	for (const p of live.projects) {
+		for (const r of p.rows) {
+			const m = r.mapProgress;
+			if (!m || !m.total) continue;
+			const done = m.done ?? 0;
+			const working = m.working ?? 0;
+			const blocked = m.blocked ?? 0;
+			const rest = Math.max(0, m.total - done - working - blocked);
+			const fill = (n: number, status: string) => Array.from({ length: n }, () => ({ s: status }));
+			out.set(r.itemId, {
+				state: 'on',
+				tk: [
+					...fill(done, 'done'),
+					...fill(working, 'work'),
+					...fill(blocked, 'you'),
+					...fill(rest, 'wait')
+				]
+			});
+		}
+	}
+	return out;
+}
+
+export function homeRowContext(view: HomeView) {
+	const out = new Map<string, string>();
+	const live = view.trackerConnected && view.computers?.snapshot?.liveOverview;
+	if (!live) return out;
+	for (const p of live.projects) for (const r of p.rows) if (r.now) out.set(r.itemId, r.now);
+	return out;
+}

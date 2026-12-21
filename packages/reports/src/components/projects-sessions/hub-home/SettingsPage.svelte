@@ -17,6 +17,7 @@
 		normalizeAgentOptions,
 		type SettingsPageProps
 	} from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
+	import HubPageState from './HubPageState.svelte';
 	import ListGroup from './ListGroup.svelte';
 	import SettingRow from './SettingRow.svelte';
 	import SettingsDevicesSection from './SettingsDevicesSection.svelte';
@@ -42,7 +43,11 @@
 		onRemoveDevice,
 		onConnectDevice,
 		onOpenComputers,
-		onLogout
+		onLogout,
+		loading = false,
+		unavailable = false,
+		empty = false,
+		retry
 	}: SettingsPageProps = $props();
 
 	let appearance = $state<AppTheme>('dark');
@@ -86,6 +91,10 @@
 </script>
 
 <hx-div class="oh-page settings" data-harness-component="settings-page" data-part="SettingsPage">
+	{#if loading}<HubPageState kind="loading" />
+	{:else if unavailable}<HubPageState kind="unavailable" {retry} />
+	{:else if empty}<HubPageState kind="empty" title="Settings are not available" text="Sign in to change them." />
+	{:else}
 	{#if subtitle}<hx-p class="settings-sub">{subtitle}</hx-p>{/if}
 	<ListGroup title="Tasks">
 		<SettingRow
@@ -160,7 +169,7 @@
 	<ListGroup title="Agents">
 		<SettingRow
 			name="Default agent"
-			help="Opens when you tap Ask for changes or the chat button."
+			help="Opens when you tap Ask in chat or the chat button."
 			value={selectedAgent}
 			options={agentItems}
 			control="select"
@@ -203,5 +212,6 @@
 		<hx-div class="settings-logout">
 			<hx-button type="button" class="settings-logout-btn" onclick={onLogout}>Log out</hx-button>
 		</hx-div>
+	{/if}
 	{/if}
 </hx-div>

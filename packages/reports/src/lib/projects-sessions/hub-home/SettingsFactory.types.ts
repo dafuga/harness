@@ -39,6 +39,10 @@ export interface SettingsPageProps {
 	onConnectDevice?: () => void;
 	onOpenComputers?: () => void;
 	onLogout?: () => void;
+	loading?: boolean;
+	unavailable?: boolean;
+	empty?: boolean;
+	retry?: () => void;
 	accountPanel?: Snippet;
 	settingsPanel?: Snippet;
 	children?: Snippet;

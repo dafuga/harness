@@ -5,9 +5,10 @@
 	import NumberTile from './NumberTile.svelte';
 	import TaskCard from './TaskCard.svelte';
 	import ListRow from './ListRow.svelte';
+	import HubPageState from './HubPageState.svelte';
 	import ListGroup from './ListGroup.svelte';
 	import { getContext } from 'svelte';
-	import { homePageData, homeTaskCounter, type HomeTaskCounter } from './homePageData';
+	import { homePageData, homeRowContext, homeRowMaps, homeTaskCounter, type HomeTaskCounter } from './homePageData';
 	import { summarizeAgentCards } from '$reports/lib/projects-sessions/hub-home/AgentsFactory';
 	import { formatModelName } from '$reports/lib/projects-sessions/hub-home/modelDisplayName';
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
@@ -25,7 +26,9 @@
 		navigate,
 		openVault,
 		vaultPending,
-		openReply
+		openReply,
+		loading = false,
+		retry
 	}: {
 		firstName?: string;
 		view: HomeView;
@@ -35,6 +38,8 @@
 		openVault: () => void;
 		vaultPending?: number;
 		openReply: (id: string) => void;
+		loading?: boolean;
+		retry?: () => void;
 	} = $props();
 	const chat = homeCosChat();
 	const countTasks = getContext<HomeTaskCounter | undefined>(homeTaskCounter);
@@ -55,6 +60,8 @@
 			if (agent.itemId && agent.model) byItem.set(agent.itemId, agent.model);
 		return byItem;
 	});
+	const maps = $derived(homeRowMaps(view));
+	const contexts = $derived(homeRowContext(view));
 	const tasks = () => navigate('tasks');
 	const agents = () => navigate('agents');
 	const reminders = () => navigate('reminders');
@@ -70,16 +77,19 @@
 		if (data.runningCount === null) return 'Runs unavailable';
 		return data.runningCount === 1 ? '1 running task' : data.runningCount + ' running tasks';
 	});
+	const isUnavailable = $derived(!loading && !view.trackerConnected && view.overview?.status === 'unavailable' && !data.needs && data.reminderCount === null);
+	const isEmpty = $derived(!loading && view.trackerConnected && data.taskCount === 0 && data.reminderCount === 0 && !data.needs && !data.running.length);
 	const hour = $derived(new Date(view.now).getHours());
-	const time = new Intl.DateTimeFormat(undefined, {
-		month: 'short',
-		day: 'numeric',
-		hour: 'numeric',
-		minute: '2-digit'
-	});
+	const time = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 </script>
 
 <hx-div data-part="HomePage" class="oh-page" data-scope={scope}>
+	{#if loading || isUnavailable || isEmpty}
+		<hx-div class="oh-heading"><hx-h2>Home</hx-h2></hx-div>
+		{#if loading}<HubPageState kind="loading" />
+		{:else if isUnavailable}<HubPageState kind="unavailable" {retry} />
+		{:else}<HubPageState kind="empty" title="Nothing to do" text="New tasks and reminders will show here." />{/if}
+	{:else}
 	<hx-div class="oh-heading">
 		<hx-h2
 			>Good {hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}{firstName
@@ -127,7 +137,9 @@
 				id={ask.itemId}
 				title={ask.title}
 				project={formatProjectName(ask.agentName)}
-				status={formatModelName(models.get(ask.itemId)) ?? ''}
+				status={[formatModelName(models.get(ask.itemId)), 'needs you'].filter(Boolean).join(' · ')}
+				context={contexts.get(ask.itemId)}
+				map={maps.get(ask.itemId)}
 				open={(event) => answer(event, ask.itemId)}
 				action={{
 					label: chat ? (ask.options.length ? 'Choose' : 'Answer') : 'Open board',
@@ -186,27 +198,21 @@
 				>{/each}
 		</ListGroup>
 	</hx-div>
+	{/if}
 </hx-div>
 
 <style>
-	.oh-page :global(.oh-group .li:has(.actions)) {
-		flex-wrap: nowrap;
+	.oh-page { --oh-card: var(--hx-color-surface-raised); }
+	.oh-page :global(.oh-tile) { min-height: 115px; display: flex; flex-direction: column; justify-content: space-between; }
+	@media (max-width: 719px) {
+		.oh-page :global(.oh-group [data-task-id] .li) { flex-wrap: wrap; }
+		.oh-page :global(.oh-group [data-task-id] .actions) { width: 100%; max-width: none; padding-left: var(--hx-space-20); }
 	}
-	.oh-page :global(.oh-group .actions) {
-		flex: none;
-		width: auto;
-		padding-left: 0;
+	@media (min-width: 720px) {
+		.oh-page :global(.hps-error) { margin-top: var(--hx-space-6); }
+		.oh-page :global(.oh-group .li:has(.actions)) { flex-wrap: nowrap; }
+		.oh-page :global(.oh-group .actions) { flex: none; width: auto; padding-left: 0; }
 	}
-	.oh-page :global(.oh-group .li:has(.actions) strong) {
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		overflow: hidden;
-	}
-	.oh-page :global(.oh-group .li:has(.actions) .sub) {
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
+	.oh-page :global(.oh-group .li:has(.actions) strong) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+	.oh-page :global(.oh-group .li:has(.actions) .sub) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>
