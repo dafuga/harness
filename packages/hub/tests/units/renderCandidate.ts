@@ -101,10 +101,17 @@ export async function renderCandidateOnBrowser(
 	const started = performance.now();
 	try {
 		const modules = new Map<string, string>(job.modules);
-		const shots: CandidateRenderShot[] = [];
-		for (const crop of job.crops) {
-			shots.push(await captureCandidateCrop(browser, modules, crop));
-		}
+		const shots: CandidateRenderShot[] = new Array(job.crops.length);
+		const concurrency = Math.min(4, Math.max(1, job.crops.length));
+		let next = 0;
+		await Promise.all(
+			Array.from({ length: concurrency }, async () => {
+				while (next < job.crops.length) {
+					const idx = next++;
+					shots[idx] = await captureCandidateCrop(browser, modules, job.crops[idx]!);
+				}
+			})
+		);
 		return { id: job.id, shots, elapsedMs: Math.round(performance.now() - started) };
 	} catch (error) {
 		return {

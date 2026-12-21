@@ -24,6 +24,14 @@ test('refinement only alters existing presentation values, never source or wirin
 	]) {
 		expect(() => applyStyles(files, [{ ...edit, ...patch }])).toThrow();
 	}
+	const svelte =
+		'<script>const x = 1;</script>\n<div class="box">{x}</div>\n<style>\n.box { padding: 24px; }\n</style>\n';
+	const svelteMap = new Map([['Box.svelte', svelte]]);
+	expect(
+		applyStyles(svelteMap, [
+			{ file: 'Box.svelte', selector: '.box', property: 'padding', before: '24px', after: '16px' }
+		]).get('Box.svelte')
+	).toBe(svelte.replace('24px', '16px'));
 });
 test('only a launch failure retries the existing UI build with Helium', async () => {
 	const call = vi

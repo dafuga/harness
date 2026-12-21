@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { reviewAppRound } from '../../../utils/development-tooling/appBuildWorker';
-import { phase, syncPhase, withBuildRound } from '../../../utils/development-tooling/buildTiming';
+import { phase, syncPhase } from '../../../utils/development-tooling/buildTiming';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
@@ -21,13 +21,15 @@ import type {
 	DesignMatchRoundRecord
 } from './factoryRunUiDesignDiff.types';
 import {
-	buildDesignMatchFeedback,
 	defaultTrackerNoteWriter,
 	formatDesignMatchFinalNote,
-	formatDesignMatchRoundNote,
 	persistDesignMatchReports,
 	summarizeDesignMatchRound
 } from './factoryRunUiDesignMatchStore';
+import {
+	partitionDesignMatchPhases,
+	runDesignMatchPhaseBatch
+} from './factoryRunUiDesignMatchBatch';
 import type { PartLoopEnv, RunDesignMatchLoopParams } from './factoryRunUiDesignMatchLoop.types';
 import { LocalWarmBrowserSession, renderCandidateOnWarmPool } from './factoryRunUiWarmPool';
 
@@ -132,44 +134,6 @@ function finalizePartReport(
 	return report;
 }
 
-async function runSinglePartLoop(
-	env: PartLoopEnv,
-	target: TargetWithCrops
-): Promise<DesignMatchPartReport> {
-	const rounds: DesignMatchRoundRecord[] = [];
-	const started = performance.now();
-	let notes = 0;
-	let status: DesignMatchPartReport['status'] = 'max-rounds-reached';
-	for (let roundNum = 1; roundNum <= env.cfg.maxRounds; roundNum++) {
-		const { roundRecord, uiPartCode } = await evaluateRound(env, target, roundNum);
-		rounds.push(roundRecord);
-		notes += noteTracker(
-			env,
-			formatDesignMatchRoundNote(target.part, roundRecord, env.cfg.maxRounds)
-		);
-		if (roundRecord.targetMet) {
-			status = 'matched';
-			break;
-		}
-		if (roundNum >= env.cfg.maxRounds) break;
-		env.params.bag.designMatchFeedback = buildDesignMatchFeedback(
-			target,
-			roundRecord,
-			env.cfg.maxRounds,
-			uiPartCode
-		);
-		const next = await withBuildRound(target.part, roundNum + 1, () =>
-			env.params.rerunCodePart(env.lockedRung)
-		);
-		if (next.receipt.status === 'failed') {
-			status = 'error';
-			break;
-		}
-	}
-	delete env.params.bag.designMatchFeedback;
-	return finalizePartReport(env, target, { status, started, notes }, rounds);
-}
-
 function buildLoopEnv(
 	params: RunDesignMatchLoopParams,
 	cfg: DesignMatchLoopConfig,
@@ -207,7 +171,10 @@ export async function runBuildDesignMatchLoop(
 	const env = buildLoopEnv(params, cfg, planDir);
 	const reports: DesignMatchPartReport[] = [];
 	try {
-		for (const target of targets) reports.push(await runSinglePartLoop(env, target));
+		const hooks = { evaluate: evaluateRound, noteTracker, finalize: finalizePartReport };
+		for (const phaseTargets of partitionDesignMatchPhases(targets)) {
+			reports.push(...(await runDesignMatchPhaseBatch(env, phaseTargets, hooks)));
+		}
 	} finally {
 		delete params.bag.designMatchFeedback;
 		await env.fallbackBrowser.close();

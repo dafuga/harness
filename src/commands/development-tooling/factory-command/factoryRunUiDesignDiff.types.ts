@@ -104,6 +104,7 @@ export interface DesignMatchFeedback {
 		differences: DesignMatchDifferenceItem[];
 	}>;
 	diffImagesBase64: string[];
+	parts?: DesignMatchFeedback[];
 }
 
 export interface DesignMatchCapturedShot {
