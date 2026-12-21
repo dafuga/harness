@@ -116,7 +116,7 @@ export function registerSharedTests(test: Command) {
 
 	test
 		.command('checks')
-		.description('Submit selected checks or a full --release to the shared test queue.')
+		.description('retired: use harness test units')
 		.allowUnknownOption()
 		.allowExcessArguments()
 		.action(async (_options, command: Command) => {

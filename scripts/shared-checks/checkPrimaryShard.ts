@@ -160,6 +160,10 @@ async function executeNuc(candidate: CandidateTree, plan: CheckPlan, signal: Abo
 }
 
 if (import.meta.main) {
+	console.error('retired: use harness test units');
+	process.exit(1);
+}
+async function _archivedMain() {
 	const abort = new AbortController();
 	const stop = () => abort.abort();
 	for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, stop);
