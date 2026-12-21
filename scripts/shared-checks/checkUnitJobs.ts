@@ -1,0 +1,93 @@
+import { interactions } from './checkUnitRegistry';
+import { affected } from './checkUnitGraph';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { isDeepStrictEqual } from 'node:util';
+import { scanExports } from '../../src/utils/development-tooling/scanExports';
+import { replayJudgeBuiltFactory } from '../../src/commands/development-tooling/factory-command/factoryBuildReplayJudge';
+import { hubUnits } from './checkHubUnits';
+import { checkGit } from './checkGit';
+import type { UnitJob, Shot } from './checkUnitProtocol.types';
+import type { HubUnit } from './checkUnits.types';
+import home from '../../specification/scenarios/hub-home.json' with { type: 'json' };
+import design from '../../packages/reports/src/lib/projects-sessions/hub-home/hubContracts.json' with { type: 'json' };
+
+export function screenshots(unit: HubUnit): Shot[] {
+	const { id, kind, name, pages } = unit;
+	if (kind === 'factory') return [];
+	const info = Object.values(design.contracts).find((item) => item.id === name);
+	const states = new Set<string>([
+		'default',
+		'empty',
+		'loading',
+		'unavailable',
+		...(info?.contract.states ?? []),
+		...(interactions[name] ?? [])
+	]);
+	if (kind === 'page' && ['home', 'tasks'].includes(pages[0]!))
+		for (const state of home.states) states.add(state.id);
+	return [...states].flatMap((state) =>
+		(['phone', 'desktop'] as const).map((viewport) => ({
+			id: [id, state, viewport].join('-'),
+			kind,
+			part: name,
+			route: pages[0] ?? '',
+			state,
+			viewport
+		}))
+	);
+}
+export function unitJobs(root: string, changed?: string[]): UnitJob[] {
+	const paths = checkGit(root, ['ls-files', '-z']).split('\0');
+	const jobs: UnitJob[] = [];
+	const units = hubUnits(root, paths);
+	for (const unit of units) {
+		const files = [...unit.paths];
+		if (unit.kind === 'page') {
+			for (const child of units) {
+				if (child.kind === 'factory' && child.pages.includes(unit.pages[0]!))
+					files.push(...child.paths);
+			}
+		}
+		if (unit.kind === 'factory') jobs.push({ id: unit.id, files, factory: unit.name });
+		else for (const shot of screenshots(unit)) jobs.push({ id: shot.id, shot, files });
+	}
+	addModules(root, jobs);
+	if (new Set(jobs.map((job) => job.id)).size !== jobs.length) throw Error('Duplicate test unit');
+	return changed ? affected(root, jobs, changed) : jobs;
+}
+function shape(fields: { name: string; type: string; required?: boolean }[]) {
+	return fields.map(({ name, type, required }) => ({ name, type, required }));
+}
+export function verifyContract(root: string, file: string) {
+	const spec = JSON.parse(readFileSync(join(root, file), 'utf8'));
+	const symbols = spec.owns.source.flatMap(
+		(path: string) => scanExports(readFileSync(join(root, path), 'utf8')).symbols
+	) as ReturnType<typeof scanExports>['symbols'];
+	const inputs = symbols.flatMap((s) => s.inputs);
+	const outputs = symbols
+		.filter((s) => s.output !== undefined && !s.name.endsWith('.constructor'))
+		.map((s) => ({ name: s.name, type: s.output ?? 'unknown' }));
+	if (
+		!symbols.length ||
+		!isDeepStrictEqual(shape(inputs), shape(spec.contract.inputs)) ||
+		!isDeepStrictEqual(shape(outputs), shape(spec.contract.outputs))
+	)
+		throw Error('Module inputs or outputs differ from ' + spec.id);
+}
+export async function runContract(root: string, job: UnitJob) {
+	if (job.module) return verifyContract(root, job.module);
+	if (!job.factory) throw Error('Expected factory or module');
+	const replay = await replayJudgeBuiltFactory(job.factory, { root });
+	if (!replay.passed) throw Error('Mock replay failed ' + job.factory);
+}
+
+function addModules(root: string, jobs: UnitJob[]) {
+	for (const file of readdirSync(join(root, 'specification/units')).sort()) {
+		if (!file.includes('.module.') || !file.endsWith('.json')) continue;
+		const spec = 'specification/units/' + file;
+		const data = JSON.parse(readFileSync(join(root, spec), 'utf8'));
+		if (data.kind === 'module')
+			jobs.push({ id: data.id, module: spec, files: [spec, ...data.owns.source] });
+	}
+}

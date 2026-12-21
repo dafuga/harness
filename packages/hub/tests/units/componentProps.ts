@@ -1,0 +1,182 @@
+import {
+	catalogCommits,
+	catalogCommitStates,
+	catalogDiffSingle,
+	catalogDiffRange,
+	catalogBuildBadges,
+	catalogBuildProgressCard
+} from '../../../reports/tests/e2e/support/component-previews/commitBuildFixtures';
+import { createRawSnippet } from 'svelte';
+const title = 'Review the sample release';
+const item = {
+	id: 'demo',
+	title,
+	project: 'Atlas',
+	status: 'Active',
+	time: '10:30',
+	summary: 'Review the build on both devices.'
+};
+const agent = { id: 'ada', name: 'Ada', status: 'active', tasks: [], activity: [], messages: [] };
+const plan = {
+	...item,
+	steps: [],
+	phases: [],
+	sessions: [],
+	artifacts: [],
+	tasks: [],
+	progress: { done: 1, total: 3 }
+};
+const date = '2026-12-21';
+const platform = { id: 'web', status: 'Ready', name: 'Web', label: 'Web', available: true };
+const children = createRawSnippet(() => ({ render: () => '<span>Sample release</span>' }));
+const action = () => {};
+const review = { images: [], messages: [], threads: [], comments: [], pictures: [], versions: [] };
+const options: Record<string, object> = {
+	BuildBadge: { data: catalogBuildBadges[0] },
+	BuildProgress: { data: catalogBuildProgressCard },
+	CommitBadge: catalogCommitStates[0]!,
+	CommitDiffView: { data: catalogDiffSingle },
+	HistoryList: { commits: catalogCommits, title: 'History' },
+	LabelOverlayToggle: { labelsOn: false, onToggle: action },
+	PartInspectorSheet: {
+		part: { ...item, name: 'TasksPage', kind: 'page', category: 'Pages' },
+		onClose: action
+	},
+	PlatformPicker: { projectName: 'Atlas', platforms: [platform], onToggleOpen: action },
+	PartDetailSheet: { part: { ...item, category: 'Pages' }, projectId: 'atlas', onClose: action },
+	AppShell: { activePage: 'tasks', scope: 'work', alerts: [], children },
+	PageHeader: { title: 'Tasks', summary: 'Two open tasks' },
+	SearchWindow: { query: '', items: [], results: [] },
+	ScopeSwitch: { value: 'work', onChange: action },
+	DetailPanel: { title, children, onClose: action },
+	ListRow: { title, quietLine: 'Atlas', open: action },
+	ListGroup: { title: 'Active', children },
+	NumberTile: { id: 'tasks', label: 'Open tasks', number: 3, open: action },
+	StatusLabel: { state: 'active', label: 'In progress' },
+	UndoMessage: { message: 'Task completed', undo: action },
+	EmptyMessage: { text: 'No tasks today' },
+	TaskCard: { ...item, open: action },
+	TaskBoard: { columns: [{ id: 'active', label: 'Active', tasks: [item] }] },
+	StepList: { steps: [{ ...item, done: false }] },
+	ChoiceList: {
+		choices: [
+			{ id: 'phone', label: 'Phone' },
+			{ id: 'desktop', label: 'Desktop' }
+		]
+	},
+	DraftCard: {
+		draft: {
+			...item,
+			status: 'draft',
+			delivery: 'idle',
+			revision: 1,
+			message: {
+				account: 'Ada',
+				channel: 'gmail',
+				to: ['team@example.invalid'],
+				cc: [],
+				body: title
+			}
+		}
+	},
+	ImageCard: { title, caption: 'Atlas' },
+	WayfinderMap: { plan },
+	TimelineCard: {
+		plan: {
+			...plan,
+			planning: {
+				artifacts: {
+					build: {
+						links: [
+							{
+								url:
+									location.origin +
+									'/api/timelines/' +
+									'a'.repeat(64) +
+									'?projectId=11111111-1111-4111-8111-111111111111&commit=' +
+									'b'.repeat(40)
+							}
+						]
+					}
+				}
+			}
+		}
+	},
+	TimelinePlayer: { scenes: [] },
+	ScreenGallery: { pictures: [{ url: 'https://example.com/desktop.png', label: 'Desktop view' }] },
+	ChatWindow: {
+		agent,
+		agents: [agent],
+		scope: 'work',
+		view: { messages: [], threads: [] },
+		actions: {}
+	},
+	MessageBubble: { from: 'user', author: 'Ada', text: title, time: '10:30' },
+	MessageBox: { label: 'Message', placeholder: 'Write a message', action: 'Send' },
+	NotificationList: { alerts: [] },
+	QuotaMeter: { now: 1797811200000, disconnected: true },
+	AgentCard: { agent },
+	ScheduleCalendar: {
+		model: {
+			heading: 'December 2026',
+			today: date,
+			selected: date,
+			cells: [{ items: [], iso: date, day: 21, selected: true, count: 1 }]
+		}
+	},
+	PlanCard: {
+		card: { plan, progress: { kind: 'tasks', text: '1 of 3 tasks' }, status: 'In progress' }
+	},
+	PartCard: { part: { ...item, category: 'Pages', name: 'TasksPage' } },
+	PartContract: { contract: { inputs: ['title'], outputs: ['open'], states: [], errors: [] } },
+	PageSpeed: {},
+	PrototypeCanvas: { review, title },
+	CommentList: { review, draft: '' },
+	AppWindow: { environments: [], project: 'Atlas' },
+	BrowserBar: { project: 'Atlas', environments: [] },
+	SettingRow: { label: 'Theme', options: [], value: 'Dark' },
+	VaultRequest: { request: item },
+	SecretForm: {},
+	SecureBrowser: {},
+	SpeakButton: { text: title },
+	CompareView: {
+		projection: { left: item, right: item, availableLeftPages: [], leftPageIndex: 0 }
+	},
+	VersionPicker: {
+		projectName: 'Atlas',
+		options: { prototypeVersions: [], builds: [], environments: [] },
+		activeTab: 'main'
+	},
+	PlatformCard: { p: platform, rows: [] },
+	PlatformMatrix: { platforms: [platform], rows: [] },
+	PlatformBadges: { platforms: [platform] },
+	CommentBadge: { count: 3 },
+	SpotPicker: { projectId: 'atlas', partId: 'TasksPage', body: title }
+};
+export function propsFor(name: string, state: string) {
+	if (!options[name]) throw Error('Missing isolated fixture ' + name);
+	const props = options[name];
+	if (state.endsWith('-detail'))
+		return {
+			...props,
+			part: {
+				...item,
+				category:
+					state === 'factory-detail'
+						? 'Factories'
+						: state === 'component-detail'
+							? 'Components'
+							: 'Modules'
+			}
+		};
+	if (state === 'labels-on') return { ...props, labelsOn: true };
+	if (state === 'sheet-open') return { ...props, open: true };
+	if (state === 'list') return { ...props, layout: 'list' };
+	if (state === 'selected') return { ...props, selected: true };
+	if (state === 'compare-open') {
+		if (name === 'CommitDiffView') return { data: catalogDiffRange };
+		if (name === 'HistoryList') return { ...props, comparing: true };
+		return { ...props, sheetOpen: true };
+	}
+	return props;
+}

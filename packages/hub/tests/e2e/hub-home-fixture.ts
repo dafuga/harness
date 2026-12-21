@@ -58,7 +58,14 @@ async function projectFixture(page: Page, projects: FixtureProject[], held?: Pro
 				authoredAt: new Date(homeClock - 3600000).toISOString()
 			}
 		];
-		return route.fulfill({ json: { project: { name: project.name }, entities, commits } });
+		return route.fulfill({
+			json: {
+				project: { name: project.name },
+				revision: { branch: 'main', commit: 'a'.repeat(40) },
+				entities,
+				commits
+			}
+		});
 	});
 }
 

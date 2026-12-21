@@ -98,6 +98,17 @@ export class E2eCommand {
 }
 
 export function registerSharedTests(test: Command) {
+	const units = async (args: string[]) => {
+		const { runUnits } = await import('../../../scripts/shared-checks/checkUnits');
+		process.exitCode = await runUnits(args);
+	};
+	test.action(() => units([]));
+	test
+		.command('units')
+		.description('Run affected TestFactory units or manage the warm test pool.')
+		.allowUnknownOption()
+		.allowExcessArguments()
+		.action((_options, command: Command) => units(command.args));
 	test
 		.command('workspace <name> [args...]')
 		.description('Run an app workspace through TestFactory.')
