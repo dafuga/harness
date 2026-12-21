@@ -13,7 +13,6 @@ const sections = [
 	{ id: 'via', title: 'Opened from chat or notifications' }
 ] as const;
 
-export const recommendations = design.recommendations;
 export type PagePart = (typeof design.contracts)[keyof typeof design.contracts];
 const contracts: Record<string, PagePart> = design.contracts;
 const pages: Record<string, typeof design.pages.home> = design.pages;
@@ -34,14 +33,6 @@ export function pageParts(route: string) {
 			count: groups.reduce((total, g) => total + g.parts.length, 0)
 		};
 	});
-}
-
-export function consumersOf(id: string) {
-	return Object.values(pages)
-		.filter((page) =>
-			sections.some((section) => kinds.some((kind) => page[section.id][kind.id].includes(id)))
-		)
-		.map((page) => page.name);
 }
 
 export function publishedGroups(id: string) {
@@ -100,10 +91,4 @@ export function hubPageIdFor(partOrName: string): string | undefined {
 		.replace(/page$/, '');
 	const route = key === 'scheduled' || key === 'schedules' ? 'reminders' : key;
 	return hubPageOptions.some((option) => option.id === route) ? route : undefined;
-}
-
-// The nested tab and its shell header share a workspace-scoped selection.
-export const projectComposition = Symbol('project composition');
-export interface ProjectComposition {
-	platforms: boolean;
 }

@@ -17,7 +17,6 @@
 
 	import HubHomeDashboard from './HubHomeDashboard.svelte';
 	import HubQuickActions from './HubQuickActions.svelte';
-	import PageHeader from './PageHeader.svelte';
 
 	import SearchWindow from './SearchWindow.svelte';
 	import { SearchShellState } from './SearchWindow.state.svelte';
@@ -307,7 +306,6 @@
 	</hx-nav>
 	<hx-div class="hs-main" bind:this={scroller} onscroll={reportScroll}>
 		<hx-div class="hs-content">
-			{#key activePage}<PageHeader title={activeLabel} composition={activePage} />{/key}
 			<HubQuickActions
 				{searchAction}
 				pageScope={pageScope || activePage === 'computers'}

@@ -83,7 +83,6 @@ for (const viewport of VIEWPORTS) {
 		await page.setViewportSize({ width: viewport.width, height: viewport.height });
 		await page.goto(`${baseUrl}/__projects_commit_build__`, { waitUntil: 'networkidle' });
 		await expect(page.getByText('Harness Hub: 48% built').first()).toBeVisible();
-		await expect(page.getByText('How this page is made').first()).toBeVisible();
 		await expect(page.getByText('In the real app').first()).toBeVisible();
 		await expect(page.getByText('Compare two').first()).toBeVisible();
 		await expect(page.getByText('1 file changed').first()).toBeVisible();
@@ -104,7 +103,6 @@ for (const viewport of VIEWPORTS) {
 		expect(overflow.diff, JSON.stringify(overflow.offenders)).toBeLessThanOrEqual(1);
 
 		for (const sectionId of [
-			'sec-made',
 			'sec-projects',
 			'sec-part-card',
 			'sec-part-detail',

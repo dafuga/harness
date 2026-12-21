@@ -159,10 +159,6 @@
 </script>
 
 <main class="pf-design-catalog oh-page" data-harness-component="app-shell">
-	<hx-div class="pf-made"
-		>How this page is made<span>38 components · 13 app factories · 23 server factories</span
-		><hx-span aria-hidden="true">›</hx-span></hx-div
-	>
 	<hx-div class="pf-title-row">
 		<hx-div>
 			<hx-strong class="pf-title">Projects</hx-strong>

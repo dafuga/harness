@@ -1,5 +1,4 @@
 <script lang="ts">
-	import PageHeader from '../../../../src/components/projects-sessions/hub-home/PageHeader.svelte';
 	import PartCard from '../../../../src/components/projects-sessions/hub-home/PartCard.svelte';
 	import PartDetailTabs from '../../../../src/components/projects-sessions/hub-home/PartDetailTabs.svelte';
 	import PlatformsPage from '../../../../src/components/projects-sessions/hub-home/PlatformsPage.svelte';
@@ -112,10 +111,6 @@
 </script>
 
 <main class="pcb-catalog oh-page" data-harness-component="app-shell">
-	<section class="pcb-sec" id="sec-made">
-		<PageHeader title="Projects" composition="projects" expanded={true} {commitBuild} />
-	</section>
-
 	<section class="pcb-sec" id="sec-projects">
 		<ProjectsPage {view} {commitBuild} readExplorer={async () => sampleParts} />
 	</section>
