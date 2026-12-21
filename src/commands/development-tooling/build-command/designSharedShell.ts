@@ -28,7 +28,7 @@ function mark() {
 }
 
 function navigation(root: string) {
-	const shell = source(root, hub + '/HubPagesShell.svelte');
+	const shell = source(root, hub + '/AppShell.svelte');
 	const list = shell.match(/const PAGES[^=]*=\s*\[([^\]]+)\]/)?.[1] ?? '';
 	const tabs = shell.match(/const TAB_IDS[^=]*=\s*\[([^\]]+)\]/)?.[1] ?? '';
 	const pages = [...list.matchAll(/id:\s*'([\w-]+)',\s*label:\s*'([\w -]+)'/g)];
