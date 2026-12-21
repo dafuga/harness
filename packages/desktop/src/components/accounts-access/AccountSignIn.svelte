@@ -89,34 +89,34 @@
 	.sign-in-button {
 		color-scheme: normal;
 		min-height: 44px;
-		border: 1px solid #747775;
-		background: #202124;
-		color: #ffffff;
-		border-radius: 9999px;
-		font-weight: 500;
-		padding: 0 20px;
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+		background: var(--hx-color-surface-raised);
+		color: var(--hx-color-personal-primary-text);
+		border-radius: var(--hx-radius-pill);
+		font-weight: var(--hx-style-weight-medium);
+		padding: 0 var(--hx-space-20);
 		cursor: pointer;
 	}
 	.sign-in-button:disabled {
-		opacity: 0.6;
+		opacity: var(--hx-opacity-dim);
 	}
 	.action-button {
 		min-height: 44px;
-		border: 1px solid #5c5b55;
-		background: #242424;
-		color: #f5f4f1;
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text);
 		border-radius: var(--hx-radius-control);
-		font-weight: 500;
-		padding: 0 18px;
+		font-weight: var(--hx-style-weight-medium);
+		padding: 0 var(--hx-space-18);
 		cursor: pointer;
 	}
 	.action-button:disabled {
-		opacity: 0.6;
+		opacity: var(--hx-opacity-dim);
 	}
 	.note,
 	.recovery {
 		margin: 0;
-		color: #a3a19a;
+		color: var(--hx-color-text-muted);
 		font-size: var(--hx-type-size-xs);
 	}
 	.recovery {
@@ -131,14 +131,14 @@
 		border-radius: var(--hx-radius-control);
 	}
 	.waiting {
-		background: #242424;
-		color: #f5f4f1;
-		border: 1px solid #5c5b55;
+		background: var(--hx-color-surface);
+		color: var(--hx-color-text);
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
 	}
 	.error {
-		background: #421f22;
-		color: #ffd7d9;
-		border: 1px solid #8f3d43;
+		background: var(--hx-color-error-soft);
+		color: var(--hx-color-error-ink);
+		border: var(--hx-border-thin) solid var(--hx-color-error-line);
 	}
 	.code {
 		font: var(--hx-type-size-heading) var(--hx-font-family-code);

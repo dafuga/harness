@@ -23,54 +23,52 @@
 		display: grid;
 		grid-template-rows: 1fr auto 3fr;
 		justify-items: center;
-		font-family: Inter, system-ui, sans-serif;
-		padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
-		background: #191919;
-		color: #f5f4f1;
-	}
-	:global(html[data-environment='capacitor'] body:has(.gate)) {
-		--hx-color-background: #191919;
+		font-family: var(--hx-font-family-body);
+		padding: max(var(--hx-space-16), env(safe-area-inset-top)) var(--hx-space-16)
+			max(var(--hx-space-16), env(safe-area-inset-bottom));
+		background: var(--hx-color-background);
+		color: var(--hx-color-text);
 	}
 	:global(html[data-environment='capacitor']) .gate {
 		min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-		padding: 16px;
+		padding: var(--hx-space-16);
 	}
 	.card {
 		box-sizing: border-box;
 		display: grid;
 		justify-items: center;
 		grid-row: 2;
-		gap: 14px;
+		gap: var(--hx-space-14);
 		width: min(500px, 100%);
 		min-width: 0;
-		padding: 38px 28px;
+		padding: var(--hx-space-38) var(--hx-space-28);
 		text-align: center;
-		background: #303030;
-		border: 1px solid #5c5b55;
-		border-radius: 20px;
-		box-shadow: 0 8px 28px #00000080;
+		background: var(--hx-color-surface-raised);
+		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+		border-radius: var(--hx-radius-xlarge);
+		box-shadow: var(--hx-shadow-float);
 	}
 	.logo {
 		display: grid;
 		place-items: center;
 		width: 60px;
 		height: 60px;
-		color: #f2bf3f;
-		background: #0b1a37;
-		border-radius: 12px;
+		color: var(--hx-color-primary);
+		background: var(--hx-color-background);
+		border-radius: var(--hx-radius-large);
 	}
 	.title {
 		margin: 0;
-		font-size: 25px;
-		font-weight: 700;
-		line-height: 1.2;
-		letter-spacing: -0.02em;
+		font-size: var(--hx-type-size-2xl);
+		font-weight: var(--hx-style-weight-bold);
+		line-height: var(--hx-style-leading-tight);
+		letter-spacing: var(--hx-style-tracking-tight);
 	}
 	.hint {
 		margin: 0;
-		color: #a3a19a;
-		font-size: 13.5px;
-		line-height: 1.5;
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-sm);
+		line-height: var(--hx-style-leading-normal);
 	}
 	.card :global(.google-button iframe) {
 		color-scheme: normal;
@@ -84,7 +82,7 @@
 	}
 	@media (max-width: 600px) {
 		.card {
-			gap: 15px;
+			gap: var(--hx-space-15);
 		}
 		.card :global(.google-button) {
 			min-height: 42px;

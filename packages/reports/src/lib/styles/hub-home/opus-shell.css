@@ -1,10 +1,10 @@
 .hs-sidebar .hs-nav-item {
 	justify-content: flex-start;
-	gap: 11px;
+	gap: var(--hx-space-11);
 	min-height: 40px;
-	border-radius: 10px;
-	font-size: 14.5px;
-	font-weight: 500;
+	border-radius: var(--hx-radius);
+	font-size: var(--hx-type-size-sm);
+	font-weight: var(--hx-style-weight-medium);
 }
 .hs-sidebar .hs-nav-item[aria-current='page'] .oh-icon {
 	color: var(--hx-color-primary);
@@ -15,32 +15,32 @@
 	color: inherit;
 }
 .hs-sidebar .hs-nav-group {
-	gap: 2px;
+	gap: var(--hx-space-2);
 }
 .hs-sidebar .hs-nav-tail {
-	gap: 10px;
+	gap: var(--hx-space-10);
 }
 .hs-sidebar .hs-nav-item[aria-current='page'] {
-	font-weight: 600;
+	font-weight: var(--hx-style-weight-semibold);
 }
 .hs-sidebar .hs-nav-item[aria-current='page'] .hs-badge {
 	background: var(--hx-color-primary);
 	color: var(--hx-color-primary-contrast);
 }
 .hs-page-title {
-	font-size: 24px;
-	letter-spacing: -0.025em;
+	font-size: var(--hx-type-size-2xl);
+	letter-spacing: var(--hx-style-tracking-tight);
 }
 .hs-main > .hs-content {
 	padding-top: var(--hx-space-24);
-	padding-bottom: 108px;
+	padding-bottom: calc(var(--hx-space-96) + var(--hx-space-12));
 }
 .oh-actions {
 	display: flex;
 	position: fixed;
-	right: 22px;
-	bottom: calc(20px + var(--hs-tabbar-height, 0px));
-	gap: 12px;
+	right: var(--hx-space-22);
+	bottom: calc(var(--hx-space-20) + var(--hs-tabbar-height, 0px));
+	gap: var(--hx-space-12);
 	z-index: var(--hx-layer-tabbar);
 }
 .oh-actions button {
@@ -49,38 +49,38 @@
 	place-items: center;
 	width: 52px;
 	height: 52px;
-	border-radius: 50%;
+	border-radius: var(--hx-radius-round);
 	cursor: pointer;
 	color: var(--hx-color-text);
 	background: var(--hx-color-surface-raised);
-	border: 1px solid var(--hx-color-border);
-	box-shadow: 0 8px 28px #0004;
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	box-shadow: var(--hx-shadow-float);
 }
 .oh-actions button.chat,
 .oh-actions button span {
-	background: #f3c33b;
-	color: #221908;
+	background: var(--hx-color-primary);
+	color: var(--hx-color-personal-accent-text);
 }
 .oh-actions button span {
 	position: absolute;
 	top: -5px;
 	right: -3px;
-	border-radius: 16px;
-	line-height: 20px;
-	padding: 0 6px;
-	font-weight: 650;
-	font-size: 12px;
+	border-radius: var(--hx-radius-xlarge);
+	line-height: var(--hx-style-leading-tab);
+	padding: 0 var(--hx-space-6);
+	font-weight: var(--hx-style-weight-semibold);
+	font-size: var(--hx-type-size-xs);
 }
 .oh-notices {
 	display: grid;
-	gap: 8px;
+	gap: var(--hx-space-8);
 }
 .oh-notices button {
 	min-height: 48px;
 	text-align: left;
-	padding: 0 16px;
+	padding: 0 var(--hx-space-16);
 	border: 0;
-	border-radius: 12px;
+	border-radius: var(--hx-radius-large);
 	cursor: pointer;
 	background: var(--hx-color-surface-raised);
 	color: inherit;
@@ -106,30 +106,30 @@
 		overflow-y: auto;
 	}
 	.oh-actions {
-		right: 16px;
-		bottom: calc(var(--hs-tabbar-height) + 24px);
+		right: var(--hx-space-16);
+		bottom: calc(var(--hs-tabbar-height) + var(--hx-space-24));
 	}
 	.hs-page-title {
-		font-size: 19px;
+		font-size: var(--hx-type-size-lg);
 	}
 	.hs-shell .hs-tabbar {
-		inset: auto 12px calc(12px + env(safe-area-inset-bottom, 0px));
-		border-radius: 99px;
-		padding: 5px;
+		inset: auto var(--hx-space-12) calc(var(--hx-space-12) + env(safe-area-inset-bottom, 0px));
+		border-radius: var(--hx-radius-pill);
+		padding: var(--hx-space-5);
 		height: 60px;
-		border: 1px solid var(--hx-color-border);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
 		gap: 0;
 		background: var(--hx-color-surface-raised);
-		box-shadow: 0 8px 28px #0004;
+		box-shadow: var(--hx-shadow-float);
 	}
 	.hs-shell .hs-tabbar > .hs-nav-item,
 	.hs-shell .hs-tabbar .hs-more > summary {
 		padding: 0;
-		gap: 2px;
-		border-radius: 99px;
+		gap: var(--hx-space-2);
+		border-radius: var(--hx-radius-pill);
 		height: 48px;
-		font-size: 12px;
-		font-weight: 550;
+		font-size: var(--hx-type-size-xs);
+		font-weight: var(--hx-style-weight-medium);
 		color: var(--hx-color-text-muted);
 	}
 	.hs-shell .hs-tabbar > .hs-nav-item[aria-current='page'],
@@ -191,9 +191,9 @@ body:has(.hs-shell .opus-tasks) {
 
 @media (max-width: 640px) {
 	body:has(.hs-shell .opus-tasks) {
-		--hs-actions-bottom: calc(var(--hs-tabbar-height) + 24px);
+		--hs-actions-bottom: calc(var(--hs-tabbar-height) + var(--hx-space-24));
 		.oh-actions {
-			right: 16px;
+			right: var(--hx-space-16);
 		}
 	}
 }
