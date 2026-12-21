@@ -55,6 +55,9 @@ test('missing, duplicate or failed results cannot advance the branch', () => {
 });
 test('RAM headroom and CPU govern extra contexts', () => {
 	const gb = 1024 ** 3;
+	expect(contextLimit(9 * gb, 36 * gb, 18)).toBe(3);
+	expect(contextLimit(8 * gb, 36 * gb, 18)).toBe(1);
+	expect(contextLimit(Number.NaN, 36 * gb, 18)).toBe(1);
 	expect(contextLimit(gb, 32 * gb, 8)).toBe(1);
 	expect(contextLimit(12 * gb, 32 * gb, 8)).toBe(8);
 	expect(poolSlots('8', 'linux', 8)).toBe(8);

@@ -34,7 +34,15 @@ test('the dedicated checkout follows main without modifying sibling files or a u
 		git('commit', '-qam', 'two');
 		const next = branchState(repo);
 		expect(next.changed).toEqual(['sample']);
+		// Reproduce an interrupted switch after Git populated the index and working files.
+		git('-C', pool, 'read-tree', '-u', next.head, '--reset');
+		writeFileSync(join(pool, 'sample'), 'local');
+		await expect(prepareWorktree(repo, pool, next.head)).rejects.toThrow('clean');
+		expect(readFileSync(join(pool, 'sample'), 'utf8')).toBe('local');
+		writeFileSync(join(pool, 'sample'), 'two');
 		await prepareWorktree(repo, pool, next.head);
+		expect(git('-C', pool, 'rev-parse', 'HEAD')).toBe(next.head);
+		expect(git('-C', pool, 'status', '--porcelain')).toBe('');
 		expect(readFileSync(join(pool, 'sample'), 'utf8')).toBe('two');
 		await expect(prepareWorktree(repo, repo, first.head)).rejects.toThrow('detached');
 		expect(readFileSync(sibling, 'utf8')).toBe('preserve');
