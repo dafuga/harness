@@ -58,10 +58,7 @@ export function resultKeys(root: string, jobs: UnitJob[]) {
 		if (path && metadata) hashes.set(path, metadata);
 	}
 	const paths = [...hashes.keys()];
-	const imports = graph(
-		root,
-		paths.filter((p) => p.startsWith('src/') || p.includes('/src/'))
-	);
+	const imports = graph(root, paths);
 	const shared = paths.filter((p) =>
 		/^(bun.lock|package.json|scripts\/shared-checks\/checkUnit|packages\/hub\/(playwright|tests\/(units\/[^/]+\.|e2e\/hub-(home|catalog))))/.test(
 			p

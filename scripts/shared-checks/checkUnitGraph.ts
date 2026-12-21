@@ -14,7 +14,7 @@ function references(path: string, source: string) {
 		const value = match[1]!;
 		if (value.startsWith('.')) refs.push(posix.join(dirname(path), value));
 		else if (value.startsWith('$lib/') && path.startsWith('packages/'))
-			refs.push(path.split('/').slice(0, 2).join('/') + '/src/' + value.slice(5));
+			refs.push(path.split('/').slice(0, 2).join('/') + '/src/lib/' + value.slice(5));
 		else if (value.startsWith('$'))
 			refs.push(
 				value
@@ -29,13 +29,23 @@ export function graph(root: string, paths: string[]) {
 	const names = new Map(paths.map((path) => [keys(path), path]));
 	const imports = new Map<string, string[]>();
 	for (const path of paths) {
-		if (!/\.(?:[jt]sx?|svelte)$/.test(path)) continue;
+		if (
+			!/\.(?:[jt]sx?|svelte)$/.test(path) ||
+			!(
+				!path.includes('/') ||
+				path.startsWith('src/') ||
+				path.includes('/src/') ||
+				path.startsWith('output/built-factories/')
+			)
+		)
+			continue;
 		const deps = references(path, readFileSync(join(root, path), 'utf8'));
 		imports.set(
 			path,
 			deps.flatMap((ref) => names.get(ref) ?? [])
 		);
 	}
+	linkOwners(root, paths, imports);
 	return imports;
 }
 export function dependencies(imports: Map<string, string[]>, files: string[]) {
@@ -46,10 +56,7 @@ export function dependencies(imports: Map<string, string[]>, files: string[]) {
 
 export function affected(root: string, jobs: UnitJob[], changed: string[]) {
 	const paths = checkGit(root, ['ls-files', '-z']).split('\0').filter(Boolean);
-	const imports = graph(
-		root,
-		paths.filter((p) => p.startsWith('src/') || p.includes('/src/'))
-	);
+	const imports = graph(root, paths);
 	const selected = jobs.filter((job) =>
 		dependencies(imports, job.files).some((f) => changed.includes(f))
 	);
@@ -60,4 +67,43 @@ export function affected(root: string, jobs: UnitJob[], changed: string[]) {
 	)
 		return jobs;
 	return selected.length ? selected : jobs;
+}
+
+// Imports reach a single file, but the test contract covers all files of that unit.
+function linkOwners(root: string, paths: string[], imports: Map<string, string[]>) {
+	const modules = new Map<string, { files: string[]; uses: string[] }>();
+	const factories = new Map<string, string[]>();
+	for (const path of paths) {
+		if (
+			path.startsWith('specification/units/') &&
+			/(?:[/.])module\./.test(path) &&
+			path.endsWith('.json')
+		) {
+			const spec = JSON.parse(readFileSync(join(root, path), 'utf8'));
+			if (spec.kind === 'module')
+				modules.set(spec.id, {
+					files: [path, ...spec.owns.source],
+					uses: (spec.dependencies ?? []).map((d: { unit: string }) => d.unit)
+				});
+		}
+		const name =
+			/^(?:packages\/(?:hub|reports)\/src\/lib\/(?:factories|projects-sessions\/hub-home)\/|designs\/factories\/|output\/(?:built-factories|build-plans\/factories)\/)(\w+Factory)(?:\/|\.)/.exec(
+				path
+			)?.[1];
+		if (name) {
+			if (!factories.has(name)) factories.set(name, []);
+			factories.get(name)!.push(path);
+		}
+	}
+	function link(files: string[], uses: string[] = []) {
+		const owner = files[0]!;
+		imports.set(owner, [...(imports.get(owner) ?? []), ...files.slice(1), ...uses]);
+		for (const file of files.slice(1)) imports.set(file, [...(imports.get(file) ?? []), owner]);
+	}
+	for (const { files, uses } of modules.values())
+		link(
+			files,
+			uses.flatMap((id) => modules.get(id)?.files.slice(0, 1) ?? [])
+		);
+	for (const files of factories.values()) link(files);
 }

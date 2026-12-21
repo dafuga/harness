@@ -9,7 +9,7 @@ import {
 } from '../scripts/shared-checks/checkUnitJobs';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 
 test('a new registered component inherits the full viewport matrix without a new test', () => {
 	const jobs = screenshots({
@@ -58,6 +58,48 @@ test('RAM headroom and CPU govern extra contexts', () => {
 	expect(contextLimit(gb, 32 * gb, 8)).toBe(1);
 	expect(contextLimit(12 * gb, 32 * gb, 8)).toBe(7);
 });
+
+test('module contract and sibling changes reach factory, parent components and pages', () => {
+	const dir = mkdtempSync(join(tmpdir(), 'harness-ownership-'));
+	try {
+		const files = {
+			'specification/units/demo.module.child.json': JSON.stringify({
+				kind: 'module',
+				id: 'child',
+				owns: { source: ['src/a.ts', 'src/b.ts'] }
+			}),
+			'specification/units/demo.module.wrapper.json': JSON.stringify({
+				kind: 'module',
+				id: 'wrapper',
+				owns: { source: ['src/use.ts'] },
+				dependencies: [{ unit: 'child' }]
+			}),
+			'src/a.ts': 'export const a = 1;',
+			'src/b.ts': 'export const b = 1;',
+			'src/use.ts': 'export const use = 1;',
+			'packages/hub/src/lib/factories/DemoFactory.ts':
+				"export {use} from '../../../../../src/use';",
+			'designs/factories/DemoFactory/factory.json': '{}',
+			'packages/hub/src/Leaf.svelte': "import {use} from '$lib/factories/DemoFactory';",
+			'packages/hub/src/Parent.svelte': "import Leaf from './Leaf.svelte';",
+			'packages/hub/src/Page.svelte': "import Parent from './Parent.svelte';",
+			'src/other.ts': ''
+		};
+		for (const [file, source] of Object.entries(files)) {
+			mkdirSync(dirname(join(dir, file)), { recursive: true });
+			writeFileSync(join(dir, file), source);
+		}
+		const links = graph(dir, Object.keys(files));
+		expect(dependencies(links, ['packages/hub/src/Page.svelte'])).toEqual(
+			Object.keys(files)
+				.filter((file) => file !== 'src/other.ts')
+				.sort()
+		);
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});
+
 test('factory replay jobs include matching and partial builds, skipping unbuilt or replaced plans', () => {
 	const dir = mkdtempSync(join(tmpdir(), 'harness-factory-replay-'));
 	const write = (rel: string, body: string) => {
