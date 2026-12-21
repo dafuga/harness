@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "name": "NotificationsFactory",
+  "summary": "Turns Hub global alerts into a grouped notification summary for the AppShell bell and NotificationList.",
+  "context": {
+    "app": "Hub",
+    "environment": "live",
+    "actsFor": "AppShell",
+    "readableData": [
+      "global alerts",
+      "offline sources"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 1,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "summarize-notifications",
+      "summary": "Count alerts by source in fixed priority order, label each nonempty group with its action target, mark missing sources, and format the unavailable line.",
+      "kind": "code",
+      "inputs": [
+        "global alerts",
+        "offline sources"
+      ],
+      "outputs": [
+        "summary"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "noop"
+      }
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "global alerts",
+        "type": "alerts or null",
+        "description": "Global alerts for vault requests, tasks needing attention, reminders due, and machines offline; may be null."
+      },
+      {
+        "name": "offline sources",
+        "type": "array of strings",
+        "description": "Sources known to be offline."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "summary",
+        "type": "object",
+        "description": "Summary with groups, count, missing, and unavailable, passed as props to NotificationList and the bell."
+      }
+    ],
+    "errors": []
+  },
+  "states": {
+    "initial": "received",
+    "terminal": [
+      "summarized",
+      "unavailable"
+    ],
+    "nodes": [
+      {
+        "id": "received",
+        "description": "Global alerts and offline sources have been received."
+      },
+      {
+        "id": "summarized",
+        "description": "A grouped summary is available."
+      },
+      {
+        "id": "unavailable",
+        "description": "No alerts are available, so the summary is unavailable."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "received",
+        "to": "summarized",
+        "on": "Alerts are present; groups and missing sources are summarized."
+      },
+      {
+        "from": "received",
+        "to": "unavailable",
+        "on": "Alerts are null or there are no alerts."
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "summarize",
+      "steps": [
+        "summarize-notifications"
+      ],
+      "description": "Create grouped notifications in vault, tasks, reminders, machines priority order and format missing sources as one Unavailable line."
+    }
+  ],
+  "failures": [
+    {
+      "action": "summarize notifications",
+      "failure": "Alerts are null or there are no alerts.",
+      "handling": "Return an unavailable summary."
+    }
+  ],
+  "data": [
+    {
+      "name": "notification summary",
+      "owner": "NotificationsFactory",
+      "fields": [
+        "groups",
+        "count",
+        "missing",
+        "unavailable"
+      ],
+      "persistence": "memory"
+    }
+  ]
+}
