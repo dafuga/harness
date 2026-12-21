@@ -19,6 +19,9 @@ export interface HubBuiltSettingsProps {
 	onPreferencesChange?: (next: { split: boolean; layout: 'board' | 'list' }) => void;
 	/** Device-local preference storage, wired by the page. */
 	storage: HubSettingsStorage;
+	loading?: boolean;
+	unavailable?: boolean;
+	retry?: () => void;
 }
 
 export type HubSettingsStorage = Pick<
