@@ -124,3 +124,27 @@ test('native and non-owner quota summaries keep the unavailable message', () => 
 		expect(body).not.toContain('Connect subscriptions in the Harness Mac app.');
 	}
 });
+
+test('the trigger shows only the ring and keeps the percent in its accessible name', () => {
+	const { body } = render(QuotaMeter, {
+		props: {
+			now: 100,
+			quota: [
+				{
+					id: 'a',
+					provider: 'claude',
+					account: null,
+					plan: null,
+					credits: null,
+					readAt: new Date(1).toISOString(),
+					history: [],
+					agents: [],
+					limits: [{ id: 'weekly', label: 'Weekly', left: 60, resetsAt: null }]
+				}
+			]
+		}
+	});
+	const trigger = body.slice(body.indexOf('<hx-button'), body.indexOf('</hx-button>'));
+	expect(trigger).toContain('aria-label="Quota, 60% left"');
+	expect(trigger.replace(/<[^>]*>/g, '').replace(/<!--.*?-->/g, '').trim()).toBe('');
+});
