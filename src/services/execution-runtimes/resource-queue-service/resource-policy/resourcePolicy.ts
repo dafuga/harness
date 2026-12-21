@@ -55,6 +55,9 @@ function withoutBraked(jobs: ResourceJob[], braked: string | undefined): Resourc
 	if (!braked) return jobs;
 	return jobs.filter((job) => job.state !== 'queued' || job.memoryMiB < limits.heavyJobMiB);
 }
+function blocked(braked: string | undefined, pressure: string | null) {
+	return braked ?? pressure;
+}
 function waiting(braked: string | undefined): string {
 	return braked ?? 'Waiting for CPU and memory reservations';
 }
@@ -73,7 +76,7 @@ export function resourcePolicy(
 	if (pressure && !scopedOnly) return { granted: [], reason: pressure };
 	const braked = sample.heavyBrake;
 	const admitted = withoutBraked(scopedOnly ? scopedJobs(jobs) : jobs, braked);
-	if (admitted.length === 0) return { granted: [], reason: braked ?? pressure };
+	if (admitted.length === 0) return { granted: [], reason: blocked(braked, pressure) };
 	const ids = new Set(admitted.map((job) => job.id));
 	const roots = admitted.filter(
 		(job) => !job.parentId || (job.state === 'running' && !ids.has(job.parentId))
