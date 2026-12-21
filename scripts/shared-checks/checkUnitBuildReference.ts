@@ -7,13 +7,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { comparePixels } from './checkUnitPixels';
 import { digest, readReference } from './checkUnitReferences';
-import {
-	captureError,
-	initialReference,
-	partKey,
-	reviewBody,
-	submitReview
-} from './checkUnitReview';
+import * as reviews from './checkUnitReview';
 import type { Shot } from './checkUnitProtocol.types';
 
 export const directory = join(homedir(), '.local/state/harness/test-units/reviews');
@@ -107,7 +101,8 @@ function submitCaptureReviews(ctx: {
 }) {
 	const { reference, image, path, dir, prior, design, minimum, result, body } = ctx;
 	const toleranceApplied =
-		!!result.designDiff && submitReview(body([reference.image, image, result.designDiff]), dir);
+		!!result.designDiff &&
+		reviews.submitReview(body([reference.image, image, result.designDiff]), dir);
 	const match = toleranceApplied ? 100 : result.perceptualMatch;
 	const designPassed = match >= minimum;
 	if (result.designDiff) writeFileSync(path + '.diff.png', result.designDiff);
@@ -121,7 +116,7 @@ function submitCaptureReviews(ctx: {
 		const diff = result.buildDiff ?? (prior ? image : (result.designDiff ?? image));
 		const request = JSON.parse(body([baseline, image, diff]));
 		request.build = { previous: prior?.key ?? null, design, match };
-		proposalKey = initialReference(JSON.stringify(request), dir, !prior);
+		proposalKey = reviews.initialReference(JSON.stringify(request), dir, !prior);
 	}
 	return {
 		proposalKey,
@@ -155,7 +150,7 @@ function buildCaptureEvidence(
 		buildPassed: result.buildPassed,
 		buildProposed: review.buildProposed,
 		proposalKey: review.proposalKey,
-		error: captureError(review.designRequired, review.designPassed, review.needsBuild, hasPrior)
+		error: reviews.captureError(review, hasPrior)
 	};
 }
 
@@ -191,10 +186,10 @@ export function compareCapture(
 		shot.part === 'AppShell'
 	);
 	const body = (images: Buffer[]) =>
-		reviewBody(
+		reviews.reviewBody(
 			shot.id,
 			reference.prototype.version,
-			digest(partKey(root, shot.id) + design),
+			digest(reviews.partKey(root, shot.id) + design),
 			reference.prototype.sha256,
 			images
 		);

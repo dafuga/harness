@@ -64,9 +64,11 @@ export function initialReference(body: string, dir: string, first: boolean) {
 }
 
 export function captureError(
-	designRequired: boolean,
-	designPassed: boolean,
-	needsBuild: boolean,
+	{
+		designRequired,
+		designPassed,
+		needsBuild
+	}: { designRequired: boolean; designPassed: boolean; needsBuild: boolean },
 	hasPrior: boolean
 ) {
 	if (!hasPrior) return designPassed ? undefined : 'Prototype target not reached';
