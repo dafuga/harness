@@ -25,49 +25,59 @@
 	} = $props();
 </script>
 
-<ListGroup title="Waiting for you">
-	<hx-div class="vp-tabs" role="tablist" aria-label="Vault request views">
-		<hx-button
-			type="button"
-			role="tab"
-			aria-selected={selectedTab === 'pending'}
-			data-tab="pending"
-			onclick={() => onSelectTab('pending')}>Pending ({pendingRows.length})</hx-button
+{#if pendingRows.length === 0 && historyRows.length === 0}
+	<EmptyMessage
+		kind="empty"
+		title="No requests"
+		text="Agents ask here before they use a login."
+	/>
+{:else}
+	<ListGroup title="Waiting for you">
+		{#if !(historyRows.length === 0 && selectedTab === 'pending')}
+			<hx-div class="vp-tabs" role="tablist" aria-label="Vault request views">
+				<hx-button
+					type="button"
+					role="tab"
+					aria-selected={selectedTab === 'pending'}
+					data-tab="pending"
+					onclick={() => onSelectTab('pending')}>Pending ({pendingRows.length})</hx-button
+				>
+				<hx-button
+					type="button"
+					role="tab"
+					aria-selected={selectedTab === 'history'}
+					data-tab="history"
+					onclick={() => onSelectTab('history')}>History ({historyRows.length})</hx-button
+				>
+			</hx-div>
+		{/if}
+		<hx-div
+			role={historyRows.length === 0 && selectedTab === 'pending' ? undefined : 'tabpanel'}
+			aria-label={selectedTab === 'pending' ? 'Pending requests' : 'Request history'}
 		>
-		<hx-button
-			type="button"
-			role="tab"
-			aria-selected={selectedTab === 'history'}
-			data-tab="history"
-			onclick={() => onSelectTab('history')}>History ({historyRows.length})</hx-button
-		>
-	</hx-div>
-	<hx-div
-		role="tabpanel"
-		aria-label={selectedTab === 'pending' ? 'Pending requests' : 'Request history'}
-	>
-		{#each visibleRows as row (row.key)}
-			<ListRow
-				title={row.task}
-				quietLine={[row.agent, row.time, row.outcome].filter(Boolean).join(' · ')}
-				dotColor={row.status === 'Pending on iPhone'
-					? 'warn'
-					: row.status === 'Approved'
-						? 'ok'
-						: undefined}
-				buttons={canLaunch && row.status === 'Pending on iPhone'
-					? [{ label: row.actionLabel }]
-					: []}
-				buttonTapped={canLaunch ? () => onOpen?.() : undefined}
-			/>
-		{:else}
-			<EmptyMessage
-				kind="empty"
-				title="No requests"
-				text={selectedTab === 'pending'
-					? 'No pending requests waiting on your iPhone.'
-					: 'No completed Vault requests yet.'}
-			/>
-		{/each}
-	</hx-div>
-</ListGroup>
+			{#each visibleRows as row (row.key)}
+				<ListRow
+					title={row.task}
+					quietLine={[row.agent, row.time, row.outcome].filter(Boolean).join(' · ')}
+					dotColor={row.status === 'Pending on iPhone'
+						? 'warn'
+						: row.status === 'Approved'
+							? 'ok'
+							: undefined}
+					buttons={canLaunch && row.status === 'Pending on iPhone'
+						? [{ label: row.actionLabel === 'Review on iPhone' ? 'Review' : row.actionLabel }]
+						: []}
+					buttonTapped={canLaunch ? () => onOpen?.() : undefined}
+				/>
+			{:else}
+				<EmptyMessage
+					kind="empty"
+					title="No requests"
+					text={selectedTab === 'pending'
+						? 'No pending requests waiting on your iPhone.'
+						: 'No completed Vault requests yet.'}
+				/>
+			{/each}
+		</hx-div>
+	</ListGroup>
+{/if}
