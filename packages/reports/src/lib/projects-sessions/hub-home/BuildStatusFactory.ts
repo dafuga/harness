@@ -1,6 +1,7 @@
 import {
 	projectBuiltResponseSchema,
 	type BuildBadgeData,
+	type BuildMissingPart,
 	type BuildProgressData,
 	type BuildStatusInputPart,
 	type BuildStatusKind,
