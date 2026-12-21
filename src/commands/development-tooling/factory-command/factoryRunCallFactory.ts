@@ -13,6 +13,7 @@ import type { FactoryRunConfig, FactoryRunContext } from './factoryRunRunner.typ
 import { uiTestChild } from './factoryRunUiModuleTests';
 import { runModuleUnitTestFactory } from './moduleUnitTestFactory';
 import { collectDesignSourcesSnapshot, collectRepoSnapshot } from './factoryReferenceSnapshot';
+import { refCheckFailure } from './factoryReferencePages';
 import type { runFactory } from './factoryRunRunner';
 import {
 	finishFactoryCalls,
@@ -121,11 +122,14 @@ function defaultChildFlow(factory: string, isMock: boolean, explicit?: string) {
 	return factory === 'FactoryReferenceCheckFactory' ? 'check-factory-references' : undefined;
 }
 
-function assertRefCheckPassed(factory: string, childBag: Record<string, unknown>) {
-	if (factory !== 'FactoryReferenceCheckFactory' || childBag.valid !== false) return;
-	const msg =
-		typeof childBag.summary === 'string' ? childBag.summary : 'Factory reference check failed.';
-	throw coded('FACTORY_REFERENCE_CHECK_FAILED', msg);
+function assertRefCheckPassed(
+	factory: string,
+	childBag: Record<string, unknown>,
+	parent: { name: string; bag: Record<string, unknown> }
+) {
+	if (factory !== 'FactoryReferenceCheckFactory') return;
+	const msg = refCheckFailure(childBag, parent);
+	if (msg) throw coded('FACTORY_REFERENCE_CHECK_FAILED', msg);
 }
 
 async function runSingleSubMode(
@@ -165,7 +169,7 @@ async function runSingleSubMode(
 	deps.ctx.tally.paidCalls += childReceipt.paidCalls;
 	deps.ctx.tally.modelCalls += childReceipt.modelCalls;
 	appendChildUsage(deps.ctx.tally, childReceipt.tokenUsage);
-	assertRefCheckPassed(request.factory, childBag);
+	assertRefCheckPassed(request.factory, childBag, { name: deps.cfg.spec.name, bag: deps.ctx.bag });
 	if (childReceipt.status !== 'passed' || !target.checked()) {
 		throw coded(
 			'E_SUB_FACTORY_FAILED',
