@@ -61,6 +61,39 @@ function alignment(a: Plane, b: Plane, w: number, h: number) {
 		}
 	return { offsetX, offsetY };
 }
+// Find one translation per horizontal band and column. Sample neighboring rows too
+// so a blank split between two lines cannot independently chase a different line.
+function bandOffsets(
+	a: Plane,
+	b: Plane,
+	w: number,
+	h: number,
+	dx: number,
+	dy: number,
+	x0: number,
+	x1: number
+) {
+	const offsets = new Int8Array(Math.ceil(h / 32)).fill(dy);
+	if (w < 128 || h < 192) return offsets;
+	const stride = Math.max(1, Math.floor(w / 180));
+	for (let i = 0; i < offsets.length; i++) {
+		const start = Math.max(0, i * 32 - 8),
+			end = Math.min(h, i * 32 + 40);
+		let best = Infinity;
+		for (let d = Math.max(-20, -start); d <= Math.min(20, h - end); d++) {
+			let loss = 0;
+			for (let y = start; y < end; y += 2)
+				for (let x = Math.max(x0, -dx); x < Math.min(x1, w - dx); x += stride)
+					loss += delta(a, b, x, y, dx, d);
+			const cost = (loss * stride * 2) / ((x1 - x0) * (end - start)) + 0.00008 * Math.abs(d);
+			if (cost < best) {
+				best = cost;
+				offsets[i] = d;
+			}
+		}
+	}
+	return offsets;
+}
 export function perception(reference: PNG, actual: PNG) {
 	const bgA = surface(reference),
 		bgB = surface(actual);
@@ -70,6 +103,11 @@ export function perception(reference: PNG, actual: PNG) {
 	const w = Math.min(a.width, b.width),
 		h = Math.min(a.height, b.height);
 	const { offsetX, offsetY } = alignment(a, b, w, h);
+	const span = w >= 640 ? 192 : w;
+	const columns = Array.from({ length: Math.ceil(w / span) }, (_, i) =>
+		bandOffsets(a, b, w, h, offsetX, offsetY, i * span, Math.min(w, (i + 1) * span))
+	);
+	const dyAt = (x: number, y: number) => columns[Math.floor(x / span)]![y >> 5]!;
 	let error = 0,
 		exact = 0,
 		aligned = 0;
@@ -80,17 +118,18 @@ export function perception(reference: PNG, actual: PNG) {
 				actual.data.readUInt32BE(4 * (y * b.width + x))
 			)
 				exact++;
-			if (x + offsetX < 0 || x + offsetX >= b.width || y + offsetY < 0 || y + offsetY >= b.height)
-				continue;
-			error += delta(a, b, x, y, offsetX, offsetY);
+			const dy = dyAt(x, y);
+			if (x + offsetX < 0 || x + offsetX >= b.width || y + dy < 0 || y + dy >= b.height) continue;
+			error += delta(a, b, x, y, offsetX, dy);
 			aligned++;
 		}
 	const union = a.width * a.height + b.width * b.height - w * h;
-	const coverage = (w * h) / union;
+	const bands = columns.flatMap((col) => Array.from(col));
+	const motion = bands.reduce((sum, d) => sum + Math.max(0, Math.abs(d) - 3), 0) / bands.length;
+	const coverage = ((w * h) / union) * (1 - motion / h);
 	return {
 		exactMatch: (100 * exact) / union,
-		perceptualMatch:
-			50 * coverage * (1 - error / aligned + structure(a, b, w, h, offsetX, offsetY)),
+		perceptualMatch: 50 * coverage * (1 - error / aligned + structure(a, b, w, h, offsetX, dyAt)),
 		offsetX,
 		offsetY,
 		backgroundShift: shift
@@ -99,13 +138,20 @@ export function perception(reference: PNG, actual: PNG) {
 
 // Compare local structure on a 4x downsampled image. Weight textured windows
 // more heavily so empty dark space cannot hide a missing toolbar or text.
-function structure(a: Plane, b: Plane, w: number, h: number, dx: number, dy: number) {
+function structure(
+	a: Plane,
+	b: Plane,
+	w: number,
+	h: number,
+	dx: number,
+	dyAt: (x: number, y: number) => number
+) {
 	const c = 0.03 ** 2 * 255 ** 2;
 	let weighted = 0,
 		mass = 0;
 	for (let y = 0; y < h; y += 32)
 		for (let x = 0; x < w; x += 32) {
-			const sums = windowSums(a, b, x, y, Math.min(w, x + 32), Math.min(h, y + 32), dx, dy);
+			const sums = windowSums(a, b, x, y, Math.min(w, x + 32), Math.min(h, y + 32), dx, dyAt(x, y));
 			const { count: n, left, right, aa, bb, ab } = sums;
 			if (!n) continue;
 			const variance = Math.max(0, (aa + bb) / n - (left ** 2 + right ** 2) / (n * n));
