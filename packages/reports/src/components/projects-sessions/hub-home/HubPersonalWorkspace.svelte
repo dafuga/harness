@@ -3,7 +3,7 @@
 <!-- @harness-uid u_p9wsmain01 -->
 <!-- @harness-uid u_mlqcgyt3o4 -->
 <script lang="ts">
- import {setContext} from 'svelte';
+ import {setContext, type Snippet} from 'svelte';
  import {projectComposition} from '$reports/lib/projects-sessions/hub-home/pageContracts';
  import {providePreview} from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import Modal from '$reports/components/Modal.svelte';
@@ -163,6 +163,18 @@
 		replyPairs.find((pair) => pair.task.id === navigation.homeReplyId) ?? null
 	);
 
+	const prototypeLivePages = $derived<Partial<Record<string, Snippet>>>({
+		home: pageOverrides?.home ? liveHomeOverride : liveHome,
+		tasks: liveTasks,
+		projects: liveProjects,
+		agents: liveAgents,
+		...(pageOverrides?.computers ? { computers: liveComputers } : {}),
+		reminders: liveReminders,
+		plans: livePlans,
+		vault: liveVault,
+		settings: liveSettings
+	});
+
 	export function showWorkTasks(): void {
 		if (scope === 'personal') navigation.scope = 'both';
 		navigate('tasks');
@@ -180,6 +192,125 @@
 		{vaultPending}
 		openReply={(id) => (navigation.homeReplyId = id)}
 	/>
+{/snippet}
+
+{#snippet liveHomeOverride()}
+	{@render pageOverrides?.home?.({ scope, preferences })}
+{/snippet}
+
+{#snippet liveVault()}
+	{#if pageOverrides?.vault}
+		{@render pageOverrides.vault({ scope, preferences })}
+	{:else}
+		<VaultPage
+			pending={vaultPending}
+			open={onOpenVault}
+			paired={vault?.paired}
+			authorized={vaultAuthorized}
+			requests={vaultAuthorized ? vault?.requests : undefined}
+			pairingRows={vaultAuthorized ? vault?.pairingRows : undefined}
+			loading={vault?.loading}
+			error={vaultError}
+			now={view.now}
+			verifiedDevice={isVerifiedVaultDevice}
+			activeRequest={vaultAuthorized ? vault?.activeRequest : vault?.activeRequest !== undefined ? null : undefined}
+			secretRequirement={vaultAuthorized ? vault?.secretRequirement : vault?.secretRequirement !== undefined ? null : undefined}
+			secretSaved={vaultAuthorized ? vault?.secretSaved : undefined}
+			secureBrowser={vaultAuthorized ? vault?.secureBrowser : vault?.secureBrowser !== undefined ? null : undefined}
+			onRetry={vault?.onRetry}
+			onApprove={isVerifiedVaultDevice ? vault?.onApprove : undefined}
+			onDeny={isVerifiedVaultDevice ? vault?.onDeny : undefined}
+			onDecision={isVerifiedVaultDevice ? vault?.onDecision : undefined}
+			onTakeOver={vaultAuthorized ? vault?.onTakeOver : undefined}
+			onSaveSecret={isVerifiedVaultDevice ? vault?.onSaveSecret : undefined}
+			onScanCard={isVerifiedVaultDevice ? vault?.onScanCard : undefined}
+			onHandBack={vaultAuthorized ? vault?.onHandBack : undefined}
+			onStopBrowser={vaultAuthorized ? vault?.onStopBrowser : undefined}
+		/>
+	{/if}
+{/snippet}
+
+{#snippet liveTasks()}
+	{#if pageOverrides?.tasks}
+		{@render pageOverrides.tasks({ scope, preferences })}
+	{:else}
+		<HubPersonalBoardView
+			{view}
+			{scope}
+			{replyPairs}
+			{open}
+			{send}
+			{receipt}
+			onOpenChat={(id) => (navigation.chatAgentId = id)}
+			{actions}
+		/>
+	{/if}
+{/snippet}
+
+{#snippet liveReminders()}
+	{#if pageOverrides?.reminders}
+		{@render pageOverrides.reminders({ scope, preferences })}
+	{:else}
+		<HubCalendarPage
+			entries={calendarEntries}
+			{scope}
+			now={view.now}
+			onCreateReminder={actions.createReminder}
+		/>
+	{/if}
+{/snippet}
+
+{#snippet liveAgents()}
+	{#if pageOverrides?.agents}
+		{@render pageOverrides.agents({ scope, preferences })}
+	{:else}
+		<HubPersonalAgentsView
+			{maps}
+			live={view.agents}
+			openWork={(id) => open('agents', id)}
+			{agents}
+			{scope}
+			{selectedDetail}
+			onOpenChat={(id) => (navigation.chatAgentId = id)}
+			onSelectDetail={(id) => (navigation.detailAgentId = id)}
+			onClearDetail={() => (navigation.detailAgentId = null)}
+			{actions}
+		/>
+	{/if}
+{/snippet}
+
+{#snippet liveProjects()}
+	{#if pageOverrides?.projects}
+		{@render pageOverrides.projects({ scope, preferences })}
+	{:else}
+		{#key accountId}<ProjectsPage
+				{view}
+				{commitBuild}
+				{commitBuildFetch}
+				{readProject}
+				{readExplorer}
+			/>{/key}
+	{/if}
+{/snippet}
+
+{#snippet livePlans()}
+	{#if pageOverrides?.plans}
+		{@render pageOverrides.plans({ scope, preferences })}
+	{:else}
+		<PlansPage {maps} plans={view.plans} agents={view.agents} open={(id) => open('plans', id)} />
+	{/if}
+{/snippet}
+
+{#snippet liveSettings()}
+	{#if pageOverrides?.settings}
+		{@render pageOverrides.settings({ scope, preferences })}
+	{:else}
+		<SettingsPage {preferences} {saved} {change} {settingsPanel} {accountPanel} />
+	{/if}
+{/snippet}
+
+{#snippet liveComputers()}
+	{@render pageOverrides?.computers?.({ scope, preferences })}
 {/snippet}
 
 <AppShell
@@ -222,78 +353,35 @@
 	{#snippet home()}
 		{@render liveHome()}
 	{/snippet}
-	{#if pageOverrides?.[activePage]}
-		{@render pageOverrides[activePage]?.({ scope, preferences })}
+	{#if activePage === 'home' && pageOverrides?.home}
+		{@render pageOverrides.home({ scope, preferences })}
 	{:else if activePage === 'vault'}
-		<VaultPage
-			pending={vaultPending}
-			open={onOpenVault}
-			paired={vault?.paired}
-			authorized={vaultAuthorized}
-			requests={vaultAuthorized ? vault?.requests : undefined}
-			pairingRows={vaultAuthorized ? vault?.pairingRows : undefined}
-			loading={vault?.loading}
-			error={vaultError}
-			now={view.now}
-			verifiedDevice={isVerifiedVaultDevice}
-			activeRequest={vaultAuthorized ? vault?.activeRequest : vault?.activeRequest !== undefined ? null : undefined}
-			secretRequirement={vaultAuthorized ? vault?.secretRequirement : vault?.secretRequirement !== undefined ? null : undefined}
-			secretSaved={vaultAuthorized ? vault?.secretSaved : undefined}
-			secureBrowser={vaultAuthorized ? vault?.secureBrowser : vault?.secureBrowser !== undefined ? null : undefined}
-			onRetry={vault?.onRetry}
-			onApprove={isVerifiedVaultDevice ? vault?.onApprove : undefined}
-			onDeny={isVerifiedVaultDevice ? vault?.onDeny : undefined}
-			onDecision={isVerifiedVaultDevice ? vault?.onDecision : undefined}
-			onTakeOver={vaultAuthorized ? vault?.onTakeOver : undefined}
-			onSaveSecret={isVerifiedVaultDevice ? vault?.onSaveSecret : undefined}
-			onScanCard={isVerifiedVaultDevice ? vault?.onScanCard : undefined}
-			onHandBack={vaultAuthorized ? vault?.onHandBack : undefined}
-			onStopBrowser={vaultAuthorized ? vault?.onStopBrowser : undefined}
-		/>
+		{@render liveVault()}
 	{:else if activePage === 'tasks'}
-		<HubPersonalBoardView
-			{view}
-			{scope}
-			{replyPairs}
-			{open}
-			{send}
-			{receipt}
-			onOpenChat={(id) => (navigation.chatAgentId = id)}
-			{actions}
-		/>
+		{@render liveTasks()}
 	{:else if activePage === 'reminders'}
-		<HubCalendarPage
-			entries={calendarEntries}
-			{scope}
-			now={view.now}
-			onCreateReminder={actions.createReminder}
-		/>
+		{@render liveReminders()}
 	{:else if activePage === 'agents'}
-		<HubPersonalAgentsView
-			{maps}
-			live={view.agents}
-			openWork={(id) => open('agents', id)}
-			{agents}
-			{scope}
-			{selectedDetail}
-			onOpenChat={(id) => (navigation.chatAgentId = id)}
-			onSelectDetail={(id) => (navigation.detailAgentId = id)}
-			onClearDetail={() => (navigation.detailAgentId = null)}
-			{actions}
-		/>
+		{@render liveAgents()}
 	{:else if activePage === 'projects'}
-		{#key accountId}<ProjectsPage
-				{view}
-				{commitBuild}
-				{commitBuildFetch}
-				{readProject}
-				{readExplorer}
-				prototypeLivePages={{ home: liveHome }}
-			/>{/key}
+		{#if pageOverrides?.projects}
+			{@render pageOverrides.projects({ scope, preferences })}
+		{:else}
+			{#key accountId}<ProjectsPage
+					{view}
+					{commitBuild}
+					{commitBuildFetch}
+					{readProject}
+					{readExplorer}
+					{prototypeLivePages}
+				/>{/key}
+		{/if}
 	{:else if activePage === 'plans'}
-		<PlansPage {maps} plans={view.plans} agents={view.agents} open={(id) => open('plans', id)} />
+		{@render livePlans()}
 	{:else if activePage === 'settings'}
-		<SettingsPage {preferences} {saved} {change} {settingsPanel} {accountPanel} />
+		{@render liveSettings()}
+	{:else if pageOverrides?.[activePage]}
+		{@render pageOverrides[activePage]?.({ scope, preferences })}
 	{:else if activePage !== 'home'}
 		<hx-section class="hp-section">
 			<hx-button type="button" class="hp-secondary-btn" onclick={() => open('scheduled')}
