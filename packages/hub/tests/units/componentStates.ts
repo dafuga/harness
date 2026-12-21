@@ -209,25 +209,3 @@ export function planMap(snapshot: Snapshot) {
 		omittedRows: 0
 	};
 }
-
-export function planImages(snapshot: Parameters<typeof plansSnapshot>[0]) {
-	const pictures: Record<string, string[]> = {
-		p1: ['Home', 'Task board', 'Schedules', 'Projects', 'Vault', 'Agents'],
-		p2: ['Offline downloads', 'QA checklist'],
-		p3: ['Genesis accounts', 'HarborID wallet', 'Wallet recovery'],
-		p5: ['Reminders', 'Repeating jobs', 'Calendar']
-	};
-	for (const plan of snapshot.plans) {
-		const labels = pictures[plan.id];
-		if (!labels) continue;
-		const links = labels.map((label, i) => ({
-			kind: 'image',
-			label,
-			url: 'https://design.example.test/' + plan.id + '-' + i + '.png'
-		}));
-		Object.assign(plan, {
-			stage: 'design',
-			planning: { promotions: [], artifacts: { design: { summary: plan.title, links } } }
-		});
-	}
-}

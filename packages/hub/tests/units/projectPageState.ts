@@ -132,13 +132,28 @@ function builtStatusResponse() {
 }
 
 export async function applyProjectsFixture(page: Page, snapshot: OwnerHomeSnapshot, mode: string) {
+	await page.route('**/api/explore/history/**', (route) => {
+		const part = new URL(route.request().url()).pathname.split('/').pop() ?? 'HomePage';
+		return route.fulfill({
+			json: {
+				part,
+				currentCommit: null,
+				state: 'latest',
+				branch: 'main',
+				pr: null,
+				behindMain: 0,
+				nearestOnMain: null,
+				commits: []
+			}
+		});
+	});
 	if (mode === 'empty') {
 		snapshot.projectDirectory = [];
 		await page.route('**/api/projects', (route) => route.fulfill({ json: [] }));
 		await page.route('**/api/explore', (route) =>
 			route.fulfill({ json: { pages: [], components: [], factories: [] } })
 		);
-		await page.route('**/api/explore/built/*', (route) => route.fulfill({ status: 404, json: {} }));
+		await page.route('**/api/explore/built/*', (route) => route.fulfill({ json: { parts: [] } }));
 		return;
 	}
 	if (mode === 'loading') {
@@ -152,12 +167,8 @@ export async function applyProjectsFixture(page: Page, snapshot: OwnerHomeSnapsh
 		return;
 	}
 	if (mode === 'unavailable') {
-		await page.route('**/api/projects', (route) =>
-			route.fulfill({ status: 503, json: { error: 'unavailable' } })
-		);
-		await page.route('**/api/explore', (route) =>
-			route.fulfill({ status: 503, json: { error: 'unavailable' } })
-		);
+		await page.route('**/api/projects', (route) => route.fulfill({ json: null }));
+		await page.route('**/api/explore', (route) => route.fulfill({ json: null }));
 		return;
 	}
 	const baseProject = hostedData().projects[0];

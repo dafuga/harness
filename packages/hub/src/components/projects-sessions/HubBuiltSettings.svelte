@@ -28,7 +28,15 @@
 	} from './hubSettingsHost';
 	import type { HubBuiltSettingsProps } from './hubSettingsHost.types';
 
-	let { agents, preferences, onPreferencesChange, storage }: HubBuiltSettingsProps = $props();
+	let {
+		agents,
+		preferences,
+		onPreferencesChange,
+		storage,
+		loading = false,
+		unavailable = false,
+		retry
+	}: HubBuiltSettingsProps = $props();
 	const { api, session } = browserContext();
 	const accountId = $derived(session.actor?.id);
 
@@ -179,6 +187,15 @@
 	onRemoveDevice={devices?.length ? (id) => void removeDevice(id) : undefined}
 	onOpenComputers={computers && host ? () => host.navigate('computers') : undefined}
 	onLogout={session.actor ? logout : undefined}
+	{loading}
+	{unavailable}
+	empty={!loading &&
+		!unavailable &&
+		!agents?.length &&
+		Array.isArray(devices) &&
+		!devices.length &&
+		!push}
+	{retry}
 />
 
 <style>

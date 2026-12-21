@@ -1,5 +1,6 @@
 import { applyPageState, waitPageState } from './pageStates';
-import { plansSnapshot, planMap, planImages } from './componentStates';
+import { plansSnapshot, planMap } from './componentStates';
+import { planImages } from './pageStateData';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';

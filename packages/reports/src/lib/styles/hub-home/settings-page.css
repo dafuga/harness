@@ -1,5 +1,5 @@
 .oh-page.settings {
-	--oh-card: var(--hx-color-surface);
+	--oh-card: var(--hx-color-surface-raised);
 	--oh-line: var(--hx-color-border);
 	--oh-muted: var(--hx-color-text-muted);
 	--oh-ok: var(--hx-color-success);
@@ -16,7 +16,7 @@
 .oh-page.settings .settings-sub {
 	color: var(--hx-color-text-muted);
 	font-size: var(--hx-type-size-sm);
-	margin-top: calc(-1 * var(--hx-space-4));
+	margin-top: calc(-1 * var(--hx-space-14));
 }
 .oh-page.settings .settings-alert {
 	margin: var(--hx-space-8) 0 0;

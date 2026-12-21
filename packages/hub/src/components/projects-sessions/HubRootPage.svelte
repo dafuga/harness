@@ -56,7 +56,24 @@
 </script>
 
 <svelte:head><title>{session.actor ? 'Harness · Home' : 'Harness · Sign in'}</title></svelte:head>
-{#if session.actor}
+{#if session.status?.devicePairing}
+	<AppShell
+		publicOnly
+		activePage="home"
+		scope="both"
+		alerts={{ overloaded: 0, needsYou: 0, remindersDue: 0 }}
+		onNavigate={() => {}}
+		onScopeChange={() => {}}
+	>
+		<SignInPage
+			pairing={{
+				code: session.status.devicePairing.code,
+				onNewCode: () => void session.refresh(),
+				onLogout: () => void session.signOut()
+			}}
+		/>
+	</AppShell>
+{:else if session.actor}
 	{#key session.actor.id}<HubHome {defaultPage} {...services} />{/key}
 {:else if session.status || session.error}
 	<AppShell

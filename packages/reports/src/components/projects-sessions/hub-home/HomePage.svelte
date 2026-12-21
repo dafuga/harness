@@ -5,6 +5,7 @@
 	import NumberTile from './NumberTile.svelte';
 	import TaskCard from './TaskCard.svelte';
 	import ListRow from './ListRow.svelte';
+	import HubPageState from './HubPageState.svelte';
 	import ListGroup from './ListGroup.svelte';
 	import { getContext } from 'svelte';
 	import { homePageData, homeTaskCounter, type HomeTaskCounter } from './homePageData';
@@ -25,7 +26,9 @@
 		navigate,
 		openVault,
 		vaultPending,
-		openReply
+		openReply,
+		loading = false,
+		retry
 	}: {
 		firstName?: string;
 		view: HomeView;
@@ -35,6 +38,8 @@
 		openVault: () => void;
 		vaultPending?: number;
 		openReply: (id: string) => void;
+		loading?: boolean;
+		retry?: () => void;
 	} = $props();
 	const chat = homeCosChat();
 	const countTasks = getContext<HomeTaskCounter | undefined>(homeTaskCounter);
@@ -70,6 +75,8 @@
 		if (data.runningCount === null) return 'Runs unavailable';
 		return data.runningCount === 1 ? '1 running task' : data.runningCount + ' running tasks';
 	});
+	const isUnavailable = $derived(!loading && !view.trackerConnected && view.overview?.status === 'unavailable' && !data.needs && data.reminderCount === null);
+	const isEmpty = $derived(!loading && view.trackerConnected && data.taskCount === 0 && data.reminderCount === 0 && !data.needs && !data.running.length);
 	const hour = $derived(new Date(view.now).getHours());
 	const time = new Intl.DateTimeFormat(undefined, {
 		month: 'short',
@@ -80,6 +87,13 @@
 </script>
 
 <hx-div data-part="HomePage" class="oh-page" data-scope={scope}>
+	{#if loading}
+		<HubPageState kind="loading" />
+	{:else if isUnavailable}
+		<HubPageState kind="unavailable" {retry} />
+	{:else if isEmpty}
+		<HubPageState kind="empty" title="Nothing to do" text="New tasks and reminders will show here." />
+	{:else}
 	<hx-div class="oh-heading">
 		<hx-h2
 			>Good {hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}{firstName
@@ -186,27 +200,15 @@
 				>{/each}
 		</ListGroup>
 	</hx-div>
+	{/if}
 </hx-div>
 
 <style>
-	.oh-page :global(.oh-group .li:has(.actions)) {
-		flex-wrap: nowrap;
+	.oh-page { --oh-card: var(--hx-color-surface-raised); }
+	@media (min-width: 720px) {
+		.oh-page :global(.oh-group .li:has(.actions)) { flex-wrap: nowrap; }
+		.oh-page :global(.oh-group .actions) { flex: none; width: auto; padding-left: 0; }
 	}
-	.oh-page :global(.oh-group .actions) {
-		flex: none;
-		width: auto;
-		padding-left: 0;
-	}
-	.oh-page :global(.oh-group .li:has(.actions) strong) {
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		overflow: hidden;
-	}
-	.oh-page :global(.oh-group .li:has(.actions) .sub) {
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
+	.oh-page :global(.oh-group .li:has(.actions) strong) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+	.oh-page :global(.oh-group .li:has(.actions) .sub) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>

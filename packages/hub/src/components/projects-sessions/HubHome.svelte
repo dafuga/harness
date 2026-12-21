@@ -271,7 +271,7 @@
 <!-- prettier-ignore -->
 {#snippet builtTasks({ scope,preferences }: { scope: HubScope;preferences:TaskPreferences })}{#key session.actor?.id}<HubBuiltTasksDuet personalTasks={session.actor?.id && home?.granted ? source.personalTasks : undefined} {openPersonalTasks} openAsks={view.openAsks} pastDue={view.pastDue} schedule={view.schedule} agents={view.agents} plans={view.plans} liveOverview={snapshot?.liveOverview} replyPairs={buildReplyPairs(personal.snapshot)} {scope} splitWorkPersonal={preferences.split} layout={preferences.layout} now={view.now} send={source.send} receipt={source.receipt} />{/key}{/snippet}
 <!-- prettier-ignore -->
-{#snippet builtSettings({ preferences }: { scope: HubScope; preferences: TaskPreferences })}<HubBuiltSettings agents={view.agents} {preferences} storage={settingsStorage} />{/snippet}
+{#snippet builtSettings({ preferences }: { scope: HubScope; preferences: TaskPreferences })}<HubBuiltSettings agents={view.agents} {preferences} storage={settingsStorage} loading={!settled} unavailable={settled && !snapshot} retry={source.refresh} />{/snippet}
 <hx-div class="home-scheme">
 	<hx-div data-harness-component="hub-home">
 		<!-- prettier-ignore -->

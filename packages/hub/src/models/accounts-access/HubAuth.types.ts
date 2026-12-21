@@ -79,6 +79,7 @@ export interface AuthStatus {
 	configured: boolean;
 	clientId: string | null;
 	emailProof?: EmailProofStatus;
+	devicePairing?: { code: string; expiresAt?: string } | null;
 }
 
 /** POST /api/auth/google, /api/auth/email/start and /api/auth/email/verify response. */

@@ -65,6 +65,15 @@ function applySharedShell(state: HostedState, snapshot: OwnerHomeSnapshot) {
 }
 
 async function applySettingsPush(page: Page, mode: string) {
+	if (mode === 'empty') {
+		await page.route('**/api/account/devices', (r) =>
+			r.fulfill({ json: { currentDeviceId: null, devices: [] } })
+		);
+		await page.route(/\/api\/push(\/subscription)?$/, (r) =>
+			r.fulfill({ json: { available: false } })
+		);
+		return;
+	}
 	if (mode !== 'default') return;
 	await page.addInitScript(
 		([endpoint]) => {
@@ -88,7 +97,9 @@ async function applySettingsPush(page: Page, mode: string) {
 				value: {
 					getRegistration: async () => reg,
 					register: async () => reg,
-					ready: Promise.resolve(reg)
+					ready: Promise.resolve(reg),
+					addEventListener: () => {},
+					removeEventListener: () => {}
 				},
 				configurable: true
 			});
@@ -128,7 +139,19 @@ export async function applyPageState(
 ) {
 	if (!route || !['home', 'projects', 'settings', 'signin'].includes(route)) return;
 	await page.clock.setFixedTime(MORNING_MS);
-	if (route === 'signin') return;
+	if (route === 'signin') {
+		await page.route('**/api/auth/status', (r) =>
+			r.fulfill({
+				json: {
+					actor: null,
+					configured: true,
+					clientId: 'fixture',
+					devicePairing: { code: '482916' }
+				}
+			})
+		);
+		return;
+	}
 	applySharedShell(state, snapshot);
 	if (route === 'home' && mode === 'empty') {
 		snapshot.openAsks = [];
@@ -140,6 +163,9 @@ export async function applyPageState(
 			hiddenRuns: 0,
 			omittedRows: 0
 		};
+	}
+	if (route === 'settings' && mode === 'empty') {
+		snapshot.agents = [];
 	}
 	if (mode !== 'loading') {
 		const controlled = PROTOTYPE_AGENTS.map(([id]) => id);
@@ -161,6 +187,14 @@ export async function applyPageState(
 }
 
 export async function waitPageState(page: Page, route: string, state: string): Promise<boolean> {
+	if (route === 'signin') {
+		await page.goto('/');
+		await expect(page.locator('[data-part="SignInPage"]')).toBeVisible({ timeout: 15000 });
+		await page.evaluate(async () => {
+			await document.fonts.ready;
+		});
+		return true;
+	}
 	if (!['home', 'projects', 'settings'].includes(route) || state !== 'default') return false;
 	await page.goto('/?page=' + route);
 	await expect(page.locator('.hs-shell[data-page="' + route + '"]')).toBeVisible({

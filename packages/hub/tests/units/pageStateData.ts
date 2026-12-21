@@ -1,3 +1,5 @@
+import type { OwnerHomeSnapshot } from '../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
+
 export const MORNING_ISO = '2026-12-21T09:30:00.000Z';
 export const MORNING_MS = Date.parse(MORNING_ISO);
 
@@ -154,7 +156,7 @@ export function buildLiveOverview() {
 	const running = RUNNING_ROWS.map(([id, , title, mac, model]) =>
 		makeRow(id, title, 'running', model, mac)
 	);
-	const todo = Array.from({ length: 12 }, (_, i) =>
+	const todo = Array.from({ length: 11 }, (_, i) =>
 		makeRow(`todo-${i + 1}`, `Queued task ${i + 1}`, 'open', 'Ember', null)
 	);
 	return {
@@ -172,4 +174,26 @@ export function buildLiveOverview() {
 		hiddenRuns: 0,
 		omittedRows: 0
 	};
+}
+
+export function planImages(snapshot: OwnerHomeSnapshot) {
+	const pictures: Record<string, string[]> = {
+		p1: ['Home', 'Task board', 'Schedules', 'Projects', 'Vault', 'Agents'],
+		p2: ['Offline downloads', 'QA checklist'],
+		p3: ['Genesis accounts', 'HarborID wallet', 'Wallet recovery'],
+		p5: ['Reminders', 'Repeating jobs', 'Calendar']
+	};
+	for (const plan of snapshot.plans) {
+		const labels = pictures[plan.id];
+		if (!labels) continue;
+		const links = labels.map((label, i) => ({
+			kind: 'image',
+			label,
+			url: 'https://design.example.test/' + plan.id + '-' + i + '.png'
+		}));
+		Object.assign(plan, {
+			stage: 'design',
+			planning: { promotions: [], artifacts: { design: { summary: plan.title, links } } }
+		});
+	}
 }

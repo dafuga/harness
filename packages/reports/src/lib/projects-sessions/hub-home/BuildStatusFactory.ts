@@ -73,7 +73,10 @@ export function toBuildBadgeData(entry: PartBuiltWireEntry): BuildBadgeData {
 export function toBuildProgressData(raw: ProjectBuiltWireResponse): BuildProgressData {
 	const name = raw.project.trim();
 	const title = name.toLowerCase() === 'harness' ? 'Harness Hub' : name;
-	const summary = `${raw.builtParts} of ${raw.totalParts} parts built (${raw.connectedParts} connected, ${raw.notConnectedParts} not connected).`;
+	const summary =
+		raw.notConnectedParts === 0 && raw.builtParts === raw.connectedParts
+			? `${raw.builtParts} of ${raw.totalParts} pages, components and factories are built and connected in the real app.`
+			: `${raw.builtParts} of ${raw.totalParts} parts built (${raw.connectedParts} connected, ${raw.notConnectedParts} not connected).`;
 	return {
 		title,
 		percent: raw.percentBuilt,

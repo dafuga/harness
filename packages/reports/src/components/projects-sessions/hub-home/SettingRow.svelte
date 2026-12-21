@@ -107,8 +107,8 @@
 		border: 0;
 		cursor: pointer;
 		color: var(--hx-color-text-muted);
-		min-height: 44px;
-		padding: 0 var(--hx-space-14);
+		min-height: 32px;
+		padding: 0 var(--hx-space-12);
 		border-radius: var(--hx-radius-pill);
 		font-size: var(--hx-type-size-sm);
 		font-weight: var(--hx-style-weight-medium);
@@ -139,11 +139,11 @@
 		font-weight: var(--hx-style-weight-semibold);
 	}
 	.inp {
-		min-height: 44px;
+		min-height: 36px;
 		max-width: 100%;
-		padding: var(--hx-space-8) var(--hx-space-12);
+		padding: var(--hx-space-6) var(--hx-space-12);
 		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
-		border-radius: var(--hx-radius-compact);
+		border-radius: var(--hx-radius-medium);
 		background: var(--hx-color-inset);
 		color: var(--hx-color-text);
 		font: inherit;
@@ -203,6 +203,7 @@
 		}
 		.choices button {
 			flex: 1 0 auto;
+			min-height: 40px;
 		}
 		.inp {
 			flex: 1 0 100%;
