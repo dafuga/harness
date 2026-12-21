@@ -8,6 +8,7 @@
 	import PageHeader from './PageHeader.svelte';
 	import ScopeSwitch from './ScopeSwitch.svelte';
 	import NotificationList from './NotificationList.svelte';
+	import { summarizeNotifications } from '$reports/lib/projects-sessions/hub-home/NotificationsFactory';
 	import Modal from '$reports/components/Modal.svelte';
 	let {
 		title,
@@ -36,9 +37,7 @@
 	} = $props();
 	const cos = homeCosChat();
 	const summaryId = $props.id();
-	const count = $derived(
-		alerts.needsYou + alerts.remindersDue + alerts.overloaded + (alerts.vaultPending ?? 0)
-	);
+	const count = $derived(summarizeNotifications(alerts).count);
 	let showing = $state(false);
 	function go(page: HubPageId) {
 		showing = false;

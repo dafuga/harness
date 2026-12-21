@@ -38,11 +38,14 @@ function readingStatus(stale: boolean, hasMeasurement: boolean): QuotaReadingSta
 	return hasMeasurement ? 'available' : 'not-measured';
 }
 
+function matchesWindowLabel(limit: HomeLimit, id: 'weekly' | 'session'): boolean {
+	if (id === 'weekly') return /^weekly(\s*·\s*all models)?$/i.test(limit.label.trim());
+	return /^5-hour\b/i.test(limit.label.trim());
+}
+
 function measuredLimit(limits: HomeLimit[], id: 'weekly' | 'session', now: number) {
-	return measured(
-		limits.find((l) => l.id === id),
-		now
-	);
+	const found = limits.find((l) => l.id === id) ?? limits.find((l) => matchesWindowLabel(l, id));
+	return measured(found, now);
 }
 
 function breakdown(sub: QuotaReading, now: number) {

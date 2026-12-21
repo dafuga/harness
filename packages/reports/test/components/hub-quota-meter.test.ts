@@ -102,3 +102,47 @@ test('an older linked snapshot cannot hide fresh owner readings or double count 
 	expect(quotaForHome([], null, now)).toEqual([]);
 	expect(cached.limits[0].left).toBe(7);
 });
+
+test('non-canonical limit ids fall back only to exact weekly/session labels', () => {
+	const fallback = {
+		...reading('fallback', 60, 0, 'claude'),
+		limits: [
+			{
+				id: 'limit-0',
+				label: '5-hour session',
+				left: 72,
+				resetsAt: new Date(now + 60000).toISOString()
+			},
+			{
+				id: 'limit-1',
+				label: 'Weekly · all models',
+				left: 60,
+				resetsAt: new Date(now + 60000).toISOString()
+			}
+		]
+	};
+	const summary = quotaSummary([fallback], now);
+	expect(summary.left).toBe(60);
+	expect(summary.rows[0].session).toBe(72);
+
+	const modelOnly = {
+		...reading('model-only', 80, 0, 'claude'),
+		limits: [
+			{
+				id: 'limit-0',
+				label: '5-hour session',
+				left: 55,
+				resetsAt: new Date(now + 60000).toISOString()
+			},
+			{
+				id: 'limit-2',
+				label: 'Weekly · Fable',
+				left: 80,
+				resetsAt: new Date(now + 60000).toISOString()
+			}
+		]
+	};
+	const denied = quotaSummary([modelOnly], now);
+	expect(denied.left).toBeNull();
+	expect(denied.rows[0].session).toBe(55);
+});

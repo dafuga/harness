@@ -49,6 +49,10 @@ export interface DuetTaskItem {
 	updatedLabel: string;
 	/** Model badge in the card meta line, e.g. "Gemini Neon · running" or "Astra · planned". */
 	modelLabel?: string;
+	/** Comment-origin line shown beneath the model line, e.g. "From your comment on Staging". */
+	commentContext?: string;
+	/** Primary button label override for a task card (e.g. "Play" for chess). */
+	actionLabel?: 'Review' | 'Answer' | 'Play' | 'Choose' | 'Read';
 	/** Explicit Done eligibility override; false hides Done even on otherwise ready tasks. */
 	canDone?: boolean;
 	options?: DuetTaskOption[];

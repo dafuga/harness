@@ -12,6 +12,7 @@
 		tone = '',
 		layout = 'card',
 		selected = false,
+		context,
 		summary,
 		open,
 		action
@@ -24,6 +25,7 @@
 		tone?: string;
 		layout?: 'card' | 'row' | 'home';
 		selected?: boolean;
+		context?: string;
 		summary?: string;
 		open: (event: MouseEvent) => void;
 		action?: { label: string; tone?: 'ok'; run: (event: MouseEvent) => void };
@@ -53,6 +55,7 @@
 		>
 		<hx-button type="button" class="ttl" onclick={open}>{title}</hx-button>
 		<hx-div class="model"><hx-i class={'dot ' + tone}></hx-i>{status}</hx-div>
+		{#if context}<hx-div class="mut">{context}</hx-div>{/if}
 		{#if summary}<hx-div class="mut">{summary}</hx-div>{/if}
 		{#if action}<hx-button
 				type="button"

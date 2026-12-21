@@ -182,3 +182,14 @@ test('a header pill leads with the weekly reading, then the 5-hour one', () => {
 	};
 	expect(quotaPills([claude], now)[0].text).toBe('Claude weekly 41% left · 5h 62% left');
 });
+
+test('mockup quota fixture emits canonical limit ids so QuotaFactory computes headroom', async () => {
+	const { quotas } = await import('../../tests/e2e/hub-home-fixture-quota');
+	const { mockup } = await import('../../tests/e2e/hub-home-fixture-data');
+	const { quotaSummary: meterSummary } =
+		await import('../../../reports/src/lib/projects-sessions/hub-home/QuotaFactory');
+	const subs = quotas(mockup('default'));
+	expect(subs[0].limits.map((limit) => limit.id)).toEqual(['session', 'weekly', 'weekly-fable']);
+	expect(subs[1].limits.map((limit) => limit.id)).toEqual(['session', 'weekly']);
+	expect(meterSummary(subs, now).left).toBe(30);
+});

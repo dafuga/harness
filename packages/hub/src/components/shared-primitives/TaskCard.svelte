@@ -26,13 +26,21 @@
 	const column = $derived(taskColumn(task));
 	const tone = $derived(taskColumns.find(([id]) => id === column)?.[2] ?? '');
 
+	const actionLabels = new Set(['Review', 'Answer', 'Play', 'Choose', 'Read']);
 	const action = $derived.by(() => {
 		if (column === 'paused' && onResume) return { label: 'Resume', run: () => onResume?.(task) };
-		if (task.options?.length)
-			return {
-				label: task.options.length === 1 && task.options[0].id === 'reopen' ? 'Review' : 'Choose',
-				run: () => onOpen(task)
-			};
+		if (task.options?.length) {
+			const first = task.options.length === 1 ? task.options[0].id : '';
+			const label =
+				task.actionLabel && actionLabels.has(task.actionLabel)
+					? task.actionLabel
+					: first === 'reopen'
+						? 'Review'
+						: first === 'play'
+							? 'Play'
+							: 'Choose';
+			return { label, run: () => onOpen(task) };
+		}
 		if (canShowTaskDone(task) && onDone)
 			return { label: 'Done', tone: 'ok' as const, run: () => onDone?.(task) };
 		return undefined;
@@ -48,6 +56,7 @@
 	{tone}
 	{layout}
 	{selected}
+	context={task.commentContext?.trim() || undefined}
 	summary={column === 'wait' ? task.summary : undefined}
 	open={() => onOpen(task)}
 	{action}
