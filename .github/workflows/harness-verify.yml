@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: harness-verify-${{ github.event.pull_request.head.sha || github.sha }}-${{ inputs.release == true && 'release' || 'focused' }}
@@ -19,14 +20,50 @@ concurrency:
 
 env:
   COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
-  BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
-  HARNESS_DEBT_RATCHET_BASE: ${{ github.event.before || '' }}
 
 jobs:
   focused:
     name: Relevant checks
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - run: |
-          echo 'retired: use harness test units' >&2
-          exit 1
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ env.COMMIT }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Find a previously passed ancestor of this branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          SOURCE: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$COMMIT"
+          gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/harness-verify.yml/runs" \
+            -f status=success -f branch="$BRANCH" -f event="$GITHUB_EVENT_NAME" \
+            | jq -r --arg source "$SOURCE" '.workflow_runs[] | select(.head_repository.full_name == $source) | .head_sha' > "$RUNNER_TEMP/heads"
+          while read -r sha; do
+            if [[ "$sha" =~ ^[a-f0-9]{40}$ ]] && git merge-base --is-ancestor "$sha" HEAD; then
+              echo "LAST_TESTED=$sha" >> "$GITHUB_ENV"
+              break
+            fi
+          done < "$RUNNER_TEMP/heads"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - run: npm install --global bun@1.2.18
+      - run: bun install --frozen-lockfile
+      - run: node node_modules/@playwright/test/cli.js install --with-deps chromium
+      - name: Run affected units or the complete registry
+        env:
+          FULL: ${{ inputs.release == true }}
+        run: |
+          args=(--full)
+          if [[ "$FULL" != true && -n "$LAST_TESTED" ]]; then args=(--base "$LAST_TESTED"); fi
+          bun src/cli/index.ts test units --commit "$COMMIT" --json "${args[@]}" > "$RUNNER_TEMP/units.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: ${{ !cancelled() }}
+        with:
+          name: harness-unit-results
+          path: ${{ runner.temp }}/units.json
+          if-no-files-found: error

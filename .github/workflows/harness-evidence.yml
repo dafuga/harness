@@ -7,15 +7,34 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: harness-evidence
-  cancel-in-progress: false
+  actions: read
 
 jobs:
   publish:
     name: Harness evidence
+    if: github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
-      - run: |
-          echo 'retired: use harness test units' >&2
-          exit 1
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: harness-unit-results
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/receipts
+      - name: Validate and summarize unit evidence without executing candidate code
+        env:
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          jq -se --arg sha "$COMMIT" '
+            length == 1 and (.[0] |
+              .head == $sha and .trial == false and .passed == true and
+              (.tree | test("^[a-f0-9]{40}$")) and
+              (.rows | type == "array") and
+              (.cached | type == "number" and . >= 0 and floor == .) and
+              .total == (.cached + (.rows | length)) and
+              (.total > 0 or (.base | test("^[a-f0-9]{40}$"))) and
+              (.rows | all(.error == null and (.id | type == "string"))) and
+              (.rows | length == (unique_by(.id) | length))
+            )' "$RUNNER_TEMP/receipts/units.json"
+          jq -r '"Passed \(.total) Harness units for \(.head) (\(.cached) cached)."' \
+            "$RUNNER_TEMP/receipts/units.json" >> "$GITHUB_STEP_SUMMARY"
