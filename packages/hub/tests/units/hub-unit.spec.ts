@@ -1,3 +1,4 @@
+import { comparisonCss } from '../../../../src/commands/planning-collaboration/design-command/prototypeComparisonMode';
 import { compareCapture } from '../../../../scripts/shared-checks/checkUnitBuildReference';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -33,6 +34,7 @@ async function capture(browser: Browser, baseURL: string, shot: Shot) {
 	try {
 		if (shot.kind === 'component') await isolated(page, shot.part, shot.state);
 		else await showState(page, shot.route, shot.state, baseURL, shot.viewport);
+		await page.addStyleTag({ content: comparisonCss });
 		await page.evaluate(async () => {
 			await document.fonts.ready;
 			await Promise.all(

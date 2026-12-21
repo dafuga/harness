@@ -12,13 +12,11 @@ export const prototypeParts = {
 };
 export const interactions: Record<string, string[]> = {
 	HubComputersPage: ['pool-status'],
-	LabelOverlayToggle: ['labels-on'],
 	PlatformPicker: ['sheet-open'],
 	PartDetailSheet: ['component-detail', 'factory-detail', 'module-detail'],
 	CompareView: ['compare-open'],
 	HistoryList: ['compare-open'],
 	TaskCard: ['selected'],
 	TaskBoard: ['list'],
-	PrototypeCanvas: ['labels-on'],
 	CommitDiffView: ['compare-open']
 };

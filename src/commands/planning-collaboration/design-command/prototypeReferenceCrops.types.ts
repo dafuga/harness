@@ -60,6 +60,7 @@ export interface MockFixtureMeta {
 	timezoneId: string;
 	locale: string;
 	theme: 'dark' | 'light';
+	designOnlyHidden?: boolean;
 }
 
 export interface ReferenceCropsManifest {

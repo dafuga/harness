@@ -1,3 +1,4 @@
+import { comparisonCss } from './prototypeComparisonMode';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import type { Browser, Page } from '@playwright/test';
@@ -106,6 +107,7 @@ async function openPrototypePage(
 		return route.fulfill({ contentType: mimeType(target), body: readFileSync(target) });
 	});
 	await page.goto(origin + '/', { waitUntil: 'load', timeout: 30_000 });
+	await page.addStyleTag({ content: comparisonCss });
 	await waitForStableFrame(page);
 	return page;
 }

@@ -85,7 +85,8 @@ export const referenceCropsManifestSchema = z.strictObject({
 		fixedTime: z.string().min(1),
 		timezoneId: z.string().min(1),
 		locale: z.string().min(1),
-		theme: z.enum(['dark', 'light'])
+		theme: z.enum(['dark', 'light']),
+		designOnlyHidden: z.boolean().optional()
 	}),
 	viewports: z.strictObject({
 		phone: z.strictObject({
@@ -177,6 +178,8 @@ export function readAndVerifyReferenceCrops(
 	if (computeManifestSha256(body) !== manifestSha256) {
 		throw new ExpectedCliError('Reference crops manifest hash mismatch.');
 	}
+	if (options.requireApproved !== false && !parsed.mockFixture.designOnlyHidden)
+		throw new Error('Regenerate prototype references with design-only controls hidden');
 	if (options.requireApproved !== false && parsed.approval.status !== 'approved') {
 		throw new ExpectedCliError('Reference crops require an approved prototype.');
 	}

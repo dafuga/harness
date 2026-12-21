@@ -55,7 +55,7 @@ test('a local capture cannot create a baseline and a plan must bind approved pro
 				approvedAt: '2026-12-21T10:00:00Z',
 				proofSha256: digest('test proof')
 			},
-			mockFixture: { sha256: digest('fixture') },
+			mockFixture: { sha256: digest('fixture'), designOnlyHidden: true },
 			viewports: { phone: { width: 390, height: 844, deviceScaleFactor: 1 } },
 			crops: { [shot.id]: crop }
 		};

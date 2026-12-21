@@ -29,7 +29,7 @@ export interface Manifest {
 	schemaVersion: number;
 	prototype: { artifact: string; version: string; sha256: string };
 	approval: { status: string; approvedBy: string; approvedAt: string; proofSha256: string };
-	mockFixture: { sha256: string };
+	mockFixture: { sha256: string; designOnlyHidden?: boolean };
 	viewports: Partial<
 		Record<Shot['viewport'], { width: number; height: number; deviceScaleFactor: number }>
 	>;

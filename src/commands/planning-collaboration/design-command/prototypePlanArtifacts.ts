@@ -64,7 +64,8 @@ export function buildReferenceCropsManifest(
 			fixedTime,
 			timezoneId: 'UTC',
 			locale: 'en-US',
-			theme: 'dark'
+			theme: 'dark',
+			designOnlyHidden: true
 		},
 		viewports: VIEWPORT_DIMENSIONS,
 		crops: collector.crops,

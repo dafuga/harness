@@ -128,16 +128,10 @@ export const HUB_COMPONENT_SCENES: HubComponentScene[] = [
 	scene(
 		'prototype-viewer@prototype',
 		[...FILL, 'proto:p1'],
-		['PrototypeCanvas', 'LabelOverlayToggle', 'PlatformPicker', 'CommentBadge', 'VersionPicker']
+		['PrototypeCanvas', 'PlatformPicker', 'CommentBadge', 'VersionPicker']
 	),
 	scene('prototype-comments@prototype', [...FILL, 'proto:p1', 'pvm:list'], ['CommentList']),
-	scene(
-		'prototype-labels@prototype',
-		[...FILL, 'proto:p1', 'pvlbl'],
-		['LabelOverlayToggle', 'PrototypeCanvas'],
-		{ state: 'labels-on' }
-	),
-	scene('prototype-inspector@prototype', [...FILL, 'proto:p1'], ['PartInspectorSheet'], {
+	scene('prototype-inspector@prototype', [...FILL, 'proto:p1', 'pvlbl'], ['PartInspectorSheet'], {
 		clickSelectors: ['#pvc .page [data-m]']
 	}),
 	scene(
