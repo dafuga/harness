@@ -568,7 +568,8 @@
           }
         }
       ],
-      "layout": "AppShell"
+      "layout": "AppShell",
+      "path": "packages/reports/src/components/projects-sessions/hub-home/HomePage.svelte"
     },
     {
       "id": "HubComputersPage",
