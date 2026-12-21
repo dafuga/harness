@@ -4,10 +4,9 @@ import { render } from 'svelte/server';
 import { compile, preprocess } from 'svelte/compiler';
 import { atomicComponents } from '../../../../src/templates/development-tooling/atomicPreprocess.js';
 import { test, expect, vi } from 'vitest';
-import { view } from './hub-personal-workspace.fixture';
+import { overviewWithMaps, view } from './hub-personal-workspace.fixture';
 import PlansPage from '../../src/components/projects-sessions/hub-home/PlansPage.svelte';
 import type { HomeAgent, HomePlan } from '../../src/lib/projects-sessions/hub-home/hubHome.types';
-import type { MapSummary } from '../../src/lib/projects-sessions/hub-home/PlansFactory';
 const link = { kind: 'image' as const, label: 'Page', url: 'https://example.org/view.png' };
 const plan: HomePlan = {
 	id: 'p',
@@ -26,10 +25,12 @@ const plan: HomePlan = {
 function page(
 	plans: HomePlan[] | null,
 	agents: HomeAgent[] | null = null,
-	maps?: ReadonlyMap<string, MapSummary>,
+	maps?: Parameters<typeof overviewWithMaps>[0],
 	state: { loading?: boolean; retry?: () => void } = {}
 ) {
-	return render(PlansPage, { props: { plans, agents, maps, open: vi.fn(), ...state } }).body;
+	return render(PlansPage, {
+		props: { plans, agents, overview: maps && overviewWithMaps(maps), open: vi.fn(), ...state }
+	}).body;
 }
 test('review count, progress and unique screenshots come from published plans', () => {
 	const running: HomePlan = {
@@ -135,11 +136,11 @@ test('linked Wayfinder maps use segmented bars when active and omit bars when dr
 		failedAt: null
 	};
 	const url = 'https://github.com/example/hub/issues/42';
-	const maps = new Map<string, MapSummary>([
-		['active-map', { itemId: 'active-map', title: 'Ship Hub', url, progress }],
-		['draft-map', { itemId: 'draft-map', title: 'Explore ideas', url, progress }],
-		['unlinked-map', { itemId: 'unlinked-map', title: 'Standalone map', url, progress }]
-	]);
+	const maps = [
+		{ itemId: 'active-map', title: 'Ship Hub', url, progress },
+		{ itemId: 'draft-map', title: 'Explore ideas', url, progress },
+		{ itemId: 'unlinked-map', title: 'Standalone map', url, progress }
+	];
 	const base = { ...plan, planning: undefined, steps: [], total: 4, done: 1 };
 	const html = page(
 		[
@@ -174,7 +175,7 @@ test('linked Wayfinder maps use segmented bars when active and omit bars when dr
 
 test('active linked map with unavailable counts omits progress bar', () => {
 	const map = { itemId: 'm', title: 'Pending', url: 'https://github.com/example/hub/issues/99' };
-	const html = page([{ ...plan, id: 'm', state: 'in-progress' }], [], new Map([['m', map]]));
+	const html = page([{ ...plan, id: 'm', state: 'in-progress' }], [], [map]);
 	expect(
 		html.match(/<button[^>]*data-harness-component="plan-card"[\s\S]*?<\/button>/)![0]
 	).toContain('Ticket counts unavailable');

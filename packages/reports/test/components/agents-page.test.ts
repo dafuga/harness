@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import HubPersonalWorkspace from '../../src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
-import { sharedProps, view, personal } from './hub-personal-workspace.fixture';
+import { sharedProps, view, personal, overviewWithMaps } from './hub-personal-workspace.fixture';
 import { render } from 'svelte/server';
 import { test, expect, vi } from 'vitest';
 import AgentsPage from '../../src/components/projects-sessions/hub-home/AgentsPage.svelte';
@@ -147,7 +147,7 @@ test('chat has a visible label and progress belongs to the matching item', () =>
 		props: {
 			...props,
 			live: [{ ...props.live[0], itemId: map.itemId }],
-			maps: new Map([[map.itemId, map]])
+			overview: overviewWithMaps([map])
 		}
 	});
 	const card = body

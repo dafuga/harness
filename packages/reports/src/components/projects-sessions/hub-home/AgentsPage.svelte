@@ -1,7 +1,8 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
+	import { linkedMaps } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
+	import type { HomeLiveOverview } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
 	import { summarizeAgentCards } from '$reports/lib/projects-sessions/hub-home/AgentsFactory';
 	import AgentCard from './AgentCard.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
@@ -9,7 +10,7 @@
 	import { visibleAgentCards, type AgentSources } from './homePageData';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	let {
-		maps,
+		overview,
 		agents,
 		live,
 		open,
@@ -19,7 +20,7 @@
 		error = '',
 		retry
 	}: {
-		maps?: ReadonlyMap<string, MapSummary>;
+		overview?: HomeLiveOverview | null;
 		agents: readonly DirectoryAgent[];
 		live: AgentSources;
 		open: (id: string) => void;
@@ -29,6 +30,7 @@
 		error?: string;
 		retry?: () => void;
 	} = $props();
+	const maps = $derived(linkedMaps(overview ?? undefined));
 	const cards = $derived(visibleAgentCards(agents, live));
 	const summary = $derived.by(() => {
 		if (loading || error || !cards.length) return '';
@@ -60,7 +62,7 @@
 		<hx-div class="cards">
 			{#each cards as { agent, source, actionable } (agent.id)}
 				<AgentCard
-					map={source?.itemId ? maps?.get(source.itemId) : undefined}
+					map={source?.itemId ? maps.get(source.itemId) : undefined}
 					{agent}
 					{source}
 					open={actionable ? () => open(agent.id) : undefined}

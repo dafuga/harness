@@ -6,7 +6,7 @@
 	import StatusLabel from '../../../../src/components/projects-sessions/hub-home/StatusLabel.svelte';
 	import type { DirectoryAgent } from '../../../../src/components/projects-sessions/hub-home/hubPersonalAgentsProjection';
 	import type { AgentSources } from '../../../../src/components/projects-sessions/hub-home/homePageData';
-	import type { MapSummary } from '../../../../src/lib/projects-sessions/hub-home/PlansFactory';
+	import type { HomeLiveOverview } from '../../../../src/lib/projects-sessions/hub-home/homeLive.types';
 	import type { QuotaReading } from '../../../../src/lib/projects-sessions/hub-home/QuotaFactory';
 
 	const params = new URLSearchParams(typeof window === 'undefined' ? '' : window.location.search);
@@ -99,25 +99,33 @@
 		{ id: 'rng', state: 'offline', machine: 'greymass-nuc', model: 'Gemini Neon' }
 	];
 
-	const maps = new Map<string, MapSummary>([
-		[
-			'wfmap',
+	// Rows as a linked Mac reports them; the page reads each map with PlansFactory.
+	const overview = {
+		readAt: '',
+		machines: [],
+		hiddenRuns: 0,
+		omittedRows: 0,
+		projects: [
 			{
-				itemId: 'wfmap',
-				title: 'Agree the shared parts for every Hub page',
-				url: 'https://github.com/dafuga/harness/issues/1',
-				progress: {
-					total: 9,
-					done: 4,
-					working: 2,
-					blocked: 1,
-					checkedAt: '2026-12-21T08:00:00Z',
-					error: null,
-					failedAt: null
-				}
+				rows: [
+					{
+						itemId: 'wfmap',
+						title: 'Agree the shared parts for every Hub page',
+						map: 'https://github.com/dafuga/harness/issues/1',
+						mapProgress: {
+							total: 9,
+							done: 4,
+							working: 2,
+							blocked: 1,
+							checkedAt: '2026-12-21T08:00:00Z',
+							error: null,
+							failedAt: null
+						}
+					}
+				]
 			}
 		]
-	]);
+	} as unknown as HomeLiveOverview;
 
 	const reading = (
 		provider: QuotaReading['provider'],
@@ -195,7 +203,7 @@
 		onScopeChange={noop}
 	>
 		<AgentsPage
-			{maps}
+			{overview}
 			agents={mode === 'default' ? agents : []}
 			live={mode === 'error' ? null : mode === 'default' ? live : []}
 			loading={mode === 'loading'}

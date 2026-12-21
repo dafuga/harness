@@ -1,28 +1,28 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
+	import type { HomeLiveOverview } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
 	import type { HomePlan, HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-	import { planCards } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
+	import { linkedMaps, planCards } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import PlanCard from './PlanCard.svelte';
 	let {
-		maps,
+		overview,
 		plans,
 		agents,
 		open,
 		loading = false,
 		retry
 	}: {
-		maps?: ReadonlyMap<string, MapSummary>;
+		overview?: HomeLiveOverview | null;
 		plans: HomePlan[] | null;
 		agents: HomeAgent[] | null;
 		open: (id: string) => void;
 		loading?: boolean;
 		retry?: () => void;
 	} = $props();
-	const summary = $derived(planCards(plans ?? [], agents ?? [], maps));
+	const summary = $derived(planCards(plans ?? [], agents ?? [], linkedMaps(overview ?? undefined)));
 </script>
 
 <hx-section
