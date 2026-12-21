@@ -195,3 +195,15 @@ test('comparison removes design tools from layout but preserves explicitly publi
 		await browser.close();
 	}
 });
+
+test('the Hub plan resolves ambiguous Tasks adapters to their renderer only for the Hub', async () => {
+	const { prototypeRendererPath } =
+		await import('../src/commands/planning-collaboration/design-command/prototypePlanArtifacts');
+	for (const name of ['PageHeader', 'TaskCard', 'ScopeSwitch']) {
+		const path = prototypeRendererPath('Mkdmryjnj1QL6DHTYBZ91L', name)!;
+		expect(
+			readFileSync('packages/hub/src/components/shared-primitives/' + name + '.svelte', 'utf8')
+		).toContain(path.replace('packages/reports/src/', '$reports/'));
+		expect(prototypeRendererPath('another', name)).toBeUndefined();
+	}
+});

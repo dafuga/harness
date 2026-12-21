@@ -3250,6 +3250,7 @@
       ]
     },
     {
+      "path": "packages/reports/src/components/projects-sessions/hub-home/PageHeader.svelte",
       "name": "PageHeader",
       "componentName": "PageHeader",
       "content": "Approved prototype component PageHeader from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
@@ -3892,6 +3893,7 @@
       ]
     },
     {
+      "path": "packages/reports/src/components/projects-sessions/hub-home/ScopeSwitch.svelte",
       "name": "ScopeSwitch",
       "componentName": "ScopeSwitch",
       "content": "Approved prototype component ScopeSwitch from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
@@ -4377,6 +4379,7 @@
       ]
     },
     {
+      "path": "packages/reports/src/components/projects-sessions/hub-home/TaskCard.svelte",
       "name": "TaskCard",
       "componentName": "TaskCard",
       "content": "Approved prototype component TaskCard from Mkdmryjnj1QL6DHTYBZ91L@1797841759-30dd",
