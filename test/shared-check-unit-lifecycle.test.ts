@@ -1,3 +1,5 @@
+import { shareNative } from '../scripts/shared-checks/checkUnitPeer';
+import { nativeBatches, runNativeBatch } from '../scripts/shared-checks/checkUnitThread';
 import { poolTemporaryDirectory } from '../scripts/shared-checks/checkUnitBuild';
 import { expect, test } from 'vitest';
 import { execFileSync } from 'node:child_process';
@@ -144,3 +146,53 @@ test('stopping the pool releases its Playwright preview server', () => {
 		rmSync(root, { recursive: true, force: true });
 	}
 }, 15000);
+
+test('native peer keeps desktop local, validates the pin, retains reds and returns unfinished files', async () => {
+	const jobs = [
+		'packages/desktop/test/app.test.ts',
+		...Array.from({ length: 130 }, (_, i) => 'test/t' + i + '.test.ts')
+	].map((testFile) => ({ testFile, id: 'vitest:' + testFile, files: [testFile] }));
+	const fixture = (pin: string) => ({
+		node: 'nuc',
+		command: [
+			process.execPath,
+			'-e',
+			`
+ console.log(JSON.stringify({native:true,pin:'${pin}',trial:false}));
+ const rl=require('readline').createInterface({input:process.stdin});
+ let done=false;
+ rl.on('line',line=>{
+ if(done)process.exit(1);
+ done=true;
+ console.log(JSON.stringify(JSON.parse(line).map(id=>({id,elapsedMs:1,error:'red'}))))
+ })`,
+			'--'
+		]
+	});
+	const queue = nativeBatches(jobs);
+	expect(queue.map((batch) => batch.length)).toEqual([1, 64, 64, 2]);
+	expect(await shareNative('pin', queue, fixture('old'))).toEqual([]);
+	expect(queue.flat()).toHaveLength(jobs.length);
+	const rows = await shareNative('pin', queue, fixture('pin'));
+	expect(rows.length).toBeGreaterThan(0);
+	expect(rows.every((r) => r.host === 'nuc' && r.error === 'red')).toBe(true);
+	expect(queue.flat()).toContain(jobs[0]);
+	expect([...queue.flat(), ...rows].map((r) => r.id).sort()).toEqual(jobs.map((j) => j.id).sort());
+});
+
+test('native timeout leaves no worker executing after the coordinator exits', async () => {
+	const dir = mkdtempSync(join(tmpdir(), 'native-timeout-'));
+	const fork =
+		"const fs=require('fs');fs.writeFileSync('status','started');setTimeout(()=>fs.writeFileSync('status','orphan'),1800)";
+	const parent =
+		"require('child_process').spawn(process.execPath,['-e'," +
+		JSON.stringify(fork) +
+		']);setTimeout(()=>{},4000)';
+	try {
+		expect(await runNativeBatch(dir, ['-e', parent], 1200)).toBe('timeout');
+		await new Promise((r) => setTimeout(r, 1400));
+		expect(readFileSync(join(dir, 'status'), 'utf8')).toBe('started');
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+}, 12000);
