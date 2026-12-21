@@ -7,7 +7,9 @@ import {
 import type { FactoryRefFinding, FactoryReferenceCheckResult } from './factoryReferenceCli';
 
 /** What there is to report when no design source names a factory. */
-export function emptyResult(phase: FactoryReferenceCheckResult['phase']): FactoryReferenceCheckResult {
+export function emptyResult(
+	phase: FactoryReferenceCheckResult['phase']
+): FactoryReferenceCheckResult {
 	const summary = `Factory reference check (${phase}): PASSED — 0 error(s), 0 warning(s)`;
 	const none = { checkedSources: [], checkedPages: [], checkedFactories: [] };
 	return { valid: true, phase, ...none, errors: [], warnings: [], findings: [], summary };
