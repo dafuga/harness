@@ -40,3 +40,15 @@ export interface Manifest {
 	>;
 	missing?: unknown[];
 }
+export interface UnitRunOptions {
+	commit?: string;
+	base?: string;
+	full?: boolean;
+	share?: string;
+}
+export interface UnitSelection extends UnitRunOptions {
+	changed?: string[];
+	only?: string;
+	trial?: boolean;
+	list?: boolean;
+}

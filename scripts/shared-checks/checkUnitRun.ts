@@ -1,0 +1,122 @@
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { checkGit } from './checkGit';
+import { socketPath } from './checkUnitBroker';
+import { poolCall, runJobs } from './checkUnitClient';
+import { allPassed, branchState, recordBranch, resultKeys } from './checkUnitHistory';
+import { unitJobs } from './checkUnitJobs';
+import type { UnitRunOptions, UnitSelection, UnitJob } from './checkUnitProtocol.types';
+
+function assertPin(root: string, head: string) {
+	if (checkGit(root, ['status', '--porcelain']) || checkGit(root, ['rev-parse', 'HEAD']) !== head)
+		throw Error('Unit tests require a clean checkout pinned to ' + head);
+}
+
+export function selectUnits(root: string, options: UnitSelection) {
+	const state = branchState(root);
+	if (options.commit !== undefined && options.commit !== state.head)
+		throw Error('Unit commit mismatch');
+	const partial = !!(options.only || options.changed || options.base);
+	if (options.full && partial) throw Error('Full runs cannot be filtered');
+	const base =
+		options.full || options.only || options.changed ? undefined : (options.base ?? state.last);
+	let changed = options.changed ?? (base ? state.changed : undefined);
+	if (options.base !== undefined) {
+		if (!/^[a-f0-9]{40}$/.test(options.base)) throw Error('Expected a full base SHA');
+		checkGit(root, ['merge-base', '--is-ancestor', options.base, state.head]);
+		changed = checkGit(root, [
+			'diff',
+			'--no-renames',
+			'--name-only',
+			'-z',
+			options.base,
+			state.head
+		])
+			.split('\0')
+			.filter(Boolean);
+	}
+	const jobs =
+		changed?.length === 0
+			? []
+			: unitJobs(root, changed).filter(
+					(j) => !options.only || j.id === options.only || j.shot?.part === options.only
+				);
+	if (!jobs.length && changed?.length !== 0) throw Error('No matching unit');
+	return { state, jobs, base: changed ? base : undefined, partial };
+}
+
+async function poolStatus(root: string, head: string) {
+	const body = await poolCall(root, head, 'status').catch(() => undefined);
+	return body && JSON.parse(body);
+}
+
+async function withPool(root: string, head: string, pending: UnitJob[], options: UnitSelection) {
+	if (!pending.length) return [];
+	const usable = (pool: Awaited<ReturnType<typeof poolStatus>>) =>
+		pool?.pin === head && pool.trial === !!options.trial;
+	const run = () => runJobs(root, head, pending, options.share === 'all');
+	if (usable(await poolStatus(root, head))) return run();
+	if (existsSync(socketPath(root)))
+		throw Error('Local pool has a different revision or trial mode');
+	const args = ['bun', 'src/cli/index.ts', 'test', 'units', '--serve'];
+	if (options.trial) args.push('--trial');
+	const child = Bun.spawn(args, { cwd: root, stdout: 'ignore', stderr: 'inherit' });
+	try {
+		const deadline = Date.now() + 240000;
+		while (Date.now() < deadline && child.exitCode === null) {
+			await delay(150);
+			const pool = await poolStatus(root, head);
+			if (usable(pool) && pool.ready && pool.unitReady) return await run();
+		}
+		throw Error('Unit pool did not become ready for ' + head);
+	} finally {
+		child.kill('SIGTERM');
+		await child.exited;
+	}
+}
+
+export async function runSelection(root: string, options: UnitSelection) {
+	const started = performance.now();
+	const { state, jobs, partial, base } = selectUnits(root, options);
+	const { branch, head, home } = state;
+	const trial = !!options.trial;
+	if (!trial) assertPin(root, head);
+	const tree = checkGit(root, ['rev-parse', head + '^{tree}']);
+	const keys = trial || !jobs.length ? [] : resultKeys(root, jobs);
+	const cache = join(home, 'passed');
+	const files = new Map(jobs.map((job, i) => [job.id, join(cache, keys[i] ?? job.id)]));
+	const pending = jobs.filter((job) => trial || options.full || !existsSync(files.get(job.id)!));
+	const rows = await withPool(root, head, pending, options);
+	const passed = allPassed(pending, rows);
+	const elapsedMs = performance.now() - started;
+	if (!trial) {
+		assertPin(root, head);
+		mkdirSync(cache, { recursive: true });
+		for (const row of rows)
+			if (!row.error && files.has(row.id)) writeFileSync(files.get(row.id)!, head);
+		writeFileSync(
+			join(home, 'latest.json'),
+			JSON.stringify({ passed, at: new Date().toISOString(), ms: elapsedMs })
+		);
+		if (passed && !partial) recordBranch(state);
+	}
+	return {
+		branch,
+		head,
+		tree,
+		base,
+		trial,
+		passed: passed && !trial,
+		completed: passed,
+		total: jobs.length,
+		elapsedMs,
+		cached: jobs.length - pending.length,
+		rows
+	};
+}
+
+/** Landing API. Only complete, non-trial selections can advance local history. */
+export function runAffectedUnits(root: string, { commit, full, share, base }: UnitRunOptions = {}) {
+	return runSelection(root, { commit, full, share, base });
+}
