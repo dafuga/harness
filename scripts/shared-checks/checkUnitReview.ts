@@ -53,3 +53,9 @@ export function reviewDifference(
 	const dir = join(homedir(), '.local/state/harness/test-units/reviews');
 	return submitReview(body, dir);
 }
+
+export function initialReference(body: string, dir: string, first: boolean) {
+	const key = digest(body);
+	submitReview(body, dir);
+	if (first && !existsSync(join(dir, key + '.receipt'))) return key;
+}

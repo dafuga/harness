@@ -7,10 +7,10 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { comparePixels } from './checkUnitPixels';
 import { digest, readReference } from './checkUnitReferences';
-import { partKey, reviewBody, submitReview } from './checkUnitReview';
+import { initialReference, partKey, reviewBody, submitReview } from './checkUnitReview';
 import type { Shot } from './checkUnitProtocol.types';
 
-const directory = join(homedir(), '.local/state/harness/test-units/reviews');
+export const directory = join(homedir(), '.local/state/harness/test-units/reviews');
 
 export function approvedBuild(id: string, dir = directory) {
 	const pointer = join(dir, digest(id) + '.build');
@@ -119,14 +119,15 @@ function submitCaptureReviews(ctx: {
 	if (result.buildDiff) writeFileSync(path + '.build-diff.png', result.buildDiff);
 	const designRequired = !!prior && prior.design !== design;
 	const needsBuild = !result.buildPassed || designRequired;
-	if (needsBuild && (!designRequired || designPassed)) {
+	let proposalKey: string | undefined;
+	if (needsBuild && (prior ? !designRequired || designPassed : designPassed && match >= 90)) {
 		const baseline = prior?.image ?? reference.image;
 		const diff = result.buildDiff ?? (prior ? image : (result.designDiff ?? image));
 		const request = JSON.parse(body([baseline, image, diff]));
 		request.build = { previous: prior?.key ?? null, design, match };
-		submitReview(JSON.stringify(request), dir);
+		proposalKey = initialReference(JSON.stringify(request), dir, !prior);
 	}
-	return { toleranceApplied, match, designPassed, designRequired, needsBuild };
+	return { proposalKey, toleranceApplied, match, designPassed, designRequired, needsBuild };
 }
 
 function buildCaptureEvidence(
@@ -147,6 +148,7 @@ function buildCaptureEvidence(
 		buildMatch: result.buildMatch,
 		designRequired: review.designRequired,
 		designPassed: review.designPassed,
+		proposalKey: review.proposalKey,
 		buildPassed: result.buildPassed,
 		error: captureError(review.designRequired, review.designPassed, review.needsBuild, hasPrior)
 	};
