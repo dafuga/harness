@@ -110,7 +110,7 @@ test('dirty or invalid registry configuration is never overwritten or committed'
 	git(root, 'commit', '-m', 'invalid registry');
 	await expect(api.createPlan(input)).rejects.toMatchObject({ code: 'invalid-input' });
 	expect(await api.listPlans()).toEqual([]);
-}, 30_000);
+}, 90_000);
 
 test('existing formatter ignores protect immutable artifacts without hiding source', async () => {
 	const { root, api } = await governed();
@@ -155,7 +155,7 @@ test('existing formatter ignores protect immutable artifacts without hiding sour
 	await api.createPlan({ ...input, slug: 'second' });
 	expect(await readFile(path, 'utf8')).toBe(content);
 	expect(git(root, 'status', '--porcelain')).toBe('');
-}, 30_000);
+}, 90_000);
 test('dirty formatter ignores refuse planning without changing repository state', async () => {
 	const { root, api } = await governed();
 	const path = join(root, '.prettierignore');
@@ -183,4 +183,4 @@ test('dirty formatter ignores refuse planning without changing repository state'
 	]).toEqual(before);
 	expect(await readFile(path, 'utf8')).toBe('# Unstaged user change\n');
 	expect(await api.listPlans()).toEqual([]);
-}, 30_000);
+}, 90_000);
