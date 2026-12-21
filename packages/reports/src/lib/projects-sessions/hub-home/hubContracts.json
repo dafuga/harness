@@ -1,6 +1,7 @@
 {
 	"pages": {
 		"home": {
+			"layout": "AppShell",
 			"name": "Home",
 			"own": {
 				"c": [
@@ -70,6 +71,7 @@
 			}
 		},
 		"tasks": {
+			"layout": "AppShell",
 			"name": "Tasks",
 			"own": {
 				"c": [
@@ -130,6 +132,7 @@
 			}
 		},
 		"reminders": {
+			"layout": "AppShell",
 			"name": "Schedules",
 			"own": {
 				"c": [
@@ -199,6 +202,7 @@
 			}
 		},
 		"agents": {
+			"layout": "AppShell",
 			"name": "Agents",
 			"own": {
 				"c": [
@@ -258,6 +262,7 @@
 			}
 		},
 		"computers": {
+			"layout": "AppShell",
 			"name": "Computers",
 			"own": {
 				"c": [
@@ -320,6 +325,7 @@
 			}
 		},
 		"projects": {
+			"layout": "AppShell",
 			"name": "Projects",
 			"own": {
 				"c": [
@@ -406,6 +412,7 @@
 			}
 		},
 		"plans": {
+			"layout": "AppShell",
 			"name": "Plans",
 			"own": {
 				"c": [
@@ -466,6 +473,7 @@
 			}
 		},
 		"prototype": {
+			"layout": "AppShell",
 			"name": "Prototype",
 			"own": {
 				"c": [
@@ -508,6 +516,7 @@
 			}
 		},
 		"app": {
+			"layout": "AppShell",
 			"name": "App",
 			"own": {
 				"c": [
@@ -552,6 +561,7 @@
 			}
 		},
 		"vault": {
+			"layout": "AppShell",
 			"name": "Vault",
 			"own": {
 				"c": ["ListGroup", "ListRow", "VaultRequest", "SecretForm", "SecureBrowser", "DetailPanel"],
@@ -609,6 +619,7 @@
 			}
 		},
 		"settings": {
+			"layout": "AppShell",
 			"name": "Settings",
 			"own": {
 				"c": ["ListGroup", "ListRow", "SettingRow"],
@@ -676,6 +687,7 @@
 			}
 		},
 		"signin": {
+			"layout": "AppShell",
 			"name": "Sign-in",
 			"own": {
 				"c": ["EmptyMessage"],
@@ -694,6 +706,7 @@
 			}
 		},
 		"platforms": {
+			"layout": "AppShell",
 			"name": "Platforms",
 			"own": {
 				"c": [
@@ -765,8 +778,8 @@
 	"contracts": {
 		"AppShell": {
 			"id": "AppShell",
-			"name": "Menu and page frame",
-			"description": "The menu, the page area, the side panel and the chat button. Every page sits inside it.",
+			"name": "Layout (AppShell)",
+			"description": "Every page fills one content slot. AppShell owns the title, search, quota meter, avatar, phone tabs, desktop sidebar, notifications bell, chat, padding and safe areas. Sign-in omits account controls.",
 			"contract": {
 				"inputs": ["current page", "menu counts", "who is signed in"],
 				"outputs": ["open a page", "open the profile menu"],

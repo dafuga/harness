@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
 import PartCard from '../../src/components/projects-sessions/hub-home/PartCard.svelte';
-import { pageParts } from '../../src/lib/projects-sessions/hub-home/pageContracts';
+import { pageParts, publishedGroups } from '../../src/lib/projects-sessions/hub-home/pageContracts';
 
 test('every named contract resolves once on its page, with no invented Home server', () => {
 	const ids = new Set<string>();
@@ -46,7 +46,35 @@ test('published page links separate app, server and component groups without gue
 			}
 		}).body;
 	const html = card('HomePage', true);
-	for (const group of pageParts('home')) {
+	for (const id of [
+		'HomePage',
+		'TasksPage',
+		'SchedulesPage',
+		'AgentsPage',
+		'ComputersPage',
+		'ProjectsPage',
+		'PlansPage',
+		'SettingsPage',
+		'VaultPage',
+		'PlatformsPage',
+		'PrototypePage',
+		'SignInPage',
+		'AppPage'
+	]) {
+		const groups = publishedGroups(id);
+		expect(groups[0]?.title, id).toBe('Layout');
+		expect(
+			groups[0]?.parts.map((p) => p.id),
+			id
+		).toEqual(['AppShell']);
+		expect(
+			groups.flatMap((g) => g.parts).filter((p) => p.id === 'AppShell'),
+			id
+		).toHaveLength(1);
+	}
+	expect(html.indexOf('Layout (AppShell)')).toBeLessThan(html.indexOf('App factories'));
+
+	for (const group of publishedGroups('HomePage')) {
 		expect(html).toContain(group.title);
 		expect(html).toContain('See all ' + group.count);
 	}
@@ -88,4 +116,33 @@ test('approved page panels resolve every part in the right section and order', (
 	const parts = home.flatMap((g) => g.sections.flatMap((s) => s.parts.map((p) => p.id)));
 	expect(parts).toContain('ImageCard');
 	expect(parts).not.toContain('ChessBoard');
+});
+
+test('AppShell owns one account frame and exposes only content when signed out', async () => {
+	const { default: AppShell } =
+		await import('../../src/components/projects-sessions/hub-home/AppShell.svelte');
+	const { createRawSnippet } = await import('svelte');
+	const props = {
+		activePage: 'tasks' as const,
+		scope: 'both' as const,
+		alerts: { needsYou: 0, overloaded: 0, remindersDue: 0 },
+		onNavigate: () => {},
+		onScopeChange: () => {},
+		account: { name: 'Jo Example', open: () => {}, meter: { quota: null, now: 0 } },
+		children: createRawSnippet(() => ({ render: () => '<p>Page content</p>' }))
+	};
+	for (const publicOnly of [false, true]) {
+		const html = render(AppShell, { props: { ...props, publicOnly } }).body;
+		expect(html.match(/data-layout="AppShell"/g)).toHaveLength(1);
+		expect(html.match(/Page content/g)).toHaveLength(1);
+		for (const control of [
+			'Jo Example, profile',
+			'hs-tabbar',
+			'hs-sidebar',
+			'Search everything',
+			'Notifications, '
+		]) {
+			expect(html.includes(control), control).toBe(!publicOnly);
+		}
+	}
 });

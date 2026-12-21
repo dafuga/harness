@@ -3,8 +3,8 @@
 <!-- @harness-uid u_p9wsmain01 -->
 <!-- @harness-uid u_mlqcgyt3o4 -->
 <script lang="ts">
- import {type Snippet} from 'svelte';
- import {providePreview} from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
+	import { type Snippet } from 'svelte';
+	import { providePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import Modal from '$reports/components/Modal.svelte';
 	import ProjectsPage from './ProjectsPage.svelte';
 	import HomePage from './HomePage.svelte';
@@ -22,7 +22,6 @@
 	import type { SecureBrowserStatus } from './SecureBrowser.types';
 	import HubCalendarPage from './HubCalendarPage.svelte';
 	import HubHomeAgentsSection from './HubHomeAgentsSection.svelte';
-	import QuotaMeter from './QuotaMeter.svelte';
 	import AppShell from './AppShell.svelte';
 	import HubPersonalAgentsView from './HubPersonalAgentsView.svelte';
 	import HubPersonalBoardView from './HubPersonalBoardView.svelte';
@@ -35,7 +34,6 @@
 	} from './hubPersonalWorkspaceNavigation.svelte';
 	import {
 		buildAgentDetail,
-		buildDashboardTiles,
 		buildGlobalAlerts,
 		buildReplyPairs,
 		mergedAgentSummaries,
@@ -70,26 +68,52 @@
 		vault?: {
 			paired?: boolean;
 			authorized?: boolean;
-			requests?: readonly { id?: string; agent?: string; task?: string; status?: string; time?: string; outcome?: string }[];
+			requests?: readonly {
+				id?: string;
+				agent?: string;
+				task?: string;
+				status?: string;
+				time?: string;
+				outcome?: string;
+			}[];
 			pairingRows?: readonly unknown[];
 			loading?: boolean;
 			verifiedDevice?: boolean;
 			activeRequest?: VaultRequestView | null;
 			secretRequirement?: SecretRequirement | null;
 			secretSaved?: SecretSavedSummary | null;
-			secureBrowser?: { site?: string; timeLeft?: number | string; status?: SecureBrowserStatus | string; computerLabel?: string; taskTitle?: string; error?: string; busy?: boolean } | null;
+			secureBrowser?: {
+				site?: string;
+				timeLeft?: number | string;
+				status?: SecureBrowserStatus | string;
+				computerLabel?: string;
+				taskTitle?: string;
+				error?: string;
+				busy?: boolean;
+			} | null;
 			onRetry?: () => void;
 			onApprove?: (id: string) => void;
 			onDeny?: (id: string) => void;
-			onDecision?: (intent: { action: 'approve' | 'deny'; id: string; code: string; expiresAt: number }) => void;
+			onDecision?: (intent: {
+				action: 'approve' | 'deny';
+				id: string;
+				code: string;
+				expiresAt: number;
+			}) => void;
 			onTakeOver?: (id: string) => void;
-			onSaveSecret?: (submission: { id?: string; kind: SecretKind; label: string; site?: string; value: string }) => void | Promise<void>;
+			onSaveSecret?: (submission: {
+				id?: string;
+				kind: SecretKind;
+				label: string;
+				site?: string;
+				value: string;
+			}) => void | Promise<void>;
 			onScanCard?: () => void;
 			onHandBack?: () => void;
 			onStopBrowser?: () => void;
 		};
 	} = $props();
- providePreview(()=>view.native);
+	providePreview(() => view.native);
 
 	const {
 		state: navigation,
@@ -116,13 +140,6 @@
 	provideWorkspace({ target: () => navigation.target, navigate, change });
 	let profileOpen = $state(false);
 	const names = $derived(accountName?.trim().split(/\s+/).filter(Boolean) ?? []);
-	const initials = $derived(
-		names
-			.slice(0, 2)
-			.map((word) => Array.from(word)[0])
-			.join('')
-			.toUpperCase()
-	);
 	const activePage = $derived(navigation.chosenPage ?? initialPage);
 	const scope = $derived(navigation.scope);
 	// The original work board mounts its own Chief of Staff dialog.
@@ -147,7 +164,6 @@
 			: undefined
 	);
 	const alerts = $derived(buildGlobalAlerts(view, personal));
-	const tiles = $derived(buildDashboardTiles(view, personal));
 	const agents = $derived(mergedAgentSummaries(view, personal));
 	const calendarEntries = $derived(mergedCalendarEntries(view, personal));
 	const replyPairs = $derived(buildReplyPairs(personal));
@@ -212,10 +228,22 @@
 			error={vaultError}
 			now={view.now}
 			verifiedDevice={isVerifiedVaultDevice}
-			activeRequest={vaultAuthorized ? vault?.activeRequest : vault?.activeRequest !== undefined ? null : undefined}
-			secretRequirement={vaultAuthorized ? vault?.secretRequirement : vault?.secretRequirement !== undefined ? null : undefined}
+			activeRequest={vaultAuthorized
+				? vault?.activeRequest
+				: vault?.activeRequest !== undefined
+					? null
+					: undefined}
+			secretRequirement={vaultAuthorized
+				? vault?.secretRequirement
+				: vault?.secretRequirement !== undefined
+					? null
+					: undefined}
 			secretSaved={vaultAuthorized ? vault?.secretSaved : undefined}
-			secureBrowser={vaultAuthorized ? vault?.secureBrowser : vault?.secureBrowser !== undefined ? null : undefined}
+			secureBrowser={vaultAuthorized
+				? vault?.secureBrowser
+				: vault?.secureBrowser !== undefined
+					? null
+					: undefined}
 			onRetry={vault?.onRetry}
 			onApprove={isVerifiedVaultDevice ? vault?.onApprove : undefined}
 			onDeny={isVerifiedVaultDevice ? vault?.onDeny : undefined}
@@ -326,7 +354,15 @@
 	{scope}
 	alerts={(vaultPending ?? 0) > 0 ? { ...alerts, vaultPending } : alerts}
 	mockMode={Boolean(personal?.mock)}
-	{tiles}
+	account={{
+		name: accountName,
+		open: () => (profileOpen = true),
+		meter: {
+			quota: view.quotaConnected ? view.quota : null,
+			disconnected: view.owner && !view.native && !view.quotaConnected && view.quota?.length === 0,
+			now: view.now
+		}
+	}}
 	searchActions={{
 		...searchActions,
 		openPlan: (id) => {
@@ -339,28 +375,8 @@
 	onOpenVault={openVault}
 	vaultError={activePage === 'vault' ? '' : vaultError}
 >
-	{#snippet meter()}<QuotaMeter
-			quota={view.quotaConnected ? view.quota : null}
-			disconnected={view.owner && !view.native && !view.quotaConnected && view.quota?.length === 0}
-			now={view.now}
-		/>
-		{#if initials}
-			<hx-button
-				class="oq-profile"
-				type="button"
-				aria-label={accountName + ', profile'}
-				aria-haspopup="dialog"
-				onclick={() => (profileOpen = true)}
-			>
-				<hx-span>{initials}</hx-span><hx-span class="oq-label">{names[0]}</hx-span>
-			</hx-button>
-		{/if}
-	{/snippet}
-	{#snippet home()}
-		{@render liveHome()}
-	{/snippet}
-	{#if activePage === 'home' && pageOverrides?.home}
-		{@render pageOverrides.home({ scope, preferences })}
+	{#if activePage === 'home'}
+		{#if pageOverrides?.home}{@render liveHomeOverride()}{:else}{@render liveHome()}{/if}
 	{:else if activePage === 'vault'}
 		{@render liveVault()}
 	{:else if activePage === 'tasks'}
@@ -388,7 +404,7 @@
 		{@render liveSettings()}
 	{:else if pageOverrides?.[activePage]}
 		{@render pageOverrides[activePage]?.({ scope, preferences })}
-	{:else if activePage !== 'home'}
+	{:else}
 		<hx-section class="hp-section">
 			<hx-button type="button" class="hp-secondary-btn" onclick={() => open('scheduled')}
 				>Open {activePage}</hx-button

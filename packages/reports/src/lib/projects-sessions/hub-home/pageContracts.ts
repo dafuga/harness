@@ -41,10 +41,26 @@ export function publishedGroups(id: string) {
 		return id === (name === 'Sign-in' ? 'SignIn' : name) + 'Page';
 	});
 	if (!route) return [];
-	return pageParts(route).map((group) => ({
-		...group,
-		parts: group.sections.flatMap((section) => section.parts)
-	}));
+	const layout = contracts[pages[route].layout];
+	const rest = pageParts(route)
+		.map((group) => ({
+			...group,
+			parts: group.sections
+				.flatMap((section) => section.parts)
+				.filter((part) => part.id !== layout.id)
+		}))
+		.map((group) => ({ ...group, count: group.parts.length }));
+	return [
+		{
+			id: 'c' as const,
+			title: 'Layout',
+			hint: 'Shared page frame',
+			count: 1,
+			parts: [layout],
+			sections: [{ title: 'Layout', parts: [layout] }]
+		},
+		...rest
+	];
 }
 
 export interface PageFilter {

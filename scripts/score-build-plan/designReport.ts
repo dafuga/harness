@@ -43,7 +43,10 @@ function visualRows(s: Score) {
 	]);
 	for (const p of s.parts.missed) values.push([p.name, dash, p.scope, action(p), dash, 'Missed']);
 	for (const p of s.parts.extra) values.push([dash, p.name, p.scope, action(p), dash, 'Extra']);
-	return values;
+	const layout = (row: string[]) => row[0] === 'AppShell' || row[1] === 'AppShell';
+	return values
+		.sort((a, b) => Number(layout(b)) - Number(layout(a)))
+		.map((row) => row.map((value) => (value === 'AppShell' ? 'Layout (AppShell)' : value)));
 }
 function dataRows(s: Score) {
 	const rows = s.needs.matches.map(({ ref, gen, reason }) => [

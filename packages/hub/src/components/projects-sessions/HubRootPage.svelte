@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
+	import AppShell from '$reports/components/projects-sessions/hub-home/AppShell.svelte';
 	import LoginPanel from '../accounts-access/login-panel/LoginPanel.svelte';
 	import SignInPage from '../accounts-access/SignInPage.svelte';
 	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
@@ -45,7 +46,16 @@
 {#if session.actor}
 	{#key session.actor.id}<HubHome {defaultPage} />{/key}
 {:else if session.status || session.error}
-	<SignInPage><LoginPanel compact /></SignInPage>
+	<AppShell
+		publicOnly
+		activePage="home"
+		scope="both"
+		alerts={{ overloaded: 0, needsYou: 0, remindersDue: 0 }}
+		onNavigate={() => {}}
+		onScopeChange={() => {}}
+	>
+		<SignInPage><LoginPanel compact /></SignInPage>
+	</AppShell>
 {:else}
 	<hx-main aria-busy="true" aria-label="Loading Harness"></hx-main>
 {/if}
