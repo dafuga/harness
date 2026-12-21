@@ -208,17 +208,3 @@ if (import.meta.main) {
 	console.error('retired: use harness test units');
 	process.exit(1);
 }
-async function _archivedMain() {
-	try {
-		const host = ready();
-		const lock = join(host.state, 'linux-worker.lock');
-		if (!('nucSelection' in policy)) throw new Error('Missing integrated selector');
-		const { withIdleQueue } = await import('./checkNucQueue');
-		await withIdleQueue(host.state, (check) => start(process.argv.slice(2), lock, check));
-	} catch {
-		console.error(
-			'NUC preflight refused or worker stopped. Check local identity, runtime, tools, origin and lock.'
-		);
-		process.exitCode = 75;
-	}
-}

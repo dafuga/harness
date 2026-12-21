@@ -1,16 +1,15 @@
 import {
 	createCandidateQueue,
-	handleCandidateRequest,
 	settleCandidateResult,
 	takeNextPoolWork,
 	type CandidateRenderResult
 } from './checkUnitCandidate';
+import { localChannel } from './checkUnitBrokerLocal';
 import { publish } from './checkUnitMetrics';
 import { unitThread } from './checkUnitThread';
 import { hostMemory } from '../../src/services/execution-runtimes/resource-queue-service/resource-monitor-service/host-resources-adapter/hostMemory';
 import { contextLimit } from './checkUnitCapacity';
 import { randomUUID } from 'node:crypto';
-import { createServer } from 'node:http';
 import { chmodSync, existsSync, unlinkSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Receipt } from './checkUnitProtocol.types';
@@ -92,66 +91,6 @@ function browserChannel(pool: Awaited<ReturnType<typeof dispatch>>, slots: numbe
 					: '';
 			return new Response(body);
 		}
-	});
-}
-function localChannel(
-	pool: Awaited<ReturnType<typeof dispatch>>,
-	options: {
-		slots: number;
-		pin: string;
-		trial: boolean;
-		ids: Set<string>;
-		shots: Set<string>;
-		vitest: ReturnType<typeof unitThread>;
-	}
-) {
-	const { waiting, queue, ready, wake } = pool;
-	const { slots, pin, trial, ids, shots, vitest } = options;
-	return createServer(async (request, response) => {
-		const id = request.url?.slice(1) ?? '';
-		if (id === 'status')
-			return response.end(
-				JSON.stringify({
-					pin,
-					slots,
-					trial,
-					unitReady: vitest.ready(),
-					unitPid: vitest.pid,
-					capacity: Math.min(slots, pool.capacity()),
-					ready: ready.size,
-					busy: waiting.size + pool.contracts
-				})
-			);
-		if (id === 'contracts' && request.headers['x-commit'] === pin) {
-			pool.contracts++;
-			try {
-				let body = '';
-				for await (const chunk of request) {
-					body += chunk;
-					if (body.length > 100000) throw Error('Request too large');
-				}
-				const names = JSON.parse(body) as string[];
-				if (!names.every((name) => ids.has(name))) throw Error('Unknown contract');
-				return response.end(JSON.stringify(await vitest.run(names)));
-			} catch {
-				response.writeHead(500);
-				return response.end('Vitest request failed');
-			} finally {
-				pool.contracts--;
-			}
-		}
-		if (id === 'render-candidate' && request.method === 'POST') {
-			return handleCandidateRequest(request, response, pool.candidates, () =>
-				wake.values().next().value?.()
-			);
-		}
-		if (!shots.has(id) || request.headers['x-commit'] !== pin || waiting.has(id)) {
-			response.writeHead(409);
-			return response.end('Unknown, stale or duplicate unit');
-		}
-		waiting.set(id, (result) => response.end(JSON.stringify(result)));
-		queue.push(id);
-		wake.values().next().value?.();
 	});
 }
 function launch(root: string, slots: number, trial: boolean, address: string) {

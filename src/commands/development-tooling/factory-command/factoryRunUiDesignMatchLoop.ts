@@ -3,9 +3,6 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
 import { readAndVerifyReferenceCrops } from '../../planning-collaboration/design-command/prototypeReferenceCropsSchema';
-import type { ReferenceCropsManifest } from '../../planning-collaboration/design-command/prototypeReferenceCrops.types';
-import type { FactoryJsonRecord } from './factoryBuild.types';
-import type { FactoryRunStepReceipt } from './factoryRun.types';
 import {
 	collectTargetsWithCrops,
 	compareTargetCrops,
@@ -17,7 +14,6 @@ import {
 	type TargetWithCrops
 } from './factoryRunUiDesignMatchConfig';
 import type {
-	DesignMatchCandidateRenderer,
 	DesignMatchLoopConfig,
 	DesignMatchPartReport,
 	DesignMatchRoundRecord
@@ -28,40 +24,13 @@ import {
 	formatDesignMatchFinalNote,
 	formatDesignMatchRoundNote,
 	persistDesignMatchReports,
-	summarizeDesignMatchRound,
-	type TrackerNoteWriter
+	summarizeDesignMatchRound
 } from './factoryRunUiDesignMatchStore';
+import type { PartLoopEnv, RunDesignMatchLoopParams } from './factoryRunUiDesignMatchLoop.types';
 import { LocalWarmBrowserSession, renderCandidateOnWarmPool } from './factoryRunUiWarmPool';
 
 export { DEFAULT_DESIGN_MATCH_MAX_ROUNDS, DEFAULT_DESIGN_MATCH_TARGET, resolveDesignMatchConfig };
-
-type RerunCodePartFn = (
-	lockedRung?: FactoryAiLadderRung
-) => Promise<{ receipt: FactoryRunStepReceipt; outputs: Record<string, unknown> }>;
-
-export interface RunDesignMatchLoopParams {
-	root: string;
-	outDir: string;
-	mock: boolean;
-	bag: FactoryJsonRecord;
-	initialReceipt: FactoryRunStepReceipt;
-	defaultModel: string;
-	defaultEffort?: string;
-	rerunCodePart: RerunCodePartFn;
-	renderer?: DesignMatchCandidateRenderer;
-	trackerWriter?: TrackerNoteWriter;
-}
-
-interface PartLoopEnv {
-	params: RunDesignMatchLoopParams;
-	cfg: DesignMatchLoopConfig;
-	planDir: string;
-	manifest: ReferenceCropsManifest;
-	lockedRung: FactoryAiLadderRung;
-	item?: string;
-	noteWriter?: TrackerNoteWriter;
-	fallbackBrowser: LocalWarmBrowserSession;
-}
+export type { RunDesignMatchLoopParams };
 
 function renderForTarget(env: PartLoopEnv, target: TargetWithCrops, uiPartCode: string) {
 	const req = {

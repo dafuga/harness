@@ -1,6 +1,14 @@
 import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { z } from 'zod';
+import type {
+	CandidateQueue,
+	CandidateRenderJob,
+	CandidateRenderResult,
+	CandidateRenderShot
+} from './checkUnitCandidate.types';
+
+export type { CandidateQueue, CandidateRenderJob, CandidateRenderResult, CandidateRenderShot };
 
 const MAX_CANDIDATE_BYTES = 8 * 1024 * 1024;
 
@@ -17,36 +25,6 @@ export const candidateRenderRequestSchema = z.object({
 	modules: z.array(z.tuple([z.string(), z.string()])).min(1),
 	crops: z.array(candidateCropSchema).min(1)
 });
-
-export interface CandidateRenderJob {
-	kind: 'candidate';
-	id: string;
-	part: string;
-	modules: Array<[string, string]>;
-	crops: Array<z.infer<typeof candidateCropSchema>>;
-}
-
-export interface CandidateRenderShot {
-	cropId: string;
-	state: string;
-	viewport: 'phone' | 'desktop';
-	width: number;
-	height: number;
-	bytes: string;
-	domTexts?: Array<{ text: string; x: number; y: number; width: number; height: number }>;
-}
-
-export interface CandidateRenderResult {
-	id: string;
-	shots?: CandidateRenderShot[];
-	error?: string;
-	elapsedMs: number;
-}
-
-export interface CandidateQueue {
-	pending: CandidateRenderJob[];
-	waiting: Map<string, (result: CandidateRenderResult) => void>;
-}
 
 export function createCandidateQueue(): CandidateQueue {
 	return { pending: [], waiting: new Map() };

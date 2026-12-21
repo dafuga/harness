@@ -1,4 +1,6 @@
 import type { PNG } from 'pngjs';
+import type { Plane } from './checkUnitPerception.types';
+import { structure } from './checkUnitPerceptionStructure';
 
 // Keep geometry and raw pixels untouched for regression evidence. Only the design score
 // composites transparency and compensates for small neutral surface lighting changes.
@@ -31,8 +33,14 @@ function pixels(image: PNG, shift: number) {
 	}
 	return { values, width: image.width, height: image.height };
 }
-type Plane = ReturnType<typeof pixels>;
-function delta(a: Plane, b: Plane, x: number, y: number, dx: number, dy: number) {
+function delta(
+	a: Plane,
+	b: Plane,
+	pos: { x: number; y: number },
+	offset: { dx: number; dy: number }
+) {
+	const { x, y } = pos;
+	const { dx, dy } = offset;
 	const i = 3 * (y * a.width + x),
 		j = 3 * ((y + dy) * b.width + x + dx);
 	const dr = a.values[i]! - b.values[j]!,
@@ -51,7 +59,7 @@ function alignment(a: Plane, b: Plane, w: number, h: number) {
 		for (let dx = -radius; dx <= radius; dx++) {
 			let error = 0;
 			for (let y = radius; y < h - radius; y += step)
-				for (let x = radius; x < w - radius; x += step) error += delta(a, b, x, y, dx, dy);
+				for (let x = radius; x < w - radius; x += step) error += delta(a, b, { x, y }, { dx, dy });
 			const weighted = error + 0.001 * (Math.abs(dx) + Math.abs(dy));
 			if (weighted < best) {
 				best = weighted;
@@ -66,13 +74,11 @@ function alignment(a: Plane, b: Plane, w: number, h: number) {
 function bandOffsets(
 	a: Plane,
 	b: Plane,
-	w: number,
-	h: number,
-	dx: number,
-	dy: number,
-	x0: number,
-	x1: number
+	bounds: { w: number; h: number; x0: number; x1: number },
+	offset: { dx: number; dy: number }
 ) {
+	const { w, h, x0, x1 } = bounds;
+	const { dx, dy } = offset;
 	const offsets = new Int8Array(Math.ceil(h / 32)).fill(dy);
 	if (w < 128 || h < 192) return offsets;
 	const stride = Math.max(1, Math.floor(w / 180));
@@ -84,7 +90,7 @@ function bandOffsets(
 			let loss = 0;
 			for (let y = start; y < end; y += 2)
 				for (let x = Math.max(x0, -dx); x < Math.min(x1, w - dx); x += stride)
-					loss += delta(a, b, x, y, dx, d);
+					loss += delta(a, b, { x, y }, { dx, dy: d });
 			const cost = (loss * stride * 2) / ((x1 - x0) * (end - start)) + 0.00008 * Math.abs(d);
 			if (cost < best) {
 				best = cost;
@@ -105,7 +111,12 @@ export function perception(reference: PNG, actual: PNG) {
 	const { offsetX, offsetY } = alignment(a, b, w, h);
 	const span = w >= 640 ? 192 : w;
 	const columns = Array.from({ length: Math.ceil(w / span) }, (_, i) =>
-		bandOffsets(a, b, w, h, offsetX, offsetY, i * span, Math.min(w, (i + 1) * span))
+		bandOffsets(
+			a,
+			b,
+			{ w, h, x0: i * span, x1: Math.min(w, (i + 1) * span) },
+			{ dx: offsetX, dy: offsetY }
+		)
 	);
 	const dyAt = (x: number, y: number) => columns[Math.floor(x / span)]![y >> 5]!;
 	let error = 0,
@@ -120,7 +131,7 @@ export function perception(reference: PNG, actual: PNG) {
 				exact++;
 			const dy = dyAt(x, y);
 			if (x + offsetX < 0 || x + offsetX >= b.width || y + dy < 0 || y + dy >= b.height) continue;
-			error += delta(a, b, x, y, offsetX, dy);
+			error += delta(a, b, { x, y }, { dx: offsetX, dy });
 			aligned++;
 		}
 	const union = a.width * a.height + b.width * b.height - w * h;
@@ -129,90 +140,10 @@ export function perception(reference: PNG, actual: PNG) {
 	const coverage = ((w * h) / union) * (1 - motion / h);
 	return {
 		exactMatch: (100 * exact) / union,
-		perceptualMatch: 50 * coverage * (1 - error / aligned + structure(a, b, w, h, offsetX, dyAt)),
+		perceptualMatch:
+			50 * coverage * (1 - error / aligned + structure(a, b, { w, h, dx: offsetX }, dyAt)),
 		offsetX,
 		offsetY,
 		backgroundShift: shift
 	};
-}
-
-// Compare local structure on a 4x downsampled image. Weight textured windows
-// more heavily so empty dark space cannot hide a missing toolbar or text.
-function structure(
-	a: Plane,
-	b: Plane,
-	w: number,
-	h: number,
-	dx: number,
-	dyAt: (x: number, y: number) => number
-) {
-	const c = 0.03 ** 2 * 255 ** 2;
-	let weighted = 0,
-		mass = 0;
-	for (let y = 0; y < h; y += 32)
-		for (let x = 0; x < w; x += 32) {
-			const sums = windowSums(a, b, x, y, Math.min(w, x + 32), Math.min(h, y + 32), dx, dyAt(x, y));
-			const { count: n, left, right, aa, bb, ab } = sums;
-			if (!n) continue;
-			const variance = Math.max(0, (aa + bb) / n - (left ** 2 + right ** 2) / (n * n));
-			const cov = ab / n - (left * right) / (n * n);
-			const weight = n * (1 + Math.sqrt(variance));
-			mass += weight;
-			weighted += weight * Math.max(0, Math.min(1, (2 * cov + c) / (variance + c)));
-		}
-	return mass ? weighted / mass : 0;
-}
-function windowSums(
-	a: Plane,
-	b: Plane,
-	x0: number,
-	y0: number,
-	w: number,
-	h: number,
-	dx: number,
-	dy: number
-) {
-	let left = 0,
-		right = 0,
-		aa = 0,
-		bb = 0,
-		ab = 0,
-		count = 0;
-	for (let y = y0; y < h; y += 4)
-		for (let x = x0; x < w; x += 4) {
-			const point = block(a, b, x, y, w, h, dx, dy);
-			if (!point) continue;
-			const [l, r] = point;
-			left += l;
-			right += r;
-			aa += l * l;
-			bb += r * r;
-			ab += l * r;
-			count++;
-		}
-	return { left, right, aa, bb, ab, count };
-}
-function block(
-	a: Plane,
-	b: Plane,
-	x0: number,
-	y0: number,
-	w: number,
-	h: number,
-	dx: number,
-	dy: number
-) {
-	let l = 0,
-		r = 0,
-		n = 0;
-	for (let y = y0; y < Math.min(h, y0 + 4); y++)
-		for (let x = x0; x < Math.min(w, x0 + 4); x++) {
-			if (x + dx < 0 || x + dx >= b.width || y + dy < 0 || y + dy >= b.height) continue;
-			const i = 3 * (y * a.width + x),
-				j = 3 * ((y + dy) * b.width + x + dx);
-			l += a.values[i]! + 2 * a.values[i + 1]! + a.values[i + 2]!;
-			r += b.values[j]! + 2 * b.values[j + 1]! + b.values[j + 2]!;
-			n++;
-		}
-	return n ? ([l / (4 * n), r / (4 * n)] as const) : undefined;
 }

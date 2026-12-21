@@ -8,6 +8,52 @@ import { poolCall, runJobs } from './checkUnitClient';
 import { branchState, allPassed } from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
 
+async function printUnitStatus(root: string, state: ReturnType<typeof branchState>) {
+	const pool = await poolCall(root, state.head, 'status').catch(() => null);
+	console.log(
+		JSON.stringify({
+			branch: state.branch,
+			head: state.head,
+			last: state.last,
+			untested: state.changed ?? 'all',
+			pool: pool ? JSON.parse(pool) : null
+		})
+	);
+	return 0;
+}
+
+function handleSpecialUnitFlag(
+	root: string,
+	values: {
+		bridge?: boolean;
+		status?: boolean;
+		serve?: boolean;
+		trial?: boolean;
+		contexts?: string;
+		screenshots?: boolean;
+		list?: boolean;
+		design?: boolean;
+		commit?: string;
+		base?: string;
+		share?: string;
+		full?: boolean;
+		only?: string;
+		changed?: string[];
+	},
+	state: ReturnType<typeof branchState>
+) {
+	if (values.bridge) return import('./checkUnitPeer').then((m) => m.bridge(root, state.head));
+	if (values.status) return printUnitStatus(root, state);
+	if (values.serve) return startPool(root, !!values.trial, poolSlots(values.contexts));
+	if (values.screenshots && !values.trial) throw Error('Screenshot timing requires --trial');
+	if (values.screenshots) return benchmarkScreenshots(root, state.head, poolSlots(values.contexts));
+	if (values.list) {
+		console.log(JSON.stringify(selectUnits(root, values).jobs.map((j) => j.id)));
+		return Promise.resolve(0);
+	}
+	return undefined;
+}
+
 export async function runUnits(args: string[], root = process.cwd()) {
 	const { values } = parseArgs({
 		args,
@@ -30,27 +76,8 @@ export async function runUnits(args: string[], root = process.cwd()) {
 		}
 	});
 	const state = branchState(root);
-	if (values.bridge) return (await import('./checkUnitPeer')).bridge(root, state.head);
-	if (values.status) {
-		const pool = await poolCall(root, state.head, 'status').catch(() => null);
-		console.log(
-			JSON.stringify({
-				branch: state.branch,
-				head: state.head,
-				last: state.last,
-				untested: state.changed ?? 'all',
-				pool: pool ? JSON.parse(pool) : null
-			})
-		);
-		return 0;
-	}
-	if (values.serve) return startPool(root, !!values.trial, poolSlots(values.contexts));
-	if (values.screenshots && !values.trial) throw Error('Screenshot timing requires --trial');
-	if (values.screenshots) return benchmarkScreenshots(root, state.head, poolSlots(values.contexts));
-	if (values.list) {
-		console.log(JSON.stringify(selectUnits(root, values).jobs.map((j) => j.id)));
-		return 0;
-	}
+	const special = handleSpecialUnitFlag(root, values, state);
+	if (special) return special;
 	const result = await runSelection(root, values);
 	console.log(JSON.stringify(result));
 	return result.completed ? 0 : 1;

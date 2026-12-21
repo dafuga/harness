@@ -63,7 +63,7 @@ if (import.meta.main) {
 	console.error('retired: use harness test units');
 	process.exit(1);
 }
-async function _archivedMain() {
+async function archivedMain() {
 	try {
 		await main(process.argv.slice(2));
 	} catch {

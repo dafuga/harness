@@ -16,14 +16,8 @@ export const tree1 = sha('5');
 export const tree2 = sha('6');
 export const mergeSha = sha('7');
 
-export function createMockLandDeps(overrides?: {
-	pull?: Partial<PullRequestInfo>;
-	receipt?: Partial<UnitRunReceipt>;
-	lastTested?: string;
-}) {
-	let merged = false;
-	let currentBase = base1;
-	const pullState: PullRequestInfo = {
+function buildPullState(overrides?: Partial<PullRequestInfo>): PullRequestInfo {
+	return {
 		number: 42,
 		title: 'feat: small change',
 		state: 'OPEN',
@@ -33,8 +27,18 @@ export function createMockLandDeps(overrides?: {
 		headRefOid: head1,
 		isCrossRepository: false,
 		mergeCommit: null,
-		...overrides?.pull
+		...overrides
 	};
+}
+
+export function createMockLandDeps(overrides?: {
+	pull?: Partial<PullRequestInfo>;
+	receipt?: Partial<UnitRunReceipt>;
+	lastTested?: string;
+}) {
+	let merged = false;
+	let currentBase = base1;
+	const pullState = buildPullState(overrides?.pull);
 	const notes: Array<{ item: string; text: string }> = [];
 	const recorded: Array<{ branch: string; head: string }> = [];
 	const git = mockGit(

@@ -9,12 +9,14 @@ import { builtinFactoryRoot } from './factory-command/factoryRunLoad';
 import { runFactory } from './factory-command/factoryRunRunner';
 import { runUiModuleTests, uiTestChild } from './factory-command/factoryRunUiModuleTests';
 import { registerPrototypePlan } from '../planning-collaboration/design-command/prototypeCommand';
-import { runUiCommand } from './factory-command/uiCommandFactory';
-import { collect, readJsonFile } from './factory-command/registerFactoryRun';
+import { readJsonFile } from './factory-command/registerFactoryRun';
 import { Option, type Command } from 'commander';
 import { readBuildAction } from './factory-command/uiBuildReceipt';
-
-import { previewBuild } from './build-command/previewBuild';
+import {
+	addBuildOptions,
+	createUiTarget,
+	executeUiModeAction
+} from './build-command/buildCommandOptions';
 import type { BuildOptions } from './build-command/buildStages.types';
 import { readBuiltFactoriesCount } from './factory-command/factoryBuildStatus';
 import { registerFactoryBuild } from './factory-command/registerFactoryBuild';
@@ -77,7 +79,7 @@ export class BuildCommand {
 
 	registerMode(command: Command, mode: 'design' | 'plan' | 'build') {
 		for (const kind of ['ui', 'component', 'page', 'feature'] as const) {
-			const target = this.uiTarget(command, kind, mode);
+			const target = createUiTarget(command, kind, mode);
 			if (kind === 'ui')
 				target.addOption(
 					new Option('--kind <kind>', 'UI target kind.').choices(['page', 'component', 'feature'])
@@ -87,68 +89,13 @@ export class BuildCommand {
 					'--hub-build <commit>',
 					'Require a Hub design snapshot from this build commit.'
 				);
-			if (mode === 'build') this.addBuildOptions(target);
-			target.action(async (name: string, options: BuildOptions) => {
-				if (kind !== 'ui') printLegacyUiAliasHint(mode, kind);
-				const targetKind = kind === 'ui' ? (options.kind ?? 'page') : kind;
-				if (mode === 'build' && options.mode === 'refine') {
-					if (targetKind !== 'page' || options.plan || options.design)
-						throw new Error('Refine is a page build.');
-					const { refineExistingPage } = await import('./build-command/buildExistingUi');
-					return this.print(await refineExistingPage(name, options));
-				}
-				const flags = mode === 'build' ? options : { ...options, [mode]: true };
-				this.print(
-					flags.dryRun
-						? await previewBuild(targetKind, name, flags)
-						: await runUiCommand(targetKind, name, flags)
-				);
-			});
+			if (mode === 'build') addBuildOptions(target);
+			target.action(async (name: string, options: BuildOptions) =>
+				this.print(await executeUiModeAction(mode, kind, name, options))
+			);
 		}
 	}
 
-	private addBuildOptions(target: Command) {
-		target
-			.option('--verbose')
-			.option('--video')
-			.addOption(new Option('--design-tier <tier>').choices(['variant', 'page', 'core']))
-			.addOption(new Option('--plan').conflicts(['design', 'dryRun']))
-			.addOption(new Option('--design').conflicts(['plan', 'dryRun']))
-			.option('--budget <file>', 'Performance budget JSON file.')
-			.option('--benchmark-history <file>', 'Validated E2E history v1 JSONL file.')
-			.option('--design-match-target <pct>', 'Target design match % (default 90).')
-			.option('--design-match-max-rounds <n>', 'Max design match rounds (default 5).')
-			.option('--dry-run', 'Preview the inventory without starting a factory.');
-	}
-
-	private uiTarget(command: Command, kind: string, mode: string) {
-		return command
-			.command(kind + ' <name>')
-			.description('Run the UI ' + mode + ' factory.')
-			.option('--json', 'Print the full receipt.')
-			.option('--mock', 'Use offline factory adapters.')
-			.option('--out <dir>', 'Folder for factory receipts and outputs.')
-			.option('--input <key=value>', 'Extra factory input (repeatable).', collect)
-			.option('--inputs <file>', 'JSON factory inputs.')
-			.option('--fixture <file>', 'Offline step replies.')
-			.option('--flow <name>', 'Named factory flow.')
-			.option('--item <id>', 'Tracker item.')
-			.option('--budget-usd <amount>', 'Maximum model spend.')
-			.option('--model <model>', 'Pin the model.')
-			.option('--max-model <model>', 'Cap the model ladder.')
-			.option('--goal <text>', 'Brief.')
-			.option('--from <item>', 'Use an existing request.')
-			.option('--canvas <name>', 'Design canvas.')
-			.option('--no-publish', 'Keep UI factory Git changes local.')
-			.option('--manifest <path>', 'Path to the approved design manifest.')
-			.option('--shared-only', 'Plan only shared parts.')
-			.option('--parts <part...>', 'Named parts to build.')
-			.option('--target <target>', 'Build target.')
-			.option(
-				'--mode <mode>',
-				'Build mode. Use refine with pinned page measurements for local style repairs.'
-			);
-	}
 	private print(result: object | string) {
 		if (typeof result === 'string') console.log(result);
 		else {
@@ -218,14 +165,4 @@ function registerOfflineTests(program: Command, print: (result: object) => void)
 			} else print(await testUiBundle(kind, name, readJsonFile(options.inputs), options.out));
 		});
 	}
-}
-
-function printLegacyUiAliasHint(
-	mode: 'design' | 'plan' | 'build',
-	kind: 'component' | 'page' | 'feature'
-) {
-	const suffix = kind === 'page' ? '' : ` --kind ${kind}`;
-	console.error(
-		`Hint: \`harness ${mode} ${kind} <name>\` is an alias for \`harness ${mode} ui <name>${suffix}\`.`
-	);
 }

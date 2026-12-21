@@ -10,6 +10,12 @@ import type {
 } from '../../planning-collaboration/design-command/prototypeReferenceCrops.types';
 import { compareDesignCrop, type DesignMatchScorer } from './factoryRunUiDesignDiff';
 import type { DesignMatchCropResult, DesignMatchDomTextItem } from './factoryRunUiDesignDiff.types';
+import type {
+	BuildReferenceEntry,
+	DualReferenceComparison
+} from './factoryRunUiDualReference.types';
+
+export type { BuildReferenceEntry, DualReferenceComparison };
 
 const SAFE_ID_RE = /^[\w.-]{1,160}$/;
 
@@ -27,24 +33,6 @@ const buildRefManifestSchema = z.object({
 	schemaVersion: z.literal(1),
 	references: z.record(z.string(), buildRefEntrySchema)
 });
-
-export type BuildReferenceEntry = z.infer<typeof buildRefEntrySchema>;
-
-export interface DualReferenceComparison {
-	cropId: string;
-	actualSha256: string;
-	/** Comparison 1: approved prototype crop (design target, gates build loop). */
-	prototypeComparison: DesignMatchCropResult;
-	/** Comparison 2: approved build screenshot (strict regression baseline checked on every PR). */
-	buildReference: {
-		status: 'matched' | 'regressed' | 'unapproved-initial';
-		referenceSha256: string | null;
-		approvedBy?: string;
-		approvedAt?: string;
-		regressionPassed: boolean;
-		reason?: string;
-	};
-}
 
 export function resolveBuildReferenceDir(root: string, explicitDir?: string): string {
 	if (explicitDir) return explicitDir;

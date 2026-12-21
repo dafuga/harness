@@ -163,7 +163,7 @@ if (import.meta.main) {
 	console.error('retired: use harness test units');
 	process.exit(1);
 }
-async function _archivedMain() {
+async function archivedMain() {
 	const abort = new AbortController();
 	const stop = () => abort.abort();
 	for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, stop);
