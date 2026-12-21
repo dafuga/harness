@@ -158,7 +158,7 @@ test('comparison removes design tools from layout but preserves explicitly publi
 		for (const width of [390, 1440]) {
 			const page = await browser.newPage({ viewport: { width, height: 844 } });
 			await page.setContent(
-				'<body style="margin:0"><div data-design-only><div data-part="Inspector">Tools</div></div><section class="made" aria-label="How this page is made">Design</section><div data-design-only="false">Tasks</div>'
+				'<body style="margin:0"><div data-design-only><div data-part="Inspector">Tools</div></div><section class="made" aria-label="How this page is made">Design</section><button class="mock" data-a="dlg:proto">Mock data</button><div data-design-only="false">Tasks</div>'
 			);
 			await page.addStyleTag({ content: comparisonCss });
 			expect(await page.locator('[data-part]').boundingBox()).toBeNull();

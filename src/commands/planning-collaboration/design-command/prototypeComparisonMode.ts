@@ -2,6 +2,7 @@ export const DESIGN_MODE_QUERY_PARAM = 'design';
 export const DESIGN_MODE_HASH = 'design';
 
 const DESIGN_ONLY_SELECTORS = [
+	'button[data-a="dlg:proto"]:not([data-design-only="false"])',
 	'[data-design-only]:not([data-design-only="false"])',
 	'.made[aria-label="How this page is made"]',
 	'.page-contracts',
