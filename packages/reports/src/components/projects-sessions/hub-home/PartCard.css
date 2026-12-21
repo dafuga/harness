@@ -19,11 +19,23 @@
 	background: transparent;
 }
 .pc-media .ic-img {
-	aspect-ratio: 16 / 10;
+	aspect-ratio: 16 / 9;
 	object-fit: contain;
 	background: var(--hx-color-inset);
 	border-radius: var(--hx-radius-large);
 	border-color: var(--oh-line, var(--hx-color-border));
+}
+.pc-media-page .ic-trigger {
+	overflow: hidden;
+	border-radius: var(--hx-radius-large);
+	border: var(--hx-border-thin) solid var(--oh-line, var(--hx-color-border));
+}
+.pc-media-page .ic-img {
+	aspect-ratio: 16 / 10;
+	object-fit: cover;
+	object-position: top;
+	border: 0;
+	border-radius: 0;
 }
 .part-card .pc-open,
 .part-card summary {
@@ -65,6 +77,7 @@
 	background: color-mix(in srgb, var(--hx-color-primary) 14%, transparent);
 }
 .part-card .title {
+	margin-top: var(--hx-space-2);
 	font-size: var(--hx-type-size-base);
 	font-weight: var(--hx-style-weight-semibold);
 	line-height: var(--hx-style-leading-compact);

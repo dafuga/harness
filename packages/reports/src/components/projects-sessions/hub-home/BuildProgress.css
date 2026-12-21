@@ -6,9 +6,9 @@
 }
 .bp-card {
 	padding: var(--hx-space-12) var(--hx-space-14);
-	border: var(--hx-border-thin) solid var(--hx-color-border);
-	border-radius: var(--hx-radius-sheet);
-	background: var(--hx-color-surface-raised);
+	border: var(--hx-border-thin) solid var(--oh-line, var(--hx-color-border));
+	border-radius: var(--hx-radius-large);
+	background: var(--oh-card, var(--hx-color-surface-raised));
 	color: var(--hx-color-text);
 }
 .bp-row {

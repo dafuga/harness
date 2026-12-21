@@ -76,7 +76,7 @@
 	data-harness-component="part-card"
 >
 	{#if showImage}
-		<hx-div class="pc-media">
+		<hx-div class="pc-media" class:pc-media-page={part.category === 'Pages'}>
 			<ImageCard src={image} alt={'Picture of ' + part.title} onInspect={inspect} />
 		</hx-div>
 	{/if}
