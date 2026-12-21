@@ -63,5 +63,9 @@ test('TaskCard renders comment context, Play action and rejects invalid action l
 	expect(html).not.toContain('>Delete<');
 	expect(html.match(/data-task-id="no-opts"[\s\S]*?<\/article>/)?.[0]).not.toContain('>Play<');
 	expect(styles).toContain('.hs-shell .hs-content .opus-tasks .page');
-	expect(styles).toContain('.hs-shell .hs-content:has(.opus-tasks) > .hs-page-head');
+	expect(styles).not.toContain('.hs-page-head');
+	const shell = readFileSync('../reports/src/lib/styles/hub-home/personal-shell-scope.css', 'utf8');
+	expect(shell).toMatch(
+		/\.hs-shell\[data-layout='AppShell'\] \.hs-content > \.hs-page-head\s*\{[^}]*padding:/
+	);
 });
