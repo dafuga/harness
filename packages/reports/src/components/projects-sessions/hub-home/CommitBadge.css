@@ -4,7 +4,7 @@
 	gap: var(--hx-space-6);
 	font-size: var(--hx-type-size-compact);
 	color: var(--hx-color-text-muted);
-	min-width: 0;
+	flex: none;
 	max-width: 100%;
 }
 .cb-compact {

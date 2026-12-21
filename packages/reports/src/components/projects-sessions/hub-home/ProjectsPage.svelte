@@ -115,7 +115,14 @@
 		liveBuild.hydrateParts(ids, activeFetch);
 	});
 	const detailMeta = $derived(detailPart ? activeCommitBuild?.parts?.[detailPart.id] : undefined);
-	const appMeta = $derived(activeCommitBuild?.parts?.ProjectsPage);
+	const appPartMeta = $derived(activeCommitBuild?.parts?.ProjectsPage);
+	const appCommit = $derived.by(() => {
+		if (appPartMeta?.commit) return appPartMeta.commit;
+		const commits = Object.values(activeCommitBuild?.parts ?? {})
+			.map((entry) => entry.commit)
+			.filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
+		return commits.sort((a, b) => Date.parse(b.commit.time || '') - Date.parse(a.commit.time || ''))[0] ?? null;
+	});
 	const protoMeta = $derived((selection?.part ?? capture?.id) ? activeCommitBuild?.parts?.[selection?.part ?? capture?.id ?? ''] : undefined);
 	function browse(id: string, nextTab: PF.ProjectPart['category'], search = '') {
 		filter = contracts.pageFilter(id);
@@ -162,7 +169,7 @@
 <hx-section class="oh-page" aria-label="Projects" data-part="ProjectsPage" data-harness-component="projects-page">
 	<hx-div class="proj-head">
 		<hx-p class="proj-summary">{summary}</hx-p>
-		{#if appId}{#key appId}<AppPageModal projectId={appId} {projectName} allowedHosts={trustedAppHosts?.[appId]} {readApps} commit={appMeta?.commit?.commit} commitState={appMeta?.commit?.stateInfo} build={appMeta?.build} buildProgress={activeCommitBuild?.projectProgress} pageName="Projects" />{/key}{/if}
+		{#if appId}{#key appId}<AppPageModal projectId={appId} {projectName} allowedHosts={trustedAppHosts?.[appId]} {readApps} commit={appCommit?.commit} commitState={appCommit?.stateInfo} build={appPartMeta?.build} buildProgress={activeCommitBuild?.projectProgress} pageName="Projects" />{/key}{/if}
 	</hx-div>
 	<hx-div class="strip" role="group" aria-label="Choose a project">
 		{#each choices as row (row.key)}<hx-button type="button" aria-pressed={current === row} onclick={() => select(row.key)}>{row.label}</hx-button>{/each}

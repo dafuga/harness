@@ -14,6 +14,9 @@
 	overflow: hidden;
 	min-width: 0;
 }
+.pvcm-row > .cb-mini {
+	flex: none;
+}
 .pvcm-text {
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -63,5 +66,14 @@
 @media (max-width: 640px) {
 	.pvcm {
 		padding-inline: var(--hx-space-12);
+	}
+	.pvcm-row {
+		flex-wrap: wrap;
+		row-gap: var(--hx-space-4);
+		white-space: normal;
+	}
+	.pvcm-text {
+		flex: 1 1 100%;
+		white-space: nowrap;
 	}
 }
