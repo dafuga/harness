@@ -95,7 +95,10 @@ async function applySettingsPush(page: Page, mode: string) {
 			};
 			const sw = navigator.serviceWorker;
 			if (sw) {
-				Object.defineProperty(sw, 'getRegistration', { value: async () => reg, configurable: true });
+				Object.defineProperty(sw, 'getRegistration', {
+					value: async () => reg,
+					configurable: true
+				});
 				Object.defineProperty(sw, 'register', { value: async () => reg, configurable: true });
 				Object.defineProperty(sw, 'ready', { get: () => Promise.resolve(reg), configurable: true });
 			}

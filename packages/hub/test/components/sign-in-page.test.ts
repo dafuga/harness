@@ -37,3 +37,21 @@ test('SignInPage keeps native auth children inside the shared gate card', async 
 	expect(page).toContain('data-testid="handoff-slot"');
 	expect(page).toContain('Use the same account on every device.');
 });
+
+test('SignInPage renders the Connect this device pairing state without prototype controls', () => {
+	const session = {
+		status: {
+			configured: true,
+			clientId: 'fixture',
+			actor: null,
+			devicePairing: { code: '482916' }
+		}
+	};
+	const page = render(HubRootPage, { context: new Map([[key, { session }]]) }).body;
+	expect(page).toContain('Connect this device');
+	expect(page).toContain('482 916');
+	expect(page).toContain('Waiting for your other device');
+	expect(page).toContain('New code');
+	expect(page).toContain('Log out');
+	expect(page).not.toContain('Pretend it was approved');
+});

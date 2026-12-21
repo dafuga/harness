@@ -177,11 +177,25 @@ export function homeRowMaps(view: HomeView) {
 	const out = new Map<string, { state: 'on'; tk: { s: string }[] }>();
 	const live = view.trackerConnected && view.computers?.snapshot?.liveOverview;
 	if (!live) return out;
-	for (const p of live.projects) for (const r of p.rows) {
-		const m = r.mapProgress;
-		if (!m || !m.total) continue;
-		const rest = Math.max(0, m.total - m.done - m.working - m.blocked);
-		out.set(r.itemId, { state: 'on', tk: [...Array(m.done).fill({ s: 'done' }), ...Array(m.working).fill({ s: 'work' }), ...Array(m.blocked).fill({ s: 'you' }), ...Array(rest).fill({ s: 'wait' })] });
+	for (const p of live.projects) {
+		for (const r of p.rows) {
+			const m = r.mapProgress;
+			if (!m || !m.total) continue;
+			const done = m.done ?? 0;
+			const working = m.working ?? 0;
+			const blocked = m.blocked ?? 0;
+			const rest = Math.max(0, m.total - done - working - blocked);
+			const fill = (n: number, status: string) => Array.from({ length: n }, () => ({ s: status }));
+			out.set(r.itemId, {
+				state: 'on',
+				tk: [
+					...fill(done, 'done'),
+					...fill(working, 'work'),
+					...fill(blocked, 'you'),
+					...fill(rest, 'wait')
+				]
+			});
+		}
 	}
 	return out;
 }
