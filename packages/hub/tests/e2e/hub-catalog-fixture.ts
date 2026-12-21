@@ -30,8 +30,10 @@ export async function fixture(
 	baseURL: string,
 	mode: Parameters<typeof hubHomeFixture>[1] = 'default'
 ) {
-	await page.route('**/*', (route) =>
-		new URL(route.request().url()).origin === baseURL ? route.continue() : route.abort()
+	// Requests to the Hub itself match no route, so they skip a round trip through the test.
+	await page.route(
+		(url) => url.origin !== baseURL,
+		(route) => route.abort()
 	);
 	await page.routeWebSocket(/.*/, (socket) => {
 		if (new URL(socket.url()).host === new URL(baseURL).host) socket.connectToServer();

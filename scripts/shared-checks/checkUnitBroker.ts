@@ -73,8 +73,9 @@ function browserChannel(pool: Awaited<ReturnType<typeof dispatch>>, slots: numbe
 		async fetch(req) {
 			if (new URL(req.url).pathname !== secret || req.method !== 'POST')
 				return new Response(null, { status: 404 });
-			const { index, receipt, candidateResult } = (await req.json()) as {
+			const { index, last, receipt, candidateResult } = (await req.json()) as {
 				index: number;
+				last?: boolean;
 				receipt?: Receipt;
 				candidateResult?: CandidateRenderResult;
 			};
@@ -85,6 +86,11 @@ function browserChannel(pool: Awaited<ReturnType<typeof dispatch>>, slots: numbe
 				busy.delete(index);
 			}
 			ready.add(index);
+			if (last) {
+				// The runner is starting a fresh round. Release idle lanes so none holds it up.
+				for (const resume of [...wake]) resume();
+				return new Response('');
+			}
 			const hasWork = () => queue.length > 0 || candidates.pending.length > 0;
 			if ((receipt || candidateResult) && hasWork()) wake.values().next().value?.();
 			if (!hasWork() || busy.size >= pool.capacity())
