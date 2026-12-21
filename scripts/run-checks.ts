@@ -122,18 +122,8 @@ export function planCheck(args: readonly string[]) {
 }
 
 if (import.meta.main) {
-	if (process.env.GITHUB_ACTIONS !== 'true' || process.argv[2] !== '--part') {
-		console.error('Submit the combined release with bun run check --release.');
-		process.exit(1);
-	}
-	const plan = planCheck(process.argv.slice(2));
-	process.exitCode = await runSteps(plan.steps, async (name) => {
-		return await Bun.spawn(['bun', ...plan.command(name)], {
-			stdin: 'inherit',
-			stdout: 'inherit',
-			stderr: 'inherit'
-		}).exited;
-	});
+	console.error('retired: use harness test units');
+	process.exitCode = 1;
 }
 
 // The installed runner defines the trusted commands, never the candidate's shell templates.

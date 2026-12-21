@@ -205,6 +205,10 @@ async function start(args: string[], file: string, check: () => void) {
 }
 
 if (import.meta.main) {
+	console.error('retired: use harness test units');
+	process.exit(1);
+}
+async function _archivedMain() {
 	try {
 		const host = ready();
 		const lock = join(host.state, 'linux-worker.lock');

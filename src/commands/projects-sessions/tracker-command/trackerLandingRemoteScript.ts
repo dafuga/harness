@@ -62,7 +62,7 @@ const disconnectWatcher = [
 	'exec 3<&-'
 ];
 
-function runnerScript({ id, head, tree, repoName, abandonSeconds = 1800 }: RemoteCheckTarget) {
+function runnerScript({ head, tree, repoName, abandonSeconds = 1800 }: RemoteCheckTarget) {
 	return [
 		"trap '' HUP",
 		'dir="$1"',
@@ -80,7 +80,7 @@ function runnerScript({ id, head, tree, repoName, abandonSeconds = 1800 }: Remot
 		`git -C "$repo" worktree add -q --detach "$scratch/checkout" '${head}' || exit 75`,
 		'cd "$scratch/checkout" || exit 75',
 		'if [ -f bun.lock ] || [ -f bun.lockb ]; then bun install --frozen-lockfile --network-concurrency 1 >&2 || exit 75; elif [ -f package.json ]; then bun install --network-concurrency 1 >&2 || exit 75; fi',
-		`exec bun run check --item '${id}' --commit '${head}' --exact --json`,
+		`echo 'retired: use harness test units' >&2; exit 1`,
 		'}',
 		'scratch="$(mktemp -d "${TMPDIR:-/tmp}/harness-land-check.XXXXXX")" || exit 75',
 		'( work ) &',

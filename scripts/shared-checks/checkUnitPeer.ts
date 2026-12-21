@@ -1,10 +1,25 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { releasePeer } from './checkReleaseShare';
-import { sharedCheckHome } from './checkQueue';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { homedir } from 'node:os';
+import { z } from 'zod';
 import { poolCall } from './checkUnitClient';
 import { unitJobs } from './checkUnitJobs';
 import type { Receipt, UnitJob } from './checkUnitProtocol.types';
+
+// Local trusted command ending in "harness test units" on the other computer.
+export function unitPeer(
+	home = process.env.HARNESS_UNIT_PEER_HOME ?? join(homedir(), '.local/state/harness/test-units')
+) {
+	const path = join(home, 'unit-peer.json');
+	return z
+		.strictObject({
+			node: z.string().regex(/^[a-z0-9-]+$/),
+			command: z.array(z.string().min(1)).min(1)
+		})
+		.parse(JSON.parse(readFileSync(path, 'utf8')));
+}
 
 export async function bridge(root: string, pin: string) {
 	const pool = JSON.parse(await poolCall(root, pin, 'status'));
@@ -33,8 +48,8 @@ export async function shareQueue(
 	contracts: string[],
 	rows: Receipt[]
 ) {
-	const { command, node } = releasePeer(process.env.HARNESS_UNIT_PEER_HOME ?? sharedCheckHome);
-	const child = spawn(command[0]!, [...command.slice(1), '--units', '--bridge'], {
+	const { command, node } = unitPeer();
+	const child = spawn(command[0]!, [...command.slice(1), '--bridge'], {
 		stdio: ['pipe', 'pipe', 'inherit']
 	});
 	const lines = createInterface({ input: child.stdout });
