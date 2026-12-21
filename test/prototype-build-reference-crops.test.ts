@@ -126,6 +126,7 @@ test('Hub reference plan covers 13 pages and 60+ components with verified PNG ha
 	const components = new Set(entries.filter((c) => c.kind === 'component').map((c) => c.part));
 	expect(manifest.prototype.artifact).toBe('Mkdmryjnj1QL6DHTYBZ91L');
 	expect(pages.size).toBe(13);
+	expect(entries.filter((c) => c.part === 'AppShell' && c.state !== 'default')).toHaveLength(110);
 	expect(components.size).toBeGreaterThanOrEqual(59);
 	expect(manifest.missing ?? []).toEqual([]);
 	for (const viewport of ['phone', 'desktop'] as const) {
