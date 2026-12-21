@@ -1,7 +1,11 @@
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { validateInput } from '@dafuga01/factory-runtime/modules/validateInput';
 import { z } from 'zod';
-import { clipSeconds, SpeechServerFactory, MAX_CLIP_SECONDS } from '../../../lib/factories/SpeechServerFactory';
+import {
+	clipSeconds,
+	SpeechServerFactory,
+	MAX_CLIP_SECONDS
+} from '../../../lib/factories/SpeechServerFactory';
 export {
 	DEFAULT_DAILY_LIMIT_SECONDS,
 	MAX_CLIP_SECONDS
@@ -154,10 +158,7 @@ async function settleTranscript(
 ): Promise<Response> {
 	const { result, held, used, correlationId } = receipt;
 	const unavailable = () => refuse('provider', { mock: resolved.mock });
-	const settlement = clipSeconds.settle(
-		held,
-		resolved.mock ? held : result.durationSeconds
-	);
+	const settlement = clipSeconds.settle(held, resolved.mock ? held : result.durationSeconds);
 	if (settlement.kind === 'unknown-amount') return unavailable();
 	if (settlement.kind === 'over-use') return refuse('invalid');
 	if (settlement.kind === 'over-hold') return refuse('cap', factory.usage(used));
@@ -177,8 +178,7 @@ async function settleTranscript(
 }
 
 async function handleTranscribe(request: Request, deps: SpeechPolicyDeps): Promise<Response> {
-	if (!deps.origin || request.headers.get('origin') !== deps.origin)
-		return refuse('origin');
+	if (!deps.origin || request.headers.get('origin') !== deps.origin) return refuse('origin');
 	const factory = await resolveFactory(request, deps);
 	if (!factory) return refuse('session');
 	const resolved = resolveSpeechProvider(deps);
@@ -189,8 +189,7 @@ async function handleTranscribe(request: Request, deps: SpeechPolicyDeps): Promi
 }
 
 export async function serveSpeech(request: Request, deps: SpeechPolicyDeps): Promise<Response> {
-	if (deps.mock && deps.environment === 'production')
-		return refuse('mock');
+	if (deps.mock && deps.environment === 'production') return refuse('mock');
 	if (request.method === 'GET') return await handleStatus(request, deps);
 	if (request.method === 'POST') return await handleTranscribe(request, deps);
 	return refuse('route');

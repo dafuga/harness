@@ -63,11 +63,7 @@ export class SpeechServerFactory {
 		if (
 			!this.reservation(seconds) ||
 			!correlationId.trim() ||
-			!clipSeconds.held(
-				{ allowed: quota.allowed, used: quota.usedSeconds },
-				seconds,
-				this.limit
-			)
+			!clipSeconds.held({ allowed: quota.allowed, used: quota.usedSeconds }, seconds, this.limit)
 		)
 			return null;
 		return {

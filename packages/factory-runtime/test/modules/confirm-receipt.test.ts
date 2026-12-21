@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { confirmReceipt } from '../../src/modules/confirmReceipt';
 
 const confirm = confirmReceipt({ outcomes: ['sent', 'failed'] });
-type Receipt = { id: string; status: string };
-const parse = (value: unknown) => (value && typeof value === 'object' ? (value as Receipt) : undefined);
-const match = (receipt: Receipt) =>
+const parse = (value: unknown) =>
+	value && typeof value === 'object' ? (value as { id: string; status: string }) : undefined;
+const match = (receipt: { id: string; status: string }) =>
 	receipt.id !== 'a' ? undefined : (receipt.status as 'sent' | 'failed');
 
 describe('confirm-receipt', () => {

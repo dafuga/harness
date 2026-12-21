@@ -7,4 +7,5 @@ export interface ReceiptRules<R, O extends string> {
 }
 
 export type ReceiptResult<R, O extends string> =
-	{ confirmed: true; outcome: O; receipt: R } | { confirmed: false };
+	| { confirmed: true; outcome: O; receipt: R }
+	| { confirmed: false };

@@ -15,4 +15,5 @@ export interface AccessSession {
 export type AccessRefusal = 'not-configured' | 'no-session' | 'not-owner' | 'wrong-scope';
 
 export type AccessDecision =
-	{ allowed: true; actorId: string } | { allowed: false; reason: AccessRefusal };
+	| { allowed: true; actorId: string }
+	| { allowed: false; reason: AccessRefusal };

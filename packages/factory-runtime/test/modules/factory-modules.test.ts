@@ -21,7 +21,7 @@ describe('factory module library', () => {
 		const sources = {
 			B: "import { respond } from '@dafuga01/factory-runtime/modules/respond';",
 			A: "import { respond } from '@dafuga01/factory-runtime/modules/respond';",
-			C: "// mentions respond only"
+			C: '// mentions respond only'
 		};
 		expect(factoriesUsingModule('respond', sources)).toEqual(['A', 'B']);
 		expect(factoriesUsingModule('unknown', sources)).toEqual([]);
