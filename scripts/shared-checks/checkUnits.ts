@@ -43,10 +43,14 @@ function handleSpecialUnitFlag(
 	},
 	state: ReturnType<typeof branchState>
 ) {
-	if (values.bridge) return import('./checkUnitPeer').then((m) => m.bridge(root, state.head));
+	if (values.bridge)
+		return import('./checkUnitBridge').then((m) => m.openBridge(root, state.head, values.commit));
 	if (values.status) return printUnitStatus(root, state);
 	if (values.serve)
-		return startPool(root, !!values.trial, poolSlots(values.contexts), !!values.dev);
+		// Open sockets from test workers can keep the process alive after its teardown ends.
+		return startPool(root, !!values.trial, poolSlots(values.contexts), !!values.dev).then((code) =>
+			process.exit(code)
+		);
 	if (values.screenshots && !values.trial) throw Error('Screenshot timing requires --trial');
 	if (values.screenshots) return benchmarkScreenshots(root, state.head, poolSlots(values.contexts));
 	if (values.list) {
@@ -63,6 +67,8 @@ export async function runUnits(args: string[], root = process.cwd()) {
 			design: { type: 'boolean' },
 			commit: { type: 'string' },
 			base: { type: 'string' },
+			against: { type: 'string' },
+			target: { type: 'string', multiple: true },
 			json: { type: 'boolean' },
 			serve: { type: 'boolean' },
 			dev: { type: 'boolean' },

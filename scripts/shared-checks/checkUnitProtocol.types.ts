@@ -59,6 +59,10 @@ export interface UnitRunOptions {
 	base?: string;
 	full?: boolean;
 	share?: string;
+	/** Compare failures with this commit and block only what the change made worse. */
+	against?: string;
+	/** Parts that must reach their design target, whatever they score on the base. */
+	target?: string[];
 }
 export interface UnitSelection extends UnitRunOptions {
 	pages?: string[];
