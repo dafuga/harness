@@ -76,7 +76,7 @@
 		align-items: center;
 		gap: var(--hx-space-12);
 		flex-wrap: wrap;
-		padding-block: 13px;
+		padding-block: 14px;
 	}
 	.copy {
 		flex: 1 1 160px;
@@ -92,10 +92,10 @@
 		color: var(--hx-color-text);
 	}
 	p {
-		margin: var(--hx-space-2) 0 0;
+		margin: 4px 0 0;
 		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-sm);
-		line-height: var(--hx-style-leading-snug);
+		font-size: 13px;
+		line-height: 1.45;
 	}
 	.status {
 		color: var(--hx-color-text-muted);
