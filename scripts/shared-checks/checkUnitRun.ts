@@ -1,4 +1,4 @@
-import { unitThread, runVitestFiles } from './checkUnitThread';
+import { unitThread, runVitestFiles, nativeWorkerLimit } from './checkUnitThread';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -63,11 +63,17 @@ async function poolStatus(root: string, head: string) {
 	return body && JSON.parse(body);
 }
 
-async function withPool(root: string, head: string, pending: UnitJob[], options: UnitSelection) {
+async function withPool(
+	root: string,
+	head: string,
+	pending: UnitJob[],
+	options: UnitSelection,
+	contexts: number
+) {
 	if (!pending.length) return [];
 	const usable = (pool: Awaited<ReturnType<typeof poolStatus>>) =>
 		pool?.pin === head && pool.trial === !!options.trial;
-	const run = () => runJobs(root, head, pending, options.share === 'all');
+	const run = () => runJobs(root, head, pending, options.share === 'all', contexts);
 	if (usable(await poolStatus(root, head))) return run();
 	if (!pending.some((job) => job.shot) && options.share !== 'all') {
 		const worker = unitThread(root);
@@ -121,6 +127,26 @@ function recordSelection(
 	if (info.passed && !info.partial) recordBranch(state);
 }
 
+// Give Playwright a third of the slots and reserve one for contract replay.
+export async function runLanes<T>(
+	slots: number,
+	native: (cap: () => number) => Promise<T[]>,
+	pool: (contexts: number) => Promise<T[]>
+) {
+	if (slots < 3) return [...(await native(() => Infinity)), ...(await pool(slots))];
+	const contexts = Math.floor(slots / 3);
+	let busy = true;
+	const [tests, shots] = await Promise.allSettled([
+		native(() => (busy ? slots - contexts - 1 : Infinity)),
+		pool(contexts).finally(() => {
+			busy = false;
+		})
+	]);
+	if (tests.status === 'rejected') throw tests.reason;
+	if (shots.status === 'rejected') throw shots.reason;
+	return [...tests.value, ...shots.value];
+}
+
 export async function runSelection(root: string, options: UnitSelection) {
 	const started = performance.now();
 	const { state, jobs, partial, base } = selectUnits(root, options);
@@ -134,18 +160,14 @@ export async function runSelection(root: string, options: UnitSelection) {
 	const pending = jobs.filter(
 		(job) => job.shot || trial || options.full || !existsSync(files.get(job.id)!)
 	);
-	const rows = await runVitestFiles(
-		root,
-		pending.filter((job) => job.testFile)
-	);
-	rows.push(
-		...(await withPool(
-			root,
-			head,
-			pending.filter((job) => !job.testFile),
-			options
-		))
-	);
+	const filesToRun = pending.filter((job) => job.testFile);
+	const pooled = pending.filter((job) => !job.testFile);
+	const runNative = (cap?: () => number) => runVitestFiles(root, filesToRun, cap);
+	const runPool = (contexts = Infinity) => withPool(root, head, pooled, options, contexts);
+	const rows =
+		filesToRun.length && pooled.length
+			? await runLanes(await nativeWorkerLimit(pending.length + 1), runNative, runPool)
+			: [...(await runNative()), ...(await runPool())];
 	if (options.design)
 		for (const row of rows) {
 			if (row.designPassed === false) row.error = row.designError ?? 'Prototype target not reached';
