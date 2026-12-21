@@ -1,18 +1,18 @@
 {
 	"schemaVersion": 1,
-	"title": "HubPagesShell — canonical Option B layout frame",
+	"title": "Layout (AppShell) — shared Hub frame",
 	"artboards": [
 		{
 			"file": "HubPagesShell-desktop.html",
-			"title": "HubPagesShell: desktop"
+			"title": "Layout (AppShell) · desktop"
 		},
 		{
 			"file": "HubPagesShell-tablet.html",
-			"title": "HubPagesShell: tablet"
+			"title": "Layout (AppShell) · tablet"
 		},
 		{
 			"file": "HubPagesShell-phone.html",
-			"title": "HubPagesShell: phone"
+			"title": "Layout (AppShell) · phone"
 		}
 	]
 }

@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import BrandMark from '$reports/components/shared-primitives/BrandMark.svelte';
-	import { getContext, untrack, type Snippet } from 'svelte';
+	import { getContext, untrack, type ComponentProps, type Snippet } from 'svelte';
 	import { previewLinkKey } from './AppWindow';
 	import type { PreviewLink } from './AppWindow.types';
 	import '$reports/lib/styles/hub-home/personal-shell.css';
@@ -15,6 +15,7 @@
 		SearchResultItem
 	} from '$reports/lib/projects-sessions/hub-home/SearchFactory.types';
 
+	import QuotaMeter from './QuotaMeter.svelte';
 	import HubHomeDashboard from './HubHomeDashboard.svelte';
 	import HubQuickActions from './HubQuickActions.svelte';
 
@@ -49,9 +50,9 @@
 		searchOpen = false,
 		onOpenSearchItem,
 		children,
-		home,
+		account,
+		publicOnly = false,
 		computers,
-		meter,
 		quota
 	}: {
 		activePage: HubPageId;
@@ -73,12 +74,20 @@
 			item: SearchResultItem | SearchOpenedItem
 		) => void;
 		children?: Snippet;
-		home?: Snippet;
+		account?: { name?: string | null; open: () => void; meter: ComponentProps<typeof QuotaMeter> };
+		publicOnly?: boolean;
 		computers?: Snippet;
-		meter?: Snippet;
 		quota?: Snippet;
 	} = $props();
 
+	const names = $derived(account?.name?.trim().split(/\s+/).filter(Boolean) ?? []);
+	const initials = $derived(
+		names
+			.slice(0, 2)
+			.map((word) => Array.from(word)[0])
+			.join('')
+			.toUpperCase()
+	);
 	type IconShape =
 		| readonly ['p', string]
 		| readonly ['r', number, number, number, number, number]
@@ -155,11 +164,12 @@
 	let scroller = $state<HTMLElement>();
 	let applied: number | undefined;
 	$effect(() => {
-		if (!link) return;
+		if (publicOnly || !link) return;
 		const page = activePage;
 		untrack(() => link.report({ page }));
 	});
 	$effect(() => {
+		if (publicOnly) return;
 		const motion = link?.motion;
 		if (!motion) return;
 		if ('page' in motion) {
@@ -221,7 +231,11 @@
 	const openVault = (event: Event) => (closeMenu(event), onOpenVault?.());
 </script>
 
-<svelte:window onkeydown={(event) => search.handleKeydown(event)} />
+<svelte:window
+	onkeydown={(event) => {
+		if (!publicOnly) search.handleKeydown(event);
+	}}
+/>
 {#snippet icon(id: keyof typeof icons)}
 	<hx-svg
 		class="oh-icon"
@@ -285,96 +299,131 @@
 		>
 	</hx-button>
 {/snippet}
-<hx-div
-	class="hs-shell"
-	data-part="AppShell"
-	data-harness-component="app-shell"
-	data-page={activePage}
-	data-scope={scope}
-	data-selected-item={search.selectedItem?.id}
-	data-selected-kind={search.selectedItem?.kind}
->
-	<hx-nav class="hs-sidebar" aria-label="Pages">
-		<hx-div class="hs-brand"><BrandMark size={24} /> Harness Hub</hx-div>
-		{@render searchAction()}
-		<hx-div class="hs-nav-group">
-			{#each navPages as page (page.id)}{@render pageLink(page)}{/each}
-			{#if onOpenVault}{@render vaultAction()}{/if}
-			{#each settingsPages as page (page.id)}{@render pageLink(page)}{/each}
-		</hx-div>
-		<hx-div class="hs-nav-tail">{@render meter?.()}</hx-div>
-	</hx-nav>
-	<hx-div class="hs-main" bind:this={scroller} onscroll={reportScroll}>
-		<hx-div class="hs-content">
-			<HubQuickActions
-				{searchAction}
-				pageScope={pageScope || activePage === 'computers'}
-				title={activeLabel}
-				{meter}
-				{scope}
-				{scoped}
-				{alerts}
-				{onScopeChange}
-				{onNavigate}
-				{onOpenVault}
-				{mockMode}
-			/>
-			{#if vaultError}<hx-p class="hs-vault-error" role="alert">{vaultError}</hx-p>{/if}
-			{#if activePage === 'home' && home}{@render home()}
-			{:else if activePage === 'home'}<HubHomeDashboard {scope} {tiles} {computers} {quota} />
-			{:else}{@render children?.()}{/if}
-		</hx-div>
-	</hx-div>
-	<hx-nav class="hs-tabbar" aria-label="Main tabs">
-		{#each tabPages as page (page.id)}{@render pageLink(page)}{/each}
-		<hx-details class="hs-more">
-			<hx-summary class="hs-nav-item" aria-current={moreActive ? 'page' : undefined}>
-				{@render icon('more')}<hx-span class="hs-nav-label">More</hx-span>
-				{#if moreBadge > 0}<hx-span class="hs-badge">{moreBadge}</hx-span>{/if}
-			</hx-summary>
-			<hx-div class="hs-more-list">
-				{#each morePages as page (page.id)}{@render pageLink(page)}{/each}
+{#snippet meter()}
+	{#if account}
+		<QuotaMeter {...account.meter} />
+		{#if initials}
+			<hx-button
+				class="oq-profile"
+				type="button"
+				aria-label={account.name + ', profile'}
+				aria-haspopup="dialog"
+				onclick={account.open}
+			>
+				<hx-span>{initials}</hx-span><hx-span class="oq-label">{names[0]}</hx-span>
+			</hx-button>
+		{/if}
+	{/if}
+{/snippet}
+{#if publicOnly}
+	<hx-div data-layout="AppShell" data-part="AppShell" data-page="signin" class="hs-public"
+		>{@render children?.()}</hx-div
+	>
+{:else}
+	<hx-div
+		data-layout="AppShell"
+		class="hs-shell"
+		data-part="AppShell"
+		data-harness-component="app-shell"
+		data-page={activePage}
+		data-scope={scope}
+		data-selected-item={search.selectedItem?.id}
+		data-selected-kind={search.selectedItem?.kind}
+	>
+		<hx-nav class="hs-sidebar" aria-label="Pages">
+			<hx-div class="hs-brand"><BrandMark size={24} /> Harness Hub</hx-div>
+			{@render searchAction()}
+			<hx-div class="hs-nav-group">
+				{#each navPages as page (page.id)}{@render pageLink(page)}{/each}
 				{#if onOpenVault}{@render vaultAction()}{/if}
 				{#each settingsPages as page (page.id)}{@render pageLink(page)}{/each}
 			</hx-div>
-		</hx-details>
-	</hx-nav>
-	<SearchWindow
-		open={search.open}
-		text={search.text}
-		kind={search.kind}
-		resultsByKind={search.resultsByKind}
-		openedLast={search.openedLast}
-		loading={search.loading}
-		offlineFallback={search.offlineFallback}
-		indexBehind={search.indexBehind}
-		returnFocusTo={search.returnFocusTo}
-		onTextChange={(next) => void search.run(next, search.kind)}
-		onKindPick={(next) => void search.run(search.text, next)}
-		onResultOpen={(item) => search.openResult(item)}
-		onClose={() => search.close()}
-		onRetry={() => void search.run(search.text, search.kind)}
-	/>
-</hx-div>
+			<hx-div class="hs-nav-tail">{@render meter()}</hx-div>
+		</hx-nav>
+		<hx-div class="hs-main" bind:this={scroller} onscroll={reportScroll}>
+			<hx-div class="hs-content" data-layout-content>
+				<HubQuickActions
+					{searchAction}
+					pageScope={pageScope || activePage === 'computers'}
+					title={activeLabel}
+					{meter}
+					{scope}
+					{scoped}
+					{alerts}
+					{onScopeChange}
+					{onNavigate}
+					{onOpenVault}
+					{mockMode}
+				/>
+				{#if vaultError}<hx-p class="hs-vault-error" role="alert">{vaultError}</hx-p>{/if}
+				{#if activePage === 'home' && tiles.length}<HubHomeDashboard
+						{scope}
+						{tiles}
+						{computers}
+						{quota}
+					/>
+				{:else}{@render children?.()}
+				{/if}
+			</hx-div>
+		</hx-div>
+		<hx-nav class="hs-tabbar" aria-label="Main tabs">
+			{#each tabPages as page (page.id)}{@render pageLink(page)}{/each}
+			<hx-details class="hs-more">
+				<hx-summary class="hs-nav-item" aria-current={moreActive ? 'page' : undefined}>
+					{@render icon('more')}<hx-span class="hs-nav-label">More</hx-span>
+					{#if moreBadge > 0}<hx-span class="hs-badge">{moreBadge}</hx-span>{/if}
+				</hx-summary>
+				<hx-div class="hs-more-list">
+					{#each morePages as page (page.id)}{@render pageLink(page)}{/each}
+					{#if onOpenVault}{@render vaultAction()}{/if}
+					{#each settingsPages as page (page.id)}{@render pageLink(page)}{/each}
+				</hx-div>
+			</hx-details>
+		</hx-nav>
+		<SearchWindow
+			open={search.open}
+			text={search.text}
+			kind={search.kind}
+			resultsByKind={search.resultsByKind}
+			openedLast={search.openedLast}
+			loading={search.loading}
+			offlineFallback={search.offlineFallback}
+			indexBehind={search.indexBehind}
+			returnFocusTo={search.returnFocusTo}
+			onTextChange={(next) => void search.run(next, search.kind)}
+			onKindPick={(next) => void search.run(search.text, next)}
+			onResultOpen={(item) => search.openResult(item)}
+			onClose={() => search.close()}
+			onRetry={() => void search.run(search.text, search.kind)}
+		/>
+	</hx-div>
+{/if}
+
 <style>
+	.hs-public {
+		box-sizing: border-box;
+		min-height: 100dvh;
+		padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+			env(safe-area-inset-left);
+	}
 	@media (min-width: 980px) {
 		:global(.hs-shell .hs-sidebar .hs-nav-item) {
 			font-size: 14.5px;
 			padding: 0 var(--hx-space-11);
 		}
-		:global(.hs-shell .hs-sidebar .hs-nav-item[aria-label="Search everything"]) {
+		:global(.hs-shell .hs-sidebar .hs-nav-item[aria-label='Search everything']) {
 			border: 1px solid var(--hx-color-border);
 		}
 	}
-	:global(.hs-shell .oh-actions button[aria-label^="Notifications"]) {
+	:global(.hs-shell .oh-actions button[aria-label^='Notifications']) {
 		background: var(--hx-color-selected);
 		border-color: var(--hx-color-border-strong);
 	}
-	:global(.hs-shell .oh-actions button[aria-label^="Notifications"] svg) {
+	:global(.hs-shell .oh-actions button[aria-label^='Notifications'] svg) {
 		width: 23px;
 		height: 23px;
 	}
-	:global(.hs-shell .oh-actions button[aria-label^="Notifications"] span) {
+	:global(.hs-shell .oh-actions button[aria-label^='Notifications'] span) {
 		top: -4px;
 		right: -3px;
 		min-width: 21px;

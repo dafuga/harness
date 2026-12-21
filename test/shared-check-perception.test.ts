@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { unitJobs } from '../scripts/shared-checks/checkUnitJobs';
 import { test, expect } from 'vitest';
 import { PNG } from 'pngjs';
@@ -110,4 +111,45 @@ test('Hub prototype preview labels the shared layout once and preserves default 
 	expect(describeHubLayout(updated)).toBe(updated);
 	expect(previewDocument(hub, false, false)).toContain(hub);
 	expect(previewDocument(hub, false, true)).toContain(updated);
+});
+
+test('registered page styles cannot override the shared header, navigation or outer spacing', () => {
+	const sources = new Set(
+		unitJobs(process.cwd())
+			.filter((j) => j.shot?.kind === 'page')
+			.flatMap((j) => j.files)
+			.filter((f) => f.endsWith('Page.svelte'))
+	);
+	sources.add('packages/reports/src/components/projects-sessions/hub-home/QuotaMeter.svelte');
+	sources.add('packages/hub/src/components/shared-primitives/tasks.css');
+	for (const file of sources) {
+		const css = readFileSync(file, 'utf8').split('<style').at(-1)!;
+		expect(
+			css.match(/[^{}]*\.(?:hs-page-head|hs-content|hs-sidebar|hs-tabbar|oh-actions)\)?\s*\{/g),
+			file
+		).toBeNull();
+	}
+});
+
+test('desktop layout crops the visible title when the phone header is clipped', async () => {
+	const { chromium } = await import('@playwright/test');
+	const { layoutCrop } =
+		await import('../src/commands/planning-collaboration/design-command/prototypeComparisonMode');
+	const browser = await chromium.launch();
+	try {
+		const page = await browser.newPage({ viewport: { width: 1000, height: 500 } });
+		await page.setContent(`<style>div{position:absolute;width:30px;height:30px}
+ .hs-page-head{width:1px;height:1px;clip-path:inset(50%)}
+ .oh-heading{left:110px;top:40px;width:800px;background:red}</style>
+ <div class="hs-content"><div class="hs-page-head"></div><div class="oh-heading"></div></div>
+ <div class="hs-sidebar"></div><div class="oh-actions"><div aria-label="Notifications"></div><div class="chat"></div></div>`);
+		const { bytes } = await layoutCrop(page, 'home');
+		const png = PNG.sync.read(bytes);
+		expect(png.data[(50 * png.width + 120) * 4 + 3]).toBe(255);
+		expect(png.data[(200 * png.width + 120) * 4 + 3]).toBe(0);
+		await page.locator('.oh-heading').evaluate((e) => e.remove());
+		await expect(layoutCrop(page, 'home')).rejects.toThrow('Missing AppShell region');
+	} finally {
+		await browser.close();
+	}
 });
