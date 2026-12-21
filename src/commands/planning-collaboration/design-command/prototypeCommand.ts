@@ -6,7 +6,7 @@ import { bundleSchema, revision, reviewDesign } from './prototypeSchema';
 import { createPrototype } from './prototypeRun';
 import { planPrototypePage } from './prototypePlan';
 import { prototypeHtml } from './prototypeView';
-import { renderPrototypeReferenceCrops } from './prototypeReferenceCropper';
+import { previewReferenceCrops, renderPrototypeReferenceCrops } from './prototypeReferenceCropper';
 import { resolvePartReferenceCrops } from './prototypeReferenceCropsSchema';
 
 function readBundle(file: string) {
@@ -138,6 +138,10 @@ function registerReferenceCropsCommand(plan: Command) {
 			'Render an approved prototype headless (phone + desktop) and crop every page and component into the plan.'
 		)
 		.requiredOption('--out <dir>', 'Plan output directory for plan.json and reference-crops/.')
+		.option(
+			'--preview',
+			'Render unapproved review crops in a new directory without producing a plan.'
+		)
 		.option('--artifact <id>', 'Prototype artifact identifier.')
 		.option('--prototype-version <ver>', 'Prototype version identifier.')
 		.option('--approved-by <name>', 'Approver name proving the prototype is approved.')
@@ -149,7 +153,8 @@ function registerReferenceCropsCommand(plan: Command) {
 		.option('--parts <parts...>', 'Optional subset of part names to crop.')
 		.option('--states <states...>', 'Optional subset of states to crop.')
 		.action(async (source, options) => {
-			const rendered = await renderPrototypeReferenceCrops({
+			const render = options.preview ? previewReferenceCrops : renderPrototypeReferenceCrops;
+			const rendered = await render({
 				root: process.cwd(),
 				source,
 				outDir: options.out,

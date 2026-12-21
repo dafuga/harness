@@ -193,3 +193,15 @@ test('Hub TaskCard build target, builder instructions, and TestFactory strictly 
 		);
 	});
 }, 30_000);
+
+test('preview cannot write into existing plan directories or sign off a prototype', async () => {
+	const { previewReferenceCrops } =
+		await import('../src/commands/planning-collaboration/design-command/prototypeReferenceCropper');
+	const opts = { root: process.cwd(), outDir: HUB_PLAN_DIR, source: 'unused' };
+	await expect(
+		previewReferenceCrops({ ...opts, approval: { status: 'approved' } })
+	).rejects.toThrow(/cannot record approval/);
+	await expect(
+		previewReferenceCrops({ ...opts, approval: { status: 'unapproved' } })
+	).rejects.toThrow(/EEXIST/);
+});
