@@ -29,6 +29,16 @@ export function partsOfFiles(root: string, files: readonly string[]): string[] {
 	return [...new Set(owners(root, files).map((unit) => unit.name))];
 }
 
+/** A stylesheet or helper no part owns counts for the parts that import it. */
+function directParts(root: string, files: string[], imports: Map<string, string[]>) {
+	const units = hubUnits(root, tracked(root));
+	const owned = new Set(units.flatMap((unit) => unit.paths));
+	const loose = new Set(files.filter((file) => !owned.has(file)));
+	const uses = (path: string) => (imports.get(path) ?? []).some((child) => loose.has(child));
+	const users = units.filter((unit) => unit.paths.some(uses)).map((unit) => unit.name);
+	return [...partsOfFiles(root, files), ...users];
+}
+
 /** One type check per workspace that holds a changed source file. */
 function typeUnits(files: readonly string[]): string[] {
 	const sources = files.filter((file) => /\.(?:[cm]?[jt]sx?|svelte)$/.test(file));
@@ -40,8 +50,8 @@ function typeUnits(files: readonly string[]): string[] {
 function directUnits(root: string, files: string[], targets: string[]) {
 	const paths = tracked(root);
 	const changed = new Set(files);
-	const parts = new Set([...partsOfFiles(root, files), ...targets]);
 	const imports = graph(root, paths);
+	const parts = new Set([...directParts(root, files, imports), ...targets]);
 	const reads = (file: string) =>
 		changed.has(file) || (imports.get(file) ?? []).some((child) => changed.has(child));
 	const direct = (job: UnitJob) => {
