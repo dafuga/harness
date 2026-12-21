@@ -69,41 +69,55 @@ export function affected(root: string, jobs: UnitJob[], changed: string[]) {
 	return selected.length ? selected : jobs;
 }
 
+const factoryOwnerPattern =
+	/^(?:packages\/(?:hub|reports)\/src\/lib\/(?:factories|projects-sessions\/hub-home)\/|designs\/factories\/|output\/(?:built-factories|build-plans\/factories)\/)(\w+Factory)(?:\/|\.)/;
+
+function recordModuleOwner(
+	root: string,
+	path: string,
+	modules: Map<string, { files: string[]; uses: string[] }>
+) {
+	if (
+		!path.startsWith('specification/units/') ||
+		!/(?:[/.])module\./.test(path) ||
+		!path.endsWith('.json')
+	)
+		return;
+	const spec = JSON.parse(readFileSync(join(root, path), 'utf8'));
+	if (spec.kind === 'module')
+		modules.set(spec.id, {
+			files: [path, ...spec.owns.source],
+			uses: (spec.dependencies ?? []).map((d: { unit: string }) => d.unit)
+		});
+}
+
+function recordFactoryOwner(path: string, factories: Map<string, string[]>) {
+	const name = factoryOwnerPattern.exec(path)?.[1];
+	if (!name) return;
+	const list = factories.get(name) ?? [];
+	list.push(path);
+	factories.set(name, list);
+}
+
+function linkGroup(imports: Map<string, string[]>, files: string[], uses: string[] = []) {
+	const owner = files[0]!;
+	imports.set(owner, [...(imports.get(owner) ?? []), ...files.slice(1), ...uses]);
+	for (const file of files.slice(1)) imports.set(file, [...(imports.get(file) ?? []), owner]);
+}
+
 // Imports reach a single file, but the test contract covers all files of that unit.
 function linkOwners(root: string, paths: string[], imports: Map<string, string[]>) {
 	const modules = new Map<string, { files: string[]; uses: string[] }>();
 	const factories = new Map<string, string[]>();
 	for (const path of paths) {
-		if (
-			path.startsWith('specification/units/') &&
-			/(?:[/.])module\./.test(path) &&
-			path.endsWith('.json')
-		) {
-			const spec = JSON.parse(readFileSync(join(root, path), 'utf8'));
-			if (spec.kind === 'module')
-				modules.set(spec.id, {
-					files: [path, ...spec.owns.source],
-					uses: (spec.dependencies ?? []).map((d: { unit: string }) => d.unit)
-				});
-		}
-		const name =
-			/^(?:packages\/(?:hub|reports)\/src\/lib\/(?:factories|projects-sessions\/hub-home)\/|designs\/factories\/|output\/(?:built-factories|build-plans\/factories)\/)(\w+Factory)(?:\/|\.)/.exec(
-				path
-			)?.[1];
-		if (name) {
-			if (!factories.has(name)) factories.set(name, []);
-			factories.get(name)!.push(path);
-		}
-	}
-	function link(files: string[], uses: string[] = []) {
-		const owner = files[0]!;
-		imports.set(owner, [...(imports.get(owner) ?? []), ...files.slice(1), ...uses]);
-		for (const file of files.slice(1)) imports.set(file, [...(imports.get(file) ?? []), owner]);
+		recordModuleOwner(root, path, modules);
+		recordFactoryOwner(path, factories);
 	}
 	for (const { files, uses } of modules.values())
-		link(
+		linkGroup(
+			imports,
 			files,
 			uses.flatMap((id) => modules.get(id)?.files.slice(0, 1) ?? [])
 		);
-	for (const files of factories.values()) link(files);
+	for (const files of factories.values()) linkGroup(imports, files);
 }

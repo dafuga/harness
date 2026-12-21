@@ -1,5 +1,5 @@
 {
-	"seal": "6b9c3e9bbe5172f91e6c2289681cc979175d767c13006d0838bd4332bbaab798",
+	"seal": "a1209e75f2e816284ad02e623f6444704776fcc0c534188f1f4199abfffc03a0",
 	"entries": [
 		{
 			"path": "deploy/container-browser/install-linux.sh",
@@ -4161,12 +4161,6 @@
 			"subject": "Shell scripts should use set -euo pipefail."
 		},
 		{
-			"path": "scripts/nuc-offline-worker.ts",
-			"rule": "small-function",
-			"subject": "runMockRehearsal",
-			"value": 90
-		},
-		{
 			"path": "scripts/run-checks.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -4467,28 +4461,10 @@
 			"value": 229
 		},
 		{
-			"path": "src/commands/development-tooling/factory-command/factoryPlanContracts.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 223
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryPlanNormalize.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 221
-		},
-		{
 			"path": "src/commands/development-tooling/factory-command/factoryRun.types.ts",
 			"rule": "small-file",
 			"subject": "file",
 			"value": 235
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryRunCallFactory.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 221
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/factoryRunDeps.ts",
@@ -4509,28 +4485,10 @@
 			"value": 225
 		},
 		{
-			"path": "src/commands/development-tooling/factory-command/factoryRunUiModuleTests.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 223
-		},
-		{
 			"path": "src/commands/development-tooling/factory-command/factoryRunUiPageProof.ts",
 			"rule": "max-complexity",
 			"subject": "requirements",
 			"value": 12
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryRunUiTargetApis.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 222
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/factoryRunUiTargets.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 222
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/uiWiringDataFields.ts",
@@ -4539,22 +4497,10 @@
 			"value": 13
 		},
 		{
-			"path": "src/commands/development-tooling/factory-command/uiWiringGuard.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 221
-		},
-		{
 			"path": "src/commands/development-tooling/factory-command/uiWiringManifest.ts",
 			"rule": "small-file",
 			"subject": "file",
 			"value": 223
-		},
-		{
-			"path": "src/commands/development-tooling/factory-command/uiWiringMeasure.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 222
 		},
 		{
 			"path": "src/commands/development-tooling/factory-command/uiWiringSheet.ts",
@@ -4723,12 +4669,6 @@
 			"rule": "small-file",
 			"subject": "file",
 			"value": 236
-		},
-		{
-			"path": "src/services/projects-sessions/tracker-node-service/trackerNodeListeners.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 227
 		},
 		{
 			"path": "src/services/projects-sessions/tracker-node-service/trackerNodeRuntime.ts",
@@ -4955,18 +4895,6 @@
 			"subject": "Test folder \"scripts\" is outside the Harness scaffold catalog."
 		},
 		{
-			"path": "test/scripts/tracker-spoke-switch.test.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 232
-		},
-		{
-			"path": "test/scripts/tracker-spoke-switch.test.ts",
-			"rule": "small-function",
-			"subject": "setupFakeHome",
-			"value": 56
-		},
-		{
 			"path": "test/services/execution-runtimes/private-browser-phone-binding.test.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -5109,18 +5037,6 @@
 			"rule": "small-file",
 			"subject": "file",
 			"value": 224
-		},
-		{
-			"path": "test/shared-check-stall.test.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 228
-		},
-		{
-			"path": "test/shared-check-stall.test.ts",
-			"rule": "small-function",
-			"subject": "module",
-			"value": 79
 		},
 		{
 			"path": "test/shared-check-test-factory.test.ts",

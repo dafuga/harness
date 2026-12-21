@@ -13,133 +13,35 @@ import {
 	DEFAULT_NUC_OFFLINE_MODEL,
 	selectNucOfflineItems
 } from '../src/services/projects-sessions/nuc-offline-worker/nucOfflinePolicy';
-import type {
-	NucOfflineItem,
-	NucOfflineStatusSnapshot
-} from '../src/services/projects-sessions/nuc-offline-worker/nucOfflinePolicy.types';
-import type {
-	TrackerHubJournalEntry,
-	TrackerHubOperation
-} from '../src/services/projects-sessions/TrackerHubSyncService.types';
+import type { NucOfflineStatusSnapshot } from '../src/services/projects-sessions/nuc-offline-worker/nucOfflinePolicy.types';
+import {
+	MOCK_DB_ID,
+	createMockPrimary,
+	mockCandidates,
+	mockRehearsalOps,
+	mockSeedEntry
+} from './nuc-offline-worker.mock';
 
 const enableFlagPath = join(homedir(), '.config', 'harness', 'nuc-offline-worker.enabled');
 
-function createMockPrimary(dbId: string, seed: TrackerHubJournalEntry) {
-	const entries: TrackerHubJournalEntry[] = [seed];
-	const seen = new Set([seed.op_id]);
-	let max = seed.seq;
-	return {
-		dbId,
-		entries,
-		maxSeq: () => max,
-		applyOps(ops: readonly TrackerHubOperation[]) {
-			let applied = 0;
-			for (const op of ops) {
-				if (seen.has(op.op_id)) continue;
-				seen.add(op.op_id);
-				max += 1;
-				entries.push({ ...op, seq: max });
-				applied += 1;
-			}
-			return applied;
-		}
-	};
-}
-
-function mockCandidates(): NucOfflineItem[] {
-	return [
-		{
-			id: 'mockharness1',
-			title: 'Harness: mock offline NUC verification task',
-			status: 'open',
-			project: 'harness'
-		},
-		{
-			id: 'mockbf1',
-			title: 'BF: must never run on dcnuc3',
-			status: 'open',
-			project: 'buildflexity'
-		},
-		{
-			id: 'mockharbor1',
-			title: 'Harbor: must never run on dcnuc3',
-			status: 'open',
-			project: 'harbor'
-		},
-		{
-			id: 'mockpersonal1',
-			title: 'Personal: must never run on dcnuc3',
-			status: 'open',
-			project: 'personal'
-		}
-	];
-}
-
-function runMockRehearsal() {
-	const clock = Date.now();
-	const dbId = '73cea478-023e-4957-a660-f666f0dfd7a3';
-	const seed: TrackerHubJournalEntry = {
-		op_id: '001797520000001-000001-daniel-primary-mbp',
-		hlc: '001797520000001-000001-daniel-primary-mbp',
-		node: 'daniel-primary-mbp',
-		item_id: 'mockharness1',
-		fields: {
-			title: 'Harness: mock offline NUC verification task',
-			status: 'open',
-			project: 'harness'
-		},
-		actor: 'daniel-primary-mbp',
-		seq: 1
-	};
-	const primary = createMockPrimary(dbId, seed);
-	const store = new InMemoryCloudFallbackStore({
-		primaryNode: 'daniel-primary-mbp',
-		dbId,
-		baseSeq: 1
-	});
-	store.mirrorPrimaryOps([seed]);
-	const fallback = new CloudFallbackQueueService({ store, now: () => clock });
-	const status: NucOfflineStatusSnapshot = {
-		node: 'dcnuc3',
-		role: 'spoke',
-		dbId,
-		syncConnected: false,
-		lastPullAgeMs: 10 * 60_000,
-		macsOffline: true
-	};
-	const decision = selectNucOfflineItems(mockCandidates(), status, {
-		defaultModel: DEFAULT_NUC_OFFLINE_MODEL,
-		offlineGraceMs: DEFAULT_NUC_OFFLINE_GRACE_MS,
-		maxConcurrent: 2
-	});
+function buildRehearsalSummary(params: {
+	decision: ReturnType<typeof selectNucOfflineItems>;
+	plan: ReturnType<typeof buildNucLaunchPlan>;
+	fallback: CloudFallbackQueueService;
+	primary: ReturnType<typeof createMockPrimary>;
+	clock: number;
+}) {
+	const { decision, plan, fallback, primary, clock } = params;
 	const activated = fallback.activateFallback({
 		expectedEpoch: 1,
-		dbId,
+		dbId: MOCK_DB_ID,
 		baseSeq: 1,
 		primaryStopped: true,
 		fenceRecorded: true,
 		preservedSpokeCursors: { dcnuc3: 1 }
 	});
 	const lease = { node: 'dcnuc3', expiresAt: clock + 4 * 3_600_000, revoked: false };
-	const plan = buildNucLaunchPlan(decision.eligible[0]!, DEFAULT_NUC_OFFLINE_MODEL);
-	const pushed = fallback.pushFromSpoke(lease, [
-		{
-			op_id: '001797520005000-000001-dcnuc3',
-			hlc: '001797520005000-000001-dcnuc3',
-			node: 'dcnuc3',
-			item_id: plan.itemId,
-			fields: { status: 'in_progress', note: `Started on dcnuc3 with ${plan.model}` },
-			actor: 'dcnuc3'
-		},
-		{
-			op_id: '001797520006000-000002-dcnuc3',
-			hlc: '001797520006000-000002-dcnuc3',
-			node: 'dcnuc3',
-			item_id: plan.itemId,
-			fields: { status: 'done', note: 'Mock offline NUC rehearsal succeeded' },
-			actor: 'dcnuc3'
-		}
-	]);
+	const pushed = fallback.pushFromSpoke(lease, mockRehearsalOps(plan.itemId, plan.model));
 	let stalePrimaryRejected = false;
 	try {
 		fallback.assertPrimaryCanWrite(1);
@@ -164,6 +66,34 @@ function runMockRehearsal() {
 		reconciled,
 		finalPrimaryOpCount: primary.entries.length
 	};
+}
+
+function runMockRehearsal() {
+	const clock = Date.now();
+	const seed = mockSeedEntry();
+	const primary = createMockPrimary(MOCK_DB_ID, seed);
+	const store = new InMemoryCloudFallbackStore({
+		primaryNode: 'daniel-primary-mbp',
+		dbId: MOCK_DB_ID,
+		baseSeq: 1
+	});
+	store.mirrorPrimaryOps([seed]);
+	const fallback = new CloudFallbackQueueService({ store, now: () => clock });
+	const status: NucOfflineStatusSnapshot = {
+		node: 'dcnuc3',
+		role: 'spoke',
+		dbId: MOCK_DB_ID,
+		syncConnected: false,
+		lastPullAgeMs: 10 * 60_000,
+		macsOffline: true
+	};
+	const decision = selectNucOfflineItems(mockCandidates(), status, {
+		defaultModel: DEFAULT_NUC_OFFLINE_MODEL,
+		offlineGraceMs: DEFAULT_NUC_OFFLINE_GRACE_MS,
+		maxConcurrent: 2
+	});
+	const plan = buildNucLaunchPlan(decision.eligible[0]!, DEFAULT_NUC_OFFLINE_MODEL);
+	return buildRehearsalSummary({ decision, plan, fallback, primary, clock });
 }
 
 function readLiveStatus(): NucOfflineStatusSnapshot {
