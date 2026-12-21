@@ -173,10 +173,10 @@
 	margin-top: var(--hx-space-16);
 }
 .nrb-round {
-	row-gap: var(--hx-space-2);
+	row-gap: var(--hx-space-3);
 }
 .nrb-round .nrb-quiet {
-	line-height: var(--hx-space-22);
+	line-height: var(--hx-space-20);
 }
 .nrb .nrb-btn {
 	padding: 0 var(--hx-space-14);
