@@ -2,10 +2,11 @@
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
 import { trackerClockMilliseconds } from '../../../utils/projects-sessions/nextTrackerClock';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
-import { isCosQuestion } from './trackerCosAlertKinds';
+import { isCosQuestion, staleDispatchHeartbeatKind } from './trackerCosAlertKinds';
 import { chiefReviewEmergency } from './trackerCosDelivery';
 import { trackerCosInboxKinds } from './trackerCosInbox';
 import { cosMessageVersioned, recordCosReceipts, unsentCosAlerts } from './trackerHostCos';
+import { slotAlertKinds } from './trackerSlotInvariants';
 import type { TrackerCosFolds, TrackerCosInboxQueue } from './trackerCosFreshness.types';
 import type { TrackerWatchdogAlert } from './trackerHostWatchdog.types';
 
@@ -65,21 +66,23 @@ export function freshCosInbox(
 }
 
 /**
- * One text sent to several items goes out once, in the queue place of the first, naming the other
- * items. The messages it stands for are returned, and are delivered when it is.
+ * Related alerts across items go out once, in the queue place of the first, naming the other
+ * items. The alerts it stands for are returned, and are receipted when the carrier is delivered.
  */
 function foldSameText(waiting: readonly TrackerWatchdogAlert[], folds: TrackerCosFolds) {
 	const groups = new Map<string, TrackerWatchdogAlert[]>();
-	for (const alert of waiting.filter(foldable)) {
-		const key = `${alert.kind}\n${alert.reason}`;
+	for (const alert of waiting.filter(combinable)) {
+		const key = relatedAlertKey(alert);
 		groups.set(key, [...(groups.get(key) ?? []), alert]);
 	}
 	const covered: TrackerWatchdogAlert[] = [];
 	for (const group of groups.values()) {
 		group.sort((a, b) => (a.queued_at ?? a.at) - (b.queued_at ?? b.at));
 		const [first, ...rest] = group;
-		const also = [...new Set(rest.map(({ item_id }) => item_id))];
-		if (also.includes(first.item_id) || !also.length) continue;
+		const also = [
+			...new Set(rest.map(({ item_id }) => item_id).filter((id) => id !== first.item_id))
+		];
+		if (!also.length) continue;
 		const older = group.flatMap(({ id }) => folds.get(id)?.older ?? []);
 		const earlier = group.reduce((sum, alert) => sum + (alert.earlier ?? 0), 0);
 		for (const { id } of rest) folds.delete(id);
@@ -90,6 +93,31 @@ function foldSameText(waiting: readonly TrackerWatchdogAlert[], folds: TrackerCo
 		covered.push(...rest);
 	}
 	return covered;
+}
+
+function combinable(alert: TrackerWatchdogAlert): boolean {
+	return (
+		alert.item_id !== 'unknown' &&
+		alert.kind !== 'chief-review' &&
+		alert.kind !== staleDispatchHeartbeatKind
+	);
+}
+
+function relatedAlertKey(alert: TrackerWatchdogAlert): string {
+	const own = [alert.item_id, alert.item_id.slice(0, 6)]
+		.map((part) => part.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+		.join('|');
+	const normalized = alert.reason
+		.trim()
+		.toLowerCase()
+		.replace(/\s+/g, ' ')
+		.replace(new RegExp(`\\b(?:${own})\\b`, 'g'), '<item>')
+		.replace(/·\s*retro\s+[a-z0-9]{6,10}\b/g, '· retro <id>')
+		.replace(/\brun #\d+\b/g, 'run #<n>')
+		.replace(/\bauto-[a-z0-9-]+-r\d+\b/g, 'auto-<run>')
+		.replace(/\b(?:for|waiting)\s+\d+\s+(?:minutes?|mins?|hours?|hrs?)\b/g, 'waiting <duration>');
+	const scope = slotAlertKinds.has(alert.kind) ? `${alert.host}\n` : '';
+	return `${alert.kind}\n${scope}${normalized}`;
 }
 
 /** Once a carrier is delivered, the messages it stood for are delivered too. */
