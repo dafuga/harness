@@ -96,7 +96,9 @@ for (const viewport of VIEWPORTS) {
 			const offenders = [...document.querySelectorAll('*')]
 				.filter((el) => el.getBoundingClientRect().right > vw + 1)
 				.slice(0, 8)
-				.map((el) => `${el.tagName}.${el.className}(${Math.round(el.getBoundingClientRect().right)})`);
+				.map(
+					(el) => `${el.tagName}.${el.className}(${Math.round(el.getBoundingClientRect().right)})`
+				);
 			return { diff, offenders };
 		});
 		expect(overflow.diff, JSON.stringify(overflow.offenders)).toBeLessThanOrEqual(1);

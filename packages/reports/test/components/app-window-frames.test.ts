@@ -48,7 +48,12 @@ describe('AppWindow platform frames and labels', () => {
 				pageName: 'HomePage',
 				platform: { id: 'cli', name: 'Command line', status: 'Live', hasUi: false },
 				partPlacements: [
-					{ id: 'AgentsServerFactory', description: 'Agents', runsOn: ['cli'], buildState: 'built' },
+					{
+						id: 'AgentsServerFactory',
+						description: 'Agents',
+						runsOn: ['cli'],
+						buildState: 'built'
+					},
 					{ id: 'NumberTile', description: 'Number tile', runsOn: ['ios'] }
 				],
 				endpoints: ['POST /sync/starts/poll']
