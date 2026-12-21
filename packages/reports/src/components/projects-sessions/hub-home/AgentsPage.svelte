@@ -84,8 +84,8 @@
 	}
 	.heading p {
 		margin: 0;
-		font-size: 13.5px;
-		line-height: 1.5;
+		font-size: var(--hx-type-size-compact-plus);
+		line-height: var(--hx-style-leading-normal);
 		color: var(--hx-color-text-muted);
 	}
 	.cards {
@@ -101,37 +101,37 @@
 	section[data-part="AgentsPage"] :global(.oh-empty[role="alert"]),
 	section[data-part="AgentsPage"] :global([role="alert"]) {
 		background: var(--hx-color-surface-raised);
-		border-radius: 16px;
-		padding: 16px;
+		border-radius: var(--hx-radius-xlarge);
+		padding: var(--hx-space-16);
 		text-align: left;
 		align-items: flex-start;
 		justify-items: start;
 		min-height: 20px;
 	}
 	section[data-part="AgentsPage"] :global([role="alert"]) {
-		margin-top: 20px;
+		margin-top: var(--hx-space-20);
 	}
 	section[data-part="AgentsPage"] :global([role="alert"] .em-text) {
 		color: var(--hx-color-text-muted);
 	}
 	section[data-part="AgentsPage"] :global(.oh-empty :is(h1, h2, h3)) {
-		font-size: 16px;
-		font-weight: 700;
-		line-height: 1.5;
+		font-size: var(--hx-type-size-base);
+		font-weight: var(--hx-style-weight-bold);
+		line-height: var(--hx-style-leading-normal);
 		text-align: left;
 		color: var(--hx-color-text);
 	}
 	section[data-part="AgentsPage"] :global(.oh-empty p) {
-		font-size: 13.5px;
-		line-height: 1.5;
+		font-size: var(--hx-type-size-compact-plus);
+		line-height: var(--hx-style-leading-normal);
 		color: var(--hx-color-text-muted);
 		text-align: left;
 	}
 	section[data-part="AgentsPage"] :global(.oh-empty button) {
 		color: var(--hx-color-warning);
-		font-size: 13.5px;
-		font-weight: 700;
-		line-height: 1.5;
+		font-size: var(--hx-type-size-compact-plus);
+		font-weight: var(--hx-style-weight-bold);
+		line-height: var(--hx-style-leading-normal);
 		text-align: left;
 	}
 </style>

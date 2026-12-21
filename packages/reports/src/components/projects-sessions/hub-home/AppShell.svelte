@@ -408,11 +408,11 @@
 	}
 	@media (min-width: 980px) {
 		:global(.hs-shell .hs-sidebar .hs-nav-item) {
-			font-size: 14.5px;
+			font-size: var(--hx-type-size-setting);
 			padding: 0 var(--hx-space-11);
 		}
 		:global(.hs-shell .hs-sidebar .hs-nav-item[aria-label='Search everything']) {
-			border: 1px solid var(--hx-color-border);
+			border: var(--hx-border-thin) solid var(--hx-color-border);
 		}
 	}
 	:global(.hs-shell .oh-actions button[aria-label^='Notifications']) {
@@ -428,9 +428,9 @@
 		right: -3px;
 		min-width: 21px;
 		height: 21px;
-		line-height: 21px;
-		padding: 0 5px;
-		font-size: 12px;
-		font-weight: 700;
+		line-height: var(--hx-style-leading-badge);
+		padding: 0 var(--hx-space-5);
+		font-size: var(--hx-type-size-xs);
+		font-weight: var(--hx-style-weight-bold);
 	}
 </style>
