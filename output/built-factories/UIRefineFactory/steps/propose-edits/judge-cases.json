@@ -1,0 +1,528 @@
+[
+	{
+		"id": "propose-edits:style",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "Style edits are returned as given.",
+		"input": {
+			"refine-brief": {
+				"kind": "style",
+				"parts": [
+					{
+						"part": "DemoCard",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"selectors": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box"
+							}
+						],
+						"declarations": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px"
+							}
+						],
+						"markup": []
+					}
+				],
+				"pictures": [
+					{
+						"id": "card-phone",
+						"part": "DemoCard",
+						"state": "default",
+						"viewport": "phone",
+						"match": 80,
+						"target": 90,
+						"picture": "/shots/card-phone.png",
+						"difference": "/shots/card-phone.diff.png",
+						"boxes": []
+					}
+				],
+				"tried": [],
+				"reason": null,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000
+			},
+			"$model": {
+				"reply": {
+					"proposed-edits": {
+						"styles": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px",
+								"after": "6px"
+							}
+						],
+						"markup": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"proposed-edits": {
+					"kind": "style",
+					"styles": [
+						{
+							"file": "src/DemoCard.svelte",
+							"selector": ".box",
+							"property": "gap",
+							"before": "4px",
+							"after": "6px"
+						}
+					],
+					"markup": []
+				}
+			}
+		}
+	},
+	{
+		"id": "propose-edits:markup",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "Markup edits come with kind markup.",
+		"input": {
+			"refine-brief": {
+				"kind": "markup",
+				"parts": [
+					{
+						"part": "DemoCard",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"selectors": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box"
+							}
+						],
+						"declarations": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px"
+							}
+						],
+						"markup": [
+							{
+								"file": "src/DemoCard.svelte",
+								"text": "<b>x</b>"
+							}
+						]
+					}
+				],
+				"pictures": [
+					{
+						"id": "card-phone",
+						"part": "DemoCard",
+						"state": "default",
+						"viewport": "phone",
+						"match": 80,
+						"target": 90,
+						"picture": "/shots/card-phone.png",
+						"difference": "/shots/card-phone.diff.png",
+						"boxes": []
+					}
+				],
+				"tried": [],
+				"reason": null,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000
+			},
+			"$model": {
+				"reply": {
+					"proposed-edits": {
+						"styles": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px",
+								"after": "6px"
+							}
+						],
+						"markup": [
+							{
+								"file": "src/DemoCard.svelte",
+								"before": "<b>x</b>",
+								"after": "<b class=\"box\">x</b>"
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"proposed-edits": {
+					"kind": "markup",
+					"styles": [
+						{
+							"file": "src/DemoCard.svelte",
+							"selector": ".box",
+							"property": "gap",
+							"before": "4px",
+							"after": "6px"
+						}
+					],
+					"markup": [
+						{
+							"file": "src/DemoCard.svelte",
+							"before": "<b>x</b>",
+							"after": "<b class=\"box\">x</b>"
+						}
+					]
+				}
+			}
+		}
+	},
+	{
+		"id": "propose-edits:model-error",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "A model error stops the step under its own name.",
+		"input": {
+			"refine-brief": {
+				"kind": "style",
+				"parts": [
+					{
+						"part": "DemoCard",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"selectors": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box"
+							}
+						],
+						"declarations": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px"
+							}
+						],
+						"markup": []
+					}
+				],
+				"pictures": [
+					{
+						"id": "card-phone",
+						"part": "DemoCard",
+						"state": "default",
+						"viewport": "phone",
+						"match": 80,
+						"target": 90,
+						"picture": "/shots/card-phone.png",
+						"difference": "/shots/card-phone.diff.png",
+						"boxes": []
+					}
+				],
+				"tried": [],
+				"reason": null,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000
+			},
+			"$model": {
+				"error": "E_MODEL_EXEC"
+			}
+		},
+		"expect": {
+			"error": "E_MODEL_EXEC"
+		}
+	},
+	{
+		"id": "propose-edits:wrong-shape",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "A reply without edits is refused.",
+		"input": {
+			"refine-brief": {
+				"kind": "style",
+				"parts": [
+					{
+						"part": "DemoCard",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"selectors": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box"
+							}
+						],
+						"declarations": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px"
+							}
+						],
+						"markup": []
+					}
+				],
+				"pictures": [
+					{
+						"id": "card-phone",
+						"part": "DemoCard",
+						"state": "default",
+						"viewport": "phone",
+						"match": 80,
+						"target": 90,
+						"picture": "/shots/card-phone.png",
+						"difference": "/shots/card-phone.diff.png",
+						"boxes": []
+					}
+				],
+				"tried": [],
+				"reason": null,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000
+			},
+			"$model": {
+				"reply": {
+					"proposed-edits": "none"
+				}
+			}
+		},
+		"expect": {
+			"error": "E_MODEL_SCHEMA"
+		}
+	},
+	{
+		"id": "propose-edits:held-no-markup-in-style",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "Markup is dropped while only styles may change.",
+		"input": {
+			"refine-brief": {
+				"kind": "style",
+				"parts": [
+					{
+						"part": "DemoCard",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"selectors": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box"
+							}
+						],
+						"declarations": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px"
+							}
+						],
+						"markup": []
+					}
+				],
+				"pictures": [
+					{
+						"id": "card-phone",
+						"part": "DemoCard",
+						"state": "default",
+						"viewport": "phone",
+						"match": 80,
+						"target": 90,
+						"picture": "/shots/card-phone.png",
+						"difference": "/shots/card-phone.diff.png",
+						"boxes": []
+					}
+				],
+				"tried": [],
+				"reason": null,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000
+			},
+			"$model": {
+				"reply": {
+					"proposed-edits": {
+						"styles": [],
+						"markup": [
+							{
+								"file": "src/DemoCard.svelte",
+								"before": "<b>x</b>",
+								"after": "<b class=\"box\">x</b>"
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"proposed-edits": {
+					"kind": "style",
+					"styles": [],
+					"markup": []
+				}
+			}
+		},
+		"heldOut": true
+	},
+	{
+		"id": "propose-edits:held-missing",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "A missing array counts as empty.",
+		"input": {
+			"refine-brief": {
+				"kind": "markup",
+				"parts": [
+					{
+						"part": "DemoCard",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"selectors": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box"
+							}
+						],
+						"declarations": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px"
+							}
+						],
+						"markup": [
+							{
+								"file": "src/DemoCard.svelte",
+								"text": "<b>x</b>"
+							}
+						]
+					}
+				],
+				"pictures": [
+					{
+						"id": "card-phone",
+						"part": "DemoCard",
+						"state": "default",
+						"viewport": "phone",
+						"match": 80,
+						"target": 90,
+						"picture": "/shots/card-phone.png",
+						"difference": "/shots/card-phone.diff.png",
+						"boxes": []
+					}
+				],
+				"tried": [],
+				"reason": null,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000
+			},
+			"$model": {
+				"reply": {
+					"proposed-edits": {
+						"markup": [
+							{
+								"file": "src/DemoCard.svelte",
+								"before": "<b>x</b>",
+								"after": "<b class=\"box\">x</b>"
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"proposed-edits": {
+					"kind": "markup",
+					"styles": [],
+					"markup": [
+						{
+							"file": "src/DemoCard.svelte",
+							"before": "<b>x</b>",
+							"after": "<b class=\"box\">x</b>"
+						}
+					]
+				}
+			}
+		},
+		"heldOut": true
+	},
+	{
+		"id": "propose-edits:held-not-array",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "Styles that are not a list are refused.",
+		"input": {
+			"refine-brief": {
+				"kind": "style",
+				"parts": [
+					{
+						"part": "DemoCard",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"selectors": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box"
+							}
+						],
+						"declarations": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px"
+							}
+						],
+						"markup": []
+					}
+				],
+				"pictures": [
+					{
+						"id": "card-phone",
+						"part": "DemoCard",
+						"state": "default",
+						"viewport": "phone",
+						"match": 80,
+						"target": 90,
+						"picture": "/shots/card-phone.png",
+						"difference": "/shots/card-phone.diff.png",
+						"boxes": []
+					}
+				],
+				"tried": [],
+				"reason": null,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000
+			},
+			"$model": {
+				"reply": {
+					"proposed-edits": {
+						"styles": {
+							"a": 1
+						},
+						"markup": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "E_MODEL_SCHEMA"
+		},
+		"heldOut": true
+	}
+]
