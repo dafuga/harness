@@ -12,30 +12,30 @@
 <style>
 	div {
 		position: fixed;
-		bottom: calc(76px + env(safe-area-inset-bottom));
+		bottom: calc(var(--hx-space-76) + env(safe-area-inset-bottom));
 		left: 50%;
 		transform: translateX(-50%);
-		z-index: var(--hx-layer-sheet-scrim, 20);
+		z-index: var(--hx-layer-sheet-scrim);
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 14px;
-		background: var(--hx-color-inverse, #f5f4f1);
-		color: var(--hx-color-inverse-text, #191919);
-		padding: 4px 16px;
-		border-radius: 99px;
-		font-size: 14px;
-		font-weight: 550;
+		gap: var(--hx-space-14);
+		background: var(--hx-color-inverse);
+		color: var(--hx-color-inverse-text);
+		padding: var(--hx-space-4) var(--hx-space-16);
+		border-radius: var(--hx-radius-pill);
+		font-size: var(--hx-type-size-sm);
+		font-weight: var(--hx-style-weight-medium);
 		box-shadow: var(--hx-shadow-float);
 		width: max-content;
-		max-width: calc(100vw - 24px);
+		max-width: calc(100vw - var(--hx-space-24));
 		box-sizing: border-box;
 		min-height: 44px;
 		overflow-wrap: anywhere;
 	}
 	button {
 		font: inherit;
-		font-weight: 700;
+		font-weight: var(--hx-style-weight-bold);
 		text-decoration: underline;
 		background: transparent;
 		color: inherit;
