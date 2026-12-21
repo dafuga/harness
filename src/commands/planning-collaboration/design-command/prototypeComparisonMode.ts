@@ -1,3 +1,4 @@
+import type { Page } from '@playwright/test';
 export const DESIGN_MODE_QUERY_PARAM = 'design';
 export const DESIGN_MODE_HASH = 'design';
 
@@ -38,7 +39,7 @@ export function isDesignModeUrl(search: string, hash: string): boolean {
 
 // Preserve the viewport coordinates of shell controls. Transparent pixels
 // outside their bounds belong to the page and carry no layout evidence.
-export async function layoutCrop(page: import('@playwright/test').Page, route: string) {
+export async function layoutCrop(page: Page, route: string) {
 	const { PNG } = await import('pngjs');
 	const phone = page.viewportSize()!.width < 800;
 	const selectors =
@@ -55,7 +56,7 @@ export async function layoutCrop(page: import('@playwright/test').Page, route: s
 	const boxes = await page.evaluate(
 		(list) =>
 			list.map((selector) => {
-				const rect = Array.from(document.querySelectorAll(selector))
+				const rect = Array.from(globalThis.document.querySelectorAll(selector))
 					.filter((e) => e.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))
 					.map((e) => e.getBoundingClientRect())
 					.find(
@@ -64,8 +65,8 @@ export async function layoutCrop(page: import('@playwright/test').Page, route: s
 							b.height > 1 &&
 							b.right > 0 &&
 							b.bottom > 0 &&
-							b.left < innerWidth &&
-							b.top < innerHeight
+							b.left < globalThis.innerWidth &&
+							b.top < globalThis.innerHeight
 					);
 				if (!rect) return null;
 				const x = Math.max(0, Math.floor(rect.x)),
@@ -73,13 +74,14 @@ export async function layoutCrop(page: import('@playwright/test').Page, route: s
 				return {
 					x,
 					y,
-					w: Math.min(innerWidth, Math.ceil(rect.right)) - x,
-					h: Math.min(innerHeight, Math.ceil(rect.bottom)) - y
+					w: Math.min(globalThis.innerWidth, Math.ceil(rect.right)) - x,
+					h: Math.min(globalThis.innerHeight, Math.ceil(rect.bottom)) - y
 				};
 			}),
 		selectors
 	);
-	const source = PNG.sync.read(await page.screenshot({ animations: 'disabled', caret: 'hide' }));
+	const frame = await page.screenshot({ animations: 'disabled', caret: 'hide' });
+	const source = PNG.sync.read(frame);
 	const { width, height } = source;
 	const result = new PNG({ width, height });
 	result.data.fill(0);
@@ -87,5 +89,40 @@ export async function layoutCrop(page: import('@playwright/test').Page, route: s
 		if (!b) throw Error('Missing AppShell region on ' + route + ': ' + selectors[i]);
 		PNG.bitblt(source, result, b.x, b.y, b.w, b.h, b.x, b.y);
 	}
-	return { bytes: PNG.sync.write(result), width, height };
+	return { bytes: PNG.sync.write(result), width, height, frame };
+}
+
+// One pool and revision per Playwright runner. Never hold a completed frame for a later run.
+export function pageFrames() {
+	type Capture = { image: Buffer; frame?: Buffer };
+	const layouts = new Map<string, Promise<Capture>>();
+	return async (
+		shot: { kind: string; part: string; state: string; route: string; viewport: string },
+		capture: () => Promise<Capture>
+	) => {
+		const layout = shot.part === 'AppShell';
+		const state = layout ? shot.state.slice(shot.route.length + 1) : shot.state;
+		const key = JSON.stringify([shot.route, state, shot.viewport]);
+		if (layout) {
+			const pending = capture();
+			layouts.set(key, pending);
+			try {
+				return (await pending).image;
+			} finally {
+				if (layouts.get(key) === pending) layouts.delete(key);
+			}
+		}
+		if (shot.kind === 'page') {
+			const active = layouts.get(key);
+			if (active) {
+				layouts.delete(key);
+				const frame = await active.then(
+					(r) => r.frame,
+					() => undefined
+				);
+				if (frame) return frame;
+			}
+		}
+		return (await capture()).image;
+	};
 }
