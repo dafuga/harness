@@ -1,3 +1,4 @@
+import { poolTemporaryDirectory } from '../scripts/shared-checks/checkUnitBuild';
 import { expect, test } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -68,5 +69,22 @@ test('fresh bounded pool reports reach Computers and expire after a missed heart
 		expect(readUnitPool(home)).toEqual({});
 	} finally {
 		rmSync(home, { recursive: true, force: true });
+	}
+});
+
+test('workers keep healthy temp storage and fall back locally when inodes run out', () => {
+	const root = mkdtempSync(join(tmpdir(), 'harness-worker-temp-'));
+	try {
+		const sibling = join(root, 'sibling');
+		writeFileSync(sibling, 'safe');
+		expect(poolTemporaryDirectory(root, { files: 100, ffree: 90 })).toBeUndefined();
+		expect(poolTemporaryDirectory(root, { files: 0, ffree: 0 })).toBeUndefined();
+		const target = poolTemporaryDirectory(root, { files: 100, ffree: 0 });
+		expect(poolTemporaryDirectory(root, { files: 1048576, ffree: 52 })).toBe(target);
+		expect(target).toBe(join(root, 'packages/hub/.cache/unit-temp'));
+		writeFileSync(join(target!, 'test'), 'local');
+		expect(readFileSync(sibling, 'utf8')).toBe('safe');
+	} finally {
+		rmSync(root, { recursive: true, force: true });
 	}
 });

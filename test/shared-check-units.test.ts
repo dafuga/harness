@@ -1,16 +1,14 @@
-import { poolTemporaryDirectory } from '../scripts/shared-checks/checkUnitBuild';
 import { expect, test } from 'vitest';
 import { dependencies, graph } from '../scripts/shared-checks/checkUnitGraph';
 import { allPassed } from '../scripts/shared-checks/checkUnitHistory';
 import { contextLimit } from '../scripts/shared-checks/checkUnitCapacity';
 import {
 	hasBuiltFactoryReplay,
-	verifyContract,
 	screenshots,
 	unitJobs,
 	verifyContract
 } from '../scripts/shared-checks/checkUnitJobs';
-import { readFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -216,22 +214,5 @@ test('empty module contracts require real re-exports or type references', () => 
 		expect(verify).toThrow();
 	} finally {
 		rmSync(dir, { recursive: true, force: true });
-	}
-});
-
-test('workers keep healthy temp storage and fall back locally when inodes run out', () => {
-	const root = mkdtempSync(join(tmpdir(), 'harness-worker-temp-'));
-	try {
-		const sibling = join(root, 'sibling');
-		writeFileSync(sibling, 'safe');
-		expect(poolTemporaryDirectory(root, { files: 100, ffree: 90 })).toBeUndefined();
-		expect(poolTemporaryDirectory(root, { files: 0, ffree: 0 })).toBeUndefined();
-		const target = poolTemporaryDirectory(root, { files: 100, ffree: 0 });
-		expect(poolTemporaryDirectory(root, { files: 1048576, ffree: 52 })).toBe(target);
-		expect(target).toBe(join(root, 'packages/hub/.cache/unit-temp'));
-		writeFileSync(join(target!, 'test'), 'local');
-		expect(readFileSync(sibling, 'utf8')).toBe('safe');
-	} finally {
-		rmSync(root, { recursive: true, force: true });
 	}
 });
