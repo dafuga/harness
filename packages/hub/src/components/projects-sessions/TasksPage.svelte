@@ -51,6 +51,11 @@
 		selectedId = hit.id;
 	});
 	const active = $derived(splitWorkPersonal ? (chosen ?? scope) : scope);
+	const uncached = $derived(
+		!!source && !source.snapshot && !tasks.length && active !== 'personal'
+	);
+	const loading = $derived(uncached && !source?.home);
+	const unavailable = $derived(uncached && !!source?.home?.granted && !!source?.live);
 	const offerConnection = $derived(
 		source?.home?.granted &&
 			source.live?.linked === 0 &&
@@ -73,8 +78,8 @@
 
 <hx-div class="opus-tasks" data-part="TasksPage" data-harness-component="tasks-page">
 	<hx-main class="page fit">
-		<PageHeader title="Tasks" summary={view.summary} bind:search={query} placeholder="Find a task">
-			{#if splitWorkPersonal}<ScopeSwitch
+		<PageHeader title="Tasks" summary={loading ? 'Loading…' : unavailable ? '\u00A0' : view.summary} bind:search={query} placeholder={loading || unavailable ? undefined : 'Find a task'}>
+			{#if splitWorkPersonal && !loading}<ScopeSwitch
 					scope={active}
 					onChange={(s) => {
 						chosen = s;
@@ -84,6 +89,26 @@
 					}}
 				/>{/if}
 		</PageHeader>
+		{#if loading}
+			<hx-div class="tasks-loading" aria-busy="true">
+				{#each Array(6) as _, i (i)}
+					<hx-div class="task-skeleton" aria-hidden="true"></hx-div>
+				{/each}
+			</hx-div>
+		{:else if unavailable}
+			<hx-div class="tasks-unavailable">
+				<hx-h2>This page could not load</hx-h2>
+				<hx-p class="mut" style="margin: 6px 0 14px">The main Mac is not answering. Your tasks are safe.</hx-p>
+				<hx-div class="tasks-actions">
+					<hx-button type="button" class="btn pri" onclick={() => source?.refresh?.()}>Try again</hx-button>
+					{#if offerConnection}
+						<hx-a class="btn sm pri" href={homeDownloadConfig.mac.path} data-sveltekit-reload
+							>Connect a computer</hx-a
+						>
+					{/if}
+				</hx-div>
+			</hx-div>
+		{:else}
 		<hx-div class="tasks-toolbar">
 			<hx-div class="chips" role="group" aria-label="Projects">
 				{#each [null, ...view.projects] as name (name)}
@@ -121,6 +146,7 @@
 					}
 				: undefined}
 		/>
+		{/if}
 	</hx-main>
 	{#if detail.selectedTask}
 		<TaskDetailPane
@@ -164,5 +190,21 @@
 		.tasks-actions .btn {
 			min-height: var(--hx-space-44);
 		}
+	}
+	:global(.opus-tasks .tasks-loading) {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+		gap: 14px;
+	}
+	:global(.opus-tasks .task-skeleton) {
+		height: 120px;
+		border-radius: 14px;
+		background: var(--surface);
+	}
+	:global(.opus-tasks .tasks-unavailable) {
+		padding: 16px;
+		border: 1px solid var(--line);
+		border-radius: 16px;
+		background: var(--surface);
 	}
 </style>
