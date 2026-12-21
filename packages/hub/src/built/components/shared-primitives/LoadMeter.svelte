@@ -134,9 +134,11 @@
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: var(--hx-space-16);
+		padding: 4px 0 14px;
 		min-width: 0;
 		color: var(--hx-color-text);
-		font-size: var(--hx-type-size-sm);
+		font-size: 13.5px;
+		line-height: 19.5px;
 	}
 
 	.load-empty {
@@ -165,7 +167,8 @@
 
 	.load-value {
 		font-variant-numeric: var(--hx-style-numeric-tabular);
-		font-weight: var(--hx-style-weight-semibold);
+		font-weight: 700;
+		line-height: 19.5px;
 		color: var(--hx-color-text);
 	}
 
@@ -175,7 +178,8 @@
 
 	.load-detail {
 		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-xs);
+		font-size: 13.5px;
+		line-height: 19.5px;
 		overflow-wrap: anywhere;
 	}
 

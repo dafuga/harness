@@ -93,22 +93,27 @@
 	<header class="hx-head">
 		<div class="hx-head-copy">
 			<h1>Computers</h1>
-			<p class="hx-muted">{derivedSummary(computers, summary)}</p>
+			{#if computers.length === 0}
+				<p class="hx-muted hx-summary hx-summary-blank" aria-hidden="true"></p>
+			{:else}
+				<p class="hx-muted hx-summary">{derivedSummary(computers, summary)}</p>
+			{/if}
 		</div>
 	</header>
 
 	{#if errorMessage}
 		<div class="hx-notice" role="alert">
-			<span>{errorMessage}</span>
+			<div class="hx-notice-copy">
+				<strong>This page could not load</strong>
+				<span>{errorMessage}</span>
+			</div>
 			{#if onRefresh}
 				<button type="button" class="hx-btn" disabled={loading} onclick={() => onRefresh?.()}>
-					{loading ? 'Retrying…' : 'Retry'}
+					{loading ? 'Retrying…' : 'Try again'}
 				</button>
 			{/if}
 		</div>
-	{/if}
-
-	{#if loading && computers.length === 0}
+	{:else if loading && computers.length === 0}
 		<p class="hx-empty" role="status">Loading computers…</p>
 	{:else if computers.length === 0}
 		<div class="hx-empty">
@@ -253,8 +258,8 @@
 		align-content: start;
 		box-sizing: border-box;
 		min-width: 0;
-		gap: var(--hx-space-16);
-		padding: var(--hx-space-24);
+		gap: 18px;
+		padding: 0;
 		overflow-x: hidden;
 		color: var(--hx-color-text);
 	}
@@ -283,14 +288,14 @@
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: var(--hx-space-14);
-		align-items: start;
+		align-items: stretch;
 	}
 	.hx-card,
 	.hx-panel,
 	.hx-notice {
-		border-radius: var(--hx-radius-large);
+		border-radius: 16px;
 		border: var(--hx-border-thin) solid var(--hx-color-border);
-		background: var(--hx-color-surface);
+		background: var(--hx-color-surface-raised);
 	}
 	.hx-card {
 		display: flex;
@@ -303,9 +308,9 @@
 		background: var(--hx-color-primary-wash);
 	}
 	.hx-sec {
-		align-items: flex-start;
+		align-items: center;
 		flex-wrap: nowrap;
-		padding-bottom: var(--hx-space-12);
+		padding-bottom: 10px;
 	}
 	.hx-title-btn {
 		background: none;
@@ -324,27 +329,47 @@
 		margin: 0;
 	}
 	.hx-head h1 {
-		font-size: var(--hx-type-size-2xl);
+		font-size: 16px;
+		font-weight: 650;
+		line-height: 1.5;
+	}
+	.hx-head {
+		justify-content: center;
+		text-align: center;
+		padding-bottom: 10px;
+	}
+	.hx-head-copy {
+		gap: 3px;
+		justify-items: center;
+	}
+	.hx-title-col {
+		gap: 0;
 	}
 	.hx-sec h2,
 	.hx-panel h2 {
-		font-size: var(--hx-type-size-base);
+		font-size: 16px;
+		font-weight: 650;
+		line-height: 1.5;
 		overflow-wrap: anywhere;
 	}
 	.hx-muted {
 		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-xs);
+		font-size: 13.5px;
+		line-height: 1.5;
 		overflow-wrap: anywhere;
 	}
+	.hx-summary-blank {
+		min-height: 20px;
+	}
 	.hx-loads {
-		padding: var(--hx-space-4) 0 var(--hx-space-12);
+		padding: 0;
 	}
 	.hx-icon {
 		display: grid;
 		place-items: center;
 		flex: none;
-		width: 34px;
-		height: 34px;
+		width: 30px;
+		height: 30px;
 		border-radius: var(--hx-radius-large);
 		background: var(--hx-color-surface-raised);
 		color: var(--hx-color-text-muted);
@@ -355,6 +380,17 @@
 	}
 	.hx-run-copy {
 		flex: 1 1 auto;
+		gap: 0;
+	}
+	.hx-run-copy strong {
+		font-size: 14.5px;
+		line-height: 1.5;
+	}
+	.hx-run-copy .hx-muted {
+		margin-top: 3px;
+	}
+	.hx-run-row > .hx-muted {
+		white-space: nowrap;
 	}
 	.hx-ldx {
 		padding: var(--hx-space-12) 0;
@@ -364,7 +400,9 @@
 		display: grid;
 	}
 	.hx-run-row {
-		padding: var(--hx-space-10) 0;
+		flex-wrap: nowrap;
+		gap: 12px;
+		padding: 12px 0;
 		border-top: var(--hx-border-thin) solid var(--hx-color-border);
 		font-size: var(--hx-type-size-sm);
 	}
@@ -383,13 +421,14 @@
 		display: inline-flex;
 		flex: none;
 		align-items: center;
-		padding: var(--hx-space-4) var(--hx-space-10);
+		padding: 2px 9px;
 		border-radius: var(--hx-radius-pill);
-		border: var(--hx-border-thin) solid var(--hx-color-border);
+		border: none;
 		background: var(--hx-color-surface-raised);
 		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-xs);
-		font-weight: var(--hx-style-weight-semibold);
+		font-size: 12px;
+		font-weight: 600;
+		line-height: 18px;
 		white-space: nowrap;
 	}
 	.hx-pill[data-status='online'] {
@@ -441,6 +480,10 @@
 		background: var(--hx-color-warning-soft);
 		font-size: var(--hx-type-size-sm);
 	}
+	.hx-notice-copy {
+		display: grid;
+		gap: 2px;
+	}
 	.hx-empty {
 		padding: var(--hx-space-24) var(--hx-space-16);
 		text-align: center;
@@ -479,7 +522,14 @@
 	}
 	@media (max-width: 640px) {
 		.hx-page {
-			padding: var(--hx-space-16);
+			padding: 0;
+			gap: 14px;
+		}
+		.hx-card {
+			padding: 14px;
+		}
+		:global(.hs-shell[data-page="computers"]) .hx-head h1 {
+			display: none;
 		}
 		.hx-btn {
 			min-height: 44px;
