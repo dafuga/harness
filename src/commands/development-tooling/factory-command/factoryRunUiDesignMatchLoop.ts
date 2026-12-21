@@ -1,4 +1,5 @@
 // @harness-uid u_kw7hf3onif
+import { reviewAppRound } from '../../../utils/development-tooling/appBuildWorker';
 import { phase, syncPhase, withBuildRound } from '../../../utils/development-tooling/buildTiming';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
@@ -80,6 +81,7 @@ async function evaluateRound(
 		target.part,
 		roundNum
 	);
+	if (!env.params.mock) reviewAppRound(crops, shotMap, diffDir);
 	const { matchPercent, targetMet, summary } = summarizeDesignMatchRound(crops);
 	return {
 		uiPartCode,

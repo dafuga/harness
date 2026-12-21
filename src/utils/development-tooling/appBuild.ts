@@ -1,6 +1,14 @@
 // @harness-uid u_g3e6irgwh7
 import type { Command } from 'commander';
-import { appSlots, pageJobs } from './appBuildWorker';
+import { hostMemory } from '../../services/execution-runtimes/resource-queue-service/resource-monitor-service/host-resources-adapter/hostMemory';
+import {
+	appSlots,
+	pageJobs,
+	appReview,
+	collectProposal,
+	exportProposals,
+	activeAppReview
+} from './appBuildWorker';
 import { buildTiming, phase, syncPhase, timingDirectory } from './buildTiming';
 import { approvedBuild } from '../../../scripts/shared-checks/checkUnitBuildReference';
 import { readReference } from '../../../scripts/shared-checks/checkUnitReferences';
@@ -42,36 +50,57 @@ interface Options {
 	out?: string;
 	publish?: boolean;
 }
-async function dispatch(name: string, options: Options) {
+async function dispatch(name: string, options: Options, out: string) {
 	const root = process.cwd(),
 		pages = options.pages;
 	const commit = checkGit(root, ['rev-parse', 'HEAD']);
-	const slots = Math.min(appSlots(), pages.length);
+	const memory = await phase('memory', () => hostMemory());
+	const slots =
+		memory.memoryPressure === 'normal'
+			? Math.min(
+					appSlots(
+						process.platform,
+						memory.memoryAvailableBytes / 2 ** 30,
+						memory.memoryTotalBytes / 2 ** 30
+					),
+					pages.length
+				)
+			: 0;
 	const { blockers, pendingReferences } = syncPhase('prototype', () => appGate(root, pages));
 	const info = { commit, pages, slots, blockers, pendingReferences };
 	if (options.dryRun) return { ...info, status: 'preview' };
 	if (!slots) return { ...info, status: 'blocked', reason: 'Insufficient free RAM' };
+	const review = appReview(root, pages, out);
 	if (options.verifyOnly) {
 		const result = await phase('capture', () =>
 			runSelection(root, { commit, pages, share: options.share, design: true, pageSlots: slots })
 		);
-		return { ...info, status: result.passed ? 'verified' : 'blocked', result };
+		for (const row of result.rows) collectProposal(review, row);
+		return {
+			...info,
+			status: result.passed ? 'verified' : 'blocked',
+			proposals: exportProposals(review),
+			result
+		};
 	}
 	if (blockers.length)
 		return { ...info, status: 'blocked', reason: 'Missing prototype references' };
 	if (!options.item || !options.inputs) throw Error('Build requires --item and --inputs');
-	const receipt = await runUiCommand('page', name, {
-		item: options.item,
-		inputs: options.inputs,
-		parts: pages,
-		concurrency: slots,
-		model: 'muse-ember-1.1',
-		maxModel: 'muse-ember-1.1',
-		publish: options.publish,
-		out: options.out
-	});
+	const receipt = await activeAppReview.run(review, () =>
+		runUiCommand('page', name, {
+			item: options.item,
+			inputs: options.inputs,
+			parts: pages,
+			concurrency: slots,
+			model: 'muse-ember-1.1',
+			maxModel: 'muse-ember-1.1',
+			publish: options.publish,
+			out: options.out
+		})
+	);
 	return {
 		...info,
+		proposals: exportProposals(review),
 		receipt,
 		status: 'landing' in receipt && receipt.landing?.status === 'landed' ? 'landed' : 'blocked'
 	};
@@ -91,11 +120,8 @@ export function registerAppBuild(build: Command) {
 		.option('--json')
 		.option('--share <mode>', 'Use all to distribute verification across the configured pools')
 		.action(async (name: string, options: Options) => {
-			const result = await buildTiming(
-				name,
-				() => dispatch(name, options),
-				timingDirectory(options.out)
-			);
+			const out = timingDirectory(options.out);
+			const result = await buildTiming(name, () => dispatch(name, options, out), out);
 			console.log(JSON.stringify(result, null, 2));
 			if (result.status === 'blocked') process.exitCode = 1;
 		});
