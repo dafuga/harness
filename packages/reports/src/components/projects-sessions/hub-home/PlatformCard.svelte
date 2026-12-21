@@ -31,9 +31,15 @@
 	const release = $derived(platformRelease(p));
 	function statusTone(status: string) {
 		const s = status.trim().toLowerCase();
-		if (s === 'live') return 'ok';
+		if (s === 'live' || s === 'up to date') return 'ok';
 		if (s === 'not set up') return 'muted';
-		if (s === 'release unknown' || s === 'beta' || s === 'in review' || s === 'not built')
+		if (
+			s === 'release unknown' ||
+			s === 'beta' ||
+			s === 'in review' ||
+			s === 'not built' ||
+			s === 'update ready'
+		)
 			return 'warn';
 		return 'neutral';
 	}
@@ -71,24 +77,37 @@
 		<hx-p>{@render version()}</hx-p>
 		{#if commit || build}
 			<hx-div class="pf-status-row">
-				{#if commit}<CommitBadge commit={commit.commit} stateInfo={commit.stateInfo} variant="mini" />{/if}
+				{#if commit}<CommitBadge
+						commit={commit.commit}
+						stateInfo={commit.stateInfo}
+						variant="mini"
+					/>{/if}
 				{#if build}<BuildBadge data={build} variant="pill" />{/if}
 			</hx-div>
 		{/if}
 		<hx-div class="pf-row">
-			{#each counts(rows, p.id) as c}
-				<hx-span
-					><hx-strong>{c.n}</hx-strong>
-					{(c.n === 1 ? c.kind.replace(/ies$/, 'y').replace(/s$/, '') : c.kind).toLowerCase()}</hx-span
-				>
-			{:else}Nothing runs here yet{/each}
+			<hx-span class="pf-counts">
+				{#each counts(rows, p.id) as c}
+					<hx-span
+						><hx-strong>{c.n}</hx-strong>
+						{(c.n === 1
+							? c.kind.replace(/ies$/, 'y').replace(/s$/, '')
+							: c.kind
+						).toLowerCase()}</hx-span
+					>
+				{:else}Nothing runs here yet{/each}
+			</hx-span>
 			{@render children?.()}
 		</hx-div>
 	{:else}
 		<hx-p>{p.description}</hx-p>
 		{#if commit || build}
 			<hx-div class="pf-status-row">
-				{#if commit}<CommitBadge commit={commit.commit} stateInfo={commit.stateInfo} variant="mini" />{/if}
+				{#if commit}<CommitBadge
+						commit={commit.commit}
+						stateInfo={commit.stateInfo}
+						variant="mini"
+					/>{/if}
 				{#if build}<BuildBadge data={build} variant="pill" />{/if}
 			</hx-div>
 		{/if}

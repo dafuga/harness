@@ -1,0 +1,87 @@
+.pf-design-catalog {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--hx-space-14);
+	min-width: 0;
+	font-family: var(--hx-font-family-body);
+}
+@media (min-width: 900px) {
+	.pf-design-catalog {
+		margin-left: 216px;
+	}
+}
+.pf-made {
+	display: flex;
+	gap: var(--hx-space-8);
+	align-items: baseline;
+	padding: var(--hx-space-8) var(--hx-space-12);
+	border: var(--hx-border-thin) dashed var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
+	font-size: var(--hx-type-size-compact);
+	font-weight: var(--hx-style-weight-semibold);
+}
+.pf-made span {
+	color: var(--hx-color-text-muted);
+	font-weight: var(--hx-style-weight-regular);
+}
+.pf-title-row {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: var(--hx-space-12);
+}
+.pf-title {
+	display: block;
+	font-size: var(--hx-type-size-xl);
+}
+.pf-subtitle {
+	display: block;
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-compact);
+	margin-top: var(--hx-space-2);
+}
+.pf-open-app {
+	flex: none;
+	min-height: 44px;
+	padding: var(--hx-space-8) var(--hx-space-16);
+	border: 0;
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-primary);
+	color: var(--hx-color-background);
+	font: inherit;
+	font-weight: var(--hx-style-weight-semibold);
+}
+.pf-chips,
+.pf-tabs {
+	display: flex;
+	gap: var(--hx-space-8);
+	overflow-x: hidden;
+}
+.pf-chip,
+.pf-tab {
+	flex: none;
+	padding: var(--hx-space-6) var(--hx-space-12);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-pill);
+	font-size: var(--hx-type-size-compact);
+	white-space: nowrap;
+}
+.pf-chip.on {
+	border-color: var(--hx-color-primary);
+	color: var(--hx-color-primary);
+	font-weight: var(--hx-style-weight-semibold);
+}
+.pf-tabs {
+	padding: var(--hx-space-4);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-pill);
+	width: fit-content;
+	max-width: 100%;
+}
+.pf-tab {
+	border: 0;
+}
+.pf-tab.on {
+	background: var(--hx-color-surface-raised);
+	font-weight: var(--hx-style-weight-semibold);
+}

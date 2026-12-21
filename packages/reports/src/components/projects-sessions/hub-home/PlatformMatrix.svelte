@@ -35,7 +35,8 @@
 	>
 	<DataTable label="What runs where" className="pf-matrix">
 		{#snippet header()}<hx-tr
-				><hx-th scope="col">Kind</hx-th>{#each active as p}<hx-th scope="col">{p.name}</hx-th>{/each}</hx-tr
+				><hx-th scope="col">Kind</hx-th>{#each active as p}<hx-th scope="col">{p.name}</hx-th
+					>{/each}</hx-tr
 			>{/snippet}
 
 		{#each kinds as kind}
@@ -45,7 +46,7 @@
 					><hx-th scope="row">{kind}</hx-th>
 					{#each active as p}
 						{@const n = group.filter((r) => r.on.includes(p.id)).length}
-						<hx-td
+						<hx-td class:on={kind === 'Adapters' && n > 0}
 							>{#if n}<hx-button
 									type="button"
 									aria-label={n + ' ' + kind.toLowerCase() + ' on ' + p.name}
@@ -62,7 +63,11 @@
 				{#each active as p}
 					{@const meta = platformStatus?.[p.id]?.commit}
 					<hx-td>
-						{#if meta}<CommitBadge commit={meta.commit} stateInfo={meta.stateInfo} variant="compact" />
+						{#if meta}<CommitBadge
+								commit={meta.commit}
+								stateInfo={meta.stateInfo}
+								variant="compact"
+							/>
 						{:else}–{/if}
 					</hx-td>
 				{/each}
@@ -116,5 +121,8 @@
 	}
 	.pf-box td button:hover {
 		background: var(--hx-color-surface-raised);
+	}
+	.pf-box td.on button {
+		color: var(--oh-info, var(--hx-color-info));
 	}
 </style>

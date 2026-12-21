@@ -12,7 +12,10 @@
 		readProjectApps,
 		readProjectAppComments
 	} from '$reports/lib/projects-sessions/hub-home/appViewerAdapter';
-	import { usePreview, previewFetcher } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
+	import {
+		usePreview,
+		previewFetcher
+	} from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import type { ProjectCommitBuildContext } from './partCommitBuild.types';
 	let {
 		projectId,
@@ -21,6 +24,9 @@
 		platforms,
 		rows,
 		commitBuild,
+		loading = false,
+		error = null,
+		onRetry,
 		selected = $bindable(),
 		onOpen
 	}: {
@@ -30,6 +36,9 @@
 		platforms: PF.Platform[];
 		rows: PF.Placement[];
 		commitBuild?: ProjectCommitBuildContext;
+		loading?: boolean;
+		error?: string | null;
+		onRetry?: () => void;
 		selected?: string;
 		onOpen: (part: ProjectPart, origin: HTMLElement, comment?: boolean) => void;
 	} = $props();
@@ -67,7 +76,9 @@
 	const p = $derived(platforms.find((item) => item.id === selected));
 	const groups = $derived(p ? PF.counts(rows, p.id) : []);
 	const current = $derived(groups.find((g) => g.kind === kind) ?? groups[0]);
-	const list = $derived(p && current ? PF.partsFor(rows, p.id, current.kind, { scope, query, work }) : []);
+	const list = $derived(
+		p && current ? PF.partsFor(rows, p.id, current.kind, { scope, query, work }) : []
+	);
 	const filters = ['all', 'shared', 'only'] as const;
 	function choose(id?: string, k?: PF.Kind) {
 		selected = id;
@@ -93,7 +104,18 @@
 </script>
 
 <hx-section data-part="PlatformsPage" aria-label="Platforms">
-	{#if !platforms.length}<EmptyMessage text="No platforms yet." />
+	{#if loading}
+		<hx-div class="pf-grid" data-state="loading" aria-busy="true" aria-label="Loading platforms">
+			{#each [1, 2, 3, 4, 5, 6] as n (n)}
+				<hx-div class="pf-box pf-skeleton" aria-hidden="true">
+					<hx-div class="pf-skeleton-bar"></hx-div>
+					<hx-div class="pf-skeleton-bar pf-short"></hx-div>
+					<hx-div class="pf-skeleton-bar"></hx-div>
+				</hx-div>
+			{/each}
+		</hx-div>
+	{:else if error}<EmptyMessage kind="error" text={error} retry={onRetry} />
+	{:else if !platforms.length}<EmptyMessage kind="empty" text="No platforms yet." />
 	{:else if !p}
 		<hx-div class="pf-grid">
 			{#each platforms as platform (platform.id)}
@@ -121,15 +143,19 @@
 		>
 		<PlatformCard {p} {rows} commit={meta?.commit} build={meta?.build}>
 			<hx-div class="pf-row">
-				<hx-button type="button" onclick={(e) => details(item, e.currentTarget, true)}>+ Comment</hx-button>
+				<hx-button type="button" onclick={(e) => details(item, e.currentTarget, true)}
+					>+ Comment</hx-button
+				>
 				<hx-button type="button" onclick={(e) => details(item, e.currentTarget)}>Details</hx-button>
 			</hx-div>
 		</PlatformCard>
 		{#if current}
 			<hx-div class="strip" role="group" aria-label="Kind">
 				{#each groups as g}
-					<hx-button type="button" aria-pressed={g.kind === current.kind} onclick={() => (kind = g.kind)}
-						>{g.kind} {g.n}</hx-button
+					<hx-button
+						type="button"
+						aria-pressed={g.kind === current.kind}
+						onclick={() => (kind = g.kind)}>{g.kind} {g.n}</hx-button
 					>
 				{/each}
 			</hx-div>
@@ -139,7 +165,9 @@
 						>{['All', 'Shared', 'Only here'][i]}</hx-button
 					>
 				{/each}
-				<hx-button type="button" aria-pressed={work} onclick={() => (work = !work)}>Has work</hx-button>
+				<hx-button type="button" aria-pressed={work} onclick={() => (work = !work)}
+					>Has work</hx-button
+				>
 				<hx-input
 					type="search"
 					class="proj-find"

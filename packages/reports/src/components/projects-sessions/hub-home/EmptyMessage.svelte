@@ -13,7 +13,8 @@
 </script>
 
 <hx-div
-	data-part="EmptyMessage" data-harness-component="empty-message"
+	data-part="EmptyMessage"
+	data-harness-component="empty-message"
 	data-kind={kind}
 	role={kind === 'error' || kind === 'failed' ? 'alert' : 'status'}
 >
@@ -27,6 +28,14 @@
 		color: inherit;
 		text-align: center;
 		overflow-wrap: anywhere;
+	}
+	div[data-kind='error'],
+	div[data-kind='failed'] {
+		color: var(--hx-color-error);
+	}
+	div[data-kind='loading'],
+	div[data-kind='offline'] {
+		color: var(--hx-color-text-muted);
 	}
 	button {
 		font: inherit;
