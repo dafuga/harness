@@ -9,6 +9,7 @@ export interface Shot {
 export interface UnitJob {
 	id: string;
 	shot?: Shot;
+	testFile?: string;
 	factory?: string;
 	module?: string;
 	files: string[];

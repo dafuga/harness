@@ -22,19 +22,31 @@ function references(path: string, source: string) {
 					.replace(/^\$(\w+)\//, 'packages/$1/src/')
 			);
 	}
-	return refs.map(keys);
+
+	// Source assertions can read a page without importing it. Resolve literal paths
+	// from the containing file, workspace cwd, and repository root.
+	if (/readFile|readText|Bun\.file|new URL|\b(?:join|resolve)\s*\(/.test(source)) {
+		const workspace = path.match(/^packages\/[^/]+/)?.[0] ?? '';
+		const literals = source.replace(/['"]\s*,\s*['"](?=[\w.-]+(?:\/|['"]))/g, '/');
+		for (const match of (source + '\n' + literals).matchAll(
+			/['"` ]([.\w@/-]+\.[a-zA-Z0-9]+)['"`]/g
+		)) {
+			const value = match[1]!;
+			refs.push(posix.join(dirname(path), value), posix.join(workspace, value), value);
+		}
+	}
+	return [...new Set(refs.map(keys))];
 }
 
-export function graph(root: string, paths: string[]) {
-	const names = new Map(paths.map((path) => [keys(path), path]));
+export function graph(root: string, paths: string[], removed: string[] = []) {
+	const names = new Map([...removed, ...paths].map((path) => [keys(path), path]));
 	const imports = new Map<string, string[]>();
 	for (const path of paths) {
 		if (
-			!/\.(?:[jt]sx?|svelte)$/.test(path) ||
+			!/\.(?:[cm]?[jt]sx?|svelte)$/.test(path) ||
 			!(
 				!path.includes('/') ||
-				path.startsWith('src/') ||
-				path.includes('/src/') ||
+				/(^|\/)(?:test|tests|scripts|src)\//.test(path) ||
 				path.startsWith('output/built-factories/')
 			)
 		)
@@ -54,19 +66,55 @@ export function dependencies(imports: Map<string, string[]>, files: string[]) {
 	return [...result].sort();
 }
 
+export function vitestJobs(paths: string[], touched?: Set<string>): UnitJob[] {
+	const tracked = new Set(paths);
+	const jobs: UnitJob[] = [];
+	for (const testFile of paths) {
+		const match = /^((?:packages\/[^/]+\/)?)test\/.+\.test\.[cm]?[jt]sx?$/.exec(testFile);
+		if (!match) continue;
+		const files = [
+			testFile,
+			'vitest.config.ts',
+			...[
+				'package.json',
+				'vitest.config.ts',
+				'vite.config.ts',
+				'svelte.config.js',
+				'tsconfig.json',
+				'test/setup.ts'
+			].map((name) => match[1] + name)
+		].filter((file) => tracked.has(file));
+		if (!touched || files.some((f) => touched.has(f)))
+			jobs.push({ id: 'vitest:' + testFile, testFile, files });
+	}
+	return jobs;
+}
+
+function consumers(imports: Map<string, string[]>, changed: string[]) {
+	const reverse = new Map<string, string[]>();
+	for (const [file, deps] of imports)
+		for (const dep of deps) {
+			const parents = reverse.get(dep) ?? [];
+			parents.push(file);
+			reverse.set(dep, parents);
+		}
+	const touched = new Set(changed);
+	for (const file of touched) for (const parent of reverse.get(file) ?? []) touched.add(parent);
+	return touched;
+}
+
 export function affected(root: string, jobs: UnitJob[], changed: string[]) {
 	const paths = checkGit(root, ['ls-files', '-z']).split('\0').filter(Boolean);
-	const imports = graph(root, paths);
-	const selected = jobs.filter((job) =>
-		dependencies(imports, job.files).some((f) => changed.includes(f))
+	const imports = graph(
+		root,
+		paths,
+		changed.filter((f) => !paths.includes(f))
 	);
-	if (
-		changed.some(
-			(f) => !paths.includes(f) || (!imports.has(f) && !jobs.some((j) => j.files.includes(f)))
-		)
-	)
-		return jobs;
-	return selected.length ? selected : jobs;
+	const touched = consumers(imports, changed);
+	const selected = jobs.filter((job) => job.files.some((f) => touched.has(f)));
+	const readers = vitestJobs(paths, touched);
+	const unknown = changed.some((f) => !imports.has(f) && !jobs.some((j) => j.files.includes(f)));
+	return [...(unknown || (!selected.length && !readers.length) ? jobs : selected), ...readers];
 }
 
 const factoryOwnerPattern =
