@@ -41,7 +41,17 @@ export function withState(name: string, props: object, state: string) {
 			contract: { inputs: [], outputs: [], states: [], errors: error ? [error] : [] }
 		},
 		ScopeSwitch: { value: 'all' },
-		SecretForm: { error, disabled: !empty }
+		VaultRequest: empty ? { request: null } : loading ? { busy: true } : { error, disabled: true },
+		SecretForm: empty
+			? { requirement: null }
+			: loading
+				? { busy: true, disabled: true }
+				: { error, disabled: true },
+		SecureBrowser: empty
+			? { site: '' }
+			: loading
+				? { status: 'handoff', busy: true, disabled: true }
+				: { status: 'computer-off', error, disabled: true }
 	};
 	return { ...base, ...overrides[name] };
 }

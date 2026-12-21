@@ -135,9 +135,46 @@ const options: Record<string, object> = {
 	AppWindow: { environments: [], project: 'Atlas' },
 	BrowserBar: { project: 'Atlas', environments: [] },
 	SettingRow: { label: 'Theme', options: [], value: 'Dark' },
-	VaultRequest: { request: item },
-	SecretForm: {},
-	SecureBrowser: {},
+	VaultRequest: {
+		request: {
+			id: '11111111-1111-4111-8111-111111111111',
+			who: 'Architect',
+			what: 'GitHub sign-in for repository checks',
+			broker: 'daniel-primary-mbp',
+			duration: 'One use, ends in 15 minutes',
+			reason: 'Sign in once to read check results for the Harness repository',
+			code: '482910',
+			expiresAt: 1797847800000,
+			status: 'waiting'
+		},
+		now: 1797847200000,
+		verifiedDevice: true,
+		onApprove: action,
+		onDeny: action,
+		onTakeOver: action
+	},
+	SecretForm: {
+		requirement: {
+			id: 'sec-card',
+			kind: 'card',
+			label: 'Add a credit card for the test phone number',
+			site: 'https://billing.example.test',
+			accountHint: 'Sample Person',
+			reason: 'Nudge Maintainer filled in what it already knew. Only you add the card details.'
+		},
+		verifiedDevice: true,
+		onSave: action,
+		onScanCard: action
+	},
+	SecureBrowser: {
+		site: 'https://exam.example.test',
+		timeLeft: '14m left',
+		status: 'active',
+		computerLabel: 'harbor-mbp-2',
+		taskTitle: 'Exam booking site',
+		onHandBack: action,
+		onStop: action
+	},
 	SpeakButton: { text: title },
 	CompareView: {
 		projectName: 'Harness',

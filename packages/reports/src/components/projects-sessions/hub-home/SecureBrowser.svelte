@@ -43,9 +43,9 @@
 </script>
 
 <script lang="ts">
-	import DetailList from '../../shared-primitives/DetailList.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import StatusLabel from './StatusLabel.svelte';
+	import './SecureBrowser.css';
 
 	let {
 		site = '',
@@ -84,7 +84,7 @@
 	);
 	const pillState = $derived(
 		effectiveStatus === 'active' || effectiveStatus === 'agent'
-			? 'running'
+			? 'ready'
 			: effectiveStatus === 'handoff' || effectiveStatus === 'paused'
 				? 'waiting'
 				: effectiveStatus === 'unavailable'
@@ -108,17 +108,23 @@
 			effectiveStatus !== 'computer-off' &&
 			effectiveStatus !== 'unavailable'
 	);
-	const rows = $derived.by(() => {
-		if (!target) return [];
-		const list: Array<{ key: string; label: string; value: string; mono?: boolean }> = [
-			{ key: 'site', label: 'Site', value: target.origin },
-			{ key: 'time', label: 'Time left', value: timing.label, mono: true }
-		];
-		if (computerLabel.trim())
-			list.push({ key: 'computer', label: 'Computer', value: computerLabel.trim() });
-		if (taskTitle.trim()) list.push({ key: 'task', label: 'Task', value: taskTitle.trim() });
-		return list;
-	});
+	const isTerminal = $derived(
+		effectiveStatus === 'computer-off' ||
+			effectiveStatus === 'expired' ||
+			effectiveStatus === 'stopped' ||
+			effectiveStatus === 'unavailable'
+	);
+	const noticeText = $derived(
+		effectiveStatus === 'computer-off'
+			? 'The browser computer is off. Nothing was changed.'
+			: effectiveStatus === 'expired'
+				? 'This sign-in window expired. Start a new request to continue.'
+				: effectiveStatus === 'stopped'
+					? 'Session stopped. The agent has no access.'
+					: effectiveStatus === 'unavailable'
+						? 'Browser session status unavailable.'
+						: ''
+	);
 </script>
 
 <hx-section
@@ -131,32 +137,53 @@
 		<EmptyMessage text="Secure browser unavailable." />
 	{:else}
 		<hx-header class="sb-head">
-			<hx-div class="sb-title">
-				<hx-h3>Take over a sign-in</hx-h3>
-				<hx-p class="sb-site">{target.display}</hx-p>
-			</hx-div>
+			<hx-h3>{isTerminal ? 'Take over a sign-in' : 'You are in control'}</hx-h3>
 			<StatusLabel state={pillState} label={STATUS_LABELS[effectiveStatus]} />
 		</hx-header>
-		<DetailList
-			{rows}
-			rowKey={(row) => row.key}
-			className="sb-grid"
-			valueClass={(row) => (row.mono ? 'sb-num' : '')}
-		>
-			{#snippet label(row)}{row.label}{/snippet}
-			{#snippet children(row)}{row.value}{/snippet}
-		</DetailList>
-		{#if effectiveStatus === 'computer-off'}
-			<hx-p class="sb-notice" role="status">The browser computer is off. Nothing was changed.</hx-p>
-		{:else if effectiveStatus === 'expired'}
-			<hx-p class="sb-notice" role="status"
-				>This sign-in window expired. Start a new request to continue.</hx-p
-			>
-		{:else if effectiveStatus === 'stopped'}
-			<hx-p class="sb-notice" role="status">Session stopped. The agent has no access.</hx-p>
-		{:else if effectiveStatus === 'unavailable'}
-			<hx-p class="sb-notice" role="status">Browser session status unavailable.</hx-p>
-		{:else}
+		<hx-div class="sb-frame">
+			<hx-div class="sb-chrome">
+				<hx-div class="sb-chrome-site">
+					<hx-svg
+						class="sb-lock"
+						viewBox="0 0 24 24"
+						width="15"
+						height="15"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="2"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"
+					>
+						<hx-svg-rect x="5" y="11" width="14" height="9" rx="2" />
+						<hx-svg-path d="M8 11V8a4 4 0 0 1 8 0v3" />
+					</hx-svg>
+					<hx-p class="sb-site">{target.display}</hx-p>
+				</hx-div>
+				<hx-span class="sb-time">{timing.label}</hx-span>
+			</hx-div>
+			<hx-div class="sb-viewport" role={isTerminal ? 'status' : undefined}>
+				{#if isTerminal}
+					<hx-strong>{STATUS_LABELS[effectiveStatus]}</hx-strong>
+					<hx-p>{noticeText}</hx-p>
+				{:else}
+					<hx-strong>The real page opens here</hx-strong>
+					<hx-p>You sign in yourself, in a secure browser profile.</hx-p>
+					<hx-div class="sb-ghost-bars" aria-hidden="true">
+						<hx-span class="sb-ghost"></hx-span>
+						<hx-span class="sb-ghost"></hx-span>
+						<hx-span class="sb-ghost sb-ghost-short"></hx-span>
+					</hx-div>
+				{/if}
+			</hx-div>
+		</hx-div>
+		{#if computerLabel.trim() || taskTitle.trim()}
+			<hx-p class="sb-meta">
+				{#if computerLabel.trim()}<hx-span>{computerLabel.trim()}</hx-span>{/if}
+				{#if taskTitle.trim()}<hx-span>{taskTitle.trim()}</hx-span>{/if}
+			</hx-p>
+		{/if}
+		{#if !isTerminal}
 			<hx-p class="sb-boundary"
 				>The agent cannot watch this browser step. Hand it back when you are finished.</hx-p
 			>
@@ -169,125 +196,12 @@
 				disabled={!canHandBack}
 				onclick={() => onHandBack?.()}>Hand back</hx-button
 			>
-			<hx-button type="button" class="sb-btn sb-stop" disabled={!canStop} onclick={() => onStop?.()}
-				>Stop</hx-button
+			<hx-button
+				type="button"
+				class="sb-btn sb-stop"
+				disabled={!canStop}
+				onclick={() => onStop?.()}>Stop</hx-button
 			>
 		</hx-footer>
 	{/if}
 </hx-section>
-
-<style>
-	.sb-card {
-		display: grid;
-		gap: var(--hx-space-14);
-		min-width: 0;
-		padding: var(--hx-space-16);
-		border-radius: var(--hx-radius-xlarge);
-		border: var(--hx-border-thin) solid var(--hx-color-border);
-		background: var(--hx-color-surface);
-		color: var(--hx-color-text);
-		box-sizing: border-box;
-	}
-	.sb-head {
-		display: flex;
-		align-items: flex-start;
-		justify-content: space-between;
-		gap: var(--hx-space-12);
-		flex-wrap: wrap;
-	}
-	.sb-title {
-		display: grid;
-		gap: var(--hx-space-4);
-		min-width: 0;
-		flex: 1 1 180px;
-	}
-	h3 {
-		margin: 0;
-		font-size: var(--hx-type-size-base);
-		font-weight: var(--hx-style-weight-semibold);
-		line-height: var(--hx-style-leading-compact);
-	}
-	.sb-site,
-	.sb-boundary {
-		margin: 0;
-		font-size: var(--hx-type-size-compact);
-		color: var(--hx-color-text-muted);
-		overflow-wrap: anywhere;
-	}
-	.sb-card :global(.sb-grid) {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-		gap: var(--hx-space-10) var(--hx-space-16);
-		padding-top: var(--hx-space-12);
-		border-top: var(--hx-border-thin) solid var(--hx-color-border);
-	}
-	.sb-card :global(.sb-grid .detail-row) {
-		gap: var(--hx-space-2);
-	}
-	.sb-card :global(.sb-grid .detail-row:first-child) {
-		grid-column: 1 / -1;
-	}
-	.sb-card :global(.sb-grid dt) {
-		font-size: var(--hx-type-size-xs);
-		color: var(--hx-color-text-muted);
-	}
-	.sb-card :global(.sb-grid dd) {
-		font-size: var(--hx-type-size-sm);
-		font-weight: var(--hx-style-weight-semibold);
-		overflow-wrap: anywhere;
-	}
-	.sb-card :global(.sb-num) {
-		font-variant-numeric: var(--hx-style-numeric-tabular);
-	}
-	.sb-notice {
-		margin: 0;
-		padding: var(--hx-space-10) var(--hx-space-12);
-		border-radius: var(--hx-radius);
-		background: var(--hx-color-background);
-		border: var(--hx-border-thin) solid var(--hx-color-border);
-		font-size: var(--hx-type-size-sm);
-		font-weight: var(--hx-style-weight-medium);
-		overflow-wrap: anywhere;
-	}
-	.sb-error {
-		margin: 0;
-		font-size: var(--hx-type-size-compact);
-		font-weight: var(--hx-style-weight-semibold);
-		color: var(--hx-color-error-ink);
-	}
-	.sb-actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--hx-space-10);
-		padding-top: var(--hx-space-12);
-		border-top: var(--hx-border-thin) solid var(--hx-color-border);
-	}
-	.sb-btn {
-		flex: 1 1 140px;
-		min-height: 44px;
-		padding: 0 var(--hx-space-16);
-		border-radius: var(--hx-radius-pill);
-		font: inherit;
-		font-size: var(--hx-type-size-sm);
-		font-weight: var(--hx-style-weight-semibold);
-		cursor: pointer;
-	}
-	.sb-btn:disabled {
-		opacity: var(--hx-opacity-half);
-		cursor: not-allowed;
-	}
-	.sb-primary {
-		background: var(--hx-color-primary);
-		color: var(--hx-color-primary-contrast);
-		border: var(--hx-border-thin) solid transparent;
-	}
-	.sb-stop {
-		background: transparent;
-		color: var(--hx-color-error-ink);
-		border: var(--hx-border-thin) solid var(--hx-color-error-line);
-	}
-	.sb-card :focus-visible {
-		outline: var(--hx-border-thick) solid var(--hx-color-primary);
-		outline-offset: var(--hx-space-2);
-	}
-</style>
