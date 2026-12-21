@@ -1,8 +1,6 @@
-import { execFile } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
 import { z } from 'zod';
 import { hubUnits } from '../../../../scripts/shared-checks/checkHubUnits';
 import { checkGit } from '../../../../scripts/shared-checks/checkGit';
@@ -12,10 +10,10 @@ import type { UnitJob } from '../../../../scripts/shared-checks/checkUnitProtoco
 import { scoreHost } from '../../../../scripts/shared-checks/checkUnitScores';
 import { phase } from '../../../utils/development-tooling/buildTiming';
 import type { FactoryJsonRecord } from './factoryBuild.types';
+import { commandOutput } from './landFactoryProcess';
+import { checkTypes, typesPrefix } from './landFactoryTypes';
 
-const exec = promisify(execFile);
 const minutes = 60_000;
-const typesPrefix = 'types:';
 
 const tracked = (root: string) => checkGit(root, ['ls-files', '-z']).split('\0').filter(Boolean);
 const strings = (value: unknown) => z.array(z.string()).parse(value ?? []);
@@ -126,17 +124,6 @@ const engineSchema = z.object({
 });
 
 /** The engine exits 1 when a unit fails and still prints its receipt on the last line. */
-async function output(bin: string, args: string[], cwd: string, timeout: number) {
-	const options = { cwd, timeout, maxBuffer: 64 * 1024 * 1024 };
-	try {
-		return { ok: true, text: (await exec(bin, args, options)).stdout };
-	} catch (error) {
-		const failed = error as { stdout?: string; stderr?: string; killed?: boolean };
-		if (failed.killed) throw Error('The run was cancelled at its time limit');
-		return { ok: false, text: (failed.stdout ?? '') + (failed.stderr ?? '') };
-	}
-}
-
 async function runEngine(root: string, request: FactoryJsonRecord, units: string[]) {
 	const folder = mkdtempSync(join(tmpdir(), 'harness-land-units-'));
 	const file = join(folder, 'units.json');
@@ -147,7 +134,7 @@ async function runEngine(root: string, request: FactoryJsonRecord, units: string
 		const pins = ['--commit', String(request.headCommit), '--against', String(request.baseCommit)];
 		const args = ['src/cli/index.ts', 'test', 'units', '--json', '--units-file', file];
 		const { text } = await phase('units', () =>
-			output('bun', [...args, ...pins, ...share], root, 45 * minutes)
+			commandOutput('bun', [...args, ...pins, ...share], root, 45 * minutes)
 		);
 		const last = text
 			.trim()
@@ -159,13 +146,6 @@ async function runEngine(root: string, request: FactoryJsonRecord, units: string
 	} finally {
 		rmSync(folder, { recursive: true, force: true });
 	}
-}
-
-async function checkTypes(root: string, id: string) {
-	const name = id.slice(typesPrefix.length);
-	const cwd = name === 'root' ? root : join(root, 'packages', name);
-	const { ok, text } = await output('bun', ['run', 'typecheck'], cwd, 10 * minutes);
-	return { id, kind: 'code', ...(ok ? {} : { error: text.trim().slice(-600) || 'Types failed' }) };
 }
 
 const notRun = { rows: [], reused: [], gate: { baseline: [] } };
@@ -195,12 +175,13 @@ export async function landRunUnits(_root: string, request: FactoryJsonRecord) {
 	const units = ids.filter((id) => !id.startsWith(typesPrefix));
 	const result = units.length ? await runEngine(worktree, request, units) : undefined;
 	const { rows, ...measured } = describeRows(worktree, result ?? notRun);
-	const typed = [];
-	for (const id of ids) if (id.startsWith(typesPrefix)) typed.push(await checkTypes(worktree, id));
+	const types = ids.filter((id) => id.startsWith(typesPrefix));
+	const typed = await checkTypes(worktree, types, String(request.baseCommit));
 	return {
 		...measured,
+		baseline: [...measured.baseline, ...typed.baseline],
 		headCommit: result?.head ?? request.headCommit,
-		rows: [...rows, ...typed],
+		rows: [...rows, ...typed.rows],
 		elapsedMs: Math.round(performance.now() - started)
 	};
 }

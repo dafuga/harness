@@ -1,117 +1,8 @@
-import { execFileSync } from 'node:child_process';
-import {
-	existsSync,
-	mkdirSync,
-	mkdtempSync,
-	readFileSync,
-	realpathSync,
-	rmSync,
-	writeFileSync
-} from 'node:fs';
-import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { afterEach, expect, test, vi } from 'vitest';
-import { runLandFactory } from '../../../src/commands/development-tooling/factory-command/landFactoryRun';
-import type { LandFactoryRequest } from '../../../src/commands/development-tooling/factory-command/landFactoryRun.types';
-import { engine, gh } from '../../support/landPrograms';
+import { rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, test } from 'vitest';
+import { git, repository } from '../../support/landRepository';
 
-const created: string[] = [];
-afterEach(() => {
-	vi.unstubAllEnvs();
-	while (created.length) rmSync(created.pop()!, { recursive: true, force: true });
-});
-
-const git = (cwd: string, ...args: string[]) =>
-	execFileSync('/usr/bin/git', ['-C', cwd, ...args], {
-		encoding: 'utf8',
-		stdio: ['ignore', 'pipe', 'pipe']
-	}).trim();
-
-const files = {
-	'src/cli/index.ts': engine,
-	'src/list.ts': 'export const list = 1;\n',
-	'test/list.test.ts': "import { list } from '../src/list';\nlist;\n",
-	'test/other.test.ts': '',
-	'package.json': '{ "type": "module", "scripts": { "typecheck": "true" } }\n',
-	'packages/reports/src/lib/projects-sessions/hub-home/hubContracts.json':
-		'{"contracts":{},"pages":{}}',
-	'specification/units/.keep': '',
-	'.gitignore': 'node_modules\n.cache\n'
-};
-
-/** Fake GitHub and tracker programs; git is real apart from the address of its remote. */
-function installPrograms(root: string, bin: string) {
-	const pulls = {
-		7: { branch: 'topic/main', base: 'main', files: ['src/list.ts'] },
-		9: { branch: 'topic/batch', base: 'hub-finish-batch', files: ['src/list.ts'] }
-	};
-	writeFileSync(join(root, 'pulls.json'), JSON.stringify(pulls));
-	const remote =
-		'if test "$1 $2" = "remote get-url"; then echo https://github.com/fixture/harness;';
-	const shims = {
-		git: `#!/bin/sh\n${remote} else exec /usr/bin/git "$@"; fi\n`,
-		gh,
-		tracker: '#!/bin/sh\nprintf "%s\\n" "$@" >> "$FIXTURE_ROOT/notes"\n'
-	};
-	for (const [name, text] of Object.entries(shims))
-		writeFileSync(join(bin, name), text, { mode: 0o700 });
-	vi.stubEnv('PATH', `${bin}:${process.env.PATH ?? ''}`);
-	vi.stubEnv('FIXTURE_ROOT', root);
-}
-
-/** Main and a batch branch, each with one open pull request, and main has moved since. */
-function repository() {
-	const root = realpathSync(mkdtempSync(join(tmpdir(), 'harness-land-flow-')));
-	created.push(root);
-	const [bare, author, bin] = ['origin.git', 'author', 'bin'].map((name) => join(root, name));
-	mkdirSync(bin);
-	git(root, 'init', '-q', '--bare', '--initial-branch=main', bare);
-	git(root, 'clone', '-q', bare, author);
-	const write = (path: string, text: string) => {
-		mkdirSync(dirname(join(author, path)), { recursive: true });
-		writeFileSync(join(author, path), text);
-	};
-	const commit = (branch: string, message: string) => {
-		git(author, 'add', '.');
-		git(author, 'commit', '-qm', message);
-		git(author, 'push', '-q', 'origin', `HEAD:refs/heads/${branch}`);
-		return git(author, 'rev-parse', 'HEAD');
-	};
-	for (const name of ['author', 'publisher']) {
-		if (name === 'publisher') git(root, 'clone', '-q', bare, join(root, name));
-		git(join(root, name), 'config', 'user.name', 'Fixture');
-		git(join(root, name), 'config', 'user.email', 'fixture@example.invalid');
-		git(join(root, name), 'config', 'commit.gpgsign', 'false');
-	}
-	for (const [path, text] of Object.entries(files)) write(path, text);
-	const start = commit('main', 'chore: start');
-	write('src/list.ts', 'export const list = 2;\n');
-	commit('topic/main', 'feat: change the list');
-	git(author, 'checkout', '-q', '--detach', start);
-	write('docs/batch.md', 'batch\n');
-	commit('hub-finish-batch', 'docs: open the batch');
-	write('src/list.ts', 'export const list = 3;\n');
-	commit('topic/batch', 'feat: change the list in the batch');
-	git(author, 'checkout', '-q', '--detach', start);
-	write('docs/main.md', 'main moved\n');
-	commit('main', 'docs: move main');
-	installPrograms(root, bin);
-	const read = (name: string) =>
-		existsSync(join(root, name)) ? readFileSync(join(root, name), 'utf8') : '';
-	return {
-		root,
-		author,
-		tip: (branch: string) => git(bare, 'rev-parse', 'refs/heads/' + branch),
-		show: (what: string) => git(bare, 'show', ...what.split(' ')),
-		runs: () =>
-			read('runs.jsonl')
-				.split('\n')
-				.filter(Boolean)
-				.map((line) => JSON.parse(line) as { head: string; against: string; units: string[] }),
-		notes: () => read('notes'),
-		land: (request: LandFactoryRequest) => runLandFactory({ ...request, root: author })
-	};
-}
 const unit = 'vitest:test/list.test.ts';
 
 test('land: a worse unit stays out, and a clean one is rebased, checked and merged', async () => {
@@ -203,4 +94,35 @@ test('direct then sweep: the batch gets the change, and main gets it with a merg
 	const run = repo.runs().at(-1)!;
 	expect(run.against).toBe(main);
 	expect(run.units).toContain(unit);
+}, 90000);
+
+test('direct: type errors the batch already has are reported, and new ones block', async () => {
+	const repo = repository();
+	const { author } = repo;
+	const old = "src/old.ts(71,3): error TS2741: Property 'title' is missing.\n";
+	const save = (branch: string, text: string) => {
+		writeFileSync(join(author, 'types.txt'), text);
+		git(author, 'add', '.');
+		git(author, 'commit', '-qm', 'chore: change what the type check prints');
+		git(author, 'push', '-qf', 'origin', 'HEAD:refs/heads/' + branch);
+	};
+	const start = (branch: string) => {
+		git(author, 'fetch', '-q', 'origin');
+		git(author, 'checkout', '-q', '--detach', 'origin/' + branch);
+	};
+	start('hub-finish-batch');
+	save('hub-finish-batch', old);
+	const batch = repo.tip('hub-finish-batch');
+	start('topic/batch');
+	git(author, 'rebase', '-q', 'origin/hub-finish-batch');
+	save('topic/batch', old.replace('71,3', '80,3') + 'src/list.ts(1,1): error TS2322: New.\n');
+	const request = { mode: 'direct' as const, pr: '9', item: 'demo9' };
+	expect(await repo.land(request)).toMatchObject({ status: 'blocked' });
+	expect(repo.tip('hub-finish-batch')).toBe(batch);
+	expect(repo.notes()).toContain('src/list.ts: error TS2322: New.');
+	expect(repo.notes()).not.toContain('TS2741');
+
+	save('topic/batch', old.replace('71,3', '80,3'));
+	expect(await repo.land(request)).toMatchObject({ status: 'merged' });
+	expect(repo.tip('hub-finish-batch')).not.toBe(batch);
 }, 90000);
