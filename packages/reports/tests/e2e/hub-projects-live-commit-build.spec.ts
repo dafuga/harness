@@ -229,7 +229,7 @@ for (const viewport of VIEWPORTS) {
 		await expect(box).toContainText('62% of 90% · 3 differences to decide');
 		await box.scrollIntoViewIfNeeded();
 		await page.screenshot({ path: join(ARTIFACT_DIR, `${viewport.id}-needs-review.png`) });
-		await dialog.getByRole('button', { name: /Every test/ }).click();
+		await dialog.getByRole('button', { name: 'Screenshot cases and checks' }).click();
 		const sheet = page.locator('[data-harness-component="test-breakdown-sheet"]');
 		await expect(sheet).toContainText('1 failed');
 		await expect(sheet).toContainText('default · phone');
