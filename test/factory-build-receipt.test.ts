@@ -150,7 +150,9 @@ test('rejects missing or inconsistent command evidence, branch injection and fab
 				{ mock: true },
 				{ status: 'running' },
 				{ name: 'Other' },
-				{ parts: ['footer'] },
+				{ parts: ['sidebar'] },
+				{ parts: ['footer', 'header'] },
+				{ parts: ['header', 'header'] },
 				{ pushed: true }
 			].map((fields) => ({ receipt: { ...req.receipt, ...fields } }))
 		])
@@ -209,4 +211,13 @@ test('refuses to finish while another checkout has the build branch or a newer t
 		git('update-ref', 'refs/heads/' + branch, next, wave);
 		await expect(write(root, finish)).rejects.toThrow();
 		expect(git('rev-parse', branch)).toBe(next);
+	}));
+
+test('records a build of some approved parts in plan order', () =>
+	withTempRepo(async (repo) => {
+		const req = prepare(repo);
+		const subset = { ...req, receipt: { ...req.receipt, parts: ['footer'] } };
+		const result = await write(repo.root, subset);
+		expect(result.receipt.parts).toEqual(['footer']);
+		expect(readBuildReceipt(repo.root, subset).receipt).toEqual(result.receipt);
 	}));
