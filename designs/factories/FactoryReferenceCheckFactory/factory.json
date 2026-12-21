@@ -1,0 +1,339 @@
+{
+	"schemaVersion": 1,
+	"name": "FactoryReferenceCheckFactory",
+	"summary": "Pure check of factory references between design/prototype snapshots and repository wiring: parse design sources, apply factory-level existence/side/platform/interface rules, flag components referencing factories, compare page imports and call-site keys, and format a plain-English report. Zero filesystem, network, DB, or model IO; all inputs arrive as JSON snapshots from the caller.",
+	"context": {
+		"app": "harness-cli",
+		"environment": "mock",
+		"actsFor": "developer",
+		"readableData": [
+			"design-sources",
+			"repo-snapshot"
+		]
+	},
+	"budget": {
+		"maxRunUsd": 0.01,
+		"reserveBeforeCallUsd": 0
+	},
+	"permissions": [
+		{
+			"action": "read:design-and-repo-snapshots",
+			"scope": "in-memory",
+			"limits": {
+				"maxPerRun": 1
+			}
+		}
+	],
+	"steps": [
+		{
+			"id": "parse-design-sources",
+			"summary": "Parse raw prototype HTML/JSON snapshots, hubContracts.json, and design sheets into normalized page declarations, grouped factory refs (shared/platform/server), planned markers, component props, and data-part labels.",
+			"inputs": [
+				"design-sources"
+			],
+			"outputs": [
+				"parsed-spec"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "apply-rules",
+			"summary": "Build repository wiring state from snapshot texts and apply factory-level rules: missing or unbuilt factories (warning when marked planned / not in repo yet), client/server side placement (including API relay routes and Worker dispatch), platform adapter matching, and declared modules/inputs/outputs.",
+			"inputs": [
+				"parsed-spec",
+				"repo-snapshot",
+				"target"
+			],
+			"outputs": [
+				"repo-state",
+				"rule-findings",
+				"checked-factories"
+			],
+			"after": [
+				"parse-design-sources"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "compare-components",
+			"summary": "Check that components in design/prototype metadata and Svelte source files take props only and do not reference or directly import factories.",
+			"inputs": [
+				"parsed-spec",
+				"repo-state",
+				"target"
+			],
+			"outputs": [
+				"component-findings"
+			],
+			"after": [
+				"apply-rules"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "compare-references",
+			"summary": "Compare page factory imports and call-site passed keys against declared design entries in both directions, merge rule and component findings, and compute errors, warnings, checked pages, checked factories, and validity.",
+			"inputs": [
+				"parsed-spec",
+				"repo-state",
+				"target",
+				"rule-findings",
+				"component-findings",
+				"checked-factories"
+			],
+			"outputs": [
+				"checked-pages",
+				"checked-factories",
+				"findings",
+				"errors",
+				"warnings",
+				"valid"
+			],
+			"after": [
+				"compare-components"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "format-report",
+			"summary": "Format the factory-reference validation result into a clear plain-English summary listing checked sources, errors, and warnings.",
+			"inputs": [
+				"phase",
+				"checked-sources",
+				"checked-pages",
+				"checked-factories",
+				"errors",
+				"warnings",
+				"findings",
+				"valid"
+			],
+			"outputs": [
+				"valid",
+				"summary",
+				"report"
+			],
+			"after": [
+				"compare-references"
+			],
+			"placement": "server",
+			"mock": {
+				"mode": "noop",
+				"refusePaidCalls": true
+			},
+			"kind": "code"
+		}
+	],
+	"interface": {
+		"inputs": [
+			{
+				"name": "design-sources",
+				"type": "DesignSourcesSnapshot",
+				"description": "Raw prototype HTML/JSON snapshots, hubContracts.json text, and design sheet texts."
+			},
+			{
+				"name": "repo-snapshot",
+				"type": "RepoSnapshotPayload",
+				"description": "Raw factory.json texts, built factory names, source factory names, dispatch/tracker texts, platforms config, adapter paths, and page/component Svelte texts."
+			},
+			{
+				"name": "phase",
+				"type": "string",
+				"description": "Execution phase label (plan, build-start, build-end, or cli)."
+			},
+			{
+				"name": "target",
+				"type": "string | undefined",
+				"description": "Optional page name filter."
+			}
+		],
+		"outputs": [
+			{
+				"name": "valid",
+				"type": "boolean",
+				"description": "True when zero non-planned factory-reference errors are found."
+			},
+			{
+				"name": "findings",
+				"type": "FactoryRefFinding[]",
+				"description": "Deduplicated list of error and warning findings."
+			},
+			{
+				"name": "summary",
+				"type": "string",
+				"description": "Plain-English summary report of checked sources, errors, and warnings."
+			}
+		],
+		"errors": [
+			{
+				"code": "INVALID_SNAPSHOT",
+				"when": "The supplied design-sources or repo-snapshot payload is malformed."
+			}
+		]
+	},
+	"states": {
+		"initial": "idle",
+		"terminal": [
+			"passed",
+			"failed"
+		],
+		"nodes": [
+			{
+				"id": "idle",
+				"description": "Waiting for design-sources and repo-snapshot inputs."
+			},
+			{
+				"id": "parsed",
+				"description": "Design and prototype snapshots parsed into normalized declarations."
+			},
+			{
+				"id": "rules-checked",
+				"description": "Factory-level existence, side placement, platform, and interface rules checked."
+			},
+			{
+				"id": "components-checked",
+				"description": "Component factory references checked."
+			},
+			{
+				"id": "compared",
+				"description": "Page imports and call sites compared and findings merged."
+			},
+			{
+				"id": "passed",
+				"description": "Zero non-planned errors found; plain-English report formatted."
+			},
+			{
+				"id": "failed",
+				"description": "One or more non-planned errors found; plain-English report formatted."
+			}
+		],
+		"transitions": [
+			{
+				"from": "idle",
+				"to": "parsed",
+				"on": "parse-design-sources completes"
+			},
+			{
+				"from": "parsed",
+				"to": "rules-checked",
+				"on": "apply-rules completes"
+			},
+			{
+				"from": "rules-checked",
+				"to": "components-checked",
+				"on": "compare-components completes"
+			},
+			{
+				"from": "components-checked",
+				"to": "compared",
+				"on": "compare-references completes"
+			},
+			{
+				"from": "compared",
+				"to": "passed",
+				"on": "format-report completes with zero errors"
+			},
+			{
+				"from": "compared",
+				"to": "failed",
+				"on": "format-report completes with errors"
+			}
+		]
+	},
+	"flows": [
+		{
+			"name": "check-factory-references",
+			"steps": [
+				"parse-design-sources",
+				"apply-rules",
+				"compare-components",
+				"compare-references",
+				"format-report"
+			],
+			"description": "Pure 5-step verification of design/prototype factory references against repository factories and wiring."
+		}
+	],
+	"failures": [
+		{
+			"action": "parse-design-sources",
+			"failure": "INVALID_SNAPSHOT: design-sources is missing or unreadable.",
+			"handling": "Skip malformed JSON blocks safely or throw INVALID_SNAPSHOT when required payload is absent."
+		},
+		{
+			"action": "apply-rules",
+			"failure": "Missing, unbuilt, misplaced, or platform-mismatched factory reference.",
+			"handling": "Emit structured error finding, or warning finding when marked planned / not in repo yet."
+		},
+		{
+			"action": "compare-components",
+			"failure": "Component references or imports a factory directly.",
+			"handling": "Emit component-references-factory error finding."
+		},
+		{
+			"action": "compare-references",
+			"failure": "Page imports an unlisted factory, design lists an unused factory, or passed keys mismatch factory.json.",
+			"handling": "Emit structured error findings for each mismatch."
+		}
+	],
+	"data": [
+		{
+			"name": "design-sources",
+			"owner": "caller",
+			"fields": [
+				"prototypeFiles",
+				"hubContracts",
+				"designSheets"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "repo-snapshot",
+			"owner": "caller",
+			"fields": [
+				"factoryJsons",
+				"builtFactories",
+				"sourceFactories",
+				"dispatchText",
+				"trackerText",
+				"platformsJson",
+				"adapterPaths",
+				"pageFiles",
+				"componentFiles"
+			],
+			"persistence": "memory"
+		},
+		{
+			"name": "findings",
+			"owner": "FactoryReferenceCheckFactory",
+			"fields": [
+				"code",
+				"severity",
+				"factory",
+				"page",
+				"component",
+				"source",
+				"message"
+			],
+			"persistence": "memory"
+		}
+	]
+}
