@@ -63,7 +63,7 @@
 		height: 100%;
 	}
 	.tsi-spin {
-		animation: tsi-rot 1s linear infinite;
+		animation: tsi-rot var(--hx-motion-spin) var(--hx-motion-linear) infinite;
 	}
 	@keyframes tsi-rot {
 		to {

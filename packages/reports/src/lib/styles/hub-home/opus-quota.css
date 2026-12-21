@@ -55,7 +55,7 @@
 }
 .oq-button[data-state='loading'] .oq-ring,
 .oq-button[data-state='unavailable'] .oq-ring {
-	opacity: 0.45;
+	opacity: var(--hx-opacity-disabled);
 }
 .oq-dialog {
 	box-sizing: border-box;
