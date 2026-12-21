@@ -1,0 +1,77 @@
+[
+	{
+		"id": "check-readiness:ready",
+		"lane": "call",
+		"description": "Verify readiness succeeds when the VAPID public key, owner, same origin, and database are present.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"readiness configuration",
+			"request"
+		],
+		"expectedOutputFields": [
+			"readiness result"
+		],
+		"fixture": "Configuration supplies the VAPID public key, owner, and database; the request satisfies the same-origin requirement."
+	},
+	{
+		"id": "check-readiness:missing-vapid",
+		"lane": "failure",
+		"description": "Verify readiness does not succeed when the VAPID public key is absent.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"readiness configuration",
+			"request"
+		],
+		"fixture": "Configuration omits the VAPID public key; owner and database are present and the request satisfies the same-origin requirement."
+	},
+	{
+		"id": "check-readiness:missing-owner",
+		"lane": "failure",
+		"description": "Verify readiness does not succeed when the owner is absent.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"readiness configuration",
+			"request"
+		],
+		"fixture": "Configuration omits the owner; the VAPID public key and database are present and the request satisfies the same-origin requirement."
+	},
+	{
+		"id": "check-readiness:cross-origin",
+		"lane": "failure",
+		"description": "Verify readiness does not succeed when the request does not satisfy the same-origin requirement.",
+		"scenario": "refused-action",
+		"checkMode": "contract",
+		"inputs": [
+			"readiness configuration",
+			"request"
+		],
+		"fixture": "Configuration supplies the VAPID public key, owner, and database; the request does not satisfy the same-origin requirement."
+	},
+	{
+		"id": "check-readiness:missing-database",
+		"lane": "failure",
+		"description": "Verify readiness does not succeed when the database is absent.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"readiness configuration",
+			"request"
+		],
+		"fixture": "Configuration omits the database; the VAPID public key and owner are present and the request satisfies the same-origin requirement."
+	},
+	{
+		"id": "check-readiness:not-offered",
+		"lane": "failure",
+		"description": "Verify the readiness check returns 404 when notifications are not offered.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"readiness configuration",
+			"request"
+		],
+		"fixture": "The readiness configuration indicates that notifications are not offered."
+	}
+]

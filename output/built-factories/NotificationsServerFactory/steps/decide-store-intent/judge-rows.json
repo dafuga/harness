@@ -1,0 +1,82 @@
+[
+	{
+		"id": "decide-store-intent:save-subscription",
+		"lane": "call",
+		"description": "Verify a validated save-subscription request produces a JSON response with private no-store headers and a save-subscription store intent.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated request",
+			"stored push rows"
+		],
+		"expectedOutputFields": [
+			"JSON response",
+			"store intent"
+		],
+		"fixture": "A validated save-subscription request and supplied stored push rows."
+	},
+	{
+		"id": "decide-store-intent:remove-subscription",
+		"lane": "call",
+		"description": "Verify a validated remove-subscription request produces a JSON response with private no-store headers and a remove-subscription store intent.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated request",
+			"stored push rows"
+		],
+		"expectedOutputFields": [
+			"JSON response",
+			"store intent"
+		],
+		"fixture": "A validated remove-subscription request and supplied stored push rows."
+	},
+	{
+		"id": "decide-store-intent:read-quiet-hours",
+		"lane": "call",
+		"description": "Verify a validated read-quiet-hours request uses the supplied stored rows and produces a JSON response with private no-store headers and a store intent appropriate to the read.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated request",
+			"stored push rows"
+		],
+		"expectedOutputFields": [
+			"JSON response",
+			"store intent"
+		],
+		"fixture": "A validated read-quiet-hours request and stored push rows containing quiet-hours data."
+	},
+	{
+		"id": "decide-store-intent:save-quiet-hours",
+		"lane": "call",
+		"description": "Verify a validated save-quiet-hours request produces a JSON response with private no-store headers and a save-quiet-hours store intent.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated request",
+			"stored push rows"
+		],
+		"expectedOutputFields": [
+			"JSON response",
+			"store intent"
+		],
+		"fixture": "A validated save-quiet-hours request and supplied stored push rows."
+	},
+	{
+		"id": "decide-store-intent:record-delivery",
+		"lane": "call",
+		"description": "Verify a validated record-delivery request produces a JSON response with private no-store headers and a record-delivery store intent.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated request",
+			"stored push rows"
+		],
+		"expectedOutputFields": [
+			"JSON response",
+			"store intent"
+		],
+		"fixture": "A validated record-delivery request and supplied stored push rows."
+	}
+]

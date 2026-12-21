@@ -1,0 +1,106 @@
+{
+	"validate-request:subscription": {
+		"request": {
+			"type": "subscription",
+			"endpoint": "https://example.com/push"
+		},
+		"session owner": {
+			"id": "user-1"
+		},
+		"sender verification": {
+			"verified": true
+		}
+	},
+	"validate-request:removal": {
+		"request": {
+			"type": "removal",
+			"subscriptionId": "sub-1"
+		},
+		"session owner": {
+			"id": "user-1"
+		},
+		"sender verification": {
+			"verified": true
+		}
+	},
+	"validate-request:quiet-hours": {
+		"request": {
+			"type": "quiet-hours",
+			"start": "22:00",
+			"end": "07:00"
+		},
+		"session owner": {
+			"id": "user-1"
+		},
+		"sender verification": {
+			"verified": true
+		}
+	},
+	"validate-request:report": {
+		"request": {
+			"type": "report",
+			"subscriptionId": "sub-1",
+			"reason": "unwanted"
+		},
+		"session owner": {
+			"id": "user-1"
+		},
+		"sender verification": {
+			"verified": true
+		}
+	},
+	"validate-request:invalid-input": {
+		"request": {
+			"type": "unknown"
+		},
+		"session owner": {
+			"id": "user-1"
+		},
+		"sender verification": {
+			"verified": true
+		}
+	},
+	"validate-request:body-at-cap": {
+		"request": {
+			"type": "subscription",
+			"endpoint": "https://example.com/push"
+		},
+		"session owner": {
+			"id": "user-1"
+		},
+		"sender verification": {
+			"verified": true
+		}
+	},
+	"validate-request:body-over-cap": {
+		"request": {
+			"body": 42
+		},
+		"session owner": {
+			"id": "user-1"
+		},
+		"sender verification": {
+			"verified": true
+		}
+	},
+	"validate-request:invalid-owner": {
+		"request": {
+			"type": "subscription"
+		},
+		"session owner": null,
+		"sender verification": {
+			"verified": true
+		}
+	},
+	"validate-request:unverified-sender": {
+		"request": {
+			"type": "subscription"
+		},
+		"session owner": {
+			"id": "user-1"
+		},
+		"sender verification": {
+			"verified": false
+		}
+	}
+}

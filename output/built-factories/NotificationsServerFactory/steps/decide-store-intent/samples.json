@@ -1,0 +1,49 @@
+{
+	"decide-store-intent:save-subscription": {
+		"validated request": {
+			"type": "subscription",
+			"endpoint": "https://example.com/push"
+		},
+		"stored push rows": []
+	},
+	"decide-store-intent:remove-subscription": {
+		"validated request": {
+			"type": "remove-subscription",
+			"endpoint": "https://example.com/push"
+		},
+		"stored push rows": []
+	},
+	"decide-store-intent:read-quiet-hours": {
+		"validated request": {
+			"type": "read-quiet-hours"
+		},
+		"stored push rows": [
+			{
+				"quietHours": {
+					"start": "22:00",
+					"end": "07:00",
+					"timezone": "UTC"
+				}
+			}
+		]
+	},
+	"decide-store-intent:save-quiet-hours": {
+		"validated request": {
+			"type": "save-quiet-hours",
+			"quietHours": {
+				"start": "22:00",
+				"end": "07:00",
+				"timezone": "UTC"
+			}
+		},
+		"stored push rows": []
+	},
+	"decide-store-intent:record-delivery": {
+		"validated request": {
+			"type": "record-delivery",
+			"endpoint": "https://example.com/push",
+			"deliveredAt": "2026-12-21T00:00:00Z"
+		},
+		"stored push rows": []
+	}
+}
