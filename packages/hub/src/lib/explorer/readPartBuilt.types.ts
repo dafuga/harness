@@ -18,6 +18,31 @@ export interface PartBuiltChildRef {
 	status: PartBuildState;
 }
 
+export interface PartDesignMatchRound {
+	round: number;
+	matchPercent: number;
+	elapsedMs: number;
+	targetPercent: number;
+	targetMet: boolean;
+	model?: string | null;
+	summary?: string | null;
+}
+
+export interface PartDesignMatchSummary {
+	part: string;
+	model: string | null;
+	targetPercent: number;
+	maxRounds: number;
+	status: 'matched' | 'max-rounds-reached' | 'error';
+	finalMatchPercent: number;
+	totalElapsedMs: number;
+	recordedAt: string;
+	needsReview?: boolean;
+	reviewSummary?: string | null;
+	manualLandCommand?: string | null;
+	rounds: PartDesignMatchRound[];
+}
+
 export interface PartBuiltEntry {
 	id: string;
 	kind: 'page' | 'component' | 'factory';
@@ -29,6 +54,7 @@ export interface PartBuiltEntry {
 	matchPercent: number | null;
 	comparisonStatus: ComparisonStatus;
 	comparisonNote: string | null;
+	designMatch?: PartDesignMatchSummary | null;
 	percentBuilt: number | null;
 	builtParts: number | null;
 	totalParts: number | null;
@@ -75,5 +101,8 @@ export interface ReadBuiltStatusOptions {
 	builds?: readonly PartBuildRecord[];
 	buildingParts?: readonly string[];
 	comparisons?: readonly PartComparisonRecord[];
+	designMatchReports?:
+		| ReadonlyMap<string, PartDesignMatchSummary>
+		| readonly PartDesignMatchSummary[];
 	gitSnapshot?: ExploreGitSnapshot | null;
 }

@@ -21,7 +21,9 @@
 	const pillText = $derived(formatBuildPillText(data.status, data.builtPercent, data.matchPercent));
 	const matchPct = $derived(data.matchPercent != null ? clampPercent(data.matchPercent) : null);
 	const matchTone = $derived(matchPct != null ? matchPercentTone(matchPct) : 'neutral');
+	const designMatch = $derived(data.designMatch?.rounds?.length ? data.designMatch : null);
 	const showProgress = $derived(data.builtPercent != null);
+	const formatSec = (ms: number) => `${(Math.max(0, ms) / 1000).toFixed(1)}s`;
 	const detailRows = $derived.by(() => {
 		const rows: Array<{ key: string; label: string }> = [{ key: 'where', label: 'Where' }];
 		if (data.visual !== false) rows.push({ key: 'match', label: 'Like the prototype' });
@@ -156,6 +158,25 @@
 									onclick={() => onOpenCompare?.(data.partId)}>Compare side by side</hx-button
 								>
 							{/if}
+						{/if}
+						{#if designMatch}
+							<hx-div class="bbg-rounds" aria-label="Design match rounds">
+								<hx-span class="bbg-muted">
+									Target {designMatch.targetPercent}% · {designMatch.rounds.length}/{designMatch.maxRounds} rounds · {formatSec(designMatch.totalElapsedMs)}{designMatch.model ? ` · ${designMatch.model}` : ''}
+								</hx-span>
+								<hx-div class="bbg-round-list">
+									{#each designMatch.rounds as round (round.round)}
+										<hx-span class="bbg-round-chip" data-met={round.targetMet ? 'true' : 'false'}>
+											R{round.round} {round.matchPercent.toFixed(1)}% ({formatSec(round.elapsedMs)})
+										</hx-span>
+									{/each}
+								</hx-div>
+								{#if designMatch.needsReview}
+									<hx-span class="bbg-note">
+										Needs review{#if designMatch.manualLandCommand} · <hx-code class="bbg-sha">{designMatch.manualLandCommand}</hx-code>{/if}
+									</hx-span>
+								{/if}
+							</hx-div>
 						{/if}
 					</hx-span>
 				{:else if data.missingParts?.length}

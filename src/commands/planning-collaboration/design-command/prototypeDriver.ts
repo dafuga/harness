@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
 import { pngHeaderDimensions, sha256Hex } from './prototypeReferenceCropsSchema';
+import { comparisonCss } from './prototypeComparisonMode';
 import { PROTOTYPE_PART_ATTRIBUTE } from './prototypeView';
 import { HUB_FALLBACK_SELECTORS } from './prototypeHubScenes';
 import type {
@@ -21,6 +22,24 @@ const STABLE_FRAME_SCRIPT = `(async () => {
 	]);
 	await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 })()`;
+
+/**
+ * Hides design-only sections (data-design-only, "How this page is made", labels toggle overlays,
+ * and prototype-only tools) before capturing prototype reference crops for comparison.
+ */
+export async function hideDesignOnlyElements(page: Page): Promise<void> {
+	await page.addStyleTag({ content: comparisonCss }).catch(() => undefined);
+	await page.evaluate(() => {
+		const doc = (globalThis as unknown as { document: Document }).document;
+		for (const el of doc.querySelectorAll('details, summary, button, section, div, aside')) {
+			const text = (el.textContent ?? '').trim();
+			if (/^How this page is made\b/i.test(text) && el.children.length <= 4) {
+				const target = el.closest('details, section, .page-contracts') ?? el;
+				target.setAttribute('data-design-only', 'true');
+			}
+		}
+	});
+}
 
 export async function waitForStableFrame(page: Page): Promise<void> {
 	await page.evaluate(STABLE_FRAME_SCRIPT);
@@ -123,6 +142,7 @@ export async function captureViewportCrop(
 	meta: { part: string; page: string; state: string; viewport: CropViewport },
 	size: { width: number; height: number }
 ): Promise<ReferenceCropEntry> {
+	await hideDesignOnlyElements(page);
 	await waitForStableFrame(page);
 	const bytes = await page.screenshot({
 		type: 'png',

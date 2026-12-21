@@ -8,6 +8,7 @@ import type {
 	FactoryRunReceipt
 } from './factoryRun.types';
 import { prepareUiBuildRunInputs } from './factoryRunUiInputs';
+import { formatDesignMatchSummaryLines } from './factoryRunUiDesignMatchStore';
 import { runFactory } from './factoryRunRunner';
 
 export function collect(value: string, previous: string[] = []) {
@@ -45,6 +46,7 @@ function summary(receipt: FactoryRunReceipt): string {
 	return [
 		`${receipt.name} flow ${receipt.flow} (${mode}) — ${receipt.status}`,
 		...steps,
+		...formatDesignMatchSummaryLines(receipt.designMatch ?? []),
 		`Cost: $${receipt.costUsd.toFixed(4)} · Paid calls: ${receipt.paidCalls} · Outside actions: ${receipt.actions.length}${receipt.mode === 'mock' ? ' (recorded fakes)' : ''}`,
 		`Receipt: ${receipt.receiptPath}`
 	].join('\n');
@@ -114,12 +116,10 @@ const SUBSCRIPTION_MODELS: Record<string, string> = {
 	'gpt-6.1-terra:low': 'gpt-6.1-terra:low'
 };
 
-/** A mock may exercise a historical fixture ladder. A live command can only select subscription models. */
-export function factoryCommandModel(options: { model?: string; mock?: boolean }) {
-	if (options.mock || process.env.HARNESS_BUILD_MOCK === '1') return options.model;
-	const model = options.model ?? 'gpt-6-luna';
-	if (Object.hasOwn(SUBSCRIPTION_MODELS, model)) return SUBSCRIPTION_MODELS[model];
+function matchProviderModel(model: string): string | undefined {
 	if (model === 'gemini-helium-high') return 'gemini-helium:high';
+	const claude = /^(claude-(?:haiku|sonnet|opus)-[\w.-]+)(?::(low|medium|high|max))?$/i.exec(model);
+	if (claude) return `${claude[1]}:${claude[2] ?? 'medium'}`;
 	const gemini = /^(gemini-4-(?:hydrogen|neon)|gemini-helium)(?::(low|medium|high|xhigh))?$/.exec(
 		model
 	);
@@ -127,8 +127,17 @@ export function factoryCommandModel(options: { model?: string; mock?: boolean })
 	const muse = /^(muse-ember-[\w.-]+)(?::(none|minimal|low|medium|high|xhigh|max|ultra))?$/i.exec(
 		model
 	);
-	if (muse) return `${muse[1]}:${muse[2] ?? 'medium'}`;
+	return muse ? `${muse[1]}:${muse[2] ?? 'medium'}` : undefined;
+}
+
+/** A mock may exercise a historical fixture ladder. A live command can only select subscription models. */
+export function factoryCommandModel(options: { model?: string; mock?: boolean }) {
+	if (options.mock || process.env.HARNESS_BUILD_MOCK === '1') return options.model;
+	const model = options.model ?? 'gpt-6-luna';
+	if (Object.hasOwn(SUBSCRIPTION_MODELS, model)) return SUBSCRIPTION_MODELS[model];
+	const matched = matchProviderModel(model);
+	if (matched) return matched;
 	throw new ExpectedCliError(
-		'Use gpt-6-luna or gpt-6.1-terra:low through ChatGPT, claude-haiku-5-5 through Claude Code, gemini-4-hydrogen / gemini-4-neon / gemini-helium-high through Antigravity, or muse-ember-1.1 through Muse Code.'
+		'Use gpt-6-luna or gpt-6.1-terra:low through ChatGPT, claude-haiku-5-5 / claude-sonnet-5-5 / claude-opus-5-5 through Claude Code, gemini-4-hydrogen / gemini-4-neon / gemini-helium-high through Antigravity, or muse-ember-1.1 through Muse Code.'
 	);
 }

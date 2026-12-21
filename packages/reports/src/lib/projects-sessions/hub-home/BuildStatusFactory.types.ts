@@ -28,6 +28,29 @@ export const partBuiltChildSchema = z.object({
 	kind: z.enum(['page', 'component', 'factory']),
 	status: partBuildStateSchema
 });
+export const partDesignMatchRoundSchema = z.object({
+	round: z.number().int().positive(),
+	matchPercent: z.number().min(0).max(100),
+	elapsedMs: z.number().min(0),
+	targetPercent: z.number().min(1).max(100),
+	targetMet: z.boolean(),
+	model: z.string().nullable().optional(),
+	summary: z.string().nullable().optional()
+});
+export const partDesignMatchSummarySchema = z.object({
+	part: z.string(),
+	model: z.string().nullable().optional(),
+	targetPercent: z.number().min(1).max(100),
+	maxRounds: z.number().int().positive(),
+	status: z.enum(['matched', 'max-rounds-reached', 'error']),
+	finalMatchPercent: z.number().min(0).max(100),
+	totalElapsedMs: z.number().min(0),
+	recordedAt: z.string().nullable().optional(),
+	needsReview: z.boolean().optional(),
+	reviewSummary: z.string().nullable().optional(),
+	manualLandCommand: z.string().nullable().optional(),
+	rounds: z.array(partDesignMatchRoundSchema)
+});
 export const partBuiltEntrySchema = z.object({
 	id: z.string(),
 	kind: z.enum(['page', 'component', 'factory']),
@@ -39,6 +62,7 @@ export const partBuiltEntrySchema = z.object({
 	matchPercent: z.number().min(0).max(100).nullable(),
 	comparisonStatus: comparisonStatusSchema,
 	comparisonNote: z.string().nullable(),
+	designMatch: partDesignMatchSummarySchema.nullable().optional(),
 	percentBuilt: z.number().min(0).max(100).nullable(),
 	builtParts: z.number().int().nonnegative().nullable(),
 	totalParts: z.number().int().nonnegative().nullable(),

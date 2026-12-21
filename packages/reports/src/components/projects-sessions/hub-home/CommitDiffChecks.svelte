@@ -2,18 +2,24 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
-	import type { CommitMeasureDelta, CommitTestResult } from './commitBuild.types';
+	import type {
+		BuildDesignMatchData,
+		CommitMeasureDelta,
+		CommitTestResult
+	} from './commitBuild.types';
 	import { formatMeasureDelta } from './commitBuildFormat';
 
 	let {
 		tests,
 		testRunnerLabel = null,
+		designMatch = null,
 		measures,
 		measuresNote = null,
 		isRange = false
 	}: {
 		tests?: readonly CommitTestResult[];
 		testRunnerLabel?: string | null;
+		designMatch?: BuildDesignMatchData | null;
 		measures?: readonly CommitMeasureDelta[];
 		measuresNote?: string | null;
 		isRange?: boolean;
@@ -21,6 +27,7 @@
 
 	const passedTests = $derived((tests ?? []).filter((item) => item.passed).length);
 	const totalTests = $derived((tests ?? []).length);
+	const formatSec = (ms: number) => `${(Math.max(0, ms) / 1000).toFixed(1)}s`;
 </script>
 
 {#if tests !== undefined}
@@ -47,6 +54,19 @@
 					</hx-div>
 				{/each}
 			</hx-div>
+			{#if designMatch?.rounds?.length}
+				<hx-div class="cd-test-row" data-passed={designMatch.status === 'matched' ? 'true' : 'false'}>
+					<hx-span class="cd-test-icon" aria-hidden="true"
+						>{designMatch.status === 'matched' ? '✓' : '✕'}</hx-span
+					>
+					<hx-span>
+						Design match ({designMatch.finalMatchPercent.toFixed(1)}% / {designMatch.targetPercent}% target):
+						{designMatch.rounds
+							.map((r) => `R${r.round} ${r.matchPercent.toFixed(1)}% (${formatSec(r.elapsedMs)})`)
+							.join(' → ')}
+					</hx-span>
+				</hx-div>
+			{/if}
 			{#if testRunnerLabel}<hx-p class="cd-note">{testRunnerLabel}</hx-p>{/if}
 		{/if}
 	</hx-section>

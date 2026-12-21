@@ -166,6 +166,50 @@ test('readBuiltStatus returns HEAD commit and handles not-compared, unused and p
 	expect(res.data.notConnectedParts).toBe(1);
 });
 
+test('readBuiltStatus surfaces persisted per-round design-match reports from .cache/harness/design-match', () => {
+	const repo = initHistoryRepo();
+	const snapshot = makeDemoSnapshot(repo.pagePath, repo.compPath);
+	const res = readBuiltStatus({
+		project: 'harness',
+		root: repo.root,
+		snapshot,
+		designMatchReports: [
+			{
+				part: 'DemoPage',
+				model: 'gemini-4-neon',
+				targetPercent: 98,
+				maxRounds: 5,
+				status: 'matched',
+				finalMatchPercent: 98.4,
+				totalElapsedMs: 4200,
+				recordedAt: '2026-12-21T09:30:00.000Z',
+				rounds: [
+					{
+						round: 1,
+						matchPercent: 74.0,
+						elapsedMs: 1400,
+						targetPercent: 98,
+						targetMet: false
+					},
+					{
+						round: 2,
+						matchPercent: 98.4,
+						elapsedMs: 2800,
+						targetPercent: 98,
+						targetMet: true
+					}
+				]
+			}
+		]
+	});
+	expect(res.ok).toBe(true);
+	if (!res.ok) return;
+	const page = res.data.parts.find((p) => p.id === 'DemoPage');
+	expect(page?.matchPercent).toBe(98);
+	expect(page?.designMatch?.rounds).toHaveLength(2);
+	expect(page?.designMatch?.rounds[0]?.matchPercent).toBe(74);
+});
+
 test('deploy-time git snapshot serves built commit, history and commit detail without .git', () => {
 	const repo = initHistoryRepo();
 	const snapshot = makeDemoSnapshot(repo.pagePath, repo.compPath);

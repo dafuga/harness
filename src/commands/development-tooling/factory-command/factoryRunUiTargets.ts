@@ -19,7 +19,8 @@ const component = z.object({
 	content: text.optional(),
 	description: z.string().optional(),
 	sharedDependencies: names.optional(),
-	referenceCrops: z.array(partReferenceCropLinkSchema).optional()
+	referenceCrops: z.array(partReferenceCropLinkSchema).optional(),
+	designMatchTarget: z.number().min(1).max(100).optional()
 });
 const uiPlan = z.object({
 	schemaVersion: z.literal(1),
@@ -153,6 +154,8 @@ function buildPreparedRow(
 		shared: ctx.shared
 	});
 	const crops = entry.referenceCrops?.length ? { referenceCrops: entry.referenceCrops } : {};
+	const matchTarget =
+		entry.designMatchTarget !== undefined ? { designMatchTarget: entry.designMatchTarget } : {};
 	const row = {
 		part: partKey,
 		target: path,
@@ -160,7 +163,8 @@ function buildPreparedRow(
 		componentName,
 		content,
 		sharedDependencies,
-		...crops
+		...crops,
+		...matchTarget
 	};
 	checkBinding(value, row);
 	return { ...row, planSha256: ctx.request.planSha256 };

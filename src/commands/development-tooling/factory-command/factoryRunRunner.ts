@@ -24,7 +24,9 @@ import { resolvePlanModelLadder } from './factoryPlanContracts';
 import { finishFactoryCalls, stepFactoryCalls } from './factoryRunCallFactory';
 import { runFactoryRunStep } from './factoryRunStep';
 import { prepareDesignStep, runWithDesignRecheck } from '../build-command/designSelfCheckShell';
+import { maybeRunBuildDesignMatch } from './factoryRunUiDesignMatchHook';
 import { factorySharedInputs, factoryStepInput } from './factorySharedInputs';
+import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
 
 export { factoryStepInput };
 
@@ -122,11 +124,18 @@ function moduleHost(host: FactoryOutsideAdapter, bag: FactoryJsonRecord): Factor
 	};
 }
 
+function stepModelSelection(cfg: FactoryRunConfig, lockedRung?: FactoryAiLadderRung) {
+	return {
+		modelLadder: lockedRung ? [lockedRung] : cfg.modelLadder,
+		pinnedModel: Boolean(lockedRung) || cfg.pinnedModel
+	};
+}
+
 async function runFlowStep(
 	cfg: FactoryRunConfig,
 	ctx: FactoryRunContext,
 	step: FactoryRunStepSpec,
-	options: FactoryRunOptions
+	options: FactoryRunOptions & { lockedRung?: FactoryAiLadderRung }
 ) {
 	const loaded = await loadRunStep(cfg.stepsDir, step).then(wireStep(cfg, ctx, options, step.id));
 	const sample = prepareDesignStep(
@@ -137,7 +146,8 @@ async function runFlowStep(
 	);
 	const calls = stepFactoryCalls(cfg, ctx, options, runFactory);
 	const stepInput = factoryStepInput(ctx.bag, step, ctx.receipts);
-	const first = cfg.modelLadder?.[0];
+	const selection = stepModelSelection(cfg, options.lockedRung);
+	const first = selection.modelLadder?.[0];
 	const adapter = bindBenchmarkStep(
 		ctx,
 		buildStepAdapter({ cfg, root: options.uiProjectRoot }, ctx, step.id, calls.outsideAdapter)
@@ -152,8 +162,7 @@ async function runFlowStep(
 			mock: cfg.mock,
 			tally: ctx.tally,
 			ladder: options.ladderFixture?.[step.id],
-			modelLadder: cfg.modelLadder,
-			pinnedModel: cfg.pinnedModel,
+			...selection,
 			outsideAdapter: bindModule ? moduleHost(adapter, ctx.bag) : adapter,
 			testActions: options.testActions,
 			callFactory: calls.callFactory,
@@ -187,6 +196,11 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 	let stoppedAt: string | undefined;
 	const runStep = (id: string) =>
 		runFlowStep(cfg, ctx, cfg.spec.steps.find((s) => s.id === id)!, options);
+	const rerunCodePart = (lockedRung?: FactoryAiLadderRung) =>
+		runFlowStep(cfg, ctx, cfg.spec.steps.find((s) => s.id === 'code-part')!, {
+			...options,
+			lockedRung
+		});
 	for (const id of flow.steps) {
 		const step = cfg.spec.steps.find((s) => s.id === id);
 		if (!step) throw new ExpectedCliError(`Flow ${flow.name} names unknown step ${id}.`);
@@ -199,6 +213,7 @@ export async function runFactory(name: string, options: FactoryRunOptions) {
 		};
 		if (stoppedAt) ctx.receipts.push(skipped(id, `not run: ${stoppedAt} stopped the run`));
 		else if (await runWithDesignRecheck(call)) stoppedAt = id;
+		else await maybeRunBuildDesignMatch({ cfg, ctx, options, step, rerunCodePart });
 	}
 	for (const step of cfg.spec.steps.filter((s) => !flow.steps.includes(s.id)))
 		ctx.receipts.push(skipped(step.id, `not in flow ${flow.name}`));
