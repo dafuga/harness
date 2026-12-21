@@ -82,3 +82,8 @@
 		grid-row: 1;
 	}
 }
+@media (max-width: 640px) {
+	.prototype .sizes {
+		display: none;
+	}
+}

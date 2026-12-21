@@ -166,7 +166,7 @@ describe('CompareView rendering', () => {
 });
 
 describe('CompareView fallback states', () => {
-	test('renders same-version label, missing page state, timeline single-side, and fallback card', () => {
+	test('renders same-version label, missing page state, and timeline single-side', () => {
 		const same = render(CompareView, {
 			props: { projection: { ...BASE_PROJECTION, sameVersion: true, sync: false } }
 		}).body;
@@ -184,6 +184,9 @@ describe('CompareView fallback states', () => {
 			props: { projection: { ...BASE_PROJECTION, timelineSingleSideOnly: true } }
 		}).body;
 		expect(timeline).toContain('The timeline plays on one side');
+	});
+
+	test('renders unavailable fallback card and VersionPicker sheet', () => {
 		const unavailable = render(CompareView, {
 			props: {
 				projection: {
@@ -200,9 +203,6 @@ describe('CompareView fallback states', () => {
 		}).body;
 		expect(unavailable).toContain('Old build stopped.');
 		expect(unavailable).toContain('Compare with 2.14.2');
-	});
-
-	test('renders comment progress steps, Compare before button, and VersionPicker sheet', () => {
 		const html = render(CompareView, {
 			props: {
 				projection: { ...BASE_PROJECTION, commentProgress: PROGRESS_DONE },

@@ -108,3 +108,53 @@ describe('AppPage secure browser', () => {
 		expect(html).toContain('Staging-only note');
 	});
 });
+
+const HEADER_PROPS = {
+	projectId: 'buildflexity',
+	projectName: 'BuildFlexity',
+	pageName: 'Downloads',
+	environments: ENVS,
+	initialEnvironmentId: 'staging',
+	platforms: [
+		{ id: 'ios', name: 'iOS', status: 'Live', hasUi: true, builtPercent: 65 },
+		{ id: 'worker', name: 'Cloudflare Worker', status: 'Live', hasUi: false, builtPercent: 44 }
+	],
+	selectedPlatformId: 'ios',
+	commit: {
+		sha: '4be81d0',
+		message: 'Show which files are on the phone',
+		author: 'Contributor',
+		time: 'yesterday',
+		branch: 'main'
+	},
+	commitState: { state: 'behind' as const, behindCount: 1 },
+	build: { partId: 'Downloads', status: 'built-match' as const, builtPercent: 100, matchPercent: 95 },
+	buildProgress: { title: 'BuildFlexity', percent: 100, builtCount: 12, totalCount: 12 },
+	inspectedPart: {
+		id: 'DownloadProgress',
+		name: 'Download progress',
+		kind: 'Component',
+		projectId: 'buildflexity',
+		projectName: 'BuildFlexity'
+	}
+};
+
+describe('AppPage preview header controls', () => {
+	test('renders platform picker, label toggle, CommitBadge, BuildBadge, and inspector sheet', () => {
+		const html = render(AppPage, { props: HEADER_PROPS }).body;
+		for (const token of [
+			'data-part="PlatformPicker"',
+			'data-part="LabelOverlayToggle"',
+			'data-part="PreviewHeaderMeta"',
+			'data-part="CommitBadge"',
+			'data-part="BuildBadge"',
+			'4be81d0',
+			'Downloads on iOS',
+			'95% match',
+			'data-part="PartInspectorSheet"',
+			'Download progress'
+		]) {
+			expect(html).toContain(token);
+		}
+	});
+});

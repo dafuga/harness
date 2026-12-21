@@ -94,3 +94,8 @@ dialog:has([data-harness-component='app-page']) .viewer-content {
 	min-height: 0;
 	flex: 1;
 }
+@media (max-width: 640px) {
+	.ap-has-platform .ap-size {
+		display: none;
+	}
+}

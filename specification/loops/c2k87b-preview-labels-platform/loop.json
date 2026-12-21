@@ -1,0 +1,49 @@
+{
+	"name": "c2k87b-preview-labels-platform",
+	"goal": "Build LabelOverlayToggle, PartInspectorSheet, PlatformPicker and wire them into PrototypePage, AppPage, PrototypeCanvas, AppWindow and CompareView matching Opus prototype 1797803491-f74c with real data only",
+	"createdAt": "2026-12-21T00:16:03.182Z",
+	"updatedAt": "2026-12-21T00:27:58.012Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-21T00:24:21.408Z",
+			"evidence": "Scoped Task C from brief and Opus prototype 1797803491-f74c: LabelOverlayToggle, PartInspectorSheet, PlatformPicker wired into PrototypePage, AppPage, PrototypeCanvas, AppWindow, CompareView, ComparePreview with shared --hx-* tokens and typed empty-state props."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-21T00:25:40.941Z",
+			"evidence": "Generated 3 components with Harness CLI, extracted PreviewMetaStrip, PreviewPlatformFrame, previewOverlay, previewPlatform, previewHeader.types; zero hardcoded colors and zero eslint errors on touched files."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-21T00:27:06.943Z",
+			"evidence": "Red phase failed on missing atoms paths; green phase passed 11/11 test files (59 tests) including new label-overlay-toggle, part-inspector-sheet, platform-picker, app-page, app-window, and compare-view cases."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "complete",
+			"completedAt": "2026-12-21T00:27:58.012Z",
+			"evidence": "Focused verification green: 11/11 unit test files (59 tests), svelte-check 0 errors, eslint 0 errors on touched files, zero hardcoded colors in new CSS. Full bun run check deferred per brief."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}
