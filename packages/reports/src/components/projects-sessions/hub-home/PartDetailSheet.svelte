@@ -94,7 +94,13 @@
 	}
 </script>
 
-<hx-dialog class="contract-sheet" aria-label={part.title} bind:this={dialog} oncancel={close}>
+<hx-dialog
+	class="contract-sheet"
+	data-part="PartDetailSheet"
+	aria-label={part.title}
+	bind:this={dialog}
+	oncancel={close}
+>
 	<DetailPanel title={part.title} subtitle={part.id} kind="part" {returnFocusTo} onClose={close}>
 		<hx-div class="pd-body" bind:this={body}>
 			<hx-div class="pd-status">
