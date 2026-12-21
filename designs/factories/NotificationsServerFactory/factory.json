@@ -1,0 +1,347 @@
+{
+  "schemaVersion": 1,
+  "name": "NotificationsServerFactory",
+  "summary": "Serves owner push subscription, quiet hours, and delivery routes after readiness and request validation checks.",
+  "context": {
+    "app": "hub",
+    "environment": "live",
+    "actsFor": "signed-in owner",
+    "readableData": [
+      "push subscriptions",
+      "quiet hours",
+      "delivery reports"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 1,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "push:subscription:save",
+      "scope": "signed-in owner",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "push:subscription:remove",
+      "scope": "signed-in owner",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "push:quiet-hours:save",
+      "scope": "signed-in owner",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "push:delivery:record",
+      "scope": "verified Tracker sender",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "check-readiness",
+      "summary": "Check VAPID public key, owner, same origin, and database readiness; return 404 when unavailable.",
+      "kind": "code",
+      "inputs": [
+        "request",
+        "session"
+      ],
+      "outputs": [
+        "readiness"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "verify-sender-proof",
+      "summary": "For sender requests, verify Tracker sender proof before other request handling.",
+      "kind": "code",
+      "inputs": [
+        "request"
+      ],
+      "outputs": [
+        "sender-proof"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "check-readiness"
+      ]
+    },
+    {
+      "id": "validate-request",
+      "summary": "Validate subscription, removal, quiet hours, or report input with zod, enforce the 4 KB cap, and check session owner.",
+      "kind": "code",
+      "inputs": [
+        "request",
+        "session",
+        "readiness",
+        "sender-proof"
+      ],
+      "outputs": [
+        "validated-request"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "verify-sender-proof"
+      ]
+    },
+    {
+      "id": "update-push-store",
+      "summary": "Save or remove subscription, read or save quiet hours, or record delivery in the push store.",
+      "kind": "code",
+      "inputs": [
+        "validated-request"
+      ],
+      "outputs": [
+        "push-result"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "validate-request"
+      ],
+      "outsideActions": [
+        "push:subscription:save",
+        "push:subscription:remove",
+        "push:quiet-hours:save",
+        "push:delivery:record"
+      ]
+    },
+    {
+      "id": "return-private-json",
+      "summary": "Return JSON with private no-store headers.",
+      "kind": "code",
+      "inputs": [
+        "push-result"
+      ],
+      "outputs": [
+        "response"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "update-push-store"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "HTTP request",
+        "description": "POST or DELETE /api/push/subscription, GET or PUT quiet hours, or POST /api/push/sender."
+      },
+      {
+        "name": "session",
+        "type": "session",
+        "description": "Signed-in owner session."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "response",
+        "type": "JSON response",
+        "description": "JSON with private no-store headers."
+      }
+    ],
+    "errors": [
+      {
+        "code": "BAD_INPUT",
+        "when": "Request body is invalid or exceeds the 4 KB cap; return 400."
+      },
+      {
+        "code": "UNAUTHORIZED",
+        "when": "Session owner is invalid; return 401."
+      },
+      {
+        "code": "FORBIDDEN",
+        "when": "Owner, origin, or Tracker sender proof is invalid; return 403."
+      },
+      {
+        "code": "NOT_READY",
+        "when": "VAPID public key, owner, same origin, or database is unavailable; return 404."
+      }
+    ]
+  },
+  "states": {
+    "initial": "request-received",
+    "terminal": [
+      "response-returned"
+    ],
+    "nodes": [
+      {
+        "id": "request-received",
+        "description": "A push route request arrives."
+      },
+      {
+        "id": "not-ready",
+        "description": "Required VAPID public key, owner, same origin, or database is unavailable."
+      },
+      {
+        "id": "sender-verified",
+        "description": "Tracker sender proof is verified for a sender request."
+      },
+      {
+        "id": "request-validated",
+        "description": "Request body, size, and session owner are validated."
+      },
+      {
+        "id": "store-updated",
+        "description": "Subscription, quiet hours, or delivery data is processed in the push store."
+      },
+      {
+        "id": "response-returned",
+        "description": "Private no-store JSON response is returned."
+      },
+      {
+        "id": "request-rejected",
+        "description": "Request is rejected with an error response."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "request-received",
+        "to": "not-ready",
+        "on": "readiness checks fail; return 404"
+      },
+      {
+        "from": "request-received",
+        "to": "sender-verified",
+        "on": "ready sender request and sender proof verifies"
+      },
+      {
+        "from": "request-received",
+        "to": "request-validated",
+        "on": "ready non-sender request validates"
+      },
+      {
+        "from": "request-received",
+        "to": "request-rejected",
+        "on": "sender proof, owner, origin, or input validation fails"
+      },
+      {
+        "from": "sender-verified",
+        "to": "request-validated",
+        "on": "sender request validates"
+      },
+      {
+        "from": "request-validated",
+        "to": "store-updated",
+        "on": "request is accepted"
+      },
+      {
+        "from": "store-updated",
+        "to": "response-returned",
+        "on": "return private no-store JSON"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "subscription",
+      "steps": [
+        "check-readiness",
+        "validate-request",
+        "update-push-store",
+        "return-private-json"
+      ],
+      "description": "Save or remove the browser push subscription for the signed-in owner."
+    },
+    {
+      "name": "quiet-hours",
+      "steps": [
+        "check-readiness",
+        "validate-request",
+        "update-push-store",
+        "return-private-json"
+      ],
+      "description": "Read or save quiet hours for the signed-in owner."
+    },
+    {
+      "name": "sender-delivery",
+      "steps": [
+        "check-readiness",
+        "verify-sender-proof",
+        "validate-request",
+        "update-push-store",
+        "return-private-json"
+      ],
+      "description": "Verify Tracker sender proof, then record delivery in the push store."
+    }
+  ],
+  "failures": [
+    {
+      "action": "check readiness",
+      "failure": "VAPID public key, owner, same origin, or database is unavailable.",
+      "handling": "Do not offer notifications; return 404."
+    },
+    {
+      "action": "validate request",
+      "failure": "Input is invalid or exceeds the 4 KB cap.",
+      "handling": "Return 400."
+    },
+    {
+      "action": "validate owner or origin",
+      "failure": "Session owner or request origin is invalid.",
+      "handling": "Return 401 or 403."
+    },
+    {
+      "action": "verify sender proof",
+      "failure": "Tracker sender proof is invalid.",
+      "handling": "Return 403 before further sender request handling."
+    },
+    {
+      "action": "push:subscription:save",
+      "failure": "Saving the browser push subscription fails.",
+      "handling": "Return an error response without reporting the subscription as saved."
+    },
+    {
+      "action": "push:subscription:remove",
+      "failure": "Removing the browser push subscription fails.",
+      "handling": "Return an error response without reporting the subscription as removed."
+    },
+    {
+      "action": "push:quiet-hours:save",
+      "failure": "Saving quiet hours fails.",
+      "handling": "Return an error response without reporting quiet hours as saved."
+    },
+    {
+      "action": "push:delivery:record",
+      "failure": "Recording delivery data fails.",
+      "handling": "Return an error response without reporting delivery as recorded."
+    }
+  ],
+  "data": [
+    {
+      "name": "push-store",
+      "owner": "signed-in owner",
+      "fields": [
+        "browser subscription",
+        "quiet hours",
+        "delivery report"
+      ],
+      "persistence": "database"
+    }
+  ]
+}
