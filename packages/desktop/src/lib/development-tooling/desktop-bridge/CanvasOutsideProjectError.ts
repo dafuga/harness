@@ -1,5 +1,5 @@
 // @harness-uid u_cnvsoutsd3
-/** A canvas that is not one of the open project's own. */
+/** Raised when a requested canvas lies outside the currently open project root. */
 export class CanvasOutsideProjectError extends Error {
 	name = 'CanvasOutsideProjectError';
 }
