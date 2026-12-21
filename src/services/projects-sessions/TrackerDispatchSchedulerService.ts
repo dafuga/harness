@@ -110,22 +110,26 @@ export class TrackerDispatchSchedulerService {
 
 	private async poll(signal: AbortSignal): Promise<void> {
 		const { repository, dispatcher, options, waits, failures } = this;
-		waits.clear();
+		const nextWaits = new Map<string, { token: string; reason: string }>();
 		const inventory = repository.managedRuns();
 		await options.runner.refresh?.(signal, inventory);
 		signal.throwIfAborted();
 		await reconcileLegacyRuns(repository, options.runner, signal);
 		signal.throwIfAborted();
 		const queued = await reconcileManagedRuns(
-			{ repository, dispatcher, options, waits, failures },
+			{ repository, dispatcher, options, waits: nextWaits, failures },
 			signal,
 			new Set(inventory.map((run) => run.id))
 		);
 		await creditHumanRedos(repository, dispatcher, signal);
 		signal.throwIfAborted();
-		const queue = new TrackerDispatchQueue(repository, dispatcher, options, waits);
+		const queue = new TrackerDispatchQueue(repository, dispatcher, options, nextWaits);
 		const candidates = repository.candidates();
-		await serveQueue(queue, { candidates, queued }, { failures, waits, signal });
+		try {
+			await serveQueue(queue, { candidates, queued }, { failures, waits: nextWaits, signal });
+		} finally {
+			mergeRetainedWaits(waits, nextWaits, candidates, queued);
+		}
 		signal.throwIfAborted();
 		this.lastTickAt = new Date((this.options.policy?.now ?? Date.now)()).toISOString();
 		this.lastError = null;
@@ -161,4 +165,21 @@ function dispatchWatchdog(signal: AbortSignal, poll: (signal: AbortSignal) => Pr
 
 function hasReservation(run: TrackerRunReceipt) {
 	return run.dispatch_at !== undefined || run.started_at !== null;
+}
+
+function mergeRetainedWaits(
+	waits: Map<string, { token: string; reason: string }>,
+	nextWaits: Map<string, { token: string; reason: string }>,
+	candidates: readonly { id: string; auto: string | null }[],
+	queued: readonly TrackerRunReceipt[]
+) {
+	const activeTokens = new Map<string, string>();
+	for (const candidate of candidates)
+		if (candidate.auto) activeTokens.set(candidate.id, candidate.auto);
+	for (const run of queued) activeTokens.set(run.item_id, run.auto_token);
+	for (const [id, prior] of waits) {
+		if (!nextWaits.has(id) && activeTokens.get(id) === prior.token) nextWaits.set(id, prior);
+	}
+	waits.clear();
+	for (const [id, entry] of nextWaits) waits.set(id, entry);
 }

@@ -203,7 +203,7 @@ test('AgentCard, QuotaMeter, and StatusLabel render distinct states cleanly', as
 	});
 
 	await page.goto(`${baseUrl}/__agents_design__?part=QuotaMeter`, { waitUntil: 'networkidle' });
-	await expect(page.locator('[data-part="QuotaMeter"]')).toContainText('60%');
+	await expect(page.locator('[data-part="QuotaMeter"]')).toHaveAccessibleName(/60% left/);
 	await page.locator('[data-part="QuotaMeter"]').screenshot({
 		path: join(ARTIFACT_DIR, 'QuotaMeter.png')
 	});

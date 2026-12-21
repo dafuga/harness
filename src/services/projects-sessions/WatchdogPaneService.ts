@@ -17,9 +17,10 @@ import {
 import { codexStartupMenus } from './watchdog-pane-service/codexStartupMenus';
 import { geminiPaneComposer } from './watchdog-pane-service/geminiPaneComposer';
 
-const manualName = /^(?:auto-([a-z0-9]{6,10})|([a-z0-9]{6})(?:-[a-z0-9][a-z0-9_-]{0,63})?)$/;
+const manualName =
+	/^(?:(?:auto|cos)-([a-z0-9]{6,10})|([a-z0-9]{6})(?:-[a-z0-9][a-z0-9_-]{0,63})?)$/;
 export const trackerWatchdogSessionName =
-	/^(?:auto-[a-z0-9]{6,10}(?:-r[0-9]+)?|[a-z0-9]{6}(?:-[a-z0-9][a-z0-9_-]{0,63})?)$/;
+	/^(?:auto-[a-z0-9]{6,10}(?:-r[0-9]+)?|cos-[a-z0-9]{6,10}|[a-z0-9]{6}(?:-[a-z0-9][a-z0-9_-]{0,63})?)$/;
 
 export function watchdogManualPrefix(name: string): string | undefined {
 	const match = manualName.exec(name);

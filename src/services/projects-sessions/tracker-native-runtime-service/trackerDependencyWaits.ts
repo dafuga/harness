@@ -5,6 +5,7 @@ import { TrackerRunReadRepository } from '../../../repositories/projects-session
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { readTrackerApproval } from './trackerApprovalWaits';
+import { hasLiveHandTmuxSession } from './trackerExpectedWait';
 import { withCachedWatchdogAlerts } from './watchdogAlertsCache';
 import {
 	alertDependencyWait,
@@ -82,26 +83,29 @@ export function dependencyWaitFor(
  * (an upstream run exited and none replaced it). `pending` means no upstream run is seen yet.
  */
 export function evaluateDependencyWait(
-	store: Pick<TrackerPersistenceService, 'database' | 'node'>,
+	store: Pick<TrackerPersistenceService, 'database' | 'node' | 'getMeta'>,
 	wait: TrackerDependencyWait,
 	now: number
 ): TrackerDependencyEvaluation {
 	if (!wait.upstreamId) return { wait, state: 'unresolved' };
 	const upstream = store.database
-		.prepare('SELECT id, status, title FROM items WHERE id = ?')
-		.get(wait.upstreamId) as TrackerDependencyEvaluation['upstream'];
+		.prepare('SELECT id, status, title, blocked_reason FROM items WHERE id = ?')
+		.get(wait.upstreamId) as
+		| (NonNullable<TrackerDependencyEvaluation['upstream']> & { blocked_reason: string | null })
+		| undefined;
 	if (!upstream) return { wait, state: 'unresolved' };
 	const runs = new TrackerRunReadRepository(store.database, store.node).list({
 		itemId: upstream.id
 	});
 	const liveRun = runs.find((run) => liveLaunchRun(run, store.node, now));
+	const live = Boolean(liveRun) || hasLiveHandTmuxSession(store, upstream, now);
 	const latestFinished = latestFinishedRun(runs);
 	const state = wait.approvalSince
 		? approvalWaitState(store.database, wait, now)
 		: dependencyWaitState({
 				wait,
 				upstreamStatus: upstream.status,
-				liveRun,
+				live,
 				latestFinished,
 				now
 			});
@@ -122,13 +126,13 @@ function latestFinishedRun(runs: readonly TrackerListedRun[]): TrackerListedRun 
 function dependencyWaitState({
 	wait,
 	upstreamStatus,
-	liveRun,
+	live,
 	latestFinished,
 	now
 }: DependencyWaitStateInput): TrackerDependencyWaitState {
 	if (upstreamStatus === 'done') return 'ready';
 	const missed = wait.recheckAt !== null && now >= wait.recheckAt;
-	if (liveRun) return missed ? 'missed' : 'active';
+	if (live) return missed ? 'missed' : 'active';
 	if (missed) return 'missed';
 	if (latestFinished && failedOutcomes.has(latestFinished.outcome ?? '')) return 'failed';
 	if (latestFinished) return 'stale';
@@ -206,7 +210,7 @@ export function sweepDependencyWaits(store: TrackerPersistenceService, now = sto
 			const wait = dependencyWaitFor(store.database, row);
 			if (!wait) continue;
 			const evaluation = evaluateDependencyWait(store, wait, now);
-			persistDependencyExit(store, row.id, evaluation);
+			if (evaluation.state !== 'active') persistDependencyExit(store, row.id, evaluation);
 			if (['missed', 'failed', 'stale'].includes(evaluation.state))
 				alertDependencyWait(store, row.id, evaluation, now);
 		}
