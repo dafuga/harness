@@ -97,32 +97,32 @@ export function releaseClaims(
 	};
 }
 
-/**
- * The order to claim in. Not every computer may run browser parts, so one that may takes those
- * first and leaves the rest to the others. The end-to-end slices are the longest of them.
- */
+/** Start the long package and unit checks alongside E2E without excluding peer recovery. */
 export function claimOrder(
 	shards: readonly ReleaseShard[],
 	node = localCheckNode()
 ): ReleaseShard[] {
-	// Prefer the NUC for the nested game browser in slice 2. Start at opposite
-	// ends of the measured split without excluding any work after a lost peer.
+	// The nested game browser in slice 2 prefers the NUC. With both hosts
+	// available, the first six choices each are independent of the other host.
 	const preferred =
 		node === 'dcnuc3'
-			? [2, 1, 3, 7, 8, 6, 5, 4]
+			? ['e2e-2', 'package', 'e2e-1', 'static', 'e2e-3', 'e2e-7', 'e2e-8']
 			: node === 'daniel-primary-mbp'
-				? [4, 5, 6, 8, 7, 3, 1, 2]
+				? ['e2e-4', 'unit-1', 'e2e-5', 'apps', 'e2e-6', 'unit-2', 'unit-3', 'unit-4']
 				: [];
-	const order = preferred.map((index) => 'e2e-' + index);
+	const fallback = node === 'daniel-primary-mbp' ? [8, 7, 3, 1, 2] : [6, 5, 4];
+	const order = preferred.length ? [...preferred, ...fallback.map((i) => 'e2e-' + i)] : [];
+	const position = ({ name }: ReleaseShard) => {
+		const index = order.indexOf(name);
+		return index < 0 ? order.length : index;
+	};
 	const rank = ({ steps }: ReleaseShard) =>
 		steps.some(({ check }) => check.id === 'test:e2e')
 			? 0
 			: steps.some(({ check }) => check.browser)
 				? 1
 				: 2;
-	return [...shards].sort(
-		(a, b) => rank(a) - rank(b) || order.indexOf(a.name) - order.indexOf(b.name)
-	);
+	return [...shards].sort((a, b) => position(a) - position(b) || rank(a) - rank(b));
 }
 
 async function runWithLease(

@@ -107,8 +107,8 @@ test('parts lost with a computer are reported as not run, never as passed', () =
 	);
 });
 
-test('a computer that may run browser tests takes those parts first, longest first', () => {
-	const order = claimOrder(planReleaseShards(plan.checks)).map(({ name }) => name);
+test('the default order keeps the longest browser parts first', () => {
+	const order = claimOrder(planReleaseShards(plan.checks), 'other').map(({ name }) => name);
 	expect(order.slice(0, 8).every((name) => name.startsWith('e2e-'))).toBe(true);
 	expect(order.slice(-6)).toEqual(['static', 'unit-1', 'unit-2', 'unit-3', 'unit-4', 'apps']);
 	expect([...order].sort()).toEqual(names().sort());
@@ -153,13 +153,33 @@ test('a busy computer keeps its one part but takes no more', async () => {
 test('primary and NUC prefer different slices and retain all fallback work', () => {
 	const shards = planReleaseShards(plan.checks);
 	const order = (node: string) => claimOrder(shards, node).map((s) => s.name);
-	const primary = order('daniel-primary-mbp');
-	const nuc = order('dcnuc3');
+	const macOrder = order('daniel-primary-mbp');
+	const nucOrder = order('dcnuc3');
+	expect(macOrder.slice(0, 2)).toEqual(['e2e-4', 'unit-1']);
+	expect(nucOrder.slice(0, 2)).toEqual(['e2e-2', 'package']);
+	expect([...macOrder.slice(0, 6), ...nucOrder.slice(0, 6)].sort()).toEqual(
+		[
+			'apps',
+			'static',
+			'unit-1',
+			'unit-2',
+			'package',
+			'e2e-1',
+			'e2e-2',
+			'e2e-3',
+			'e2e-4',
+			'e2e-5',
+			'e2e-6',
+			'e2e-7'
+		].sort()
+	);
+	const primary = macOrder.filter((name) => name.startsWith('e2e-'));
+	const nuc = nucOrder.filter((name) => name.startsWith('e2e-'));
 	expect(primary.slice(0, 3)).toEqual(['e2e-4', 'e2e-5', 'e2e-6']);
 	expect(nuc[0]).toBe('e2e-2');
 	expect(primary[7]).toBe('e2e-2');
 	expect([...primary.slice(0, 3), ...nuc.slice(0, 5)].sort()).toEqual(primary.slice(0, 8).sort());
-	expect([...primary].sort()).toEqual(names().sort());
-	expect([...nuc].sort()).toEqual(names().sort());
+	expect([...macOrder].sort()).toEqual(names().sort());
+	expect([...nucOrder].sort()).toEqual(names().sort());
 	expect(order('harbor-mbp-2')[0]).toBe('e2e-1');
 });
