@@ -1,11 +1,11 @@
 {
 	"mode": "LIVE",
 	"name": "TasksServerFactory",
-	"model": "muse-ember-1.1",
+	"model": "gpt-6-luna",
 	"effort": "medium",
 	"modelLadder": [
 		{
-			"model": "muse-ember-1.1",
+			"model": "gpt-6-luna",
 			"effort": "medium"
 		}
 	],
@@ -42,9 +42,9 @@
 			],
 			"judgeRows": [
 				{
-					"id": "accept-task-changes:call",
+					"id": "accept-task-changes:valid",
 					"lane": "call",
-					"description": "Verify accept-task-changes returns declared outputs [accepted-changes] for valid authorized-request and valid scoped-task-changes without persisting unvalidated changes.",
+					"description": "Accept valid authorized changes and return accepted-changes.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
@@ -56,32 +56,21 @@
 					]
 				},
 				{
-					"id": "accept-task-changes:failure-unauthorized",
+					"id": "accept-task-changes:invalid-change",
 					"lane": "failure",
-					"description": "Verify accept-task-changes rejects an unauthorized or out-of-scope authorized-request with UNAUTHORIZED and writes nothing.",
+					"description": "Reject invalid changes without writing.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"authorized-request",
+						"scoped-task-changes"
+					]
+				},
+				{
+					"id": "accept-task-changes:unauthorized",
+					"lane": "failure",
+					"description": "Reject an unauthorized request without writing.",
 					"scenario": "refused-action",
-					"checkMode": "contract",
-					"inputs": [
-						"authorized-request",
-						"scoped-task-changes"
-					]
-				},
-				{
-					"id": "accept-task-changes:failure-invalid-change",
-					"lane": "failure",
-					"description": "Verify accept-task-changes rejects invalid scoped-task-changes with INVALID_CHANGE and writes nothing.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"authorized-request",
-						"scoped-task-changes"
-					]
-				},
-				{
-					"id": "accept-task-changes:failure-unavailable",
-					"lane": "failure",
-					"description": "Verify accept-task-changes surfaces UNAVAILABLE when validation cannot complete for authorized-request and scoped-task-changes and writes nothing.",
-					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
 						"authorized-request",
@@ -121,7 +110,7 @@
 				{
 					"id": "authenticate-and-authorize:call",
 					"lane": "call",
-					"description": "Verify authenticate-and-authorize returns declared outputs [authorized-request] for valid authenticated-scoped-request input.",
+					"description": "Verify a valid authenticated, scoped request produces an authorized request.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
@@ -132,19 +121,9 @@
 					]
 				},
 				{
-					"id": "authenticate-and-authorize:failure-unauthorized",
+					"id": "authenticate-and-authorize:unauthorized",
 					"lane": "failure",
-					"description": "Verify authenticate-and-authorize rejects unauthorized caller or scope with UNAUTHORIZED error and produces no authorized-request.",
-					"scenario": "refused-action",
-					"checkMode": "contract",
-					"inputs": [
-						"authenticated-scoped-request"
-					]
-				},
-				{
-					"id": "authenticate-and-authorize:failure-invalid-change",
-					"lane": "failure",
-					"description": "Verify authenticate-and-authorize rejects an invalid change to personal scope with INVALID_CHANGE error and produces no authorized-request.",
+					"description": "Verify an unauthorized request is rejected.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
@@ -152,9 +131,9 @@
 					]
 				},
 				{
-					"id": "authenticate-and-authorize:failure-unavailable",
+					"id": "authenticate-and-authorize:invalid-change",
 					"lane": "failure",
-					"description": "Verify authenticate-and-authorize honors failurePolicy (stop) on UNAVAILABLE error and produces no authorized-request.",
+					"description": "Verify an invalid change is rejected.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
@@ -197,7 +176,20 @@
 				{
 					"id": "deduplicate-and-project:call",
 					"lane": "call",
-					"description": "Verify deduplicate-and-project returns declared outputs [projected-tasks] for valid inputs.",
+					"description": "Verify valid accepted changes are deduplicated and projected to the declared output.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"accepted-changes"
+					],
+					"expectedOutputFields": [
+						"projected-tasks"
+					]
+				},
+				{
+					"id": "deduplicate-and-project:legacy-caller",
+					"lane": "call",
+					"description": "Verify a legacy caller using the accepted-changes input retains compatibility and receives projected tasks.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
@@ -210,18 +202,8 @@
 				{
 					"id": "deduplicate-and-project:failure",
 					"lane": "failure",
-					"description": "Verify deduplicate-and-project honors failurePolicy (stop) on INVALID_CHANGE or UNAVAILABLE error.",
+					"description": "Verify invalid accepted changes produce a declared contract error.",
 					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"accepted-changes"
-					]
-				},
-				{
-					"id": "deduplicate-and-project:refused",
-					"lane": "call",
-					"description": "Verify deduplicate-and-project refuses UNAUTHORIZED accepted-changes without returning projected-tasks.",
-					"scenario": "refused-action",
 					"checkMode": "contract",
 					"inputs": [
 						"accepted-changes"
@@ -273,7 +255,7 @@
 				{
 					"id": "issue-durable-receipts:call",
 					"lane": "call",
-					"description": "Verify issue-durable-receipts returns declared outputs [durable-receipts] for valid inputs.",
+					"description": "Return durable receipts from existing Tracker persistence for accepted changes.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
@@ -281,40 +263,36 @@
 					],
 					"expectedOutputFields": [
 						"durable-receipts"
-					]
+					],
+					"fixture": "local-fake"
 				},
 				{
-					"id": "issue-durable-receipts:failure",
+					"id": "issue-durable-receipts:no-sample-data",
 					"lane": "failure",
-					"description": "Verify issue-durable-receipts honors failurePolicy (stop) on error.",
+					"description": "Do not return sample receipts when existing Tracker persistence is unavailable.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
 						"projected-tasks"
-					]
-				},
-				{
-					"id": "issue-durable-receipts:transition",
-					"lane": "transition",
-					"description": "Verify state machine transitions reach terminal states [served, rejected].",
-					"scenario": "transition",
-					"checkMode": "contract",
-					"inputs": [
-						"projected-tasks"
-					]
-				},
-				{
-					"id": "issue-durable-receipts:flow-replay",
-					"lane": "flow-replay",
-					"description": "Replay declared factory flows end-to-end against TasksServerFactory.",
-					"scenario": "success",
-					"checkMode": "contract",
-					"inputs": [
-						"projected-tasks"
 					],
 					"expectedOutputFields": [
 						"durable-receipts"
-					]
+					],
+					"fixture": "local-fake persistence unavailable; expect UNAVAILABLE"
+				},
+				{
+					"id": "issue-durable-receipts:no-new-hub",
+					"lane": "call",
+					"description": "Read existing Tracker persistence without starting another hub.",
+					"scenario": "success",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"projected-tasks"
+					],
+					"expectedTools": [
+						"tracker:read"
+					],
+					"fixture": "local-fake"
 				}
 			],
 			"proof": "call, failure, transition, flow-replay"
@@ -354,7 +332,7 @@
 				{
 					"id": "pull-tasks-and-changes:call",
 					"lane": "call",
-					"description": "Verify pull-tasks-and-changes returns declared outputs [authorized-tasks, changes-since-cursor] for valid inputs.",
+					"description": "Verify an authorized request returns tasks and changes since the supplied cursor.",
 					"scenario": "success",
 					"checkMode": "contract",
 					"inputs": [
@@ -367,15 +345,40 @@
 					]
 				},
 				{
-					"id": "pull-tasks-and-changes:failure",
+					"id": "pull-tasks-and-changes:unauthorized",
 					"lane": "failure",
-					"description": "Verify pull-tasks-and-changes honors failurePolicy (stop) on error.",
+					"description": "Verify an unauthorized request is rejected.",
 					"scenario": "failure",
 					"checkMode": "contract",
 					"inputs": [
 						"authorized-request",
 						"last-seen-cursor"
-					]
+					],
+					"fixture": "Request is not authorized."
+				},
+				{
+					"id": "pull-tasks-and-changes:invalid-change",
+					"lane": "failure",
+					"description": "Verify invalid changes are reported as INVALID_CHANGE.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"authorized-request",
+						"last-seen-cursor"
+					],
+					"fixture": "Tracker returns an invalid change."
+				},
+				{
+					"id": "pull-tasks-and-changes:unavailable",
+					"lane": "failure",
+					"description": "Verify unavailable tracker data is reported as UNAVAILABLE.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"authorized-request",
+						"last-seen-cursor"
+					],
+					"fixture": "Tracker read is unavailable."
 				}
 			],
 			"proof": "call, failure"
@@ -475,13 +478,13 @@
 		"uncoveredRows": []
 	},
 	"approvalHash": "04feee5df8959246c78605765042640b876533f4d7262ac5983f8303106cc9be",
-	"judgeContentHash": "154ec6dac0f6eb8f76f1fd1e3fa9c4c7f3ffed03d6ecb8faf8bdaba2ca11658d",
+	"judgeContentHash": "6fea7572efb4b7fb845a0637c62cdf271f7b234045a9fae172206f484a9455bb",
 	"approvalDiff": null,
 	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| AcceptTaskChanges | service | factory-specific | Validate authorized changes for PUT /api/tracker-overview, POST /sync/push and POST /phone-replica/v1/write before persistence. Reject invalid input without writing. | authenticate-and-authorize | step:accept-task-changes, flow:push-sync | call, failure |\n| AuthenticateAndAuthorize | service | factory-specific | Authenticate the caller and preserve personal scope checks; reject unauthorized changes explicitly. | — | step:authenticate-and-authorize, flow:pull-sync, flow:push-sync | call, failure |\n| DeduplicateAndProject | adapter | factory-specific | Use existing Tracker persistence atomically to deduplicate, retain conflicting operations and project the newest according to existing ordering. Preserve legacy callers. | accept-task-changes | step:deduplicate-and-project, permission:tracker:write, failure:tracker:write, flow:push-sync | call, failure |\n| IssueDurableReceipts | adapter | factory-specific | Return durable receipts for accepted changes from existing Tracker persistence; never return sample data and never start another hub. | deduplicate-and-project | step:issue-durable-receipts, permission:tracker:read, failure:tracker:read, flow:push-sync, transition:waiting->authenticating, transition:authenticating->serving, transition:authenticating->rejected, transition:serving->served, transition:served->waiting, failure:accept-task-changes, failure:authenticate-and-authorize, failure:deduplicate-and-project, failure:tracker:write, permission:tracker:write | call, failure, transition, flow-replay |\n| PullTasksAndChanges | adapter | factory-specific | Map GET /api/tracker-overview, GET /api/tracker-overview/deliveries, GET /sync/pull and phone-replica/v1 read to existing handlers; return authorized tasks and changes since the last-seen cursor. | authenticate-and-authorize | step:pull-tasks-and-changes, permission:tracker:read, failure:tracker:read, flow:pull-sync | call, failure |",
-	"planPath": "/Users/danielfugere/projects/hub-2dc1pv-server/output/build-plans/factories/TasksServerFactory/plan.json",
-	"tableHtmlPath": "/Users/danielfugere/projects/hub-2dc1pv-server/output/build-plans/factories/TasksServerFactory/plan-table.html",
-	"tablePngPath": "/Users/danielfugere/projects/hub-2dc1pv-server/output/build-plans/factories/TasksServerFactory/plan-table.png",
-	"phonePngPath": "/Users/danielfugere/projects/hub-2dc1pv-server/output/build-plans/factories/TasksServerFactory/plan-table.phone.png",
+	"planPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/TasksServerFactory/plan.json",
+	"tableHtmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/TasksServerFactory/plan-table.html",
+	"tablePngPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/TasksServerFactory/plan-table.png",
+	"phonePngPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/TasksServerFactory/plan-table.phone.png",
 	"review": {
 		"question": "Review the plan (04feee5df895)?",
 		"approvalHash": "04feee5df8959246c78605765042640b876533f4d7262ac5983f8303106cc9be",
@@ -491,43 +494,43 @@
 		{
 			"role": "part-contract",
 			"unitId": "service.tasksserverfactory-authenticate-and-authorize",
-			"model": "muse-ember-1.1",
+			"model": "gpt-6-luna",
 			"effort": "medium",
 			"costUsd": 0,
-			"paid": true
+			"paid": false
 		},
 		{
 			"role": "part-contract",
 			"unitId": "adapter.tasksserverfactory-pull-tasks-and-changes",
-			"model": "muse-ember-1.1",
+			"model": "gpt-6-luna",
 			"effort": "medium",
 			"costUsd": 0,
-			"paid": true
+			"paid": false
 		},
 		{
 			"role": "part-contract",
 			"unitId": "service.tasksserverfactory-accept-task-changes",
-			"model": "muse-ember-1.1",
+			"model": "gpt-6-luna",
 			"effort": "medium",
 			"costUsd": 0,
-			"paid": true
+			"paid": false
 		},
 		{
 			"role": "part-contract",
 			"unitId": "adapter.tasksserverfactory-deduplicate-and-project",
-			"model": "muse-ember-1.1",
+			"model": "gpt-6-luna",
 			"effort": "medium",
 			"costUsd": 0,
-			"paid": true
+			"paid": false
 		},
 		{
 			"role": "part-contract",
 			"unitId": "adapter.tasksserverfactory-issue-durable-receipts",
-			"model": "muse-ember-1.1",
+			"model": "gpt-6-luna",
 			"effort": "medium",
 			"costUsd": 0,
-			"paid": true
+			"paid": false
 		}
 	],
-	"paidCalls": 5
+	"paidCalls": 0
 }

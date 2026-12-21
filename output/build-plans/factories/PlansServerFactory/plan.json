@@ -1,0 +1,651 @@
+{
+	"mode": "LIVE",
+	"name": "PlansServerFactory",
+	"model": "gpt-6-luna",
+	"effort": "medium",
+	"modelLadder": [
+		{
+			"model": "gpt-6-luna",
+			"effort": "medium"
+		}
+	],
+	"designPath": "designs/factories/PlansServerFactory/factory.json",
+	"costUsd": 0,
+	"parts": [
+		{
+			"name": "ApproveOrAnswer",
+			"stepId": "approve-or-answer",
+			"unitId": "service.plansserverfactory-approve-or-answer",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "When supplied, emit scoped typed intents for POST /api/maps/[task]/approve, POST /api/maps/[task]/tickets/[id]/answer, answering and closing tickets on GitHub, and writing plan documents via POST and PUT /api/hub-home/doc; the calling Hub handler owns all real IO.",
+				"inputs": [
+					"validatedRequest",
+					"plans",
+					"claimedTicket",
+					"approve",
+					"answer"
+				],
+				"outputs": [
+					"typedIntents"
+				],
+				"errors": [
+					"SCOPE_DENIED",
+					"MISSING_HOST_RECEIPT",
+					"NO_AVAILABLE_TICKET",
+					"INVALID_REQUEST",
+					"NO_LAST_COPY"
+				]
+			},
+			"dependsOn": [
+				"read-plans-and-design",
+				"claim-ticket"
+			],
+			"designRowsCovered": [
+				"step:approve-or-answer",
+				"flow:approve-or-answer-flow"
+			],
+			"judgeRows": [
+				{
+					"id": "approve-or-answer:call",
+					"lane": "call",
+					"description": "Verify approve-or-answer emits typed intents for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedRequest",
+						"plans",
+						"claimedTicket",
+						"approve",
+						"answer"
+					],
+					"expectedOutputFields": [
+						"typedIntents"
+					]
+				},
+				{
+					"id": "approve-or-answer:failure",
+					"lane": "failure",
+					"description": "Verify approve-or-answer reports a declared error for invalid request input.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedRequest",
+						"plans",
+						"claimedTicket",
+						"approve",
+						"answer"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "ClaimTicket",
+			"stepId": "claim-ticket",
+			"unitId": "service.plansserverfactory-claim-ticket",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Assign one ticket per agent: the first claim wins and the other agent takes the next available ticket, recording who has each ticket. Do not claim on reads, take no action without explicit authorization. Do not report claim without the exact host receipt.",
+				"inputs": [
+					"validatedRequest",
+					"tickets",
+					"claimReceipt"
+				],
+				"outputs": [
+					"claimedTicket",
+					"assignees"
+				],
+				"errors": [
+					"SCOPE_DENIED",
+					"MISSING_HOST_RECEIPT",
+					"NO_AVAILABLE_TICKET",
+					"INVALID_REQUEST",
+					"NO_LAST_COPY"
+				]
+			},
+			"dependsOn": [
+				"read-map-and-tickets"
+			],
+			"designRowsCovered": [
+				"step:claim-ticket",
+				"flow:claim-ticket-flow",
+				"flow:approve-or-answer-flow"
+			],
+			"judgeRows": [
+				{
+					"id": "claim-ticket:first-claim-wins",
+					"lane": "call",
+					"description": "Verify the first authorized claim assigns the available ticket and records its assignee, using the exact host receipt.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedRequest",
+						"tickets",
+						"claimReceipt"
+					],
+					"expectedOutputFields": [
+						"claimedTicket",
+						"assignees"
+					]
+				},
+				{
+					"id": "claim-ticket-next-available",
+					"lane": "call",
+					"description": "Verify a second agent receives the next available ticket after the first ticket is claimed.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedRequest",
+						"tickets",
+						"claimReceipt"
+					],
+					"expectedOutputFields": [
+						"claimedTicket",
+						"assignees"
+					]
+				},
+				{
+					"id": "claim-ticket-no-receipt",
+					"lane": "failure",
+					"description": "Verify the claim is not reported without the exact host receipt.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedRequest",
+						"tickets",
+						"claimReceipt"
+					]
+				},
+				{
+					"id": "claim-ticket-no-available-ticket",
+					"lane": "failure",
+					"description": "Verify the claim fails when no ticket is available.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedRequest",
+						"tickets",
+						"claimReceipt"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "ConfirmHostReceipts",
+			"stepId": "confirm-host-receipts",
+			"unitId": "service.plansserverfactory-confirm-host-receipts",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Require a matching trusted writeReceipt for the correlation id before reporting success; report no success on missing or mismatched receipts and never output secrets.",
+				"inputs": [
+					"validatedRequest",
+					"typedIntents",
+					"writeReceipt"
+				],
+				"outputs": [
+					"plans",
+					"map",
+					"tickets",
+					"assignees"
+				],
+				"errors": [
+					"MISSING_HOST_RECEIPT"
+				]
+			},
+			"dependsOn": [
+				"approve-or-answer",
+				"read-map-and-tickets"
+			],
+			"designRowsCovered": [
+				"step:confirm-host-receipts",
+				"flow:approve-or-answer-flow",
+				"transition:waiting->validating-scope",
+				"transition:validating-scope->reading",
+				"transition:validating-scope->failed",
+				"transition:reading->github-down",
+				"transition:github-down->completed",
+				"transition:github-down->failed",
+				"transition:reading->claiming",
+				"transition:claiming->acting",
+				"transition:acting->awaiting-receipt",
+				"transition:awaiting-receipt->completed",
+				"transition:awaiting-receipt->failed",
+				"failure:validate-actor-scope",
+				"failure:read-map-and-tickets",
+				"failure:claim-ticket",
+				"failure:approve-or-answer",
+				"failure:read-plans-and-design"
+			],
+			"judgeRows": [
+				{
+					"id": "confirm-host-receipts:matching-receipt",
+					"lane": "call",
+					"description": "Reports the declared outputs when writeReceipt is trusted and matches the request correlation id.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedRequest",
+						"typedIntents",
+						"writeReceipt"
+					],
+					"expectedOutputFields": [
+						"plans",
+						"map",
+						"tickets",
+						"assignees"
+					]
+				},
+				{
+					"id": "confirm-host-receipts:missing-receipt",
+					"lane": "failure",
+					"description": "Reports no success when the host receipt is missing.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedRequest",
+						"typedIntents"
+					]
+				},
+				{
+					"id": "confirm-host-receipts:mismatched-receipt",
+					"lane": "failure",
+					"description": "Reports no success when writeReceipt does not match the request correlation id.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedRequest",
+						"typedIntents",
+						"writeReceipt"
+					]
+				}
+			],
+			"proof": "call, failure, transition, flow-replay"
+		},
+		{
+			"name": "ReadMapAndTickets",
+			"stepId": "read-map-and-tickets",
+			"unitId": "service.plansserverfactory-read-map-and-tickets",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Transform validatedRequest and githubIssuesReceipt into the Wayfinder map, tickets and assignees via GET /api/maps/[task]; when GitHub is down return the last copy with its time and no sample-data fallback.",
+				"inputs": [
+					"validatedRequest",
+					"githubIssuesReceipt"
+				],
+				"outputs": [
+					"map",
+					"tickets",
+					"assignees",
+					"lastCopy"
+				],
+				"errors": [
+					"SCOPE_DENIED",
+					"MISSING_HOST_RECEIPT",
+					"NO_AVAILABLE_TICKET",
+					"INVALID_REQUEST",
+					"NO_LAST_COPY"
+				]
+			},
+			"dependsOn": [
+				"validate-actor-scope"
+			],
+			"designRowsCovered": [
+				"step:read-map-and-tickets",
+				"flow:read-plans-flow",
+				"flow:claim-ticket-flow",
+				"flow:github-down-flow"
+			],
+			"judgeRows": [
+				{
+					"id": "read-map-and-tickets:call",
+					"lane": "call",
+					"description": "Verify valid inputs produce the declared map, tickets, assignees, and lastCopy outputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedRequest",
+						"githubIssuesReceipt"
+					],
+					"expectedOutputFields": [
+						"map",
+						"tickets",
+						"assignees",
+						"lastCopy"
+					]
+				},
+				{
+					"id": "read-map-and-tickets:github-down-last-copy",
+					"lane": "call",
+					"description": "When GitHub is unavailable, return the last copy with its time and do not fall back to sample data.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedRequest",
+						"githubIssuesReceipt"
+					],
+					"expectedOutputFields": [
+						"map",
+						"tickets",
+						"assignees",
+						"lastCopy"
+					]
+				},
+				{
+					"id": "read-map-and-tickets:missing-last-copy",
+					"lane": "failure",
+					"description": "When GitHub is unavailable and no last copy exists, return NO_LAST_COPY.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedRequest",
+						"githubIssuesReceipt"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "ReadPlansAndDesign",
+			"stepId": "read-plans-and-design",
+			"unitId": "service.plansserverfactory-read-plans-and-design",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Transform validatedRequest and matched host receipts into plans using GET, POST, PUT /api/hub-home/doc and GET /api/hub-home/design.",
+				"inputs": [
+					"validatedRequest",
+					"planDocumentReceipt",
+					"designReceipt"
+				],
+				"outputs": [
+					"plans"
+				],
+				"errors": [
+					"SCOPE_DENIED",
+					"MISSING_HOST_RECEIPT",
+					"NO_AVAILABLE_TICKET",
+					"INVALID_REQUEST",
+					"NO_LAST_COPY"
+				]
+			},
+			"dependsOn": [
+				"validate-actor-scope"
+			],
+			"designRowsCovered": [
+				"step:read-plans-and-design",
+				"flow:read-plans-flow"
+			],
+			"judgeRows": [
+				{
+					"id": "read-plans-and-design:call",
+					"lane": "call",
+					"description": "Verify read-plans-and-design returns plans for valid request and matched host receipts.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedRequest",
+						"planDocumentReceipt",
+						"designReceipt"
+					],
+					"expectedOutputFields": [
+						"plans"
+					]
+				},
+				{
+					"id": "read-plans-and-design:failure",
+					"lane": "failure",
+					"description": "Verify read-plans-and-design stops on invalid request or missing host receipts.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"validatedRequest",
+						"planDocumentReceipt",
+						"designReceipt"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "ValidateActorScope",
+			"stepId": "validate-actor-scope",
+			"unitId": "service.plansserverfactory-validate-actor-scope",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Check actor account, authorized scope and correlation id for the project before every read and write; reject arbitrary paths, command execution and any secret output.",
+				"inputs": [
+					"actor",
+					"authorizedScope",
+					"project",
+					"correlationId",
+					"request"
+				],
+				"outputs": [
+					"validatedRequest"
+				],
+				"errors": [
+					"SCOPE_DENIED",
+					"INVALID_REQUEST"
+				]
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:validate-actor-scope",
+				"flow:read-plans-flow",
+				"flow:claim-ticket-flow",
+				"flow:approve-or-answer-flow",
+				"flow:github-down-flow"
+			],
+			"judgeRows": [
+				{
+					"id": "validate-actor-scope:valid-request",
+					"lane": "call",
+					"description": "Accept a request when the actor, authorized scope, project and correlation id are valid; return the validated request.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"actor",
+						"authorizedScope",
+						"project",
+						"correlationId",
+						"request"
+					],
+					"expectedOutputFields": [
+						"validatedRequest"
+					]
+				},
+				{
+					"id": "validate-actor-scope:scope-denied",
+					"lane": "failure",
+					"description": "Reject a request when the actor is outside the authorized scope for the project.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"actor",
+						"authorizedScope",
+						"project",
+						"correlationId",
+						"request"
+					]
+				},
+				{
+					"id": "validate-actor-scope:invalid-request",
+					"lane": "failure",
+					"description": "Reject an invalid request, including arbitrary paths, command execution or requests for secret output.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"actor",
+						"authorizedScope",
+						"project",
+						"correlationId",
+						"request"
+					]
+				}
+			],
+			"proof": "call, failure"
+		}
+	],
+	"sharedModules": [
+		{
+			"id": "factory-line-runner",
+			"name": "FactoryLineRunner",
+			"does": "Runs the steps in order with guards and step receipts",
+			"status": "exists",
+			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
+			"covers": [],
+			"usedBy": []
+		},
+		{
+			"id": "record-approval",
+			"name": "recordApproval",
+			"does": "Records an approval pinned to one commit and checks it later",
+			"status": "exists",
+			"where": "src/services/planning-collaboration/factory-review-service/recordApproval.ts",
+			"covers": [],
+			"usedBy": [
+				"approve-or-answer"
+			]
+		},
+		{
+			"id": "run-log",
+			"name": "recordFactoryRun",
+			"does": "Appends cost, time and status per step to runs.jsonl for the optimizer",
+			"status": "move",
+			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
+			"covers": [],
+			"usedBy": []
+		}
+	],
+	"coverage": {
+		"complete": true,
+		"requiredRows": [
+			"step:validate-actor-scope",
+			"step:read-plans-and-design",
+			"step:read-map-and-tickets",
+			"step:claim-ticket",
+			"step:approve-or-answer",
+			"step:confirm-host-receipts",
+			"transition:waiting->validating-scope",
+			"transition:validating-scope->reading",
+			"transition:validating-scope->failed",
+			"transition:reading->github-down",
+			"transition:github-down->completed",
+			"transition:github-down->failed",
+			"transition:reading->claiming",
+			"transition:claiming->acting",
+			"transition:acting->awaiting-receipt",
+			"transition:awaiting-receipt->completed",
+			"transition:awaiting-receipt->failed",
+			"flow:read-plans-flow",
+			"flow:claim-ticket-flow",
+			"flow:approve-or-answer-flow",
+			"flow:github-down-flow",
+			"failure:validate-actor-scope",
+			"failure:read-map-and-tickets",
+			"failure:claim-ticket",
+			"failure:approve-or-answer",
+			"failure:read-plans-and-design"
+		],
+		"coveredRows": [
+			"step:validate-actor-scope",
+			"step:read-plans-and-design",
+			"step:read-map-and-tickets",
+			"step:claim-ticket",
+			"step:approve-or-answer",
+			"step:confirm-host-receipts",
+			"transition:waiting->validating-scope",
+			"transition:validating-scope->reading",
+			"transition:validating-scope->failed",
+			"transition:reading->github-down",
+			"transition:github-down->completed",
+			"transition:github-down->failed",
+			"transition:reading->claiming",
+			"transition:claiming->acting",
+			"transition:acting->awaiting-receipt",
+			"transition:awaiting-receipt->completed",
+			"transition:awaiting-receipt->failed",
+			"flow:read-plans-flow",
+			"flow:claim-ticket-flow",
+			"flow:approve-or-answer-flow",
+			"flow:github-down-flow",
+			"failure:validate-actor-scope",
+			"failure:read-map-and-tickets",
+			"failure:claim-ticket",
+			"failure:approve-or-answer",
+			"failure:read-plans-and-design"
+		],
+		"uncoveredRows": []
+	},
+	"approvalHash": "b7ffcd390f6ca52a114e5f89d46dc5b2087174535bb806ac260698e0724a75c1",
+	"judgeContentHash": "6b951d13284f7cd32223030870b70dbd9523614d5e5fff2b5eca7e6c60d09c5a",
+	"approvalDiff": null,
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| ApproveOrAnswer | service | factory-specific | When supplied, emit scoped typed intents for POST /api/maps/[task]/approve, POST /api/maps/[task]/tickets/[id]/answer, answering and closing tickets on GitHub, and writing plan documents via POST and PUT /api/hub-home/doc; the calling Hub handler owns all real IO. | read-plans-and-design, claim-ticket | step:approve-or-answer, flow:approve-or-answer-flow | call, failure |\n| ClaimTicket | service | factory-specific | Assign one ticket per agent: the first claim wins and the other agent takes the next available ticket, recording who has each ticket. Do not claim on reads, take no action without explicit authorization. Do not report claim without the exact host receipt. | read-map-and-tickets | step:claim-ticket, flow:claim-ticket-flow, flow:approve-or-answer-flow | call, failure |\n| ConfirmHostReceipts | service | factory-specific | Require a matching trusted writeReceipt for the correlation id before reporting success; report no success on missing or mismatched receipts and never output secrets. | approve-or-answer, read-map-and-tickets | step:confirm-host-receipts, flow:approve-or-answer-flow, transition:waiting->validating-scope, transition:validating-scope->reading, transition:validating-scope->failed, transition:reading->github-down, transition:github-down->completed, transition:github-down->failed, transition:reading->claiming, transition:claiming->acting, transition:acting->awaiting-receipt, transition:awaiting-receipt->completed, transition:awaiting-receipt->failed, failure:validate-actor-scope, failure:read-map-and-tickets, failure:claim-ticket, failure:approve-or-answer, failure:read-plans-and-design | call, failure, transition, flow-replay |\n| ReadMapAndTickets | service | factory-specific | Transform validatedRequest and githubIssuesReceipt into the Wayfinder map, tickets and assignees via GET /api/maps/[task]; when GitHub is down return the last copy with its time and no sample-data fallback. | validate-actor-scope | step:read-map-and-tickets, flow:read-plans-flow, flow:claim-ticket-flow, flow:github-down-flow | call, failure |\n| ReadPlansAndDesign | service | factory-specific | Transform validatedRequest and matched host receipts into plans using GET, POST, PUT /api/hub-home/doc and GET /api/hub-home/design. | validate-actor-scope | step:read-plans-and-design, flow:read-plans-flow | call, failure |\n| ValidateActorScope | service | factory-specific | Check actor account, authorized scope and correlation id for the project before every read and write; reject arbitrary paths, command execution and any secret output. | — | step:validate-actor-scope, flow:read-plans-flow, flow:claim-ticket-flow, flow:approve-or-answer-flow, flow:github-down-flow | call, failure |",
+	"planPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/PlansServerFactory/plan.json",
+	"tableHtmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/PlansServerFactory/plan-table.html",
+	"tablePngPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/PlansServerFactory/plan-table.png",
+	"phonePngPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/PlansServerFactory/plan-table.phone.png",
+	"review": {
+		"question": "Review the plan (b7ffcd390f6c)?",
+		"approvalHash": "b7ffcd390f6ca52a114e5f89d46dc5b2087174535bb806ac260698e0724a75c1",
+		"mode": "LIVE"
+	},
+	"modelCalls": [
+		{
+			"role": "part-contract",
+			"unitId": "service.plansserverfactory-validate-actor-scope",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.plansserverfactory-read-plans-and-design",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.plansserverfactory-read-map-and-tickets",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.plansserverfactory-claim-ticket",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.plansserverfactory-approve-or-answer",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.plansserverfactory-confirm-host-receipts",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		}
+	],
+	"paidCalls": 0
+}

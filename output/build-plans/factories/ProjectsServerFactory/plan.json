@@ -1,0 +1,735 @@
+{
+	"mode": "LIVE",
+	"name": "ProjectsServerFactory",
+	"model": "gpt-6-luna",
+	"effort": "medium",
+	"modelLadder": [
+		{
+			"model": "gpt-6-luna",
+			"effort": "medium"
+		}
+	],
+	"designPath": "designs/factories/ProjectsServerFactory/factory.json",
+	"costUsd": 0,
+	"parts": [
+		{
+			"name": "BuildProjectsResponse",
+			"stepId": "build-projects-response",
+			"unitId": "service.projectsserverfactory-build-projects-response",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Build the scoped projects, members, and repository response from verified read data, with no sample-data fallback.",
+				"inputs": [
+					"scoped-read-data"
+				],
+				"outputs": [
+					"projects",
+					"members",
+					"repository"
+				],
+				"errors": [
+					"NOT_MEMBER",
+					"FORBIDDEN_SCOPE",
+					"MISSING_RECEIPT",
+					"RECEIPT_MISMATCH",
+					"HOST_READ_FAILED"
+				]
+			},
+			"dependsOn": [
+				"verify-read-receipts"
+			],
+			"designRowsCovered": [
+				"step:build-projects-response",
+				"flow:list-projects",
+				"flow:list-github-repositories",
+				"flow:hide-from-non-member"
+			],
+			"judgeRows": [
+				{
+					"id": "build-projects-response:call",
+					"lane": "call",
+					"description": "Verify the response is built from valid scoped read data without sample-data fallback.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"scoped-read-data"
+					],
+					"expectedOutputFields": [
+						"projects",
+						"members",
+						"repository"
+					]
+				},
+				{
+					"id": "build-projects-response:failure",
+					"lane": "failure",
+					"description": "Verify the step fails when scoped read data is invalid or unavailable.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"scoped-read-data"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "BuildWriteResponse",
+			"stepId": "build-write-response",
+			"unitId": "service.projectsserverfactory-build-write-response",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Report the written project, members, and repository only after verified write receipts match the emitted intents.",
+				"inputs": [
+					"verified-write-data"
+				],
+				"outputs": [
+					"projects",
+					"members",
+					"repository"
+				],
+				"errors": [
+					"MISSING_RECEIPT",
+					"RECEIPT_MISMATCH",
+					"HOST_READ_FAILED"
+				]
+			},
+			"dependsOn": [
+				"verify-write-receipts"
+			],
+			"designRowsCovered": [
+				"step:build-write-response",
+				"flow:create-project",
+				"flow:invite-member",
+				"transition:waiting->checking-access",
+				"transition:checking-access->not-found",
+				"transition:checking-access->reading",
+				"transition:checking-access->writing",
+				"transition:checking-access->failed",
+				"transition:reading->answered",
+				"transition:writing->answered",
+				"transition:reading->failed",
+				"transition:writing->failed",
+				"failure:check-actor-and-scope",
+				"failure:verify-read-receipts",
+				"failure:verify-write-receipts",
+				"failure:emit-scoped-write-intents"
+			],
+			"judgeRows": [
+				{
+					"id": "build-write-response:call",
+					"lane": "call",
+					"description": "Return the project, members, and repository after verified write receipts match the emitted intents.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"verified-write-data"
+					],
+					"expectedOutputFields": [
+						"projects",
+						"members",
+						"repository"
+					]
+				},
+				{
+					"id": "build-write-response:missing-receipt",
+					"lane": "failure",
+					"description": "Do not report write results when a required receipt is missing.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"verified-write-data"
+					],
+					"fixture": "A required write receipt is missing."
+				},
+				{
+					"id": "build-write-response:receipt-mismatch",
+					"lane": "failure",
+					"description": "Do not report write results when a receipt does not match its emitted intent.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"verified-write-data"
+					],
+					"fixture": "A write receipt mismatches its emitted intent."
+				},
+				{
+					"id": "build-write-response:host-read-failed",
+					"lane": "failure",
+					"description": "Do not report write results when reading host data fails.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"verified-write-data"
+					],
+					"fixture": "Host data read fails."
+				}
+			],
+			"proof": "call, failure, transition, flow-replay"
+		},
+		{
+			"name": "CheckActorAndScope",
+			"stepId": "check-actor-and-scope",
+			"unitId": "service.projectsserverfactory-check-actor-and-scope",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Check the requesting actor account, authorized scope, and correlation id before any read or write.",
+				"inputs": [
+					"actor",
+					"authorizedScope",
+					"correlationId",
+					"request"
+				],
+				"outputs": [
+					"authorized-request"
+				],
+				"errors": [
+					"NOT_MEMBER",
+					"FORBIDDEN_SCOPE",
+					"MISSING_RECEIPT",
+					"RECEIPT_MISMATCH",
+					"HOST_READ_FAILED"
+				]
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:check-actor-and-scope",
+				"flow:list-projects",
+				"flow:list-github-repositories",
+				"flow:create-project",
+				"flow:invite-member",
+				"flow:hide-from-non-member"
+			],
+			"judgeRows": [
+				{
+					"id": "check-actor-and-scope:call",
+					"lane": "call",
+					"description": "Verify valid actor, authorized scope, correlation id, and request produce an authorized request.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"actor",
+						"authorizedScope",
+						"correlationId",
+						"request"
+					],
+					"expectedOutputFields": [
+						"authorized-request"
+					]
+				},
+				{
+					"id": "check-actor-and-scope:failure",
+					"lane": "failure",
+					"description": "Verify invalid actor or scope is rejected before any read or write.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"actor",
+						"authorizedScope",
+						"correlationId",
+						"request"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "EmitReadIntents",
+			"stepId": "emit-read-intents",
+			"unitId": "service.projectsserverfactory-emit-read-intents",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Emit scoped typed read intents for GET /api/projects, GET /api/github/repositories, and GET /api/github/status; the calling handler owns all real IO.",
+				"inputs": [
+					"authorized-request"
+				],
+				"outputs": [
+					"read-intents"
+				],
+				"errors": [
+					"NOT_MEMBER",
+					"FORBIDDEN_SCOPE",
+					"MISSING_RECEIPT",
+					"RECEIPT_MISMATCH",
+					"HOST_READ_FAILED"
+				]
+			},
+			"dependsOn": [
+				"check-actor-and-scope"
+			],
+			"designRowsCovered": [
+				"step:emit-read-intents",
+				"flow:list-projects",
+				"flow:list-github-repositories",
+				"flow:hide-from-non-member"
+			],
+			"judgeRows": [
+				{
+					"id": "emit-read-intents:call",
+					"lane": "call",
+					"description": "Verify scoped typed read intents are emitted for the three supported GET endpoints; the handler owns real IO.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"authorized-request"
+					],
+					"expectedOutputFields": [
+						"read-intents"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "EmitScopedWriteIntents",
+			"stepId": "emit-scoped-write-intents",
+			"unitId": "service.projectsserverfactory-emit-scoped-write-intents",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Emit scoped typed write intents for POST /api/projects and project invitations, with no arbitrary paths or command execution and no secrets.",
+				"inputs": [
+					"authorized-request"
+				],
+				"outputs": [
+					"write-intents"
+				],
+				"errors": [
+					"NOT_MEMBER",
+					"FORBIDDEN_SCOPE",
+					"MISSING_RECEIPT",
+					"RECEIPT_MISMATCH",
+					"HOST_READ_FAILED"
+				]
+			},
+			"dependsOn": [
+				"check-actor-and-scope"
+			],
+			"designRowsCovered": [
+				"step:emit-scoped-write-intents",
+				"flow:create-project",
+				"flow:invite-member"
+			],
+			"judgeRows": [
+				{
+					"id": "emit-scoped-write-intents:call",
+					"lane": "call",
+					"description": "Verify scoped typed write intents are emitted for a valid authorized request without arbitrary paths, command execution, or secrets.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"authorized-request"
+					],
+					"expectedOutputFields": [
+						"write-intents"
+					]
+				},
+				{
+					"id": "emit-scoped-write-intents:refused-action",
+					"lane": "failure",
+					"description": "Verify unauthorized membership or scope is refused without emitting write intents.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"authorized-request"
+					],
+					"expectedOutputFields": []
+				},
+				{
+					"id": "emit-scoped-write-intents:receipt-failure",
+					"lane": "failure",
+					"description": "Verify missing or mismatched receipts prevent write intents from being emitted.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"authorized-request"
+					],
+					"expectedOutputFields": []
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "VerifyReadReceipts",
+			"stepId": "verify-read-receipts",
+			"unitId": "service.projectsserverfactory-verify-read-receipts",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Require matching trusted host receipts for the correlation id, re-check scope and membership, and treat non-members as if the project does not exist. Bind every receipt to this operation, actor, project and correlation id before returning data.",
+				"inputs": [
+					"read-intents",
+					"projectsReceipt",
+					"membersReceipt",
+					"githubRepositoriesReceipt",
+					"githubStatusReceipt"
+				],
+				"outputs": [
+					"scoped-read-data"
+				],
+				"errors": [
+					"NOT_MEMBER",
+					"FORBIDDEN_SCOPE",
+					"MISSING_RECEIPT",
+					"RECEIPT_MISMATCH",
+					"HOST_READ_FAILED"
+				]
+			},
+			"dependsOn": [
+				"emit-read-intents"
+			],
+			"designRowsCovered": [
+				"step:verify-read-receipts",
+				"flow:list-projects",
+				"flow:list-github-repositories",
+				"flow:hide-from-non-member"
+			],
+			"judgeRows": [
+				{
+					"id": "verify-read-receipts:valid-matching-receipts",
+					"lane": "call",
+					"description": "Return scoped read data when every trusted host receipt matches this operation, actor, project, and correlation id, and scope and membership checks pass.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"read-intents",
+						"projectsReceipt",
+						"membersReceipt",
+						"githubRepositoriesReceipt",
+						"githubStatusReceipt"
+					],
+					"expectedOutputFields": [
+						"scoped-read-data"
+					]
+				},
+				{
+					"id": "verify-read-receipts:non-member",
+					"lane": "failure",
+					"description": "Treat a non-member as if the project does not exist.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"read-intents",
+						"projectsReceipt",
+						"membersReceipt",
+						"githubRepositoriesReceipt",
+						"githubStatusReceipt"
+					]
+				},
+				{
+					"id": "verify-read-receipts:scope-forbidden",
+					"lane": "failure",
+					"description": "Reject the read when re-checking scope fails.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"read-intents",
+						"projectsReceipt",
+						"membersReceipt",
+						"githubRepositoriesReceipt",
+						"githubStatusReceipt"
+					]
+				},
+				{
+					"id": "verify-read-receipts:missing-receipt",
+					"lane": "failure",
+					"description": "Reject the read when any required trusted host receipt is missing.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"read-intents",
+						"projectsReceipt",
+						"membersReceipt",
+						"githubRepositoriesReceipt",
+						"githubStatusReceipt"
+					]
+				},
+				{
+					"id": "verify-read-receipts:receipt-mismatch",
+					"lane": "failure",
+					"description": "Reject receipts not bound to this operation, actor, project, or correlation id.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"read-intents",
+						"projectsReceipt",
+						"membersReceipt",
+						"githubRepositoriesReceipt",
+						"githubStatusReceipt"
+					]
+				},
+				{
+					"id": "verify-read-receipts:host-read-failed",
+					"lane": "failure",
+					"description": "Reject the read when a host read fails.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"read-intents",
+						"projectsReceipt",
+						"membersReceipt",
+						"githubRepositoriesReceipt",
+						"githubStatusReceipt"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "VerifyWriteReceipts",
+			"stepId": "verify-write-receipts",
+			"unitId": "service.projectsserverfactory-verify-write-receipts",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Require matching trusted host receipts for the correlation id and authorized scope before reporting any project or invitation write as successful. Bind every receipt to this operation, actor, project and correlation id before returning data.",
+				"inputs": [
+					"write-intents",
+					"projectWriteReceipt",
+					"invitationWriteReceipt"
+				],
+				"outputs": [
+					"verified-write-data"
+				],
+				"errors": [
+					"NOT_MEMBER",
+					"FORBIDDEN_SCOPE",
+					"MISSING_RECEIPT",
+					"RECEIPT_MISMATCH",
+					"HOST_READ_FAILED"
+				]
+			},
+			"dependsOn": [
+				"emit-scoped-write-intents"
+			],
+			"designRowsCovered": [
+				"step:verify-write-receipts",
+				"flow:create-project",
+				"flow:invite-member"
+			],
+			"judgeRows": [
+				{
+					"id": "verify-write-receipts:matching-project-receipt",
+					"lane": "call",
+					"description": "Verify a matching trusted host receipt for the authorized project write before returning verified data.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"write-intents",
+						"projectWriteReceipt",
+						"invitationWriteReceipt"
+					],
+					"expectedOutputFields": [
+						"verified-write-data"
+					]
+				},
+				{
+					"id": "verify-write-receipts:matching-invitation-receipt",
+					"lane": "call",
+					"description": "Verify a matching trusted host receipt for the authorized invitation write before returning verified data.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"write-intents",
+						"projectWriteReceipt",
+						"invitationWriteReceipt"
+					],
+					"expectedOutputFields": [
+						"verified-write-data"
+					]
+				},
+				{
+					"id": "verify-write-receipts:missing-receipt",
+					"lane": "failure",
+					"description": "Reject a project or invitation write when its matching trusted host receipt is missing.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"write-intents",
+						"projectWriteReceipt",
+						"invitationWriteReceipt"
+					]
+				},
+				{
+					"id": "verify-write-receipts:receipt-mismatch",
+					"lane": "failure",
+					"description": "Reject a receipt that does not match this operation, actor, project, correlation id, or authorized scope.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"write-intents",
+						"projectWriteReceipt",
+						"invitationWriteReceipt"
+					]
+				},
+				{
+					"id": "verify-write-receipts:host-read-failed",
+					"lane": "failure",
+					"description": "Propagate a trusted host receipt read failure without reporting the write as successful.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"write-intents",
+						"projectWriteReceipt",
+						"invitationWriteReceipt"
+					]
+				}
+			],
+			"proof": "call, failure"
+		}
+	],
+	"sharedModules": [
+		{
+			"id": "factory-line-runner",
+			"name": "FactoryLineRunner",
+			"does": "Runs the steps in order with guards and step receipts",
+			"status": "exists",
+			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
+			"covers": [],
+			"usedBy": []
+		},
+		{
+			"id": "run-log",
+			"name": "recordFactoryRun",
+			"does": "Appends cost, time and status per step to runs.jsonl for the optimizer",
+			"status": "move",
+			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
+			"covers": [],
+			"usedBy": []
+		}
+	],
+	"coverage": {
+		"complete": true,
+		"requiredRows": [
+			"step:check-actor-and-scope",
+			"step:emit-read-intents",
+			"step:verify-read-receipts",
+			"step:build-projects-response",
+			"step:emit-scoped-write-intents",
+			"step:verify-write-receipts",
+			"step:build-write-response",
+			"transition:waiting->checking-access",
+			"transition:checking-access->not-found",
+			"transition:checking-access->reading",
+			"transition:checking-access->writing",
+			"transition:checking-access->failed",
+			"transition:reading->answered",
+			"transition:writing->answered",
+			"transition:reading->failed",
+			"transition:writing->failed",
+			"flow:list-projects",
+			"flow:list-github-repositories",
+			"flow:create-project",
+			"flow:invite-member",
+			"flow:hide-from-non-member",
+			"failure:check-actor-and-scope",
+			"failure:verify-read-receipts",
+			"failure:verify-write-receipts",
+			"failure:emit-scoped-write-intents"
+		],
+		"coveredRows": [
+			"step:check-actor-and-scope",
+			"step:emit-read-intents",
+			"step:verify-read-receipts",
+			"step:build-projects-response",
+			"step:emit-scoped-write-intents",
+			"step:verify-write-receipts",
+			"step:build-write-response",
+			"transition:waiting->checking-access",
+			"transition:checking-access->not-found",
+			"transition:checking-access->reading",
+			"transition:checking-access->writing",
+			"transition:checking-access->failed",
+			"transition:reading->answered",
+			"transition:writing->answered",
+			"transition:reading->failed",
+			"transition:writing->failed",
+			"flow:list-projects",
+			"flow:list-github-repositories",
+			"flow:create-project",
+			"flow:invite-member",
+			"flow:hide-from-non-member",
+			"failure:check-actor-and-scope",
+			"failure:verify-read-receipts",
+			"failure:verify-write-receipts",
+			"failure:emit-scoped-write-intents"
+		],
+		"uncoveredRows": []
+	},
+	"approvalHash": "7d25773b567fd2927c3be9da4b5281ad8e03786e371c5f0683ffe28acacf887c",
+	"judgeContentHash": "61891125875f29ac06c495cbc7ffdcb444de86f271ee332e3ce5926f931126da",
+	"approvalDiff": null,
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| BuildProjectsResponse | service | factory-specific | Build the scoped projects, members, and repository response from verified read data, with no sample-data fallback. | verify-read-receipts | step:build-projects-response, flow:list-projects, flow:list-github-repositories, flow:hide-from-non-member | call, failure |\n| BuildWriteResponse | service | factory-specific | Report the written project, members, and repository only after verified write receipts match the emitted intents. | verify-write-receipts | step:build-write-response, flow:create-project, flow:invite-member, transition:waiting->checking-access, transition:checking-access->not-found, transition:checking-access->reading, transition:checking-access->writing, transition:checking-access->failed, transition:reading->answered, transition:writing->answered, transition:reading->failed, transition:writing->failed, failure:check-actor-and-scope, failure:verify-read-receipts, failure:verify-write-receipts, failure:emit-scoped-write-intents | call, failure, transition, flow-replay |\n| CheckActorAndScope | service | factory-specific | Check the requesting actor account, authorized scope, and correlation id before any read or write. | — | step:check-actor-and-scope, flow:list-projects, flow:list-github-repositories, flow:create-project, flow:invite-member, flow:hide-from-non-member | call, failure |\n| EmitReadIntents | service | factory-specific | Emit scoped typed read intents for GET /api/projects, GET /api/github/repositories, and GET /api/github/status; the calling handler owns all real IO. | check-actor-and-scope | step:emit-read-intents, flow:list-projects, flow:list-github-repositories, flow:hide-from-non-member | call, failure |\n| EmitScopedWriteIntents | service | factory-specific | Emit scoped typed write intents for POST /api/projects and project invitations, with no arbitrary paths or command execution and no secrets. | check-actor-and-scope | step:emit-scoped-write-intents, flow:create-project, flow:invite-member | call, failure |\n| VerifyReadReceipts | service | factory-specific | Require matching trusted host receipts for the correlation id, re-check scope and membership, and treat non-members as if the project does not exist. Bind every receipt to this operation, actor, project and correlation id before returning data. | emit-read-intents | step:verify-read-receipts, flow:list-projects, flow:list-github-repositories, flow:hide-from-non-member | call, failure |\n| VerifyWriteReceipts | service | factory-specific | Require matching trusted host receipts for the correlation id and authorized scope before reporting any project or invitation write as successful. Bind every receipt to this operation, actor, project and correlation id before returning data. | emit-scoped-write-intents | step:verify-write-receipts, flow:create-project, flow:invite-member | call, failure |",
+	"planPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/ProjectsServerFactory/plan.json",
+	"tableHtmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/ProjectsServerFactory/plan-table.html",
+	"tablePngPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/ProjectsServerFactory/plan-table.png",
+	"phonePngPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/ProjectsServerFactory/plan-table.phone.png",
+	"review": {
+		"question": "Review the plan (7d25773b567f)?",
+		"approvalHash": "7d25773b567fd2927c3be9da4b5281ad8e03786e371c5f0683ffe28acacf887c",
+		"mode": "LIVE"
+	},
+	"modelCalls": [
+		{
+			"role": "part-contract",
+			"unitId": "service.projectsserverfactory-check-actor-and-scope",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.projectsserverfactory-emit-read-intents",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.projectsserverfactory-verify-read-receipts",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.projectsserverfactory-build-projects-response",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.projectsserverfactory-emit-scoped-write-intents",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.projectsserverfactory-verify-write-receipts",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.projectsserverfactory-build-write-response",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		}
+	],
+	"paidCalls": 0
+}

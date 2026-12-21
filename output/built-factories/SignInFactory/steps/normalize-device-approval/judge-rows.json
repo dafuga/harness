@@ -1,0 +1,66 @@
+[
+	{
+		"id": "normalize-device-approval:pending-valid",
+		"lane": "call",
+		"description": "Normalize a valid device approval code for a pending request into XXXX-XXXX.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"code",
+			"blocked"
+		],
+		"expectedOutputFields": [
+			"approvalCode"
+		],
+		"fixture": "pending request; valid device approval code"
+	},
+	{
+		"id": "normalize-device-approval:blocked",
+		"lane": "call",
+		"description": "Return null when the approval request is blocked.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"code",
+			"blocked"
+		],
+		"expectedOutputFields": [
+			"approvalCode"
+		],
+		"fixture": "blocked request"
+	},
+	{
+		"id": "normalize-device-approval:not-pending",
+		"lane": "call",
+		"description": "Return null when the approval request is not pending.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"code",
+			"blocked"
+		],
+		"expectedOutputFields": [
+			"approvalCode"
+		],
+		"fixture": "non-pending request"
+	},
+	{
+		"id": "normalize-device-approval:malformed",
+		"lane": "call",
+		"description": "Return null for a malformed approval code.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"request",
+			"code",
+			"blocked"
+		],
+		"expectedOutputFields": [
+			"approvalCode"
+		],
+		"fixture": "pending request; malformed device approval code"
+	}
+]

@@ -1,0 +1,481 @@
+{
+	"mode": "LIVE",
+	"name": "PartsServerFactory",
+	"model": "gpt-6-luna",
+	"effort": "medium",
+	"modelLadder": [
+		{
+			"model": "gpt-6-luna",
+			"effort": "medium"
+		}
+	],
+	"designPath": "designs/factories/PartsServerFactory/factory.json",
+	"costUsd": 0,
+	"parts": [
+		{
+			"name": "AssemblePartsInventory",
+			"stepId": "assemble-parts-inventory",
+			"unitId": "service.partsserverfactory-assemble-parts-inventory",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Assemble every part from the handler-supplied code with its contract, screenshots, size and speed, saying Not measured for size and speed when no measurement exists for this version. Require exact requested revision for source, design, screenshots and checks. Mark absent measurements as Not measured; do not substitute other revisions.",
+				"inputs": [
+					"typedIntents",
+					"hostReceipt",
+					"correlationId"
+				],
+				"outputs": [
+					"parts",
+					"contracts",
+					"screenshots",
+					"size",
+					"speed"
+				],
+				"errors": [
+					"SCOPE_DENIED",
+					"HOST_RECEIPT_MISSING",
+					"HANDLER_DATA_UNAVAILABLE"
+				]
+			},
+			"dependsOn": [
+				"emit-handler-read-intents"
+			],
+			"designRowsCovered": [
+				"step:assemble-parts-inventory",
+				"flow:read-parts-for-version"
+			],
+			"judgeRows": [
+				{
+					"id": "assemble-parts-inventory:call",
+					"lane": "call",
+					"description": "Verify the inventory includes each part and its contract, screenshots, size, and speed for the exact requested revision; report size and speed as Not measured when unavailable.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"typedIntents",
+						"hostReceipt",
+						"correlationId"
+					],
+					"expectedOutputFields": [
+						"parts",
+						"contracts",
+						"screenshots",
+						"size",
+						"speed"
+					]
+				},
+				{
+					"id": "assemble-parts-inventory:refused-action",
+					"lane": "failure",
+					"description": "Verify assembly stops when the host receipt is missing or the request is outside scope.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"typedIntents",
+						"hostReceipt",
+						"correlationId"
+					]
+				},
+				{
+					"id": "assemble-parts-inventory:handler-data-failure",
+					"lane": "failure",
+					"description": "Verify assembly stops when handler-supplied data for the requested revision is unavailable.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"typedIntents",
+						"hostReceipt",
+						"correlationId"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "EmitHandlerReadIntents",
+			"stepId": "emit-handler-read-intents",
+			"unitId": "service.partsserverfactory-emit-handler-read-intents",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Emit scoped typed intents for the calling handler to read code and designs in git via GET /api/explore, screenshots via GET /api/explore/screenshot/[file] and measurements via GET /api/explore/measures; this step performs no IO.",
+				"inputs": [
+					"scopedRequest"
+				],
+				"outputs": [
+					"typedIntents"
+				],
+				"errors": [
+					"SCOPE_DENIED",
+					"HOST_RECEIPT_MISSING",
+					"HANDLER_DATA_UNAVAILABLE"
+				]
+			},
+			"dependsOn": [
+				"validate-scope-and-typed-inputs"
+			],
+			"designRowsCovered": [
+				"step:emit-handler-read-intents",
+				"flow:read-parts-for-version"
+			],
+			"judgeRows": [
+				{
+					"id": "emit-handler-read-intents:call",
+					"lane": "call",
+					"description": "Verify the step emits typed read intents for a valid scoped request without performing IO.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"scopedRequest"
+					],
+					"expectedOutputFields": [
+						"typedIntents"
+					]
+				},
+				{
+					"id": "emit-handler-read-intents:failure",
+					"lane": "failure",
+					"description": "Verify the step stops when handler data is unavailable.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"scopedRequest"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "ValidateScopeAndTypedInputs",
+			"stepId": "validate-scope-and-typed-inputs",
+			"unitId": "service.partsserverfactory-validate-scope-and-typed-inputs",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Check the actor account and authorized scope for the project and version and validate typed input records and the correlation id; reject arbitrary paths and command execution and never output secrets.",
+				"inputs": [
+					"project",
+					"version",
+					"actor",
+					"authorizedScope",
+					"correlationId",
+					"typedInputRecords"
+				],
+				"outputs": [
+					"scopedRequest"
+				],
+				"errors": [
+					"SCOPE_DENIED",
+					"HOST_RECEIPT_MISSING",
+					"HANDLER_DATA_UNAVAILABLE"
+				]
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:validate-scope-and-typed-inputs",
+				"flow:read-parts-for-version"
+			],
+			"judgeRows": [
+				{
+					"id": "validate-scope-and-typed-inputs:valid-scoped-inputs",
+					"lane": "call",
+					"description": "Accept the actor and authorized project/version scope with a valid correlation id and typed input records; return a scoped request without secrets.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"version",
+						"actor",
+						"authorizedScope",
+						"correlationId",
+						"typedInputRecords"
+					],
+					"expectedOutputFields": [
+						"scopedRequest"
+					]
+				},
+				{
+					"id": "validate-scope-and-typed-inputs:scope-denied",
+					"lane": "failure",
+					"description": "Reject an actor or project/version outside the authorized scope.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"version",
+						"actor",
+						"authorizedScope",
+						"correlationId",
+						"typedInputRecords"
+					]
+				},
+				{
+					"id": "validate-scope-and-typed-inputs:arbitrary-path-or-command",
+					"lane": "failure",
+					"description": "Reject typed inputs that attempt to supply arbitrary paths or execute commands.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"version",
+						"actor",
+						"authorizedScope",
+						"correlationId",
+						"typedInputRecords"
+					]
+				},
+				{
+					"id": "validate-scope-and-typed-inputs:invalid-typed-records-or-correlation",
+					"lane": "failure",
+					"description": "Reject malformed typed input records or an invalid correlation id.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"project",
+						"version",
+						"actor",
+						"authorizedScope",
+						"correlationId",
+						"typedInputRecords"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "VerifyReceiptBeforeReporting",
+			"stepId": "verify-receipt-before-reporting",
+			"unitId": "service.partsserverfactory-verify-receipt-before-reporting",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Require a matching trusted host receipt for the correlation id and typed intents before reporting success, with no fallback to sample data if handler data is unavailable.",
+				"inputs": [
+					"parts",
+					"contracts",
+					"screenshots",
+					"size",
+					"speed",
+					"hostReceipt",
+					"correlationId"
+				],
+				"outputs": [
+					"parts",
+					"contracts",
+					"screenshots",
+					"size",
+					"speed"
+				],
+				"errors": [
+					"SCOPE_DENIED",
+					"HOST_RECEIPT_MISSING",
+					"HANDLER_DATA_UNAVAILABLE"
+				]
+			},
+			"dependsOn": [
+				"assemble-parts-inventory"
+			],
+			"designRowsCovered": [
+				"step:verify-receipt-before-reporting",
+				"flow:read-parts-for-version",
+				"transition:waiting->checking-scope",
+				"transition:checking-scope->emitting-intents",
+				"transition:checking-scope->failed",
+				"transition:emitting-intents->waiting-for-receipt",
+				"transition:waiting-for-receipt->assembling",
+				"transition:waiting-for-receipt->failed",
+				"transition:assembling->ready",
+				"transition:assembling->failed",
+				"failure:validate-scope-and-typed-inputs",
+				"failure:emit-handler-read-intents",
+				"failure:assemble-parts-inventory",
+				"failure:verify-receipt-before-reporting"
+			],
+			"judgeRows": [
+				{
+					"id": "verify-receipt-before-reporting:valid-matching-receipt",
+					"lane": "call",
+					"description": "A trusted host receipt matches the correlation id and typed intents, so the handler data is reported.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"inputs": [
+						"parts",
+						"contracts",
+						"screenshots",
+						"size",
+						"speed",
+						"hostReceipt",
+						"correlationId"
+					],
+					"expectedOutputFields": [
+						"parts",
+						"contracts",
+						"screenshots",
+						"size",
+						"speed"
+					]
+				},
+				{
+					"id": "verify-receipt-before-reporting:missing-receipt",
+					"lane": "failure",
+					"description": "A missing host receipt stops reporting with HOST_RECEIPT_MISSING.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"parts",
+						"contracts",
+						"screenshots",
+						"size",
+						"speed",
+						"hostReceipt",
+						"correlationId"
+					]
+				},
+				{
+					"id": "verify-receipt-before-reporting:receipt-mismatch",
+					"lane": "failure",
+					"description": "A receipt with a mismatched correlation id or typed intents is refused with SCOPE_DENIED.",
+					"scenario": "refused-action",
+					"checkMode": "contract",
+					"inputs": [
+						"parts",
+						"contracts",
+						"screenshots",
+						"size",
+						"speed",
+						"hostReceipt",
+						"correlationId"
+					]
+				},
+				{
+					"id": "verify-receipt-before-reporting:handler-data-unavailable",
+					"lane": "failure",
+					"description": "Unavailable handler data stops reporting with HANDLER_DATA_UNAVAILABLE and does not fall back to sample data.",
+					"scenario": "failure",
+					"checkMode": "contract",
+					"inputs": [
+						"parts",
+						"contracts",
+						"screenshots",
+						"size",
+						"speed",
+						"hostReceipt",
+						"correlationId"
+					]
+				}
+			],
+			"proof": "call, failure, transition, flow-replay"
+		}
+	],
+	"sharedModules": [
+		{
+			"id": "factory-line-runner",
+			"name": "FactoryLineRunner",
+			"does": "Runs the steps in order with guards and step receipts",
+			"status": "exists",
+			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
+			"covers": [],
+			"usedBy": []
+		},
+		{
+			"id": "run-log",
+			"name": "recordFactoryRun",
+			"does": "Appends cost, time and status per step to runs.jsonl for the optimizer",
+			"status": "move",
+			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
+			"covers": [],
+			"usedBy": []
+		}
+	],
+	"coverage": {
+		"complete": true,
+		"requiredRows": [
+			"step:validate-scope-and-typed-inputs",
+			"step:emit-handler-read-intents",
+			"step:assemble-parts-inventory",
+			"step:verify-receipt-before-reporting",
+			"transition:waiting->checking-scope",
+			"transition:checking-scope->emitting-intents",
+			"transition:checking-scope->failed",
+			"transition:emitting-intents->waiting-for-receipt",
+			"transition:waiting-for-receipt->assembling",
+			"transition:waiting-for-receipt->failed",
+			"transition:assembling->ready",
+			"transition:assembling->failed",
+			"flow:read-parts-for-version",
+			"failure:validate-scope-and-typed-inputs",
+			"failure:emit-handler-read-intents",
+			"failure:assemble-parts-inventory",
+			"failure:verify-receipt-before-reporting"
+		],
+		"coveredRows": [
+			"step:validate-scope-and-typed-inputs",
+			"step:emit-handler-read-intents",
+			"step:assemble-parts-inventory",
+			"step:verify-receipt-before-reporting",
+			"transition:waiting->checking-scope",
+			"transition:checking-scope->emitting-intents",
+			"transition:checking-scope->failed",
+			"transition:emitting-intents->waiting-for-receipt",
+			"transition:waiting-for-receipt->assembling",
+			"transition:waiting-for-receipt->failed",
+			"transition:assembling->ready",
+			"transition:assembling->failed",
+			"flow:read-parts-for-version",
+			"failure:validate-scope-and-typed-inputs",
+			"failure:emit-handler-read-intents",
+			"failure:assemble-parts-inventory",
+			"failure:verify-receipt-before-reporting"
+		],
+		"uncoveredRows": []
+	},
+	"approvalHash": "535f25dc1ba45266911987e6651378e4966eee299331b1ea1b8420e7d8cebbef",
+	"judgeContentHash": "0949f9a0009f51f3c1ef1ce6d93f4d06fd16ade0124114acb84ffcf5d3c9a7e9",
+	"approvalDiff": null,
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| AssemblePartsInventory | service | factory-specific | Assemble every part from the handler-supplied code with its contract, screenshots, size and speed, saying Not measured for size and speed when no measurement exists for this version. Require exact requested revision for source, design, screenshots and checks. Mark absent measurements as Not measured; do not substitute other revisions. | emit-handler-read-intents | step:assemble-parts-inventory, flow:read-parts-for-version | call, failure |\n| EmitHandlerReadIntents | service | factory-specific | Emit scoped typed intents for the calling handler to read code and designs in git via GET /api/explore, screenshots via GET /api/explore/screenshot/[file] and measurements via GET /api/explore/measures; this step performs no IO. | validate-scope-and-typed-inputs | step:emit-handler-read-intents, flow:read-parts-for-version | call, failure |\n| ValidateScopeAndTypedInputs | service | factory-specific | Check the actor account and authorized scope for the project and version and validate typed input records and the correlation id; reject arbitrary paths and command execution and never output secrets. | — | step:validate-scope-and-typed-inputs, flow:read-parts-for-version | call, failure |\n| VerifyReceiptBeforeReporting | service | factory-specific | Require a matching trusted host receipt for the correlation id and typed intents before reporting success, with no fallback to sample data if handler data is unavailable. | assemble-parts-inventory | step:verify-receipt-before-reporting, flow:read-parts-for-version, transition:waiting->checking-scope, transition:checking-scope->emitting-intents, transition:checking-scope->failed, transition:emitting-intents->waiting-for-receipt, transition:waiting-for-receipt->assembling, transition:waiting-for-receipt->failed, transition:assembling->ready, transition:assembling->failed, failure:validate-scope-and-typed-inputs, failure:emit-handler-read-intents, failure:assemble-parts-inventory, failure:verify-receipt-before-reporting | call, failure, transition, flow-replay |",
+	"planPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/PartsServerFactory/plan.json",
+	"tableHtmlPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/PartsServerFactory/plan-table.html",
+	"tablePngPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/PartsServerFactory/plan-table.png",
+	"phonePngPath": "/Users/danielfugere/projects/hub-2dc1pv-fbuild/output/build-plans/factories/PartsServerFactory/plan-table.phone.png",
+	"review": {
+		"question": "Review the plan (535f25dc1ba4)?",
+		"approvalHash": "535f25dc1ba45266911987e6651378e4966eee299331b1ea1b8420e7d8cebbef",
+		"mode": "LIVE"
+	},
+	"modelCalls": [
+		{
+			"role": "part-contract",
+			"unitId": "service.partsserverfactory-validate-scope-and-typed-inputs",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.partsserverfactory-emit-handler-read-intents",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.partsserverfactory-assemble-parts-inventory",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.partsserverfactory-verify-receipt-before-reporting",
+			"model": "gpt-6-luna",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": false
+		}
+	],
+	"paidCalls": 0
+}
