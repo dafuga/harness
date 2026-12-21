@@ -7,8 +7,12 @@ export interface LoadMeterProps {
 	memory?: number | null;
 	disk?: number | null;
 	offline?: boolean;
+	loading?: boolean;
 	warningThreshold?: number;
 	label?: string;
+	cpuDetail?: string;
+	memoryDetail?: string;
+	diskDetail?: string;
 }
 
 export interface LoadMeterRow {
@@ -16,6 +20,7 @@ export interface LoadMeterRow {
 	label: string;
 	value: number | null;
 	displayValue: string;
+	detail: string;
 	widthPct: number;
 	tone: LoadMeterTone;
 }
