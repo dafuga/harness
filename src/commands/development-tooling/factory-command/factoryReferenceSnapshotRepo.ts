@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
+import { collectHostUse } from './factoryReferenceHosts';
 import type { RepoSnapshotPayload } from './factoryReferenceSnapshot.types';
 
 const SOURCE_FACTORY_DIRS = [
@@ -144,6 +145,7 @@ export function collectRepoSnapshot(root: string): RepoSnapshotPayload {
 		adapterPaths,
 		pageFiles: collectPageFiles(root),
 		componentFiles: collectSvelteFiles(root, COMPONENT_DIRS, /\.svelte$/, /Page\.svelte$/),
-		nonTestSources: collectNonTestServerImports(root)
+		nonTestSources: collectNonTestServerImports(root),
+		hostUse: collectHostUse(root)
 	};
 }
