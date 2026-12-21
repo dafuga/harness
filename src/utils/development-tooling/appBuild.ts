@@ -72,8 +72,10 @@ async function dispatch(name: string, options: Options, out: string) {
 	if (!slots) return { ...info, status: 'blocked', reason: 'Insufficient free RAM' };
 	const review = appReview(root, pages, out);
 	if (options.verifyOnly) {
-		const result = await phase('capture', () =>
-			runSelection(root, { commit, pages, share: options.share, design: true, pageSlots: slots })
+		const result = await activeAppReview.run(review, () =>
+			phase('capture', () =>
+				runSelection(root, { commit, pages, share: options.share, design: true, pageSlots: slots })
+			)
 		);
 		for (const row of result.rows) collectProposal(review, row);
 		return {

@@ -1,3 +1,8 @@
+import {
+	activeAppReview,
+	packAppShot,
+	receiveAppShot
+} from '../../src/utils/development-tooling/appBuildWorker';
 import { checkGit } from './checkGit';
 import { runVitestFiles } from './checkUnitThread';
 import { spawn } from 'node:child_process';
@@ -31,9 +36,12 @@ export async function bridge(root: string, pin: string) {
 	console.log(JSON.stringify({ pin, native: true, slots: pool.slots, trial: pool.trial }));
 	const input = createInterface({ input: process.stdin });
 	input.on('line', (line) => {
-		const ids = JSON.parse(line) as string[];
+		const request = JSON.parse(line);
+		const appShot = typeof request?.review === 'string';
+		const ids: string[] = appShot ? [request.review] : request;
 		if (!Array.isArray(ids) || !ids.length || !ids.every((id) => allowed.has(id)))
 			throw Error('Invalid unit');
+		if (appShot && !allowed.get(ids[0]!)?.shot) throw Error('Expected screenshot');
 		if (ids[0]?.startsWith('vitest:')) {
 			if (running || pool.trial || ids.length > 64 || new Set(ids).size !== ids.length)
 				throw Error('Invalid native batch');
@@ -54,7 +62,10 @@ export async function bridge(root: string, pin: string) {
 		const screenshot = /^(component|page)-/.test(ids[0]!);
 		const query = screenshot ? poolCall(root, pin, ids[0]!) : poolCall(root, pin, 'contracts', ids);
 		void query
-			.then((body) => console.log(screenshot ? '[' + body + ']' : body))
+			.then((body) => {
+				if (appShot) process.stdout.write(packAppShot(body) + '\n');
+				else console.log(screenshot ? '[' + body + ']' : body);
+			})
 			.catch(() => process.exit(1));
 	});
 	await new Promise<void>((done) => input.on('close', done));
@@ -82,7 +93,8 @@ export async function shareQueue(
 		const shot = queue.shift();
 		if (!shot) return;
 		waiting.set(shot.id, shot);
-		child.stdin.write(JSON.stringify([shot.id]) + '\n');
+		const request = activeAppReview.getStore() ? { review: shot.id } : [shot.id];
+		child.stdin.write(JSON.stringify(request) + '\n');
 	}
 	try {
 		const hello = await iterator.next();
@@ -121,8 +133,9 @@ async function collect(
 		for (const row of JSON.parse(next.value) as Receipt[]) {
 			const job = waiting.get(row.id);
 			if (!job || !Number.isFinite(row.elapsedMs)) throw Error('Invalid peer receipt');
+			const receipt = receiveAppShot(row);
 			waiting.delete(row.id);
-			rows.push({ ...row, host: node });
+			rows.push({ ...receipt, host: node });
 			if (job.shot) submit();
 		}
 	}
