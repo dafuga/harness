@@ -18,17 +18,19 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "formatDuration.ms",
 				"type": "number",
-				"required": true
+				"required": true,
+				"description": "Value read by formatDuration."
 			},
 			{
 				"name": "formatCaseResult.result",
 				"type": "TestCaseResult",
-				"required": true
+				"required": true,
+				"description": "Value read by formatCaseResult."
 			},
 			{
 				"name": "formatCaseSummary.row",
@@ -46,19 +48,23 @@
 		"outputs": [
 			{
 				"name": "formatDuration",
-				"type": "string"
+				"type": "string",
+				"description": "Milliseconds under one second, otherwise seconds with one decimal."
 			},
 			{
 				"name": "formatCaseResult",
-				"type": "{ readonly label: string; readonly tone: 'ok' | 'error' | 'info'; readonly word: 'ok' | 'fail' | 'run'; }"
+				"type": "{ readonly label: string; readonly tone: 'ok' | 'error' | 'info'; readonly word: 'ok' | 'fail' | 'run'; }",
+				"description": "The label, tone and icon word for the result."
 			},
 			{
 				"name": "formatCaseSummary",
-				"type": "string"
+				"type": "string",
+				"description": "Time, matches and tolerance joined, or a taking-the-picture line."
 			},
 			{
 				"name": "countBreakdown",
-				"type": "{ readonly total: number; readonly running: number; readonly passed: number; readonly failed: number; readonly seconds: number; }"
+				"type": "{ readonly total: number; readonly running: number; readonly passed: number; readonly failed: number; readonly seconds: number; }",
+				"description": "Total, running, passed, failed and summed seconds."
 			}
 		],
 		"errors": [],

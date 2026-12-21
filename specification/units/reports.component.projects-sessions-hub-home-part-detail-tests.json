@@ -24,7 +24,7 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "PartDetailTests.test",
@@ -70,11 +70,12 @@
 		"outputs": [
 			{
 				"name": "PartDetailTests",
-				"type": "markup"
+				"type": "markup",
+				"description": "The test card, run list and, after Every test, a dialog with the breakdown."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

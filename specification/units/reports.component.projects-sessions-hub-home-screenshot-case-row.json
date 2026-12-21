@@ -29,7 +29,7 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "ScreenshotCaseRow.row",
@@ -69,11 +69,12 @@
 		"outputs": [
 			{
 				"name": "ScreenshotCaseRow",
-				"type": "markup"
+				"type": "markup",
+				"description": "A tappable case line; open adds captures, failure, tolerance and actions."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": []
 	},

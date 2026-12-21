@@ -34,7 +34,7 @@
 		]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"primitives": [
 			"reports.component.explorer-ui-explorer-kit-pill",
 			"reports.component.shared-primitives-detail-list"
@@ -77,11 +77,12 @@
 		"outputs": [
 			{
 				"name": "TestBreakdownSheet",
-				"type": "markup"
+				"type": "markup",
+				"description": "A detail panel with totals, then screenshot and unit test sections when present."
 			}
 		],
 		"errors": [],
-		"errorStatus": "none-found",
+		"errorStatus": "declared",
 		"operations": [],
 		"initialization": [],
 		"snippets": [
