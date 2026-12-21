@@ -161,11 +161,53 @@ test('empty, loading, and error states use explicit status messages', () => {
 	const loading = render(VaultPage, { props: { loading: true } }).body;
 	expect(loading).toContain('aria-busy="true"');
 	expect(loading).toContain('Loading redacted Vault requests');
+	expect(loading).toContain('vp-skeleton-grid');
 
 	const failed = render(VaultPage, {
 		props: { error: 'Vault status timed out.', onRetry: () => {} }
 	}).body;
 	expect(failed).toContain('role="alert"');
+	expect(failed).toContain('This page could not load');
 	expect(failed).toContain('Vault status timed out.');
 	expect(failed).toContain('Try again');
+});
+
+test('saved logins and recent decisions render only when authorized and redact sensitive text', () => {
+	const savedLogins = [
+		{
+			id: 'gh',
+			title: 'GitHub',
+			description: 'Agents can sign in, never see the password',
+			lastUsed: 'Used today',
+			enabled: true
+		},
+		{
+			id: 'secret',
+			title: 'API Bearer topsecret',
+			description: 'password=hunter2',
+			enabled: false
+		}
+	];
+	const recentDecisions = [
+		{ id: 'd1', task: 'Slack sign-in', status: 'approved', time: 'Yesterday 16:20' },
+		{ id: 'd2', task: 'Payment card', status: 'denied', time: 'Thu 17 Dec 13:10' }
+	];
+	const hidden = render(VaultPage, {
+		props: { paired: true, authorized: false, savedLogins, recentDecisions }
+	}).body;
+	expect(hidden).not.toContain('Saved logins and cards');
+	expect(hidden).not.toContain('Recent decisions');
+	expect(hidden).not.toContain('Slack sign-in');
+
+	const shown = render(VaultPage, {
+		props: { paired: true, authorized: true, savedLogins, recentDecisions }
+	}).body;
+	expect(shown).toContain('Saved logins and cards');
+	expect(shown).toContain('Recent decisions');
+	expect(shown).toContain('GitHub');
+	expect(shown).toContain('Slack sign-in');
+	expect(shown).toContain('Payment card');
+	expect(shown).toContain('[redacted]');
+	expect(shown).not.toContain('topsecret');
+	expect(shown).not.toContain('hunter2');
 });
