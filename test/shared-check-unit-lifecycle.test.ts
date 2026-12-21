@@ -199,7 +199,11 @@ test('native timeout leaves no worker executing after the coordinator exits', as
 
 test('cache keys walk shared imports once and invalidate only their consumers', () => {
 	const shared = 'scripts/shared-checks/checkUnitHistory.ts';
-	const graph = new Map([[shared, ['core']], ['a', [shared, 'leaf']], ['leaf', ['a']]]);
+	const graph = new Map([
+		[shared, ['core']],
+		['a', [shared, 'leaf']],
+		['leaf', ['a']]
+	]);
 	const hashes = new Map([shared, 'core', 'a', 'leaf', 'b'].map((file) => [file, '1']));
 	const jobs = ['a', 'b'].map((id) => ({ id, files: [id] }));
 	const get = graph.get.bind(graph);

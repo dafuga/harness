@@ -73,9 +73,20 @@ export function cacheKeys(
 			p
 		)
 	);
+	// The shared dependency closure is identical for every job. Stop local walks at its edges.
+	const common = new Set(dependencies(imports, shared));
+	const local = new Map(imports);
+	const prefix = createHash('sha256');
+	for (const file of common) {
+		local.delete(file);
+		prefix.update(file + '\0' + (hashes.get(file) ?? 'absent') + '\0');
+	}
+	const seed = prefix.digest('hex');
 	return jobs.map((job) => {
-		const hash = createHash('sha256').update(process.platform + '-' + process.arch + '-' + job.id);
-		const files = dependencies(imports, [...shared, ...job.files]);
+		const hash = createHash('sha256').update(
+			seed + process.platform + '-' + process.arch + '-' + job.id
+		);
+		const files = dependencies(local, job.files).filter((file) => !common.has(file));
 		if (job.shot)
 			files.push(
 				referencePath + '/plan.json',
