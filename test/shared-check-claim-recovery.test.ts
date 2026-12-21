@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { setTimeout as delay } from 'node:timers/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import {
@@ -43,10 +45,10 @@ test('a surviving computer reclaims and finishes a lost part after lease expiry'
 		const macClaims = makeClaims(mac, () => clock);
 		const nucClaims = makeClaims(nuc, () => clock);
 		expect(await nucClaims.claim('hub')).toBeTruthy();
-		expect(macClaims.status!().taken.has('hub')).toBe(true);
-		expect(macClaims.status!().done.has('hub')).toBe(false);
+		expect((await macClaims.status!()).taken.has('hub')).toBe(true);
+		expect((await macClaims.status!()).done.has('hub')).toBe(false);
 		clock += 600;
-		expect(macClaims.status!().taken.has('hub')).toBe(false);
+		expect((await macClaims.status!()).taken.has('hub')).toBe(false);
 		const ran: string[] = [];
 		const shard = {
 			name: 'hub',
@@ -60,8 +62,8 @@ test('a surviving computer reclaims and finishes a lost part after lease expiry'
 		);
 		expect(ran).toEqual(['hub']);
 		clock += 100_000;
-		expect(nucClaims.status!().done.has('hub')).toBe(true);
-		expect(nucClaims.status!().taken.has('hub')).toBe(true);
+		expect((await nucClaims.status!()).done.has('hub')).toBe(true);
+		expect((await nucClaims.status!()).taken.has('hub')).toBe(true);
 		clearReleaseClaims(mac, share);
 	});
 }, 30_000);
@@ -77,7 +79,7 @@ test('a live heartbeat renewal prevents takeover while the owning host is alive'
 		clock += 300;
 		expect(typeof lease === 'object' && (await lease.renew())).toBe(true);
 		clock += 300;
-		expect(macClaims.status!().taken.has('static')).toBe(true);
+		expect((await macClaims.status!()).taken.has('static')).toBe(true);
 		expect(await macClaims.claim('static')).toBe(false);
 		clearReleaseClaims(mac, share);
 	});
@@ -124,3 +126,22 @@ test('superseded not-run placeholders from a crashed host do not fail a recovere
 	expect(joined.status).toBe('passed');
 	expect(await gateCheckVerdict(joined.checks)).toBe('passed');
 });
+
+test('a slow claim lets other lease timers run and a racing finish stays final', async () => {
+	await withTempDir('claim-push-', async (root) => {
+		const { mac, nuc } = initPair(root);
+		writeFileSync(join(root, 'origin.git/hooks/pre-receive'), '#!/bin/sh\nsleep 0.2\n', {
+			mode: 0o755
+		});
+		const claims = makeClaims(mac, Date.now);
+		const timer = delay(10, 'timer');
+		const claim = Promise.resolve(claims.claim('static'));
+		const first = await Promise.race([timer, claim.then(() => 'push')]);
+		const lease = await claim;
+		if (typeof lease !== 'object') throw new Error('Expected a live claim');
+		await Promise.all([lease.renew(), lease.finish()]);
+		expect((await makeClaims(nuc, Date.now).status!()).done.has('static')).toBe(true);
+		expect(await lease.renew()).toBe(false);
+		expect(first).toBe('timer');
+	});
+}, 30000);

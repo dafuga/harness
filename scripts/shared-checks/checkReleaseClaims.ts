@@ -60,12 +60,12 @@ export function releaseClaims(
 	const expired = new Map<string, string>();
 	let startedAt = 0;
 
-	const status = (): ClaimStatus => {
+	const status = async (): Promise<ClaimStatus> => {
 		const taken = new Set<string>();
 		const done = new Set<string>();
 		expired.clear();
 		const current = now();
-		for (const [oid, ref] of readClaimEntries(repo, refs, parsed)) {
+		for (const [oid, ref] of await readClaimEntries(repo, refs, parsed)) {
 			const part = ref.slice(refs.length);
 			const info = parsed.get(oid);
 			if (!info || info.done || info.expires > current) {
@@ -78,7 +78,7 @@ export function releaseClaims(
 
 	return {
 		pollMs: options.pollMs,
-		taken: () => status().taken,
+		taken: async () => (await status()).taken,
 		status,
 		claim: async (part): Promise<boolean | ClaimLease> => {
 			const node = localCheckNode();
@@ -185,8 +185,8 @@ export async function runClaimedShards(
 	const finished = new Set<string>();
 	const waitMs = claims.pollMs ?? pollMs;
 	const ordered = claimOrder(shards);
-	const readState = () =>
-		claims.status ? claims.status() : { taken: claims.taken(), done: new Set<string>() };
+	const readState = async () =>
+		claims.status ? claims.status() : { taken: await claims.taken(), done: new Set<string>() };
 	while (!signal.aborted) {
 		const canAdd = await claims.room(running.size);
 		if (canAdd || running.size === 0) {
