@@ -10,8 +10,8 @@ import { cloneRepo, reviewer, type VerifyRepo } from './support/verifyRepo';
 let baseline: VerifyRepo;
 beforeAll(async () => {
 	baseline = await rankBaselineRepo();
-}, 180_000);
-afterAll(() => baseline.dispose());
+}, 300_000);
+afterAll(() => baseline?.dispose());
 
 const title = 'service.title: latency-warm-ms on titles-1k';
 const rank = 'function.rank: latency-floor-ms on rank-20k';

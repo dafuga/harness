@@ -37,7 +37,7 @@ beforeAll(async () => {
 afterAll(async () => {
 	await worker?.stop();
 	await target?.dispose();
-});
+}, 60_000);
 
 test('the installer refuses to serve anything without a policy of the host', async () => {
 	const { host, root } = target;

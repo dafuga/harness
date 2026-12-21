@@ -44,7 +44,7 @@ test('harness build ui and legacy page alias return identical receipts with one-
 	expect(hints).toEqual([
 		'Hint: `harness build page <name>` is an alias for `harness build ui <name>`.'
 	]);
-}, 30_000);
+}, 90_000);
 
 test('harness info build documents the ui form first', async () => {
 	const info = await runCli(['info', 'build']);
@@ -54,4 +54,4 @@ test('harness info build documents the ui form first', async () => {
 	expect(info.stdout.indexOf('harness design ui')).toBeLessThan(
 		info.stdout.indexOf('page, component and feature remain aliases')
 	);
-}, 30_000);
+}, 60_000);

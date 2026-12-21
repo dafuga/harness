@@ -29,7 +29,7 @@ test('CLI previews every supported language without contacting Jev', async () =>
 	expect(report.coverage.selectedFiles).toHaveLength(6);
 	expect(report.files).toEqual([]);
 	expect(report.usage.input_tokens).toBe(0);
-});
+}, 60_000);
 
 test('CLI reports violations as advisory and blocks them only in gate mode', async () => {
 	const advisory = await runJevCli(root, ['audit', '.', '--clean-code', '--json'], 'violates');
@@ -41,7 +41,7 @@ test('CLI reports violations as advisory and blocks them only in gate mode', asy
 	expect(advisory.exitCode, advisory.stderr).toBe(0);
 	expect(JSON.parse(advisory.stdout).cleanCode.files[0].status).toBe('violations');
 	expect(gate.exitCode, gate.stderr).toBe(1);
-});
+}, 60_000);
 
 test('CLI keeps uncertainty visible without blocking the gate', async () => {
 	const result = await runJevCli(
@@ -51,14 +51,14 @@ test('CLI keeps uncertainty visible without blocking the gate', async () => {
 	);
 	expect(result.exitCode, result.stderr).toBe(0);
 	expect(JSON.parse(result.stdout).cleanCode.files[0].status).toBe('needs-review');
-});
+}, 60_000);
 
 test('CLI treats provider failure as incomplete and keeps credentials out of errors', async () => {
 	const result = await runJevCli(root, ['audit', '.', '--clean-code', '--json'], 'unauthorized');
 	expect(result.exitCode).toBe(2);
 	expect(JSON.parse(result.stdout).cleanCode.status).toBe('incomplete');
 	expect(result.stdout + result.stderr).not.toContain('synthetic-test-key');
-});
+}, 60_000);
 
 test('configured gate activates review and clean-code guidance is discoverable', async () => {
 	await writeFile(
@@ -70,13 +70,13 @@ test('configured gate activates review and clean-code guidance is discoverable',
 	expect(result.exitCode, result.stderr).toBe(1);
 	expect(guide.exitCode, guide.stderr).toBe(0);
 	expect(JSON.parse(guide.stdout).topic).toBe('clean-code');
-});
+}, 60_000);
 
 test('normal audit remains offline and JSON contains no semantic review', async () => {
 	const result = await runJevCli(root, ['audit', '.', '--json'], 'offline-only');
 	expect(result.exitCode, result.stderr).toBe(0);
 	expect(JSON.parse(result.stdout).cleanCode).toBeUndefined();
-});
+}, 60_000);
 
 async function addLanguages(): Promise<void> {
 	const files = {

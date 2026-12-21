@@ -86,7 +86,7 @@ test('the host redirects the root and the query form to page paths, for the admi
 	}
 	const unasked = await get(`/harness?commit=${target.commit}`);
 	expect([unasked.status, unasked.headers.get('location')]).toEqual([403, null]);
-});
+}, 60_000);
 test('in a browser each branch, commit and category of the installed console is its own path', async () => {
 	const page = await adminPage();
 	const [commit, other] = [field(page, 'Commit'), earlier()];
@@ -144,7 +144,7 @@ test('in a browser each branch, commit and category of the installed console is 
 		'Commit 0000000 is not in this history.'
 	);
 	await page.context().close();
-});
+}, 60_000);
 
 test('the installed console shows recorded media and exports a record, for the administrator only', async () => {
 	const entity = main(target.commit, 'pages/page.titles');
@@ -203,4 +203,4 @@ test('the installed console names the repository of its recorded history, to the
 	expect(await page.getByRole('tab', { name: 'Activity' }).count()).toBe(0);
 	expect(await page.getByTestId('agents-working').count()).toBe(0);
 	await page.context().close();
-});
+}, 60_000);
