@@ -1,0 +1,534 @@
+{
+  "schemaVersion": 1,
+  "name": "LandFactory",
+  "summary": "Runs harness land commands to validate changes, run affected units, compare with main, merge when unblocked, and record a receipt.",
+  "context": {
+    "app": "harness",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "pull requests",
+      "batch branches",
+      "files",
+      "base and head commits",
+      "unit results",
+      "dependency graph"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "pull-request:merge",
+      "scope": "main and shared batch branch",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "tracker:note",
+      "scope": "receipt",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "unit-engine:run",
+      "scope": "selected units at pinned head commit",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "git:read",
+      "scope": "pull requests and batch branches",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "github:read",
+      "scope": "pull requests and batch branches",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "dependency-graph:read",
+      "scope": "changed parts and affected units",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "validate-request",
+      "summary": "Parse and validate the command flags and inputs.",
+      "kind": "code",
+      "inputs": [
+        "mode",
+        "pr",
+        "batchBranch",
+        "targets",
+        "item",
+        "skipTests",
+        "acceptTolerances",
+        "by",
+        "full",
+        "share"
+      ],
+      "outputs": [
+        "validated-request"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "fixture"
+      }
+    },
+    {
+      "id": "read-change",
+      "summary": "Read the pull request or batch branch, its files, and base and head commits.",
+      "kind": "code",
+      "inputs": [
+        "validated-request"
+      ],
+      "outputs": [
+        "change"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "validate-request"
+      ],
+      "outsideActions": [
+        "git:read",
+        "github:read"
+      ]
+    },
+    {
+      "id": "select-units",
+      "summary": "Select units according to the mode and changed parts.",
+      "kind": "code",
+      "inputs": [
+        "validated-request",
+        "change"
+      ],
+      "outputs": [
+        "selected-units"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "read-change"
+      ],
+      "outsideActions": [
+        "dependency-graph:read"
+      ]
+    },
+    {
+      "id": "run-units",
+      "summary": "Run selected units at the pinned head commit and reuse results already measured for the same files.",
+      "kind": "code",
+      "inputs": [
+        "change",
+        "selected-units"
+      ],
+      "outputs": [
+        "unit-receipt"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "select-units"
+      ],
+      "outsideActions": [
+        "unit-engine:run"
+      ]
+    },
+    {
+      "id": "compare-with-main",
+      "summary": "Compare unit results with main and detect blocking conditions.",
+      "kind": "code",
+      "inputs": [
+        "unit-receipt",
+        "change",
+        "selected-units"
+      ],
+      "outputs": [
+        "comparison"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "run-units"
+      ]
+    },
+    {
+      "id": "name-worse-parts",
+      "summary": "List changed parts and pull requests that reach each blocking unit.",
+      "kind": "code",
+      "inputs": [
+        "comparison",
+        "change"
+      ],
+      "outputs": [
+        "blocking-parts"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "compare-with-main"
+      ],
+      "outsideActions": [
+        "dependency-graph:read"
+      ]
+    },
+    {
+      "id": "merge-change",
+      "summary": "Merge only when nothing blocks and the checked base and head still match.",
+      "kind": "code",
+      "inputs": [
+        "comparison",
+        "blocking-parts",
+        "change",
+        "validated-request"
+      ],
+      "outputs": [
+        "merge-result"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "name-worse-parts"
+      ],
+      "outsideActions": [
+        "pull-request:merge"
+      ]
+    },
+    {
+      "id": "record-receipt",
+      "summary": "Post one tracker note and return the run receipt.",
+      "kind": "code",
+      "inputs": [
+        "validated-request",
+        "change",
+        "unit-receipt",
+        "comparison",
+        "blocking-parts",
+        "merge-result"
+      ],
+      "outputs": [
+        "receipt"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "fixture"
+      },
+      "after": [
+        "merge-change"
+      ],
+      "outsideActions": [
+        "tracker:note"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "mode",
+        "type": "string",
+        "description": "Command mode: land, direct, or sweep."
+      },
+      {
+        "name": "pr",
+        "type": "string",
+        "description": "Pull request to process where applicable."
+      },
+      {
+        "name": "batchBranch",
+        "type": "string",
+        "description": "Batch branch, defaulting to hub-finish-batch."
+      },
+      {
+        "name": "targets",
+        "type": "array",
+        "description": "Part names to target."
+      },
+      {
+        "name": "item",
+        "type": "string",
+        "description": "Tracker item."
+      },
+      {
+        "name": "skipTests",
+        "type": "boolean",
+        "description": "Whether tests are skipped, with who allowed it recorded."
+      },
+      {
+        "name": "acceptTolerances",
+        "type": "boolean",
+        "description": "Whether tolerances are accepted, with who allowed it recorded."
+      },
+      {
+        "name": "by",
+        "type": "string",
+        "description": "Person authorizing skipTests or acceptTolerances."
+      },
+      {
+        "name": "full",
+        "type": "boolean",
+        "description": "Whether to run the full unit selection."
+      },
+      {
+        "name": "share",
+        "type": "string",
+        "description": "Receipt sharing mode: all or local."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "receipt",
+        "type": "object",
+        "description": "Mode, commits, merge commit, units run, reused results, known failures, blocking units and their parts, and time of each step."
+      }
+    ],
+    "errors": [
+      {
+        "code": "UNIT_RECEIPT_FAILED_OR_MISSING",
+        "when": "A unit receipt failed or is missing; stop before merge-change."
+      },
+      {
+        "code": "BLOCKING_UNIT",
+        "when": "A targeted part is below its design target, a unit scores more than 0.5 points lower than main, a unit passed on main and fails now, or a result is missing."
+      },
+      {
+        "code": "BASE_MOVED",
+        "when": "The base moved after checking; return a retry with the new base."
+      }
+    ]
+  },
+  "states": {
+    "initial": "request-received",
+    "terminal": [
+      "receipt-recorded",
+      "blocked",
+      "retry"
+    ],
+    "nodes": [
+      {
+        "id": "request-received",
+        "description": "The command request has been received."
+      },
+      {
+        "id": "change-read",
+        "description": "The pull request or batch branch and checked commits have been read."
+      },
+      {
+        "id": "units-run",
+        "description": "Selected units have run or reused results."
+      },
+      {
+        "id": "compared",
+        "description": "Results have been compared with main and blocking parts identified."
+      },
+      {
+        "id": "merged",
+        "description": "The eligible change has been merged."
+      },
+      {
+        "id": "blocked",
+        "description": "A blocking condition or failed or missing unit receipt stopped the run before merge."
+      },
+      {
+        "id": "retry",
+        "description": "The base moved and a retry with the new base was returned."
+      },
+      {
+        "id": "receipt-recorded",
+        "description": "A tracker note and run receipt were recorded."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "request-received",
+        "to": "change-read",
+        "on": "request validated and change read"
+      },
+      {
+        "from": "change-read",
+        "to": "units-run",
+        "on": "units selected and run"
+      },
+      {
+        "from": "units-run",
+        "to": "compared",
+        "on": "results compared with main"
+      },
+      {
+        "from": "compared",
+        "to": "blocked",
+        "on": "blocking condition or failed or missing unit receipt"
+      },
+      {
+        "from": "compared",
+        "to": "merged",
+        "on": "nothing blocks and checked commits still match"
+      },
+      {
+        "from": "merged",
+        "to": "receipt-recorded",
+        "on": "receipt recorded"
+      },
+      {
+        "from": "compared",
+        "to": "retry",
+        "on": "base moved"
+      },
+      {
+        "from": "blocked",
+        "to": "receipt-recorded",
+        "on": "receipt recorded"
+      },
+      {
+        "from": "retry",
+        "to": "receipt-recorded",
+        "on": "receipt recorded"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "land",
+      "steps": [
+        "validate-request",
+        "read-change",
+        "select-units",
+        "run-units",
+        "compare-with-main",
+        "name-worse-parts",
+        "merge-change",
+        "record-receipt"
+      ],
+      "description": "Merge one pull request to main after running every unit the pull request affects."
+    },
+    {
+      "name": "direct",
+      "steps": [
+        "validate-request",
+        "read-change",
+        "select-units",
+        "run-units",
+        "compare-with-main",
+        "name-worse-parts",
+        "merge-change",
+        "record-receipt"
+      ],
+      "description": "Merge one pull request to the shared batch branch after running the changed parts' own captures and tests, plus type checks."
+    },
+    {
+      "name": "sweep",
+      "steps": [
+        "validate-request",
+        "read-change",
+        "select-units",
+        "run-units",
+        "compare-with-main",
+        "name-worse-parts",
+        "merge-change",
+        "record-receipt"
+      ],
+      "description": "Check the batch branch against main, run the union of units affected by parts merged since the last sweep that reached main, then merge to main with a merge commit so each pull request stays visible."
+    }
+  ],
+  "failures": [
+    {
+      "action": "run-units",
+      "failure": "Unit receipt failed or is missing.",
+      "handling": "Stop before merge-change."
+    },
+    {
+      "action": "compare-with-main",
+      "failure": "A targeted part is below its design target, a unit scores more than 0.5 points lower than main, or a unit passed on main and fails now.",
+      "handling": "Report blocking units and list the changed parts and pull requests that reach each unit; do not merge."
+    },
+    {
+      "action": "compare-with-main",
+      "failure": "A failure already exists on main.",
+      "handling": "Report it as known; it never blocks."
+    },
+    {
+      "action": "merge-change",
+      "failure": "Base or head no longer matches the checked commits.",
+      "handling": "If the base moved, return a retry with the new base; merge only when checked base and head still match."
+    },
+    {
+      "action": "merge-change",
+      "failure": "Batch branch sweep merge is requested.",
+      "handling": "Use a merge commit so each pull request stays visible; never force-push the batch branch."
+    },
+    {
+      "action": "git:read",
+      "failure": "Reading the pull request or batch branch, files, or commits fails.",
+      "handling": "Stop and report that the change could not be read."
+    },
+    {
+      "action": "github:read",
+      "failure": "Reading the pull request or batch branch fails.",
+      "handling": "Stop and report that the change could not be read."
+    },
+    {
+      "action": "dependency-graph:read",
+      "failure": "Reading the dependency graph fails.",
+      "handling": "Stop and report that affected units or blocking parts could not be identified."
+    },
+    {
+      "action": "unit-engine:run",
+      "failure": "Running selected units fails or produces no receipt.",
+      "handling": "Stop before merge-change."
+    },
+    {
+      "action": "pull-request:merge",
+      "failure": "Merging the eligible change fails.",
+      "handling": "Report the merge failure and do not claim the change was merged."
+    },
+    {
+      "action": "tracker:note",
+      "failure": "Posting the receipt note fails.",
+      "handling": "Return the run receipt and report that the tracker note could not be recorded."
+    }
+  ],
+  "data": [
+    {
+      "name": "run-receipt",
+      "owner": "LandFactory",
+      "fields": [
+        "mode",
+        "commits",
+        "merge commit",
+        "units run",
+        "reused results",
+        "known failures",
+        "blocking units with their parts",
+        "time of each step",
+        "skipTests author",
+        "acceptTolerances author"
+      ],
+      "persistence": "external"
+    }
+  ]
+}
