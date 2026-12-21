@@ -1,5 +1,5 @@
 {
-	"seal": "6b9c3e9bbe5172f91e6c2289681cc979175d767c13006d0838bd4332bbaab798",
+	"seal": "8cd8e4028b8b2cf2b07b035c54bf0842c621516034a89addecdd8f0f72812b8e",
 	"entries": [
 		{
 			"path": "deploy/container-browser/install-linux.sh",
@@ -4161,12 +4161,6 @@
 			"subject": "Shell scripts should use set -euo pipefail."
 		},
 		{
-			"path": "scripts/nuc-offline-worker.ts",
-			"rule": "small-function",
-			"subject": "runMockRehearsal",
-			"value": 90
-		},
-		{
 			"path": "scripts/run-checks.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -4955,18 +4949,6 @@
 			"subject": "Test folder \"scripts\" is outside the Harness scaffold catalog."
 		},
 		{
-			"path": "test/scripts/tracker-spoke-switch.test.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 232
-		},
-		{
-			"path": "test/scripts/tracker-spoke-switch.test.ts",
-			"rule": "small-function",
-			"subject": "setupFakeHome",
-			"value": 56
-		},
-		{
 			"path": "test/services/execution-runtimes/private-browser-phone-binding.test.ts",
 			"rule": "small-file",
 			"subject": "file",
@@ -5109,18 +5091,6 @@
 			"rule": "small-file",
 			"subject": "file",
 			"value": 224
-		},
-		{
-			"path": "test/shared-check-stall.test.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 228
-		},
-		{
-			"path": "test/shared-check-stall.test.ts",
-			"rule": "small-function",
-			"subject": "module",
-			"value": 79
 		},
 		{
 			"path": "test/shared-check-test-factory.test.ts",
