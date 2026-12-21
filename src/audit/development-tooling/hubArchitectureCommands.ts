@@ -1,6 +1,10 @@
 import { posix } from 'node:path';
 import ts from 'typescript';
-import { parseScript, readImports, resolveImport } from './hubArchitectureGraph';
+import {
+	parseScript,
+	readImports,
+	resolveImport
+} from '../../commands/development-tooling/factory-command/FactoryReferenceCheckFactory.graph';
 import { breaksLogicRule, hasBranch } from './hubArchitectureRules';
 import type { HubSources } from './hubArchitecture.types';
 
