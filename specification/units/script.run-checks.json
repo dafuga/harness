@@ -14,6 +14,7 @@
 			"scripts/run-checks.types.ts",
 			"scripts/shared-checks.ts",
 			"scripts/shared-checks/checkGit.ts",
+			"scripts/shared-checks/checkPrimaryDispatch.ts",
 			"scripts/shared-checks/checkTestFactory.ts",
 			"scripts/shared-checks/checkTestFactory.types.ts",
 			"scripts/shared-checks/checkUnitWorkers.ts",

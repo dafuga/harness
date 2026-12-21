@@ -8,16 +8,11 @@ vi.mock('../src/commands/execution-runtimes/e2e-runner/e2eDockerEndpoint', () =>
 	resolveE2eDockerEndpoint: () => ({ engine: 'podman' }),
 	localRootlessPodman: () => host.rootless
 }));
-// The placement answer of the local Tracker command.
-vi.mock('node:child_process', async (original) => ({
-	...(await original<typeof import('node:child_process')>()),
-	spawnSync: () => ({
-		status: 0,
-		stdout: JSON.stringify({
-			ranked: [
-				{ node: 'dcnuc3', status: 'ok', fits: host.fits, reasons: [], score: 1, role: 'other' }
-			]
-		})
+vi.mock('../scripts/shared-checks/checkPrimaryDispatch', () => ({
+	currentCheckPlacement: () => ({
+		ranked: [
+			{ node: 'dcnuc3', status: 'ok', fits: host.fits, reasons: [], score: 1, role: 'other' }
+		]
 	})
 }));
 const { admitWebSuite } = await import('../scripts/shared-checks/checkWebPlacement');
