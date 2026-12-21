@@ -16,7 +16,19 @@ const edit = z.strictObject({
 });
 const schema = z.strictObject({ edits: z.array(edit).max(32) });
 
-export function editableStyles(file: string, css: string) {
+function styleSlice(file: string, source: string) {
+	if (!file.endsWith('.svelte')) return { prefix: '', css: source, suffix: '' };
+	const matches = [...source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)];
+	if (matches.length !== 1) throw Error('Expected one <style> block in ' + file);
+	const m = matches[0];
+	const idx = m.index ?? 0;
+	const openEnd = idx + m[0].indexOf('>') + 1;
+	const closeStart = idx + m[0].lastIndexOf('</style>');
+	return { prefix: source.slice(0, openEnd), css: m[1], suffix: source.slice(closeStart) };
+}
+
+export function editableStyles(file: string, source: string) {
+	const { css } = styleSlice(file, source);
 	const declarations: { file: string; selector: string; property: string; before: string }[] = [];
 	postcss.parse(css).walkDecls(property, (d) => {
 		if (d.parent?.type === 'rule' && value.test(d.value))
@@ -30,7 +42,8 @@ export function applyStyles(files: Map<string, string>, edits: unknown) {
 	for (const change of schema.parse({ edits }).edits) {
 		const source = result.get(change.file) ?? files.get(change.file);
 		if (!source) throw Error('Stylesheet outside pinned targets');
-		const root = postcss.parse(source);
+		const slice = styleSlice(change.file, source);
+		const root = postcss.parse(slice.css);
 		let count = 0;
 		root.walkDecls(change.property, (d) => {
 			if (
@@ -44,9 +57,18 @@ export function applyStyles(files: Map<string, string>, edits: unknown) {
 		});
 		if (count !== 1)
 			throw Error('Stale or ambiguous style: ' + change.selector + ' ' + change.property);
-		result.set(change.file, root.toString());
+		result.set(change.file, slice.prefix + root.toString() + slice.suffix);
 	}
 	return result;
+}
+
+function isEmberLaunchFailure(model: string, err: unknown): boolean {
+	return (
+		model === 'muse-ember-1.1' &&
+		err instanceof Error &&
+		'code' in err &&
+		err.code === 'E_MODEL_EXEC'
+	);
 }
 
 export async function proposeStyles(
@@ -70,13 +92,7 @@ export async function proposeStyles(
 	try {
 		return await phase('model', () => call(request), model, 1);
 	} catch (e) {
-		if (
-			model !== 'muse-ember-1.1' ||
-			!(e instanceof Error) ||
-			!('code' in e) ||
-			e.code !== 'E_MODEL_EXEC'
-		)
-			throw e;
+		if (!isEmberLaunchFailure(model, e)) throw e;
 		return phase('model', () => call({ ...request, model: 'gemini-helium' }), 'gemini-helium', 1);
 	}
 }

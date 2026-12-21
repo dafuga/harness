@@ -7,6 +7,7 @@ import {
 	catalogBuildProgressCard
 } from '../../../reports/tests/e2e/support/component-previews/commitBuildFixtures';
 import { createRawSnippet } from 'svelte';
+import { quotaMeterFixture, searchWindowFixture } from './componentFixtureData';
 const title = 'Review the sample release';
 const item = {
 	id: 'demo',
@@ -45,16 +46,22 @@ const options: Record<string, object> = {
 	PlatformPicker: { projectName: 'Atlas', platforms: [platform], onToggleOpen: action },
 	PartDetailSheet: { part: { ...item, category: 'Pages' }, projectId: 'atlas', onClose: action },
 	AppShell: { activePage: 'tasks', scope: 'work', alerts: [], children },
-	PageHeader: { title: 'Tasks', summary: 'Two open tasks' },
-	SearchWindow: { query: '', items: [], results: [] },
+	PageHeader: {
+		title: 'Good morning, Daniel',
+		summary: '8 tasks need you · 2 reminders due · 4 running'
+	},
+	SearchWindow: { ...searchWindowFixture, onClose: action },
 	ScopeSwitch: { value: 'work', onChange: action },
 	DetailPanel: { title, children, onClose: action },
 	ListRow: { title, quietLine: 'Atlas', open: action },
 	ListGroup: { title: 'Active', children },
 	NumberTile: { id: 'tasks', label: 'Open tasks', number: 3, open: action },
-	StatusLabel: { state: 'active', label: 'In progress' },
+	StatusLabel: { state: 'ready', label: 'Online' },
 	UndoMessage: { message: 'Task completed', undo: action },
-	EmptyMessage: { text: 'No tasks today' },
+	EmptyMessage: {
+		title: 'Nothing to do',
+		text: 'New tasks and reminders will show here.'
+	},
 	TaskCard: { ...item, open: action },
 	TaskBoard: { columns: [{ id: 'active', label: 'Active', tasks: [item] }] },
 	StepList: { steps: [{ ...item, done: false }] },
@@ -114,7 +121,7 @@ const options: Record<string, object> = {
 	MessageBubble: { from: 'user', author: 'Ada', text: title, time: '10:30' },
 	MessageBox: { label: 'Message', placeholder: 'Write a message', action: 'Send' },
 	NotificationList: { alerts: [] },
-	QuotaMeter: { now: 1797811200000, disconnected: true },
+	QuotaMeter: quotaMeterFixture,
 	AgentCard: { agent },
 	ScheduleCalendar: {
 		model: {

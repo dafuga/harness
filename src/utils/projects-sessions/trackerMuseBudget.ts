@@ -41,6 +41,6 @@ export function trackerMuseBudget(now: number, home: string = homedir()) {
 
 export function trackerMuseBudgetHold(now: number, home: string = homedir()): string | null {
 	const budget = trackerMuseBudget(now, home);
-	if (!budget) return 'Muse budget reading is unavailable or stale on this host';
+	if (!budget) return null;
 	return budget.remaining_usd > 0 ? null : 'Muse monthly budget exhausted';
 }

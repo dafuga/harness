@@ -51,18 +51,20 @@ function pinned(root: string, file: string) {
 }
 
 function imports(root: string, files: string[]) {
-	const css = new Set<string>();
+	const allowed = new Set<string>(files);
 	for (const file of files) {
 		const source = pinned(root, file);
-		for (const m of source.matchAll(/^\s*import\s+['"]([^'"]+\.css)['"];?/gm)) {
+		for (const m of source.matchAll(
+			/^\s*import\s+(?:[^'"]+\s+from\s+)?['"]([^'"]+\.(?:css|svelte))['"];?/gm
+		)) {
 			const ref = m[1];
 			const path = ref.startsWith('$reports/')
 				? resolve(root, 'packages/reports/src', ref.slice(9))
 				: resolve(root, dirname(file), ref);
-			css.add(relative(root, path));
+			allowed.add(relative(root, path));
 		}
 	}
-	return css;
+	return allowed;
 }
 
 function verifyTargetCrops(
@@ -118,7 +120,10 @@ function loadPinnedStyles(root: string, targetPaths: string[], styles: string[])
 	const allowed = imports(root, targetPaths);
 	const files = new Map<string, string>();
 	for (const file of styles) {
-		if (!allowed.has(file) || !/^packages\/(?:hub|reports)\/src\/[\w./-]+\.css$/.test(file))
+		if (
+			!allowed.has(file) ||
+			!/^packages\/(?:hub|reports)\/src\/[\w./-]+\.(?:css|svelte)$/.test(file)
+		)
 			throw Error('Unbound style: ' + file);
 		files.set(file, pinned(root, file));
 	}
