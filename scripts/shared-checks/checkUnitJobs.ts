@@ -99,7 +99,7 @@ export async function runContract(root: string, job: UnitJob) {
 
 function addModules(root: string, jobs: UnitJob[]) {
 	for (const file of readdirSync(join(root, 'specification/units')).sort()) {
-		if (!file.includes('.module.') || !file.endsWith('.json')) continue;
+		if (!/(?:^|\.)module\./.test(file) || !file.endsWith('.json')) continue;
 		const spec = 'specification/units/' + file;
 		const data = JSON.parse(readFileSync(join(root, spec), 'utf8'));
 		if (data.kind === 'module')
