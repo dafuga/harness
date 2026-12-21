@@ -75,6 +75,9 @@ type CatalogSession = { actor: { id: string }; kind: string; resource?: string }
 export const catalogRoutes = [
 	'/api/explore',
 	'/api/explore/screenshot/[file]',
+	'/api/explore/history/[part]',
+	'/api/explore/commit/[sha]',
+	'/api/explore/built/[project]',
 	'/api/projects/[project]/catalog',
 	'/api/projects/[project]/catalog/[file]'
 ];
@@ -124,3 +127,9 @@ export async function serveExplorePartsNative(event: HubApiFactoryEvent) {
 	const session = owner ? await overviewSessions(config)?.resolve(event.request) : null;
 	return nativeCatalogResponse(event, owner, session);
 }
+
+export {
+	serveExplorePartsBuilt,
+	serveExplorePartsCommit,
+	serveExplorePartsHistory
+} from './serveExploreData';
