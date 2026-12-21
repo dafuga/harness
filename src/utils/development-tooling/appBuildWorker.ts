@@ -5,7 +5,12 @@ import type { UnitJob } from '../../../scripts/shared-checks/checkUnitProtocol.t
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { compareCapture, directory } from '../../../scripts/shared-checks/checkUnitBuildReference';
+import { submitReview } from '../../../scripts/shared-checks/checkUnitReview';
+import {
+	approvedBuild,
+	compareCapture,
+	directory
+} from '../../../scripts/shared-checks/checkUnitBuildReference';
 import { digest, readReference } from '../../../scripts/shared-checks/checkUnitReferences';
 import type { Receipt } from '../../../scripts/shared-checks/checkUnitProtocol.types';
 
@@ -49,7 +54,7 @@ type Review = ReturnType<typeof appReview>;
 export const activeAppReview = new AsyncLocalStorage<Review>();
 
 // Export initial proposals only. An existing baseline cannot be replaced in bulk.
-export function collectProposal(review: Review, row: Receipt) {
+export function collectProposal(review: Review, row: Receipt, incoming?: string) {
 	if (
 		!row.proposalKey ||
 		!review.shots.has(row.id) ||
@@ -64,13 +69,17 @@ export function collectProposal(review: Review, row: Receipt) {
 	const key = row.proposalKey;
 	if (!/^[a-f0-9]{64}$/.test(key)) return false;
 	const path = join(review.dir, key + '.pending');
-	if (!existsSync(path) || existsSync(join(review.dir, key + '.receipt'))) return false;
-	const body = readFileSync(path, 'utf8');
+	if ((!incoming && !existsSync(path)) || existsSync(join(review.dir, key + '.receipt')))
+		return false;
+	if (incoming && (incoming.length > 12500000 || approvedBuild(row.id, review.dir))) return false;
+	const body = incoming ?? readFileSync(path, 'utf8');
 	if (digest(body) !== key) return false;
 	const candidate = JSON.parse(body);
 	const ref = readReference(review.root, review.shots.get(row.id)!);
 	if (
 		candidate.id !== row.id ||
+		typeof candidate.actual !== 'string' ||
+		!candidate.actual.startsWith('iVBORw0KGgo') ||
 		candidate.build?.previous !== null ||
 		candidate.build.match !== row.match ||
 		candidate.version !== ref.prototype.version ||
@@ -78,6 +87,7 @@ export function collectProposal(review: Review, row: Receipt) {
 		digest(Buffer.from(candidate.reference, 'base64')) !== ref.sha256
 	)
 		return false;
+	if (incoming) submitReview(body, review.dir);
 	review.keys.set(row.id, key);
 	return true;
 }
@@ -125,4 +135,21 @@ export function reviewAppRound(
 		)
 			throw Error('Unverified initial build proposal: ' + shot.id);
 	}
+}
+
+export function packAppShot(body: string, dir = directory) {
+	const row = JSON.parse(body) as Receipt;
+	if (!row.proposalKey) return '[' + body + ']';
+	if (!/^[a-f0-9]{64}$/.test(row.proposalKey)) throw Error('Bad proposal key');
+	const proposal = readFileSync(join(dir, row.proposalKey + '.pending'), 'utf8');
+	if (digest(proposal) !== row.proposalKey) throw Error('Changed pending reference');
+	return JSON.stringify([{ ...row, proposal }]);
+}
+
+export function receiveAppShot(row: Receipt & { proposal?: string }) {
+	const { proposal, ...receipt } = row;
+	const review = activeAppReview.getStore();
+	if (review && row.proposalKey && (!proposal || !collectProposal(review, receipt, proposal)))
+		throw Error('Missing or mismatched worker capture: ' + row.id);
+	return receipt;
 }
