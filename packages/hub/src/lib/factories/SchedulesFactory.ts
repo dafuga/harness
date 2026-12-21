@@ -132,7 +132,7 @@ export function jobCommand(job: HomeRun, index: number, id: string) {
 	};
 }
 
-function validTimeZone(timeZone: string): boolean {
+export function validScheduleZone(timeZone: string): boolean {
 	try {
 		return Boolean(timeZone.trim() && new Intl.DateTimeFormat('en-CA', { timeZone }));
 	} catch {
@@ -193,7 +193,7 @@ function reminderIntent(input: ScheduleIntentRequest, base: Record<string, unkno
 
 /** @pure Validates explicit zone, current occurrence and receipts before emitting a typed intent. */
 export function reconcileScheduleAction(input: ScheduleIntentRequest) {
-	if (!Number.isFinite(input.now) || !validTimeZone(input.timeZone))
+	if (!Number.isFinite(input.now) || !validScheduleZone(input.timeZone))
 		return reject('MISSING_TIME_ZONE');
 	const isJob = input.action === 'pause' || input.action === 'run-now';
 	const dup = input.receipts.find(

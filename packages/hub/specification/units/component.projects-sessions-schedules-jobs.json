@@ -1,0 +1,82 @@
+{
+	"schemaVersion": 1,
+	"id": "component.projects-sessions-schedules-jobs",
+	"uid": "u_ag5h7u3uqw",
+	"kind": "component",
+	"title": "SchedulesJobs",
+	"responsibility": "Lists repeating jobs with Run now and an on/off switch, in default, empty, loading and error states.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": []
+	},
+	"owns": {
+		"source": ["src/components/projects-sessions/SchedulesJobs.svelte"],
+		"symbols": ["SchedulesJobs"]
+	},
+	"contract": {
+		"origin": "declared",
+		"primitives": [],
+		"inputs": [
+			{
+				"name": "SchedulesJobs.view",
+				"type": "SchedulesJobsView",
+				"required": true,
+				"description": "Factory-projected jobs list with state default, empty, loading or error."
+			},
+			{
+				"name": "SchedulesJobs.interactive",
+				"type": "boolean",
+				"required": false,
+				"default": "false",
+				"description": "Show Run now and the on/off switch."
+			},
+			{
+				"name": "SchedulesJobs.jobDisabled",
+				"type": "(job: HomeRun) => boolean",
+				"required": false,
+				"description": "Disables job actions while an action is in flight."
+			},
+			{
+				"name": "SchedulesJobs.onChoose",
+				"type": "(job: HomeRun, index: number) => void",
+				"required": true,
+				"description": "Reports Run now (0) or Pause/Resume switch (1) for page confirmation."
+			}
+		],
+		"outputs": [
+			{
+				"name": "SchedulesJobs",
+				"type": "markup",
+				"description": "Lists repeating jobs with Run now and an on/off switch, in default, empty, loading and error states."
+			}
+		],
+		"errors": [
+			{
+				"name": "SchedulesJobs.error",
+				"description": "Error state shows Repeating jobs unavailable. and never sample jobs."
+			}
+		],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/components/projects-sessions/SchedulesJobs.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/components/projects-sessions/SchedulesJobs.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
