@@ -1,69 +1,56 @@
 {
   "schemaVersion": 1,
   "name": "NotificationsServerFactory",
-  "summary": "Handles browser push subscriptions, quiet hours, and delivery reports through pure Worker routes with store intents.",
+  "summary": "Handles web push subscriptions, quiet hours and delivery reports for the signed-in owner using store rows supplied by the Hub Worker and returning a store intent.",
   "context": {
-    "app": "hub",
+    "app": "Hub Worker /api/push",
     "environment": "live",
     "actsFor": "signed-in owner",
     "readableData": [
-      "push subscriptions",
-      "quiet hours",
-      "delivery reports"
+      "request",
+      "session owner",
+      "readiness configuration",
+      "Tracker sender proof",
+      "stored push rows"
     ]
   },
   "budget": {
-    "maxRunUsd": 0.1,
+    "maxRunUsd": 2,
     "reserveBeforeCallUsd": 0
   },
-  "permissions": [
-    {
-      "action": "push-store:read",
-      "scope": "owner",
-      "limits": {
-        "maxPerRun": 1
-      }
-    },
-    {
-      "action": "push-store:intent",
-      "scope": "owner",
-      "limits": {
-        "maxPerRun": 1
-      }
-    }
-  ],
+  "permissions": [],
   "steps": [
     {
       "id": "check-readiness",
-      "summary": "Check the VAPID public key, owner, same origin, and database readiness.",
+      "summary": "Check that the VAPID public key, owner, same origin and database are present; return 404 when notifications are not offered.",
       "kind": "code",
       "inputs": [
-        "request",
-        "owner",
-        "readiness"
+        "readiness configuration",
+        "request"
       ],
       "outputs": [
-        "ready"
+        "readiness result"
       ],
       "placement": "server",
       "mock": {
-        "mode": "noop"
+        "mode": "local-fake"
       }
     },
     {
-      "id": "verify-sender-proof",
-      "summary": "Verify the Tracker sender proof before processing a delivery report.",
+      "id": "verify-sender",
+      "summary": "For /sender, verify the Tracker sender proof before processing the request further.",
       "kind": "code",
       "inputs": [
         "request",
-        "senderProof"
+        "readiness result",
+        "Tracker sender proof"
       ],
       "outputs": [
-        "verifiedSender"
+        "sender verification"
       ],
       "placement": "server",
       "mock": {
-        "mode": "noop"
+        "mode": "local-fake"
       },
       "after": [
         "check-readiness"
@@ -71,46 +58,42 @@
     },
     {
       "id": "validate-request",
-      "summary": "Validate the route request body with zod, enforce the 4 KB cap, and check session owner.",
+      "summary": "Validate the subscription, removal, quiet hours or report input with zod, enforce the 4 KB body cap and validate the session owner.",
       "kind": "code",
       "inputs": [
         "request",
-        "owner",
-        "verifiedSender"
+        "session owner",
+        "sender verification"
       ],
       "outputs": [
-        "validatedRequest"
+        "validated request"
       ],
       "placement": "server",
       "mock": {
-        "mode": "noop"
+        "mode": "local-fake"
       },
       "after": [
-        "verify-sender-proof"
+        "verify-sender"
       ]
     },
     {
       "id": "decide-store-intent",
-      "summary": "Use the validated request and stored rows to decide the subscription, quiet hours, or delivery report store intent.",
+      "summary": "Use the validated request and supplied stored rows to decide whether to save or remove a subscription, read or save quiet hours, or record a delivery; return JSON with private no-store headers and a store intent.",
       "kind": "code",
       "inputs": [
-        "validatedRequest",
-        "storedRows"
+        "validated request",
+        "stored push rows"
       ],
       "outputs": [
-        "response",
-        "storeIntent"
+        "JSON response",
+        "store intent"
       ],
       "placement": "server",
       "mock": {
-        "mode": "noop"
+        "mode": "local-fake"
       },
       "after": [
         "validate-request"
-      ],
-      "outsideActions": [
-        "push-store:read",
-        "push-store:intent"
       ]
     }
   ],
@@ -118,189 +101,180 @@
     "inputs": [
       {
         "name": "request",
-        "type": "HTTP request",
-        "description": "POST or DELETE /api/push/subscription, GET or PUT quiet hours, or POST /api/push/sender."
+        "type": "object",
+        "description": "POST or DELETE /api/push/subscription, GET or PUT quiet hours, or POST /api/push/sender, including any request body and origin."
       },
       {
-        "name": "storedRows",
-        "type": "push store rows",
-        "description": "Rows read by the Worker and passed to the factory."
+        "name": "readiness configuration",
+        "type": "object",
+        "description": "VAPID public key, owner, same-origin and database readiness information."
       },
       {
-        "name": "readiness",
-        "type": "readiness data",
-        "description": "VAPID public key, owner, same-origin status, and database presence."
+        "name": "session owner",
+        "type": "object",
+        "description": "Signed-in owner information used to validate the request."
+      },
+      {
+        "name": "Tracker sender proof",
+        "type": "object",
+        "description": "Sender proof to verify for /sender requests."
+      },
+      {
+        "name": "stored push rows",
+        "type": "object",
+        "description": "Push store rows read and passed in by the Worker."
       }
     ],
     "outputs": [
       {
-        "name": "response",
-        "type": "JSON response",
+        "name": "JSON response",
+        "type": "object",
         "description": "JSON response with private no-store headers."
       },
       {
-        "name": "storeIntent",
-        "type": "store intent",
-        "description": "Intent for the Worker to apply after the factory returns."
+        "name": "store intent",
+        "type": "object",
+        "description": "The store operation decided by the factory for the Worker to apply after the factory returns."
       }
     ],
     "errors": [
       {
-        "code": "NOT_READY",
-        "when": "Required VAPID key, owner, same origin, or database is unavailable; return 404."
+        "code": "400",
+        "when": "The request input is invalid or exceeds the 4 KB cap."
       },
       {
-        "code": "BAD_INPUT",
-        "when": "Request body is invalid or exceeds 4 KB; return 400."
+        "code": "401",
+        "when": "The owner, origin or sender is unauthorized."
       },
       {
-        "code": "UNAUTHORIZED",
-        "when": "Session owner is invalid; return 401."
+        "code": "403",
+        "when": "The owner, origin or sender is forbidden."
       },
       {
-        "code": "FORBIDDEN",
-        "when": "Owner, origin, or Tracker sender proof is invalid; return 403."
+        "code": "404",
+        "when": "Notifications are not offered because readiness requirements are missing."
       }
     ]
   },
   "states": {
-    "initial": "request-received",
+    "initial": "checking-readiness",
     "terminal": [
-      "response-returned"
+      "responded"
     ],
     "nodes": [
       {
-        "id": "request-received",
-        "description": "Worker passes the request and readiness information to the factory."
+        "id": "checking-readiness",
+        "description": "Check notification readiness."
       },
       {
-        "id": "ready",
-        "description": "Required VAPID key, owner, same origin, and database are present."
+        "id": "verifying-sender",
+        "description": "Verify the Tracker sender proof for /sender."
       },
       {
-        "id": "validated",
-        "description": "Sender proof and request body and owner have been validated."
+        "id": "validating-request",
+        "description": "Validate the body and session owner."
       },
       {
-        "id": "response-returned",
-        "description": "JSON response and store intent are returned to the Worker."
+        "id": "deciding-intent",
+        "description": "Decide the response and store intent from validated input and supplied rows."
       },
       {
-        "id": "rejected",
-        "description": "Request is rejected with an HTTP error response."
+        "id": "responded",
+        "description": "Return the response and any store intent."
       }
     ],
     "transitions": [
       {
-        "from": "request-received",
-        "to": "ready",
-        "on": "readiness checks pass"
+        "from": "checking-readiness",
+        "to": "responded",
+        "on": "Not ready: return 404."
       },
       {
-        "from": "request-received",
-        "to": "rejected",
-        "on": "readiness checks fail"
+        "from": "checking-readiness",
+        "to": "verifying-sender",
+        "on": "Ready."
       },
       {
-        "from": "ready",
-        "to": "validated",
-        "on": "sender proof and request validation pass"
+        "from": "verifying-sender",
+        "to": "responded",
+        "on": "Sender verification fails: return 401 or 403."
       },
       {
-        "from": "ready",
-        "to": "rejected",
-        "on": "sender proof or request validation fails"
+        "from": "verifying-sender",
+        "to": "validating-request",
+        "on": "Sender proof is valid or the request is not for /sender."
       },
       {
-        "from": "validated",
-        "to": "response-returned",
-        "on": "store intent and response are decided"
+        "from": "validating-request",
+        "to": "responded",
+        "on": "Invalid input or unauthorized owner or origin: return 400, 401 or 403."
+      },
+      {
+        "from": "validating-request",
+        "to": "deciding-intent",
+        "on": "Request is valid."
+      },
+      {
+        "from": "deciding-intent",
+        "to": "responded",
+        "on": "Return JSON and the store intent."
       }
     ]
   },
   "flows": [
     {
-      "name": "subscription",
+      "name": "push-request",
       "steps": [
         "check-readiness",
-        "verify-sender-proof",
+        "verify-sender",
         "validate-request",
         "decide-store-intent"
       ],
-      "description": "Save or remove a browser push subscription and return a store intent."
-    },
-    {
-      "name": "quiet-hours",
-      "steps": [
-        "check-readiness",
-        "verify-sender-proof",
-        "validate-request",
-        "decide-store-intent"
-      ],
-      "description": "Read or save quiet hours and return a store intent when saving."
-    },
-    {
-      "name": "delivery-report",
-      "steps": [
-        "check-readiness",
-        "verify-sender-proof",
-        "validate-request",
-        "decide-store-intent"
-      ],
-      "description": "Verify the Tracker sender proof and record a delivery report through a store intent."
+      "description": "Handle subscription, quiet hours and sender routes; sender proof verification applies to /sender. The Worker reads the push store before the factory and applies the returned intent afterward."
     }
   ],
   "failures": [
     {
       "action": "check-readiness",
-      "failure": "VAPID public key, owner, same origin, or database is missing.",
+      "failure": "VAPID public key, owner, same-origin or database readiness is missing.",
       "handling": "Return 404; notifications are not offered."
     },
     {
-      "action": "verify-sender-proof",
+      "action": "verify-sender",
       "failure": "Tracker sender proof is invalid.",
-      "handling": "Return 403 before further processing."
+      "handling": "Return 401 or 403."
     },
     {
       "action": "validate-request",
-      "failure": "Request body is invalid, exceeds 4 KB, or owner is invalid.",
-      "handling": "Return 400 for bad input or 401/403 for owner or origin failures."
+      "failure": "Body is invalid or exceeds 4 KB.",
+      "handling": "Return 400."
     },
     {
-      "action": "push-store:read",
-      "failure": "Reading push store rows fails.",
-      "handling": "Return an error response without creating a store intent."
-    },
-    {
-      "action": "push-store:intent",
-      "failure": "Creating the push store intent fails.",
-      "handling": "Return an error response."
+      "action": "validate-request",
+      "failure": "Owner or origin is unauthorized.",
+      "handling": "Return 401 or 403."
     }
   ],
   "data": [
     {
-      "name": "push subscriptions",
+      "name": "push store",
       "owner": "signed-in owner",
       "fields": [
-        "browser subscription"
+        "browser subscriptions",
+        "quiet hours",
+        "delivery reports"
       ],
       "persistence": "database"
     },
     {
-      "name": "quiet hours",
+      "name": "store intent",
       "owner": "signed-in owner",
       "fields": [
-        "quiet hours"
+        "subscription save or removal",
+        "quiet hours read or save",
+        "delivery record"
       ],
-      "persistence": "database"
-    },
-    {
-      "name": "delivery reports",
-      "owner": "signed-in owner",
-      "fields": [
-        "delivery report"
-      ],
-      "persistence": "database"
+      "persistence": "memory"
     }
   ]
 }
