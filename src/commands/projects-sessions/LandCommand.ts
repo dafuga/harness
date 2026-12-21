@@ -45,7 +45,7 @@ export class LandCommand {
 		outside?: FactoryOutsideAdapter
 	): Promise<number> {
 		const { runLandFactory } =
-			await import('../development-tooling/factory-command/landFactoryRun');
+			await import('../development-tooling/factory-command/LandFactory/landFactoryRun');
 		const { item, skipTests, acceptTolerances, by, full } = flags;
 		const request = {
 			...{ item, skipTests, acceptTolerances, by, full, pr },

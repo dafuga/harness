@@ -88,5 +88,23 @@
 		"expectedOutputFields": [
 			"receipt"
 		]
+	},
+	{
+		"id": "record-receipt:changed-known",
+		"lane": "call",
+		"description": "A known failure with a different error is written with both messages.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"change",
+			"unit-receipt",
+			"comparison",
+			"blocking-parts",
+			"merge-result"
+		],
+		"expectedOutputFields": [
+			"receipt"
+		]
 	}
 ]

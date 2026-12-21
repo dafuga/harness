@@ -1,13 +1,13 @@
 import { execFile } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
-import { phase } from '../../../utils/development-tooling/buildTiming';
+import { phase } from '../../../../utils/development-tooling/buildTiming';
 import {
 	BaseMovedError,
 	createLandGitAdapter
-} from '../../../workflows/projects-sessions/land-pull-request/landGitAdapter';
-import type { LandGitAdapter } from '../../../workflows/projects-sessions/land-pull-request/landPullRequest.types';
-import type { FactoryJsonRecord } from './factoryBuild.types';
+} from '../../../../workflows/projects-sessions/land-pull-request/landGitAdapter';
+import type { LandGitAdapter } from '../../../../workflows/projects-sessions/land-pull-request/landPullRequest.types';
+import type { FactoryJsonRecord } from '../factoryBuild.types';
 
 const exec = promisify(execFile);
 const listed = 200;
@@ -32,6 +32,11 @@ const lines = (text: string) => text.split('\0').filter(Boolean);
 
 function changedFiles(root: string, from: string, to: string) {
 	return command(root, 'git', ['diff', '--no-renames', '--name-only', '-z', from, to]).then(lines);
+}
+
+async function stagedFiles(root: string) {
+	const text = await command(root, 'git', ['diff', '--cached', '--name-only']);
+	return text.split('\n').filter(Boolean);
 }
 
 async function pullFiles(root: string, repo: string, pr: number) {
@@ -104,8 +109,9 @@ export async function landGithubRead(root: string, request: FactoryJsonRecord) {
 	};
 }
 
-/** `git:read` with a query: prepare the checked commit, or list what a moved base touched. */
+/** `git:read`: staged files, or with a query the checked commit or what a moved base touched. */
 export async function landGitRead(root: string, request: FactoryJsonRecord) {
+	if (!request.query) return { staged: await stagedFiles(root) };
 	const git = createLandGitAdapter(root);
 	const baseBranch = String(request.baseBranch);
 	if (request.query === 'moved') {

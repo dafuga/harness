@@ -4,6 +4,7 @@
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
 	import DetailList from '../../shared-primitives/DetailList.svelte';
 	import BuildProgress from './BuildProgress.svelte';
+	import NeedsReviewBox from './NeedsReviewBox.svelte';
 	import type { BuildBadgeProps } from './commitBuild.types';
 	import {
 		clampPercent,
@@ -159,26 +160,27 @@
 								>
 							{/if}
 						{/if}
-						{#if designMatch}
+						{#if designMatch && !designMatch.needsReview}
 							<hx-div class="bbg-rounds" aria-label="Design match rounds">
 								<hx-span class="bbg-muted">
-									Target {designMatch.targetPercent}% · {designMatch.rounds.length}/{designMatch.maxRounds} rounds · {formatSec(designMatch.totalElapsedMs)}{designMatch.model ? ` · ${designMatch.model}` : ''}
+									Target {designMatch.targetPercent}% · {designMatch.rounds
+										.length}/{designMatch.maxRounds} rounds · {formatSec(
+										designMatch.totalElapsedMs
+									)}{designMatch.model ? ` · ${designMatch.model}` : ''}
 								</hx-span>
 								<hx-div class="bbg-round-list">
 									{#each designMatch.rounds as round (round.round)}
 										<hx-span class="bbg-round-chip" data-met={round.targetMet ? 'true' : 'false'}>
-											R{round.round} {round.matchPercent.toFixed(1)}% ({formatSec(round.elapsedMs)})
+											{`R${round.round} ${round.matchPercent.toFixed(1)}% (${formatSec(round.elapsedMs)})`}
 										</hx-span>
 									{/each}
 								</hx-div>
-								{#if designMatch.needsReview}
-									<hx-span class="bbg-note">
-										Needs review{#if designMatch.manualLandCommand} · <hx-code class="bbg-sha">{designMatch.manualLandCommand}</hx-code>{/if}
-									</hx-span>
-								{/if}
 							</hx-div>
 						{/if}
 					</hx-span>
+					{#if designMatch?.needsReview}
+						<NeedsReviewBox match={designMatch} {onOpenPart} {onOpenPr} />
+					{/if}
 				{:else if data.missingParts?.length}
 					<hx-div class="bbg-chips">
 						{#each data.missingParts as part (part.id)}

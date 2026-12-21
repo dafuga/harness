@@ -1457,5 +1457,289 @@
 				}
 			}
 		}
+	},
+	{
+		"id": "record-receipt:changed-known",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A failure whose error changed is written with both messages.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": "q7",
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u1",
+						"kind": "code"
+					},
+					{
+						"id": "u2",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 93.5,
+						"designPassed": true,
+						"host": "nuc"
+					}
+				],
+				"baseline": [],
+				"missing": [],
+				"cached": 1,
+				"elapsedMs": 900,
+				"reason": null
+			},
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [
+					{
+						"id": "u1",
+						"reason": "expected 2",
+						"match": null,
+						"baseMatch": null,
+						"baseReason": "expected 3"
+					},
+					{
+						"id": "u3",
+						"reason": "old",
+						"match": null,
+						"baseMatch": null
+					}
+				],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"merge-result": {
+				"status": "merged",
+				"reason": "Merged",
+				"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+			},
+			"$actions": {
+				"tracker:note": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"receipt": {
+					"status": "merged",
+					"mode": "land",
+					"pr": 12,
+					"item": "q7",
+					"baseBranch": "main",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+					"unitsRun": 2,
+					"reused": 1,
+					"unitsMs": 900,
+					"known": 2,
+					"blocking": [],
+					"tolerated": [],
+					"skippedBy": null,
+					"skipReason": null,
+					"acceptedBy": null,
+					"noteRecorded": true,
+					"note": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 2\n- u1 fails here and on the base with different errors. Now: expected 2 Base: expected 3"
+				}
+			}
+		}
+	},
+	{
+		"id": "record-receipt:held-changed-long",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Both messages stay on one line of at most 300 characters each.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": "q7",
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u1",
+						"kind": "code"
+					},
+					{
+						"id": "u2",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 93.5,
+						"designPassed": true,
+						"host": "nuc"
+					}
+				],
+				"baseline": [],
+				"missing": [],
+				"cached": 1,
+				"elapsedMs": 900,
+				"reason": null
+			},
+			"comparison": {
+				"status": "blocked",
+				"blocking": [
+					{
+						"id": "u1",
+						"reason": "expected 2",
+						"match": null,
+						"baseMatch": null
+					}
+				],
+				"known": [
+					{
+						"id": "types:root",
+						"reason": "a.ts: one\n b.ts: two",
+						"match": null,
+						"baseMatch": null,
+						"baseReason": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+					}
+				],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [
+				{
+					"id": "u1",
+					"parts": [
+						"ListPage",
+						"HomePage"
+					],
+					"pulls": [
+						12
+					],
+					"reason": "expected 2"
+				}
+			],
+			"merge-result": {
+				"status": "blocked",
+				"reason": "1 unit(s) block merging",
+				"mergeCommit": null,
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+			},
+			"$actions": {
+				"tracker:note": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"receipt": {
+					"status": "blocked",
+					"mode": "land",
+					"pr": 12,
+					"item": "q7",
+					"baseBranch": "main",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"mergeCommit": null,
+					"unitsRun": 2,
+					"reused": 1,
+					"unitsMs": 900,
+					"known": 1,
+					"blocking": [
+						{
+							"id": "u1",
+							"parts": [
+								"ListPage",
+								"HomePage"
+							],
+							"pulls": [
+								12
+							],
+							"reason": "expected 2"
+						}
+					],
+					"tolerated": [],
+					"skippedBy": null,
+					"skipReason": null,
+					"acceptedBy": null,
+					"noteRecorded": true,
+					"note": "Blocked #12: 1 unit(s) block merging\nUnits checked: 2, reused from earlier runs: 1, known failures: 1\n- u1: ListPage, HomePage; pulls #12; expected 2\n- types:root fails here and on the base with different errors. Now: a.ts: one b.ts: two Base: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+				}
+			}
+		}
 	}
 ]

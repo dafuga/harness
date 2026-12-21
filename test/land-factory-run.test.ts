@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { runLandFactory } from '../src/commands/development-tooling/factory-command/landFactoryRun';
+import { runLandFactory } from '../src/commands/development-tooling/factory-command/LandFactory/landFactoryRun';
 import type { FactoryOutsideAdapter } from '../src/commands/development-tooling/factory-command/factoryRun.types';
 import { commits, outside } from './support/landFactoryLine';
 import type { World } from './support/landFactoryLine.types';

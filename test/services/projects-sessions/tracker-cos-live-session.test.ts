@@ -68,7 +68,13 @@ test('hand-started cos-<id> tmux session counts as live for session health and r
 	const plan = new WatchdogRecoveryService().plan({
 		host,
 		now,
-		item: { id: '2dc1pvvedh', status: 'in_progress', type: 'task', target: host },
+		item: {
+			id: '2dc1pvvedh',
+			title: 'Live lead',
+			status: 'in_progress',
+			type: 'task',
+			target: host
+		},
 		items: [{ id: '2dc1pvvedh', title: 'Hub lead', status: 'in_progress' }],
 		panes: [cosPane('cos-2dc1pv')],
 		localRuns: [],

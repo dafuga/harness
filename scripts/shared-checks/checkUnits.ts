@@ -1,6 +1,5 @@
 import { poolSlots } from './checkUnitCapacity';
 import { runSelection, selectUnits } from './checkUnitRun';
-import { readFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { checkGit } from './checkGit';
 import { buildHub, buildPreview, poolTemporaryDirectory, syncSharedHub } from './checkUnitBuild';
@@ -8,6 +7,8 @@ import { servePool } from './checkUnitBroker';
 import { poolCall, runJobs } from './checkUnitClient';
 import { branchState, allPassed } from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
+import { chosenUnits } from './TestFactory/checkUnitSelection';
+import type { UnitFlags } from './TestFactory/checkUnitSelection.types';
 
 async function printUnitStatus(root: string, state: ReturnType<typeof branchState>) {
 	const pool = await poolCall(root, state.head, 'status').catch(() => null);
@@ -25,23 +26,7 @@ async function printUnitStatus(root: string, state: ReturnType<typeof branchStat
 
 function handleSpecialUnitFlag(
 	root: string,
-	values: {
-		bridge?: boolean;
-		status?: boolean;
-		serve?: boolean;
-		dev?: boolean;
-		trial?: boolean;
-		contexts?: string;
-		screenshots?: boolean;
-		list?: boolean;
-		design?: boolean;
-		commit?: string;
-		base?: string;
-		share?: string;
-		full?: boolean;
-		only?: string;
-		changed?: string[];
-	},
+	values: UnitFlags,
 	state: ReturnType<typeof branchState>
 ) {
 	if (values.bridge)
@@ -89,8 +74,7 @@ export async function runUnits(args: string[], root = process.cwd()) {
 	const state = branchState(root);
 	const special = handleSpecialUnitFlag(root, values, state);
 	if (special) return special;
-	const chosen = values['units-file'];
-	const units = chosen ? (JSON.parse(readFileSync(chosen, 'utf8')) as string[]) : undefined;
+	const units = chosenUnits(values['units-file']);
 	const result = await runSelection(root, { ...values, units });
 	console.log(JSON.stringify(result));
 	return result.completed ? 0 : 1;

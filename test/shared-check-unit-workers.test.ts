@@ -12,7 +12,6 @@ import {
 	runSplitUnitCheck
 } from '../scripts/shared-checks/checkPrimaryDispatch';
 import {
-	landingUnitWorkers,
 	preferredUnitWorkers,
 	unitTestCommand,
 	unitWorkerArguments,
@@ -48,20 +47,6 @@ describe('shared release unit workers', () => {
 		};
 		expect(unitWorkerBudget(mac18, config)).toBe(10);
 		expect(unitWorkerBudget({ ...mac18, cpuAvailableCores: 10 }, config)).toBe(6);
-	});
-
-	test('a landing keeps a share of a busy computer unless memory or a limit forbids it', async () => {
-		const nuc = { ...idle, usableCores: 8, logicalCores: 8, cpuAvailableCores: 2 };
-		const read = (sample: typeof idle) => ({ home: tmpdir(), snapshot: async () => sample });
-		expect(await preferredUnitWorkers(read(nuc), {}, 24)).toBe(1);
-		expect(await landingUnitWorkers(read(nuc), {}, 24)).toBe(3);
-		expect(await landingUnitWorkers(read(nuc), {}, 2)).toBe(2);
-		const lowMemory = { ...nuc, memoryAvailableBytes: 9_000 * mib };
-		expect(await landingUnitWorkers(read(lowMemory), {}, 24)).toBe(1);
-		const pressured = { ...nuc, memoryPressure: 'warning' as const };
-		expect(await landingUnitWorkers(read(pressured), {}, 24)).toBe(1);
-		const limit = { HARNESS_SHARED_CHECK_MAX_WORKERS: '1' };
-		expect(await landingUnitWorkers(read(nuc), limit, 24)).toBe(1);
 	});
 
 	test('keeps the unit script exclusion and sets the runner cap explicitly', () => {

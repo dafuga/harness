@@ -11,8 +11,8 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, vi } from 'vitest';
-import { runLandFactory } from '../../src/commands/development-tooling/factory-command/landFactoryRun';
-import type { LandFactoryRequest } from '../../src/commands/development-tooling/factory-command/landFactoryRun.types';
+import { runLandFactory } from '../../src/commands/development-tooling/factory-command/LandFactory/landFactoryRun';
+import type { LandFactoryRequest } from '../../src/commands/development-tooling/factory-command/LandFactory/landFactoryRun.types';
 import { engine, gh } from './landPrograms';
 
 const created: string[] = [];

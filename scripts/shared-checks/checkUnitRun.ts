@@ -7,10 +7,11 @@ import { join } from 'node:path';
 import { checkGit } from './checkGit';
 import { withPool } from './checkUnitPoolRun';
 import { gateRows } from './checkUnitGateRun';
-import { carryScores, readScores, recordScores, scoreHost, toScore } from './checkUnitScores';
+import { readScores, scoreHost } from './checkUnitScores';
+import { recordRun } from './TestFactory.testRuns';
 import { allPassed, branchState, recordSelection, resultKeys } from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
-import { changedFiles, chosenJobs, isPartial } from './checkUnitSelection';
+import { changedFiles, chosenJobs, isPartial } from './TestFactory/checkUnitSelection';
 import type { Receipt, UnitRunOptions, UnitSelection, UnitJob } from './checkUnitProtocol.types';
 
 export function pinError(root: string, head: string) {
@@ -139,7 +140,7 @@ export async function runSelection(root: string, options: UnitSelection) {
 	);
 	// Preserve failed diagnostics without authorizing cache or branch advancement.
 	const error = trial ? undefined : pinError(root, head);
-	if (!trial && !error) recordScoresFor(root, state, { tree, base, jobs, rows, options });
+	if (!trial && !error) recordRun(root, state, { tree, base, jobs, rows, options });
 	const gate =
 		options.against && !trial && !error
 			? await gateRows(root, { home, jobs, pending, rows, known, options })
@@ -171,25 +172,6 @@ function reusedRows(jobs: UnitJob[], pending: UnitJob[], known: Receipt[]): Rece
 	return jobs.flatMap((job) =>
 		ran.has(job.id) ? [] : [scored.get(job.id) ?? { id: job.id, elapsedMs: 0 }]
 	);
-}
-
-function recordScoresFor(
-	root: string,
-	state: ReturnType<typeof branchState>,
-	run: {
-		tree: string;
-		base?: string;
-		jobs: UnitJob[];
-		rows: Receipt[];
-		options: UnitSelection;
-	}
-) {
-	const { tree, base, jobs, rows, options } = run;
-	recordScores(state.home, tree, rows.map(toScore));
-	// A filtered run says nothing about the units it left out.
-	if (!base || options.units || options.pages || options.only || options.changed) return;
-	const baseTree = checkGit(root, ['rev-parse', base + '^{tree}']);
-	carryScores(state.home, { base: baseTree, head: tree }, new Set(jobs.map((job) => job.id)));
 }
 
 /** Landing API. Only complete, non-trial selections can advance local history. */
