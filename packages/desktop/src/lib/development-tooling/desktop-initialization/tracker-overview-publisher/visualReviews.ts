@@ -3,6 +3,7 @@ import { lstat, readdir, readFile, writeFile, rename } from 'node:fs/promises';
 import { join } from 'node:path';
 import { homedir } from 'node:os';
 let busy = false;
+let cursor = 0;
 const directory = join(homedir(), '.local/state/harness/test-units/reviews');
 export async function syncVisualReview(
 	send: (body: string) => Promise<Response>,
@@ -13,48 +14,75 @@ export async function syncVisualReview(
 	if (busy) return;
 	busy = true;
 	try {
-		const input = await readNext(dir);
-		if (!input || !current()) return;
-		const { key, body } = input;
-		const response = await send(body);
-		if (!response.ok || !current()) return;
-		const result = await verifiedDecision(response, key, actor);
-		if (!result || !current()) return;
-		const request = JSON.parse(body);
-		if (request.build && result.action === 'approve') {
-			if (
-				result.scope !== 'build-reference' ||
-				result.id !== request.id ||
-				result.partHash !== request.partHash ||
-				result.prototypeHash !== request.prototypeHash ||
-				result.version !== request.version ||
-				!Number.isFinite(Date.parse(result.at))
-			)
-				return;
-			const index = join(dir, createHash('sha256').update(request.id).digest('hex') + '.build');
-			const previous = await readFile(index, 'utf8').catch((e) => {
-				if (e.code === 'ENOENT') return null;
-				throw e;
-			});
-			if (previous !== request.build.previous && previous !== key) return;
-			await writeFile(index + '.tmp', key, { mode: 0o600 });
-			await rename(index + '.tmp', index);
+		const files = new Set(await readdir(dir));
+		const keys = [...files]
+			.filter((n) => /^[0-9a-f]{64}\.pending$/.test(n) && !files.has(n.slice(0, 64) + '.receipt'))
+			.map((n) => n.slice(0, 64));
+		if (!keys.length || !current()) return;
+		if (keys.length > 1) {
+			cursor %= keys.length;
+			const lookup = keys.slice(cursor, cursor + 32);
+			cursor += lookup.length;
+			const response = await send(JSON.stringify({ lookup }));
+			if (!current()) return;
+			if (response.ok) {
+				const { records } = await response.json();
+				for (const record of records ?? []) {
+					if (!current()) return;
+					if (!lookup.includes(record?.key)) continue;
+					const input = await readCandidate(dir, record.key);
+					if (input) await accept(input, record, actor, current, dir);
+				}
+				if (records?.length) return;
+			}
 		}
-		await writeFile(join(dir, key + '.receipt'), JSON.stringify(result), {
-			flag: 'wx',
-			mode: 0o600
-		});
+		const input = await readCandidate(dir, keys[0]!);
+		if (!input || !current()) return;
+		const response = await send(input.body);
+		if (response.ok && current()) await accept(input, await response.json(), actor, current, dir);
 	} finally {
 		busy = false;
 	}
 }
 
-async function readNext(dir: string) {
-	const files = new Set(await readdir(dir));
-	const name = [...files].find(
-		(n) => /^[0-9a-f]{64}\.pending$/.test(n) && !files.has(n.slice(0, 64) + '.receipt')
-	);
-	if (!name) return;
+async function accept(
+	{ key, body }: { key: string; body: string },
+	data: unknown,
+	actor: string,
+	current: () => boolean,
+	dir: string
+) {
+	const result = verifiedDecision(data, key, actor);
+	if (!result || !current()) return;
+	const request = JSON.parse(body);
+	if (request.build && result.action === 'approve') {
+		if (
+			result.scope !== 'build-reference' ||
+			result.id !== request.id ||
+			result.partHash !== request.partHash ||
+			result.prototypeHash !== request.prototypeHash ||
+			result.version !== request.version ||
+			typeof result.at !== 'string' ||
+			!Number.isFinite(Date.parse(result.at))
+		)
+			return;
+		const index = join(dir, createHash('sha256').update(request.id).digest('hex') + '.build');
+		const previous = await readFile(index, 'utf8').catch((e) => {
+			if (e.code === 'ENOENT') return null;
+			throw e;
+		});
+		if (previous !== request.build.previous && previous !== key) return;
+		await writeFile(index + '.tmp', key, { mode: 0o600 });
+		await rename(index + '.tmp', index);
+	}
+	await writeFile(join(dir, key + '.receipt'), JSON.stringify(result), {
+		flag: 'wx',
+		mode: 0o600
+	});
+}
+
+async function readCandidate(dir: string, expected: string) {
+	const name = expected + '.pending';
 	const path = join(dir, name),
 		stat = await lstat(path);
 	if (!stat.isFile() || stat.size > 12500000) return;
@@ -65,12 +93,12 @@ async function readNext(dir: string) {
 	return { key, body };
 }
 
-async function verifiedDecision(response: Response, key: string, actor: string) {
-	const result = await response.json();
+function verifiedDecision(data: unknown, key: string, actor: string) {
+	const result = data as Record<string, unknown>;
 	if (
 		result?.key !== key ||
 		result.actor !== actor ||
-		!['approve', 'reject'].includes(result.action)
+		(result.action !== 'approve' && result.action !== 'reject')
 	)
 		return;
 	return result;

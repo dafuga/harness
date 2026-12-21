@@ -172,3 +172,33 @@ test('one owner review binds each initial page reference to its displayed bytes'
 		scope: 'build-reference'
 	});
 });
+
+test('desktop receives approved batch pixels behind an unanswered difference', async () => {
+	const dir = mkdtempSync(join(tmpdir(), 'batch-'));
+	try {
+		const serve = setup();
+		const candidate = {
+			...JSON.parse(bodyFor()),
+			build: { previous: null, design: digest('target'), match: 95 }
+		};
+		const body = JSON.stringify(candidate),
+			key = digest(body);
+		const blocked = bodyFor('unrelated');
+		submitReview(blocked, dir);
+		submitReview(body, dir);
+		await serve(blocked, true);
+		expect((await serve(JSON.stringify({ action: 'approve', key, candidate }))).ok).toBe(true);
+		await syncVisualReview(
+			(b) => serve(b, true),
+			'fixture-owner',
+			() => true,
+			dir
+		);
+		const { approvedBuild } =
+			await import('../../../../scripts/shared-checks/checkUnitBuildReference');
+		expect(approvedBuild(candidate.id, dir)?.image.equals(png)).toBe(true);
+		expect(await (await serve()).json()).toMatchObject({ key: digest(blocked) });
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+});

@@ -59,7 +59,24 @@ async function publishReview(
 	bucket: NonNullable<HomeDeps['bucket']>,
 	{ prefix, key, etag }: { prefix: string; key: string | null; etag?: string }
 ) {
-	const next = review.parse(JSON.parse(await readOverviewText(request, 12500000)));
+	const input = JSON.parse(await readOverviewText(request, 12500000));
+	if (input?.lookup) {
+		const { lookup } = z.strictObject({ lookup: z.array(hash).min(1).max(32) }).parse(input);
+		const records = await Promise.all(
+			lookup.map(async (id) => {
+				const stored = await bucket.get(prefix + id);
+				if (!stored) return null;
+				const record = JSON.parse(await stored.text());
+				if (record.build && record.action === 'approve') {
+					const active = await bucket.get(prefix + 'build/' + record.id);
+					if (!active || JSON.parse(await active.text()).key !== id) return null;
+				}
+				return record;
+			})
+		);
+		return json({ records: records.filter(Boolean) });
+	}
+	const next = review.parse(input);
 	const nextKey = await keyFor(next);
 	const receipt = await bucket.get(prefix + nextKey);
 	if (receipt) {
