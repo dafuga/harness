@@ -98,7 +98,9 @@ test('the selectors without a tip are the fields the console had', () => {
 	const html = selectors({ bases: shellCommits('main'), from: sha(2) });
 	expect(html).toMatch(/^\s*<div class="hc-controls"[^>]*>/);
 	expect(
-		html.match(/<select\b[^>]*aria-label="([^"]*)"/g)?.map((tag) => /"(.*)"/.exec(tag)?.[1])
+		html
+			.match(/<select\b[^>]*aria-label="([^"]*)"/g)
+			?.map((tag) => /aria-label="([^"]*)"/.exec(tag)?.[1])
 	).toEqual(['Branch', 'Commit', 'Base commit']);
 	expect(html).not.toMatch(/Go to tip|Tip ·|hx-shown|<small\b|<svg\b[^>]*viewBox="0 0 24 24"/);
 });

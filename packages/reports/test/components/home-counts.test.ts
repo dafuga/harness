@@ -147,13 +147,18 @@ test('PlanCard and AgentCard format lowercase project and agent slugs for displa
 	}).body;
 	expect(aHtml).toContain('>BuildFlexity<');
 	expect(aHtml).toContain('Gemini Helium · Needs you');
-	const vaultCss = readFileSync(
+	const vaultSource = readFileSync(
 		resolve(
 			import.meta.dirname,
 			'../../src/components/projects-sessions/hub-home/VaultPage.svelte'
 		),
 		'utf8'
 	);
+	const vaultCss = readFileSync(
+		resolve(import.meta.dirname, '../../src/components/projects-sessions/hub-home/VaultPage.css'),
+		'utf8'
+	);
+	expect(vaultSource).not.toMatch(/#241905/i);
 	expect(vaultCss).not.toMatch(/#241905/i);
 	expect(vaultCss).toContain('var(--hx-color-primary-contrast)');
 });
