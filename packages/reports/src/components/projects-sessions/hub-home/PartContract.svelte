@@ -63,11 +63,11 @@
 <style>
 	.contract {
 		display: grid;
-		gap: 10px;
-		font-size: 14px;
-		line-height: 1.5;
+		gap: var(--hx-space-10);
+		font-size: var(--hx-type-size-sm);
+		line-height: var(--hx-style-leading-normal);
 		overflow-wrap: anywhere;
-		margin-top: 12px;
+		margin-top: var(--hx-space-12);
 	}
 	h3,
 	p,
@@ -76,34 +76,34 @@
 		margin: 0;
 	}
 	h3 {
-		font-size: 14.5px;
+		font-size: var(--hx-type-size-sm);
 	}
 	.contract :global(dl.part-values) {
 		display: grid;
 		grid-template-columns: minmax(0, 96px) minmax(0, 1fr);
-		gap: 8px 12px;
+		gap: var(--hx-space-8) var(--hx-space-12);
 	}
 	.contract :global(dt),
 	.contract :global(dd span),
 	.mut {
-		color: var(--oh-muted, var(--hx-color-text-muted));
+		color: var(--hx-color-text-muted);
 	}
 	.links {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
+		gap: var(--hx-space-8);
 	}
 	button {
 		min-height: 44px;
-		padding: 0 12px;
+		padding: 0 var(--hx-space-12);
 		font: inherit;
 		color: inherit;
-		background: var(--oh-line);
-		border: 1px solid transparent;
-		border-radius: 99px;
+		background: var(--hx-color-border);
+		border: var(--hx-border-thin) solid transparent;
+		border-radius: var(--hx-radius-pill);
 		cursor: pointer;
 	}
 	button:hover {
-		border-color: var(--oh-muted);
+		border-color: var(--hx-color-border-strong);
 	}
 </style>

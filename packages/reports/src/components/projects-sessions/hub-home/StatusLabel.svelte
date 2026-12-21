@@ -43,26 +43,26 @@
 		display: inline-flex;
 		align-items: center;
 		max-width: 100%;
-		padding: 2px 9px;
-		border-radius: 99px;
-		background: var(--raised, var(--oh-line, #30302e));
+		padding: var(--hx-space-2) var(--hx-space-9);
+		border-radius: var(--hx-radius-pill);
+		background: var(--hx-color-border);
 		color: inherit;
-		font-size: 12px;
-		line-height: 1.5;
-		font-weight: 600;
+		font-size: var(--hx-type-size-xs);
+		line-height: var(--hx-style-leading-normal);
+		font-weight: var(--hx-style-weight-semibold);
 		overflow-wrap: anywhere;
 	}
 	[data-tone='warn'] {
-		color: var(--warn, var(--oh-warn, #f3ad41));
+		color: var(--hx-color-warning);
 	}
 	[data-tone='info'] {
-		color: var(--info, var(--oh-info, #73b7ff));
+		color: var(--hx-color-info);
 	}
 	[data-tone='ok'] {
-		color: var(--ok, var(--oh-ok, #34d399));
+		color: var(--hx-color-success);
 	}
 	[data-tone='error'] {
-		color: var(--err, #ff7a80);
+		color: var(--hx-color-error-ink);
 	}
 	.status-label:not([data-tone='neutral']) :global(.pill) {
 		background: color-mix(in srgb, currentColor 14%, transparent);
