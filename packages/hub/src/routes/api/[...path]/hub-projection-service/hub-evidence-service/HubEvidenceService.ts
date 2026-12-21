@@ -14,6 +14,7 @@ import { recordedCapture } from '../../../../../../../desktop/src/utils/reports-
 import { explorerEvidence } from '$reports/utils/explorer-ui/explorerEvidence';
 import { hubFail } from '../../../../../utils/development-tooling/hubJson';
 import { hubEvidenceOrigin } from '../../../../../utils/verification-evidence/hubEvidenceViews';
+import type { HubSourceContext } from '../../../../../utils/development-tooling/hubSource';
 import { hubEvidenceContext, hubEvidencePins, hubEvidenceScope } from './hubEvidenceScope';
 import { type HubEvidenceDependencies } from '../../../../../utils/networking-security/hubEvidenceScope';
 
@@ -21,6 +22,9 @@ import { type HubEvidenceDependencies } from '../../../../../utils/networking-se
 export class HubEvidenceService {
 	private readonly answers = new Map<string, EntityEvidenceResult>();
 	constructor(private readonly deps: HubEvidenceDependencies) {}
+	scope(base: HubSourceContext, query: EntityEvidenceQuery, tip: string) {
+		return hubEvidenceScope(base, query, tip);
+	}
 	async evidence(
 		actor: Actor,
 		projectId: string,

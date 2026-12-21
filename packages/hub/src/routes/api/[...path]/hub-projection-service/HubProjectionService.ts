@@ -32,10 +32,7 @@ import { hubAttachedCanvas, hubDesignCanvases } from './hubDesignCanvases';
 import { hubEntity } from './hubEntity';
 import { hubProjectionCache } from '../../../../utils/development-tooling/hubProjectionCache';
 import { RemoteProjectResponseValidator } from '../../../../../../desktop/src/validators/RemoteProjectResponseValidator';
-import type {
-	EntityEvidenceResult,
-	EvidenceArtifactResult
-} from '../../../../../../desktop/src/models/verification-evidence/DesktopEvidence.types';
+import type { EntityEvidenceResult } from '../../../../../../desktop/src/models/verification-evidence/DesktopEvidence.types';
 import type { ProjectSnapshot } from '../../../../../../desktop/src/models/development-tooling/Desktop.types';
 import type { HistoryEvent } from '../../../../../../desktop/src/models/development-tooling/DesktopEntity.types';
 export class HubProjectionService {
@@ -50,11 +47,10 @@ export class HubProjectionService {
 	): Promise<EntityEvidenceResult> {
 		return this.recorded.evidence(actor, projectId, query);
 	}
-	artifact(
-		actor: Actor,
-		projectId: string,
-		query: EvidenceArtifactQuery
-	): Promise<EvidenceArtifactResult> {
+	evidenceScope(base: HubSourceContext, query: EntityEvidenceQuery, tip: string) {
+		return this.recorded.scope(base, query, tip);
+	}
+	artifact(actor: Actor, projectId: string, query: EvidenceArtifactQuery) {
 		return this.recorded.artifact(actor, projectId, query);
 	}
 	async load(actor: Actor, projectId: string, ref: string) {
