@@ -1,11 +1,6 @@
 import { createHash } from 'node:crypto';
-import type {
-	CandidateTree,
-	CheckObservation,
-	CheckOutcome,
-	CheckPlan,
-	CheckResult
-} from './sharedCheck.types';
+import type { CheckOutcome } from './checkExecution.types';
+import type { CandidateTree, CheckObservation, CheckPlan, CheckResult } from './sharedCheck.types';
 
 export function digest(value: unknown): string {
 	return createHash('sha256').update(JSON.stringify(value)).digest('hex');

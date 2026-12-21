@@ -1,11 +1,13 @@
-import type { FactoryAiLadderRung } from '../../../../packages/factory-runtime/src';
+import type {
+	FactoryAiLadderRung,
+	MockLadderScript
+} from '../../../../packages/factory-runtime/src';
+import type { FactoryModelScript } from './factoryBuild.types';
 import type {
 	FactoryCallFactoryCaller,
-	FactoryModelScript,
 	FactoryOutsideAdapter,
 	FactoryRunStepSpec,
-	FactoryRunTally,
-	MockLadderScript
+	FactoryRunTally
 } from './factoryRun.types';
 
 /** What a step's deps need from the run. */
