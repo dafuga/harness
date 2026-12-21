@@ -1,5 +1,5 @@
 import { shareNative } from '../scripts/shared-checks/checkUnitPeer';
-import { nativeBatches } from '../scripts/shared-checks/checkUnitThread';
+import { nativeBatches, runNativeBatch } from '../scripts/shared-checks/checkUnitThread';
 import { poolTemporaryDirectory } from '../scripts/shared-checks/checkUnitBuild';
 import { expect, test } from 'vitest';
 import { execFileSync } from 'node:child_process';
@@ -179,3 +179,20 @@ test('native peer keeps desktop local, validates the pin, retains reds and retur
 	expect(queue.flat()).toContain(jobs[0]);
 	expect([...queue.flat(), ...rows].map((r) => r.id).sort()).toEqual(jobs.map((j) => j.id).sort());
 });
+
+test('native timeout leaves no worker executing after the coordinator exits', async () => {
+	const dir = mkdtempSync(join(tmpdir(), 'native-timeout-'));
+	const fork =
+		"const fs=require('fs');fs.writeFileSync('status','started');setTimeout(()=>fs.writeFileSync('status','orphan'),1800)";
+	const parent =
+		"require('child_process').spawn(process.execPath,['-e'," +
+		JSON.stringify(fork) +
+		']);setTimeout(()=>{},4000)';
+	try {
+		expect(await runNativeBatch(dir, ['-e', parent], 1200)).toBe('timeout');
+		await new Promise((r) => setTimeout(r, 1400));
+		expect(readFileSync(join(dir, 'status'), 'utf8')).toBe('started');
+	} finally {
+		rmSync(dir, { recursive: true, force: true });
+	}
+}, 12000);
