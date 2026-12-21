@@ -52,6 +52,12 @@ function readStep(outDir: string, file: string) {
 
 export type ReplayStepStatus = 'passed' | 'failed' | 'no-expected-values';
 
+/** A wrong value outranks a missing one; only neither is a pass. */
+function stepStatus(failed: boolean, unvalued: boolean): ReplayStepStatus {
+	if (failed) return 'failed';
+	return unvalued ? 'no-expected-values' : 'passed';
+}
+
 async function replay(outDir: string, part: FactoryPlannedPart, actions?: string[]) {
 	const { stepId, unitId } = part;
 	const dir = join(outDir, 'steps', stepId);
@@ -71,7 +77,7 @@ async function replay(outDir: string, part: FactoryPlannedPart, actions?: string
 	}));
 	const missing = missingValues(part, cases);
 	const failed = !verdicts.length || verdicts.some((row) => !row.passed);
-	const status: ReplayStepStatus = failed ? 'failed' : missing ? 'no-expected-values' : 'passed';
+	const status = stepStatus(failed, !!missing);
 	return { stepId, unitId, codePath, status, passed: status === 'passed', missing, verdicts };
 }
 
@@ -93,7 +99,7 @@ export async function replayJudgeBuiltFactory(
 	);
 	const planned = readPlan(name, planPath);
 	const actions = outsideActions(designPath, options.designPath !== undefined);
-	const parts = [];
+	const parts: Awaited<ReturnType<typeof replay>>[] = [];
 	for (const part of planned) parts.push(await replay(outDir, part, actions.get(part.stepId)));
 	const count = (status: ReplayStepStatus) => parts.filter((part) => part.status === status).length;
 	const counts = {
@@ -101,10 +107,6 @@ export async function replayJudgeBuiltFactory(
 		failed: count('failed'),
 		noExpectedValues: count('no-expected-values')
 	};
-	const status: ReplayStepStatus = counts.failed
-		? 'failed'
-		: counts.noExpectedValues
-			? 'no-expected-values'
-			: 'passed';
+	const status = stepStatus(counts.failed > 0, counts.noExpectedValues > 0);
 	return { name, outDir, planPath, status, passed: status === 'passed', counts, parts };
 }
