@@ -24,12 +24,11 @@ export function trackerBlockedWaitFields(body: TrackerItemInput, now: number): T
 	const recheck = blockedRecheckFrom(body);
 	if (body.approval && !on)
 		throw trackerItemError('--approval needs --on <item-id>, the item that will be approved');
-	if (!on) return clearedTrackerWait;
 	return {
 		blocked_on: on,
 		blocked_owner: owner ? owner.slice(0, 200) : null,
 		blocked_recheck_at: recheck || null,
-		blocked_approval: body.approval ? trackerIsoTime(now) : null
+		blocked_approval: on && body.approval ? trackerIsoTime(now) : null
 	};
 }
 
