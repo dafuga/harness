@@ -1,4 +1,4 @@
-import { nativeVitestArgs } from '../scripts/shared-checks/checkUnitThread';
+import { nativeVitestArgs, runNativeBatch } from '../scripts/shared-checks/checkUnitThread';
 import { snapshot } from './support/resourceFixture';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -154,4 +154,12 @@ test('native affected suites scale to free resources and respect the enclosing r
 			{ ...monitor, snapshot: async () => ({ ...idle, memoryAvailableBytes: 7 * 2 ** 30 }) }
 		)
 	).toContain('--maxWorkers=1');
+});
+
+test('a native batch deadline is reported separately from test assertions', async () => {
+	expect(await runNativeBatch(process.cwd(), ['-e', 'setTimeout(()=>{},30000)'], 250)).toBe(
+		'timeout'
+	);
+	expect(await runNativeBatch(process.cwd(), ['-e', 'process.exit(1)'], 5000)).toBe('failed');
+	expect(await runNativeBatch(process.cwd(), ['-e', 'process.exit(0)'], 5000)).toBe('passed');
 });

@@ -3,9 +3,9 @@ import { preferredUnitWorkers } from './checkUnitWorkers';
 import { mkdtempSync, readFileSync, rmSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { promisify } from 'node:util';
+import { signalGroup } from '../../src/utils/reports-media/groupTeardown';
 
-import { execFile, spawn } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import type { UnitJob, Receipt } from './checkUnitProtocol.types';
 
@@ -90,6 +90,28 @@ export async function nativeVitestArgs(
 	return ['--maxWorkers=' + workers, '--minWorkers=1'];
 }
 
+// A timed-out Linux Vitest coordinator can leave orphaned forks consuming the next run's budget.
+export function runNativeBatch(cwd: string, args: string[], timeoutMs: number) {
+	return new Promise<'timeout' | 'failed' | 'passed'>((resolve) => {
+		const grouped = process.platform === 'linux';
+		const child = spawn('node', args, { cwd, detached: grouped, stdio: 'ignore' });
+		let expired = false;
+		const timer = setTimeout(() => {
+			expired = true;
+			if (grouped) signalGroup(child, 'SIGKILL');
+			child.kill('SIGKILL');
+		}, timeoutMs);
+		child.once('error', () => {
+			clearTimeout(timer);
+			resolve('failed');
+		});
+		child.once('exit', (code) => {
+			clearTimeout(timer);
+			resolve(expired ? 'timeout' : code === 0 ? 'passed' : 'failed');
+		});
+	});
+}
+
 async function runWorkspace(root: string, workspace: string, jobs: UnitJob[]): Promise<Receipt[]> {
 	const dir = mkdtempSync(join(tmpdir(), 'harness-readers-'));
 	const output = join(dir, 'results.json');
@@ -104,15 +126,14 @@ async function runWorkspace(root: string, workspace: string, jobs: UnitJob[]): P
 			'--outputFile=' + output,
 			...files
 		];
-		const ok = await promisify(execFile)('node', args, {
-			cwd: join(root, workspace),
-			timeout: 600000,
-			maxBuffer: 8 * 1024 * 1024
-		}).then(
-			() => true,
-			() => false
-		);
-		const suites = new Map(readResults(output, ok).map((s) => [s.name, s]));
+		const outcome = await runNativeBatch(join(root, workspace), args, 600000);
+		if (outcome === 'timeout')
+			return jobs.map(({ id }) => ({
+				id,
+				elapsedMs: 0,
+				error: 'Vitest workspace timed out after 600s: ' + (workspace || 'root')
+			}));
+		const suites = new Map(readResults(output, outcome === 'passed').map((s) => [s.name, s]));
 		return jobs.map((job, i) => {
 			const suite = suites.get(files[i]!);
 			const failed = suite?.assertionResults.find((a) => a.status === 'failed');
