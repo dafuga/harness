@@ -1,3 +1,4 @@
+import { proposalSources, reviewProposal } from './existingUiProposal';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
@@ -19,7 +20,8 @@ const input = z.object({
 	planPath: z.string(),
 	parts: z.array(z.string()).min(1),
 	approvedPlan: z.record(z.string(), z.unknown()),
-	styles: z.array(z.string()).min(1).max(12),
+	styles: z.array(z.string()).max(12),
+	proposal: z.array(z.string()).min(1).max(8).optional(),
 	measurements: z
 		.array(
 			z.object({
@@ -120,6 +122,19 @@ export async function refineExistingPage(name: string, options: BuildOptions) {
 	const declarations = [...files].flatMap(([file, css]) => editableStyles(file, css));
 	const measurements = pin.measurements.filter((m) => pin.parts.includes(m.part));
 	const facts = JSON.stringify({ parts, measurements, declarations, goal: options.goal });
+	if (pin.proposal) {
+		if (pin.styles.length) throw Error('Review and style changes must run separately');
+		const sources = proposalSources(
+			root,
+			targets.map((t) => t.path),
+			pin.proposal,
+			pinned
+		);
+		if (options.dryRun) return { status: 'preview', parts, proposal: pin.proposal };
+		const result = await reviewProposal(liveModelCaller(root), sources, facts, options.model);
+		return { ...result, head: pin.planCommit, parts };
+	}
+	if (!files.size) throw Error('Missing styles');
 	if (options.dryRun)
 		return { status: 'preview', parts, styles: pin.styles, measurements: measurements.length };
 	const answer = await proposeStyles(liveModelCaller(root), facts, options.model);
