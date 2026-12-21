@@ -88,6 +88,18 @@ async function navigate(page: Page, name: string) {
 	});
 }
 
+/** Approved prototype subtitle tops; the removed strip must not leave its space behind. */
+const prototypeSubtitleTop: Record<number, number> = { 390: 66, 1440: 57 };
+
+async function expectNoStripGap(page: Page, width: number) {
+	const expected = prototypeSubtitleTop[width];
+	if (expected === undefined) return;
+	const subtitle = page.locator('[data-harness-component="tasks-page"] .head .sub');
+	await expect(subtitle).toBeVisible();
+	const top = (await subtitle.boundingBox())!.y;
+	expect(Math.abs(top - expected), `subtitle top ${top}`).toBeLessThanOrEqual(4);
+}
+
 for (const size of sizes) {
 	test.describe(`Hub navigation at ${size.width}`, () => {
 		test.use({ viewport: size, reducedMotion: 'reduce' });
@@ -108,6 +120,7 @@ for (const size of sizes) {
 				}
 				await expect(page.getByText('How this page is made')).toHaveCount(0);
 				await expect(page.locator('button[data-contract]')).toHaveCount(0);
+				if (route === 'Tasks') await expectNoStripGap(page, size.width);
 			});
 		}
 
