@@ -1,8 +1,10 @@
+import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import {
 	checkHubArchitecture,
 	hubArchitectureReport
 } from '../src/audit/development-tooling/hubArchitectureCheck';
+import { auditHubArchitecture } from '../src/audit/development-tooling/hubArchitectureSources';
 import type { HubSources } from '../src/audit/development-tooling/hubArchitecture.types';
 
 const factory = 'packages/hub/src/lib/factories/TasksFactory.ts';
@@ -74,3 +76,7 @@ test('the allow-list only shrinks and drops fixed entries', () => {
 	const grown = checkHubArchitecture(app, { logic: [planted], ui: [] }, { logic: [], ui: [] });
 	expect(grown.findings[0]?.message).toContain('may only shrink');
 });
+
+test('this repository has no Hub violations beyond its allow-list', () => {
+	expect(auditHubArchitecture(fileURLToPath(new URL('..', import.meta.url)))).toEqual([]);
+}, 30_000);
