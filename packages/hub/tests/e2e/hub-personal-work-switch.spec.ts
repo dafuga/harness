@@ -93,24 +93,25 @@ for (const size of ['desktop', 'tablet', 'phone'] as const) {
 			await page.goto('/');
 			await expect(page.getByText('MOCK', { exact: true })).toBeVisible();
 			const scopeGroup = page.getByRole('group', { name: 'Show work, personal or both' });
-			await expect(scopeGroup).toBeVisible();
+			// The switch lives on Tasks and Schedules, not on Home.
+			await expect(scopeGroup).toHaveCount(0);
 			// No Personal page exists in sidebar or phone tab bar.
 			await expect(page.locator('[data-page="personal"]')).toHaveCount(0);
 			await assertNoOverflow(page);
 			await expect(page.locator('.oq-button:visible').first()).toHaveAccessibleName(/^Quota, /);
 			await shot(page, `home-both-${size}-${scheme}`);
 
-			// Switch to Personal on Home and verify counts follow while alerts stay both.
+			// Navigate to Tasks view and inspect reply task row + detail pane.
+			const nav = size === 'phone' ? page.locator('.hs-tabbar') : page.locator('.hs-sidebar');
+			await nav.getByRole('button', { name: /Tasks/ }).click();
+			await expect(scopeGroup).toBeVisible();
+			// Switch to Personal and back to Both.
 			await scopeGroup.getByRole('button', { name: 'Personal' }).click();
 			await expect(scopeGroup.getByRole('button', { name: 'Personal' })).toHaveAttribute(
 				'aria-pressed',
 				'true'
 			);
 			await scopeGroup.getByRole('button', { name: 'Both' }).click();
-
-			// Navigate to Tasks view and inspect reply task row + detail pane.
-			const nav = size === 'phone' ? page.locator('.hs-tabbar') : page.locator('.hs-sidebar');
-			await nav.getByRole('button', { name: /Tasks/ }).click();
 			await expect(
 				page.getByText('Reply to Camille about the January visit').first()
 			).toBeVisible();
