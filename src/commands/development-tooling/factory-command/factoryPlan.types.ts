@@ -64,6 +64,12 @@ export interface FactoryJudgeRow {
 	expectedTools?: string[];
 	expectedOutputFields?: string[];
 	fixture?: string;
+	/** The exact input the row runs with, in place of the builder's sample. */
+	input?: Record<string, unknown>;
+	/** The exact outputs or error code the run must give. */
+	expect?: { output: Record<string, unknown> } | { error: string };
+	/** Never shown to the builder. */
+	heldOut?: boolean;
 }
 
 export interface FactoryPlannedPart {
