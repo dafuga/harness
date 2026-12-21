@@ -58,8 +58,12 @@ export function localChannel(
 			}
 		}
 		if (id === 'render-candidate' && request.method === 'POST') {
-			return handleCandidateRequest(request, response, pool.candidates, () =>
-				wake.values().next().value?.()
+			return handleCandidateRequest(
+				request,
+				response,
+				pool.candidates,
+				() => wake.values().next().value?.(),
+				Math.min(slots, pool.capacity())
 			);
 		}
 		if (!shots.has(id) || request.headers['x-commit'] !== pin || waiting.has(id)) {

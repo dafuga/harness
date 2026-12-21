@@ -65,7 +65,8 @@ export async function handleCandidateRequest(
 	request: IncomingMessage,
 	response: ServerResponse,
 	queue: CandidateQueue,
-	wake: () => void
+	wake: () => void,
+	slots = 1
 ): Promise<void> {
 	try {
 		const chunks: Buffer[] = [];
@@ -88,15 +89,47 @@ export async function handleCandidateRequest(
 			id: 'cand-' + randomUUID(),
 			...parsed
 		};
-		const result = await new Promise<CandidateRenderResult>((resolve) => {
-			queue.waiting.set(job.id, resolve);
-			queue.pending.push(job);
-			wake();
-		});
+		const result = await queueRender(job, queue, wake, slots);
 		response.writeHead(result.error ? 422 : 200, { 'content-type': 'application/json' });
 		response.end(JSON.stringify(result));
 	} catch (error) {
 		response.writeHead(400);
 		response.end(error instanceof Error ? error.message : 'Invalid candidate render request');
 	}
+}
+
+// Send the bundle once per available worker, keeping each slice in crop order.
+async function queueRender(
+	job: CandidateRenderJob,
+	queue: CandidateQueue,
+	wake: () => void,
+	slots: number
+): Promise<CandidateRenderResult> {
+	const start = performance.now();
+	const count = Math.max(1, Math.min(job.crops.length, slots));
+	const jobs = Array.from({ length: count }, (_, i) => ({
+		...job,
+		id: job.id + '-' + i,
+		crops: job.crops.slice(
+			Math.floor((i * job.crops.length) / count),
+			Math.floor(((i + 1) * job.crops.length) / count)
+		)
+	}));
+	const results = await Promise.all(
+		jobs.map(
+			(slice) =>
+				new Promise<CandidateRenderResult>((resolve) => {
+					queue.waiting.set(slice.id, resolve);
+					queue.pending.push(slice);
+					wake();
+				})
+		)
+	);
+	const elapsedMs = Math.round(performance.now() - start);
+	const error = results.find((r) => r.error)?.error;
+	if (error) return { id: job.id, error, elapsedMs };
+	const shots = results.flatMap((r) => r.shots ?? []);
+	if (shots.length !== job.crops.length || shots.some((s, i) => s.cropId !== job.crops[i]!.id))
+		return { id: job.id, error: 'Incomplete candidate render', elapsedMs };
+	return { id: job.id, shots, elapsedMs };
 }
