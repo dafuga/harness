@@ -82,7 +82,10 @@ async function readPort(child: ReturnType<typeof spawn>): Promise<{ port: number
 		child.stdout?.on('data', (chunk) => {
 			stdout += String(chunk);
 			for (const line of stdout.split('\n')) {
-				if (line.trim().startsWith('{')) return resolve(JSON.parse(line.trim()));
+				if (line.trim().startsWith('{')) {
+					resolve(JSON.parse(line.trim()) as { port: number; pid: number });
+					return;
+				}
 			}
 		});
 		child.stderr?.on('data', (chunk) => (stderr += String(chunk)));
