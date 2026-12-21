@@ -169,3 +169,18 @@
 .nrb-round .nrb-quiet {
 	font-size: var(--hx-type-size-compact);
 }
+.nrb h4 {
+	margin-top: var(--hx-space-16);
+}
+.nrb-round {
+	row-gap: var(--hx-space-2);
+}
+.nrb-round .nrb-quiet {
+	line-height: var(--hx-space-22);
+}
+.nrb .nrb-btn {
+	padding: 0 var(--hx-space-14);
+}
+.nrb-actions + .nrb-quiet {
+	margin-top: var(--hx-space-10);
+}
