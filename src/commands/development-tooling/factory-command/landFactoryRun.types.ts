@@ -7,6 +7,7 @@ export interface LandFactoryRequest {
 	skipTests?: boolean;
 	acceptTolerances?: boolean;
 	by?: string;
+	skipReason?: string;
 	full?: boolean;
 	share?: 'all' | 'local';
 	root?: string;

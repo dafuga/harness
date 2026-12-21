@@ -33,6 +33,7 @@ export async function executeRecordReceipt(input: Record<string, unknown>, deps:
 
   const by: unknown = validatedRequest.by ?? null;
   const skippedBy: unknown = validatedRequest.skipTests === true ? by : null;
+  const skipReason: unknown = validatedRequest.skipTests === true ? (validatedRequest.skipReason ?? null) : null;
   const acceptedBy: unknown = validatedRequest.acceptTolerances === true ? by : null;
 
   const statusStr = typeof status === 'string' ? status : status === null || status === undefined ? '' : String(status);
@@ -61,7 +62,7 @@ export async function executeRecordReceipt(input: Record<string, unknown>, deps:
   const lines: string[] = [];
   lines.push(firstLine);
   lines.push('Units checked: ' + String(unitsRun) + ', reused from earlier runs: ' + String(reused) + ', known failures: ' + String(known));
-  if (skippedBy !== null && skippedBy !== undefined && String(skippedBy) !== '') lines.push('Tests skipped by ' + String(skippedBy));
+  if (skippedBy !== null && skippedBy !== undefined && String(skippedBy) !== '') lines.push('Tests skipped by ' + String(skippedBy) + ': ' + String(skipReason ?? 'no reason given'));
   if (acceptedBy !== null && acceptedBy !== undefined && String(acceptedBy) !== '') lines.push('Tolerances accepted by ' + String(acceptedBy));
 
   const formatPull = (p: unknown): string => {
@@ -129,6 +130,7 @@ export async function executeRecordReceipt(input: Record<string, unknown>, deps:
     blocking,
     tolerated,
     skippedBy,
+    skipReason,
     acceptedBy,
     noteRecorded,
     note,

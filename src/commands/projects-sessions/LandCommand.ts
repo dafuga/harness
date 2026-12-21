@@ -21,6 +21,7 @@ export class LandCommand {
 				'Accept visual design-match tolerance diffs while still running contract tests.'
 			)
 			.option('--by <who>', 'Actor recorded when --skip-tests or --accept-tolerances is used.')
+			.option('--reason <text>', 'Why tests are skipped; needed for --mode land --skip-tests.')
 			.option('--full', 'Bypass the unit result cache and test every affected unit.')
 			.option('--pr-diff', 'Test only units affected by this PR diff (base..head).')
 			.option(
@@ -77,7 +78,15 @@ async function runLandMode(pr: string | undefined, flags: LandCommandFlags): Pro
 	const { runLandFactory } = await import('../development-tooling/factory-command/landFactoryRun');
 	const mode = parseLandMode(flags.mode);
 	const { item, skipTests, acceptTolerances, by, full } = flags;
-	const options = { item, skipTests, acceptTolerances, by, full, targets: flags.target };
+	const options = {
+		item,
+		skipTests,
+		acceptTolerances,
+		by,
+		full,
+		skipReason: flags.reason,
+		targets: flags.target
+	};
 	const request = { mode, pr, batchBranch: flags.batch, share: parseShareMode(flags.share) };
 	const result = await runLandFactory({ ...request, ...options });
 	console.log(flags.json ? JSON.stringify(result) : result.note);

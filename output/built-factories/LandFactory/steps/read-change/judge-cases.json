@@ -14,6 +14,7 @@
 				"skipTests": false,
 				"acceptTolerances": false,
 				"by": null,
+				"skipReason": null,
 				"full": false,
 				"share": "auto"
 			},
@@ -94,6 +95,7 @@
 				"skipTests": false,
 				"acceptTolerances": false,
 				"by": null,
+				"skipReason": null,
 				"full": false,
 				"share": "auto"
 			},
@@ -174,6 +176,7 @@
 				"skipTests": false,
 				"acceptTolerances": false,
 				"by": null,
+				"skipReason": null,
 				"full": false,
 				"share": "auto"
 			},
@@ -275,6 +278,7 @@
 				"skipTests": false,
 				"acceptTolerances": false,
 				"by": null,
+				"skipReason": null,
 				"full": false,
 				"share": "auto"
 			},
@@ -331,6 +335,7 @@
 				"skipTests": false,
 				"acceptTolerances": false,
 				"by": null,
+				"skipReason": null,
 				"full": false,
 				"share": "auto"
 			},
@@ -387,6 +392,7 @@
 				"skipTests": false,
 				"acceptTolerances": false,
 				"by": null,
+				"skipReason": null,
 				"full": false,
 				"share": "auto"
 			},
@@ -428,6 +434,7 @@
 				"skipTests": false,
 				"acceptTolerances": false,
 				"by": null,
+				"skipReason": null,
 				"full": false,
 				"share": "auto"
 			},
@@ -484,6 +491,7 @@
 				"skipTests": false,
 				"acceptTolerances": false,
 				"by": null,
+				"skipReason": null,
 				"full": false,
 				"share": "auto"
 			},
@@ -541,6 +549,7 @@
 				"skipTests": false,
 				"acceptTolerances": false,
 				"by": null,
+				"skipReason": null,
 				"full": false,
 				"share": "auto"
 			},
@@ -598,6 +607,7 @@
 				"skipTests": false,
 				"acceptTolerances": false,
 				"by": null,
+				"skipReason": null,
 				"full": false,
 				"share": "auto"
 			},

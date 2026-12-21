@@ -5,6 +5,7 @@ export interface LandCommandFlags {
 	skipTests?: boolean;
 	acceptTolerances?: boolean;
 	by?: string;
+	reason?: string;
 	full?: boolean;
 	prDiff?: boolean;
 	target?: string[];

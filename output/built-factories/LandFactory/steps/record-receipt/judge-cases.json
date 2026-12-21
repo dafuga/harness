@@ -14,6 +14,7 @@
 				"skipTests": false,
 				"acceptTolerances": false,
 				"by": null,
+				"skipReason": null,
 				"full": false,
 				"share": "auto"
 			},
@@ -105,6 +106,7 @@
 					"blocking": [],
 					"tolerated": [],
 					"skippedBy": null,
+					"skipReason": null,
 					"acceptedBy": null,
 					"noteRecorded": true,
 					"note": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0"
@@ -127,6 +129,7 @@
 				"skipTests": false,
 				"acceptTolerances": false,
 				"by": null,
+				"skipReason": null,
 				"full": false,
 				"share": "auto"
 			},
@@ -249,6 +252,7 @@
 					],
 					"tolerated": [],
 					"skippedBy": null,
+					"skipReason": null,
 					"acceptedBy": null,
 					"noteRecorded": true,
 					"note": "Blocked #12: 1 unit(s) block merging\nUnits checked: 2, reused from earlier runs: 1, known failures: 0\n- u1: ListPage, HomePage; pulls #12; expected 2"
@@ -271,6 +275,7 @@
 				"skipTests": false,
 				"acceptTolerances": false,
 				"by": null,
+				"skipReason": null,
 				"full": false,
 				"share": "auto"
 			},
@@ -362,6 +367,7 @@
 					"blocking": [],
 					"tolerated": [],
 					"skippedBy": null,
+					"skipReason": null,
 					"acceptedBy": null,
 					"noteRecorded": true,
 					"note": "Must be retried #12: Base moved after checking; retry\nUnits checked: 2, reused from earlier runs: 1, known failures: 0"
@@ -384,6 +390,7 @@
 				"skipTests": false,
 				"acceptTolerances": false,
 				"by": null,
+				"skipReason": null,
 				"full": false,
 				"share": "auto"
 			},
@@ -473,6 +480,7 @@
 					"blocking": [],
 					"tolerated": [],
 					"skippedBy": null,
+					"skipReason": null,
 					"acceptedBy": null,
 					"noteRecorded": false,
 					"note": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0"
@@ -495,6 +503,7 @@
 				"skipTests": false,
 				"acceptTolerances": false,
 				"by": null,
+				"skipReason": null,
 				"full": false,
 				"share": "auto"
 			},
@@ -579,6 +588,7 @@
 					"blocking": [],
 					"tolerated": [],
 					"skippedBy": null,
+					"skipReason": null,
 					"acceptedBy": null,
 					"noteRecorded": false,
 					"note": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0"
@@ -590,7 +600,110 @@
 		"id": "record-receipt:held-exceptions",
 		"lane": "call",
 		"scenario": "success",
-		"description": "A sweep keeps who allowed the exceptions.",
+		"description": "The receipt keeps who allowed the exceptions and why.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": "q7",
+				"skipTests": true,
+				"acceptTolerances": true,
+				"by": "Lead",
+				"skipReason": "The engine is down",
+				"full": false,
+				"share": "auto"
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [],
+				"baseline": [],
+				"missing": [],
+				"cached": 1,
+				"elapsedMs": 900,
+				"reason": null
+			},
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"merge-result": {
+				"status": "merged",
+				"reason": "Merged",
+				"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+			},
+			"$actions": {
+				"tracker:note": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"receipt": {
+					"status": "merged",
+					"mode": "land",
+					"pr": 12,
+					"item": "q7",
+					"baseBranch": "main",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+					"unitsRun": 0,
+					"reused": 1,
+					"unitsMs": 900,
+					"known": 0,
+					"blocking": [],
+					"tolerated": [],
+					"skippedBy": "Lead",
+					"skipReason": "The engine is down",
+					"acceptedBy": "Lead",
+					"noteRecorded": true,
+					"note": "Merged #12 eeeeeeeeeeee\nUnits checked: 0, reused from earlier runs: 1, known failures: 0\nTests skipped by Lead: The engine is down\nTolerances accepted by Lead"
+				}
+			}
+		}
+	},
+	{
+		"id": "record-receipt:held-sweep",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A sweep keeps who accepted tolerances.",
 		"heldOut": true,
 		"input": {
 			"validated-request": {
@@ -599,9 +712,10 @@
 				"batchBranch": "hub-finish-batch",
 				"targets": [],
 				"item": "q7",
-				"skipTests": true,
+				"skipTests": false,
 				"acceptTolerances": true,
 				"by": "Lead",
+				"skipReason": "unused",
 				"full": false,
 				"share": "auto"
 			},
@@ -710,10 +824,11 @@
 					"tolerated": [
 						"u4"
 					],
-					"skippedBy": "Lead",
+					"skippedBy": null,
+					"skipReason": null,
 					"acceptedBy": "Lead",
 					"noteRecorded": true,
-					"note": "Merged sweep eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 1\nTests skipped by Lead\nTolerances accepted by Lead"
+					"note": "Merged sweep eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 1\nTolerances accepted by Lead"
 				}
 			}
 		}
@@ -734,6 +849,7 @@
 				"skipTests": false,
 				"acceptTolerances": false,
 				"by": null,
+				"skipReason": null,
 				"full": false,
 				"share": "auto"
 			},
@@ -1334,6 +1450,7 @@
 					],
 					"tolerated": [],
 					"skippedBy": null,
+					"skipReason": null,
 					"acceptedBy": null,
 					"noteRecorded": true,
 					"note": "Blocked #12: 23 unit(s) block merging\nUnits checked: 2, reused from earlier runs: 1, known failures: 0\n- k1: HomePage; expected 1\n- k2: HomePage; expected 1\n- k3: HomePage; expected 1\n- k4: HomePage; expected 1\n- k5: HomePage; expected 1\n- k6: HomePage; expected 1\n- k7: HomePage; expected 1\n- k8: HomePage; expected 1\n- k9: HomePage; expected 1\n- k10: HomePage; expected 1\n- k11: HomePage; expected 1\n- k12: HomePage; expected 1\n- k13: HomePage; expected 1\n- k14: HomePage; expected 1\n- k15: HomePage; expected 1\n- k16: HomePage; expected 1\n- k17: HomePage; expected 1\n- k18: HomePage; expected 1\n- k19: HomePage; expected 1\n- k20: HomePage; expected 1\nand 3 more"

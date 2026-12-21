@@ -49,6 +49,12 @@ export async function executeValidateRequest(input: Record<string, unknown>): Pr
     by = input.by.trim() || null;
   }
 
+  let skipReason: string | null = null;
+  if (input.skipReason !== undefined) {
+    if (typeof input.skipReason !== 'string') invalid();
+    skipReason = input.skipReason.trim() || null;
+  }
+
   const booleanDefault = (key: string): boolean => {
     const value = input[key];
     if (value === undefined) return false;
@@ -60,7 +66,10 @@ export async function executeValidateRequest(input: Record<string, unknown>): Pr
   const full = booleanDefault('full');
   const share = input.share === undefined ? 'auto' : input.share;
   if (share !== 'all' && share !== 'local' && share !== 'auto') invalid();
+  // Batch and main merges always need results, whoever asks.
+  if (skipTests && mode !== 'land') invalid();
   if ((skipTests || acceptTolerances) && by === null) authorizationRequired();
+  if (skipTests && skipReason === null) authorizationRequired();
 
-  return { 'validated-request': { mode, pr, batchBranch, targets, item, skipTests, acceptTolerances, by, full, share } };
+  return { 'validated-request': { mode, pr, batchBranch, targets, item, skipTests, acceptTolerances, by, skipReason, full, share } };
 }

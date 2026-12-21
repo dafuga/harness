@@ -66,7 +66,7 @@
   "steps": [
     {
       "id": "validate-request",
-      "summary": "Validate flags and inputs. Refuse skipTests or acceptTolerances without by.",
+      "summary": "Validate flags and inputs. Refuse skipTests in direct and sweep, skipTests without by and skipReason, and acceptTolerances without by.",
       "kind": "code",
       "inputs": [
         "mode",
@@ -77,6 +77,7 @@
         "skipTests",
         "acceptTolerances",
         "by",
+        "skipReason",
         "full",
         "share"
       ],
@@ -281,7 +282,7 @@
       {
         "name": "skipTests",
         "type": "boolean",
-        "description": "Whether tests are skipped, with who allowed it recorded."
+        "description": "Whether tests are skipped: land only, with who allowed it and why recorded."
       },
       {
         "name": "acceptTolerances",
@@ -292,6 +293,11 @@
         "name": "by",
         "type": "string",
         "description": "Person authorizing skipTests or acceptTolerances."
+      },
+      {
+        "name": "skipReason",
+        "type": "string",
+        "description": "Why tests are skipped; recorded in the receipt."
       },
       {
         "name": "full",
@@ -314,11 +320,11 @@
     "errors": [
       {
         "code": "AUTHORIZATION_REQUIRED",
-        "when": "skipTests or acceptTolerances is set without by; refuse in validate-request before reading anything."
+        "when": "acceptTolerances is set without by, or skipTests without both by and skipReason; refuse in validate-request before reading anything."
       },
       {
         "code": "INVALID_REQUEST",
-        "when": "A flag or input is missing or not valid for the mode; refuse in validate-request before reading anything."
+        "when": "A flag or input is missing or not valid for the mode, such as skipTests in direct or sweep; refuse in validate-request before reading anything."
       },
       {
         "code": "CHANGE_NOT_LANDABLE",
@@ -494,7 +500,7 @@
   "failures": [
     {
       "action": "validate-request",
-      "failure": "skipTests or acceptTolerances has no by.",
+      "failure": "acceptTolerances has no by, skipTests has no by or skipReason, or skipTests is used in direct or sweep.",
       "handling": "Refuse the request; read and run nothing."
     },
     {
@@ -567,6 +573,7 @@
         "blocking units with their parts",
         "time of each step",
         "skipTests author",
+        "skipTests reason",
         "acceptTolerances author"
       ],
       "persistence": "external"

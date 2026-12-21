@@ -127,8 +127,14 @@ const visual = (match: number, more: Row = {}): Row => ({
 });
 
 describe('requests', () => {
-	test.each([{ skipTests: true }, { acceptTolerances: true }, { skipTests: true, by: '  ' }])(
-		'an exception without a name is refused before anything is read: %o',
+	test.each([
+		{ skipTests: true },
+		{ acceptTolerances: true },
+		{ skipTests: true, by: '  ', skipReason: 'Engine down' },
+		{ skipTests: true, by: 'Lead' },
+		{ skipTests: true, by: 'Lead', skipReason: ' ' }
+	])(
+		'an exception without a name, or a skip without a reason, is refused before anything is read: %o',
 		async (flags) => {
 			const { calls, deps } = outside({});
 			const input = { mode: 'land', pr: 731, ...flags };
@@ -153,6 +159,18 @@ describe('requests', () => {
 		});
 	});
 
+	test.each([
+		{ mode: 'direct', pr: 731 },
+		{ mode: 'sweep', pr: undefined }
+	])('tests are never skipped here, even with a name and a reason: %o', async (request) => {
+		const { calls, deps } = outside({});
+		const input = { ...request, skipTests: true, by: 'Lead', skipReason: 'Engine down' };
+		await expect(line.get('validate-request')!(input, deps)).rejects.toMatchObject({
+			code: 'INVALID_REQUEST'
+		});
+		expect(calls).toEqual([]);
+	});
+
 	test('defaults are filled in', async () => {
 		expect(await line.get('validate-request')!({ mode: 'direct', pr: '#4096' })).toEqual({
 			'validated-request': {
@@ -164,6 +182,7 @@ describe('requests', () => {
 				skipTests: false,
 				acceptTolerances: false,
 				by: null,
+				skipReason: null,
 				full: false,
 				share: 'auto'
 			}
@@ -295,7 +314,7 @@ describe('what blocks', () => {
 		],
 		[
 			'a targeted part that was never measured',
-			{ targets: ['PlansPage'], skipTests: true, by: 'Lead' },
+			{ targets: ['PlansPage'], skipTests: true, by: 'Lead', skipReason: 'Engine down' },
 			{},
 			'Targeted part was not measured'
 		],
@@ -424,11 +443,16 @@ describe('what does not block', () => {
 		expect(result.receipt).toMatchObject({ status: 'merged', ...receipt });
 	});
 
-	test('skipped tests run nothing and keep the name', async () => {
-		const { receipt, names } = await land({ skipTests: true, by: 'Lead' });
+	test('skipped tests run nothing and keep the name and the reason', async () => {
+		const { receipt, names } = await land({
+			skipTests: true,
+			by: 'Lead',
+			skipReason: 'Engine down'
+		});
 		expect(names).not.toContain('unit-engine:run');
 		expect(receipt).toMatchObject({ status: 'merged', skippedBy: 'Lead', unitsRun: 0 });
-		expect(receipt.note).toContain('Lead');
+		expect(receipt.skipReason).toBe('Engine down');
+		expect(receipt.note).toContain('Tests skipped by Lead: Engine down');
 	});
 
 	test('a note that cannot be posted does not hide the merge', async () => {
