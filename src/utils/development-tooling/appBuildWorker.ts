@@ -1,12 +1,29 @@
 // @harness-uid u_4zou4j6afp
+import { readFileSync } from 'node:fs';
 import { availableParallelism, freemem, totalmem } from 'node:os';
 import { unitJobs } from '../../../scripts/shared-checks/checkUnitJobs';
 import type { UnitJob } from '../../../scripts/shared-checks/checkUnitProtocol.types';
 
+/**
+ * Free memory in bytes. Bun's freemem() on Linux is MemFree, which leaves out reclaimable page
+ * cache (a busy NUC showed 11 GiB free with 51 GiB available), so Linux reads MemAvailable.
+ */
+export function availableMemory(platform = process.platform, meminfo = readMeminfo) {
+	const kb = platform === 'linux' ? /^MemAvailable:\s+(\d+) kB$/m.exec(meminfo())?.[1] : undefined;
+	return kb ? Number(kb) * 1024 : freemem();
+}
+function readMeminfo() {
+	try {
+		return readFileSync('/proc/meminfo', 'utf8');
+	} catch {
+		return '';
+	}
+}
+
 // Budget four GiB per page build and leave at least eight GiB and two cores free.
 export function appSlots(
 	platform = process.platform,
-	free = freemem() / 2 ** 30,
+	free = availableMemory(platform) / 2 ** 30,
 	total = totalmem() / 2 ** 30,
 	cores = availableParallelism()
 ) {
