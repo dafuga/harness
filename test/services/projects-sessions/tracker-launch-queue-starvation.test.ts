@@ -4,6 +4,7 @@ import { test, vi } from 'vitest';
 import { expect } from '../../verificationExpect';
 import type { TrackerDispatchRunner } from '../../../src/services/projects-sessions/TrackerDispatchSchedulerService.types';
 import { TrackerNativeRuntimeService } from '../../../src/services/projects-sessions/TrackerNativeRuntimeService';
+import { trackerHostPressureHold } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerHostResourceAdmission';
 import { fixturePolicy, primary } from '../../support/trackerDispatcherFixture';
 import { withTempDir } from '../../support/temporary';
 
@@ -106,4 +107,25 @@ test('a ready automatic item starts or reports a clear hold reason within 5 minu
 		} finally {
 			database.close();
 		}
+	}));
+
+test('live host pressure admission still rejects a missing managed repository checkout', () =>
+	withTempDir('tracker-missing-checkout-', (root) => {
+		const hold = trackerHostPressureHold(
+			primary,
+			{
+				managed: { tmux: '/usr/bin/tmux', stateDirectory: root, trackerBinDirectory: root },
+				repositories: {}
+			},
+			{
+				resources: {
+					cores: () => 8,
+					load: () => [1, 1] as const,
+					memory: () => ({ availableMB: 8192, freePercent: 50 }),
+					volume: () => ({ freeGB: 100, inodeFreePercent: 90 })
+				},
+				route: { repo: join(root, 'does-not-exist'), platform: 'macos' }
+			}
+		);
+		expect(hold).toBe(`Tracker repository checkout is missing on ${primary}`);
 	}));
