@@ -71,7 +71,6 @@
 
 	@media (max-width: 640px) {
 		.hps-empty { margin-top: var(--hx-space-24); }
-		.hps-error { margin-top: var(--hx-space-15, 15px); }
-		.hps-error :global([data-part='EmptyMessage']) { padding: var(--hx-space-14) var(--hx-space-16); }
+		.hps-error { margin-top: var(--hx-space-14); }
 	}
 </style>

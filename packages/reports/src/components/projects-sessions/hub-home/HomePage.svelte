@@ -203,6 +203,7 @@
 
 <style>
 	.oh-page { --oh-card: var(--hx-color-surface-raised); }
+	.oh-page :global(.oh-group .actions button) { min-height: 34px; background: var(--hx-color-bubble, #2a2a28); border-color: var(--oh-line); }
 	.oh-page :global(.oh-tile) { min-height: 115px; display: flex; flex-direction: column; justify-content: space-between; }
 	@media (max-width: 719px) {
 		.oh-page :global(.oh-group [data-task-id] .li) { flex-wrap: wrap; }

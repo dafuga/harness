@@ -191,4 +191,4 @@
 	.proj-page .ob-box { margin-top: var(--hx-space-14); }
 	.proj-page .ob-toggle { margin-top: var(--hx-space-10); }
 }
-@media (max-width: 600px) { .proj-page { gap: var(--hx-space-12); } .proj-page .bp-card { padding: var(--hx-space-12) var(--hx-space-14); gap: var(--hx-space-6); } }
+@media (max-width: 600px) { .proj-page { gap: var(--hx-space-10); } .proj-page .bp-card { padding: var(--hx-space-12) var(--hx-space-14); gap: var(--hx-space-6); } .proj-page .ob-box { padding: var(--hx-space-14); } .proj-page .ob-head { margin-bottom: var(--hx-space-2); } }
