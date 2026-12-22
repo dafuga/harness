@@ -59,30 +59,60 @@
 	--hx-color-personal-primary-text: #fff;
 	--hx-color-personal-sheet-scrim: rgba(0, 0, 0, 0.35);
 	--hx-color-agent-note: rgba(128, 128, 128, 0.06);
-	/* Fixed colours of the approved Hub designs, the same in both themes. */
-	--hx-color-graphite-900: #191919;
-	--hx-color-graphite-850: #212121;
-	--hx-color-graphite-800: #2a2a28;
-	--hx-color-graphite-750: #30302e;
-	--hx-color-graphite-700: #31312e;
-	--hx-color-graphite-600: #45443f;
-	--hx-color-graphite-500: #5c5b55;
-	--hx-color-graphite-450: #65645e;
-	--hx-color-graphite-400: #8d8b84;
-	--hx-color-graphite-350: #a3a19a;
-	--hx-color-graphite-300: #b0aea8;
-	--hx-color-graphite-250: #cfcdc7;
-	--hx-color-paper-400: #dedcd6;
-	--hx-color-paper-350: #e1e0db;
-	--hx-color-paper-300: #e9e8e4;
-	--hx-color-paper-200: #f1f0ed;
-	--hx-color-paper-100: #f5f4f1;
-	--hx-color-paper-50: #fbfaf8;
-	--hx-color-design-gold: #f3c33b;
-	--hx-color-design-gold-deep: #4f3d0f;
-	--hx-color-design-blue-deep: #22609e;
-	--hx-color-design-green-deep: #1c6b54;
-	--hx-color-design-wash: rgba(128, 128, 128, 0.1);
+	/* Colours of the approved Hub page and chat designs, named by purpose. The light theme
+	   reassigns the ones that change; the chat window stays dark in both. */
+	--hx-color-hub-background: #191919;
+	--hx-color-hub-surface: #212121;
+	--hx-color-hub-raised: #30302e;
+	--hx-color-hub-bubble: #2a2a28;
+	--hx-color-hub-inset: #262624;
+	--hx-color-hub-column: #1d1d1b;
+	--hx-color-hub-text: #f5f4f1;
+	--hx-color-hub-text-supporting: #cfcdc7;
+	--hx-color-hub-text-quiet: #a3a19a;
+	--hx-color-hub-line: #31312e;
+	--hx-color-hub-line-strong: #5c5b55;
+	--hx-color-hub-gold: #f3c33b;
+	--hx-color-hub-on-gold: #191919;
+	--hx-color-hub-accent: #f3c33b;
+	--hx-color-hub-me: #4d3d0f;
+	--hx-color-hub-info: #73b7ff;
+	--hx-color-hub-warning: #f3ad41;
+	--hx-color-hub-board-warning: #f3ad41;
+	--hx-color-hub-ok: #34d399;
+	--hx-color-hub-error: #ff7a80;
+	--hx-color-hub-gold-soft: color-mix(
+		in srgb,
+		var(--hx-color-hub-gold) calc(100% * 36 / 255),
+		transparent
+	);
+	--hx-color-hub-hover: color-mix(
+		in srgb,
+		var(--hx-color-personal-primary-text) calc(100% * 10 / 255),
+		transparent
+	);
+	--hx-color-hub-scrim: color-mix(
+		in srgb,
+		var(--hx-color-shade) calc(100% * 166 / 255),
+		transparent
+	);
+	--hx-color-hub-float: color-mix(
+		in srgb,
+		var(--hx-color-shade) calc(100% * 128 / 255),
+		transparent
+	);
+	--hx-color-chat-surface: #212121;
+	--hx-color-chat-raised: #292929;
+	--hx-color-chat-line: #31312e;
+	--hx-color-chat-line-strong: #42423e;
+	--hx-color-chat-text: #f5f4f1;
+	--hx-color-chat-text-muted: #b0aea8;
+	--hx-color-chat-background: #2d2d2b;
+	--hx-color-chat-me: #4f3d0f;
+	--hx-color-chat-accent: #f7c436;
+	--hx-color-chat-on-primary: #191919;
+	--hx-color-shade: #000000;
+	--hx-color-design-grey: #808080;
 	/* Typography and spacing: the choices to read, then the scale each one is drawn from. */
 	--hx-font-family-body:
 		Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;

@@ -156,38 +156,26 @@
 }
 
 .hs-shell[data-harness-component='app-shell'] {
-	--hx-color-surface: var(--hx-color-graphite-900);
-	--hx-color-background: var(--hx-color-graphite-900);
-	--hx-color-text: var(--hx-color-paper-100);
-	--hx-color-border: var(--hx-color-graphite-700);
-	--hx-color-text-supporting: var(--hx-color-graphite-250);
-	--hx-color-text-muted: var(--hx-color-graphite-350);
-	--hx-color-selected: var(--hx-color-graphite-750);
-}
-:root[data-theme='light'] .hs-shell[data-harness-component='app-shell'] {
-	--hx-color-surface: var(--hx-color-paper-50);
-	--hx-color-background: var(--hx-color-paper-50);
-	--hx-color-text: var(--hx-color-graphite-900);
-	--hx-color-border: var(--hx-color-paper-400);
-	--hx-color-text-supporting: var(--hx-color-graphite-600);
-	--hx-color-text-muted: var(--hx-color-graphite-450);
-	--hx-color-selected: var(--hx-color-paper-350);
+	--hx-color-surface: var(--hx-color-hub-background);
+	--hx-color-background: var(--hx-color-hub-background);
+	--hx-color-text: var(--hx-color-hub-text);
+	--hx-color-border: var(--hx-color-hub-line);
+	--hx-color-text-supporting: var(--hx-color-hub-text-supporting);
+	--hx-color-text-muted: var(--hx-color-hub-text-quiet);
+	--hx-color-selected: var(--hx-color-hub-raised);
 }
 /* The full-screen prototype viewer always uses the dark canvas palette. */
 :root[data-theme='light'] .oh-page:where(:not([data-harness-component='prototype-page'])) {
-	--oh-card: var(--hx-color-paper-200);
-	--oh-line: var(--hx-color-paper-400);
-	--oh-muted: var(--hx-color-graphite-450);
-	--oh-warn: #8a5000;
-	--oh-info: var(--hx-color-design-blue-deep);
-	--oh-ok: var(--hx-color-design-green-deep);
-	color: var(--hx-color-graphite-900);
+	--oh-card: var(--hx-color-hub-surface);
+	--oh-line: var(--hx-color-hub-line);
+	--oh-muted: var(--hx-color-hub-text-quiet);
+	--oh-warn: var(--hx-color-hub-board-warning);
+	--oh-info: var(--hx-color-hub-info);
+	--oh-ok: var(--hx-color-hub-ok);
+	color: var(--hx-color-hub-text);
 }
 .hs-shell[data-harness-component='app-shell'] {
-	--hx-color-surface-raised: var(--hx-color-graphite-850);
-}
-:root[data-theme='light'] .hs-shell[data-harness-component='app-shell'] {
-	--hx-color-surface-raised: var(--hx-color-paper-200);
+	--hx-color-surface-raised: var(--hx-color-hub-surface);
 }
 .hs-brand:has(.brand-tiles) {
 	display: flex;
