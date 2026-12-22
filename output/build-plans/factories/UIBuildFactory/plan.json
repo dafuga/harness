@@ -103,7 +103,7 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Settle failures, compute the build outcome and build sheet, and push the final build.json receipt. Push only a branch that starts with build/; otherwise throw INVALID_BUILD_REQUEST before any push. Never push the target.",
+				"responsibility": "Settle failures, compute the build outcome and build sheet, and push the final build.json receipt. Push only a branch that matches ^build/[A-Za-z0-9][A-Za-z0-9._/-]*$ and holds no '..'; otherwise throw INVALID_BUILD_REQUEST before any push. Never push the target.",
 				"inputs": [
 					"test-factory-result",
 					"landed-parts",
@@ -296,7 +296,7 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Land the passed UI parts and update the component registry at the wave join. Push only the branch in initial-receipt.branch and only when it starts with build/; otherwise throw INVALID_BUILD_REQUEST before any push or registry update. Never push the target.",
+				"responsibility": "Land the passed UI parts and update the component registry at the wave join. Push only the branch in initial-receipt.branch and only when it is a branch that matches ^build/[A-Za-z0-9][A-Za-z0-9._/-]*$ and holds no '..'; otherwise throw INVALID_BUILD_REQUEST before any push or registry update. Never push the target.",
 				"inputs": [
 					"part-review-result",
 					"module-test-result",
@@ -1101,7 +1101,7 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "Write the initial build.json receipt and push branch build/<item>. The branch pushed starts with build/; anything else throws INVALID_BUILD_REQUEST before any push.",
+				"responsibility": "Write the initial build.json receipt and push branch build/<item>. The branch pushed is a branch that matches ^build/[A-Za-z0-9][A-Za-z0-9._/-]*$ and holds no '..'; anything else throws INVALID_BUILD_REQUEST before any push.",
 				"inputs": [
 					"validated-request",
 					"tracker-item"
