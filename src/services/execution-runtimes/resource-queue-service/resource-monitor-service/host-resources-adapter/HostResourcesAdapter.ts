@@ -2,7 +2,7 @@
 import { setTimeout } from 'node:timers/promises';
 import { platform } from 'node:os';
 import type { ResourceSnapshot } from '../../../../../core/execution-runtimes/resourceTypes';
-import { hostMemory } from './hostMemory';
+import { hostMemory } from '../../../../../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/memory-gate';
 import { hostCpuCounters, resourceCpu } from './resourceCpu';
 import { CpuIntervalError } from './CpuIntervalError';
 /** Samples system-wide counters; never substitutes load average or lifetime process CPU. */

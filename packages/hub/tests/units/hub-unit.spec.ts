@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from 'node:util';
 import {
 	comparisonCss,
 	pageFrames,
@@ -76,6 +77,10 @@ async function capture(browser: Browser, baseURL: string, shot: Shot) {
 				: await page.screenshot(options);
 		if (errors.length) throw Error('Browser error: ' + errors[0]?.slice(0, 120));
 		return { image, frame: layout?.frame };
+	} catch (e) {
+		// A page that broke usually explains why the wait after it timed out, so it goes first.
+		if (!errors.length || String(e).includes('Browser error: ')) throw e;
+		throw Error('Browser error: ' + errors[0]?.slice(0, 120) + '\n' + String(e));
 	} finally {
 		await page.close();
 	}
@@ -91,6 +96,12 @@ function compare(shot: Shot, image: Buffer) {
 	rmSync(path + '.build-diff.png', { force: true });
 	return compareCapture(root, shot, image, path);
 }
+/** The first lines of a failure, which name the locator and what was received, without colours. */
+function failureReason(error: unknown): string {
+	const plain = stripVTControlCharacters(String(error));
+	const lines = plain.split('\n').map((line) => line.trim());
+	return lines.filter(Boolean).slice(0, 6).join(' | ').slice(0, 400) || 'Failed';
+}
 async function verify(browser: Browser, baseURL: string, shot: Shot): Promise<Receipt> {
 	const start = performance.now();
 	const elapsed = () => Math.round(performance.now() - start);
@@ -102,7 +113,7 @@ async function verify(browser: Browser, baseURL: string, shot: Shot): Promise<Re
 		return {
 			id: shot.id,
 			elapsedMs: elapsed(),
-			error: String(e).split('\n')[0]?.slice(0, 180) || 'Failed'
+			error: failureReason(e)
 		};
 	}
 }

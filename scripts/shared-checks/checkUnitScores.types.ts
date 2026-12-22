@@ -11,6 +11,9 @@ export interface GateResult {
 	blocking: GateFinding[];
 	/** Failures that are the same on the base commit. */
 	known: GateFinding[];
+	/** States without a picture of their own. Never passed, never blocking, always listed. */
+	notInPrototype: GateFinding[];
+	notApplicable: GateFinding[];
 }
 export interface GateFinding {
 	id: string;

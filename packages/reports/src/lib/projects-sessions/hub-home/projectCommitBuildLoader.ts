@@ -40,7 +40,7 @@ export function buildContextFromStatus(
 ): ProjectCommitBuildContext {
 	const parts: Record<string, PartCommitBuildData> = {};
 	for (const badge of view.parts) {
-		parts[badge.partId] = { build: badge };
+		parts[badge.partId] = { build: badge, ...view.partTests?.[badge.partId] };
 	}
 	return {
 		projectProgress: view.progress,

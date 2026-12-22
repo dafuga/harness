@@ -10,18 +10,20 @@
 		"mode": "land",
 		"pr": 12,
 		"skipTests": true,
-		"by": "Daniel"
+		"by": " Lead ",
+		"skipReason": " The engine is down "
 	},
 	"validate-request:skip-tests-without-by": {
 		"mode": "land",
 		"pr": 12,
-		"skipTests": true
+		"skipTests": true,
+		"skipReason": "The engine is down"
 	},
 	"validate-request:accept-tolerances-without-by": {
 		"mode": "land",
 		"pr": 12,
 		"acceptTolerances": true,
-		"by": "  "
+		"by": "   "
 	},
 	"validate-request:missing-pr": {
 		"mode": "direct"

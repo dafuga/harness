@@ -97,8 +97,8 @@ export async function writeLiveReceipt(receipt: LiveReceipt, previous?: string) 
 	const git = new GitAdapter(process.cwd());
 	const parent = previous ?? receipt.inventory.baseCommit;
 	const ref = 'refs/heads/' + buildBranch(receipt.item);
-	const checkedOut = await git.run(['worktree', 'list', '--porcelain', '-z']);
-	if (checkedOut.split('\0').includes('branch ' + ref))
+	const checkedOut = await git.run(['worktree', 'list', '--porcelain']);
+	if (checkedOut.split('\n').includes('branch ' + ref))
 		throw new ExpectedCliError('Run this operation from a worktree outside the receipt branch.');
 	const entries = (await git.run(['ls-tree', '-z', parent])).split('\0').filter(Boolean);
 	const existing = entries.some((entry) => entry.endsWith('\tbuild.json'));

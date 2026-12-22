@@ -165,6 +165,7 @@
       "name": "hub",
       "version": "0.1.0",
       "dependencies": {
+        "@dafuga01/factory-runtime": "workspace:*",
         "collaboration": "workspace:*",
         "jose": "6.2.12",
       },

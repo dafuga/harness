@@ -56,15 +56,7 @@ function stepSample(root: string, name: string, step: string) {
 		: undefined;
 	const id = Object.keys(samples ?? {}).find((key) => !success || success.has(key));
 	const sample = id === undefined ? undefined : samples[id];
-	const values = Object.fromEntries(
-		Object.entries(sample ?? {}).filter(([key]) => !key.startsWith('$'))
-	);
-	// The capture fixture is a one-pixel PNG. Keep the matching source text for infer-data.
-	if (name === 'PlanFactory' && step === 'load-and-capture') {
-		const text = sample?.$actions?.['read-design:read']?.reply?.content;
-		if (typeof text === 'string') values['design-description'] = text;
-	}
-	return values;
+	return Object.fromEntries(Object.entries(sample ?? {}).filter(([key]) => !key.startsWith('$')));
 }
 
 /** Share one budget across the tested factory and any diagnostic calls. */

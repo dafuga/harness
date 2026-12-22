@@ -1,3 +1,4 @@
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { ZodError } from 'zod';
 import { hubHttpFailure } from '../../routes/api/[...path]/hub-api-controller/hubHttp';
 import { readOverviewText } from '../../routes/api/tracker-overview/trackerOverviewInput';
@@ -23,9 +24,7 @@ import { sameOrigin } from '../verification-evidence/server/auth/request-session
 const root = '/api/push';
 const subscriptionPath = root + '/subscription';
 const senderPath = root + '/sender';
-const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
-
-const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
+const { json } = respond({ refusals: {} });
 const notFound = () => json({ error: 'not-found' }, 404);
 const body = async (request: Request) => JSON.parse(await readOverviewText(request, 4096));
 
@@ -45,8 +44,8 @@ export async function servePush(request: Request, deps: PushDeps): Promise<Respo
 		if (cause instanceof ZodError || cause instanceof SyntaxError)
 			return json({ error: 'invalid-input' }, 400);
 		const response = hubHttpFailure(cause);
-		response.headers.set('Cache-Control', headers['Cache-Control']);
-		response.headers.set('X-Content-Type-Options', headers['X-Content-Type-Options']);
+		response.headers.set('Cache-Control', 'private, no-store');
+		response.headers.set('X-Content-Type-Options', 'nosniff');
 		return response;
 	}
 }

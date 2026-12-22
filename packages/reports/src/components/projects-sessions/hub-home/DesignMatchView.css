@@ -1,0 +1,299 @@
+/* @harness-uid u_rperjqxhmn */
+.dmv {
+	display: grid;
+	gap: var(--hx-space-10);
+	padding: var(--hx-space-14);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
+	background: var(--hx-color-surface-raised);
+	line-height: var(--hx-style-leading-normal);
+	overflow-wrap: anywhere;
+	text-align: left;
+}
+.dmv h3,
+.dmv h4,
+.dmv p,
+.dmv figure {
+	margin: 0;
+}
+.dmv h3 {
+	font-size: var(--hx-type-size-setting);
+	font-weight: var(--hx-style-weight-bold);
+}
+.dmv h4 {
+	margin-top: var(--hx-space-16);
+	font-size: var(--hx-type-size-compact-plus);
+	color: var(--hx-color-text-muted);
+	font-weight: var(--hx-style-weight-bold);
+}
+.dmv-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--hx-space-8);
+}
+.dmv-score {
+	font-size: var(--hx-type-size-xl);
+}
+.dmv-score.ok {
+	color: var(--hx-color-success);
+}
+.dmv-score.warn {
+	color: var(--hx-color-warning);
+}
+.dmv-score.err {
+	color: var(--hx-color-error);
+}
+.dmv-quiet,
+.dmv figcaption {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-compact);
+}
+.dmv code {
+	font-family: var(--hx-font-family-code);
+}
+.dmv-views {
+	display: flex;
+	gap: var(--hx-space-2);
+	padding: var(--hx-space-3);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-pill);
+}
+.dmv-views button {
+	flex: 1;
+	min-height: var(--hx-space-42);
+	padding: 0 var(--hx-space-14);
+	border: 0;
+	border-radius: var(--hx-radius-pill);
+	background: transparent;
+	color: var(--hx-color-text-muted);
+	font: inherit;
+	font-size: var(--hx-type-size-sm);
+	cursor: pointer;
+}
+.dmv-views button[aria-pressed='true'] {
+	background: color-mix(in srgb, var(--hx-color-text) 10%, transparent);
+	color: var(--hx-color-text);
+	font-weight: var(--hx-style-weight-semibold);
+}
+.dmv-panes {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--hx-space-12);
+}
+.dmv-figure {
+	display: grid;
+	gap: var(--hx-space-6);
+}
+.dmv-picture {
+	position: relative;
+	overflow: hidden;
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
+}
+.dmv-picture img {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+.dmv-picture img.dmv-over {
+	position: absolute;
+	inset: 0;
+	mix-blend-mode: difference;
+}
+.dmv-mark {
+	position: absolute;
+	border: var(--hx-border-thick) solid var(--hx-color-error);
+	border-radius: var(--hx-radius);
+	background: color-mix(in srgb, var(--hx-color-error) 10%, transparent);
+	pointer-events: none;
+}
+.dmv-mark.approved {
+	border: var(--hx-border-thick) dashed var(--hx-color-success);
+	background: color-mix(in srgb, var(--hx-color-success) 8%, transparent);
+}
+.dmv-mark strong,
+.dmv-pin {
+	display: grid;
+	place-items: center;
+	min-width: var(--hx-space-20);
+	height: var(--hx-space-20);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-error);
+	color: var(--hx-color-primary-contrast);
+	font-size: var(--hx-type-size-xs);
+}
+.dmv-mark strong {
+	position: absolute;
+	top: calc(var(--hx-space-10) * -1);
+	left: calc(var(--hx-space-10) * -1);
+}
+.dmv-mark.approved strong,
+.dmv-pin.approved {
+	background: var(--hx-color-success);
+}
+.dmv-pin.rejected {
+	background: color-mix(in srgb, var(--hx-color-text) 15%, transparent);
+	color: var(--hx-color-text-muted);
+}
+.dmv-row {
+	display: flex;
+	align-items: center;
+	gap: var(--hx-space-12);
+	padding: var(--hx-space-12) 0;
+	border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	min-height: calc(var(--hx-space-42) + var(--hx-space-24) + var(--hx-border-thin) * 3);
+}
+.dmv-row .li {
+	flex: 1;
+	min-width: 0;
+}
+.dmv-row span.t,
+.dmv-row button.t {
+	display: grid;
+	gap: var(--hx-space-2);
+}
+.dmv-row button.t {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: var(--hx-color-text);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.dmv-row .sub {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-compact);
+}
+.dmv .pill {
+	display: inline-block;
+	padding: var(--hx-space-2) var(--hx-space-10);
+	border-radius: var(--hx-radius-pill);
+	font-size: var(--hx-type-size-xs);
+	font-weight: var(--hx-style-weight-semibold);
+	white-space: nowrap;
+}
+.dmv .pill.ok {
+	background: color-mix(in srgb, var(--hx-color-success) 15%, transparent);
+	color: var(--hx-color-success);
+}
+.dmv .pill.warn {
+	background: color-mix(in srgb, var(--hx-color-warning) 15%, transparent);
+	color: var(--hx-color-warning);
+}
+.dmv .pill.err {
+	background: color-mix(in srgb, var(--hx-color-error) 15%, transparent);
+	color: var(--hx-color-error);
+}
+.dmv-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--hx-space-8);
+}
+.dmv-icon {
+	width: var(--hx-space-16);
+	height: var(--hx-space-16);
+	flex: none;
+}
+.dmv-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--hx-space-8);
+	min-height: var(--hx-space-42);
+	padding: 0 var(--hx-space-14);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-pill);
+	background: color-mix(in srgb, var(--hx-color-text) 4%, transparent);
+	color: var(--hx-color-text);
+	font: inherit;
+	font-size: var(--hx-type-size-sm);
+	font-weight: var(--hx-style-weight-semibold);
+	cursor: pointer;
+}
+.dmv-primary {
+	background: var(--hx-color-primary);
+	color: var(--hx-color-primary-contrast);
+}
+.dmv-link {
+	padding: 0;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	text-decoration: underline;
+	cursor: pointer;
+}
+.dmv-empty {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 8 / 5;
+}
+.dmv-empty > * {
+	margin: 0;
+	border: 0;
+	background: transparent;
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-compact);
+}
+.dmv .dmv-intro {
+	font-size: var(--hx-type-size-sm);
+	color: var(--hx-color-text);
+}
+.dmv .dmv-figure + h4,
+.dmv .dmv-panes + h4 {
+	margin-top: var(--hx-space-12);
+}
+.dmv .dmv-open {
+	margin-bottom: var(--hx-space-6);
+}
+.dmv-parts {
+	margin-top: var(--hx-space-6);
+}
+.dmv-row strong {
+	font-size: var(--hx-type-size-setting);
+}
+.dmv-pin {
+	min-width: var(--hx-space-22);
+	height: var(--hx-space-22);
+	font-weight: var(--hx-style-weight-bold);
+}
+.dmv figure {
+	gap: var(--hx-space-18);
+}
+.dmv figcaption {
+	padding-inline: var(--hx-space-4);
+}
+.dmv > .dmv-panes,
+.dmv > .dmv-figure {
+	margin-top: calc(var(--hx-space-10) + var(--hx-border-thin));
+	margin-inline: calc(var(--hx-space-4) * -1);
+}
+.dmv > .dmv-actions {
+	margin-top: var(--hx-space-12);
+}
+.dmv > .dmv-quiet:not(.dmv-intro) {
+	margin-top: calc(var(--hx-space-2) * -1);
+	font-size: var(--hx-type-size-compact-plus);
+}
+@media (max-width: 640px) {
+	.dmv-panes {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.dmv > .dmv-panes {
+		gap: var(--hx-space-8);
+	}
+}
+@media (min-width: 641px) {
+	.dmv > .dmv-panes {
+		gap: var(--hx-space-4);
+	}
+	.dmv-views button {
+		flex: none;
+		min-height: var(--hx-space-30);
+	}
+	.dmv .dmv-btn {
+		min-height: var(--hx-space-36);
+	}
+}

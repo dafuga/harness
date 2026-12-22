@@ -1,3 +1,5 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { isPlatformId } from '../../../../../lib/factories/PlatformsServerFactory';
 import type { PlatformId } from '../../../../../lib/factories/PlatformsServerFactory.types';
 import { platformReleaseInputSchema, toPublicPlatformRelease } from '../apps/platformReleasesStore';
@@ -5,28 +7,22 @@ import type { PlatformReleaseInput } from '../apps/platformReleasesStore.types';
 import { nativePreviewGrant } from '../projectPreviewOrigin';
 import type { PlatformsServerDeps } from './servePlatforms.types';
 
-const RELEASE_HEADERS = {
-	'Cache-Control': 'private, no-store',
-	'X-Content-Type-Options': 'nosniff'
-};
+const { json } = respond({ refusals: {} });
+const access = checkAccess({
+	who: 'owner',
+	allow: [{ kind: 'browser' }, { kind: 'native', resource: 'projects' }]
+});
 
-const releaseJson = (body: unknown, status = 200) =>
-	Response.json(body, { status, headers: RELEASE_HEADERS });
-
-const ownerMatches = (actorId: string, ownerId?: string) =>
-	ownerId === undefined || actorId === ownerId.trim();
-
-const sessionAllowed = (session: { kind: string; resource?: string }) =>
-	session.kind === 'browser' || (session.kind === 'native' && session.resource === 'projects');
+const releaseJson = (body: unknown, status = 200) => json(body, status);
 
 async function resolveActor(request: Request, deps: PlatformsServerDeps) {
-	if (deps.ownerId !== undefined && !deps.ownerId.trim()) return null;
+	const ownerId = deps.ownerId?.trim();
+	if (!ownerId) return null;
 	const session = await deps.sessions?.resolve(request);
-	const actorId = session?.actor.id?.trim();
-	if (!session || !actorId || !sessionAllowed(session) || !ownerMatches(actorId, deps.ownerId)) {
-		return null;
-	}
-	return { actorId, native: nativePreviewGrant(request, session) };
+	const actor = session && { ...session, actor: { id: session.actor.id?.trim() ?? '' } };
+	const decision = access(actor, ownerId);
+	if (!session || !decision.allowed) return null;
+	return { actorId: decision.actorId, native: nativePreviewGrant(request, session) };
 }
 
 function sameOriginAllowed(request: Request, native: boolean): boolean {

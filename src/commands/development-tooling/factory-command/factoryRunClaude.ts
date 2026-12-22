@@ -52,7 +52,7 @@ function message(prompt: string, images: readonly string[]) {
 /** Claude Code requires stream-json output with stream-json input; keep the final result event. */
 function resultEvent(stdout: string): string {
 	const lines = stdout.trim().split('\n').reverse();
-	return lines.find((line) => /^\{"type":"result"/.test(line.trim())) ?? stdout;
+	return lines.find((line) => /^\{.*"type":"result"/.test(line.trim())) ?? stdout;
 }
 
 function decode(request: FactoryRunModelRequest, output: string) {

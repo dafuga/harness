@@ -31,7 +31,8 @@ function testRow(job: UnitJob, row: Receipt, root: string) {
 		id: job.id,
 		name: job.shot ? job.shot.state + ' · ' + job.shot.viewport : (job.factory ?? job.module!),
 		kind: job.shot ? ('screenshot' as const) : ('unit' as const),
-		result: row.error ? ('fail' as const) : ('ok' as const),
+		result: row.error ? ('fail' as const) : (row.gap?.kind ?? ('ok' as const)),
+		...(row.gap ? { gapReason: row.gap.reason } : {}),
 		// A result measured earlier on this tree carries no time of its own.
 		durationMs: row.elapsedMs > 0 ? Math.round(row.elapsedMs) : null,
 		failure: row.error ? scrubFailure(row.error, root, names) : null,

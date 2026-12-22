@@ -5,27 +5,27 @@
 			"blocking": [],
 			"known": [],
 			"tolerated": [],
-			"comparedWith": "1111111111111111111111111111111111111111"
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 		},
 		"change": {
 			"mode": "land",
-			"pr": 42,
-			"title": "Add feature",
+			"pr": 12,
+			"title": "Tidy the list",
 			"baseBranch": "main",
-			"headBranch": "feature/add",
-			"baseCommit": "1111111111111111111111111111111111111111",
-			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": false,
-			"worktree": "worktree-land",
+			"rebased": true,
+			"worktree": "/checkout",
 			"files": [
-				"src/a.ts"
+				"src/list.ts"
 			],
 			"pulls": [
 				{
-					"number": 42,
+					"number": 12,
 					"files": [
-						"src/a.ts"
+						"src/list.ts"
 					]
 				}
 			]
@@ -36,44 +36,41 @@
 			"status": "blocked",
 			"blocking": [
 				{
-					"id": "unit-alpha",
-					"reason": "Part alpha changed without its test"
+					"id": "u1",
+					"reason": "expected 2",
+					"match": null,
+					"baseMatch": null
 				},
 				{
-					"id": "unit-beta",
-					"reason": "Part beta changed without its test"
+					"id": "u2",
+					"reason": "Scores lower than the base",
+					"match": 94,
+					"baseMatch": 95
 				}
 			],
 			"known": [],
 			"tolerated": [],
-			"comparedWith": "1111111111111111111111111111111111111111"
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 		},
 		"change": {
 			"mode": "land",
-			"pr": 42,
-			"title": "Add feature",
+			"pr": 12,
+			"title": "Tidy the list",
 			"baseBranch": "main",
-			"headBranch": "feature/add",
-			"baseCommit": "1111111111111111111111111111111111111111",
-			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": false,
-			"worktree": "worktree-land",
+			"rebased": true,
+			"worktree": "/checkout",
 			"files": [
-				"src/a.ts",
-				"src/b.ts"
+				"src/list.ts"
 			],
 			"pulls": [
 				{
-					"number": 42,
+					"number": 12,
 					"files": [
-						"src/a.ts"
-					]
-				},
-				{
-					"number": 43,
-					"files": [
-						"src/b.ts"
+						"src/list.ts"
 					]
 				}
 			]
@@ -81,29 +78,22 @@
 		"$actions": {
 			"dependency-graph:read": {
 				"reply": {
-					"units": [
-						"unit-alpha",
-						"unit-beta"
-					],
-					"parts": [
-						"part-alpha",
-						"part-beta"
-					],
 					"reach": {
-						"unit-alpha": {
+						"u1": {
 							"parts": [
-								"part-alpha"
+								"ListPage"
 							],
 							"pulls": [
-								42
+								12
 							]
 						},
-						"unit-beta": {
+						"u2": {
 							"parts": [
-								"part-beta"
+								"HomePage",
+								"ListPage"
 							],
 							"pulls": [
-								43
+								12
 							]
 						}
 					}
@@ -116,51 +106,48 @@
 			"status": "blocked",
 			"blocking": [
 				{
-					"id": "unit-alpha",
-					"reason": "Part alpha changed without its test"
+					"id": "u1",
+					"reason": "expected 2",
+					"match": null,
+					"baseMatch": null
 				},
 				{
-					"id": "unit-beta",
-					"reason": "Part beta changed without its test"
+					"id": "u2",
+					"reason": "Scores lower than the base",
+					"match": 94,
+					"baseMatch": 95
 				}
 			],
 			"known": [],
 			"tolerated": [],
-			"comparedWith": "1111111111111111111111111111111111111111"
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 		},
 		"change": {
 			"mode": "land",
-			"pr": 42,
-			"title": "Add feature",
+			"pr": 12,
+			"title": "Tidy the list",
 			"baseBranch": "main",
-			"headBranch": "feature/add",
-			"baseCommit": "1111111111111111111111111111111111111111",
-			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": false,
-			"worktree": "worktree-land",
+			"rebased": true,
+			"worktree": "/checkout",
 			"files": [
-				"src/a.ts",
-				"src/b.ts"
+				"src/list.ts"
 			],
 			"pulls": [
 				{
-					"number": 42,
+					"number": 12,
 					"files": [
-						"src/a.ts"
-					]
-				},
-				{
-					"number": 43,
-					"files": [
-						"src/b.ts"
+						"src/list.ts"
 					]
 				}
 			]
 		},
 		"$actions": {
 			"dependency-graph:read": {
-				"error": "DEPENDENCY_GRAPH_FAILED"
+				"error": "GRAPH_DOWN"
 			}
 		}
 	}
