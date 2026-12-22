@@ -70,6 +70,8 @@ export interface NativeExchangeRecord {
 	/** Actor id of the approver; set by approve. */
 	subject: string | null;
 	parentHash: string | null;
+	/** Wrong typed codes so far; absent when there were none. */
+	failedAttempts?: number;
 	expiresAt: number;
 }
 

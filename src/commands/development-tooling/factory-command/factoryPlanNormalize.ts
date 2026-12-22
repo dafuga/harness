@@ -134,9 +134,9 @@ export function buildSchemaRetryPrompt(basePrompt: string, validationErrors: str
 export function isRetryableSchemaError(
 	error: Error | { code?: string; message?: string } | string | null | undefined
 ): boolean {
-	if (error instanceof SyntaxError || /^E_(MUSE_BAD|MODEL)_OUTPUT/.test(String(error))) return true;
+	if (/^E_(MUSE_BAD|MODEL)_OUTPUT/.test(Object(error).code ?? String(error))) return true;
 	if (error instanceof ExpectedCliError) {
 		return /^(bad-shape|unknown-field|bad-row):/.test(error.message);
 	}
-	return false;
+	return error instanceof SyntaxError;
 }

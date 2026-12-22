@@ -12,7 +12,7 @@ import {
 	runFactoryBuild
 } from '../src/commands/development-tooling/factory-command/factoryBuildRunner';
 import { loadStepExport } from '../src/commands/development-tooling/factory-command/factoryBuildCode';
-import { factoryRepos } from './support/factories/factoryDesignRepo';
+import { factoryRepos, git } from './support/factories/factoryDesignRepo';
 import { DOOR_LOCK_PLAN } from './support/factories/factoryPlanRepo';
 import {
 	approvedPlanRepo,
@@ -79,7 +79,8 @@ it('refuses changed rows, a missing plan and an unapproved plan, and never re-pl
 	expect(existsSync(join(missing, DOOR_LOCK_PLAN))).toBe(false);
 
 	const unapproved = await approved('factory-build-unapproved-');
-	rmSync(join(unapproved, 'output/build-plans/factories/DoorLock/approved.json'));
+	git(unapproved, 'rm', '--quiet', 'output/build-plans/factories/DoorLock/approved.json');
+	git(unapproved, 'commit', '--quiet', '-m', 'chore: drop approval');
 	await expect(runFactoryBuild('DoorLock', { root: unapproved, mock: true })).rejects.toThrow(
 		/not-approved/
 	);

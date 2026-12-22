@@ -100,6 +100,34 @@ const modules: readonly FactoryModuleEntry[] = [
 		inputs: ['spans', 'units', 'total'],
 		outputs: ['timing line'],
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/timeLine.ts'
+	},
+	{
+		name: 'publish-to-git',
+		job: 'Push one exact commit to one ref and prove the remote has it',
+		inputs: ['git', 'ref', 'remote', 'expected commit'],
+		outputs: ['ref, destination and commit, or refusal'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/publishToGit.ts'
+	},
+	{
+		name: 'commit-files',
+		job: 'Commit exact bytes on a parent, leaving the checkout and refs alone',
+		inputs: ['git', 'parent', 'files', 'message'],
+		outputs: ['commit and tree'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/commitFiles.ts'
+	},
+	{
+		name: 'render-sheet',
+		job: 'Picture one HTML sheet offline, at each asked size',
+		inputs: ['launch', 'html', 'shots'],
+		outputs: ['pictures, with scroll width or elements when asked'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/renderSheet.ts'
+	},
+	{
+		name: 'check-approval',
+		job: 'Check an approval',
+		inputs: ['approved file', 'committed approval record'],
+		outputs: ['approved, or missing or changed'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/checkApproval.ts'
 	}
 ];
 
