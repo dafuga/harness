@@ -93,7 +93,12 @@ function sourcesOf(tracked: readonly string[], kind: PagePartKind, part: string)
 function readPage(
 	root: string,
 	page: string,
-	binding?: { entry: string; dependencies: string[]; components: string[] }
+	binding?: {
+		entry: string;
+		dependencies: string[];
+		components: string[];
+		compositions: Record<string, string>;
+	}
 ) {
 	const design = prototypeList(root);
 	if (!design) throw new ExpectedCliError('The final prototype list is missing: prototype.json.');
@@ -103,6 +108,21 @@ function readPage(
 	// An engine collection reads its declared query directly. Prototype factory guesses apply only to legacy pages.
 	const factories = binding ? [] : (entry?.own.a ?? []);
 	const tracked = checkGit(root, ['ls-files', '-z']).split('\0');
+	// A host can register specialized components with a separate contract. Include only
+	// directly imported implementations and pin them just like the shared catalog.
+	if (binding) {
+		const direct = imports(root, [binding.entry]);
+		for (const [component, description] of Object.entries(binding.compositions)) {
+			if (!name.safeParse(component).success || !description.trim())
+				throw new ExpectedCliError('Invalid component contract');
+			if (![...direct].some((path) => path.endsWith('/' + component + '.svelte'))) continue;
+			const paths = sourcesOf(tracked, 'component', component);
+			if (paths.length !== 1 || !direct.has(paths[0]!))
+				throw new ExpectedCliError('Expected one directly imported ' + component);
+			if (!design.components.some((c) => c.name === component))
+				design.components.push({ name: component, usedBy: [page] });
+		}
+	}
 	const needed = neededParts(design, page, factories);
 	for (const component of binding?.components ?? []) {
 		if (!design.components.some((c) => c.name === component))
@@ -144,9 +164,15 @@ export function engineParts(
 	page: string,
 	entry: string,
 	dependencies: string[],
-	components: string[]
+	components: string[],
+	compositions: Record<string, string> = {}
 ) {
-	const { version, live, doubles } = readPage(root, page, { entry, dependencies, components });
+	const { version, live, doubles } = readPage(root, page, {
+		entry,
+		dependencies,
+		components,
+		compositions
+	});
 	if (doubles.length) refuse(page, doubles, 'Use the current parts before building.');
 	return planPage(page, version, live).plan;
 }

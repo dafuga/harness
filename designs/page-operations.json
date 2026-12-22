@@ -286,5 +286,14 @@
     "liveOverview",
     "projectList",
     "projectSnapshot"
-  ]
+  ],
+  "compositions": {
+    "HubAgentDetailPage": "Agent detail panel with live session actions",
+    "HubHomeReminderDetail": "Reminder editing and scheduling dialog",
+    "BuildProgress": "Build and visual match percentages with part counts",
+    "PartCard": "Project part contract, screenshot and revision badges",
+    "LoadMeter": "CPU, memory and disk readings with metric details",
+    "PartInspectorSheet": "Part history, commit state and navigation",
+    "PlatformCard": "Platform version, release status and available builds"
+  }
 }
