@@ -219,7 +219,7 @@
           "state": "loading",
           "viewport": "desktop",
           "file": "reference-crops/page-HomePage-loading-desktop.png",
-          "sha256": "4eba676153cb6a24157612524064d5d6dac1e9b7547c994d1a4eddb05ef141d3",
+          "sha256": "7a04c05546eec47679683a7c847b1c5ea3fb3a37a1aca4ebff7c0471a4864bf5",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -270,7 +270,7 @@
           "state": "unavailable",
           "viewport": "desktop",
           "file": "reference-crops/page-HomePage-unavailable-desktop.png",
-          "sha256": "b201c4e0bd0756daa2f97267115a2bea854ba6bb20de2b5deaf186a642666d72",
+          "sha256": "b696c3ac1f139a130d73d46940ae662b29d4def0bc3dee88f2d81e1856426fe9",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -499,7 +499,7 @@
           "state": "unavailable",
           "viewport": "phone",
           "file": "reference-crops/page-SettingsPage-unavailable-phone.png",
-          "sha256": "b4e7baa225f834e990a66c58350a5f0715128260d350697cad2f6b19c22b1276",
+          "sha256": "f559e938220d669f8ae4ed864b091fa837bae1d230f0b4711e61767a2f520dc7",
           "width": 390,
           "height": 844,
           "crop": {
@@ -747,7 +747,7 @@
           "state": "home-unavailable",
           "viewport": "desktop",
           "file": "reference-crops/component-AppShell-home-unavailable-desktop.png",
-          "sha256": "3d09785cb00afe8d1f5f4b15bfa80bb78761443eb1a70288f62a5372e34fb6bb",
+          "sha256": "66d1128e334b0ef5e941d16c49b5592ac079c7ead75b1decfeb8bb03f038342b",
           "width": 1440,
           "height": 900,
           "crop": {
