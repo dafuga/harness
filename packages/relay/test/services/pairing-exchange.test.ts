@@ -61,7 +61,7 @@ async function deviceCount(): Promise<number> {
 test('the exchange returns the credential and the approval exactly once', async () => {
 	const pairing = await approved();
 	const response = await exchange(pairing);
-	expect(response.headers.get('Cache-Control')).toBe('no-store');
+	expect(response.headers.get('Cache-Control')).toBe('private, no-store');
 	const body = (await response.json()) as { deviceId: string; credential: string; sealed: string };
 	expect(response.status).toBe(200);
 	expect(body).toEqual({
