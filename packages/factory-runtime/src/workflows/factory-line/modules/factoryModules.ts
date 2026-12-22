@@ -86,6 +86,20 @@ const modules: readonly FactoryModuleEntry[] = [
 		inputs: ['git', 'ref', 'remote', 'expected commit'],
 		outputs: ['ref, destination and commit, or refusal'],
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/publishToGit.ts'
+	},
+	{
+		name: 'commit-files',
+		job: 'Commit exact bytes on a parent, leaving the checkout and refs alone',
+		inputs: ['git', 'parent', 'files', 'message'],
+		outputs: ['commit and tree'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/commitFiles.ts'
+	},
+	{
+		name: 'render-sheet',
+		job: 'Picture one HTML sheet offline, at each asked size',
+		inputs: ['launch', 'html', 'shots'],
+		outputs: ['pictures, with scroll width or elements when asked'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/renderSheet.ts'
 	}
 ];
 
