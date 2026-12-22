@@ -4,6 +4,9 @@
 	import AppShell from '$reports/components/projects-sessions/hub-home/AppShell.svelte';
 	import LoginPanel from '../accounts-access/login-panel/LoginPanel.svelte';
 	import SignInPage from '../accounts-access/SignInPage.svelte';
+	import EmptyMessage from '$reports/components/projects-sessions/hub-home/EmptyMessage.svelte';
+	import { resolve } from '$app/paths';
+	import { signInState } from '../../lib/factories/signInView';
 	import type { HubPageId } from '$reports/components/projects-sessions/hub-home/hubPagesShell.types';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 	import { browser, version } from '$app/environment';
@@ -25,6 +28,7 @@
 
 	let { defaultPage = 'home' }: { defaultPage?: HubPageId } = $props();
 	const { api, session } = browserContext();
+	const view = $derived(signInState(session.status, Boolean(session.emailProof)));
 	const services: HubHomeServices = {
 		computers,
 		readExplorer: async () =>
@@ -62,7 +66,7 @@
 <svelte:head><title>{session.actor ? 'Harness · Home' : 'Harness · Sign in'}</title></svelte:head>
 {#if session.actor}
 	{#key session.actor.id}<HubHome {defaultPage} {...services} />{/key}
-{:else if session.status || session.error}
+{:else}
 	<AppShell
 		publicOnly
 		activePage="home"
@@ -71,8 +75,27 @@
 		onNavigate={() => {}}
 		onScopeChange={() => {}}
 	>
-		<SignInPage><LoginPanel compact /></SignInPage>
+		{#if !session.status && session.error}
+			<SignInPage title="Sign-in could not load" intro={false}>
+				<hx-p class="note">Harness Hub is not answering. Check your connection.</hx-p>
+				<hx-button class="go" type="button" onclick={() => void session.refresh()}
+					>Try again</hx-button
+				>
+			</SignInPage>
+		{:else if !session.status}
+			<SignInPage intro={false}>
+				<EmptyMessage kind="loading" text="Checking this device…" />
+			</SignInPage>
+		{:else if session.emailProof}
+			<SignInPage title="Confirm your email address" intro={false}>
+				<LoginPanel compact />
+			</SignInPage>
+		{:else}
+			<SignInPage>
+				<LoginPanel compact />
+				{#if view.screen === 'google'}<hx-a class="no" href={resolve('/about')}>About Harness</hx-a
+					>{/if}
+			</SignInPage>
+		{/if}
 	</AppShell>
-{:else}
-	<hx-main aria-busy="true" aria-label="Loading Harness"></hx-main>
 {/if}

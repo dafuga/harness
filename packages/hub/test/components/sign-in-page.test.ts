@@ -13,7 +13,7 @@ test('the signed-out root shows one Google challenge and no mock controls', () =
 	expect(page).toContain('aria-label="Sign in to Harness"');
 	expect(page).toContain('Harness Hub');
 	expect(page).toContain('See what your agents are doing');
-	expect(page).toContain('Use the same account on every device.');
+	expect(page).toContain('About Harness');
 	expect(page.match(/class="google-button/g)).toHaveLength(1);
 	expect(page).not.toContain('Mock sign-in');
 	expect(page).not.toContain('pvfile');
@@ -35,5 +35,4 @@ test('SignInPage keeps native auth children inside the shared gate card', async 
 	const page = render(SignInPage, { props: { children } }).body;
 	expect(page).toContain('aria-label="Sign in to Harness"');
 	expect(page).toContain('data-testid="handoff-slot"');
-	expect(page).toContain('Use the same account on every device.');
 });

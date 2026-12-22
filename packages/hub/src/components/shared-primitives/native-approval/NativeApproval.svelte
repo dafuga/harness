@@ -4,12 +4,11 @@
 <script lang="ts">
 	import { deviceApproval } from '../../../lib/factories/signInView';
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
 	import { browserAuth } from '../../../utils/accounts-access/browserAuth';
 	import { browserContext } from '../../../utils/development-tooling/browserContext';
 	import { nativeScope } from './nativeScope';
 	import type { ApiFailure } from '../../../utils/browserApi';
-	import SignInPage from '../../accounts-access/SignInPage.svelte';
+	import DeviceRequestCard from './DeviceRequestCard.svelte';
 	let { handoffId }: { handoffId: string } = $props();
 	const { api, projects, session } = browserContext();
 	const auth = browserAuth(api);
@@ -75,170 +74,19 @@
 	const ready = $derived(
 		request === 'pending' && deviceApproval(request, code, busy || framed || done) !== null
 	);
-	const card = $derived.by(() => {
-		if (framed)
-			return ['Connect this device', 'Open this page in its own browser tab to approve a device.'];
-		if (done)
-			return [
-				'Connected',
-				`${device || 'Your device'} can now open your tasks. Signing out here also disconnects it.`
-			];
-		switch (request) {
-			case 'reading':
-				return ['Connect this device', 'Reading the request…'];
-			case 'unavailable':
-				return [
-					'Connect this device',
-					'Could not read the request. Reopen the link from your device to try again.'
-				];
-			case 'approved':
-				return ['Connected', 'This request was already approved. Nothing more is needed here.'];
-			case 'refused':
-				return [
-					'Not connected',
-					'You refused it. Nothing was connected and the code no longer works.'
-				];
-			case 'expired':
-				return [
-					'The code has expired',
-					'A code works once, for 5 minutes. Start again on the other device.'
-				];
-			case 'cancelled':
-				return ['Wrong three times', 'This request is cancelled. Start again on the other device.'];
-			default:
-				return [
-					`Connect ${device || 'this device'}?`,
-					`It is running the Harness app and asks to open ${scope} as ${session.actor?.email}.`
-				];
-		}
-	});
-	const asking = $derived(!framed && !done && request === 'pending');
-	const settled = $derived(!framed && request !== 'reading' && !asking);
 </script>
 
-<SignInPage title={card[0]} lede={card[1]} footnote="">
-	{#if asking}
-		{#if device}<hx-p class="note">The device gave itself this name.</hx-p>{/if}
-		<hx-form
-			class="approve"
-			onsubmit={(event) => {
-				event.preventDefault();
-				void approve();
-			}}
-		>
-			<hx-label
-				>Type the code it shows<hx-input
-					class="code"
-					placeholder="XXXX-XXXX"
-					bind:value={code}
-					required
-					autocomplete="one-time-code"
-					autocapitalize="characters"
-					spellcheck="false"
-				/></hx-label
-			>
-			{#if error}<hx-p class="note bad" role="alert">{error}</hx-p>{/if}
-			<hx-p class="note"
-				>Only approve a device that is in front of you. Never type a code that someone sent you.</hx-p
-			>
-			<hx-div class="row">
-				<hx-button class="go" type="submit" disabled={!ready}>Approve</hx-button>
-				<hx-button class="no" type="button" disabled={busy} onclick={() => void refuse()}
-					>Refuse</hx-button
-				>
-			</hx-div>
-		</hx-form>
-		<hx-details>
-			<hx-summary>What this allows</hx-summary>
-			<hx-p class="note">
-				Your project role controls access: readers can view, commenters can also comment, and
-				writers can ask agents to make changes.
-			</hx-p>
-		</hx-details>
-	{:else if settled}
-		<hx-a class="go" href={resolve('/')}>Open Harness Hub</hx-a>
-	{/if}
-</SignInPage>
-
-<style>
-	.approve {
-		margin: var(--hx-space-3) 0 0;
-		display: grid;
-		justify-items: center;
-		gap: var(--hx-space-13);
-		width: 100%;
-	}
-	.approve :global(label) {
-		display: grid;
-		justify-items: center;
-		gap: var(--hx-space-8);
-		width: 100%;
-		font-size: var(--hx-type-size-compact);
-		font-weight: var(--hx-style-weight-semibold);
-	}
-	.code {
-		box-sizing: border-box;
-		width: min(100%, 22.125rem);
-		min-height: calc(var(--hx-space-44) + var(--hx-space-14));
-		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
-		border-radius: var(--hx-radius-large);
-		background: var(--hx-color-hub-inset);
-		color: var(--hx-color-text);
-		text-align: center;
-		text-transform: uppercase;
-		font-family: var(--hx-font-family-code);
-		font-size: var(--hx-type-size-2xl);
-		letter-spacing: var(--hx-style-tracking-caps);
-	}
-	.note {
-		margin: 0;
-		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-sm);
-		line-height: var(--hx-style-leading-tab);
-	}
-	:global([data-part='SignInPage'] summary) {
-		margin-bottom: var(--hx-space-3);
-		font-weight: var(--hx-style-weight-regular);
-		cursor: pointer;
-	}
-	.bad {
-		color: var(--hx-color-hub-error);
-	}
-	.row {
-		display: flex;
-		gap: var(--hx-space-8);
-		justify-content: center;
-	}
-	.go,
-	.no {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-height: var(--hx-space-36);
-		padding: 0 var(--hx-space-16);
-		border: var(--hx-border-thin) solid var(--hx-color-border);
-		border-radius: var(--hx-radius-pill);
-		background: var(--hx-color-surface);
-		color: var(--hx-color-text);
-		font: inherit;
-		font-size: var(--hx-type-size-sm);
-		font-weight: var(--hx-style-weight-semibold);
-		text-decoration: none;
-		cursor: pointer;
-	}
-	.go {
-		border-color: var(--hx-color-primary);
-		background: var(--hx-color-primary);
-		color: var(--hx-color-primary-contrast);
-	}
-	.go:disabled {
-		opacity: var(--hx-opacity-disabled);
-		cursor: default;
-	}
-	@media (max-width: 600px) {
-		.go,
-		.no {
-			min-height: var(--hx-space-42);
-		}
-	}
-</style>
+<DeviceRequestCard
+	{request}
+	{framed}
+	{done}
+	{device}
+	{scope}
+	email={session.actor?.email}
+	bind:code
+	{error}
+	{ready}
+	{busy}
+	approve={() => void approve()}
+	refuse={() => void refuse()}
+/>

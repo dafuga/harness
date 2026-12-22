@@ -24,28 +24,33 @@
 	}
 </script>
 
-<hx-h2>Confirm your email address</hx-h2>
-<hx-p>
+<hx-p class="lede">
 	Confirm <hx-strong>{proof.email}</hx-strong> belongs to you to finish signing in. Choose Send code
-	to receive an {EMAIL_CODE_LENGTH}-digit verification code.
+	to receive an {EMAIL_CODE_LENGTH}-digit code.
 </hx-p>
-{#if proof.sent}<hx-p role="status">
+{#if proof.sent}<hx-p class="note" role="status">
 		A code was sent to {proof.email}.{proof.expiresAt
 			? ` It works until ${timeLabel(proof.expiresAt)}.`
 			: ''}
 	</hx-p>{/if}
 <hx-form
-	class="hub-form email-proof"
+	class="approve email-proof"
 	onsubmit={(event) => {
 		event.preventDefault();
 		void verify();
 	}}
 >
-	<hx-button type="button" disabled={session.busy} onclick={() => void session.sendEmailCode()}
+	<hx-button
+		class={proof.sent ? 'no' : 'go'}
+		type="button"
+		disabled={session.busy}
+		onclick={() => void session.sendEmailCode()}
 		>{proof.sent ? 'Resend code' : 'Send code'}</hx-button
 	>
 	<hx-label
 		>{EMAIL_CODE_LENGTH}-digit code<hx-input
+			class="code"
+			placeholder={'0'.repeat(EMAIL_CODE_LENGTH)}
 			bind:value={code}
 			inputmode="numeric"
 			autocomplete="one-time-code"
@@ -55,12 +60,11 @@
 			disabled={!proof.sent}
 		/></hx-label
 	>
+	{#if session.error}<hx-p class="note bad" role="alert">{session.error}</hx-p>{/if}
 	<hx-div class="row">
-		<hx-button class="primary" disabled={!complete || session.busy}>Verify</hx-button><hx-button
-			type="button"
-			disabled={session.busy}
-			onclick={() => void cancel()}>Cancel</hx-button
+		<hx-button class="go" type="submit" disabled={!complete || session.busy}>Verify</hx-button>
+		<hx-button class="no" type="button" disabled={session.busy} onclick={() => void cancel()}
+			>Cancel</hx-button
 		>
 	</hx-div>
-	{#if session.error}<hx-p class="error" role="alert">{session.error}</hx-p>{/if}
 </hx-form>
