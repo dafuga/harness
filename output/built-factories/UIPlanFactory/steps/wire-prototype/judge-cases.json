@@ -1441,6 +1441,261 @@
 		"heldOut": true
 	},
 	{
+		"id": "wire-prototype:held-sensitive-word",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A control that discards something is never guessed.",
+		"input": {
+			"validated target name": "ListPage",
+			"DOM element inventory": [
+				{
+					"tag": "main"
+				}
+			],
+			"plan-sections output": [],
+			"plan-shared output": [],
+			"$actions": {
+				"wiring-files:read": {
+					"reply": {
+						"page": "ListPage",
+						"controls": [
+							{
+								"id": "action .discard",
+								"kind": "action",
+								"selector": ".discard",
+								"label": "Discard draft",
+								"name": "dropDraft",
+								"args": [],
+								"component": "src/ListPage.svelte",
+								"prop": "dropDraft",
+								"list": null,
+								"route": null
+							}
+						],
+						"factories": [
+							{
+								"name": "ListFactory",
+								"designed": true,
+								"steps": [
+									{
+										"id": "load-items",
+										"summary": "Reads the list.",
+										"inputs": [
+											"filter"
+										],
+										"outputs": [
+											"items",
+											"item-count"
+										],
+										"outsideActions": [],
+										"owner": {
+											"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+											"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+											"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+										}
+									},
+									{
+										"id": "open-item",
+										"summary": "Loads one item.",
+										"inputs": [
+											"item-id"
+										],
+										"outputs": [
+											"selected-item"
+										],
+										"outsideActions": [],
+										"owner": {
+											"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+											"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+											"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+										}
+									},
+									{
+										"id": "send-note",
+										"summary": "Sends a note.",
+										"inputs": [
+											"note-text"
+										],
+										"outputs": [
+											"receipt"
+										],
+										"outsideActions": [],
+										"owner": {
+											"module": "output/built-factories/ListFactory/steps/send-note/send-note.ts",
+											"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+											"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+										}
+									}
+								]
+							}
+						],
+						"earlier": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "BINDING_NOT_GUESSED"
+		},
+		"heldOut": true
+	},
+	{
+		"id": "wire-prototype:held-sensitive-step",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A step whose summary says it revokes is not offered.",
+		"input": {
+			"validated target name": "ListPage",
+			"DOM element inventory": [
+				{
+					"tag": "main"
+				}
+			],
+			"plan-sections output": [],
+			"plan-shared output": [],
+			"$actions": {
+				"wiring-files:read": {
+					"reply": {
+						"page": "ListPage",
+						"controls": [
+							{
+								"id": "action .tidy",
+								"kind": "action",
+								"selector": ".tidy",
+								"label": "Tidy",
+								"name": "tidy",
+								"args": [],
+								"component": "src/ListPage.svelte",
+								"prop": "tidy",
+								"list": null,
+								"route": null
+							}
+						],
+						"factories": [
+							{
+								"name": "ListFactory",
+								"designed": true,
+								"steps": [
+									{
+										"id": "load-items",
+										"summary": "Reads the list.",
+										"inputs": [
+											"filter"
+										],
+										"outputs": [
+											"items",
+											"item-count"
+										],
+										"outsideActions": [],
+										"owner": {
+											"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+											"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+											"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+										}
+									},
+									{
+										"id": "end-access",
+										"summary": "Revokes one person: revoke their access and return the list.",
+										"inputs": [
+											"person-id"
+										],
+										"outputs": [
+											"access"
+										],
+										"outsideActions": [],
+										"owner": {
+											"module": "output/built-factories/ListFactory/steps/end-access/end-access.ts",
+											"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+											"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+										}
+									},
+									{
+										"id": "open-item",
+										"summary": "Loads one item.",
+										"inputs": [
+											"item-id"
+										],
+										"outputs": [
+											"selected-item"
+										],
+										"outsideActions": [],
+										"owner": {
+											"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+											"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+											"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+										}
+									},
+									{
+										"id": "send-note",
+										"summary": "Sends a note.",
+										"inputs": [
+											"note-text"
+										],
+										"outputs": [
+											"receipt"
+										],
+										"outsideActions": [],
+										"owner": {
+											"module": "output/built-factories/ListFactory/steps/send-note/send-note.ts",
+											"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+											"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+										}
+									}
+								]
+							}
+						],
+						"earlier": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"exact bindings": {
+					"page": "ListPage",
+					"bindings": []
+				},
+				"open controls": {
+					"controls": [
+						{
+							"id": "action .tidy",
+							"kind": "action",
+							"selector": ".tidy",
+							"label": "Tidy",
+							"name": "tidy",
+							"args": [],
+							"component": "src/ListPage.svelte",
+							"prop": "tidy",
+							"list": null
+						}
+					],
+					"actionOffers": [
+						{
+							"factory": "ListFactory",
+							"step": "load-items",
+							"port": "filter",
+							"summary": "Reads the list."
+						},
+						{
+							"factory": "ListFactory",
+							"step": "open-item",
+							"port": "item-id",
+							"summary": "Loads one item."
+						},
+						{
+							"factory": "route",
+							"step": "view",
+							"port": "none",
+							"summary": "Only changes what this page shows. No step is called."
+						}
+					],
+					"fieldOffers": []
+				}
+			}
+		},
+		"heldOut": true
+	},
+	{
 		"id": "wire-prototype:held-vault-page",
 		"lane": "failure",
 		"scenario": "failure",
