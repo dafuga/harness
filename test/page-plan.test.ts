@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 import {
 	checkPagePlan,
 	isPrototypePage,
+	plannedParts,
 	savePagePlan
 } from '../src/commands/development-tooling/factory-command/UIPlanFactory/pagePlan';
 
@@ -85,6 +86,7 @@ test('the latest parts are planned with exact versions and accepted', () => {
 		['factory', 'DemoFactory', 'reuse'],
 		['module', 'check-access', 'reuse']
 	]);
+	expect(plannedParts(root, 'DemoPage')).toEqual(['DemoPage', 'ListRow', 'ListGroup']);
 	expect(parts.every(({ version }) => /^[a-f0-9]{64}$/.test(version ?? ''))).toBe(true);
 	expect(JSON.parse(readFileSync(join(root, planned), 'utf8')).prototype).toBe('1-a');
 	expect(refusal()).toBe('accepted');
