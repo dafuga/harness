@@ -11,6 +11,20 @@ const modules: readonly FactoryModuleEntry[] = [
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/checkAccess.ts'
 	},
 	{
+		name: 'apply-change-once',
+		job: 'Apply a change once',
+		inputs: ['change', 'store', 'transition'],
+		outputs: ['applied or reason'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/applyChangeOnce.ts'
+	},
+	{
+		name: 'check-own-computer-key',
+		job: 'Let a computer in only on its own key',
+		inputs: ['verified caller', 'computer'],
+		outputs: ['computer or refused'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/checkOwnComputerKey.ts'
+	},
+	{
 		name: 'reserve-limit',
 		job: 'Hold a capped amount and settle it',
 		inputs: ['configured limit', 'amount'],
@@ -86,6 +100,34 @@ const modules: readonly FactoryModuleEntry[] = [
 		inputs: ['spans', 'units', 'total'],
 		outputs: ['timing line'],
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/timeLine.ts'
+	},
+	{
+		name: 'publish-to-git',
+		job: 'Push one exact commit to one ref and prove the remote has it',
+		inputs: ['git', 'ref', 'remote', 'expected commit'],
+		outputs: ['ref, destination and commit, or refusal'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/publishToGit.ts'
+	},
+	{
+		name: 'commit-files',
+		job: 'Commit exact bytes on a parent, leaving the checkout and refs alone',
+		inputs: ['git', 'parent', 'files', 'message'],
+		outputs: ['commit and tree'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/commitFiles.ts'
+	},
+	{
+		name: 'render-sheet',
+		job: 'Picture one HTML sheet offline, at each asked size',
+		inputs: ['launch', 'html', 'shots'],
+		outputs: ['pictures, with scroll width or elements when asked'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/renderSheet.ts'
+	},
+	{
+		name: 'check-approval',
+		job: 'Check an approval',
+		inputs: ['approved file', 'committed approval record'],
+		outputs: ['approved, or missing or changed'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/checkApproval.ts'
 	}
 ];
 

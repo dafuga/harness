@@ -32,7 +32,8 @@ test('HubExplorePartsPage renders live Pages, Components, and Factories tabs fro
 		props: { snapshot, initialTab: 'pages' }
 	}).body;
 	expect(pagesHtml).toContain('PlansPage');
-	expect(pagesHtml).toContain('HubTasksDuetPage');
+	expect(pagesHtml).toContain('TasksPage');
+	expect(pagesHtml).not.toContain('HubTasksDuetPage');
 	expect(pagesHtml).not.toContain('HubRemindersPage');
 
 	const componentsHtml = render(HubExplorePartsPage, {

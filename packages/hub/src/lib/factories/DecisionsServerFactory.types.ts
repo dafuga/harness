@@ -1,5 +1,5 @@
-import type { TrackerSyncAuth } from '../../../../tracker-hub/src/lib/projects-sessions/auth/trackerSyncAuth';
 import type { ChiefAlertsService } from '../../../../tracker-hub/src/lib/projects-sessions/chief/ChiefAlertsService';
+import type { ComputerKeys } from './signedComputer.types';
 
 export type DecisionDeliveryStatus = 'sent' | 'failed' | 'unconfirmed';
 
@@ -28,9 +28,8 @@ export interface DecisionReceiptCheck {
 	verified: boolean;
 }
 
-export interface DecisionsServerDeps {
+export interface DecisionsServerDeps extends ComputerKeys {
 	chief: ChiefAlertsService;
-	auth: TrackerSyncAuth;
 	allowedPeers: readonly string[];
 	now?: () => number;
 }

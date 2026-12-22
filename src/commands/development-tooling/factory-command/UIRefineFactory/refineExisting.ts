@@ -9,7 +9,12 @@ import { designPath } from '../../../../../packages/hub/src/lib/explorer/readPar
 import type { BuildOptions } from '../../build-command/buildStages.types';
 import { timingDirectory } from '../../../../utils/development-tooling/buildTiming';
 import { timedRun } from '../LandFactory/runTimes';
-import { checkPagePlan, isPrototypePage, savePagePlan } from '../UIPlanFactory/pagePlan';
+import {
+	checkPagePlan,
+	isPrototypePage,
+	plannedParts,
+	savePagePlan
+} from '../UIPlanFactory/pagePlan';
 import { runInputs } from '../registerFactoryRun';
 import { runUiCommand } from '../uiCommandFactory';
 import { refinePage } from './refineRun';
@@ -24,10 +29,12 @@ const itemSchema = z.string().regex(/^[\w-][\w.-]*$/);
 // Any of these asks for another build than "bring this page closer to its prototype".
 const otherBuild = ['mock', 'inputs', 'from', 'manifest', 'flow', 'fixture', 'plan', 'design'];
 
-/** A page the unit engine already captures, with the components that are its own. */
+/** A page the unit engine already captures, with its own components; a page plan names them. */
 function existingParts(root: string, page: string) {
 	const captured = new Set(unitJobs(root).flatMap((job) => job.shot?.part ?? []));
 	if (!captured.has(page)) return [];
+	const planned = isPrototypePage(root, page) ? plannedParts(root, page) : [];
+	if (planned.length) return planned.filter((part) => captured.has(part));
 	const { pages } = pagesSchema.parse(JSON.parse(readFileSync(join(root, designPath), 'utf8')));
 	const entry = Object.values(pages).find((row) => toPascalCase(row.name) + 'Page' === page);
 	return [page, ...(entry?.own.c ?? []).filter((part) => captured.has(part))];

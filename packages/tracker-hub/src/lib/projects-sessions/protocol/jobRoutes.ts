@@ -1,3 +1,4 @@
+import { checkOwnComputerKey } from '@dafuga01/factory-runtime/modules/checkOwnComputerKey';
 import { ComputersServerFactory } from './ComputersServerFactory';
 import { areaLandingRoutes } from './areaLandingRoutes';
 import type { HubCaller } from './hubGate.types';
@@ -147,7 +148,7 @@ function authorized(
 	const response = new ComputersServerFactory(store).handle(req, caller);
 	if (response) return response;
 
-	if (!req.peer || caller.verified !== 'node')
-		return trackerHubResponse(401, { error: 'unauthorized' });
-	return dispatch(store, { ...req, peer: req.peer }, caller.key);
+	const own = checkOwnComputerKey((key) => store.isRevoked(key))(caller, req.peer);
+	if (!own.allowed) return trackerHubResponse(401, { error: 'unauthorized' });
+	return dispatch(store, { ...req, peer: own.computer }, caller.key);
 }

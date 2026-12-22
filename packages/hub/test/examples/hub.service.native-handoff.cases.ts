@@ -171,7 +171,7 @@ test('approve binds the handoff to the approving browser session', async () => {
 	const repeated = await outcome(() => service.approve(approver, approval(first)));
 	expect([normalized, refusedDashed, approvedSecond, repeated]).toEqual([
 		{ output: { approved: true, resource: 'projects' } },
-		{ error: REFUSED },
+		{ error: { ...REFUSED, code: 'code-wrong-2', message: 'Hub auth code-wrong-2' } },
 		{ output: { approved: true, resource: project.resource } },
 		{ error: REFUSED }
 	]);

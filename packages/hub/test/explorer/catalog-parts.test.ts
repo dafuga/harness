@@ -14,15 +14,16 @@ test('keeps an old part only while something outside the old parts reaches it', 
 	expect([...partsInUse(old, usedBy)].sort()).toEqual(['Icon', 'Page', 'Row']);
 });
 
-test('lists the design pages and keeps the old parts the apps still import', () => {
+test('lists the design pages and keeps only the old parts the apps still import', () => {
 	const snapshot = readLiveProjectParts();
 	const pages = snapshot.pages.map((part) => part.name);
 	expect(pages).toContain('PlansPage');
 	expect(pages).toContain('ComputersPage');
-	expect(pages).toContain('HubTasksDuetPage');
+	expect(pages).toContain('TasksPage');
+	expect(pages).not.toContain('HubTasksDuetPage');
 	expect(pages).not.toContain('HubHomePage');
 	const components = snapshot.components.map((part) => part.name);
 	expect(components).toContain('TaskCard');
-	expect(components).toContain('TaskRow');
+	expect(components).not.toContain('TaskRow');
 	expect(components).not.toContain('HubAppShell');
 });

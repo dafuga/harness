@@ -90,11 +90,26 @@ test('approval takes the browser session of a person, same origin, and the right
 	});
 	expect(await errorOf(foreign)).toBe('403 origin-denied');
 	const wrong = await browser.post('/api/auth/native/approve', { ...body, userCode: 'AAAA-AAAA' });
-	expect(await errorOf(wrong)).toBe('400 handoff-invalid');
+	expect(await errorOf(wrong)).toBe('400 code-wrong-2');
 	const other = await exchanged(hub);
 	const chained = await native(hub, '/api/auth/native/approve', body, other.session.authorization);
 	expect(await errorOf(chained)).toBe('401 session-required');
 	expect((await browser.post('/api/auth/native/approve', body)).status).toBe(200);
+});
+
+test('the page hears the tries left, then that the request is cancelled for good', async () => {
+	const hub = await hubFixture();
+	const { started } = await start(hub);
+	const browser = hub.browser();
+	await hub.signIn(browser);
+	const approve = async (userCode: string) =>
+		errorOf(
+			await browser.post('/api/auth/native/approve', { handoffId: started.handoffId, userCode })
+		);
+	for (const heard of ['code-wrong-2', 'code-wrong-1', 'code-cancelled']) {
+		expect(await approve('AAAA-AAAA')).toBe('400 ' + heard);
+	}
+	expect(await approve(started.userCode)).toBe('400 code-cancelled');
 });
 
 test('an exchange is refused on replay, with a wrong verifier, and before approval', async () => {

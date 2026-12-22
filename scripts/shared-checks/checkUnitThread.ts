@@ -1,5 +1,10 @@
 import { runNativeBatch } from './TestFactory/checkUnitNativeBatch';
 export { runNativeBatch };
+import {
+	processDescendants,
+	signalProcesses
+} from '../../src/utils/development-tooling/processDescendants';
+import { signalGroup } from '../../src/utils/reports-media/groupTeardown';
 
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
