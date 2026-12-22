@@ -3,21 +3,21 @@
   "name": "harness-hub-sign-in",
   "prototype": {
     "artifact": "Mkdmryjnj1QL6DHTYBZ91L",
-    "version": "1797919839-2e0c",
-    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "version": "1797923775-743e",
+    "sha256": "ff6daf520fcf07d68b8821033f37aeeec752771ee8a27a1062fcb06e2aff74fd",
     "sourcePath": "index.html",
     "markerContract": "data-part-or-data-m"
   },
   "approval": {
     "status": "approved",
     "approvedBy": "Chief of Staff (order to capture page by page; BUILD GO 22 Dec)",
-    "approvedAt": "2026-12-22T06:43:07.426Z",
+    "approvedAt": "2026-12-22T07:39:13.526Z",
     "trackerItem": "70hn3j",
-    "proofSha256": "050fde94534658a70e6971c3b0f9f5a7d4fbd184098100d5ea29b134890fa9e7"
+    "proofSha256": "3ca5f14363e784b89f7c07ddd206afb40fab5fca53fa6012d28766a0855a0cca"
   },
   "mockFixture": {
     "source": "prototype-inline-seed",
-    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "sha256": "ff6daf520fcf07d68b8821033f37aeeec752771ee8a27a1062fcb06e2aff74fd",
     "fixedTime": "2026-12-21T10:30:00Z",
     "timezoneId": "UTC",
     "locale": "en-US",
@@ -25,9 +25,9 @@
     "designOnlyHidden": true
   },
   "snapshotPath": "prototype-snapshot.html",
-  "snapshotSha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+  "snapshotSha256": "ff6daf520fcf07d68b8821033f37aeeec752771ee8a27a1062fcb06e2aff74fd",
   "referenceCropsPath": "reference-crops.json",
-  "referenceCropsSha256": "e976d099f5eaa19ad2fdf6a88cfa895dbd8968139780abcdc21b6f3fb6a75c47",
+  "referenceCropsSha256": "d14f7c0fbfbace4141f80c58841e3e45b21686072ea20e5897d0dae1eabf10c9",
   "parts": [
     "AppShell",
     "SignInPage"
@@ -37,14 +37,14 @@
       "id": "SignInPage",
       "componentName": "SignInPage",
       "layout": "AppShell",
-      "content": "Approved prototype page SignInPage from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "content": "Approved prototype page SignInPage from Mkdmryjnj1QL6DHTYBZ91L@1797923775-743e",
       "referenceCrops": [
         {
           "id": "page-SignInPage-approve-desktop",
           "state": "approve",
           "viewport": "desktop",
           "file": "reference-crops/page-SignInPage-approve-desktop.png",
-          "sha256": "523394d7500ea39ab557273cade19b96858bff98f6043bcd290e504b3202c072",
+          "sha256": "b39402a0645c077080f3966c32eff7b80202f18d8ed04d335d95eedbf114ec16",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -61,7 +61,7 @@
           "state": "approve",
           "viewport": "phone",
           "file": "reference-crops/page-SignInPage-approve-phone.png",
-          "sha256": "1e91c69ab8ede2a9a48c069a5338ec4455d272ec41359aabce0fab0ba3a708e6",
+          "sha256": "edabf1256378bf44e4343cc5d6c150e445544f2b2cb2c9e3bc9e37bd56cb64c9",
           "width": 390,
           "height": 844,
           "crop": {
@@ -78,7 +78,7 @@
           "state": "approve",
           "viewport": "tablet",
           "file": "reference-crops/page-SignInPage-approve-tablet.png",
-          "sha256": "771414462918c830faf2cad6faf7ead547a8a1c28f738ee8af54d9643bc766df",
+          "sha256": "a776a5d12563cf8987aa0e5bd29531f55ff51a7186abcdf8a0351df06913e340",
           "width": 834,
           "height": 1194,
           "crop": {
@@ -146,7 +146,7 @@
           "state": "done",
           "viewport": "desktop",
           "file": "reference-crops/page-SignInPage-done-desktop.png",
-          "sha256": "833be6c66813dc17bbc76dcafe606fbe317426ff20452c62892886e6007dec5c",
+          "sha256": "de4a9d946700ffb6d18783d429592b4b8aeffecd0365d37331496dd5e56f85a5",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -163,7 +163,7 @@
           "state": "done",
           "viewport": "phone",
           "file": "reference-crops/page-SignInPage-done-phone.png",
-          "sha256": "6b2f1cb8ba6f442f97e8e37634457939d337de62c44aa4b4bee2b6c977cc79cd",
+          "sha256": "158e5acee23e439634514a7f7e0a527abe918d54e44bb2fdab2ae41800fb08b6",
           "width": 390,
           "height": 844,
           "crop": {
@@ -180,7 +180,7 @@
           "state": "done",
           "viewport": "tablet",
           "file": "reference-crops/page-SignInPage-done-tablet.png",
-          "sha256": "a6f4d72b08b6905667991c68a3a05a7d283f7d763719cc4d61895376a0b1b899",
+          "sha256": "2a0a214d29705e4915ba81024cb9fe1b5104c575a21635f84de16d1d40e6bd0c",
           "width": 834,
           "height": 1194,
           "crop": {
@@ -666,7 +666,7 @@
           "state": "signin-approve",
           "viewport": "desktop",
           "file": "reference-crops/component-AppShell-signin-approve-desktop.png",
-          "sha256": "ede3903d3b8dcfb0004ce6a9985a441d74a2ac58821ca6fcb39ce5cbe218c82e",
+          "sha256": "02e00afc08d49723786bff208a9561e3f88040e6a96b32df4b122e5a9ed1eb1e",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -683,7 +683,7 @@
           "state": "signin-approve",
           "viewport": "phone",
           "file": "reference-crops/component-AppShell-signin-approve-phone.png",
-          "sha256": "7ea643a8fbeb5f433127dc3ecfc9a1dd161cce8f4e3fb03dc0c55ccb651705e2",
+          "sha256": "d350c098eb22e4e1b028f2f348125570fc1ca24b9437d92ec981a28645ba5ae6",
           "width": 390,
           "height": 844,
           "crop": {
@@ -700,7 +700,7 @@
           "state": "signin-approve",
           "viewport": "tablet",
           "file": "reference-crops/component-AppShell-signin-approve-tablet.png",
-          "sha256": "8417276a9cc8d4f7f7e2e2ebcaa5a31c88457cc4fe290ee63cf4360c310a6a50",
+          "sha256": "4097c3c6c5d83b39ab80b6ed22dd5d80ab002b0e9137a197b206ed10032a62ec",
           "width": 834,
           "height": 1194,
           "crop": {
@@ -768,7 +768,7 @@
           "state": "signin-done",
           "viewport": "desktop",
           "file": "reference-crops/component-AppShell-signin-done-desktop.png",
-          "sha256": "644b14c39bdfd703a4782582c372bf8163391092febfcbbf395bd71fa19c0823",
+          "sha256": "9942f63a0092c32008dfe2ca1fdd43e0bf046b7ad857318bc6da96540e907044",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -785,7 +785,7 @@
           "state": "signin-done",
           "viewport": "phone",
           "file": "reference-crops/component-AppShell-signin-done-phone.png",
-          "sha256": "4a885c48d838a1ef38b0058c28d7cb55d1ef17a8fb95fdc56f81315c6faf21a9",
+          "sha256": "f0f3526e64a143feb989d1da52e9959ec4f55d745eefdd3a55e2e404e899557f",
           "width": 390,
           "height": 844,
           "crop": {
@@ -802,7 +802,7 @@
           "state": "signin-done",
           "viewport": "tablet",
           "file": "reference-crops/component-AppShell-signin-done-tablet.png",
-          "sha256": "9a8c0dfa5c103515a98d8aa63054517fbed96a9bdc5019d48e9743563cc587ce",
+          "sha256": "cbe3b61b762541b343f18b47073a3776b3d7fd040e0bd926afd0486ac543c14d",
           "width": 834,
           "height": 1194,
           "crop": {
