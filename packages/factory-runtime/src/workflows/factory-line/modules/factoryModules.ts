@@ -67,6 +67,20 @@ const modules: readonly FactoryModuleEntry[] = [
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/chooseBlamed.ts'
 	},
 	{
+		name: 'read-hub',
+		job: 'GET a Hub address on the same origin without following redirects',
+		inputs: ['address', 'send', 'signal'],
+		outputs: ['data or refused status'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/readHub.ts'
+	},
+	{
+		name: 'remember-on-device',
+		job: 'Read and write one stored value without ever throwing',
+		inputs: ['store', 'key', 'value'],
+		outputs: ['value or null', 'stored or not'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/rememberOnDevice.ts'
+	},
+	{
 		name: 'time-line',
 		job: 'Say in one line where the time of a run went',
 		inputs: ['spans', 'units', 'total'],
