@@ -14,6 +14,24 @@ export function isWorse(row: BatchRow, main: Map<string, BatchRow>) {
 	return row.match !== undefined && before.match !== undefined && row.match < before.match - 0.5;
 }
 
+/**
+ * @pure A run passes only when every lane ran, everything main measured gave a result again and
+ * nothing is worse. Part of a run, or a run with nothing to compare with, is at best to review.
+ */
+export function verdict(
+	run: { rows: BatchRow[]; broken: string[]; first?: BatchRow },
+	main: Map<string, BatchRow> | undefined,
+	partial: boolean
+) {
+	if (run.first) return 'fail';
+	const ran = new Set(run.rows.map((row) => row.id));
+	const missing = [...(main?.keys() ?? [])].filter((id) => !ran.has(id));
+	if (missing.length)
+		run.broken.push(`${missing.length} results main has are missing, such as ${missing[0]}`);
+	const unjudged = !main && run.rows.some((row) => !row.ok);
+	return partial || unjudged || run.broken.length ? 'review' : 'pass';
+}
+
 /** @pure The rows a line of lane output holds: reporter lines, the engine's result, type errors. */
 export function laneRows(lane: string, line: string): BatchRow[] {
 	if (line.startsWith('@@'))

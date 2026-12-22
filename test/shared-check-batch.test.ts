@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { isWorse, laneRows } from '../scripts/shared-checks/TestFactory/checkBatchRows';
+import { isWorse, laneRows, verdict } from '../scripts/shared-checks/TestFactory/checkBatchRows';
 
 const main = new Map(
 	[
@@ -27,4 +27,14 @@ it('reads rows from reporter lines, type errors and the engine result', () => {
 	expect(laneRows('pictures', result)).toEqual([{ id: 'p', ok: false, match: 40, ms: 5 }]);
 	expect(laneRows('pictures', 'building')).toEqual([]);
 	expect(laneRows('tests', '@@{"id":"a"')).toEqual([expect.objectContaining({ ok: false })]);
+});
+
+it('passes only a whole run that has every result main has', () => {
+	const rows = [...main.values()];
+	expect(verdict({ rows, broken: [] }, main, false)).toBe('pass');
+	expect(verdict({ rows, broken: [] }, main, true)).toBe('review');
+	expect(verdict({ rows: rows.slice(1), broken: [] }, main, false)).toBe('review');
+	expect(verdict({ rows, broken: ['pictures'] }, main, false)).toBe('review');
+	expect(verdict({ rows, broken: [] }, undefined, false)).toBe('review');
+	expect(verdict({ rows, broken: [], first: rows[0] }, main, false)).toBe('fail');
 });

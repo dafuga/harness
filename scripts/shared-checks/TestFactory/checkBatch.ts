@@ -9,7 +9,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { homedir, hostname } from 'node:os';
 import { join } from 'node:path';
 import { checkGit } from '../checkGit';
-import { isWorse, laneRows, type BatchRow } from './checkBatchRows';
+import { isWorse, laneRows, verdict, type BatchRow } from './checkBatchRows';
 import { blame } from './checkBatchBlame';
 import {
 	onWorker,
@@ -103,7 +103,9 @@ async function check(commit: string, save: boolean, only?: string) {
 	const root = process.cwd();
 	const sha = checkGit(root, ['rev-parse', commit + '^{commit}']);
 	const workers = JSON.parse(readFileSync(join(home, 'workers.json'), 'utf8')) as Workers;
-	const main = save ? undefined : savedMain(checkGit(root, ['merge-base', 'origin/main', sha]));
+	const base = () => savedMain(checkGit(root, ['merge-base', 'origin/main', sha]));
+	// Measuring a few lanes needs nothing to compare with, and can never pass.
+	const main = save ? undefined : only ? undefined : base();
 	const tools = checkGit(join(import.meta.dirname, '../../..'), ['rev-parse', 'HEAD']);
 	const wanted = only?.split(',');
 	const chosen = lanes.filter((lane) => !wanted || wanted.includes(lane.name));
@@ -118,7 +120,7 @@ async function check(commit: string, save: boolean, only?: string) {
 	if (!listed.safety) run.broken.push('safety set: the list is empty');
 	const ran = new Set(run.rows.map((row) => row.id));
 	const known = run.rows.filter((row) => !row.ok && main && !isWorse(row, main.rows)).length;
-	const result = run.first ? 'fail' : run.broken.length ? 'review' : 'pass';
+	const result = verdict(run, main?.rows, !!only);
 	const caused = run.first && main ? blame(root, main.commit, sha, run.first.id) : [];
 	// A run of some lanes is a measurement, never main's saved results.
 	if (save && !wanted && !run.broken.some((lane) => !lane.startsWith('safety'))) {
