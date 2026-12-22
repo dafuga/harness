@@ -71,7 +71,6 @@ export function withState(name: string, props: object, state: string) {
 		ChoiceList: { choices: [] },
 		ScreenGallery: { pictures: [{ url: 'https://example.com/desktop.png', label: text }] },
 		ImageCard: { unavailableMessage: text },
-		CommentBadge: { count: 0 },
 		LoadMeter: { cpu: null, memory: null, disk: null, offline: !!error },
 		PartCard: {
 			part: { id: 'demo', title: 'Tasks', category: 'Pages', status: text, summary: text }

@@ -5,7 +5,7 @@
 <script lang="ts">
 	import { type Snippet } from 'svelte';
 	import { providePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
-	import Modal from '$reports/components/Modal.svelte';
+	import Modal from '$reports/components/shared-primitives/Modal.svelte';
 	import ProjectsPage from './ProjectsPage.svelte';
 	import HomePage from './HomePage.svelte';
 	import PlansPage from './PlansPage.svelte';

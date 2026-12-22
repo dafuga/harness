@@ -13,6 +13,8 @@ export type DetailPanelKind =
 export interface DetailPanelProps {
 	/** Controls whether the panel is rendered. Defaults to true. */
 	open?: boolean;
+	/** Where the panel comes from. Defaults to the side. */
+	from?: 'side' | 'bottom';
 	/** Primary title shown in the panel header. */
 	title?: string;
 	/** Optional muted context line shown below the title. */

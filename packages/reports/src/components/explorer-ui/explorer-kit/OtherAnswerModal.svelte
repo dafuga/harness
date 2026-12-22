@@ -5,7 +5,7 @@
 	import LinkifiedText from '../../shared-primitives/LinkifiedText.svelte';
 	import SpeakButton from '../../shared-primitives/SpeakButton.svelte';
 	import { appendDictationText } from '../../../lib/projects-sessions/speechDictation';
-	import Modal from '../../Modal.svelte';
+	import Modal from '../../shared-primitives/Modal.svelte';
 
 	let {
 		question,

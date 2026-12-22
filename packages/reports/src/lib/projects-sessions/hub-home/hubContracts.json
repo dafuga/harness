@@ -327,7 +327,6 @@
 					"PartContract",
 					"PageSpeed",
 					"PlatformBadges",
-					"CommentBadge",
 					"SpotPicker",
 					"CommentList",
 					"NumberTile",
@@ -705,7 +704,6 @@
 					"PlatformMatrix",
 					"PlatformBadges",
 					"PartCard",
-					"CommentBadge",
 					"SpotPicker",
 					"CommentList",
 					"ListGroup",
@@ -2298,19 +2296,6 @@
 			"contract": {
 				"inputs": ["platforms", "shared: yes or no"],
 				"outputs": ["platform picked"],
-				"reads": [],
-				"saves": [],
-				"states": [],
-				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
-			}
-		},
-		"CommentBadge": {
-			"id": "CommentBadge",
-			"name": "Comment count",
-			"description": "How many open comments an item has. It sits on every page, component and factory, and opens them.",
-			"contract": {
-				"inputs": ["open comments"],
-				"outputs": ["open the comments"],
 				"reads": [],
 				"saves": [],
 				"states": [],
