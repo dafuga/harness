@@ -132,6 +132,7 @@ async function check(commit: string, save: boolean, only?: string) {
 	const root = process.cwd();
 	const sha = checkGit(root, ['rev-parse', commit + '^{commit}']);
 	const workers = JSON.parse(readFileSync(join(home, 'workers.json'), 'utf8')) as Workers;
+	const wanted = only?.split(',');
 	// Only the chosen lanes are compared, each with what main gave in that lane.
 	const base = save ? undefined : savedMain(checkGit(root, ['merge-base', 'origin/main', sha]));
 	const main =
@@ -142,7 +143,6 @@ async function check(commit: string, save: boolean, only?: string) {
 			)
 		);
 	const tools = checkGit(join(import.meta.dirname, '../../..'), ['rev-parse', 'HEAD']);
-	const wanted = only?.split(',');
 	const chosen = lanes.filter((lane) => !wanted || wanted.includes(lane.name));
 	// Only the computers this run uses are prepared.
 	const used = [...new Set(chosen.map((lane) => lane.on))];
