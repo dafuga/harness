@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { checkGit } from './checkGit';
-import { buildPreview, uiTreeHash } from './checkUnitBuild';
+import { uiTreeHash } from './checkUnitBuild';
+import { moveTo } from './TestFactory/warmPool';
 import {
 	readActivePoolRecord,
 	readSocketStatus,
@@ -27,22 +28,11 @@ export function poolIdleTimeoutMs(env: Record<string, string | undefined> = proc
 	return 20 * 60 * 1000;
 }
 
-const drawn = /^packages\/(?:hub|reports)\/src\/[\w./-]+\.(?:svelte|css)$/;
-
-/** Only components and styles differ, which the live server and a new preview both show. */
-export function onlyDrawnFiles(root: string, from: string, to: string) {
-	const changed = checkGit(root, ['diff', '--name-only', '-z', '--no-renames', from, to]);
-	const files = changed.split('\0').filter(Boolean);
-	return files.length > 0 && files.every((file) => drawn.test(file));
-}
-
-type DrawnUpdate = { preview?: typeof buildPreview; freshThread?: () => void };
-
 export function createPoolState(
 	root: string,
 	trial: boolean,
 	liveDev: boolean,
-	{ preview = buildPreview, freshThread = () => {} }: DrawnUpdate = {}
+	restartThread = () => {}
 ) {
 	const pin = checkGit(root, ['rev-parse', 'HEAD']).trim();
 	const tree = checkGit(root, ['rev-parse', pin + '^{tree}']).trim();
@@ -56,22 +46,8 @@ export function createPoolState(
 		touch: () => {
 			lastActivityAt = Date.now();
 		},
-		repin: async (nextPin: string, _needPreview: boolean, expectedTree?: string) => {
-			const headNow = checkGit(root, ['rev-parse', 'HEAD']).trim();
-			const treeNow = checkGit(root, ['rev-parse', 'HEAD^{tree}']).trim();
-			if (headNow !== nextPin && treeNow !== expectedTree) return false;
-			if (!trial && checkGit(root, ['status', '--porcelain'])) return false;
-			if (treeNow !== state.tree) {
-				// Loaded modules stay in memory, so any other change needs a restart.
-				if (!liveDev || !onlyDrawnFiles(root, state.tree, treeNow)) return false;
-				await preview(root);
-				freshThread();
-				state.tree = treeNow;
-				state.uiTree = uiTreeHash(root, headNow);
-			}
-			state.pin = nextPin;
-			return true;
-		},
+		repin: (pin, needPreview, wanted) =>
+			moveTo(root, state, { pin, tree: wanted, trial, needPreview }, restartThread),
 		shutdown: () => stopFn()
 	};
 	return {
@@ -132,12 +108,12 @@ export async function tryReuseLocalPool(
 export async function spawnDetachedPool(
 	root: string,
 	head: string,
-	opts: { trial: boolean; dev: boolean; ephemeral?: boolean },
+	opts: { trial: boolean; dev: boolean; ephemeral?: boolean; needPreview?: boolean },
 	probe: () => Promise<PoolStatusPayload | null | undefined>
 ): Promise<(() => Promise<void>) | undefined> {
 	const args = ['bun', 'src/cli/index.ts', 'test', 'units', '--serve'];
 	if (opts.trial) args.push('--trial');
-	if (opts.dev) args.push('--dev');
+	if (opts.dev) args.push('--dev', ...(opts.needPreview === false ? ['--later-preview'] : []));
 	const ephemeral = opts.ephemeral || process.env.HARNESS_UNIT_POOL_EPHEMERAL === '1';
 	const child = Bun.spawn(args, {
 		cwd: root,

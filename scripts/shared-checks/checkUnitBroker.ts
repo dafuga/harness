@@ -6,7 +6,7 @@ import {
 } from './checkUnitCandidate';
 import { localChannel } from './checkUnitBrokerLocal';
 import { publish } from './checkUnitMetrics';
-import { unitThread } from './checkUnitThread';
+import { threadSlot } from './TestFactory/warmPool';
 import { hostMemory } from '../../src/services/execution-runtimes/resource-queue-service/resource-monitor-service/host-resources-adapter/hostMemory';
 import { contextLimit } from './checkUnitCapacity';
 import {
@@ -118,7 +118,7 @@ function poolTick(
 	opts: {
 		slots: number;
 		supervised: boolean;
-		vitest: ReturnType<typeof unitThread>;
+		vitest: ReturnType<typeof threadSlot>;
 		idleMs: () => number;
 		idleLimit: number;
 		stop: () => void;
@@ -151,23 +151,11 @@ export async function servePool(root: string, slots: number, trial: boolean, liv
 	const units = unitJobs(root);
 	const ids = new Set(units.filter((j) => !j.shot).map((j) => j.id));
 	const shots = new Set(units.filter((j) => j.shot).map((j) => j.id));
-	let thread = unitThread(root);
-	const vitest: typeof thread = {
-		run: (names) => thread.run(names),
-		ready: () => thread.ready(),
-		close: () => thread.close(),
-		get pid() {
-			return thread.pid;
-		}
-	};
-	const freshThread = () => {
-		thread.close();
-		thread = unitThread(root);
-	};
+	const vitest = threadSlot(root);
 	const pool = await dispatch();
 	const secret = '/' + randomUUID();
 	const workers = browserChannel(pool, slots, secret);
-	const managed = createPoolState(root, trial, liveDev, { freshThread });
+	const managed = createPoolState(root, trial, liveDev, vitest.restart);
 	const api = localChannel(pool, { slots, trial, ids, shots, vitest, state: managed.state });
 	api.listen(socket, () => chmodSync(socket, 0o600));
 	try {
