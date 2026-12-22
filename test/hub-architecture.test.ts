@@ -1,3 +1,7 @@
+import {
+	PUBLIC_ACCESS_FILES,
+	publicAccessFindings
+} from '../src/audit/development-tooling/hubArchitecturePublic';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -211,4 +215,30 @@ test('a Worker is counted, and its files join the list only the first time', () 
 	const unmarked = { logic: [app, entry, planted], ui: [] };
 	const after = checkHubArchitecture(worker, unmarked, { ...listed }).findings;
 	expect(after.map((finding) => finding.path)).toEqual(['harness.hub-architecture.json']);
+});
+
+test('only a listed file may open check-access to everyone', () => {
+	const module = 'packages/factory-runtime/src/workflows/factory-line/modules/checkAccess.ts';
+	const listed = PUBLIC_ACCESS_FILES[0]!;
+	const other = 'packages/hub/src/lib/factories/OtherServerFactory.ts';
+	const from = "'../../../../factory-runtime/src/workflows/factory-line/modules/checkAccess';\n";
+	const found = (path: string, body: string, imports = 'import { checkAccess } from ') =>
+		publicAccessFindings(
+			sources({ [module]: 'export const checkAccess = 1;', [path]: imports + from + body })
+		).map((finding) => finding.path);
+	const open = "checkAccess({ who: 'public', why: 'x' });";
+	expect(found(listed, open)).toEqual([]);
+	expect(found(other, "checkAccess({ who: 'owner', allow: [] });")).toEqual([]);
+	for (const body of [
+		open,
+		"checkAccess({ who: 'pub' + 'lic', why: 'x' });",
+		'checkAccess(settings);',
+		"checkAccess({ who: 'owner', ...settings });",
+		'export const guard = checkAccess;'
+	])
+		expect(found(other, body)).toEqual([other]);
+	expect(found(other, 'guard(settings);', 'import { checkAccess as guard } from ')).toEqual([
+		other
+	]);
+	expect(found(other, '', 'import * as access from ')).toEqual([other]);
 });

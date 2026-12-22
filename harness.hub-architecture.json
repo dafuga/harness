@@ -588,7 +588,6 @@
 		"packages/hub/src/lib/factories/serveCloudGrant.ts",
 		"packages/hub/src/lib/factories/serveExploreApi.ts",
 		"packages/hub/src/lib/factories/serveExploreData.ts",
-		"packages/hub/src/lib/factories/serveFeedback.ts",
 		"packages/hub/src/lib/factories/signInView.ts",
 		"packages/hub/src/lib/factories/taskUndoWindow.ts",
 		"packages/hub/src/lib/factories/tasksView.ts",

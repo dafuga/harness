@@ -4,6 +4,7 @@ import {
 	reachableFiles,
 	WORKER_ENTRY
 } from '../../commands/development-tooling/factory-command/FactoryReferenceCheckFactory.graph';
+import { publicAccessFindings } from './hubArchitecturePublic';
 import { breaksLogicRule, breaksUiRule } from './hubArchitectureRules';
 import type {
 	HubAllowList,
@@ -130,6 +131,7 @@ export function checkHubArchitecture(
 		...report,
 		findings: [
 			...(base?.workers && !allowed.workers ? [workersRemoved] : []),
+			...publicAccessFindings(sources),
 			...listFindings('logic', report.logic, allowed, base, first),
 			...listFindings('ui', report.ui, allowed, base, first),
 			...commandFindings(sources, report.commands, allowed.commands ?? {}, {

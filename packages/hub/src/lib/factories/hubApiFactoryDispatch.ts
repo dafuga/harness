@@ -31,7 +31,7 @@ import {
 } from './TasksServerFactory';
 import { serveCloudGrant } from './serveCloudGrant';
 import { serveDownloadAsset } from './DownloadsServerFactory';
-import { serveFeedback } from './serveFeedback';
+import { serveFeedback } from './FeedbackServerFactory';
 import { handleAppsOperation } from '../../routes/api/projects/[project]/apps/serveApps';
 import { handleCommentsOperation } from '../../routes/api/projects/[project]/comments/serveComments';
 import { handlePlatformsOperation } from './PlatformsServerFactory.serve';

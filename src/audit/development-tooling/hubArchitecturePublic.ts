@@ -1,0 +1,74 @@
+// @harness-uid u_hubpublic01
+import ts from 'typescript';
+import {
+	parseScript,
+	readImports,
+	resolveImport
+} from '../../commands/development-tooling/factory-command/FactoryReferenceCheckFactory.graph';
+import type { HubSources } from './hubArchitecture.types';
+import type { AuditFinding } from './types';
+
+const MODULE = 'packages/factory-runtime/src/workflows/factory-line/modules/checkAccess.ts';
+/** The only files whose guard may be open to everyone. Adding one is a reviewed change. */
+export const PUBLIC_ACCESS_FILES: readonly string[] = [
+	'packages/hub/src/lib/factories/DownloadsServerFactory.ts'
+];
+
+/** `checkAccess({ who: 'owner' | 'signed-in', ... })` written out, with nothing spread into it. */
+function closedCall(node: ts.Node): boolean {
+	const call = node.parent;
+	if (!ts.isCallExpression(call) || call.expression !== node) return false;
+	const [settings] = call.arguments;
+	if (!settings || !ts.isObjectLiteralExpression(settings)) return false;
+	if (!settings.properties.every((next) => ts.isPropertyAssignment(next))) return false;
+	const who = settings.properties.filter(
+		(next) => next.name?.getText().replace(/['"]/g, '') === 'who'
+	) as ts.PropertyAssignment[];
+	const value = who.length === 1 ? who[0]!.initializer : undefined;
+	return !!value && ts.isStringLiteral(value) && ['owner', 'signed-in'].includes(value.text);
+}
+
+/** Every use of the imported guard is a closed call; an alias, namespace or re-export is not. */
+function onlyClosedUses(tree: ts.SourceFile): boolean {
+	let closed = true;
+	const visit = (node: ts.Node) => {
+		if (ts.isImportDeclaration(node)) {
+			const clause = node.importClause;
+			const bindings = clause?.namedBindings;
+			if (!clause?.isTypeOnly && bindings && ts.isNamespaceImport(bindings)) {
+				if (node.moduleSpecifier.getText().includes('checkAccess')) closed = false;
+			} else if (bindings && ts.isNamedImports(bindings)) {
+				for (const next of bindings.elements)
+					if (next.propertyName?.text === 'checkAccess') closed = false;
+			}
+			return;
+		}
+		if (ts.isIdentifier(node) && node.text === 'checkAccess' && !closedCall(node)) closed = false;
+		ts.forEachChild(node, visit);
+	};
+	visit(tree);
+	return closed;
+}
+
+/** @pure A file outside the list that could open its guard to everyone. */
+export function publicAccessFindings(sources: HubSources): AuditFinding[] {
+	return [...sources.files]
+		.filter(([path]) => path !== MODULE && !/(^|\/)tests?\//.test(path))
+		.filter(([path]) => !PUBLIC_ACCESS_FILES.includes(path))
+		.flatMap(([path, contents]): AuditFinding[] => {
+			if (!contents.includes('checkAccess')) return [];
+			const tree = parseScript(path, contents);
+			const uses = readImports(tree).some(
+				(next) => !next.typeOnly && resolveImport(sources, path, next.specifier) === MODULE
+			);
+			return !uses || onlyClosedUses(tree)
+				? []
+				: [
+						{
+							rule: 'hub-architecture',
+							path,
+							message: "Only listed files may open check-access to everyone (who: 'public')."
+						}
+					];
+		});
+}
