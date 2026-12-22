@@ -40,7 +40,8 @@
 
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
-	import TaskCard from './TaskCard.svelte';
+	import TaskCard from '$reports/components/projects-sessions/hub-home/TaskCard.svelte';
+	import { taskCardView } from '../../lib/factories/taskCardView';
 	import type { filterTaskBoard } from '../../lib/factories/tasksView';
 	let {
 		columns,
@@ -174,12 +175,9 @@
 					{#each col.tasks.slice(win.start, win.end) as task (task.id)}
 						<hx-li data-task-id={task.id}
 							><TaskCard
-								{task}
+								{...taskCardView(task, { onOpen, onDone, onResume })}
 								layout={layout === 'board' ? 'card' : 'row'}
 								selected={task.id === selectedId}
-								{onOpen}
-								{onDone}
-								{onResume}
 							/></hx-li
 						>
 					{:else}

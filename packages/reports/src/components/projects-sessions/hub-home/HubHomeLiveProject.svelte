@@ -3,7 +3,7 @@
 <!-- @harness-uid u_52e2mcsala -->
 <script lang="ts">
 	import { tick } from 'svelte';
-	import Modal from '../../Modal.svelte';
+	import Modal from '../../shared-primitives/Modal.svelte';
 	import { linkSegments } from '$reports/utils/strings/linkSegments';
 	import { pastDueLabel, taskTypeText } from './hubHomeStatusText';
 	import type { HomePastDue } from '$reports/lib/projects-sessions/hub-home/hubHome.types';

@@ -9,8 +9,8 @@
 	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
 	import type { HomeRun } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import ListRow from '$reports/components/projects-sessions/hub-home/ListRow.svelte';
-	import PageHeader from '../shared-primitives/PageHeader.svelte';
-	import ScopeSwitch from '../shared-primitives/ScopeSwitch.svelte';
+	import PageHeader from '../../../../reports/src/components/projects-sessions/hub-home/PageHeader.svelte';
+	import ScopeSwitch from '$reports/components/projects-sessions/hub-home/ScopeSwitch.svelte';
 	import SchedulesCalendar from './SchedulesCalendar.svelte';
 	import SchedulesJobs from './SchedulesJobs.svelte';
 	import { jobCommand, projectSchedules } from '../../lib/factories/SchedulesFactory';
@@ -132,7 +132,7 @@
 	<hx-main class="page">
 		{#if !compact}
 			<PageHeader title="Schedules" {summary}>
-				<ScopeSwitch scope={scope === 'both' ? 'all' : scope} onChange={(value) => (filter = value === 'all' ? 'both' : value)} />
+				<ScopeSwitch iconsOnly value={scope} onChange={(value) => (filter = value)} />
 			</PageHeader>
 			<hx-div class="row controls">
 				<hx-div class="seg" role="group" aria-label="Schedule view">

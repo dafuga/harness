@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_cpbpxt6ttd -->
 <script lang="ts">
-	import Select from '$shared/Select.svelte';
+	import Select from '$shared/shared-primitives/Select.svelte';
 	import { untrack, type Snippet } from 'svelte';
 	import type { Workspace } from '../../lib/stores/projects-sessions/workspace.svelte';
 	import { deploymentEnvironments } from '../../models/development-tooling/Deployment.types';

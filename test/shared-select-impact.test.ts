@@ -14,7 +14,7 @@ import {
 	readSelectImports
 } from './utils/shared-select-impact/imports';
 import { loadUnits } from '../src/workflows/development-tooling/load-units/loadUnits';
-const select = 'packages/reports/src/components/Select.svelte';
+const select = 'packages/reports/src/components/shared-primitives/Select.svelte';
 const canonicalSelect = 'packages/reports/src/components/shared-primitives/Select.svelte';
 const selectTest = 'packages/reports/test/components/select.test.ts';
 const indexer = new sourceIndex.SourceIndexService();
@@ -189,7 +189,7 @@ test('a change of Select reaches every unit, test and scenario that a change of 
 }, 60_000);
 test('declaring the Select imports moves those references alone: packages and uncertainties stay', async () => {
 	const kept = loaded.config.references.filter(
-		(entry) => entry.specifier !== '$shared/Select.svelte'
+		(entry) => entry.specifier !== '$shared/shared-primitives/Select.svelte'
 	);
 	const bare = await indexer.index(new WorkingTreeAdapter(loaded.root), {
 		...loaded.config,

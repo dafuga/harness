@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_mbc4eqnvtp -->
 <script lang="ts">
-	import Modal from '../../Modal.svelte';
+	import Modal from '../../shared-primitives/Modal.svelte';
 	import LinkifiedText from '../../shared-primitives/LinkifiedText.svelte';
 	import { outgoingChannels, outgoingHref } from './hubHomeOutgoingDraft';
 	import type { HomeOutgoingActions, HomeOutgoingDraft } from './hubHomeOutgoingDraft.types';
