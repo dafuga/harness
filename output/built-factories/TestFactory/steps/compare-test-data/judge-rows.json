@@ -1,0 +1,67 @@
+[
+	{
+		"id": "compare-test-data:same",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The part shows exactly the record.",
+		"checkMode": "contract",
+		"inputs": [
+			"testDataCase"
+		],
+		"expectedOutputFields": [
+			"testDataVerdict"
+		]
+	},
+	{
+		"id": "compare-test-data:split-text",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The same words in other pieces are the same.",
+		"checkMode": "contract",
+		"inputs": [
+			"testDataCase"
+		],
+		"expectedOutputFields": [
+			"testDataVerdict"
+		]
+	},
+	{
+		"id": "compare-test-data:other-text",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Other words fail and are named both ways.",
+		"checkMode": "contract",
+		"inputs": [
+			"testDataCase"
+		],
+		"expectedOutputFields": [
+			"testDataVerdict"
+		]
+	},
+	{
+		"id": "compare-test-data:no-record",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A crop without a record has failed.",
+		"checkMode": "contract",
+		"inputs": [
+			"testDataCase"
+		],
+		"expectedOutputFields": [
+			"testDataVerdict"
+		]
+	},
+	{
+		"id": "compare-test-data:stale-crop",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A record of an older picture has failed.",
+		"checkMode": "contract",
+		"inputs": [
+			"testDataCase"
+		],
+		"expectedOutputFields": [
+			"testDataVerdict"
+		]
+	}
+]

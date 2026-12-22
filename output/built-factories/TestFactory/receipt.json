@@ -1,0 +1,804 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 1,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "CompareTestData",
+			"stepId": "compare-test-data",
+			"unitId": "service.testfactory-compare-test-data",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797902996108,
+			"finishedAt": 1797903014262,
+			"lanes": [
+				"call"
+			],
+			"verdicts": [
+				{
+					"rowId": "compare-test-data:same",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"testDataCase": {
+							"id": "component-DemoRow-default-phone",
+							"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+							"record": {
+								"crop": {
+									"id": "component-DemoRow-default-phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": {
+									"title": "Check the backup",
+									"quietLine": "Due now · Atlas",
+									"checked": true
+								},
+								"actions": [
+									"open"
+								],
+								"inferred": [],
+								"derived": [],
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								},
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"viewport": "phone",
+								"state": "default",
+								"fixedTime": "2026-12-21T10:30:00Z"
+							},
+							"shown": {
+								"texts": [
+									"Check the backup",
+									"Due now",
+									"· Atlas",
+									"Done"
+								],
+								"pictures": [],
+								"icons": [
+									"icon"
+								],
+								"counts": [],
+								"values": [],
+								"states": [
+									{
+										"name": "checked",
+										"on": ""
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"rowId": "compare-test-data:split-text",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"testDataCase": {
+							"id": "component-DemoRow-default-phone",
+							"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+							"record": {
+								"crop": {
+									"id": "component-DemoRow-default-phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": {
+									"title": "Check the backup",
+									"quietLine": "Due now · Atlas",
+									"checked": true
+								},
+								"actions": [
+									"open"
+								],
+								"inferred": [],
+								"derived": [],
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								},
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"viewport": "phone",
+								"state": "default",
+								"fixedTime": "2026-12-21T10:30:00Z"
+							},
+							"shown": {
+								"texts": [
+									"Check the backup",
+									"Due now · Atlas",
+									"Done"
+								],
+								"pictures": [],
+								"icons": [
+									"icon"
+								],
+								"counts": [],
+								"values": [],
+								"states": [
+									{
+										"name": "checked",
+										"on": ""
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"rowId": "compare-test-data:other-text",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"testDataCase": {
+							"id": "component-DemoRow-default-phone",
+							"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+							"record": {
+								"crop": {
+									"id": "component-DemoRow-default-phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": {
+									"title": "Check the backup",
+									"quietLine": "Due now · Atlas",
+									"checked": true
+								},
+								"actions": [
+									"open"
+								],
+								"inferred": [],
+								"derived": [],
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								},
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"viewport": "phone",
+								"state": "default",
+								"fixedTime": "2026-12-21T10:30:00Z"
+							},
+							"shown": {
+								"texts": [
+									"Check the server",
+									"Due now",
+									"· Atlas",
+									"Done"
+								],
+								"pictures": [],
+								"icons": [
+									"icon"
+								],
+								"counts": [],
+								"values": [],
+								"states": [
+									{
+										"name": "checked",
+										"on": ""
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"rowId": "compare-test-data:no-record",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"testDataCase": {
+							"id": "component-DemoRow-default-phone",
+							"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+							"record": null,
+							"shown": {
+								"texts": [
+									"Check the backup",
+									"Due now",
+									"· Atlas",
+									"Done"
+								],
+								"pictures": [],
+								"icons": [
+									"icon"
+								],
+								"counts": [],
+								"values": [],
+								"states": [
+									{
+										"name": "checked",
+										"on": ""
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"rowId": "compare-test-data:stale-crop",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"testDataCase": {
+							"id": "component-DemoRow-default-phone",
+							"cropSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+							"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+							"record": {
+								"crop": {
+									"id": "component-DemoRow-default-phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": {
+									"title": "Check the backup",
+									"quietLine": "Due now · Atlas",
+									"checked": true
+								},
+								"actions": [
+									"open"
+								],
+								"inferred": [],
+								"derived": [],
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								},
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"viewport": "phone",
+								"state": "default",
+								"fixedTime": "2026-12-21T10:30:00Z"
+							},
+							"shown": {
+								"texts": [
+									"Check the backup",
+									"Due now",
+									"· Atlas",
+									"Done"
+								],
+								"pictures": [],
+								"icons": [
+									"icon"
+								],
+								"counts": [],
+								"values": [],
+								"states": [
+									{
+										"name": "checked",
+										"on": ""
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				}
+			],
+			"workload": {
+				"durationMs": 13.829,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/compare-test-data/compare-test-data.ts",
+			"codeSha256": "80abc158e0dadbceabacbe78f1d75091060dad6f845c25408c4d32655baa0976",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/compare-test-data/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/compare-test-data/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 0,
+			"name": "LoadTarget",
+			"stepId": "load-target",
+			"unitId": "adapter.testfactory-load-target",
+			"status": "no-expected-values",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797902996347,
+			"finishedAt": 1797902996347,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [],
+			"workload": {
+				"durationMs": 0,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/load-target/load-target.ts",
+			"codeSha256": "c60e4f9cc930406b8a734737cc49e5914c6714b3c9e8c1bf93961126c0b63f71",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/load-target/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/load-target/samples.json",
+			"publishedToRegistry": false
+		},
+		{
+			"wave": 0,
+			"name": "SelectTestHost",
+			"stepId": "select-test-host",
+			"unitId": "service.testfactory-select-test-host",
+			"status": "no-expected-values",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797902996574,
+			"finishedAt": 1797902996574,
+			"lanes": [
+				"call",
+				"failure",
+				"transition",
+				"flow-replay"
+			],
+			"verdicts": [],
+			"workload": {
+				"durationMs": 0,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/select-test-host/select-test-host.ts",
+			"codeSha256": "dae4b5f324ed413f2a83ee9ad2bdf42717c650e4945f353cfe1add3745748996",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/select-test-host/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/select-test-host/samples.json",
+			"publishedToRegistry": false
+		},
+		{
+			"wave": 1,
+			"name": "PrepareEnv",
+			"stepId": "prepare-env",
+			"unitId": "service.testfactory-prepare-env",
+			"status": "no-expected-values",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797903014552,
+			"finishedAt": 1797903014552,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [],
+			"workload": {
+				"durationMs": 0,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/prepare-env/prepare-env.ts",
+			"codeSha256": "c79d104b89793616ed0647dc56acaf2b1d8f75f29b59708e639620d22dc14620",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/prepare-env/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/prepare-env/samples.json",
+			"publishedToRegistry": false
+		},
+		{
+			"wave": 2,
+			"name": "RunTargetSteps",
+			"stepId": "run-target-steps",
+			"unitId": "adapter.testfactory-run-target-steps",
+			"status": "no-expected-values",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797903014787,
+			"finishedAt": 1797903014787,
+			"lanes": [
+				"call",
+				"transition",
+				"failure"
+			],
+			"verdicts": [],
+			"workload": {
+				"durationMs": 0,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/run-target-steps/run-target-steps.ts",
+			"codeSha256": "a7104caa034e323bb5c2daac8bf52dc3995e7356567d662b14b6f7ae980cb33c",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/run-target-steps/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/run-target-steps/samples.json",
+			"publishedToRegistry": false
+		},
+		{
+			"wave": 3,
+			"name": "CheckHandoffSeams",
+			"stepId": "check-handoff-seams",
+			"unitId": "service.testfactory-check-handoff-seams",
+			"status": "no-expected-values",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797903015035,
+			"finishedAt": 1797903015035,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [],
+			"workload": {
+				"durationMs": 0,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/check-handoff-seams/check-handoff-seams.ts",
+			"codeSha256": "b2a08d6c585b1756cdf5c3b28b6cf2659817d4f3d15cd110d768057483bc53c3",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/check-handoff-seams/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/check-handoff-seams/samples.json",
+			"publishedToRegistry": false
+		},
+		{
+			"wave": 4,
+			"name": "RunBaselineCompare",
+			"stepId": "run-baseline-compare",
+			"unitId": "adapter.testfactory-run-baseline-compare",
+			"status": "no-expected-values",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797903015293,
+			"finishedAt": 1797903015293,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [],
+			"workload": {
+				"durationMs": 0,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/run-baseline-compare/run-baseline-compare.ts",
+			"codeSha256": "c2a8d0afd5a59e98efe13f908a42c9aee90eb8c228dc3c202c9f501b5eddfcc9",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/run-baseline-compare/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/run-baseline-compare/samples.json",
+			"publishedToRegistry": false
+		},
+		{
+			"wave": 5,
+			"name": "DiagnoseFailures",
+			"stepId": "diagnose-failures",
+			"unitId": "service.testfactory-diagnose-failures",
+			"status": "no-expected-values",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797903015535,
+			"finishedAt": 1797903015535,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [],
+			"workload": {
+				"durationMs": 0,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/diagnose-failures/diagnose-failures.ts",
+			"codeSha256": "9fef18e1c227fce0f50863328bb7955053987183315d1dd28d7f76d947953b77",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/diagnose-failures/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/diagnose-failures/samples.json",
+			"publishedToRegistry": false
+		},
+		{
+			"wave": 6,
+			"name": "RenderResultSheet",
+			"stepId": "render-result-sheet",
+			"unitId": "adapter.testfactory-render-result-sheet",
+			"status": "no-expected-values",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797903015858,
+			"finishedAt": 1797903015858,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [],
+			"workload": {
+				"durationMs": 0,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/render-result-sheet/render-result-sheet.ts",
+			"codeSha256": "0f788d157b65ff7b7d7858769eb3db10ef96c4607e40f4eb78e84f48c7a18218",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/render-result-sheet/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/render-result-sheet/samples.json",
+			"publishedToRegistry": false
+		},
+		{
+			"wave": 7,
+			"name": "GateExit",
+			"stepId": "gate-exit",
+			"unitId": "service.testfactory-gate-exit",
+			"status": "no-expected-values",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797903016131,
+			"finishedAt": 1797903016131,
+			"lanes": [
+				"call",
+				"failure",
+				"transition",
+				"flow-replay"
+			],
+			"verdicts": [],
+			"workload": {
+				"durationMs": 0,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/gate-exit/gate-exit.ts",
+			"codeSha256": "62c9f0d5a3319928e3ad022e1ed9ec00e5a28cfe51b7d4e993f0c2f66d23f87c",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/gate-exit/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/steps/gate-exit/samples.json",
+			"publishedToRegistry": false
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "TestFactory",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "service.testfactory-compare-test-data",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		}
+	],
+	"judgeHash": "cb6ded0962c2dc672936110d9857964e44cccdf5ce96203b715427f595ef17ec",
+	"waves": [
+		[
+			"compare-test-data",
+			"load-target",
+			"select-test-host"
+		],
+		[
+			"prepare-env"
+		],
+		[
+			"run-target-steps"
+		],
+		[
+			"check-handoff-seams"
+		],
+		[
+			"run-baseline-compare"
+		],
+		[
+			"diagnose-failures"
+		],
+		[
+			"render-result-sheet"
+		],
+		[
+			"gate-exit"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/build-sheet.html",
+		"desktopPng": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/build-sheet.png",
+		"phonePng": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 1,
+	"run": {
+		"factory": "TestFactory",
+		"runId": "build-mxy11crw",
+		"mode": "live",
+		"commit": "4bf891e4f4316062da9c724aa2e163670be1f900",
+		"recordedAt": "2026-12-22T01:30:20.030Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "load-target",
+				"kind": "code",
+				"status": "skipped",
+				"branches": 0,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 0
+			},
+			{
+				"stepId": "prepare-env",
+				"kind": "code",
+				"status": "skipped",
+				"branches": 0,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 0
+			},
+			{
+				"stepId": "run-target-steps",
+				"kind": "code",
+				"status": "skipped",
+				"branches": 0,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 0
+			},
+			{
+				"stepId": "check-handoff-seams",
+				"kind": "code",
+				"status": "skipped",
+				"branches": 0,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 0
+			},
+			{
+				"stepId": "run-baseline-compare",
+				"kind": "code",
+				"status": "skipped",
+				"branches": 0,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 0
+			},
+			{
+				"stepId": "diagnose-failures",
+				"kind": "ai",
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"status": "skipped",
+				"branches": 0,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 0
+			},
+			{
+				"stepId": "render-result-sheet",
+				"kind": "code",
+				"status": "skipped",
+				"branches": 0,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 0
+			},
+			{
+				"stepId": "gate-exit",
+				"kind": "code",
+				"status": "skipped",
+				"branches": 0,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 0
+			},
+			{
+				"stepId": "select-test-host",
+				"kind": "code",
+				"status": "skipped",
+				"branches": 0,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 0
+			},
+			{
+				"stepId": "compare-test-data",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 18154
+			}
+		]
+	},
+	"receiptPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/TestFactory/receipt.json"
+}

@@ -1,0 +1,321 @@
+{
+	"compare-test-data:same": {
+		"testDataCase": {
+			"id": "component-DemoRow-default-phone",
+			"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+			"record": {
+				"crop": {
+					"id": "component-DemoRow-default-phone",
+					"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				},
+				"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+				"props": {
+					"title": "Check the backup",
+					"quietLine": "Due now · Atlas",
+					"checked": true
+				},
+				"actions": [
+					"open"
+				],
+				"inferred": [],
+				"derived": [],
+				"shows": {
+					"texts": [
+						"Check the backup",
+						"Due now",
+						"· Atlas",
+						"Done"
+					],
+					"pictures": [],
+					"icons": [
+						"icon"
+					],
+					"counts": [],
+					"values": [],
+					"states": [
+						{
+							"name": "checked",
+							"on": ""
+						}
+					]
+				},
+				"box": {
+					"x": 0,
+					"y": 10,
+					"width": 358,
+					"height": 64
+				},
+				"viewport": "phone",
+				"state": "default",
+				"fixedTime": "2026-12-21T10:30:00Z"
+			},
+			"shown": {
+				"texts": [
+					"Check the backup",
+					"Due now",
+					"· Atlas",
+					"Done"
+				],
+				"pictures": [],
+				"icons": [
+					"icon"
+				],
+				"counts": [],
+				"values": [],
+				"states": [
+					{
+						"name": "checked",
+						"on": ""
+					}
+				]
+			}
+		}
+	},
+	"compare-test-data:split-text": {
+		"testDataCase": {
+			"id": "component-DemoRow-default-phone",
+			"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+			"record": {
+				"crop": {
+					"id": "component-DemoRow-default-phone",
+					"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				},
+				"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+				"props": {
+					"title": "Check the backup",
+					"quietLine": "Due now · Atlas",
+					"checked": true
+				},
+				"actions": [
+					"open"
+				],
+				"inferred": [],
+				"derived": [],
+				"shows": {
+					"texts": [
+						"Check the backup",
+						"Due now",
+						"· Atlas",
+						"Done"
+					],
+					"pictures": [],
+					"icons": [
+						"icon"
+					],
+					"counts": [],
+					"values": [],
+					"states": [
+						{
+							"name": "checked",
+							"on": ""
+						}
+					]
+				},
+				"box": {
+					"x": 0,
+					"y": 10,
+					"width": 358,
+					"height": 64
+				},
+				"viewport": "phone",
+				"state": "default",
+				"fixedTime": "2026-12-21T10:30:00Z"
+			},
+			"shown": {
+				"texts": [
+					"Check the backup",
+					"Due now · Atlas",
+					"Done"
+				],
+				"pictures": [],
+				"icons": [
+					"icon"
+				],
+				"counts": [],
+				"values": [],
+				"states": [
+					{
+						"name": "checked",
+						"on": ""
+					}
+				]
+			}
+		}
+	},
+	"compare-test-data:other-text": {
+		"testDataCase": {
+			"id": "component-DemoRow-default-phone",
+			"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+			"record": {
+				"crop": {
+					"id": "component-DemoRow-default-phone",
+					"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				},
+				"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+				"props": {
+					"title": "Check the backup",
+					"quietLine": "Due now · Atlas",
+					"checked": true
+				},
+				"actions": [
+					"open"
+				],
+				"inferred": [],
+				"derived": [],
+				"shows": {
+					"texts": [
+						"Check the backup",
+						"Due now",
+						"· Atlas",
+						"Done"
+					],
+					"pictures": [],
+					"icons": [
+						"icon"
+					],
+					"counts": [],
+					"values": [],
+					"states": [
+						{
+							"name": "checked",
+							"on": ""
+						}
+					]
+				},
+				"box": {
+					"x": 0,
+					"y": 10,
+					"width": 358,
+					"height": 64
+				},
+				"viewport": "phone",
+				"state": "default",
+				"fixedTime": "2026-12-21T10:30:00Z"
+			},
+			"shown": {
+				"texts": [
+					"Check the server",
+					"Due now",
+					"· Atlas",
+					"Done"
+				],
+				"pictures": [],
+				"icons": [
+					"icon"
+				],
+				"counts": [],
+				"values": [],
+				"states": [
+					{
+						"name": "checked",
+						"on": ""
+					}
+				]
+			}
+		}
+	},
+	"compare-test-data:no-record": {
+		"testDataCase": {
+			"id": "component-DemoRow-default-phone",
+			"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+			"record": null,
+			"shown": {
+				"texts": [
+					"Check the backup",
+					"Due now",
+					"· Atlas",
+					"Done"
+				],
+				"pictures": [],
+				"icons": [
+					"icon"
+				],
+				"counts": [],
+				"values": [],
+				"states": [
+					{
+						"name": "checked",
+						"on": ""
+					}
+				]
+			}
+		}
+	},
+	"compare-test-data:stale-crop": {
+		"testDataCase": {
+			"id": "component-DemoRow-default-phone",
+			"cropSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+			"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+			"record": {
+				"crop": {
+					"id": "component-DemoRow-default-phone",
+					"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				},
+				"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+				"props": {
+					"title": "Check the backup",
+					"quietLine": "Due now · Atlas",
+					"checked": true
+				},
+				"actions": [
+					"open"
+				],
+				"inferred": [],
+				"derived": [],
+				"shows": {
+					"texts": [
+						"Check the backup",
+						"Due now",
+						"· Atlas",
+						"Done"
+					],
+					"pictures": [],
+					"icons": [
+						"icon"
+					],
+					"counts": [],
+					"values": [],
+					"states": [
+						{
+							"name": "checked",
+							"on": ""
+						}
+					]
+				},
+				"box": {
+					"x": 0,
+					"y": 10,
+					"width": 358,
+					"height": 64
+				},
+				"viewport": "phone",
+				"state": "default",
+				"fixedTime": "2026-12-21T10:30:00Z"
+			},
+			"shown": {
+				"texts": [
+					"Check the backup",
+					"Due now",
+					"· Atlas",
+					"Done"
+				],
+				"pictures": [],
+				"icons": [
+					"icon"
+				],
+				"counts": [],
+				"values": [],
+				"states": [
+					{
+						"name": "checked",
+						"on": ""
+					}
+				]
+			}
+		}
+	}
+}
