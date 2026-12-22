@@ -1,16 +1,12 @@
 import { z } from 'zod';
-import type {
-	PlatformId,
-	PlatformReleaseRecord
-} from '../../../../../lib/factories/PlatformsServerFactory.types';
-import { overviewKey } from '../../../tracker-overview/trackerOverviewCache';
-import type { OverviewBucket } from '../../../tracker-overview/trackerOverviewCache.types';
+import type { PlatformId, PlatformReleaseRecord } from './PlatformsServerFactory.types';
+import { overviewKey } from '../../routes/api/tracker-overview/trackerOverviewCache';
+import type { OverviewBucket } from '../../routes/api/tracker-overview/trackerOverviewCache.types';
 import type {
 	PlatformReleaseInput,
 	PlatformReleasesStore,
-	RecordPlatformReleaseResult,
 	StoredPlatformRelease
-} from './platformReleasesStore.types';
+} from './PlatformsServerFactory.releaseStore.types';
 
 const NAMESPACE = 'apps-server/v1/';
 const SECTION = 'platform-releases';
@@ -113,16 +109,6 @@ function normalizeRelease(
 	};
 }
 
-function sameReleaseFields(a: StoredPlatformRelease, b: StoredPlatformRelease): boolean {
-	return (
-		a.version === b.version &&
-		a.build === b.build &&
-		Date.parse(a.recordedAt) === Date.parse(b.recordedAt) &&
-		a.status === b.status &&
-		Boolean(a.appStoreUnavailable) === Boolean(b.appStoreUnavailable)
-	);
-}
-
 /** Projects a stored release record into the public shape without owner or internal keys. */
 export function toPublicPlatformRelease(record: StoredPlatformRelease): PlatformReleaseRecord {
 	return {
@@ -153,26 +139,6 @@ async function readStoredRelease(
 	return data;
 }
 
-function compareExisting(
-	existing: StoredPlatformRelease,
-	incoming: StoredPlatformRelease
-): RecordPlatformReleaseResult | 'write' {
-	const sameKey =
-		Boolean(incoming.idempotencyKey) && existing.idempotencyKey === incoming.idempotencyKey;
-	if (sameKey) {
-		return sameReleaseFields(existing, incoming)
-			? { ok: true, record: existing, applied: false, replayed: true }
-			: { ok: false, code: 'idempotency-conflict', existing };
-	}
-	if (sameReleaseFields(existing, incoming)) {
-		return { ok: true, record: existing, applied: false, replayed: true };
-	}
-	if (Date.parse(incoming.recordedAt) < Date.parse(existing.recordedAt)) {
-		return { ok: true, record: existing, applied: false, replayed: false };
-	}
-	return 'write';
-}
-
 /**
  * Owner-isolated R2 store for per-platform release records in the existing apps-server/v1/
  * namespace. Fails closed on corrupt/cross-owner reads and keeps the latest recordedAt.
@@ -192,17 +158,9 @@ export function createPlatformReleasesStore(
 				.filter((entry): entry is StoredPlatformRelease => entry !== null)
 				.map(toPublicPlatformRelease);
 		},
-		async recordRelease({ projectId, platform, release }) {
-			const id = projectId.trim();
-			const incoming = normalizeRelease(owner, id, platform, release);
-			const key = await releaseKeyFor(owner, id, platform);
-			const existing = await readStoredRelease(bucket, owner, id, platform);
-			if (existing) {
-				const decision = compareExisting(existing, incoming);
-				if (decision !== 'write') return decision;
-			}
-			await writeJson(bucket, key, incoming);
-			return { ok: true, record: incoming, applied: true, replayed: false };
-		}
+		draftRelease: ({ projectId, platform, release }) =>
+			normalizeRelease(owner, projectId.trim(), platform, release),
+		putRelease: async (record) =>
+			writeJson(bucket, await releaseKeyFor(owner, record.projectId, record.platform), record)
 	};
 }

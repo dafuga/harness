@@ -1,17 +1,28 @@
+import { applyChangeOnce } from '@dafuga01/factory-runtime/modules/applyChangeOnce';
 import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
-import { isPlatformId } from '../../../../../lib/factories/PlatformsServerFactory';
-import type { PlatformId } from '../../../../../lib/factories/PlatformsServerFactory.types';
-import { platformReleaseInputSchema, toPublicPlatformRelease } from '../apps/platformReleasesStore';
-import type { PlatformReleaseInput } from '../apps/platformReleasesStore.types';
-import { nativePreviewGrant } from '../projectPreviewOrigin';
-import type { PlatformsServerDeps } from './servePlatforms.types';
+import { isPlatformId } from './PlatformsServerFactory';
+import type { PlatformId } from './PlatformsServerFactory.types';
+import {
+	platformReleaseInputSchema,
+	toPublicPlatformRelease
+} from './PlatformsServerFactory.releaseStore';
+import type {
+	PlatformReleaseInput,
+	PlatformReleasesStore,
+	RecordPlatformReleaseResult,
+	StoredPlatformRelease
+} from './PlatformsServerFactory.releaseStore.types';
+import { nativePreviewGrant } from '../../routes/api/projects/[project]/projectPreviewOrigin';
+import type { PlatformsServerDeps } from './PlatformsServerFactory.serve.types';
 
 const { json } = respond({ refusals: {} });
 const access = checkAccess({
 	who: 'owner',
 	allow: [{ kind: 'browser' }, { kind: 'native', resource: 'projects' }]
 });
+
+const once = applyChangeOnce({ revision: 'none', journalPrefix: '', fence: false });
 
 const releaseJson = (body: unknown, status = 200) => json(body, status);
 
@@ -56,6 +67,56 @@ async function readReleaseBody(request: Request): Promise<PlatformReleaseInput |
 	}
 }
 
+/** @pure What makes two reports the same release. */
+const releaseFields = (record: StoredPlatformRelease): string =>
+	JSON.stringify([
+		record.version,
+		record.build,
+		Date.parse(record.recordedAt),
+		record.status,
+		Boolean(record.appStoreUnavailable)
+	]);
+
+/** @pure The latest report wins; the same report and an older one write nothing. */
+const nextRelease = (current: StoredPlatformRelease | null, incoming: StoredPlatformRelease) => {
+	if (current && releaseFields(current) === releaseFields(incoming))
+		return { ok: false, why: 'replayed' } as const;
+	if (current && Date.parse(incoming.recordedAt) < Date.parse(current.recordedAt))
+		return { ok: false, why: 'older' } as const;
+	return { ok: true, state: incoming, answer: incoming } as const;
+};
+
+/** One release record per platform, changed once for each report. */
+async function recordPlatformRelease(
+	store: PlatformReleasesStore,
+	report: { projectId: string; platform: PlatformId; release: PlatformReleaseInput }
+): Promise<RecordPlatformReleaseResult> {
+	const incoming = store.draftRelease(report);
+	const existing = await store.getRelease(incoming.projectId, incoming.platform);
+	const key = incoming.idempotencyKey ?? '';
+	const result = once(
+		{ id: key, hash: releaseFields(incoming), payload: incoming },
+		{
+			find: () =>
+				key && existing?.idempotencyKey === key
+					? { hash: releaseFields(existing), answer: existing }
+					: undefined,
+			read: () => ({ state: existing, revision: 0 }),
+			write: () => ({ revision: 0 })
+		},
+		nextRelease
+	);
+	if (result.applied) {
+		await store.putRelease(incoming);
+		return { ok: true, record: incoming, applied: true, replayed: false };
+	}
+	if (result.reason === 'unconfirmed') throw result.cause;
+	if (!existing) throw new Error('Release was not recorded.');
+	if (result.reason === 'id-reused') return { ok: false, code: 'idempotency-conflict', existing };
+	const older = result.reason === 'refused' && result.why === 'older';
+	return { ok: true, record: existing, applied: false, replayed: !older };
+}
+
 async function persistRelease(
 	request: Request,
 	projectId: string,
@@ -64,7 +125,7 @@ async function persistRelease(
 ): Promise<Response> {
 	const body = await readReleaseBody(request);
 	if (!body) return releaseJson({ error: 'invalid-input' }, 400);
-	const stored = await releaseStore.recordRelease({ projectId, platform, release: body });
+	const stored = await recordPlatformRelease(releaseStore, { projectId, platform, release: body });
 	if (!stored.ok) return releaseJson({ error: stored.code }, 409);
 	return releaseJson(
 		{
