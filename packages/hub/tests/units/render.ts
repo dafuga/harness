@@ -32,11 +32,13 @@ export async function prepare(
 		route.fulfill({ json: projection.data })
 	);
 	const directory = resolve(import.meta.dirname, '../../../../design-snapshots/2026-12-18-built');
-	const file = 'home-' + viewport + '.png';
+	// The published Home capture exists for phone and desktop only; a tablet shows the desktop one.
+	const size = viewport === 'phone' ? 'phone' : 'desktop';
+	const file = 'home-' + size + '.png';
 	const body = readFileSync(join(directory, file));
 	await publishHome(
 		page,
-		{ file, viewport, bytes: body.length, sha256: createHash('sha256').update(body).digest('hex') },
+		{ file, viewport: size, bytes: body.length, sha256: createHash('sha256').update(body).digest('hex') },
 		[],
 		directory
 	);

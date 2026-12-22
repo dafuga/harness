@@ -213,3 +213,19 @@
 		display: none;
 	}
 }
+
+/* Home while it loads or cannot load. */
+.oh-loading {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+	gap: var(--hx-space-14);
+}
+.oh-skeleton {
+	height: 120px;
+	border-radius: var(--hx-radius-sheet);
+	background: var(--raised);
+}
+.oh-page .oh-retry {
+	justify-self: start;
+	align-self: flex-start;
+}
