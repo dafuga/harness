@@ -100,6 +100,13 @@ const modules: readonly FactoryModuleEntry[] = [
 		inputs: ['launch', 'html', 'shots'],
 		outputs: ['pictures, with scroll width or elements when asked'],
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/renderSheet.ts'
+	},
+	{
+		name: 'check-approval',
+		job: 'Check an approval',
+		inputs: ['approved file', 'committed approval record'],
+		outputs: ['approved, or missing or changed'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/checkApproval.ts'
 	}
 ];
 
