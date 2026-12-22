@@ -1,3 +1,4 @@
+import { readHub } from '@dafuga01/factory-runtime/modules/readHub';
 import {
 	APPS_BUILDS_SCHEMA,
 	APPS_LIST_SCHEMA,
@@ -33,14 +34,15 @@ const failHttp = (status: number, message: string): CompareSourcesLoadResult => 
 	...compareHttpFailure(status, message)
 });
 
+const read = readHub({ cache: 'no-store' });
+
 async function fetchJson(
 	url: string,
 	fetcher: NonNullable<CompareSourcesLoadOptions['fetcher']>,
 	signal?: AbortSignal
 ): Promise<CompareJsonFetchResult> {
-	const init: RequestInit = { cache: 'no-store', credentials: 'same-origin', redirect: 'error' };
-	const res = await fetcher(url, signal ? { ...init, signal } : init);
-	return res.ok ? { ok: true, data: await res.json() } : { ok: false, status: res.status };
+	const res = await read(url, { send: fetcher, signal });
+	return res.ok ? { ok: true, data: res.data } : { ok: false, status: res.status };
 }
 
 function extractBuilds(projectId: string, res: CompareJsonFetchResult) {
