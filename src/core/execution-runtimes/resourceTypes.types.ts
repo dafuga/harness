@@ -20,6 +20,8 @@ export interface ResourceSnapshot {
 	memoryTotalBytes: number;
 	memoryAvailableBytes: number;
 	memoryPressure: 'normal' | 'warning' | 'critical' | 'unknown';
+	/** Why no new heavy job may start on this computer now. */
+	heavyBrake?: string;
 	reason?: string;
 	/** An unavailable probe may report a read failure that another sample cannot fix. */
 	retryable?: boolean;

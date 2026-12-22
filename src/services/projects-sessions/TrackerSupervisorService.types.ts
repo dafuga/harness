@@ -9,6 +9,7 @@ export type TrackerSupervisorWorker =
 	| 'chief-review'
 	| 'dependency-release'
 	| 'detached-check'
+	| 'electron'
 	| 'dispatch'
 	| 'ignore-expiry'
 	| 'maps'

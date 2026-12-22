@@ -1,7 +1,6 @@
-import {
-	minReserveMemoryMiB,
-	preferredUnitWorkers
-} from '../../../../../scripts/shared-checks/checkUnitWorkers';
+import { minReserveMemoryMiB } from '../../../../../scripts/shared-checks/checkUnitWorkers';
+import { workerCap } from '../../../../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/policy';
+import { preferredUnitWorkers } from '../../../../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/worker-gate';
 import { mib } from '../../../../core/execution-runtimes/resourceTypes';
 import type { ResourceQueueService } from '../../../../services/execution-runtimes/ResourceQueueService';
 
@@ -22,5 +21,9 @@ export async function landingUnitWorkers(
 		return preferred;
 	const spare = sample.memoryAvailableBytes - minReserveMemoryMiB * mib;
 	const share = Math.min(Math.floor(sample.usableCores * 0.4), Math.floor(spare / (2048 * mib)));
-	return Math.max(preferred, Math.min(cap, share));
+	const guard =
+		env.GITHUB_ACTIONS === 'true'
+			? cap
+			: workerCap(sample.memoryAvailableBytes, sample.memoryTotalBytes);
+	return Math.max(preferred, Math.min(cap, share, guard));
 }

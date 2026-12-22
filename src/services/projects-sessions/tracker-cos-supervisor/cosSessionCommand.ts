@@ -65,7 +65,7 @@ export function cosConfig(current?: CosConfig, patch: Record<string, string> = {
 	const prior = config.parse(
 		current ?? {
 			provider: 'claude',
-			model: 'claude-opus-5-5',
+			model: 'claude-opus-5-6',
 			effort: 'high',
 			node: 'daniel-primary-mbp'
 		}
