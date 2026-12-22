@@ -86,6 +86,72 @@
 	],
 	"references": [
 		{
+			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/PlansFactory",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/PlansFactory.ts",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeLive.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeLive.types.ts",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/ItemCard.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/ItemCard.svelte",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/StatusLabel.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/StatusLabel.svelte",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/Meter.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/Meter.svelte",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/modelDisplayName",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/modelDisplayName.ts",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/projectDisplayName",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/projectDisplayName.ts",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+			"specifier": "$reports/components/projects-sessions/hub-home/EmptyMessage.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/EmptyMessage.svelte",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+			"specifier": "$reports/lib/styles/hub-home/opus-home.css",
+			"to": "packages/reports/src/lib/styles/hub-home/opus-home.css",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
+			"from": "packages/hub/test/components/projects-sessions/hub-plans-collection.test.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
+		},
+		{
 			"from": "packages/desktop/src/lib/styles/workspace-0.css",
 			"specifier": "$reports/lib/styles/app-theme-light.css",
 			"to": "packages/reports/src/lib/styles/app-theme-light.css",
