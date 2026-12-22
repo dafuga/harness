@@ -1,6 +1,9 @@
 import { DatabaseSync } from 'node:sqlite';
 import { expect, onTestFinished, test } from 'vitest';
-import { TrackerSyncAuth } from '../../../tracker-hub/src/lib/projects-sessions/auth/trackerSyncAuth';
+import {
+	secretFingerprint,
+	TrackerSyncAuth
+} from '../../../tracker-hub/src/lib/projects-sessions/auth/trackerSyncAuth';
 import { ChiefAlertsService } from '../../../tracker-hub/src/lib/projects-sessions/chief/ChiefAlertsService';
 import { JobFence } from '../../../tracker-hub/src/lib/projects-sessions/store/jobFence';
 import { initializeTrackerHub } from '../../../tracker-hub/src/lib/projects-sessions/store/trackerHubSchema';
@@ -11,6 +14,7 @@ import {
 
 const NOW = 1_766_000_000_000;
 const KEY = 'synthetic-decisions-hmac-key-32b!';
+const OTHER_KEY = 'synthetic-second-computer-key-32!';
 
 function makeStorage() {
 	const db = new DatabaseSync(':memory:');
@@ -50,9 +54,17 @@ function makeFixture(owner: 'worker' | 'mac' | 'off' = 'worker') {
 		config: { digestIntervalMs: 60_000, retryMs: 5_000, timeoutMs: 2_000 },
 		fetchImpl: async () => new Response('ok', { status: 200 })
 	});
+	const revoked = new Set<string>();
+	const keys = {
+		authFor: (peer: string) => {
+			const secret = peer === 'dcnuc3' ? KEY : OTHER_KEY;
+			return { auth: new TrackerSyncAuth(secret), scoped: true, secret };
+		},
+		isRevoked: (key: string) => revoked.has(key)
+	};
 	const factory = new DecisionsServerFactory({
 		chief,
-		auth,
+		...keys,
 		allowedPeers: ['dcnuc3', 'daniel-primary-mbp'],
 		now: () => NOW
 	});
@@ -75,7 +87,7 @@ function makeFixture(owner: 'worker' | 'mac' | 'off' = 'worker') {
 		});
 		return factory.serve({ request, peer, body });
 	};
-	return { factory, auth, call, chief };
+	return { factory, auth, call, chief, revoked, keys };
 }
 
 async function signReceipt(
@@ -174,6 +186,9 @@ test('verifies signed delivery receipts and rejects missing, tampered, stale, mi
 	expect((await factory.verifyDeliveryReceipt(staleGen, expected)).error).toBe(
 		'stale fence generation'
 	);
+	// Signature before fields: a wrong one is 401 even when the fields are wrong too.
+	const forged = { ...valid, authorization: 'TrackerHMAC ts=0,sig=00', idempotencyKey: 'row-9' };
+	expect((await factory.verifyDeliveryReceipt(forged, expected)).status).toBe(401);
 	const tampered = { ...valid, status: 'failed' as const };
 	expect((await factory.verifyDeliveryReceipt(tampered, expected)).status).toBe(401);
 	const expired = await signReceipt(
@@ -182,4 +197,37 @@ test('verifies signed delivery receipts and rejects missing, tampered, stale, mi
 		NOW - 10 * 60_000
 	);
 	expect((await factory.verifyDeliveryReceipt(expired, expected)).status).toBe(401);
+});
+
+const routes = [
+	['GET', '/sync/chief/pickup'],
+	['POST', '/sync/chief/ack'],
+	['GET', '/sync/chief/status'],
+	['POST', '/sync/chief/pause'],
+	['POST', '/sync/chief/resume'],
+	['POST', '/sync/chief/tick']
+] as const;
+
+test('a cancelled key is refused on every route, and another computer still works', async () => {
+	const { call, revoked } = makeFixture();
+	revoked.add(await secretFingerprint(KEY));
+	for (const [method, path] of routes)
+		expect((await call(method, path, 'dcnuc3', { body: '' })).status, path).toBe(401);
+	const request = { method: 'GET', pathAndQuery: '/sync/chief/status', body: '' };
+	const sig = await new TrackerSyncAuth(OTHER_KEY).authorizationHeader(request, NOW);
+	expect((await call('GET', '/sync/chief/status', 'daniel-primary-mbp', { sig })).status).toBe(200);
+});
+
+test("one computer's signature is refused under another computer's name", async () => {
+	const { call } = makeFixture();
+	expect((await call('GET', '/sync/chief/status', 'daniel-primary-mbp')).status).toBe(401);
+});
+
+test('a key cancelled while the answer is on its way gets no answer', async () => {
+	const { call, revoked } = makeFixture();
+	let asked = 0;
+	revoked.has = () => (asked += 1) > 1;
+	const response = await call('GET', '/sync/chief/pickup', 'dcnuc3');
+	expect([response.status, await response.json()]).toEqual([401, { error: 'unauthorized' }]);
+	expect(asked).toBe(2);
 });
