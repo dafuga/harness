@@ -58,6 +58,12 @@
 		);
 	});
 
+	const choicesOf = (ticket: WayfinderTicket) =>
+		(ticket.choices ?? []).map(({ label, effect = '', recommended }, index) => ({
+			number: index + 1,
+			option: { label, effect, ...(recommended && { recommended: true as const }) }
+		}));
+
 	function line(ticket: WayfinderTicket): string {
 		if (ticket.after?.length && (ticket.state === 'wait' || ticket.state === 'ready'))
 			return 'After ' + ticket.after.join(', and ');
@@ -140,7 +146,7 @@
 				<StatusLabel state="needs-you" label="Needs you" />
 				<hx-strong>{ticket.question ?? ticket.title}</hx-strong>
 				<ChoiceList
-					choices={(ticket.choices ?? []).map((option, index) => ({ number: index + 1, option }))}
+					choices={choicesOf(ticket)}
 					busy={!onAnswer}
 					onpick={(choice) => onAnswer?.(ticket.id, choice)}
 				/>
