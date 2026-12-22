@@ -31,12 +31,13 @@ describe('send-command', () => {
 	});
 });
 
-describe('send-command accepted statuses', () => {
-	it('reads a reply only from the statuses named', async () => {
-		const launch = sendCommand({ rejected: [409], accepted: [200, 202] });
-		const answer = (status: number) => async () => Response.json({ run: 1 }, { status });
-		expect(await launch(answer(202))).toEqual({ kind: 'reply', data: { run: 1 } });
-		expect(await launch(answer(201))).toEqual({ kind: 'lost' });
-		expect(await command(answer(202))).toEqual({ kind: 'lost' });
+it('passes on an accepted status that is not 200, and names it', async () => {
+	const send = sendCommand({ rejected: [], accepted: [200, 202] });
+	const data = { status: 'pending' };
+	expect(await send(async () => Response.json(data, { status: 202 }))).toEqual({
+		kind: 'reply',
+		data,
+		status: 202
 	});
+	expect(await send(async () => Response.json(data))).toEqual({ kind: 'reply', data });
 });
