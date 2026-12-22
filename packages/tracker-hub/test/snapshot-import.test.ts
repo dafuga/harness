@@ -87,7 +87,8 @@ test('MOCK signed NUC claim holds only the overlapping Mac launch during a start
 		try {
 			const { ids, lease } = await prepareSplitClaims(fixture, primary);
 			const launched: string[] = [];
-			const runtime = splitRuntime(db, root, fixture, { lease, launched });
+			let clock = Date.now();
+			const runtime = splitRuntime(db, root, fixture, { lease, launched, now: () => clock });
 			for (const [id, area] of [
 				[ids[1], 'src/a/file'],
 				[ids[2], 'src/b']
@@ -114,6 +115,9 @@ test('MOCK signed NUC claim holds only the overlapping Mac launch during a start
 						alerted: []
 					});
 					expect(runtime.store.getMeta('watchdog_alerts') ?? '').not.toContain('nuc0000001');
+					clock += 5 * 60_000;
+					await runtime.scheduler!.tick(new AbortController().signal);
+					expect(runtime.store.getMeta('watchdog_alerts')).toContain('waiting for nuc0000001');
 					runtime.store.appendLocal({ itemId: id, fields: { status: 'blocked', auto: null } });
 				}
 			}
@@ -132,11 +136,16 @@ function splitRuntime(
 	db: DatabaseSync,
 	root: string,
 	{ hub, mac, signed }: Awaited<ReturnType<typeof splitClaimsFixture>>,
-	{ lease, launched }: { lease: { job: string; owner: string }; launched: string[] }
+	{
+		lease,
+		launched,
+		now
+	}: { lease: { job: string; owner: string }; launched: string[]; now: () => number }
 ) {
 	return new TrackerNativeRuntimeService(db, {
 		node: primary,
 		role: 'hub',
+		now,
 		ownsJob: (job) => job === 'starts',
 		fleetLinks: [trackerUpstreamLink({ url: hub.origin, nodeScoped: true }, mac, 'hub', false)],
 		hostEffects: {
