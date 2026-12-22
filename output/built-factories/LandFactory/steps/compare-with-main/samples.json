@@ -1,72 +1,70 @@
 {
 	"compare-with-main:clear": {
 		"validated-request": {
-			"mode": "land",
-			"pr": 12,
-			"batchBranch": "hub-finish-batch",
 			"targets": [],
-			"item": null,
-			"skipTests": false,
-			"acceptTolerances": false,
-			"by": null,
-			"skipReason": null,
-			"full": false,
-			"share": "auto"
+			"acceptTolerances": false
 		},
 		"unit-receipt": {
 			"status": "completed",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"baseCommit": "1111111111111111111111111111111111111111",
 			"rows": [
 				{
-					"id": "u1",
-					"kind": "code"
+					"id": "unit-a",
+					"kind": "code",
+					"part": "src/a.ts",
+					"match": true,
+					"designPassed": true
 				},
 				{
-					"id": "u2",
+					"id": "unit-b",
 					"kind": "visual",
-					"part": "ListPage",
-					"match": 95,
-					"designPassed": true
+					"part": "src/b.ts",
+					"match": 98,
+					"designPassed": true,
+					"host": "local"
 				}
 			],
 			"baseline": [
 				{
-					"id": "u1",
-					"kind": "code"
+					"id": "unit-a",
+					"kind": "code",
+					"part": "src/a.ts",
+					"match": true,
+					"designPassed": true
 				},
 				{
-					"id": "u2",
+					"id": "unit-b",
 					"kind": "visual",
-					"part": "ListPage",
-					"match": 95,
-					"designPassed": true
+					"part": "src/b.ts",
+					"match": 97,
+					"designPassed": true,
+					"host": "local"
 				}
 			],
-			"missing": [],
-			"cached": 0,
-			"elapsedMs": 0,
-			"reason": null
+			"missing": []
 		},
 		"change": {
 			"mode": "land",
-			"pr": 12,
-			"title": "Tidy the list",
+			"pr": 42,
+			"title": "Add feature",
 			"baseBranch": "main",
-			"headBranch": "topic/list",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": true,
-			"worktree": "/checkout",
+			"rebased": false,
+			"worktree": "worktree-land",
 			"files": [
-				"src/list.ts"
+				"src/a.ts",
+				"src/b.ts"
 			],
 			"pulls": [
 				{
-					"number": 12,
+					"number": 42,
 					"files": [
-						"src/list.ts"
+						"src/a.ts",
+						"src/b.ts"
 					]
 				}
 			]
@@ -74,11 +72,12 @@
 		"selected-units": {
 			"scope": "affected",
 			"units": [
-				"u1",
-				"u2"
+				"unit-a",
+				"unit-b"
 			],
 			"directParts": [
-				"ListPage"
+				"src/a.ts",
+				"src/b.ts"
 			],
 			"skipped": false,
 			"reason": null
@@ -86,60 +85,54 @@
 	},
 	"compare-with-main:known-failure": {
 		"validated-request": {
-			"mode": "land",
-			"pr": 12,
-			"batchBranch": "hub-finish-batch",
 			"targets": [],
-			"item": null,
-			"skipTests": false,
-			"acceptTolerances": false,
-			"by": null,
-			"skipReason": null,
-			"full": false,
-			"share": "auto"
+			"acceptTolerances": false
 		},
 		"unit-receipt": {
 			"status": "completed",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"baseCommit": "1111111111111111111111111111111111111111",
 			"rows": [
 				{
-					"id": "u1",
+					"id": "unit-a",
 					"kind": "code",
-					"error": "expected 2"
+					"part": "src/a.ts",
+					"match": false,
+					"designPassed": false,
+					"error": "test failed"
 				}
 			],
 			"baseline": [
 				{
-					"id": "u1",
+					"id": "unit-a",
 					"kind": "code",
-					"error": "expected 3"
+					"part": "src/a.ts",
+					"match": false,
+					"designPassed": false,
+					"error": "test failed"
 				}
 			],
-			"missing": [],
-			"cached": 0,
-			"elapsedMs": 0,
-			"reason": null
+			"missing": []
 		},
 		"change": {
 			"mode": "land",
-			"pr": 12,
-			"title": "Tidy the list",
+			"pr": 42,
+			"title": "Add feature",
 			"baseBranch": "main",
-			"headBranch": "topic/list",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": true,
-			"worktree": "/checkout",
+			"rebased": false,
+			"worktree": "worktree-land",
 			"files": [
-				"src/list.ts"
+				"src/a.ts"
 			],
 			"pulls": [
 				{
-					"number": 12,
+					"number": 42,
 					"files": [
-						"src/list.ts"
+						"src/a.ts"
 					]
 				}
 			]
@@ -147,10 +140,10 @@
 		"selected-units": {
 			"scope": "affected",
 			"units": [
-				"u1"
+				"unit-a"
 			],
 			"directParts": [
-				"ListPage"
+				"src/a.ts"
 			],
 			"skipped": false,
 			"reason": null
@@ -158,59 +151,53 @@
 	},
 	"compare-with-main:new-failure": {
 		"validated-request": {
-			"mode": "land",
-			"pr": 12,
-			"batchBranch": "hub-finish-batch",
 			"targets": [],
-			"item": null,
-			"skipTests": false,
-			"acceptTolerances": false,
-			"by": null,
-			"skipReason": null,
-			"full": false,
-			"share": "auto"
+			"acceptTolerances": false
 		},
 		"unit-receipt": {
 			"status": "completed",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"baseCommit": "1111111111111111111111111111111111111111",
 			"rows": [
 				{
-					"id": "u1",
+					"id": "unit-a",
 					"kind": "code",
-					"error": "expected 2"
+					"part": "src/a.ts",
+					"match": false,
+					"designPassed": false,
+					"error": "test failed"
 				}
 			],
 			"baseline": [
 				{
-					"id": "u1",
-					"kind": "code"
+					"id": "unit-a",
+					"kind": "code",
+					"part": "src/a.ts",
+					"match": true,
+					"designPassed": true
 				}
 			],
-			"missing": [],
-			"cached": 0,
-			"elapsedMs": 0,
-			"reason": null
+			"missing": []
 		},
 		"change": {
 			"mode": "land",
-			"pr": 12,
-			"title": "Tidy the list",
+			"pr": 42,
+			"title": "Add feature",
 			"baseBranch": "main",
-			"headBranch": "topic/list",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": true,
-			"worktree": "/checkout",
+			"rebased": false,
+			"worktree": "worktree-land",
 			"files": [
-				"src/list.ts"
+				"src/a.ts"
 			],
 			"pulls": [
 				{
-					"number": 12,
+					"number": 42,
 					"files": [
-						"src/list.ts"
+						"src/a.ts"
 					]
 				}
 			]
@@ -218,10 +205,10 @@
 		"selected-units": {
 			"scope": "affected",
 			"units": [
-				"u1"
+				"unit-a"
 			],
 			"directParts": [
-				"ListPage"
+				"src/a.ts"
 			],
 			"skipped": false,
 			"reason": null
@@ -229,78 +216,72 @@
 	},
 	"compare-with-main:score-drop": {
 		"validated-request": {
-			"mode": "land",
-			"pr": 12,
-			"batchBranch": "hub-finish-batch",
 			"targets": [],
-			"item": null,
-			"skipTests": false,
-			"acceptTolerances": false,
-			"by": null,
-			"skipReason": null,
-			"full": false,
-			"share": "auto"
+			"acceptTolerances": false
 		},
 		"unit-receipt": {
 			"status": "completed",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"baseCommit": "1111111111111111111111111111111111111111",
 			"rows": [
 				{
-					"id": "u1",
+					"id": "page-1",
 					"kind": "visual",
-					"part": "ListPage",
+					"part": "src/page1.ts",
 					"match": 94.4,
-					"designPassed": true
+					"designPassed": true,
+					"host": "local"
 				},
 				{
-					"id": "u2",
+					"id": "page-2",
 					"kind": "visual",
-					"part": "HomePage",
+					"part": "src/page2.ts",
 					"match": 94.5,
-					"designPassed": true
+					"designPassed": true,
+					"host": "local"
 				}
 			],
 			"baseline": [
 				{
-					"id": "u1",
+					"id": "page-1",
 					"kind": "visual",
-					"part": "ListPage",
+					"part": "src/page1.ts",
 					"match": 95,
-					"designPassed": true
+					"designPassed": true,
+					"host": "local"
 				},
 				{
-					"id": "u2",
+					"id": "page-2",
 					"kind": "visual",
-					"part": "HomePage",
+					"part": "src/page2.ts",
 					"match": 95,
-					"designPassed": true
+					"designPassed": true,
+					"host": "local"
 				}
 			],
-			"missing": [],
-			"cached": 0,
-			"elapsedMs": 0,
-			"reason": null
+			"missing": []
 		},
 		"change": {
 			"mode": "land",
-			"pr": 12,
-			"title": "Tidy the list",
+			"pr": 42,
+			"title": "Add feature",
 			"baseBranch": "main",
-			"headBranch": "topic/list",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": true,
-			"worktree": "/checkout",
+			"rebased": false,
+			"worktree": "worktree-land",
 			"files": [
-				"src/list.ts"
+				"src/page1.ts",
+				"src/page2.ts"
 			],
 			"pulls": [
 				{
-					"number": 12,
+					"number": 42,
 					"files": [
-						"src/list.ts"
+						"src/page1.ts",
+						"src/page2.ts"
 					]
 				}
 			]
@@ -308,11 +289,12 @@
 		"selected-units": {
 			"scope": "affected",
 			"units": [
-				"u1",
-				"u2"
+				"page-1",
+				"page-2"
 			],
 			"directParts": [
-				"ListPage"
+				"src/page1.ts",
+				"src/page2.ts"
 			],
 			"skipped": false,
 			"reason": null
@@ -320,66 +302,56 @@
 	},
 	"compare-with-main:target-below": {
 		"validated-request": {
-			"mode": "land",
-			"pr": 12,
-			"batchBranch": "hub-finish-batch",
 			"targets": [
-				"ListPage"
+				"src/b.ts"
 			],
-			"item": null,
-			"skipTests": false,
-			"acceptTolerances": false,
-			"by": null,
-			"skipReason": null,
-			"full": false,
-			"share": "auto"
+			"acceptTolerances": false
 		},
 		"unit-receipt": {
 			"status": "completed",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"baseCommit": "1111111111111111111111111111111111111111",
 			"rows": [
 				{
-					"id": "u1",
+					"id": "unit-b",
 					"kind": "visual",
-					"part": "ListPage",
-					"match": 89.9,
-					"designPassed": false
+					"part": "src/b.ts",
+					"match": 80,
+					"designPassed": false,
+					"host": "local"
 				}
 			],
 			"baseline": [
 				{
-					"id": "u1",
+					"id": "unit-b",
 					"kind": "visual",
-					"part": "ListPage",
-					"match": 89.9,
-					"designPassed": false
+					"part": "src/b.ts",
+					"match": 80,
+					"designPassed": false,
+					"host": "local"
 				}
 			],
-			"missing": [],
-			"cached": 0,
-			"elapsedMs": 0,
-			"reason": null
+			"missing": []
 		},
 		"change": {
 			"mode": "land",
-			"pr": 12,
-			"title": "Tidy the list",
+			"pr": 42,
+			"title": "Add feature",
 			"baseBranch": "main",
-			"headBranch": "topic/list",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": true,
-			"worktree": "/checkout",
+			"rebased": false,
+			"worktree": "worktree-land",
 			"files": [
-				"src/list.ts"
+				"src/b.ts"
 			],
 			"pulls": [
 				{
-					"number": 12,
+					"number": 42,
 					"files": [
-						"src/list.ts"
+						"src/b.ts"
 					]
 				}
 			]
@@ -387,10 +359,10 @@
 		"selected-units": {
 			"scope": "affected",
 			"units": [
-				"u1"
+				"unit-b"
 			],
 			"directParts": [
-				"ListPage"
+				"src/b.ts"
 			],
 			"skipped": false,
 			"reason": null
@@ -398,60 +370,52 @@
 	},
 	"compare-with-main:cancelled": {
 		"validated-request": {
-			"mode": "land",
-			"pr": 12,
-			"batchBranch": "hub-finish-batch",
 			"targets": [],
-			"item": null,
-			"skipTests": false,
-			"acceptTolerances": false,
-			"by": null,
-			"skipReason": null,
-			"full": false,
-			"share": "auto"
+			"acceptTolerances": false
 		},
 		"unit-receipt": {
 			"status": "completed",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"baseCommit": "1111111111111111111111111111111111111111",
 			"rows": [
 				{
-					"id": "u1",
+					"id": "unit-a",
 					"kind": "code",
-					"error": "Run was cancelled"
+					"part": "src/a.ts",
+					"match": false,
+					"error": "Cancelled by user"
 				}
 			],
 			"baseline": [
 				{
-					"id": "u1",
+					"id": "unit-a",
 					"kind": "code",
-					"error": "Broken before"
+					"part": "src/a.ts",
+					"match": false,
+					"error": "test failed"
 				}
 			],
-			"missing": [],
-			"cached": 0,
-			"elapsedMs": 0,
-			"reason": null
+			"missing": []
 		},
 		"change": {
 			"mode": "land",
-			"pr": 12,
-			"title": "Tidy the list",
+			"pr": 42,
+			"title": "Add feature",
 			"baseBranch": "main",
-			"headBranch": "topic/list",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": true,
-			"worktree": "/checkout",
+			"rebased": false,
+			"worktree": "worktree-land",
 			"files": [
-				"src/list.ts"
+				"src/a.ts"
 			],
 			"pulls": [
 				{
-					"number": 12,
+					"number": 42,
 					"files": [
-						"src/list.ts"
+						"src/a.ts"
 					]
 				}
 			]
@@ -459,10 +423,10 @@
 		"selected-units": {
 			"scope": "affected",
 			"units": [
-				"u1"
+				"unit-a"
 			],
 			"directParts": [
-				"ListPage"
+				"src/a.ts"
 			],
 			"skipped": false,
 			"reason": null
@@ -470,66 +434,56 @@
 	},
 	"compare-with-main:target-tolerance": {
 		"validated-request": {
-			"mode": "land",
-			"pr": 12,
-			"batchBranch": "hub-finish-batch",
 			"targets": [
-				"ListPage"
+				"src/b.ts"
 			],
-			"item": null,
-			"skipTests": false,
-			"acceptTolerances": true,
-			"by": "Lead",
-			"skipReason": null,
-			"full": false,
-			"share": "auto"
+			"acceptTolerances": true
 		},
 		"unit-receipt": {
 			"status": "completed",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"baseCommit": "1111111111111111111111111111111111111111",
 			"rows": [
 				{
-					"id": "u1",
+					"id": "unit-b",
 					"kind": "visual",
-					"part": "ListPage",
-					"match": 88,
-					"designPassed": false
+					"part": "src/b.ts",
+					"match": 80,
+					"designPassed": false,
+					"host": "local"
 				}
 			],
 			"baseline": [
 				{
-					"id": "u1",
+					"id": "unit-b",
 					"kind": "visual",
-					"part": "ListPage",
-					"match": 91,
-					"designPassed": true
+					"part": "src/b.ts",
+					"match": 80,
+					"designPassed": false,
+					"host": "local"
 				}
 			],
-			"missing": [],
-			"cached": 0,
-			"elapsedMs": 0,
-			"reason": null
+			"missing": []
 		},
 		"change": {
 			"mode": "land",
-			"pr": 12,
-			"title": "Tidy the list",
+			"pr": 42,
+			"title": "Add feature",
 			"baseBranch": "main",
-			"headBranch": "topic/list",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": true,
-			"worktree": "/checkout",
+			"rebased": false,
+			"worktree": "worktree-land",
 			"files": [
-				"src/list.ts"
+				"src/b.ts"
 			],
 			"pulls": [
 				{
-					"number": 12,
+					"number": 42,
 					"files": [
-						"src/list.ts"
+						"src/b.ts"
 					]
 				}
 			]
@@ -537,10 +491,10 @@
 		"selected-units": {
 			"scope": "affected",
 			"units": [
-				"u1"
+				"unit-b"
 			],
 			"directParts": [
-				"ListPage"
+				"src/b.ts"
 			],
 			"skipped": false,
 			"reason": null
@@ -548,115 +502,39 @@
 	},
 	"compare-with-main:target-unmeasured": {
 		"validated-request": {
-			"mode": "land",
-			"pr": 12,
-			"batchBranch": "hub-finish-batch",
 			"targets": [
-				"ListPage"
+				"src/b.ts"
 			],
-			"item": null,
-			"skipTests": true,
-			"acceptTolerances": false,
-			"by": "Lead",
-			"skipReason": null,
-			"full": false,
-			"share": "auto"
+			"acceptTolerances": false
 		},
 		"unit-receipt": {
 			"status": "skipped",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"baseCommit": "1111111111111111111111111111111111111111",
 			"rows": [],
 			"baseline": [],
 			"missing": [],
-			"cached": 0,
-			"elapsedMs": 0,
-			"reason": "Tests skipped by Lead"
+			"reason": "Tests skipped"
 		},
 		"change": {
 			"mode": "land",
-			"pr": 12,
-			"title": "Tidy the list",
+			"pr": 42,
+			"title": "Add feature",
 			"baseBranch": "main",
-			"headBranch": "topic/list",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": true,
-			"worktree": "/checkout",
+			"rebased": false,
+			"worktree": "worktree-land",
 			"files": [
-				"src/list.ts"
+				"src/b.ts"
 			],
 			"pulls": [
 				{
-					"number": 12,
+					"number": 42,
 					"files": [
-						"src/list.ts"
-					]
-				}
-			]
-		},
-		"selected-units": {
-			"scope": "affected",
-			"units": [],
-			"directParts": [
-				"ListPage"
-			],
-			"skipped": false,
-			"reason": null
-		}
-	},
-	"compare-with-main:missing-result": {
-		"validated-request": {
-			"mode": "land",
-			"pr": 12,
-			"batchBranch": "hub-finish-batch",
-			"targets": [],
-			"item": null,
-			"skipTests": false,
-			"acceptTolerances": false,
-			"by": null,
-			"skipReason": null,
-			"full": false,
-			"share": "auto"
-		},
-		"unit-receipt": {
-			"status": "completed",
-			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"rows": [
-				{
-					"id": "u1",
-					"kind": "code"
-				}
-			],
-			"baseline": [],
-			"missing": [
-				"u2"
-			],
-			"cached": 0,
-			"elapsedMs": 0,
-			"reason": null
-		},
-		"change": {
-			"mode": "land",
-			"pr": 12,
-			"title": "Tidy the list",
-			"baseBranch": "main",
-			"headBranch": "topic/list",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": true,
-			"worktree": "/checkout",
-			"files": [
-				"src/list.ts"
-			],
-			"pulls": [
-				{
-					"number": 12,
-					"files": [
-						"src/list.ts"
+						"src/b.ts"
 					]
 				}
 			]
@@ -664,11 +542,80 @@
 		"selected-units": {
 			"scope": "affected",
 			"units": [
-				"u1",
-				"u2"
+				"unit-b"
 			],
 			"directParts": [
-				"ListPage"
+				"src/b.ts"
+			],
+			"skipped": true,
+			"reason": "Tests skipped"
+		}
+	},
+	"compare-with-main:missing-result": {
+		"validated-request": {
+			"targets": [],
+			"acceptTolerances": false
+		},
+		"unit-receipt": {
+			"status": "completed",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"rows": [
+				{
+					"id": "unit-a",
+					"kind": "code",
+					"part": "src/a.ts",
+					"match": true,
+					"designPassed": true
+				}
+			],
+			"baseline": [
+				{
+					"id": "unit-a",
+					"kind": "code",
+					"part": "src/a.ts",
+					"match": true,
+					"designPassed": true
+				}
+			],
+			"missing": [
+				"unit-c"
+			]
+		},
+		"change": {
+			"mode": "land",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts",
+				"src/c.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts",
+						"src/c.ts"
+					]
+				}
+			]
+		},
+		"selected-units": {
+			"scope": "affected",
+			"units": [
+				"unit-a",
+				"unit-c"
+			],
+			"directParts": [
+				"src/a.ts",
+				"src/c.ts"
 			],
 			"skipped": false,
 			"reason": null
@@ -676,57 +623,48 @@
 	},
 	"compare-with-main:receipt-failed": {
 		"validated-request": {
-			"mode": "land",
-			"pr": 12,
-			"batchBranch": "hub-finish-batch",
 			"targets": [],
-			"item": null,
-			"skipTests": false,
-			"acceptTolerances": false,
-			"by": null,
-			"skipReason": null,
-			"full": false,
-			"share": "auto"
+			"acceptTolerances": false
 		},
 		"unit-receipt": {
 			"status": "failed",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"baseCommit": "1111111111111111111111111111111111111111",
 			"rows": [],
 			"baseline": [],
 			"missing": [],
-			"cached": 0,
-			"elapsedMs": 0,
-			"reason": "Engine stopped"
+			"reason": "engine exploded"
 		},
 		"change": {
 			"mode": "land",
-			"pr": 12,
-			"title": "Tidy the list",
+			"pr": 42,
+			"title": "Add feature",
 			"baseBranch": "main",
-			"headBranch": "topic/list",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": true,
-			"worktree": "/checkout",
+			"rebased": false,
+			"worktree": "worktree-land",
 			"files": [
-				"src/list.ts"
+				"src/a.ts"
 			],
 			"pulls": [
 				{
-					"number": 12,
+					"number": 42,
 					"files": [
-						"src/list.ts"
+						"src/a.ts"
 					]
 				}
 			]
 		},
 		"selected-units": {
 			"scope": "affected",
-			"units": [],
+			"units": [
+				"unit-a"
+			],
 			"directParts": [
-				"ListPage"
+				"src/a.ts"
 			],
 			"skipped": false,
 			"reason": null
@@ -1109,461 +1047,6 @@
 			"scope": "affected",
 			"units": [
 				"u1"
-			],
-			"directParts": [
-				"ListPage"
-			],
-			"skipped": false,
-			"reason": null
-		}
-	},
-	"compare-with-main:named-gap": {
-		"validated-request": {
-			"mode": "land",
-			"pr": 12,
-			"batchBranch": "hub-finish-batch",
-			"targets": [],
-			"item": null,
-			"skipTests": false,
-			"acceptTolerances": false,
-			"by": null,
-			"skipReason": null,
-			"full": false,
-			"share": "auto"
-		},
-		"unit-receipt": {
-			"status": "completed",
-			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"rows": [
-				{
-					"id": "p1",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "default",
-					"match": 95,
-					"designPassed": true
-				},
-				{
-					"id": "p2",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "empty",
-					"gap": {
-						"kind": "not-in-prototype",
-						"reason": "The prototype has no picture of this state"
-					}
-				}
-			],
-			"baseline": [
-				{
-					"id": "p1",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "default",
-					"match": 95,
-					"designPassed": true
-				}
-			],
-			"missing": [],
-			"cached": 0,
-			"elapsedMs": 0,
-			"reason": null
-		},
-		"change": {
-			"mode": "land",
-			"pr": 12,
-			"title": "Tidy the list",
-			"baseBranch": "main",
-			"headBranch": "topic/list",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": true,
-			"worktree": "/checkout",
-			"files": [
-				"src/list.ts"
-			],
-			"pulls": [
-				{
-					"number": 12,
-					"files": [
-						"src/list.ts"
-					]
-				}
-			]
-		},
-		"selected-units": {
-			"scope": "affected",
-			"units": [
-				"u1",
-				"u2"
-			],
-			"directParts": [
-				"ListPage"
-			],
-			"skipped": false,
-			"reason": null
-		}
-	},
-	"compare-with-main:copied-gap": {
-		"validated-request": {
-			"mode": "land",
-			"pr": 12,
-			"batchBranch": "hub-finish-batch",
-			"targets": [],
-			"item": null,
-			"skipTests": false,
-			"acceptTolerances": false,
-			"by": null,
-			"skipReason": null,
-			"full": false,
-			"share": "auto"
-		},
-		"unit-receipt": {
-			"status": "completed",
-			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"rows": [
-				{
-					"id": "p1",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "default",
-					"match": 95,
-					"designPassed": true
-				},
-				{
-					"id": "p2",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "empty",
-					"gap": {
-						"kind": "not-in-prototype",
-						"reason": "The picture is a copy of default"
-					}
-				}
-			],
-			"baseline": [
-				{
-					"id": "p1",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "default",
-					"match": 95,
-					"designPassed": true
-				},
-				{
-					"id": "p2",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "empty",
-					"match": 97,
-					"designPassed": true
-				}
-			],
-			"missing": [],
-			"cached": 0,
-			"elapsedMs": 0,
-			"reason": null
-		},
-		"change": {
-			"mode": "land",
-			"pr": 12,
-			"title": "Tidy the list",
-			"baseBranch": "main",
-			"headBranch": "topic/list",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": true,
-			"worktree": "/checkout",
-			"files": [
-				"src/list.ts"
-			],
-			"pulls": [
-				{
-					"number": 12,
-					"files": [
-						"src/list.ts"
-					]
-				}
-			]
-		},
-		"selected-units": {
-			"scope": "affected",
-			"units": [
-				"u1",
-				"u2"
-			],
-			"directParts": [
-				"ListPage"
-			],
-			"skipped": false,
-			"reason": null
-		}
-	},
-	"compare-with-main:not-applicable": {
-		"validated-request": {
-			"mode": "land",
-			"pr": 12,
-			"batchBranch": "hub-finish-batch",
-			"targets": [],
-			"item": null,
-			"skipTests": false,
-			"acceptTolerances": false,
-			"by": null,
-			"skipReason": null,
-			"full": false,
-			"share": "auto"
-		},
-		"unit-receipt": {
-			"status": "completed",
-			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"rows": [
-				{
-					"id": "p1",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "default",
-					"match": 95,
-					"designPassed": true
-				},
-				{
-					"id": "p3",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "unavailable",
-					"gap": {
-						"kind": "not-applicable",
-						"reason": "The page has no data to lose"
-					}
-				}
-			],
-			"baseline": [
-				{
-					"id": "p1",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "default",
-					"match": 95,
-					"designPassed": true
-				}
-			],
-			"missing": [],
-			"cached": 0,
-			"elapsedMs": 0,
-			"reason": null
-		},
-		"change": {
-			"mode": "land",
-			"pr": 12,
-			"title": "Tidy the list",
-			"baseBranch": "main",
-			"headBranch": "topic/list",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": true,
-			"worktree": "/checkout",
-			"files": [
-				"src/list.ts"
-			],
-			"pulls": [
-				{
-					"number": 12,
-					"files": [
-						"src/list.ts"
-					]
-				}
-			]
-		},
-		"selected-units": {
-			"scope": "affected",
-			"units": [
-				"u1",
-				"u2"
-			],
-			"directParts": [
-				"ListPage"
-			],
-			"skipped": false,
-			"reason": null
-		}
-	},
-	"compare-with-main:unnamed-missing": {
-		"validated-request": {
-			"mode": "land",
-			"pr": 12,
-			"batchBranch": "hub-finish-batch",
-			"targets": [],
-			"item": null,
-			"skipTests": false,
-			"acceptTolerances": false,
-			"by": null,
-			"skipReason": null,
-			"full": false,
-			"share": "auto"
-		},
-		"unit-receipt": {
-			"status": "completed",
-			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"rows": [
-				{
-					"id": "p1",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "default",
-					"match": 95,
-					"designPassed": true
-				},
-				{
-					"id": "p2",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "empty",
-					"error": "Missing prototype reference p2, not named in the approved plan"
-				}
-			],
-			"baseline": [
-				{
-					"id": "p1",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "default",
-					"match": 95,
-					"designPassed": true
-				}
-			],
-			"missing": [],
-			"cached": 0,
-			"elapsedMs": 0,
-			"reason": null
-		},
-		"change": {
-			"mode": "land",
-			"pr": 12,
-			"title": "Tidy the list",
-			"baseBranch": "main",
-			"headBranch": "topic/list",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": true,
-			"worktree": "/checkout",
-			"files": [
-				"src/list.ts"
-			],
-			"pulls": [
-				{
-					"number": 12,
-					"files": [
-						"src/list.ts"
-					]
-				}
-			]
-		},
-		"selected-units": {
-			"scope": "affected",
-			"units": [
-				"u1",
-				"u2"
-			],
-			"directParts": [
-				"ListPage"
-			],
-			"skipped": false,
-			"reason": null
-		}
-	},
-	"compare-with-main:lost-picture": {
-		"validated-request": {
-			"mode": "land",
-			"pr": 12,
-			"batchBranch": "hub-finish-batch",
-			"targets": [],
-			"item": null,
-			"skipTests": false,
-			"acceptTolerances": false,
-			"by": null,
-			"skipReason": null,
-			"full": false,
-			"share": "auto"
-		},
-		"unit-receipt": {
-			"status": "completed",
-			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"rows": [
-				{
-					"id": "p1",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "default",
-					"match": 95,
-					"designPassed": true
-				},
-				{
-					"id": "p2",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "empty",
-					"error": "This state lost its picture"
-				}
-			],
-			"baseline": [
-				{
-					"id": "p1",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "default",
-					"match": 95,
-					"designPassed": true
-				},
-				{
-					"id": "p2",
-					"kind": "visual",
-					"part": "ListPage",
-					"state": "empty",
-					"match": 97,
-					"designPassed": true
-				}
-			],
-			"missing": [],
-			"cached": 0,
-			"elapsedMs": 0,
-			"reason": null
-		},
-		"change": {
-			"mode": "land",
-			"pr": 12,
-			"title": "Tidy the list",
-			"baseBranch": "main",
-			"headBranch": "topic/list",
-			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": true,
-			"worktree": "/checkout",
-			"files": [
-				"src/list.ts"
-			],
-			"pulls": [
-				{
-					"number": 12,
-					"files": [
-						"src/list.ts"
-					]
-				}
-			]
-		},
-		"selected-units": {
-			"scope": "affected",
-			"units": [
-				"u1",
-				"u2"
 			],
 			"directParts": [
 				"ListPage"
