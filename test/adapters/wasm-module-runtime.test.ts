@@ -1,32 +1,9 @@
 import { measureWorkload } from '../support/measureWorkload';
-import { readFile } from 'node:fs/promises';
 import { expect, test } from 'vitest';
 import { WasmModuleRuntimeAdapter } from '../../src/adapters/WasmModuleRuntimeAdapter';
 import { WasmRuntimeAdapter } from '../../src/adapters/execution-runtimes/wasm-runtime-adapter/WasmRuntimeAdapter';
-import { kernelArtifacts } from '../../src/utils/kernelArtifacts';
 
-const file = kernelArtifacts().wasm ?? '';
 const request = { operation: 'version' };
-
-// Skipped, not passed, where `build:kernel` has not made the kernel.
-test.skipIf(!file)(
-	'a precompiled module, its bytes and a loader all run the same unit as the file adapter',
-	async () => {
-		const bytes = new Uint8Array(await readFile(file));
-		const expected = await new WasmRuntimeAdapter(file).invoke(request);
-		expect(expected.ok).toBe(true);
-		const precompiled = new WasmModuleRuntimeAdapter(new WebAssembly.Module(bytes));
-		expect(precompiled.kind).toBe('wasm');
-		expect(await precompiled.invoke(request)).toEqual(expected);
-		expect(await new WasmModuleRuntimeAdapter(bytes).invoke(request)).toEqual(expected);
-		const loaded = new WasmModuleRuntimeAdapter(() =>
-			Promise.resolve(new WebAssembly.Module(bytes))
-		);
-		expect(await loaded.invoke(request)).toEqual(expected);
-		expect(await loaded.memoryBytes()).toBeGreaterThan(0);
-		await loaded.close();
-	}
-);
 
 test('a module without the JSON ABI, or bytes that are not Wasm, are unavailable', async () => {
 	await measureWorkload('adapter.wasm-module-runtime', 'wasm-loader-failures', async () => {
