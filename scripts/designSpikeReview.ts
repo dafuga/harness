@@ -79,11 +79,12 @@ const runtime = buildSync({
 	minify: true,
 	write: false
 }).outputFiles[0]!.text;
-const { design, layout, factoryDefinition } = read('Plans.plan');
+const { design, layout, factoryDefinition, factoryTests } = read('Plans.plan');
 const manifest = JSON.stringify({
 	design,
 	layout,
 	factoryDefinition,
+	factoryTests,
 	data,
 	components: read('recipe'),
 	factory: planning.factory.name

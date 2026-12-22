@@ -149,6 +149,7 @@ export async function composeWorkflow(
 			execFileSync('bun', ['scripts/designSpikeReview.ts', '--emit-only'], { stdio: 'pipe' });
 			Object.assign(result, {
 				factory: saved.factory,
+				factoryTests: saved.factoryTests.map((f) => ({ name: f.name, cases: f.tests.length })),
 				select: data.query.select,
 				review: out + '/review.html#plan'
 			});
@@ -201,6 +202,19 @@ export async function composeWorkflow(
 		const saved = read(out + '/built.plan.json');
 		const expected = builtin ? buildPlan(saved).html : readFileSync(out + '/design.html', 'utf8');
 		assert(expected && readFileSync(out + '/built.html', 'utf8') === expected, 'Stale build');
+		if (builtin) {
+			const { checkPageFactories } = await import('./factoryContractsSpike');
+			const checks = await checkPageFactories(saved);
+			const report = out + '/factory-tests.json';
+			save(report, checks);
+			result.factoryTests = { passed: checks.passed, total: checks.total, report };
+			if (!checks.passed) {
+				const failures = checks.results
+					.filter((r) => !r.passed)
+					.map((r) => r.factory + ' / ' + r.name + ' (' + r.failed.join(', ') + ')');
+				throw new ExpectedCliError('Factory checks failed. ' + failures.join(' | '));
+			}
+		}
 		await smoke(out, builtin);
 		result.browser = 'passed';
 		if (db) {

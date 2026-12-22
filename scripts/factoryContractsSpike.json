@@ -1,0 +1,158 @@
+[
+	{
+		"name": "PlansFactory",
+		"tests": [
+			{
+				"name": "Selected plan reports its progress",
+				"as": "owner",
+				"input": {
+					"authorized-plans": [
+						{ "id": "book", "title": "Library", "totalTickets": 4, "completedTickets": 1 }
+					],
+					"selected-plan": "book"
+				},
+				"expect": {
+					"output": {
+						"id": "book",
+						"title": "Library",
+						"state": "ready",
+						"totalPlans": 1,
+						"progressPercent": 25
+					},
+					"modules": [
+						"read-plans",
+						"format-plan-summary-cards",
+						"load-plan-detail",
+						"handle-plan-states"
+					]
+				}
+			},
+			{
+				"name": "Empty input stops after the read",
+				"as": "owner",
+				"input": { "authorized-plans": [], "selected-plan": "book" },
+				"expect": { "error": "EMPTY_PLANS", "modules": ["read-plans"] }
+			},
+			{
+				"name": "Unlisted selection cannot open detail",
+				"as": "owner",
+				"input": {
+					"authorized-plans": [{ "id": "book", "title": "Library" }],
+					"selected-plan": "other"
+				},
+				"expect": {
+					"error": "PLAN_UNAVAILABLE",
+					"modules": ["read-plans", "format-plan-summary-cards", "load-plan-detail"]
+				}
+			}
+		]
+	},
+	{
+		"name": "PreferenceFactory",
+		"tests": [
+			{
+				"name": "Bound button sends only an event and saves the change",
+				"as": "owner",
+				"input": { "control": "StatusLabel.onOpen" },
+				"expect": {
+					"output": {
+						"local": true,
+						"stored": true,
+						"revision": 1,
+						"clicks": 1,
+						"receipts": ["1"],
+						"history": ["user.waitingOnly = true"]
+					},
+					"writes": [
+						{ "path": "view.waitingOnly", "value": true },
+						{ "path": "user.waitingOnly", "value": true }
+					],
+					"triggers": [
+						"ClickCountFactory",
+						"ViewHistoryFactory",
+						"ButtonReceiptFactory",
+						"PreferenceHistoryFactory"
+					],
+					"modules": [
+						"countButtonClicks",
+						"recordViewChange",
+						"acceptButtonEvent",
+						"recordPreferenceChange"
+					],
+					"requests": [
+						{
+							"control": "StatusLabel.onOpen",
+							"operation": "plans.preference",
+							"id": "1",
+							"revision": 0
+						}
+					]
+				}
+			},
+			{
+				"name": "Guest cannot save or trigger server work",
+				"as": "guest",
+				"input": { "control": "StatusLabel.onOpen", "server": true },
+				"expect": { "error": "PermissionDenied" }
+			},
+			{
+				"name": "Client-only preference stays on device",
+				"as": "owner",
+				"input": { "control": "StatusLabel.onOpen", "fixture": "device" },
+				"expect": {
+					"output": {
+						"local": true,
+						"stored": null,
+						"revision": 0,
+						"clicks": 1,
+						"receipts": [],
+						"history": []
+					},
+					"writes": [{ "path": "view.waitingOnly", "value": true }],
+					"triggers": ["ClickCountFactory", "ViewHistoryFactory"],
+					"modules": ["countButtonClicks", "recordViewChange"]
+				}
+			},
+			{
+				"name": "Only the approved boolean crosses the boundary",
+				"as": "owner",
+				"input": { "control": "StatusLabel.onOpen", "fixture": "value" },
+				"expect": {
+					"output": {
+						"local": true,
+						"stored": true,
+						"revision": 1,
+						"clicks": 1,
+						"receipts": ["1"],
+						"history": ["user.waitingOnly = true"]
+					},
+					"writes": [
+						{ "path": "view.waitingOnly", "value": true },
+						{ "path": "user.waitingOnly", "value": true }
+					],
+					"triggers": [
+						"ClickCountFactory",
+						"ViewHistoryFactory",
+						"ButtonReceiptFactory",
+						"PreferenceHistoryFactory"
+					],
+					"modules": [
+						"countButtonClicks",
+						"recordViewChange",
+						"acceptButtonEvent",
+						"recordPreferenceChange"
+					],
+					"requests": [
+						{
+							"control": "StatusLabel.onOpen",
+							"operation": "plans.preference",
+							"id": "1",
+							"revision": 0,
+							"value": true
+						}
+					]
+				}
+			}
+		]
+	}
+]

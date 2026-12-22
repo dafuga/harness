@@ -29,5 +29,13 @@ for (const page of ['Plans', 'ReleaseReviews']) {
 	assert(builtPages().includes(page));
 	const test = cli('test', page, ...(page === 'Plans' ? ['--database', 'both'] : []));
 	assert.equal(test.browser, 'passed');
+	if (page === 'Plans') {
+		assert.equal(test.factoryTests.total, 7);
+		assert.equal(test.factoryTests.passed, true);
+		const report = JSON.parse(readFileSync(test.factoryTests.report, 'utf8'));
+		assert.equal(report.results.length, 7);
+		assert(report.results.every((result: { passed: boolean }) => result.passed));
+		console.log('Seven factory scenarios passed in the CLI');
+	} else assert(!test.factoryTests);
 	console.log(page, test.databaseChecks ?? 'Local page browser passed.');
 }

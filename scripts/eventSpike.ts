@@ -1,5 +1,6 @@
 // A plan binds effects independently of callbacks. Only a trusted plan can install server callbacks.
 import { z } from 'zod';
+import type { Effects } from '../packages/engine/src/testing';
 import type { PreferencePersistence } from './databaseSpike.types';
 import { revisionStore } from '../packages/engine/src/runtime';
 import type { Principal } from '../packages/engine/src/index';
@@ -43,6 +44,12 @@ const serverState = (fields: typeof baseFields) => ({
 	receipts: [] as string[],
 	history: [] as string[]
 });
+function operation<T extends keyof typeof dependencies>(factory: T, effects?: Effects) {
+	const module = dependencies[factory];
+	effects?.trigger(factory);
+	effects?.module(module);
+	return implementations[module];
+}
 const implementations = {
 	countButtonClicks: (count: number) => count + 1,
 	recordViewChange: (log: string[], label: string) => [...log, label],
@@ -58,7 +65,12 @@ export const mockSession: Principal = {
 export function backend(definition: unknown) {
 	return install({ [primary]: definition });
 }
-export function install(definition: unknown, fields = baseFields, storage?: PreferencePersistence) {
+export function install(
+	definition: unknown,
+	fields = baseFields,
+	storage?: PreferencePersistence,
+	effects?: Effects
+) {
 	const { bindings, gaps, policies } = wire(definition, undefined, fields);
 	const records = revisionStore(serverState(policies), 'mock:', storage);
 	function request(raw: unknown, session: Principal | null) {
@@ -87,19 +99,17 @@ export function install(definition: unknown, fields = baseFields, storage?: Pref
 			const next = { ...previous };
 			const answer: string[] = [];
 			if (plan.serverClick !== 'none') {
-				next.receipts = implementations[dependencies[plan.serverClick]](
-					previous.receipts,
-					input.id
-				);
+				next.receipts = operation(plan.serverClick, effects)(previous.receipts, input.id);
 				answer.push('Server · click → ' + plan.serverClick);
 			}
 			if (plan.save) {
 				const value = plan.sendValue ? input.value! : change(plan, previous.user[key]!);
 				next.user = { ...previous.user, [key]: value };
+				effects?.write('user.' + key, value);
 				const label = 'user.' + key + ' = ' + value;
 				answer.push('Server · ' + label);
 				if (previous.user[key] !== value && plan.serverChange !== 'none') {
-					next.history = implementations[dependencies[plan.serverChange]](previous.history, label);
+					next.history = operation(plan.serverChange, effects)(previous.history, label);
 					answer.push('Server · value changed → ' + plan.serverChange);
 				}
 			}
@@ -117,10 +127,11 @@ export function interactive(
 	definition: unknown,
 	principal: Principal | null = mockSession,
 	fields = baseFields,
-	remote?: Record<string, boolean>
+	remote?: Record<string, boolean>,
+	effects?: Effects
 ) {
 	const { bindings, gaps, policies } = wire(definition, undefined, fields);
-	const server = install(bindings, policies);
+	const server = install(bindings, policies, undefined, effects);
 	let current = primary;
 	let sent: ReturnType<typeof envelope> = null;
 
@@ -151,27 +162,30 @@ export function interactive(
 			value = change(plan, before);
 		trace = [];
 		if (plan.clientClick !== 'none') {
-			clicks = implementations[dependencies[plan.clientClick]](clicks);
+			clicks = operation(plan.clientClick, effects)(clicks);
 			trace.push('Client · click → ' + plan.clientClick);
 		}
 		if (plan.local) {
 			const label = 'view.' + key + ' = ' + value;
 			view = { ...view, [key]: value };
+			effects?.write('view.' + key, value);
 
 			trace.push('Client · ' + label);
 			if (before !== value && plan.clientChange !== 'none') {
-				history = implementations[dependencies[plan.clientChange]](history, label);
+				history = operation(plan.clientChange, effects)(history, label);
 				trace.push('Client · value changed → ' + plan.clientChange);
 			}
 		}
 		sent = envelope(plan, control, view, server.snapshot().revision, String(++sequence));
 		if (!remote && sent) {
+			effects?.request(sent);
 			try {
 				const result = server.request(sent, principal);
 				if (!result.applied) throw Error(result.reason);
 				trace.push(...result.answer);
 			} catch {
 				view = { ...view, [key]: before };
+				effects?.write('view.' + key, before);
 				trace.push('Server refused · client value restored');
 			}
 		}

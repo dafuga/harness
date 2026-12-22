@@ -10,7 +10,8 @@
 		".": "./src/index.ts",
 		"./design": "./src/design.ts",
 		"./runtime": "./src/runtime.ts",
-		"./compiler": "./src/compiler.ts"
+		"./compiler": "./src/compiler.ts",
+		"./testing": "./src/testing.ts"
 	},
 	"dependencies": {
 		"zod": "^4.6.5"

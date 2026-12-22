@@ -4,6 +4,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
+import { contracts } from '../packages/engine/src/testing';
 import { wire, initialBindings, dependencies } from './eventSpike';
 
 const out = resolve('.cache/harness/rbscd6');
@@ -29,6 +30,9 @@ export function defaultPlan() {
 		design: digest(out),
 		layout: layoutFor(out),
 		factoryDefinition: read('factory').factory.file,
+		factoryTests: contracts.parse(
+			JSON.parse(readFileSync('scripts/factoryContractsSpike.json', 'utf8'))
+		),
 		data: read('page-data'),
 		components: read('recipe'),
 		factory: read('factory').factory.name,
@@ -44,6 +48,7 @@ export function buildPlan(plan: ReturnType<typeof defaultPlan>, available?: stri
 		'design',
 		'layout',
 		'factoryDefinition',
+		'factoryTests',
 		'data',
 		'components',
 		'factory',

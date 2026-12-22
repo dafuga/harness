@@ -43,3 +43,11 @@ Design saves a mock page. Plan selects data and wiring and writes JSON under `.c
 Bare `harness test` runs affected units and then tests local built pages if the unit run succeeds. The explicit `harness test units` path remains available. The optional database checks exercise a fixed Plans contract and request modes using disposable test databases. Use `bun scripts/databaseSpikeServer.ts sqlite` to serve the selected Plans build on loopback with a mock owner.
 
 This experiment uses trusted local plans. The host must supply the authenticated principal and its grants. The mock owner, boolean preference rules and test database drivers are examples. Never install a browser-supplied plan or use these fixtures for live data.
+
+## Factory contracts
+
+Import `testFactories` and `flowAdapter` from `@harness/engine/testing`. A project registers trusted, offline operations by name. Supply a JSON array of factories, each with a name and a nonempty tests array. Each case requires a name, actor (`as`), input, and either an exact output or a domain error code under `expect`. Omitted writes, triggers, modules and requests must be empty. Every list is ordered and duplicates count.
+
+The spike keeps its examples in `scripts/factoryContractsSpike.json`. Plan copies the approved scenarios to the page plan. Build checks them against the source, and `harness test Plans` runs them and saves `factory-tests.json`. After changing expected behavior, update the JSON and run Plan and Build again. The receipt reports the mismatched categories without copying payloads.
+
+The host supplies a fresh fixture and routes operations through the recorder. The recorder observes injected effects and does not sandbox arbitrary code. The Plans adapter runs four existing catalog steps and checks a projection of the result. The preference adapter runs the actual binding and separate mock scenarios for alternative data destinations.
