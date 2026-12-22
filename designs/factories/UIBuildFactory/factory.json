@@ -169,7 +169,7 @@
 		},
 		{
 			"id": "write-initial-receipt",
-			"summary": "Write the initial build.json receipt and push branch build/<item>.",
+			"summary": "Write the initial build.json receipt and push branch build/<item>. The branch pushed starts with build/; anything else throws INVALID_BUILD_REQUEST before any push.",
 			"inputs": [
 				"validated-request",
 				"tracker-item"
@@ -383,11 +383,12 @@
 		},
 		{
 			"id": "land-wave",
-			"summary": "Land the passed UI parts and update the component registry at the wave join.",
+			"summary": "Land the passed UI parts and update the component registry at the wave join. Push only the branch in initial-receipt.branch and only when it starts with build/; otherwise throw INVALID_BUILD_REQUEST before any push or registry update. Never push the target.",
 			"inputs": [
 				"part-review-result",
 				"module-test-result",
-				"ui-part-code"
+				"ui-part-code",
+				"initial-receipt"
 			],
 			"outputs": [
 				"landed-parts"
@@ -497,7 +498,7 @@
 		},
 		{
 			"id": "finish-build",
-			"summary": "Settle failures, compute the build outcome and build sheet, and push the final build.json receipt.",
+			"summary": "Settle failures, compute the build outcome and build sheet, and push the final build.json receipt. Push only a branch that starts with build/; otherwise throw INVALID_BUILD_REQUEST before any push. Never push the target.",
 			"inputs": [
 				"test-factory-result",
 				"landed-parts",
