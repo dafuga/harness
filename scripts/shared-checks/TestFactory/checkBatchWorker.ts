@@ -67,7 +67,7 @@ export async function prepare(worker: Worker, commit: string, tools: string) {
 	const state = stateDir(worker);
 	const checkout = (dir: string, at: string) =>
 		`{ [ -d ${dir} ] || git -C ${worker.repo} worktree add -q --detach ${dir}; } && cd ${dir} && ` +
-		`{ git cat-file -e ${at}^{commit} 2>/dev/null || git fetch -q origin; } && git checkout -qf --detach ${at}`;
+		`{ git cat-file -e ${at}^{commit} 2>/dev/null || git fetch -q origin ${at}; } && git checkout -qf --detach ${at}`;
 	const script = [
 		`mkdir -p ${state}`,
 		checkout(toolsDir(worker), tools),
