@@ -9,7 +9,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { homedir, hostname } from 'node:os';
 import { join } from 'node:path';
 import { checkGit } from '../checkGit';
-import { isWorse, laneRows, verdict, type BatchRow } from './checkBatchRows';
+import { isWorse, laneRows, notPassing, verdict, type BatchRow } from './checkBatchRows';
 import { blame } from './checkBatchBlame';
 import {
 	onWorker,
@@ -49,39 +49,48 @@ async function runAll(workers: Workers, chosen: Lane[], main?: Map<string, Batch
 	const broken: string[] = [];
 	const stops: (() => void)[] = [];
 	let first: BatchRow | undefined;
-	await Promise.all(
-		chosen.map(async (lane) => {
-			// Kept in full: a lane that gives no result has to say why.
-			const log = join(home, 'lane-' + lane.name + '.log');
-			writeFileSync(log, '');
-			const worker = workers[lane.on];
-			const started = performance.now();
-			let count = 0;
-			const dir = lane.name === 'pictures' ? picturesDir(worker) : worker.dir;
-			const command = lane.run
-				.replace('TOOLS', toolsDir(worker))
-				.replace('STATE', stateDir(worker));
-			const run = onWorker(worker, `cd ${dir} && ${command}`, (line) => {
-				appendFileSync(log, line + '\n');
-				for (const row of laneRows(lane.name, line)) {
-					count++;
-					rows.push(row);
-					(lanesRows[lane.name] ??= []).push(row);
-					if (first || !main || !isWorse(row, main)) continue;
-					first = row;
-					for (const stop of stops) stop();
-				}
-			});
-			stops.push(run.stop);
-			const result = await run.done;
-			seconds[lane.name] = Math.round((performance.now() - started) / 100) / 10;
-			// Type errors are the rows of that lane, so silence there is success.
-			const ran = lane.name === 'types' ? result.code === 0 || count > 0 : count > 0;
-			if (!ran && !first) {
-				broken.push(`${lane.name}: ${result.tail.slice(-300)} (all of it: ${log})`);
-				console.error(broken.at(-1));
+	const runLane = async (lane: Lane) => {
+		// Kept in full: a lane that gives no result has to say why.
+		const log = join(home, 'lane-' + lane.name + '.log');
+		writeFileSync(log, '');
+		const worker = workers[lane.on];
+		// Waiting for a free slot is not the lane's time: the clock starts when it does.
+		let started = performance.now();
+		let count = 0;
+		const dir = lane.name === 'pictures' ? picturesDir(worker) : worker.dir;
+		const command = lane.run.replace('TOOLS', toolsDir(worker)).replace('STATE', stateDir(worker));
+		const gated = worker.slot
+			? `${worker.slot} bash -c ${quote('echo @start; ' + command)}`
+			: command;
+		const run = onWorker(worker, `cd ${dir} && ${gated}`, (line) => {
+			if (line === '@start') started = performance.now();
+			appendFileSync(log, line + '\n');
+			for (const row of laneRows(lane.name, line)) {
+				count++;
+				rows.push(row);
+				(lanesRows[lane.name] ??= []).push(row);
+				if (first || !main || !isWorse(row, main)) continue;
+				first = row;
+				for (const stop of stops) stop();
 			}
-			console.error(`${lane.name}: ${count} results, ${seconds[lane.name]} s`);
+		});
+		stops.push(run.stop);
+		const result = await run.done;
+		seconds[lane.name] = Math.round((performance.now() - started) / 100) / 10;
+		// Type errors are the rows of that lane, so silence there is success.
+		const ran = lane.name === 'types' ? result.code === 0 || count > 0 : count > 0;
+		if (!ran && !first) {
+			broken.push(`${lane.name}: ${result.tail.slice(-300)} (all of it: ${log})`);
+			console.error(broken.at(-1));
+		}
+		console.error(`${lane.name}: ${count} results, ${seconds[lane.name]} s`);
+	};
+	// A gated computer takes its lanes in turn; any other takes them all at once.
+	await Promise.all(
+		Object.entries(workers).map(async ([name, worker]) => {
+			const own = chosen.filter((lane) => lane.on === name);
+			if (!worker.slot) return void (await Promise.all(own.map(runLane)));
+			for (const lane of own) if (!first) await runLane(lane);
 		})
 	);
 	return { rows, lanesRows, seconds, broken, first };
@@ -182,6 +191,7 @@ async function check(commit: string, save: boolean, only?: string) {
 				lanes: run.seconds,
 				listed,
 				ran: run.rows.length,
+				notPassing: notPassing(run.rows),
 				failingAsOnMain: known,
 				worse: run.first?.id,
 				causedBy: caused,

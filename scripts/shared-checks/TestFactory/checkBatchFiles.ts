@@ -50,13 +50,16 @@ function freeMemory() {
 }
 
 const budget = freeMemory() > 35 ? workers : Math.min(2, workers);
-// Types takes one of the runs and the factory tests another; the safety set gets the rest.
-const listed = [...safety].filter((file) => existsSync(join(root, file)));
-writeScript('safety', listed, Math.max(1, budget - 2));
+// The lanes of a shared computer run in turn, so each may use all of the runs.
+writeScript(
+	'safety',
+	[...safety].filter((file) => existsSync(join(root, file))),
+	budget
+);
 writeScript(
 	'factory',
 	files.filter((file) => !safety.has(file)),
-	1
+	budget
 );
 writeFileSync(join(out, 'pictures.json'), JSON.stringify(pictures.map((job) => job.id)));
 console.log(

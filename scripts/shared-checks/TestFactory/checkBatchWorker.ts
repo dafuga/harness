@@ -13,7 +13,11 @@ export interface Worker {
 	workers?: number;
 	/** Whether it renders pictures, which needs a checkout of their own. */
 	pictures?: boolean;
+	/** A shared computer's gate for heavy work, such as `heavy`: its lanes then run one at a time. */
+	slot?: string;
 }
+
+export const quote = (text: string) => "'" + text.replaceAll("'", "'\\''") + "'";
 
 function shell(worker: Worker, script: string) {
 	const [command, ...args] = worker.ssh ?? ['bash', '-s'];

@@ -1,5 +1,10 @@
 import { expect, it } from 'vitest';
-import { isWorse, laneRows, verdict } from '../scripts/shared-checks/TestFactory/checkBatchRows';
+import {
+	isWorse,
+	laneRows,
+	notPassing,
+	verdict
+} from '../scripts/shared-checks/TestFactory/checkBatchRows';
 
 const main = new Map(
 	[
@@ -24,7 +29,7 @@ it('reads rows from reporter lines, type errors and the engine result', () => {
 		{ id: 'src/a.ts TS2322: No.', ok: false }
 	]);
 	const result = '{"rows":[{"id":"p","error":"low","match":40,"elapsedMs":5}]}';
-	expect(laneRows('pictures', result)).toEqual([{ id: 'p', ok: false, match: 40, ms: 5 }]);
+	expect(laneRows('pictures', result)).toMatchObject([{ id: 'p', ok: false, match: 40, ms: 5 }]);
 	expect(laneRows('pictures', 'building')).toEqual([]);
 	expect(laneRows('tests', '@@{"id":"a"')).toEqual([expect.objectContaining({ ok: false })]);
 });
@@ -37,4 +42,16 @@ it('passes only a whole run that has every result main has', () => {
 	expect(verdict({ rows, broken: ['pictures'] }, main, false)).toBe('review');
 	expect(verdict({ rows, broken: [] }, undefined, false)).toBe('review');
 	expect(verdict({ rows, broken: [], first: rows[0] }, main, false)).toBe('fail');
+});
+
+it('counts a picture without a reference apart from a real error', () => {
+	const errors = ['Error: Missing prototype reference x', 'Prototype target not reached', 'boom'];
+	const rows = errors.map((error, at) => ({ id: 'p' + at, error, elapsedMs: 1 }));
+	const read = laneRows('pictures', JSON.stringify({ rows }));
+	expect(notPassing(read)).toEqual({
+		belowTarget: 1,
+		noReference: 1,
+		errors: 1,
+		firstErrors: ['p2']
+	});
 });

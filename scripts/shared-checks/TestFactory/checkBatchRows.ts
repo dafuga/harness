@@ -4,6 +4,26 @@ export interface BatchRow {
 	ok: boolean;
 	match?: number;
 	ms?: number;
+	/** Why a picture did not pass; a test or type error is always an error. */
+	why?: 'below-target' | 'no-reference';
+}
+
+/** @pure A state the prototype does not have is not a fault of the change, and is not a pass. */
+function whyOf(error?: string): BatchRow['why'] {
+	if (error?.includes('Missing prototype reference')) return 'no-reference';
+	if (error === 'Prototype target not reached') return 'below-target';
+}
+
+/** @pure What did not pass, with real errors counted apart from pictures without a reference. */
+export function notPassing(rows: BatchRow[]) {
+	const failed = rows.filter((row) => !row.ok);
+	const errors = failed.filter((row) => !row.why);
+	return {
+		belowTarget: failed.filter((row) => row.why === 'below-target').length,
+		noReference: failed.filter((row) => row.why === 'no-reference').length,
+		errors: errors.length,
+		firstErrors: errors.slice(0, 5).map((row) => row.id)
+	};
 }
 
 /** @pure Whether a row is worse than what main has saved for it: new failures and lower scores. */
@@ -56,6 +76,7 @@ export function laneRows(lane: string, line: string): BatchRow[] {
 		id,
 		ok: !error,
 		match,
-		ms: elapsedMs
+		ms: elapsedMs,
+		why: whyOf(error)
 	}));
 }
