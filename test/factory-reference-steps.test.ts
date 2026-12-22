@@ -6,6 +6,8 @@ import {
 	createSubFactoryCaller,
 	finishFactoryCalls
 } from '../src/commands/development-tooling/factory-command/factoryRunCallFactory';
+import { hostActions } from '../src/commands/development-tooling/factory-command/FactoryBuildFactory.hostActions';
+import { findMissingAdapters } from '../src/commands/development-tooling/factory-command/factoryRunAdapterRegistry';
 import { runFactory } from '../src/commands/development-tooling/factory-command/factoryRunRunner';
 import { stepFactoryCalls } from '../src/commands/development-tooling/factory-command/factoryRunStepCalls';
 
@@ -53,4 +55,15 @@ test.each(steps)('%s %s runs the real reference check and stops on a finding', a
 	expect(receipt).toMatchObject({ status: 'failed', errorCode: 'FACTORY_REFERENCE_CHECK_FAILED' });
 	expect(receipt.error).toContain('NoSuchFactory');
 	expect(outputs).toEqual({});
+});
+
+test('a build needs no live handler for a check the runner makes, only for that one', () => {
+	const action = 'factory-reference-check:invoke';
+	const callFactory = { factory: 'FactoryReferenceCheckFactory' };
+	const gap = (step: Parameters<typeof hostActions>[0][number]) =>
+		findMissingAdapters('harness', hostActions([step]));
+	expect(gap({ id: 'check', outsideActions: [action], callFactory })).toBeUndefined();
+	expect(gap({ id: 'check', outsideActions: [action] })?.missing).toEqual([action]);
+	const other = { id: 'check', outsideActions: [action, 'nobody:does-this'], callFactory };
+	expect(gap(other)?.missing).toEqual(['nobody:does-this']);
 });

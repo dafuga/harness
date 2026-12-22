@@ -18,6 +18,7 @@ import { runCommandLine } from './commandFactoryLine';
 import type { Design, FactoryPlanReceipt } from './factoryPlan.types';
 import { readApprovedFactoryDesign, readApprovedFactoryPlan } from './factoryPlanApproval';
 import { renderFactoryBuildSheet } from './factoryBuildSheet';
+import { hostActions } from './FactoryBuildFactory.hostActions';
 import { findMissingAdapters } from './factoryRunAdapterRegistry';
 import { recordFactoryRun } from './recordFactoryRun';
 import { checkFactoryReferences } from './factoryReferenceScope';
@@ -63,10 +64,7 @@ export async function runFactoryBuild(
 			}),
 			'prepare-waves': ({ inputs }) => {
 				const { plan, design } = inputs as { plan: FactoryPlanReceipt; design: Design };
-				const gap = findMissingAdapters(
-					design.context.app,
-					new Map(design.steps.map((s) => [s.id, s.outsideActions]))
-				);
+				const gap = findMissingAdapters(design.context.app, hostActions(design.steps));
 				if (gap)
 					throw new ExpectedCliError(
 						'missing adapter ' + gap.missing.join(', ') + ' on step "' + gap.stepId + '"'
