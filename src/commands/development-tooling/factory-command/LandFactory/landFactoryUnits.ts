@@ -12,6 +12,7 @@ import { phase } from '../../../../utils/development-tooling/buildTiming';
 import type { FactoryJsonRecord } from '../factoryBuild.types';
 import { commandOutput } from './landFactoryProcess';
 import { checkTypes, typesPrefix } from './landFactoryTypes';
+import { noteUnits } from './runTimes';
 
 const minutes = 60_000;
 
@@ -113,7 +114,8 @@ const rowSchema = z.object({
 	host: z.string().optional(),
 	match: z.number().optional(),
 	designPassed: z.boolean().optional(),
-	error: z.string().optional()
+	error: z.string().optional(),
+	elapsedMs: z.number().optional()
 });
 const engineSchema = z.object({
 	head: z.string(),
@@ -142,7 +144,10 @@ async function runEngine(root: string, request: FactoryJsonRecord, units: string
 			.reverse()
 			.find((line) => line.startsWith('{"'));
 		if (!last) throw Error('The unit engine returned no receipt');
-		return engineSchema.parse(JSON.parse(last));
+		const result = engineSchema.parse(JSON.parse(last));
+		noteUnits(result.rows);
+		noteUnits(result.reused, true);
+		return result;
 	} finally {
 		rmSync(folder, { recursive: true, force: true });
 	}
@@ -156,7 +161,7 @@ function describeRows(
 	result: Pick<z.infer<typeof engineSchema>, 'rows' | 'reused' | 'gate'>
 ) {
 	const shots = new Map(unitJobs(root).map((job) => [job.id, job.shot]));
-	const describe = (row: z.infer<typeof rowSchema>) => {
+	const describe = ({ elapsedMs: _, ...row }: z.infer<typeof rowSchema>) => {
 		const shot = shots.get(row.id);
 		return { ...row, host: scoreHost(row), kind: shot ? 'visual' : 'code', part: shot?.part };
 	};
