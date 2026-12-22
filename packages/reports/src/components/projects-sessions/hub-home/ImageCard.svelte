@@ -3,7 +3,7 @@
 <!-- @harness-uid u_imgcardsvel -->
 <script lang="ts">
 	import EmptyState from '../../explorer-ui/explorer-kit/EmptyState.svelte';
-	import Modal from '../../Modal.svelte';
+	import Modal from '../../shared-primitives/Modal.svelte';
 	import ImageZoom from '../../shared-primitives/image-zoom/ImageZoom.svelte';
 	import type { ImageCardItem, ImageCardProps } from './ImageCard.types';
 	import { safeImageUrl } from './imageCardUrl';

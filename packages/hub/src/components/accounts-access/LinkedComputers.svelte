@@ -3,7 +3,7 @@
 <!-- @harness-uid u_tctvnvpwgz -->
 <script lang="ts">
 	import DeviceListRow from '$shared/accounts-access/DeviceListRow.svelte';
-	import Modal from '$shared/Modal.svelte';
+	import Modal from '$shared/shared-primitives/Modal.svelte';
 	import type { RemoteAccountComputer } from '../../../../remote/src/models/networking-security/RemoteControl.types';
 	import { BrowserComputerService } from '../../services/networking-security/BrowserComputerService';
 	import { browserContext } from '../../utils/development-tooling/browserContext';

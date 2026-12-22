@@ -3,7 +3,7 @@
 <!-- @harness-uid u_ymw7zx5anc -->
 <script lang="ts">
 	import { onDestroy } from 'svelte';
-	import Modal from '$shared/Modal.svelte';
+	import Modal from '$shared/shared-primitives/Modal.svelte';
 	import type {
 		Checkpoint,
 		GameView,

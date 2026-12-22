@@ -6,7 +6,7 @@
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import ChoiceList from './ChoiceList.svelte';
 	import { tick, type Snippet } from 'svelte';
-	import Modal from '$reports/components/Modal.svelte';
+	import Modal from '$reports/components/shared-primitives/Modal.svelte';
 	import type { HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import OtherAnswerModal from '$reports/components/explorer-ui/explorer-kit/OtherAnswerModal.svelte';
 	import { orderedChoices } from './hubHomeChoices';

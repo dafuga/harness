@@ -4,7 +4,7 @@
 <script lang="ts">
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import { askKey, homeCosChat, provideHomeCosChat } from './hubHomeChatContext.svelte';
-	import Modal from '$reports/components/Modal.svelte';
+	import Modal from '$reports/components/shared-primitives/Modal.svelte';
 	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
 	import type {
 		HomeAgent,

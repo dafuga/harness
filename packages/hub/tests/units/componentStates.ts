@@ -60,7 +60,6 @@ export function withState(name: string, props: object, state: string) {
 		TaskCard: { summary: text, status: text },
 		StatusLabel: { label: text },
 		EmptyMessage: { text },
-		ListRow: { quietLine: text },
 		UndoMessage: { message: text },
 		PageHeader: { summary: text },
 		NumberTile: { number: 0, status: text },
@@ -71,12 +70,10 @@ export function withState(name: string, props: object, state: string) {
 		ChoiceList: { choices: [] },
 		ScreenGallery: { pictures: [{ url: 'https://example.com/desktop.png', label: text }] },
 		ImageCard: { unavailableMessage: text },
-		CommentBadge: { count: 0 },
 		LoadMeter: { cpu: null, memory: null, disk: null, offline: !!error },
 		PartCard: {
 			part: { id: 'demo', title: 'Tasks', category: 'Pages', status: text, summary: text }
 		},
-		SettingRow: { value: text },
 		PartContract: {
 			contract: { inputs: [], outputs: [], states: [], errors: error ? [error] : [] }
 		},

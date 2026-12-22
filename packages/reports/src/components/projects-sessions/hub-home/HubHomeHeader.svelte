@@ -6,7 +6,7 @@
 	import { tick, type Snippet } from 'svelte';
 	import Notice from '$reports/components/explorer-ui/explorer-kit/Notice.svelte';
 	import { liveSystemNotice } from './hubHomeLive';
-	import BrandMark from '$reports/components/BrandMark.svelte';
+	import BrandMark from '$reports/components/shared-primitives/BrandMark.svelte';
 	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
 	import { count, homeHeadline, summaryLine } from './hubHomePresentation';
 	import { compareOverviewMachines } from '../../../lib/projects-sessions/project-overview/projectOverviewItems';

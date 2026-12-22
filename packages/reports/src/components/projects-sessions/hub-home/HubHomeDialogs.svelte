@@ -3,7 +3,7 @@
 <!-- @harness-uid u_6kpzjxqlbp -->
 <script lang="ts">
 	import { tick } from 'svelte';
-	import Modal from '$reports/components/Modal.svelte';
+	import Modal from '$reports/components/shared-primitives/Modal.svelte';
 	import EmptyState from '$reports/components/explorer-ui/explorer-kit/EmptyState.svelte';
 	import ProjectOverview from '$reports/components/projects-sessions/project-overview/ProjectOverview.svelte';
 	import HarnessIcon from '$reports/components/explorer-ui/HarnessIcon.svelte';

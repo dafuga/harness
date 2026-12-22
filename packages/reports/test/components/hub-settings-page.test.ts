@@ -14,7 +14,7 @@ import {
 	saveNotificationPreferences,
 	saveTaskPreferences
 } from '../../src/lib/projects-sessions/hub-home/SettingsFactory';
-import SettingRow from '../../src/components/projects-sessions/hub-home/SettingRow.svelte';
+import ListRow from '../../src/components/projects-sessions/hub-home/ListRow.svelte';
 import SettingsPage from '../../src/components/projects-sessions/hub-home/SettingsPage.svelte';
 
 function memoryStore() {
@@ -123,30 +123,24 @@ test('formatters cover subtitle, quiet hours, push status, computers, agents, an
 	expect(collectModelOptions(null, null)).toEqual([]);
 });
 
-test('SettingRow renders switch, select, and unavailable states', () => {
-	const sw = render(SettingRow, {
-		props: { name: 'Quiet hours', help: 'Hold updates.', value: true, changed: () => {} }
-	}).body;
+test('a list row draws its switch, select, choices and what it cannot read', () => {
+	const body = (control: object, title = 'Quiet hours') =>
+		render(ListRow, { props: { title, quietLine: 'Help.', control } as never }).body;
+	const sw = body({ value: true, changed: () => {} });
 	expect(sw).toContain('role="switch"');
+	expect(sw).toContain('aria-label="Quiet hours"');
 	expect(sw).toContain('aria-checked="true"');
-	const sel = render(SettingRow, {
-		props: {
-			name: 'Default agent',
-			help: 'Opens chat.',
-			value: 'cos',
-			control: 'select',
-			selectId: 'set-agent',
-			options: [{ value: 'cos', label: 'Chief of Staff' }],
-			changed: () => {}
-		}
-	}).body;
+	const options = [{ value: 'cos', label: 'Chief of Staff' }];
+	const sel = body({ value: 'cos', as: 'select', id: 'set-agent', options, changed: () => {} });
 	expect(sel).toContain('<select');
 	expect(sel).toContain('id="set-agent"');
 	expect(sel).toContain('Chief of Staff');
-	const missing = render(SettingRow, {
-		props: { name: 'Model', help: 'Default model.', value: null }
-	}).body;
-	expect(missing).toContain('Unavailable');
+	const choices = body({ value: 'cos', options, changed: () => {} });
+	expect(choices).toContain('aria-pressed="true"');
+	expect(body({ value: null })).toContain('Unavailable');
+	const failed = render(ListRow, { props: { title: '', notice: { error: 'No answer.' } } }).body;
+	expect(failed).toContain('Could not load');
+	expect(failed).not.toContain('data-field="title"');
 });
 
 test('Settings renders selected layout and Dark/Light appearance without legacy chrome', () => {
