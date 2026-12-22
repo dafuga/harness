@@ -66,12 +66,7 @@
 
 <svelte:head><title>Tasks · Harness</title></svelte:head>
 {#if demoMode}
-	<TasksPage
-		tasks={demoTasks}
-		{undoBanner}
-		onDone={handleDemoDone}
-		onUndoDone={handleDemoUndo}
-	/>
+	<TasksPage tasks={demoTasks} {undoBanner} onDone={handleDemoDone} onUndoDone={handleDemoUndo} />
 {:else if !source?.home}
 	<hx-main class="tasks-source">
 		<EmptyMessage role="status" className="tasks-message" component="EmptyMessage">
