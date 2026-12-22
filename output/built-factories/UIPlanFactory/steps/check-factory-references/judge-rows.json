@@ -1,0 +1,21 @@
+[
+	{
+		"id": "check-factory-references:call",
+		"lane": "call",
+		"description": "Verify check-factory-references (calls FactoryReferenceCheckFactory) returns declared outputs [factory-check-result] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [],
+		"expectedOutputFields": [
+			"factory-check-result"
+		]
+	},
+	{
+		"id": "check-factory-references:failure",
+		"lane": "failure",
+		"description": "Verify check-factory-references (calls FactoryReferenceCheckFactory) honors failurePolicy (stop) on error.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": []
+	}
+]

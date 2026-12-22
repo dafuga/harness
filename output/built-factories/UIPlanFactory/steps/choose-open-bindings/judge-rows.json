@@ -1,0 +1,52 @@
+[
+	{
+		"id": "choose-open-bindings:chosen",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "Each control gets the offer of its own list.",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"open controls"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"proposed bindings"
+		]
+	},
+	{
+		"id": "choose-open-bindings:none",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "No fitting offer is a plain none.",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"open controls"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"proposed bindings"
+		]
+	},
+	{
+		"id": "choose-open-bindings:model-error",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "A model error stops the step under its own name.",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"open controls"
+		],
+		"expectedTools": []
+	},
+	{
+		"id": "choose-open-bindings:wrong-shape",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "A reply without a list is refused.",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"open controls"
+		],
+		"expectedTools": []
+	}
+]

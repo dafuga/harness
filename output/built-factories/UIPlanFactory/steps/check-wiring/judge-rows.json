@@ -1,0 +1,75 @@
+[
+	{
+		"id": "check-wiring:all-exact",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Nothing was open: the exact bindings are written.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"exact bindings",
+			"open controls",
+			"proposed bindings"
+		],
+		"expectedOutputFields": [
+			"page bindings",
+			"ui-wiring.json"
+		]
+	},
+	{
+		"id": "check-wiring:chosen",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A choice that was offered is written and marked as chosen by Ember.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"exact bindings",
+			"open controls",
+			"proposed bindings"
+		],
+		"expectedOutputFields": [
+			"page bindings",
+			"ui-wiring.json"
+		]
+	},
+	{
+		"id": "check-wiring:none",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A control without an answer stops the plan.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"exact bindings",
+			"open controls",
+			"proposed bindings"
+		]
+	},
+	{
+		"id": "check-wiring:not-offered",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A step that was not offered is refused.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"exact bindings",
+			"open controls",
+			"proposed bindings"
+		]
+	},
+	{
+		"id": "check-wiring:write-fails",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The file cannot be written.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"exact bindings",
+			"open controls",
+			"proposed bindings"
+		]
+	}
+]

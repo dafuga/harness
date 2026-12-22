@@ -1,0 +1,142 @@
+[
+	{
+		"id": "wire-prototype:exact",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A field, an action with one argument and a page link are bound by code.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"DOM element inventory",
+			"plan-sections output",
+			"plan-shared output",
+			"page factories",
+			"earlier page bindings"
+		],
+		"expectedOutputFields": [
+			"exact bindings",
+			"open controls"
+		]
+	},
+	{
+		"id": "wire-prototype:open",
+		"lane": "call",
+		"scenario": "success",
+		"description": "An action without a match is open; the sending step is not offered.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"DOM element inventory",
+			"plan-sections output",
+			"plan-shared output",
+			"page factories",
+			"earlier page bindings"
+		],
+		"expectedOutputFields": [
+			"exact bindings",
+			"open controls"
+		]
+	},
+	{
+		"id": "wire-prototype:open-field",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A field without a match gets the outputs as offers.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"DOM element inventory",
+			"plan-sections output",
+			"plan-shared output",
+			"page factories",
+			"earlier page bindings"
+		],
+		"expectedOutputFields": [
+			"exact bindings",
+			"open controls"
+		]
+	},
+	{
+		"id": "wire-prototype:reused",
+		"lane": "call",
+		"scenario": "success",
+		"description": "An earlier choice is used again with the present hash.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"DOM element inventory",
+			"plan-sections output",
+			"plan-shared output",
+			"page factories",
+			"earlier page bindings"
+		],
+		"expectedOutputFields": [
+			"exact bindings",
+			"open controls"
+		]
+	},
+	{
+		"id": "wire-prototype:reused-gone",
+		"lane": "call",
+		"scenario": "success",
+		"description": "An earlier choice whose port is gone is dropped.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"DOM element inventory",
+			"plan-sections output",
+			"plan-shared output",
+			"page factories",
+			"earlier page bindings"
+		],
+		"expectedOutputFields": [
+			"exact bindings",
+			"open controls"
+		]
+	},
+	{
+		"id": "wire-prototype:sensitive",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A sending control without an exact match stops, even with an earlier choice.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"DOM element inventory",
+			"plan-sections output",
+			"plan-shared output",
+			"page factories",
+			"earlier page bindings"
+		]
+	},
+	{
+		"id": "wire-prototype:unreadable",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The files cannot be read.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"DOM element inventory",
+			"plan-sections output",
+			"plan-shared output",
+			"page factories",
+			"earlier page bindings"
+		]
+	},
+	{
+		"id": "wire-prototype:sensitive-name",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The action name decides too: a harmless label on a sharing action is not guessed.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"DOM element inventory",
+			"plan-sections output",
+			"plan-shared output",
+			"page factories",
+			"earlier page bindings"
+		]
+	}
+]

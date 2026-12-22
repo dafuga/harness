@@ -3,7 +3,7 @@
 		"id": "check-wiring:all-exact",
 		"lane": "call",
 		"scenario": "success",
-		"description": "Nothing was open: the exact bindings are written.",
+		"description": "Nothing was open: the exact bindings of the first wiring case are written.",
 		"input": {
 			"validated target name": "ListPage",
 			"exact bindings": {
@@ -30,6 +30,40 @@
 						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
 						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
 						"source": "exact"
+					},
+					{
+						"id": "action .row",
+						"kind": "action",
+						"selector": ".row",
+						"label": "Open item",
+						"component": "src/ListPage.svelte",
+						"prop": "openItem",
+						"list": null,
+						"route": null,
+						"factory": "ListFactory",
+						"step": "open-item",
+						"port": "item-id",
+						"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "exact"
+					},
+					{
+						"id": "route #nav",
+						"kind": "route",
+						"selector": "#nav",
+						"label": "Tasks",
+						"component": "src/ListPage.svelte",
+						"prop": "goTasks",
+						"list": null,
+						"route": "/tasks",
+						"factory": "route",
+						"step": "/tasks",
+						"port": "navigate",
+						"module": "route /tasks",
+						"moduleSha256": null,
+						"definitionSha256": null,
+						"source": "link"
 					}
 				]
 			},
@@ -65,6 +99,40 @@
 								"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
 								"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
 								"source": "exact"
+							},
+							{
+								"id": "action .row",
+								"kind": "action",
+								"selector": ".row",
+								"label": "Open item",
+								"component": "src/ListPage.svelte",
+								"prop": "openItem",
+								"list": null,
+								"route": null,
+								"factory": "ListFactory",
+								"step": "open-item",
+								"port": "item-id",
+								"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+								"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"source": "exact"
+							},
+							{
+								"id": "route #nav",
+								"kind": "route",
+								"selector": "#nav",
+								"label": "Tasks",
+								"component": "src/ListPage.svelte",
+								"prop": "goTasks",
+								"list": null,
+								"route": "/tasks",
+								"factory": "route",
+								"step": "/tasks",
+								"port": "navigate",
+								"module": "route /tasks",
+								"moduleSha256": null,
+								"definitionSha256": null,
+								"source": "link"
 							}
 						]
 					}
@@ -95,10 +163,110 @@
 						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
 						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
 						"source": "exact"
+					},
+					{
+						"id": "action .row",
+						"kind": "action",
+						"selector": ".row",
+						"label": "Open item",
+						"component": "src/ListPage.svelte",
+						"prop": "openItem",
+						"list": null,
+						"route": null,
+						"factory": "ListFactory",
+						"step": "open-item",
+						"port": "item-id",
+						"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "exact"
+					},
+					{
+						"id": "route #nav",
+						"kind": "route",
+						"selector": "#nav",
+						"label": "Tasks",
+						"component": "src/ListPage.svelte",
+						"prop": "goTasks",
+						"list": null,
+						"route": "/tasks",
+						"factory": "route",
+						"step": "/tasks",
+						"port": "navigate",
+						"module": "route /tasks",
+						"moduleSha256": null,
+						"definitionSha256": null,
+						"source": "link"
 					}
 				],
 				"ui-wiring.json": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json"
-			}
+			},
+			"requests": [
+				{
+					"action": "wiring-files:write",
+					"input": {
+						"page": "ListPage",
+						"bindings": [
+							{
+								"id": "field .rows",
+								"kind": "field",
+								"selector": ".rows",
+								"label": "Items",
+								"component": "src/ListPage.svelte",
+								"prop": "items",
+								"list": {
+									"itemFields": [
+										"id",
+										"title"
+									]
+								},
+								"route": null,
+								"factory": "ListFactory",
+								"step": "load-items",
+								"port": "items",
+								"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+								"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"source": "exact"
+							},
+							{
+								"id": "action .row",
+								"kind": "action",
+								"selector": ".row",
+								"label": "Open item",
+								"component": "src/ListPage.svelte",
+								"prop": "openItem",
+								"list": null,
+								"route": null,
+								"factory": "ListFactory",
+								"step": "open-item",
+								"port": "item-id",
+								"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+								"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"source": "exact"
+							},
+							{
+								"id": "route #nav",
+								"kind": "route",
+								"selector": "#nav",
+								"label": "Tasks",
+								"component": "src/ListPage.svelte",
+								"prop": "goTasks",
+								"list": null,
+								"route": "/tasks",
+								"factory": "route",
+								"step": "/tasks",
+								"port": "navigate",
+								"module": "route /tasks",
+								"moduleSha256": null,
+								"definitionSha256": null,
+								"source": "link"
+							}
+						]
+					}
+				}
+			]
 		}
 	},
 	{
@@ -272,7 +440,56 @@
 					}
 				],
 				"ui-wiring.json": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json"
-			}
+			},
+			"requests": [
+				{
+					"action": "wiring-files:write",
+					"input": {
+						"page": "ListPage",
+						"bindings": [
+							{
+								"id": "field .rows",
+								"kind": "field",
+								"selector": ".rows",
+								"label": "Items",
+								"component": "src/ListPage.svelte",
+								"prop": "items",
+								"list": {
+									"itemFields": [
+										"id",
+										"title"
+									]
+								},
+								"route": null,
+								"factory": "ListFactory",
+								"step": "load-items",
+								"port": "items",
+								"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+								"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"source": "exact"
+							},
+							{
+								"id": "action .tidy",
+								"kind": "action",
+								"selector": ".tidy",
+								"label": "Tidy",
+								"component": "src/ListPage.svelte",
+								"prop": "tidy",
+								"list": null,
+								"route": null,
+								"factory": "ListFactory",
+								"step": "load-items",
+								"port": "filter",
+								"module": null,
+								"moduleSha256": null,
+								"definitionSha256": null,
+								"source": "ember"
+							}
+						]
+					}
+				}
+			]
 		}
 	},
 	{
@@ -399,7 +616,8 @@
 			}
 		},
 		"expect": {
-			"error": "BINDING_MISSING"
+			"error": "BINDING_MISSING",
+			"requests": []
 		}
 	},
 	{
@@ -490,7 +708,8 @@
 			}
 		},
 		"expect": {
-			"error": "BINDING_MISSING"
+			"error": "BINDING_MISSING",
+			"requests": []
 		}
 	},
 	{
@@ -540,7 +759,39 @@
 			}
 		},
 		"expect": {
-			"error": "WIRING_NOT_WRITTEN"
+			"error": "WIRING_NOT_WRITTEN",
+			"requests": [
+				{
+					"action": "wiring-files:write",
+					"input": {
+						"page": "ListPage",
+						"bindings": [
+							{
+								"id": "field .rows",
+								"kind": "field",
+								"selector": ".rows",
+								"label": "Items",
+								"component": "src/ListPage.svelte",
+								"prop": "items",
+								"list": {
+									"itemFields": [
+										"id",
+										"title"
+									]
+								},
+								"route": null,
+								"factory": "ListFactory",
+								"step": "load-items",
+								"port": "items",
+								"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+								"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"source": "exact"
+							}
+						]
+					}
+				}
+			]
 		}
 	},
 	{
@@ -667,7 +918,8 @@
 			}
 		},
 		"expect": {
-			"error": "BINDING_MISSING"
+			"error": "BINDING_MISSING",
+			"requests": []
 		},
 		"heldOut": true
 	},
@@ -782,7 +1034,56 @@
 			}
 		},
 		"expect": {
-			"error": "WIRING_NOT_WRITTEN"
+			"error": "WIRING_NOT_WRITTEN",
+			"requests": [
+				{
+					"action": "wiring-files:write",
+					"input": {
+						"page": "ListPage",
+						"bindings": [
+							{
+								"id": "field .rows",
+								"kind": "field",
+								"selector": ".rows",
+								"label": "Items",
+								"component": "src/ListPage.svelte",
+								"prop": "items",
+								"list": {
+									"itemFields": [
+										"id",
+										"title"
+									]
+								},
+								"route": null,
+								"factory": "ListFactory",
+								"step": "load-items",
+								"port": "items",
+								"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+								"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"source": "exact"
+							},
+							{
+								"id": "action .tidy",
+								"kind": "action",
+								"selector": ".tidy",
+								"label": "Tidy",
+								"component": "src/ListPage.svelte",
+								"prop": "tidy",
+								"list": null,
+								"route": null,
+								"factory": "route",
+								"step": "view",
+								"port": "none",
+								"module": null,
+								"moduleSha256": null,
+								"definitionSha256": null,
+								"source": "ember"
+							}
+						]
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -890,7 +1191,34 @@
 					}
 				],
 				"ui-wiring.json": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json"
-			}
+			},
+			"requests": [
+				{
+					"action": "wiring-files:write",
+					"input": {
+						"page": "ListPage",
+						"bindings": [
+							{
+								"id": "action .tidy",
+								"kind": "action",
+								"selector": ".tidy",
+								"label": "Tidy",
+								"component": "src/ListPage.svelte",
+								"prop": "tidy",
+								"list": null,
+								"route": null,
+								"factory": "route",
+								"step": "view",
+								"port": "none",
+								"module": null,
+								"moduleSha256": null,
+								"definitionSha256": null,
+								"source": "ember"
+							}
+						]
+					}
+				}
+			]
 		},
 		"heldOut": true
 	}

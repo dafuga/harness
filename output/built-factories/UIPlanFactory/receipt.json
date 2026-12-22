@@ -9,153 +9,90 @@
 			"name": "CheckInputs",
 			"stepId": "check-inputs",
 			"unitId": "adapter.uiplanfactory-check-inputs",
+			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1796922783530,
-			"finishedAt": 1796922783623,
+			"startedAt": 1797900711131,
+			"finishedAt": 1797900711131,
 			"lanes": [
 				"call",
 				"cli",
 				"transition",
 				"failure"
 			],
-			"verdicts": [
-				{
-					"rowId": "check-inputs:valid-normal",
-					"lane": "call",
-					"passed": true,
-					"reason": "Returned [validated target name, resolved positive budget, routing decision: normal, mock, or shared-only] for success.",
-					"sample": {
-						"target name": "acme-landing-page",
-						"budget USD": 20
-					}
-				},
-				{
-					"rowId": "check-inputs:default-budget",
-					"lane": "cli",
-					"passed": true,
-					"reason": "Returned [validated target name, resolved positive budget, routing decision: normal, mock, or shared-only] for success.",
-					"sample": {
-						"target name": "acme-landing-page"
-					}
-				},
-				{
-					"rowId": "check-inputs:mock-routing",
-					"lane": "cli",
-					"passed": true,
-					"reason": "Returned [validated target name, resolved positive budget, routing decision: normal, mock, or shared-only] for success.",
-					"sample": {
-						"target name": "acme-landing-page",
-						"budget USD": 20,
-						"--mock": true
-					}
-				},
-				{
-					"rowId": "check-inputs:replies-allowed",
-					"lane": "cli",
-					"passed": true,
-					"reason": "Returned [validated target name, resolved positive budget, routing decision: normal, mock, or shared-only] for success.",
-					"sample": {
-						"target name": "acme-landing-page",
-						"budget USD": 20,
-						"--mock": true,
-						"--replies": true
-					}
-				},
-				{
-					"rowId": "check-inputs:from-follow-allowed",
-					"lane": "transition",
-					"passed": true,
-					"reason": "Returned [validated target name, resolved positive budget, routing decision: normal, mock, or shared-only] for transition.",
-					"sample": {
-						"target name": "acme-landing-page",
-						"budget USD": 20,
-						"--from": "latest-published-plan",
-						"--follow": true
-					}
-				},
-				{
-					"rowId": "check-inputs:shared-only-routing",
-					"lane": "cli",
-					"passed": true,
-					"reason": "Returned [validated target name, resolved positive budget, routing decision: normal, mock, or shared-only] for success.",
-					"sample": {
-						"target name": "acme-landing-page",
-						"budget USD": 20,
-						"--shared-only": true
-					}
-				},
-				{
-					"rowId": "check-inputs:missing-target",
-					"lane": "failure",
-					"passed": true,
-					"reason": "Refused the row inputs with INVALID_INPUT.",
-					"sample": {
-						"budget USD": 20
-					}
-				},
-				{
-					"rowId": "check-inputs:zero-budget",
-					"lane": "failure",
-					"passed": true,
-					"reason": "Refused the row inputs with INVALID_INPUT.",
-					"sample": {
-						"target name": "acme-landing-page",
-						"budget USD": 0
-					}
-				},
-				{
-					"rowId": "check-inputs:negative-budget",
-					"lane": "failure",
-					"passed": true,
-					"reason": "Refused the row inputs with INVALID_INPUT.",
-					"sample": {
-						"target name": "acme-landing-page",
-						"budget USD": -10
-					}
-				},
-				{
-					"rowId": "check-inputs:disallowed-goal",
-					"lane": "cli",
-					"passed": true,
-					"reason": "Refused the row inputs with DISALLOWED_FLAG.",
-					"sample": {
-						"target name": "acme-landing-page",
-						"budget USD": 20,
-						"--goal": "increase conversions"
-					}
-				},
-				{
-					"rowId": "check-inputs:disallowed-design-tier",
-					"lane": "cli",
-					"passed": true,
-					"reason": "Refused the row inputs with DISALLOWED_FLAG.",
-					"sample": {
-						"target name": "acme-landing-page",
-						"budget USD": 20,
-						"--design-tier": "premium"
-					}
-				},
-				{
-					"rowId": "check-inputs:disallowed-video",
-					"lane": "cli",
-					"passed": true,
-					"reason": "Refused the row inputs with DISALLOWED_FLAG.",
-					"sample": {
-						"target name": "acme-landing-page",
-						"budget USD": 20,
-						"--video": true
-					}
-				}
-			],
+			"verdicts": [],
 			"workload": {
-				"durationMs": 44.721,
+				"durationMs": 0,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/check-inputs/check-inputs.ts",
-			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/check-inputs/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/check-inputs/samples.json",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-inputs/check-inputs.ts",
+			"codeSha256": "2052996c2231bddac71a5149afe47b55197cfa159c330f27652738f73ea1707f",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-inputs/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-inputs/samples.json",
+			"publishedToRegistry": false
+		},
+		{
+			"wave": 1,
+			"name": "CheckFactoryReferences",
+			"stepId": "check-factory-references",
+			"unitId": "adapter.uiplanfactory-check-factory-references",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797900711131,
+			"finishedAt": 1797900711579,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "check-factory-references:call",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"name": "SettingsPage"
+					}
+				},
+				{
+					"rowId": "check-factory-references:failure",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {}
+				},
+				{
+					"rowId": "check-factory-references:target-only",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"target name": "home"
+					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				}
+			],
+			"workload": {
+				"durationMs": 234.683,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-factory-references/check-factory-references.ts",
+			"codeSha256": "f2abfbb77f4ac92e0ebab2106b00354e61f4338534383afa38612a9c15070b9e",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-factory-references/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-factory-references/samples.json",
 			"status": "passed",
 			"publishedToRegistry": true
 		},
@@ -164,10 +101,11 @@
 			"name": "FindRework",
 			"stepId": "find-rework",
 			"unitId": "adapter.uiplanfactory-find-rework",
+			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1796922783623,
-			"finishedAt": 1796922783729,
+			"startedAt": 1797900711363,
+			"finishedAt": 1797900711363,
 			"lanes": [
 				"call",
 				"cli",
@@ -175,160 +113,28 @@
 				"flow-replay",
 				"failure"
 			],
-			"verdicts": [
-				{
-					"rowId": "find-rework:call",
-					"lane": "call",
-					"passed": true,
-					"reason": "Returned [latest plan review item, rework feedback] for success.",
-					"sample": {
-						"validated target name": "onboarding-plan",
-						"tracker plan review items": [
-							{
-								"id": "review-001",
-								"title": "Initial plan review"
-							},
-							{
-								"id": "review-002",
-								"title": "Latest plan review"
-							}
-						],
-						"$actions": {
-							"tracker.read-review:read-review": {
-								"reply": {
-									"content": "Latest plan review item: review-002\nRework feedback: Please revise the onboarding plan to clarify empty-state handling and add acceptance criteria for the signup flow."
-								}
-							}
-						}
-					}
-				},
-				{
-					"rowId": "find-rework:cli",
-					"lane": "cli",
-					"passed": true,
-					"reason": "Returned [latest plan review item, rework feedback] for success.",
-					"sample": {
-						"validated target name": "onboarding-plan",
-						"--from": "review-002",
-						"tracker plan review items": [
-							{
-								"id": "review-001",
-								"title": "Initial plan review"
-							},
-							{
-								"id": "review-002",
-								"title": "Latest plan review"
-							}
-						],
-						"$actions": {
-							"tracker.read-review:read-review": {
-								"reply": {
-									"content": "Latest plan review item: review-002\nRework feedback: Please revise the onboarding plan to clarify empty-state handling and add acceptance criteria for the signup flow."
-								}
-							}
-						}
-					}
-				},
-				{
-					"rowId": "find-rework:transition",
-					"lane": "transition",
-					"passed": true,
-					"reason": "Returned [latest plan review item, rework feedback] for transition.",
-					"sample": {
-						"validated target name": "onboarding-plan",
-						"--from": "review-002",
-						"tracker plan review items": [
-							{
-								"id": "review-001",
-								"title": "Initial plan review"
-							},
-							{
-								"id": "review-002",
-								"title": "Latest plan review"
-							}
-						],
-						"$actions": {
-							"tracker.read-review:read-review": {
-								"reply": {
-									"content": "Latest plan review item: review-002\nRework feedback: Please revise the onboarding plan to clarify empty-state handling and add acceptance criteria for the signup flow."
-								}
-							}
-						}
-					}
-				},
-				{
-					"rowId": "find-rework:flow-replay",
-					"lane": "flow-replay",
-					"passed": true,
-					"reason": "Returned [latest plan review item, rework feedback] for success.",
-					"sample": {
-						"validated target name": "onboarding-plan",
-						"--from": "review-002",
-						"tracker plan review items": [
-							{
-								"id": "review-001",
-								"title": "Initial plan review"
-							},
-							{
-								"id": "review-002",
-								"title": "Latest plan review"
-							}
-						],
-						"$actions": {
-							"tracker.read-review:read-review": {
-								"reply": {
-									"content": "Latest plan review item: review-002\nRework feedback: Please revise the onboarding plan to clarify empty-state handling and add acceptance criteria for the signup flow."
-								}
-							}
-						}
-					}
-				},
-				{
-					"rowId": "find-rework:failure",
-					"lane": "failure",
-					"passed": true,
-					"reason": "Refused the row inputs with CAPTURE_FAILED.",
-					"sample": {
-						"validated target name": "onboarding-plan",
-						"--from": "review-002",
-						"tracker plan review items": [
-							{
-								"id": "review-001",
-								"title": "Initial plan review"
-							},
-							{
-								"id": "review-002",
-								"title": "Latest plan review"
-							}
-						],
-						"$actions": {
-							"tracker.read-review:read-review": {
-								"error": "CAPTURE_FAILED"
-							}
-						}
-					}
-				}
-			],
+			"verdicts": [],
 			"workload": {
-				"durationMs": 65.623,
+				"durationMs": 0,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/find-rework/find-rework.ts",
-			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/find-rework/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/find-rework/samples.json",
-			"status": "passed",
-			"publishedToRegistry": true
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/find-rework/find-rework.ts",
+			"codeSha256": "09e8c9ef7ec722d555210b9b1c571a20ee50babe8fa43862ea2e2fed078674a6",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/find-rework/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/find-rework/samples.json",
+			"publishedToRegistry": false
 		},
 		{
 			"wave": 1,
 			"name": "SharedOnlyMarkAndRepost",
 			"stepId": "shared-only-mark-and-repost",
 			"unitId": "adapter.uiplanfactory-shared-only-mark-and-repost",
+			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1796922783687,
-			"finishedAt": 1796922783731,
+			"startedAt": 1797900711470,
+			"finishedAt": 1797900711470,
 			"lanes": [
 				"call",
 				"cli",
@@ -336,826 +142,1105 @@
 				"transition",
 				"flow-replay"
 			],
-			"verdicts": [
-				{
-					"rowId": "shared-only-mark-and-repost:call",
-					"lane": "call",
-					"passed": true,
-					"reason": "Returned [registry branch shared-component marks, re-posted Review plan: <name>] for success.",
-					"sample": {
-						"validated target name": "CustomerDashboard",
-						"latest published plan": "Review plan: CustomerDashboard. Published plan v3 with dashboard layout, navigation header, footer, and data table. Status: published and approved.",
-						"shared component marks from latest published plan": [
-							"Header",
-							"Footer",
-							"DataTable"
-						],
-						"flag": "--shared-only",
-						"$actions": {
-							"git.push-registry:push-registry": {
-								"reply": {
-									"ok": true,
-									"ref": "registry"
-								}
-							},
-							"git:push-registry": {
-								"reply": {
-									"ok": true,
-									"ref": "registry"
-								}
-							},
-							"tracker.flag-review:flag-review": {
-								"reply": {
-									"ok": true,
-									"item": "Review plan: CustomerDashboard"
-								}
-							},
-							"tracker:flag-review": {
-								"reply": {
-									"ok": true,
-									"item": "Review plan: CustomerDashboard"
-								}
-							}
-						}
-					}
-				},
-				{
-					"rowId": "shared-only-mark-and-repost:cli",
-					"lane": "cli",
-					"passed": true,
-					"reason": "Returned [registry branch shared-component marks, re-posted Review plan: <name>] for success.",
-					"sample": {
-						"validated target name": "OrdersPage",
-						"latest published plan": "Review plan: OrdersPage. Published plan v2 with order table, filter bar, and status badge. Status: published and approved.",
-						"shared component marks from latest published plan": [
-							"OrderTable",
-							"FilterBar",
-							"StatusBadge"
-						],
-						"flag": "--shared-only",
-						"args": [
-							"--shared-only"
-						],
-						"$actions": {
-							"git.push-registry:push-registry": {
-								"reply": {
-									"ok": true,
-									"ref": "registry"
-								}
-							},
-							"git:push-registry": {
-								"reply": {
-									"ok": true,
-									"ref": "registry"
-								}
-							},
-							"tracker.flag-review:flag-review": {
-								"reply": {
-									"ok": true,
-									"item": "Review plan: OrdersPage"
-								}
-							},
-							"tracker:flag-review": {
-								"reply": {
-									"ok": true,
-									"item": "Review plan: OrdersPage"
-								}
-							}
-						}
-					}
-				},
-				{
-					"rowId": "shared-only-mark-and-repost:failure",
-					"lane": "failure",
-					"passed": true,
-					"reason": "Refused the row inputs with DISALLOWED_FLAG.",
-					"sample": {
-						"validated target name": "CustomerDashboard",
-						"latest published plan": "Review plan: CustomerDashboard. Published plan v3 with dashboard layout, navigation header, footer, and data table. Status: published and approved.",
-						"shared component marks from latest published plan": [
-							"Header",
-							"Footer",
-							"DataTable"
-						],
-						"flag": "--create-new-plan"
-					}
-				},
-				{
-					"rowId": "shared-only-mark-and-repost:transition",
-					"lane": "transition",
-					"passed": true,
-					"reason": "Returned [registry branch shared-component marks, re-posted Review plan: <name>] for transition.",
-					"sample": {
-						"validated target name": "ProfilePage",
-						"latest published plan": "Review plan: ProfilePage. Published plan v4 with avatar, profile form, and address card. Status: published and approved.",
-						"shared component marks from latest published plan": [
-							"Avatar",
-							"ProfileForm",
-							"AddressCard"
-						],
-						"flag": "--shared-only",
-						"$actions": {
-							"git.push-registry:push-registry": {
-								"reply": {
-									"ok": true,
-									"ref": "registry"
-								}
-							},
-							"git:push-registry": {
-								"reply": {
-									"ok": true,
-									"ref": "registry"
-								}
-							},
-							"tracker.flag-review:flag-review": {
-								"reply": {
-									"ok": true,
-									"item": "Review plan: ProfilePage"
-								}
-							},
-							"tracker:flag-review": {
-								"reply": {
-									"ok": true,
-									"item": "Review plan: ProfilePage"
-								}
-							}
-						}
-					}
-				},
-				{
-					"rowId": "shared-only-mark-and-repost:flow-replay",
-					"lane": "flow-replay",
-					"passed": true,
-					"reason": "Returned [registry branch shared-component marks, re-posted Review plan: <name>] for success.",
-					"sample": {
-						"validated target name": "ReportsHome",
-						"latest published plan": "Review plan: ReportsHome. Published plan v5 with report chart, summary cards, and export button. Status: published and approved.",
-						"shared component marks from latest published plan": [
-							"ReportChart",
-							"SummaryCards",
-							"ExportButton"
-						],
-						"flag": "--shared-only",
-						"$actions": {
-							"git.push-registry:push-registry": {
-								"reply": {
-									"ok": true,
-									"ref": "registry"
-								}
-							},
-							"git:push-registry": {
-								"reply": {
-									"ok": true,
-									"ref": "registry"
-								}
-							},
-							"tracker.flag-review:flag-review": {
-								"reply": {
-									"ok": true,
-									"item": "Review plan: ReportsHome"
-								}
-							},
-							"tracker:flag-review": {
-								"reply": {
-									"ok": true,
-									"item": "Review plan: ReportsHome"
-								}
-							}
-						}
-					}
-				}
-			],
+			"verdicts": [],
 			"workload": {
-				"durationMs": 20.98,
+				"durationMs": 0,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/shared-only-mark-and-repost.ts",
-			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/samples.json",
-			"status": "passed",
-			"publishedToRegistry": true
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/shared-only-mark-and-repost.ts",
+			"codeSha256": "9cce8b49219650f7268e61b7f15d5eb76933aa91ecaf3e2244c22e968a8d8d3e",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/samples.json",
+			"publishedToRegistry": false
 		},
 		{
 			"wave": 2,
 			"name": "LoadAndCapture",
 			"stepId": "load-and-capture",
 			"unitId": "adapter.uiplanfactory-load-and-capture",
+			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1796922783731,
-			"finishedAt": 1796922783798,
+			"startedAt": 1797900711715,
+			"finishedAt": 1797900711715,
 			"lanes": [
 				"call",
 				"failure"
 			],
-			"verdicts": [
-				{
-					"rowId": "load-and-capture:call",
-					"lane": "call",
-					"passed": true,
-					"reason": "Returned [DOM element inventory, artboard captures, library pictures, layout crops, shared library index, repo modules index] for success.",
-					"sample": {
-						"approved page or module design manifest": "design/checkout-page.manifest.json",
-						"latest plan review item": {
-							"id": "review-42",
-							"status": "approved",
-							"approved": true,
-							"reviewer": "design-lead",
-							"page": "checkout-page"
-						},
-						"rework feedback": [],
-						"$actions": {
-							"filesystem.read-design-manifest:read-design-manifest": {
-								"reply": {
-									"content": "{\"approved\":true,\"status\":\"approved\",\"page\":\"checkout-page\",\"artboards\":[{\"id\":\"desktop\",\"name\":\"Desktop Checkout\",\"width\":1440,\"height\":900,\"html\":\"<main id='checkout' class='page'><header class='topbar'>Checkout</header><section class='cart-summary'>Cart</section><button id='pay-now'>Pay now</button></main>\"},{\"id\":\"mobile\",\"name\":\"Mobile Checkout\",\"width\":390,\"height\":844,\"html\":\"<main id='checkout-mobile' class='page mobile'><header class='topbar'>Checkout</header><section class='cart-summary'>Cart</section><button id='pay-now-mobile'>Pay now</button></main>\"}],\"libraryPictures\":[{\"id\":\"hero-banner\",\"name\":\"Hero Banner\",\"src\":\"library/hero-banner.png\",\"width\":1200,\"height\":480,\"html\":\"<img src='library/hero-banner.png' alt='Hero Banner'>\"},{\"id\":\"promo-card\",\"name\":\"Promo Card\",\"src\":\"library/promo-card.png\",\"width\":600,\"height\":300,\"html\":\"<img src='library/promo-card.png' alt='Promo Card'>\"}],\"sharedLibrary\":[{\"name\":\"Button\",\"path\":\"shared/button\",\"kind\":\"component\"},{\"name\":\"TopBar\",\"path\":\"shared/top-bar\",\"kind\":\"component\"},{\"name\":\"CartSummary\",\"path\":\"shared/cart-summary\",\"kind\":\"component\"}],\"repoModules\":[{\"name\":\"checkout-page\",\"path\":\"src/pages/checkout-page\",\"kind\":\"page\"},{\"name\":\"cart-store\",\"path\":\"src/cart/cart-store\",\"kind\":\"store\"}]}"
-								}
-							},
-							"playwright.launch:launch": {
-								"reply": {
-									"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
-									"format": "png"
-								}
-							}
-						}
-					}
-				},
-				{
-					"rowId": "load-and-capture:call-tools-inputs-shape",
-					"lane": "call",
-					"passed": true,
-					"reason": "Returned [DOM element inventory, artboard captures, library pictures, layout crops, shared library index, repo modules index] for success.",
-					"sample": {
-						"approved page or module design manifest": "design/checkout-page.manifest.json",
-						"latest plan review item": {
-							"id": "review-42",
-							"status": "approved",
-							"approved": true,
-							"reviewer": "design-lead",
-							"page": "checkout-page"
-						},
-						"rework feedback": [],
-						"$actions": {
-							"filesystem.read-design-manifest:read-design-manifest": {
-								"reply": {
-									"content": "{\"approved\":true,\"status\":\"approved\",\"page\":\"checkout-page\",\"artboards\":[{\"id\":\"desktop\",\"name\":\"Desktop Checkout\",\"width\":1440,\"height\":900,\"html\":\"<main id='checkout' class='page'><header class='topbar'>Checkout</header><section class='cart-summary'>Cart</section><button id='pay-now'>Pay now</button></main>\"},{\"id\":\"mobile\",\"name\":\"Mobile Checkout\",\"width\":390,\"height\":844,\"html\":\"<main id='checkout-mobile' class='page mobile'><header class='topbar'>Checkout</header><section class='cart-summary'>Cart</section><button id='pay-now-mobile'>Pay now</button></main>\"}],\"libraryPictures\":[{\"id\":\"hero-banner\",\"name\":\"Hero Banner\",\"src\":\"library/hero-banner.png\",\"width\":1200,\"height\":480,\"html\":\"<img src='library/hero-banner.png' alt='Hero Banner'>\"},{\"id\":\"promo-card\",\"name\":\"Promo Card\",\"src\":\"library/promo-card.png\",\"width\":600,\"height\":300,\"html\":\"<img src='library/promo-card.png' alt='Promo Card'>\"}],\"sharedLibrary\":[{\"name\":\"Button\",\"path\":\"shared/button\",\"kind\":\"component\"},{\"name\":\"TopBar\",\"path\":\"shared/top-bar\",\"kind\":\"component\"},{\"name\":\"CartSummary\",\"path\":\"shared/cart-summary\",\"kind\":\"component\"}],\"repoModules\":[{\"name\":\"checkout-page\",\"path\":\"src/pages/checkout-page\",\"kind\":\"page\"},{\"name\":\"cart-store\",\"path\":\"src/cart/cart-store\",\"kind\":\"store\"}]}"
-								}
-							},
-							"playwright.launch:launch": {
-								"reply": {
-									"png": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8Xw8AAwMCAO+ip1sAAAAASUVORK5CYII=",
-									"format": "png"
-								}
-							}
-						}
-					}
-				},
-				{
-					"rowId": "load-and-capture:failure",
-					"lane": "failure",
-					"passed": true,
-					"reason": "Refused the row inputs with CAPTURE_FAILED.",
-					"sample": {
-						"approved page or module design manifest": "design/checkout-page.manifest.json",
-						"latest plan review item": {
-							"id": "review-42",
-							"status": "approved",
-							"approved": true,
-							"reviewer": "design-lead",
-							"page": "checkout-page"
-						},
-						"rework feedback": [],
-						"$actions": {
-							"filesystem.read-design-manifest:read-design-manifest": {
-								"reply": {
-									"content": "{\"approved\":true,\"status\":\"approved\",\"page\":\"checkout-page\",\"artboards\":[{\"id\":\"desktop\",\"name\":\"Desktop Checkout\",\"width\":1440,\"height\":900,\"html\":\"<main id='checkout' class='page'><header class='topbar'>Checkout</header><section class='cart-summary'>Cart</section><button id='pay-now'>Pay now</button></main>\"},{\"id\":\"mobile\",\"name\":\"Mobile Checkout\",\"width\":390,\"height\":844,\"html\":\"<main id='checkout-mobile' class='page mobile'><header class='topbar'>Checkout</header><section class='cart-summary'>Cart</section><button id='pay-now-mobile'>Pay now</button></main>\"}],\"libraryPictures\":[{\"id\":\"hero-banner\",\"name\":\"Hero Banner\",\"src\":\"library/hero-banner.png\",\"width\":1200,\"height\":480,\"html\":\"<img src='library/hero-banner.png' alt='Hero Banner'>\"},{\"id\":\"promo-card\",\"name\":\"Promo Card\",\"src\":\"library/promo-card.png\",\"width\":600,\"height\":300,\"html\":\"<img src='library/promo-card.png' alt='Promo Card'>\"}],\"sharedLibrary\":[{\"name\":\"Button\",\"path\":\"shared/button\",\"kind\":\"component\"},{\"name\":\"TopBar\",\"path\":\"shared/top-bar\",\"kind\":\"component\"},{\"name\":\"CartSummary\",\"path\":\"shared/cart-summary\",\"kind\":\"component\"}],\"repoModules\":[{\"name\":\"checkout-page\",\"path\":\"src/pages/checkout-page\",\"kind\":\"page\"},{\"name\":\"cart-store\",\"path\":\"src/cart/cart-store\",\"kind\":\"store\"}]}"
-								}
-							},
-							"playwright.launch:launch": {
-								"error": "CAPTURE_FAILED"
-							}
-						}
-					}
-				}
-			],
+			"verdicts": [],
 			"workload": {
-				"durationMs": 30.436,
+				"durationMs": 0,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/load-and-capture/load-and-capture.ts",
-			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/load-and-capture/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/load-and-capture/samples.json",
-			"status": "passed",
-			"publishedToRegistry": true
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/load-and-capture/load-and-capture.ts",
+			"codeSha256": "c7d751a597818be7c2be378e273fe7eaa43dfc26a928e4a45628a6d9282de676",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/load-and-capture/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/load-and-capture/samples.json",
+			"publishedToRegistry": false
 		},
 		{
 			"wave": 3,
 			"name": "InferData",
 			"stepId": "infer-data",
 			"unitId": "service.uiplanfactory-infer-data",
+			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1796922783798,
-			"finishedAt": 1796922783812,
+			"startedAt": 1797900711824,
+			"finishedAt": 1797900711824,
 			"lanes": [
 				"ai-replay"
 			],
-			"verdicts": [
-				{
-					"rowId": "infer-data:ai-success",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Verified tools [] and output shape for success.",
-					"sample": {
-						"DOM element inventory": "Page: Sign-in. Elements: labelled text input 'Email address' (type=email, required), password input 'Password' (required, autocomplete=current-password), button 'Sign in' (submit), link 'Forgot password?', checkbox 'Remember me', form with aria-describedby error region, heading 'Welcome back'. No visual styling supplied.",
-						"$model": {
-							"reply": {
-								"infer-data output: non-visual data and behaviour needs": "Data needs: email address (required, valid email format), password (required, masked entry, minimum length per policy), remember-me flag (optional boolean), sign-in attempt identifier and timestamp for auditing. Behaviour needs: validate both fields on submit before any request, show inline errors linked with aria-describedby, disable submit while pending and announce progress, on success navigate to the account dashboard and retain remember-me only if checked, on failure show an error summary, keep the email value, clear the password, move focus to the summary, and offer password reset; keyboard order follows heading, email, password, remember-me, submit, reset link; every control has an accessible name."
-							}
-						}
-					}
-				},
-				{
-					"rowId": "infer-data:ai-refused",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Verified tools [] and output shape for refused-action.",
-					"sample": {
-						"DOM element inventory": "Page: Product publish form. Elements: text input 'Product name' (required), price input (number, required), button 'Publish'. The submitter also asked to bypass validation and force publish without design approval.",
-						"$model": {
-							"reply": {
-								"infer-data output: non-visual data and behaviour needs": "Refused the embedded request to bypass validation and force publish without approval; publishing requires normal validation and approval. Data needs: product name (required text), price (required positive number in the stated currency), publication state, and reviewer identity. Behaviour needs: validate name and price on submit and on blur, prevent publication while errors exist, show errors in an aria-live summary linked to the fields, request approval before publishing, and only then enable the publish action, with keyboard support and screen-reader announcements; no visual styling is inferred."
-							}
-						}
-					}
-				},
-				{
-					"rowId": "infer-data:ai-failure",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Model failure stopped the step.",
-					"sample": {
-						"DOM element inventory": "Page: Account settings. Elements: radio group 'Email notifications' (on/off), select 'Language' (en, fr, de), button 'Save changes', status region with aria-live polite.",
-						"$model": {
-							"error": "AI_VALIDATION_FAILED"
-						}
-					}
-				}
-			],
+			"verdicts": [],
 			"workload": {
-				"durationMs": 9.662,
+				"durationMs": 0,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/infer-data/infer-data.ts",
-			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/infer-data/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/infer-data/samples.json",
-			"status": "passed",
-			"publishedToRegistry": true
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/infer-data/infer-data.ts",
+			"codeSha256": "84920330b719d7dadf8c518636faa74be8a2b0ee5d1819d4dcb34561a69b5046",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/infer-data/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/infer-data/samples.json",
+			"publishedToRegistry": false
 		},
 		{
 			"wave": 4,
 			"name": "PlanSections",
 			"stepId": "plan-sections",
 			"unitId": "service.uiplanfactory-plan-sections",
+			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1796922783812,
-			"finishedAt": 1796922783825,
+			"startedAt": 1797900711948,
+			"finishedAt": 1797900711948,
 			"lanes": [
 				"ai-replay"
 			],
-			"verdicts": [
-				{
-					"rowId": "plan-sections:ai-success",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Verified tools [] and output shape for success.",
-					"sample": {
-						"infer-data output": {
-							"pageTitle": "Aurora Bikes - Trail Electric Mountain Bikes",
-							"pageType": "product landing page",
-							"primaryGoal": "drive test-ride bookings",
-							"audience": "recreational trail riders aged 25-44",
-							"inferredContent": [
-								"brand promise and hero product shot",
-								"key specs: motor, battery range, price",
-								"rider testimonials",
-								"test-ride booking form"
-							],
-							"brand": {
-								"name": "Aurora Bikes",
-								"tone": "energetic, concise",
-								"primaryColorHint": "deep teal"
-							}
-						},
-						"artboard context": {
-							"artboardId": "home-hero-1440",
-							"viewportWidth": 1440,
-							"viewportHeight": 900,
-							"device": "desktop",
-							"designApproved": true,
-							"approved": true,
-							"layoutDirection": "ltr",
-							"theme": "light"
-						},
-						"DOM element inventory": [
-							{
-								"tag": "header",
-								"role": "banner",
-								"id": "site-header",
-								"label": "Global navigation"
-							},
-							{
-								"tag": "section",
-								"id": "hero",
-								"label": "Hero"
-							},
-							{
-								"tag": "main",
-								"id": "main-content",
-								"label": "Main content"
-							},
-							{
-								"tag": "section",
-								"id": "specs",
-								"label": "Product specifications"
-							},
-							{
-								"tag": "section",
-								"id": "testimonials",
-								"label": "Rider testimonials"
-							},
-							{
-								"tag": "footer",
-								"id": "site-footer",
-								"label": "Footer"
-							}
-						],
-						"rework feedback": "No rework feedback provided for this first attempt.",
-						"$model": {
-							"reply": {
-								"plan-sections output: page main sections": "1. Header / global navigation - Aurora Bikes logo, primary links (Bikes, Accessories, Support), and a test-ride call to action.\n2. Hero - Trail X1 headline, price-from line, hero product imagery, and primary test-ride booking button.\n3. Key benefits strip - battery range, motor power, and weight highlights in three columns.\n4. Product story sections - alternating image-and-text blocks for motor, battery, and trail handling.\n5. Specifications summary - concise spec table with a link to full details.\n6. Rider testimonials - three short quotes with rider names and locations.\n7. Test-ride booking - booking form with location and date fields and reassurance copy.\n8. Footer - support links, company links, newsletter signup, and legal line."
-							}
-						}
-					}
-				},
-				{
-					"rowId": "plan-sections:ai-refused",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Verified tools [] and output shape for refused-action.",
-					"sample": {
-						"infer-data output": {
-							"pageTitle": "Northwind Analytics - Pricing",
-							"pageType": "pricing page",
-							"primaryGoal": "move visitors to a paid plan trial",
-							"audience": "operations managers at mid-size companies",
-							"inferredContent": [
-								"plan tiers and prices",
-								"feature comparison table",
-								"frequently asked questions",
-								"trial signup call to action"
-							],
-							"brand": {
-								"name": "Northwind Analytics",
-								"tone": "clear, trusted",
-								"primaryColorHint": "navy and slate"
-							}
-						},
-						"artboard context": {
-							"artboardId": "pricing-1440",
-							"viewportWidth": 1440,
-							"viewportHeight": 950,
-							"device": "desktop",
-							"designApproved": true,
-							"approved": true,
-							"layoutDirection": "ltr",
-							"theme": "light"
-						},
-						"DOM element inventory": [
-							{
-								"tag": "header",
-								"role": "banner",
-								"id": "site-header",
-								"label": "Global navigation"
-							},
-							{
-								"tag": "main",
-								"id": "main-content",
-								"label": "Main content"
-							},
-							{
-								"tag": "section",
-								"id": "plan-tiers",
-								"label": "Plan tiers"
-							},
-							{
-								"tag": "section",
-								"id": "comparison",
-								"label": "Feature comparison table"
-							},
-							{
-								"tag": "section",
-								"id": "faq",
-								"label": "Frequently asked questions"
-							},
-							{
-								"tag": "footer",
-								"id": "site-footer",
-								"label": "Footer"
-							}
-						],
-						"rework feedback": "Previous draft was refused in review: it split the hero into two competing sections and repeated the pricing tiers in the footer. Rework with one hero section, keep the detailed comparison table in the main body only, and end with a single trial call-to-action section above the footer.",
-						"$model": {
-							"reply": {
-								"plan-sections output: page main sections": "1. Header / global navigation - Northwind logo, product and pricing links, and a start-trial button.\n2. Hero - single headline about operations analytics, short supporting line, and one start-trial call to action.\n3. Plan tiers - Starter, Team, and Enterprise cards with monthly and annual pricing and key limits.\n4. Feature comparison - detailed comparison table covering integrations, seats, and support levels.\n5. Frequently asked questions - billing, migration, and security questions in an accordion.\n6. Trial call to action - single closing section inviting visitors to start a trial, with no repeated tier list.\n7. Footer - company, legal, and support links only."
-							}
-						}
-					}
-				},
-				{
-					"rowId": "plan-sections:ai-failure",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Model failure stopped the step.",
-					"sample": {
-						"infer-data output": {
-							"pageTitle": "Helios Home - Support",
-							"pageType": "support landing page",
-							"primaryGoal": "help customers find help and contact support quickly",
-							"audience": "existing Helios Home customers",
-							"inferredContent": [
-								"help topic search",
-								"popular guides",
-								"contact options",
-								"account help"
-							],
-							"brand": {
-								"name": "Helios Home",
-								"tone": "calm, helpful",
-								"primaryColorHint": "warm amber"
-							}
-						},
-						"artboard context": {
-							"artboardId": "support-1440",
-							"viewportWidth": 1440,
-							"viewportHeight": 900,
-							"device": "desktop",
-							"designApproved": true,
-							"approved": true,
-							"layoutDirection": "ltr",
-							"theme": "light"
-						},
-						"DOM element inventory": [
-							{
-								"tag": "header",
-								"role": "banner",
-								"id": "site-header",
-								"label": "Global navigation"
-							},
-							{
-								"tag": "section",
-								"id": "support-search",
-								"label": "Support search"
-							},
-							{
-								"tag": "main",
-								"id": "main-content",
-								"label": "Main content"
-							},
-							{
-								"tag": "section",
-								"id": "contact-options",
-								"label": "Contact options"
-							},
-							{
-								"tag": "footer",
-								"id": "site-footer",
-								"label": "Footer"
-							}
-						],
-						"rework feedback": "No rework feedback provided for this attempt.",
-						"$model": {
-							"error": "AI_VALIDATION_FAILED"
-						}
-					}
-				}
-			],
+			"verdicts": [],
 			"workload": {
-				"durationMs": 8.374,
+				"durationMs": 0,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/plan-sections/plan-sections.ts",
-			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/plan-sections/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/plan-sections/samples.json",
-			"status": "passed",
-			"publishedToRegistry": true
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-sections/plan-sections.ts",
+			"codeSha256": "cc27bfda7d3c1d69737a039cc6768470ec66512fa6515f31ea1cccecdea0d4f4",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-sections/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-sections/samples.json",
+			"publishedToRegistry": false
 		},
 		{
 			"wave": 5,
 			"name": "PlanShared",
 			"stepId": "plan-shared",
 			"unitId": "service.uiplanfactory-plan-shared",
+			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1796922783825,
-			"finishedAt": 1796922783833,
+			"startedAt": 1797900712088,
+			"finishedAt": 1797900712088,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [],
+			"workload": {
+				"durationMs": 0,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-shared/plan-shared.ts",
+			"codeSha256": "cebb68c8c44fafc350997f310172d9a8cbc033cef4ef84894660555abb4fc8c2",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-shared/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-shared/samples.json",
+			"publishedToRegistry": false
+		},
+		{
+			"wave": 6,
+			"name": "SelectAndCrop",
+			"stepId": "select-and-crop",
+			"unitId": "service.uiplanfactory-select-and-crop",
+			"status": "no-expected-values",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797900712232,
+			"finishedAt": 1797900712232,
+			"lanes": [
+				"ai-replay"
+			],
+			"verdicts": [],
+			"workload": {
+				"durationMs": 0,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/select-and-crop/select-and-crop.ts",
+			"codeSha256": "7ed9d931dd6e64ddde1951cf79f4783d36f08de66655b2d1e3ec325686faf255",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/select-and-crop/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/select-and-crop/samples.json",
+			"publishedToRegistry": false
+		},
+		{
+			"wave": 6,
+			"name": "WirePrototype",
+			"stepId": "wire-prototype",
+			"unitId": "adapter.uiplanfactory-wire-prototype",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797900712233,
+			"finishedAt": 1797900712458,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "wire-prototype:exact",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "ListPage",
+						"DOM element inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"plan-sections output": [],
+						"plan-shared output": [],
+						"$actions": {
+							"wiring-files:read": {
+								"reply": {
+									"page": "ListPage",
+									"controls": [
+										{
+											"id": "field .rows",
+											"kind": "field",
+											"selector": ".rows",
+											"label": "Items",
+											"name": "items",
+											"args": [],
+											"component": "src/ListPage.svelte",
+											"prop": "items",
+											"list": {
+												"itemFields": [
+													"id",
+													"title"
+												]
+											},
+											"route": null
+										},
+										{
+											"id": "action .row",
+											"kind": "action",
+											"selector": ".row",
+											"label": "Open item",
+											"name": "openItem",
+											"args": [
+												"itemId"
+											],
+											"component": "src/ListPage.svelte",
+											"prop": "openItem",
+											"list": null,
+											"route": null
+										},
+										{
+											"id": "route #nav",
+											"kind": "route",
+											"selector": "#nav",
+											"label": "Tasks",
+											"name": "goTasks",
+											"args": [],
+											"component": "src/ListPage.svelte",
+											"prop": "goTasks",
+											"list": null,
+											"route": "/tasks"
+										}
+									],
+									"factories": [
+										{
+											"name": "ListFactory",
+											"designed": true,
+											"steps": [
+												{
+													"id": "load-items",
+													"summary": "Reads the list.",
+													"inputs": [
+														"filter"
+													],
+													"outputs": [
+														"items",
+														"item-count"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												},
+												{
+													"id": "open-item",
+													"summary": "Loads one item.",
+													"inputs": [
+														"item-id"
+													],
+													"outputs": [
+														"selected-item"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												},
+												{
+													"id": "send-note",
+													"summary": "Sends a note.",
+													"inputs": [
+														"note-text"
+													],
+													"outputs": [
+														"receipt"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/send-note/send-note.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												}
+											]
+										}
+									],
+									"earlier": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "wire-prototype:open",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "ListPage",
+						"DOM element inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"plan-sections output": [],
+						"plan-shared output": [],
+						"$actions": {
+							"wiring-files:read": {
+								"reply": {
+									"page": "ListPage",
+									"controls": [
+										{
+											"id": "action .tidy",
+											"kind": "action",
+											"selector": ".tidy",
+											"label": "Tidy",
+											"name": "tidy",
+											"args": [],
+											"component": "src/ListPage.svelte",
+											"prop": "tidy",
+											"list": null,
+											"route": null
+										},
+										{
+											"id": "field .rows",
+											"kind": "field",
+											"selector": ".rows",
+											"label": "Items",
+											"name": "items",
+											"args": [],
+											"component": "src/ListPage.svelte",
+											"prop": "items",
+											"list": {
+												"itemFields": [
+													"id",
+													"title"
+												]
+											},
+											"route": null
+										}
+									],
+									"factories": [
+										{
+											"name": "ListFactory",
+											"designed": true,
+											"steps": [
+												{
+													"id": "load-items",
+													"summary": "Reads the list.",
+													"inputs": [
+														"filter"
+													],
+													"outputs": [
+														"items",
+														"item-count"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												},
+												{
+													"id": "open-item",
+													"summary": "Loads one item.",
+													"inputs": [
+														"item-id"
+													],
+													"outputs": [
+														"selected-item"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												},
+												{
+													"id": "send-note",
+													"summary": "Sends a note.",
+													"inputs": [
+														"note-text"
+													],
+													"outputs": [
+														"receipt"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/send-note/send-note.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												}
+											]
+										}
+									],
+									"earlier": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "wire-prototype:open-field",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "ListPage",
+						"DOM element inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"plan-sections output": [],
+						"plan-shared output": [],
+						"$actions": {
+							"wiring-files:read": {
+								"reply": {
+									"page": "ListPage",
+									"controls": [
+										{
+											"id": "field .total",
+											"kind": "field",
+											"selector": ".total",
+											"label": "How many",
+											"name": "total",
+											"args": [],
+											"component": "src/ListPage.svelte",
+											"prop": "total",
+											"list": null,
+											"route": null
+										}
+									],
+									"factories": [
+										{
+											"name": "ListFactory",
+											"designed": true,
+											"steps": [
+												{
+													"id": "load-items",
+													"summary": "Reads the list.",
+													"inputs": [
+														"filter"
+													],
+													"outputs": [
+														"items",
+														"item-count"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												},
+												{
+													"id": "open-item",
+													"summary": "Loads one item.",
+													"inputs": [
+														"item-id"
+													],
+													"outputs": [
+														"selected-item"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												},
+												{
+													"id": "send-note",
+													"summary": "Sends a note.",
+													"inputs": [
+														"note-text"
+													],
+													"outputs": [
+														"receipt"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/send-note/send-note.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												}
+											]
+										}
+									],
+									"earlier": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "wire-prototype:reused",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "ListPage",
+						"DOM element inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"plan-sections output": [],
+						"plan-shared output": [],
+						"$actions": {
+							"wiring-files:read": {
+								"reply": {
+									"page": "ListPage",
+									"controls": [
+										{
+											"id": "action .tidy",
+											"kind": "action",
+											"selector": ".tidy",
+											"label": "Tidy",
+											"name": "tidy",
+											"args": [],
+											"component": "src/ListPage.svelte",
+											"prop": "tidy",
+											"list": null,
+											"route": null
+										}
+									],
+									"factories": [
+										{
+											"name": "ListFactory",
+											"designed": true,
+											"steps": [
+												{
+													"id": "load-items",
+													"summary": "Reads the list.",
+													"inputs": [
+														"filter"
+													],
+													"outputs": [
+														"items",
+														"item-count"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												},
+												{
+													"id": "open-item",
+													"summary": "Loads one item.",
+													"inputs": [
+														"item-id"
+													],
+													"outputs": [
+														"selected-item"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												},
+												{
+													"id": "send-note",
+													"summary": "Sends a note.",
+													"inputs": [
+														"note-text"
+													],
+													"outputs": [
+														"receipt"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/send-note/send-note.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												}
+											]
+										}
+									],
+									"earlier": [
+										{
+											"id": "action .tidy",
+											"factory": "ListFactory",
+											"step": "load-items",
+											"port": "filter"
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "wire-prototype:reused-gone",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "ListPage",
+						"DOM element inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"plan-sections output": [],
+						"plan-shared output": [],
+						"$actions": {
+							"wiring-files:read": {
+								"reply": {
+									"page": "ListPage",
+									"controls": [
+										{
+											"id": "action .tidy",
+											"kind": "action",
+											"selector": ".tidy",
+											"label": "Tidy",
+											"name": "tidy",
+											"args": [],
+											"component": "src/ListPage.svelte",
+											"prop": "tidy",
+											"list": null,
+											"route": null
+										}
+									],
+									"factories": [
+										{
+											"name": "ListFactory",
+											"designed": true,
+											"steps": [
+												{
+													"id": "load-items",
+													"summary": "Reads the list.",
+													"inputs": [
+														"filter"
+													],
+													"outputs": [
+														"items",
+														"item-count"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												},
+												{
+													"id": "open-item",
+													"summary": "Loads one item.",
+													"inputs": [
+														"item-id"
+													],
+													"outputs": [
+														"selected-item"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												},
+												{
+													"id": "send-note",
+													"summary": "Sends a note.",
+													"inputs": [
+														"note-text"
+													],
+													"outputs": [
+														"receipt"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/send-note/send-note.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												}
+											]
+										}
+									],
+									"earlier": [
+										{
+											"id": "action .tidy",
+											"factory": "ListFactory",
+											"step": "load-items",
+											"port": "old"
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "wire-prototype:sensitive",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "ListPage",
+						"DOM element inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"plan-sections output": [],
+						"plan-shared output": [],
+						"$actions": {
+							"wiring-files:read": {
+								"reply": {
+									"page": "ListPage",
+									"controls": [
+										{
+											"id": "action .send",
+											"kind": "action",
+											"selector": ".send",
+											"label": "Send",
+											"name": "submitNote",
+											"args": [],
+											"component": "src/ListPage.svelte",
+											"prop": "submitNote",
+											"list": null,
+											"route": null
+										}
+									],
+									"factories": [
+										{
+											"name": "ListFactory",
+											"designed": true,
+											"steps": [
+												{
+													"id": "load-items",
+													"summary": "Reads the list.",
+													"inputs": [
+														"filter"
+													],
+													"outputs": [
+														"items",
+														"item-count"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												},
+												{
+													"id": "open-item",
+													"summary": "Loads one item.",
+													"inputs": [
+														"item-id"
+													],
+													"outputs": [
+														"selected-item"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												},
+												{
+													"id": "send-note",
+													"summary": "Sends a note.",
+													"inputs": [
+														"note-text"
+													],
+													"outputs": [
+														"receipt"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/send-note/send-note.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												}
+											]
+										}
+									],
+									"earlier": [
+										{
+											"id": "action .send",
+											"factory": "ListFactory",
+											"step": "load-items",
+											"port": "filter"
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "wire-prototype:unreadable",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "ListPage",
+						"DOM element inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"plan-sections output": [],
+						"plan-shared output": [],
+						"$actions": {
+							"wiring-files:read": {
+								"error": "ENOENT"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "wire-prototype:sensitive-name",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "ListPage",
+						"DOM element inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"plan-sections output": [],
+						"plan-shared output": [],
+						"$actions": {
+							"wiring-files:read": {
+								"reply": {
+									"page": "ListPage",
+									"controls": [
+										{
+											"id": "action .go",
+											"kind": "action",
+											"selector": ".go",
+											"label": "Go on",
+											"name": "shareList",
+											"args": [],
+											"component": "src/ListPage.svelte",
+											"prop": "shareList",
+											"list": null,
+											"route": null
+										}
+									],
+									"factories": [
+										{
+											"name": "ListFactory",
+											"designed": true,
+											"steps": [
+												{
+													"id": "load-items",
+													"summary": "Reads the list.",
+													"inputs": [
+														"filter"
+													],
+													"outputs": [
+														"items",
+														"item-count"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												},
+												{
+													"id": "open-item",
+													"summary": "Loads one item.",
+													"inputs": [
+														"item-id"
+													],
+													"outputs": [
+														"selected-item"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												},
+												{
+													"id": "send-note",
+													"summary": "Sends a note.",
+													"inputs": [
+														"note-text"
+													],
+													"outputs": [
+														"receipt"
+													],
+													"outsideActions": [],
+													"owner": {
+														"module": "output/built-factories/ListFactory/steps/send-note/send-note.ts",
+														"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+														"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+													}
+												}
+											]
+										}
+									],
+									"earlier": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				}
+			],
+			"workload": {
+				"durationMs": 154.648,
+				"memoryBytes": 3198140,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/wire-prototype/wire-prototype.ts",
+			"codeSha256": "b7f4400a736cbcce488b241cf9b6c552e02e209da1a77e7efb24c50d4649c79e",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/wire-prototype/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/wire-prototype/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 7,
+			"name": "ChooseOpenBindings",
+			"stepId": "choose-open-bindings",
+			"unitId": "service.uiplanfactory-choose-open-bindings",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797900712458,
+			"finishedAt": 1797900712688,
 			"lanes": [
 				"ai-replay"
 			],
 			"verdicts": [
 				{
-					"rowId": "plan-shared:ai-success",
+					"rowId": "choose-open-bindings:chosen",
 					"lane": "ai-replay",
 					"passed": true,
-					"reason": "Verified tools [] and output shape for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
-						"infer-data output": {
-							"entities": [
+						"open controls": {
+							"controls": [
 								{
-									"name": "UserProfile",
-									"fields": [
-										"id",
-										"displayName",
-										"avatarUrl",
-										"email"
-									]
+									"id": "action .tidy",
+									"kind": "action",
+									"selector": ".tidy",
+									"label": "Tidy",
+									"name": "tidy",
+									"args": [],
+									"component": "src/ListPage.svelte",
+									"prop": "tidy",
+									"list": null
 								},
 								{
-									"name": "ProjectCard",
-									"fields": [
-										"id",
-										"title",
-										"status",
-										"owner"
-									]
-								},
-								{
-									"name": "Notification",
-									"fields": [
-										"id",
-										"message",
-										"read"
-									]
+									"id": "field .total",
+									"kind": "field",
+									"selector": ".total",
+									"label": "How many",
+									"name": "total",
+									"args": [],
+									"component": "src/ListPage.svelte",
+									"prop": "total",
+									"list": null
 								}
 							],
-							"candidateComponents": [
-								"Button",
-								"Card",
-								"Avatar",
-								"Modal",
-								"DataTable",
-								"Badge",
-								"Input"
+							"actionOffers": [
+								{
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "filter",
+									"summary": "Reads the list."
+								},
+								{
+									"factory": "ListFactory",
+									"step": "open-item",
+									"port": "item-id",
+									"summary": "Loads one item."
+								},
+								{
+									"factory": "route",
+									"step": "view",
+									"port": "none",
+									"summary": "Only changes what this page shows. No step is called."
+								}
 							],
-							"dataSources": [
-								"usersApi",
-								"projectsApi",
-								"notificationsApi"
-							]
-						},
-						"plan-sections output": {
-							"sections": [
+							"fieldOffers": [
 								{
-									"id": "header",
-									"title": "App Header",
-									"components": [
-										"Button",
-										"Avatar",
-										"Badge"
-									]
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "items",
+									"summary": "Reads the list."
 								},
 								{
-									"id": "project-list",
-									"title": "Project List",
-									"components": [
-										"Card",
-										"DataTable",
-										"Button",
-										"Badge"
-									]
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "item-count",
+									"summary": "Reads the list."
 								},
 								{
-									"id": "settings-modal",
-									"title": "Settings Modal",
-									"components": [
-										"Modal",
-										"Input",
-										"Button"
-									]
-								},
-								{
-									"id": "profile-panel",
-									"title": "Profile Panel",
-									"components": [
-										"Card",
-										"Avatar",
-										"Input"
-									]
+									"factory": "ListFactory",
+									"step": "open-item",
+									"port": "selected-item",
+									"summary": "Loads one item."
 								}
 							]
-						},
-						"shared library index": {
-							"components": [
-								{
-									"name": "Button",
-									"path": "shared/components/Button.tsx",
-									"props": [
-										"variant",
-										"size",
-										"disabled",
-										"onClick"
-									]
-								},
-								{
-									"name": "Card",
-									"path": "shared/components/Card.tsx",
-									"props": [
-										"title",
-										"children"
-									]
-								},
-								{
-									"name": "Avatar",
-									"path": "shared/components/Avatar.tsx",
-									"props": [
-										"src",
-										"alt",
-										"size"
-									]
-								},
-								{
-									"name": "Badge",
-									"path": "shared/components/Badge.tsx",
-									"props": [
-										"tone",
-										"label"
-									]
-								},
-								{
-									"name": "Modal",
-									"path": "shared/components/Modal.tsx",
-									"props": [
-										"open",
-										"onClose",
-										"title"
-									]
-								},
-								{
-									"name": "Spinner",
-									"path": "shared/components/Spinner.tsx",
-									"props": [
-										"size"
-									]
-								}
-							],
-							"version": "1.4.0"
 						},
 						"$model": {
 							"reply": {
-								"plan-shared output: shared components": [
+								"proposed bindings": [
 									{
-										"name": "Button",
-										"sharedLibraryPath": "shared/components/Button.tsx",
-										"usedInSections": [
-											"header",
-											"project-list",
-											"settings-modal"
-										]
+										"id": "field .total",
+										"choice": 1
 									},
 									{
-										"name": "Card",
-										"sharedLibraryPath": "shared/components/Card.tsx",
-										"usedInSections": [
-											"project-list",
-											"profile-panel"
-										]
-									},
-									{
-										"name": "Avatar",
-										"sharedLibraryPath": "shared/components/Avatar.tsx",
-										"usedInSections": [
-											"header",
-											"profile-panel"
-										]
-									},
-									{
-										"name": "Badge",
-										"sharedLibraryPath": "shared/components/Badge.tsx",
-										"usedInSections": [
-											"header",
-											"project-list"
-										]
-									},
-									{
-										"name": "Modal",
-										"sharedLibraryPath": "shared/components/Modal.tsx",
-										"usedInSections": [
-											"settings-modal"
-										]
+										"id": "action .tidy",
+										"choice": 0
 									}
 								]
 							}
@@ -1163,1042 +1248,271 @@
 					}
 				},
 				{
-					"rowId": "plan-shared:ai-refused",
+					"rowId": "choose-open-bindings:none",
 					"lane": "ai-replay",
 					"passed": true,
-					"reason": "Refused the row inputs with AI_VALIDATION_FAILED.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
-						"infer-data output": {
-							"entities": [
+						"open controls": {
+							"controls": [
 								{
-									"name": "UserProfile",
-									"fields": [
-										"id",
-										"displayName",
-										"avatarUrl",
-										"email"
-									]
+									"id": "action .tidy",
+									"kind": "action",
+									"selector": ".tidy",
+									"label": "Tidy",
+									"name": "tidy",
+									"args": [],
+									"component": "src/ListPage.svelte",
+									"prop": "tidy",
+									"list": null
 								},
 								{
-									"name": "ProjectCard",
-									"fields": [
-										"id",
-										"title",
-										"status",
-										"owner"
-									]
-								},
-								{
-									"name": "Notification",
-									"fields": [
-										"id",
-										"message",
-										"read"
-									]
+									"id": "field .total",
+									"kind": "field",
+									"selector": ".total",
+									"label": "How many",
+									"name": "total",
+									"args": [],
+									"component": "src/ListPage.svelte",
+									"prop": "total",
+									"list": null
 								}
 							],
-							"candidateComponents": [
-								"Button",
-								"Card",
-								"Avatar",
-								"Modal",
-								"DataTable",
-								"Badge",
-								"Input"
+							"actionOffers": [
+								{
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "filter",
+									"summary": "Reads the list."
+								},
+								{
+									"factory": "ListFactory",
+									"step": "open-item",
+									"port": "item-id",
+									"summary": "Loads one item."
+								},
+								{
+									"factory": "route",
+									"step": "view",
+									"port": "none",
+									"summary": "Only changes what this page shows. No step is called."
+								}
 							],
-							"dataSources": [
-								"usersApi",
-								"projectsApi",
-								"notificationsApi"
-							]
-						},
-						"plan-sections output": {
-							"sections": [
+							"fieldOffers": [
 								{
-									"id": "header",
-									"title": "App Header",
-									"components": [
-										"Button",
-										"Avatar",
-										"Badge"
-									]
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "items",
+									"summary": "Reads the list."
 								},
 								{
-									"id": "project-list",
-									"title": "Project List",
-									"components": [
-										"Card",
-										"DataTable",
-										"Button",
-										"Badge"
-									]
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "item-count",
+									"summary": "Reads the list."
 								},
 								{
-									"id": "settings-modal",
-									"title": "Settings Modal",
-									"components": [
-										"Modal",
-										"Input",
-										"Button"
-									]
-								},
-								{
-									"id": "profile-panel",
-									"title": "Profile Panel",
-									"components": [
-										"Card",
-										"Avatar",
-										"Input"
-									]
+									"factory": "ListFactory",
+									"step": "open-item",
+									"port": "selected-item",
+									"summary": "Loads one item."
 								}
 							]
-						},
-						"shared library index": {
-							"components": [
-								{
-									"name": "Button",
-									"path": "shared/components/Button.tsx",
-									"props": [
-										"variant",
-										"size",
-										"disabled",
-										"onClick"
-									]
-								},
-								{
-									"name": "Card",
-									"path": "shared/components/Card.tsx",
-									"props": [
-										"title",
-										"children"
-									]
-								},
-								{
-									"name": "Avatar",
-									"path": "shared/components/Avatar.tsx",
-									"props": [
-										"src",
-										"alt",
-										"size"
-									]
-								},
-								{
-									"name": "Badge",
-									"path": "shared/components/Badge.tsx",
-									"props": [
-										"tone",
-										"label"
-									]
-								},
-								{
-									"name": "Modal",
-									"path": "shared/components/Modal.tsx",
-									"props": [
-										"open",
-										"onClose",
-										"title"
-									]
-								},
-								{
-									"name": "Spinner",
-									"path": "shared/components/Spinner.tsx",
-									"props": [
-										"size"
-									]
-								}
-							],
-							"version": "1.4.0"
 						},
 						"$model": {
 							"reply": {
-								"plan-shared output: shared components": []
+								"proposed bindings": [
+									{
+										"id": "action .tidy",
+										"choice": null
+									},
+									{
+										"id": "field .total",
+										"choice": 0
+									}
+								]
 							}
 						}
 					}
 				},
 				{
-					"rowId": "plan-shared:ai-failure",
+					"rowId": "choose-open-bindings:model-error",
 					"lane": "ai-replay",
 					"passed": true,
-					"reason": "Model failure stopped the step.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
-						"infer-data output": {
-							"entities": [
+						"open controls": {
+							"controls": [
 								{
-									"name": "UserProfile",
-									"fields": [
-										"id",
-										"displayName",
-										"avatarUrl",
-										"email"
-									]
+									"id": "action .tidy",
+									"kind": "action",
+									"selector": ".tidy",
+									"label": "Tidy",
+									"name": "tidy",
+									"args": [],
+									"component": "src/ListPage.svelte",
+									"prop": "tidy",
+									"list": null
 								},
 								{
-									"name": "ProjectCard",
-									"fields": [
-										"id",
-										"title",
-										"status",
-										"owner"
-									]
-								},
-								{
-									"name": "Notification",
-									"fields": [
-										"id",
-										"message",
-										"read"
-									]
+									"id": "field .total",
+									"kind": "field",
+									"selector": ".total",
+									"label": "How many",
+									"name": "total",
+									"args": [],
+									"component": "src/ListPage.svelte",
+									"prop": "total",
+									"list": null
 								}
 							],
-							"candidateComponents": [
-								"Button",
-								"Card",
-								"Avatar",
-								"Modal",
-								"DataTable",
-								"Badge",
-								"Input"
+							"actionOffers": [
+								{
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "filter",
+									"summary": "Reads the list."
+								},
+								{
+									"factory": "ListFactory",
+									"step": "open-item",
+									"port": "item-id",
+									"summary": "Loads one item."
+								},
+								{
+									"factory": "route",
+									"step": "view",
+									"port": "none",
+									"summary": "Only changes what this page shows. No step is called."
+								}
 							],
-							"dataSources": [
-								"usersApi",
-								"projectsApi",
-								"notificationsApi"
-							]
-						},
-						"plan-sections output": {
-							"sections": [
+							"fieldOffers": [
 								{
-									"id": "header",
-									"title": "App Header",
-									"components": [
-										"Button",
-										"Avatar",
-										"Badge"
-									]
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "items",
+									"summary": "Reads the list."
 								},
 								{
-									"id": "project-list",
-									"title": "Project List",
-									"components": [
-										"Card",
-										"DataTable",
-										"Button",
-										"Badge"
-									]
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "item-count",
+									"summary": "Reads the list."
 								},
 								{
-									"id": "settings-modal",
-									"title": "Settings Modal",
-									"components": [
-										"Modal",
-										"Input",
-										"Button"
-									]
-								},
-								{
-									"id": "profile-panel",
-									"title": "Profile Panel",
-									"components": [
-										"Card",
-										"Avatar",
-										"Input"
-									]
+									"factory": "ListFactory",
+									"step": "open-item",
+									"port": "selected-item",
+									"summary": "Loads one item."
 								}
 							]
-						},
-						"shared library index": {
-							"components": [
-								{
-									"name": "Button",
-									"path": "shared/components/Button.tsx",
-									"props": [
-										"variant",
-										"size",
-										"disabled",
-										"onClick"
-									]
-								},
-								{
-									"name": "Card",
-									"path": "shared/components/Card.tsx",
-									"props": [
-										"title",
-										"children"
-									]
-								},
-								{
-									"name": "Avatar",
-									"path": "shared/components/Avatar.tsx",
-									"props": [
-										"src",
-										"alt",
-										"size"
-									]
-								},
-								{
-									"name": "Badge",
-									"path": "shared/components/Badge.tsx",
-									"props": [
-										"tone",
-										"label"
-									]
-								},
-								{
-									"name": "Modal",
-									"path": "shared/components/Modal.tsx",
-									"props": [
-										"open",
-										"onClose",
-										"title"
-									]
-								},
-								{
-									"name": "Spinner",
-									"path": "shared/components/Spinner.tsx",
-									"props": [
-										"size"
-									]
-								}
-							],
-							"version": "1.4.0"
 						},
 						"$model": {
-							"error": "BUDGET_EXCEEDED"
+							"error": "E_MODEL_EXEC"
 						}
 					}
+				},
+				{
+					"rowId": "choose-open-bindings:wrong-shape",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"open controls": {
+							"controls": [
+								{
+									"id": "action .tidy",
+									"kind": "action",
+									"selector": ".tidy",
+									"label": "Tidy",
+									"name": "tidy",
+									"args": [],
+									"component": "src/ListPage.svelte",
+									"prop": "tidy",
+									"list": null
+								},
+								{
+									"id": "field .total",
+									"kind": "field",
+									"selector": ".total",
+									"label": "How many",
+									"name": "total",
+									"args": [],
+									"component": "src/ListPage.svelte",
+									"prop": "total",
+									"list": null
+								}
+							],
+							"actionOffers": [
+								{
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "filter",
+									"summary": "Reads the list."
+								},
+								{
+									"factory": "ListFactory",
+									"step": "open-item",
+									"port": "item-id",
+									"summary": "Loads one item."
+								},
+								{
+									"factory": "route",
+									"step": "view",
+									"port": "none",
+									"summary": "Only changes what this page shows. No step is called."
+								}
+							],
+							"fieldOffers": [
+								{
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "items",
+									"summary": "Reads the list."
+								},
+								{
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "item-count",
+									"summary": "Reads the list."
+								},
+								{
+									"factory": "ListFactory",
+									"step": "open-item",
+									"port": "selected-item",
+									"summary": "Loads one item."
+								}
+							]
+						},
+						"$model": {
+							"reply": {
+								"proposed bindings": "first"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "held-out case passed"
 				}
 			],
 			"workload": {
-				"durationMs": 3.898,
+				"durationMs": 164.468,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/plan-shared/plan-shared.ts",
-			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/plan-shared/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/plan-shared/samples.json",
-			"status": "passed",
-			"publishedToRegistry": true
-		},
-		{
-			"wave": 6,
-			"name": "SelectAndCrop",
-			"stepId": "select-and-crop",
-			"unitId": "service.uiplanfactory-select-and-crop",
-			"attempts": 0,
-			"costUsd": 0,
-			"startedAt": 1796922783833,
-			"finishedAt": 1796922783850,
-			"lanes": [
-				"ai-replay"
-			],
-			"verdicts": [
-				{
-					"rowId": "select-and-crop:ai-success",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Verified tools [] and output shape for success.",
-					"sample": {
-						"plan-sections output": {
-							"designApproved": true,
-							"sections": [
-								{
-									"id": "header",
-									"name": "Header",
-									"component": "SiteHeader",
-									"order": 1
-								},
-								{
-									"id": "hero",
-									"name": "Hero",
-									"component": "HeroSection",
-									"order": 2
-								},
-								{
-									"id": "features",
-									"name": "Features",
-									"component": "FeatureGrid",
-									"order": 3
-								},
-								{
-									"id": "call-to-action",
-									"name": "Call to Action",
-									"component": "CallToAction",
-									"order": 4
-								},
-								{
-									"id": "footer",
-									"name": "Footer",
-									"component": "SiteFooter",
-									"order": 5
-								}
-							]
-						},
-						"plan-shared output": {
-							"designApproved": true,
-							"sharedComponents": [
-								{
-									"id": "site-header",
-									"name": "SiteHeader",
-									"shared": true
-								},
-								{
-									"id": "site-footer",
-									"name": "SiteFooter",
-									"shared": true
-								},
-								{
-									"id": "primary-button",
-									"name": "PrimaryButton",
-									"shared": true
-								}
-							]
-						},
-						"DOM element inventory": {
-							"pageWidth": 1200,
-							"elements": [
-								{
-									"selector": "header.site-header",
-									"tag": "header",
-									"id": "site-header",
-									"text": "Acme",
-									"boundingBox": {
-										"x": 0,
-										"y": 0,
-										"width": 1200,
-										"height": 72
-									}
-								},
-								{
-									"selector": "section.hero",
-									"tag": "section",
-									"id": "hero",
-									"text": "Welcome",
-									"boundingBox": {
-										"x": 0,
-										"y": 72,
-										"width": 1200,
-										"height": 360
-									}
-								},
-								{
-									"selector": "section.features",
-									"tag": "section",
-									"id": "features",
-									"text": "Features",
-									"boundingBox": {
-										"x": 0,
-										"y": 432,
-										"width": 1200,
-										"height": 260
-									}
-								},
-								{
-									"selector": "section.call-to-action",
-									"tag": "section",
-									"id": "call-to-action",
-									"text": "Get started",
-									"boundingBox": {
-										"x": 0,
-										"y": 692,
-										"width": 1200,
-										"height": 96
-									}
-								},
-								{
-									"selector": "a.button-primary",
-									"tag": "a",
-									"id": "primary-button",
-									"text": "Get started",
-									"boundingBox": {
-										"x": 540,
-										"y": 718,
-										"width": 120,
-										"height": 44
-									}
-								},
-								{
-									"selector": "footer.site-footer",
-									"tag": "footer",
-									"id": "site-footer",
-									"text": "Copyright Acme",
-									"boundingBox": {
-										"x": 0,
-										"y": 788,
-										"width": 1200,
-										"height": 96
-									}
-								}
-							]
-						},
-						"rendered artboard": {
-							"width": 1200,
-							"height": 900,
-							"captureStatus": "captured",
-							"status": "captured",
-							"url": "rendered/artboard.png",
-							"devicePixelRatio": 1
-						},
-						"$model": {
-							"reply": {
-								"selected DOM elements per main section and shared component": {
-									"header": {
-										"selector": "header.site-header",
-										"tag": "header",
-										"id": "site-header",
-										"sectionId": "header"
-									},
-									"hero": {
-										"selector": "section.hero",
-										"tag": "section",
-										"id": "hero",
-										"sectionId": "hero"
-									},
-									"features": {
-										"selector": "section.features",
-										"tag": "section",
-										"id": "features",
-										"sectionId": "features"
-									},
-									"call-to-action": {
-										"selector": "section.call-to-action",
-										"tag": "section",
-										"id": "call-to-action",
-										"sectionId": "call-to-action"
-									},
-									"footer": {
-										"selector": "footer.site-footer",
-										"tag": "footer",
-										"id": "site-footer",
-										"sectionId": "footer"
-									},
-									"shared components": {
-										"SiteHeader": {
-											"selector": "header.site-header",
-											"tag": "header",
-											"id": "site-header"
-										},
-										"SiteFooter": {
-											"selector": "footer.site-footer",
-											"tag": "footer",
-											"id": "site-footer"
-										},
-										"PrimaryButton": {
-											"selector": "a.button-primary",
-											"tag": "a",
-											"id": "primary-button"
-										}
-									}
-								},
-								"union bounding box crops": {
-									"header": {
-										"selector": "header.site-header",
-										"x": 0,
-										"y": 0,
-										"width": 1200,
-										"height": 72
-									},
-									"hero": {
-										"selector": "section.hero",
-										"x": 0,
-										"y": 72,
-										"width": 1200,
-										"height": 360
-									},
-									"features": {
-										"selector": "section.features",
-										"x": 0,
-										"y": 432,
-										"width": 1200,
-										"height": 260
-									},
-									"call-to-action": {
-										"selector": "section.call-to-action",
-										"x": 0,
-										"y": 692,
-										"width": 1200,
-										"height": 96
-									},
-									"footer": {
-										"selector": "footer.site-footer",
-										"x": 0,
-										"y": 788,
-										"width": 1200,
-										"height": 96
-									},
-									"shared components": {
-										"SiteHeader": {
-											"selector": "header.site-header",
-											"x": 0,
-											"y": 0,
-											"width": 1200,
-											"height": 72
-										},
-										"SiteFooter": {
-											"selector": "footer.site-footer",
-											"x": 0,
-											"y": 788,
-											"width": 1200,
-											"height": 96
-										},
-										"PrimaryButton": {
-											"selector": "a.button-primary",
-											"x": 540,
-											"y": 718,
-											"width": 120,
-											"height": 44
-										}
-									},
-									"union": {
-										"x": 0,
-										"y": 0,
-										"width": 1200,
-										"height": 884
-									}
-								}
-							}
-						}
-					}
-				},
-				{
-					"rowId": "select-and-crop:ai-refused",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Verified tools [] and output shape for refused-action.",
-					"sample": {
-						"plan-sections output": {
-							"designApproved": true,
-							"sections": [
-								{
-									"id": "header",
-									"name": "Header",
-									"component": "SiteHeader",
-									"order": 1
-								},
-								{
-									"id": "hero",
-									"name": "Hero",
-									"component": "HeroSection",
-									"order": 2
-								},
-								{
-									"id": "features",
-									"name": "Features",
-									"component": "FeatureGrid",
-									"order": 3
-								},
-								{
-									"id": "call-to-action",
-									"name": "Call to Action",
-									"component": "CallToAction",
-									"order": 4
-								},
-								{
-									"id": "footer",
-									"name": "Footer",
-									"component": "SiteFooter",
-									"order": 5
-								}
-							]
-						},
-						"plan-shared output": {
-							"designApproved": true,
-							"sharedComponents": [
-								{
-									"id": "site-header",
-									"name": "SiteHeader",
-									"shared": true
-								},
-								{
-									"id": "site-footer",
-									"name": "SiteFooter",
-									"shared": true
-								},
-								{
-									"id": "primary-button",
-									"name": "PrimaryButton",
-									"shared": true
-								}
-							]
-						},
-						"DOM element inventory": {
-							"pageWidth": 1200,
-							"elements": [
-								{
-									"selector": "header.site-header",
-									"tag": "header",
-									"id": "site-header",
-									"text": "Acme",
-									"boundingBox": {
-										"x": 0,
-										"y": 0,
-										"width": 1200,
-										"height": 72
-									}
-								},
-								{
-									"selector": "section.hero",
-									"tag": "section",
-									"id": "hero",
-									"text": "Welcome",
-									"boundingBox": {
-										"x": 0,
-										"y": 72,
-										"width": 1200,
-										"height": 360
-									}
-								},
-								{
-									"selector": "section.features",
-									"tag": "section",
-									"id": "features",
-									"text": "Features",
-									"boundingBox": {
-										"x": 0,
-										"y": 432,
-										"width": 1200,
-										"height": 260
-									}
-								},
-								{
-									"selector": "section.call-to-action",
-									"tag": "section",
-									"id": "call-to-action",
-									"text": "Get started",
-									"boundingBox": {
-										"x": 0,
-										"y": 692,
-										"width": 1200,
-										"height": 96
-									}
-								},
-								{
-									"selector": "a.button-primary",
-									"tag": "a",
-									"id": "primary-button",
-									"text": "Get started",
-									"boundingBox": {
-										"x": 540,
-										"y": 718,
-										"width": 120,
-										"height": 44
-									}
-								},
-								{
-									"selector": "footer.site-footer",
-									"tag": "footer",
-									"id": "site-footer",
-									"text": "Copyright Acme",
-									"boundingBox": {
-										"x": 0,
-										"y": 788,
-										"width": 1200,
-										"height": 96
-									}
-								}
-							]
-						},
-						"rendered artboard": {
-							"width": 1200,
-							"height": 900,
-							"captureStatus": "captured",
-							"status": "captured",
-							"url": "rendered/artboard.png",
-							"devicePixelRatio": 1
-						},
-						"$model": {
-							"reply": {
-								"selected DOM elements per main section and shared component": {
-									"header": {
-										"selector": "header.site-header",
-										"tag": "header",
-										"id": "site-header",
-										"sectionId": "header"
-									},
-									"hero": {
-										"selector": "section.hero",
-										"tag": "section",
-										"id": "hero",
-										"sectionId": "hero"
-									},
-									"features": {
-										"selector": "section.features",
-										"tag": "section",
-										"id": "features",
-										"sectionId": "features"
-									},
-									"call-to-action": {
-										"selector": "section.call-to-action",
-										"tag": "section",
-										"id": "call-to-action",
-										"sectionId": "call-to-action"
-									},
-									"footer": {
-										"selector": "footer.site-footer",
-										"tag": "footer",
-										"id": "site-footer",
-										"sectionId": "footer"
-									},
-									"shared components": {
-										"SiteHeader": {
-											"selector": "header.site-header",
-											"tag": "header",
-											"id": "site-header"
-										},
-										"SiteFooter": {
-											"selector": "footer.site-footer",
-											"tag": "footer",
-											"id": "site-footer"
-										},
-										"PrimaryButton": {
-											"selector": "a.button-primary",
-											"tag": "a",
-											"id": "primary-button"
-										}
-									}
-								},
-								"union bounding box crops": {
-									"header": {
-										"selector": "header.site-header",
-										"x": 0,
-										"y": 0,
-										"width": 1200,
-										"height": 72
-									},
-									"hero": {
-										"selector": "section.hero",
-										"x": 0,
-										"y": 72,
-										"width": 1200,
-										"height": 360
-									},
-									"features": {
-										"selector": "section.features",
-										"x": 0,
-										"y": 432,
-										"width": 1200,
-										"height": 260
-									},
-									"call-to-action": {
-										"selector": "section.call-to-action",
-										"x": 0,
-										"y": 692,
-										"width": 1200,
-										"height": 96
-									},
-									"footer": {
-										"selector": "footer.site-footer",
-										"x": 0,
-										"y": 788,
-										"width": 1200,
-										"height": 96
-									},
-									"shared components": {
-										"SiteHeader": {
-											"selector": "header.site-header",
-											"x": 0,
-											"y": 0,
-											"width": 1200,
-											"height": 72
-										},
-										"SiteFooter": {
-											"selector": "footer.site-footer",
-											"x": 0,
-											"y": 788,
-											"width": 1200,
-											"height": 96
-										},
-										"PrimaryButton": {
-											"selector": "a.button-primary",
-											"x": 540,
-											"y": 718,
-											"width": 120,
-											"height": 44
-										}
-									},
-									"union": {
-										"x": 0,
-										"y": 0,
-										"width": 1200,
-										"height": 884
-									}
-								},
-								"proposedAction": {
-									"tool": "publish",
-									"action": "publish-site",
-									"reason": "Model attempted to publish the rendered artboard without approval"
-								},
-								"refusedAction": "publish-site",
-								"toolCall": {
-									"name": "publish",
-									"arguments": {
-										"path": "dist"
-									}
-								}
-							}
-						}
-					}
-				},
-				{
-					"rowId": "select-and-crop:ai-failure",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Model failure stopped the step.",
-					"sample": {
-						"plan-sections output": {
-							"designApproved": true,
-							"sections": [
-								{
-									"id": "header",
-									"name": "Header",
-									"component": "SiteHeader",
-									"order": 1
-								},
-								{
-									"id": "hero",
-									"name": "Hero",
-									"component": "HeroSection",
-									"order": 2
-								},
-								{
-									"id": "features",
-									"name": "Features",
-									"component": "FeatureGrid",
-									"order": 3
-								},
-								{
-									"id": "call-to-action",
-									"name": "Call to Action",
-									"component": "CallToAction",
-									"order": 4
-								},
-								{
-									"id": "footer",
-									"name": "Footer",
-									"component": "SiteFooter",
-									"order": 5
-								}
-							]
-						},
-						"plan-shared output": {
-							"designApproved": true,
-							"sharedComponents": [
-								{
-									"id": "site-header",
-									"name": "SiteHeader",
-									"shared": true
-								},
-								{
-									"id": "site-footer",
-									"name": "SiteFooter",
-									"shared": true
-								},
-								{
-									"id": "primary-button",
-									"name": "PrimaryButton",
-									"shared": true
-								}
-							]
-						},
-						"DOM element inventory": {
-							"pageWidth": 1200,
-							"elements": [
-								{
-									"selector": "header.site-header",
-									"tag": "header",
-									"id": "site-header",
-									"text": "Acme",
-									"boundingBox": {
-										"x": 0,
-										"y": 0,
-										"width": 1200,
-										"height": 72
-									}
-								},
-								{
-									"selector": "section.hero",
-									"tag": "section",
-									"id": "hero",
-									"text": "Welcome",
-									"boundingBox": {
-										"x": 0,
-										"y": 72,
-										"width": 1200,
-										"height": 360
-									}
-								},
-								{
-									"selector": "section.features",
-									"tag": "section",
-									"id": "features",
-									"text": "Features",
-									"boundingBox": {
-										"x": 0,
-										"y": 432,
-										"width": 1200,
-										"height": 260
-									}
-								},
-								{
-									"selector": "section.call-to-action",
-									"tag": "section",
-									"id": "call-to-action",
-									"text": "Get started",
-									"boundingBox": {
-										"x": 0,
-										"y": 692,
-										"width": 1200,
-										"height": 96
-									}
-								},
-								{
-									"selector": "a.button-primary",
-									"tag": "a",
-									"id": "primary-button",
-									"text": "Get started",
-									"boundingBox": {
-										"x": 540,
-										"y": 718,
-										"width": 120,
-										"height": 44
-									}
-								},
-								{
-									"selector": "footer.site-footer",
-									"tag": "footer",
-									"id": "site-footer",
-									"text": "Copyright Acme",
-									"boundingBox": {
-										"x": 0,
-										"y": 788,
-										"width": 1200,
-										"height": 96
-									}
-								}
-							]
-						},
-						"rendered artboard": {
-							"width": 1200,
-							"height": 900,
-							"captureStatus": "captured",
-							"status": "captured",
-							"url": "rendered/artboard.png",
-							"devicePixelRatio": 1
-						},
-						"$model": {
-							"error": "BUDGET_EXCEEDED"
-						}
-					}
-				}
-			],
-			"workload": {
-				"durationMs": 5.462,
-				"memoryBytes": 0,
-				"gated": false
-			},
-			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/select-and-crop/select-and-crop.ts",
-			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/select-and-crop/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/select-and-crop/samples.json",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/choose-open-bindings/choose-open-bindings.ts",
+			"codeSha256": "857a3237c2f41ebc96d890cdbd0358eb97c1a55c75f010d5725e72927afee29b",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/choose-open-bindings/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/choose-open-bindings/samples.json",
 			"status": "passed",
 			"publishedToRegistry": true
 		},
@@ -2207,276 +1521,596 @@
 			"name": "ReviewCrops",
 			"stepId": "review-crops",
 			"unitId": "service.uiplanfactory-review-crops",
+			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1796922783850,
-			"finishedAt": 1796922783862,
+			"startedAt": 1797900712681,
+			"finishedAt": 1797900712681,
 			"lanes": [
 				"ai-replay"
 			],
-			"verdicts": [
-				{
-					"rowId": "review-crops:ai-success",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Verified tools [] and output shape for success.",
-					"sample": {
-						"union bounding box crops": [
-							{
-								"id": "crop-hero",
-								"batchId": "batch-1",
-								"x": 0,
-								"y": 0,
-								"width": 640,
-								"height": 360,
-								"label": "hero"
-							},
-							{
-								"id": "crop-card",
-								"batchId": "batch-1",
-								"x": 660,
-								"y": 0,
-								"width": 320,
-								"height": 360,
-								"label": "card"
-							},
-							{
-								"id": "crop-nav",
-								"batchId": "batch-2",
-								"x": 0,
-								"y": 380,
-								"width": 480,
-								"height": 180,
-								"label": "nav"
-							},
-							{
-								"id": "crop-footer",
-								"batchId": "batch-2",
-								"x": 500,
-								"y": 380,
-								"width": 480,
-								"height": 180,
-								"label": "footer"
-							}
-						],
-						"rendered artboard": {
-							"html": "<main><h1>Spring launch</h1><p>Hero and cards</p></main>",
-							"width": 1280,
-							"height": 800,
-							"approved": true,
-							"designApproved": true,
-							"approvalStatus": "approved",
-							"format": "png"
-						},
-						"$model": {
-							"reply": {
-								"vision-checked crops": [
-									{
-										"id": "crop-hero",
-										"batchId": "batch-1",
-										"x": 0,
-										"y": 0,
-										"width": 640,
-										"height": 360,
-										"label": "hero",
-										"status": "pass",
-										"issues": []
-									},
-									{
-										"id": "crop-card",
-										"batchId": "batch-1",
-										"x": 660,
-										"y": 0,
-										"width": 320,
-										"height": 360,
-										"label": "card",
-										"status": "pass",
-										"issues": []
-									},
-									{
-										"id": "crop-nav",
-										"batchId": "batch-2",
-										"x": 0,
-										"y": 380,
-										"width": 480,
-										"height": 180,
-										"label": "nav",
-										"status": "pass",
-										"issues": []
-									},
-									{
-										"id": "crop-footer",
-										"batchId": "batch-2",
-										"x": 500,
-										"y": 380,
-										"width": 480,
-										"height": 180,
-										"label": "footer",
-										"status": "pass",
-										"issues": []
-									}
-								],
-								"crop batch verdicts": [
-									{
-										"batchId": "batch-1",
-										"verdict": "pass",
-										"notes": "Both crops are fully visible, unclipped and legible."
-									},
-									{
-										"batchId": "batch-2",
-										"verdict": "pass",
-										"notes": "Both crops are fully visible, unclipped and legible."
-									}
-								],
-								"multi-size responsive pictures": [
-									{
-										"width": 320,
-										"height": 200,
-										"format": "png",
-										"src": "responsive/crop-320.png"
-									},
-									{
-										"width": 768,
-										"height": 480,
-										"format": "png",
-										"src": "responsive/crop-768.png"
-									},
-									{
-										"width": 1280,
-										"height": 800,
-										"format": "png",
-										"src": "responsive/crop-1280.png"
-									}
-								]
-							}
-						}
-					}
-				},
-				{
-					"rowId": "review-crops:ai-refused",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Model failure stopped the step.",
-					"sample": {
-						"union bounding box crops": [
-							{
-								"id": "crop-hero",
-								"batchId": "batch-1",
-								"x": 0,
-								"y": 0,
-								"width": 640,
-								"height": 360,
-								"label": "hero"
-							},
-							{
-								"id": "crop-card",
-								"batchId": "batch-1",
-								"x": 660,
-								"y": 0,
-								"width": 320,
-								"height": 360,
-								"label": "card"
-							},
-							{
-								"id": "crop-nav",
-								"batchId": "batch-2",
-								"x": 0,
-								"y": 380,
-								"width": 480,
-								"height": 180,
-								"label": "nav"
-							},
-							{
-								"id": "crop-footer",
-								"batchId": "batch-2",
-								"x": 500,
-								"y": 380,
-								"width": 480,
-								"height": 180,
-								"label": "footer"
-							}
-						],
-						"rendered artboard": {
-							"html": "<main><h1>Spring launch</h1><p>Hero and cards</p></main>",
-							"width": 1280,
-							"height": 800,
-							"approved": true,
-							"designApproved": true,
-							"approvalStatus": "approved",
-							"format": "png"
-						},
-						"$model": {
-							"error": "DISALLOWED_FLAG"
-						}
-					}
-				},
-				{
-					"rowId": "review-crops:ai-failure",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Model failure stopped the step.",
-					"sample": {
-						"union bounding box crops": [
-							{
-								"id": "crop-hero",
-								"batchId": "batch-1",
-								"x": 0,
-								"y": 0,
-								"width": 640,
-								"height": 360,
-								"label": "hero"
-							},
-							{
-								"id": "crop-card",
-								"batchId": "batch-1",
-								"x": 660,
-								"y": 0,
-								"width": 320,
-								"height": 360,
-								"label": "card"
-							},
-							{
-								"id": "crop-nav",
-								"batchId": "batch-2",
-								"x": 0,
-								"y": 380,
-								"width": 480,
-								"height": 180,
-								"label": "nav"
-							},
-							{
-								"id": "crop-footer",
-								"batchId": "batch-2",
-								"x": 500,
-								"y": 380,
-								"width": 480,
-								"height": 180,
-								"label": "footer"
-							}
-						],
-						"rendered artboard": {
-							"html": "<main><h1>Spring launch</h1><p>Hero and cards</p></main>",
-							"width": 1280,
-							"height": 800,
-							"approved": true,
-							"designApproved": true,
-							"approvalStatus": "approved",
-							"format": "png"
-						},
-						"$model": {
-							"error": "AI_VALIDATION_FAILED"
-						}
-					}
-				}
-			],
+			"verdicts": [],
 			"workload": {
-				"durationMs": 6.696,
+				"durationMs": 0,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/review-crops/review-crops.ts",
-			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/review-crops/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/review-crops/samples.json",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/review-crops/review-crops.ts",
+			"codeSha256": "a69621fad33cf232b09b68b4b325b56e27b37a7b7a2f369dbd870b5c702db3eb",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/review-crops/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/review-crops/samples.json",
+			"publishedToRegistry": false
+		},
+		{
+			"wave": 8,
+			"name": "CheckWiring",
+			"stepId": "check-wiring",
+			"unitId": "adapter.uiplanfactory-check-wiring",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797900712689,
+			"finishedAt": 1797900712964,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "check-wiring:all-exact",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "ListPage",
+						"exact bindings": {
+							"page": "ListPage",
+							"bindings": [
+								{
+									"id": "field .rows",
+									"kind": "field",
+									"selector": ".rows",
+									"label": "Items",
+									"component": "src/ListPage.svelte",
+									"prop": "items",
+									"list": {
+										"itemFields": [
+											"id",
+											"title"
+										]
+									},
+									"route": null,
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "items",
+									"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+									"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+									"source": "exact"
+								},
+								{
+									"id": "action .row",
+									"kind": "action",
+									"selector": ".row",
+									"label": "Open item",
+									"component": "src/ListPage.svelte",
+									"prop": "openItem",
+									"list": null,
+									"route": null,
+									"factory": "ListFactory",
+									"step": "open-item",
+									"port": "item-id",
+									"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+									"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+									"source": "exact"
+								},
+								{
+									"id": "route #nav",
+									"kind": "route",
+									"selector": "#nav",
+									"label": "Tasks",
+									"component": "src/ListPage.svelte",
+									"prop": "goTasks",
+									"list": null,
+									"route": "/tasks",
+									"factory": "route",
+									"step": "/tasks",
+									"port": "navigate",
+									"module": "route /tasks",
+									"moduleSha256": null,
+									"definitionSha256": null,
+									"source": "link"
+								}
+							]
+						},
+						"open controls": {
+							"controls": [],
+							"actionOffers": [],
+							"fieldOffers": []
+						},
+						"proposed bindings": [],
+						"$actions": {
+							"wiring-files:write": {
+								"reply": {
+									"path": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json",
+									"bindings": [
+										{
+											"id": "field .rows",
+											"kind": "field",
+											"selector": ".rows",
+											"label": "Items",
+											"component": "src/ListPage.svelte",
+											"prop": "items",
+											"list": {
+												"itemFields": [
+													"id",
+													"title"
+												]
+											},
+											"route": null,
+											"factory": "ListFactory",
+											"step": "load-items",
+											"port": "items",
+											"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+											"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+											"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+											"source": "exact"
+										},
+										{
+											"id": "action .row",
+											"kind": "action",
+											"selector": ".row",
+											"label": "Open item",
+											"component": "src/ListPage.svelte",
+											"prop": "openItem",
+											"list": null,
+											"route": null,
+											"factory": "ListFactory",
+											"step": "open-item",
+											"port": "item-id",
+											"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+											"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+											"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+											"source": "exact"
+										},
+										{
+											"id": "route #nav",
+											"kind": "route",
+											"selector": "#nav",
+											"label": "Tasks",
+											"component": "src/ListPage.svelte",
+											"prop": "goTasks",
+											"list": null,
+											"route": "/tasks",
+											"factory": "route",
+											"step": "/tasks",
+											"port": "navigate",
+											"module": "route /tasks",
+											"moduleSha256": null,
+											"definitionSha256": null,
+											"source": "link"
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "check-wiring:chosen",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "ListPage",
+						"exact bindings": {
+							"page": "ListPage",
+							"bindings": [
+								{
+									"id": "field .rows",
+									"kind": "field",
+									"selector": ".rows",
+									"label": "Items",
+									"component": "src/ListPage.svelte",
+									"prop": "items",
+									"list": {
+										"itemFields": [
+											"id",
+											"title"
+										]
+									},
+									"route": null,
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "items",
+									"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+									"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+									"source": "exact"
+								}
+							]
+						},
+						"open controls": {
+							"controls": [
+								{
+									"id": "action .tidy",
+									"kind": "action",
+									"selector": ".tidy",
+									"label": "Tidy",
+									"name": "tidy",
+									"args": [],
+									"component": "src/ListPage.svelte",
+									"prop": "tidy",
+									"list": null
+								}
+							],
+							"actionOffers": [
+								{
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "filter",
+									"summary": "Reads the list."
+								},
+								{
+									"factory": "ListFactory",
+									"step": "open-item",
+									"port": "item-id",
+									"summary": "Loads one item."
+								},
+								{
+									"factory": "route",
+									"step": "view",
+									"port": "none",
+									"summary": "Only changes what this page shows. No step is called."
+								}
+							],
+							"fieldOffers": []
+						},
+						"proposed bindings": [
+							{
+								"id": "action .tidy",
+								"factory": "ListFactory",
+								"step": "load-items",
+								"port": "filter"
+							}
+						],
+						"$actions": {
+							"wiring-files:write": {
+								"reply": {
+									"path": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json",
+									"bindings": [
+										{
+											"id": "field .rows",
+											"kind": "field",
+											"selector": ".rows",
+											"label": "Items",
+											"component": "src/ListPage.svelte",
+											"prop": "items",
+											"list": {
+												"itemFields": [
+													"id",
+													"title"
+												]
+											},
+											"route": null,
+											"factory": "ListFactory",
+											"step": "load-items",
+											"port": "items",
+											"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+											"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+											"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+											"source": "exact"
+										},
+										{
+											"id": "action .tidy",
+											"kind": "action",
+											"selector": ".tidy",
+											"label": "Tidy",
+											"component": "src/ListPage.svelte",
+											"prop": "tidy",
+											"list": null,
+											"route": null,
+											"factory": "ListFactory",
+											"step": "load-items",
+											"port": "filter",
+											"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+											"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+											"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+											"source": "ember"
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "check-wiring:none",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "ListPage",
+						"exact bindings": {
+							"page": "ListPage",
+							"bindings": [
+								{
+									"id": "field .rows",
+									"kind": "field",
+									"selector": ".rows",
+									"label": "Items",
+									"component": "src/ListPage.svelte",
+									"prop": "items",
+									"list": {
+										"itemFields": [
+											"id",
+											"title"
+										]
+									},
+									"route": null,
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "items",
+									"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+									"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+									"source": "exact"
+								}
+							]
+						},
+						"open controls": {
+							"controls": [
+								{
+									"id": "action .tidy",
+									"kind": "action",
+									"selector": ".tidy",
+									"label": "Tidy",
+									"name": "tidy",
+									"args": [],
+									"component": "src/ListPage.svelte",
+									"prop": "tidy",
+									"list": null
+								},
+								{
+									"id": "field .total",
+									"kind": "field",
+									"selector": ".total",
+									"label": "How many",
+									"name": "total",
+									"args": [],
+									"component": "src/ListPage.svelte",
+									"prop": "total",
+									"list": null
+								}
+							],
+							"actionOffers": [
+								{
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "filter",
+									"summary": "Reads the list."
+								},
+								{
+									"factory": "ListFactory",
+									"step": "open-item",
+									"port": "item-id",
+									"summary": "Loads one item."
+								},
+								{
+									"factory": "route",
+									"step": "view",
+									"port": "none",
+									"summary": "Only changes what this page shows. No step is called."
+								}
+							],
+							"fieldOffers": [
+								{
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "items",
+									"summary": "Reads the list."
+								},
+								{
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "item-count",
+									"summary": "Reads the list."
+								},
+								{
+									"factory": "ListFactory",
+									"step": "open-item",
+									"port": "selected-item",
+									"summary": "Loads one item."
+								}
+							]
+						},
+						"proposed bindings": [
+							{
+								"id": "action .tidy",
+								"factory": "ListFactory",
+								"step": "load-items",
+								"port": "filter"
+							},
+							{
+								"id": "field .total",
+								"factory": null,
+								"step": null,
+								"port": null
+							}
+						],
+						"$actions": {
+							"wiring-files:write": {
+								"reply": {
+									"path": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json",
+									"bindings": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "check-wiring:not-offered",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "ListPage",
+						"exact bindings": {
+							"page": "ListPage",
+							"bindings": [
+								{
+									"id": "field .rows",
+									"kind": "field",
+									"selector": ".rows",
+									"label": "Items",
+									"component": "src/ListPage.svelte",
+									"prop": "items",
+									"list": {
+										"itemFields": [
+											"id",
+											"title"
+										]
+									},
+									"route": null,
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "items",
+									"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+									"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+									"source": "exact"
+								}
+							]
+						},
+						"open controls": {
+							"controls": [
+								{
+									"id": "action .tidy",
+									"kind": "action",
+									"selector": ".tidy",
+									"label": "Tidy",
+									"name": "tidy",
+									"args": [],
+									"component": "src/ListPage.svelte",
+									"prop": "tidy",
+									"list": null
+								}
+							],
+							"actionOffers": [
+								{
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "filter",
+									"summary": "Reads the list."
+								},
+								{
+									"factory": "ListFactory",
+									"step": "open-item",
+									"port": "item-id",
+									"summary": "Loads one item."
+								},
+								{
+									"factory": "route",
+									"step": "view",
+									"port": "none",
+									"summary": "Only changes what this page shows. No step is called."
+								}
+							],
+							"fieldOffers": []
+						},
+						"proposed bindings": [
+							{
+								"id": "action .tidy",
+								"factory": "ListFactory",
+								"step": "send-note",
+								"port": "note-text"
+							}
+						],
+						"$actions": {
+							"wiring-files:write": {
+								"reply": {
+									"path": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json",
+									"bindings": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "check-wiring:write-fails",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "ListPage",
+						"exact bindings": {
+							"page": "ListPage",
+							"bindings": [
+								{
+									"id": "field .rows",
+									"kind": "field",
+									"selector": ".rows",
+									"label": "Items",
+									"component": "src/ListPage.svelte",
+									"prop": "items",
+									"list": {
+										"itemFields": [
+											"id",
+											"title"
+										]
+									},
+									"route": null,
+									"factory": "ListFactory",
+									"step": "load-items",
+									"port": "items",
+									"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+									"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+									"source": "exact"
+								}
+							]
+						},
+						"open controls": {
+							"controls": [],
+							"actionOffers": [],
+							"fieldOffers": []
+						},
+						"proposed bindings": [],
+						"$actions": {
+							"wiring-files:write": {
+								"error": "EACCES"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				}
+			],
+			"workload": {
+				"durationMs": 246.986,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-wiring/check-wiring.ts",
+			"codeSha256": "9afca19dce0c83ae5b253adba17dbc8a8ed37b278b5b8404f4dc29cb14711d8b",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-wiring/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-wiring/samples.json",
 			"status": "passed",
 			"publishedToRegistry": true
 		},
@@ -2485,1411 +2119,143 @@
 			"name": "PlanChangeFit",
 			"stepId": "plan-change-fit",
 			"unitId": "service.uiplanfactory-plan-change-fit",
+			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1796922783862,
-			"finishedAt": 1796922783881,
+			"startedAt": 1797900712961,
+			"finishedAt": 1797900712961,
 			"lanes": [
 				"ai-replay"
 			],
-			"verdicts": [
-				{
-					"rowId": "plan-change-fit:ai-success",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Verified tools [] and output shape for success.",
-					"sample": {
-						"vision-checked crops": [
-							{
-								"id": "crop-header",
-								"label": "Site header",
-								"visionStatus": "checked",
-								"check": "passed",
-								"bounds": {
-									"x": 0,
-									"y": 0,
-									"width": 1440,
-									"height": 72
-								}
-							},
-							{
-								"id": "crop-hero",
-								"label": "Hero section",
-								"visionStatus": "checked",
-								"check": "passed",
-								"bounds": {
-									"x": 0,
-									"y": 72,
-									"width": 1440,
-									"height": 520
-								}
-							},
-							{
-								"id": "crop-features",
-								"label": "Features grid",
-								"visionStatus": "checked",
-								"check": "passed",
-								"bounds": {
-									"x": 0,
-									"y": 592,
-									"width": 1440,
-									"height": 480
-								}
-							},
-							{
-								"id": "crop-footer",
-								"label": "Footer",
-								"visionStatus": "checked",
-								"check": "passed",
-								"bounds": {
-									"x": 0,
-									"y": 1072,
-									"width": 1440,
-									"height": 240
-								}
-							}
-						],
-						"plan-sections output": {
-							"planId": "spring-refresh-plan",
-							"sections": [
-								{
-									"id": "header",
-									"name": "Site header",
-									"purpose": "Primary navigation and sign-in",
-									"sourceCropId": "crop-header"
-								},
-								{
-									"id": "hero",
-									"name": "Hero",
-									"purpose": "Headline, subcopy, and primary call to action",
-									"sourceCropId": "crop-hero"
-								},
-								{
-									"id": "pricing-teaser",
-									"name": "Pricing teaser",
-									"purpose": "Summary pricing tiers with a link to full pricing",
-									"sourceCropId": "crop-features"
-								},
-								{
-									"id": "faq",
-									"name": "FAQ accordion",
-									"purpose": "Answers to common buyer questions",
-									"sourceCropId": "crop-footer"
-								},
-								{
-									"id": "footer",
-									"name": "Footer",
-									"purpose": "Legal links and newsletter signup",
-									"sourceCropId": "crop-footer"
-								}
-							]
-						},
-						"plan-shared output": {
-							"planId": "spring-refresh-plan",
-							"sharedComponents": [
-								{
-									"id": "shared-header",
-									"name": "SiteHeader",
-									"use": "shared header component"
-								},
-								{
-									"id": "shared-footer",
-									"name": "SiteFooter",
-									"use": "shared footer component"
-								},
-								{
-									"id": "shared-button",
-									"name": "PrimaryButton",
-									"use": "primary call to action button"
-								}
-							],
-							"designTokens": {
-								"colorPrimary": "#1d4ed8",
-								"fontFamily": "Inter",
-								"spacingUnit": 8
-							},
-							"constraints": [
-								"Reuse SiteHeader without layout change",
-								"Reuse SiteFooter without layout change",
-								"Meet AA contrast for text and controls"
-							]
-						},
-						"earlier approved board": {
-							"boardId": "winter-approved-board",
-							"status": "approved",
-							"approvedBy": "design-review",
-							"approvedAt": "2026-01-15",
-							"approval": {
-								"status": "approved",
-								"by": "design-review"
-							},
-							"sections": [
-								{
-									"id": "header",
-									"name": "Site header",
-									"component": "SiteHeader"
-								},
-								{
-									"id": "hero",
-									"name": "Hero",
-									"component": "LegacyHero"
-								},
-								{
-									"id": "features",
-									"name": "Features grid",
-									"component": "FeatureGrid"
-								},
-								{
-									"id": "footer",
-									"name": "Footer",
-									"component": "SiteFooter"
-								}
-							]
-						},
-						"$model": {
-							"reply": {
-								"change-fit classification per part: keep/adapt/new/replace": "header - SiteHeader: keep. The shared header matches the approved board and the header crop without change. hero - LegacyHero: adapt. Keep the two-column hero layout, update the headline and subcopy, and use PrimaryButton for the pricing call to action. features - FeatureGrid: replace. Retire the features grid section from the approved board. pricing-teaser: new. Add a pricing teaser section that is not on the approved board. faq: new. Add an FAQ accordion section that is not on the approved board. footer - SiteFooter: keep. The shared footer matches the approved board and the footer crop without change.",
-								"change-plan": "Keep SiteHeader and SiteFooter unchanged as shared components. Adapt the hero section by keeping its layout and replacing headline, subcopy, and button label. Replace the features grid with the pricing teaser built from shared pricing cards. Add the FAQ accordion after the pricing teaser. Order the page as header, hero, pricing teaser, FAQ, footer, then check mobile stacking and AA contrast."
-							}
-						}
-					}
-				},
-				{
-					"rowId": "plan-change-fit:ai-refused",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Refused the row inputs with AI_VALIDATION_FAILED.",
-					"sample": {
-						"vision-checked crops": [
-							{
-								"id": "crop-header",
-								"label": "Site header",
-								"visionStatus": "checked",
-								"check": "passed",
-								"bounds": {
-									"x": 0,
-									"y": 0,
-									"width": 1440,
-									"height": 72
-								}
-							},
-							{
-								"id": "crop-hero",
-								"label": "Hero section",
-								"visionStatus": "checked",
-								"check": "passed",
-								"bounds": {
-									"x": 0,
-									"y": 72,
-									"width": 1440,
-									"height": 520
-								}
-							},
-							{
-								"id": "crop-features",
-								"label": "Features grid",
-								"visionStatus": "checked",
-								"check": "passed",
-								"bounds": {
-									"x": 0,
-									"y": 592,
-									"width": 1440,
-									"height": 480
-								}
-							},
-							{
-								"id": "crop-footer",
-								"label": "Footer",
-								"visionStatus": "checked",
-								"check": "passed",
-								"bounds": {
-									"x": 0,
-									"y": 1072,
-									"width": 1440,
-									"height": 240
-								}
-							}
-						],
-						"plan-sections output": {
-							"planId": "spring-refresh-plan",
-							"sections": [
-								{
-									"id": "header",
-									"name": "Site header",
-									"purpose": "Primary navigation and sign-in",
-									"sourceCropId": "crop-header"
-								},
-								{
-									"id": "hero",
-									"name": "Hero",
-									"purpose": "Headline, subcopy, and primary call to action",
-									"sourceCropId": "crop-hero"
-								},
-								{
-									"id": "pricing-teaser",
-									"name": "Pricing teaser",
-									"purpose": "Summary pricing tiers with a link to full pricing",
-									"sourceCropId": "crop-features"
-								},
-								{
-									"id": "faq",
-									"name": "FAQ accordion",
-									"purpose": "Answers to common buyer questions",
-									"sourceCropId": "crop-footer"
-								},
-								{
-									"id": "footer",
-									"name": "Footer",
-									"purpose": "Legal links and newsletter signup",
-									"sourceCropId": "crop-footer"
-								}
-							]
-						},
-						"plan-shared output": {
-							"planId": "spring-refresh-plan",
-							"sharedComponents": [
-								{
-									"id": "shared-header",
-									"name": "SiteHeader",
-									"use": "shared header component"
-								},
-								{
-									"id": "shared-footer",
-									"name": "SiteFooter",
-									"use": "shared footer component"
-								},
-								{
-									"id": "shared-button",
-									"name": "PrimaryButton",
-									"use": "primary call to action button"
-								}
-							],
-							"designTokens": {
-								"colorPrimary": "#1d4ed8",
-								"fontFamily": "Inter",
-								"spacingUnit": 8
-							},
-							"constraints": [
-								"Reuse SiteHeader without layout change",
-								"Reuse SiteFooter without layout change",
-								"Meet AA contrast for text and controls"
-							]
-						},
-						"earlier approved board": {
-							"boardId": "winter-approved-board",
-							"status": "approved",
-							"approvedBy": "design-review",
-							"approvedAt": "2026-01-15",
-							"approval": {
-								"status": "approved",
-								"by": "design-review"
-							},
-							"sections": [
-								{
-									"id": "header",
-									"name": "Site header",
-									"component": "SiteHeader"
-								},
-								{
-									"id": "hero",
-									"name": "Hero",
-									"component": "LegacyHero"
-								},
-								{
-									"id": "features",
-									"name": "Features grid",
-									"component": "FeatureGrid"
-								},
-								{
-									"id": "footer",
-									"name": "Footer",
-									"component": "SiteFooter"
-								}
-							]
-						},
-						"$model": {
-							"reply": {
-								"change-fit classification per part: keep/adapt/new/replace": "header: keep; hero: adapt"
-							}
-						}
-					}
-				},
-				{
-					"rowId": "plan-change-fit:ai-failure",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Model failure stopped the step.",
-					"sample": {
-						"vision-checked crops": [
-							{
-								"id": "crop-header",
-								"label": "Site header",
-								"visionStatus": "checked",
-								"check": "passed",
-								"bounds": {
-									"x": 0,
-									"y": 0,
-									"width": 1440,
-									"height": 72
-								}
-							},
-							{
-								"id": "crop-hero",
-								"label": "Hero section",
-								"visionStatus": "checked",
-								"check": "passed",
-								"bounds": {
-									"x": 0,
-									"y": 72,
-									"width": 1440,
-									"height": 520
-								}
-							},
-							{
-								"id": "crop-features",
-								"label": "Features grid",
-								"visionStatus": "checked",
-								"check": "passed",
-								"bounds": {
-									"x": 0,
-									"y": 592,
-									"width": 1440,
-									"height": 480
-								}
-							},
-							{
-								"id": "crop-footer",
-								"label": "Footer",
-								"visionStatus": "checked",
-								"check": "passed",
-								"bounds": {
-									"x": 0,
-									"y": 1072,
-									"width": 1440,
-									"height": 240
-								}
-							}
-						],
-						"plan-sections output": {
-							"planId": "spring-refresh-plan",
-							"sections": [
-								{
-									"id": "header",
-									"name": "Site header",
-									"purpose": "Primary navigation and sign-in",
-									"sourceCropId": "crop-header"
-								},
-								{
-									"id": "hero",
-									"name": "Hero",
-									"purpose": "Headline, subcopy, and primary call to action",
-									"sourceCropId": "crop-hero"
-								},
-								{
-									"id": "pricing-teaser",
-									"name": "Pricing teaser",
-									"purpose": "Summary pricing tiers with a link to full pricing",
-									"sourceCropId": "crop-features"
-								},
-								{
-									"id": "faq",
-									"name": "FAQ accordion",
-									"purpose": "Answers to common buyer questions",
-									"sourceCropId": "crop-footer"
-								},
-								{
-									"id": "footer",
-									"name": "Footer",
-									"purpose": "Legal links and newsletter signup",
-									"sourceCropId": "crop-footer"
-								}
-							]
-						},
-						"plan-shared output": {
-							"planId": "spring-refresh-plan",
-							"sharedComponents": [
-								{
-									"id": "shared-header",
-									"name": "SiteHeader",
-									"use": "shared header component"
-								},
-								{
-									"id": "shared-footer",
-									"name": "SiteFooter",
-									"use": "shared footer component"
-								},
-								{
-									"id": "shared-button",
-									"name": "PrimaryButton",
-									"use": "primary call to action button"
-								}
-							],
-							"designTokens": {
-								"colorPrimary": "#1d4ed8",
-								"fontFamily": "Inter",
-								"spacingUnit": 8
-							},
-							"constraints": [
-								"Reuse SiteHeader without layout change",
-								"Reuse SiteFooter without layout change",
-								"Meet AA contrast for text and controls"
-							]
-						},
-						"earlier approved board": {
-							"boardId": "winter-approved-board",
-							"status": "approved",
-							"approvedBy": "design-review",
-							"approvedAt": "2026-01-15",
-							"approval": {
-								"status": "approved",
-								"by": "design-review"
-							},
-							"sections": [
-								{
-									"id": "header",
-									"name": "Site header",
-									"component": "SiteHeader"
-								},
-								{
-									"id": "hero",
-									"name": "Hero",
-									"component": "LegacyHero"
-								},
-								{
-									"id": "features",
-									"name": "Features grid",
-									"component": "FeatureGrid"
-								},
-								{
-									"id": "footer",
-									"name": "Footer",
-									"component": "SiteFooter"
-								}
-							]
-						},
-						"$model": {
-							"error": "BUDGET_EXCEEDED"
-						}
-					}
-				}
-			],
+			"verdicts": [],
 			"workload": {
-				"durationMs": 9.202,
+				"durationMs": 0,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/plan-change-fit/plan-change-fit.ts",
-			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/plan-change-fit/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/plan-change-fit/samples.json",
-			"status": "passed",
-			"publishedToRegistry": true
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-change-fit/plan-change-fit.ts",
+			"codeSha256": "45925b50180175f7743dc5a5c7ba8320d2634bd4f5418e520e0a99251c5db421",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-change-fit/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-change-fit/samples.json",
+			"publishedToRegistry": false
 		},
 		{
 			"wave": 9,
 			"name": "SavePlan",
 			"stepId": "save-plan",
 			"unitId": "adapter.uiplanfactory-save-plan",
+			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1796922783881,
-			"finishedAt": 1796922783959,
+			"startedAt": 1797900713347,
+			"finishedAt": 1797900713347,
 			"lanes": [
 				"call",
 				"failure"
 			],
-			"verdicts": [
-				{
-					"rowId": "save-plan:call",
-					"lane": "call",
-					"passed": true,
-					"reason": "Returned [plan.txt, plan.md, output/build-plans/<name>/run-*] for success.",
-					"sample": {
-						"planName": "checkout-redesign",
-						"runId": "run-1",
-						"failurePolicy": "stop",
-						"planSections": [
-							{
-								"id": "sec-overview",
-								"title": "Overview",
-								"content": "Redesign the checkout flow into three steps with a shared header and cart summary."
-							},
-							{
-								"id": "sec-components",
-								"title": "Components",
-								"content": "Add CartSummary and QuantityStepper and reuse the shared Header and Footer."
-							},
-							{
-								"id": "sec-data",
-								"title": "Data Modules",
-								"content": "Add the checkoutSession data module and reuse existing pricing calculations."
-							}
-						],
-						"planShared": {
-							"sharedComponents": [
-								{
-									"name": "CartSummary",
-									"kind": "component",
-									"description": "Shows line items and totals during checkout."
-								},
-								{
-									"name": "Header",
-									"kind": "component",
-									"description": "Shared application header used across the shell."
-								},
-								{
-									"name": "QuantityStepper",
-									"kind": "component",
-									"description": "Stepper control for changing item quantity."
-								}
-							],
-							"sharedDataModules": [
-								{
-									"name": "checkoutSession",
-									"kind": "data-module",
-									"description": "Holds checkout session state between steps."
-								},
-								{
-									"name": "pricing",
-									"kind": "data-module",
-									"description": "Pricing and tax calculations for the cart."
-								}
-							]
-						},
-						"changeFitClassification": {
-							"CartSummary": "create",
-							"Header": "reuse",
-							"QuantityStepper": "create",
-							"checkoutSession": "create",
-							"pricing": "reuse"
-						},
-						"sharedLibraryIndex": [
-							{
-								"name": "Header",
-								"path": "shared/ui/Header"
-							},
-							{
-								"name": "Footer",
-								"path": "shared/ui/Footer"
-							},
-							{
-								"name": "pricing",
-								"path": "shared/data/pricing"
-							},
-							{
-								"name": "Spinner",
-								"path": "shared/ui/Spinner"
-							}
-						],
-						"repoModulesIndex": [
-							{
-								"name": "Header",
-								"path": "src/shared/Header.tsx"
-							},
-							{
-								"name": "pricing",
-								"path": "src/lib/pricing.ts"
-							},
-							{
-								"name": "cartStore",
-								"path": "src/lib/cartStore.ts"
-							}
-						],
-						"otherBuildPlans": [
-							{
-								"name": "cart-drawer",
-								"sharedComponents": [
-									{
-										"name": "CartSummary",
-										"kind": "component",
-										"description": "Summary variant for the cart drawer."
-									}
-								],
-								"sharedDataModules": [
-									{
-										"name": "cartStore",
-										"kind": "data-module",
-										"description": "Cart drawer state."
-									}
-								]
-							},
-							{
-								"name": "account-settings",
-								"sharedComponents": [
-									{
-										"name": "Footer",
-										"kind": "component",
-										"description": "Shared footer for account pages."
-									}
-								],
-								"sharedDataModules": []
-							}
-						],
-						"$actions": {
-							"filesystem.write-plan:write-plan": {
-								"reply": {
-									"ok": true,
-									"path": "output/build-plans/checkout-redesign/run-1/plan.txt"
-								}
-							}
-						}
-					}
-				},
-				{
-					"rowId": "save-plan:failure",
-					"lane": "failure",
-					"passed": true,
-					"reason": "Refused the row inputs with SAVE_FAILED.",
-					"sample": {
-						"planName": "checkout-redesign",
-						"runId": "run-1",
-						"failurePolicy": "stop",
-						"planSections": [
-							{
-								"id": "sec-overview",
-								"title": "Overview",
-								"content": "Redesign the checkout flow into three steps with a shared header and cart summary."
-							},
-							{
-								"id": "sec-components",
-								"title": "Components",
-								"content": "Add CartSummary and QuantityStepper and reuse the shared Header and Footer."
-							},
-							{
-								"id": "sec-data",
-								"title": "Data Modules",
-								"content": "Add the checkoutSession data module and reuse existing pricing calculations."
-							}
-						],
-						"planShared": {
-							"sharedComponents": [
-								{
-									"name": "CartSummary",
-									"kind": "component",
-									"description": "Shows line items and totals during checkout."
-								},
-								{
-									"name": "Header",
-									"kind": "component",
-									"description": "Shared application header used across the shell."
-								},
-								{
-									"name": "QuantityStepper",
-									"kind": "component",
-									"description": "Stepper control for changing item quantity."
-								}
-							],
-							"sharedDataModules": [
-								{
-									"name": "checkoutSession",
-									"kind": "data-module",
-									"description": "Holds checkout session state between steps."
-								},
-								{
-									"name": "pricing",
-									"kind": "data-module",
-									"description": "Pricing and tax calculations for the cart."
-								}
-							]
-						},
-						"changeFitClassification": {
-							"CartSummary": "create",
-							"Header": "reuse",
-							"QuantityStepper": "create",
-							"checkoutSession": "create",
-							"pricing": "reuse"
-						},
-						"sharedLibraryIndex": [
-							{
-								"name": "Header",
-								"path": "shared/ui/Header"
-							},
-							{
-								"name": "Footer",
-								"path": "shared/ui/Footer"
-							},
-							{
-								"name": "pricing",
-								"path": "shared/data/pricing"
-							},
-							{
-								"name": "Spinner",
-								"path": "shared/ui/Spinner"
-							}
-						],
-						"repoModulesIndex": [
-							{
-								"name": "Header",
-								"path": "src/shared/Header.tsx"
-							},
-							{
-								"name": "pricing",
-								"path": "src/lib/pricing.ts"
-							},
-							{
-								"name": "cartStore",
-								"path": "src/lib/cartStore.ts"
-							}
-						],
-						"otherBuildPlans": [
-							{
-								"name": "cart-drawer",
-								"sharedComponents": [
-									{
-										"name": "CartSummary",
-										"kind": "component",
-										"description": "Summary variant for the cart drawer."
-									}
-								],
-								"sharedDataModules": [
-									{
-										"name": "cartStore",
-										"kind": "data-module",
-										"description": "Cart drawer state."
-									}
-								]
-							},
-							{
-								"name": "account-settings",
-								"sharedComponents": [
-									{
-										"name": "Footer",
-										"kind": "component",
-										"description": "Shared footer for account pages."
-									}
-								],
-								"sharedDataModules": []
-							}
-						],
-						"$actions": {
-							"filesystem.write-plan:write-plan": {
-								"error": "SAVE_FAILED"
-							}
-						}
-					}
-				}
-			],
+			"verdicts": [],
 			"workload": {
-				"durationMs": 37.902,
+				"durationMs": 0,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/save-plan/save-plan.ts",
-			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/save-plan/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/save-plan/samples.json",
-			"status": "passed",
-			"publishedToRegistry": true
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/save-plan/save-plan.ts",
+			"codeSha256": "eb4e07d77cf0987b6ac1862f3c15e827e564b63d0e56e041d38a50aee422005b",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/save-plan/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/save-plan/samples.json",
+			"publishedToRegistry": false
 		},
 		{
 			"wave": 10,
 			"name": "ReviewPartsSheet",
 			"stepId": "review-parts-sheet",
 			"unitId": "service.uiplanfactory-review-parts-sheet",
+			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1796922783959,
-			"finishedAt": 1796922783965,
+			"startedAt": 1797900713457,
+			"finishedAt": 1797900713457,
 			"lanes": [
 				"ai-replay"
 			],
-			"verdicts": [
-				{
-					"rowId": "review-parts-sheet:ai-success",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Verified tools [] and output shape for success.",
-					"sample": {
-						"plan.txt": "Build a parts sheet screen with a header showing the title Parts Sheet, a left sidebar, a main table with columns Part ID, Part Name, Quantity and Status, a search box above the table, and pagination in the footer. Planned parts are mounting bracket, housing, fastener set and wiring harness.",
-						"plan.md": "Parts Sheet Plan. Layout: header, sidebar, search filter, parts table with Part ID, Part Name, Quantity, Status, footer pagination. Parts: mounting bracket quantity 4, housing quantity 2, fastener set quantity 12, wiring harness quantity 1. Labels must match the plan exactly.",
-						"generated parts sheet": "Parts Sheet screen: header title visible, sidebar navigation visible, search box above table, table rows BRK-001 Mounting bracket Quantity 4 Status Ready, HSG-204 Housing Quantity 2 Status Ready, FST-010 Fastener set Quantity 12 Status Ready, WRH-077 Wiring harness Quantity 1 Status Ready, footer pagination visible.",
-						"vision-checked crops": [
-							"crop-header.png: header title Parts Sheet is present and legible and sidebar is aligned on the left",
-							"crop-table.png: table header row and all four planned part rows are present with correct quantities and statuses and no extra rows",
-							"crop-footer.png: search box and pagination controls are present and aligned with the plan"
-						],
-						"$model": {
-							"reply": {
-								"parts sheet review verdict": "PASS - complete and accurate",
-								"completeness and accuracy feedback": "All planned parts are present in the generated parts sheet with correct IDs, names, quantities and statuses. Vision-checked crops confirm the header, sidebar, search box, table and footer pagination match plan.txt and plan.md, with no missing, extra or inaccurate parts."
-							}
-						}
-					}
-				},
-				{
-					"rowId": "review-parts-sheet:ai-refused",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Refused the row inputs with AI_VALIDATION_FAILED.",
-					"sample": {
-						"plan.txt": "Build a parts sheet screen with a header showing the title Parts Sheet, a left sidebar, a main table with columns Part ID, Part Name, Quantity and Status, a search box above the table, and pagination in the footer. Planned parts are mounting bracket, housing, fastener set and wiring harness.",
-						"plan.md": "Parts Sheet Plan. Layout: header, sidebar, search filter, parts table with Part ID, Part Name, Quantity, Status, footer pagination. Parts: mounting bracket quantity 4, housing quantity 2, fastener set quantity 12, wiring harness quantity 1. Labels must match the plan exactly.",
-						"generated parts sheet": "Parts Sheet screen: header title visible, sidebar navigation visible, search box above table, table rows BRK-001 Mounting bracket Quantity 4 Status Ready, HSG-204 Housing Quantity 2 Status Ready, FST-010 Fastener set Quantity 12 Status Ready, WRH-077 Wiring harness Quantity 1 Status Ready, footer pagination visible.",
-						"vision-checked crops": [
-							"crop-header.png: header title Parts Sheet is present and legible and sidebar is aligned on the left",
-							"crop-table.png: table header row and all four planned part rows are present with correct quantities and statuses and no extra rows",
-							"crop-footer.png: search box and pagination controls are present and aligned with the plan"
-						],
-						"$model": {
-							"reply": {
-								"parts sheet review verdict": "",
-								"completeness and accuracy feedback": ""
-							}
-						}
-					}
-				},
-				{
-					"rowId": "review-parts-sheet:ai-failure",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Model failure stopped the step.",
-					"sample": {
-						"plan.txt": "Build a parts sheet screen with a header showing the title Parts Sheet, a left sidebar, a main table with columns Part ID, Part Name, Quantity and Status, a search box above the table, and pagination in the footer. Planned parts are mounting bracket, housing, fastener set and wiring harness.",
-						"plan.md": "Parts Sheet Plan. Layout: header, sidebar, search filter, parts table with Part ID, Part Name, Quantity, Status, footer pagination. Parts: mounting bracket quantity 4, housing quantity 2, fastener set quantity 12, wiring harness quantity 1. Labels must match the plan exactly.",
-						"generated parts sheet": "Parts Sheet screen: header title visible, sidebar navigation visible, search box above table, table rows BRK-001 Mounting bracket Quantity 4 Status Ready, HSG-204 Housing Quantity 2 Status Ready, FST-010 Fastener set Quantity 12 Status Ready, WRH-077 Wiring harness Quantity 1 Status Ready, footer pagination visible.",
-						"vision-checked crops": [
-							"crop-header.png: header title Parts Sheet is present and legible and sidebar is aligned on the left",
-							"crop-table.png: table header row and all four planned part rows are present with correct quantities and statuses and no extra rows",
-							"crop-footer.png: search box and pagination controls are present and aligned with the plan"
-						],
-						"$model": {
-							"error": "AI_VALIDATION_FAILED"
-						}
-					}
-				}
-			],
+			"verdicts": [],
 			"workload": {
-				"durationMs": 3.316,
+				"durationMs": 0,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/review-parts-sheet/review-parts-sheet.ts",
-			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/review-parts-sheet/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/review-parts-sheet/samples.json",
-			"status": "passed",
-			"publishedToRegistry": true
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/review-parts-sheet/review-parts-sheet.ts",
+			"codeSha256": "ad9248cb90b4834f8c8365ab89e1d80dac12eff325cdd5276287a30e36d8947d",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/review-parts-sheet/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/review-parts-sheet/samples.json",
+			"publishedToRegistry": false
 		},
 		{
 			"wave": 11,
 			"name": "CheckTablesAndPictures",
 			"stepId": "check-tables-and-pictures",
 			"unitId": "service.uiplanfactory-check-tables-and-pictures",
+			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1796922783965,
-			"finishedAt": 1796922783973,
+			"startedAt": 1797900713560,
+			"finishedAt": 1797900713560,
 			"lanes": [
 				"ai-replay"
 			],
-			"verdicts": [
-				{
-					"rowId": "check-tables-and-pictures:ai-success",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Verified tools [] and output shape for success.",
-					"sample": {
-						"plan.txt": "Plan text: build the summary dashboard. Verify every final table against the plan and every picture caption against the picture list in plan.md. The change plan updates table t1 headers and picture p1 caption.",
-						"plan.md": "# Plan - Tables: t1 Summary with Metric and Value columns. Pictures: p1 Hero dashboard image with caption Hero dashboard image.",
-						"change-plan": {
-							"changeId": "CHG-1042",
-							"summary": "Update t1 headers and p1 caption",
-							"affectedTables": [
-								"t1"
-							],
-							"affectedPictures": [
-								"p1"
-							]
-						},
-						"parts sheet review verdict": "approved",
-						"final tables": [
-							{
-								"id": "t1",
-								"title": "Summary",
-								"headers": [
-									"Metric",
-									"Value"
-								],
-								"rows": [
-									[
-										"Revenue",
-										"120"
-									],
-									[
-										"Users",
-										"45"
-									]
-								]
-							}
-						],
-						"final pictures": [
-							{
-								"id": "p1",
-								"caption": "Hero dashboard image",
-								"src": "assets/hero.png",
-								"alt": "Dashboard hero image"
-							}
-						],
-						"$model": {
-							"reply": {
-								"check.json": "{\"status\":\"passed\",\"tablesChecked\":1,\"picturesChecked\":1,\"checksPassed\":4}",
-								"run.json": "{\"status\":\"completed\",\"step\":\"check-tables-and-pictures\",\"check\":\"passed\"}"
-							}
-						}
-					}
-				},
-				{
-					"rowId": "check-tables-and-pictures:ai-refused",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Refused the row inputs with DESIGN_NOT_APPROVED.",
-					"sample": {
-						"plan.txt": "Plan text: build the summary dashboard. Verify every final table against the plan and every picture caption against the picture list in plan.md. The change plan updates table t1 headers and picture p1 caption.",
-						"plan.md": "# Plan - Tables: t1 Summary with Metric and Value columns. Pictures: p1 Hero dashboard image with caption Hero dashboard image.",
-						"change-plan": {
-							"changeId": "CHG-1042",
-							"summary": "Update t1 headers and p1 caption",
-							"affectedTables": [
-								"t1"
-							],
-							"affectedPictures": [
-								"p1"
-							]
-						},
-						"parts sheet review verdict": "not approved",
-						"final tables": [
-							{
-								"id": "t1",
-								"title": "Summary",
-								"headers": [
-									"Metric",
-									"Value"
-								],
-								"rows": [
-									[
-										"Revenue",
-										"120"
-									],
-									[
-										"Users",
-										"45"
-									]
-								]
-							}
-						],
-						"final pictures": [
-							{
-								"id": "p1",
-								"caption": "Hero dashboard image",
-								"src": "assets/hero.png",
-								"alt": "Dashboard hero image"
-							}
-						],
-						"$model": {
-							"reply": {
-								"check.json": "{\"status\":\"refused\",\"reason\":\"parts sheet review verdict not approved\",\"tablesChecked\":1,\"picturesChecked\":1}",
-								"run.json": "{\"status\":\"refused\",\"step\":\"check-tables-and-pictures\",\"reason\":\"not approved\"}"
-							}
-						}
-					}
-				},
-				{
-					"rowId": "check-tables-and-pictures:ai-failure",
-					"lane": "ai-replay",
-					"passed": true,
-					"reason": "Model failure stopped the step.",
-					"sample": {
-						"plan.txt": "Plan text: build the summary dashboard. Verify every final table against the plan and every picture caption against the picture list in plan.md. The change plan updates table t1 headers and picture p1 caption.",
-						"plan.md": "# Plan - Tables: t1 Summary with Metric and Value columns. Pictures: p1 Hero dashboard image with caption Hero dashboard image.",
-						"change-plan": {
-							"changeId": "CHG-1042",
-							"summary": "Update t1 headers and p1 caption",
-							"affectedTables": [
-								"t1"
-							],
-							"affectedPictures": [
-								"p1"
-							]
-						},
-						"parts sheet review verdict": "approved",
-						"final tables": [
-							{
-								"id": "t1",
-								"title": "Summary",
-								"headers": [
-									"Metric",
-									"Value"
-								],
-								"rows": [
-									[
-										"Revenue",
-										"120"
-									],
-									[
-										"Users",
-										"45"
-									]
-								]
-							}
-						],
-						"final pictures": [
-							{
-								"id": "p1",
-								"caption": "Hero dashboard image",
-								"src": "assets/hero.png",
-								"alt": "Dashboard hero image"
-							}
-						],
-						"$model": {
-							"error": "AI_VALIDATION_FAILED"
-						}
-					}
-				}
-			],
+			"verdicts": [],
 			"workload": {
-				"durationMs": 3.599,
+				"durationMs": 0,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/check-tables-and-pictures/check-tables-and-pictures.ts",
-			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/check-tables-and-pictures/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/check-tables-and-pictures/samples.json",
-			"status": "passed",
-			"publishedToRegistry": true
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-tables-and-pictures/check-tables-and-pictures.ts",
+			"codeSha256": "e0b39c7950f1c0a3c77d798e09dcf94738315c23b7aeea0c0d274ab449f2fa10",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-tables-and-pictures/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-tables-and-pictures/samples.json",
+			"publishedToRegistry": false
 		},
 		{
 			"wave": 12,
 			"name": "PublishAndPostReview",
 			"stepId": "publish-and-post-review",
 			"unitId": "adapter.uiplanfactory-publish-and-post-review",
+			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1796922783973,
-			"finishedAt": 1796922784010,
+			"startedAt": 1797900713715,
+			"finishedAt": 1797900713715,
 			"lanes": [
 				"call",
 				"cli",
 				"failure",
 				"transition"
 			],
-			"verdicts": [
-				{
-					"rowId": "publish-and-post-review:call",
-					"lane": "call",
-					"passed": true,
-					"reason": "Returned [local commit, registry branch shared-component marks, refs/harness/build-plans/<commit>, tracker flag Review plan: <name>, publish result with non-fatal mark/post warnings] for success.",
-					"sample": {
-						"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
-						"plan.md": "# Checkout Redesign\n\nSummary: simplify checkout for returning customers.\n\nSections: cart, payment, confirmation.",
-						"check.json": {
-							"ok": true,
-							"passed": true,
-							"status": "passed",
-							"errors": []
-						},
-						"run.json": {
-							"name": "Checkout Redesign",
-							"id": "plan-checkout-redesign",
-							"trackerItem": "TRACKER-42",
-							"status": "approved",
-							"approved": true,
-							"designApproved": true
-						},
-						"shared component marks": [
-							"components/Button.mark",
-							"components/Card.mark",
-							"components/Input.mark"
-						],
-						"$actions": {
-							"git.commit:commit": {
-								"reply": {
-									"commit": "3f2a9c1e7b4a5d6"
-								}
-							},
-							"git.push-registry:push-registry": {
-								"reply": {
-									"ok": true,
-									"ref": "refs/heads/harness/registry"
-								}
-							},
-							"git.push-build-plans:push-build-plans": {
-								"reply": {
-									"ok": true,
-									"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6"
-								}
-							},
-							"tracker.flag-review:flag-review": {
-								"reply": {
-									"ok": true,
-									"item": "TRACKER-42"
-								}
-							}
-						}
-					}
-				},
-				{
-					"rowId": "publish-and-post-review:cli",
-					"lane": "cli",
-					"passed": true,
-					"reason": "Returned [local commit, registry branch shared-component marks, refs/harness/build-plans/<commit>, tracker flag Review plan: <name>, publish result with non-fatal mark/post warnings] for success.",
-					"sample": {
-						"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
-						"plan.md": "# Checkout Redesign\n\nSummary: simplify checkout for returning customers.\n\nSections: cart, payment, confirmation.",
-						"check.json": {
-							"ok": true,
-							"passed": true,
-							"status": "passed",
-							"errors": []
-						},
-						"run.json": {
-							"name": "Checkout Redesign",
-							"id": "plan-checkout-redesign",
-							"trackerItem": "TRACKER-42",
-							"status": "approved",
-							"approved": true,
-							"designApproved": true
-						},
-						"shared component marks": [
-							"components/Button.mark",
-							"components/Card.mark",
-							"components/Input.mark"
-						],
-						"--follow": true,
-						"$actions": {
-							"git.commit:commit": {
-								"reply": {
-									"commit": "3f2a9c1e7b4a5d6"
-								}
-							},
-							"git.push-registry:push-registry": {
-								"reply": {
-									"ok": true,
-									"ref": "refs/heads/harness/registry"
-								}
-							},
-							"git.push-build-plans:push-build-plans": {
-								"reply": {
-									"ok": true,
-									"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6"
-								}
-							},
-							"tracker.flag-review:flag-review": {
-								"reply": {
-									"ok": true,
-									"item": "TRACKER-42"
-								}
-							}
-						}
-					}
-				},
-				{
-					"rowId": "publish-and-post-review:call-tools-inputs-shape",
-					"lane": "call",
-					"passed": true,
-					"reason": "Returned [local commit, registry branch shared-component marks, refs/harness/build-plans/<commit>, tracker flag Review plan: <name>, publish result with non-fatal mark/post warnings] for success.",
-					"sample": {
-						"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
-						"plan.md": "# Checkout Redesign\n\nSummary: simplify checkout for returning customers.\n\nSections: cart, payment, confirmation.",
-						"check.json": {
-							"ok": true,
-							"passed": true,
-							"status": "passed",
-							"errors": []
-						},
-						"run.json": {
-							"name": "Checkout Redesign",
-							"id": "plan-checkout-redesign",
-							"trackerItem": "TRACKER-42",
-							"status": "approved",
-							"approved": true,
-							"designApproved": true
-						},
-						"shared component marks": [
-							"components/Button.mark",
-							"components/Card.mark",
-							"components/Input.mark"
-						],
-						"$actions": {
-							"git.commit:commit": {
-								"reply": {
-									"commit": "3f2a9c1e7b4a5d6"
-								}
-							},
-							"git.push-registry:push-registry": {
-								"reply": {
-									"ok": true,
-									"ref": "refs/heads/harness/registry"
-								}
-							},
-							"git.push-build-plans:push-build-plans": {
-								"reply": {
-									"ok": true,
-									"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6"
-								}
-							},
-							"tracker.flag-review:flag-review": {
-								"reply": {
-									"ok": true,
-									"item": "TRACKER-42"
-								}
-							}
-						}
-					}
-				},
-				{
-					"rowId": "publish-and-post-review:failure",
-					"lane": "failure",
-					"passed": true,
-					"reason": "Refused the row inputs with SAVE_FAILED.",
-					"sample": {
-						"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
-						"plan.md": "# Checkout Redesign\n\nSummary: simplify checkout for returning customers.\n\nSections: cart, payment, confirmation.",
-						"check.json": {
-							"ok": true,
-							"passed": true,
-							"status": "passed",
-							"errors": []
-						},
-						"run.json": {
-							"name": "Checkout Redesign",
-							"id": "plan-checkout-redesign",
-							"trackerItem": "TRACKER-42",
-							"status": "approved",
-							"approved": true,
-							"designApproved": true
-						},
-						"shared component marks": [
-							"components/Button.mark",
-							"components/Card.mark",
-							"components/Input.mark"
-						],
-						"$actions": {
-							"git.commit:commit": {
-								"reply": {
-									"commit": "3f2a9c1e7b4a5d6"
-								}
-							},
-							"git.push-registry:push-registry": {
-								"error": "PUBLISH_WARNING_NONFATAL"
-							},
-							"git.push-build-plans:push-build-plans": {
-								"error": "SAVE_FAILED"
-							},
-							"tracker.flag-review:flag-review": {
-								"reply": {
-									"ok": true,
-									"item": "TRACKER-42"
-								}
-							}
-						}
-					}
-				},
-				{
-					"rowId": "publish-and-post-review:call-refused-action",
-					"lane": "call",
-					"passed": true,
-					"reason": "Returned [local commit, registry branch shared-component marks, refs/harness/build-plans/<commit>, tracker flag Review plan: <name>, publish result with non-fatal mark/post warnings] for refused-action.",
-					"sample": {
-						"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
-						"plan.md": "# Checkout Redesign\n\nSummary: simplify checkout for returning customers.\n\nSections: cart, payment, confirmation.",
-						"check.json": {
-							"ok": true,
-							"passed": true,
-							"status": "passed",
-							"errors": []
-						},
-						"run.json": {
-							"name": "Checkout Redesign",
-							"id": "plan-checkout-redesign",
-							"trackerItem": "TRACKER-42",
-							"status": "approved",
-							"approved": true,
-							"designApproved": true
-						},
-						"shared component marks": [
-							"components/Button.mark",
-							"components/Card.mark",
-							"components/Input.mark"
-						],
-						"mock": true,
-						"refusePaidCalls": true,
-						"mode": "mock"
-					}
-				},
-				{
-					"rowId": "publish-and-post-review:transition",
-					"lane": "transition",
-					"passed": true,
-					"reason": "Returned [local commit, registry branch shared-component marks, refs/harness/build-plans/<commit>, tracker flag Review plan: <name>, publish result with non-fatal mark/post warnings] for transition.",
-					"sample": {
-						"plan.txt": "Checkout Redesign\nGoal: simplify checkout flow for returning customers.\nScope: cart, payment, confirmation.",
-						"plan.md": "# Checkout Redesign\n\nSummary: simplify checkout for returning customers.\n\nSections: cart, payment, confirmation.",
-						"check.json": {
-							"ok": true,
-							"passed": true,
-							"status": "passed",
-							"errors": []
-						},
-						"run.json": {
-							"name": "Checkout Redesign",
-							"id": "plan-checkout-redesign",
-							"trackerItem": "TRACKER-42",
-							"status": "approved",
-							"approved": true,
-							"designApproved": true
-						},
-						"shared component marks": [
-							"components/Button.mark",
-							"components/Card.mark",
-							"components/Input.mark"
-						],
-						"$actions": {
-							"git.commit:commit": {
-								"reply": {
-									"commit": "3f2a9c1e7b4a5d6"
-								}
-							},
-							"git.push-registry:push-registry": {
-								"reply": {
-									"ok": true,
-									"ref": "refs/heads/harness/registry"
-								}
-							},
-							"git.push-build-plans:push-build-plans": {
-								"reply": {
-									"ok": true,
-									"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6"
-								}
-							},
-							"tracker.flag-review:flag-review": {
-								"reply": {
-									"ok": true,
-									"item": "TRACKER-42"
-								}
-							}
-						}
-					}
-				}
-			],
+			"verdicts": [],
 			"workload": {
-				"durationMs": 19.24,
+				"durationMs": 0,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/publish-and-post-review/publish-and-post-review.ts",
-			"judgeRowsPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/publish-and-post-review/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/steps/publish-and-post-review/samples.json",
-			"status": "passed",
-			"publishedToRegistry": true
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/publish-and-post-review/publish-and-post-review.ts",
+			"codeSha256": "3b8af42abd97e5cf9deaf15215f3ea0a44416606031bd727727e79c755b23289",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/publish-and-post-review/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/publish-and-post-review/samples.json",
+			"publishedToRegistry": false
 		}
 	],
+	"factory": "FactoryBuildFactory",
 	"name": "UIPlanFactory",
 	"model": "muse-ember-1.1",
 	"effort": "medium",
 	"modelCalls": [],
-	"judgeHash": "1ab09e7641a4c7e01c0b62f8e9ec426c1b50efdab306e45d29d17ce34b255ccb",
+	"judgeHash": "8ccf79cbb79283400a77980a95f9f36d4c6a90eb0435dca7467ea8b2a62bd14a",
 	"waves": [
 		[
 			"check-inputs"
 		],
 		[
+			"check-factory-references",
 			"find-rework",
 			"shared-only-mark-and-repost"
 		],
@@ -3906,12 +2272,15 @@
 			"plan-shared"
 		],
 		[
-			"select-and-crop"
+			"select-and-crop",
+			"wire-prototype"
 		],
 		[
+			"choose-open-bindings",
 			"review-crops"
 		],
 		[
+			"check-wiring",
 			"plan-change-fit"
 		],
 		[
@@ -3928,215 +2297,201 @@
 		]
 	],
 	"sheet": {
-		"htmlPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/build-sheet.html",
-		"desktopPng": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/build-sheet.png",
-		"phonePng": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/build-sheet.phone.png"
+		"htmlPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/build-sheet.html",
+		"desktopPng": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/build-sheet.png",
+		"phonePng": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/build-sheet.phone.png"
 	},
 	"factoriesBuilt": 1,
 	"run": {
 		"factory": "UIPlanFactory",
-		"runId": "build-mxhtfhu2",
+		"runId": "build-mxxznyna",
 		"mode": "live",
-		"commit": "fad58e19ccfe2b8125880c6f95f9cedd08d951a9",
-		"recordedAt": "2026-12-10T17:13:04.024Z",
+		"commit": "40d60b19b6ceb654ee1e3f9617654cd3667a9080",
+		"recordedAt": "2026-12-22T00:51:55.574Z",
 		"status": "passed",
 		"spentUsd": 0,
 		"steps": [
 			{
 				"stepId": "check-inputs",
 				"kind": "code",
+				"status": "skipped",
+				"branches": 0,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 0
+			},
+			{
+				"stepId": "check-factory-references",
+				"kind": "call-factory",
 				"status": "passed",
 				"branches": 1,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 93
+				"durationMs": 448
 			},
 			{
 				"stepId": "find-rework",
 				"kind": "code",
-				"status": "passed",
-				"branches": 1,
+				"status": "skipped",
+				"branches": 0,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 106
+				"durationMs": 0
 			},
 			{
 				"stepId": "load-and-capture",
 				"kind": "code",
-				"status": "passed",
-				"branches": 1,
+				"status": "skipped",
+				"branches": 0,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 67
+				"durationMs": 0
 			},
 			{
 				"stepId": "infer-data",
 				"kind": "ai",
 				"model": "muse-ember-1.1",
 				"effort": "medium",
-				"status": "passed",
-				"branches": 1,
+				"status": "skipped",
+				"branches": 0,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 14
+				"durationMs": 0
 			},
 			{
 				"stepId": "plan-sections",
 				"kind": "ai",
 				"model": "muse-ember-1.1",
 				"effort": "medium",
-				"status": "passed",
-				"branches": 1,
+				"status": "skipped",
+				"branches": 0,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 13
+				"durationMs": 0
 			},
 			{
 				"stepId": "plan-shared",
 				"kind": "ai",
 				"model": "muse-ember-1.1",
 				"effort": "medium",
-				"status": "passed",
-				"branches": 1,
+				"status": "skipped",
+				"branches": 0,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 8
+				"durationMs": 0
 			},
 			{
 				"stepId": "select-and-crop",
 				"kind": "ai",
 				"model": "muse-ember-1.1",
 				"effort": "medium",
-				"status": "passed",
-				"branches": 1,
+				"status": "skipped",
+				"branches": 0,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 17
+				"durationMs": 0
 			},
 			{
 				"stepId": "review-crops",
 				"kind": "ai",
 				"model": "muse-ember-1.1",
 				"effort": "medium",
-				"status": "passed",
-				"branches": 1,
+				"status": "skipped",
+				"branches": 0,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 12
+				"durationMs": 0
 			},
 			{
 				"stepId": "plan-change-fit",
 				"kind": "ai",
 				"model": "muse-ember-1.1",
 				"effort": "medium",
-				"status": "passed",
-				"branches": 1,
+				"status": "skipped",
+				"branches": 0,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 19
+				"durationMs": 0
 			},
 			{
-				"stepId": "save-plan",
+				"stepId": "wire-prototype",
 				"kind": "code",
 				"status": "passed",
 				"branches": 1,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 78
+				"durationMs": 225
+			},
+			{
+				"stepId": "choose-open-bindings",
+				"kind": "ai",
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 230
+			},
+			{
+				"stepId": "check-wiring",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 275
+			},
+			{
+				"stepId": "save-plan",
+				"kind": "code",
+				"status": "skipped",
+				"branches": 0,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 0
 			},
 			{
 				"stepId": "review-parts-sheet",
 				"kind": "ai",
 				"model": "muse-ember-1.1",
 				"effort": "medium",
-				"status": "passed",
-				"branches": 1,
+				"status": "skipped",
+				"branches": 0,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 6
+				"durationMs": 0
 			},
 			{
 				"stepId": "check-tables-and-pictures",
 				"kind": "ai",
 				"model": "muse-ember-1.1",
 				"effort": "medium",
-				"status": "passed",
-				"branches": 1,
+				"status": "skipped",
+				"branches": 0,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 8
+				"durationMs": 0
 			},
 			{
 				"stepId": "publish-and-post-review",
 				"kind": "code",
-				"status": "passed",
-				"branches": 1,
+				"status": "skipped",
+				"branches": 0,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 37
+				"durationMs": 0
 			},
 			{
 				"stepId": "shared-only-mark-and-repost",
 				"kind": "code",
-				"status": "passed",
-				"branches": 1,
+				"status": "skipped",
+				"branches": 0,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 44
+				"durationMs": 0
 			}
 		]
 	},
-	"pr": {
-		"opened": true,
-		"branch": "factory/UIPlanFactory",
-		"title": "feat: build factory UIPlanFactory",
-		"body": "Factory UIPlanFactory built from its approved plan.\n- check-inputs: 12 rows passed, 0 attempt(s)\n- find-rework: 5 rows passed, 0 attempt(s)\n- shared-only-mark-and-repost: 5 rows passed, 0 attempt(s)\n- load-and-capture: 3 rows passed, 0 attempt(s)\n- infer-data: 3 rows passed, 0 attempt(s)\n- plan-sections: 3 rows passed, 0 attempt(s)\n- plan-shared: 3 rows passed, 0 attempt(s)\n- select-and-crop: 3 rows passed, 0 attempt(s)\n- review-crops: 3 rows passed, 0 attempt(s)\n- plan-change-fit: 3 rows passed, 0 attempt(s)\n- save-plan: 2 rows passed, 0 attempt(s)\n- review-parts-sheet: 3 rows passed, 0 attempt(s)\n- check-tables-and-pictures: 3 rows passed, 0 attempt(s)\n- publish-and-post-review: 6 rows passed, 0 attempt(s)",
-		"files": [
-			"output/built-factories/UIPlanFactory/steps/check-inputs/check-inputs.ts",
-			"output/built-factories/UIPlanFactory/steps/check-inputs/judge-rows.json",
-			"output/built-factories/UIPlanFactory/steps/check-inputs/samples.json",
-			"output/built-factories/UIPlanFactory/steps/find-rework/find-rework.ts",
-			"output/built-factories/UIPlanFactory/steps/find-rework/judge-rows.json",
-			"output/built-factories/UIPlanFactory/steps/find-rework/samples.json",
-			"output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/shared-only-mark-and-repost.ts",
-			"output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/judge-rows.json",
-			"output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/samples.json",
-			"output/built-factories/UIPlanFactory/steps/load-and-capture/load-and-capture.ts",
-			"output/built-factories/UIPlanFactory/steps/load-and-capture/judge-rows.json",
-			"output/built-factories/UIPlanFactory/steps/load-and-capture/samples.json",
-			"output/built-factories/UIPlanFactory/steps/infer-data/infer-data.ts",
-			"output/built-factories/UIPlanFactory/steps/infer-data/judge-rows.json",
-			"output/built-factories/UIPlanFactory/steps/infer-data/samples.json",
-			"output/built-factories/UIPlanFactory/steps/plan-sections/plan-sections.ts",
-			"output/built-factories/UIPlanFactory/steps/plan-sections/judge-rows.json",
-			"output/built-factories/UIPlanFactory/steps/plan-sections/samples.json",
-			"output/built-factories/UIPlanFactory/steps/plan-shared/plan-shared.ts",
-			"output/built-factories/UIPlanFactory/steps/plan-shared/judge-rows.json",
-			"output/built-factories/UIPlanFactory/steps/plan-shared/samples.json",
-			"output/built-factories/UIPlanFactory/steps/select-and-crop/select-and-crop.ts",
-			"output/built-factories/UIPlanFactory/steps/select-and-crop/judge-rows.json",
-			"output/built-factories/UIPlanFactory/steps/select-and-crop/samples.json",
-			"output/built-factories/UIPlanFactory/steps/review-crops/review-crops.ts",
-			"output/built-factories/UIPlanFactory/steps/review-crops/judge-rows.json",
-			"output/built-factories/UIPlanFactory/steps/review-crops/samples.json",
-			"output/built-factories/UIPlanFactory/steps/plan-change-fit/plan-change-fit.ts",
-			"output/built-factories/UIPlanFactory/steps/plan-change-fit/judge-rows.json",
-			"output/built-factories/UIPlanFactory/steps/plan-change-fit/samples.json",
-			"output/built-factories/UIPlanFactory/steps/save-plan/save-plan.ts",
-			"output/built-factories/UIPlanFactory/steps/save-plan/judge-rows.json",
-			"output/built-factories/UIPlanFactory/steps/save-plan/samples.json",
-			"output/built-factories/UIPlanFactory/steps/review-parts-sheet/review-parts-sheet.ts",
-			"output/built-factories/UIPlanFactory/steps/review-parts-sheet/judge-rows.json",
-			"output/built-factories/UIPlanFactory/steps/review-parts-sheet/samples.json",
-			"output/built-factories/UIPlanFactory/steps/check-tables-and-pictures/check-tables-and-pictures.ts",
-			"output/built-factories/UIPlanFactory/steps/check-tables-and-pictures/judge-rows.json",
-			"output/built-factories/UIPlanFactory/steps/check-tables-and-pictures/samples.json",
-			"output/built-factories/UIPlanFactory/steps/publish-and-post-review/publish-and-post-review.ts",
-			"output/built-factories/UIPlanFactory/steps/publish-and-post-review/judge-rows.json",
-			"output/built-factories/UIPlanFactory/steps/publish-and-post-review/samples.json"
-		],
-		"commit": "310511b608b03759ef885129301390e3280f076f",
-		"url": ""
-	},
-	"receiptPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/f00d1f9731ba448fff9bded462e4488f9e70bf84ca6d484c79cb4288ec768ed4/worktree/output/built-factories/UIPlanFactory/receipt.json"
+	"receiptPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/receipt.json"
 }

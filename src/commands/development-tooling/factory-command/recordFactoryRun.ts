@@ -40,7 +40,7 @@ function stepReceipt(
 		startedAt: step.startedAt,
 		finishedAt: step.finishedAt,
 		durationMs: step.finishedAt - step.startedAt,
-		result: step.status
+		result: step.status === 'passed' ? 'passed' : 'failed'
 	};
 }
 

@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { FactoryBuildSheetPaths, FactoryBuildSheetRun } from './factoryBuildSheet.types';
 import type { FactoryPlannedPart } from './factoryPlan.types';
+import { STEP_CHIP } from './FactoryBuildFactory.print';
 import { escapeHtml, orderPartsForBuild, SHEET_CSS, stepTile } from './factoryPlanSheet';
 import { shootSheetPng } from './factoryPlanTable';
 
@@ -12,8 +13,6 @@ const BUILD_CSS = `.pair{display:grid;grid-template-columns:repeat(var(--n),minm
 .fig{font-size:14px;color:#3a3a3f}.fig b{font-size:18px;color:#1d1d1f}.muted{color:#5b5b60}
 @media (max-width:760px){.pair{grid-template-columns:repeat(2,1fr);grid-auto-flow:row}}`;
 
-const CHIP = { passed: 'Passed', failed: 'Failed', none: 'Not built' } as const;
-
 function money(usd: number): string {
 	return `$${usd.toFixed(2)}`;
 }
@@ -21,7 +20,7 @@ function money(usd: number): string {
 function builtTile(part: FactoryPlannedPart, index: number, run: FactoryBuildSheetRun): string {
 	const step = run.steps.find((s) => s.stepId === part.stepId);
 	const state = step?.status ?? 'none';
-	const head = `<div class="top"><span class="no">${index + 1}</span><span class="chip ${state}">${CHIP[state]}</span></div>`;
+	const head = `<div class="top"><span class="no">${index + 1}</span><span class="chip ${state}">${STEP_CHIP[state]}</span></div>`;
 	if (!step) {
 		return `<section class="tile built none" data-built="${escapeHtml(part.stepId)}">${head}<span class="muted">Not built in this run</span></section>`;
 	}

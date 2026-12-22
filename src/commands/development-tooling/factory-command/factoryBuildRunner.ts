@@ -6,7 +6,7 @@ import { factoryAiModelLadder } from '../../../configs/agents-providers/factoryA
 import { ExpectedCliError } from '../../../core/errors';
 import type { FactoryBuildOptions, FactoryBuildReceipt } from './factoryBuild.types';
 import { type computeDependencyWaves, computeJudgeHash } from './factoryBuildJudge';
-import { buildWaves } from './FactoryBuildFactory.values';
+import { buildWaves } from './FactoryBuildFactory.kept';
 import {
 	readBuiltFactoriesCount,
 	recordBuiltFactory,
@@ -18,8 +18,9 @@ import { runCommandLine } from './commandFactoryLine';
 import type { Design, FactoryPlanReceipt } from './factoryPlan.types';
 import { readApprovedFactoryDesign, readApprovedFactoryPlan } from './factoryPlanApproval';
 import { renderFactoryBuildSheet } from './factoryBuildSheet';
+import { hostActions } from './FactoryBuildFactory.hostActions';
 import { findMissingAdapters } from './factoryRunAdapterRegistry';
-import { recordFactoryRun } from './recordFactoryRun';
+import { recordJudgedRun } from './FactoryBuildFactory.print';
 import { checkFactoryReferences } from './factoryReferenceScope';
 import {
 	buildDeps,
@@ -63,16 +64,15 @@ export async function runFactoryBuild(
 			}),
 			'prepare-waves': ({ inputs }) => {
 				const { plan, design } = inputs as { plan: FactoryPlanReceipt; design: Design };
-				const gap = findMissingAdapters(
-					design.context.app,
-					new Map(design.steps.map((s) => [s.id, s.outsideActions]))
-				);
+				const gap = findMissingAdapters(design.context.app, hostActions(design.steps));
 				if (gap)
 					throw new ExpectedCliError(
 						'missing adapter ' + gap.missing.join(', ') + ' on step "' + gap.stepId + '"'
 					);
 				const live = !config.mock && !options.modelCaller;
-				return { output: { waves: buildWaves(plan.parts, outDir, live) } };
+				return {
+					output: { waves: buildWaves(plan.parts, { root, factoryName: name, outDir }, live) }
+				};
 			},
 			'build-and-judge': buildStep(name, outDir, config, options),
 			'check-factory-references-before-land': async () => {
@@ -137,7 +137,7 @@ function reviewStep(
 		const spec = inputs.design as Design;
 		const { steps, modelCalls } = inputs.built as Awaited<ReturnType<typeof runWaves>>;
 		const status = buildStatus(steps, plan.parts.length, parts);
-		const run = await recordFactoryRun({ root, spec, mode: mock ? 'mock' : 'live', steps });
+		const run = await recordJudgedRun({ root, spec, mode: mock ? 'mock' : 'live', steps });
 		const pr =
 			status === 'complete' && parts === undefined
 				? await openBuildPr(name, root, steps, { ...options, mock })

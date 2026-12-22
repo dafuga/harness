@@ -36,7 +36,7 @@ export interface FactoryJudgeRowVerdict {
 	lane: FactoryJudgeLane;
 	passed: boolean;
 	reason: string;
-	/** Input values the row was run with: the build model's written sample, or name placeholders. */
+	requestsUnchecked?: boolean;
 	sample?: Record<string, unknown>;
 }
 
@@ -102,7 +102,8 @@ export interface FactoryBuiltStepResult {
 	name: string;
 	stepId: string;
 	unitId: string;
-	status: 'passed' | 'failed';
+	/** no-expected-values: an unchanged old step the build kept; never counted as passed. */
+	status: 'passed' | 'failed' | 'no-expected-values';
 	attempts: number;
 	costUsd: number;
 	startedAt: number;
