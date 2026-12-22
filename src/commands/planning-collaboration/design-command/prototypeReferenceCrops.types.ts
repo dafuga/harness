@@ -148,6 +148,8 @@ export interface HubComponentScene {
 	page: string;
 	setup: string[];
 	clickSelectors?: string[];
+	/** Actions pressed after the clicks. */
+	then?: string[];
 	parts: string[];
 	state?: string;
 }

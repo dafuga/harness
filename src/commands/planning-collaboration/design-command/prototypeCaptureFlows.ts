@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { HUB_COMPONENT_SCENES, HUB_PAGE_RECIPES } from './prototypeHubScenes';
+import { hubComponentScenes, openHubScene, HUB_PAGE_RECIPES } from './prototypeHubScenes';
 import {
 	applyHubState,
 	captureLayout,
@@ -166,14 +166,7 @@ async function captureHubScene(
 			!ctx.collector.crops[`component-${part}-${state}-${ctx.viewport}`]
 	);
 	if (!wanted.length) return;
-	await dispatchHubActions(page, scene.setup);
-	for (const sel of scene.clickSelectors ?? []) {
-		await page
-			.locator(sel)
-			.first()
-			.click({ timeout: 2000 })
-			.catch(() => undefined);
-	}
+	await openHubScene(page, scene, dispatchHubActions);
 	await waitForStableFrame(page);
 	for (const part of wanted) {
 		const entry = await captureElementCrop(page, ctx.outDir, {
@@ -200,7 +193,8 @@ export async function captureHubViewport(
 	page: Page,
 	viewport: CropViewport,
 	options: PrototypeCropOptions,
-	collector: CaptureCollector
+	collector: CaptureCollector,
+	html: string
 ): Promise<void> {
 	const filters = buildFilters(options);
 	const ctx = { viewport, outDir: options.outDir, filters, collector };
@@ -213,7 +207,7 @@ export async function captureHubViewport(
 			continue;
 		await captureHubPageRecipe(page, recipe, ctx);
 	}
-	for (const scene of HUB_COMPONENT_SCENES) {
+	for (const scene of hubComponentScenes(html)) {
 		await captureHubScene(page, scene, ctx);
 	}
 }

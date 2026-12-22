@@ -171,7 +171,7 @@ async function captureReferences(
 					if (source.kind === 'bundle' && source.bundle) {
 						await captureBundleViewport(page, source.bundle, viewport, { options, collector });
 					} else {
-						await captureHubViewport(page, viewport, options, collector);
+						await captureHubViewport(page, viewport, options, collector, source.html);
 					}
 				} finally {
 					await page.context().close();
