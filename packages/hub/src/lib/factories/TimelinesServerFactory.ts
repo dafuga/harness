@@ -33,6 +33,8 @@ const play = scope.extend({
 // The session's kind is not read here: either kind may act, so long as the actor has an id.
 const access = checkAccess({ who: 'signed-in', allow: [{ kind: 'browser' }, { kind: 'native' }] });
 const { json } = respond({ refusals: {} });
+const signedIn = <A extends { id: string }>(actor: A | null): actor is A =>
+	!!actor && access({ actor, kind: 'browser' }).allowed;
 
 function reply(body: unknown, status = 200): Response {
 	const response = json(body, status);
@@ -91,8 +93,7 @@ function playScene(current: Awaited<ReturnType<typeof read>>, values: Record<str
 export async function timelines(runtime: HubApiRuntime, request: Request, design?: string) {
 	try {
 		const actor = await runtime.auth.actor(request);
-		if (!actor || !access({ actor, kind: 'browser' }).allowed)
-			return reply({ error: 'session-required' }, 401);
+		if (!signedIn(actor)) return reply({ error: 'session-required' }, 401);
 		if (request.method !== 'GET') return reply({ error: 'method-denied' }, 405);
 		const { query, action, version, values } = timelineQuery(request, design);
 		const { api, projection } = runtime.connect();

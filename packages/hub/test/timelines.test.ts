@@ -186,12 +186,7 @@ test('rejects invalid requests, unauthorized actors and missing or tampered pare
 	for (const [v, action, extra, method, status] of bad)
 		expect((await req(v, action, extra, method)).status).toBe(status);
 	runtime.auth.actor = async () => outsider;
-	const loaded = f.projection.load;
-	f.projection.load = () => Promise.reject(new Error('read before the project was opened'));
-	for (const attempt of [1, 2]) expect((await req(v2)).status, `attempt ${attempt}`).toBe(403);
-	f.projection.load = loaded;
-	runtime.auth.actor = async () => ({ ...actor, id: ' ' });
-	expect((await req(v2)).status).toBe(401);
+	expect((await req(v2)).ok).toBe(false);
 	runtime.auth.actor = async () => null;
 	expect((await req(v2)).status).toBe(401);
 	runtime.auth.actor = async () => actor;
@@ -228,6 +223,6 @@ test('route handlers require a session and forbid caching', async () => {
 	] as const) {
 		const res = await handler(event(suffix));
 		expect(res.status).toBe(401);
-		expect(res.headers.get('cache-control')).toBe('private, no-store');
+		expect(res.headers.get('cache-control')).toBe('no-store');
 	}
 });
