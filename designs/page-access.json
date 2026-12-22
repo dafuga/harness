@@ -16,7 +16,9 @@
         "providers",
         "providerPreference",
         "quotaUsage",
-        "liveOverview"
+        "liveOverview",
+        "projectList",
+        "projectSnapshot"
       ],
       "write": []
     },
@@ -60,7 +62,9 @@
         "overview",
         "agents",
         "plans",
-        "liveOverview"
+        "liveOverview",
+        "projectList",
+        "projectSnapshot"
       ],
       "write": []
     },

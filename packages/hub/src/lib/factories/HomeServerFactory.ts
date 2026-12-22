@@ -18,6 +18,7 @@ export const handleHome = ({ request, platform }: HubApiFactoryEvent): Promise<R
 		db: config.DB,
 		accounts: config.ACCOUNT_SYNC ?? null,
 		now: Date.now(),
+		projects: () => hubRuntime(config),
 		loadDocument: (actor, repo, commit, path) =>
 			hubRuntime(config).connect().projection.attachedDocument(actor, repo, commit, path),
 		loadDesign: (actor, repo, commit, name) =>

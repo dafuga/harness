@@ -235,3 +235,59 @@ test('only the signed-in owner can read a pinned canvas currently listed on Home
 		await close();
 	}
 });
+
+test('workspace project reads apply the page rules before checking project membership', async () => {
+	const fixture = overviewFixture({ owner: null });
+	const cookie = await fixture.browser(OTHER);
+	const bearer = await fixture.native();
+	const calls: string[] = [];
+	const projectId = '70000000-0000-4000-8000-000000000001';
+	const projects = () => ({
+		connect: () => ({
+			api: {
+				listProjects: async (actor: typeof OTHER) => {
+					calls.push(actor.id);
+					return [{ id: projectId }];
+				},
+				getProject: async (actor: typeof OTHER, id: string) => {
+					calls.push(actor.id + '@' + id);
+					throw Object.assign(Error('denied'), { code: 'forbidden' });
+				}
+			},
+			projection: {
+				snapshot: async () => {
+					calls.push('unexpected snapshot');
+					throw Error('denied');
+				}
+			}
+		})
+	});
+	const query = (suffix: string, session: { cookie?: string; bearer?: string } = { cookie }) =>
+		serveHubHome(homeRequest('GET', session, '?' + suffix), {
+			...fixture.homeDeps(),
+			projects: projects as unknown as NonNullable<
+				import('../../src/routes/api/hub-home/homePolicy.types').HomeDeps['projects']
+			>
+		});
+	const list = 'page=projects&resource=projectList';
+	for (const invalid of [
+		'page=plans&resource=projectList',
+		'page=unknown&resource=projectList',
+		list + '&owner=x',
+		list + '&page=home',
+		list + '&resource=projectList',
+		'page=projects&resource=projectSnapshot&projectId=bad',
+		'page=home&resource=providers'
+	]) {
+		expect((await query(invalid)).status).toBe(404);
+	}
+	expect((await query(list, {})).status).toBe(404);
+	expect((await query(list, { bearer })).status).toBe(404);
+	expect(calls).toEqual([]);
+	const response = await query(list);
+	expect(response.headers.get('cache-control')).toBe('private, no-store');
+	expect(await response.json()).toEqual([{ id: projectId }]);
+	const denied = await query('page=projects&resource=projectSnapshot&projectId=' + projectId);
+	expect(denied.status).toBe(403);
+	expect(calls).toEqual([OTHER.id, OTHER.id + '@' + projectId]);
+});

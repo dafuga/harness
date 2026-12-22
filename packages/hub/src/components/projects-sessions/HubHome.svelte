@@ -10,7 +10,7 @@
 	import type { ProjectSummary } from 'collaboration';
 	import type { ProjectSnapshot } from '../../../../desktop/src/models/development-tooling/Desktop.types';
 	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-	import { onMount, tick, untrack,setContext } from 'svelte';
+	import { onMount, tick, untrack, setContext } from 'svelte';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 	import { quotaForHome } from '$reports/lib/projects-sessions/hub-home/quotaView';
 	import { homeSnapshot } from './hubHomeClient';
@@ -53,16 +53,21 @@
 		taskPreferences,
 		openPersonalTasks
 	}: HubHomeServices & { defaultPage?: HubPageId } = $props();
-	const { api, session, projects } = browserContext();
+	const { api, session } = browserContext();
 	const initialPage = $derived(
 		(page.url.searchParams.get('page') as HubPageId | null) ?? defaultPage
 	);
 	const personal = createHubPersonalClient();
 	const source = hubHomeSource();
- let selectedPage=$state<HubPageId|null>(null);
- setContext('harness:page-data',(name:HubPageId|null)=>{selectedPage=name;});
- $effect.pre(()=>{source.selectPage?.(selectedPage??initialPage)});
- onMount(()=>()=>source.selectPage?.('home'));
+	let selectedPage = $state<HubPageId | null>(null);
+	const activePage = $derived(selectedPage ?? initialPage);
+	setContext('harness:page-data', (name: HubPageId | null) => {
+		selectedPage = name;
+	});
+	$effect.pre(() => {
+		source.selectPage?.(activePage);
+	});
+	onMount(() => () => source.selectPage?.('home'));
 	const cosChat = homeCosChat()!;
 	let workspace: ReturnType<typeof HubPersonalWorkspace> | undefined = $state();
 	let selected = $state<HomeSection | null>(null);
@@ -133,19 +138,37 @@
 	function listProjects() {
 		const actor = session.actor?.id;
 		const request = ++flight;
-		void projects.list().then(
+		const page = activePage;
+		if (!actor || (page !== 'home' && page !== 'projects')) return;
+		void api.get<ProjectSummary[]>('/api/hub-home', { page, resource: 'projectList' }).then(
 			(value) => {
-				if (request === flight && actor === session.actor?.id) {
+				if (request === flight && actor === session.actor?.id && page === activePage) {
 					list = value;
 					projectError = false;
 					for (const project of value.slice(0, 4)) void readProject(project.id).catch(() => {});
 				}
 			},
 			() => {
-				if (request === flight && actor === session.actor?.id) projectError = true;
+				if (request !== flight || actor !== session.actor?.id || page !== activePage) return;
+				list = null;
+				projectFlights.clear();
+				projectSnapshots = {};
+				projectError = true;
 			}
 		);
 	}
+	$effect.pre(() => {
+		// Discard pending and cached project data when either part of the scope changes.
+		void session.actor?.id;
+		void activePage;
+		untrack(() => {
+			flight++;
+			list = null;
+			projectError = false;
+			projectSnapshots = {};
+			projectFlights.clear();
+		});
+	});
 	onMount(() => {
 		void personal.load();
 		const stop = source.onRefresh(listProjects);
@@ -183,13 +206,18 @@
 		const active = projectFlights.get(id);
 		if (active) return active;
 		const actor = session.actor?.id;
-		const request = api
-			.get<ProjectSnapshot>(`/api/projects/${encodeURIComponent(id)}/snapshot`)
+		const page = activePage;
+		const request: Promise<ProjectSnapshot> = api
+			.get<ProjectSnapshot>('/api/hub-home', { page, resource: 'projectSnapshot', projectId: id })
 			.then((snapshot) => {
-				if (actor === session.actor?.id) projectSnapshots = { ...projectSnapshots, [id]: snapshot };
+				if (actor !== session.actor?.id || page !== activePage || projectFlights.get(id) !== request)
+					throw Error('Project view closed');
+				projectSnapshots = { ...projectSnapshots, [id]: snapshot };
 				return snapshot;
 			})
-			.finally(() => projectFlights.delete(id));
+			.finally(() => {
+				if (projectFlights.get(id) === request) projectFlights.delete(id);
+			});
 		projectFlights.set(id, request);
 		return request;
 	}
