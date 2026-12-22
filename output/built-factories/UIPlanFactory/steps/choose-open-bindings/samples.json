@@ -1,0 +1,310 @@
+{
+	"choose-open-bindings:chosen": {
+		"open controls": {
+			"controls": [
+				{
+					"id": "action .tidy",
+					"kind": "action",
+					"selector": ".tidy",
+					"label": "Tidy",
+					"name": "tidy",
+					"args": [],
+					"component": "src/ListPage.svelte",
+					"prop": "tidy",
+					"list": null
+				},
+				{
+					"id": "field .total",
+					"kind": "field",
+					"selector": ".total",
+					"label": "How many",
+					"name": "total",
+					"args": [],
+					"component": "src/ListPage.svelte",
+					"prop": "total",
+					"list": null
+				}
+			],
+			"actionOffers": [
+				{
+					"factory": "ListFactory",
+					"step": "load-items",
+					"port": "filter",
+					"summary": "Reads the list."
+				},
+				{
+					"factory": "ListFactory",
+					"step": "open-item",
+					"port": "item-id",
+					"summary": "Loads one item."
+				},
+				{
+					"factory": "route",
+					"step": "view",
+					"port": "none",
+					"summary": "Only changes what this page shows. No step is called."
+				}
+			],
+			"fieldOffers": [
+				{
+					"factory": "ListFactory",
+					"step": "load-items",
+					"port": "items",
+					"summary": "Reads the list."
+				},
+				{
+					"factory": "ListFactory",
+					"step": "load-items",
+					"port": "item-count",
+					"summary": "Reads the list."
+				},
+				{
+					"factory": "ListFactory",
+					"step": "open-item",
+					"port": "selected-item",
+					"summary": "Loads one item."
+				}
+			]
+		},
+		"$model": {
+			"reply": {
+				"proposed bindings": [
+					{
+						"id": "field .total",
+						"choice": 1
+					},
+					{
+						"id": "action .tidy",
+						"choice": 0
+					}
+				]
+			}
+		}
+	},
+	"choose-open-bindings:none": {
+		"open controls": {
+			"controls": [
+				{
+					"id": "action .tidy",
+					"kind": "action",
+					"selector": ".tidy",
+					"label": "Tidy",
+					"name": "tidy",
+					"args": [],
+					"component": "src/ListPage.svelte",
+					"prop": "tidy",
+					"list": null
+				},
+				{
+					"id": "field .total",
+					"kind": "field",
+					"selector": ".total",
+					"label": "How many",
+					"name": "total",
+					"args": [],
+					"component": "src/ListPage.svelte",
+					"prop": "total",
+					"list": null
+				}
+			],
+			"actionOffers": [
+				{
+					"factory": "ListFactory",
+					"step": "load-items",
+					"port": "filter",
+					"summary": "Reads the list."
+				},
+				{
+					"factory": "ListFactory",
+					"step": "open-item",
+					"port": "item-id",
+					"summary": "Loads one item."
+				},
+				{
+					"factory": "route",
+					"step": "view",
+					"port": "none",
+					"summary": "Only changes what this page shows. No step is called."
+				}
+			],
+			"fieldOffers": [
+				{
+					"factory": "ListFactory",
+					"step": "load-items",
+					"port": "items",
+					"summary": "Reads the list."
+				},
+				{
+					"factory": "ListFactory",
+					"step": "load-items",
+					"port": "item-count",
+					"summary": "Reads the list."
+				},
+				{
+					"factory": "ListFactory",
+					"step": "open-item",
+					"port": "selected-item",
+					"summary": "Loads one item."
+				}
+			]
+		},
+		"$model": {
+			"reply": {
+				"proposed bindings": [
+					{
+						"id": "action .tidy",
+						"choice": null
+					},
+					{
+						"id": "field .total",
+						"choice": 0
+					}
+				]
+			}
+		}
+	},
+	"choose-open-bindings:model-error": {
+		"open controls": {
+			"controls": [
+				{
+					"id": "action .tidy",
+					"kind": "action",
+					"selector": ".tidy",
+					"label": "Tidy",
+					"name": "tidy",
+					"args": [],
+					"component": "src/ListPage.svelte",
+					"prop": "tidy",
+					"list": null
+				},
+				{
+					"id": "field .total",
+					"kind": "field",
+					"selector": ".total",
+					"label": "How many",
+					"name": "total",
+					"args": [],
+					"component": "src/ListPage.svelte",
+					"prop": "total",
+					"list": null
+				}
+			],
+			"actionOffers": [
+				{
+					"factory": "ListFactory",
+					"step": "load-items",
+					"port": "filter",
+					"summary": "Reads the list."
+				},
+				{
+					"factory": "ListFactory",
+					"step": "open-item",
+					"port": "item-id",
+					"summary": "Loads one item."
+				},
+				{
+					"factory": "route",
+					"step": "view",
+					"port": "none",
+					"summary": "Only changes what this page shows. No step is called."
+				}
+			],
+			"fieldOffers": [
+				{
+					"factory": "ListFactory",
+					"step": "load-items",
+					"port": "items",
+					"summary": "Reads the list."
+				},
+				{
+					"factory": "ListFactory",
+					"step": "load-items",
+					"port": "item-count",
+					"summary": "Reads the list."
+				},
+				{
+					"factory": "ListFactory",
+					"step": "open-item",
+					"port": "selected-item",
+					"summary": "Loads one item."
+				}
+			]
+		},
+		"$model": {
+			"error": "E_MODEL_EXEC"
+		}
+	},
+	"choose-open-bindings:wrong-shape": {
+		"open controls": {
+			"controls": [
+				{
+					"id": "action .tidy",
+					"kind": "action",
+					"selector": ".tidy",
+					"label": "Tidy",
+					"name": "tidy",
+					"args": [],
+					"component": "src/ListPage.svelte",
+					"prop": "tidy",
+					"list": null
+				},
+				{
+					"id": "field .total",
+					"kind": "field",
+					"selector": ".total",
+					"label": "How many",
+					"name": "total",
+					"args": [],
+					"component": "src/ListPage.svelte",
+					"prop": "total",
+					"list": null
+				}
+			],
+			"actionOffers": [
+				{
+					"factory": "ListFactory",
+					"step": "load-items",
+					"port": "filter",
+					"summary": "Reads the list."
+				},
+				{
+					"factory": "ListFactory",
+					"step": "open-item",
+					"port": "item-id",
+					"summary": "Loads one item."
+				},
+				{
+					"factory": "route",
+					"step": "view",
+					"port": "none",
+					"summary": "Only changes what this page shows. No step is called."
+				}
+			],
+			"fieldOffers": [
+				{
+					"factory": "ListFactory",
+					"step": "load-items",
+					"port": "items",
+					"summary": "Reads the list."
+				},
+				{
+					"factory": "ListFactory",
+					"step": "load-items",
+					"port": "item-count",
+					"summary": "Reads the list."
+				},
+				{
+					"factory": "ListFactory",
+					"step": "open-item",
+					"port": "selected-item",
+					"summary": "Loads one item."
+				}
+			]
+		},
+		"$model": {
+			"reply": {
+				"proposed bindings": "first"
+			}
+		}
+	}
+}

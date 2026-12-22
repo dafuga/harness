@@ -3,7 +3,7 @@
 		"id": "check-wiring:all-exact",
 		"lane": "call",
 		"scenario": "success",
-		"description": "Nothing was open: the exact bindings are written.",
+		"description": "Nothing was open: the exact bindings of the first wiring case are written.",
 		"input": {
 			"validated target name": "ListPage",
 			"exact bindings": {
@@ -30,6 +30,40 @@
 						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
 						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
 						"source": "exact"
+					},
+					{
+						"id": "action .row",
+						"kind": "action",
+						"selector": ".row",
+						"label": "Open item",
+						"component": "src/ListPage.svelte",
+						"prop": "openItem",
+						"list": null,
+						"route": null,
+						"factory": "ListFactory",
+						"step": "open-item",
+						"port": "item-id",
+						"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "exact"
+					},
+					{
+						"id": "route #nav",
+						"kind": "route",
+						"selector": "#nav",
+						"label": "Tasks",
+						"component": "src/ListPage.svelte",
+						"prop": "goTasks",
+						"list": null,
+						"route": "/tasks",
+						"factory": "route",
+						"step": "/tasks",
+						"port": "navigate",
+						"module": "route /tasks",
+						"moduleSha256": null,
+						"definitionSha256": null,
+						"source": "link"
 					}
 				]
 			},
@@ -65,6 +99,40 @@
 								"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
 								"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
 								"source": "exact"
+							},
+							{
+								"id": "action .row",
+								"kind": "action",
+								"selector": ".row",
+								"label": "Open item",
+								"component": "src/ListPage.svelte",
+								"prop": "openItem",
+								"list": null,
+								"route": null,
+								"factory": "ListFactory",
+								"step": "open-item",
+								"port": "item-id",
+								"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+								"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"source": "exact"
+							},
+							{
+								"id": "route #nav",
+								"kind": "route",
+								"selector": "#nav",
+								"label": "Tasks",
+								"component": "src/ListPage.svelte",
+								"prop": "goTasks",
+								"list": null,
+								"route": "/tasks",
+								"factory": "route",
+								"step": "/tasks",
+								"port": "navigate",
+								"module": "route /tasks",
+								"moduleSha256": null,
+								"definitionSha256": null,
+								"source": "link"
 							}
 						]
 					}
@@ -95,6 +163,40 @@
 						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
 						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
 						"source": "exact"
+					},
+					{
+						"id": "action .row",
+						"kind": "action",
+						"selector": ".row",
+						"label": "Open item",
+						"component": "src/ListPage.svelte",
+						"prop": "openItem",
+						"list": null,
+						"route": null,
+						"factory": "ListFactory",
+						"step": "open-item",
+						"port": "item-id",
+						"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "exact"
+					},
+					{
+						"id": "route #nav",
+						"kind": "route",
+						"selector": "#nav",
+						"label": "Tasks",
+						"component": "src/ListPage.svelte",
+						"prop": "goTasks",
+						"list": null,
+						"route": "/tasks",
+						"factory": "route",
+						"step": "/tasks",
+						"port": "navigate",
+						"module": "route /tasks",
+						"moduleSha256": null,
+						"definitionSha256": null,
+						"source": "link"
 					}
 				],
 				"ui-wiring.json": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json"

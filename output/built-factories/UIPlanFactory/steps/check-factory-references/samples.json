@@ -1,0 +1,6 @@
+{
+	"check-factory-references:call": {
+		"name": "SettingsPage"
+	},
+	"check-factory-references:failure": {}
+}

@@ -1,0 +1,709 @@
+{
+	"wire-prototype:exact": {
+		"validated target name": "ListPage",
+		"DOM element inventory": [
+			{
+				"tag": "main"
+			}
+		],
+		"plan-sections output": [],
+		"plan-shared output": [],
+		"$actions": {
+			"wiring-files:read": {
+				"reply": {
+					"page": "ListPage",
+					"controls": [
+						{
+							"id": "field .rows",
+							"kind": "field",
+							"selector": ".rows",
+							"label": "Items",
+							"name": "items",
+							"args": [],
+							"component": "src/ListPage.svelte",
+							"prop": "items",
+							"list": {
+								"itemFields": [
+									"id",
+									"title"
+								]
+							},
+							"route": null
+						},
+						{
+							"id": "action .row",
+							"kind": "action",
+							"selector": ".row",
+							"label": "Open item",
+							"name": "openItem",
+							"args": [
+								"itemId"
+							],
+							"component": "src/ListPage.svelte",
+							"prop": "openItem",
+							"list": null,
+							"route": null
+						},
+						{
+							"id": "route #nav",
+							"kind": "route",
+							"selector": "#nav",
+							"label": "Tasks",
+							"name": "goTasks",
+							"args": [],
+							"component": "src/ListPage.svelte",
+							"prop": "goTasks",
+							"list": null,
+							"route": "/tasks"
+						}
+					],
+					"factories": [
+						{
+							"name": "ListFactory",
+							"designed": true,
+							"steps": [
+								{
+									"id": "load-items",
+									"summary": "Reads the list.",
+									"inputs": [
+										"filter"
+									],
+									"outputs": [
+										"items",
+										"item-count"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								},
+								{
+									"id": "open-item",
+									"summary": "Loads one item.",
+									"inputs": [
+										"item-id"
+									],
+									"outputs": [
+										"selected-item"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								},
+								{
+									"id": "send-note",
+									"summary": "Sends a note.",
+									"inputs": [
+										"note-text"
+									],
+									"outputs": [
+										"receipt"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/send-note/send-note.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								}
+							]
+						}
+					],
+					"earlier": []
+				}
+			}
+		}
+	},
+	"wire-prototype:open": {
+		"validated target name": "ListPage",
+		"DOM element inventory": [
+			{
+				"tag": "main"
+			}
+		],
+		"plan-sections output": [],
+		"plan-shared output": [],
+		"$actions": {
+			"wiring-files:read": {
+				"reply": {
+					"page": "ListPage",
+					"controls": [
+						{
+							"id": "action .tidy",
+							"kind": "action",
+							"selector": ".tidy",
+							"label": "Tidy",
+							"name": "tidy",
+							"args": [],
+							"component": "src/ListPage.svelte",
+							"prop": "tidy",
+							"list": null,
+							"route": null
+						},
+						{
+							"id": "field .rows",
+							"kind": "field",
+							"selector": ".rows",
+							"label": "Items",
+							"name": "items",
+							"args": [],
+							"component": "src/ListPage.svelte",
+							"prop": "items",
+							"list": {
+								"itemFields": [
+									"id",
+									"title"
+								]
+							},
+							"route": null
+						}
+					],
+					"factories": [
+						{
+							"name": "ListFactory",
+							"designed": true,
+							"steps": [
+								{
+									"id": "load-items",
+									"summary": "Reads the list.",
+									"inputs": [
+										"filter"
+									],
+									"outputs": [
+										"items",
+										"item-count"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								},
+								{
+									"id": "open-item",
+									"summary": "Loads one item.",
+									"inputs": [
+										"item-id"
+									],
+									"outputs": [
+										"selected-item"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								},
+								{
+									"id": "send-note",
+									"summary": "Sends a note.",
+									"inputs": [
+										"note-text"
+									],
+									"outputs": [
+										"receipt"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/send-note/send-note.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								}
+							]
+						}
+					],
+					"earlier": []
+				}
+			}
+		}
+	},
+	"wire-prototype:open-field": {
+		"validated target name": "ListPage",
+		"DOM element inventory": [
+			{
+				"tag": "main"
+			}
+		],
+		"plan-sections output": [],
+		"plan-shared output": [],
+		"$actions": {
+			"wiring-files:read": {
+				"reply": {
+					"page": "ListPage",
+					"controls": [
+						{
+							"id": "field .total",
+							"kind": "field",
+							"selector": ".total",
+							"label": "How many",
+							"name": "total",
+							"args": [],
+							"component": "src/ListPage.svelte",
+							"prop": "total",
+							"list": null,
+							"route": null
+						}
+					],
+					"factories": [
+						{
+							"name": "ListFactory",
+							"designed": true,
+							"steps": [
+								{
+									"id": "load-items",
+									"summary": "Reads the list.",
+									"inputs": [
+										"filter"
+									],
+									"outputs": [
+										"items",
+										"item-count"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								},
+								{
+									"id": "open-item",
+									"summary": "Loads one item.",
+									"inputs": [
+										"item-id"
+									],
+									"outputs": [
+										"selected-item"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								},
+								{
+									"id": "send-note",
+									"summary": "Sends a note.",
+									"inputs": [
+										"note-text"
+									],
+									"outputs": [
+										"receipt"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/send-note/send-note.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								}
+							]
+						}
+					],
+					"earlier": []
+				}
+			}
+		}
+	},
+	"wire-prototype:reused": {
+		"validated target name": "ListPage",
+		"DOM element inventory": [
+			{
+				"tag": "main"
+			}
+		],
+		"plan-sections output": [],
+		"plan-shared output": [],
+		"$actions": {
+			"wiring-files:read": {
+				"reply": {
+					"page": "ListPage",
+					"controls": [
+						{
+							"id": "action .tidy",
+							"kind": "action",
+							"selector": ".tidy",
+							"label": "Tidy",
+							"name": "tidy",
+							"args": [],
+							"component": "src/ListPage.svelte",
+							"prop": "tidy",
+							"list": null,
+							"route": null
+						}
+					],
+					"factories": [
+						{
+							"name": "ListFactory",
+							"designed": true,
+							"steps": [
+								{
+									"id": "load-items",
+									"summary": "Reads the list.",
+									"inputs": [
+										"filter"
+									],
+									"outputs": [
+										"items",
+										"item-count"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								},
+								{
+									"id": "open-item",
+									"summary": "Loads one item.",
+									"inputs": [
+										"item-id"
+									],
+									"outputs": [
+										"selected-item"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								},
+								{
+									"id": "send-note",
+									"summary": "Sends a note.",
+									"inputs": [
+										"note-text"
+									],
+									"outputs": [
+										"receipt"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/send-note/send-note.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								}
+							]
+						}
+					],
+					"earlier": [
+						{
+							"id": "action .tidy",
+							"factory": "ListFactory",
+							"step": "load-items",
+							"port": "filter"
+						}
+					]
+				}
+			}
+		}
+	},
+	"wire-prototype:reused-gone": {
+		"validated target name": "ListPage",
+		"DOM element inventory": [
+			{
+				"tag": "main"
+			}
+		],
+		"plan-sections output": [],
+		"plan-shared output": [],
+		"$actions": {
+			"wiring-files:read": {
+				"reply": {
+					"page": "ListPage",
+					"controls": [
+						{
+							"id": "action .tidy",
+							"kind": "action",
+							"selector": ".tidy",
+							"label": "Tidy",
+							"name": "tidy",
+							"args": [],
+							"component": "src/ListPage.svelte",
+							"prop": "tidy",
+							"list": null,
+							"route": null
+						}
+					],
+					"factories": [
+						{
+							"name": "ListFactory",
+							"designed": true,
+							"steps": [
+								{
+									"id": "load-items",
+									"summary": "Reads the list.",
+									"inputs": [
+										"filter"
+									],
+									"outputs": [
+										"items",
+										"item-count"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								},
+								{
+									"id": "open-item",
+									"summary": "Loads one item.",
+									"inputs": [
+										"item-id"
+									],
+									"outputs": [
+										"selected-item"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								},
+								{
+									"id": "send-note",
+									"summary": "Sends a note.",
+									"inputs": [
+										"note-text"
+									],
+									"outputs": [
+										"receipt"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/send-note/send-note.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								}
+							]
+						}
+					],
+					"earlier": [
+						{
+							"id": "action .tidy",
+							"factory": "ListFactory",
+							"step": "load-items",
+							"port": "old"
+						}
+					]
+				}
+			}
+		}
+	},
+	"wire-prototype:sensitive": {
+		"validated target name": "ListPage",
+		"DOM element inventory": [
+			{
+				"tag": "main"
+			}
+		],
+		"plan-sections output": [],
+		"plan-shared output": [],
+		"$actions": {
+			"wiring-files:read": {
+				"reply": {
+					"page": "ListPage",
+					"controls": [
+						{
+							"id": "action .send",
+							"kind": "action",
+							"selector": ".send",
+							"label": "Send",
+							"name": "submitNote",
+							"args": [],
+							"component": "src/ListPage.svelte",
+							"prop": "submitNote",
+							"list": null,
+							"route": null
+						}
+					],
+					"factories": [
+						{
+							"name": "ListFactory",
+							"designed": true,
+							"steps": [
+								{
+									"id": "load-items",
+									"summary": "Reads the list.",
+									"inputs": [
+										"filter"
+									],
+									"outputs": [
+										"items",
+										"item-count"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								},
+								{
+									"id": "open-item",
+									"summary": "Loads one item.",
+									"inputs": [
+										"item-id"
+									],
+									"outputs": [
+										"selected-item"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								},
+								{
+									"id": "send-note",
+									"summary": "Sends a note.",
+									"inputs": [
+										"note-text"
+									],
+									"outputs": [
+										"receipt"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/send-note/send-note.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								}
+							]
+						}
+					],
+					"earlier": [
+						{
+							"id": "action .send",
+							"factory": "ListFactory",
+							"step": "load-items",
+							"port": "filter"
+						}
+					]
+				}
+			}
+		}
+	},
+	"wire-prototype:unreadable": {
+		"validated target name": "ListPage",
+		"DOM element inventory": [
+			{
+				"tag": "main"
+			}
+		],
+		"plan-sections output": [],
+		"plan-shared output": [],
+		"$actions": {
+			"wiring-files:read": {
+				"error": "ENOENT"
+			}
+		}
+	},
+	"wire-prototype:sensitive-name": {
+		"validated target name": "ListPage",
+		"DOM element inventory": [
+			{
+				"tag": "main"
+			}
+		],
+		"plan-sections output": [],
+		"plan-shared output": [],
+		"$actions": {
+			"wiring-files:read": {
+				"reply": {
+					"page": "ListPage",
+					"controls": [
+						{
+							"id": "action .go",
+							"kind": "action",
+							"selector": ".go",
+							"label": "Go on",
+							"name": "shareList",
+							"args": [],
+							"component": "src/ListPage.svelte",
+							"prop": "shareList",
+							"list": null,
+							"route": null
+						}
+					],
+					"factories": [
+						{
+							"name": "ListFactory",
+							"designed": true,
+							"steps": [
+								{
+									"id": "load-items",
+									"summary": "Reads the list.",
+									"inputs": [
+										"filter"
+									],
+									"outputs": [
+										"items",
+										"item-count"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								},
+								{
+									"id": "open-item",
+									"summary": "Loads one item.",
+									"inputs": [
+										"item-id"
+									],
+									"outputs": [
+										"selected-item"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/open-item/open-item.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								},
+								{
+									"id": "send-note",
+									"summary": "Sends a note.",
+									"inputs": [
+										"note-text"
+									],
+									"outputs": [
+										"receipt"
+									],
+									"outsideActions": [],
+									"owner": {
+										"module": "output/built-factories/ListFactory/steps/send-note/send-note.ts",
+										"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+										"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+									}
+								}
+							]
+						}
+					],
+					"earlier": []
+				}
+			}
+		}
+	}
+}
