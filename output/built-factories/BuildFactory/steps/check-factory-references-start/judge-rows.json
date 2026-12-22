@@ -1,0 +1,22 @@
+[
+	{
+		"id": "check-factory-references-start:call",
+		"lane": "call",
+		"description": "Verify check-factory-references-start (calls FactoryReferenceCheckFactory) returns declared outputs [factory-check-start] for valid inputs.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"expectedOutputFields": [
+			"factory-check-start"
+		],
+		"input": {},
+		"expect": {
+			"output": {
+				"factory-check-start": {
+					"phase": "build-start",
+					"checked": true,
+					"target": ""
+				}
+			}
+		}
+	}
+]

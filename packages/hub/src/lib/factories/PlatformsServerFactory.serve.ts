@@ -2,26 +2,22 @@ import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { version } from '$app/environment';
 import { env } from '$env/dynamic/private';
-import { hubEnvConfig } from '../../../../../configs/development-tooling/hubEnvConfig';
-import {
-	getProjectPlatform,
-	matchesProject,
-	listProjectPlatforms
-} from '../../../../../lib/factories/PlatformsServerFactory';
+import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
+import { getProjectPlatform, matchesProject, listProjectPlatforms } from './PlatformsServerFactory';
 import type {
 	PlatformsQueryInput,
 	PlatformsServerErrorCode,
 	PlatformsServerResult
-} from '../../../../../lib/factories/PlatformsServerFactory.types';
+} from './PlatformsServerFactory.types';
+import type { HubApiFactoryEvent, HubApiFactoryOperation } from './hubApiFactoryDispatch.types';
+import { overviewSessions } from '../../routes/api/tracker-overview/trackerOverviewPolicy';
+import { createPlatformReleasesStore } from './PlatformsServerFactory.releaseStore';
+import { resolveOwnerProject } from '../../routes/api/projects/[project]/ownerProjectScope';
+import { servePlatformRelease } from './PlatformsServerFactory.release';
 import type {
-	HubApiFactoryEvent,
-	HubApiFactoryOperation
-} from '../../../../../lib/factories/hubApiFactoryDispatch.types';
-import { overviewSessions } from '../../../tracker-overview/trackerOverviewPolicy';
-import { createPlatformReleasesStore } from '../apps/platformReleasesStore';
-import { resolveOwnerProject } from '../ownerProjectScope';
-import { servePlatformRelease } from './servePlatformsRelease';
-import type { PlatformsRouteAction, PlatformsServerDeps } from './servePlatforms.types';
+	PlatformsRouteAction,
+	PlatformsServerDeps
+} from './PlatformsServerFactory.serve.types';
 
 const { json } = respond({ refusals: {} });
 const access = checkAccess({
