@@ -18,29 +18,34 @@ for (const width of [390, 768, 1440]) {
 				text: string;
 				at: string;
 			}[] = [];
-			await page.route('**/api/prototypes/imports*', async (route) => {
-				const req = route.request();
-				if (req.method() === 'POST') {
-					const body = req.postDataJSON();
-					expect(body).toMatchObject({
-						action: 'comment',
-						project: 'elan',
-						revision,
-						text: 'More space'
+			await page.route(
+				/\/api\/hub-home\?page=prototype&operation=(?:imports|importComment)(?:&|$)/,
+				async (route) => {
+					const req = route.request();
+					if (req.method() === 'POST') {
+						const body = req.postDataJSON();
+						expect(body).toMatchObject({
+							action: 'comment',
+							project: 'elan',
+							revision,
+							text: 'More space'
+						});
+						messages.push({
+							id: body.requestId,
+							threadId: body.requestId,
+							revision,
+							text: body.text,
+							at: new Date().toISOString()
+						});
+						return route.fulfill({ json: { ok: true } });
+					}
+					return route.fulfill({
+						json: new URL(req.url()).searchParams.has('q.project')
+							? { ...project, html, messages }
+							: { projects: [project] }
 					});
-					messages.push({
-						id: body.requestId,
-						threadId: body.requestId,
-						revision,
-						text: body.text,
-						at: new Date().toISOString()
-					});
-					return route.fulfill({ json: { ok: true } });
 				}
-				return route.fulfill({
-					json: new URL(req.url()).search ? { ...project, html, messages } : { projects: [project] }
-				});
-			});
+			);
 			await page.goto('/');
 			await expect(page.getByRole('heading', { name: 'Home', exact: true })).toBeVisible({
 				timeout: 30000

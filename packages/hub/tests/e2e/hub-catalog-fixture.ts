@@ -40,8 +40,10 @@ export async function fixture(
 	});
 	await chooseTheme(page, 'dark');
 	const { state, snapshot } = await hubHomeFixture(page, mode);
-	await page.route('**/api/account/devices', (route) => route.fulfill({ json: account }));
-	await page.route('**/api/computers', (route) =>
+	await page.route(/\/api\/hub-home\?page=settings&operation=devices$/, (route) =>
+		route.fulfill({ json: account })
+	);
+	await page.route(/\/api\/hub-home\?page=computers&operation=computers$/, (route) =>
 		route.fulfill({
 			json: {
 				ok: true,
@@ -65,7 +67,7 @@ export async function fixture(
 			}
 		})
 	);
-	await page.route('**/api/projects/*/apps', (route) =>
+	await page.route(/\/api\/hub-home\?page=app&operation=apps&arg\.project=[\w-]+$/, (route) =>
 		route.fulfill({
 			json: {
 				projectId: atlas,
@@ -85,8 +87,9 @@ export async function fixture(
 			}
 		})
 	);
-	await page.route('**/api/projects/' + atlas + '/comments?*', (route) =>
-		route.fulfill({ json: { comments: [], replies: [] } })
+	await page.route(
+		new RegExp('/api/hub-home\\?page=app&operation=comments&arg\\.project=' + atlas + '&'),
+		(route) => route.fulfill({ json: { comments: [], replies: [] } })
 	);
 	state.actor = ada;
 	if (mode === 'default') snapshot.reminders = [reminder];
@@ -145,7 +148,7 @@ export async function publishHome(
 	const factories = names
 		.filter((name) => name.endsWith('Factory'))
 		.map((name) => source(name, 'factory'));
-	await page.route('**/api/explore', (route) =>
+	await page.route(/\/api\/hub-home\?page=projects&operation=explore$/, (route) =>
 		route.fulfill({ json: { pages, components, factories } })
 	);
 }

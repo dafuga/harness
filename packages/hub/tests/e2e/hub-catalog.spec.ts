@@ -29,11 +29,26 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 	baseURL
 }) => {
 	test.setTimeout(180000);
+	const anonymous = await page.request.get('/api/hub-home?page=signin&operation=sessionStatus');
+	expect(anonymous.status()).toBe(200);
+	expect(await anonymous.json()).toMatchObject({ actor: null });
+	for (const query of [
+		'page=settings&operation=devices',
+		'page=signin&operation=devices',
+		'page=signin&operation=sessionStatus&owner=other'
+	]) {
+		const denied = await page.request.get('/api/hub-home?' + query);
+		expect(denied.status()).toBe(404);
+	}
 	const { state, snapshot } = await fixture(page, baseURL!);
+	await page.route(/\/api\/hub-home\?page=prototype&operation=imports$/, (route) =>
+		route.fulfill({ json: { projects: [] } })
+	);
 	const projection = listProjectPlatforms({ projectId: 'harness', revision: 'sample' });
 	if (!projection.ok) throw Error(projection.message);
-	await page.route('**/api/projects/harness/platforms', (route) =>
-		route.fulfill({ json: projection.data })
+	await page.route(
+		/\/api\/hub-home\?page=platforms&operation=platforms&arg\.project=harness$/,
+		(route) => route.fulfill({ json: projection.data })
 	);
 	const catalog = catalogCapture(directory!, {
 		platforms: projection.data,
@@ -44,12 +59,38 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 		projects: state.data.projects
 	});
 	const captures: Capture[] = [];
+	const sources = new Set<string>();
+	const bypasses = new Set<string>();
+	page.on('request', (request) => {
+		const url = new URL(request.url());
+		if (url.pathname === '/api/hub-home')
+			sources.add(
+				[
+					url.searchParams.get('page'),
+					url.searchParams.get('operation') ?? url.searchParams.get('resource') ?? 'snapshot'
+				].join('/')
+			);
+		if (
+			/^\/api\/(computers|hub-personal|prototypes\/imports|projects\/[^/]+\/(apps|platforms)|explore|auth\/status)$/.test(
+				url.pathname
+			)
+		)
+			bypasses.add(url.pathname);
+	});
 	for (const [viewport, size] of Object.entries(sizes)) {
 		await page.setViewportSize(size);
 		for (const slug of pages) {
 			state.signedIn = slug !== 'signin';
+			const started = performance.now();
 			const marker = await enter(page, slug);
 			await expect(marker, slug).toBeVisible({ timeout: 15000 });
+			const renderMs = Math.round(performance.now() - started);
+			const heap = await page.evaluate(
+				() =>
+					(performance as Performance & { memory?: { usedJSHeapSize: number } }).memory
+						?.usedJSHeapSize ?? null
+			);
+			console.log(JSON.stringify({ slug, viewport, renderMs, rendererHeapBytes: heap }));
 			if (slug === 'prototype') {
 				await expect(marker).toHaveJSProperty('naturalWidth', size.width);
 				const picker = page.getByRole('combobox', { name: 'Screen size' });
@@ -69,6 +110,24 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 			if (slug === 'home') await publishHome(page, image, captures, directory!);
 		}
 	}
+	expect([...bypasses]).toEqual([]);
+	for (const source of [
+		'signin/sessionStatus',
+		'home/snapshot',
+		'tasks/snapshot',
+		'agents/snapshot',
+		'reminders/snapshot',
+		'computers/computers',
+		'projects/projectList',
+		'projects/explore',
+		'platforms/platforms',
+		'app/apps',
+		'prototype/imports',
+		'plans/snapshot',
+		'vault/snapshot',
+		'settings/devices'
+	])
+		expect(sources.has(source), source).toBe(true);
 	catalog.finish(
 		pages.flatMap((slug) => Object.keys(sizes).map((view) => slug + '-' + view + '.png')).sort()
 	);
