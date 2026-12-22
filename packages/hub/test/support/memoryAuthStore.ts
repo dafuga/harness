@@ -150,6 +150,7 @@ function exchanges(rows: Rows<NativeExchangeRecord>): ExchangeStore {
 				if (record.callback !== undefined) return false;
 				const count = (failures.get(record.id) ?? 0) + 1;
 				failures.set(record.id, count);
+				record.failedAttempts = count;
 				if (count >= 3) record.status = 'consumed';
 				return false;
 			}

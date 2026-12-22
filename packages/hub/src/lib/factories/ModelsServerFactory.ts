@@ -11,7 +11,9 @@ import {
 	type ModelStatusRecord,
 	type ModelStatusTaskType
 } from '../../../../tracker-hub/src/lib/projects-sessions/model-status';
+import { secretFingerprint } from '../../../../tracker-hub/src/lib/projects-sessions/auth/trackerSyncAuth';
 import { TrackerHubInputError } from '../../../../tracker-hub/src/lib/projects-sessions/protocol/TrackerHubInputError';
+import { signedComputer } from './signedComputer';
 import type {
 	ExpectedModelPolicyDelivery,
 	ModelPolicyReceipt,
@@ -160,18 +162,20 @@ export class ModelsServerFactory {
 		const header = input.request.headers.get('authorization') ?? '';
 		if (adminOnly) {
 			const expected = this.deps.adminToken?.trim();
-			return expected && secureEqual(header, `Bearer ${expected}`)
-				? { peer: input.peer, admin: true, scoped: false }
-				: null;
+			if (!expected || !secureEqual(header, `Bearer ${expected}`)) return null;
+			return this.deps.isRevoked(await secretFingerprint(expected))
+				? null
+				: { peer: input.peer, admin: true, scoped: false };
 		}
 		const req = {
 			method: input.request.method,
 			pathAndQuery: `${url.pathname}${url.search}`,
 			body: input.body
 		};
-		return (await this.deps.auth.verify(req, header || undefined, this.deps.now()))
-			? { peer: input.peer, admin: false, scoped: true }
-			: null;
+		const signed = header || undefined;
+		const computer = await signedComputer(this.deps, input.peer, req, signed, this.deps.now());
+		// As the live path: the shared key is refused, only a computer's own key is let in.
+		return computer?.scoped ? { peer: input.peer, admin: false, scoped: true } : null;
 	}
 
 	route(rawQuery: Record<string, unknown>, exhausted: readonly string[] = []): ModelRouteOutcome {
@@ -209,12 +213,12 @@ export class ModelsServerFactory {
 		if (!receipt || !isReceiptShape(receipt)) {
 			return failReceipt(400, 'missing or malformed policy delivery receipt');
 		}
+		const req = { method: 'POST', pathAndQuery: RECEIPT_PATH, body: receiptBody(receipt) };
+		const { authorization, node } = receipt;
+		const computer = await signedComputer(this.deps, node, req, authorization, this.deps.now());
+		if (!computer?.scoped) return failReceipt(401, 'invalid policy receipt signature');
 		const err = receiptIdentityErr(receipt, expected);
 		if (err) return err;
-		const req = { method: 'POST', pathAndQuery: RECEIPT_PATH, body: receiptBody(receipt) };
-		if (!(await this.deps.auth.verify(req, receipt.authorization, this.deps.now()))) {
-			return failReceipt(401, 'invalid policy receipt signature');
-		}
 		const { version, hash } = expected;
 		return { ok: true, state: receipt.status, status: 200, version, hash, verified: true };
 	}

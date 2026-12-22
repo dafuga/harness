@@ -1,3 +1,4 @@
+import { applyChangeOnce } from '@dafuga01/factory-runtime/modules/applyChangeOnce';
 import { applyItemProjection } from '../store/applyItemProjection';
 import type { PhoneReplicaIntent, PhoneReplicaReceipt } from './phoneReplica.types';
 import {
@@ -21,6 +22,21 @@ const receiptSchemaSql = `
 
 let hlcCounter = 0;
 
+/** A phone change carries its own id; an item carries no revision number, so guards check it. */
+const applyOnce = applyChangeOnce({ revision: 'none', journalPrefix: '', fence: false });
+
+type ConflictReason = Extract<PhoneReplicaReceipt, { status: 'conflict' }>['reason'];
+type VisibleItem = ReturnType<typeof readVisiblePhoneItem>;
+
+interface CommitInput {
+	scope: string;
+	hubNode: string;
+	now: number;
+	intent: PhoneReplicaIntent;
+	requestHash: string;
+	currentRevision: string | null;
+}
+
 /** Commits scoped phone write intents with durable idempotency receipts inside the DO journal. */
 export class PhoneReplicaWriteService {
 	async prepare(
@@ -41,54 +57,72 @@ export class PhoneReplicaWriteService {
 
 	commit(
 		sql: SqlStorage,
-		input: {
-			scope: string;
-			hubNode: string;
-			now: number;
-			intent: PhoneReplicaIntent;
-			requestHash: string;
-			currentRevision: string | null;
-		}
+		input: CommitInput
 	): { receipt: PhoneReplicaReceipt; mutated: boolean } {
 		sql.exec(receiptSchemaSql);
-		const prior = readExistingReceipt(sql, input.scope, input.intent, input.requestHash);
-		if (prior) return { receipt: prior, mutated: false };
-		const item = readVisiblePhoneItem(sql, input.intent.itemId, input.now);
-		if (!item) return { receipt: conflict(input.intent, 'item'), mutated: false };
-		if (!matchesGuards(input.intent, item, input.currentRevision)) {
-			return { receipt: conflict(input.intent, 'attention'), mutated: false };
+		const { intent, requestHash } = input;
+		const change = { id: intent.intentId, hash: requestHash, payload: input };
+		const result = applyOnce(change, journalStore(sql, input), planChange);
+		// Thrown so the surrounding transaction rolls back: never a half-saved change.
+		if (!result.applied && result.reason === 'unconfirmed') throw result.cause;
+		if (!result.applied && result.reason !== 'duplicate') {
+			const why = result.reason === 'refused' ? result.why : 'intent';
+			return { receipt: conflict(intent, why), mutated: false };
 		}
-		const fields = planPhoneMutation(input.intent, item, input.now);
-		if (!fields) return { receipt: conflict(input.intent, 'duplicate'), mutated: false };
-		writeMutationAndReceipt(sql, { ...input, fields });
-		return { receipt: { intentId: input.intent.intentId, status: 'accepted' }, mutated: true };
+		return {
+			receipt: { intentId: intent.intentId, status: 'accepted' },
+			mutated: result.applied
+		};
 	}
 }
 
-function readExistingReceipt(
-	sql: SqlStorage,
-	scope: string,
-	intent: PhoneReplicaIntent,
-	requestHash: string
-): PhoneReplicaReceipt | undefined {
-	const existing = sql
-		.exec<{
-			request_hash: string;
-		}>(
-			'SELECT request_hash FROM phone_replica_write_receipts WHERE scope = ? AND intent_id = ?',
-			scope,
-			intent.intentId
-		)
-		.toArray()[0];
-	if (!existing) return undefined;
-	return existing.request_hash === requestHash
-		? { intentId: intent.intentId, status: 'accepted' }
-		: conflict(intent, 'intent');
+function journalStore(sql: SqlStorage, input: CommitInput) {
+	return {
+		find: (key: string) => {
+			const existing = sql
+				.exec<{
+					request_hash: string;
+				}>(
+					'SELECT request_hash FROM phone_replica_write_receipts WHERE scope = ? AND intent_id = ?',
+					input.scope,
+					key
+				)
+				.toArray()[0];
+			return existing && { hash: existing.request_hash, answer: null };
+		},
+		read: () => ({
+			state: {
+				item: readVisiblePhoneItem(sql, input.intent.itemId, input.now),
+				fields: {} as Record<string, unknown>
+			},
+			revision: 0
+		}),
+		write: ({ state }: { state: { fields: Record<string, unknown> } }) => {
+			writeMutationAndReceipt(sql, { ...input, fields: state.fields });
+			return { revision: 0 };
+		}
+	};
+}
+
+function planChange(
+	state: { item: VisibleItem; fields: Record<string, unknown> },
+	input: CommitInput
+):
+	| { ok: true; state: typeof state; answer: null }
+	| { ok: false; why: ConflictReason } {
+	const { item } = state;
+	if (!item) return { ok: false, why: 'item' };
+	if (!matchesGuards(input.intent, item, input.currentRevision))
+		return { ok: false, why: 'attention' };
+	const fields = planPhoneMutation(input.intent, item, input.now);
+	return fields
+		? { ok: true, state: { item, fields }, answer: null }
+		: { ok: false, why: 'duplicate' };
 }
 
 function matchesGuards(
 	intent: PhoneReplicaIntent,
-	item: NonNullable<ReturnType<typeof readVisiblePhoneItem>>,
+	item: NonNullable<VisibleItem>,
 	currentRevision: string | null
 ): boolean {
 	const flag = readFlagState(item);

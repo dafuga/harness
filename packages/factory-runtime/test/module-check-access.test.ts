@@ -54,3 +54,14 @@ describe('check-access', () => {
 			expect(() => checkAccess(settings as never)).toThrow('Invalid check-access settings');
 	});
 });
+
+it('a session without an actor id is refused, not thrown on', () => {
+	for (const who of ['owner', 'signed-in'] as const) {
+		const check = checkAccess({ who, allow: [{ kind: 'browser' }] });
+		for (const actor of [{}, undefined, { id: 7 }])
+			expect(check({ kind: 'browser', actor } as never, 'owner-1')).toEqual({
+				allowed: false,
+				reason: 'not-owner'
+			});
+	}
+});
