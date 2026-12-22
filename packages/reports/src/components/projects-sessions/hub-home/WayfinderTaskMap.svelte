@@ -17,7 +17,8 @@
 		onSkip,
 		onApprove,
 		onAskChanges,
-		onAnswer
+		onAnswer,
+		onOpenPlan
 	}: { map: WayfinderTaskMapData } & WayfinderTaskMapActions = $props();
 
 	const tickets = $derived(map.tickets ?? []);
@@ -26,22 +27,48 @@
 		(
 			[
 				['Working now', 'work'],
-				['Ready', 'ready'],
 				['Waiting', 'wait'],
 				['Decided so far', 'done']
 			] as const
 		)
 			.map(([heading, state]) => ({
 				heading,
-				rows: tickets.filter((ticket) => ticket.state === state)
+				rows: tickets.filter(
+					(ticket) => ticket.state === state || (state === 'wait' && ticket.state === 'ready')
+				)
 			}))
 			.filter((group) => group.rows.length)
 	);
 
+	const barOrder = ['done', 'work', 'you', 'wait', 'ready'];
+	const bar = $derived(
+		tickets.toSorted((a, b) => barOrder.indexOf(a.state) - barOrder.indexOf(b.state))
+	);
+	const summary = $derived.by(() => {
+		const count = (state: WayfinderTicket['state']) =>
+			tickets.filter((ticket) => ticket.state === state).length;
+		const [working, asking] = [count('work'), count('you')];
+		return (
+			[
+				working && `${working} ${working === 1 ? 'agent' : 'agents'} working`,
+				asking && `${asking} ${asking === 1 ? 'question' : 'questions'} for you`
+			]
+				.filter(Boolean)
+				.join(' · ') || (done === tickets.length ? 'Every ticket is done' : '')
+		);
+	});
+
+	const choicesOf = (ticket: WayfinderTicket) =>
+		(ticket.choices ?? []).map(({ label, effect = '', recommended }, index) => ({
+			number: index + 1,
+			option: { label, effect, ...(recommended && { recommended: true as const }) }
+		}));
+
 	function line(ticket: WayfinderTicket): string {
-		if (ticket.after?.length && ticket.state === 'wait')
+		if (ticket.after?.length && (ticket.state === 'wait' || ticket.state === 'ready'))
 			return 'After ' + ticket.after.join(', and ');
-		return [ticket.note || ticket.type, ticket.who].filter(Boolean).join(' · ');
+		const parts = [ticket.note || ticket.type, ticket.who];
+		return (ticket.state === 'work' ? parts.reverse() : parts).filter(Boolean).join(' · ');
 	}
 </script>
 
@@ -49,7 +76,9 @@
 	<hx-ul class="wtm-rows">
 		{#each list as ticket (ticket.id)}
 			<hx-li data-state={ticket.state}
-				><hx-strong>{ticket.title}</hx-strong><hx-span>{line(ticket)}</hx-span></hx-li
+				><hx-i class="wtm-icon" aria-hidden="true"></hx-i><hx-div
+					><hx-strong>{ticket.title}</hx-strong><hx-span>{line(ticket)}</hx-span></hx-div
+				></hx-li
 			>
 		{/each}
 	</hx-ul>
@@ -109,14 +138,15 @@
 			<hx-span>{done} of {tickets.length} done</hx-span>
 		</hx-header>
 		<hx-div class="wtm-bar" role="img" aria-label={`${done} of ${tickets.length} tickets done`}>
-			{#each tickets as ticket (ticket.id)}<hx-i data-state={ticket.state}></hx-i>{/each}
+			{#each bar as ticket (ticket.id)}<hx-i data-state={ticket.state}></hx-i>{/each}
 		</hx-div>
+		{#if summary}<hx-p class="wtm-summary">{summary}</hx-p>{/if}
 		{#each tickets.filter((ticket) => ticket.state === 'you') as ticket (ticket.id)}
 			<hx-div class="wtm-question">
 				<StatusLabel state="needs-you" label="Needs you" />
 				<hx-strong>{ticket.question ?? ticket.title}</hx-strong>
 				<ChoiceList
-					choices={(ticket.choices ?? []).map((option, index) => ({ number: index + 1, option }))}
+					choices={choicesOf(ticket)}
 					busy={!onAnswer}
 					onpick={(choice) => onAnswer?.(ticket.id, choice)}
 				/>
@@ -131,6 +161,14 @@
 			<hx-p>{map.destination || 'Not recorded'}</hx-p>
 			{@render notes()}
 		</hx-details>
-		<hx-div class="wtm-actions">{@render button('Ask for changes', onAskChanges)}</hx-div>
+		<hx-div class="wtm-actions"
+			>{#if onOpenPlan}{@render button('Open the plan', onOpenPlan)}{/if}{@render button(
+				'Ask for changes',
+				onAskChanges
+			)}</hx-div
+		>
+		<hx-p class="wtm-summary"
+			>The map and its tickets are GitHub issues, so every agent sees the same one.</hx-p
+		>
 	{/if}
 </hx-section>

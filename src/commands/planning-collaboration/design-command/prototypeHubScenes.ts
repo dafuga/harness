@@ -14,21 +14,33 @@ const page = (
 	setup,
 	states: ['default', 'empty', 'loading', 'unavailable', ...extra]
 });
+/** Connecting a device and confirming the email, which the prototype reaches as `conn:<state>`. */
+const SIGN_IN_STATES = `approve refused expired wrong done email emailsent emailwrong`.split(' ');
+
 export const HUB_PAGE_RECIPES: HubPageRecipe[] = [
 	page('HomePage', 'home', [...FILL, 'go:home'], ['busy']),
 	page('TasksPage', 'tasks', [...FILL, 'go:tasks'], ['busy']),
 	page('SchedulesPage', 'reminders', [...FILL, 'go:reminders']),
 	page('AgentsPage', 'agents', [...FILL, 'go:agents']),
 	page('ComputersPage', 'computers', [...FILL, 'go:computers'], ['pool-status']),
-	page('ProjectsPage', 'projects', [...FILL, 'go:projects']),
+	page('ProjectsPage', 'projects', [...FILL, 'go:projects'], ['code']),
 	page('PlatformsPage', 'platforms', [...FILL, 'go:projects', 'xp:Harness', 'xk:Plat']),
 	page('PlansPage', 'plans', [...FILL, 'go:plans']),
 	page('PrototypePage', 'prototype', [...FILL, 'proto:p1']),
 	page('AppPage', 'app', [...FILL, 'app:TrellisPilot:staging']),
 	page('VaultPage', 'vault', [...FILL, 'go:vault']),
 	page('SettingsPage', 'settings', [...FILL, 'go:settings']),
-	page('SignInPage', 'signin', ['newdev'])
+	page('AboutPage', 'about', ['about']),
+	page('SignInPage', 'signin', ['newdev'], SIGN_IN_STATES)
 ];
+
+/** States a page reaches by its own actions rather than the shared four. */
+export const HUB_STATE_ACTIONS: Record<string, string[]> = {
+	busy: ['pstate:busy'],
+	'pool-status': ['pstate:pool-status'],
+	...Object.fromEntries(SIGN_IN_STATES.map((state) => [state, ['conn:' + state]])),
+	code: ['pstate:filled', 'xp:Harness', 'xk:Code']
+};
 
 /** The 43 components of the final prototype, in its own order. */
 export const HUB_PARTS = `AppShell PageHeader SearchWindow ScopeSwitch DetailPanel ListRow ListGroup
@@ -92,7 +104,10 @@ export function hubComponentScenes(html: string): HubComponentScene[] {
 }
 
 function pageOf(setup: string[]): string {
-	const route = setup.filter((act) => act.startsWith('go:')).pop()?.slice(3);
+	const route = setup
+		.filter((act) => act.startsWith('go:'))
+		.pop()
+		?.slice(3);
 	if (route) return route;
 	return setup.some((act) => act.startsWith('app:')) ? 'app' : 'prototype';
 }
@@ -108,6 +123,9 @@ export async function openHubScene(
 ): Promise<void> {
 	await page.reload({ waitUntil: 'load' });
 	await page.addStyleTag({ content: comparisonCss });
+	// Left out of page comparisons as a design-only control, yet a listed component of its own.
+	if (scene.parts.includes('LabelOverlayToggle'))
+		await page.addStyleTag({ content: '[data-a="pvlbl"]{display:inline-flex!important}' });
 	await press(page, scene.setup);
 	for (const selector of scene.clickSelectors ?? []) {
 		const target = page.locator(selector).first();

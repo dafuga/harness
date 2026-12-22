@@ -13,6 +13,100 @@
 	"costUsd": 0.03539585,
 	"parts": [
 		{
+			"name": "CheckFactoryReferencesBeforeLand",
+			"stepId": "check-factory-references-before-land",
+			"unitId": "adapter.buildfactory-check-factory-references-before-land",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Call FactoryReferenceCheckFactory in pure mock mode to verify design/prototype factory references and wiring.",
+				"inputs": [],
+				"outputs": [
+					"factory-check-before-land"
+				],
+				"errors": []
+			},
+			"dependsOn": [
+				"run-test-factory"
+			],
+			"designRowsCovered": [
+				"step:check-factory-references-before-land",
+				"permission:factory:run-factory-reference-check",
+				"failure:factory:run-factory-reference-check",
+				"flow:main"
+			],
+			"judgeRows": [
+				{
+					"id": "check-factory-references-before-land:call",
+					"lane": "call",
+					"description": "Verify check-factory-references-before-land (calls FactoryReferenceCheckFactory) returns declared outputs [factory-check-before-land] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"expectedOutputFields": [
+						"factory-check-before-land"
+					],
+					"input": {},
+					"expect": {
+						"output": {
+							"factory-check-before-land": {
+								"phase": "build-end",
+								"checked": true,
+								"target": ""
+							}
+						}
+					}
+				}
+			],
+			"proof": "call"
+		},
+		{
+			"name": "CheckFactoryReferencesStart",
+			"stepId": "check-factory-references-start",
+			"unitId": "adapter.buildfactory-check-factory-references-start",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Call FactoryReferenceCheckFactory in pure mock mode to verify design/prototype factory references and wiring.",
+				"inputs": [],
+				"outputs": [
+					"factory-check-start"
+				],
+				"errors": []
+			},
+			"dependsOn": [
+				"validate-request"
+			],
+			"designRowsCovered": [
+				"step:check-factory-references-start",
+				"permission:factory:run-factory-reference-check",
+				"failure:factory:run-factory-reference-check",
+				"flow:main"
+			],
+			"judgeRows": [
+				{
+					"id": "check-factory-references-start:call",
+					"lane": "call",
+					"description": "Verify check-factory-references-start (calls FactoryReferenceCheckFactory) returns declared outputs [factory-check-start] for valid inputs.",
+					"scenario": "success",
+					"checkMode": "contract",
+					"expectedOutputFields": [
+						"factory-check-start"
+					],
+					"input": {},
+					"expect": {
+						"output": {
+							"factory-check-start": {
+								"phase": "build-start",
+								"checked": true,
+								"target": ""
+							}
+						}
+					}
+				}
+			],
+			"proof": "call"
+		},
+		{
 			"name": "GeneratePart",
 			"stepId": "generate-part",
 			"unitId": "service.buildfactory-generate-part",
@@ -512,7 +606,8 @@
 					"test-factory-result",
 					"build-receipt",
 					"item",
-					"kind"
+					"kind",
+					"benchmark-result"
 				],
 				"outputs": [
 					"build-outcome",
@@ -528,7 +623,7 @@
 				]
 			},
 			"dependsOn": [
-				"run-test-factory"
+				"check-factory-references-before-land"
 			],
 			"designRowsCovered": [
 				"step:record-outcome",
@@ -555,7 +650,7 @@
 				"transition:eye-reviewing-parts->landing-wave",
 				"transition:landing-wave->wave-noted",
 				"transition:wave-noted->requeued",
-				"transition:requeued->test-factory-running",
+				"transition:requeued->benchmarking",
 				"transition:test-factory-running->done",
 				"transition:idle->failed",
 				"transition:generating-parts->failed",
@@ -563,6 +658,8 @@
 				"transition:eye-reviewing-parts->failed",
 				"transition:landing-wave->failed",
 				"transition:test-factory-running->failed",
+				"transition:benchmarking->test-factory-running",
+				"transition:benchmarking->failed",
 				"failure:fs:read-plan",
 				"failure:git:create-build-branch",
 				"failure:registry:settle-parts",
@@ -573,6 +670,7 @@
 				"failure:git:commit-wave-parts",
 				"failure:queue:requeue-blamed-children",
 				"failure:factory:run-test-factory",
+				"failure:benchmark:run",
 				"permission:fs:read-plan",
 				"permission:git:create-build-branch",
 				"permission:registry:settle-parts",
@@ -582,7 +680,9 @@
 				"permission:test:run-part-tester",
 				"permission:git:commit-wave-parts",
 				"permission:queue:requeue-blamed-children",
-				"permission:factory:run-test-factory"
+				"permission:factory:run-test-factory",
+				"permission:benchmark:run",
+				"permission:factory:run-factory-reference-check"
 			],
 			"judgeRows": [
 				{
@@ -764,7 +864,7 @@
 				]
 			},
 			"dependsOn": [
-				"validate-request"
+				"check-factory-references-start"
 			],
 			"designRowsCovered": [
 				"step:resolve-build-item",
@@ -932,7 +1032,8 @@
 					],
 					"expectedError": "BENCHMARK_BUDGET_EXCEEDED"
 				}
-			]
+			],
+			"proof": "call, failure"
 		},
 		{
 			"name": "RunTestFactory",
@@ -948,7 +1049,8 @@
 					"build-receipt",
 					"item",
 					"kind",
-					"environment"
+					"environment",
+					"benchmark-result"
 				],
 				"outputs": [
 					"test-factory-result"
@@ -962,7 +1064,7 @@
 				]
 			},
 			"dependsOn": [
-				"requeue-blamed-children"
+				"benchmark-page-and-modules"
 			],
 			"designRowsCovered": [
 				"step:run-test-factory",
@@ -1501,6 +1603,7 @@
 		"complete": true,
 		"requiredRows": [
 			"step:validate-request",
+			"step:check-factory-references-start",
 			"step:resolve-build-item",
 			"step:prepare-task-build",
 			"step:write-receipt",
@@ -1514,7 +1617,9 @@
 			"step:land-wave-parts",
 			"step:note-wave",
 			"step:requeue-blamed-children",
+			"step:benchmark-page-and-modules",
 			"step:run-test-factory",
+			"step:check-factory-references-before-land",
 			"step:record-outcome",
 			"transition:idle->validated",
 			"transition:validated->resolved",
@@ -1530,7 +1635,7 @@
 			"transition:eye-reviewing-parts->landing-wave",
 			"transition:landing-wave->wave-noted",
 			"transition:wave-noted->requeued",
-			"transition:requeued->test-factory-running",
+			"transition:requeued->benchmarking",
 			"transition:test-factory-running->done",
 			"transition:idle->failed",
 			"transition:generating-parts->failed",
@@ -1538,6 +1643,8 @@
 			"transition:eye-reviewing-parts->failed",
 			"transition:landing-wave->failed",
 			"transition:test-factory-running->failed",
+			"transition:benchmarking->test-factory-running",
+			"transition:benchmarking->failed",
 			"flow:main",
 			"failure:fs:read-plan",
 			"failure:git:create-build-branch",
@@ -1553,6 +1660,7 @@
 			"failure:fs:write-build-outcome",
 			"failure:fs:write-build-sheet",
 			"failure:git:push-build-branch",
+			"failure:benchmark:run",
 			"permission:fs:read-plan",
 			"permission:git:create-build-branch",
 			"permission:fs:write-build-json",
@@ -1566,10 +1674,13 @@
 			"permission:factory:run-test-factory",
 			"permission:fs:write-build-outcome",
 			"permission:fs:write-build-sheet",
-			"permission:git:push-build-branch"
+			"permission:git:push-build-branch",
+			"permission:benchmark:run",
+			"permission:factory:run-factory-reference-check"
 		],
 		"coveredRows": [
 			"step:validate-request",
+			"step:check-factory-references-start",
 			"step:resolve-build-item",
 			"step:prepare-task-build",
 			"step:write-receipt",
@@ -1583,7 +1694,9 @@
 			"step:land-wave-parts",
 			"step:note-wave",
 			"step:requeue-blamed-children",
+			"step:benchmark-page-and-modules",
 			"step:run-test-factory",
+			"step:check-factory-references-before-land",
 			"step:record-outcome",
 			"transition:idle->validated",
 			"transition:validated->resolved",
@@ -1599,7 +1712,7 @@
 			"transition:eye-reviewing-parts->landing-wave",
 			"transition:landing-wave->wave-noted",
 			"transition:wave-noted->requeued",
-			"transition:requeued->test-factory-running",
+			"transition:requeued->benchmarking",
 			"transition:test-factory-running->done",
 			"transition:idle->failed",
 			"transition:generating-parts->failed",
@@ -1607,6 +1720,8 @@
 			"transition:eye-reviewing-parts->failed",
 			"transition:landing-wave->failed",
 			"transition:test-factory-running->failed",
+			"transition:benchmarking->test-factory-running",
+			"transition:benchmarking->failed",
 			"flow:main",
 			"failure:fs:read-plan",
 			"failure:git:create-build-branch",
@@ -1622,6 +1737,7 @@
 			"failure:fs:write-build-outcome",
 			"failure:fs:write-build-sheet",
 			"failure:git:push-build-branch",
+			"failure:benchmark:run",
 			"permission:fs:read-plan",
 			"permission:git:create-build-branch",
 			"permission:fs:write-build-json",
@@ -1635,21 +1751,23 @@
 			"permission:factory:run-test-factory",
 			"permission:fs:write-build-outcome",
 			"permission:fs:write-build-sheet",
-			"permission:git:push-build-branch"
+			"permission:git:push-build-branch",
+			"permission:benchmark:run",
+			"permission:factory:run-factory-reference-check"
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "200329a0c328b6b6567b71eaa9cfba4e0316b0c7c0b99e54a9e26d46227fecdd",
-	"judgeContentHash": "2b195006cd725d8b456636624893c69d865e44837b1a197ef2a5d702d5b148dd",
+	"approvalHash": "835c0af446566987d6da5644341a8652c565232c62ea2029511ddd75cbc9a220",
+	"judgeContentHash": "7249aaffc44c6f22b77d018e901cf664b5acba1949093490ae22575e8502ac8d",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| GeneratePart | service | factory-specific | Generate and wire one module or part from its wave contract. | queue-wave-contracts | step:generate-part, permission:fs:write-part, failure:fs:write-part, flow:main | ai-replay |\n| LandWaveParts | adapter | factory-specific | Land the reviewed wave parts and commit them on build/<item>. | generate-part, run-module-unit-tests, test-and-eye-review-part | step:land-wave-parts, permission:git:commit-wave-parts, failure:git:commit-wave-parts, flow:main | call, failure |\n| NoteWave | adapter | factory-specific | Note the landed wave in the resumable build.json receipt. | land-wave-parts | step:note-wave, permission:fs:write-build-json, failure:fs:write-build-json, flow:main | call, failure |\n| PlanDependencyWaves | service | factory-specific | Plan dependency waves for the settled parts. | prepare-judge | step:plan-dependency-waves, flow:main | call, failure |\n| PrepareJudge | adapter | factory-specific | Prepare the judge for wave planning and part decisions. | settle-registry-parts | step:prepare-judge, permission:judge:prepare, failure:judge:prepare, flow:main | call, failure |\n| PrepareTaskBuild | adapter | factory-specific | Prepare the build workspace and branch build/<item> from the resolved plan. | resolve-build-item | step:prepare-task-build, permission:git:create-build-branch, failure:git:create-build-branch, flow:main | call, failure |\n| QueueWaveContracts | adapter | factory-specific | Queue the per-wave contracts for parallel part generation. | plan-dependency-waves | step:queue-wave-contracts, permission:fs:write-build-json, failure:fs:write-build-json, flow:main | call, failure |\n| RecordOutcome | adapter | factory-specific | Write the build outcome and build sheet and push the final build.json receipt. | run-test-factory | step:record-outcome, permission:fs:write-build-outcome, failure:fs:write-build-outcome, permission:fs:write-build-sheet, failure:fs:write-build-sheet, permission:fs:write-build-json, failure:fs:write-build-json, permission:git:push-build-branch, failure:git:push-build-branch, flow:main, transition:idle->validated, transition:validated->resolved, transition:resolved->prepared, transition:prepared->receipt-written, transition:receipt-written->registry-settled, transition:registry-settled->judge-prepared, transition:judge-prepared->waves-planned, transition:waves-planned->wave-queued, transition:wave-queued->generating-parts, transition:generating-parts->unit-testing-parts, transition:unit-testing-parts->eye-reviewing-parts, transition:eye-reviewing-parts->landing-wave, transition:landing-wave->wave-noted, transition:wave-noted->requeued, transition:requeued->test-factory-running, transition:test-factory-running->done, transition:idle->failed, transition:generating-parts->failed, transition:unit-testing-parts->failed, transition:eye-reviewing-parts->failed, transition:landing-wave->failed, transition:test-factory-running->failed, failure:fs:read-plan, failure:git:create-build-branch, failure:registry:settle-parts, failure:judge:prepare, failure:fs:write-part, failure:factory:run-module-unit-tests, failure:test:run-part-tester, failure:git:commit-wave-parts, failure:queue:requeue-blamed-children, failure:factory:run-test-factory, permission:fs:read-plan, permission:git:create-build-branch, permission:registry:settle-parts, permission:judge:prepare, permission:fs:write-part, permission:factory:run-module-unit-tests, permission:test:run-part-tester, permission:git:commit-wave-parts, permission:queue:requeue-blamed-children, permission:factory:run-test-factory | call, failure, transition, flow-replay |\n| RequeueBlamedChildren | adapter | factory-specific | Requeue children blamed by the wave review. | note-wave | step:requeue-blamed-children, permission:queue:requeue-blamed-children, failure:queue:requeue-blamed-children, flow:main | call, failure |\n| ResolveBuildItem | adapter | factory-specific | Resolve the approved page or feature plan for the item. | validate-request | step:resolve-build-item, permission:fs:read-plan, failure:fs:read-plan, flow:main | call, failure |\n| RunModuleUnitTests | adapter | factory-specific | Run the generated module's unit tests through ModuleUnitTestFactory, reworking the part on failure. | generate-part | step:run-module-unit-tests, permission:factory:run-module-unit-tests, failure:factory:run-module-unit-tests, flow:main | call, failure |\n| RunTestFactory | adapter | factory-specific | Call TestFactory on the built item as the final gate; a TestFactory failure fails the build. | requeue-blamed-children | step:run-test-factory, permission:factory:run-test-factory, failure:factory:run-test-factory, flow:main | call, failure |\n| SettleRegistryParts | adapter | factory-specific | Settle the registry parts required by the approved plan. | write-receipt | step:settle-registry-parts, permission:registry:settle-parts, failure:registry:settle-parts, flow:main | call, failure |\n| TestAndEyeReviewPart | service | factory-specific | Run the part tester and AI eye review for one part. | run-module-unit-tests | step:test-and-eye-review-part, permission:test:run-part-tester, failure:test:run-part-tester, flow:main | ai-replay |\n| ValidateRequest | service | factory-specific | Validate the build item, kind, source, parts, coder, eye, and environment. | — | step:validate-request, flow:main | call, failure |\n| WriteReceipt | adapter | factory-specific | Write the initial resumable build.json receipt for this run. | prepare-task-build | step:write-receipt, permission:fs:write-build-json, failure:fs:write-build-json, flow:main | call, failure |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| CheckFactoryReferencesBeforeLand | adapter | factory-specific | Call FactoryReferenceCheckFactory in pure mock mode to verify design/prototype factory references and wiring. | run-test-factory | step:check-factory-references-before-land, permission:factory:run-factory-reference-check, failure:factory:run-factory-reference-check, flow:main | call |\n| CheckFactoryReferencesStart | adapter | factory-specific | Call FactoryReferenceCheckFactory in pure mock mode to verify design/prototype factory references and wiring. | validate-request | step:check-factory-references-start, permission:factory:run-factory-reference-check, failure:factory:run-factory-reference-check, flow:main | call |\n| GeneratePart | service | factory-specific | Generate and wire one module or part from its wave contract. | queue-wave-contracts | step:generate-part, permission:fs:write-part, failure:fs:write-part, flow:main | ai-replay |\n| LandWaveParts | adapter | factory-specific | Land the reviewed wave parts and commit them on build/<item>. | generate-part, run-module-unit-tests, test-and-eye-review-part | step:land-wave-parts, permission:git:commit-wave-parts, failure:git:commit-wave-parts, flow:main | call, failure |\n| NoteWave | adapter | factory-specific | Note the landed wave in the resumable build.json receipt. | land-wave-parts | step:note-wave, permission:fs:write-build-json, failure:fs:write-build-json, flow:main | call, failure |\n| PlanDependencyWaves | service | factory-specific | Plan dependency waves for the settled parts. | prepare-judge | step:plan-dependency-waves, flow:main | call, failure |\n| PrepareJudge | adapter | factory-specific | Prepare the judge for wave planning and part decisions. | settle-registry-parts | step:prepare-judge, permission:judge:prepare, failure:judge:prepare, flow:main | call, failure |\n| PrepareTaskBuild | adapter | factory-specific | Prepare the build workspace and branch build/<item> from the resolved plan. | resolve-build-item | step:prepare-task-build, permission:git:create-build-branch, failure:git:create-build-branch, flow:main | call, failure |\n| QueueWaveContracts | adapter | factory-specific | Queue the per-wave contracts for parallel part generation. | plan-dependency-waves | step:queue-wave-contracts, permission:fs:write-build-json, failure:fs:write-build-json, flow:main | call, failure |\n| RecordOutcome | adapter | factory-specific | Write the build outcome and build sheet and push the final build.json receipt. | check-factory-references-before-land | step:record-outcome, permission:fs:write-build-outcome, failure:fs:write-build-outcome, permission:fs:write-build-sheet, failure:fs:write-build-sheet, permission:fs:write-build-json, failure:fs:write-build-json, permission:git:push-build-branch, failure:git:push-build-branch, flow:main, transition:idle->validated, transition:validated->resolved, transition:resolved->prepared, transition:prepared->receipt-written, transition:receipt-written->registry-settled, transition:registry-settled->judge-prepared, transition:judge-prepared->waves-planned, transition:waves-planned->wave-queued, transition:wave-queued->generating-parts, transition:generating-parts->unit-testing-parts, transition:unit-testing-parts->eye-reviewing-parts, transition:eye-reviewing-parts->landing-wave, transition:landing-wave->wave-noted, transition:wave-noted->requeued, transition:requeued->benchmarking, transition:test-factory-running->done, transition:idle->failed, transition:generating-parts->failed, transition:unit-testing-parts->failed, transition:eye-reviewing-parts->failed, transition:landing-wave->failed, transition:test-factory-running->failed, transition:benchmarking->test-factory-running, transition:benchmarking->failed, failure:fs:read-plan, failure:git:create-build-branch, failure:registry:settle-parts, failure:judge:prepare, failure:fs:write-part, failure:factory:run-module-unit-tests, failure:test:run-part-tester, failure:git:commit-wave-parts, failure:queue:requeue-blamed-children, failure:factory:run-test-factory, failure:benchmark:run, permission:fs:read-plan, permission:git:create-build-branch, permission:registry:settle-parts, permission:judge:prepare, permission:fs:write-part, permission:factory:run-module-unit-tests, permission:test:run-part-tester, permission:git:commit-wave-parts, permission:queue:requeue-blamed-children, permission:factory:run-test-factory, permission:benchmark:run, permission:factory:run-factory-reference-check | call, failure, transition, flow-replay |\n| RequeueBlamedChildren | adapter | factory-specific | Requeue children blamed by the wave review. | note-wave | step:requeue-blamed-children, permission:queue:requeue-blamed-children, failure:queue:requeue-blamed-children, flow:main | call, failure |\n| ResolveBuildItem | adapter | factory-specific | Resolve the approved page or feature plan for the item. | check-factory-references-start | step:resolve-build-item, permission:fs:read-plan, failure:fs:read-plan, flow:main | call, failure |\n| RunModuleUnitTests | adapter | factory-specific | Run the generated module's unit tests through ModuleUnitTestFactory, reworking the part on failure. | generate-part | step:run-module-unit-tests, permission:factory:run-module-unit-tests, failure:factory:run-module-unit-tests, flow:main | call, failure |\n| BenchmarkPageAndModules | adapter | factory-specific | Measure real page and constituent module load/render time, bundle and transfer bytes, and factory call latency; fail the build if any budget is exceeded or a budgeted metric is missing. | requeue-blamed-children | step:benchmark-page-and-modules, permission:benchmark:run, failure:benchmark:run, flow:main | call, failure |\n| RunTestFactory | adapter | factory-specific | Call TestFactory on the built item as the final gate; a TestFactory failure fails the build. | benchmark-page-and-modules | step:run-test-factory, permission:factory:run-test-factory, failure:factory:run-test-factory, flow:main | call, failure |\n| SettleRegistryParts | adapter | factory-specific | Settle the registry parts required by the approved plan. | write-receipt | step:settle-registry-parts, permission:registry:settle-parts, failure:registry:settle-parts, flow:main | call, failure |\n| TestAndEyeReviewPart | service | factory-specific | Run the part tester and AI eye review for one part. | run-module-unit-tests | step:test-and-eye-review-part, permission:test:run-part-tester, failure:test:run-part-tester, flow:main | ai-replay |\n| ValidateRequest | service | factory-specific | Validate the build item, kind, source, parts, coder, eye, and environment. | — | step:validate-request, flow:main | call, failure |\n| WriteReceipt | adapter | factory-specific | Write the initial resumable build.json receipt for this run. | prepare-task-build | step:write-receipt, permission:fs:write-build-json, failure:fs:write-build-json, flow:main | call, failure |",
 	"planPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/build-plans/factories/BuildFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/build-plans/factories/BuildFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/build-plans/factories/BuildFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/1e847d509c688c84b7d18938692aedb17252598f55a34351156121ef196c6c5f/worktree/output/build-plans/factories/BuildFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (200329a0c328)?",
-		"approvalHash": "200329a0c328b6b6567b71eaa9cfba4e0316b0c7c0b99e54a9e26d46227fecdd",
+		"question": "Review the plan (835c0af44656)?",
+		"approvalHash": "835c0af446566987d6da5644341a8652c565232c62ea2029511ddd75cbc9a220",
 		"mode": "LIVE"
 	},
 	"modelCalls": [

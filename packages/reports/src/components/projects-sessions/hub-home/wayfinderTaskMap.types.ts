@@ -26,6 +26,7 @@ export interface WayfinderTaskMapActions {
 	onSkip?: () => void;
 	onApprove?: () => void;
 	onAskChanges?: () => void;
+	onOpenPlan?: () => void;
 	/** The ticket and the number of the choice, from 1. */
 	onAnswer?: (ticketId: string, choice: number) => void;
 }

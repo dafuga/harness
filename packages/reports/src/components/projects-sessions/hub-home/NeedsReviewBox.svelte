@@ -20,7 +20,7 @@
 		notice
 	}: {
 		/** A build that missed the design match target after its last round. */
-		match?: BuildDesignMatchData;
+		match?: BuildDesignMatchData | null;
 		/** Draws only the pill, for a card or a row. */
 		compact?: boolean;
 		notice?: ListNotice;
@@ -61,8 +61,10 @@
 {#if compact}
 	<hx-span class="nrb-pill" data-part="NeedsReviewBox" data-harness-component="needs-review-box">
 		<Pill variant="compact" tone="warn"
-			>{#if notice?.loading}<hx-span class="nrb-wait" aria-label="Loading"></hx-span
-				>{:else if notice?.error}Could not load{:else}{@render icon('eye')}Needs review{/if}</Pill
+			>{#if notice?.loading}<hx-span class="nrb-wait" aria-label="Loading"
+				></hx-span>{:else if notice?.error}<hx-span class="nrb-quiet">Could not load</hx-span
+				>{:else if match === null}<hx-span class="nrb-quiet">Nothing here yet</hx-span
+				>{:else}{@render icon('eye')}Needs review{/if}</Pill
 		>
 	</hx-span>
 {:else if match}
@@ -163,9 +165,37 @@
 <style>
 	.nrb-pill {
 		display: inline-flex;
+		line-height: var(--hx-style-leading-normal);
+	}
+	.nrb-pill :global(svg) {
+		display: inline-block;
+		width: 14px;
+		height: 14px;
+		margin-right: var(--hx-space-4);
+		vertical-align: -4px;
+	}
+	.nrb-pill :global(:has(> .nrb-wait)) {
+		line-height: 0;
+	}
+	.nrb-pill > :global(:not(:has(.nrb-wait))) {
+		min-height: calc(var(--hx-space-22) + var(--hx-border-thin));
+		align-items: center;
+	}
+	.nrb-pill > :global(:has(> .nrb-quiet)) {
+		min-height: calc(var(--hx-space-22) + var(--hx-space-4));
+	}
+	.nrb-quiet {
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-compact-plus);
 	}
 	.nrb-wait {
+		display: block;
 		width: 97px;
-		height: 14px;
+		height: 15px;
+	}
+	@media (min-width: 1051px) {
+		.nrb-pill > :global(:has(> .nrb-quiet)) {
+			min-height: calc(var(--hx-space-22) + var(--hx-space-3));
+		}
 	}
 </style>

@@ -42,7 +42,7 @@
 	import { tick, untrack } from 'svelte';
 	import TaskCard from '$reports/components/projects-sessions/hub-home/TaskCard.svelte';
 	import TaskColumnChips from './TaskColumnChips.svelte';
-	import { taskCardView } from '../../lib/factories/TasksFactory.card';
+	import { taskCardView } from './TaskBoard.card';
 	import EmptyMessage from '$reports/components/projects-sessions/hub-home/EmptyMessage.svelte';
 	import type { filterTaskBoard } from '../../lib/factories/tasksView';
 	let {

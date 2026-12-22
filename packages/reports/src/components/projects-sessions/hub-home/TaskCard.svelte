@@ -51,13 +51,13 @@
 	});
 	const mapColor = (s: string) =>
 		(
-			{
+			({
 				done: 'var(--ok)',
 				work: 'var(--info)',
 				you: 'var(--warn)',
 				wait: 'var(--raised)',
 				ready: 'var(--raised)'
-			} as Record<string, string>
+			}) as Record<string, string>
 		)[s] ?? 'var(--raised)';
 	const mapDone = $derived(mapTickets.filter((t) => t.s === 'done').length);
 	const mapWork = $derived(mapTickets.filter((t) => t.s === 'work').length);
@@ -99,7 +99,12 @@
 		>{/if}
 {/snippet}
 {#if notice?.loading || notice?.error}
-	<hx-article class="tc" data-part="TaskCard" data-harness-component="task-card" aria-busy={notice.loading}>
+	<hx-article
+		class="tc"
+		data-part="TaskCard"
+		data-harness-component="task-card"
+		aria-busy={notice.loading}
+	>
 		<StateBox {notice} />
 	</hx-article>
 {:else}
@@ -148,6 +153,12 @@
 {/if}
 
 <style>
+	:global(.tc .rvm),
+	:global(.tk-row .rvm) {
+		display: grid;
+		justify-items: start;
+		gap: var(--hx-space-7);
+	}
 	:global(.tc .mgrid),
 	:global(.tk-row .mgrid),
 	:global(.oh-group .mgrid) {
@@ -211,10 +222,44 @@
 			display: none;
 		}
 	}
-	:global(.opus-tasks .page .tlist) { flex: 1; min-height: 0; display: grid; grid-auto-rows: max-content; gap: var(--hx-space-14); align-content: start; overflow-y: auto; }
-	:global(.opus-tasks .page .tlist .col) { background: var(--surface, var(--raised)); border: var(--hx-border-thin) solid var(--line); border-radius: var(--hx-radius-xlarge); padding: var(--hx-space-16); min-height: max-content; }
-	:global(.opus-tasks .page .tlist .col .tlist-head) { display: flex; align-items: center; text-align: left; padding: 0 0 var(--hx-space-10); font-weight: var(--hx-style-weight-demibold); font-size: var(--hx-type-size-base); }
-	:global(.opus-tasks .page .tlist .col .tlist-head .n) { margin-left: auto; }
-	:global(.opus-tasks .page .tlist .col ul:not(.tb-win)) { display: block; margin: 0; padding: 0; overflow: visible; flex: none; list-style: none; }
-	@media (max-width: 640px) { :global(.opus-tasks .page .tlist .col) { padding: var(--hx-space-14); } }
+	:global(.opus-tasks .page .tlist) {
+		flex: 1;
+		min-height: 0;
+		display: grid;
+		grid-auto-rows: max-content;
+		gap: var(--hx-space-14);
+		align-content: start;
+		overflow-y: auto;
+	}
+	:global(.opus-tasks .page .tlist .col) {
+		background: var(--surface, var(--raised));
+		border: var(--hx-border-thin) solid var(--line);
+		border-radius: var(--hx-radius-xlarge);
+		padding: var(--hx-space-16);
+		min-height: max-content;
+	}
+	:global(.opus-tasks .page .tlist .col .tlist-head) {
+		display: flex;
+		align-items: center;
+		text-align: left;
+		padding: 0 0 var(--hx-space-10);
+		font-weight: var(--hx-style-weight-demibold);
+		font-size: var(--hx-type-size-base);
+	}
+	:global(.opus-tasks .page .tlist .col .tlist-head .n) {
+		margin-left: auto;
+	}
+	:global(.opus-tasks .page .tlist .col ul:not(.tb-win)) {
+		display: block;
+		margin: 0;
+		padding: 0;
+		overflow: visible;
+		flex: none;
+		list-style: none;
+	}
+	@media (max-width: 640px) {
+		:global(.opus-tasks .page .tlist .col) {
+			padding: var(--hx-space-14);
+		}
+	}
 </style>
