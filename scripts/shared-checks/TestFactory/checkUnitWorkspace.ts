@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { nativeVitestArgs, runNativeBatch } from '../checkUnitThread';
 import type { Receipt, UnitJob } from '../checkUnitProtocol.types';
 import type { Suite } from './checkUnitWorkspace.types';
+import { reportGroup, saveRows } from './checkUnitEvents';
 
 /** One batch may take ten minutes. A file it left unfinished gets five minutes of its own. */
 const defaultLimits = { batchMs: 600000, fileMs: 300000 };
@@ -55,15 +56,25 @@ async function runBatch(
 	jobs: UnitJob[],
 	options: { cap: number; limitMs: number }
 ) {
+	const watched = new Map(jobs.map((job) => [join(root, job.testFile!), job]));
 	const dir = mkdtempSync(join(tmpdir(), 'harness-readers-'));
 	const output = join(dir, 'results.json');
 	const finished = join(dir, 'finished.jsonl');
+	// Each file is readable as soon as it finishes; only the whole group confirms it.
+	const publish = () => {
+		for (const suite of readFinished(finished)) {
+			const job = watched.get(suite.name);
+			if (job && watched.delete(suite.name)) saveRows([receipt(job, suite)], false);
+		}
+	};
+	const watcher = setInterval(publish, 1000);
 	try {
 		const files = jobs.map((job) => join(root, job.testFile!));
+		const workers = await nativeVitestArgs(Math.min(files.length, options.cap));
 		const args = [
 			join(root, 'node_modules/vitest/vitest.mjs'),
 			'run',
-			...(await nativeVitestArgs(Math.min(files.length, options.cap))),
+			...workers,
 			'--no-cache',
 			'--reporter=json',
 			'--reporter=' + join(import.meta.dirname, 'checkUnitReporter.mjs'),
@@ -74,8 +85,11 @@ async function runBatch(
 		const outcome = await runNativeBatch(join(root, workspace), args, options.limitMs, env);
 		const hung = outcome === 'timeout';
 		const suites = hung ? readFinished(finished) : readReport(output, outcome === 'passed');
-		return { hung, suites: new Map(suites.map((suite) => [suite.name, suite])) };
+		publish();
+		const count = workers[0]!.split('=')[1]!;
+		return { hung, count, suites: new Map(suites.map((suite) => [suite.name, suite])) };
 	} finally {
+		clearInterval(watcher);
 		rmSync(dir, { recursive: true, force: true });
 	}
 }
@@ -92,6 +106,7 @@ export async function runWorkspace(
 	limits = defaultLimits
 ): Promise<Receipt[]> {
 	const fileOf = (job: UnitJob) => join(root, job.testFile!);
+	const startedAt = performance.now();
 	const batch = await runBatch(root, workspace, jobs, { cap, limitMs: limits.batchMs });
 	const rows = new Map<UnitJob, Receipt>();
 	const left: UnitJob[] = [];
@@ -111,5 +126,8 @@ export async function runWorkspace(
 	};
 	const lanes = Math.max(1, Math.min(left.length, cap, 3));
 	await Promise.all(Array.from({ length: lanes }, alone));
-	return jobs.map((job) => rows.get(job)!);
+	const result = jobs.map((job) => rows.get(job)!);
+	saveRows(result);
+	reportGroup(result, { startedAt, workers: batch.count + ' workers' });
+	return result;
 }

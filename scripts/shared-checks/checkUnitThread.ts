@@ -2,16 +2,13 @@ import {
 	processDescendants,
 	signalProcesses
 } from '../../src/utils/development-tooling/processDescendants';
-import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
-import { nativeBatches } from './TestFactory/checkUnitBatches';
-import { landingUnitWorkers } from '../../src/commands/development-tooling/factory-command/LandFactory/landWorkers';
-import { runWorkspace } from './TestFactory/checkUnitWorkspace';
-import { realpathSync } from 'node:fs';
 import { signalGroup } from '../../src/utils/reports-media/groupTeardown';
 
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import type { UnitJob, Receipt } from './checkUnitProtocol.types';
+import type { Receipt } from './checkUnitProtocol.types';
+export { runVitestFiles } from './TestFactory/checkUnitFiles';
+export { nativeVitestArgs, nativeWorkerLimit } from './TestFactory/checkUnitWorkerCount';
 
 export function unitThread(root: string) {
 	const process = spawn('node', ['scripts/shared-checks/checkUnitVitest.ts'], {
@@ -49,27 +46,6 @@ export function unitThread(root: string) {
 		return request;
 	};
 	return { run, ready: () => ready, close: () => process.stdin.end(), pid: process.pid };
-}
-
-export async function nativeWorkerLimit(
-	fileCount: number,
-	env: Record<string, string | undefined> = process.env,
-	monitor?: Pick<ResourceQueueService, 'home' | 'snapshot'>
-) {
-	// Budget two GiB per native worker, including when nested in a managed command.
-	const limit = (value: string | undefined, divisor = 1) =>
-		value === undefined ? fileCount : Math.max(1, Math.floor(Number(value) / divisor) || 1);
-	const cap = Math.min(
-		fileCount,
-		limit(env.HARNESS_RESOURCE_CPUS),
-		limit(env.HARNESS_RESOURCE_UNIT_WORKERS),
-		limit(env.HARNESS_RESOURCE_MEMORY_MIB, 2048)
-	);
-	return cap <= 1 ? 1 : await landingUnitWorkers(monitor ?? new ResourceQueueService(), env, cap);
-}
-export async function nativeVitestArgs(...args: Parameters<typeof nativeWorkerLimit>) {
-	const workers = await nativeWorkerLimit(...args);
-	return ['--maxWorkers=' + workers, '--minWorkers=1'];
 }
 
 // On macOS the process group can contain shared services. Follow only this coordinator's children.
@@ -118,28 +94,4 @@ export function runNativeBatch(
 			else resolve(code === 0 ? 'passed' : 'failed');
 		});
 	});
-}
-
-export async function runVitestFiles(
-	root: string,
-	jobs: UnitJob[],
-	cap = () => Infinity,
-	peerPin?: string
-) {
-	const queue = nativeBatches(jobs);
-	const rows: Receipt[] = [];
-	const local = async () => {
-		for (let batch = queue.shift(); batch; batch = queue.shift()) {
-			const workspace = batch[0]!.testFile!.match(/^packages\/[^/]+/)?.[0] ?? '';
-			rows.push(...(await runWorkspace(realpathSync(root), workspace, batch, cap())));
-		}
-	};
-	if (peerPin && queue.length > 1) {
-		const { shareNative } = await import('./checkUnitPeer');
-		const [own, peer] = await Promise.allSettled([local(), shareNative(peerPin, queue)]);
-		if (own.status === 'rejected') throw own.reason;
-		if (peer.status === 'fulfilled') rows.push(...peer.value);
-	}
-	await local();
-	return rows;
 }
