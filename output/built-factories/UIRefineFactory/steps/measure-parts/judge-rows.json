@@ -1,0 +1,66 @@
+[
+	{
+		"id": "measure-parts:candidate",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The candidate commit is measured.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"candidate"
+		],
+		"expectedOutputFields": [
+			"measurements"
+		]
+	},
+	{
+		"id": "measure-parts:first",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The first measurement uses the requested commit.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"candidate"
+		],
+		"expectedOutputFields": [
+			"measurements"
+		]
+	},
+	{
+		"id": "measure-parts:no-score",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A case without a score never passes.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"candidate"
+		],
+		"expectedOutputFields": [
+			"measurements"
+		]
+	},
+	{
+		"id": "measure-parts:engine-fails",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The capture run fails.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"candidate"
+		]
+	},
+	{
+		"id": "measure-parts:other-commit",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Results of another commit are refused.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"candidate"
+		]
+	}
+]

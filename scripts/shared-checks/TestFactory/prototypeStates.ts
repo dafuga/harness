@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { checkGit } from '../checkGit';
+import { cropsAt, joinCrops, readPictureSets } from './pictureSets';
 import { checkedManifest, referencePath } from '../checkUnitReferences';
 import { unitJobs } from '../checkUnitJobs';
 import type { Manifest, Receipt, Shot, UnitJob } from '../checkUnitProtocol.types';
@@ -74,13 +74,6 @@ function plannedGap(crops: Manifest['crops'], planned: PlannedStates): FindGap {
 	};
 }
 
-/** The approved pictures of another commit; none when it has no manifest. */
-function cropsAt(root: string, commit: string): Manifest['crops'] {
-	const path = `${referencePath}/reference-crops.json`;
-	if (!checkGit(root, ['ls-tree', '--name-only', commit, '--', path])) return {};
-	return (JSON.parse(checkGit(root, ['show', `${commit}:${path}`])) as Manifest).crops;
-}
-
 /**
  * Compares the approved pictures now, so a copy cannot be missed. With the commit a change is
  * compared against, a state that had its own picture there is lost, whatever the plan names.
@@ -91,7 +84,9 @@ export function readGaps(root: string, against?: string): FindGap {
 	if (!existsSync(plan)) return () => undefined;
 	const { states = {} } = JSON.parse(readFileSync(plan, 'utf8')) as { states?: PlannedStates };
 	const base = against ? cropsAt(root, against) : {};
-	return gapFinder(checkedManifest(dir).crops, states, base);
+	const load = (set: string) => checkedManifest(join(root, set)).crops;
+	const crops = joinCrops(checkedManifest(dir).crops, readPictureSets(root), load);
+	return gapFinder(crops, states, base);
 }
 
 /** @pure A state outside the prototype keeps no score; one that lost its picture fails. */

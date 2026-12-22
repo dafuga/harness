@@ -1,0 +1,74 @@
+[
+	{
+		"id": "keep-better-round:first",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The first measurement is the best result.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"candidate",
+			"measurements"
+		],
+		"expectedOutputFields": [
+			"round-result"
+		]
+	},
+	{
+		"id": "keep-better-round:better",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A smaller shortfall is kept.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"candidate",
+			"measurements"
+		],
+		"expectedOutputFields": [
+			"round-result"
+		]
+	},
+	{
+		"id": "keep-better-round:breaks-a-pass",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A smaller shortfall that breaks a passing case is undone.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"candidate",
+			"measurements"
+		],
+		"expectedOutputFields": [
+			"round-result"
+		]
+	},
+	{
+		"id": "keep-better-round:no-candidate",
+		"lane": "call",
+		"scenario": "success",
+		"description": "No usable edit: nothing to undo.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"candidate",
+			"measurements"
+		],
+		"expectedOutputFields": [
+			"round-result"
+		]
+	},
+	{
+		"id": "keep-better-round:restore-fails",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The best commit cannot be restored.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"candidate",
+			"measurements"
+		]
+	}
+]
