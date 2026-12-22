@@ -69,7 +69,23 @@
 					"skipped": false,
 					"reason": null
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "dependency-graph:read",
+					"input": {
+						"query": "select",
+						"scope": "affected",
+						"worktree": "/checkout",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"files": [
+							"src/list.ts"
+						],
+						"targets": []
+					}
+				}
+			]
 		}
 	},
 	{
@@ -140,7 +156,23 @@
 					"skipped": false,
 					"reason": null
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "dependency-graph:read",
+					"input": {
+						"query": "select",
+						"scope": "direct",
+						"worktree": "/checkout",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"files": [
+							"src/list.ts"
+						],
+						"targets": []
+					}
+				}
+			]
 		}
 	},
 	{
@@ -195,7 +227,8 @@
 					"skipped": true,
 					"reason": "Tests skipped by Lead"
 				}
-			}
+			},
+			"requests": []
 		}
 	},
 	{
@@ -247,7 +280,23 @@
 			}
 		},
 		"expect": {
-			"error": "UNITS_NOT_SELECTED"
+			"error": "UNITS_NOT_SELECTED",
+			"requests": [
+				{
+					"action": "dependency-graph:read",
+					"input": {
+						"query": "select",
+						"scope": "affected",
+						"worktree": "/checkout",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"files": [
+							"src/list.ts"
+						],
+						"targets": []
+					}
+				}
+			]
 		}
 	},
 	{
@@ -328,7 +377,26 @@
 					"skipped": false,
 					"reason": null
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "dependency-graph:read",
+					"input": {
+						"query": "select",
+						"scope": "full",
+						"worktree": "/checkout",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"files": [
+							"src/list.ts"
+						],
+						"targets": [
+							"VaultPage",
+							"ListPage"
+						]
+					}
+				}
+			]
 		}
 	},
 	{
@@ -392,7 +460,23 @@
 					"skipped": false,
 					"reason": null
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "dependency-graph:read",
+					"input": {
+						"query": "select",
+						"scope": "direct",
+						"worktree": "/checkout",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"files": [
+							"src/list.ts"
+						],
+						"targets": []
+					}
+				}
+			]
 		}
 	},
 	{
@@ -451,7 +535,23 @@
 			}
 		},
 		"expect": {
-			"error": "UNITS_NOT_SELECTED"
+			"error": "UNITS_NOT_SELECTED",
+			"requests": [
+				{
+					"action": "dependency-graph:read",
+					"input": {
+						"query": "select",
+						"scope": "affected",
+						"worktree": "/checkout",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"files": [
+							"src/list.ts"
+						],
+						"targets": []
+					}
+				}
+			]
 		}
 	}
 ]
