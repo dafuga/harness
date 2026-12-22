@@ -58,7 +58,7 @@
 
 <style>
 	.status {
-		color: var(--hx-color-text-muted);
+		color: var(--hx-color-hub-text-quiet);
 		font-size: var(--hx-type-size-sm);
 		font-weight: var(--hx-style-weight-medium);
 	}
@@ -67,7 +67,7 @@
 		background: none;
 		border: 0;
 		cursor: pointer;
-		color: var(--hx-color-text-muted);
+		color: var(--hx-color-hub-text-quiet);
 		min-height: 44px;
 		padding: 0 var(--hx-space-14);
 		border-radius: var(--hx-radius-pill);
@@ -90,23 +90,23 @@
 		gap: var(--hx-space-2);
 		max-width: 100%;
 		padding: var(--hx-space-3);
-		border: var(--hx-border-thin) solid var(--hx-color-border);
+		border: var(--hx-border-thin) solid var(--hx-color-hub-line);
 		border-radius: var(--hx-radius-pill);
-		background: var(--hx-color-surface);
+		background: var(--hx-color-hub-inset);
 	}
 	[aria-pressed='true'] {
-		background: var(--hx-color-surface-raised);
-		color: var(--hx-color-text);
+		background: var(--hx-color-hub-raised);
+		color: var(--hx-color-hub-text);
 		font-weight: var(--hx-style-weight-semibold);
 	}
 	.inp {
 		min-height: 44px;
 		max-width: 100%;
 		padding: var(--hx-space-8) var(--hx-space-12);
-		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+		border: var(--hx-border-thin) solid var(--hx-color-hub-line-strong);
 		border-radius: var(--hx-radius-compact);
-		background: var(--hx-color-inset);
-		color: var(--hx-color-text);
+		background: var(--hx-color-hub-inset);
+		color: var(--hx-color-hub-text);
 		font: inherit;
 		font-size: var(--hx-type-size-sm);
 	}
@@ -125,7 +125,7 @@
 		display: block;
 		box-sizing: border-box;
 		background: color-mix(in srgb, var(--hx-color-text) 14%, var(--hx-color-surface));
-		box-shadow: inset 0 0 0 var(--hx-border-thin) var(--hx-color-border);
+		box-shadow: inset 0 0 0 var(--hx-border-thin) var(--hx-color-hub-line);
 		border-radius: var(--hx-radius-pill);
 		width: 46px;
 		height: 27px;
@@ -137,18 +137,18 @@
 		display: block;
 		width: 21px;
 		height: 21px;
-		background: var(--hx-color-text-muted);
+		background: var(--hx-color-hub-text-quiet);
 		border-radius: var(--hx-radius-round);
 		transition:
 			transform var(--hx-motion-fast) var(--hx-motion-ease),
 			background var(--hx-motion-fast) var(--hx-motion-ease);
 	}
 	[aria-checked='true'] .track {
-		background: var(--oh-gold, var(--hx-color-primary));
+		background: var(--hx-color-hub-gold);
 		box-shadow: none;
 	}
 	[aria-checked='true'] .track::before {
-		background: var(--oh-on-gold, var(--hx-color-primary-contrast));
+		background: var(--hx-color-hub-on-gold);
 		transform: translateX(19px);
 	}
 	@media (prefers-reduced-motion: reduce) {
