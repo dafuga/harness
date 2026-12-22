@@ -223,6 +223,6 @@ test('route handlers require a session and forbid caching', async () => {
 	] as const) {
 		const res = await handler(event(suffix));
 		expect(res.status).toBe(401);
-		expect(res.headers.get('cache-control')).toBe('no-store');
+		expect(res.headers.get('cache-control')).toBe('private, no-store');
 	}
 });
