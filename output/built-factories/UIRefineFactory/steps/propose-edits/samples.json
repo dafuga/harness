@@ -1,0 +1,335 @@
+{
+	"propose-edits:style": {
+		"refine-brief": {
+			"kind": "style",
+			"parts": [
+				{
+					"part": "DemoCard",
+					"files": [
+						"src/DemoCard.svelte"
+					],
+					"selectors": [
+						{
+							"file": "src/DemoCard.svelte",
+							"condition": "",
+							"selector": ".box"
+						}
+					],
+					"declarations": [
+						{
+							"file": "src/DemoCard.svelte",
+							"condition": "",
+							"selector": ".box",
+							"property": "gap",
+							"before": "4px"
+						}
+					],
+					"markup": []
+				}
+			],
+			"tokens": [
+				{
+					"name": "--hx-color-border",
+					"value": "#1f3144"
+				},
+				{
+					"name": "--hx-color-text-muted",
+					"value": "#8fa1b8"
+				},
+				{
+					"name": "--hx-opacity-quiet",
+					"value": "0.72"
+				},
+				{
+					"name": "--hx-space-6",
+					"value": "6px"
+				},
+				{
+					"name": "--hx-type-size-12",
+					"value": "12px"
+				}
+			],
+			"skipped": [],
+			"pictures": [
+				{
+					"id": "card-phone",
+					"part": "DemoCard",
+					"state": "default",
+					"viewport": "phone",
+					"match": 80,
+					"target": 90,
+					"picture": "/shots/card-phone.png",
+					"difference": "/shots/card-phone.diff.png",
+					"boxes": []
+				}
+			],
+			"tried": [],
+			"reason": null,
+			"remainingUsd": 1.5,
+			"remainingMs": 480000
+		},
+		"$model": {
+			"reply": {
+				"proposed-edits": {
+					"styles": [
+						{
+							"file": "src/DemoCard.svelte",
+							"condition": "",
+							"selector": ".box",
+							"property": "gap",
+							"before": "4px",
+							"after": "6px"
+						}
+					],
+					"markup": []
+				}
+			}
+		}
+	},
+	"propose-edits:markup": {
+		"refine-brief": {
+			"kind": "markup",
+			"parts": [
+				{
+					"part": "DemoCard",
+					"files": [
+						"src/DemoCard.svelte"
+					],
+					"selectors": [
+						{
+							"file": "src/DemoCard.svelte",
+							"condition": "",
+							"selector": ".box"
+						}
+					],
+					"declarations": [
+						{
+							"file": "src/DemoCard.svelte",
+							"condition": "",
+							"selector": ".box",
+							"property": "gap",
+							"before": "4px"
+						}
+					],
+					"markup": [
+						{
+							"file": "src/DemoCard.svelte",
+							"text": "<b>x</b>"
+						}
+					]
+				}
+			],
+			"tokens": [
+				{
+					"name": "--hx-color-border",
+					"value": "#1f3144"
+				},
+				{
+					"name": "--hx-color-text-muted",
+					"value": "#8fa1b8"
+				},
+				{
+					"name": "--hx-opacity-quiet",
+					"value": "0.72"
+				},
+				{
+					"name": "--hx-space-6",
+					"value": "6px"
+				},
+				{
+					"name": "--hx-type-size-12",
+					"value": "12px"
+				}
+			],
+			"skipped": [],
+			"pictures": [
+				{
+					"id": "card-phone",
+					"part": "DemoCard",
+					"state": "default",
+					"viewport": "phone",
+					"match": 80,
+					"target": 90,
+					"picture": "/shots/card-phone.png",
+					"difference": "/shots/card-phone.diff.png",
+					"boxes": []
+				}
+			],
+			"tried": [],
+			"reason": null,
+			"remainingUsd": 1.5,
+			"remainingMs": 480000
+		},
+		"$model": {
+			"reply": {
+				"proposed-edits": {
+					"styles": [
+						{
+							"file": "src/DemoCard.svelte",
+							"condition": "",
+							"selector": ".box",
+							"property": "gap",
+							"before": "4px",
+							"after": "6px"
+						}
+					],
+					"markup": [
+						{
+							"file": "src/DemoCard.svelte",
+							"before": "<b>x</b>",
+							"after": "<b class=\"box\">x</b>"
+						}
+					]
+				}
+			}
+		}
+	},
+	"propose-edits:model-error": {
+		"refine-brief": {
+			"kind": "style",
+			"parts": [
+				{
+					"part": "DemoCard",
+					"files": [
+						"src/DemoCard.svelte"
+					],
+					"selectors": [
+						{
+							"file": "src/DemoCard.svelte",
+							"condition": "",
+							"selector": ".box"
+						}
+					],
+					"declarations": [
+						{
+							"file": "src/DemoCard.svelte",
+							"condition": "",
+							"selector": ".box",
+							"property": "gap",
+							"before": "4px"
+						}
+					],
+					"markup": []
+				}
+			],
+			"tokens": [
+				{
+					"name": "--hx-color-border",
+					"value": "#1f3144"
+				},
+				{
+					"name": "--hx-color-text-muted",
+					"value": "#8fa1b8"
+				},
+				{
+					"name": "--hx-opacity-quiet",
+					"value": "0.72"
+				},
+				{
+					"name": "--hx-space-6",
+					"value": "6px"
+				},
+				{
+					"name": "--hx-type-size-12",
+					"value": "12px"
+				}
+			],
+			"skipped": [],
+			"pictures": [
+				{
+					"id": "card-phone",
+					"part": "DemoCard",
+					"state": "default",
+					"viewport": "phone",
+					"match": 80,
+					"target": 90,
+					"picture": "/shots/card-phone.png",
+					"difference": "/shots/card-phone.diff.png",
+					"boxes": []
+				}
+			],
+			"tried": [],
+			"reason": null,
+			"remainingUsd": 1.5,
+			"remainingMs": 480000
+		},
+		"$model": {
+			"error": "E_MODEL_EXEC"
+		}
+	},
+	"propose-edits:wrong-shape": {
+		"refine-brief": {
+			"kind": "style",
+			"parts": [
+				{
+					"part": "DemoCard",
+					"files": [
+						"src/DemoCard.svelte"
+					],
+					"selectors": [
+						{
+							"file": "src/DemoCard.svelte",
+							"condition": "",
+							"selector": ".box"
+						}
+					],
+					"declarations": [
+						{
+							"file": "src/DemoCard.svelte",
+							"condition": "",
+							"selector": ".box",
+							"property": "gap",
+							"before": "4px"
+						}
+					],
+					"markup": []
+				}
+			],
+			"tokens": [
+				{
+					"name": "--hx-color-border",
+					"value": "#1f3144"
+				},
+				{
+					"name": "--hx-color-text-muted",
+					"value": "#8fa1b8"
+				},
+				{
+					"name": "--hx-opacity-quiet",
+					"value": "0.72"
+				},
+				{
+					"name": "--hx-space-6",
+					"value": "6px"
+				},
+				{
+					"name": "--hx-type-size-12",
+					"value": "12px"
+				}
+			],
+			"skipped": [],
+			"pictures": [
+				{
+					"id": "card-phone",
+					"part": "DemoCard",
+					"state": "default",
+					"viewport": "phone",
+					"match": 80,
+					"target": 90,
+					"picture": "/shots/card-phone.png",
+					"difference": "/shots/card-phone.diff.png",
+					"boxes": []
+				}
+			],
+			"tried": [],
+			"reason": null,
+			"remainingUsd": 1.5,
+			"remainingMs": 480000
+		},
+		"$model": {
+			"reply": {
+				"proposed-edits": "none"
+			}
+		}
+	}
+}

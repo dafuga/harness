@@ -1,0 +1,47 @@
+[
+	{
+		"id": "record-outcome:landed",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The note names scores, rounds, limits and the landing.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"published-pull",
+			"landing"
+		],
+		"expectedOutputFields": [
+			"outcome"
+		]
+	},
+	{
+		"id": "record-outcome:note-fails",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A lost note does not hide the outcome.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"published-pull",
+			"landing"
+		],
+		"expectedOutputFields": [
+			"outcome"
+		]
+	},
+	{
+		"id": "record-outcome:left-out",
+		"lane": "call",
+		"scenario": "success",
+		"description": "What was left out is in the report once, by name.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"published-pull",
+			"landing"
+		],
+		"expectedOutputFields": [
+			"outcome"
+		]
+	}
+]

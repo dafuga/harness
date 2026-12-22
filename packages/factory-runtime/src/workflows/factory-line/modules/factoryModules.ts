@@ -11,6 +11,20 @@ const modules: readonly FactoryModuleEntry[] = [
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/checkAccess.ts'
 	},
 	{
+		name: 'apply-change-once',
+		job: 'Apply a change once',
+		inputs: ['change', 'store', 'transition'],
+		outputs: ['applied or reason'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/applyChangeOnce.ts'
+	},
+	{
+		name: 'check-own-computer-key',
+		job: 'Let a computer in only on its own key',
+		inputs: ['verified caller', 'computer'],
+		outputs: ['computer or refused'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/checkOwnComputerKey.ts'
+	},
+	{
 		name: 'reserve-limit',
 		job: 'Hold a capped amount and settle it',
 		inputs: ['configured limit', 'amount'],
@@ -65,6 +79,20 @@ const modules: readonly FactoryModuleEntry[] = [
 		inputs: ['results', 'findings', 'round', 'items'],
 		outputs: ['done, again or stop'],
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/chooseBlamed.ts'
+	},
+	{
+		name: 'read-hub',
+		job: 'GET a Hub address on the same origin without following redirects',
+		inputs: ['address', 'send', 'signal'],
+		outputs: ['data or refused status'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/readHub.ts'
+	},
+	{
+		name: 'remember-on-device',
+		job: 'Read and write one stored value without ever throwing',
+		inputs: ['store', 'key', 'value'],
+		outputs: ['value or null', 'stored or not'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/rememberOnDevice.ts'
 	},
 	{
 		name: 'time-line',

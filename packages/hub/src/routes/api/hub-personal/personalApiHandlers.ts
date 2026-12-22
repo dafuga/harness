@@ -1,3 +1,4 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { z } from 'zod';
 import { PersonalMockStore } from '../../../lib/projects-sessions/personalMockStore';
@@ -13,6 +14,8 @@ import type { PersonalApiDeps } from './personalApiHandlers.types';
 export type { PersonalApiDeps };
 
 const { json } = respond({ refusals: {} });
+/** Any session of the owner that holds project scope. */
+const access = checkAccess({ who: 'owner', allow: [{ resource: 'projects' }] });
 const error = (status: number, code: string) => json({ error: code }, status);
 const MAX_BODY_BYTES = 96 * 1024;
 const id = z.string().min(1).max(80);
@@ -147,10 +150,7 @@ async function ownerGate(
 ): Promise<Response | null> {
 	const session = await deps.sessions?.resolve(request);
 	if (!session) return error(signedOut, signedOut === 401 ? 'unauthorized' : 'forbidden');
-	if (!deps.ownerId || session.actor.id !== deps.ownerId || session.resource !== 'projects') {
-		return error(403, 'forbidden');
-	}
-	return null;
+	return access(session, deps.ownerId).allowed ? null : error(403, 'forbidden');
 }
 
 async function boundedJson(request: Request): Promise<unknown> {

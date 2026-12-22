@@ -49,7 +49,7 @@ test('an account request is kept, forwarded to the host and reported to the phon
 	const { host, socket } = await own();
 	const request = await newRequest(randomId());
 	const asked = await submitPairing(relay, host, request);
-	expect(asked.headers.get('Cache-Control')).toBe('no-store');
+	expect(asked.headers.get('Cache-Control')).toBe('private, no-store');
 	expect(await asked.json()).toEqual({ state: 'requested', expiresAt: expect.any(String) });
 	expect(await socket.next()).toEqual(frame(request.pairingId, request.body));
 	expect(await poll(host, request.pairingId)).toBe('requested');

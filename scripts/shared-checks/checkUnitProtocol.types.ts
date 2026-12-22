@@ -5,7 +5,7 @@ export interface Shot {
 	part: string;
 	kind: 'page' | 'component';
 	route: string;
-	viewport: 'phone' | 'desktop';
+	viewport: 'phone' | 'tablet' | 'desktop';
 	state: string;
 }
 export interface UnitJob {

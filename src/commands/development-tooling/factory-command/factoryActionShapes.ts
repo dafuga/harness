@@ -2,6 +2,8 @@
 import type { FactoryModelScript } from './factoryBuild.types';
 import type { FactoryActionCall, FactoryActionShape } from './factoryActionShapes.types';
 import { LAND_ACTION_SHAPES } from './LandFactory/landActionShapes';
+import { UI_BUILD_ACTION_SHAPES } from './UIBuildFactory/uiBuildActionShapes';
+import { REFINE_ACTION_SHAPES } from './UIRefineFactory/refineActionShapes';
 
 const shape = (takes: string[], returns: string[]): FactoryActionShape => ({ takes, returns });
 const FS_READ = shape(['path'], ['content']);
@@ -41,37 +43,8 @@ const FIXED: Record<string, FactoryActionShape> = {
 	'tester:run': shape(['target?', 'command?'], ['ok', 'passed']),
 	'test:run-part-tester': shape(['part?', 'target?'], ['ok', 'passed']),
 	'part-tester:run': shape(['part?', 'target?'], ['ok', 'passed']),
-	'benchmark:run': shape(
-		[
-			'item?',
-			'kind?',
-			'pageId?',
-			'target?',
-			'commit?',
-			'buildCommit?',
-			'planCommit?',
-			'approvedPlan?',
-			'planPath?',
-			'manifest?',
-			'manifestPath?',
-			'suite?',
-			'device?',
-			'landed-parts?',
-			'ui-part-code?',
-			'initial-receipt?',
-			'build-receipt?',
-			'landed-wave-parts?',
-			'requeued-children?',
-			'benchmark-budgets?',
-			'benchmark-history?',
-			'evidenceCommit?',
-			'expectedModules?',
-			'modules?',
-			'calls?',
-			'pageMetrics?'
-		],
-		['ok', 'passed', 'benchmark']
-	),
+	...UI_BUILD_ACTION_SHAPES,
+	...REFINE_ACTION_SHAPES,
 	'judge:prepare': shape(['targets?', 'plan?'], ['ok', 'prepared']),
 	'target:prepare': shape(['targets?', 'plan?'], ['ok', 'prepared']),
 	'receipt:read': shape(['item?', 'branch?'], ['ok', 'receipt']),
