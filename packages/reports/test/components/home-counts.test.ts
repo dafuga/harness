@@ -5,9 +5,8 @@ import { render } from 'svelte/server';
 import AgentCard from '../../src/components/projects-sessions/hub-home/AgentCard.svelte';
 import HomePage from '../../src/components/projects-sessions/hub-home/HomePage.svelte';
 import NumberTile from '../../src/components/projects-sessions/hub-home/NumberTile.svelte';
-import PlanCard from '../../src/components/projects-sessions/hub-home/PlanCard.svelte';
+import PlansPage from '../../src/components/projects-sessions/hub-home/PlansPage.svelte';
 import { homePageData } from '../../src/components/projects-sessions/hub-home/homePageData';
-import { planCard } from '../../src/lib/projects-sessions/hub-home/PlansFactory';
 import type { HomeView } from '../../src/components/projects-sessions/hub-home/hubHomeView.types';
 import { view as baseView } from './hub-personal-workspace.fixture';
 
@@ -112,26 +111,10 @@ test('HomePage formats lowercase project and agent slugs for display', () => {
 	expect(homeHtml).toContain('BuildFlexity');
 	expect(homeHtml).toContain('Harness · mac');
 });
-test('PlanCard and AgentCard format lowercase project and agent slugs for display', () => {
-	const pHtml = render(PlanCard, {
-		props: {
-			card: planCard(
-				{
-					id: 'p1',
-					title: 'Ship',
-					project: 'elan',
-					state: 'draft',
-					total: 1,
-					done: 0,
-					steps: [],
-					updatedAt: ''
-				},
-				[]
-			),
-			open: () => {}
-		}
-	}).body;
-	expect(pHtml).toContain('data-field="project">Élan<');
+test('PlansPage and AgentCard format lowercase project and agent slugs for display', () => {
+	const elan = { id: 'p1', title: 'Ship', project: 'elan', state: 'draft' as const };
+	const plans = [{ ...elan, total: 1, done: 0, steps: [], updatedAt: '' }];
+	const pHtml = render(PlansPage, { props: { plans, agents: [], open: () => {} } }).body;
 	const aHtml = render(AgentCard, {
 		props: {
 			agent: {

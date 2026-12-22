@@ -173,7 +173,7 @@ export async function showState(
 	if (state === 'default' || route === 'signin') {
 		await openPage(page, route);
 		if (route === 'plans')
-			await expect(page.locator('[data-part="PlansPage"] [data-part="PlanCard"]')).toHaveCount(8);
+			await expect(page.locator('[data-part="PlansPage"] [data-part="ItemCard"]')).toHaveCount(8);
 		return;
 	}
 	await page.goto('/?page=' + route);

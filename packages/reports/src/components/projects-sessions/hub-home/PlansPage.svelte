@@ -6,7 +6,10 @@
 	import { linkedMaps, planCards } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	import EmptyMessage from './EmptyMessage.svelte';
-	import PlanCard from './PlanCard.svelte';
+	import ItemCard from './ItemCard.svelte';
+	import StatusLabel from './StatusLabel.svelte';
+	import { formatModelName } from '$reports/lib/projects-sessions/hub-home/modelDisplayName';
+	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 	let {
 		overview,
 		plans,
@@ -23,6 +26,15 @@
 		retry?: () => void;
 	} = $props();
 	const summary = $derived(planCards(plans ?? [], agents ?? [], linkedMaps(overview ?? undefined)));
+	type Card = (typeof summary.cards)[number];
+	const count = (n: number, word: string) => (n ? `${n} ${n === 1 ? word : word + 's'}` : null);
+	const extras = (card: Card) =>
+		[
+			card.map ? 'Wayfinder map' : null,
+			count(card.images, 'screenshot'),
+			card.prototypeReady ? 'prototype ready' : null,
+			count(card.comments, 'comment')
+		].filter((label) => label !== null);
 </script>
 
 <hx-section
@@ -55,7 +67,26 @@
 	{:else}
 		<hx-div class="oh-heading"><hx-h2>Plans</hx-h2><hx-p role="status" class="summary">{plans.length} {plans.length === 1 ? 'plan' : 'plans'} · {summary.waiting} waiting for you</hx-p></hx-div>
 		<hx-div class="cards">
-			{#each summary.cards as card (card.plan.id)}<PlanCard {card} {open} />{/each}
+			{#each summary.cards as card (card.plan.id)}
+				<ItemCard
+					title={card.plan.title}
+					quiet={card.progress.kind === 'map' || card.plan.total > 0 ? card.progress.text : undefined}
+					onOpen={() => open(card.plan.id)}
+				>
+					{#snippet head()}
+						{#if card.plan.project}
+							<StatusLabel label={formatProjectName(card.plan.project)} tone="neutral" />
+						{/if}
+						<StatusLabel
+							state={card.status}
+							label={[formatModelName(card.model), card.status].filter(Boolean).join(' · ')}
+						/>
+					{/snippet}
+					{#snippet labels()}
+						{#each extras(card) as label (label)}<StatusLabel {label} tone="neutral" />{/each}
+					{/snippet}
+				</ItemCard>
+			{/each}
 		</hx-div>
 	{/if}
 </hx-section>
