@@ -12,6 +12,7 @@ export const unitFlags = {
 	screenshots: { type: 'boolean' },
 	bridge: { type: 'boolean' },
 	share: { type: 'string' },
+	shard: { type: 'string' },
 	workers: { type: 'string' },
 	status: { type: 'boolean' },
 	list: { type: 'boolean' },

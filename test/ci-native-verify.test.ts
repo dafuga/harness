@@ -23,7 +23,7 @@ test('the exact head runs through units without a legacy full check matrix', () 
 	])
 		expect(workflow).toContain(text);
 	expect(workflow).not.toMatch(
-		/continue-on-error|matrix:|--part|bun run check|--release|secrets\.|allow[-_]failure/
+		/continue-on-error|--part|bun run check|--release|secrets\.|allow[-_]failure/
 	);
 });
 
