@@ -12,7 +12,7 @@ import type { TrackerWireValue } from '../TrackerHubSyncService.types';
 import type { TrackerTelemetryParts } from './nativeTrackerTelemetry.types';
 import { TrackerSpokeSyncService } from '../TrackerSpokeSyncService';
 import { localRunnerStatus, machineReport } from './nativeTrackerLinks';
-import { changedRunHistory } from './changedRunHistory';
+import { linkRunHistory } from './changedRunHistory';
 
 export function composeTrackerTelemetry(
 	store: TrackerPersistenceService,
@@ -71,7 +71,7 @@ function telemetryExchange(
 	const now = options.now ?? Date.now;
 	let nextPoll = -Infinity;
 	let previousLaunchState = '';
-	const runHistory = changedRunHistory(now);
+	const runHistory = linkRunHistory(now, store, link.link);
 	return async (signal: AbortSignal) => {
 		const active = runs.activeLocal();
 		const runner = localRunnerStatus(scheduler);
