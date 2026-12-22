@@ -24,9 +24,13 @@ export function imports(root: string, files: string[]) {
 			/^\s*import\s+(?:[^'"]+\s+from\s+)?['"]([^'"]+\.(?:css|svelte))['"];?/gm
 		)) {
 			const ref = m[1];
-			const path = ref.startsWith('$reports/')
-				? resolve(root, 'packages/reports/src', ref.slice(9))
-				: resolve(root, dirname(file), ref);
+			const path = ref.startsWith('$desktop/')
+				? resolve(root, 'packages/desktop/src', ref.slice(9))
+				: ref.startsWith('$shared/')
+					? resolve(root, 'packages/reports/src/components', ref.slice(8))
+					: ref.startsWith('$reports/')
+						? resolve(root, 'packages/reports/src', ref.slice(9))
+						: resolve(root, dirname(file), ref);
 			allowed.add(relative(root, path));
 		}
 	}
