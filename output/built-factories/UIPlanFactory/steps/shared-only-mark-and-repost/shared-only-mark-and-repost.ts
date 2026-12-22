@@ -179,6 +179,8 @@ const marksRaw = pickValue(input, ['shared component marks from latest published
 const marksLines = linesFromMarks(marksRaw);
 if (marksLines.length === 0) throw fail('INVALID_INPUT', 'shared component marks are missing');
 assertAllowedFlag(input);
+const itemId = (input as Record<string, unknown>)['tracker item id'];
+if (typeof itemId !== 'string' || !/^[a-z0-9]{6,10}$/.test(itemId)) throw fail('INVALID_INPUT', 'tracker item id is missing or not an id');
 assertDesignApproved(input, planRaw);
 // Shared-only mode reuses the latest published plan: no new plan is created and no paid model call is made.
 const pushResult = await callOutside('git.push-registry', 'git', 'push-registry', { ref: 'registry' }, 'SAVE_FAILED');
@@ -186,7 +188,7 @@ if (pushResult && typeof pushResult === 'object' && 'ok' in pushResult && pushRe
 const bodyLines: string[] = ['Review plan: ' + targetName, '', planText, '', 'Shared components marked on the registry branch:'];
 for (const line of marksLines) bodyLines.push('- ' + line);
 const reviewBody = bodyLines.join(NL);
-const flagResult = await callOutside('tracker.flag-review', 'tracker', 'flag-review', { item: 'Review plan: ' + targetName, body: reviewBody }, 'CHECK_FAILED');
+const flagResult = await callOutside('tracker.flag-review', 'tracker', 'flag-review', { item: itemId, body: reviewBody }, 'CHECK_FAILED');
 if (flagResult && typeof flagResult === 'object' && 'ok' in flagResult && flagResult.ok !== true) throw fail('CHECK_FAILED', 'review re-post did not succeed');
 const marksOut: unknown = Array.isArray(marksRaw) ? marksRaw.slice() : marksRaw;
 return { 'registry branch shared-component marks': marksOut, 're-posted Review plan: <name>': 'Review plan: ' + targetName };
