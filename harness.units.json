@@ -5222,18 +5222,6 @@
 			"reason": "The test builds reminders of the shared Reports type through the app build alias."
 		},
 		{
-			"from": "test/examples/desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-home-provider-reader.test.ts",
-			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
-			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
-			"reason": "The test builds Home values of the shared Reports type through the app build alias."
-		},
-		{
-			"from": "test/examples/desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-home-tracker-chat.test.ts",
-			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
-			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
-			"reason": "The test builds Home values of the shared Reports type through the app build alias."
-		},
-		{
 			"from": "packages/desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeReads.ts",
 			"specifier": "$reports/lib/projects-sessions/hub-home/hiddenGuard",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hiddenGuard.ts",
