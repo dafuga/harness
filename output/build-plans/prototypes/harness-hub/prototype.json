@@ -1,6 +1,6 @@
 {
 	"artifact": "https://claude.ai/artifact/Mkdmryjnj1QL6DHTYBZ91L",
-	"version": "1797921644-5e9c",
+	"version": "1797918279-16a2",
 	"components": [
 		{
 			"name": "AppShell",
@@ -9,7 +9,9 @@
 		},
 		{
 			"name": "PageHeader",
-			"usedBy": [],
+			"usedBy": [
+				"GamePage"
+			],
 			"onEveryPage": true
 		},
 		{
@@ -53,7 +55,8 @@
 				"AppPage",
 				"VaultPage",
 				"SettingsPage",
-				"AboutPage"
+				"AboutPage",
+				"GamePage"
 			],
 			"onEveryPage": false
 		},
@@ -70,7 +73,8 @@
 				"AppPage",
 				"VaultPage",
 				"SettingsPage",
-				"AboutPage"
+				"AboutPage",
+				"GamePage"
 			],
 			"onEveryPage": false
 		},
@@ -88,7 +92,8 @@
 				"ProjectsPage",
 				"PlatformsPage",
 				"PrototypePage",
-				"AppPage"
+				"AppPage",
+				"GamePage"
 			],
 			"onEveryPage": true
 		},
@@ -106,7 +111,8 @@
 				"PrototypePage",
 				"AppPage",
 				"SignInPage",
-				"AboutPage"
+				"AboutPage",
+				"GamePage"
 			],
 			"onEveryPage": true
 		},
@@ -185,7 +191,8 @@
 				"ComputersPage",
 				"ProjectsPage",
 				"PlatformsPage",
-				"PlansPage"
+				"PlansPage",
+				"GamePage"
 			],
 			"onEveryPage": false
 		},
@@ -415,7 +422,8 @@
 			"name": "Picker",
 			"usedBy": [
 				"PrototypePage",
-				"AppPage"
+				"AppPage",
+				"GamePage"
 			],
 			"onEveryPage": false
 		}
@@ -684,6 +692,8 @@
 		{
 			"name": "PartsHistoryFactory",
 			"side": "App",
+			"planned": true,
+			"plannedReason": "in the final prototype, not designed yet",
 			"line": [
 				{
 					"own": false,
@@ -698,6 +708,8 @@
 		{
 			"name": "BuildStatusFactory",
 			"side": "App",
+			"planned": true,
+			"plannedReason": "in the final prototype, not designed yet",
 			"line": [
 				{
 					"own": false,
@@ -1533,7 +1545,7 @@
 		},
 		{
 			"name": "UIDesignFactory",
-			"side": "Build tools",
+			"side": "Server",
 			"line": [
 				{
 					"own": false,
@@ -1571,7 +1583,7 @@
 		},
 		{
 			"name": "UIPlanFactory",
-			"side": "Build tools",
+			"side": "Server",
 			"line": [
 				{
 					"own": false,
@@ -1605,7 +1617,7 @@
 		},
 		{
 			"name": "UIBuildFactory",
-			"side": "Build tools",
+			"side": "Server",
 			"line": [
 				{
 					"own": false,
@@ -1663,7 +1675,7 @@
 		},
 		{
 			"name": "FactoryPlanFactory",
-			"side": "Build tools",
+			"side": "Server",
 			"line": [
 				{
 					"own": false,
@@ -1689,7 +1701,7 @@
 		},
 		{
 			"name": "FactoryBuildFactory",
-			"side": "Build tools",
+			"side": "Server",
 			"line": [
 				{
 					"own": false,
@@ -1731,7 +1743,7 @@
 		},
 		{
 			"name": "TestFactory",
-			"side": "Build tools",
+			"side": "Server",
 			"line": [
 				{
 					"own": false,
@@ -1753,7 +1765,7 @@
 		},
 		{
 			"name": "LandFactory",
-			"side": "Build tools",
+			"side": "Server",
 			"line": [
 				{
 					"own": true,
@@ -1791,7 +1803,7 @@
 		},
 		{
 			"name": "UIRefineFactory",
-			"side": "Build tools",
+			"side": "Server",
 			"line": [
 				{
 					"own": true,
@@ -1845,7 +1857,9 @@
 		},
 		{
 			"name": "FactoryDesignFactory",
-			"side": "Build tools",
+			"side": "Server",
+			"planned": true,
+			"plannedReason": "in the final prototype, not designed yet",
 			"line": [
 				{
 					"own": true,
@@ -1883,13 +1897,11 @@
 					"own": true,
 					"name": "record-approval"
 				}
-			],
-			"planned": true,
-			"plannedReason": "in the final prototype, not designed yet"
+			]
 		},
 		{
 			"name": "FactoryReferenceCheckFactory",
-			"side": "Build tools",
+			"side": "Server",
 			"line": [
 				{
 					"own": true,
@@ -1933,7 +1945,7 @@
 		},
 		{
 			"name": "PrototypeFactory",
-			"side": "Build tools",
+			"side": "Server",
 			"line": [
 				{
 					"own": true,
@@ -1944,6 +1956,8 @@
 		{
 			"name": "RelayServerFactory",
 			"side": "Server",
+			"planned": true,
+			"plannedReason": "in the final prototype, not designed yet",
 			"line": [
 				{
 					"own": false,
@@ -1965,9 +1979,31 @@
 					"own": false,
 					"module": "respond"
 				}
-			],
+			]
+		},
+		{
+			"name": "GameFactory",
+			"side": "App",
 			"planned": true,
-			"plannedReason": "in the final prototype, not designed yet"
+			"plannedReason": "in the final prototype, not designed yet",
+			"line": [
+				{
+					"own": true,
+					"name": "open-game-project"
+				},
+				{
+					"own": true,
+					"name": "check-level"
+				},
+				{
+					"own": true,
+					"name": "save-level-and-checkpoint"
+				},
+				{
+					"own": false,
+					"module": "remember-on-device"
+				}
+			]
 		}
 	],
 	"modules": [
