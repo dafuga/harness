@@ -23,7 +23,6 @@
 	},
 	"owns": {
 		"source": [
-			"packages/reports/src/components/Modal.svelte",
 			"packages/reports/src/components/explorer-ui/explorer-kit/OtherAnswerModal.svelte",
 			"packages/reports/src/components/shared-primitives/Modal.svelte"
 		],

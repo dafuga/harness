@@ -11,7 +11,7 @@
 	import type { AppEnvironmentComments } from './AppPage.types';
 	import CommentList from './CommentList.svelte';
 	import MessageBox from './MessageBox.svelte';
-	import CommentBadge from './CommentBadge.svelte';
+	import StatusLabel from './StatusLabel.svelte';
 	import { untrack } from 'svelte';
 	let {
 		projectId,
@@ -166,7 +166,7 @@
 		/>
 	{/if}
 	<hx-div class="pf-row">
-		<CommentBadge count={comments?.openCount ?? 0} open={() => (show = !show)} />
+		<StatusLabel count={comments?.openCount ?? 0} onOpen={() => (show = !show)} />
 		{#if !picking}<hx-button
 				type="button"
 				onclick={() => {

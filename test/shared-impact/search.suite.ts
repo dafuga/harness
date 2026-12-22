@@ -67,7 +67,7 @@ test('the top bar imports the search as declared, and the registry stores it as 
 	const declared = loaded.config.references.filter((entry) => entry.from === bar);
 	expect(declared.map((entry) => [entry.specifier, entry.to])).toEqual([
 		[specifier, search],
-		['$shared/BrandMark.svelte', 'packages/reports/src/components/BrandMark.svelte']
+		['$shared/shared-primitives/BrandMark.svelte', 'packages/reports/src/components/shared-primitives/BrandMark.svelte']
 	]);
 	const written = loaded.index.files.get(bar)?.references ?? [];
 	expect(written.filter((item) => item.path === search)).toHaveLength(1);

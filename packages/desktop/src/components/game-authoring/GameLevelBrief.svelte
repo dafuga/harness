@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_nrvpmrwwos -->
 <script lang="ts">
-	import Select from '$shared/Select.svelte';
+	import Select from '$shared/shared-primitives/Select.svelte';
 	import AgentModelPicker from '../agents-providers/AgentModelPicker.svelte';
 	import type { Dimension } from '../../../../game/src/models/game-authoring/Game.types';
 	import type { GameLevelBriefProps as Props } from './GameLevelBrief.types';

@@ -5,7 +5,7 @@
 	import { errorMessage } from '$reports/helpers/strings/errorMessage';
 
 	import { resolve } from '$app/paths';
-	import Select from '$shared/Select.svelte';
+	import Select from '$shared/shared-primitives/Select.svelte';
 	import { onMount } from 'svelte';
 	import type { ProjectSnapshot } from '../../models/development-tooling/Desktop.types';
 	import type { DesktopBridge } from '../../models/development-tooling/DesktopBridge.types';

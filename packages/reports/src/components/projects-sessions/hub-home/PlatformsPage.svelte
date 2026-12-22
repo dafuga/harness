@@ -7,7 +7,7 @@
 	import PlatformMatrix from './PlatformMatrix.svelte';
 	import PartCard from './PartCard.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
-	import CommentBadge from './CommentBadge.svelte';
+	import StatusLabel from './StatusLabel.svelte';
 	import {
 		readProjectApps,
 		readProjectAppComments
@@ -127,9 +127,9 @@
 					build={meta?.build}
 					choose={() => choose(platform.id)}
 				>
-					<CommentBadge
+					<StatusLabel
 						count={(counts ?? loaded)?.get(platform.id) ?? 0}
-						open={(e) => details(platform, e.currentTarget)}
+						onOpen={(e) => details(platform, e.currentTarget)}
 					/>
 				</PlatformCard>
 			{/each}
