@@ -105,7 +105,7 @@ test('approval needs the typed code, a live handoff, and happens once', async ()
 		...approval,
 		userCode: approval.userCode === 'AAAAAAAA' ? 'BBBBBBBB' : 'AAAAAAAA'
 	};
-	await expect(handoff.approve(browser.record, wrong)).rejects.toThrow('handoff-invalid');
+	await expect(handoff.approve(browser.record, wrong)).rejects.toThrow('code-wrong-2');
 	await handoff.approve(browser.record, approval);
 	const second = await fixture.sessions.issue(browserGrant(grace));
 	await expect(handoff.approve(second.record, approval)).rejects.toThrow('handoff-invalid');
