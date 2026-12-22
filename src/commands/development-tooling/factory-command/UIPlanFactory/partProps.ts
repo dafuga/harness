@@ -143,9 +143,9 @@ class PropReader {
 
 	private simple(parts: ts.Type[], kinds: Set<PropKind>): Shape {
 		if (kinds.size > 1) return { kind: 'mixed' };
-		const [kind] = kinds as Set<PropKind>;
+		const [kind] = kinds;
 		const choices = parts.flatMap((type) => (type.isStringLiteral() ? [type.value] : []));
-		return choices.length === parts.length ? { kind: kind!, choices } : { kind: kind! };
+		return choices.length === parts.length ? { kind: kind, choices } : { kind: kind };
 	}
 
 	private list(parts: ts.Type[], depth: number): Shape | undefined {
@@ -157,9 +157,19 @@ class PropReader {
 }
 
 function importedFile(root: string, file: string, from: string): string | undefined {
+	if (!from.endsWith('.svelte')) return undefined;
 	if (from.startsWith('.')) return resolve(dirname(file), from);
 	const [name, ...rest] = from.split('/');
 	return aliases[name] && join(root, aliases[name], ...rest);
+}
+
+type MarkupNode = Record<string, unknown>;
+const shownAttribute = /^(?:aria-label|title|alt|label|text)$/;
+
+function writtenText(node: MarkupNode | null): string {
+	if (node?.type === 'TemplateElement') return String((node.value as MarkupNode).cooked ?? '');
+	const value = node?.type === 'Text' ? node.data : node?.type === 'Literal' && node.value;
+	return typeof value === 'string' ? value : '';
 }
 
 /** Texts written in the component and in the components it draws. */
@@ -167,27 +177,16 @@ function fixedTexts(root: string, file: string, seen = new Set<string>()): Set<s
 	const texts = new Set<string>();
 	if (seen.has(file) || !existsSync(file)) return texts;
 	seen.add(file);
-	const source = readFileSync(file, 'utf8');
-	const add = (value: unknown) => {
-		const text = typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
-		if (/\p{L}/u.test(text)) texts.add(text);
-	};
-	const tree = parse(source, { modern: true, filename: file });
-	JSON.stringify([tree.fragment, tree.instance], (_key, node: Record<string, unknown> | null) => {
-		if (
-			node?.type === 'Attribute' &&
-			!/^(?:aria-label|title|alt|label|text)$/.test(String(node.name))
-		)
-			return undefined;
+	const tree = parse(readFileSync(file, 'utf8'), { modern: true, filename: file });
+	JSON.stringify([tree.fragment, tree.instance], (_key, node: MarkupNode | null) => {
+		if (node?.type === 'Attribute' && !shownAttribute.test(String(node.name))) return undefined;
 		if (node?.type === 'ImportDeclaration') {
-			const from = String((node.source as { value: unknown }).value);
-			const child = from.endsWith('.svelte') && importedFile(root, file, from);
+			const child = importedFile(root, file, String((node.source as { value: unknown }).value));
 			if (child) for (const text of fixedTexts(root, child, seen)) texts.add(text);
 			return undefined;
 		}
-		if (node?.type === 'Text') add(node.data);
-		if (node?.type === 'Literal') add(node.value);
-		if (node?.type === 'TemplateElement') add((node.value as { cooked?: unknown }).cooked);
+		const text = writtenText(node).replace(/\s+/g, ' ').trim();
+		if (/\p{L}/u.test(text)) texts.add(text);
 		return node;
 	});
 	return texts;
