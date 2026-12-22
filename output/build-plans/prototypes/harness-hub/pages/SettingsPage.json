@@ -29,7 +29,7 @@
 			"name": "SettingsFactory",
 			"action": "reuse",
 			"file": "packages/reports/src/lib/projects-sessions/hub-home/SettingsFactory.ts",
-			"version": "5b34b1c2f87b17ced1b2d00b95f8d9c93433793b712d669cf338d0c91ebbfa2b"
+			"version": "800aa1fb48058f25b518e00937b82191646fd10c474e493f9a8871e343c2ae95"
 		},
 		{
 			"kind": "module",
