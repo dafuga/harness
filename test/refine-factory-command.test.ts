@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import {
 	buildExistingPage,
+	exitCodeOf,
 	refinesExistingPage
 } from '../src/commands/development-tooling/factory-command/UIRefineFactory/refineExisting';
 
@@ -85,18 +86,10 @@ test('stops before any model call or branch when the request cannot be run safel
 	expect(run).not.toHaveBeenCalled();
 });
 
-test('a run that could not finish ends as an error, a review does not', async () => {
-	const before = process.exitCode;
-	const run = (status: 'review' | 'stopped') =>
-		vi.fn(() => Promise.resolve({ ...done, status, reason: 'x' }));
-	const build = (status: 'review' | 'stopped', item: string) =>
-		buildExistingPage(root, 'DemoPage', { item, parts: ['DemoPage'] }, run(status));
-	try {
-		await build('review', 'c1');
-		expect(process.exitCode).toBe(before);
-		await build('stopped', 'c2');
-		expect(process.exitCode).toBe(1);
-	} finally {
-		process.exitCode = before;
-	}
+test('a run that did not land ends with an error code', () => {
+	const codes = ['landed', 'passed', 'review', 'stopped', 'failed', 'blocked'].map((status) =>
+		exitCodeOf({ status })
+	);
+	expect(codes).toEqual([0, 0, 2, 1, 1, 1]);
+	expect(exitCodeOf({})).toBe(0);
 });

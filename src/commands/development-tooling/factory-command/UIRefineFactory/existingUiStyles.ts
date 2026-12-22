@@ -68,6 +68,26 @@ export function editableStyles(file: string, source: string) {
 	);
 }
 
+/** One screen size each, for a rule that so far looks the same on all of them. */
+export const screenConditions = {
+	phone: '@media (max-width: 760px)',
+	tablet: '@media (min-width: 761px) and (max-width: 1000px)'
+};
+const perScreen = new Set(Object.values(screenConditions));
+
+/** The same rules for phone and tablet alone; an edit that uses one writes the block. */
+export function screenSelectors(listed: readonly ReturnType<typeof editableSelectors>[number][]) {
+	const has = (selector: string, condition: string) =>
+		listed.filter((row) => row.selector === selector && row.condition === condition).length;
+	return listed.flatMap((row) =>
+		row.condition || has(row.selector, '') !== 1
+			? []
+			: [...perScreen]
+					.filter((condition) => !has(row.selector, condition))
+					.map((condition) => ({ ...row, condition }))
+	);
+}
+
 /** Every addressable rule. One that is written twice is listed twice, so nobody edits half of it. */
 export function editableSelectors(file: string, source: string) {
 	return styleRules(postcss.parse(styleSlice(file, source).css)).map(({ rule, condition }) => ({
@@ -79,9 +99,19 @@ export function editableSelectors(file: string, source: string) {
 
 function applySingleEdit(root: postcss.Root, change: z.infer<typeof edit>) {
 	const where = change.condition ? `${change.selector} in ${change.condition}` : change.selector;
-	const matches = styleRules(root).filter(
-		({ rule, condition }) => rule.selector === change.selector && condition === change.condition
-	);
+	const find = (wanted: string) =>
+		styleRules(root).filter(
+			({ rule, condition }) => rule.selector === change.selector && condition === wanted
+		);
+	const matches = find(change.condition);
+	if (!matches.length && perScreen.has(change.condition) && find('').length === 1) {
+		if (change.before) throw Error('Stale or ambiguous style: ' + where + ' ' + change.property);
+		const rule = postcss.rule({ selector: change.selector });
+		rule.append({ prop: change.property, value: change.after });
+		const params = change.condition.slice('@media '.length);
+		root.append(postcss.atRule({ name: 'media', params, nodes: [rule] }));
+		return;
+	}
 	if (matches.length !== 1) throw Error('Unknown or ambiguous selector: ' + where);
 	const { rule } = matches[0];
 	const present = ownDeclarations(rule).filter((d) => d.prop === change.property);

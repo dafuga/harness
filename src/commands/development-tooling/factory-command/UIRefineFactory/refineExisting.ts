@@ -26,6 +26,15 @@ const pagesSchema = z.object({
 		z.object({ name: z.string(), own: z.looseObject({ c: z.array(z.string()).default([]) }) })
 	)
 });
+const unfinished = new Set(['stopped', 'failed', 'refused', 'blocked', 'retry']);
+
+/** @pure 1 when the run could not finish, 2 when it finished but a person has to look. */
+export function exitCodeOf(result: object) {
+	const status = 'status' in result ? String(result.status) : '';
+	if (unfinished.has(status)) return 1;
+	return status === 'review' ? 2 : 0;
+}
+
 const itemSchema = z.string().regex(/^[\w-][\w.-]*$/);
 // Any of these asks for another build than "bring this page closer to its prototype".
 const otherBuild = ['mock', 'inputs', 'from', 'manifest', 'flow', 'fixture', 'plan', 'design'];
@@ -92,8 +101,6 @@ export async function buildExistingPage(
 	const place = { worktree: root, commit, baseBranch };
 	const waves = partWaves(root, page, parts);
 	const result = await run({ page, parts, waves, item: item.data, ...place, ...limits });
-	// A run that could not finish is an error for whoever started it; a review is a result.
-	if (result.status === 'stopped') process.exitCode = 1;
 	return { ...result, page, parts, item: item.data };
 }
 
@@ -103,8 +110,14 @@ function buildPage(name: string, options: BuildOptions) {
 	const { item, mock, out } = options;
 	if (!mock && isPrototypePage(root, name)) checkPagePlan(root, name);
 	const refine = refinesExistingPage(root, name, options);
-	const run = async (): Promise<object> =>
-		refine ? buildExistingPage(root, name, options) : runUiCommand('page', name, options);
+	const run = async (): Promise<object> => {
+		const result: object = refine
+			? await buildExistingPage(root, name, options)
+			: await runUiCommand('page', name, options);
+		const code = exitCodeOf(result);
+		if (code) process.exitCode = code;
+		return result;
+	};
 	const what = { kind: refine ? 'refine' : 'page', what: name, item, mock };
 	return timedRun(what, run, timingDirectory(out));
 }
