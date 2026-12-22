@@ -3,7 +3,7 @@ export interface CandidateCrop {
 	kind: 'page' | 'component';
 	part: string;
 	state: string;
-	viewport: 'phone' | 'desktop';
+	viewport: 'phone' | 'tablet' | 'desktop';
 }
 
 export interface CandidateRenderJob {
@@ -17,7 +17,7 @@ export interface CandidateRenderJob {
 export interface CandidateRenderShot {
 	cropId: string;
 	state: string;
-	viewport: 'phone' | 'desktop';
+	viewport: 'phone' | 'tablet' | 'desktop';
 	width: number;
 	height: number;
 	bytes: string;
