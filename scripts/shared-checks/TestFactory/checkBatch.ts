@@ -25,7 +25,7 @@ const lanes = [
 	{
 		name: 'tests',
 		on: 'nuc',
-		run: `xargs bun x vitest run --maxWorkers=5 --minWorkers=1 --testTimeout=60000 --reporter=TOOLS/${reporter} < STATE/tests`
+		run: `bash STATE/tests.sh TOOLS/${reporter}`
 	},
 	{
 		name: 'pictures',

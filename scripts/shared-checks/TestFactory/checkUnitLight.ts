@@ -6,6 +6,7 @@ import type { UnitJob } from '../checkUnitProtocol.types';
 const lightTests = [
 	/^packages\/hub\/test\/factories\//,
 	/^packages\/factory-runtime\/test\/(factory-modules|module-[\w-]+)\.test\.ts$/,
+	/^test\/factory-[\w-]+\.test\.ts$/,
 	/^test\/(factory-module-line|factory-test-gate|shared-check-reads|shared-check-batch)\.test\.ts$/,
 	/^test\/(hub-architecture|hub-factory-wiring|hub-factory-used|gate-types)\.test\.ts$/,
 	/^packages\/reports\/test\/config\/shared-primitives\/app-style-tokens\.test\.ts$/
