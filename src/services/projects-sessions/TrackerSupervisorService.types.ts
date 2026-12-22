@@ -4,6 +4,7 @@ import type { DetachedCheckPort } from './tracker-supervisor-service/detachedChe
 import type { SharedCheckDependencyRecheckPort } from './tracker-supervisor-service/sharedCheckDependencyRecheck.types';
 export type TrackerSupervisorWorker =
 	| 'adapter'
+	| 'agent-controls'
 	| 'backup'
 	| 'check-handoff'
 	| 'chief-review'

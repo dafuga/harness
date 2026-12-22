@@ -23,6 +23,7 @@ import {
 } from './tracker-node-service/trackerNodeListeners';
 import { bindTrackerStatusFrontDoor } from './tracker-node-service/trackerStatusFrontDoor';
 import { trackerNodeOwnership } from './tracker-node-service/trackerNodeOwnership';
+import { agentControlTicks } from './tracker-node-service/agent-pause/agentControlTicks';
 import { trackerJobsRuntime } from './tracker-node-service/trackerJobsRuntime';
 import { trackerNodeRuntime } from './tracker-node-service/trackerNodeRuntime';
 import { TrackerNodeStartupError } from './tracker-node-service/TrackerNodeStartupError';
@@ -66,7 +67,10 @@ function startRuntime(
 	owner.supervisor = new TrackerSupervisorService(owner.runtime, {
 		detachedChecks: defaultDetachedCheckPort(owner.runtime.store.node),
 		jobs: trackerJobsRuntime(owner.runtime, context.options, logTickFailure),
-		ticks: trackerSealedTicks(owner.database, config.node, context.enrolledScopes),
+		ticks: {
+			...trackerSealedTicks(owner.database, config.node, context.enrolledScopes),
+			...agentControlTicks(config, owner.runtime, context.options)
+		},
 		onError: logTickFailure
 	});
 	context.api.refresh();

@@ -1,4 +1,5 @@
 // @harness-uid u_vmj2plxn7l
+import { withTrackerRunMark } from '../../adapters/projects-sessions/tracker-run-mark-adapter/trackerRunMark';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import type { DeployOptions, Operation } from './runDeploy.types';
 import { signoffScope } from '../../core/execution-runtimes/scripted-deploy/proofs';
@@ -23,7 +24,7 @@ export type { DeployOptions } from './runDeploy.types';
 
 export async function deployOperation(operation: Operation, options: DeployOptions): Promise<void> {
 	try {
-		const result = await execute(operation, options);
+		const result = await withTrackerRunMark(() => execute(operation, options));
 		console.log(JSON.stringify(result, null, 2));
 	} catch (error) {
 		console.error(

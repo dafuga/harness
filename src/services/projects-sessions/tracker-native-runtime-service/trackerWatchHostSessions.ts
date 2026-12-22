@@ -1,5 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
 import { withClearedContext } from './trackerContextResumeState';
+import { awakeScan, unpausedIssues } from '../tracker-node-service/agent-pause/pausedRuns';
 import { trackerStoredSchedulingHold } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -91,7 +92,7 @@ async function scanHostSessions(
 		},
 		signal
 	);
-	await watchTrackerRunStalls(hosts, { rows, snapshot }, signal);
+	await watchTrackerRunStalls(hosts, { rows, snapshot: awakeScan(hosts.store, snapshot) }, signal);
 	// After settling, so a run the launcher just finished is never reported as idle.
 	publishTrackerSlotAlerts(hosts.store, snapshot.panes, {
 		now: snapshot.now,
@@ -121,7 +122,7 @@ async function inspectHostSessions(
 	recordLiveTmuxSessions(store, snapshot.panes, windows, snapshot.now);
 	await applyTrackerSessionHealth(
 		store,
-		readTrackerSessionHealth(store, rows, { panes: snapshot.panes, now: snapshot.now, windows }),
+		unpausedIssues(store, readTrackerSessionHealth(store, rows, { ...snapshot, windows })),
 		{
 			now: snapshot.now,
 			items: rows,
@@ -139,11 +140,11 @@ async function inspectHostSessions(
 	);
 	const handled = await settleSessions(
 		{ store, driver, items },
-		{ snapshot, canRelaunch: Boolean(launch), settle, waking },
+		{ snapshot: awakeScan(store, snapshot), canRelaunch: Boolean(launch), settle, waking },
 		signal
 	);
 	const paneService = new WatchdogPaneService();
-	for (const decision of new WatchdogIdleService().plan(snapshot).actions) {
+	for (const decision of new WatchdogIdleService().plan(awakeScan(store, snapshot)).actions) {
 		const pane = snapshot.panes.find(({ key }) => key === decision.paneKey);
 		if (
 			!pane ||

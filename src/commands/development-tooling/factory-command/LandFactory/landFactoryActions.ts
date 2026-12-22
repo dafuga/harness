@@ -1,6 +1,7 @@
 import { execFile } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
+import { withTrackerRunMark } from '../../../../adapters/projects-sessions/tracker-run-mark-adapter/trackerRunMark';
 import { phase } from '../../../../utils/development-tooling/buildTiming';
 import {
 	BaseMovedError,
@@ -165,7 +166,11 @@ async function mergedCommit(git: LandGitAdapter, repo: string, pr: number) {
 }
 
 /** `pull-request:merge`: merge exactly the checked commit, or report that something moved. */
-export async function landMerge(root: string, request: FactoryJsonRecord) {
+export function landMerge(root: string, request: FactoryJsonRecord) {
+	return withTrackerRunMark(() => mergeChecked(root, request));
+}
+
+async function mergeChecked(root: string, request: FactoryJsonRecord) {
 	const git = createLandGitAdapter(root);
 	try {
 		if (request.method === 'merge') return await mergeSweep(root, request);

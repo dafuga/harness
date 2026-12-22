@@ -40,6 +40,7 @@ import { startTrackerHost } from './trackerHostLaunchPort';
 import { trackerCpuBudget } from '../../../utils/projects-sessions/trackerCpuBudget';
 import { recordOverdueAlert } from './trackerHostWatchdogAlerts';
 import { automaticHostHold } from './trackerQueueAdmission';
+import { isPausedRun } from '../tracker-node-service/agent-pause/pausedRuns';
 
 const automaticLaunchBlocked = {
 	type: 'startup-failed',
@@ -94,7 +95,7 @@ export function trackerHostRunner(
 					signal
 				),
 			overdue: (run: TrackerRunReceipt, reason: string) =>
-				recordOverdueAlert(store, run, { reason, at: now() }),
+				isPausedRun(store, run.id) || recordOverdueAlert(store, run, { reason, at: now() }),
 			...optionalHostControls(driver)
 		},
 		sessions: (itemId: string) => itemSessions({ store, items, ...inventory }, itemId)
