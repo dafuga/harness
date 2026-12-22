@@ -20,15 +20,27 @@ export const HUB_PAGE_RECIPES: HubPageRecipe[] = [
 	page('SchedulesPage', 'reminders', [...FILL, 'go:reminders']),
 	page('AgentsPage', 'agents', [...FILL, 'go:agents']),
 	page('ComputersPage', 'computers', [...FILL, 'go:computers'], ['pool-status']),
-	page('ProjectsPage', 'projects', [...FILL, 'go:projects']),
+	page('ProjectsPage', 'projects', [...FILL, 'go:projects'], ['code']),
 	page('PlatformsPage', 'platforms', [...FILL, 'go:projects', 'xp:Harness', 'xk:Plat']),
 	page('PlansPage', 'plans', [...FILL, 'go:plans']),
 	page('PrototypePage', 'prototype', [...FILL, 'proto:p1']),
 	page('AppPage', 'app', [...FILL, 'app:TrellisPilot:staging']),
 	page('VaultPage', 'vault', [...FILL, 'go:vault']),
 	page('SettingsPage', 'settings', [...FILL, 'go:settings']),
-	page('SignInPage', 'signin', ['newdev'])
+	page('AboutPage', 'about', ['about']),
+	page('GamePage', 'game', ['game']),
+	page('SignInPage', 'signin', ['newdev'], ['email', 'emailsent', 'emailwrong'])
 ];
+
+/** States a page reaches by its own actions rather than the shared four. */
+export const HUB_STATE_ACTIONS: Record<string, string[]> = {
+	busy: ['pstate:busy'],
+	'pool-status': ['pstate:pool-status'],
+	email: ['pstate:email'],
+	emailsent: ['pstate:emailsent'],
+	emailwrong: ['pstate:emailwrong'],
+	code: ['pstate:filled', 'xp:Harness', 'xk:Code']
+};
 
 /** The 43 components of the final prototype, in its own order. */
 export const HUB_PARTS = `AppShell PageHeader SearchWindow ScopeSwitch DetailPanel ListRow ListGroup

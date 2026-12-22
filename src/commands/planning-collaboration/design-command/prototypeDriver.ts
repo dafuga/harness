@@ -5,7 +5,7 @@ import { showWantedPart, takePartPicture } from '../../development-tooling/facto
 import { pngHeaderDimensions, sha256Hex } from './prototypeReferenceCropsSchema';
 import { comparisonCss, layoutCrop } from './prototypeComparisonMode';
 import { PROTOTYPE_PART_ATTRIBUTE } from './prototypeView';
-import { HUB_FALLBACK_SELECTORS } from './prototypeHubScenes';
+import { HUB_FALLBACK_SELECTORS, HUB_STATE_ACTIONS } from './prototypeHubScenes';
 import type {
 	CropBounds,
 	CropKind,
@@ -70,8 +70,8 @@ export async function dispatchHubAction(page: Page, action: string): Promise<voi
 export async function applyHubState(page: Page, state: string): Promise<void> {
 	let mapped = 'filled';
 	if (state === 'unavailable') mapped = 'error';
-	else if (['empty', 'loading', 'busy', 'pool-status'].includes(state)) mapped = state;
-	await dispatchHubAction(page, 'pstate:' + mapped);
+	else if (['empty', 'loading'].includes(state)) mapped = state;
+	await dispatchHubActions(page, HUB_STATE_ACTIONS[state] ?? ['pstate:' + mapped]);
 }
 
 async function firstVisible(locator: Locator): Promise<Locator | null> {
