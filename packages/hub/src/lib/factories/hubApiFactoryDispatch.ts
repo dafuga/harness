@@ -1,5 +1,5 @@
 import { catalogRoutes } from './PartsServerFactory.explore';
-import { createFactoryRouteHandler as mapRoute } from './WayfinderMapServer';
+import { createFactoryRouteHandler as mapRoute } from './PlansServerFactory.maps';
 import { handleComputers, handleComputerMode } from './ComputersServerFactory';
 import { serveTimelines } from './TimelinesServerFactory';
 import { serveChat } from './chatServerFactory';
