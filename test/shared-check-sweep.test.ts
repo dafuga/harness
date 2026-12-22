@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import {
 	appendFileSync,
 	existsSync,
@@ -158,22 +159,27 @@ test('a full sweep has a fixed worker count and a normal run does not', () => {
 	expect(() => fixedWorkers('0')).toThrow('Invalid worker count');
 });
 
-test('a checkout is prepared once before its tests, and a failure stops the run', () => {
+test('a checkout is built once per commit, and a failed build stops the run', async () => {
 	temporary();
-	for (const name of ['desktop', 'hub', 'reports']) {
-		mkdirSync(join(root, 'packages', name), { recursive: true });
-		writeFileSync(join(root, 'packages', name, 'svelte.config.js'), '');
-	}
-	const failing = () => ({ status: 1, stderr: 'no kit' }) as never;
-	expect(() => prepareCheckout(root, failing)).toThrow('Cannot prepare packages/desktop: no kit');
-	const run = vi.fn(() => ({ status: 0 }) as never);
-	prepareCheckout(root, run);
-	prepareCheckout(root, run);
-	expect(run.mock.calls.map((call: string[]) => call[0]!.slice(root.length + 1))).toEqual([
-		'packages/desktop',
-		'packages/hub',
-		'packages/reports'
-	]);
+	const git = (...args: string[]) => execFileSync('git', args, { cwd: root });
+	git('init', '-q');
+	writeFileSync(join(root, '.gitignore'), 'node_modules\n');
+	writeFileSync(join(root, 'package.json'), '{"scripts":{"build":"x"}}');
+	const commit = () => {
+		git('add', '-A');
+		git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '-qm', 'x', '--allow-empty');
+	};
+	commit();
+	vi.spyOn(console, 'error').mockImplementation(() => {});
+	const failing = async () => ({ status: 1, output: 'no kernel' });
+	await expect(prepareCheckout(root, failing)).rejects.toThrow(/build failed[\s\S]*no kernel/);
+	const run = vi.fn(async () => ({ status: 0, output: '' }));
+	await Promise.all([prepareCheckout(root, run), prepareCheckout(root, run)]);
+	await prepareCheckout(root, run);
+	expect(run).toHaveBeenCalledTimes(1);
+	commit();
+	await prepareCheckout(root, run);
+	expect(run).toHaveBeenCalledTimes(2);
 });
 
 test('main is scored for a red code file while the run goes on, once each', async () => {

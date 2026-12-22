@@ -13,7 +13,7 @@ export async function runVitestFiles(
 	cap = () => Infinity,
 	peerPin?: string
 ) {
-	prepareCheckout(root);
+	await prepareCheckout(root);
 	const queue = nativeBatches(jobs);
 	const context = sweep.getStore();
 	if (context) {
