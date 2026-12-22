@@ -78,7 +78,8 @@ export function planCard(plan: HomePlan, agents: readonly HomeAgent[], map?: Map
 		model: owner?.model,
 		images: planPictures(plan).length,
 		prototypeReady: Boolean(plan.prototypeReady),
-		comments: typeof plan.commentCount === 'number' && plan.commentCount > 0 ? plan.commentCount : 0
+		comments: typeof plan.commentCount === 'number' && plan.commentCount > 0 ? plan.commentCount : 0,
+		toReview: typeof plan.toReview === 'number' && plan.toReview > 0 ? plan.toReview : 0
 	};
 }
 

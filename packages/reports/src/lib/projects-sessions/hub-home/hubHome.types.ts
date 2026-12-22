@@ -104,6 +104,8 @@ export interface HomePlan {
 	total: number;
 	done: number;
 	steps: { id: string; title: string; done: boolean }[];
+	/** Builds under this plan that wait for a review. */
+	toReview?: number;
 }
 
 export interface HomeRun {

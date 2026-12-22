@@ -103,7 +103,7 @@ test('quota warnings and dialog summaries follow the design', async ({ page }) =
 	await workspacePage(page, 'Plans');
 	const plans = page.getByRole('region', { name: 'Plans' });
 	await expect(plans.getByRole('status')).toHaveText('5 plans · 1 waiting for you');
-	const cards = plans.locator('[data-harness-component="plan-card"]');
+	const cards = plans.locator('[data-part="ItemCard"]');
 	await expect(cards.locator('[data-field="status"][data-status="done"]')).toHaveCount(1);
 	await expect(cards.locator('[data-field="status"]:not([data-status="done"])')).toHaveCount(4);
 	await workspacePage(page, 'Projects');

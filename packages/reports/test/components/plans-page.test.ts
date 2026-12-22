@@ -71,6 +71,30 @@ test('review count, progress and unique screenshots come from published plans', 
 	expect(html).not.toContain('data-complete');
 	expect(page([plan])).not.toContain('· needs you');
 });
+test('a card shows its progress bar, the model working on it and the builds to review', () => {
+	const owner: HomeAgent = {
+		id: 'a',
+		name: 'Builder',
+		state: 'working',
+		sessions: 1,
+		tasks: [],
+		subAgents: { sessions: 0, tasks: [] },
+		itemId: plan.id,
+		task: plan.title,
+		machine: null,
+		model: 'claude-opus-5-5',
+		since: plan.updatedAt,
+		question: null,
+		options: null,
+		messages: []
+	};
+	const html = page([{ ...plan, state: 'in-progress', toReview: 2 }], [owner]);
+	expect(html).toMatch(/data-field="step-progress"[^>]*width:\s*33\.33/);
+	expect(html).toContain('Opus 5.5 · running');
+	expect(html).toContain('2 builds to review');
+	expect(page([{ ...plan, toReview: 1 }])).toContain('1 build to review');
+	expect(page([plan])).not.toContain('to review<');
+});
 test('zero-step plans omit the meter and empty data differs from unavailable', () => {
 	expect(page([{ ...plan, total: 0, done: 0, state: 'done' }])).not.toContain('0 of 0');
 	const next = page([{ ...plan, steps: [{ id: 's1', title: 'Update components', done: false }] }]);
@@ -154,6 +178,11 @@ test('linked Wayfinder maps use segmented bars when active and omit bars when dr
 	expect(cards[0]).toContain('Wayfinder map');
 	expect(cards[1]).toContain('Map with 5 tickets, waiting for you');
 	expect(cards[2]).toContain('1 of 4 steps');
+	expect(cards[0]).toContain('aria-label="2 of 5 tickets done"');
+	const segments = [...cards[0].matchAll(/data-segment="([^"]+)"/g)].map((match) => match[1]);
+	expect(segments).toEqual(['done', 'done', 'working', 'blocked', 'open']);
+	expect(cards[1]).not.toMatch(/data-field="(map|step)-progress"/);
+	expect(cards[2]).toContain('data-field="step-progress"');
 	expect(html).not.toContain('data-part="WayfinderMap"');
 	expect(html).not.toContain('data-harness-component="wayfinder-map"');
 	expect(html).not.toContain('Standalone map');

@@ -88,7 +88,8 @@ async function contentMarker(page: Page, slug: string) {
 			.getByText(reminder.title, { exact: true });
 	if (slug === 'tasks')
 		return content.locator('[data-harness-component="tasks-page"] .col:visible').first();
-	if (slug === 'agents' || slug === 'plans')
-		return content.locator('[data-harness-component="' + slug.slice(0, -1) + '-card"]').first();
+	if (slug === 'plans')
+		return content.locator('[data-part="PlansPage"] [data-part="ItemCard"]').first();
+	if (slug === 'agents') return content.locator('[data-harness-component="agent-card"]').first();
 	return content.locator('[data-harness-component="' + slug + '-page"]');
 }

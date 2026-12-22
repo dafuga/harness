@@ -1,0 +1,66 @@
+.plan-progress {
+	display: flex;
+	flex-basis: 100%;
+	align-items: center;
+	gap: var(--hx-space-10);
+	min-width: 0;
+}
+.plan-progress-text,
+.plan-extras {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-compact);
+	line-height: var(--hx-style-leading-snug);
+}
+.plan-track + .plan-progress-text,
+.plan-segments + .plan-progress-text {
+	flex: none;
+	white-space: nowrap;
+	font-variant-numeric: var(--hx-style-numeric-tabular);
+}
+.plan-track {
+	flex: 1;
+	min-width: 0;
+	height: var(--hx-space-7);
+	overflow: hidden;
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-border);
+}
+.plan-track > * {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--hx-color-primary);
+}
+.plan-segments {
+	display: flex;
+	flex: 1;
+	gap: var(--hx-space-3);
+	min-width: 0;
+}
+.plan-segments > * {
+	flex: 1;
+	min-width: 0;
+	height: var(--hx-space-8);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-border);
+}
+.plan-segments > [data-segment='done'] {
+	background: var(--hx-color-success);
+}
+.plan-segments > [data-segment='working'] {
+	background: var(--hx-color-info);
+}
+.plan-segments > [data-segment='you'],
+.plan-segments > [data-segment='blocked'] {
+	background: var(--hx-color-warning);
+}
+/* The title keeps its 44px target without adding space around the line. */
+[data-part='PlansPage'] .item-card {
+	gap: var(--hx-space-10);
+}
+[data-part='PlansPage'] .item-card-title {
+	margin-block: calc((1lh - 44px) / 2);
+}
+[data-part='PlansPage'] .item-card-row:last-child {
+	row-gap: var(--hx-space-10);
+}

@@ -7,6 +7,7 @@
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import ItemCard from './ItemCard.svelte';
+	import './PlansPage.css';
 	import StatusLabel from './StatusLabel.svelte';
 	import { formatModelName } from '$reports/lib/projects-sessions/hub-home/modelDisplayName';
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
@@ -34,7 +35,10 @@
 			count(card.images, 'screenshot'),
 			card.prototypeReady ? 'prototype ready' : null,
 			count(card.comments, 'comment')
-		].filter((label) => label !== null);
+		]
+			.filter((label) => label !== null)
+			.join(' · ');
+	const eye = 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6z';
 </script>
 
 <hx-section
@@ -68,11 +72,7 @@
 		<hx-div class="oh-heading"><hx-h2>Plans</hx-h2><hx-p role="status" class="summary">{plans.length} {plans.length === 1 ? 'plan' : 'plans'} · {summary.waiting} waiting for you</hx-p></hx-div>
 		<hx-div class="cards">
 			{#each summary.cards as card (card.plan.id)}
-				<ItemCard
-					title={card.plan.title}
-					quiet={card.progress.kind === 'map' || card.plan.total > 0 ? card.progress.text : undefined}
-					onOpen={() => open(card.plan.id)}
-				>
+				<ItemCard title={card.plan.title} onOpen={() => open(card.plan.id)}>
 					{#snippet head()}
 						{#if card.plan.project}
 							<StatusLabel label={formatProjectName(card.plan.project)} tone="neutral" />
@@ -81,9 +81,37 @@
 							state={card.status}
 							label={[formatModelName(card.model), card.status].filter(Boolean).join(' · ')}
 						/>
+						{#if card.toReview}
+							<StatusLabel tone="warn" icon={eye} label={count(card.toReview, 'build') + ' to review'} />
+						{/if}
 					{/snippet}
 					{#snippet labels()}
-						{#each extras(card) as label (label)}<StatusLabel {label} tone="neutral" />{/each}
+						{@const progress = card.progress}
+						{#if progress.kind === 'map' || card.plan.total > 0}
+							<hx-span class="plan-progress">
+								{#if progress.kind !== 'map'}
+									<hx-span class="plan-track" aria-hidden="true">
+										<hx-span
+											data-field="step-progress"
+											style:width={Math.min(100, (100 * card.plan.done) / card.plan.total) + '%'}
+										></hx-span>
+									</hx-span>
+								{:else if !progress.draft && progress.segments.length}
+									<hx-span
+										class="plan-segments"
+										data-field="map-progress"
+										role="img"
+										aria-label={`${progress.done} of ${progress.total} tickets done`}
+									>
+										{#each progress.segments as state, index (index)}
+											<hx-span data-segment={state}></hx-span>
+										{/each}
+									</hx-span>
+								{/if}
+								<hx-span class="plan-progress-text">{progress.text}</hx-span>
+							</hx-span>
+						{/if}
+						{#if extras(card)}<hx-span class="plan-extras">{extras(card)}</hx-span>{/if}
 					{/snippet}
 				</ItemCard>
 			{/each}

@@ -153,6 +153,7 @@ export function plansSnapshot(snapshot: Snapshot, mode: string) {
 			total,
 			prototypeReady,
 			commentCount,
+			...(id === 'p1' && { toReview: 2 }),
 			updatedAt,
 			steps: []
 		})

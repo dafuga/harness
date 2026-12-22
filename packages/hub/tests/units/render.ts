@@ -14,12 +14,14 @@ export async function prepare(
 	mode: Parameters<typeof fixture>[2],
 	route?: string
 ) {
-	const { state, snapshot } = await fixture(page, baseURL, mode);
+	const { state, snapshot, controlled } = await fixture(page, baseURL, mode);
 	if (route === 'plans') {
 		state.actor = { ...state.actor, name: 'Daniel Fugere' };
 		plansSnapshot(snapshot, mode ?? 'default');
 		if (mode === 'default') {
 			planImages(snapshot);
+			// A card names a model only when the session on the plan is one Home lists.
+			for (const agent of snapshot.agents) controlled.add(agent.id);
 			planMap(snapshot);
 		}
 	}
