@@ -198,3 +198,21 @@ test('published region survives replies and approval without allowing a differen
 	expect((await f.post({ ...apply, threadId, preview: await f.preview() })).status).toBe(202);
 	expect(JSON.parse(f.execute.mock.calls[0][0].payload.input.text)).toMatchObject({ target });
 });
+
+test('a person outside the project reads nothing, writes nothing and wakes no agent', async () => {
+	const f = await fixture();
+	const target = await f.start();
+	const threads = structuredClone(f.records.threads);
+	f.runtime.auth.actor = async () => outsider;
+	const answers = [
+		await f.get(),
+		await f.post({ ...comment, preview: target.preview }),
+		await f.post({ ...apply, ...target })
+	];
+	for (const answer of answers) {
+		expect(answer.status).toBe(403);
+		expect(await answer.json()).toEqual({ error: 'forbidden' });
+	}
+	expect(f.records.threads).toEqual(threads);
+	expect(f.execute).not.toHaveBeenCalled();
+});

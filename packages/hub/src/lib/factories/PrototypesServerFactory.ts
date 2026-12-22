@@ -130,12 +130,15 @@ async function wakeAgent(send: () => Promise<Response>, view: Awaited<ReturnType
 	let failure: unknown;
 	const sent = await wake(async () => {
 		try {
-			answer = await send();
+			const given = await send();
+			// Two responses over one read body: send-command may cancel the one it is handed.
+			const body = await given.text();
+			answer = new Response(body, given);
+			return new Response(body, given);
 		} catch (error) {
 			failure = error;
 			throw error;
 		}
-		return answer.clone();
 	});
 	if (!answer) throw failure;
 	if (sent.kind !== 'reply') return answer.ok ? hubFail('unavailable') : answer;

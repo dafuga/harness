@@ -30,3 +30,13 @@ describe('send-command', () => {
 		expect(() => sendCommand({ rejected: [200] })).toThrow('Invalid send-command settings');
 	});
 });
+
+describe('send-command accepted statuses', () => {
+	it('reads a reply only from the statuses named', async () => {
+		const launch = sendCommand({ rejected: [409], accepted: [200, 202] });
+		const answer = (status: number) => async () => Response.json({ run: 1 }, { status });
+		expect(await launch(answer(202))).toEqual({ kind: 'reply', data: { run: 1 } });
+		expect(await launch(answer(201))).toEqual({ kind: 'lost' });
+		expect(await command(answer(202))).toEqual({ kind: 'lost' });
+	});
+});
