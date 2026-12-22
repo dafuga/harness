@@ -5,46 +5,53 @@
 			"blocking": [],
 			"known": [],
 			"tolerated": [],
-			"comparedWith": "1111111111111111111111111111111111111111"
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 		},
 		"blocking-parts": [],
 		"change": {
 			"mode": "land",
-			"pr": 42,
-			"title": "Add feature",
+			"pr": 12,
+			"title": "Tidy the list",
 			"baseBranch": "main",
-			"headBranch": "feature/add",
-			"baseCommit": "1111111111111111111111111111111111111111",
-			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": false,
-			"worktree": "worktree-land",
+			"rebased": true,
+			"worktree": "/checkout",
 			"files": [
-				"src/a.ts"
+				"src/list.ts"
 			],
 			"pulls": [
 				{
-					"number": 42,
+					"number": 12,
 					"files": [
-						"src/a.ts"
+						"src/list.ts"
 					]
 				}
 			]
 		},
 		"validated-request": {
 			"mode": "land",
-			"pr": 42,
-			"batchBranch": "feature/add"
+			"pr": 12,
+			"batchBranch": "hub-finish-batch",
+			"targets": [],
+			"item": null,
+			"skipTests": false,
+			"acceptTolerances": false,
+			"by": null,
+			"skipReason": null,
+			"full": false,
+			"share": "auto"
 		},
 		"selected-units": {
 			"scope": "affected",
 			"units": [
-				"unit-a",
-				"unit-b"
+				"u1",
+				"u2"
 			],
 			"directParts": [
-				"src/a.ts",
-				"src/b.ts"
+				"ListPage"
 			],
 			"skipped": false,
 			"reason": null
@@ -52,13 +59,13 @@
 		"$actions": {
 			"github:read": {
 				"reply": {
-					"headCommit": "2222222222222222222222222222222222222222",
+					"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 					"state": "OPEN"
 				}
 			},
 			"git:read": {
 				"reply": {
-					"baseCommit": "1111111111111111111111111111111111111111",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 					"files": [],
 					"parts": []
 				}
@@ -66,7 +73,7 @@
 			"pull-request:merge": {
 				"reply": {
 					"status": "merged",
-					"mergeCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
 				}
 			}
 		}
@@ -75,52 +82,73 @@
 		"comparison": {
 			"status": "blocked",
 			"blocking": [
-				"unit-a"
+				{
+					"id": "u1",
+					"reason": "expected 2",
+					"match": null,
+					"baseMatch": null
+				}
 			],
 			"known": [],
 			"tolerated": [],
-			"comparedWith": "1111111111111111111111111111111111111111"
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 		},
 		"blocking-parts": [
-			"unit-a"
+			{
+				"id": "u1",
+				"parts": [
+					"ListPage"
+				],
+				"pulls": [
+					12
+				],
+				"reason": "expected 2"
+			}
 		],
 		"change": {
 			"mode": "land",
-			"pr": 42,
-			"title": "Add feature",
+			"pr": 12,
+			"title": "Tidy the list",
 			"baseBranch": "main",
-			"headBranch": "feature/add",
-			"baseCommit": "1111111111111111111111111111111111111111",
-			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": false,
-			"worktree": "worktree-land",
+			"rebased": true,
+			"worktree": "/checkout",
 			"files": [
-				"src/a.ts"
+				"src/list.ts"
 			],
 			"pulls": [
 				{
-					"number": 42,
+					"number": 12,
 					"files": [
-						"src/a.ts"
+						"src/list.ts"
 					]
 				}
 			]
 		},
 		"validated-request": {
 			"mode": "land",
-			"pr": 42,
-			"batchBranch": "feature/add"
+			"pr": 12,
+			"batchBranch": "hub-finish-batch",
+			"targets": [],
+			"item": null,
+			"skipTests": false,
+			"acceptTolerances": false,
+			"by": null,
+			"skipReason": null,
+			"full": false,
+			"share": "auto"
 		},
 		"selected-units": {
 			"scope": "affected",
 			"units": [
-				"unit-a",
-				"unit-b"
+				"u1",
+				"u2"
 			],
 			"directParts": [
-				"src/a.ts",
-				"src/b.ts"
+				"ListPage"
 			],
 			"skipped": false,
 			"reason": null
@@ -132,46 +160,53 @@
 			"blocking": [],
 			"known": [],
 			"tolerated": [],
-			"comparedWith": "1111111111111111111111111111111111111111"
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 		},
 		"blocking-parts": [],
 		"change": {
 			"mode": "direct",
-			"pr": 42,
-			"title": "Add feature",
-			"baseBranch": "main",
-			"headBranch": "feature/add",
-			"baseCommit": "1111111111111111111111111111111111111111",
-			"sourceCommit": "2222222222222222222222222222222222222222",
+			"pr": 12,
+			"title": "Tidy the list",
+			"baseBranch": "hub-finish-batch",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": false,
-			"worktree": "worktree-direct",
+			"rebased": true,
+			"worktree": "/checkout",
 			"files": [
-				"src/a.ts"
+				"src/list.ts"
 			],
 			"pulls": [
 				{
-					"number": 42,
+					"number": 12,
 					"files": [
-						"src/a.ts"
+						"src/list.ts"
 					]
 				}
 			]
 		},
 		"validated-request": {
 			"mode": "direct",
-			"pr": 42,
-			"batchBranch": "feature/add"
+			"pr": 12,
+			"batchBranch": "hub-finish-batch",
+			"targets": [],
+			"item": null,
+			"skipTests": false,
+			"acceptTolerances": false,
+			"by": null,
+			"skipReason": null,
+			"full": false,
+			"share": "auto"
 		},
 		"selected-units": {
 			"scope": "affected",
 			"units": [
-				"unit-a",
-				"unit-b"
+				"u1",
+				"u2"
 			],
 			"directParts": [
-				"src/a.ts",
-				"src/b.ts"
+				"ListPage"
 			],
 			"skipped": false,
 			"reason": null
@@ -179,25 +214,25 @@
 		"$actions": {
 			"github:read": {
 				"reply": {
-					"headCommit": "2222222222222222222222222222222222222222",
+					"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 					"state": "OPEN"
 				}
 			},
 			"git:read": {
 				"reply": {
-					"baseCommit": "3333333333333333333333333333333333333333",
+					"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
 					"files": [
-						"src/other.ts"
+						"src/vault.ts"
 					],
 					"parts": [
-						"src/other.ts"
+						"VaultPage"
 					]
 				}
 			},
 			"pull-request:merge": {
 				"reply": {
 					"status": "merged",
-					"mergeCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
 				}
 			}
 		}
@@ -208,46 +243,53 @@
 			"blocking": [],
 			"known": [],
 			"tolerated": [],
-			"comparedWith": "1111111111111111111111111111111111111111"
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 		},
 		"blocking-parts": [],
 		"change": {
 			"mode": "direct",
-			"pr": 42,
-			"title": "Add feature",
-			"baseBranch": "main",
-			"headBranch": "feature/add",
-			"baseCommit": "1111111111111111111111111111111111111111",
-			"sourceCommit": "2222222222222222222222222222222222222222",
+			"pr": 12,
+			"title": "Tidy the list",
+			"baseBranch": "hub-finish-batch",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": false,
-			"worktree": "worktree-direct",
+			"rebased": true,
+			"worktree": "/checkout",
 			"files": [
-				"src/a.ts"
+				"src/list.ts"
 			],
 			"pulls": [
 				{
-					"number": 42,
+					"number": 12,
 					"files": [
-						"src/a.ts"
+						"src/list.ts"
 					]
 				}
 			]
 		},
 		"validated-request": {
 			"mode": "direct",
-			"pr": 42,
-			"batchBranch": "feature/add"
+			"pr": 12,
+			"batchBranch": "hub-finish-batch",
+			"targets": [],
+			"item": null,
+			"skipTests": false,
+			"acceptTolerances": false,
+			"by": null,
+			"skipReason": null,
+			"full": false,
+			"share": "auto"
 		},
 		"selected-units": {
 			"scope": "affected",
 			"units": [
-				"unit-a",
-				"unit-b"
+				"u1",
+				"u2"
 			],
 			"directParts": [
-				"src/a.ts",
-				"src/b.ts"
+				"ListPage"
 			],
 			"skipped": false,
 			"reason": null
@@ -255,19 +297,25 @@
 		"$actions": {
 			"github:read": {
 				"reply": {
-					"headCommit": "2222222222222222222222222222222222222222",
+					"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 					"state": "OPEN"
 				}
 			},
 			"git:read": {
 				"reply": {
-					"baseCommit": "3333333333333333333333333333333333333333",
+					"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
 					"files": [
-						"src/other.ts"
+						"src/shared.ts"
 					],
 					"parts": [
-						"src/b.ts"
+						"ListPage"
 					]
+				}
+			},
+			"pull-request:merge": {
+				"reply": {
+					"status": "merged",
+					"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
 				}
 			}
 		}
@@ -278,46 +326,53 @@
 			"blocking": [],
 			"known": [],
 			"tolerated": [],
-			"comparedWith": "1111111111111111111111111111111111111111"
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 		},
 		"blocking-parts": [],
 		"change": {
 			"mode": "land",
-			"pr": 42,
-			"title": "Add feature",
+			"pr": 12,
+			"title": "Tidy the list",
 			"baseBranch": "main",
-			"headBranch": "feature/add",
-			"baseCommit": "1111111111111111111111111111111111111111",
-			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": false,
-			"worktree": "worktree-land",
+			"rebased": true,
+			"worktree": "/checkout",
 			"files": [
-				"src/a.ts"
+				"src/list.ts"
 			],
 			"pulls": [
 				{
-					"number": 42,
+					"number": 12,
 					"files": [
-						"src/a.ts"
+						"src/list.ts"
 					]
 				}
 			]
 		},
 		"validated-request": {
 			"mode": "land",
-			"pr": 42,
-			"batchBranch": "feature/add"
+			"pr": 12,
+			"batchBranch": "hub-finish-batch",
+			"targets": [],
+			"item": null,
+			"skipTests": false,
+			"acceptTolerances": false,
+			"by": null,
+			"skipReason": null,
+			"full": false,
+			"share": "auto"
 		},
 		"selected-units": {
 			"scope": "affected",
 			"units": [
-				"unit-a",
-				"unit-b"
+				"u1",
+				"u2"
 			],
 			"directParts": [
-				"src/a.ts",
-				"src/b.ts"
+				"ListPage"
 			],
 			"skipped": false,
 			"reason": null
@@ -325,19 +380,23 @@
 		"$actions": {
 			"github:read": {
 				"reply": {
-					"headCommit": "2222222222222222222222222222222222222222",
+					"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 					"state": "OPEN"
 				}
 			},
 			"git:read": {
 				"reply": {
-					"baseCommit": "3333333333333333333333333333333333333333",
+					"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
 					"files": [
-						"src/other.ts"
+						"docs/a.md"
 					],
-					"parts": [
-						"src/other.ts"
-					]
+					"parts": []
+				}
+			},
+			"pull-request:merge": {
+				"reply": {
+					"status": "merged",
+					"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
 				}
 			}
 		}
@@ -348,46 +407,53 @@
 			"blocking": [],
 			"known": [],
 			"tolerated": [],
-			"comparedWith": "1111111111111111111111111111111111111111"
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 		},
 		"blocking-parts": [],
 		"change": {
 			"mode": "land",
-			"pr": 42,
-			"title": "Add feature",
+			"pr": 12,
+			"title": "Tidy the list",
 			"baseBranch": "main",
-			"headBranch": "feature/add",
-			"baseCommit": "1111111111111111111111111111111111111111",
-			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": false,
-			"worktree": "worktree-land",
+			"rebased": true,
+			"worktree": "/checkout",
 			"files": [
-				"src/a.ts"
+				"src/list.ts"
 			],
 			"pulls": [
 				{
-					"number": 42,
+					"number": 12,
 					"files": [
-						"src/a.ts"
+						"src/list.ts"
 					]
 				}
 			]
 		},
 		"validated-request": {
 			"mode": "land",
-			"pr": 42,
-			"batchBranch": "feature/add"
+			"pr": 12,
+			"batchBranch": "hub-finish-batch",
+			"targets": [],
+			"item": null,
+			"skipTests": false,
+			"acceptTolerances": false,
+			"by": null,
+			"skipReason": null,
+			"full": false,
+			"share": "auto"
 		},
 		"selected-units": {
 			"scope": "affected",
 			"units": [
-				"unit-a",
-				"unit-b"
+				"u1",
+				"u2"
 			],
 			"directParts": [
-				"src/a.ts",
-				"src/b.ts"
+				"ListPage"
 			],
 			"skipped": false,
 			"reason": null
@@ -401,9 +467,15 @@
 			},
 			"git:read": {
 				"reply": {
-					"baseCommit": "1111111111111111111111111111111111111111",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 					"files": [],
 					"parts": []
+				}
+			},
+			"pull-request:merge": {
+				"reply": {
+					"status": "merged",
+					"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
 				}
 			}
 		}
@@ -414,46 +486,53 @@
 			"blocking": [],
 			"known": [],
 			"tolerated": [],
-			"comparedWith": "1111111111111111111111111111111111111111"
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 		},
 		"blocking-parts": [],
 		"change": {
 			"mode": "land",
-			"pr": 42,
-			"title": "Add feature",
+			"pr": 12,
+			"title": "Tidy the list",
 			"baseBranch": "main",
-			"headBranch": "feature/add",
-			"baseCommit": "1111111111111111111111111111111111111111",
-			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-			"rebased": false,
-			"worktree": "worktree-land",
+			"rebased": true,
+			"worktree": "/checkout",
 			"files": [
-				"src/a.ts"
+				"src/list.ts"
 			],
 			"pulls": [
 				{
-					"number": 42,
+					"number": 12,
 					"files": [
-						"src/a.ts"
+						"src/list.ts"
 					]
 				}
 			]
 		},
 		"validated-request": {
 			"mode": "land",
-			"pr": 42,
-			"batchBranch": "feature/add"
+			"pr": 12,
+			"batchBranch": "hub-finish-batch",
+			"targets": [],
+			"item": null,
+			"skipTests": false,
+			"acceptTolerances": false,
+			"by": null,
+			"skipReason": null,
+			"full": false,
+			"share": "auto"
 		},
 		"selected-units": {
 			"scope": "affected",
 			"units": [
-				"unit-a",
-				"unit-b"
+				"u1",
+				"u2"
 			],
 			"directParts": [
-				"src/a.ts",
-				"src/b.ts"
+				"ListPage"
 			],
 			"skipped": false,
 			"reason": null
@@ -461,19 +540,19 @@
 		"$actions": {
 			"github:read": {
 				"reply": {
-					"headCommit": "2222222222222222222222222222222222222222",
+					"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 					"state": "OPEN"
 				}
 			},
 			"git:read": {
 				"reply": {
-					"baseCommit": "1111111111111111111111111111111111111111",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 					"files": [],
 					"parts": []
 				}
 			},
 			"pull-request:merge": {
-				"error": "MERGE_FAILED"
+				"error": "MERGE_DOWN"
 			}
 		}
 	}
