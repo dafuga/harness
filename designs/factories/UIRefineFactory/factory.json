@@ -91,7 +91,7 @@
     },
     {
       "action": "part-files:commit",
-      "scope": "component files of the chosen parts and their generated sample data; never a host, server, sign-in, access, sending or landing file",
+      "scope": "real paths on the page plan's list: component files of the chosen parts and this page's sample data; never a factory, server route, access or settings file, test, target, reference picture or package file",
       "limits": {
         "maxPerRun": 1
       }
@@ -128,7 +128,7 @@
     },
     {
       "id": "find-differences",
-      "summary": "Open every case in the warm pool beside the same state and size of the approved prototype. List each difference as one kind: a missing state, sample data, or an element with its property, the wanted value and the found value. Put what this factory may not change, such as a host or server file, under cannot-do with its reason.",
+      "summary": "Open every case in the warm pool beside the same state and size of the approved prototype. List each difference as a missing state, sample data, or an element with its property, wanted and found value. List the files this run may change, from the page plan: the parts' component files, style files no other page uses, and this page's sample data. Name everything else under cannot-do with its reason.",
       "kind": "code",
       "placement": "host:local",
       "mock": {
@@ -149,7 +149,7 @@
     },
     {
       "id": "write-missing-code",
-      "summary": "Write the code of the missing states, in the component files of the chosen parts only. The brief holds, per state, the prototype picture, its part of the prototype list, the prototype markup, the page host's rules, the current source and the shared components to reuse. With no missing state there is no call. Return whole files, never invented content.",
+      "summary": "Write the code of the missing states in the listed component files only. A state draws only what comes in as props. The brief holds, per state, the prototype picture, its part of the prototype list, its markup, the page host's rules, the current source and the shared components to reuse. With no missing state there is no call. Return whole files, never invented content.",
       "kind": "ai",
       "ai": {
         "model": "muse-ember-1.1",
@@ -188,7 +188,7 @@
     },
     {
       "id": "apply-code",
-      "summary": "Generate the sample data file from the prototype. Refuse a proposed file outside the chosen parts, or one that adds a network, storage, sign-in, access or sending call, raw HTML, a package, or an import that does not exist. Type check the rest and drop a file that fails, by name. Commit what is left locally; with nothing left there is no candidate.",
+      "summary": "Write the page's sample data from the published prototype. Check every proposed file before writing: its real path is on the list, no network or storage, no new import outside the components and their types, no raw HTML, no address outside the app, no branch for a test, no picture of the state, no page text copied from the picture. Type check, then commit. A refused file stops only its own part, with the reason.",
       "kind": "code",
       "placement": "host:local",
       "mock": {
@@ -272,7 +272,7 @@
     },
     {
       "id": "apply-edits",
-      "summary": "Drop edits that name an unknown or repeated rule or condition, a fixed value where a token belongs or a token that does not exist, are unsafe or touch script code. Name every dropped edit and skipped part. Commit the rest locally. With no usable edit there is no candidate.",
+      "summary": "Drop edits outside the listed files, and edits that name an unknown or repeated rule or condition, a fixed value where a token belongs or a token that does not exist, are unsafe or touch script code. Name every dropped edit and skipped part. Commit the rest locally. With no usable edit there is no candidate.",
       "kind": "code",
       "inputs": [
         "validated-request",
@@ -317,7 +317,7 @@
     },
     {
       "id": "keep-better-round",
-      "summary": "Shortfall is the sum over cases of how far each is below its target. Keep the candidate only when shortfall falls and no case that passed now fails or errors; otherwise restore the best commit. The first measurement is the best result.",
+      "summary": "Shortfall is the sum over cases of how far each is below its target. Keep the candidate only when shortfall falls, no part gets worse and no case that passed now fails or errors; otherwise restore the best commit. The first measurement is the best result.",
       "kind": "code",
       "inputs": [
         "validated-request",
@@ -359,7 +359,7 @@
     },
     {
       "id": "publish-branch",
-      "summary": "Push build/<item> at the best commit and open its pull request: a draft when the decision is review.",
+      "summary": "Check the finished diff against the base branch with the same list and the same checks as before writing; any other file or a refused line stops the push. Then push build/<item> at the best commit and open its pull request: a draft when the decision is review.",
       "kind": "code",
       "inputs": [
         "validated-request"
@@ -746,7 +746,7 @@
     },
     {
       "action": "keep-better-round",
-      "failure": "Candidate shortfall does not fall or a passing case becomes failing.",
+      "failure": "Candidate shortfall does not fall, a passing case becomes failing, or any part's average becomes worse.",
       "handling": "Restore the best commit."
     },
     {
@@ -825,16 +825,6 @@
       "handling": "Go on without the missing state and name it in the outcome."
     },
     {
-      "action": "apply-code",
-      "failure": "A file is outside the chosen parts, adds a forbidden call or fails the type check.",
-      "handling": "Drop that file and name it; no usable file means no candidate."
-    },
-    {
-      "action": "apply-code",
-      "failure": "The prototype's sample data holds a private word.",
-      "handling": "Write no sample data and name the case; the repository is public."
-    },
-    {
       "action": "unit-engine:inspect",
       "failure": "A page or prototype state does not open.",
       "handling": "Name the case as an error and go on with the others."
@@ -848,6 +838,51 @@
       "action": "part-files:commit",
       "failure": "The files cannot be committed locally.",
       "handling": "Put the files back, produce no candidate and report the commit failure."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A proposed file is not on the page plan's list, such as a factory, server route, access or settings file, test, target, reference picture or package file.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A listed path is a link to, or climbs out to, a file that is not on the list.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A new state fetches, opens a socket, or reads or writes storage or cookies, directly or by a computed name.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A file adds an import from outside the components and their types.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A file adds raw HTML or an address outside the app.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A state is drawn by a branch for the test, by a picture, or by page text copied into the page.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "The type check fails.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "Sample data is not from the published prototype, holds a real name, email or message, or can be reached from the real app.",
+      "handling": "Write no sample data, stop that part and name it; the repository is public."
+    },
+    {
+      "action": "publish-branch",
+      "failure": "The finished diff holds a file or a line that these checks refuse.",
+      "handling": "Do not push and do not open a pull request; report it with the file named."
     }
   ],
   "data": [
