@@ -28,7 +28,6 @@ export const HUB_PAGE_RECIPES: HubPageRecipe[] = [
 	page('VaultPage', 'vault', [...FILL, 'go:vault']),
 	page('SettingsPage', 'settings', [...FILL, 'go:settings']),
 	page('AboutPage', 'about', ['about']),
-	page('GamePage', 'game', ['game']),
 	page('SignInPage', 'signin', ['newdev'], ['email', 'emailsent', 'emailwrong'])
 ];
 
