@@ -162,51 +162,51 @@
 
 <style>
 	.approve {
-		margin: 3px 0 0;
+		margin: var(--hx-space-3) 0 0;
 		display: grid;
 		justify-items: center;
-		gap: 13px;
+		gap: var(--hx-space-13);
 		width: 100%;
 	}
 	.approve :global(label) {
 		display: grid;
 		justify-items: center;
-		gap: 8px;
+		gap: var(--hx-space-8);
 		width: 100%;
 		font-size: var(--hx-type-size-compact);
 		font-weight: var(--hx-style-weight-semibold);
 	}
 	.code {
 		box-sizing: border-box;
-		width: min(100%, 354px);
-		min-height: 58px;
+		width: min(100%, 22.125rem);
+		min-height: calc(var(--hx-space-44) + var(--hx-space-14));
 		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
 		border-radius: var(--hx-radius-large);
-		background: #262624;
+		background: var(--hx-color-hub-inset);
 		color: var(--hx-color-text);
 		text-align: center;
 		text-transform: uppercase;
 		font-family: var(--hx-font-family-code);
-		font-size: 24px;
-		letter-spacing: 0.12em;
+		font-size: var(--hx-type-size-2xl);
+		letter-spacing: var(--hx-style-tracking-caps);
 	}
 	.note {
 		margin: 0;
 		color: var(--hx-color-text-muted);
-		font-size: 14px;
-		line-height: 20px;
+		font-size: var(--hx-type-size-sm);
+		line-height: var(--hx-style-leading-tab);
 	}
 	:global([data-part='SignInPage'] summary) {
-		margin-bottom: 3px;
-		font-weight: 400;
+		margin-bottom: var(--hx-space-3);
+		font-weight: var(--hx-style-weight-regular);
 		cursor: pointer;
 	}
 	.bad {
-		color: var(--hx-color-danger);
+		color: var(--hx-color-hub-error);
 	}
 	.row {
 		display: flex;
-		gap: 8px;
+		gap: var(--hx-space-8);
 		justify-content: center;
 	}
 	.go,
@@ -214,8 +214,8 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		min-height: 36px;
-		padding: 0 16px;
+		min-height: var(--hx-space-36);
+		padding: 0 var(--hx-space-16);
 		border: var(--hx-border-thin) solid var(--hx-color-border);
 		border-radius: var(--hx-radius-pill);
 		background: var(--hx-color-surface);
@@ -232,13 +232,13 @@
 		color: var(--hx-color-primary-contrast);
 	}
 	.go:disabled {
-		opacity: 0.45;
+		opacity: var(--hx-opacity-disabled);
 		cursor: default;
 	}
 	@media (max-width: 600px) {
 		.go,
 		.no {
-			min-height: 42px;
+			min-height: var(--hx-space-42);
 		}
 	}
 </style>
