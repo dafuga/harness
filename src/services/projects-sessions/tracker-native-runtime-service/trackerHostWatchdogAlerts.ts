@@ -41,15 +41,10 @@ export function recordStartupAlerts(
 	const plan = startup.plan({ ...snapshot, previousAlerts });
 	for (const action of plan.actions) {
 		if (action.action !== 'alert' || !action.writeAlert) continue;
+		const { id: itemId, reason, pane: session, identity } = action;
 		recordWatchdogAlert(
 			store,
-			{
-				itemId: action.id,
-				kind: 'startup',
-				reason: action.reason,
-				session: action.pane,
-				identity: action.identity
-			},
+			{ itemId, kind: 'startup', reason, session, identity },
 			snapshot.now
 		);
 	}
@@ -140,17 +135,16 @@ export function recordOverdueAlert(
 	{ reason, at }: { reason: string; at: number }
 ) {
 	const stop = `tracker stop ${run.item_id.slice(0, 6)}`;
-	recordWatchdogAlert(
-		store,
-		{
-			itemId: run.item_id,
-			kind: 'overdue',
-			reason: `Run #${run.id} ${reason}. Owner: Chief of Staff. Recheck deadline: ${new Date(at + overdueRecheckMs).toISOString()}. No retry is queued. Check the session, or end it with \`${stop}\`.`,
-			identity: attemptKey(run),
-			session: run.tmux
-		},
-		at
-	);
+	const deadline = new Date(at + overdueRecheckMs).toISOString();
+	const message = `Run #${run.id} ${reason}. Owner: Chief of Staff. Recheck deadline: ${deadline}. No retry is queued. Check the session, or end it with \`${stop}\`.`;
+	const alert = {
+		itemId: run.item_id,
+		kind: 'overdue',
+		reason: message,
+		identity: attemptKey(run),
+		session: run.tmux
+	};
+	recordWatchdogAlert(store, alert, at);
 }
 
 export function blockMissingItem(
@@ -160,16 +154,15 @@ export function blockMissingItem(
 	if (candidate?.auto !== item.auto || candidate?.updated_at !== item.updated_at) return;
 	const pause = item.schedule_hold;
 	const scheduledHold = Boolean(pause && reason === describeTrackerScheduleHold(pause));
+	const clearedLaunch = { auto: null, launch_target: null, launch_source: null, launch_pick: null };
 	store.commitLocal(() => {
-		if (
-			item.status !== 'in_progress' &&
-			!(item.status === 'open' && item.launch_source === 'recovery')
-		)
+		const recoverable =
+			item.status === 'in_progress' ||
+			(item.status === 'open' && item.launch_source === 'recovery');
+		if (!recoverable) return { result: false };
+		const runs = new TrackerRunReadRepository(store.database, store.node);
+		if (runs.list({ itemId: item.id }).some(({ state }) => state !== 'finished'))
 			return { result: false };
-		const history = new TrackerRunReadRepository(store.database, store.node).list({
-			itemId: item.id
-		});
-		if (history.some(({ state }) => state !== 'finished')) return { result: false };
 		return {
 			result: true,
 			operation: {
@@ -177,12 +170,7 @@ export function blockMissingItem(
 				fields: {
 					status: scheduledHold ? 'open' : 'blocked',
 					blocked_reason: scheduledHold ? null : reason,
-					...(scheduledHold && {
-						auto: null,
-						launch_target: null,
-						launch_source: null,
-						launch_pick: null
-					}),
+					...(scheduledHold && clearedLaunch),
 					'note+': `Tracker recovery held: ${reason}`
 				}
 			}
@@ -216,15 +204,18 @@ export function observeTrackerWait(
 			: { identity, reason, since: now };
 	current.last = now;
 	if (!current.sent && now - current.since > 600000) {
+		const alertReason = `${id} ${stage} wait over 10 minutes: ${reason}`;
+		const alertIdentity = `${identity}:${current.since}`;
 		for (const itemId of new Set([id, ...holders])) {
+			const keyForItem = `${itemId}:wait:${id}:${stage}`;
 			recordWatchdogAlert(
 				store,
 				{
 					itemId,
 					kind: 'cos-message',
-					key: itemId + ':wait:' + id + ':' + stage,
-					identity: identity + ':' + current.since,
-					reason: `${id} ${stage} wait over 10 minutes: ${reason}`
+					key: keyForItem,
+					identity: alertIdentity,
+					reason: alertReason
 				},
 				now
 			);
