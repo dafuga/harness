@@ -87,14 +87,8 @@ async function runAll(workers: Workers, chosen: Lane[], main?: Map<string, Batch
 		}
 		console.error(`${lane.name}: ${count} results, ${seconds[lane.name]} s`);
 	};
-	// Lanes run side by side; a computer with a slot takes one at a time.
-	await Promise.all(
-		Object.entries(workers).map(async ([name, worker]) => {
-			const own = chosen.filter((lane) => lane.on === name);
-			if (!worker.slot) return void (await Promise.all(own.map(runLane)));
-			for (const lane of own) if (!first) await runLane(lane);
-		})
-	);
+	// All lanes at once; on a computer with a slot each lane takes its own.
+	await Promise.all(chosen.map(runLane));
 	return { rows, lanesRows, seconds, broken, first };
 }
 
