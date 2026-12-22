@@ -1,0 +1,2994 @@
+{
+	"mode": "LIVE",
+	"status": "complete",
+	"costUsd": 0,
+	"paidCalls": 7,
+	"steps": [
+		{
+			"wave": 0,
+			"name": "ValidateRequest",
+			"stepId": "validate-request",
+			"unitId": "service.landfactory-validate-request",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797887906171,
+			"finishedAt": 1797887906186,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "validate-request:land",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [validated-request] for success.",
+					"sample": {
+						"mode": "land",
+						"pr": "#12"
+					}
+				},
+				{
+					"rowId": "validate-request:sweep",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [validated-request] for success.",
+					"sample": {
+						"mode": "sweep"
+					}
+				},
+				{
+					"rowId": "validate-request:skip-tests-with-by",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [validated-request] for success.",
+					"sample": {
+						"mode": "land",
+						"pr": 12,
+						"skipTests": true,
+						"by": "Daniel"
+					}
+				},
+				{
+					"rowId": "validate-request:skip-tests-without-by",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with AUTHORIZATION_REQUIRED.",
+					"sample": {
+						"mode": "land",
+						"pr": 12,
+						"skipTests": true
+					}
+				},
+				{
+					"rowId": "validate-request:accept-tolerances-without-by",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with AUTHORIZATION_REQUIRED.",
+					"sample": {
+						"mode": "land",
+						"pr": 12,
+						"acceptTolerances": true,
+						"by": "  "
+					}
+				},
+				{
+					"rowId": "validate-request:missing-pr",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with INVALID_REQUEST.",
+					"sample": {
+						"mode": "direct"
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 9.653,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/validate-request/validate-request.ts",
+			"codeSha256": "6a42fddcc0808647774cd9dc246fe1ae828dd06624b0eda944155564fd5d85ae",
+			"judgeRowsPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/validate-request/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/validate-request/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 1,
+			"name": "ReadChange",
+			"stepId": "read-change",
+			"unitId": "adapter.landfactory-read-change",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797887906186,
+			"finishedAt": 1797887946516,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "read-change:land",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [change] for success.",
+					"sample": {
+						"mode": "land",
+						"pr": 42,
+						"batchBranch": "batch/2026-01",
+						"$actions": {
+							"github:read": {
+								"reply": {
+									"pulls": [
+										{
+											"number": 42,
+											"title": "Add feature",
+											"state": "OPEN",
+											"isDraft": false,
+											"isFork": false,
+											"baseBranch": "main",
+											"headBranch": "feature/add",
+											"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+											"files": [
+												"src/a.ts"
+											]
+										}
+									],
+									"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+									"state": "OPEN"
+								}
+							},
+							"git:read": {
+								"reply": {
+									"staged": [],
+									"baseCommit": "1111111111111111111111111111111111111111",
+									"sourceCommit": "2222222222222222222222222222222222222222",
+									"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+									"rebased": false,
+									"worktree": "worktree-land",
+									"files": [
+										"src/a.ts"
+									],
+									"parts": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "read-change:direct",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [change] for success.",
+					"sample": {
+						"mode": "direct",
+						"pr": 43,
+						"batchBranch": "batch/2026-01",
+						"$actions": {
+							"github:read": {
+								"reply": {
+									"pulls": [
+										{
+											"number": 43,
+											"title": "Direct fix",
+											"state": "OPEN",
+											"isDraft": false,
+											"isFork": false,
+											"baseBranch": "batch/2026-01",
+											"headBranch": "feature/direct",
+											"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+											"files": [
+												"src/b.ts"
+											]
+										}
+									],
+									"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+									"state": "OPEN"
+								}
+							},
+							"git:read": {
+								"reply": {
+									"staged": [],
+									"baseCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+									"sourceCommit": "2222222222222222222222222222222222222222",
+									"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+									"rebased": true,
+									"worktree": "worktree-direct",
+									"files": [
+										"src/b.ts"
+									],
+									"parts": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "read-change:sweep",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [change] for success.",
+					"sample": {
+						"mode": "sweep",
+						"pr": null,
+						"batchBranch": "batch/2026-01",
+						"$actions": {
+							"github:read": {
+								"reply": {
+									"pulls": [
+										{
+											"number": 7,
+											"title": "First merged",
+											"state": "MERGED",
+											"isDraft": false,
+											"isFork": false,
+											"baseBranch": "batch/2026-01",
+											"headBranch": "feature/one",
+											"headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+											"files": [
+												"src/one.ts"
+											]
+										},
+										{
+											"number": 8,
+											"title": "Second merged",
+											"state": "MERGED",
+											"isDraft": false,
+											"isFork": false,
+											"baseBranch": "batch/2026-01",
+											"headBranch": "feature/two",
+											"headCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+											"files": [
+												"src/two.ts"
+											]
+										}
+									],
+									"headCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+									"state": "OPEN"
+								}
+							},
+							"git:read": {
+								"reply": {
+									"staged": [],
+									"baseCommit": "1111111111111111111111111111111111111111",
+									"sourceCommit": "2222222222222222222222222222222222222222",
+									"headCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+									"rebased": false,
+									"worktree": "worktree-sweep",
+									"files": [
+										"src/one.ts",
+										"src/two.ts"
+									],
+									"parts": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "read-change:draft",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with CHANGE_NOT_LANDABLE.",
+					"sample": {
+						"mode": "land",
+						"pr": 44,
+						"batchBranch": "batch/2026-01",
+						"$actions": {
+							"github:read": {
+								"reply": {
+									"pulls": [
+										{
+											"number": 44,
+											"title": "Draft work",
+											"state": "OPEN",
+											"isDraft": true,
+											"isFork": false,
+											"baseBranch": "main",
+											"headBranch": "feature/draft",
+											"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+											"files": [
+												"src/a.ts"
+											]
+										}
+									],
+									"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+									"state": "OPEN"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "read-change:wrong-base",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with CHANGE_NOT_LANDABLE.",
+					"sample": {
+						"mode": "direct",
+						"pr": 45,
+						"batchBranch": "batch/2026-01",
+						"$actions": {
+							"github:read": {
+								"reply": {
+									"pulls": [
+										{
+											"number": 45,
+											"title": "Wrong base",
+											"state": "OPEN",
+											"isDraft": false,
+											"isFork": false,
+											"baseBranch": "main",
+											"headBranch": "feature/wrong",
+											"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+											"files": [
+												"src/b.ts"
+											]
+										}
+									],
+									"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+									"state": "OPEN"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "read-change:unreadable",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with CHANGE_UNREADABLE.",
+					"sample": {
+						"mode": "land",
+						"pr": 46,
+						"batchBranch": "batch/2026-01",
+						"$actions": {
+							"github:read": {
+								"error": "CHANGE_UNREADABLE"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 10.345,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/read-change/read-change.ts",
+			"codeSha256": "71576bfad4f01b3b794d5e59338fc341aaa21e24fcf2c50ecb86c44c02ed6ac8",
+			"judgeRowsPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/read-change/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/read-change/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 2,
+			"name": "SelectUnits",
+			"stepId": "select-units",
+			"unitId": "adapter.landfactory-select-units",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797887946517,
+			"finishedAt": 1797887967474,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "select-units:affected",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [selected-units] for success.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"full": false,
+							"skipTests": false,
+							"targets": [
+								"src/a.ts"
+							]
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"$actions": {
+							"dependency-graph:read": {
+								"reply": {
+									"units": [
+										"unit-a",
+										"unit-b"
+									],
+									"parts": [
+										"src/a.ts",
+										"src/b.ts"
+									],
+									"reach": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "select-units:direct",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [selected-units] for success.",
+					"sample": {
+						"validated-request": {
+							"mode": "direct",
+							"full": false,
+							"skipTests": false,
+							"targets": [
+								"src/a.ts"
+							]
+						},
+						"change": {
+							"mode": "direct",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"$actions": {
+							"dependency-graph:read": {
+								"reply": {
+									"units": [
+										"unit-a"
+									],
+									"parts": [
+										"src/a.ts"
+									],
+									"reach": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "select-units:skipped",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [selected-units] for success.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"full": false,
+							"skipTests": true,
+							"by": "Alice",
+							"targets": [
+								"src/a.ts"
+							]
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						}
+					}
+				},
+				{
+					"rowId": "select-units:graph-failed",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Refused the row inputs with UNITS_NOT_SELECTED.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"full": false,
+							"skipTests": false,
+							"targets": [
+								"src/a.ts"
+							]
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"$actions": {
+							"dependency-graph:read": {
+								"error": "DEPENDENCY_GRAPH_UNAVAILABLE"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 20.733,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/select-units/select-units.ts",
+			"codeSha256": "e682ecf41ebed67d959c4a757c994564d5400522fecd5f113f31c6dfd9213774",
+			"judgeRowsPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/select-units/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/select-units/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 3,
+			"name": "RunUnits",
+			"stepId": "run-units",
+			"unitId": "adapter.landfactory-run-units",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797887967474,
+			"finishedAt": 1797887981656,
+			"lanes": [
+				"call"
+			],
+			"verdicts": [
+				{
+					"rowId": "run-units:completed",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [unit-receipt] for success.",
+					"sample": {
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-a",
+								"unit-b"
+							],
+							"directParts": [
+								"src/a.ts",
+								"src/b.ts"
+							],
+							"skipped": false,
+							"reason": null
+						},
+						"$actions": {
+							"unit-engine:run": {
+								"reply": {
+									"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+									"rows": [
+										{
+											"id": "unit-a",
+											"kind": "code",
+											"part": "src/a.ts",
+											"match": true,
+											"designPassed": true
+										},
+										{
+											"id": "unit-b",
+											"kind": "visual",
+											"part": "src/b.ts",
+											"match": true,
+											"designPassed": true,
+											"host": "local"
+										}
+									],
+									"baseline": [
+										{
+											"id": "unit-a",
+											"kind": "code",
+											"part": "src/a.ts",
+											"match": true
+										},
+										{
+											"id": "unit-b",
+											"kind": "visual",
+											"part": "src/b.ts",
+											"match": false,
+											"designPassed": false
+										}
+									],
+									"cached": 1,
+									"elapsedMs": 1234
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "run-units:missing-row",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [unit-receipt] for success.",
+					"sample": {
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-a",
+								"unit-b"
+							],
+							"directParts": [
+								"src/a.ts",
+								"src/b.ts"
+							],
+							"skipped": false,
+							"reason": null
+						},
+						"$actions": {
+							"unit-engine:run": {
+								"reply": {
+									"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+									"rows": [
+										{
+											"id": "unit-a",
+											"kind": "code",
+											"part": "src/a.ts",
+											"match": true,
+											"designPassed": true
+										}
+									],
+									"baseline": [
+										{
+											"id": "unit-a",
+											"kind": "code",
+											"part": "src/a.ts",
+											"match": false
+										}
+									],
+									"cached": 0,
+									"elapsedMs": 876
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "run-units:skipped",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [unit-receipt] for success.",
+					"sample": {
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [],
+							"directParts": [],
+							"skipped": true,
+							"reason": "unit selection skipped"
+						}
+					}
+				},
+				{
+					"rowId": "run-units:engine-throws",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [unit-receipt] for success.",
+					"sample": {
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-a",
+								"unit-b"
+							],
+							"directParts": [
+								"src/a.ts",
+								"src/b.ts"
+							],
+							"skipped": false,
+							"reason": null
+						},
+						"$actions": {
+							"unit-engine:run": {
+								"error": "UNIT_ENGINE_FAILED"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 10.068,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/run-units/run-units.ts",
+			"codeSha256": "1b9acdb11003c915148d980eda4ba4279718911b815643b060de90468431ef5a",
+			"judgeRowsPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/run-units/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/run-units/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 4,
+			"name": "CompareWithMain",
+			"stepId": "compare-with-main",
+			"unitId": "service.landfactory-compare-with-main",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797887981657,
+			"finishedAt": 1797888018242,
+			"lanes": [
+				"call"
+			],
+			"verdicts": [
+				{
+					"rowId": "compare-with-main:clear",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [comparison] for success.",
+					"sample": {
+						"validated-request": {
+							"targets": [],
+							"acceptTolerances": false
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"rows": [
+								{
+									"id": "unit-a",
+									"kind": "code",
+									"part": "src/a.ts",
+									"match": true,
+									"designPassed": true
+								},
+								{
+									"id": "unit-b",
+									"kind": "visual",
+									"part": "src/b.ts",
+									"match": 98,
+									"designPassed": true,
+									"host": "local"
+								}
+							],
+							"baseline": [
+								{
+									"id": "unit-a",
+									"kind": "code",
+									"part": "src/a.ts",
+									"match": true,
+									"designPassed": true
+								},
+								{
+									"id": "unit-b",
+									"kind": "visual",
+									"part": "src/b.ts",
+									"match": 97,
+									"designPassed": true,
+									"host": "local"
+								}
+							],
+							"missing": []
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts",
+								"src/b.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts",
+										"src/b.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-a",
+								"unit-b"
+							],
+							"directParts": [
+								"src/a.ts",
+								"src/b.ts"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:known-failure",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [comparison] for success.",
+					"sample": {
+						"validated-request": {
+							"targets": [],
+							"acceptTolerances": false
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"rows": [
+								{
+									"id": "unit-a",
+									"kind": "code",
+									"part": "src/a.ts",
+									"match": false,
+									"designPassed": false,
+									"error": "test failed"
+								}
+							],
+							"baseline": [
+								{
+									"id": "unit-a",
+									"kind": "code",
+									"part": "src/a.ts",
+									"match": false,
+									"designPassed": false,
+									"error": "test failed"
+								}
+							],
+							"missing": []
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-a"
+							],
+							"directParts": [
+								"src/a.ts"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:new-failure",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [comparison] for success.",
+					"sample": {
+						"validated-request": {
+							"targets": [],
+							"acceptTolerances": false
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"rows": [
+								{
+									"id": "unit-a",
+									"kind": "code",
+									"part": "src/a.ts",
+									"match": false,
+									"designPassed": false,
+									"error": "test failed"
+								}
+							],
+							"baseline": [
+								{
+									"id": "unit-a",
+									"kind": "code",
+									"part": "src/a.ts",
+									"match": true,
+									"designPassed": true
+								}
+							],
+							"missing": []
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-a"
+							],
+							"directParts": [
+								"src/a.ts"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:score-drop",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [comparison] for success.",
+					"sample": {
+						"validated-request": {
+							"targets": [],
+							"acceptTolerances": false
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"rows": [
+								{
+									"id": "page-1",
+									"kind": "visual",
+									"part": "src/page1.ts",
+									"match": 94.4,
+									"designPassed": true,
+									"host": "local"
+								},
+								{
+									"id": "page-2",
+									"kind": "visual",
+									"part": "src/page2.ts",
+									"match": 94.5,
+									"designPassed": true,
+									"host": "local"
+								}
+							],
+							"baseline": [
+								{
+									"id": "page-1",
+									"kind": "visual",
+									"part": "src/page1.ts",
+									"match": 95,
+									"designPassed": true,
+									"host": "local"
+								},
+								{
+									"id": "page-2",
+									"kind": "visual",
+									"part": "src/page2.ts",
+									"match": 95,
+									"designPassed": true,
+									"host": "local"
+								}
+							],
+							"missing": []
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/page1.ts",
+								"src/page2.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/page1.ts",
+										"src/page2.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"page-1",
+								"page-2"
+							],
+							"directParts": [
+								"src/page1.ts",
+								"src/page2.ts"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:target-below",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [comparison] for success.",
+					"sample": {
+						"validated-request": {
+							"targets": [
+								"src/b.ts"
+							],
+							"acceptTolerances": false
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"rows": [
+								{
+									"id": "unit-b",
+									"kind": "visual",
+									"part": "src/b.ts",
+									"match": 80,
+									"designPassed": false,
+									"host": "local"
+								}
+							],
+							"baseline": [
+								{
+									"id": "unit-b",
+									"kind": "visual",
+									"part": "src/b.ts",
+									"match": 80,
+									"designPassed": false,
+									"host": "local"
+								}
+							],
+							"missing": []
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/b.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/b.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-b"
+							],
+							"directParts": [
+								"src/b.ts"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:cancelled",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [comparison] for success.",
+					"sample": {
+						"validated-request": {
+							"targets": [],
+							"acceptTolerances": false
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"rows": [
+								{
+									"id": "unit-a",
+									"kind": "code",
+									"part": "src/a.ts",
+									"match": false,
+									"error": "Cancelled by user"
+								}
+							],
+							"baseline": [
+								{
+									"id": "unit-a",
+									"kind": "code",
+									"part": "src/a.ts",
+									"match": false,
+									"error": "test failed"
+								}
+							],
+							"missing": []
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-a"
+							],
+							"directParts": [
+								"src/a.ts"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:target-tolerance",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [comparison] for success.",
+					"sample": {
+						"validated-request": {
+							"targets": [
+								"src/b.ts"
+							],
+							"acceptTolerances": true
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"rows": [
+								{
+									"id": "unit-b",
+									"kind": "visual",
+									"part": "src/b.ts",
+									"match": 80,
+									"designPassed": false,
+									"host": "local"
+								}
+							],
+							"baseline": [
+								{
+									"id": "unit-b",
+									"kind": "visual",
+									"part": "src/b.ts",
+									"match": 80,
+									"designPassed": false,
+									"host": "local"
+								}
+							],
+							"missing": []
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/b.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/b.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-b"
+							],
+							"directParts": [
+								"src/b.ts"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:target-unmeasured",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [comparison] for success.",
+					"sample": {
+						"validated-request": {
+							"targets": [
+								"src/b.ts"
+							],
+							"acceptTolerances": false
+						},
+						"unit-receipt": {
+							"status": "skipped",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"rows": [],
+							"baseline": [],
+							"missing": [],
+							"reason": "Tests skipped"
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/b.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/b.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-b"
+							],
+							"directParts": [
+								"src/b.ts"
+							],
+							"skipped": true,
+							"reason": "Tests skipped"
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:missing-result",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [comparison] for success.",
+					"sample": {
+						"validated-request": {
+							"targets": [],
+							"acceptTolerances": false
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"rows": [
+								{
+									"id": "unit-a",
+									"kind": "code",
+									"part": "src/a.ts",
+									"match": true,
+									"designPassed": true
+								}
+							],
+							"baseline": [
+								{
+									"id": "unit-a",
+									"kind": "code",
+									"part": "src/a.ts",
+									"match": true,
+									"designPassed": true
+								}
+							],
+							"missing": [
+								"unit-c"
+							]
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts",
+								"src/c.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts",
+										"src/c.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-a",
+								"unit-c"
+							],
+							"directParts": [
+								"src/a.ts",
+								"src/c.ts"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:receipt-failed",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [comparison] for success.",
+					"sample": {
+						"validated-request": {
+							"targets": [],
+							"acceptTolerances": false
+						},
+						"unit-receipt": {
+							"status": "failed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"rows": [],
+							"baseline": [],
+							"missing": [],
+							"reason": "engine exploded"
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-a"
+							],
+							"directParts": [
+								"src/a.ts"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 96.293,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/compare-with-main/compare-with-main.ts",
+			"codeSha256": "27e160352d83c1bedabd595e2c22681d06a127a67c4bbc0afb98e57c0bc68564",
+			"judgeRowsPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/compare-with-main/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/compare-with-main/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 5,
+			"name": "NameWorseParts",
+			"stepId": "name-worse-parts",
+			"unitId": "adapter.landfactory-name-worse-parts",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797888018263,
+			"finishedAt": 1797888036184,
+			"lanes": [
+				"call"
+			],
+			"verdicts": [
+				{
+					"rowId": "name-worse-parts:none",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [blocking-parts] for success.",
+					"sample": {
+						"comparison": {
+							"status": "clear",
+							"blocking": [],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "1111111111111111111111111111111111111111"
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						}
+					}
+				},
+				{
+					"rowId": "name-worse-parts:named",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [blocking-parts] for success.",
+					"sample": {
+						"comparison": {
+							"status": "blocked",
+							"blocking": [
+								{
+									"id": "unit-alpha",
+									"reason": "Part alpha changed without its test"
+								},
+								{
+									"id": "unit-beta",
+									"reason": "Part beta changed without its test"
+								}
+							],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "1111111111111111111111111111111111111111"
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts",
+								"src/b.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								},
+								{
+									"number": 43,
+									"files": [
+										"src/b.ts"
+									]
+								}
+							]
+						},
+						"$actions": {
+							"dependency-graph:read": {
+								"reply": {
+									"units": [
+										"unit-alpha",
+										"unit-beta"
+									],
+									"parts": [
+										"part-alpha",
+										"part-beta"
+									],
+									"reach": {
+										"unit-alpha": {
+											"parts": [
+												"part-alpha"
+											],
+											"pulls": [
+												42
+											]
+										},
+										"unit-beta": {
+											"parts": [
+												"part-beta"
+											],
+											"pulls": [
+												43
+											]
+										}
+									}
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "name-worse-parts:graph-failed",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [blocking-parts] for success.",
+					"sample": {
+						"comparison": {
+							"status": "blocked",
+							"blocking": [
+								{
+									"id": "unit-alpha",
+									"reason": "Part alpha changed without its test"
+								},
+								{
+									"id": "unit-beta",
+									"reason": "Part beta changed without its test"
+								}
+							],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "1111111111111111111111111111111111111111"
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts",
+								"src/b.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								},
+								{
+									"number": 43,
+									"files": [
+										"src/b.ts"
+									]
+								}
+							]
+						},
+						"$actions": {
+							"dependency-graph:read": {
+								"error": "DEPENDENCY_GRAPH_FAILED"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 7.869,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/name-worse-parts/name-worse-parts.ts",
+			"codeSha256": "16f2c35bf6bbdfd87b840231858153e644208c0dbcaea7a2d47c7464e359f6a8",
+			"judgeRowsPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/name-worse-parts/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/name-worse-parts/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 6,
+			"name": "MergeChange",
+			"stepId": "merge-change",
+			"unitId": "adapter.landfactory-merge-change",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797888036184,
+			"finishedAt": 1797888065473,
+			"lanes": [
+				"call"
+			],
+			"verdicts": [
+				{
+					"rowId": "merge-change:merged",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [merge-result] for success.",
+					"sample": {
+						"comparison": {
+							"status": "clear",
+							"blocking": [],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "1111111111111111111111111111111111111111"
+						},
+						"blocking-parts": [],
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"validated-request": {
+							"mode": "land",
+							"pr": 42,
+							"batchBranch": "feature/add"
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-a",
+								"unit-b"
+							],
+							"directParts": [
+								"src/a.ts",
+								"src/b.ts"
+							],
+							"skipped": false,
+							"reason": null
+						},
+						"$actions": {
+							"github:read": {
+								"reply": {
+									"headCommit": "2222222222222222222222222222222222222222",
+									"state": "OPEN"
+								}
+							},
+							"git:read": {
+								"reply": {
+									"baseCommit": "1111111111111111111111111111111111111111",
+									"files": [],
+									"parts": []
+								}
+							},
+							"pull-request:merge": {
+								"reply": {
+									"status": "merged",
+									"mergeCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "merge-change:blocked",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [merge-result] for success.",
+					"sample": {
+						"comparison": {
+							"status": "blocked",
+							"blocking": [
+								"unit-a"
+							],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "1111111111111111111111111111111111111111"
+						},
+						"blocking-parts": [
+							"unit-a"
+						],
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"validated-request": {
+							"mode": "land",
+							"pr": 42,
+							"batchBranch": "feature/add"
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-a",
+								"unit-b"
+							],
+							"directParts": [
+								"src/a.ts",
+								"src/b.ts"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "merge-change:direct-moved-elsewhere",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [merge-result] for success.",
+					"sample": {
+						"comparison": {
+							"status": "clear",
+							"blocking": [],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "1111111111111111111111111111111111111111"
+						},
+						"blocking-parts": [],
+						"change": {
+							"mode": "direct",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-direct",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"validated-request": {
+							"mode": "direct",
+							"pr": 42,
+							"batchBranch": "feature/add"
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-a",
+								"unit-b"
+							],
+							"directParts": [
+								"src/a.ts",
+								"src/b.ts"
+							],
+							"skipped": false,
+							"reason": null
+						},
+						"$actions": {
+							"github:read": {
+								"reply": {
+									"headCommit": "2222222222222222222222222222222222222222",
+									"state": "OPEN"
+								}
+							},
+							"git:read": {
+								"reply": {
+									"baseCommit": "3333333333333333333333333333333333333333",
+									"files": [
+										"src/other.ts"
+									],
+									"parts": [
+										"src/other.ts"
+									]
+								}
+							},
+							"pull-request:merge": {
+								"reply": {
+									"status": "merged",
+									"mergeCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "merge-change:direct-overlap",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [merge-result] for success.",
+					"sample": {
+						"comparison": {
+							"status": "clear",
+							"blocking": [],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "1111111111111111111111111111111111111111"
+						},
+						"blocking-parts": [],
+						"change": {
+							"mode": "direct",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-direct",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"validated-request": {
+							"mode": "direct",
+							"pr": 42,
+							"batchBranch": "feature/add"
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-a",
+								"unit-b"
+							],
+							"directParts": [
+								"src/a.ts",
+								"src/b.ts"
+							],
+							"skipped": false,
+							"reason": null
+						},
+						"$actions": {
+							"github:read": {
+								"reply": {
+									"headCommit": "2222222222222222222222222222222222222222",
+									"state": "OPEN"
+								}
+							},
+							"git:read": {
+								"reply": {
+									"baseCommit": "3333333333333333333333333333333333333333",
+									"files": [
+										"src/other.ts"
+									],
+									"parts": [
+										"src/b.ts"
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "merge-change:land-base-moved",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [merge-result] for success.",
+					"sample": {
+						"comparison": {
+							"status": "clear",
+							"blocking": [],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "1111111111111111111111111111111111111111"
+						},
+						"blocking-parts": [],
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"validated-request": {
+							"mode": "land",
+							"pr": 42,
+							"batchBranch": "feature/add"
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-a",
+								"unit-b"
+							],
+							"directParts": [
+								"src/a.ts",
+								"src/b.ts"
+							],
+							"skipped": false,
+							"reason": null
+						},
+						"$actions": {
+							"github:read": {
+								"reply": {
+									"headCommit": "2222222222222222222222222222222222222222",
+									"state": "OPEN"
+								}
+							},
+							"git:read": {
+								"reply": {
+									"baseCommit": "3333333333333333333333333333333333333333",
+									"files": [
+										"src/other.ts"
+									],
+									"parts": [
+										"src/other.ts"
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "merge-change:head-moved",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [merge-result] for success.",
+					"sample": {
+						"comparison": {
+							"status": "clear",
+							"blocking": [],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "1111111111111111111111111111111111111111"
+						},
+						"blocking-parts": [],
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"validated-request": {
+							"mode": "land",
+							"pr": 42,
+							"batchBranch": "feature/add"
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-a",
+								"unit-b"
+							],
+							"directParts": [
+								"src/a.ts",
+								"src/b.ts"
+							],
+							"skipped": false,
+							"reason": null
+						},
+						"$actions": {
+							"github:read": {
+								"reply": {
+									"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+									"state": "OPEN"
+								}
+							},
+							"git:read": {
+								"reply": {
+									"baseCommit": "1111111111111111111111111111111111111111",
+									"files": [],
+									"parts": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "merge-change:merge-fails",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [merge-result] for success.",
+					"sample": {
+						"comparison": {
+							"status": "clear",
+							"blocking": [],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "1111111111111111111111111111111111111111"
+						},
+						"blocking-parts": [],
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"validated-request": {
+							"mode": "land",
+							"pr": 42,
+							"batchBranch": "feature/add"
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"unit-a",
+								"unit-b"
+							],
+							"directParts": [
+								"src/a.ts",
+								"src/b.ts"
+							],
+							"skipped": false,
+							"reason": null
+						},
+						"$actions": {
+							"github:read": {
+								"reply": {
+									"headCommit": "2222222222222222222222222222222222222222",
+									"state": "OPEN"
+								}
+							},
+							"git:read": {
+								"reply": {
+									"baseCommit": "1111111111111111111111111111111111111111",
+									"files": [],
+									"parts": []
+								}
+							},
+							"pull-request:merge": {
+								"error": "MERGE_FAILED"
+							}
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 11.557,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/merge-change/merge-change.ts",
+			"codeSha256": "ea1b2639b88f91476f5c334f46d72fcef028da77cc297e3fc0a0bc563c83022d",
+			"judgeRowsPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/merge-change/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/merge-change/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 7,
+			"name": "RecordReceipt",
+			"stepId": "record-receipt",
+			"unitId": "adapter.landfactory-record-receipt",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797888065474,
+			"finishedAt": 1797888098740,
+			"lanes": [
+				"call"
+			],
+			"verdicts": [
+				{
+					"rowId": "record-receipt:merged",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [receipt] for success.",
+					"sample": {
+						"validated-request": {
+							"item": "item-42",
+							"skipTests": {
+								"by": "alice@example.com"
+							},
+							"acceptTolerances": {
+								"by": "bob@example.com"
+							}
+						},
+						"change": {
+							"mode": "land",
+							"pr": 42,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 42,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"rows": [
+								{
+									"id": "unit-a",
+									"kind": "code",
+									"part": "src/a.ts",
+									"match": true,
+									"designPassed": true
+								},
+								{
+									"id": "unit-b",
+									"kind": "visual",
+									"part": "src/b.ts",
+									"match": true,
+									"designPassed": true,
+									"host": "local"
+								}
+							],
+							"baseline": [
+								{
+									"id": "unit-a",
+									"kind": "code",
+									"part": "src/a.ts",
+									"match": true
+								},
+								{
+									"id": "unit-b",
+									"kind": "visual",
+									"part": "src/b.ts",
+									"match": false,
+									"designPassed": false
+								}
+							],
+							"missing": [],
+							"cached": 1,
+							"elapsedMs": 1234
+						},
+						"comparison": {
+							"status": "clear",
+							"blocking": [],
+							"known": [
+								"known-flake-1"
+							],
+							"tolerated": [
+								"tolerance-1"
+							],
+							"comparedWith": "1111111111111111111111111111111111111111"
+						},
+						"blocking-parts": [],
+						"merge-result": {
+							"status": "merged",
+							"reason": "Merged",
+							"mergeCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"headCommit": "2222222222222222222222222222222222222222"
+						},
+						"$actions": {
+							"tracker:note": {
+								"reply": {
+									"ok": true,
+									"item": "item-42"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "record-receipt:blocked",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [receipt] for success.",
+					"sample": {
+						"validated-request": {
+							"item": "item-43"
+						},
+						"change": {
+							"mode": "land",
+							"pr": 43,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/b.ts"
+							],
+							"pulls": [
+								{
+									"number": 43,
+									"files": [
+										"src/b.ts"
+									]
+								}
+							]
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"rows": [
+								{
+									"id": "unit-a",
+									"kind": "code",
+									"part": "src/a.ts",
+									"match": true,
+									"designPassed": true
+								},
+								{
+									"id": "unit-b",
+									"kind": "visual",
+									"part": "src/b.ts",
+									"match": false,
+									"designPassed": false,
+									"host": "local"
+								}
+							],
+							"baseline": [
+								{
+									"id": "unit-b",
+									"kind": "visual",
+									"part": "src/b.ts",
+									"match": false,
+									"designPassed": false
+								}
+							],
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 987
+						},
+						"comparison": {
+							"status": "blocked",
+							"blocking": [
+								"unit-b"
+							],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "1111111111111111111111111111111111111111"
+						},
+						"blocking-parts": [
+							{
+								"id": "unit-b",
+								"parts": [
+									"src/b.ts"
+								],
+								"pulls": [
+									43
+								],
+								"reason": "visual mismatch"
+							}
+						],
+						"merge-result": {
+							"status": "blocked",
+							"reason": "Blocking visual mismatch on src/b.ts",
+							"mergeCommit": null,
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"headCommit": "2222222222222222222222222222222222222222"
+						},
+						"$actions": {
+							"tracker:note": {
+								"reply": {
+									"ok": true,
+									"item": "item-43"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "record-receipt:retry",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [receipt] for success.",
+					"sample": {
+						"validated-request": {
+							"item": "item-44"
+						},
+						"change": {
+							"mode": "land",
+							"pr": 44,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 44,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"rows": [
+								{
+									"id": "unit-a",
+									"kind": "code",
+									"part": "src/a.ts",
+									"match": true,
+									"designPassed": true
+								}
+							],
+							"baseline": [],
+							"missing": [],
+							"cached": 1,
+							"elapsedMs": 456
+						},
+						"comparison": {
+							"status": "clear",
+							"blocking": [],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "1111111111111111111111111111111111111111"
+						},
+						"blocking-parts": [],
+						"merge-result": {
+							"status": "retry",
+							"reason": "Infrastructure timeout, please retry",
+							"mergeCommit": null,
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"headCommit": "2222222222222222222222222222222222222222"
+						},
+						"$actions": {
+							"tracker:note": {
+								"reply": {
+									"ok": true,
+									"item": "item-44"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "record-receipt:note-fails",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [receipt] for success.",
+					"sample": {
+						"validated-request": {
+							"item": "item-45"
+						},
+						"change": {
+							"mode": "land",
+							"pr": 45,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 45,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"rows": [
+								{
+									"id": "unit-a",
+									"kind": "code",
+									"part": "src/a.ts",
+									"match": true,
+									"designPassed": true
+								}
+							],
+							"baseline": [],
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 789
+						},
+						"comparison": {
+							"status": "clear",
+							"blocking": [],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "1111111111111111111111111111111111111111"
+						},
+						"blocking-parts": [],
+						"merge-result": {
+							"status": "merged",
+							"reason": "Merged",
+							"mergeCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"headCommit": "2222222222222222222222222222222222222222"
+						},
+						"$actions": {
+							"tracker:note": {
+								"error": "TRACKER_UNAVAILABLE"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "record-receipt:no-item",
+					"lane": "call",
+					"passed": true,
+					"reason": "Returned [receipt] for success.",
+					"sample": {
+						"validated-request": {
+							"item": null
+						},
+						"change": {
+							"mode": "land",
+							"pr": 46,
+							"title": "Add feature",
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": false,
+							"worktree": "worktree-land",
+							"files": [
+								"src/a.ts"
+							],
+							"pulls": [
+								{
+									"number": 46,
+									"files": [
+										"src/a.ts"
+									]
+								}
+							]
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"rows": [
+								{
+									"id": "unit-a",
+									"kind": "code",
+									"part": "src/a.ts",
+									"match": true,
+									"designPassed": true
+								}
+							],
+							"baseline": [],
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 321
+						},
+						"comparison": {
+							"status": "clear",
+							"blocking": [],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "1111111111111111111111111111111111111111"
+						},
+						"blocking-parts": [],
+						"merge-result": {
+							"status": "merged",
+							"reason": "Merged",
+							"mergeCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"baseCommit": "1111111111111111111111111111111111111111",
+							"headCommit": "2222222222222222222222222222222222222222"
+						}
+					}
+				}
+			],
+			"workload": {
+				"durationMs": 14.156,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/record-receipt/record-receipt.ts",
+			"codeSha256": "e52545f4fe62a0575c416e27f826a871fbcf942fe29ed1365fdd4a75933b2e77",
+			"judgeRowsPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/record-receipt/judge-rows.json",
+			"samplesPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/record-receipt/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		}
+	],
+	"factory": "FactoryBuildFactory",
+	"name": "LandFactory",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "adapter.landfactory-read-change",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.landfactory-select-units",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.landfactory-run-units",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "service.landfactory-compare-with-main",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.landfactory-name-worse-parts",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.landfactory-merge-change",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "code",
+			"unitId": "adapter.landfactory-record-receipt",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		}
+	],
+	"judgeHash": "7b79ce08062cb4c20959c9228a428f71f890706466c69ced5eed6b1a0ca1afe2",
+	"waves": [
+		[
+			"validate-request"
+		],
+		[
+			"read-change"
+		],
+		[
+			"select-units"
+		],
+		[
+			"run-units"
+		],
+		[
+			"compare-with-main"
+		],
+		[
+			"name-worse-parts"
+		],
+		[
+			"merge-change"
+		],
+		[
+			"record-receipt"
+		]
+	],
+	"sheet": {
+		"htmlPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/build-sheet.html",
+		"desktopPng": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/build-sheet.png",
+		"phonePng": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/build-sheet.phone.png"
+	},
+	"factoriesBuilt": 1,
+	"run": {
+		"factory": "LandFactory",
+		"runId": "build-mxxs5jsr",
+		"mode": "live",
+		"commit": "c3ddc1f17c8a1e1b4985ab5c096e876ed8395b14",
+		"recordedAt": "2026-12-21T21:21:39.277Z",
+		"status": "passed",
+		"spentUsd": 0,
+		"steps": [
+			{
+				"stepId": "validate-request",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 15
+			},
+			{
+				"stepId": "read-change",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 40330
+			},
+			{
+				"stepId": "select-units",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 20957
+			},
+			{
+				"stepId": "run-units",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 14182
+			},
+			{
+				"stepId": "compare-with-main",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 36585
+			},
+			{
+				"stepId": "name-worse-parts",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 17921
+			},
+			{
+				"stepId": "merge-change",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 29289
+			},
+			{
+				"stepId": "record-receipt",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 33266
+			}
+		]
+	},
+	"receiptPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/receipt.json"
+}

@@ -1,0 +1,525 @@
+[
+	{
+		"id": "run-units:completed",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Every unit has a result.",
+		"input": {
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"unit-engine:run": {
+					"reply": {
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"rows": [
+							{
+								"id": "u1",
+								"kind": "code"
+							},
+							{
+								"id": "u2",
+								"kind": "visual",
+								"part": "ListPage",
+								"match": 93.5,
+								"designPassed": true,
+								"host": "nuc"
+							}
+						],
+						"baseline": [
+							{
+								"id": "u1",
+								"kind": "code"
+							}
+						],
+						"cached": 1,
+						"elapsedMs": 900
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"unit-receipt": {
+					"status": "completed",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"rows": [
+						{
+							"id": "u1",
+							"kind": "code"
+						},
+						{
+							"id": "u2",
+							"kind": "visual",
+							"part": "ListPage",
+							"match": 93.5,
+							"designPassed": true,
+							"host": "nuc"
+						}
+					],
+					"baseline": [
+						{
+							"id": "u1",
+							"kind": "code"
+						}
+					],
+					"missing": [],
+					"cached": 1,
+					"elapsedMs": 900,
+					"reason": null
+				}
+			}
+		}
+	},
+	{
+		"id": "run-units:missing-row",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A unit without a result is listed.",
+		"input": {
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"unit-engine:run": {
+					"reply": {
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"rows": [
+							{
+								"id": "u1",
+								"kind": "code"
+							}
+						],
+						"baseline": [
+							{
+								"id": "u1",
+								"kind": "code"
+							}
+						],
+						"cached": 1,
+						"elapsedMs": 900
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"unit-receipt": {
+					"status": "completed",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"rows": [
+						{
+							"id": "u1",
+							"kind": "code"
+						}
+					],
+					"baseline": [
+						{
+							"id": "u1",
+							"kind": "code"
+						}
+					],
+					"missing": [
+						"u2"
+					],
+					"cached": 1,
+					"elapsedMs": 900,
+					"reason": null
+				}
+			}
+		}
+	},
+	{
+		"id": "run-units:skipped",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Skipped tests make no outside call.",
+		"input": {
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [],
+				"directParts": [],
+				"skipped": true,
+				"reason": "Tests skipped by Lead"
+			}
+		},
+		"expect": {
+			"output": {
+				"unit-receipt": {
+					"status": "skipped",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"rows": [],
+					"baseline": [],
+					"missing": [],
+					"cached": 0,
+					"elapsedMs": 0,
+					"reason": "Tests skipped by Lead"
+				}
+			}
+		}
+	},
+	{
+		"id": "run-units:engine-throws",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A stopped engine is a failed receipt with its message.",
+		"input": {
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"unit-engine:run": {
+					"error": "ENGINE_DOWN"
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"unit-receipt": {
+					"status": "failed",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"rows": [],
+					"baseline": [],
+					"missing": [],
+					"cached": 0,
+					"elapsedMs": 0,
+					"reason": "ENGINE_DOWN"
+				}
+			}
+		}
+	},
+	{
+		"id": "run-units:held-other-commit",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Results for another commit are refused.",
+		"heldOut": true,
+		"input": {
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"unit-engine:run": {
+					"reply": {
+						"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+						"rows": [
+							{
+								"id": "u1",
+								"kind": "code"
+							},
+							{
+								"id": "u2",
+								"kind": "visual",
+								"part": "ListPage",
+								"match": 93.5,
+								"designPassed": true,
+								"host": "nuc"
+							}
+						],
+						"baseline": [
+							{
+								"id": "u1",
+								"kind": "code"
+							}
+						],
+						"cached": 1,
+						"elapsedMs": 900
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"unit-receipt": {
+					"status": "failed",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"rows": [],
+					"baseline": [],
+					"missing": [],
+					"cached": 0,
+					"elapsedMs": 0,
+					"reason": "Unit engine headCommit mismatch"
+				}
+			}
+		}
+	},
+	{
+		"id": "run-units:held-malformed",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A reply without rows is refused.",
+		"heldOut": true,
+		"input": {
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"unit-engine:run": {
+					"reply": {
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"rows": "none"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"unit-receipt": {
+					"status": "failed",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"rows": [],
+					"baseline": [],
+					"missing": [],
+					"cached": 0,
+					"elapsedMs": 0,
+					"reason": "Malformed unit-engine reply"
+				}
+			}
+		}
+	},
+	{
+		"id": "run-units:held-nothing",
+		"lane": "call",
+		"scenario": "success",
+		"description": "No units need no engine.",
+		"heldOut": true,
+		"input": {
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"unit-receipt": {
+					"status": "completed",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"rows": [],
+					"baseline": [],
+					"missing": [],
+					"cached": 0,
+					"elapsedMs": 0,
+					"reason": null
+				}
+			}
+		}
+	}
+]

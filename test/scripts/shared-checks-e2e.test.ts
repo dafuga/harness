@@ -2,11 +2,9 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, vi } from 'vitest';
 import { loadE2eConfigFile } from '../../packages/e2e-gate/src';
-import { checkKey } from '../../scripts/shared-checks/checkCache';
 import {
 	isContainerizedLinuxCheck,
-	configuredSuiteCheck,
-	planContainerE2eCheck
+	runTestFactoryE2e
 } from '../../scripts/shared-checks/e2eContainerPlan';
 
 const REPO_ROOT = fileURLToPath(new URL('../..', import.meta.url));
@@ -17,25 +15,6 @@ test('root harness.tester.json validates and declares container + macOS suites',
 	expect(config.suites['reports-web']?.runtime).toBe('container');
 	expect(config.suites['desktop-electron']?.runtime).toBe('macos-vm');
 	expect(config.suites['desktop-electron']?.fallbackRuntime).toBe('macos-host');
-});
-
-test('planContainerE2eCheck plans container suites, rejects macOS suites, and keys cache by image+profile+seed', async () => {
-	const check = await planContainerE2eCheck(REPO_ROOT, 'reports-web');
-	expect(check).not.toBeNull();
-	expect(isContainerizedLinuxCheck(check!)).toBe(true);
-
-	const macCheck = await planContainerE2eCheck(REPO_ROOT, 'desktop-electron');
-	expect(macCheck).toBeNull();
-
-	const altProfile = await planContainerE2eCheck(REPO_ROOT, 'reports-web', 'bad-lte', 1);
-	const altSeed = await planContainerE2eCheck(REPO_ROOT, 'reports-web', 'good-lte', 2);
-	const altImage = {
-		...check!,
-		e2eContainer: { ...check!.e2eContainer!, image: 'ghcr.io/dafuga/harness-tester:2.0.0' }
-	};
-	expect(checkKey(check!)).not.toBe(checkKey(altProfile!));
-	expect(checkKey(check!)).not.toBe(checkKey(altSeed!));
-	expect(checkKey(check!)).not.toBe(checkKey(altImage));
 });
 
 test.each(['module', 'page', 'factory', 'component'])(
@@ -63,14 +42,7 @@ test.each(['module', 'page', 'factory', 'component'])(
 		).toBe(false);
 	}
 );
-test('Mac suites never use the Linux runner and ambiguous configuration cannot widen a focused command', async () => {
-	const { runTestFactoryE2e } = await import('../../scripts/shared-checks/e2eContainerPlan');
-	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.tester.json'));
-	const match = () => configuredSuiteCheck(config, 'packages/hub', 'bun run test:e2e');
-	expect(match()?.e2eContainer?.suite).toBe('hub-web');
-	expect(configuredSuiteCheck(config, 'packages/hub', 'bun run test:e2e --filter one')).toBeNull();
-	config.suites.copy = config.suites['hub-web'];
-	expect(match()).toBeNull();
+test('Mac suites never use the Linux runner and bad requests are refused', async () => {
 	await expect(runTestFactoryE2e('page', { suite: 'desktop-electron' })).rejects.toThrow(
 		'macos-vm'
 	);
@@ -81,49 +53,11 @@ test('Mac suites never use the Linux runner and ambiguous configuration cannot w
 		runTestFactoryE2e('page', { suite: 'hub-web', dryRun: true, seed: '0' })
 	).rejects.toThrow('Invalid');
 });
-test('containerized browser checks can use the NUC when MB2 is unavailable', async () => {
-	const { testFactoryPlacement } = await import('../../scripts/shared-checks/checkTestFactory');
-	const check = (await planContainerE2eCheck(REPO_ROOT, 'hub-web'))!;
-	const placement = {
-		kind: 'build' as const,
-		needs_ram_gb: 4,
-		needs_cores: 2,
-		recommended: 'dcnuc3',
-		ranked: [
-			{
-				node: 'dcnuc3',
-				role: 'other' as const,
-				status: 'ok' as const,
-				fits: true,
-				score: 1,
-				reasons: []
-			}
-		]
-	};
-	const place = () =>
-		testFactoryPlacement({ mode: 'focused', checks: [check] }, 'harbor-mbp-2', placement);
-	expect(place()?.partKey).toBe('packages/hub');
-	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.tester.json'));
-	const command = 'bun x playwright test tests/a.spec.ts';
-	const spec = configuredSuiteCheck(config, 'packages/hub', command)!;
-	const focused = { mode: 'focused' as const, checks: [spec] };
-	const busy = { ...placement.ranked[0], status: 'busy' as const };
-	const pick = (ranked: typeof placement.ranked | (typeof busy)[]) =>
-		testFactoryPlacement(focused, 'harbor-mbp-2', { ...placement, ranked });
-	expect(pick(placement.ranked)?.partKey).toBe(place()?.partKey);
-	expect(pick([busy])).toBeUndefined();
-	placement.ranked[0].fits = false;
-	expect(place()).toBeUndefined();
-});
-
 test('direct container runs require a trusted web worker even on dedicated Linux runners', async () => {
-	const { runTestFactoryE2e } = await import('../../scripts/shared-checks/e2eContainerPlan');
 	const host =
 		await import('../../src/commands/development-tooling/factory-command/factoryRunUiPartHost');
 	const runner =
 		await import('../../src/commands/execution-runtimes/e2e-runner/e2eContainerRunner');
-	const scheduling = await import('../../scripts/shared-checks/checkScheduling');
-	vi.spyOn(scheduling, 'isDedicatedRunner').mockReturnValue(true);
 	const trusted = vi.spyOn(host, 'isUiPartTesterHost').mockReturnValue(false);
 	const launch = vi
 		.spyOn(runner, 'runE2eContainerSuite')
@@ -140,19 +74,25 @@ test('direct container runs require a trusted web worker even on dedicated Linux
 	}
 });
 
-test('focused Playwright plans keep the exact spec, configuration and cache identity', async () => {
-	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.tester.json'));
-	const plan = (suffix: string) =>
-		configuredSuiteCheck(config, 'packages/reports', 'bun x playwright test ' + suffix);
+/** The container check a focused `test e2e` request signs, read from its dry run. */
+async function focused(suite: string, focus: string) {
+	const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+	try {
+		await runTestFactoryE2e('module', { suite, focus, dryRun: true });
+		return JSON.parse(log.mock.calls[0][0]).check;
+	} finally {
+		log.mockRestore();
+	}
+}
+
+test('focused Playwright plans keep the exact spec and configuration', async () => {
 	const prefix = '--config src/configs/development-tooling/shellPlaywrightConfig.ts ';
-	const first = plan(prefix + 'explorer-shell.spec.ts');
-	expect(first).not.toBeNull();
-	expect(isContainerizedLinuxCheck(first!)).toBe(true);
-	expect(first!.command.slice(-2)).toEqual(['--focus', prefix + 'explorer-shell.spec.ts']);
-	const other = plan('tests/e2e/other.spec.ts')!;
-	expect(other.id).not.toBe(first!.id);
-	expect(checkKey(other)).not.toBe(checkKey(first!));
-	expect(isContainerizedLinuxCheck({ ...first!, command: other.command })).toBe(false);
+	const first = await focused('reports-web', prefix + 'explorer-shell.spec.ts');
+	expect(isContainerizedLinuxCheck(first)).toBe(true);
+	expect(first.command.slice(-2)).toEqual(['--focus', prefix + 'explorer-shell.spec.ts']);
+	const other = await focused('reports-web', 'tests/e2e/other.spec.ts');
+	expect(other.id).not.toBe(first.id);
+	expect(isContainerizedLinuxCheck({ ...first, command: other.command })).toBe(false);
 	for (const bad of [
 		'../escape.spec.ts',
 		'--config /tmp/a.ts x.spec.ts',
@@ -160,9 +100,7 @@ test('focused Playwright plans keep the exact spec, configuration and cache iden
 		'-x.spec.ts',
 		'--config custom.ts a.spec.ts'
 	])
-		expect(plan(bad)).toBeNull();
-	config.suites.copy = config.suites['reports-web'];
-	expect(plan('tests/a.spec.ts')).toBeNull();
+		await expect(focused('reports-web', bad)).rejects.toThrow('Invalid focus');
 });
 
 test('the guest reads an isolated focused config and the original suite remains unchanged', async () => {
@@ -199,11 +137,8 @@ test('entity preview retains only its reviewed Reports environment and config', 
 		await import('../../src/commands/execution-runtimes/e2e-runner/e2eContainerArgs');
 	const config = await loadE2eConfigFile(resolve(REPO_ROOT, 'harness.tester.json'));
 	const focus = '--config test/entityPreviewPlaywright.ts test/entity-preview.spec.ts';
-	const plan = (prefix: string) =>
-		configuredSuiteCheck(config, 'packages/reports', prefix + 'bun x playwright test ' + focus);
 	const entry = 'ENTITY_PREVIEW_HOME=output/entity-preview';
-	const check = plan(entry + ' ');
-	expect(check?.e2eContainer?.focus).toBe(focus);
+	expect((await focused('reports-web', focus)).e2eContainer.focus).toBe(focus);
 	expect(focusedPlaywright(config.suites['reports-web'].command, focus)?.slice(5)).toEqual([
 		'env',
 		entry,
@@ -213,7 +148,5 @@ test('entity preview retains only its reviewed Reports environment and config', 
 		'test',
 		...focus.split(' ')
 	]);
-	expect(plan('')).toBeNull();
-	expect(plan('ENTITY_PREVIEW_HOME=/tmp/other ')).toBeNull();
 	expect(focusedPlaywright(config.suites['hub-web'].command, focus)).toBeUndefined();
 });

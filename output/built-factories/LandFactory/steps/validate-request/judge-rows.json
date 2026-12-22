@@ -1,0 +1,125 @@
+[
+	{
+		"id": "validate-request:land",
+		"lane": "call",
+		"description": "mode land, pr \"#12\", nothing else set: defaults are filled and pr is the number 12.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"mode",
+			"pr",
+			"batchBranch",
+			"targets",
+			"item",
+			"skipTests",
+			"acceptTolerances",
+			"by",
+			"full",
+			"share"
+		],
+		"expectedOutputFields": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "validate-request:sweep",
+		"lane": "call",
+		"description": "mode sweep without a pr: pr is null.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"mode",
+			"pr",
+			"batchBranch",
+			"targets",
+			"item",
+			"skipTests",
+			"acceptTolerances",
+			"by",
+			"full",
+			"share"
+		],
+		"expectedOutputFields": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "validate-request:skip-tests-with-by",
+		"lane": "call",
+		"description": "skipTests true with by set is accepted and by is kept.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"mode",
+			"pr",
+			"batchBranch",
+			"targets",
+			"item",
+			"skipTests",
+			"acceptTolerances",
+			"by",
+			"full",
+			"share"
+		],
+		"expectedOutputFields": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "validate-request:skip-tests-without-by",
+		"lane": "failure",
+		"description": "skipTests true without by throws AUTHORIZATION_REQUIRED.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"mode",
+			"pr",
+			"batchBranch",
+			"targets",
+			"item",
+			"skipTests",
+			"acceptTolerances",
+			"by",
+			"full",
+			"share"
+		]
+	},
+	{
+		"id": "validate-request:accept-tolerances-without-by",
+		"lane": "failure",
+		"description": "acceptTolerances true with a blank by throws AUTHORIZATION_REQUIRED.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"mode",
+			"pr",
+			"batchBranch",
+			"targets",
+			"item",
+			"skipTests",
+			"acceptTolerances",
+			"by",
+			"full",
+			"share"
+		]
+	},
+	{
+		"id": "validate-request:missing-pr",
+		"lane": "failure",
+		"description": "mode direct without a pr throws INVALID_REQUEST.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"mode",
+			"pr",
+			"batchBranch",
+			"targets",
+			"item",
+			"skipTests",
+			"acceptTolerances",
+			"by",
+			"full",
+			"share"
+		]
+	}
+]

@@ -11,6 +11,7 @@ import { readScores, scoreHost } from './checkUnitScores';
 import { recordRun } from './TestFactory.testRuns';
 import { allPassed, branchState, recordSelection, resultKeys } from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
+import { changedFiles, chosenJobs, isPartial } from './TestFactory/checkUnitSelection';
 import type { Receipt, UnitRunOptions, UnitSelection, UnitJob } from './checkUnitProtocol.types';
 
 export function pinError(root: string, head: string) {
@@ -18,52 +19,33 @@ export function pinError(root: string, head: string) {
 		return 'Unit tests require a clean checkout pinned to ' + head;
 }
 
-function resolveChangedFiles(
-	root: string,
-	options: UnitSelection,
-	state: ReturnType<typeof branchState>,
-	base: string | undefined
-) {
-	if (options.base === undefined) return options.changed ?? (base ? state.changed : undefined);
-	if (!/^[a-f0-9]{40}$/.test(options.base)) throw Error('Expected a full base SHA');
-	checkGit(root, ['merge-base', '--is-ancestor', options.base, state.head]);
-	return checkGit(root, ['diff', '--no-renames', '--name-only', '-z', options.base, state.head])
-		.split('\0')
-		.filter(Boolean);
-}
-
 export function selectUnits(root: string, options: UnitSelection) {
 	const state = branchState(root);
 	if (options.commit !== undefined && options.commit !== state.head)
 		throw Error('Unit commit mismatch');
-	const partial =
-		!!options.pages ||
-		options.only !== undefined ||
-		!!options.changed ||
-		options.base !== undefined;
-	if (options.changed?.length === 0 || options.only === '') throw Error('Empty unit filter');
-	if (options.share !== undefined && options.share !== 'all') throw Error('Expected --share all');
-	if (options.full && partial) throw Error('Full runs cannot be filtered');
+	const partial = isPartial(options);
 	const base =
 		options.full || options.pages || options.design || options.only || options.changed
 			? undefined
 			: (options.base ?? state.last);
-	const changed = resolveChangedFiles(root, options, state, base);
+	const changed = changedFiles(root, options, state, base);
 	const catalog = changed?.length === 0 ? [] : unitJobs(root, changed, !options.design);
 	const layoutRoutes = new Set(
 		catalog.flatMap((j) =>
 			j.shot?.kind === 'page' && j.shot.part === options.only ? [j.shot.route] : []
 		)
 	);
-	const jobs = options.pages
-		? pageJobs(root, options.pages, catalog)
-		: catalog.filter(
-				(j) =>
-					!options.only ||
-					j.id === options.only ||
-					j.shot?.part === options.only ||
-					(j.shot?.part === 'AppShell' && layoutRoutes.has(j.shot.route))
-			);
+	const jobs = options.units
+		? chosenJobs(root, options.units)
+		: options.pages
+			? pageJobs(root, options.pages, catalog)
+			: catalog.filter(
+					(j) =>
+						!options.only ||
+						j.id === options.only ||
+						j.shot?.part === options.only ||
+						(j.shot?.part === 'AppShell' && layoutRoutes.has(j.shot.route))
+				);
 	if (!jobs.length && changed?.length !== 0) throw Error('No matching unit');
 	return { state, jobs, base: changed ? base : undefined, partial };
 }
@@ -178,9 +160,18 @@ export async function runSelection(root: string, options: UnitSelection) {
 		total: jobs.length,
 		elapsedMs,
 		cached: jobs.length - pending.length,
-		...(gate ? { gate } : {}),
+		...(gate ? { gate, reused: reusedRows(jobs, pending, known) } : {}),
 		rows
 	};
+}
+
+/** Results from earlier runs on the same content, so a caller can tell reused from missing. */
+function reusedRows(jobs: UnitJob[], pending: UnitJob[], known: Receipt[]): Receipt[] {
+	const ran = new Set(pending.map((job) => job.id));
+	const scored = new Map(known.map((row) => [row.id, row]));
+	return jobs.flatMap((job) =>
+		ran.has(job.id) ? [] : [scored.get(job.id) ?? { id: job.id, elapsedMs: 0 }]
+	);
 }
 
 /** Landing API. Only complete, non-trial selections can advance local history. */
