@@ -11,6 +11,13 @@ const modules: readonly FactoryModuleEntry[] = [
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/checkAccess.ts'
 	},
 	{
+		name: 'apply-change-once',
+		job: 'Apply a change once',
+		inputs: ['change', 'store', 'transition'],
+		outputs: ['applied or reason'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/applyChangeOnce.ts'
+	},
+	{
 		name: 'reserve-limit',
 		job: 'Hold a capped amount and settle it',
 		inputs: ['configured limit', 'amount'],
