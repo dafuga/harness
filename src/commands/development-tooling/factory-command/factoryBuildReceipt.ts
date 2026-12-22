@@ -209,7 +209,7 @@ export async function writeBuildReceipt(root: string, request: Row) {
 	const receipt: Row = { ...input, ...pin };
 	const parent = parentOf(root, request, receipt, pin.planCommit);
 	const ref = 'refs/heads/' + branch;
-	const checkedOut = git(root, ['worktree', 'list', '--porcelain', '-z']).toString().split('\0');
+	const checkedOut = git(root, ['worktree', 'list', '--porcelain']).toString().split('\n');
 	requireMatch(!checkedOut.includes('branch ' + ref));
 	const previous = receipt.status === 'initial' ? '0'.repeat(parent.length) : parent;
 	const commit = commitReceipt(root, parent, receipt);
