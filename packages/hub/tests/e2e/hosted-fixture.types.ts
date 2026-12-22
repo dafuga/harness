@@ -21,6 +21,8 @@ export interface HostedState {
 	};
 	/** A desktop app that waits for approval, as the server would describe it. */
 	native: { status: string; resource: string | null };
+	/** The name the asking device gave itself; null when it gave none. */
+	deviceName?: string;
 	data: HostedData;
 	calls: HostedCall[];
 	/** Requests that left the page for Google's own script. */
