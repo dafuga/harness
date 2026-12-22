@@ -117,7 +117,7 @@ export async function openPrototypePage(
 }
 
 /**
- * Renders an approved prototype headless across phone (390x844) and desktop (1440x900) DPR 1,
+ * Renders an approved prototype headless across phone (390x844), tablet (834x1194), desktop (1440x900) DPR 1,
  * crops every page and marked component across states, and writes reference-crops.json + plan.json.
  */
 export async function renderPrototypeReferenceCrops(options: PrototypeCropOptions): Promise<{
@@ -162,7 +162,7 @@ async function captureReferences(
 	const collector: CaptureCollector = { crops: {}, missing: [] };
 	const viewports: CropViewport[] = options.viewports?.length
 		? options.viewports
-		: ['phone', 'desktop'];
+		: ['phone', 'tablet', 'desktop'];
 	try {
 		await Promise.all(
 			viewports.map(async (viewport) => {

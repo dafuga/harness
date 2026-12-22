@@ -21,6 +21,7 @@ import type { PrototypeBundle } from './prototypeSchema';
 
 export const VIEWPORT_DIMENSIONS = {
 	phone: { width: 390, height: 844, deviceScaleFactor: 1 },
+	tablet: { width: 834, height: 1194, deviceScaleFactor: 1 },
 	desktop: { width: 1440, height: 900, deviceScaleFactor: 1 }
 } as const;
 

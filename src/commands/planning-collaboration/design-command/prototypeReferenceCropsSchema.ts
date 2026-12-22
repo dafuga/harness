@@ -30,13 +30,18 @@ export const cropBoundsSchema = z.strictObject({
 	method: z.enum(['data-part', 'data-m', 'bbox', 'viewport'])
 });
 
+const viewportSchema = z.enum(['phone', 'tablet', 'desktop']);
+
+const screen = <W extends number, H extends number>(w: W, h: H) =>
+	z.strictObject({ width: z.literal(w), height: z.literal(h), deviceScaleFactor: z.literal(1) });
+
 export const referenceCropEntrySchema = z.strictObject({
 	id: z.string().min(1),
 	kind: z.enum(['page', 'component']),
 	part: z.string().min(1),
 	page: z.string().min(1),
 	state: z.string().min(1),
-	viewport: z.enum(['phone', 'desktop']),
+	viewport: viewportSchema,
 	file: safeRel,
 	sha256: hex64,
 	bytes: z.number().int().positive(),
@@ -48,7 +53,7 @@ export const referenceCropEntrySchema = z.strictObject({
 export const partReferenceCropLinkSchema = z.strictObject({
 	id: z.string().min(1),
 	state: z.string().min(1),
-	viewport: z.enum(['phone', 'desktop']),
+	viewport: viewportSchema,
 	file: safeRel,
 	sha256: hex64,
 	width: z.number().int().positive(),
@@ -61,7 +66,7 @@ export const missingCropSchema = z.strictObject({
 	kind: z.enum(['page', 'component']),
 	part: z.string().min(1),
 	state: z.string().min(1),
-	viewport: z.enum(['phone', 'desktop']),
+	viewport: viewportSchema,
 	reason: z.string().min(1)
 });
 
@@ -94,16 +99,9 @@ export const referenceCropsManifestSchema = z.strictObject({
 		designOnlyHidden: z.boolean().optional()
 	}),
 	viewports: z.strictObject({
-		phone: z.strictObject({
-			width: z.literal(390),
-			height: z.literal(844),
-			deviceScaleFactor: z.literal(1)
-		}),
-		desktop: z.strictObject({
-			width: z.literal(1440),
-			height: z.literal(900),
-			deviceScaleFactor: z.literal(1)
-		})
+		phone: screen(390, 844),
+		tablet: screen(834, 1194).optional(),
+		desktop: screen(1440, 900)
 	}),
 	crops: z.record(z.string(), referenceCropEntrySchema),
 	missing: z.array(missingCropSchema).optional(),
