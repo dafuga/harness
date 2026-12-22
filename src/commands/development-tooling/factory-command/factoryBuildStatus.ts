@@ -120,7 +120,7 @@ export async function tryReusePassedStep(
 	} catch {
 		return undefined;
 	}
-	const judged = await judgeFactoryStep(ctx.part, code, { samples: written });
+	const judged = await judgeFactoryStep(ctx.part, code, { samples: written, outDir: ctx.outDir });
 	if (judged.verdicts.some((v) => !v.passed)) return undefined;
 	const samples = rowSamples(ctx.part, judged, written);
 	const paths = writeStepFiles(ctx.outDir, ctx.part, code, samples);

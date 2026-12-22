@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { declaredContract } from '../../src/workflows/development-tooling/load-units/unit-index-service/deriveContract';
 import { scanExports } from '../../src/utils/development-tooling/scanExports';
-import { replayJudgeBuiltFactory } from '../../src/commands/development-tooling/factory-command/factoryBuildReplayJudge';
+import { judgeUnitFactory } from '../../src/commands/development-tooling/factory-command/FactoryBuildFactory.unvalued';
 import { hubUnits } from './checkHubUnits';
 import { checkGit } from './checkGit';
 import type { UnitJob, Shot } from './checkUnitProtocol.types';
@@ -144,8 +144,7 @@ export async function runContract(root: string, job: UnitJob) {
 	if (job.module) return verifyContract(root, job.module);
 	if (!job.factory) throw Error('Expected factory or module');
 	if (!hasBuiltFactoryReplay(root, job.factory)) return runSourceFixture(job.factory);
-	const replay = await replayJudgeBuiltFactory(job.factory, { root });
-	if (!replay.passed) throw Error('Mock replay failed ' + job.factory);
+	await judgeUnitFactory(root, job.factory);
 }
 
 function addModules(root: string, jobs: UnitJob[]) {

@@ -5,6 +5,7 @@ import { startReservedRun } from './trackerDispatchStart';
 import { trackerHostFailureDiagnostic } from '../../adapters/projects-sessions/tracker-host-process-adapter/trackerHostDiagnostic';
 import {
 	automaticQueueHold,
+	retryNeedsSlot,
 	transferDeclinedRetry,
 	transferHeldTrackerLaunch
 } from './tracker-native-runtime-service/trackerQueueAdmission';
@@ -17,12 +18,7 @@ import type {
 	TrackerDispatchResult,
 	TrackerRunReceipt
 } from '../agents-providers/TrackerDispatcherService';
-import {
-	ownsLaunch,
-	schedulingHold,
-	startable
-} from '../agents-providers/tracker-dispatcher-service/launchEligibility';
-import { manualMapFallback } from '../agents-providers/tracker-dispatcher-service/runGiveUp';
+import { ownsLaunch } from '../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { trackerFailureCause } from '../../utils/projects-sessions/trackerFailureCause';
 import type { TrackerDispatchSchedulerOptions } from './TrackerDispatchSchedulerService.types';
 
@@ -41,17 +37,14 @@ export class TrackerDispatchQueue {
 		signal.throwIfAborted();
 		const { item_id: id, auto_token: token } = run;
 		const current = this.repository.readSnapshot(id).item;
-		// Retire cancelled reservations even if the launch window is closed.
-		if (
-			current?.launch?.token === token &&
-			startable(current) &&
-			!manualMapFallback(run) &&
-			!schedulingHold(current, policyNow(this.options)) &&
-			!(await this.automaticPermission(id, current.launch, signal, run))
-		)
+		const needsSlot = retryNeedsSlot(current, run, policyNow(this.options));
+		if (needsSlot && !(await this.automaticPermission(id, current!.launch!, signal, run)))
 			return false;
-		const decision = await prepareQueuedRun(run, this.dispatcher, this.options, signal);
-		return this.release({ id, token }, decision, signal);
+		const refund = () => this.options.releaseAutomaticSlot?.(id, token);
+		const decision = await withRefund(needsSlot, refund, () =>
+			prepareQueuedRun(run, this.dispatcher, this.options, signal)
+		);
+		return this.release({ id, token, reservedSlot: needsSlot }, decision, signal);
 	}
 
 	async claim(candidate: TrackerDispatchCandidate, signal: AbortSignal): Promise<boolean> {
@@ -74,17 +67,20 @@ export class TrackerDispatchQueue {
 		const permission =
 			intent.source === 'due' ? await grant?.(id, intent.token, signal) : undefined;
 		signal.throwIfAborted();
-		const allowed =
-			permission?.decision === 'denied'
-				? !this.transferHeldDue(id, intent)
-				: intent.source === 'manual' || (await this.automaticPermission(id, intent, signal));
-		if (!allowed) return false;
+		const denied = permission?.decision === 'denied';
+		const needsSlot = !denied && intent.source !== 'manual';
+		if (
+			denied
+				? this.transferHeldDue(id, intent)
+				: needsSlot && !(await this.automaticPermission(id, intent, signal))
+		)
+			return false;
 		signal.throwIfAborted();
-		return this.release(
-			{ id, token: intent.token },
-			await this.dispatcher.claim(id, intent.token, permission),
-			signal
+		const refund = () => this.options.releaseAutomaticSlot?.(id, intent.token);
+		const decision = await withRefund(needsSlot, refund, () =>
+			this.dispatcher.claim(id, intent.token, permission)
 		);
+		return this.release({ id, token: intent.token, reservedSlot: needsSlot }, decision, signal);
 	}
 
 	private async automaticPermission(
@@ -117,8 +113,11 @@ export class TrackerDispatchQueue {
 
 	private transferHeldDue(id: string, intent: TrackerLaunchIntent) {
 		const item = this.repository.readSnapshot(id).item;
-		const { policy } = this.options;
-		const hold = automaticQueueHold(item, { policy, intent, now: policyNow(this.options) });
+		const hold = automaticQueueHold(item, {
+			policy: this.options.policy,
+			intent,
+			now: policyNow(this.options)
+		});
 		const moved =
 			hold && transferHeldTrackerLaunch(this.repository, this.options, { item, intent, hold });
 		if (moved) this.waits.set(id, { token: intent.token, reason: moved });
@@ -126,22 +125,17 @@ export class TrackerDispatchQueue {
 	}
 
 	private async release(
-		{ id, token }: { id: string; token: string },
+		{ id, token, reservedSlot }: { id: string; token: string; reservedSlot?: boolean },
 		result: TrackerDispatchResult,
 		signal: AbortSignal
 	) {
 		signal.throwIfAborted();
+		if (result.status !== 'start' && reservedSlot) this.options.releaseAutomaticSlot?.(id, token);
 		if (result.status === 'held' && !this.waits.has(id))
 			this.waits.set(id, { token, reason: result.reason });
 		if (result.status !== 'start') return false;
-		return startFromRelease({
-			repository: this.repository,
-			options: this.options,
-			waits: this.waits,
-			dispatcher: this.dispatcher,
-			result,
-			signal
-		});
+		const { repository, options, waits, dispatcher } = this;
+		return startFromRelease({ repository, options, waits, dispatcher, result, signal });
 	}
 }
 
@@ -203,6 +197,13 @@ async function takeFleetSlot(
 
 function policyNow({ policy }: TrackerDispatchSchedulerOptions) {
 	return (policy?.now ?? Date.now)();
+}
+
+function withRefund<T>(needsSlot: boolean, refund: () => void, work: () => Promise<T>) {
+	return work().catch((error) => {
+		if (needsSlot) refund();
+		throw error;
+	});
 }
 
 async function prepareQueuedRun(

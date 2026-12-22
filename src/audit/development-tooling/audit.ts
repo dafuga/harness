@@ -23,6 +23,7 @@ import type {
 } from './adapters/types';
 import type { AuditFinding } from './types';
 import { resolveCleanCodeSettings } from './cleanCodeConfig';
+import { auditHubArchitecture } from './hubArchitectureSources';
 import { reviewCleanCode } from './reviewCleanCode';
 
 export type { AuditFinding } from './types';
@@ -76,7 +77,12 @@ async function auditStaticProject(root: string, options: AuditOptions): Promise<
 	});
 
 	const filteredFindings = filterIgnoredFindings(
-		[...moduleDefinitionFindings(catalog.gaps), ...structureFindings, ...findings.flat()],
+		[
+			...moduleDefinitionFindings(catalog.gaps),
+			...structureFindings,
+			...auditHubArchitecture(root),
+			...findings.flat()
+		],
 		config
 	);
 

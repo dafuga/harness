@@ -42,7 +42,7 @@ export interface TrackerDependencyEvaluation {
 export interface DependencyWaitStateInput {
 	wait: TrackerDependencyWait;
 	upstreamStatus: string | null;
-	liveRun: TrackerListedRun | undefined;
+	live: boolean;
 	latestFinished: TrackerListedRun | undefined;
 	now: number;
 }

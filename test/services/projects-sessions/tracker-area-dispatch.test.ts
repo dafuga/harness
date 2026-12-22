@@ -13,7 +13,12 @@ import type { TrackerDispatchRunner } from '../../../src/services/projects-sessi
 import { fixturePolicy, primary, secondary } from '../../support/trackerDispatcherFixture';
 import { fixtureSecret, wire } from '../../support/trackerDispatchQueueFixture';
 
-function computer(node: string, root: string, transport?: TrackerSpokeTransport) {
+function computer(
+	node: string,
+	root: string,
+	transport?: TrackerSpokeTransport,
+	now: () => number = Date.now
+) {
 	const database = new DatabaseSync(':memory:');
 	onTestFinished(() => database.close());
 	const start = vi.fn<TrackerDispatchRunner['start']>(async ({ run, key }) => ({
@@ -23,7 +28,7 @@ function computer(node: string, root: string, transport?: TrackerSpokeTransport)
 			tmux: 'auto-first1-r' + run.id,
 			key,
 			state: 'live',
-			startedAt: Date.now()
+			startedAt: now()
 		}
 	}));
 	const confirmNeverStarted = vi.fn(async () => false);
@@ -31,6 +36,7 @@ function computer(node: string, root: string, transport?: TrackerSpokeTransport)
 	const runtime = new TrackerNativeRuntimeService(database, {
 		node,
 		role: transport ? 'spoke' : 'hub',
+		now,
 		manualLaunch: true,
 		planLaunch: (fields, current) => ({
 			...fields,
@@ -44,7 +50,7 @@ function computer(node: string, root: string, transport?: TrackerSpokeTransport)
 			}
 		},
 		dispatch: {
-			policy: fixturePolicy(Date.now),
+			policy: fixturePolicy(now),
 			runner: { start, observe: async () => undefined, stop, confirmNeverStarted }
 		},
 		...(transport
@@ -56,9 +62,10 @@ function computer(node: string, root: string, transport?: TrackerSpokeTransport)
 test('two normal schedulers targeting the same checkout hold the sibling until the owner stops', async () => {
 	const root = mkdtempSync(join(tmpdir(), 'harness-areas-'));
 	onTestFinished(() => rmSync(root, { recursive: true, force: true }));
-	const a = computer(primary, root);
+	let clock = Date.now();
+	const a = computer(primary, root, undefined, () => clock);
 	const transport = wire(a.runtime.sync!);
-	const b = computer(secondary, root, transport);
+	const b = computer(secondary, root, transport, () => clock);
 	const link = new TrackerSpokeSyncService({
 		store: b.runtime.store,
 		transport,
@@ -92,6 +99,10 @@ test('two normal schedulers targeting the same checkout hold the sibling until t
 	expect(a.start).toHaveBeenCalledTimes(1);
 	expect(a.start.mock.calls[0][2]).toContain('Overlapping siblings: none');
 	expect(b.start).not.toHaveBeenCalled();
+	// Short area waits (< 5 minutes) raise no watchdog alert.
+	expect(b.runtime.store.getMeta('watchdog_alerts') ?? '').not.toContain('first11111');
+	clock += 5 * 60_000;
+	await b.runtime.scheduler!.tick(signal);
 	expect(b.runtime.store.getMeta('watchdog_alerts')).toContain('first11111');
 	await stopMissingOwner(a, signal);
 	await link.pull();
