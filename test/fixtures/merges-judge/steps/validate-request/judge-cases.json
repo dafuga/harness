@@ -33,7 +33,61 @@
 			"path": "/sync/area-claim",
 			"body": "{\"repo\":\"Example/Repo\",\"id\":\"item-1\",\"token\":\"manual:one\",\"areas\":[\"../x\"]}"
 		},
-		"expect": { "error": "INVALID_REQUEST" }
+		"expect": {
+			"error": "INVALID_REQUEST"
+		}
+	},
+	{
+		"id": "validate-request:wrong-peer",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The live code takes the node from the authenticated peer, so a body naming one is invalid.",
+		"input": {
+			"peer": "spoke-7",
+			"path": "/sync/area-claim",
+			"body": "{\"repo\":\"Example/Repo\",\"id\":\"item-1\",\"token\":\"manual:one\",\"areas\":[\"src/a.ts\"],\"node\":\"box-9\"}"
+		},
+		"expect": {
+			"error": "INVALID_REQUEST"
+		}
+	},
+	{
+		"id": "validate-request:stale-generation",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The live code sets the generation itself, so a body carrying one is invalid.",
+		"input": {
+			"peer": "spoke-7",
+			"path": "/sync/area-claim",
+			"body": "{\"repo\":\"Example/Repo\",\"id\":\"item-1\",\"token\":\"manual:one\",\"areas\":[\"src/a.ts\"],\"generation\":2}"
+		},
+		"expect": {
+			"error": "INVALID_REQUEST"
+		}
+	},
+	{
+		"id": "validate-request:overlapping-claim",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Reading does not judge overlap; the claim is read normally.",
+		"input": {
+			"peer": "spoke-7",
+			"path": "/sync/area-claim",
+			"body": "{\"repo\":\"Example/Repo\",\"id\":\"item-1\",\"token\":\"manual:one\",\"areas\":[\"src\"]}"
+		},
+		"expect": {
+			"output": {
+				"validated-request": {
+					"repo": "example/repo",
+					"id": "item-1",
+					"token": "manual:one",
+					"node": "spoke-7",
+					"attempt": 1,
+					"areas": ["src"],
+					"inferred": []
+				}
+			}
+		}
 	},
 	{
 		"id": "validate-request:held-landing",
@@ -70,6 +124,8 @@
 			"path": "/sync/area-claim",
 			"body": "{\"repo\":\"Sample/Other\",\"id\":\"item-9\",\"token\":\"manual:two\",\"areas\":[\"docs\"],\"node\":\"spoke-7\"}"
 		},
-		"expect": { "error": "INVALID_REQUEST" }
+		"expect": {
+			"error": "INVALID_REQUEST"
+		}
 	}
 ]

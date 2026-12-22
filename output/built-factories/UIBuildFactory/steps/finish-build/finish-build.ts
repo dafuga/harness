@@ -82,6 +82,8 @@ function completedBuild(initial: Record<string, unknown>, landed: Record<string,
 	)
 		fail('INVALID_BUILD_REQUEST', 'Landed parts differ from the requested parts');
 	const branch = 'build/' + item;
+	if (!/^build\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(branch) || branch.includes('..'))
+		fail('INVALID_BUILD_REQUEST', 'Only a build/ branch may be pushed');
 	if (initial.branch !== branch || (initial.requestedBranch && initial.requestedBranch !== branch))
 		fail('INVALID_BUILD_REQUEST', 'Receipt does not belong to the requested build branch');
 	return {

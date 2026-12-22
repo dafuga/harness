@@ -29,7 +29,7 @@ it('starts plan-factory AI contract calls on muse-ember-1.1 with zero Claude cal
 	const receipt = await runFactoryPlan('DoorLock', {
 		root,
 		skipPngRender: true,
-		item: 'it-1542',
+		item: 'it1542',
 		notifier: createFakeAskNotifier(),
 		modelCaller: scripted.caller
 	});
@@ -52,7 +52,7 @@ it('climbs the model ladder Ember -> Haiku max -> Sonnet medium on failure or ba
 	const receipt = await runFactoryPlan('DoorLock', {
 		root,
 		skipPngRender: true,
-		item: 'it-1542',
+		item: 'it1542',
 		notifier: createFakeAskNotifier(),
 		modelCaller: async (req) => {
 			attempted.push({ unitId: req.unitId, model: req.model, effort: req.effort });
@@ -90,7 +90,7 @@ it('caps the ladder at muse-ember-1.1 via maxModel, model, or HARNESS_FACTORY_MA
 			runFactoryPlan('DoorLock', {
 				root,
 				skipPngRender: true,
-				item: 'it-1542',
+				item: 'it1542',
 				notifier: createFakeAskNotifier(),
 				...override,
 				modelCaller: async (req) => {
@@ -130,7 +130,7 @@ it('passes each plan request to the injected model caller', async () => {
 	const receipt = await runFactoryPlan('DoorLock', {
 		root,
 		skipPngRender: true,
-		item: 'it-1542',
+		item: 'it1542',
 		notifier: createFakeAskNotifier(),
 		modelCaller: callStructured
 	});
@@ -147,7 +147,7 @@ it('runs mock mode on Ember with zero paid calls and zero cost', async () => {
 		root,
 		mock: true,
 		skipPngRender: true,
-		item: 'it-1542',
+		item: 'it1542',
 		maxModel: 'muse-ember-1.1'
 	});
 

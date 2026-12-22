@@ -6,8 +6,8 @@
 	import type { DragStart } from './ImageZoom.types';
 	import { tick } from 'svelte';
 	import { t } from '../../../utils/reports-media/reportLocale';
-	import { imageAnchor, keepPointerInPlace } from './trackpadZoom';
-	import { trackpadZoom } from '../../../utils/shared-primitives/trackpadZoom';
+	import { imageAnchor, keepPointerInPlace } from './ImageZoom.anchor';
+	import { trackpadZoom } from './ImageZoom.trackpad';
 	import './imageZoom.css';
 	let { src, alt }: { src: string; alt: string } = $props();
 

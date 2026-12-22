@@ -1,5 +1,4 @@
 // @harness-uid u_kw7hf3onif
-import { verifiedPageDependency } from './factoryUiPageDependencies';
 import { basename } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
@@ -118,15 +117,9 @@ function checkBinding(value: z.infer<typeof part>, row: z.infer<typeof component
 	}
 }
 
-function validateSharedDeps(
-	deps: string[],
-	partKey: string,
-	ctx: { files: Map<string, string>; planSha256: string; shared: Set<string> }
-) {
-	const ok = (name: string) =>
-		name !== partKey &&
-		(ctx.shared.has(name) || verifiedPageDependency(ctx.files, ctx.planSha256, partKey, name));
-	if (deps.some((name) => !ok(name))) invalid('Unknown shared dependency');
+function validateSharedDeps(deps: string[], partKey: string, shared: Set<string>) {
+	if (deps.some((name) => name === partKey || !shared.has(name)))
+		invalid('Unknown shared dependency');
 }
 
 function buildPreparedRow(
@@ -148,11 +141,7 @@ function buildPreparedRow(
 	const content = entry.content ?? entry.description;
 	if (!content?.trim()) invalid('Missing component content');
 	const sharedDependencies = entry.sharedDependencies ?? [];
-	validateSharedDeps(sharedDependencies, partKey, {
-		files: ctx.files,
-		planSha256: ctx.request.planSha256,
-		shared: ctx.shared
-	});
+	validateSharedDeps(sharedDependencies, partKey, ctx.shared);
 	const crops = entry.referenceCrops?.length ? { referenceCrops: entry.referenceCrops } : {};
 	const matchTarget =
 		entry.designMatchTarget !== undefined ? { designMatchTarget: entry.designMatchTarget } : {};

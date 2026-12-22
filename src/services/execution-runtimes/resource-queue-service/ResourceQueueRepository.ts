@@ -6,7 +6,7 @@ import type {
 } from '../../../core/execution-runtimes/resourceTypes';
 import { resourceJobSchema } from '../../../core/execution-runtimes/resourceTypes';
 import { resourceHome } from '../../../utils/execution-runtimes/resourceConfig';
-import { resourcePolicy } from './resource-policy/resourcePolicy';
+import { resourcePolicy } from '../../../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/queue-gate';
 import { resourceDatabase, type ResourceDatabase } from './resourceDatabase';
 /** Every reservation decision reads and updates the shared queue under BEGIN IMMEDIATE. */
 export class ResourceQueueRepository {

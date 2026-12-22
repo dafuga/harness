@@ -149,8 +149,8 @@ export function commitWave(root: string, bag: Row, parent: string) {
 	const files = checkedFiles(root, bag);
 	const ref = 'refs/heads/build/' + bag.item;
 	requireWave(
-		!git(root, ['worktree', 'list', '--porcelain', '-z'])
-			.split('\0')
+		!git(root, ['worktree', 'list', '--porcelain'])
+			.split('\n')
 			.includes('branch ' + ref)
 	);
 	const dir = mkdtempSync(join(tmpdir(), 'ui-build-'));

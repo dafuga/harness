@@ -9,8 +9,8 @@
 	"status": "active",
 	"owns": {
 		"source": [
-			"packages/reports/src/components/shared-primitives/image-zoom/trackpadZoom.ts",
-			"packages/reports/src/utils/shared-primitives/trackpadZoom.ts",
+			"packages/reports/src/components/shared-primitives/image-zoom/ImageZoom.anchor.ts",
+			"packages/reports/src/components/shared-primitives/image-zoom/ImageZoom.trackpad.ts",
 			"packages/reports/src/utils/shared-primitives/trackpadZoom.types.ts"
 		],
 		"symbols": [
@@ -305,11 +305,11 @@
 	"dependencies": [],
 	"runtime": {
 		"kind": "module",
-		"entry": "packages/reports/src/utils/shared-primitives/trackpadZoom.ts",
+		"entry": "packages/reports/src/components/shared-primitives/image-zoom/ImageZoom.trackpad.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "packages/reports/src/utils/shared-primitives/trackpadZoom.ts"
+				"entry": "packages/reports/src/components/shared-primitives/image-zoom/ImageZoom.trackpad.ts"
 			}
 		]
 	},

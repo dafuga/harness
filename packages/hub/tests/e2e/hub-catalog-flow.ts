@@ -16,7 +16,7 @@ async function enterPlatforms(page: Page) {
 	await expect(
 		area.getByRole('button', { name: '49 components on Web', exact: true })
 	).toBeVisible();
-	await expect(area.getByText('What runs where', { exact: true })).toBeVisible();
+	await expect(area.getByRole('heading', { name: 'Platforms', exact: true })).toBeVisible();
 	return area;
 }
 export async function checkPlatforms(page: Page) {

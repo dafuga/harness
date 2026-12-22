@@ -1,3 +1,7 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
+import { sendCommand } from '@dafuga01/factory-runtime/modules/sendCommand';
 import { z } from 'zod';
 import { forwardOutgoingDraft } from '../../routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway';
 import type { OutgoingDraftDeps } from '../../routes/(projects-sessions)/api/outgoing-drafts/serveOutgoingDrafts.types';
@@ -33,10 +37,21 @@ const record = z
 		row.status === 'sent' ? row.delivery === 'idle' && !!row.receipt : !row.receipt
 	);
 
-const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
-const reply = (data: unknown, status = 200) => Response.json(data, { status, headers });
-const unavailable = () => reply({ error: 'drafts-unavailable' }, 503);
-const uncertain = () => reply({ error: 'unconfirmed' }, 503);
+const access = checkAccess({ who: 'owner', allow: [{ resource: 'projects' }] });
+const command = sendCommand({ rejected: [400, 403, 404, 409, 413] });
+const confirm = confirmReceipt({ outcomes: ['sent', 'failed', 'unconfirmed', 'applied'] });
+const replies = respond({
+	refusals: {
+		forbidden: [403, 'forbidden'],
+		method: [405, 'method-not-allowed'],
+		invalid: [400, 'invalid draft action'],
+		unavailable: [503, 'drafts-unavailable'],
+		unconfirmed: [503, 'unconfirmed']
+	}
+});
+
+type Change = z.infer<typeof change>;
+type Draft = z.infer<typeof record>;
 
 function parseChange(body: string) {
 	try {
@@ -46,26 +61,35 @@ function parseChange(body: string) {
 	}
 }
 
-function report(action: z.infer<typeof change>, value: unknown) {
-	const row = record.safeParse(value).data;
-	const failure = action.action === 'send' ? uncertain : unavailable;
-	if (!row || row.id !== action.id) return failure();
-	if (action.action === 'send') return reportSend(action.revision, row);
-	const expected = action.action === 'edit' ? 'draft' : 'discarded';
-	const revision = action.action === 'edit' ? action.revision + 1 : action.revision;
-	if (row.status !== expected || row.revision !== revision || row.delivery !== 'idle')
-		return unavailable();
-	return reply(row);
-}
-
-function reportSend(revision: number, row: z.infer<typeof record>) {
+function sendOutcome(revision: number, row: Draft) {
 	const same = row.revision === revision;
 	const next = row.revision === revision + 1;
-	if (same && row.status === 'sent') return reply(row);
-	if (row.status === 'draft' && next && row.delivery === 'failed') return reply(row);
-	if (row.status === 'draft' && same && row.delivery === 'unconfirmed')
-		return reply({ ...row, canSend: false });
-	return uncertain();
+	if (same && row.status === 'sent') return 'sent';
+	if (row.status === 'draft' && next && row.delivery === 'failed') return 'failed';
+	if (row.status === 'draft' && same && row.delivery === 'unconfirmed') return 'unconfirmed';
+}
+
+function changeOutcome(action: Change, row: Draft) {
+	const expected = action.action === 'edit' ? 'draft' : 'discarded';
+	const revision = action.action === 'edit' ? action.revision + 1 : action.revision;
+	if (row.status === expected && row.revision === revision && row.delivery === 'idle')
+		return 'applied';
+}
+
+function report(action: Change, value: unknown) {
+	const result = confirm(value, {
+		parse: (data) => record.safeParse(data).data,
+		match: (row) => {
+			if (row.id !== action.id) return undefined;
+			return action.action === 'send'
+				? sendOutcome(action.revision, row)
+				: changeOutcome(action, row);
+		}
+	});
+	if (!result.confirmed)
+		return replies.refuse(action.action === 'send' ? 'unconfirmed' : 'unavailable');
+	const { outcome, receipt } = result;
+	return replies.json(outcome === 'unconfirmed' ? { ...receipt, canSend: false } : receipt);
 }
 
 /** Tracker atomically reserves (id, revision) across requests. Never retry a lost response. */
@@ -73,43 +97,30 @@ export class MessagesServerFactory {
 	constructor(private readonly deps: OutgoingDraftDeps) {}
 
 	async serve(request: Request, read: (request: Request) => Promise<string | Response>) {
-		if (!(await this.authorized(request))) return reply({ error: 'forbidden' }, 403);
-		if (!this.deps.gateway) return unavailable();
+		const session = await this.deps.sessions?.resolve(request);
+		if (!access(session, this.deps.ownerId).allowed) return replies.refuse('forbidden');
+		if (!this.deps.gateway) return replies.refuse('unavailable');
 		const { method } = request;
 		if (method === 'GET') return this.forward('');
-		if (method !== 'POST') return reply({ error: 'method-not-allowed' }, 405);
+		if (method !== 'POST') return replies.refuse('method');
 		const body = await read(request);
 		if (body instanceof Response) return body;
 		const action = parseChange(body);
-		if (!action) return reply({ error: 'invalid draft action' }, 400);
+		if (!action) return replies.refuse('invalid');
 		return this.forward(body, action);
 	}
 
-	private async authorized(request: Request) {
-		const { ownerId, sessions } = this.deps;
-		const session = await sessions?.resolve(request);
-		return !!ownerId && session?.actor.id === ownerId && session.resource === 'projects';
-	}
-
-	private async forward(body: string, action?: z.infer<typeof change>) {
+	private async forward(body: string, action?: Change) {
 		const { gateway } = this.deps;
-		if (!gateway) return unavailable();
-		const failure = action?.action === 'send' ? uncertain : unavailable;
-		try {
-			const method = action ? 'POST' : 'GET';
-			const response = await forwardOutgoingDraft(method, body, gateway, this.deps);
-			if (response.status !== 200) return await rejected(response, failure);
-			const data: unknown = await response.json();
-			return action ? report(action, data) : reply(z.array(record).parse(data));
-		} catch {
-			return failure();
-		}
+		if (!gateway) return replies.refuse('unavailable');
+		const failure = action?.action === 'send' ? 'unconfirmed' : 'unavailable';
+		const method = action ? 'POST' : 'GET';
+		const sent = await command(() => forwardOutgoingDraft(method, body, gateway, this.deps));
+		if (sent.kind === 'rejected')
+			return replies.json({ error: 'draft action rejected' }, sent.status);
+		if (sent.kind === 'lost') return replies.refuse(failure);
+		if (action) return report(action, sent.data);
+		const drafts = z.array(record).safeParse(sent.data);
+		return drafts.success ? replies.json(drafts.data) : replies.refuse(failure);
 	}
-}
-
-async function rejected(response: Response, failure: () => Response) {
-	await response.body?.cancel();
-	if ([400, 403, 404, 409, 413].includes(response.status))
-		return reply({ error: 'draft action rejected' }, response.status);
-	return failure();
 }

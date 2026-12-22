@@ -31,6 +31,7 @@
 		"vitest": "^3.1.2"
 	},
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./modules/*": "./src/workflows/factory-line/modules/*.ts"
 	}
 }

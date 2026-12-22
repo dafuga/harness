@@ -76,7 +76,7 @@ test('cards and matrix reflect the same active screens and adapters', async () =
 	const props = { platforms: live, rows, counts: new Map([['ios', 2]]), onOpen: () => {} };
 	const html = render(PlatformsPage, { props }).body;
 	expect(html.match(/data-part="PlatformCard"/g)).toHaveLength(6);
-	for (const expected of 'What runs where|components. Adapters are written for one platform.|data-tone="ok">Live<|2 open comments|Commit 963fd1e|20 Dec|1 adapters on ios'.split(
+	for (const expected of '>Platforms<|factories. Adapters are written for one platform.|Runs as|Not set up|data-tone="ok">Live<|2 open comments|Commit 963fd1e|20 Dec|1 adapters on ios'.split(
 		'|'
 	))
 		expect(html).toContain(expected);

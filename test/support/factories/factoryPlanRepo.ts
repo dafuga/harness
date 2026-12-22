@@ -75,7 +75,7 @@ export function livePlan(
 	const run = runFactoryPlan('DoorLock', {
 		root,
 		skipPngRender: true,
-		item: 'it-980',
+		item: 'it0980',
 		notifier: createFakeAskNotifier(),
 		modelCaller: scripted.caller
 	});

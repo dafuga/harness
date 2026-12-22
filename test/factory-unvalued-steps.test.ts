@@ -46,8 +46,8 @@ test('only a listed step may land without values, and a wrong value never does',
 	const allowed = new Set(['Notes/read']);
 	const gate = (stepId: string, status: string) =>
 		gateReplay('Notes', [{ stepId, status }], allowed);
-	expect(gate('read', 'no-expected-values')).toEqual({ blocking: [], unvalued: 1 });
+	expect(gate('read', 'no-expected-values')).toEqual({ blocking: [], unvalued: 1, notChecked: 0 });
 	expect(gate('read', 'failed').blocking).toEqual(['read failed']);
 	expect(gate('write', 'no-expected-values').blocking).toEqual(['write no-expected-values']);
-	expect(gate('write', 'passed')).toEqual({ blocking: [], unvalued: 0 });
+	expect(gate('write', 'passed')).toEqual({ blocking: [], unvalued: 0, notChecked: 0 });
 });

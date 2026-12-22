@@ -7,7 +7,8 @@
 		if (row.result === 'run') return 'Taking the picture';
 		const parts: string[] = [];
 		if (row.durationMs != null) parts.push(formatDuration(row.durationMs));
-		if (row.matchPercent != null) parts.push(`${row.matchPercent}% like the prototype`);
+		if (row.matchPercent != null)
+			parts.push(`${Math.round(row.matchPercent * 10) / 10}% like the prototype`);
 		if (row.referencePercent != null)
 			parts.push(`${row.referencePercent}% like the build reference`);
 		if (row.tolerance) parts.push(`tolerance ${row.tolerance}`);

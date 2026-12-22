@@ -3,7 +3,7 @@ import {
 	signalProcesses
 } from '../../src/utils/development-tooling/processDescendants';
 import { ResourceQueueService } from '../../src/services/execution-runtimes/ResourceQueueService';
-import { preferredUnitWorkers } from './checkUnitWorkers';
+import { preferredUnitWorkers } from '../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/worker-gate';
 import { mkdtempSync, readFileSync, rmSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
