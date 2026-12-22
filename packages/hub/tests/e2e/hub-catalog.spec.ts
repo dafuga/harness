@@ -29,6 +29,12 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 	baseURL
 }) => {
 	test.setTimeout(180000);
+	const first = await page.request.get('/?page=plans');
+	expect(first.status()).toBe(200);
+	expect(first.headers()['cache-control']).toContain('no-store');
+	expect((await first.text()).replace(/<script[\s\S]*?<\/script>/g, '')).toContain(
+		'Sign in to Harness'
+	);
 	const anonymous = await page.request.get('/api/hub-home?page=signin&operation=sessionStatus');
 	expect(anonymous.status()).toBe(200);
 	expect(await anonymous.json()).toMatchObject({ actor: null });

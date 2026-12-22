@@ -14,6 +14,9 @@ import { engineParts } from '../src/commands/development-tooling/factory-command
 const manifest = 'designs/engine-pages/plans.json';
 
 const inputs = [
+	'packages/hub/src/routes/+layout.server.ts',
+	'packages/hub/src/routes/+layout.ts',
+	'packages/hub/src/routes/+layout.svelte',
 	'packages/hub/src/components/projects-sessions/HubHome.svelte',
 	'designs/page-operations.json',
 	'packages/hub/src/lib/factories/HomeServerFactory.ts',

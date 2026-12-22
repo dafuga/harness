@@ -127,12 +127,19 @@ function initialReadings(): Readings {
  */
 export function provideHubHomeSource(
 	browser: HostedBrowser,
-	wanted: () => string | undefined
+	wanted: () => string | undefined,
+	seed?: { page: string; home: Readings['home'] } | null
 ): HubHomeSource {
 	const state = $state<Readings>(initialReadings());
 	const reading: Reading = { reads: null, readTurn: 0, readAllAt: 0, listeners: new SvelteSet() };
 	const account = $derived(wanted());
-	let currentPage = $state('home');
+	let currentPage = $state(seed?.page ?? 'home');
+	if (seed?.home?.granted && seed.home.actorId === browser.session.actor?.id) {
+		state.account = seed.home.actorId ?? null;
+		state.page = seed.page;
+		state.home = seed.home;
+		state.fallback = seed.home.snapshot;
+	}
 	const mine = $derived(account === state.account && currentPage === state.page);
 	const cached = $derived(mine ? state.cached : null);
 	const controlled = $derived.by(

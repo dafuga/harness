@@ -165,3 +165,20 @@ export function pageOperations(raw: unknown) {
 	}
 	return { decode, encode };
 }
+
+// Resolve identity inside each request. Never hydrate a reply for another account or page.
+export async function serverPage<
+	S extends { actor: { id: string } | null },
+	T extends {
+		granted: boolean;
+		actorId?: string;
+		page?: string;
+	}
+>(page: string, session: () => Promise<S>, read: (page: string) => Promise<T>) {
+	const status = await session();
+	const actor = status.actor?.id;
+	if (!actor || !pageId.safeParse(page).success) return { status, page, home: null };
+	const result = await read(page);
+	const home = result.granted && result.actorId === actor && result.page === page ? result : null;
+	return { status, page, home };
+}
