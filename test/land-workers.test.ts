@@ -14,7 +14,10 @@ test('a landing keeps a share of a busy computer unless memory or a limit forbid
 	const nuc = { ...idle, usableCores: 8, logicalCores: 8, cpuAvailableCores: 2 };
 	const read = (sample: typeof idle) => ({ home: tmpdir(), snapshot: async () => sample });
 	expect(await preferredUnitWorkers(read(nuc), {}, 24)).toBe(1);
-	expect(await landingUnitWorkers(read(nuc), {}, 24)).toBe(3);
+	expect(await landingUnitWorkers(read(nuc), {}, 24)).toBe(4);
+	// Load at the moment of asking no longer counts; cores and free memory do.
+	const busy = { ...nuc, cpuAvailableCores: 0, memoryAvailableBytes: 48_000 * mib };
+	expect(await landingUnitWorkers(read(busy), {}, 24)).toBe(6);
 	expect(await landingUnitWorkers(read(nuc), {}, 2)).toBe(2);
 	const lowMemory = { ...nuc, memoryAvailableBytes: 9_000 * mib };
 	expect(await landingUnitWorkers(read(lowMemory), {}, 24)).toBe(1);

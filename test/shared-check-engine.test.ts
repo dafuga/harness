@@ -160,7 +160,7 @@ test('native affected suites scale to free resources and respect the enclosing r
 		memoryAvailableBytes: 48 * 2 ** 30
 	});
 	const monitor = { home: tmpdir(), snapshot: async () => idle };
-	expect(await nativeVitestArgs(403, {}, monitor)).toContain('--maxWorkers=4');
+	expect(await nativeVitestArgs(403, {}, monitor)).toContain('--maxWorkers=6');
 	expect(await nativeVitestArgs(2, {}, monitor)).toContain('--maxWorkers=2');
 	expect(await nativeVitestArgs(100, { HARNESS_RESOURCE_CPUS: '2' }, monitor)).toContain(
 		'--maxWorkers=2'
