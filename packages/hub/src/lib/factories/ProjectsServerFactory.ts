@@ -86,7 +86,7 @@ export async function manageMembers(
 	c: Context,
 	input: { parts: string[]; body: Record<string, unknown> }
 ) {
-	const { api, actor, projectId, request } = c,
+	const { actor, request, projectId } = c,
 		{ parts, body } = input;
 	if (!signedIn(actor)) return sessionRequired();
 	if (body.projectId !== undefined && body.projectId !== projectId) return hubFail('invalid-input');
