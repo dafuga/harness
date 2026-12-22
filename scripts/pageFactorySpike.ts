@@ -118,7 +118,18 @@ export async function workspacePage(stage: 'plan' | 'build', name: string) {
 		.parse(read('scripts/factoryContractsSpike.json'))
 		.filter((s) => s.name === spec.factory);
 	assert(factoryTests.length);
-	const plan = { ...parts, workspace: spec, factoryTests };
+	const plan = {
+		...parts,
+		workspace: spec,
+		factoryTests,
+		source: {
+			endpoint: '/api/hub-home',
+			serverFactory: 'HomeServerFactory',
+			scope: 'owner',
+			read: ['snapshot.plans', 'snapshot.agents', 'liveOverview'],
+			writes: []
+		}
+	};
 	const file = join(output, name + '.json');
 	const build = stage === 'build';
 	if (!build) {

@@ -117,8 +117,13 @@ function readPage(
 				version: versionOf(root, [binding.entry, ...binding.dependencies])
 			};
 		}
-		const files = sourcesOf(tracked, part.kind, part.name);
-		return { ...part, files, version: files.length ? versionOf(root, files) : null };
+		// The older prototype called the registered read-hub operation hub-read.
+		const resolved =
+			binding && part.kind === 'module' && part.name === 'hub-read'
+				? { ...part, name: 'read-hub' }
+				: part;
+		const files = sourcesOf(tracked, resolved.kind, resolved.name);
+		return { ...resolved, files, version: files.length ? versionOf(root, files) : null };
 	});
 	const own = live[0].files;
 	const used = [...imports(root, own)]
