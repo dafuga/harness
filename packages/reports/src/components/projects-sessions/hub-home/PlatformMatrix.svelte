@@ -176,7 +176,7 @@
 		margin: 0;
 	}
 	.pf-box h2 {
-		line-height: calc(var(--hx-space-20) + var(--hx-border-thin));
+		line-height: var(--hx-style-leading-badge);
 		font-size: var(--hx-type-size-md);
 		font-weight: var(--hx-style-weight-bold);
 	}

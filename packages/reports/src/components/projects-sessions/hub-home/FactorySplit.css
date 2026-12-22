@@ -16,7 +16,7 @@
 	margin: 0;
 }
 .fsp h3 {
-	font-size: calc(var(--hx-type-size-sm) + var(--hx-border-thin) / 2);
+	font-size: var(--hx-type-size-setting);
 	font-weight: var(--hx-style-weight-bold);
 }
 .fsp h4 {
