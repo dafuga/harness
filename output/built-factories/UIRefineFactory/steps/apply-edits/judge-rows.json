@@ -1,0 +1,119 @@
+[
+	{
+		"id": "apply-edits:commit",
+		"lane": "call",
+		"scenario": "success",
+		"description": "One usable style edit becomes the candidate.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"refine-brief",
+			"proposed-edits"
+		],
+		"expectedOutputFields": [
+			"candidate"
+		]
+	},
+	{
+		"id": "apply-edits:drops",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Unknown and unsafe edits are dropped, the usable one is committed.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"refine-brief",
+			"proposed-edits"
+		],
+		"expectedOutputFields": [
+			"candidate"
+		]
+	},
+	{
+		"id": "apply-edits:nothing-usable",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A repeated rule leaves no candidate and no commit.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"refine-brief",
+			"proposed-edits"
+		],
+		"expectedOutputFields": [
+			"candidate"
+		]
+	},
+	{
+		"id": "apply-edits:markup",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A markup edit is committed with kind markup.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"refine-brief",
+			"proposed-edits"
+		],
+		"expectedOutputFields": [
+			"candidate"
+		]
+	},
+	{
+		"id": "apply-edits:commit-fails",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The commit is refused.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"refine-brief",
+			"proposed-edits"
+		]
+	},
+	{
+		"id": "apply-edits:markup-expressions",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Expressions, style attributes and new addresses are dropped; an address that was there may stay.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"refine-brief",
+			"proposed-edits"
+		],
+		"expectedOutputFields": [
+			"candidate"
+		]
+	},
+	{
+		"id": "apply-edits:markup-text",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Markup that changes the visible text is dropped.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"refine-brief",
+			"proposed-edits"
+		],
+		"expectedOutputFields": [
+			"candidate"
+		]
+	},
+	{
+		"id": "apply-edits:hiding-styles",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Styles that make an element invisible are dropped, visible values are kept.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"refine-brief",
+			"proposed-edits"
+		],
+		"expectedOutputFields": [
+			"candidate"
+		]
+	}
+]

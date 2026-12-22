@@ -1,0 +1,233 @@
+{
+	"propose-edits:style": {
+		"refine-brief": {
+			"kind": "style",
+			"parts": [
+				{
+					"part": "DemoCard",
+					"files": [
+						"src/DemoCard.svelte"
+					],
+					"selectors": [
+						{
+							"file": "src/DemoCard.svelte",
+							"selector": ".box"
+						}
+					],
+					"declarations": [
+						{
+							"file": "src/DemoCard.svelte",
+							"selector": ".box",
+							"property": "gap",
+							"before": "4px"
+						}
+					],
+					"markup": []
+				}
+			],
+			"pictures": [
+				{
+					"id": "card-phone",
+					"part": "DemoCard",
+					"state": "default",
+					"viewport": "phone",
+					"match": 80,
+					"target": 90,
+					"picture": "/shots/card-phone.png",
+					"difference": "/shots/card-phone.diff.png",
+					"boxes": []
+				}
+			],
+			"tried": [],
+			"reason": null,
+			"remainingUsd": 1.5,
+			"remainingMs": 480000
+		},
+		"$model": {
+			"reply": {
+				"proposed-edits": {
+					"styles": [
+						{
+							"file": "src/DemoCard.svelte",
+							"selector": ".box",
+							"property": "gap",
+							"before": "4px",
+							"after": "6px"
+						}
+					],
+					"markup": []
+				}
+			}
+		}
+	},
+	"propose-edits:markup": {
+		"refine-brief": {
+			"kind": "markup",
+			"parts": [
+				{
+					"part": "DemoCard",
+					"files": [
+						"src/DemoCard.svelte"
+					],
+					"selectors": [
+						{
+							"file": "src/DemoCard.svelte",
+							"selector": ".box"
+						}
+					],
+					"declarations": [
+						{
+							"file": "src/DemoCard.svelte",
+							"selector": ".box",
+							"property": "gap",
+							"before": "4px"
+						}
+					],
+					"markup": [
+						{
+							"file": "src/DemoCard.svelte",
+							"text": "<b>x</b>"
+						}
+					]
+				}
+			],
+			"pictures": [
+				{
+					"id": "card-phone",
+					"part": "DemoCard",
+					"state": "default",
+					"viewport": "phone",
+					"match": 80,
+					"target": 90,
+					"picture": "/shots/card-phone.png",
+					"difference": "/shots/card-phone.diff.png",
+					"boxes": []
+				}
+			],
+			"tried": [],
+			"reason": null,
+			"remainingUsd": 1.5,
+			"remainingMs": 480000
+		},
+		"$model": {
+			"reply": {
+				"proposed-edits": {
+					"styles": [
+						{
+							"file": "src/DemoCard.svelte",
+							"selector": ".box",
+							"property": "gap",
+							"before": "4px",
+							"after": "6px"
+						}
+					],
+					"markup": [
+						{
+							"file": "src/DemoCard.svelte",
+							"before": "<b>x</b>",
+							"after": "<b class=\"box\">x</b>"
+						}
+					]
+				}
+			}
+		}
+	},
+	"propose-edits:model-error": {
+		"refine-brief": {
+			"kind": "style",
+			"parts": [
+				{
+					"part": "DemoCard",
+					"files": [
+						"src/DemoCard.svelte"
+					],
+					"selectors": [
+						{
+							"file": "src/DemoCard.svelte",
+							"selector": ".box"
+						}
+					],
+					"declarations": [
+						{
+							"file": "src/DemoCard.svelte",
+							"selector": ".box",
+							"property": "gap",
+							"before": "4px"
+						}
+					],
+					"markup": []
+				}
+			],
+			"pictures": [
+				{
+					"id": "card-phone",
+					"part": "DemoCard",
+					"state": "default",
+					"viewport": "phone",
+					"match": 80,
+					"target": 90,
+					"picture": "/shots/card-phone.png",
+					"difference": "/shots/card-phone.diff.png",
+					"boxes": []
+				}
+			],
+			"tried": [],
+			"reason": null,
+			"remainingUsd": 1.5,
+			"remainingMs": 480000
+		},
+		"$model": {
+			"error": "E_MODEL_EXEC"
+		}
+	},
+	"propose-edits:wrong-shape": {
+		"refine-brief": {
+			"kind": "style",
+			"parts": [
+				{
+					"part": "DemoCard",
+					"files": [
+						"src/DemoCard.svelte"
+					],
+					"selectors": [
+						{
+							"file": "src/DemoCard.svelte",
+							"selector": ".box"
+						}
+					],
+					"declarations": [
+						{
+							"file": "src/DemoCard.svelte",
+							"selector": ".box",
+							"property": "gap",
+							"before": "4px"
+						}
+					],
+					"markup": []
+				}
+			],
+			"pictures": [
+				{
+					"id": "card-phone",
+					"part": "DemoCard",
+					"state": "default",
+					"viewport": "phone",
+					"match": 80,
+					"target": 90,
+					"picture": "/shots/card-phone.png",
+					"difference": "/shots/card-phone.diff.png",
+					"boxes": []
+				}
+			],
+			"tried": [],
+			"reason": null,
+			"remainingUsd": 1.5,
+			"remainingMs": 480000
+		},
+		"$model": {
+			"reply": {
+				"proposed-edits": "none"
+			}
+		}
+	}
+}
