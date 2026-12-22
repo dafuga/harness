@@ -9,6 +9,8 @@
 	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import { onMount } from 'svelte';
 	import WayfinderTaskMap from './WayfinderTaskMap.svelte';
+	import StateBox from './StateBox.svelte';
+	import type { ListNotice } from './listRow.types';
 	import type { WayfinderTaskMapActions, WayfinderTaskMapData } from './wayfinderTaskMap.types';
 	import {
 		readMap,
@@ -21,12 +23,15 @@
 		map,
 		plan,
 		task,
+		notice,
 		...actions
 	}: {
 		map?: MapSummary;
 		plan?: { id: string; project: string };
 		/** A map drawn from data alone, with start, approve and answer handled by the page. */
 		task?: WayfinderTaskMapData;
+		/** Loading or failed. With no map at all, the part says so. */
+		notice?: ListNotice;
 	} & WayfinderTaskMapActions = $props();
 	let detail = $state.raw<PublishedMap>();
 	let decision = $state<Decision>();
@@ -102,7 +107,11 @@
 	);
 </script>
 
-{#if task}
+{#if notice || (!task && !map && !plan)}
+	<hx-div class="mapbox" data-part="WayfinderMap" data-harness-component="wayfinder-map">
+		<StateBox {notice} empty="No map yet" />
+	</hx-div>
+{:else if task}
 	<WayfinderTaskMap map={task} {...actions} />
 {:else if map}
 	<hx-a
