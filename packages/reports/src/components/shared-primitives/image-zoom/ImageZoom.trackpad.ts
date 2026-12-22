@@ -1,5 +1,9 @@
 // @harness-uid u_rptchqt5ts
-import type { ZoomPoint, ZoomControls, Gesture } from './trackpadZoom.types';
+import type {
+	ZoomPoint,
+	ZoomControls,
+	Gesture
+} from '../../../utils/shared-primitives/trackpadZoom.types';
 
 // Chrome sends a pinch as Ctrl+wheel with deltaY = -100·ln(scale), so zoom follows the fingers;
 // the cap keeps one Ctrl+mouse-wheel notch to about 1.65×.
@@ -67,9 +71,6 @@ export function trackpadZoom(node: HTMLElement, controls: () => ZoomControls | n
 	};
 }
 
-export {
-	imageAnchor,
-	keepPointerInPlace
-} from '../../components/shared-primitives/image-zoom/trackpadZoom';
+export { imageAnchor, keepPointerInPlace } from './ImageZoom.anchor';
 
-export type { ZoomPoint } from './trackpadZoom.types';
+export type { ZoomPoint } from '../../../utils/shared-primitives/trackpadZoom.types';
