@@ -65,6 +65,13 @@ const modules: readonly FactoryModuleEntry[] = [
 		inputs: ['results', 'findings', 'round', 'items'],
 		outputs: ['done, again or stop'],
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/chooseBlamed.ts'
+	},
+	{
+		name: 'publish-to-git',
+		job: 'Push one exact commit to one ref and prove the remote has it',
+		inputs: ['git', 'ref', 'remote', 'expected commit'],
+		outputs: ['ref, destination and commit, or refusal'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/publishToGit.ts'
 	}
 ];
 
