@@ -8,6 +8,10 @@ const explained: Record<string, string> = {
 	'invitation-invalid': 'This invitation or code is not valid for the account you signed in with.',
 	'invitation-expired': 'This invitation has expired. Ask the owner for a new one.',
 	'handoff-invalid': 'This code is wrong, expired or already used. Start again in the desktop app.',
+	'code-wrong-2': 'That code does not match. 2 tries left.',
+	'code-wrong-1': 'That code does not match. 1 try left.',
+	'code-cancelled':
+		'Wrong three times. This request is cancelled. Start again on the other device.',
 	'email-proof-required': 'Confirm your email address before continuing.',
 	'email-code-invalid': 'That code is not right or has expired. Check it, or send a new one.',
 	'email-rate-limited': 'Too many attempts. Wait a few minutes before trying again.',
