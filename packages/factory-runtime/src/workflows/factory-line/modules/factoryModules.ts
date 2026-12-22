@@ -81,6 +81,13 @@ const modules: readonly FactoryModuleEntry[] = [
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/rememberOnDevice.ts'
 	},
 	{
+		name: 'time-line',
+		job: 'Say in one line where the time of a run went',
+		inputs: ['spans', 'units', 'total'],
+		outputs: ['timing line'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/timeLine.ts'
+	},
+	{
 		name: 'publish-to-git',
 		job: 'Push one exact commit to one ref and prove the remote has it',
 		inputs: ['git', 'ref', 'remote', 'expected commit'],

@@ -1,10 +1,6 @@
-import { describe, expect, test } from 'vitest';
+import { expect, test } from 'vitest';
 import {
 	aggregateHomeOverview,
-	deriveStatusChips,
-	formatSummaryTiles,
-	preserveEmptyOfflineStates,
-	runHomeFactory,
 	type HomeAggregateSources
 } from '../../src/lib/factories/HomeFactory';
 import type { DirectoryAgent } from '../../../reports/src/components/projects-sessions/hub-home/hubPersonalAgentsProjection';
@@ -58,59 +54,6 @@ function baseSources(): HomeAggregateSources {
 		quotaLeft: 64
 	};
 }
-
-describe('HomeFactory pipeline', () => {
-	test('reads counts, derives quiet chips, formats tiles, and preserves ready state without mutating input', () => {
-		const input = { needsYou: 2, activeTasks: 3, reminders: 1, projects: 4, agents: 5 };
-		const snapshot = JSON.stringify(input);
-		const result = runHomeFactory(input, { quotaLeft: 72 });
-		expect(result.state).toBe('ready');
-		expect(result.overview.isEmpty).toBe(false);
-		expect(result.overview.isOffline).toBe(false);
-		expect(result.overview.primaryActionDestinations).toEqual([
-			'/needs-you',
-			'/tasks',
-			'/reminders',
-			'/projects',
-			'/agents'
-		]);
-		expect(result.overview.statusChips.find((chip) => chip.id === 'quota')).toMatchObject({
-			label: '72% quota remaining',
-			tone: 'quiet'
-		});
-		expect(result.overview.tiles[0]).toMatchObject({
-			id: 'needs-you',
-			count: 2,
-			tone: 'attention',
-			breakpoints: ['desktop', 'tablet', 'phone']
-		});
-		expect(JSON.stringify(input)).toBe(snapshot);
-	});
-
-	test('preserves empty and offline states cleanly', () => {
-		const empty = runHomeFactory({
-			needsYou: 0,
-			activeTasks: 0,
-			reminders: 0,
-			projects: 0,
-			agents: 0
-		});
-		expect(empty.state).toBe('empty');
-		expect(empty.overview.isEmpty).toBe(true);
-		expect(empty.overview.tiles.find((tile) => tile.id === 'needs-you')?.tone).toBe('quiet');
-
-		const offline = runHomeFactory('offline');
-		expect(offline.state).toBe('offline');
-		expect(offline.overview.isOffline).toBe(true);
-		expect(offline.error?.code).toBe('OFFLINE');
-
-		const counts = { needsYou: 1, activeTasks: 0, reminders: 0, projects: 1, agents: 1 };
-		const chips = deriveStatusChips(counts, { quotaLeft: 12 });
-		expect(chips.find((chip) => chip.id === 'quota')?.tone).toBe('attention');
-		const tiles = formatSummaryTiles(counts, chips);
-		expect(preserveEmptyOfflineStates(tiles, chips, { offline: true }).state).toBe('offline');
-	});
-});
 
 test('HomeFactory aggregates sorted reminders, scope filtering, and separates running tasks from running agents', () => {
 	const sources = baseSources();
@@ -170,4 +113,24 @@ test('HomeFactory keeps remaining tiles populated when one source is offline', (
 	});
 	expect(allDown.state).toBe('offline');
 	expect(allDown.unavailableSources).toEqual(['tasks', 'reminders', 'agents', 'vault']);
+});
+
+test('HomeFactory tells an empty Home from an offline one and marks low quota', () => {
+	const nothing = {
+		...baseSources(),
+		asks: [],
+		replies: [],
+		reminders: [],
+		agents: [],
+		liveAgents: [],
+		running: [],
+		runningCount: 0,
+		taskCount: 0,
+		vaultPending: 0,
+		quotaLeft: 12
+	};
+	const empty = aggregateHomeOverview(nothing);
+	expect(empty.state).toBe('empty');
+	expect(empty.statusChips.find((chip) => chip.id === 'quota')?.tone).toBe('attention');
+	expect(aggregateHomeOverview({ ...nothing, connection: 'offline' }).state).toBe('offline');
 });

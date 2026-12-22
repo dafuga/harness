@@ -83,6 +83,13 @@ export type FactoryCallFactoryCaller = (
 	request: FactoryCallFactoryRequest
 ) => Promise<Record<string, unknown>>;
 
+/** The host's own code behind one `family:action`. */
+export type FactoryHostHandler = (
+	root: string,
+	request: Record<string, unknown>,
+	outDir?: string
+) => Record<string, unknown> | Promise<Record<string, unknown>>;
+
 /** A live outside action: `family`, `action` and its request, answered by the host. */
 export type FactoryOutsideAdapter = (
 	family: string,

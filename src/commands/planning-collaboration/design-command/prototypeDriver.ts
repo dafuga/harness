@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
-import { takePartPicture } from '../../development-tooling/factory-command/UIPlanFactory/partPicture';
+import { showWantedPart, takePartPicture } from '../../development-tooling/factory-command/UIPlanFactory/partPicture';
 import { pngHeaderDimensions, sha256Hex } from './prototypeReferenceCropsSchema';
 import { comparisonCss, layoutCrop } from './prototypeComparisonMode';
 import { PROTOTYPE_PART_ATTRIBUTE } from './prototypeView';
@@ -166,6 +166,7 @@ export async function captureElementCrop(
 	outDir: string,
 	meta: { part: string; page: string; state: string; viewport: CropViewport }
 ): Promise<ReferenceCropEntry | null> {
+	await showWantedPart(page, meta.part);
 	const found = await locatePartElement(page, meta.part);
 	if (!found) return null;
 	await found.locator.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => undefined);

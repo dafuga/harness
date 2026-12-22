@@ -3,36 +3,7 @@ import type { AgentCardSource, ProjectedAgentCard } from './AgentsFactory.types'
 import type { HomeOpenAsk } from './hubHome.types';
 import type { HubScope } from './hubScope.types';
 
-export type HomeFactoryErrorCode = 'OFFLINE' | 'EMPTY_OVERVIEW';
-export type HomeFactoryState = 'waiting' | 'ready' | 'empty' | 'offline';
-export type HomeBreakpoint = 'desktop' | 'tablet' | 'phone';
 export type HomeSourceName = 'tasks' | 'reminders' | 'agents' | 'vault';
-
-export interface HomeFactoryErrorShape {
-	code: HomeFactoryErrorCode;
-	message: string;
-}
-
-export interface OverviewCountsInput {
-	offline?: boolean;
-	online?: boolean;
-	status?: string;
-	connection?: string;
-	needsYou?: unknown;
-	activeTasks?: unknown;
-	reminders?: unknown;
-	projects?: unknown;
-	agents?: unknown;
-	counts?: Record<string, unknown>;
-}
-
-export interface OverviewCounts {
-	needsYou: number;
-	activeTasks: number;
-	reminders: number;
-	projects: number;
-	agents: number;
-}
 
 export interface HomeStatusChip {
 	id: 'connection' | 'sync' | 'quota' | 'needs-you' | 'reminders' | 'active-tasks' | 'overview';
@@ -40,40 +11,6 @@ export interface HomeStatusChip {
 	tone: 'quiet' | 'attention';
 	state: string;
 	count?: number;
-}
-
-export interface HomeSummaryTile {
-	id: 'needs-you' | 'active-tasks' | 'reminders' | 'projects' | 'agents';
-	label: string;
-	count: number;
-	tone: 'quiet' | 'attention';
-	state: string;
-	href: string;
-	actionLabel: string;
-	breakpoints: readonly HomeBreakpoint[];
-}
-
-export interface HomeFactoryOverview {
-	state: 'ready' | 'empty' | 'offline';
-	tiles: readonly HomeSummaryTile[];
-	statusChips: readonly HomeStatusChip[];
-	primaryActionDestinations: readonly string[];
-	tileCount: number;
-	totalCount: number;
-	isEmpty: boolean;
-	isOffline: boolean;
-}
-
-export interface HomeFactoryOptions {
-	offline?: boolean;
-	quotaLeft?: number | null;
-}
-
-export interface HomeFactoryResult {
-	state: 'ready' | 'empty' | 'offline';
-	overview: HomeFactoryOverview;
-	counts?: OverviewCounts;
-	error?: HomeFactoryErrorShape;
 }
 
 export interface HomeReminderEntry {

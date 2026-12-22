@@ -21,7 +21,7 @@ const labels = [
 	'queue',
 	'memory'
 ] as const;
-type Phase = (typeof labels)[number];
+type Phase = (typeof labels)[number] | 'step';
 type Span = {
 	phase: Phase;
 	startMs: number;
@@ -87,9 +87,9 @@ export function syncPhase<T>(label: Phase, call: () => T, part?: string, round?:
 
 // Merge overlapping intervals rather than charging nested phases twice.
 function covered(events: Span[]) {
-	let until = 0,
-		total = 0;
+	let [until, total] = [0, 0];
 	for (const event of events) {
+		if (event.phase === 'step') continue;
 		const end = event.startMs + event.elapsedMs;
 		total += Math.max(0, end - Math.max(until, event.startMs));
 		until = Math.max(until, end);
@@ -106,7 +106,7 @@ export function timingSnapshot(page: string) {
 			const spans = events.filter((e) => e.phase === label);
 			return [label, spans.length ? covered(spans) : null];
 		})
-	) as Record<Phase, number | null>;
+	) as Record<Exclude<Phase, 'step'>, number | null>;
 	const unattributedMs = Math.max(0, ms(wallMs - covered(events)));
 	const header = labels
 		.map((k) => k + ' ' + (phases[k] === null ? '—' : phases[k] + 'ms'))
