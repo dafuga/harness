@@ -54,15 +54,8 @@ async function render() {
 		target.style.boxSizing = 'content-box';
 		target.style.maxWidth = '1168px';
 	}
-	// The prototype draws these in a column of a project page.
-	const columnParts = new Set(['PageSpeed', 'PartContract', 'PlatformBadges']);
 	let mountTarget: HTMLElement = target;
-	if (columnParts.has(name)) {
-		const holder = document.createElement('div');
-		holder.style.width = window.innerWidth <= 640 ? '350px' : '399px';
-		target.appendChild(holder);
-		mountTarget = holder;
-	} else if (name === 'AgentCard') {
+	if (name === 'AgentCard') {
 		const holder = document.createElement('div');
 		holder.style.width = window.innerWidth <= 640 ? '358px' : '380px';
 		holder.style.display = 'grid';
@@ -110,7 +103,7 @@ async function render() {
 		target.appendChild(holder);
 		mountTarget = holder;
 	}
-	if (['SchedulesCalendar', 'SchedulesJobs', 'ScheduleCalendar'].includes(name)) {
+	if (['SchedulesCalendar', 'SchedulesJobs', 'ScheduleCalendar', 'PageHeader'].includes(name)) {
 		document.body.classList.add('opus-tasks', 'schedules');
 		target.classList.add('page');
 	}

@@ -3,7 +3,6 @@
 <script lang="ts">
 	import DetailList from '../../shared-primitives/DetailList.svelte';
 	import Notice from '../../explorer-ui/explorer-kit/Notice.svelte';
-	import EmptyMessage from './EmptyMessage.svelte';
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
 	import type { PageSpeedData } from '$reports/lib/projects-sessions/hub-home/pageSpeedProjection.types';
 	import {
@@ -15,22 +14,7 @@
 		slowestSafeCall
 	} from '$reports/lib/projects-sessions/hub-home/pageSpeedView';
 
-	let {
-		measurements,
-		loading = false,
-		empty = false,
-		unavailable = false,
-		retry,
-	}: {
-		measurements?: PageSpeedData;
-		/** The data is still on its way. */
-		loading?: boolean;
-		/** There is nothing to show. */
-		empty?: boolean;
-		/** The data could not be read. */
-		unavailable?: boolean;
-		retry?: () => void;
-	} = $props();
+	let { measurements }: { measurements?: PageSpeedData } = $props();
 	const devices = ['Mac', 'Web', 'iPhone'] as const;
 	function reading(value?: number) {
 		return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
@@ -60,14 +44,6 @@
 </script>
 
 <hx-section data-part="PageSpeed" data-harness-component="page-speed">
-	{#if loading}<EmptyMessage kind="loading" bars text="Loading…" />
-	{:else if unavailable}<EmptyMessage
-			title="Could not load"
-			text="The main Mac is not answering."
-			{retry}
-		/>
-	{:else if empty}<EmptyMessage title="Not measured yet" text="" />
-	{:else}
 	<hx-div class="heading">
 		<hx-h3>Size and speed</hx-h3>
 		{#if badge}
@@ -135,7 +111,6 @@
 			{Math.abs(change).toFixed(1)} s {change > 0 ? 'slower' : 'faster'} than the last release.
 		{/if}
 	</hx-p>
-	{/if}
 </hx-section>
 
 <style>
@@ -143,10 +118,6 @@
 		display: grid;
 		gap: var(--hx-space-inline);
 		margin-block: var(--hx-space-control);
-		padding: var(--hx-space-14) var(--hx-space-14);
-		border: var(--hx-border-thin) solid var(--hx-color-border);
-		border-radius: var(--hx-radius-sheet);
-		background: var(--hx-color-surface);
 	}
 	h3,
 	p {

@@ -2,7 +2,6 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_bn5dkeye42 -->
 <script lang="ts">
-	import EmptyMessage from '../../../../reports/src/components/projects-sessions/hub-home/EmptyMessage.svelte';
 	import { scheduleMonth } from '../../lib/factories/schedulesView';
 	import type { SchedulesModel } from '../../lib/factories/SchedulesFactory.calendar.types';
 	import type { Snippet } from 'svelte';
@@ -10,23 +9,12 @@
 		model,
 		onDayPicked,
 		onMonthChanged,
-		children,
-		loading = false,
-		empty = false,
-		unavailable = false,
-		retry,
+		children
 	}: {
 		model: SchedulesModel;
 		onDayPicked: (day: string) => void;
 		onMonthChanged: (day: string) => void;
 		children?: Snippet;
-		/** The data is still on its way. */
-		loading?: boolean;
-		/** There is nothing to show. */
-		empty?: boolean;
-		/** The data could not be read. */
-		unavailable?: boolean;
-		retry?: () => void;
 	} = $props();
 </script>
 
@@ -48,17 +36,6 @@
 		onclick={() => onMonthChanged(scheduleMonth(model.selected, 1))}>›</hx-button
 	>
 </hx-div>
-{#if loading || empty || unavailable}
-	<hx-div class="state" data-part="ScheduleCalendar" data-harness-component="schedule-calendar">
-		{#if loading}<EmptyMessage kind="loading" bars text="Loading…" />
-		{:else if unavailable}<EmptyMessage
-				title="Could not load"
-				text="The main Mac is not answering."
-				{retry}
-			/>
-		{:else}<EmptyMessage title="Nothing scheduled" text="" />{/if}
-	</hx-div>
-{:else}
 <hx-div class="cal" data-part="ScheduleCalendar" data-harness-component="schedule-calendar">
 	{#each ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as day (day)}<hx-span>{day}</hx-span
 		>{/each}
@@ -90,14 +67,4 @@
 		</hx-button>
 	{/each}
 </hx-div>
-{/if}
 {@render children?.()}
-
-<style>
-	.state {
-		padding: var(--hx-space-14) var(--hx-space-14);
-		border: var(--hx-border-thin) solid var(--hx-color-border);
-		border-radius: var(--hx-radius-sheet);
-		background: var(--hx-color-surface);
-	}
-</style>

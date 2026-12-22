@@ -18,7 +18,6 @@
 </script>
 
 <script lang="ts">
-	import EmptyMessage from './EmptyMessage.svelte';
 	import PreviewPlatformFrame from './PreviewPlatformFrame.svelte';
 	import { attachPartTappedListener } from './previewOverlay';
 	import type { PartTappedMessage, PreviewPlatformOption, PreviewPlatformPlacement } from './previewHeader.types';
@@ -28,13 +27,13 @@
 	let {
 		review, title, version, target, pick = () => {}, sending = false, motion, onMotion,
 		labelsOn = false, platform = null, partPlacements, pageName, pageFactory, projectName, urlHost, endpoints, onPartTap,
-		chosen = $bindable(), loading = false, empty = false, unavailable = false, retry
+		chosen = $bindable()
 	}: {
 		review: Review; title: string; version?: string; target?: ReviewTarget; pick?: (target: ReviewTarget) => void;
 		sending?: boolean; motion?: FrameMotion; onMotion?: (value: FrameMotion) => void;
 		labelsOn?: boolean; platform?: PreviewPlatformOption | null; partPlacements?: readonly PreviewPlatformPlacement[];
 		pageName?: string; pageFactory?: string; projectName?: string; urlHost?: string; endpoints?: readonly string[];
-		onPartTap?: (message: PartTappedMessage) => void; chosen?: Review['images'][number]; loading?: boolean; empty?: boolean; unavailable?: boolean; retry?: () => void;
+		onPartTap?: (message: PartTappedMessage) => void; chosen?: Review['images'][number];
 	} = $props();
 
 	let frameEl = $state<HTMLIFrameElement>();
@@ -86,10 +85,6 @@
 </script>
 
 <hx-div data-part="PrototypeCanvas" data-harness-component="prototype-canvas" data-labels-on={labelsOn ? 'true' : undefined} data-platform={platform?.id}>
-	{#if loading}<EmptyMessage kind="loading" bars text="Loading…" />
-	{:else if unavailable}<EmptyMessage title="Could not load" text="The main Mac is not answering." {retry} />
-	{:else if empty}<EmptyMessage title="No screens yet" text="" />
-	{:else}
 	<PreviewPlatformFrame from="prototype" projectId={projectName ?? ''} {projectName} pageName={pageName || title} {pageFactory} {urlHost} {endpoints} {labelsOn} {platform} {partPlacements} {onPartTap}>
 		{#if review.images.length > 1}
 			<hx-div class="screens">
@@ -113,5 +108,4 @@
 			{:else}<hx-div class="picture">{@render picture()}</hx-div>{/if}
 		{:else}<hx-p role="status">Loading image…</hx-p>{/if}
 	</PreviewPlatformFrame>
-	{/if}
 </hx-div>

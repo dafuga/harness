@@ -1,7 +1,6 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import EmptyMessage from './EmptyMessage.svelte';
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
 	import DetailList from '../../shared-primitives/DetailList.svelte';
 	import type { PartContractData } from './PartContract.types';
@@ -9,26 +8,15 @@
 		contract,
 		factory = false,
 		usedBy,
-		openPart,
-		loading = false,
-		empty = false,
-		unavailable = false,
-		retry,
+		openPart
 	}: {
 		contract?: PartContractData;
 		factory?: boolean;
 		usedBy?: string[];
 		openPart?: (id: string) => void;
-		/** The data is still on its way. */
-		loading?: boolean;
-		/** There is nothing to show. */
-		empty?: boolean;
-		/** The data could not be read. */
-		unavailable?: boolean;
-		retry?: () => void;
 	} = $props();
 	const rows = $derived([
-		{ title: factory ? 'Takes in' : 'Props', values: contract?.inputs },
+		{ title: 'Takes in', values: contract?.inputs },
 		{ title: factory ? 'Gives back' : 'Tells the page', values: contract?.outputs },
 		{ title: 'Reads', values: contract?.reads },
 		{ title: 'Saves', values: contract?.saves },
@@ -42,14 +30,6 @@
 	data-harness-component="part-contract"
 	aria-label="Contract"
 >
-	{#if loading}<EmptyMessage kind="loading" bars text="Loading…" />
-	{:else if unavailable}<EmptyMessage
-			title="Could not load"
-			text="The main Mac is not answering."
-			{retry}
-		/>
-	{:else if empty}<EmptyMessage title="No contract yet" text="" />
-	{:else}
 	<hx-h3>Contract</hx-h3>
 	{#if contract}
 		<DetailList {rows} grouped={false} className="part-values" rowKey={(row) => row.title}>
@@ -78,7 +58,6 @@
 			<hx-p class="mut">No page uses this part directly.</hx-p>
 		{/if}
 	{/if}
-	{/if}
 </hx-section>
 
 <style>
@@ -89,10 +68,6 @@
 		line-height: var(--hx-style-leading-normal);
 		overflow-wrap: anywhere;
 		margin-top: var(--hx-space-12);
-		padding: var(--hx-space-14) var(--hx-space-14);
-		border: var(--hx-border-thin) solid var(--hx-color-border);
-		border-radius: var(--hx-radius-sheet);
-		background: var(--hx-color-surface);
 	}
 	h3,
 	p,
