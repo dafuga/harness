@@ -4,7 +4,7 @@ import { readCommitDetail } from '../explorer/readPartCommit';
 import { readPartHistory } from '../explorer/readPartHistory';
 import type { ExplorerReadResult } from '../explorer/readPartHistory.types';
 import type { HubApiFactoryEvent } from './hubApiFactoryDispatch.types';
-import { explorerAllowed, projectCatalog, projectGitSnapshot } from './serveExploreApi';
+import { explorerAllowed, projectCatalog, projectGitSnapshot } from './PartsServerFactory.explore';
 
 const headers = { 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' };
 
