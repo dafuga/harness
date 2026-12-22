@@ -238,5 +238,85 @@
 		"expectedOutputFields": [
 			"comparison"
 		]
+	},
+	{
+		"id": "compare-with-main:named-gap",
+		"lane": "call",
+		"description": "A state the plan names as missing is listed, does not block and is not known.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:copied-gap",
+		"lane": "call",
+		"description": "A copied picture is listed even though the base was still scored.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:not-applicable",
+		"lane": "call",
+		"description": "A state that does not apply is listed on its own.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:unnamed-missing",
+		"lane": "call",
+		"description": "A missing picture nobody named blocks.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:lost-picture",
+		"lane": "call",
+		"description": "A real picture was deleted and the plan names the state: the engine sends an error, so it blocks.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
 	}
 ]
