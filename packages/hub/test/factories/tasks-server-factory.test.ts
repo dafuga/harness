@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { serveFeatureDeliveries } from '../../src/routes/api/tracker-overview/deliveries/deliveryPolicy';
+import type { DeliveryDeps } from '../../src/routes/api/tracker-overview/deliveries/deliveryPolicy.types';
 import { servePersonal } from '../../src/routes/api/hub-personal/personalApiHandlers';
 import { serveTrackerOverview } from '../../src/routes/api/tracker-overview/trackerOverviewPolicy';
 import type { OverviewDeps } from '../../src/routes/api/tracker-overview/trackerOverviewPolicy.types';
@@ -10,7 +11,11 @@ const found = (id: string, kind: string, resource: string) => ({ actor: { id }, 
 const owner = found('owner', 'browser', 'projects');
 
 const deps = (ownerId: string | undefined, session: unknown) =>
-	({ ownerId, sessions: { resolve: async () => session }, now: 0 }) as unknown as OverviewDeps;
+	({
+		ownerId,
+		sessions: { resolve: async () => session },
+		now: 0
+	}) as unknown as OverviewDeps & DeliveryDeps;
 
 async function overview(ownerId: string | undefined, session: unknown, method = 'GET') {
 	const response = await serveTrackerOverview(
