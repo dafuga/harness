@@ -51,3 +51,9 @@ Import `testFactories` and `flowAdapter` from `@harness/engine/testing`. A proje
 The spike keeps its examples in `scripts/factoryContractsSpike.json`. Plan copies the approved scenarios to the page plan. Build checks them against the source, and `harness test Plans` runs them and saves `factory-tests.json`. After changing expected behavior, update the JSON and run Plan and Build again. The receipt reports the mismatched categories without copying payloads.
 
 The host supplies a fresh fixture and routes operations through the recorder. The recorder observes injected effects and does not sandbox arbitrary code. The Plans adapter runs four existing catalog steps and checks a projection of the result. The preference adapter runs the actual binding and separate mock scenarios for alternative data destinations.
+
+## Component pictures
+
+The page plan's `pageChecks` contains the viewport, interactions, assertions and named component states. The host supplies a trusted built page and a pixel comparator. The engine writes each image to `pictures/<component>-<state>-<width>x<height>.png` alongside the build. A reference is an independent PNG of the same name under `references/`. There is no test file per component or state.
+
+Use `capture` to collect a new state. Without a reference the result is `unreviewed`. With an existing reference, both modes compare the pixels exactly. Use `compare` to require a reference. Missing required images and pixel differences fail the check. Neither mode writes to the reference directory.

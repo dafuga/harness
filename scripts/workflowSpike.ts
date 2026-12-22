@@ -5,7 +5,9 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { ExpectedCliError } from '../src/core/errors';
 import { pageData, type Origin, type View } from '../packages/engine/src/index';
-import { defaultPlan, buildPlan, digest, layoutFor } from './buildSpike';
+import { checkPage } from '../packages/engine/src/pictures';
+import { comparePixels } from './shared-checks/checkUnitPixels';
+import { defaultPlan, buildPlan, digest, layoutFor, pageScenario } from './buildSpike';
 import { outputFor } from './layoutSpike';
 import { mockData, publishPlan } from './renderSpike';
 import { plan, pageBrief } from './plannerSpike';
@@ -76,6 +78,7 @@ function localPlan(out: string, recipe: Recipe) {
 	return {
 		version: 1,
 		page: name,
+		pageChecks: pageScenario(mockData(out).items),
 		design: digest(out),
 		layout: layoutFor(out),
 		factory: null,
@@ -91,7 +94,7 @@ function localPlan(out: string, recipe: Recipe) {
 	};
 }
 
-async function smoke(out: string, builtin: boolean) {
+async function smoke(out: string, checks: unknown) {
 	const { chromium } = await import('playwright');
 	const browser = await chromium.launch();
 	try {
@@ -99,22 +102,13 @@ async function smoke(out: string, builtin: boolean) {
 		const errors: string[] = [];
 		page.on('pageerror', (e) => errors.push(e.message));
 		page.setDefaultTimeout(5000);
-		await page.goto(pathToFileURL(out + '/built.html').href);
-		await page.waitForSelector('body[data-ready]');
-		const cards = page.locator('[data-part=ItemCard],[data-part=PlanCard]');
-		if (builtin) assert.equal(await cards.count(), 8);
-		else {
-			const items: { progress?: number }[] = mockData(out).items;
-			assert.equal(await cards.count(), items.length);
-			if (items.length) {
-				await cards.first().getByRole('button').click();
-				await page.getByRole('dialog').waitFor();
-				await page.keyboard.press('Escape');
-			}
-			await page.getByRole('button', { name: 'Hide completed' }).click();
-			assert.equal(await cards.count(), items.filter((i) => i.progress !== 100).length);
-		}
+		const pictures = await checkPage(page, pathToFileURL(out + '/built.html').href, checks, {
+			references: out + '/references',
+			candidates: out + '/pictures',
+			compare: comparePixels
+		});
 		assert.deepEqual(errors, []);
+		return pictures;
 	} finally {
 		await browser.close();
 	}
@@ -215,7 +209,13 @@ export async function composeWorkflow(
 				throw new ExpectedCliError('Factory checks failed. ' + failures.join(' | '));
 			}
 		}
-		await smoke(out, builtin);
+		if (!builtin)
+			assert.deepEqual(
+				saved,
+				JSON.parse(JSON.stringify(localPlan(out, recipe))),
+				'Stale local plan'
+			);
+		result.pictures = await smoke(out, saved.pageChecks);
 		result.browser = 'passed';
 		if (db) {
 			result.databaseChecks = execFileSync(

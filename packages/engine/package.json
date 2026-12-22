@@ -11,7 +11,8 @@
 		"./design": "./src/design.ts",
 		"./runtime": "./src/runtime.ts",
 		"./compiler": "./src/compiler.ts",
-		"./testing": "./src/testing.ts"
+		"./testing": "./src/testing.ts",
+		"./pictures": "./src/pictures.ts"
 	},
 	"dependencies": {
 		"zod": "^4.6.5"
@@ -20,6 +21,12 @@
 		"svelte": "^5.0.0",
 		"@dafuga01/factory-runtime": "^0.1.0",
 		"typescript": "^5.8.3",
-		"esbuild": "0.28.2"
+		"esbuild": "0.28.2",
+		"playwright-core": "^1.63.0"
+	},
+	"peerDependenciesMeta": {
+		"playwright-core": {
+			"optional": true
+		}
 	}
 }

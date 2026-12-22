@@ -4,6 +4,7 @@ import { strict as assert } from 'node:assert';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
+import { pageChecks } from '../packages/engine/src/pictures';
 import { contracts } from '../packages/engine/src/testing';
 import { wire, initialBindings, dependencies } from './eventSpike';
 
@@ -23,10 +24,24 @@ export function layoutFor(dir: string) {
 		config: layout
 	};
 }
+export function pageScenario(items?: { progress?: number }[]) {
+	const source = JSON.parse(readFileSync('scripts/pageScenariosSpike.json', 'utf8'));
+	if (!items) return pageChecks.parse(source.Plans);
+	const counts = { all: items.length, unfinished: items.filter((i) => i.progress !== 100).length };
+	const steps = source.list.steps.flatMap(
+		({ requiresItems, ...action }: { requiresItems?: boolean; expect?: keyof typeof counts }) => {
+			if (requiresItems && !items.length) return [];
+			if (action.expect !== undefined) return [{ ...action, expect: counts[action.expect] }];
+			return [action];
+		}
+	);
+	return pageChecks.parse({ ...source.list, steps });
+}
 export function defaultPlan() {
 	return {
 		version: 1,
 		page: 'Plans',
+		pageChecks: pageScenario(),
 		design: digest(out),
 		layout: layoutFor(out),
 		factoryDefinition: read('factory').factory.file,
@@ -49,6 +64,7 @@ export function buildPlan(plan: ReturnType<typeof defaultPlan>, available?: stri
 		'layout',
 		'factoryDefinition',
 		'factoryTests',
+		'pageChecks',
 		'data',
 		'components',
 		'factory',
