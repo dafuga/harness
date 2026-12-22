@@ -1,19 +1,19 @@
 .hp-chat-overlay[data-harness-component='personal-chat-overlay'] {
-	--hx-color-surface: #212121;
-	--hx-color-surface-raised: #292929;
-	--hx-color-border: #31312e;
-	--hx-color-border-strong: #42423e;
-	--hx-color-text: #f5f4f1;
-	--hx-color-text-muted: #b0aea8;
-	--hx-color-text-supporting: #b0aea8;
-	--hx-color-background: #2d2d2b;
-	--hx-color-primary-soft: #4f3d0f;
-	--hx-color-primary-line: #4f3d0f;
-	--home-accent: #f7c436;
-	--hx-color-primary: #f5f4f1;
-	--hx-color-primary-contrast: #191919;
+	--hx-color-surface: var(--hx-color-chat-surface);
+	--hx-color-surface-raised: var(--hx-color-chat-raised);
+	--hx-color-border: var(--hx-color-chat-line);
+	--hx-color-border-strong: var(--hx-color-chat-line-strong);
+	--hx-color-text: var(--hx-color-chat-text);
+	--hx-color-text-muted: var(--hx-color-chat-text-muted);
+	--hx-color-text-supporting: var(--hx-color-chat-text-muted);
+	--hx-color-background: var(--hx-color-chat-background);
+	--hx-color-primary-soft: var(--hx-color-chat-me);
+	--hx-color-primary-line: var(--hx-color-chat-me);
+	--home-accent: var(--hx-color-chat-accent);
+	--hx-color-primary: var(--hx-color-chat-text);
+	--hx-color-primary-contrast: var(--hx-color-chat-on-primary);
 	color-scheme: dark;
-	background: #212121;
+	background: var(--hx-color-chat-surface);
 	color: var(--hx-color-text);
 	font-size: var(--hx-type-size-sm);
 	line-height: var(--hx-style-leading-copy);
@@ -23,7 +23,8 @@
 	max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 	border-radius: var(--hx-radius-card-lg);
 	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
-	box-shadow: 0 12px 32px #0006;
+	box-shadow: 0 var(--hx-space-12) var(--hx-space-32)
+		color-mix(in srgb, var(--hx-color-shade) 40%, transparent);
 	right: clamp(12px, 2vw, 24px);
 	bottom: calc(16px + env(safe-area-inset-bottom));
 	top: auto;
@@ -81,8 +82,8 @@
 .hp-chat-overlay .hh-send {
 	border-radius: var(--hx-radius-send);
 	padding-inline: var(--hx-space-12);
-	color: #191919;
-	background: #f5f4f1;
+	color: var(--hx-color-chat-on-primary);
+	background: var(--hx-color-chat-text);
 }
 .hp-chat-overlay .po-item-meta {
 	margin: var(--hx-space-8) var(--hx-space-6);
