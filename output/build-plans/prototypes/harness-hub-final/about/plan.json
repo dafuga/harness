@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "name": "harness-hub-about",
+  "prototype": {
+    "artifact": "Mkdmryjnj1QL6DHTYBZ91L",
+    "version": "1797919839-2e0c",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "sourcePath": "index.html",
+    "markerContract": "data-part-or-data-m"
+  },
+  "approval": {
+    "status": "approved",
+    "approvedBy": "Chief of Staff (order to capture page by page; BUILD GO 22 Dec)",
+    "approvedAt": "2026-12-22T06:36:12.141Z",
+    "trackerItem": "70hn3j",
+    "proofSha256": "c22e2485e7e9ec401abd2ffb144655e9bbf490deac2d1fca98f082b64e08c5eb"
+  },
+  "mockFixture": {
+    "source": "prototype-inline-seed",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "fixedTime": "2026-12-21T10:30:00Z",
+    "timezoneId": "UTC",
+    "locale": "en-US",
+    "theme": "dark",
+    "designOnlyHidden": true
+  },
+  "snapshotPath": "prototype-snapshot.html",
+  "snapshotSha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+  "referenceCropsPath": "reference-crops.json",
+  "referenceCropsSha256": "f0ec5b48ad0787df63d664d8f7172502339a7a0a6dd256bfa5afdea2b1cd9f07",
+  "parts": [
+    "AboutPage"
+  ],
+  "sections": [
+    {
+      "id": "AboutPage",
+      "componentName": "AboutPage",
+      "content": "Approved prototype page AboutPage from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "page-AboutPage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-AboutPage-default-desktop.png",
+          "sha256": "63b95c75f390b1c74f430894d448573a8e4bf3c8cb0b1da53a9ec53becf1fea4",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AboutPage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-AboutPage-default-phone.png",
+          "sha256": "18eee9d2779053adfff246a7cc2871fd651261de6f6fa36a5b68552962e785b5",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AboutPage-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/page-AboutPage-default-tablet.png",
+          "sha256": "229f36ce929f3a09abe8635c39193d222fbb03957528e35a459127386658c63d",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AboutPage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-AboutPage-empty-desktop.png",
+          "sha256": "3a51c46bc8381edc1ea603b92884c114a7a25ccd281fd859256c0f771f45d34d",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AboutPage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-AboutPage-empty-phone.png",
+          "sha256": "43246eba44994afeda8de70959f5e786c8ec46893627fe74d5c5ab75ab2d579d",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AboutPage-empty-tablet",
+          "state": "empty",
+          "viewport": "tablet",
+          "file": "reference-crops/page-AboutPage-empty-tablet.png",
+          "sha256": "18a523d2100fed66698faae2e6990fe57af639223b433f70383f98652cd4773a",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AboutPage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-AboutPage-loading-desktop.png",
+          "sha256": "423015b36cd16d3a10fd08aaac0db81bb11514786264e6079ea2948ecbebdcb8",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AboutPage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-AboutPage-loading-phone.png",
+          "sha256": "f69bf271e7903e7febee76efc669a7cea8a3c70f611384404ec7c900898596ee",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AboutPage-loading-tablet",
+          "state": "loading",
+          "viewport": "tablet",
+          "file": "reference-crops/page-AboutPage-loading-tablet.png",
+          "sha256": "145cff77ddc5c114c1d8528e1df108278217c3f70df18d7285bbe6b231fcf1fb",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AboutPage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-AboutPage-unavailable-desktop.png",
+          "sha256": "dcc72576873dad015ab15fff6b1e59cd79fc02108641ef7628354a80cef40b47",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AboutPage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-AboutPage-unavailable-phone.png",
+          "sha256": "6997a48241c89984cc1b513728cb0bc72dd2af7cdc64510e2c7f334bec41c48c",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-AboutPage-unavailable-tablet",
+          "state": "unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/page-AboutPage-unavailable-tablet.png",
+          "sha256": "b99b41386430133767c7f428ec8de07f73763a071b2af546b5acdbf001e94f5e",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    }
+  ],
+  "shared": []
+}
