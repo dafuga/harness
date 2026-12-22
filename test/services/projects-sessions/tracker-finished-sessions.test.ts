@@ -11,16 +11,24 @@ import {
 } from '../../support/trackerSlotFixture';
 import type { TrackerSlotFixture } from '../../support/trackerSlotFixture.types';
 import { verifyAnswerKeepsBlock } from '../../support/trackerAnswerKeepsBlock';
+import {
+	spyWatchdogNoteReads,
+	verifyWatchdogNoteReads
+} from '../../support/trackerWatchdogNoteReads';
 const noon = Date.parse('2026-11-25T12:00:00Z');
 const minute = 60_000;
 vi.setConfig({ testTimeout: 90_000 });
 const running = { state: 'running', outcome: null };
 const regionQuestion = 'Choose the synthetic region';
 const finished = (outcome: string) => ({ state: 'finished', outcome });
-const slotCase = (name: string, prove: (fixture: TrackerSlotFixture) => Promise<void>) =>
+const slotCase = (
+	name: string,
+	prove: (fixture: TrackerSlotFixture) => Promise<void>,
+	beforeStart?: (database: TrackerSlotFixture['database']) => void
+) =>
 	measureWorkload('service.projects-sessions-tracker-native-runtime', name, () =>
 		withTempDir('hnt-slot-', async (root) => {
-			const fixture = trackerSlotFixture(root, noon);
+			const fixture = trackerSlotFixture(root, noon, undefined, beforeStart);
 			try {
 				await prove(fixture);
 				expect(fixture.allPanes()).toEqual(expect.arrayContaining(protectedPanes));
@@ -29,57 +37,29 @@ const slotCase = (name: string, prove: (fixture: TrackerSlotFixture) => Promise<
 			}
 		})
 	);
-test('a finished run frees its slot, the queued run starts and the pane closes within a minute', () =>
-	slotCase('finished-run-frees-slot', async (hub) => {
-		hub.queue('first00001');
-		hub.queue('second0001');
-		await hub.advance(0);
-		await hub.advance(5_000);
-		expect(hub.runs('first00001')).toEqual([running]);
-		expect(hub.runs('second0001')).toEqual([]);
-		await hub.request('/items/first00001/done');
-		hub.screen('auto-first0-r1', composer());
-		await hub.advance(5_000);
-		expect(hub.runs('first00001')).toEqual([finished('done')]);
-		expect(hub.runs('second0001')).toEqual([running]);
-		await hub.advance(35_000);
-		expect(hub.panes()).toEqual(['auto-second-r2']);
-		await verifyWatchdogNoteReads(hub);
-	}));
-
-async function verifyWatchdogNoteReads({ runtime, database }: TrackerSlotFixture) {
-	const note = 'Archived note about the finished run';
-	runtime.store.appendLocal({ itemId: 'first00001', fields: { 'note+': note } });
-	const queried: string[] = [];
-	const prepare = database.prepare.bind(database);
-	const spy = vi.spyOn(database, 'prepare').mockImplementation((sql) => {
-		const statement = prepare(sql);
-		if (sql.includes('SELECT hlc, node, text FROM item_notes')) {
-			const all = statement.all.bind(statement);
-			vi.spyOn(statement, 'all').mockImplementation((...bindings) => {
-				queried.push(String(bindings[0]));
-				return all(...bindings);
-			});
-		}
-		return statement;
-	});
-	try {
-		await runtime.watchdog!.inspect(null, new AbortController().signal);
-		expect(queried).toContain('second0001');
-		expect(queried).not.toContain('first00001');
-	} finally {
-		spy.mockRestore();
-	}
-	const item = await runtime.items.handle(
-		new Request('http://tracker-fixture.invalid/items/first00001')
+test('a finished run frees its slot, the queued run starts and the pane closes within a minute', () => {
+	const reads = { stamps: [] as string[], rows: [] as string[] };
+	return slotCase(
+		'finished-run-frees-slot',
+		async (hub) => {
+			hub.queue('first00001');
+			hub.queue('second0001');
+			await hub.advance(0);
+			await hub.advance(5_000);
+			expect(hub.runs('first00001')).toEqual([running]);
+			expect(hub.runs('second0001')).toEqual([]);
+			await hub.request('/items/first00001/done');
+			hub.screen('auto-first0-r1', composer());
+			await hub.advance(5_000);
+			expect(hub.runs('first00001')).toEqual([finished('done')]);
+			expect(hub.runs('second0001')).toEqual([running]);
+			await hub.advance(35_000);
+			expect(hub.panes()).toEqual(['auto-second-r2']);
+			await verifyWatchdogNoteReads(hub, reads);
+		},
+		(database) => spyWatchdogNoteReads(database, reads)
 	);
-	expect(await item.json()).toMatchObject({
-		status: 'done',
-		notes_log: expect.arrayContaining([
-			{ node: 'daniel-primary-mbp', text: note, at: expect.any(String) }
-		])
-	});
-}
+});
 
 test('a session idle with a final report finishes its run and is not relaunched', () =>
 	slotCase('idle-final-report', async (hub) => {

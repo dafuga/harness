@@ -73,11 +73,13 @@ export async function verifyManualLaunchWithBlockedPane(hub: TrackerSlotFixture)
 export function trackerSlotFixture(
 	root: string,
 	start: number,
-	transcriptRoots?: string[]
+	transcriptRoots?: string[],
+	beforeStart?: (database: DatabaseSync) => void
 ): TrackerSlotFixture {
 	const state = join(root, 'panes.json');
 	writeFileSync(state, protectedState(start));
 	const database = new DatabaseSync(':memory:');
+	beforeStart?.(database);
 	let clock = start;
 	const runtime = new TrackerNativeRuntimeService(database, {
 		...trackerNodeRuntime(slotConfig(root, transcriptRoots)),
