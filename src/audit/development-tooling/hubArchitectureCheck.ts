@@ -36,6 +36,12 @@ export function hubArchitectureReport(sources: HubSources): HubArchitectureRepor
 	};
 }
 
+const workersRemoved: AuditFinding = {
+	rule: 'hub-architecture',
+	path: 'harness.hub-architecture.json',
+	message: 'Keep "workers": true; without it files only a Worker runs could join the lists again.'
+};
+
 function listFindings(
 	kind: 'logic' | 'ui',
 	found: readonly string[],
@@ -123,6 +129,7 @@ export function checkHubArchitecture(
 	return {
 		...report,
 		findings: [
+			...(base?.workers && !allowed.workers ? [workersRemoved] : []),
 			...listFindings('logic', report.logic, allowed, base, first),
 			...listFindings('ui', report.ui, allowed, base, first),
 			...commandFindings(sources, report.commands, allowed.commands ?? {}, {
