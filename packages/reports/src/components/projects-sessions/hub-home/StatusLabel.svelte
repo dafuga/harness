@@ -110,7 +110,7 @@
 		max-width: 100%;
 		padding: var(--hx-space-2) var(--hx-space-9);
 		border-radius: var(--hx-radius-pill);
-		background: var(--hx-color-border);
+		background: var(--hx-color-hub-raised);
 		color: inherit;
 		font-size: var(--hx-type-size-xs);
 		line-height: var(--hx-style-leading-normal);

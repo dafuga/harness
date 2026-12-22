@@ -45,8 +45,8 @@
 	display: block;
 	min-width: 0;
 	padding: var(--hx-space-16);
-	background: var(--oh-card);
-	border: var(--hx-border-thin) solid var(--oh-line);
+	background: var(--hx-color-hub-surface);
+	border: var(--hx-border-thin) solid var(--hx-color-hub-line);
 	border-radius: var(--hx-radius-xlarge);
 	color: inherit;
 	text-align: left;
@@ -134,7 +134,7 @@
 	line-height: var(--hx-style-leading-snug);
 }
 .oh-group .actions button {
-	background: var(--oh-line);
+	background: var(--hx-color-hub-raised);
 	border: var(--hx-border-thin) solid var(--oh-line);
 	border-radius: var(--hx-radius-pill);
 	padding: 0 var(--hx-space-12);
