@@ -133,7 +133,7 @@ async function captureHubPageRecipe(
 	for (const state of recipe.states) {
 		if (ctx.filters.statesAllow && !ctx.filters.statesAllow.has(state)) continue;
 		await dispatchHubActions(page, recipe.setup);
-		if (recipe.route !== 'signin') await applyHubState(page, state);
+		await applyHubState(page, state);
 		await waitForStableFrame(page);
 		const layout = await captureLayout(page, ctx.outDir, recipe.route, state, ctx.viewport);
 		ctx.collector.crops[layout.id] = layout;

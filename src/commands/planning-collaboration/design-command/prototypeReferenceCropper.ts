@@ -43,7 +43,7 @@ function resolveSourceFile(rawPath: string): string {
 	return existsSync(jsonPath) ? jsonPath : join(rawPath, 'index.html');
 }
 
-function loadPrototypeSource(options: PrototypeCropOptions): LoadedWithBundle {
+export function loadPrototypeSource(options: PrototypeCropOptions): LoadedWithBundle {
 	const filePath = resolveSourceFile(resolve(options.root, options.source));
 	const bytes = readFileSync(filePath);
 	const sha256 = sha256Hex(bytes);
@@ -80,7 +80,7 @@ function mimeType(path: string): string {
 	return hit ? hit[1] : 'application/octet-stream';
 }
 
-async function openPrototypePage(
+export async function openPrototypePage(
 	browser: Browser,
 	source: LoadedPrototypeSource,
 	viewport: CropViewport
