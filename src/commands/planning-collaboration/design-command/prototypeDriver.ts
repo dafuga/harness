@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
+import { takePartPicture } from '../../development-tooling/factory-command/UIPlanFactory/partPicture';
 import { pngHeaderDimensions, sha256Hex } from './prototypeReferenceCropsSchema';
 import { comparisonCss, layoutCrop } from './prototypeComparisonMode';
 import { PROTOTYPE_PART_ATTRIBUTE } from './prototypeView';
@@ -169,12 +170,9 @@ export async function captureElementCrop(
 	if (!found) return null;
 	await found.locator.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => undefined);
 	await waitForStableFrame(page);
-	const box = await found.locator.boundingBox().catch(() => null);
-	if (!box || box.width < 2 || box.height < 2) return null;
-	const bytes = await found.locator
-		.screenshot({ type: 'png', animations: 'disabled', caret: 'hide', timeout: 10_000 })
-		.catch(() => null);
-	if (!bytes) return null;
+	const taken = await takePartPicture(page, found.locator, meta);
+	if (!taken) return null;
+	const { bytes, box } = taken;
 	return saveCropPng(outDir, { ...meta, kind: 'component' }, bytes, {
 		x: Math.max(0, Math.round(box.x)),
 		y: Math.max(0, Math.round(box.y)),
