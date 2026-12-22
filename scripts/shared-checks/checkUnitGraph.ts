@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, posix, join } from 'node:path';
 import type { UnitJob } from './checkUnitProtocol.types';
 import { checkGit } from './checkGit';
+import { linkStyleTest, styleTest, usedFiles } from './TestFactory/styleTestLink';
 
 function keys(path: string) {
 	return path.replace(/\.[cm]?[jt]sx?$/, '').replace(/\/index$/, '');
@@ -58,6 +59,7 @@ export function graph(root: string, paths: string[], removed: string[] = []) {
 		);
 	}
 	linkOwners(root, paths, imports);
+	linkStyleTest(paths, imports);
 	return imports;
 }
 export function dependencies(imports: Map<string, string[]>, files: string[]) {
@@ -111,13 +113,14 @@ export function affected(root: string, jobs: UnitJob[], changed: string[]) {
 		changed.filter((f) => !paths.includes(f))
 	);
 	const touched = consumers(imports, changed);
-	const referenced = new Set([...imports.values()].flat());
+	const referenced = usedFiles(imports);
 	const selected = jobs.filter((job) => job.files.some((f) => touched.has(f)));
 	const readers = vitestJobs(paths, touched);
 	const unknown = changed.some(
 		(f) => !imports.has(f) && !referenced.has(f) && !jobs.some((j) => j.files.includes(f))
 	);
-	return [...(unknown || (!selected.length && !readers.length) ? jobs : selected), ...readers];
+	const found = selected.length || readers.some((job) => job.testFile !== styleTest);
+	return [...(unknown || !found ? jobs : selected), ...readers];
 }
 
 const factoryOwnerPattern =
@@ -164,11 +167,7 @@ function linkOwners(root: string, paths: string[], imports: Map<string, string[]
 		recordModuleOwner(root, path, modules);
 		recordFactoryOwner(path, factories);
 	}
-	for (const { files, uses } of modules.values())
-		linkGroup(
-			imports,
-			files,
-			uses.flatMap((id) => modules.get(id)?.files.slice(0, 1) ?? [])
-		);
+	const first = (id: string) => modules.get(id)?.files.slice(0, 1) ?? [];
+	for (const { files, uses } of modules.values()) linkGroup(imports, files, uses.flatMap(first));
 	for (const files of factories.values()) linkGroup(imports, files);
 }
