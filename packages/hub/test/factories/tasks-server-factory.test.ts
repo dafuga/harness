@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { serveFeatureDeliveries } from '../../src/routes/api/tracker-overview/deliveries/deliveryPolicy';
+import { servePersonal } from '../../src/routes/api/hub-personal/personalApiHandlers';
 import { serveTrackerOverview } from '../../src/routes/api/tracker-overview/trackerOverviewPolicy';
 import type { OverviewDeps } from '../../src/routes/api/tracker-overview/trackerOverviewPolicy.types';
 import { featureDeliveryApi } from '../../../../src/core/projects-sessions/featureDelivery';
@@ -63,4 +64,29 @@ test('only the Mac app with project scope publishes the overview', async () => {
 	expect(await overview('owner', app, 'PUT')).toEqual([503, { error: 'unavailable' }]);
 	for (const session of [owner, found('owner', 'native', 'accounts')])
 		expect(await overview('owner', session, 'PUT')).toEqual([403, { error: 'forbidden' }]);
+});
+
+async function personal(ownerId: string | undefined, session: unknown) {
+	const request = new Request(`${origin}/api/hub-personal`);
+	const response = await servePersonal(request, {
+		...deps(ownerId, session),
+		store: null,
+		allowLiveFallback: false
+	});
+	return [response.status, await response.json()];
+}
+
+test('the personal list needs the owner with project scope', async () => {
+	const forbidden = [403, { error: 'forbidden' }];
+	expect(await personal('owner', null)).toEqual([401, { error: 'unauthorized' }]);
+	expect(await personal(undefined, null)).toEqual([401, { error: 'unauthorized' }]);
+	expect(await personal(undefined, owner)).toEqual(forbidden);
+	expect(await personal('', found('', 'browser', 'projects'))).toEqual(forbidden);
+	expect(await personal('owner', found('member', 'browser', 'projects'))).toEqual(forbidden);
+	expect(await personal('owner', found('owner', 'browser', 'accounts'))).toEqual(forbidden);
+	for (const kind of ['browser', 'native'])
+		expect(await personal('owner', found('owner', kind, 'projects'))).toEqual([
+			503,
+			{ error: 'personal-unavailable' }
+		]);
 });
