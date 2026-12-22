@@ -5,6 +5,7 @@ import {
 	refinePage,
 	withinTime
 } from '../src/commands/development-tooling/factory-command/UIRefineFactory/refineRun';
+import { partWaves } from '../src/commands/development-tooling/factory-command/UIRefineFactory/partWaves';
 import type { RefineDeps } from '../src/commands/development-tooling/factory-command/UIRefineFactory/refineRun.types';
 
 type Reply = {
@@ -184,4 +185,63 @@ test('a capture cut off by the time cap sends the best version to review', async
 		{ outputs: { outcome: { landed: false } } }
 	]);
 	expect(await refinePage(request, deps)).toMatchObject({ status: 'review', bestCommit: 'c0' });
+});
+
+test('small parts go first, and a page lands only after everything is measured once more', async () => {
+	const waves = [['ListRow'], ['PlansPage']];
+	const land = (commit: string) => ({ outputs: result(commit, 'land') });
+	const again = { outputs: result('c0', 'again') };
+	const passed = factory([
+		again,
+		land('c1'),
+		land('c1'),
+		land('c1'),
+		{ outputs: { outcome: { landed: true } } }
+	]);
+	const parts = ['PlansPage', 'ListRow'];
+	expect(await refinePage({ ...request, parts, waves }, passed.deps)).toMatchObject({
+		status: 'landed',
+		rounds: 1,
+		bestCommit: 'c1'
+	});
+	expect(passed.runs.map(({ flow, inputs }) => [flow, inputs?.parts, inputs?.commit])).toEqual([
+		['verify', ['ListRow'], 'c0'],
+		['round', ['ListRow'], 'c0'],
+		['verify', ['PlansPage'], 'c1'],
+		['verify', parts, 'c1'],
+		['settle', parts, 'c0']
+	]);
+	const worse = factory([
+		land('c0'),
+		land('c0'),
+		again,
+		{ outputs: { outcome: { landed: false } } }
+	]);
+	expect(await refinePage({ ...request, parts, waves }, worse.deps)).toMatchObject({
+		status: 'review'
+	});
+	expect(worse.runs[3].inputs).toMatchObject({ decision: 'review: again now' });
+	const failed = factory([
+		{ outputs: result('c0', 'review') },
+		land('c0'),
+		{ outputs: { outcome: { landed: false } } }
+	]);
+	expect(await refinePage({ ...request, parts, waves }, failed.deps)).toMatchObject({
+		status: 'review',
+		reason: 'review now'
+	});
+	expect(failed.runs.map((run) => run.flow)).toEqual(['verify', 'verify', 'settle']);
+});
+
+test('the waves follow what the components really draw', () => {
+	const waves = partWaves(process.cwd(), 'SettingsPage', [
+		'SettingsPage',
+		'ListGroup',
+		'ListRow',
+		'StatusLabel'
+	]);
+	expect(waves.at(-1)).toEqual(['SettingsPage']);
+	const at = (part: string) => waves.findIndex((wave) => wave.includes(part));
+	expect(waves.flat().sort()).toEqual(['ListGroup', 'ListRow', 'SettingsPage', 'StatusLabel']);
+	expect(at('ListRow')).toBeLessThan(at('SettingsPage'));
 });
