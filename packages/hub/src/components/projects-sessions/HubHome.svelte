@@ -31,6 +31,7 @@
 	import { createHubPersonalClient } from './hubPersonalClient.svelte';
 	import { followNeedsLink } from './followNeedsLink.svelte';
 	import HubBuiltReminders from './HubBuiltReminders.svelte';
+	import HubPlansCollection from './HubPlansCollection.svelte';
 	import HubBuiltSettings from './HubBuiltSettings.svelte';
 	import HubBuiltTasksDuet from './HubBuiltTasksDuet.svelte';
 	import HubComputersPage from '../../built/pages/HubComputersPage.svelte';
@@ -265,6 +266,10 @@
 </script>
 
 <!-- prettier-ignore -->
+{#snippet builtPlans()}
+ <HubPlansCollection plans={view.plans} agents={view.agents} overview={view.computers?.snapshot?.liveOverview} loading={!settled} refresh={source.refresh} openPlan={(id) => open('plans', id)} />
+{/snippet}
+
 {#snippet builtComputers()}<HubComputersPage computers={shownComputers} loading={Boolean(computersActor) && computersState.loading} errorMessage={computersActor && computersState.error ? computers.plainComputerError(computersState.error) : null} readOnly={computersState.fallback} pendingComputerId={computerPending?.id ?? null} pendingAction={computerPending?.action ?? null} onRefresh={() => void loadComputers()} onModeIntent={(card, action) => void changeComputerMode(card, action)} />{/snippet}
 <!-- prettier-ignore -->
 {#snippet builtReminders({ scope }: { scope: HubScope })}<HubBuiltReminders runs={snapshot ? [...snapshot.scheduled, ...(snapshot.overdue ?? []).filter(job=>job.recurring)] : null} loading={!settled} reminders={view.reminders} stored={personal.snapshot?.reminders ?? []} {scope} now={view.now} send={source.send} receipt={source.receipt} createReminder={personal.actions.createReminder} />{/snippet}
@@ -295,6 +300,7 @@
 			onRetryPlans={source.refresh}
 			pageHeaders={['tasks', 'reminders']}
 			pageOverrides={{
+				plans: builtPlans,
 				reminders: builtReminders,
 				tasks: builtTasks,
 				settings: builtSettings,

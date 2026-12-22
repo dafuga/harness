@@ -65,7 +65,9 @@ function preference(actions: Page['actions']): FactoryAdapter {
 		};
 	};
 }
-export async function checkPageFactories(page: Page) {
+export async function checkPageFactories(
+	page: Pick<Page, 'factoryTests'> & Partial<Pick<Page, 'actions'>>
+) {
 	const definition = JSON.parse(
 		readFileSync('designs/factories/PlansFactory/factory.json', 'utf8')
 	);
@@ -103,6 +105,6 @@ export async function checkPageFactories(page: Page) {
 	};
 	return testFactories(page.factoryTests, {
 		PlansFactory: plans,
-		PreferenceFactory: preference(page.actions)
+		...(page.actions ? { PreferenceFactory: preference(page.actions) } : {})
 	});
 }

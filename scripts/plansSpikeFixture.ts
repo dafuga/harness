@@ -1,7 +1,7 @@
 // Local mock operations. Only the trusted catalog can construct the read capability.
 import { checkAccess } from '../packages/factory-runtime/src/workflows/factory-line/modules/checkAccess';
 import { readHub } from '../packages/factory-runtime/src/workflows/factory-line/modules/readHub';
-import { planCards } from '../packages/reports/src/lib/projects-sessions/hub-home/PlansFactory';
+import { plansCollection } from '../packages/hub/src/lib/projects-sessions/hubPlansCollection';
 import { assemble } from '../packages/engine/src/runtime';
 import type { Operation, Step } from '../packages/engine/src/index';
 import type {
@@ -101,7 +101,7 @@ export function project(raw: unknown) {
 				}
 			])
 	);
-	const result = planCards(plans, agents, maps);
+	const result = plansCollection.project({ plans, agents, maps });
 	const cards = result.cards.map(
 		({ plan, progress, status, model, images, comments, prototypeReady }, i) => {
 			const p = data[i]!;

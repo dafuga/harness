@@ -8,6 +8,7 @@
 	"private": true,
 	"exports": {
 		".": "./src/index.ts",
+		"./collection": "./src/collection.ts",
 		"./design": "./src/design.ts",
 		"./runtime": "./src/runtime.ts",
 		"./compiler": "./src/compiler.ts",

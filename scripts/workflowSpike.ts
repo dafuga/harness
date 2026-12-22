@@ -178,6 +178,8 @@ export async function composeWorkflow(
 		if (builtin) {
 			const built = buildPlan(saved);
 			if (!built.html) throw new ExpectedCliError('Missing modules ' + JSON.stringify(built.gaps));
+			const { supplyFactory } = await import('./pageFactorySpike');
+			result.factoryBuild = await supplyFactory(saved.workspace, source);
 			html = built.html;
 		} else {
 			assert.deepEqual(

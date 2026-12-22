@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { pageChecks } from '../packages/engine/src/pictures';
 import { contracts } from '../packages/engine/src/testing';
+import { workspaceSpec } from './pageFactorySpike';
 import { wire, initialBindings, dependencies } from './eventSpike';
 
 const out = resolve('.cache/harness/rbscd6');
@@ -45,6 +46,7 @@ export function defaultPlan() {
 		design: digest(out),
 		layout: layoutFor(out),
 		factoryDefinition: read('factory').factory.file,
+		workspace: workspaceSpec(),
 		factoryTests: contracts.parse(
 			JSON.parse(readFileSync('scripts/factoryContractsSpike.json', 'utf8'))
 		),
@@ -63,6 +65,7 @@ export function buildPlan(plan: ReturnType<typeof defaultPlan>, available?: stri
 		'design',
 		'layout',
 		'factoryDefinition',
+		'workspace',
 		'factoryTests',
 		'pageChecks',
 		'data',

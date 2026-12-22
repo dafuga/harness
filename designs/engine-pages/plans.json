@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "page": "Plans",
+  "layout": "collection",
+  "source": "workspace",
+  "query": {
+    "plans": "plans",
+    "agents": "agents",
+    "maps": "maps"
+  },
+  "factory": "PlansFactory",
+  "steps": ["read-plans", "format-plan-summary-cards", "load-plan-detail", "handle-plan-states"],
+  "item": "ItemCard",
+  "feedback": "EmptyMessage",
+  "actions": { "open": "openPlan", "retry": "refresh" },
+  "states": {
+    "loading": { "text": "Loading…", "count": 6 },
+    "empty": { "title": "No plans yet", "text": "Tell an agent what should be true at the end." },
+    "error": { "title": "This page could not load", "text": "The main Mac is not answering. Your tasks are safe." }
+  },
+  "permissions": { "read": "workspace", "write": [], "outbound": [] }
+}

@@ -90,7 +90,11 @@ function sourcesOf(tracked: readonly string[], kind: PagePartKind, part: string)
 	return tracked.filter((path) => source.test(path));
 }
 
-function readPage(root: string, page: string) {
+function readPage(
+	root: string,
+	page: string,
+	binding?: { entry: string; dependencies: string[]; components: string[] }
+) {
 	const design = prototypeList(root);
 	if (!design) throw new ExpectedCliError('The final prototype list is missing: prototype.json.');
 	const { pages } = pagesSchema.parse(json(root, designPath));
@@ -98,7 +102,21 @@ function readPage(root: string, page: string) {
 		Object.entries(pages).find(([, row]) => toPascalCase(row.name) + 'Page' === page) ?? [];
 	const factories = entry?.own.a ?? [];
 	const tracked = checkGit(root, ['ls-files', '-z']).split('\0');
-	const live = neededParts(design, page, factories).map((part): LivePart => {
+	const needed = neededParts(design, page, factories);
+	for (const component of binding?.components ?? []) {
+		if (!design.components.some((c) => c.name === component))
+			throw new ExpectedCliError('Unknown component ' + component);
+		if (!needed.some((p) => p.kind === 'component' && p.name === component))
+			needed.push({ kind: 'component', name: component });
+	}
+	const live = needed.map((part): LivePart => {
+		if (part.kind === 'page' && binding) {
+			return {
+				...part,
+				files: [binding.entry],
+				version: versionOf(root, [binding.entry, ...binding.dependencies])
+			};
+		}
 		const files = sourcesOf(tracked, part.kind, part.name);
 		return { ...part, files, version: files.length ? versionOf(root, files) : null };
 	});
@@ -117,6 +135,19 @@ function refuse(page: string, reasons: readonly string[], next: string): never {
 function savedPlan(root: string, page: string) {
 	const path = join(root, planFile(page));
 	return existsSync(path) ? planSchema.parse(json(root, planFile(page))) : undefined;
+}
+
+/** A registered workspace override has a different entry from the shared fallback page. */
+export function engineParts(
+	root: string,
+	page: string,
+	entry: string,
+	dependencies: string[],
+	components: string[]
+) {
+	const { version, live, doubles } = readPage(root, page, { entry, dependencies, components });
+	if (doubles.length) refuse(page, doubles, 'Use the current parts before building.');
+	return planPage(page, version, live).plan;
 }
 
 /** The page and its components, as its plan names them. */

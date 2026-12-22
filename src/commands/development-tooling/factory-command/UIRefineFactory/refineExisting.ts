@@ -108,6 +108,13 @@ function buildPage(name: string, options: BuildOptions) {
 /** Pages of the final prototype are planned from its list, and built only from a current plan. */
 export function runPage(mode: 'design' | 'plan' | 'build', name: string, options: BuildOptions) {
 	if (options.dryRun) return undefined;
+	if (options.target === 'engine' && mode !== 'design') {
+		if (options.mock || options.fixture || options.inputs || options.parts)
+			throw new ExpectedCliError('The engine target uses the complete workspace page.');
+		return import('../../../../../scripts/pageFactorySpike').then(({ workspacePage }) =>
+			workspacePage(mode, name)
+		);
+	}
 	if (mode === 'build') return buildPage(name, options);
 	const root = process.cwd();
 	const listed = mode === 'plan' && !options.mock && isPrototypePage(root, name);
