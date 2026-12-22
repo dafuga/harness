@@ -4,15 +4,17 @@ const key = z
 	.string()
 	.regex(/^[a-zA-Z][a-zA-Z0-9_]*$/)
 	.refine((k) => !Object.hasOwn(Object.prototype, k) && k !== 'prototype');
+// The Prototype screen is a literal route, never a record field or property path.
+const pageId = z.union([key, z.literal('prototype')]);
 const columns = z.array(key).refine((fields) => new Set(fields).size === fields.length);
 const page = z.strictObject({ read: columns, write: z.tuple([]) });
 const schema = z.strictObject({
 	version: z.literal(1),
 	default: z.literal('deny'),
-	pages: z.record(key, page),
-	users: z.record(z.string().min(1), z.record(key, columns))
+	pages: z.record(pageId, page),
+	users: z.record(z.string().min(1), z.record(pageId, columns))
 });
-const request = z.strictObject({ page: key });
+const request = z.strictObject({ page: pageId });
 export type PageIdentity = { actor: string; owner: string };
 export function projectFields<T extends object>(source: T, fields: readonly string[]) {
 	return Object.fromEntries(
