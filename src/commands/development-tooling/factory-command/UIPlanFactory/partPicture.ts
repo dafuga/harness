@@ -1,12 +1,14 @@
 import type { Locator, Page } from '@playwright/test';
 import { ExpectedCliError } from '../../../../core/errors';
-import { clearOver, cutOff, missingHeight, restoreHidden } from './partPictureDom';
-
-export interface PartCase {
-	part: string;
-	state: string;
-	viewport: string;
-}
+import type { PartCase } from './partPicture.types';
+import {
+	cutOff,
+	findOver,
+	hideFloating,
+	markPainted,
+	missingHeight,
+	restoreHidden
+} from './partPictureDom';
 
 const HIT_EVERYTHING = '*,*::before,*::after{pointer-events:auto!important}';
 
@@ -31,9 +33,43 @@ async function fitHeight(page: Page, part: Locator) {
 	}
 }
 
-async function faults(part: Locator): Promise<string[]> {
-	const covered = await part.evaluate(clearOver);
-	return [...covered.map((name) => `${name} is drawn over it`), ...(await part.evaluate(cutOff))];
+const named = (names: string[]) => names.map((name) => `${name} is drawn over it`);
+
+function refusal(meta: PartCase, faults: string[]) {
+	const which = `${meta.part} (${meta.state}, ${meta.viewport})`;
+	return new ExpectedCliError(`Picture refused for ${which}: ${faults.join('; ')}.`);
+}
+
+/** Hides floating layers until none is left on top; a layer under another shows up next round. */
+async function clearOver(part: Locator): Promise<{ names: string[]; hidden: number }> {
+	let hidden = 0;
+	for (let round = 0; round < 8; round++) {
+		await part.evaluate(markPainted);
+		await part.evaluate(findOver);
+		const found = await part.evaluate(hideFloating);
+		hidden += found.hidden;
+		if (!found.hidden) return { names: found.names, hidden };
+	}
+	return { names: ['something that is redrawn'], hidden };
+}
+
+/** A page can redraw a control after it was hidden, so the part is looked at again after the shot. */
+async function cleanShot(part: Locator, meta: PartCase) {
+	const covered = await clearOver(part);
+	const found = [...named(covered.names), ...(await part.evaluate(cutOff))];
+	if (found.length) throw refusal(meta, found);
+	for (let attempt = 0; attempt < 3; attempt++) {
+		const bytes = await part.screenshot({
+			type: 'png',
+			animations: 'disabled',
+			caret: 'hide',
+			timeout: 10_000
+		});
+		const after = await clearOver(part);
+		if (after.names.length) throw refusal(meta, named(after.names));
+		if (!after.hidden) return bytes;
+	}
+	throw refusal(meta, ['something keeps being drawn over it']);
 }
 
 /**
@@ -45,19 +81,9 @@ export async function takePartPicture(page: Page, part: Locator, meta: PartCase)
 	const style = await page.addStyleTag({ content: HIT_EVERYTHING });
 	try {
 		await fitHeight(page, part);
-		const found = await faults(part);
-		if (found.length)
-			throw new ExpectedCliError(
-				`Picture refused for ${meta.part} (${meta.state}, ${meta.viewport}): ${found.join('; ')}.`
-			);
+		const bytes = await cleanShot(part, meta);
 		const box = await part.boundingBox();
 		if (!box || box.width < 2 || box.height < 2) return null;
-		const bytes = await part.screenshot({
-			type: 'png',
-			animations: 'disabled',
-			caret: 'hide',
-			timeout: 10_000
-		});
 		return { bytes, box };
 	} finally {
 		await page.evaluate(restoreHidden);

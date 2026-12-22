@@ -1,59 +1,80 @@
+import type { PictureWindow } from './partPicture.types';
+
 /**
  * Run inside the page. Each function is sent to the browser on its own, so it declares whatever it
  * needs within itself.
  */
 
-/** Hides floating elements drawn over the part and names whatever else is still over it. */
-export function clearOver(part: Element): string[] {
-	const doc = part.ownerDocument;
-	const view = doc.defaultView!;
-	const name = (el: Element) =>
-		el.id
-			? `#${el.id}`
-			: `${el.tagName.toLowerCase()}${el.classList[0] ? '.' + el.classList[0] : ''}`;
-	const paints = (el: Element) => {
+/** Notes what would show if laid over the part: text, pictures, fills, borders and shadows. */
+export function markPainted(part: Element) {
+	const view = part.ownerDocument.defaultView! as PictureWindow;
+	const media = 'svg, img, canvas, video, iframe, input, select, textarea';
+	const faded = (el: Element) => {
 		for (let at: Element | null = el; at; at = at.parentElement)
-			if (view.getComputedStyle(at).opacity === '0') return false;
+			if (view.getComputedStyle(at).opacity === '0') return true;
+		return false;
+	};
+	const draws = (el: Element) => {
 		const style = view.getComputedStyle(el);
 		if (style.visibility === 'hidden') return false;
-		if (el.closest('svg, img, canvas, video, iframe, input, select, textarea')) return true;
-		if ([...el.childNodes].some((node) => node.nodeType === 3 && node.textContent!.trim()))
-			return true;
-		return (
-			!/^(transparent|rgba\(.*, 0\))$/.test(style.backgroundColor) ||
-			style.backgroundImage !== 'none' ||
-			style.boxShadow !== 'none' ||
-			parseFloat(style.borderTopWidth) + parseFloat(style.borderLeftWidth) > 0
-		);
+		const text = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
+		const border = parseFloat(style.borderTopWidth) + parseFloat(style.borderLeftWidth);
+		const fill = !/^(transparent|rgba\(.*, 0\))$/.test(style.backgroundColor);
+		const image = style.backgroundImage !== 'none' || style.boxShadow !== 'none';
+		return Boolean(el.closest(media)) || text || border > 0 || fill || image;
 	};
-	const floating = (el: Element) => {
-		for (let at: Element | null = el; at && !at.contains(part); at = at.parentElement)
-			if (/^(fixed|sticky)$/.test(view.getComputedStyle(at).position)) return at as HTMLElement;
-		return null;
-	};
-	const found = new Set<string>();
+	const all = [...part.ownerDocument.querySelectorAll('*')];
+	view.harnessPainted = new Set(all.filter((el) => draws(el) && !faded(el)));
+}
+
+/** Notes what is stacked above the part. What lies under it only shows through its corners. */
+export function findOver(part: Element) {
+	const view = part.ownerDocument.defaultView! as PictureWindow;
 	const box = part.getBoundingClientRect();
 	const steps = (from: number, to: number) => {
 		const count = Math.max(2, Math.ceil((to - from) / 6));
 		return Array.from({ length: count + 1 }, (_, i) => from + 1 + ((to - from - 2) * i) / count);
 	};
-	const over = (x: number, y: number) =>
-		doc.elementsFromPoint(x, y).find((el) => part.contains(el) || el.contains(part) || paints(el));
+	view.harnessOver = new Set();
 	for (const y of steps(box.top, box.bottom))
 		for (const x of steps(box.left, box.right)) {
-			for (let hit = over(x, y); hit; hit = over(x, y)) {
-				if (part.contains(hit) || hit.contains(part)) break;
-				const float = floating(hit);
-				if (!float || float.hasAttribute('data-picture-style')) {
-					found.add(name(hit));
-					break;
-				}
-				float.setAttribute('data-picture-style', float.style.cssText);
-				float.style.setProperty('opacity', '0', 'important');
-				float.style.setProperty('transition', 'none', 'important');
-			}
+			const stack = part.ownerDocument.elementsFromPoint(x, y);
+			const own = stack.findIndex((el) => part.contains(el));
+			const above = stack.slice(0, Math.max(own, 0));
+			const hit = above.find((el) => !el.contains(part) && view.harnessPainted!.has(el));
+			if (hit) view.harnessOver.add(hit);
 		}
-	return [...found];
+}
+
+/** Hides each bar, button or message laid over the page, and names whatever is not one. */
+export function hideFloating(part: Element): { names: string[]; hidden: number } {
+	const view = part.ownerDocument.defaultView! as PictureWindow;
+	// Fixed, sticky, a raised layer or a loose button.
+	const floating = (el: Element) => {
+		for (let at: Element | null = el; at && !at.contains(part); at = at.parentElement) {
+			const { position, zIndex } = view.getComputedStyle(at);
+			const raised = zIndex !== 'auto' || at.tagName === 'BUTTON';
+			if (/^(fixed|sticky)$/.test(position) || (position === 'absolute' && raised))
+				return at as HTMLElement;
+		}
+		return null;
+	};
+	const names = new Set<string>();
+	const floats = new Set<HTMLElement>();
+	for (const hit of view.harnessOver!) {
+		const float = floating(hit);
+		if (float && !float.hasAttribute('data-picture-style')) floats.add(float);
+		else {
+			const kind = hit.tagName.toLowerCase() + (hit.classList[0] ? '.' + hit.classList[0] : '');
+			names.add(hit.id ? `#${hit.id}` : kind);
+		}
+	}
+	for (const float of floats) {
+		float.setAttribute('data-picture-style', float.style.cssText);
+		float.style.setProperty('opacity', '0', 'important');
+		float.style.setProperty('transition', 'none', 'important');
+	}
+	return { names: [...names], hidden: floats.size };
 }
 
 /** What cuts the part off: the window, or a box around it that hides its overflow. */
