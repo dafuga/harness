@@ -44,6 +44,7 @@ type Lane = (typeof lanes)[number];
 /** Runs every lane at once; with main's results it stops all of them at the first worse row. */
 async function runAll(workers: Workers, chosen: Lane[], main?: Map<string, BatchRow>) {
 	const rows: BatchRow[] = [];
+	const lanesRows: Record<string, BatchRow[]> = {};
 	const seconds: Record<string, number> = {};
 	const broken: string[] = [];
 	const stops: (() => void)[] = [];
@@ -65,6 +66,7 @@ async function runAll(workers: Workers, chosen: Lane[], main?: Map<string, Batch
 				for (const row of laneRows(lane.name, line)) {
 					count++;
 					rows.push(row);
+					(lanesRows[lane.name] ??= []).push(row);
 					if (first || !main || !isWorse(row, main)) continue;
 					first = row;
 					for (const stop of stops) stop();
@@ -82,15 +84,27 @@ async function runAll(workers: Workers, chosen: Lane[], main?: Map<string, Batch
 			console.error(`${lane.name}: ${count} results, ${seconds[lane.name]} s`);
 		})
 	);
-	return { rows, seconds, broken, first };
+	return { rows, lanesRows, seconds, broken, first };
 }
 
+/** Main's saved results, kept lane by lane: the Mac and the NUC are measured when each is free. */
 function savedMain(commit: string) {
-	const exact = join(home, `main-${commit}.json`);
-	const file = existsSync(exact) ? exact : join(home, 'main-latest.json');
-	if (!existsSync(file)) throw Error('No saved results of main: run with --save-main first');
-	const saved = JSON.parse(readFileSync(file, 'utf8')) as { commit: string; rows: BatchRow[] };
-	return { commit: saved.commit, rows: new Map(saved.rows.map((row) => [row.id, row])) };
+	const file = join(home, `main-${commit}.json`);
+	if (!existsSync(file))
+		throw Error(`No saved results of main at ${commit}: run it with --save-main`);
+	const saved = JSON.parse(readFileSync(file, 'utf8')) as { lanes: Record<string, BatchRow[]> };
+	return { commit, lanes: saved.lanes };
+}
+
+function saveMain(
+	commit: string,
+	run: { lanesRows: Record<string, BatchRow[]>; broken: string[] }
+) {
+	const file = join(home, `main-${commit}.json`);
+	const lanesSaved = existsSync(file) ? savedMain(commit).lanes : {};
+	for (const [name, rows] of Object.entries(run.lanesRows))
+		if (!run.broken.some((lane) => lane.startsWith(name + ':'))) lanesSaved[name] = rows;
+	writeFileSync(file, JSON.stringify({ commit, lanes: lanesSaved }));
 }
 
 function timing(line: object) {
@@ -103,9 +117,15 @@ async function check(commit: string, save: boolean, only?: string) {
 	const root = process.cwd();
 	const sha = checkGit(root, ['rev-parse', commit + '^{commit}']);
 	const workers = JSON.parse(readFileSync(join(home, 'workers.json'), 'utf8')) as Workers;
-	const base = () => savedMain(checkGit(root, ['merge-base', 'origin/main', sha]));
-	// Measuring a few lanes needs nothing to compare with, and can never pass.
-	const main = save ? undefined : only ? undefined : base();
+	// Only the chosen lanes are compared, each with what main gave in that lane.
+	const base = save ? undefined : savedMain(checkGit(root, ['merge-base', 'origin/main', sha]));
+	const main =
+		base &&
+		new Map(
+			(wanted ?? lanes.map((lane) => lane.name)).flatMap((name) =>
+				(base.lanes[name] ?? []).map((row) => [row.id, row] as const)
+			)
+		);
 	const tools = checkGit(join(import.meta.dirname, '../../..'), ['rev-parse', 'HEAD']);
 	const wanted = only?.split(',');
 	const chosen = lanes.filter((lane) => !wanted || wanted.includes(lane.name));
@@ -114,20 +134,17 @@ async function check(commit: string, save: boolean, only?: string) {
 	const readied = await Promise.all(used.map((name) => prepare(workers[name], sha, tools)));
 	const slowest = (stage: string) => Math.max(...readied.map((ready) => ready.times[stage] ?? 0));
 	const prepared = (performance.now() - started) / 1000;
-	const run = await runAll(workers, chosen, main?.rows);
+	const run = await runAll(workers, chosen, main);
 	const tested = (performance.now() - started) / 1000 - prepared;
 	const listed = readied[0]!.listed;
 	if (!listed.safety) run.broken.push('safety set: the list is empty');
 	const ran = new Set(run.rows.map((row) => row.id));
-	const known = run.rows.filter((row) => !row.ok && main && !isWorse(row, main.rows)).length;
-	const result = verdict(run, main?.rows, !!only);
-	const caused = run.first && main ? blame(root, main.commit, sha, run.first.id) : [];
-	// A run of some lanes is a measurement, never main's saved results.
-	if (save && !wanted && !run.broken.some((lane) => !lane.startsWith('safety'))) {
-		const saved = JSON.stringify({ commit: sha, rows: run.rows });
-		for (const name of [`main-${sha}.json`, 'main-latest.json'])
-			writeFileSync(join(home, name), saved);
-	}
+	const known = run.rows.filter((row) => !row.ok && main && !isWorse(row, main)).length;
+	const unsaved = base ? chosen.filter((lane) => !base.lanes[lane.name]) : [];
+	for (const lane of unsaved) run.broken.push(lane.name + ': main has no saved results of it');
+	const result = verdict(run, main, !!only);
+	const caused = run.first && base ? blame(root, base.commit, sha, run.first.id) : [];
+	if (save) saveMain(sha, run);
 	const total = (performance.now() - started) / 1000;
 	timing({
 		at: new Date().toISOString(),
@@ -159,7 +176,7 @@ async function check(commit: string, save: boolean, only?: string) {
 			{
 				result,
 				commit: sha,
-				against: main?.commit,
+				against: base?.commit,
 				totalSeconds: Math.round(total),
 				prepareSeconds: Math.round(prepared),
 				lanes: run.seconds,

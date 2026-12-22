@@ -19,8 +19,8 @@ const files = checkGit(root, ['ls-files', '*.test.ts'])
 	.filter((testFile) => !/(^output\/|\.e2e\.)/.test(testFile) && isLight({ testFile }, safety));
 const pictures = unitJobs(root, undefined, true).filter((job) => job.shot);
 /**
- * Small one-worker Vitest runs, each in its own workspace with its own configuration, so one slow
- * file holds back only its own run.
+ * One Vitest process per workspace, with its own configuration. Many small processes each pay the
+ * start-up again: 183 files took 59 s in one process and over 4 minutes in groups of 14.
  */
 function writeJobs(folder: string, names: string[]) {
 	const groups = new Map<string, string[]>();
@@ -30,15 +30,10 @@ function writeJobs(folder: string, names: string[]) {
 	}
 	rmSync(folder, { recursive: true, force: true });
 	mkdirSync(folder);
-	let count = 0;
-	for (const [workspace, files] of groups) {
-		const parts = Math.max(1, Math.round(files.length / 12));
-		for (let part = 0; part < parts; part++) {
-			const chosen = files.filter((_, at) => at % parts === part);
-			const text = [workspace, ...chosen.map((name) => join(root, name))].join('\n') + '\n';
-			writeFileSync(join(folder, String(count++).padStart(3, '0')), text);
-		}
-	}
+	[...groups].forEach(([workspace, files], at) => {
+		const text = [workspace, ...files.map((name) => join(root, name))].join('\n') + '\n';
+		writeFileSync(join(folder, String(at).padStart(3, '0')), text);
+	});
 }
 
 function writeScript(name: string, names: string[], parallel: number) {

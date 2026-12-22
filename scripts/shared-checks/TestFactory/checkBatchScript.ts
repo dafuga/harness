@@ -1,11 +1,11 @@
 /** Runs a folder of jobs; a failed file is reported by the reporter, so the script succeeds. */
-export function jobScript(folder: string, parallel: number) {
+export function jobScript(folder: string, workers: number) {
 	return `export BATCH_ROOT="$PWD" REPORTER="$1"
 # macOS has no timeout of its own.
 export LIMIT="$(command -v timeout || command -v gtimeout)"
-LIMIT="\${LIMIT:+$LIMIT 280}"
+LIMIT="\${LIMIT:+$LIMIT 600}"
 one() {
-	cd "$BATCH_ROOT/$(head -1 "$1")" && tail -n +2 "$1" | xargs $LIMIT node "$BATCH_ROOT/node_modules/vitest/vitest.mjs" run --maxWorkers=1 --minWorkers=1 --no-cache --testTimeout=20000 --reporter="$REPORTER" >"$1.log" 2>&1
+	cd "$BATCH_ROOT/$(head -1 "$1")" && tail -n +2 "$1" | xargs $LIMIT node "$BATCH_ROOT/node_modules/vitest/vitest.mjs" run --maxWorkers=${workers} --minWorkers=1 --no-cache --testTimeout=20000 --reporter="$REPORTER" >"$1.log" 2>&1
 	# One whole line per write, so lines of runs side by side never mix.
 	grep --line-buffered '^@@' "$1.log"
 	# A listed file that reported nothing did not run: that is a failure, never silence.
@@ -15,7 +15,7 @@ one() {
 	done
 }
 export -f one
-ls ${folder}/??? | xargs -P ${parallel} -I{} bash -c 'one {}'
+ls ${folder}/??? | xargs -I{} bash -c 'one {}'
 true
 `;
 }
