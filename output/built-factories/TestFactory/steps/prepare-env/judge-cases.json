@@ -3,7 +3,41 @@
 		"id": "prepare-env:call",
 		"lane": "call",
 		"scenario": "success",
-		"description": "Mock mode refuses paid calls and opens an empty ledger.",
+		"description": "Mock mode takes budgetUsd 0: the guard refuses paid calls and the ledger starts at zero.",
+		"input": {
+			"targetContract": {
+				"targetType": "factory",
+				"targetPath": "designs/factories/NoteFactory/factory.json",
+				"budget": {
+					"maxRunUsd": 1,
+					"reserveBeforeCallUsd": 0.05
+				}
+			},
+			"mode": "mock",
+			"budgetUsd": 0
+		},
+		"expect": {
+			"output": {
+				"environmentGuard": {
+					"mode": "mock",
+					"refusePaidCalls": true,
+					"ready": true
+				},
+				"budgetLedger": {
+					"mode": "mock",
+					"budgetUsd": 0,
+					"costUsd": 0,
+					"paidCalls": 0,
+					"reserveBeforeCallUsd": 0.05
+				}
+			}
+		}
+	},
+	{
+		"id": "prepare-env:mock-positive-budget",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Mock mode with any positive budgetUsd requests paid spend and is refused.",
 		"input": {
 			"targetContract": {
 				"targetType": "factory",
@@ -17,20 +51,7 @@
 			"budgetUsd": 0.5
 		},
 		"expect": {
-			"output": {
-				"environmentGuard": {
-					"mode": "mock",
-					"refusePaidCalls": true,
-					"ready": true
-				},
-				"budgetLedger": {
-					"mode": "mock",
-					"budgetUsd": 0.5,
-					"costUsd": 0,
-					"paidCalls": 0,
-					"reserveBeforeCallUsd": 0.05
-				}
-			}
+			"error": "MOCK_GUARD_VIOLATION"
 		}
 	},
 	{
