@@ -43,13 +43,15 @@ async function render() {
 		'ListRow',
 		'ListGroup'
 	]);
-	if (hubShellParts.has(name)) {
+	// In the app every part sits inside the Hub shell, which sets its colours. AppShell draws its own.
+	if (name !== 'AppShell') {
 		document.body.classList.add('hs-shell');
 		document.body.dataset.harnessComponent = 'app-shell';
 		document.body.style.display = 'block';
 		document.body.style.minHeight = '0';
-		if (name !== 'StatusLabel' && name !== 'ScopeSwitch') target.classList.add('oh-page');
 	}
+	if (hubShellParts.has(name) && name !== 'StatusLabel' && name !== 'ScopeSwitch')
+		target.classList.add('oh-page');
 	if (hubContentParts.has(name)) {
 		target.style.boxSizing = 'content-box';
 		target.style.maxWidth = '1168px';
