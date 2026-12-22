@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { checkGit } from '../checkGit';
 import type { branchState } from '../checkUnitHistory';
 import { unitJobs } from '../checkUnitJobs';
-import type { UnitSelection } from '../checkUnitProtocol.types';
+import type { Receipt, UnitJob, UnitSelection } from '../checkUnitProtocol.types';
 
 /** Whether only some units are asked for. Refuses filters that conflict or would select nothing. */
 export function isPartial(options: UnitSelection): boolean {

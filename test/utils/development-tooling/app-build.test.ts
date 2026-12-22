@@ -8,13 +8,14 @@ test('an absent layout reference blocks a live run before model or landing', () 
 });
 test('a state the plan names as missing does not block the build and is listed', () => {
 	const asked: string[] = [];
-	const gate = appGate(process.cwd(), ['SettingsPage'], (_root, shot) => {
+	const gate = appGate(process.cwd(), ['HomePage'], (_root, shot) => {
 		asked.push(shot.id);
 		return {} as never;
 	});
 	const names = [...gate.notInPrototype, ...gate.notApplicable].map((row) => row.id);
-	expect(names).toContain('component-AppShell-settings-empty-phone');
-	expect(asked).toContain('page-SettingsPage-default-phone');
+	expect(names).toContain('component-AppShell-home-busy-phone');
+	expect(names).toContain('page-HomePage-busy-phone');
+	expect(asked).toContain('page-HomePage-default-phone');
 	expect(asked.filter((id) => names.includes(id))).toEqual([]);
 	expect(gate.pendingReferences.filter((id) => names.includes(id))).toEqual([]);
 });
