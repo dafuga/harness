@@ -1,5 +1,5 @@
 import type { SessionRecord } from '../../../../../models/accounts-access/HubAuthStore.types';
-import type { PlatformReleasesStore } from '../apps/platformReleasesStore.types';
+import type { PlatformReleasesStore } from './PlatformsServerFactory.releaseStore.types';
 import type { TrustedOwnerProject } from '../ownerProjectScope.types';
 
 export type PlatformsRouteAction = 'list' | 'detail' | 'release';
