@@ -4,6 +4,8 @@ import { resolve } from 'node:path';
 import type { FactoryJsonRecord } from './factoryBuild.types';
 import { readBuildReceipt } from './factoryRunEffects';
 import { runTargetFactoryAction, sshDcnuc3Action, testerRunAction } from './factoryRunHostTools';
+import type { FactoryHostHandler } from './factoryRun.types';
+import { LAND_HANDLERS } from './LandFactory/landFactoryHandlers';
 import { runUiBenchmark } from './factoryRunUiBenchmark';
 import { runUiModuleTests, runUiTestFactory } from './factoryRunUiModuleTests';
 import { runUiPartTester } from './factoryRunUiPartTester';
@@ -105,14 +107,7 @@ export const FAMILY_ALIASES: Record<string, [string, string]> = {
 	'tracker.flag-review': ['tracker', 'comment']
 };
 
-export const EXTENDED_HANDLERS: Record<
-	string,
-	(
-		root: string,
-		request: Record<string, unknown>,
-		outDir?: string
-	) => Record<string, unknown> | Promise<Record<string, unknown>>
-> = {
+export const EXTENDED_HANDLERS: Record<string, FactoryHostHandler> = {
 	'tracker-check-add': (_root, req) => ({ id: String(req.item ?? 'pending'), ok: true }),
 	'git-push-build-branch': (_root, req) => ({ ok: true, branch: String(req.branch ?? 'HEAD') }),
 	'registry-git-push': (root) => ({ ok: true, commit: run('git', ['rev-parse', 'HEAD'], root) }),
@@ -137,6 +132,7 @@ export const EXTENDED_HANDLERS: Record<
 	'tracker:claim': (_root, req) => ({ ok: true, item: String(req.item ?? '') }),
 	'inventory:run': () => ({ ok: true, items: [] }),
 	'plan:verify': () => ({ ok: true, approved: true }),
+	...LAND_HANDLERS,
 	'registry:read': () => ({ ok: true, entries: [] }),
 	'registry:push': (root, req) => gitPushAction(root, req),
 	'ssh:dcnuc3': (root, req) => sshDcnuc3Action(root, req),

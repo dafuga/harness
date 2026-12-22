@@ -6,7 +6,10 @@ import {
 	checkHubArchitecture,
 	hubArchitectureReport
 } from '../src/audit/development-tooling/hubArchitectureCheck';
-import { COMMAND_ENTRIES } from '../src/audit/development-tooling/hubArchitectureCommands';
+import {
+	COMMAND_ENTRIES,
+	KEPT_ROOTS
+} from '../src/audit/development-tooling/hubArchitectureCommands';
 import { auditHubArchitecture } from '../src/audit/development-tooling/hubArchitectureSources';
 import type { HubSources } from '../src/audit/development-tooling/hubArchitecture.types';
 
@@ -119,7 +122,7 @@ test('command code outside factories fails, new or grown', () => {
 	const added = 'src/workflows/added.ts';
 	app.files.set(added, 'export const added = () => 1;');
 	app.files.set(loose, "import { added } from './added';\nexport const land = () => added;");
-	app.files.set(spawned, 'export const sweep = () => 1;');
+	app.files.delete(spawned);
 	const findings = checkHubArchitecture(app, listed).findings;
 	expect(findings.map((next) => [next.path, next.message])).toEqual([
 		[added, 'New COMMAND code outside factories.'],
@@ -132,9 +135,45 @@ test('command code outside factories fails, new or grown', () => {
 	);
 });
 
+test('a listed command file that the check stops reaching cannot leave the list silently', () => {
+	const land = 'src/commands/projects-sessions/LandCommand.ts';
+	const queue = 'src/services/landingQueue.ts';
+	const code = 'export const queue = () => 1;';
+	const app = sources({
+		[land]:
+			"import { queue } from '../../services/landingQueue';\nexport const run = () => queue();",
+		[queue]: code
+	});
+	const before = { logic: [], ui: [], commands: { [queue]: 1 } };
+	const dropped = { logic: [], ui: [], commands: {} };
+	expect(checkHubArchitecture(app, before, undefined, before).findings).toEqual([]);
+	app.files.set(land, 'export const run = () => 1;');
+	const lost = [
+		{ path: queue, rule: 'hub-architecture', message: expect.stringContaining('no longer reaches') }
+	];
+	expect(checkHubArchitecture(app, before).findings).toEqual(lost);
+	expect(checkHubArchitecture(app, dropped, undefined, before).findings).toEqual(lost);
+	app.files.delete(queue);
+	expect(checkHubArchitecture(app, dropped, undefined, before).findings).toEqual([]);
+});
+
+test('tracker code the old land command loaded stays checked', () => {
+	const caller = 'src/services/trackerPart.ts';
+	for (const root of KEPT_ROOTS) {
+		const app = sources({
+			[root]:
+				"import { part } from '../../../services/trackerPart';\nexport const call = () => part();",
+			[caller]: 'export const part = () => 1;'
+		});
+		expect(Object.keys(hubArchitectureReport(app).commands)).toEqual([root, caller]);
+	}
+});
+
 test('this repository has no Hub violations beyond its allow-list', () => {
 	const root = fileURLToPath(new URL('..', import.meta.url));
-	expect(COMMAND_ENTRIES.filter((path) => !existsSync(join(root, path)))).toEqual([]);
+	expect(
+		[...COMMAND_ENTRIES, ...KEPT_ROOTS].filter((path) => !existsSync(join(root, path)))
+	).toEqual([]);
 	expect(auditHubArchitecture(root)).toEqual([]);
 }, 30_000);
 

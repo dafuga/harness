@@ -67,7 +67,7 @@ test('a targeted part must reach its design target even when main was worse', ()
 	expect(gate(page, design(page, 90), design(page, 95), targets).passed).toBe(true);
 	expect(needsBaseline(design(page, 89), page, new Set(targets))).toBe(false);
 	const missing = { id: page.id, elapsedMs: 1, error: 'Error: Missing prototype reference x' };
-	expect(gate(page, missing, undefined, targets).known).toHaveLength(1);
+	expect(gate(page, missing, undefined, targets).blocking).toHaveLength(1);
 });
 
 test('code failures block unless the base commit fails the same unit', () => {
@@ -84,7 +84,9 @@ test('scores only compare results from the same computer', () => {
 	const page = shot('AgentsPage');
 	const linux = design(page, 70, 'another-computer');
 	const scores = new TreeScores([toScore(linux), toScore(design(page, 85))]);
-	expect(regressionGate([page], [design(page, 69.9, 'another-computer')], scores).passed).toBe(true);
+	expect(regressionGate([page], [design(page, 69.9, 'another-computer')], scores).passed).toBe(
+		true
+	);
 	expect(regressionGate([page], [design(page, 70)], scores).passed).toBe(false);
 	expect(scoreHost({}, { GITHUB_ACTIONS: 'true' })).toBe('github-' + process.platform);
 });

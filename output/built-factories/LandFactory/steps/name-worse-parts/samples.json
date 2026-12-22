@@ -1,0 +1,154 @@
+{
+	"name-worse-parts:none": {
+		"comparison": {
+			"status": "clear",
+			"blocking": [],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		"change": {
+			"mode": "land",
+			"pr": 12,
+			"title": "Tidy the list",
+			"baseBranch": "main",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": true,
+			"worktree": "/checkout",
+			"files": [
+				"src/list.ts"
+			],
+			"pulls": [
+				{
+					"number": 12,
+					"files": [
+						"src/list.ts"
+					]
+				}
+			]
+		}
+	},
+	"name-worse-parts:named": {
+		"comparison": {
+			"status": "blocked",
+			"blocking": [
+				{
+					"id": "u1",
+					"reason": "expected 2",
+					"match": null,
+					"baseMatch": null
+				},
+				{
+					"id": "u2",
+					"reason": "Scores lower than the base",
+					"match": 94,
+					"baseMatch": 95
+				}
+			],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		"change": {
+			"mode": "land",
+			"pr": 12,
+			"title": "Tidy the list",
+			"baseBranch": "main",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": true,
+			"worktree": "/checkout",
+			"files": [
+				"src/list.ts"
+			],
+			"pulls": [
+				{
+					"number": 12,
+					"files": [
+						"src/list.ts"
+					]
+				}
+			]
+		},
+		"$actions": {
+			"dependency-graph:read": {
+				"reply": {
+					"reach": {
+						"u1": {
+							"parts": [
+								"ListPage"
+							],
+							"pulls": [
+								12
+							]
+						},
+						"u2": {
+							"parts": [
+								"HomePage",
+								"ListPage"
+							],
+							"pulls": [
+								12
+							]
+						}
+					}
+				}
+			}
+		}
+	},
+	"name-worse-parts:graph-failed": {
+		"comparison": {
+			"status": "blocked",
+			"blocking": [
+				{
+					"id": "u1",
+					"reason": "expected 2",
+					"match": null,
+					"baseMatch": null
+				},
+				{
+					"id": "u2",
+					"reason": "Scores lower than the base",
+					"match": 94,
+					"baseMatch": 95
+				}
+			],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		"change": {
+			"mode": "land",
+			"pr": 12,
+			"title": "Tidy the list",
+			"baseBranch": "main",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": true,
+			"worktree": "/checkout",
+			"files": [
+				"src/list.ts"
+			],
+			"pulls": [
+				{
+					"number": 12,
+					"files": [
+						"src/list.ts"
+					]
+				}
+			]
+		},
+		"$actions": {
+			"dependency-graph:read": {
+				"error": "GRAPH_DOWN"
+			}
+		}
+	}
+}

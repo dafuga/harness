@@ -1,4 +1,4 @@
-import { commandViolations } from './hubArchitectureCommands';
+import { commandFiles, commandViolations } from './hubArchitectureCommands';
 import {
 	APP_ENTRY,
 	reachableFiles,
@@ -65,17 +65,29 @@ function listFindings(
 	];
 }
 
+/**
+ * @pure Files on the list, or on the list of the branch this one goes into, that still exist but
+ * that the check no longer reaches. They are not cleaned up, so they may not leave the list.
+ */
+export function unreachedCommands(sources: HubSources, listed: readonly string[]): Set<string> {
+	const reached = commandFiles(sources);
+	return new Set(listed.filter((path) => sources.files.has(path) && !reached.has(path)));
+}
+
 function commandFindings(
 	sources: HubSources,
 	found: Record<string, number>,
 	allowed: Record<string, number>,
-	base: Record<string, number> | undefined
+	lists: { base?: Record<string, number>; previous?: Record<string, number> }
 ): AuditFinding[] {
+	const { base, previous = {} } = lists;
+	const lost = unreachedCommands(sources, Object.keys({ ...previous, ...allowed }));
 	const finding = (path: string, message: string) => ({
 		path,
 		rule: 'hub-architecture',
 		message
 	});
+	const unreached = 'The check no longer reaches this file: keep it checked with a kept root.';
 	const grown = 'Command code outside factories grew; write it as a factory step.';
 	return [
 		...Object.entries(found).flatMap(([path, lines]) => {
@@ -83,19 +95,24 @@ function commandFindings(
 			return lines > allowed[path] ? [finding(path, grown)] : [];
 		}),
 		...Object.keys(allowed)
-			.filter((path) => !(path in found))
+			.filter((path) => !(path in found) && !lost.has(path))
 			.map((path) => finding(path, 'Remove from the COMMAND allow-list: fixed or gone.')),
+		...[...lost].sort().map((path) => finding(path, unreached)),
 		...Object.entries(allowed)
 			.filter(([path, lines]) => base && !(lines <= (base[path] ?? 0)))
 			.map(([path]) => finding(path, 'The COMMAND allow-list may only shrink.'))
 	];
 }
 
-/** @pure Holds the report to the allow-list and to the allow-list already on main. */
+/**
+ * @pure Holds the report to the allow-list and to the allow-list already on main. `previous` is the
+ * list of the branch this one goes into: none of its command files may drop out of the check.
+ */
 export function checkHubArchitecture(
 	sources: HubSources,
 	allowed: HubAllowList,
-	base?: HubAllowList
+	base?: HubAllowList,
+	previous = base
 ): HubArchitectureCheck {
 	const report = hubArchitectureReport(sources);
 	// Once: files only a Worker runs may join the lists until main's list counts the Workers.
@@ -108,7 +125,10 @@ export function checkHubArchitecture(
 		findings: [
 			...listFindings('logic', report.logic, allowed, base, first),
 			...listFindings('ui', report.ui, allowed, base, first),
-			...commandFindings(sources, report.commands, allowed.commands ?? {}, base?.commands)
+			...commandFindings(sources, report.commands, allowed.commands ?? {}, {
+				base: base?.commands,
+				previous: previous?.commands
+			})
 		]
 	};
 }

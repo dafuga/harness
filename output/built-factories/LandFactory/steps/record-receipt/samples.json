@@ -1,0 +1,648 @@
+{
+	"record-receipt:merged": {
+		"validated-request": {
+			"mode": "land",
+			"pr": 12,
+			"batchBranch": "hub-finish-batch",
+			"targets": [],
+			"item": "q7",
+			"skipTests": false,
+			"acceptTolerances": false,
+			"by": null,
+			"skipReason": null,
+			"full": false,
+			"share": "auto"
+		},
+		"change": {
+			"mode": "land",
+			"pr": 12,
+			"title": "Tidy the list",
+			"baseBranch": "main",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": true,
+			"worktree": "/checkout",
+			"files": [
+				"src/list.ts"
+			],
+			"pulls": [
+				{
+					"number": 12,
+					"files": [
+						"src/list.ts"
+					]
+				}
+			]
+		},
+		"unit-receipt": {
+			"status": "completed",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"rows": [
+				{
+					"id": "u1",
+					"kind": "code"
+				},
+				{
+					"id": "u2",
+					"kind": "visual",
+					"part": "ListPage",
+					"match": 93.5,
+					"designPassed": true,
+					"host": "nuc"
+				}
+			],
+			"baseline": [],
+			"missing": [],
+			"cached": 1,
+			"elapsedMs": 900,
+			"reason": null
+		},
+		"comparison": {
+			"status": "clear",
+			"blocking": [],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		"blocking-parts": [],
+		"merge-result": {
+			"status": "merged",
+			"reason": "Merged",
+			"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+		},
+		"$actions": {
+			"tracker:note": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	},
+	"record-receipt:blocked": {
+		"validated-request": {
+			"mode": "land",
+			"pr": 12,
+			"batchBranch": "hub-finish-batch",
+			"targets": [],
+			"item": "q7",
+			"skipTests": false,
+			"acceptTolerances": false,
+			"by": null,
+			"skipReason": null,
+			"full": false,
+			"share": "auto"
+		},
+		"change": {
+			"mode": "land",
+			"pr": 12,
+			"title": "Tidy the list",
+			"baseBranch": "main",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": true,
+			"worktree": "/checkout",
+			"files": [
+				"src/list.ts"
+			],
+			"pulls": [
+				{
+					"number": 12,
+					"files": [
+						"src/list.ts"
+					]
+				}
+			]
+		},
+		"unit-receipt": {
+			"status": "completed",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"rows": [
+				{
+					"id": "u1",
+					"kind": "code"
+				},
+				{
+					"id": "u2",
+					"kind": "visual",
+					"part": "ListPage",
+					"match": 93.5,
+					"designPassed": true,
+					"host": "nuc"
+				}
+			],
+			"baseline": [],
+			"missing": [],
+			"cached": 1,
+			"elapsedMs": 900,
+			"reason": null
+		},
+		"comparison": {
+			"status": "blocked",
+			"blocking": [
+				{
+					"id": "u1",
+					"reason": "expected 2",
+					"match": null,
+					"baseMatch": null
+				}
+			],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		"blocking-parts": [
+			{
+				"id": "u1",
+				"parts": [
+					"ListPage",
+					"HomePage"
+				],
+				"pulls": [
+					12
+				],
+				"reason": "expected 2"
+			}
+		],
+		"merge-result": {
+			"status": "blocked",
+			"reason": "1 unit(s) block merging",
+			"mergeCommit": null,
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+		},
+		"$actions": {
+			"tracker:note": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	},
+	"record-receipt:retry": {
+		"validated-request": {
+			"mode": "land",
+			"pr": 12,
+			"batchBranch": "hub-finish-batch",
+			"targets": [],
+			"item": "q7",
+			"skipTests": false,
+			"acceptTolerances": false,
+			"by": null,
+			"skipReason": null,
+			"full": false,
+			"share": "auto"
+		},
+		"change": {
+			"mode": "land",
+			"pr": 12,
+			"title": "Tidy the list",
+			"baseBranch": "main",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": true,
+			"worktree": "/checkout",
+			"files": [
+				"src/list.ts"
+			],
+			"pulls": [
+				{
+					"number": 12,
+					"files": [
+						"src/list.ts"
+					]
+				}
+			]
+		},
+		"unit-receipt": {
+			"status": "completed",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"rows": [
+				{
+					"id": "u1",
+					"kind": "code"
+				},
+				{
+					"id": "u2",
+					"kind": "visual",
+					"part": "ListPage",
+					"match": 93.5,
+					"designPassed": true,
+					"host": "nuc"
+				}
+			],
+			"baseline": [],
+			"missing": [],
+			"cached": 1,
+			"elapsedMs": 900,
+			"reason": null
+		},
+		"comparison": {
+			"status": "clear",
+			"blocking": [],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		"blocking-parts": [],
+		"merge-result": {
+			"status": "retry",
+			"reason": "Base moved after checking; retry",
+			"mergeCommit": null,
+			"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
+			"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+		},
+		"$actions": {
+			"tracker:note": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	},
+	"record-receipt:note-fails": {
+		"validated-request": {
+			"mode": "land",
+			"pr": 12,
+			"batchBranch": "hub-finish-batch",
+			"targets": [],
+			"item": "q7",
+			"skipTests": false,
+			"acceptTolerances": false,
+			"by": null,
+			"skipReason": null,
+			"full": false,
+			"share": "auto"
+		},
+		"change": {
+			"mode": "land",
+			"pr": 12,
+			"title": "Tidy the list",
+			"baseBranch": "main",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": true,
+			"worktree": "/checkout",
+			"files": [
+				"src/list.ts"
+			],
+			"pulls": [
+				{
+					"number": 12,
+					"files": [
+						"src/list.ts"
+					]
+				}
+			]
+		},
+		"unit-receipt": {
+			"status": "completed",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"rows": [
+				{
+					"id": "u1",
+					"kind": "code"
+				},
+				{
+					"id": "u2",
+					"kind": "visual",
+					"part": "ListPage",
+					"match": 93.5,
+					"designPassed": true,
+					"host": "nuc"
+				}
+			],
+			"baseline": [],
+			"missing": [],
+			"cached": 1,
+			"elapsedMs": 900,
+			"reason": null
+		},
+		"comparison": {
+			"status": "clear",
+			"blocking": [],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		"blocking-parts": [],
+		"merge-result": {
+			"status": "merged",
+			"reason": "Merged",
+			"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+		},
+		"$actions": {
+			"tracker:note": {
+				"error": "TRACKER_DOWN"
+			}
+		}
+	},
+	"record-receipt:no-item": {
+		"validated-request": {
+			"mode": "land",
+			"pr": 12,
+			"batchBranch": "hub-finish-batch",
+			"targets": [],
+			"item": null,
+			"skipTests": false,
+			"acceptTolerances": false,
+			"by": null,
+			"skipReason": null,
+			"full": false,
+			"share": "auto"
+		},
+		"change": {
+			"mode": "land",
+			"pr": 12,
+			"title": "Tidy the list",
+			"baseBranch": "main",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": true,
+			"worktree": "/checkout",
+			"files": [
+				"src/list.ts"
+			],
+			"pulls": [
+				{
+					"number": 12,
+					"files": [
+						"src/list.ts"
+					]
+				}
+			]
+		},
+		"unit-receipt": {
+			"status": "completed",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"rows": [
+				{
+					"id": "u1",
+					"kind": "code"
+				},
+				{
+					"id": "u2",
+					"kind": "visual",
+					"part": "ListPage",
+					"match": 93.5,
+					"designPassed": true,
+					"host": "nuc"
+				}
+			],
+			"baseline": [],
+			"missing": [],
+			"cached": 1,
+			"elapsedMs": 900,
+			"reason": null
+		},
+		"comparison": {
+			"status": "clear",
+			"blocking": [],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		"blocking-parts": [],
+		"merge-result": {
+			"status": "merged",
+			"reason": "Merged",
+			"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+		}
+	},
+	"record-receipt:changed-known": {
+		"validated-request": {
+			"mode": "land",
+			"pr": 12,
+			"batchBranch": "hub-finish-batch",
+			"targets": [],
+			"item": "q7",
+			"skipTests": false,
+			"acceptTolerances": false,
+			"by": null,
+			"skipReason": null,
+			"full": false,
+			"share": "auto"
+		},
+		"change": {
+			"mode": "land",
+			"pr": 12,
+			"title": "Tidy the list",
+			"baseBranch": "main",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": true,
+			"worktree": "/checkout",
+			"files": [
+				"src/list.ts"
+			],
+			"pulls": [
+				{
+					"number": 12,
+					"files": [
+						"src/list.ts"
+					]
+				}
+			]
+		},
+		"unit-receipt": {
+			"status": "completed",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"rows": [
+				{
+					"id": "u1",
+					"kind": "code"
+				},
+				{
+					"id": "u2",
+					"kind": "visual",
+					"part": "ListPage",
+					"match": 93.5,
+					"designPassed": true,
+					"host": "nuc"
+				}
+			],
+			"baseline": [],
+			"missing": [],
+			"cached": 1,
+			"elapsedMs": 900,
+			"reason": null
+		},
+		"comparison": {
+			"status": "clear",
+			"blocking": [],
+			"known": [
+				{
+					"id": "u1",
+					"reason": "expected 2",
+					"match": null,
+					"baseMatch": null,
+					"baseReason": "expected 3"
+				},
+				{
+					"id": "u3",
+					"reason": "old",
+					"match": null,
+					"baseMatch": null
+				}
+			],
+			"tolerated": [],
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+		},
+		"blocking-parts": [],
+		"merge-result": {
+			"status": "merged",
+			"reason": "Merged",
+			"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+		},
+		"$actions": {
+			"tracker:note": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	},
+	"record-receipt:states-listed": {
+		"validated-request": {
+			"mode": "land",
+			"pr": 12,
+			"batchBranch": "hub-finish-batch",
+			"targets": [],
+			"item": "q7",
+			"skipTests": false,
+			"acceptTolerances": false,
+			"by": null,
+			"skipReason": null,
+			"full": false,
+			"share": "auto"
+		},
+		"change": {
+			"mode": "land",
+			"pr": 12,
+			"title": "Tidy the list",
+			"baseBranch": "main",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": true,
+			"worktree": "/checkout",
+			"files": [
+				"src/list.ts"
+			],
+			"pulls": [
+				{
+					"number": 12,
+					"files": [
+						"src/list.ts"
+					]
+				}
+			]
+		},
+		"unit-receipt": {
+			"status": "completed",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"rows": [
+				{
+					"id": "u1",
+					"kind": "code"
+				},
+				{
+					"id": "u2",
+					"kind": "visual",
+					"part": "ListPage",
+					"match": 93.5,
+					"designPassed": true,
+					"host": "nuc"
+				}
+			],
+			"baseline": [],
+			"missing": [],
+			"cached": 1,
+			"elapsedMs": 900,
+			"reason": null
+		},
+		"comparison": {
+			"status": "clear",
+			"blocking": [],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"notInPrototype": [
+				{
+					"id": "p1",
+					"part": "ListPage",
+					"state": "empty",
+					"reason": "The prototype has no picture of this state"
+				},
+				{
+					"id": "p2",
+					"part": "ListPage",
+					"state": "empty",
+					"reason": "The prototype has no picture of this state"
+				},
+				{
+					"id": "p3",
+					"part": "VaultPage",
+					"state": "loading",
+					"reason": "The prototype has no picture of this state"
+				},
+				{
+					"id": "p4",
+					"part": "ListPage",
+					"state": "loading",
+					"reason": "The prototype has no picture of this state"
+				}
+			],
+			"notApplicable": [
+				{
+					"id": "p5",
+					"part": "ListPage",
+					"state": "unavailable",
+					"reason": "The page has no data to lose"
+				}
+			]
+		},
+		"blocking-parts": [],
+		"merge-result": {
+			"status": "merged",
+			"reason": "Merged",
+			"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+		},
+		"$actions": {
+			"tracker:note": {
+				"reply": {
+					"ok": true
+				}
+			}
+		}
+	}
+}
