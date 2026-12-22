@@ -1,25 +1,33 @@
 import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 
-/** Where a computer keeps its warm checkout; `ssh` is absent for this computer. */
+/**
+ * Where a computer keeps its warm checkout. `ssh` is absent for this computer; its last word is
+ * the remote command that reads a script from standard input, such as `exec setsid -w bash -s`.
+ */
 export interface Worker {
 	ssh?: string[];
 	repo: string;
 	dir: string;
 }
 
-const quote = (text: string) => "'" + text.replaceAll("'", "'\\''") + "'";
+function shell(worker: Worker, script: string) {
+	const [command, ...args] = worker.ssh ?? ['bash', '-s'];
+	const child = spawn(command!, args, { detached: true, stdio: ['pipe', 'pipe', 'pipe'] });
+	// The braces make the shell read all of the script before a step can read standard input.
+	child.stdin!.end(`{ ${script}\nexit $?; }\n`);
+	return child;
+}
 
 /**
  * Runs a shell script on a worker in its own process group. `stop` ends that group only, here or
  * over ssh, so one computer's failed lane never touches another session's work.
  */
 export function onWorker(worker: Worker, script: string, onLine: (line: string) => void) {
-	const marked = 'echo "@pid $$"; export PATH="$HOME/.local/bin:$HOME/.bun/bin:$PATH"; ' + script;
-	const [command, ...args] = worker.ssh
-		? [...worker.ssh, 'setsid bash -c ' + quote(marked)]
-		: ['bash', '-c', marked];
-	const child = spawn(command!, args, { detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+	const child = shell(
+		worker,
+		'echo "@pid $$"; export PATH="$HOME/.local/bin:$HOME/.bun/bin:$PATH"; ' + script
+	);
 	let group = 0;
 	const tail: string[] = [];
 	const read = (line: string) => {
@@ -37,7 +45,7 @@ export function onWorker(worker: Worker, script: string, onLine: (line: string) 
 	);
 	const stop = () => {
 		if (child.exitCode !== null || !group) return;
-		if (worker.ssh) spawn(worker.ssh[0]!, [...worker.ssh.slice(1), 'kill -TERM -- -' + group]);
+		if (worker.ssh) shell(worker, 'kill -TERM -- -' + group);
 		try {
 			process.kill(-child.pid!, 'SIGTERM');
 		} catch {
