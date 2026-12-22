@@ -76,29 +76,21 @@
 <style>
 	/* The Hub shell's own palette: this page is outside the shell. */
 	main {
-		--hx-color-surface: #212121;
-		--hx-color-surface-raised: #212121;
-		--hx-color-background: #191919;
-		--hx-color-text: #f5f4f1;
-		--hx-color-text-muted: #a3a19a;
-		--hx-color-border: #31312e;
+		--hx-color-surface: var(--hx-color-hub-surface);
+		--hx-color-surface-raised: var(--hx-color-hub-surface);
+		--hx-color-background: var(--hx-color-hub-background);
+		--hx-color-text: var(--hx-color-hub-text);
+		--hx-color-text-muted: var(--hx-color-hub-text-quiet);
+		--hx-color-border: var(--hx-color-hub-line);
 		box-sizing: border-box;
 		width: 100%;
 		min-height: 100dvh;
 		margin: 0;
-		padding: 40px max(16px, calc((100% - 760px) / 2)) 60px;
-		gap: 14px;
+		padding: var(--hx-space-40) var(--hx-space-16) calc(var(--hx-space-40) + var(--hx-space-20));
+		gap: var(--hx-space-14);
 		align-items: center;
 		text-align: center;
 		background: var(--hx-color-background);
-	}
-	:global(:root[data-theme='light']) main {
-		--hx-color-surface: #f1f0ed;
-		--hx-color-surface-raised: #f1f0ed;
-		--hx-color-background: #fbfaf8;
-		--hx-color-text: #191919;
-		--hx-color-text-muted: #65645e;
-		--hx-color-border: #dedcd6;
 	}
 	.about-mark {
 		display: block;
@@ -106,48 +98,48 @@
 		height: 60px;
 	}
 	.about-lede {
-		line-height: 20px;
+		line-height: var(--hx-style-leading-tab);
 	}
 	/* The prototype's public list: a ruled heading and a size up from the app's rows. */
 	main :global(.oh-group-head) {
 		margin: 0;
-		padding-bottom: 8px;
+		padding-bottom: var(--hx-space-8);
 		border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
 	}
 	main :global(.oh-group .t) {
-		line-height: 1.45;
+		line-height: var(--hx-style-leading-copy);
 	}
 	main :global(.oh-group strong) {
-		font-size: 15px;
+		font-size: var(--hx-type-size-md);
 	}
 	main :global(.oh-group .sub) {
-		font-size: 14px;
-		line-height: 1.45;
+		font-size: var(--hx-type-size-sm);
+		line-height: var(--hx-style-leading-copy);
 	}
 	h1 {
 		margin: 0;
-		font-size: 25px;
-		line-height: 1.2;
-		letter-spacing: normal;
+		font-size: var(--hx-type-size-page-title);
+		line-height: var(--hx-style-leading-tight);
+		letter-spacing: var(--hx-style-tracking-normal);
 	}
 	.about-actions {
 		display: flex;
 		flex-wrap: wrap;
 		justify-content: center;
-		gap: 8px;
+		gap: var(--hx-space-8);
 	}
 	.about-button {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		min-height: 36px;
-		padding: 0 15px;
+		padding: 0 var(--hx-space-15);
 		border: var(--hx-border-thin) solid var(--hx-color-border);
 		border-radius: var(--hx-radius-pill);
 		background: var(--hx-color-surface-raised);
 		color: var(--hx-color-text);
-		font-size: 13.5px;
-		font-weight: 600;
+		font-size: var(--hx-type-size-compact-plus);
+		font-weight: var(--hx-style-weight-semibold);
 		text-decoration: none;
 	}
 	.about-button.primary {
@@ -158,9 +150,13 @@
 	.about-button.pending {
 		color: var(--hx-color-text-muted);
 	}
+	main > :global(*) {
+		box-sizing: border-box;
+		max-width: 760px;
+	}
 	main :global([data-part='ListGroup']),
 	main :global([data-part='EmptyMessage']) {
-		align-self: stretch;
+		width: 100%;
 		text-align: left;
 	}
 	main :global([data-part='EmptyMessage']) {
