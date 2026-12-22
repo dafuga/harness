@@ -78,7 +78,7 @@ function resolveTargetFactoryName(root: string, request: Record<string, unknown>
 
 function mapReceiptSteps(receipt: FactoryRunReceipt): Record<string, unknown>[] {
 	return receipt.steps.map((s) => ({
-		id: s.stepId,
+		stepId: s.stepId,
 		status: s.status,
 		outputs: s.outputs,
 		attempts: s.attempts,

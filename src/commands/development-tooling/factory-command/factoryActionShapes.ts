@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import type { FactoryModelScript } from './factoryBuild.types';
 import type { FactoryActionCall, FactoryActionShape } from './factoryActionShapes.types';
+import { BENCHMARK_RUN, RUN_TARGET_FACTORY } from './FactoryBuildFactory.actionShapes';
 
 const shape = (takes: string[], returns: string[]): FactoryActionShape => ({ takes, returns });
 const FS_READ = shape(['path'], ['content']);
@@ -40,37 +41,7 @@ const FIXED: Record<string, FactoryActionShape> = {
 	'tester:run': shape(['target?', 'command?'], ['ok', 'passed']),
 	'test:run-part-tester': shape(['part?', 'target?'], ['ok', 'passed']),
 	'part-tester:run': shape(['part?', 'target?'], ['ok', 'passed']),
-	'benchmark:run': shape(
-		[
-			'item?',
-			'kind?',
-			'pageId?',
-			'target?',
-			'commit?',
-			'buildCommit?',
-			'planCommit?',
-			'approvedPlan?',
-			'planPath?',
-			'manifest?',
-			'manifestPath?',
-			'suite?',
-			'device?',
-			'landed-parts?',
-			'ui-part-code?',
-			'initial-receipt?',
-			'build-receipt?',
-			'landed-wave-parts?',
-			'requeued-children?',
-			'benchmark-budgets?',
-			'benchmark-history?',
-			'evidenceCommit?',
-			'expectedModules?',
-			'modules?',
-			'calls?',
-			'pageMetrics?'
-		],
-		['ok', 'passed', 'benchmark']
-	),
+	'benchmark:run': BENCHMARK_RUN,
 	'judge:prepare': shape(['targets?', 'plan?'], ['ok', 'prepared']),
 	'target:prepare': shape(['targets?', 'plan?'], ['ok', 'prepared']),
 	'receipt:read': shape(['item?', 'branch?'], ['ok', 'receipt']),
@@ -108,6 +79,7 @@ const FAMILY_SHAPES: Record<string, FactoryActionShape> = {
 	'ssh-dcnuc3': shape(['command', 'cwd?'], ['ok', 'stdout']),
 	'run-baseline-command': shape(['command', 'cwd?'], ['ok', 'stdout']),
 	'model-spend': shape(['amountUsd', 'stepId?'], ['ok', 'reservedUsd']),
+	'run-target-factory': RUN_TARGET_FACTORY,
 	'tracker.read-review': TRACKER_READ,
 	'filesystem.read-design-manifest': FS_READ,
 	'playwright.launch': RENDER,

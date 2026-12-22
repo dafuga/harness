@@ -1,0 +1,341 @@
+[
+	{
+		"id": "diagnose-failures:ai-success",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "A failed step calls the model once and returns the reply's diagnosis.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "draft",
+					"status": "passed",
+					"outputs": {}
+				},
+				{
+					"stepId": "save",
+					"status": "failed",
+					"error": "Disk full.",
+					"errorCode": "E_DISK"
+				}
+			],
+			"seamChecks": [],
+			"seamFailures": [],
+			"baselineDiff": {
+				"baselineOutput": null,
+				"structuralDiff": [],
+				"baselinePassed": true
+			},
+			"$model": {
+				"reply": {
+					"diagnosis": {
+						"rootCauseFindings": [
+							"save failed: disk full."
+						],
+						"seamFindings": [],
+						"contractFindings": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"diagnosis": {
+					"rootCauseFindings": [
+						"save failed: disk full."
+					],
+					"seamFindings": [],
+					"contractFindings": []
+				}
+			}
+		},
+		"expectedTools": []
+	},
+	{
+		"id": "diagnose-failures:seam-only",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "A seam failure alone is diagnosed.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "draft",
+					"status": "passed",
+					"outputs": {}
+				}
+			],
+			"seamChecks": [
+				{
+					"fromStep": "draft",
+					"toStep": "save",
+					"field": "text",
+					"passed": false
+				}
+			],
+			"seamFailures": [
+				{
+					"fromStep": "draft",
+					"toStep": "save",
+					"field": "text",
+					"kind": "missing-field",
+					"expected": "present",
+					"actual": "missing"
+				}
+			],
+			"baselineDiff": {
+				"baselineOutput": null,
+				"structuralDiff": [],
+				"baselinePassed": true
+			},
+			"$model": {
+				"reply": {
+					"diagnosis": {
+						"rootCauseFindings": [
+							"draft did not return text."
+						],
+						"seamFindings": [
+							"draft -> save: text is missing."
+						],
+						"contractFindings": [
+							"draft breaks its declared outputs."
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"diagnosis": {
+					"rootCauseFindings": [
+						"draft did not return text."
+					],
+					"seamFindings": [
+						"draft -> save: text is missing."
+					],
+					"contractFindings": [
+						"draft breaks its declared outputs."
+					]
+				}
+			}
+		},
+		"expectedTools": []
+	},
+	{
+		"id": "diagnose-failures:baseline-only",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "A baseline diff alone is diagnosed.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "draft",
+					"status": "passed",
+					"outputs": {}
+				}
+			],
+			"seamChecks": [],
+			"seamFailures": [],
+			"baselineDiff": {
+				"baselineOutput": null,
+				"structuralDiff": [
+					{
+						"path": "n",
+						"expected": 1,
+						"actual": 2
+					}
+				],
+				"baselinePassed": false
+			},
+			"$model": {
+				"reply": {
+					"diagnosis": {
+						"rootCauseFindings": [
+							"Output n changed from 1 to 2."
+						],
+						"seamFindings": [],
+						"contractFindings": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"diagnosis": {
+					"rootCauseFindings": [
+						"Output n changed from 1 to 2."
+					],
+					"seamFindings": [],
+					"contractFindings": []
+				}
+			}
+		},
+		"expectedTools": []
+	},
+	{
+		"id": "diagnose-failures:all-passed",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Everything passed: no model call, three empty lists.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "draft",
+					"status": "passed",
+					"outputs": {}
+				}
+			],
+			"seamChecks": [],
+			"seamFailures": [],
+			"baselineDiff": {
+				"baselineOutput": null,
+				"structuralDiff": [],
+				"baselinePassed": true
+			}
+		},
+		"expect": {
+			"output": {
+				"diagnosis": {
+					"rootCauseFindings": [],
+					"seamFindings": [],
+					"contractFindings": []
+				}
+			}
+		}
+	},
+	{
+		"id": "diagnose-failures:ai-refused",
+		"lane": "ai-replay",
+		"scenario": "refused-action",
+		"description": "Model spend refused: the diagnosis is recorded as unavailable with the error's message.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "save",
+					"status": "failed",
+					"error": "Disk full.",
+					"errorCode": "E_DISK"
+				}
+			],
+			"seamChecks": [],
+			"seamFailures": [],
+			"baselineDiff": {
+				"baselineOutput": null,
+				"structuralDiff": [],
+				"baselinePassed": true
+			},
+			"$model": {
+				"error": "BUDGET_CAP_EXCEEDED"
+			}
+		},
+		"expect": {
+			"output": {
+				"diagnosis": {
+					"rootCauseFindings": [],
+					"seamFindings": [],
+					"contractFindings": [],
+					"unavailable": "BUDGET_CAP_EXCEEDED"
+				}
+			}
+		},
+		"expectedTools": []
+	},
+	{
+		"id": "diagnose-failures:ai-failure",
+		"lane": "ai-replay",
+		"scenario": "model-failure",
+		"description": "The model throws: recorded as unavailable with the thrown error's message, not rethrown.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "save",
+					"status": "failed",
+					"error": "Disk full.",
+					"errorCode": "E_DISK"
+				}
+			],
+			"seamChecks": [],
+			"seamFailures": [],
+			"baselineDiff": {
+				"baselineOutput": null,
+				"structuralDiff": [],
+				"baselinePassed": true
+			}
+		},
+		"expect": {
+			"output": {
+				"diagnosis": {
+					"rootCauseFindings": [],
+					"seamFindings": [],
+					"contractFindings": [],
+					"unavailable": "scripted model failure"
+				}
+			}
+		},
+		"expectedTools": []
+	},
+	{
+		"id": "diagnose-failures:no-step-results",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The required stepResults input is not an array.",
+		"input": {
+			"stepResults": null,
+			"seamChecks": [],
+			"seamFailures": [],
+			"baselineDiff": {
+				"baselineOutput": null,
+				"structuralDiff": [],
+				"baselinePassed": true
+			}
+		},
+		"expect": {
+			"error": "CONTRACT_VALIDATION_FAILED"
+		}
+	},
+	{
+		"id": "diagnose-failures:held-all-passed-two",
+		"lane": "call",
+		"scenario": "success",
+		"description": "held out",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "draft",
+					"status": "passed",
+					"outputs": {}
+				},
+				{
+					"stepId": "publish",
+					"status": "passed",
+					"outputs": {
+						"url": "x"
+					}
+				}
+			],
+			"seamChecks": [
+				{
+					"fromStep": "draft",
+					"toStep": "publish",
+					"field": "text",
+					"passed": true
+				}
+			],
+			"seamFailures": [],
+			"baselineDiff": {
+				"baselineOutput": null,
+				"structuralDiff": [],
+				"baselinePassed": true,
+				"skipped": true
+			}
+		},
+		"expect": {
+			"output": {
+				"diagnosis": {
+					"rootCauseFindings": [],
+					"seamFindings": [],
+					"contractFindings": []
+				}
+			}
+		},
+		"heldOut": true
+	}
+]

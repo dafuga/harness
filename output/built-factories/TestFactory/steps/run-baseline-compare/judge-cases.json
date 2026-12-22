@@ -1,0 +1,355 @@
+[
+	{
+		"id": "run-baseline-compare:call-baseline-output",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A baselineOutput that differs in one value gives one diff: expected is the baseline, actual the target.",
+		"input": {
+			"targetOutputs": {
+				"count": 3,
+				"label": "a"
+			},
+			"baselineOutput": {
+				"count": 2,
+				"label": "a"
+			}
+		},
+		"expect": {
+			"output": {
+				"baselineDiff": {
+					"baselineOutput": {
+						"count": 2,
+						"label": "a"
+					},
+					"structuralDiff": [
+						{
+							"path": "count",
+							"expected": 2,
+							"actual": 3
+						}
+					],
+					"baselinePassed": false
+				},
+				"baselinePassed": false
+			}
+		}
+	},
+	{
+		"id": "run-baseline-compare:nested-diff",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Nested paths are joined with dots.",
+		"input": {
+			"targetOutputs": {
+				"summary": {
+					"total": 4,
+					"passed": 4
+				}
+			},
+			"baselineOutput": {
+				"summary": {
+					"total": 4,
+					"passed": 3
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"baselineDiff": {
+					"baselineOutput": {
+						"summary": {
+							"total": 4,
+							"passed": 3
+						}
+					},
+					"structuralDiff": [
+						{
+							"path": "summary.passed",
+							"expected": 3,
+							"actual": 4
+						}
+					],
+					"baselinePassed": false
+				},
+				"baselinePassed": false
+			}
+		}
+	},
+	{
+		"id": "run-baseline-compare:object-vs-array",
+		"lane": "call",
+		"scenario": "success",
+		"description": "An array where the baseline has an object is one diff at that key.",
+		"input": {
+			"targetOutputs": {
+				"items": [
+					1
+				]
+			},
+			"baselineOutput": {
+				"items": {
+					"first": 1
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"baselineDiff": {
+					"baselineOutput": {
+						"items": {
+							"first": 1
+						}
+					},
+					"structuralDiff": [
+						{
+							"path": "items",
+							"expected": {
+								"first": 1
+							},
+							"actual": [
+								1
+							]
+						}
+					],
+					"baselinePassed": false
+				},
+				"baselinePassed": false
+			}
+		}
+	},
+	{
+		"id": "run-baseline-compare:call-compare-command",
+		"lane": "call",
+		"scenario": "success",
+		"description": "compareCommand's stdout JSON is the baseline; equal outputs pass.",
+		"input": {
+			"targetOutputs": {
+				"slug": "a-b"
+			},
+			"compareCommand": "node baseline.js",
+			"$actions": {
+				"run-baseline-command:run": {
+					"reply": {
+						"ok": true,
+						"stdout": "{\"slug\":\"a-b\"}"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"baselineDiff": {
+					"baselineOutput": {
+						"slug": "a-b"
+					},
+					"structuralDiff": [],
+					"baselinePassed": true
+				},
+				"baselinePassed": true
+			}
+		}
+	},
+	{
+		"id": "run-baseline-compare:call-skipped",
+		"lane": "call",
+		"scenario": "success",
+		"description": "With neither input the comparison is skipped and passes.",
+		"input": {
+			"targetOutputs": {
+				"slug": "z"
+			}
+		},
+		"expect": {
+			"output": {
+				"baselineDiff": {
+					"baselineOutput": null,
+					"structuralDiff": [],
+					"baselinePassed": true,
+					"skipped": true
+				},
+				"baselinePassed": true
+			}
+		}
+	},
+	{
+		"id": "run-baseline-compare:call-tools-inputs-shape",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The command is run and its parsed reply diffed.",
+		"input": {
+			"targetOutputs": {
+				"total": 10
+			},
+			"compareCommand": "sh old-total.sh",
+			"$actions": {
+				"run-baseline-command:run": {
+					"reply": {
+						"ok": true,
+						"stdout": "{\"total\":9}\n"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"baselineDiff": {
+					"baselineOutput": {
+						"total": 9
+					},
+					"structuralDiff": [
+						{
+							"path": "total",
+							"expected": 9,
+							"actual": 10
+						}
+					],
+					"baselinePassed": false
+				},
+				"baselinePassed": false
+			}
+		}
+	},
+	{
+		"id": "run-baseline-compare:output-wins",
+		"lane": "call",
+		"scenario": "success",
+		"description": "baselineOutput wins over compareCommand, which is not run.",
+		"input": {
+			"targetOutputs": {
+				"v": 1
+			},
+			"baselineOutput": {
+				"v": 1
+			},
+			"compareCommand": "node never.js"
+		},
+		"expect": {
+			"output": {
+				"baselineDiff": {
+					"baselineOutput": {
+						"v": 1
+					},
+					"structuralDiff": [],
+					"baselinePassed": true
+				},
+				"baselinePassed": true
+			}
+		}
+	},
+	{
+		"id": "run-baseline-compare:failure",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A failing command is recorded as a failed comparison, not thrown.",
+		"input": {
+			"targetOutputs": {
+				"v": 1
+			},
+			"compareCommand": "exit 1",
+			"$actions": {
+				"run-baseline-command:run": {
+					"error": "BASELINE_COMPARE_FAILED"
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"baselineDiff": {
+					"baselineOutput": null,
+					"structuralDiff": [],
+					"baselinePassed": false
+				},
+				"baselinePassed": false
+			}
+		}
+	},
+	{
+		"id": "run-baseline-compare:unparseable",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Unparseable stdout is a failed comparison.",
+		"input": {
+			"targetOutputs": {
+				"v": 1
+			},
+			"compareCommand": "echo hello",
+			"$actions": {
+				"run-baseline-command:run": {
+					"reply": {
+						"ok": true,
+						"stdout": "hello"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"baselineDiff": {
+					"baselineOutput": null,
+					"structuralDiff": [],
+					"baselinePassed": false
+				},
+				"baselinePassed": false
+			}
+		}
+	},
+	{
+		"id": "run-baseline-compare:no-target-outputs",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The required targetOutputs input is absent.",
+		"input": {
+			"baselineOutput": {
+				"v": 1
+			}
+		},
+		"expect": {
+			"error": "CONTRACT_VALIDATION_FAILED"
+		}
+	},
+	{
+		"id": "run-baseline-compare:held-nested-command",
+		"lane": "call",
+		"scenario": "success",
+		"description": "held out",
+		"input": {
+			"targetOutputs": {
+				"meta": {
+					"version": "v2"
+				},
+				"ok": true
+			},
+			"compareCommand": "cat expected.json",
+			"$actions": {
+				"run-baseline-command:run": {
+					"reply": {
+						"ok": true,
+						"stdout": "{\"meta\":{\"version\":\"v1\"},\"ok\":true}"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"baselineDiff": {
+					"baselineOutput": {
+						"meta": {
+							"version": "v1"
+						},
+						"ok": true
+					},
+					"structuralDiff": [
+						{
+							"path": "meta.version",
+							"expected": "v1",
+							"actual": "v2"
+						}
+					],
+					"baselinePassed": false
+				},
+				"baselinePassed": false
+			}
+		},
+		"heldOut": true
+	}
+]

@@ -1,0 +1,285 @@
+[
+	{
+		"id": "render-result-sheet:call",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Writes result-sheet.png and test-receipt.json under output/test-runs and returns those paths with totals.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "draft",
+					"status": "passed",
+					"outputs": {},
+					"costUsd": 0,
+					"paidCalls": 0
+				},
+				{
+					"stepId": "save",
+					"status": "passed",
+					"outputs": {},
+					"costUsd": 0,
+					"paidCalls": 0
+				}
+			],
+			"seamChecks": [],
+			"baselineDiff": {
+				"baselineOutput": null,
+				"structuralDiff": [],
+				"baselinePassed": true
+			},
+			"diagnosis": {
+				"rootCauseFindings": [],
+				"seamFindings": [],
+				"contractFindings": []
+			},
+			"budgetLedger": {
+				"mode": "mock",
+				"budgetUsd": 1,
+				"costUsd": 0,
+				"paidCalls": 0,
+				"reserveBeforeCallUsd": 0.05
+			},
+			"$actions": {
+				"write-test-artifacts:write": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"resultSheetPng": "output/test-runs/result-sheet.png",
+				"testReceiptJson": "output/test-runs/test-receipt.json",
+				"stepSummary": {
+					"total": 2,
+					"passed": 2
+				},
+				"costUsd": 0,
+				"paidCalls": 0
+			}
+		}
+	},
+	{
+		"id": "render-result-sheet:totals",
+		"lane": "call",
+		"scenario": "success",
+		"description": "costUsd and paidCalls are the ledger's plus the sum over stepResults; failed rows are not counted as passed.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "draft",
+					"status": "passed",
+					"outputs": {},
+					"costUsd": 0.25,
+					"paidCalls": 1
+				},
+				{
+					"stepId": "save",
+					"status": "failed",
+					"costUsd": 0.5,
+					"paidCalls": 2
+				}
+			],
+			"seamChecks": [],
+			"baselineDiff": {
+				"baselineOutput": null,
+				"structuralDiff": [],
+				"baselinePassed": true
+			},
+			"diagnosis": {
+				"rootCauseFindings": [],
+				"seamFindings": [],
+				"contractFindings": []
+			},
+			"budgetLedger": {
+				"mode": "ai",
+				"budgetUsd": 1,
+				"costUsd": 0.125,
+				"paidCalls": 1,
+				"reserveBeforeCallUsd": 0.05
+			},
+			"$actions": {
+				"write-test-artifacts:write": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"resultSheetPng": "output/test-runs/result-sheet.png",
+				"testReceiptJson": "output/test-runs/test-receipt.json",
+				"stepSummary": {
+					"total": 2,
+					"passed": 1
+				},
+				"costUsd": 0.875,
+				"paidCalls": 4
+			}
+		}
+	},
+	{
+		"id": "render-result-sheet:rows-without-cost",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Rows without cost or paid calls count as zero.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "a",
+					"status": "failed",
+					"error": "x"
+				}
+			],
+			"seamChecks": [],
+			"baselineDiff": {
+				"baselineOutput": null,
+				"structuralDiff": [],
+				"baselinePassed": true
+			},
+			"diagnosis": {
+				"rootCauseFindings": [],
+				"seamFindings": [],
+				"contractFindings": []
+			},
+			"budgetLedger": {
+				"mode": "ai",
+				"budgetUsd": 1,
+				"costUsd": 0.5,
+				"paidCalls": 3,
+				"reserveBeforeCallUsd": 0.05
+			},
+			"$actions": {
+				"write-test-artifacts:write": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"resultSheetPng": "output/test-runs/result-sheet.png",
+				"testReceiptJson": "output/test-runs/test-receipt.json",
+				"stepSummary": {
+					"total": 1,
+					"passed": 0
+				},
+				"costUsd": 0.5,
+				"paidCalls": 3
+			}
+		}
+	},
+	{
+		"id": "render-result-sheet:failure",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A write failure stops rendering with an error.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "draft",
+					"status": "passed",
+					"outputs": {},
+					"costUsd": 0,
+					"paidCalls": 0
+				}
+			],
+			"seamChecks": [],
+			"baselineDiff": {
+				"baselineOutput": null,
+				"structuralDiff": [],
+				"baselinePassed": true
+			},
+			"diagnosis": {
+				"rootCauseFindings": [],
+				"seamFindings": [],
+				"contractFindings": []
+			},
+			"budgetLedger": {
+				"mode": "mock",
+				"budgetUsd": 1,
+				"costUsd": 0,
+				"paidCalls": 0,
+				"reserveBeforeCallUsd": 0.05
+			},
+			"$actions": {
+				"write-test-artifacts:write": {
+					"error": "TEST_FAILED"
+				}
+			}
+		},
+		"expect": {
+			"error": "TEST_FAILED"
+		}
+	},
+	{
+		"id": "render-result-sheet:held-mixed",
+		"lane": "call",
+		"scenario": "success",
+		"description": "held out",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "a",
+					"status": "passed",
+					"outputs": {},
+					"costUsd": 0.5,
+					"paidCalls": 1
+				},
+				{
+					"stepId": "b",
+					"status": "passed",
+					"outputs": {},
+					"costUsd": 0,
+					"paidCalls": 0
+				},
+				{
+					"stepId": "c",
+					"status": "failed",
+					"costUsd": 0.25
+				}
+			],
+			"seamChecks": [],
+			"baselineDiff": {
+				"baselineOutput": null,
+				"structuralDiff": [],
+				"baselinePassed": true
+			},
+			"diagnosis": {
+				"rootCauseFindings": [],
+				"seamFindings": [],
+				"contractFindings": []
+			},
+			"budgetLedger": {
+				"mode": "ai",
+				"budgetUsd": 1,
+				"costUsd": 0.25,
+				"paidCalls": 2,
+				"reserveBeforeCallUsd": 0.05
+			},
+			"$actions": {
+				"write-test-artifacts:write": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"resultSheetPng": "output/test-runs/result-sheet.png",
+				"testReceiptJson": "output/test-runs/test-receipt.json",
+				"stepSummary": {
+					"total": 3,
+					"passed": 2
+				},
+				"costUsd": 1,
+				"paidCalls": 3
+			}
+		},
+		"heldOut": true
+	}
+]

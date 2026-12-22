@@ -1,0 +1,462 @@
+[
+	{
+		"id": "run-target-steps:call",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The factory runs through run-target-factory:run; the reply's stepResults and targetOutputs pass through unchanged.",
+		"input": {
+			"targetContract": {
+				"targetType": "factory",
+				"targetPath": "designs/factories/NoteFactory/factory.json",
+				"name": "NoteFactory",
+				"steps": [
+					{
+						"id": "draft",
+						"failurePolicy": "stop"
+					},
+					{
+						"id": "save",
+						"failurePolicy": "stop"
+					}
+				]
+			},
+			"sampleInput": {
+				"brief": "lunch"
+			},
+			"environmentGuard": {
+				"mode": "mock",
+				"refusePaidCalls": true,
+				"ready": true
+			},
+			"$actions": {
+				"run-target-factory:run": {
+					"reply": {
+						"ok": true,
+						"status": "passed",
+						"stepResults": [
+							{
+								"stepId": "draft",
+								"status": "passed",
+								"outputs": {
+									"draftText": "Lunch at noon"
+								},
+								"costUsd": 0,
+								"paidCalls": 0
+							},
+							{
+								"stepId": "save",
+								"status": "passed",
+								"outputs": {
+									"note": "Lunch at noon"
+								},
+								"costUsd": 0,
+								"paidCalls": 0
+							}
+						],
+						"targetOutputs": {
+							"note": "Lunch at noon"
+						}
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"stepResults": [
+					{
+						"stepId": "draft",
+						"status": "passed",
+						"outputs": {
+							"draftText": "Lunch at noon"
+						},
+						"costUsd": 0,
+						"paidCalls": 0
+					},
+					{
+						"stepId": "save",
+						"status": "passed",
+						"outputs": {
+							"note": "Lunch at noon"
+						},
+						"costUsd": 0,
+						"paidCalls": 0
+					}
+				],
+				"targetOutputs": {
+					"note": "Lunch at noon"
+				}
+			}
+		}
+	},
+	{
+		"id": "run-target-steps:judge-rows",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A module target's judge rows run through the same action; each row result passes through.",
+		"input": {
+			"targetContract": {
+				"targetType": "module",
+				"targetPath": "src/modules/slugify.json",
+				"name": "slugify"
+			},
+			"sampleInput": {
+				"title": "A B"
+			},
+			"environmentGuard": {
+				"mode": "mock",
+				"refusePaidCalls": true,
+				"ready": true
+			},
+			"$actions": {
+				"run-target-factory:run": {
+					"reply": {
+						"ok": true,
+						"status": "passed",
+						"stepResults": [
+							{
+								"stepId": "slugify:call",
+								"status": "passed",
+								"outputs": {
+									"slug": "a-b"
+								},
+								"costUsd": 0,
+								"paidCalls": 0
+							}
+						],
+						"targetOutputs": {
+							"slug": "a-b"
+						}
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"stepResults": [
+					{
+						"stepId": "slugify:call",
+						"status": "passed",
+						"outputs": {
+							"slug": "a-b"
+						},
+						"costUsd": 0,
+						"paidCalls": 0
+					}
+				],
+				"targetOutputs": {
+					"slug": "a-b"
+				}
+			}
+		}
+	},
+	{
+		"id": "run-target-steps:transition",
+		"lane": "transition",
+		"scenario": "transition",
+		"description": "With a ready guard, an AI-mode run returns results including recorded cost.",
+		"input": {
+			"targetContract": {
+				"targetType": "factory",
+				"targetPath": "designs/factories/NoteFactory/factory.json",
+				"name": "NoteFactory",
+				"steps": [
+					{
+						"id": "draft",
+						"failurePolicy": "stop"
+					}
+				]
+			},
+			"sampleInput": {
+				"brief": "tea"
+			},
+			"environmentGuard": {
+				"mode": "ai",
+				"refusePaidCalls": false,
+				"ready": true
+			},
+			"$actions": {
+				"run-target-factory:run": {
+					"reply": {
+						"ok": true,
+						"status": "passed",
+						"stepResults": [
+							{
+								"stepId": "draft",
+								"status": "passed",
+								"outputs": {
+									"draftText": "Tea"
+								},
+								"costUsd": 0.25,
+								"paidCalls": 1
+							}
+						],
+						"targetOutputs": {
+							"draftText": "Tea"
+						}
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"stepResults": [
+					{
+						"stepId": "draft",
+						"status": "passed",
+						"outputs": {
+							"draftText": "Tea"
+						},
+						"costUsd": 0.25,
+						"paidCalls": 1
+					}
+				],
+				"targetOutputs": {
+					"draftText": "Tea"
+				}
+			}
+		}
+	},
+	{
+		"id": "run-target-steps:stop-on-failed-step",
+		"lane": "call",
+		"scenario": "success",
+		"description": "failurePolicy stop: the failed step is returned as a failed row (not a throw) and no later step (save) runs or appears.",
+		"input": {
+			"targetContract": {
+				"targetType": "factory",
+				"targetPath": "designs/factories/NoteFactory/factory.json",
+				"name": "NoteFactory",
+				"steps": [
+					{
+						"id": "fetch",
+						"failurePolicy": "stop"
+					},
+					{
+						"id": "draft",
+						"failurePolicy": "stop"
+					},
+					{
+						"id": "save",
+						"failurePolicy": "stop"
+					}
+				]
+			},
+			"sampleInput": {
+				"brief": "x"
+			},
+			"environmentGuard": {
+				"mode": "mock",
+				"refusePaidCalls": true,
+				"ready": true
+			},
+			"$actions": {
+				"run-target-factory:run": {
+					"reply": {
+						"ok": false,
+						"status": "failed",
+						"stepResults": [
+							{
+								"stepId": "fetch",
+								"status": "passed",
+								"outputs": {
+									"text": "x"
+								},
+								"costUsd": 0,
+								"paidCalls": 0
+							},
+							{
+								"stepId": "draft",
+								"status": "failed",
+								"error": "Draft was empty.",
+								"errorCode": "E_EMPTY",
+								"attempts": 1
+							}
+						],
+						"targetOutputs": {}
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"stepResults": [
+					{
+						"stepId": "fetch",
+						"status": "passed",
+						"outputs": {
+							"text": "x"
+						},
+						"costUsd": 0,
+						"paidCalls": 0
+					},
+					{
+						"stepId": "draft",
+						"status": "failed",
+						"error": "Draft was empty.",
+						"errorCode": "E_EMPTY",
+						"attempts": 1
+					}
+				],
+				"targetOutputs": {}
+			}
+		}
+	},
+	{
+		"id": "run-target-steps:failure",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The adapter itself throwing because the target cannot be loaded is rethrown.",
+		"input": {
+			"targetContract": {
+				"targetType": "factory",
+				"targetPath": "designs/factories/NoteFactory/factory.json",
+				"name": "NoteFactory",
+				"steps": [
+					{
+						"id": "draft",
+						"failurePolicy": "stop"
+					}
+				]
+			},
+			"sampleInput": {},
+			"environmentGuard": {
+				"mode": "mock",
+				"refusePaidCalls": true,
+				"ready": true
+			},
+			"$actions": {
+				"run-target-factory:run": {
+					"error": "TARGET_LOAD_FAILED"
+				}
+			}
+		},
+		"expect": {
+			"error": "TARGET_LOAD_FAILED"
+		}
+	},
+	{
+		"id": "run-target-steps:invalid-contract",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "An adapter error for an invalid target contract is rethrown.",
+		"input": {
+			"targetContract": {
+				"targetType": "factory",
+				"targetPath": "designs/factories/Bad/factory.json"
+			},
+			"sampleInput": {},
+			"environmentGuard": {
+				"mode": "mock",
+				"refusePaidCalls": true,
+				"ready": true
+			},
+			"$actions": {
+				"run-target-factory:run": {
+					"error": "CONTRACT_VALIDATION_FAILED"
+				}
+			}
+		},
+		"expect": {
+			"error": "CONTRACT_VALIDATION_FAILED"
+		}
+	},
+	{
+		"id": "run-target-steps:mock-guard",
+		"lane": "failure",
+		"scenario": "refused-action",
+		"description": "A paid call refused by the adapter under the mock guard is rethrown.",
+		"input": {
+			"targetContract": {
+				"targetType": "factory",
+				"targetPath": "designs/factories/NoteFactory/factory.json",
+				"name": "NoteFactory",
+				"steps": [
+					{
+						"id": "summarise",
+						"failurePolicy": "stop"
+					}
+				]
+			},
+			"sampleInput": {
+				"brief": "paid"
+			},
+			"environmentGuard": {
+				"mode": "mock",
+				"refusePaidCalls": true,
+				"ready": true
+			},
+			"$actions": {
+				"run-target-factory:run": {
+					"error": "MOCK_GUARD_VIOLATION"
+				}
+			}
+		},
+		"expect": {
+			"error": "MOCK_GUARD_VIOLATION"
+		}
+	},
+	{
+		"id": "run-target-steps:held-first-step-fails",
+		"lane": "call",
+		"scenario": "success",
+		"description": "held out",
+		"input": {
+			"targetContract": {
+				"targetType": "factory",
+				"targetPath": "designs/factories/NoteFactory/factory.json",
+				"name": "NoteFactory",
+				"steps": [
+					{
+						"id": "parse",
+						"failurePolicy": "stop"
+					},
+					{
+						"id": "store",
+						"failurePolicy": "stop"
+					}
+				]
+			},
+			"sampleInput": {
+				"brief": ""
+			},
+			"environmentGuard": {
+				"mode": "mock",
+				"refusePaidCalls": true,
+				"ready": true
+			},
+			"$actions": {
+				"run-target-factory:run": {
+					"reply": {
+						"ok": false,
+						"status": "failed",
+						"stepResults": [
+							{
+								"stepId": "parse",
+								"status": "failed",
+								"error": "No brief.",
+								"errorCode": "E_NO_BRIEF",
+								"attempts": 2
+							}
+						],
+						"targetOutputs": {}
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"stepResults": [
+					{
+						"stepId": "parse",
+						"status": "failed",
+						"error": "No brief.",
+						"errorCode": "E_NO_BRIEF",
+						"attempts": 2
+					}
+				],
+				"targetOutputs": {}
+			}
+		},
+		"heldOut": true
+	}
+]

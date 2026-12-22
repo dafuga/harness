@@ -1,0 +1,228 @@
+[
+	{
+		"id": "prepare-env:call",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Mock mode refuses paid calls and opens an empty ledger.",
+		"input": {
+			"targetContract": {
+				"targetType": "factory",
+				"targetPath": "designs/factories/NoteFactory/factory.json",
+				"budget": {
+					"maxRunUsd": 1,
+					"reserveBeforeCallUsd": 0.05
+				}
+			},
+			"mode": "mock",
+			"budgetUsd": 0.5
+		},
+		"expect": {
+			"output": {
+				"environmentGuard": {
+					"mode": "mock",
+					"refusePaidCalls": true,
+					"ready": true
+				},
+				"budgetLedger": {
+					"mode": "mock",
+					"budgetUsd": 0.5,
+					"costUsd": 0,
+					"paidCalls": 0,
+					"reserveBeforeCallUsd": 0.05
+				}
+			}
+		}
+	},
+	{
+		"id": "prepare-env:call-ai",
+		"lane": "call",
+		"scenario": "success",
+		"description": "AI mode allows paid calls within the budget.",
+		"input": {
+			"targetContract": {
+				"targetType": "factory",
+				"targetPath": "designs/factories/NoteFactory/factory.json",
+				"budget": {
+					"maxRunUsd": 1,
+					"reserveBeforeCallUsd": 0.05
+				}
+			},
+			"mode": "ai",
+			"budgetUsd": 0.75
+		},
+		"expect": {
+			"output": {
+				"environmentGuard": {
+					"mode": "ai",
+					"refusePaidCalls": false,
+					"ready": true
+				},
+				"budgetLedger": {
+					"mode": "ai",
+					"budgetUsd": 0.75,
+					"costUsd": 0,
+					"paidCalls": 0,
+					"reserveBeforeCallUsd": 0.05
+				}
+			}
+		}
+	},
+	{
+		"id": "prepare-env:at-cap",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A budget equal to the cap of 1 is allowed.",
+		"input": {
+			"targetContract": {
+				"targetType": "factory",
+				"targetPath": "designs/factories/NoteFactory/factory.json",
+				"budget": {
+					"maxRunUsd": 1,
+					"reserveBeforeCallUsd": 0.05
+				}
+			},
+			"mode": "ai",
+			"budgetUsd": 1
+		},
+		"expect": {
+			"output": {
+				"environmentGuard": {
+					"mode": "ai",
+					"refusePaidCalls": false,
+					"ready": true
+				},
+				"budgetLedger": {
+					"mode": "ai",
+					"budgetUsd": 1,
+					"costUsd": 0,
+					"paidCalls": 0,
+					"reserveBeforeCallUsd": 0.05
+				}
+			}
+		}
+	},
+	{
+		"id": "prepare-env:failure-budget",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A budget above the cap of 1 throws, never clamps.",
+		"input": {
+			"targetContract": {
+				"targetType": "factory",
+				"targetPath": "designs/factories/NoteFactory/factory.json",
+				"budget": {
+					"maxRunUsd": 1,
+					"reserveBeforeCallUsd": 0.05
+				}
+			},
+			"mode": "ai",
+			"budgetUsd": 2.5
+		},
+		"expect": {
+			"error": "BUDGET_CAP_EXCEEDED"
+		}
+	},
+	{
+		"id": "prepare-env:mock-over-cap",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The cap also applies in mock mode.",
+		"input": {
+			"targetContract": {
+				"targetType": "factory",
+				"targetPath": "designs/factories/NoteFactory/factory.json",
+				"budget": {
+					"maxRunUsd": 1,
+					"reserveBeforeCallUsd": 0.05
+				}
+			},
+			"mode": "mock",
+			"budgetUsd": 3
+		},
+		"expect": {
+			"error": "BUDGET_CAP_EXCEEDED"
+		}
+	},
+	{
+		"id": "prepare-env:target-budget-higher",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A target declaring a higher budget does not raise TestFactory's cap of 1.",
+		"input": {
+			"targetContract": {
+				"targetType": "factory",
+				"targetPath": "designs/factories/NoteFactory/factory.json",
+				"budget": {
+					"maxRunUsd": 5
+				}
+			},
+			"mode": "ai",
+			"budgetUsd": 1.5
+		},
+		"expect": {
+			"error": "BUDGET_CAP_EXCEEDED"
+		}
+	},
+	{
+		"id": "prepare-env:failure-mock-guard",
+		"lane": "failure",
+		"scenario": "refused-action",
+		"description": "In mock mode, a target with a step whose mock does not refuse paid calls would attempt a paid call.",
+		"input": {
+			"targetContract": {
+				"targetType": "factory",
+				"targetPath": "designs/factories/NoteFactory/factory.json",
+				"budget": {
+					"maxRunUsd": 1,
+					"reserveBeforeCallUsd": 0.05
+				},
+				"steps": [
+					{
+						"id": "draft",
+						"kind": "ai",
+						"mock": {
+							"mode": "none",
+							"refusePaidCalls": false
+						}
+					}
+				]
+			},
+			"mode": "mock",
+			"budgetUsd": 0.5
+		},
+		"expect": {
+			"error": "MOCK_GUARD_VIOLATION"
+		}
+	},
+	{
+		"id": "prepare-env:held-ai-small",
+		"lane": "call",
+		"scenario": "success",
+		"description": "held out",
+		"input": {
+			"targetContract": {
+				"targetType": "module",
+				"targetPath": "src/modules/slugify.json"
+			},
+			"mode": "ai",
+			"budgetUsd": 0.125
+		},
+		"expect": {
+			"output": {
+				"environmentGuard": {
+					"mode": "ai",
+					"refusePaidCalls": false,
+					"ready": true
+				},
+				"budgetLedger": {
+					"mode": "ai",
+					"budgetUsd": 0.125,
+					"costUsd": 0,
+					"paidCalls": 0,
+					"reserveBeforeCallUsd": 0.05
+				}
+			}
+		},
+		"heldOut": true
+	}
+]

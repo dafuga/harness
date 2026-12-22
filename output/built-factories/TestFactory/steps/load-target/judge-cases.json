@@ -1,0 +1,371 @@
+[
+	{
+		"id": "load-target:call",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A factory.json is parsed, spread into targetContract, with interface inputs/outputs and per-step schemas.",
+		"input": {
+			"targetType": "factory",
+			"targetPath": "designs/factories/NoteFactory/factory.json",
+			"$actions": {
+				"read-target-files:read": {
+					"reply": {
+						"content": "{\"schemaVersion\":1,\"name\":\"NoteFactory\",\"summary\":\"NoteFactory demo.\",\"interface\":{\"inputs\":[{\"name\":\"brief\",\"type\":\"string\",\"description\":\"The brief.\"}],\"outputs\":[{\"name\":\"note\",\"type\":\"string\",\"description\":\"The note.\"}]},\"steps\":[{\"id\":\"draft\",\"inputs\":[\"brief\"],\"outputs\":[\"draftText\"],\"kind\":\"code\"},{\"id\":\"save\",\"inputs\":[\"draftText\"],\"outputs\":[\"note\"],\"kind\":\"code\"}]}"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"targetContract": {
+					"schemaVersion": 1,
+					"name": "NoteFactory",
+					"summary": "NoteFactory demo.",
+					"interface": {
+						"inputs": [
+							{
+								"name": "brief",
+								"type": "string",
+								"description": "The brief."
+							}
+						],
+						"outputs": [
+							{
+								"name": "note",
+								"type": "string",
+								"description": "The note."
+							}
+						]
+					},
+					"steps": [
+						{
+							"id": "draft",
+							"inputs": [
+								"brief"
+							],
+							"outputs": [
+								"draftText"
+							],
+							"kind": "code"
+						},
+						{
+							"id": "save",
+							"inputs": [
+								"draftText"
+							],
+							"outputs": [
+								"note"
+							],
+							"kind": "code"
+						}
+					],
+					"targetType": "factory",
+					"targetPath": "designs/factories/NoteFactory/factory.json",
+					"inputs": [
+						{
+							"name": "brief",
+							"type": "string",
+							"description": "The brief."
+						}
+					],
+					"outputs": [
+						{
+							"name": "note",
+							"type": "string",
+							"description": "The note."
+						}
+					],
+					"declaredSchemas": {
+						"draft": {
+							"inputs": [
+								"brief"
+							],
+							"outputs": [
+								"draftText"
+							]
+						},
+						"save": {
+							"inputs": [
+								"draftText"
+							],
+							"outputs": [
+								"note"
+							]
+						}
+					}
+				},
+				"declaredSchemas": {
+					"draft": {
+						"inputs": [
+							"brief"
+						],
+						"outputs": [
+							"draftText"
+						]
+					},
+					"save": {
+						"inputs": [
+							"draftText"
+						],
+						"outputs": [
+							"note"
+						]
+					}
+				}
+			}
+		}
+	},
+	{
+		"id": "load-target:no-outputs",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A factory without interface outputs gets outputs [].",
+		"input": {
+			"targetType": "factory",
+			"targetPath": "designs/factories/PingFactory/factory.json",
+			"$actions": {
+				"read-target-files:read": {
+					"reply": {
+						"content": "{\"schemaVersion\":1,\"name\":\"PingFactory\",\"summary\":\"PingFactory demo.\",\"interface\":{\"inputs\":[{\"name\":\"host\",\"type\":\"string\",\"description\":\"The host.\"}]},\"steps\":[{\"id\":\"ping\",\"inputs\":[\"host\"],\"outputs\":[\"latencyMs\"],\"kind\":\"code\"}]}"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"targetContract": {
+					"schemaVersion": 1,
+					"name": "PingFactory",
+					"summary": "PingFactory demo.",
+					"interface": {
+						"inputs": [
+							{
+								"name": "host",
+								"type": "string",
+								"description": "The host."
+							}
+						]
+					},
+					"steps": [
+						{
+							"id": "ping",
+							"inputs": [
+								"host"
+							],
+							"outputs": [
+								"latencyMs"
+							],
+							"kind": "code"
+						}
+					],
+					"targetType": "factory",
+					"targetPath": "designs/factories/PingFactory/factory.json",
+					"inputs": [
+						{
+							"name": "host",
+							"type": "string",
+							"description": "The host."
+						}
+					],
+					"outputs": [],
+					"declaredSchemas": {
+						"ping": {
+							"inputs": [
+								"host"
+							],
+							"outputs": [
+								"latencyMs"
+							]
+						}
+					}
+				},
+				"declaredSchemas": {
+					"ping": {
+						"inputs": [
+							"host"
+						],
+						"outputs": [
+							"latencyMs"
+						]
+					}
+				}
+			}
+		}
+	},
+	{
+		"id": "load-target:module",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A module contract uses the module name as its one declaredSchemas key.",
+		"input": {
+			"targetType": "module",
+			"targetPath": "src/modules/slugify.json",
+			"$actions": {
+				"read-target-files:read": {
+					"reply": {
+						"content": "{\"name\":\"slugify\",\"inputs\":[{\"name\":\"title\",\"type\":\"string\",\"description\":\"The title.\"}],\"outputs\":[{\"name\":\"slug\",\"type\":\"string\",\"description\":\"The slug.\"}]}"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"targetContract": {
+					"name": "slugify",
+					"inputs": [
+						{
+							"name": "title",
+							"type": "string",
+							"description": "The title."
+						}
+					],
+					"outputs": [
+						{
+							"name": "slug",
+							"type": "string",
+							"description": "The slug."
+						}
+					],
+					"targetType": "module",
+					"targetPath": "src/modules/slugify.json",
+					"declaredSchemas": {
+						"slugify": {
+							"inputs": [
+								"title"
+							],
+							"outputs": [
+								"slug"
+							]
+						}
+					}
+				},
+				"declaredSchemas": {
+					"slugify": {
+						"inputs": [
+							"title"
+						],
+						"outputs": [
+							"slug"
+						]
+					}
+				}
+			}
+		}
+	},
+	{
+		"id": "load-target:failure",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "An unreadable target file fails the load.",
+		"input": {
+			"targetType": "factory",
+			"targetPath": "designs/factories/Missing/factory.json",
+			"$actions": {
+				"read-target-files:read": {
+					"error": "TARGET_LOAD_FAILED"
+				}
+			}
+		},
+		"expect": {
+			"error": "TARGET_LOAD_FAILED"
+		}
+	},
+	{
+		"id": "load-target:not-json",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A file that is not JSON is not a valid target.",
+		"input": {
+			"targetType": "factory",
+			"targetPath": "designs/factories/Broken/factory.json",
+			"$actions": {
+				"read-target-files:read": {
+					"reply": {
+						"content": "{\"name\": \"Broken\","
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "TARGET_LOAD_FAILED"
+		}
+	},
+	{
+		"id": "load-target:no-inputs",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A readable factory.json whose interface declares no inputs array fails contract validation.",
+		"input": {
+			"targetType": "factory",
+			"targetPath": "designs/factories/Bare/factory.json",
+			"$actions": {
+				"read-target-files:read": {
+					"reply": {
+						"content": "{\"schemaVersion\":1,\"name\":\"Bare\",\"interface\":{},\"steps\":[{\"id\":\"one\",\"inputs\":[],\"outputs\":[\"x\"]}]}"
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CONTRACT_VALIDATION_FAILED"
+		}
+	},
+	{
+		"id": "load-target:held-module-no-outputs",
+		"lane": "call",
+		"scenario": "success",
+		"description": "held out",
+		"input": {
+			"targetType": "module",
+			"targetPath": "src/modules/clearCache.json",
+			"$actions": {
+				"read-target-files:read": {
+					"reply": {
+						"content": "{\"name\":\"clearCache\",\"inputs\":[{\"name\":\"scope\",\"type\":\"string\",\"description\":\"The scope.\"},{\"name\":\"force\",\"type\":\"boolean\",\"description\":\"The force.\"}]}"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"targetContract": {
+					"name": "clearCache",
+					"inputs": [
+						{
+							"name": "scope",
+							"type": "string",
+							"description": "The scope."
+						},
+						{
+							"name": "force",
+							"type": "boolean",
+							"description": "The force."
+						}
+					],
+					"targetType": "module",
+					"targetPath": "src/modules/clearCache.json",
+					"outputs": [],
+					"declaredSchemas": {
+						"clearCache": {
+							"inputs": [
+								"scope",
+								"force"
+							],
+							"outputs": []
+						}
+					}
+				},
+				"declaredSchemas": {
+					"clearCache": {
+						"inputs": [
+							"scope",
+							"force"
+						],
+						"outputs": []
+					}
+				}
+			}
+		},
+		"heldOut": true
+	}
+]

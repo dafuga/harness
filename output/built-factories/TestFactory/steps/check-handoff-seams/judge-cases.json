@@ -1,0 +1,303 @@
+[
+	{
+		"id": "check-handoff-seams:call",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Each field handed from one step to the next gets one passing check; the final outputs are not a hand-off.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "read",
+					"status": "passed",
+					"outputs": {
+						"text": "a",
+						"lines": 1
+					}
+				},
+				{
+					"stepId": "count",
+					"status": "passed",
+					"outputs": {
+						"total": 1
+					}
+				}
+			],
+			"targetOutputs": {
+				"total": 1
+			},
+			"declaredSchemas": {
+				"read": {
+					"inputs": [
+						"path"
+					],
+					"outputs": [
+						"text",
+						"lines"
+					]
+				},
+				"count": {
+					"inputs": [
+						"text",
+						"lines"
+					],
+					"outputs": [
+						"total"
+					]
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"seamChecks": [
+					{
+						"fromStep": "read",
+						"toStep": "count",
+						"field": "text",
+						"passed": true
+					},
+					{
+						"fromStep": "read",
+						"toStep": "count",
+						"field": "lines",
+						"passed": true
+					}
+				],
+				"seamFailures": []
+			}
+		}
+	},
+	{
+		"id": "check-handoff-seams:call-seam-mismatch",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A declared hand-off field absent from the producer's outputs is returned as a missing-field failure with expected 'present', actual 'missing'.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "load",
+					"status": "passed",
+					"outputs": {
+						"user": {
+							"id": "u1"
+						}
+					}
+				},
+				{
+					"stepId": "grant",
+					"status": "passed",
+					"outputs": {
+						"granted": true
+					}
+				}
+			],
+			"targetOutputs": {
+				"granted": true
+			},
+			"declaredSchemas": {
+				"load": {
+					"inputs": [
+						"id"
+					],
+					"outputs": [
+						"user",
+						"roles"
+					]
+				},
+				"grant": {
+					"inputs": [
+						"user",
+						"roles"
+					],
+					"outputs": [
+						"granted"
+					]
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"seamChecks": [
+					{
+						"fromStep": "load",
+						"toStep": "grant",
+						"field": "user",
+						"passed": true
+					},
+					{
+						"fromStep": "load",
+						"toStep": "grant",
+						"field": "roles",
+						"passed": false
+					}
+				],
+				"seamFailures": [
+					{
+						"fromStep": "load",
+						"toStep": "grant",
+						"field": "roles",
+						"kind": "missing-field",
+						"expected": "present",
+						"actual": "missing"
+					}
+				]
+			}
+		}
+	},
+	{
+		"id": "check-handoff-seams:single-step",
+		"lane": "call",
+		"scenario": "success",
+		"description": "One step has no inter-step hand-off.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "slugify",
+					"status": "passed",
+					"outputs": {
+						"slug": "a"
+					}
+				}
+			],
+			"targetOutputs": {
+				"slug": "a"
+			},
+			"declaredSchemas": {
+				"slugify": {
+					"inputs": [
+						"title"
+					],
+					"outputs": [
+						"slug"
+					]
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"seamChecks": [],
+				"seamFailures": []
+			}
+		}
+	},
+	{
+		"id": "check-handoff-seams:failure",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Without declared schemas the seams cannot be validated.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "a",
+					"status": "passed",
+					"outputs": {}
+				}
+			],
+			"targetOutputs": {},
+			"declaredSchemas": null
+		},
+		"expect": {
+			"error": "CONTRACT_VALIDATION_FAILED"
+		}
+	},
+	{
+		"id": "check-handoff-seams:held-second-seam",
+		"lane": "call",
+		"scenario": "success",
+		"description": "held out",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "scan",
+					"status": "passed",
+					"outputs": {
+						"files": [
+							"a"
+						]
+					}
+				},
+				{
+					"stepId": "hash",
+					"status": "passed",
+					"outputs": {
+						"digests": [
+							"1"
+						]
+					}
+				},
+				{
+					"stepId": "report",
+					"status": "passed",
+					"outputs": {
+						"summary": "ok"
+					}
+				}
+			],
+			"targetOutputs": {
+				"summary": "ok"
+			},
+			"declaredSchemas": {
+				"scan": {
+					"inputs": [
+						"dir"
+					],
+					"outputs": [
+						"files"
+					]
+				},
+				"hash": {
+					"inputs": [
+						"files"
+					],
+					"outputs": [
+						"digests",
+						"algorithm"
+					]
+				},
+				"report": {
+					"inputs": [
+						"digests",
+						"algorithm"
+					],
+					"outputs": [
+						"summary"
+					]
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"seamChecks": [
+					{
+						"fromStep": "scan",
+						"toStep": "hash",
+						"field": "files",
+						"passed": true
+					},
+					{
+						"fromStep": "hash",
+						"toStep": "report",
+						"field": "digests",
+						"passed": true
+					},
+					{
+						"fromStep": "hash",
+						"toStep": "report",
+						"field": "algorithm",
+						"passed": false
+					}
+				],
+				"seamFailures": [
+					{
+						"fromStep": "hash",
+						"toStep": "report",
+						"field": "algorithm",
+						"kind": "missing-field",
+						"expected": "present",
+						"actual": "missing"
+					}
+				]
+			}
+		},
+		"heldOut": true
+	}
+]
