@@ -91,8 +91,9 @@
 							? ` · ${counts.running} running`
 							: ''}
 					{:else if row.key === 'passed'}
-						<hx-span class="tbs-ok">{counts.passed}</hx-span>{#if counts.failed}
-							· <hx-span class="tbs-err">{counts.failed} failed</hx-span>{/if}
+						<hx-span class="tbs-ok">{counts.passed}</hx-span>{#if counts.failed}{' · '}<hx-span
+								class="tbs-err">{counts.failed} failed</hx-span
+							>{/if}
 					{:else if row.key === 'wall'}
 						{counts.seconds} s
 					{:else if row.key === 'commit'}
