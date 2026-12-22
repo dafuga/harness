@@ -1,0 +1,45 @@
+# @harness/engine
+
+This local TypeScript library contains the shared parts of the composition experiment. Harness supplies its own catalog, credentials, page definitions, UI components, database drivers and factory modules. The engine does not import the Hub or read a project directory on startup.
+
+A Bun project can link the package with a local file dependency. Link the existing factory runtime package as well and supply the peer versions in package.json.
+
+```json
+{
+	"dependencies": {
+		"@harness/engine": "file:../harness/packages/engine",
+		"@dafuga01/factory-runtime": "file:../harness/packages/factory-runtime"
+	}
+}
+```
+
+| Import                     | Responsibility                                                                                                    |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `@harness/engine`          | Component composition, field selection, permission checks, request payloads, factory selection, database adapters |
+| `@harness/engine/design`   | Find typed Svelte props and slots, resolve layouts, report missing and ambiguous contracts                        |
+| `@harness/engine/compiler` | Compile a virtual Svelte tree for browsers or SSR                                                                 |
+| `@harness/engine/runtime`  | Observable store, operation graph, revision checks and replay journal                                             |
+
+For a small consumer, run `bun packages/engine/test/consumer.ts` from the Harness checkout. It copies this package to a temporary app, links only its declared dependencies, creates a Book component and server-renders a query result.
+
+## Local Harness example
+
+Run the command from the experiment checkout with `bun src/cli/index.ts` in place of the installed `harness` binary.
+
+```sh
+harness design compose Plans --screenshots
+harness plan compose Plans
+harness build compose Plans
+harness test Plans --database both
+
+harness design compose ReleaseReviews --reference Platforms Plans Projects --layout ReviewGrid
+harness plan compose ReleaseReviews
+harness build compose ReleaseReviews
+harness test ReleaseReviews
+```
+
+Design saves a mock page. Plan selects data and wiring and writes JSON under `.cache/harness/rbscd6`. For Plans, open `review.html#plan`, configure a button, and export the JSON. Use `harness build compose Plans --plan <file>` with the export. The page references the layout by name and the catalog definition by repository path. The local factory search report is separate from the source factory definition. New list and grid examples stay on the client until their backend contracts are defined.
+
+Bare `harness test` runs affected units and then tests local built pages if the unit run succeeds. The explicit `harness test units` path remains available. The optional database checks exercise a fixed Plans contract and request modes using disposable test databases. Use `bun scripts/databaseSpikeServer.ts sqlite` to serve the selected Plans build on loopback with a mock owner.
+
+This experiment uses trusted local plans. The host must supply the authenticated principal and its grants. The mock owner, boolean preference rules and test database drivers are examples. Never install a browser-supplied plan or use these fixtures for live data.

@@ -1,4 +1,5 @@
 import { ExpectedCliError } from '../../core/errors';
+import { existsSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { basename, resolve } from 'node:path';
 import type { Command } from 'commander';
@@ -98,12 +99,21 @@ export class E2eCommand {
 }
 
 export function registerSharedTests(test: Command) {
-	const units = async (args: string[], typo?: string) => {
-		if (typo) test.error(`error: unknown command '${typo}'`);
+	const units = async (args: string[]) => {
 		const { runUnits } = await import('../../../scripts/shared-checks/checkUnits');
 		process.exitCode = await runUnits(args);
 	};
-	test.allowUnknownOption().action((_, cmd: Command) => units([], cmd.args[0]));
+	test
+		.argument('[page]', 'Test one locally built page. Omit to run affected units and built pages.')
+		.option('--database <name>', 'Include sqlite, postgresql or both for Plans.')
+		.action(async (page: string | undefined, options: { database?: string }) => {
+			if (!page && !options.database) {
+				await units([]);
+				if (process.exitCode || !existsSync('.cache/harness/rbscd6')) return;
+			}
+			const { testBuiltPages } = await import('../../../scripts/workflowSpike');
+			await testBuiltPages(page, options.database);
+		});
 	test
 		.command('units')
 		.description('Run affected TestFactory units or manage the warm test pool.')

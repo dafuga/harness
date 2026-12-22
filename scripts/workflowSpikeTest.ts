@@ -1,0 +1,33 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { builtPages } from './workflowSpike';
+import { outputFor } from './layoutSpike';
+
+function cli(...args: string[]) {
+	const text = execFileSync('bun', ['src/cli/index.ts', ...args], {
+		env: { ...process.env, HARNESS_ANALYTICS_DISABLED: '1' },
+		encoding: 'utf8',
+		stdio: ['ignore', 'pipe', 'inherit']
+	});
+	return JSON.parse(text);
+}
+for (const page of ['Plans', 'ReleaseReviews']) {
+	const html = outputFor(page) + '/design.html';
+	const original = readFileSync(html);
+	const result = cli('plan', 'compose', page, '--json');
+	const saved = JSON.parse(readFileSync(result.file, 'utf8'));
+	assert.equal(saved.page, page);
+	assert(saved.layout.config.name);
+	if (page === 'Plans') {
+		assert.equal(saved.factoryDefinition, 'designs/factories/PlansFactory/factory.json');
+		assert.equal(saved.data.query.select.length, 15);
+	} else assert.deepEqual(saved.outbound, []);
+	const built = cli('build', 'compose', page, '--json');
+	assert.equal(built.file, outputFor(page) + '/built.html');
+	assert.deepEqual(readFileSync(html), original);
+	assert(builtPages().includes(page));
+	const test = cli('test', page, ...(page === 'Plans' ? ['--database', 'both'] : []));
+	assert.equal(test.browser, 'passed');
+	console.log(page, test.databaseChecks ?? 'Local page browser passed.');
+}

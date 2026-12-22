@@ -14,6 +14,20 @@ export class DesignCommand {
 			.description('Author, list and render design canvases of HTML artboards in designs/.')
 			.option('--root <path>', 'Project root holding designs/.', process.cwd());
 		new BuildCommand().registerMode(design, 'design');
+		design
+			.command('compose <page>')
+			.description('Compose a mock page with a reusable layout and shared components.')
+			.option('--layout <name>', 'Reuse this layout or save it when missing.')
+			.option('--pattern <kind>', 'Choose list or grid for a new layout.')
+			.option('--reference <page...>', 'Use existing pages for layout and component references.')
+			.option('--title <text>', 'Display title of the new page.')
+			.option('--data <file>', 'Mock JSON containing summary and items.')
+			.option('--screenshots', 'Save desktop and phone previews.')
+			.option('--json', 'Print the output paths and reused components as JSON.')
+			.action(async (page: string, options: { screenshots?: boolean; json?: boolean }) => {
+				const { composeDesign } = await import('../../../scripts/designSpikeCommand');
+				await composeDesign(design.opts().root, page, options);
+			});
 		registerFactoryDesign(design);
 		registerPrototype(design);
 		registerDesignEdits(design);
