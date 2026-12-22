@@ -2,7 +2,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
 import { isDir, safeRead, walkFiles } from './FactoryReferenceCheckFactory.files';
-import { collectHostUse } from './FactoryReferenceCheckFactory.hosts';
+import { collectHostUse, commandBuiltFactories } from './FactoryReferenceCheckFactory.hosts';
 import type { RepoSnapshotPayload } from './factoryReferenceSnapshot.types';
 
 const SOURCE_FACTORY_DIRS = [
@@ -116,7 +116,7 @@ export function collectRepoSnapshot(root: string): RepoSnapshotPayload {
 	);
 	return {
 		factoryJsons,
-		builtFactories,
+		builtFactories: builtFactories.concat(commandBuiltFactories(root)),
 		sourceFactories: collectSourceFactoryNames(root),
 		dispatchText: safeRead(join(root, 'packages/hub/src/lib/factories/hubApiFactoryDispatch.ts')),
 		trackerText: safeRead(join(root, 'packages/hub/src/lib/explorer/trackerFactoryConsumers.ts')),

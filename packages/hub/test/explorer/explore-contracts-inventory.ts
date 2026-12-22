@@ -12,7 +12,10 @@ export function checkInventory(snapshot: ReturnType<typeof readLiveProjectParts>
 	expect(
 		snapshot.factories.find((p) => p.name === 'SignInServerFactory')?.contract?.outputs
 	).toContain('session');
-	expect(snapshot.factories.some((p) => p.name === 'FactoryBuildFactory')).toBe(false);
+	const listed = snapshot.factories.map((p) => p.name);
+	expect(listed).toEqual(expect.arrayContaining(['FactoryPlanFactory', 'FactoryBuildFactory']));
+	expect(listed).not.toEqual(expect.arrayContaining(['BuildFactory']));
+	expect(listed).not.toEqual(expect.arrayContaining(['PlanFactory']));
 	expect(snapshot.counts.pages, 'Current Hub page count').toBe(13);
 	const pages =
 		'Agents App Computers Home Plans Platforms Projects Prototype Schedules Settings SignIn Tasks Vault';

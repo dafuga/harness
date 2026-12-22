@@ -15,6 +15,19 @@ const HUB_CONTRACTS_PATH = 'packages/reports/src/lib/projects-sessions/hub-home/
 
 const RE_EXPORT = /export\s+(?!type\b)(?:\*|\{[^}]*\})\s*from\s*['"]([^'"]+)['"]/g;
 
+/** The two command factories are written by hand, so their command file is their built form. */
+const COMMAND_RUNNERS = {
+	FactoryPlanFactory: 'factoryPlanRunner.ts',
+	FactoryBuildFactory: 'factoryBuildRunner.ts'
+};
+
+export function commandBuiltFactories(root: string): string[] {
+	const folder = join(root, 'src/commands/development-tooling/factory-command');
+	return Object.entries(COMMAND_RUNNERS)
+		.filter(([, runner]) => existsSync(join(folder, runner)))
+		.map(([name]) => name);
+}
+
 /** @pure The factory's modules, its parts and the modules it re-exports as its public surface. */
 export function factoryModules(sources: HubSources, factory: string): Set<string> {
 	const wanted = factory.toLowerCase();

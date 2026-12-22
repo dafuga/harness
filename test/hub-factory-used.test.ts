@@ -9,8 +9,6 @@ import {
 import { factoryModules } from '../src/commands/development-tooling/factory-command/FactoryReferenceCheckFactory.hosts';
 import { readHubSources } from '../src/commands/development-tooling/factory-command/FactoryReferenceCheckFactory.sources';
 
-/** Listed factories nothing runs: the commands run FactoryPlanFactory and FactoryBuildFactory. Only shrinks. */
-const NOT_USED_YET = ['BuildFactory', 'PlanFactory'];
 /** The command line and the tracker service, the entry points beside the apps. */
 const SERVICE_ENTRIES = [
 	'src/cli/index.ts',
@@ -49,5 +47,5 @@ it('uses every factory the Hub design lists, from the apps, the command line or 
 		);
 	});
 	expect(listed.length).toBeGreaterThan(50);
-	expect(unused.sort()).toEqual(NOT_USED_YET);
+	expect(unused).toEqual([]);
 }, 180_000);
