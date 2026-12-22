@@ -7,6 +7,7 @@ import { checkGit } from '../../../../../scripts/shared-checks/checkGit';
 import { dependencies, graph } from '../../../../../scripts/shared-checks/checkUnitGraph';
 import { unitJobs } from '../../../../../scripts/shared-checks/checkUnitJobs';
 import type { UnitJob } from '../../../../../scripts/shared-checks/checkUnitProtocol.types';
+import { unitScope } from '../../../../../scripts/shared-checks/TestFactory/checkUnitScope';
 import { scoreHost } from '../../../../../scripts/shared-checks/checkUnitScores';
 import { phase } from '../../../../utils/development-tooling/buildTiming';
 import type { FactoryJsonRecord } from '../factoryBuild.types';
@@ -29,47 +30,13 @@ export function partsOfFiles(root: string, files: readonly string[]): string[] {
 	return [...new Set(owners(root, files).map((unit) => unit.name))];
 }
 
-/** A stylesheet or helper no part owns counts for the parts that import it. */
-function directParts(root: string, files: string[], imports: Map<string, string[]>) {
-	const units = hubUnits(root, tracked(root));
-	const owned = new Set(units.flatMap((unit) => unit.paths));
-	const loose = new Set(files.filter((file) => !owned.has(file)));
-	const uses = (path: string) => (imports.get(path) ?? []).some((child) => loose.has(child));
-	const users = units.filter((unit) => unit.paths.some(uses)).map((unit) => unit.name);
-	return [...partsOfFiles(root, files), ...users];
-}
-
-/** One type check per workspace that holds a changed source file. */
-function typeUnits(files: readonly string[]): string[] {
-	const sources = files.filter((file) => /\.(?:[cm]?[jt]sx?|svelte)$/.test(file));
-	const names = sources.map((file) => /^packages\/([^/]+)\//.exec(file)?.[1] ?? 'root');
-	return [...new Set(names)].map((name) => typesPrefix + name);
-}
-
-/** The changed parts' own captures, and tests that import a changed file themselves. */
-function directUnits(root: string, files: string[], targets: string[]) {
-	const paths = tracked(root);
-	const changed = new Set(files);
-	const imports = graph(root, paths);
-	const parts = new Set([...directParts(root, files, imports), ...targets]);
-	const reads = (file: string) =>
-		changed.has(file) || (imports.get(file) ?? []).some((child) => changed.has(child));
-	const direct = (job: UnitJob) => {
-		if (job.testFile) return reads(job.testFile);
-		if (job.shot) return parts.has(job.shot.part);
-		if (job.factory) return parts.has(job.factory);
-		return job.files.some((file) => changed.has(file));
-	};
-	const units = unitJobs(root, undefined, true)
-		.filter(direct)
-		.map((job) => job.id);
-	return { units: [...units, ...typeUnits(files)], parts: [...parts] };
-}
-
 function selectForLanding(root: string, request: FactoryJsonRecord) {
 	const files = strings(request.files);
 	const targets = strings(request.targets);
-	if (request.scope === 'direct') return directUnits(root, files, targets);
+	if (request.scope === 'direct') {
+		const picked = unitScope(root, 'changed', files, targets);
+		return { units: [...picked.units, ...picked.types], parts: picked.parts };
+	}
 	const changed = request.scope === 'full' ? undefined : files;
 	const jobs = changed?.length === 0 ? [] : unitJobs(root, changed, true);
 	const wanted = new Set(targets);

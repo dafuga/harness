@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { checkGit } from '../checkGit';
 import type { branchState } from '../checkUnitHistory';
 import { unitJobs } from '../checkUnitJobs';
-import type { UnitSelection } from '../checkUnitProtocol.types';
+import type { UnitJob, UnitSelection } from '../checkUnitProtocol.types';
+import { lightJobs } from './checkUnitLight';
 
 /** Whether only some units are asked for. Refuses filters that conflict or would select nothing. */
 export function isPartial(options: UnitSelection): boolean {
@@ -39,4 +40,9 @@ export function chosenJobs(root: string, ids: string[]) {
 	const jobs = unitJobs(root, undefined, true).filter((job) => wanted.delete(job.id));
 	if (wanted.size) throw Error('Unknown units: ' + [...wanted].slice(0, 5).join(', '));
 	return jobs;
+}
+
+/** With `--light`, only what the light gate runs; a chosen unit outside it is left out too. */
+export function lightOnly(jobs: UnitJob[], options: UnitSelection & { light?: boolean }) {
+	return options.light ? lightJobs(jobs) : jobs;
 }

@@ -20,9 +20,17 @@ export function scriptText(path: string, contents: string): string {
 		.join('\n');
 }
 
+// One audit asks for the same file from several rules; parsing it once is enough.
+const parsed = new Map<string, { contents: string; tree: ts.SourceFile }>();
+
 /** @pure Parsed script of a source file. */
 export function parseScript(path: string, contents: string): ts.SourceFile {
-	return ts.createSourceFile(path, scriptText(path, contents), ts.ScriptTarget.Latest, true);
+	const known = parsed.get(path);
+	if (known?.contents === contents) return known.tree;
+	const text = scriptText(path, contents);
+	const tree = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+	parsed.set(path, { contents, tree });
+	return tree;
 }
 
 /** @pure Static, re-export and dynamic imports, marked when only types cross. */

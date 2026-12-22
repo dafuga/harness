@@ -5,6 +5,7 @@ import type {
 	HubPackage,
 	HubSources
 } from '../../../audit/development-tooling/hubArchitecture.types';
+import { SourceFiles } from './FactoryReferenceCheckFactory.lazyFiles';
 
 const SOURCE = /\.(ts|js|svelte)$/;
 
@@ -42,24 +43,13 @@ function workspacePackages(root: string): Map<string, HubPackage> {
 
 /** Reads the tracked and untracked (not ignored) sources the scanner follows. */
 export function readHubSources(root: string): HubSources {
-	const listed = git(root, [
-		'ls-files',
-		'--cached',
-		'--others',
-		'--exclude-standard',
-		'--',
-		'packages',
-		'src',
-		'scripts'
-	]);
-	const paths = listed.split('\n').filter((path) => SOURCE.test(path));
+	const folders = ['--', 'packages', 'src', 'scripts'];
+	const listed = git(root, ['ls-files', '--cached', '--others', '--exclude-standard', ...folders]);
+	const gone = new Set(git(root, ['ls-files', '--deleted', ...folders]).split('\n'));
+	const paths = listed.split('\n').filter((path) => SOURCE.test(path) && !gone.has(path));
 	const factories = join(root, 'designs/factories');
 	return {
-		files: new Map(
-			paths
-				.filter((path) => existsSync(join(root, path)))
-				.map((path) => [path, readFileSync(join(root, path), 'utf8')])
-		),
+		files: new SourceFiles(root, paths),
 		packages: workspacePackages(root),
 		factoryNames: existsSync(factories) ? readdirSync(factories) : []
 	};

@@ -1,10 +1,11 @@
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { nativeVitestArgs, runNativeBatch } from '../checkUnitThread';
 import type { Receipt, UnitJob } from '../checkUnitProtocol.types';
 import type { Suite } from './checkUnitWorkspace.types';
 import { reportGroup, saveRows } from './checkUnitEvents';
+import { readsEnvironment, recordReads } from './checkUnitReads';
 
 /** One batch may take ten minutes. A file it left unfinished gets five minutes of its own. */
 const defaultLimits = { batchMs: 600000, fileMs: 300000 };
@@ -68,6 +69,8 @@ async function runBatch(
 		}
 	};
 	const watcher = setInterval(publish, 1000);
+	const reads = join(dir, 'reads');
+	mkdirSync(reads);
 	try {
 		const files = jobs.map((job) => join(root, job.testFile!));
 		const workers = await nativeVitestArgs(Math.min(files.length, options.cap));
@@ -81,13 +84,16 @@ async function runBatch(
 			'--outputFile=' + output,
 			...files
 		];
-		const env = { HARNESS_FINISHED_FILES: finished };
+		const env = { HARNESS_FINISHED_FILES: finished, ...readsEnvironment(root, reads) };
 		const outcome = await runNativeBatch(join(root, workspace), args, options.limitMs, env);
 		const hung = outcome === 'timeout';
 		const suites = hung ? readFinished(finished) : readReport(output, outcome === 'passed');
 		publish();
+		const byName = new Map(suites.map((suite) => [suite.name, suite]));
+		const passed = jobs.filter((job) => !receipt(job, byName.get(join(root, job.testFile!))).error);
+		recordReads(root, reads, passed);
 		const count = workers[0]!.split('=')[1]!;
-		return { hung, count, suites: new Map(suites.map((suite) => [suite.name, suite])) };
+		return { hung, count, suites: byName };
 	} finally {
 		clearInterval(watcher);
 		rmSync(dir, { recursive: true, force: true });
