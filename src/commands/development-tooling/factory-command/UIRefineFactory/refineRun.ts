@@ -10,6 +10,7 @@ import { branchHolds } from './refinePublish';
 import { decisionSchema, joinWaves, roundSchema } from './refineState';
 import type { Measured } from './refineState';
 import { changedParts, scoresOf } from './refineScores';
+import { undoneRound, undoneText } from './undoneRounds';
 import type { RefineDeps, RefinePageRequest, RefinePageResult } from './refineRun.types';
 
 const factory = 'UIRefineFactory';
@@ -59,15 +60,16 @@ function withLimits(
 	};
 }
 
-/** The model sees the difference pictures of the brief it is asked about. */
+/** The model sees the difference pictures of its brief, and why earlier rounds were undone. */
 function withPictures(
 	call: FactoryRunModelCaller,
-	outputs: Record<string, unknown>
+	outputs: Record<string, unknown>,
+	undone: readonly string[]
 ): FactoryRunModelCaller {
 	return (request) => {
 		const brief = briefSchema.safeParse(outputs['refine-brief']).data;
 		const images = (brief?.pictures ?? []).flatMap((shot) => shot.difference ?? []);
-		return call({ ...request, images });
+		return call({ ...request, prompt: request.prompt + undoneText(undone), images });
 	};
 }
 
@@ -86,11 +88,14 @@ function pageRun(request: RefinePageRequest, deps: RefineDeps) {
 	const elapsed = () => Math.round(deps.now() - started);
 	const leftMs = () => maxMinutes * 60_000 - elapsed();
 	let spent = 0;
+	const undoneIn = new Map<string, string[]>();
 	const flow = async (name: Flow, round: number, extra: Record<string, unknown>, wave = '') => {
 		const outputs: Record<string, unknown> = {};
+		// Another wave refines other parts, so it hears only about its own rounds.
+		const undone = undoneIn.get(wave) ?? [];
 		const outDir = join(worktree, '.cache/harness/refine', page.page, `${wave}${name}-${round}`);
 		const host = hostOutsideAdapter(worktree, outDir);
-		const model = withPictures(liveModelCaller(worktree), outputs);
+		const model = withPictures(liveModelCaller(worktree), outputs, undone);
 		const receipt = await deps.runFactory(factory, {
 			root: worktree,
 			outDir,
@@ -114,6 +119,8 @@ function pageRun(request: RefinePageRequest, deps: RefineDeps) {
 			onStepOutput: (_id, values) => Object.assign(outputs, values)
 		});
 		spent += receipt.costUsd;
+		const why = undoneRound(round, outputs, extra.best);
+		if (why) undoneIn.set(wave, [...undone, why]);
 		const failed = receipt.steps.find((step) => step.status === 'failed');
 		return { outputs, error: failed && `${failed.stepId}: ${failed.error ?? 'failed'}` };
 	};

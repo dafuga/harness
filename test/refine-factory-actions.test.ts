@@ -48,6 +48,7 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
+const tablet = '@media (min-width: 761px) and (max-width: 1000px)';
 const gap = (after: string) => ({
 	file: card,
 	condition: '',
@@ -66,6 +67,8 @@ test('reading lists rules of the part and its stylesheet, and markup without cod
 	expect(parts[0]).toMatchObject({ part: 'DemoCard', files: [card] });
 	expect(parts[0].selectors).toEqual([
 		{ file: card, condition: '', selector: '.x' },
+		{ file: card, condition: '@media (max-width: 760px)', selector: '.x' },
+		{ file: card, condition: tablet, selector: '.x' },
 		{ file: css, condition: '', selector: '.y' }
 	]);
 	expect(parts[0].declarations).toContainEqual({
@@ -134,4 +137,18 @@ test('restoring drops only the last refine commit', async () => {
 	await save({ styles: [{ ...gap('7px'), before: '6px' }] });
 	await expect(restore(best)).rejects.toThrow('Only the last');
 	expect(read(card)).toContain('gap: 7px');
+});
+
+test('a rule for tablet alone is written when the part had none', async () => {
+	const edit = { ...gap('8px'), condition: tablet, before: '' };
+	expect((await save({ styles: [{ ...edit, before: '4px' }] })).commit).toBeNull();
+	expect((await save({ styles: [{ ...edit, condition: '@media print' }] })).commit).toBeNull();
+	const { skipped } = await save({ styles: [edit, { ...edit, property: 'color', after: 'blue' }] });
+	expect(skipped).toEqual([]);
+	expect(read(card)).toContain('.x { gap: 4px; color: red; }');
+	expect(read(card).replace(/\s+/g, ' ')).toMatch(
+		/@media \(min-width: 761px\) and \(max-width: 1000px\) \{ \.x \{ gap: 8px; color: blue;? ?\}/
+	);
+	const { parts } = await refineReadStyles('', { worktree: root, parts: ['DemoCard'] });
+	expect(parts[0].selectors.filter((row) => row.condition === tablet)).toHaveLength(1);
 });

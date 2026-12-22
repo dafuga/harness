@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { checkGit } from '../../../../../scripts/shared-checks/checkGit';
 import { hubUnits } from '../../../../../scripts/shared-checks/checkHubUnits';
 import { appStyleTokensConfig } from '../../../../../packages/reports/src/configs/shared-primitives/appStyleTokensConfig';
-import { editableSelectors, editableStyles } from './existingUiStyles';
+import { editableSelectors, editableStyles, screenSelectors } from './existingUiStyles';
 import { imports, pinned } from '../../build-command/UIBuildFactory/existingUiFiles';
 import { applyUsableStyles } from './existingUiUsableStyles';
 import type { FactoryJsonRecord } from '../factoryBuild.types';
@@ -76,7 +76,11 @@ export async function refineReadStyles(_root: string, request: FactoryJsonRecord
 			return {
 				part,
 				files: targets,
-				selectors: styled.flatMap(([file, text]) => editableSelectors(file, text)),
+				selectors: styled.flatMap(([file, text]) => {
+					const listed = editableSelectors(file, text);
+					// A stylesheet other pages share gets no new blocks for the sake of this one.
+					return targets.includes(file) ? [...listed, ...screenSelectors(listed)] : listed;
+				}),
 				declarations: styled.flatMap(([file, text]) => editableStyles(file, text)),
 				markup: targets.map((file) => ({ file, text: outsideScripts(pinned(root, file)).trim() }))
 			};

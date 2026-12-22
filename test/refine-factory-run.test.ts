@@ -11,6 +11,10 @@ import {
 	joinHistories,
 	scoresOf
 } from '../src/commands/development-tooling/factory-command/UIRefineFactory/refineScores';
+import {
+	undoneRound,
+	undoneText
+} from '../src/commands/development-tooling/factory-command/UIRefineFactory/undoneRounds';
 import type { RefineDeps } from '../src/commands/development-tooling/factory-command/UIRefineFactory/refineRun.types';
 
 type Reply = {
@@ -278,4 +282,29 @@ test('the scores of waves are joined over all pictures, not taken from two diffe
 		error: null
 	};
 	expect(scoresOf([{ ...score, picture: '/tmp/x.png' }, { part: 'B' }])).toEqual([score]);
+});
+
+test('the next call hears which pictures an undone round made worse and better', () => {
+	const shot = (id: string, match: number) => ({ id, match, target: 90, passed: match >= 90 });
+	const best = {
+		cases: [shot('loading-desktop', 94), shot('loading-tablet', 82), shot('empty', 97)]
+	};
+	const edit = { condition: '', selector: '.skel', property: 'gap', after: 'var(--hx-space-12)' };
+	const outputs = {
+		'round-result': { kept: false },
+		candidate: { edits: [edit] },
+		measurements: {
+			cases: [shot('loading-desktop', 88), shot('loading-tablet', 89), shot('empty', 97)]
+		}
+	};
+	const why = undoneRound(3, outputs, best)!;
+	expect(why).toBe(
+		'Round 3 was undone. Its edits: .skel { gap: var(--hx-space-12) }. It pushed these under their target: loading-desktop 94 -> 88. It made these better: loading-tablet 82 -> 89.'
+	);
+	expect(undoneText([why])).toContain(why);
+	expect(undoneText([])).toBe('');
+	expect(undoneRound(3, { ...outputs, 'round-result': { kept: true } }, best)).toBeUndefined();
+	expect(undoneRound(3, { ...outputs, measurements: best }, best)).toContain(
+		'It changed no score.'
+	);
 });
