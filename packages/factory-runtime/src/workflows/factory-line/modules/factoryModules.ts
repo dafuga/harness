@@ -79,6 +79,13 @@ const modules: readonly FactoryModuleEntry[] = [
 		inputs: ['store', 'key', 'value'],
 		outputs: ['value or null', 'stored or not'],
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/rememberOnDevice.ts'
+	},
+	{
+		name: 'publish-to-git',
+		job: 'Push one exact commit to one ref and prove the remote has it',
+		inputs: ['git', 'ref', 'remote', 'expected commit'],
+		outputs: ['ref, destination and commit, or refusal'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/publishToGit.ts'
 	}
 ];
 
