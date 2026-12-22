@@ -86,8 +86,9 @@ test('a platform release is recorded only for the configured owner', async () =>
 	};
 	const releaseStore = {
 		getRelease: async () => null,
+		readRelease: async () => ({ record: null, etag: null }),
 		draftRelease: () => ({ ...release, ownerId: 'owner-1', projectId: 'harness', platform: 'ios' }),
-		putRelease: async () => {}
+		putRelease: async () => 'new' as const
 	};
 	await expectOwnerOnly(
 		(ownerId, actorId) =>
