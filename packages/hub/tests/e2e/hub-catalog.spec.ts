@@ -98,7 +98,15 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 				const sourceImage = page
 					.getByRole('img', { name: 'Picture of Home Page', includeHidden: true })
 					.first();
-				await expect(sourceImage).toHaveJSProperty('naturalWidth', size.width);
+				// The card keeps its desktop thumbnail. The live preview has a separate saved image per viewport.
+				await expect(sourceImage).toHaveJSProperty('naturalWidth', sizes.desktop.width);
+				const saved = await page.evaluate(async (file) => {
+					const image = new Image();
+					image.src = '/api/explore/screenshot/' + file;
+					await image.decode();
+					return { width: image.naturalWidth, height: image.naturalHeight };
+				}, captures.at(-1)!.file);
+				expect(saved).toEqual(size);
 				const picker = page.getByRole('combobox', { name: 'Screen size' });
 				if (captures.length === 1) await expect(picker).toHaveCount(0);
 				else {
