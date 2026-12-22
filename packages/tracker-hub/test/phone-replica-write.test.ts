@@ -44,7 +44,7 @@ test('each phone change is saved once and every refusal is exact', async () => {
 		const phone = { node: 'phone-alpha', secret: phoneSecret };
 		const headers = { 'x-tracker-phone-scope': scope };
 		const write = async (body: object) => {
-			const sent = { method: 'POST', path: '/phone-replica/v1/write', headers, ...phone };
+			const sent = { method: 'POST' as const, path: '/phone-replica/v1/write', headers, ...phone };
 			return (await hub.send({ ...sent, text: JSON.stringify(body) })).json();
 		};
 		const accepted = (n: number) => ({ intentId: id(n), status: 'accepted' });
