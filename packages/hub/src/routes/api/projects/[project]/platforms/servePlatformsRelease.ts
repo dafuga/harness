@@ -1,32 +1,19 @@
 import { isPlatformId } from '../../../../../lib/factories/PlatformsServerFactory';
+import {
+	platformsActor,
+	platformsReplies
+} from '../../../../../lib/factories/PlatformsServerFactory.access';
 import type { PlatformId } from '../../../../../lib/factories/PlatformsServerFactory.types';
 import { platformReleaseInputSchema, toPublicPlatformRelease } from '../apps/platformReleasesStore';
 import type { PlatformReleaseInput } from '../apps/platformReleasesStore.types';
 import { nativePreviewGrant } from '../projectPreviewOrigin';
 import type { PlatformsServerDeps } from './servePlatforms.types';
 
-const RELEASE_HEADERS = {
-	'Cache-Control': 'private, no-store',
-	'X-Content-Type-Options': 'nosniff'
-};
-
-const releaseJson = (body: unknown, status = 200) =>
-	Response.json(body, { status, headers: RELEASE_HEADERS });
-
-const ownerMatches = (actorId: string, ownerId?: string) =>
-	ownerId === undefined || actorId === ownerId.trim();
-
-const sessionAllowed = (session: { kind: string; resource?: string }) =>
-	session.kind === 'browser' || (session.kind === 'native' && session.resource === 'projects');
+const { json, refuse } = platformsReplies;
 
 async function resolveActor(request: Request, deps: PlatformsServerDeps) {
-	if (deps.ownerId !== undefined && !deps.ownerId.trim()) return null;
-	const session = await deps.sessions?.resolve(request);
-	const actorId = session?.actor.id?.trim();
-	if (!session || !actorId || !sessionAllowed(session) || !ownerMatches(actorId, deps.ownerId)) {
-		return null;
-	}
-	return { actorId, native: nativePreviewGrant(request, session) };
+	const actor = await platformsActor(request, deps);
+	return actor && { actorId: actor.actorId, native: nativePreviewGrant(request, actor.session) };
 }
 
 function sameOriginAllowed(request: Request, native: boolean): boolean {
@@ -46,9 +33,9 @@ function checkReleaseRequest(
 	native: boolean,
 	params?: Record<string, string | undefined>
 ): { projectId: string; platform: PlatformId } | Response {
-	if (request.method !== 'POST') return releaseJson({ error: 'method-denied' }, 405);
-	if (!sameOriginAllowed(request, native)) return releaseJson({ error: 'origin-denied' }, 403);
-	return parseReleaseTarget(params) ?? releaseJson({ error: 'not-found' }, 404);
+	if (request.method !== 'POST') return refuse('method');
+	if (!sameOriginAllowed(request, native)) return refuse('origin');
+	return parseReleaseTarget(params) ?? refuse('hidden');
 }
 
 async function readReleaseBody(request: Request): Promise<PlatformReleaseInput | null> {
@@ -67,10 +54,10 @@ async function persistRelease(
 	releaseStore: NonNullable<PlatformsServerDeps['releaseStore']>
 ): Promise<Response> {
 	const body = await readReleaseBody(request);
-	if (!body) return releaseJson({ error: 'invalid-input' }, 400);
+	if (!body) return refuse('input');
 	const stored = await releaseStore.recordRelease({ projectId, platform, release: body });
-	if (!stored.ok) return releaseJson({ error: stored.code }, 409);
-	return releaseJson(
+	if (!stored.ok) return json({ error: stored.code }, 409);
+	return json(
 		{
 			projectId,
 			release: toPublicPlatformRelease(stored.record),
@@ -87,12 +74,12 @@ async function authorizeReleaseProject(
 	deps: PlatformsServerDeps
 ): Promise<{ projectId: string } | Response> {
 	if (!deps.resolveProject || !deps.releaseStore) {
-		return releaseJson({ error: 'unavailable' }, 503);
+		return refuse('unavailable');
 	}
 	const trusted = await deps.resolveProject(target.projectId);
-	if (!trusted || trusted.ownerId !== actorId) return releaseJson({ error: 'not-found' }, 404);
+	if (!trusted || trusted.ownerId !== actorId) return refuse('hidden');
 	if (trusted.projectId !== target.projectId) {
-		return releaseJson({ error: 'PROJECT_COMMIT_MISMATCH' }, 409);
+		return refuse('mismatch');
 	}
 	return { projectId: trusted.projectId };
 }
@@ -105,13 +92,13 @@ export async function servePlatformRelease(
 ): Promise<Response> {
 	try {
 		const actor = await resolveActor(request, deps);
-		if (!actor) return releaseJson({ error: 'not-found' }, 404);
+		if (!actor) return refuse('hidden');
 		const target = checkReleaseRequest(request, actor.native, params);
 		if (target instanceof Response) return target;
 		const project = await authorizeReleaseProject(target, actor.actorId, deps);
 		if (project instanceof Response) return project;
 		return await persistRelease(request, project.projectId, target.platform, deps.releaseStore!);
 	} catch {
-		return releaseJson({ error: 'unavailable' }, 503);
+		return refuse('unavailable');
 	}
 }
