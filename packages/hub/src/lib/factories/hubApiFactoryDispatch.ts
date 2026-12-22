@@ -3,6 +3,7 @@ import { createFactoryRouteHandler as mapRoute } from './WayfinderMapServer';
 import { handleComputers, handleComputerMode } from './ComputersServerFactory';
 import { serveTimelines } from './TimelinesServerFactory';
 import { serveChat } from './chatServerFactory';
+import { handleRunControl } from './AgentsServerFactory.control';
 import { handleHome } from './HomeServerFactory';
 import { servePrototypes } from '../../routes/api/prototypes/servePrototypes';
 import { handleSchedules } from './SchedulesServerFactory';
@@ -82,6 +83,7 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 	),
 	bind('ChatServerFactory', ['/api/hub-home/chat'], ['GET', 'POST', 'PUT']),
 	bind('AgentsServerFactory', ['/api/hub-home/agents'], ['POST', 'DELETE']),
+	bind('AgentsServerFactory', ['/api/runs/[id]/pause', '/api/runs/[id]/resume'], ['POST']),
 	bind('TasksServerFactory', ['/api/hub-personal'], ['GET', 'POST']),
 	bind(
 		'NotificationsServerFactory',
@@ -125,7 +127,10 @@ const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	HomeServerFactory: handleHome,
 	ChatServerFactory: serveChat,
 	TimelinesServerFactory: serveTimelines,
-	AgentsServerFactory: handleHome,
+	AgentsServerFactory: (event) =>
+		new URL(event.request.url).pathname.startsWith('/api/runs/')
+			? handleRunControl(event)
+			: handleHome(event),
 	TasksServerFactory: serveTrackerOverviewRoute,
 	NotificationsServerFactory: (event) =>
 		handlePush({ request: event.request, platform: event.platform }),
