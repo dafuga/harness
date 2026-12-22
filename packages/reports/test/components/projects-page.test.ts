@@ -93,7 +93,7 @@ test('part details distinguish unpublished reads and writes from declared inputs
 	expect(part.contract).toStrictEqual(contract);
 	const html = render(PartCard, { props: { part } }).body;
 	for (const text of [
-		'Takes in',
+		'Props',
 		'planId',
 		'Gives back',
 		'steps',

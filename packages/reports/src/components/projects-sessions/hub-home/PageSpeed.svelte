@@ -3,6 +3,8 @@
 <script lang="ts">
 	import DetailList from '../../shared-primitives/DetailList.svelte';
 	import Notice from '../../explorer-ui/explorer-kit/Notice.svelte';
+	import StateBox from './StateBox.svelte';
+	import type { ListNotice } from './listRow.types';
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
 	import type { PageSpeedData } from '$reports/lib/projects-sessions/hub-home/pageSpeedProjection.types';
 	import {
@@ -14,7 +16,17 @@
 		slowestSafeCall
 	} from '$reports/lib/projects-sessions/hub-home/pageSpeedView';
 
-	let { measurements }: { measurements?: PageSpeedData } = $props();
+	let {
+		measurements,
+		notice,
+		empty
+	}: {
+		measurements?: PageSpeedData;
+		/** Loading or failed; leave out once the data is there. */
+		notice?: ListNotice;
+		/** Said instead of the part when there is nothing to show. */
+		empty?: string;
+	} = $props();
 	const devices = ['Mac', 'Web', 'iPhone'] as const;
 	function reading(value?: number) {
 		return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : undefined;
@@ -44,6 +56,8 @@
 </script>
 
 <hx-section data-part="PageSpeed" data-harness-component="page-speed">
+	{#if notice || empty}<StateBox {notice} {empty} />
+	{:else}
 	<hx-div class="heading">
 		<hx-h3>Size and speed</hx-h3>
 		{#if badge}
@@ -111,6 +125,7 @@
 			{Math.abs(change).toFixed(1)} s {change > 0 ? 'slower' : 'faster'} than the last release.
 		{/if}
 	</hx-p>
+	{/if}
 </hx-section>
 
 <style>
@@ -118,6 +133,10 @@
 		display: grid;
 		gap: var(--hx-space-inline);
 		margin-block: var(--hx-space-control);
+		padding: var(--hx-space-14);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		border-radius: var(--hx-radius-sheet);
+		background: var(--hx-color-surface);
 	}
 	h3,
 	p {

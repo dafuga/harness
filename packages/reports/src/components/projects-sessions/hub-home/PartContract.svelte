@@ -1,6 +1,8 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import StateBox from './StateBox.svelte';
+	import type { ListNotice } from './listRow.types';
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
 	import DetailList from '../../shared-primitives/DetailList.svelte';
 	import type { PartContractData } from './PartContract.types';
@@ -8,15 +10,21 @@
 		contract,
 		factory = false,
 		usedBy,
-		openPart
+		openPart,
+		notice,
+		empty
 	}: {
 		contract?: PartContractData;
 		factory?: boolean;
 		usedBy?: string[];
 		openPart?: (id: string) => void;
+		/** Loading or failed; leave out once the data is there. */
+		notice?: ListNotice;
+		/** Said instead of the part when there is nothing to show. */
+		empty?: string;
 	} = $props();
 	const rows = $derived([
-		{ title: 'Takes in', values: contract?.inputs },
+		{ title: factory ? 'Takes in' : 'Props', values: contract?.inputs },
 		{ title: factory ? 'Gives back' : 'Tells the page', values: contract?.outputs },
 		{ title: 'Reads', values: contract?.reads },
 		{ title: 'Saves', values: contract?.saves },
@@ -30,6 +38,8 @@
 	data-harness-component="part-contract"
 	aria-label="Contract"
 >
+	{#if notice || empty}<StateBox {notice} {empty} />
+	{:else}
 	<hx-h3>Contract</hx-h3>
 	{#if contract}
 		<DetailList {rows} grouped={false} className="part-values" rowKey={(row) => row.title}>
@@ -58,6 +68,7 @@
 			<hx-p class="mut">No page uses this part directly.</hx-p>
 		{/if}
 	{/if}
+	{/if}
 </hx-section>
 
 <style>
@@ -68,6 +79,10 @@
 		line-height: var(--hx-style-leading-normal);
 		overflow-wrap: anywhere;
 		margin-top: var(--hx-space-12);
+		padding: var(--hx-space-14);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		border-radius: var(--hx-radius-sheet);
+		background: var(--hx-color-surface);
 	}
 	h3,
 	p,
