@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import {
@@ -161,8 +161,7 @@ test('tracker code the old land command loaded stays checked', () => {
 	const caller = 'src/services/trackerPart.ts';
 	for (const root of KEPT_ROOTS) {
 		const app = sources({
-			[root]:
-				"import { part } from '../../../services/trackerPart';\nexport const call = () => part();",
+			[root]: `import { part } from '${posix.relative(posix.dirname(root), 'src/services/trackerPart')}';\nexport const call = () => part();`,
 			[caller]: 'export const part = () => 1;'
 		});
 		expect(Object.keys(hubArchitectureReport(app).commands)).toEqual([root, caller]);
