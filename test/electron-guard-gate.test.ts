@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { resourcePolicy } from '../src/services/execution-runtimes/resource-queue-service/resource-policy/resourcePolicy';
+import { resourcePolicy } from '../output/built-factories/TestFactory/steps/prepare-env/electron-guard/queue-gate';
 import {
 	heavyBrake,
 	workerCap

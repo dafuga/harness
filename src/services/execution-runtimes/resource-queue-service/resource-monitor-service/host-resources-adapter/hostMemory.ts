@@ -1,7 +1,6 @@
 // @harness-uid u_zv3wkcwxsy
 import { BoundedCommandAdapter } from '../../../../../adapters/execution-runtimes/BoundedCommandAdapter';
 import { readFile } from 'node:fs/promises';
-import { memoryBrake } from '../../../../../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/brake';
 import { freemem, platform, totalmem } from 'node:os';
 import { HostMemoryReadError, type Memory } from './hostMemory.types';
 export type { Memory } from './hostMemory.types';
@@ -33,12 +32,6 @@ export function linuxMemory(text: string): Memory {
 	};
 }
 export async function hostMemory(): Promise<Memory> {
-	const memory = await measuredMemory();
-	const brake = platform() === 'win32' ? null : await memoryBrake();
-	return brake ? { ...memory, heavyBrake: brake } : memory;
-}
-
-async function measuredMemory(): Promise<Memory> {
 	if (platform() === 'darwin') {
 		const options = { timeoutMs: 3000, maxBuffer: 128000, env: { LC_ALL: 'C' } };
 		const execute = (command: string, args: string[]) =>
