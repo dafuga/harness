@@ -4399,5 +4399,419 @@
 			]
 		},
 		"heldOut": true
+	},
+	{
+		"id": "check-test-data:mixed",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A mixed prop is a flag in one crop and a text in the other.",
+		"input": {
+			"validated target name": "DemoPage",
+			"crop contents": {
+				"crops": [
+					{
+						"id": "component-DemoSetting-default-phone",
+						"part": "DemoSetting",
+						"state": "default",
+						"viewport": "phone",
+						"sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+						"box": {
+							"x": 0,
+							"y": 10,
+							"width": 358,
+							"height": 64
+						},
+						"padding": "12px",
+						"width": 358,
+						"fixedTime": "2026-12-21T10:30:00Z",
+						"shows": {
+							"texts": [
+								"Quiet hours"
+							],
+							"pictures": [],
+							"icons": [],
+							"counts": [],
+							"values": [],
+							"states": [
+								{
+									"name": "value",
+									"on": ""
+								}
+							]
+						},
+						"partSha256": "3333333333333333333333333333333333333333333333333333333333333333"
+					},
+					{
+						"id": "component-DemoSetting-choice-phone",
+						"part": "DemoSetting",
+						"state": "choice",
+						"viewport": "phone",
+						"sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+						"box": {
+							"x": 0,
+							"y": 10,
+							"width": 358,
+							"height": 64
+						},
+						"padding": "12px",
+						"width": 358,
+						"fixedTime": "2026-12-21T10:30:00Z",
+						"shows": {
+							"texts": [
+								"Theme",
+								"Dark"
+							],
+							"pictures": [],
+							"icons": [],
+							"counts": [],
+							"values": [],
+							"states": [
+								{
+									"name": "selected",
+									"on": "Dark"
+								}
+							]
+						},
+						"partSha256": "3333333333333333333333333333333333333333333333333333333333333333"
+					}
+				],
+				"parts": [
+					{
+						"part": "DemoSetting",
+						"sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+						"props": [
+							{
+								"name": "label",
+								"kind": "text",
+								"required": true
+							},
+							{
+								"name": "value",
+								"kind": "mixed",
+								"required": false
+							},
+							{
+								"name": "changed",
+								"kind": "action",
+								"required": true
+							}
+						],
+						"fixedTexts": [
+							"On",
+							"Off"
+						]
+					}
+				]
+			},
+			"current test data": [],
+			"proposed test data": [
+				{
+					"crop": "component-DemoSetting-default-phone",
+					"props": {
+						"label": "Quiet hours",
+						"value": true
+					},
+					"inferred": [],
+					"derived": []
+				},
+				{
+					"crop": "component-DemoSetting-choice-phone",
+					"props": {
+						"label": "Theme",
+						"value": "Dark"
+					},
+					"inferred": [],
+					"derived": []
+				}
+			],
+			"$actions": {
+				"crop-data:write": {
+					"reply": {
+						"written": [
+							"component-DemoSetting-default-phone",
+							"component-DemoSetting-choice-phone"
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"test data": {
+					"records": [
+						{
+							"crop": {
+								"id": "component-DemoSetting-default-phone",
+								"sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+							},
+							"partSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+							"props": {
+								"label": "Quiet hours",
+								"value": true
+							},
+							"actions": [
+								"changed"
+							],
+							"inferred": [],
+							"derived": [],
+							"shows": {
+								"texts": [
+									"Quiet hours"
+								],
+								"pictures": [],
+								"icons": [],
+								"counts": [],
+								"values": [],
+								"states": [
+									{
+										"name": "value",
+										"on": ""
+									}
+								]
+							},
+							"box": {
+								"x": 0,
+								"y": 10,
+								"width": 358,
+								"height": 64
+							},
+							"viewport": "phone",
+							"state": "default",
+							"fixedTime": "2026-12-21T10:30:00Z"
+						},
+						{
+							"crop": {
+								"id": "component-DemoSetting-choice-phone",
+								"sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+							},
+							"partSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+							"props": {
+								"label": "Theme",
+								"value": "Dark"
+							},
+							"actions": [
+								"changed"
+							],
+							"inferred": [],
+							"derived": [],
+							"shows": {
+								"texts": [
+									"Theme",
+									"Dark"
+								],
+								"pictures": [],
+								"icons": [],
+								"counts": [],
+								"values": [],
+								"states": [
+									{
+										"name": "selected",
+										"on": "Dark"
+									}
+								]
+							},
+							"box": {
+								"x": 0,
+								"y": 10,
+								"width": 358,
+								"height": 64
+							},
+							"viewport": "phone",
+							"state": "choice",
+							"fixedTime": "2026-12-21T10:30:00Z"
+						}
+					]
+				}
+			},
+			"requests": [
+				{
+					"action": "crop-data:write",
+					"input": {
+						"target": "DemoPage",
+						"records": [
+							{
+								"crop": {
+									"id": "component-DemoSetting-default-phone",
+									"sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+								},
+								"partSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+								"props": {
+									"label": "Quiet hours",
+									"value": true
+								},
+								"actions": [
+									"changed"
+								],
+								"inferred": [],
+								"derived": [],
+								"shows": {
+									"texts": [
+										"Quiet hours"
+									],
+									"pictures": [],
+									"icons": [],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "value",
+											"on": ""
+										}
+									]
+								},
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"viewport": "phone",
+								"state": "default",
+								"fixedTime": "2026-12-21T10:30:00Z"
+							},
+							{
+								"crop": {
+									"id": "component-DemoSetting-choice-phone",
+									"sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+								},
+								"partSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+								"props": {
+									"label": "Theme",
+									"value": "Dark"
+								},
+								"actions": [
+									"changed"
+								],
+								"inferred": [],
+								"derived": [],
+								"shows": {
+									"texts": [
+										"Theme",
+										"Dark"
+									],
+									"pictures": [],
+									"icons": [],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "selected",
+											"on": "Dark"
+										}
+									]
+								},
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"viewport": "phone",
+								"state": "choice",
+								"fixedTime": "2026-12-21T10:30:00Z"
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "check-test-data:held-mixed-object",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A mixed prop never takes an object.",
+		"input": {
+			"validated target name": "DemoPage",
+			"crop contents": {
+				"crops": [
+					{
+						"id": "component-DemoSetting-default-phone",
+						"part": "DemoSetting",
+						"state": "default",
+						"viewport": "phone",
+						"sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+						"box": {
+							"x": 0,
+							"y": 10,
+							"width": 358,
+							"height": 64
+						},
+						"padding": "12px",
+						"width": 358,
+						"fixedTime": "2026-12-21T10:30:00Z",
+						"shows": {
+							"texts": [
+								"Quiet hours"
+							],
+							"pictures": [],
+							"icons": [],
+							"counts": [],
+							"values": [],
+							"states": [
+								{
+									"name": "value",
+									"on": ""
+								}
+							]
+						},
+						"partSha256": "3333333333333333333333333333333333333333333333333333333333333333"
+					}
+				],
+				"parts": [
+					{
+						"part": "DemoSetting",
+						"sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+						"props": [
+							{
+								"name": "label",
+								"kind": "text",
+								"required": true
+							},
+							{
+								"name": "value",
+								"kind": "mixed",
+								"required": false
+							},
+							{
+								"name": "changed",
+								"kind": "action",
+								"required": true
+							}
+						],
+						"fixedTexts": [
+							"On",
+							"Off"
+						]
+					}
+				]
+			},
+			"current test data": [],
+			"proposed test data": [
+				{
+					"crop": "component-DemoSetting-default-phone",
+					"props": {
+						"label": "Quiet hours",
+						"value": {
+							"on": true
+						}
+					},
+					"inferred": [],
+					"derived": []
+				}
+			],
+			"$actions": {
+				"crop-data:write": {
+					"reply": {
+						"written": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "TEST_DATA_MISMATCH",
+			"requests": []
+		},
+		"heldOut": true
 	}
 ]
