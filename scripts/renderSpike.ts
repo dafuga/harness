@@ -4,6 +4,8 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
 import type { Principal } from '../packages/engine/src/index';
 
+export const interSheet = '.cache/harness/219kpy/inter.css';
+
 export const serverEntry = `
 import {render} from 'svelte/server';
 import {resolveQuery,seedRows} from 'query';
@@ -48,8 +50,7 @@ export async function publishDemo({
 	const path = out + '/server.cjs';
 	writeFileSync(path, server);
 	const { designPage } = createRequire(import.meta.url)(path);
-	const cached = '.cache/harness/219kpy/inter.css';
-	const fonts = existsSync(cached) ? readFileSync(cached, 'utf8') : '';
+	const fonts = existsSync(interSheet) ? readFileSync(interSheet, 'utf8') : '';
 	const tokens = readFileSync('packages/reports/src/lib/styles/app-tokens.css', 'utf8');
 	writeFileSync(out + '/client.js', js);
 	writeFileSync(out + '/client.css', fonts + tokens + css);

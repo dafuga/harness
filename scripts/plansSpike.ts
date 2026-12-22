@@ -1,13 +1,14 @@
-// Local, offline after the card spike's font setup. Run with bun scripts/plansSpike.ts.
+// Offline by default. Optional one-time font setup: bun scripts/plansSpike.ts --prepare-fonts
+import { execFileSync } from 'node:child_process';
 import { strict as assert } from 'node:assert';
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
 import { parseExpressionAt } from 'acorn';
 import { compilePage } from '../packages/engine/src/compiler';
 import { atomicComponents } from '../src/templates/development-tooling/atomicPreprocess.js';
 
-import { clientEntry, serverEntry, publishDemo } from './renderSpike';
+import { clientEntry, serverEntry, publishDemo, interSheet } from './renderSpike';
 import { compose } from '../packages/engine/src/index';
 import { design, inventory } from '../packages/engine/src/design';
 import { plans, detail } from './plansSpikeView';
@@ -15,6 +16,42 @@ import { plans, detail } from './plansSpikeView';
 import { pageStyles } from './plansSpikeLayout';
 
 import { prepareLayout, layoutEntry } from './layoutSpike';
+const source = resolve('output/build-plans/prototypes/harness-hub-final/plans');
+const plan = JSON.parse(readFileSync(source + '/plan.json', 'utf8'));
+const html = readFileSync(source + '/prototype-snapshot.html', 'utf8');
+assert.equal(createHash('sha256').update(html).digest('hex'), plan.snapshotSha256);
+
+// Keep network access out of design, plan, build and test. The cache is shared with Hub previews.
+if (process.argv.includes('--prepare-fonts')) {
+	if (!existsSync(interSheet)) {
+		const url = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';
+		assert(html.includes(url));
+		const get = (src: string) =>
+			execFileSync('curl', [
+				'-4',
+				'-fsS',
+				'--retry',
+				'2',
+				'--connect-timeout',
+				'5',
+				'--max-time',
+				'15',
+				src
+			]);
+		const faces = get(url)
+			.toString()
+			.replace(
+				/https:\/\/fonts\.gstatic\.com\/s\/inter\/[\w./-]+\.ttf/g,
+				(src) => 'data:font/ttf;base64,' + get(src).toString('base64')
+			);
+		assert(!faces.includes('https:') && faces.includes('data:font/ttf'));
+		mkdirSync(dirname(interSheet), { recursive: true });
+		writeFileSync(interSheet, faces, { flag: 'wx' });
+	}
+	console.log(interSheet);
+	process.exit(0);
+}
+
 const request = process.argv.includes('--composition')
 	? JSON.parse(readFileSync(0, 'utf8'))
 	: { name: 'Plans', options: {} };
@@ -22,10 +59,6 @@ const layout = prepareLayout(request.name, request.options);
 const { out, builtin } = layout;
 const reports = resolve('packages/reports/src');
 const parts = reports + '/components/projects-sessions/hub-home';
-const source = resolve('output/build-plans/prototypes/harness-hub-final/plans');
-const plan = JSON.parse(readFileSync(source + '/plan.json', 'utf8'));
-const html = readFileSync(source + '/prototype-snapshot.html', 'utf8');
-assert.equal(createHash('sha256').update(html).digest('hex'), plan.snapshotSha256);
 mkdirSync(out, { recursive: true });
 
 // Read literal mock rows only. Never run JavaScript from the prototype.
