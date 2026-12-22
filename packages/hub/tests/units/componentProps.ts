@@ -253,7 +253,6 @@ const options: Record<string, object> = {
 	PlatformCard: { p: platform, rows: [] },
 	PlatformMatrix: { platforms: [platform], rows: [] },
 	PlatformBadges: { platforms: [platform] },
-	CommentBadge: { count: 3 },
 	SpotPicker: { projectId: 'atlas', partId: 'TasksPage', body: title }
 };
 export function propsFor(name: string, state: string) {

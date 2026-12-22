@@ -14,6 +14,9 @@
 		inline = false,
 		meta,
 		actions,
+		lead,
+		details,
+		expanded = false,
 		buttonTapped
 	}: {
 		title: string;
@@ -25,6 +28,11 @@
 		openClass?: string;
 		inline?: boolean;
 		meta?: Snippet;
+		/** A mark before the title, such as pass or fail. */
+		lead?: Snippet;
+		/** What shows under the row once it is opened in place. */
+		details?: Snippet;
+		expanded?: boolean;
 		actions?: Snippet;
 		buttonTapped?: (index: number, event: MouseEvent) => void;
 	} = $props();
@@ -37,6 +45,7 @@
 	</hx-span>
 {/snippet}
 {#snippet body()}
+	{#if lead}{@render lead()}{/if}
 	{#if dotColor}<hx-span class={'dot ' + dotColor} data-field="dotColor" aria-hidden="true"
 		></hx-span>{/if}
 	{#if meta}
@@ -77,10 +86,16 @@
 		</hx-div>
 	{/if}
 {/snippet}
-{#if inline}
-	<hx-span class="li stackp" data-harness-component="list-row">{@render body()}</hx-span>
-{:else}
+{#snippet row()}
 	<hx-div data-part="ListRow" class="li stackp" data-harness-component="list-row"
 		>{@render body()}</hx-div
 	>
-{/if}
+{/snippet}
+{#if inline}
+	<hx-span class="li stackp" data-harness-component="list-row">{@render body()}</hx-span>
+{:else if details}
+	<hx-div class="list-row-box"
+		>{@render row()}{#if expanded}<hx-div class="list-row-details">{@render details()}</hx-div
+			>{/if}</hx-div
+	>
+{:else}{@render row()}{/if}

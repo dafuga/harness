@@ -4,7 +4,7 @@ import { compile } from 'svelte/compiler';
 import { render } from 'svelte/server';
 import { expect } from '../../../../test/verificationExpect';
 import { test } from 'vitest';
-import BrandMark from '../../src/components/BrandMark.svelte';
+import BrandMark from '../../src/components/shared-primitives/BrandMark.svelte';
 
 /**
  * One shared mark, drawn in the colour of its text and hidden from assistive technology beside

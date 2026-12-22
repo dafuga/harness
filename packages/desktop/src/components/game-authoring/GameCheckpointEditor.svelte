@@ -4,7 +4,7 @@
 <script lang="ts">
 	import type { Props } from './GameCheckpointEditor.types';
 
-	import Select from '$shared/Select.svelte';
+	import Select from '$shared/shared-primitives/Select.svelte';
 	import GameTextField from './GameTextField.svelte';
 	import type { Checkpoint, Condition, GameAction } from '../../../../game/src/index';
 	let { checkpoint, change, readonly = false }: Props = $props();

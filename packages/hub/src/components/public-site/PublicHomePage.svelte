@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_uvdzwua6yi -->
 <script lang="ts">
-	import BrandMark from '$shared/BrandMark.svelte';
+	import BrandMark from '$shared/shared-primitives/BrandMark.svelte';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import '$reports/lib/styles/home-scheme.css';
