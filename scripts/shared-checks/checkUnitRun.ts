@@ -105,7 +105,7 @@ export async function runSelection(root: string, options: SweepOptions) {
 		stages: { selectionMs, ...spent, compareMs, earlyCompareMs },
 		resumed: resumed.length,
 		cached: jobs.length - pending.length,
-		...(gate ? { gate, reused: reusedRows(jobs, pending, known) } : {}),
+		...((gate || options.design) && { gate, reused: reusedRows(jobs, pending, known) }),
 		...prototypeReport(root, jobs, [...known, ...rows], find),
 		rows
 	};

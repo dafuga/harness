@@ -1,0 +1,2840 @@
+{
+	"artifact": "https://claude.ai/artifact/Mkdmryjnj1QL6DHTYBZ91L",
+	"version": "1797918279-16a2",
+	"components": [
+		{
+			"name": "AppShell",
+			"usedBy": [],
+			"onEveryPage": true
+		},
+		{
+			"name": "PageHeader",
+			"usedBy": [
+				"GamePage"
+			],
+			"onEveryPage": true
+		},
+		{
+			"name": "SearchWindow",
+			"usedBy": [],
+			"onEveryPage": true
+		},
+		{
+			"name": "ScopeSwitch",
+			"usedBy": [
+				"TasksPage",
+				"SchedulesPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "DetailPanel",
+			"usedBy": [
+				"HomePage",
+				"TasksPage",
+				"SchedulesPage",
+				"AgentsPage",
+				"ComputersPage",
+				"ProjectsPage",
+				"PlatformsPage",
+				"PlansPage",
+				"PrototypePage",
+				"AppPage",
+				"VaultPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "ListRow",
+			"usedBy": [
+				"HomePage",
+				"SchedulesPage",
+				"ProjectsPage",
+				"PlatformsPage",
+				"PrototypePage",
+				"AppPage",
+				"VaultPage",
+				"SettingsPage",
+				"AboutPage",
+				"GamePage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "ListGroup",
+			"usedBy": [
+				"HomePage",
+				"TasksPage",
+				"SchedulesPage",
+				"ComputersPage",
+				"ProjectsPage",
+				"PlatformsPage",
+				"PrototypePage",
+				"AppPage",
+				"VaultPage",
+				"SettingsPage",
+				"AboutPage",
+				"GamePage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "NumberTile",
+			"usedBy": [
+				"HomePage",
+				"ProjectsPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "StatusLabel",
+			"usedBy": [
+				"ProjectsPage",
+				"PlatformsPage",
+				"PrototypePage",
+				"AppPage",
+				"GamePage"
+			],
+			"onEveryPage": true
+		},
+		{
+			"name": "UndoMessage",
+			"usedBy": [
+				"PrototypePage",
+				"AppPage"
+			],
+			"onEveryPage": true
+		},
+		{
+			"name": "EmptyMessage",
+			"usedBy": [
+				"PrototypePage",
+				"AppPage",
+				"SignInPage",
+				"AboutPage",
+				"GamePage"
+			],
+			"onEveryPage": true
+		},
+		{
+			"name": "TaskCard",
+			"usedBy": [
+				"HomePage",
+				"TasksPage",
+				"AgentsPage",
+				"ComputersPage",
+				"ProjectsPage",
+				"PlatformsPage",
+				"PlansPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "TaskBoard",
+			"usedBy": [
+				"TasksPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "StepList",
+			"usedBy": [
+				"HomePage",
+				"TasksPage",
+				"SchedulesPage",
+				"AgentsPage",
+				"ComputersPage",
+				"ProjectsPage",
+				"PlatformsPage",
+				"PlansPage",
+				"PrototypePage",
+				"AppPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "ChoiceList",
+			"usedBy": [
+				"HomePage",
+				"TasksPage",
+				"SchedulesPage",
+				"AgentsPage",
+				"ComputersPage",
+				"ProjectsPage",
+				"PlatformsPage",
+				"PlansPage",
+				"AppPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "DraftCard",
+			"usedBy": [
+				"HomePage",
+				"TasksPage",
+				"SchedulesPage",
+				"AgentsPage",
+				"ComputersPage",
+				"ProjectsPage",
+				"PlatformsPage",
+				"PlansPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "ImageCard",
+			"usedBy": [
+				"HomePage",
+				"TasksPage",
+				"SchedulesPage",
+				"AgentsPage",
+				"ComputersPage",
+				"ProjectsPage",
+				"PlatformsPage",
+				"PlansPage",
+				"GamePage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "WayfinderMap",
+			"usedBy": [
+				"HomePage",
+				"TasksPage",
+				"SchedulesPage",
+				"AgentsPage",
+				"ComputersPage",
+				"ProjectsPage",
+				"PlatformsPage",
+				"PlansPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "TimelinePlayer",
+			"usedBy": [
+				"PrototypePage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "ChatWindow",
+			"usedBy": [],
+			"onEveryPage": true
+		},
+		{
+			"name": "MessageBubble",
+			"usedBy": [
+				"HomePage",
+				"TasksPage",
+				"SchedulesPage",
+				"AgentsPage",
+				"ComputersPage",
+				"ProjectsPage",
+				"PlatformsPage",
+				"PlansPage",
+				"PrototypePage",
+				"AppPage"
+			],
+			"onEveryPage": true
+		},
+		{
+			"name": "MessageBox",
+			"usedBy": [
+				"HomePage",
+				"TasksPage",
+				"SchedulesPage",
+				"AgentsPage",
+				"ComputersPage",
+				"ProjectsPage",
+				"PlatformsPage",
+				"PlansPage",
+				"PrototypePage",
+				"AppPage"
+			],
+			"onEveryPage": true
+		},
+		{
+			"name": "ScheduleCalendar",
+			"usedBy": [
+				"SchedulesPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "PlatformMatrix",
+			"usedBy": [
+				"PlatformsPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "PlatformBadges",
+			"usedBy": [
+				"ProjectsPage",
+				"PlatformsPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "PartContract",
+			"usedBy": [
+				"ProjectsPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "PageSpeed",
+			"usedBy": [
+				"ProjectsPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "PrototypeCanvas",
+			"usedBy": [
+				"PrototypePage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "SpotPicker",
+			"usedBy": [
+				"ProjectsPage",
+				"PlatformsPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "CommentList",
+			"usedBy": [
+				"ProjectsPage",
+				"PlatformsPage",
+				"PrototypePage",
+				"AppPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "AppWindow",
+			"usedBy": [
+				"AppPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "BrowserBar",
+			"usedBy": [
+				"AppPage",
+				"VaultPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "CompareView",
+			"usedBy": [
+				"ProjectsPage",
+				"PlatformsPage",
+				"PrototypePage",
+				"AppPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "VaultRequest",
+			"usedBy": [
+				"VaultPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "SecretForm",
+			"usedBy": [
+				"VaultPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "SecureBrowser",
+			"usedBy": [
+				"VaultPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "SpeakButton",
+			"usedBy": [
+				"PrototypePage",
+				"AppPage"
+			],
+			"onEveryPage": true
+		},
+		{
+			"name": "CommitDiffView",
+			"usedBy": [
+				"ProjectsPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "LabelOverlayToggle",
+			"usedBy": [
+				"PrototypePage",
+				"AppPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "NeedsReviewBox",
+			"usedBy": [
+				"HomePage",
+				"TasksPage",
+				"SchedulesPage",
+				"AgentsPage",
+				"ComputersPage",
+				"ProjectsPage",
+				"PlatformsPage",
+				"PlansPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "ItemCard",
+			"usedBy": [
+				"AgentsPage",
+				"ProjectsPage",
+				"PlatformsPage",
+				"PlansPage"
+			],
+			"onEveryPage": false
+		},
+		{
+			"name": "Meter",
+			"usedBy": [
+				"ComputersPage",
+				"ProjectsPage",
+				"PrototypePage",
+				"AppPage"
+			],
+			"onEveryPage": true
+		},
+		{
+			"name": "Picker",
+			"usedBy": [
+				"PrototypePage",
+				"AppPage",
+				"GamePage"
+			],
+			"onEveryPage": false
+		}
+	],
+	"factories": [
+		{
+			"name": "HomeFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": true,
+					"name": "prepare-home"
+				},
+				{
+					"own": false,
+					"module": "remember-on-device"
+				}
+			]
+		},
+		{
+			"name": "TasksFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": true,
+					"name": "prepare-task-board"
+				}
+			]
+		},
+		{
+			"name": "SchedulesFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": true,
+					"name": "prepare-schedule"
+				}
+			]
+		},
+		{
+			"name": "AgentsFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": true,
+					"name": "prepare-agent-cards"
+				}
+			]
+		},
+		{
+			"name": "PrototypesFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": true,
+					"name": "prepare-design-view"
+				}
+			]
+		},
+		{
+			"name": "AppsFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": true,
+					"name": "prepare-app-view"
+				},
+				{
+					"own": false,
+					"module": "remember-on-device"
+				}
+			]
+		},
+		{
+			"name": "PlatformsFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": false,
+					"module": "hub-read"
+				},
+				{
+					"own": true,
+					"name": "prepare-platform-view"
+				},
+				{
+					"own": false,
+					"module": "remember-on-device"
+				}
+			]
+		},
+		{
+			"name": "CompareFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": false,
+					"module": "hub-read"
+				},
+				{
+					"own": true,
+					"name": "prepare-comparison"
+				},
+				{
+					"own": false,
+					"module": "remember-on-device"
+				}
+			]
+		},
+		{
+			"name": "CommentsFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": true,
+					"name": "prepare-comment-threads"
+				},
+				{
+					"own": false,
+					"module": "remember-on-device"
+				}
+			]
+		},
+		{
+			"name": "ProjectsFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": false,
+					"module": "hub-read"
+				},
+				{
+					"own": true,
+					"name": "prepare-project-view"
+				}
+			]
+		},
+		{
+			"name": "TimelinesFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": false,
+					"module": "hub-read"
+				},
+				{
+					"own": true,
+					"name": "prepare-timeline-moment"
+				},
+				{
+					"own": false,
+					"module": "remember-on-device"
+				}
+			]
+		},
+		{
+			"name": "PlansFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": false,
+					"module": "hub-read"
+				},
+				{
+					"own": true,
+					"name": "prepare-plan-view"
+				}
+			]
+		},
+		{
+			"name": "SettingsFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": true,
+					"name": "prepare-settings"
+				},
+				{
+					"own": false,
+					"module": "remember-on-device"
+				}
+			]
+		},
+		{
+			"name": "SignInFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": true,
+					"name": "prepare-sign-in-screen"
+				}
+			]
+		},
+		{
+			"name": "VaultFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": true,
+					"name": "prepare-vault-requests"
+				}
+			]
+		},
+		{
+			"name": "ChatFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": true,
+					"name": "prepare-conversation"
+				},
+				{
+					"own": false,
+					"module": "remember-on-device"
+				}
+			]
+		},
+		{
+			"name": "SearchFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": false,
+					"module": "hub-read"
+				},
+				{
+					"own": true,
+					"name": "prepare-search-results"
+				},
+				{
+					"own": false,
+					"module": "remember-on-device"
+				}
+			]
+		},
+		{
+			"name": "NotificationsFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": true,
+					"name": "prepare-notification-list"
+				}
+			]
+		},
+		{
+			"name": "ComputersFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": true,
+					"name": "prepare-computer-cards"
+				}
+			]
+		},
+		{
+			"name": "QuotaFactory",
+			"side": "App",
+			"line": [
+				{
+					"own": true,
+					"name": "prepare-quota-numbers"
+				}
+			]
+		},
+		{
+			"name": "PartsHistoryFactory",
+			"side": "App",
+			"planned": true,
+			"plannedReason": "in the final prototype, not designed yet",
+			"line": [
+				{
+					"own": false,
+					"module": "hub-read"
+				},
+				{
+					"own": true,
+					"name": "prepare-part-history"
+				}
+			]
+		},
+		{
+			"name": "BuildStatusFactory",
+			"side": "App",
+			"planned": true,
+			"plannedReason": "in the final prototype, not designed yet",
+			"line": [
+				{
+					"own": false,
+					"module": "hub-read"
+				},
+				{
+					"own": true,
+					"name": "prepare-build-status"
+				}
+			]
+		},
+		{
+			"name": "HomeServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "answer-home-and-keep-documents"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "GatewayServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": false,
+					"module": "reserve-limit"
+				},
+				{
+					"own": true,
+					"name": "route-to-right-factory"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				}
+			]
+		},
+		{
+			"name": "SignInServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-google-sign-in"
+				},
+				{
+					"own": true,
+					"name": "check-session-for-devices"
+				},
+				{
+					"own": true,
+					"name": "sign-in-and-manage-devices"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "TasksServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-task-sync-signature"
+				},
+				{
+					"own": true,
+					"name": "check-phone-token"
+				},
+				{
+					"own": false,
+					"module": "apply-change-once"
+				},
+				{
+					"own": true,
+					"name": "keep-tasks-in-step"
+				},
+				{
+					"own": true,
+					"name": "take-in-new-work"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "SchedulesServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-timer-lease"
+				},
+				{
+					"own": false,
+					"module": "send-command"
+				},
+				{
+					"own": true,
+					"name": "send-what-is-due"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "AgentsServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": false,
+					"module": "check-own-computer-key"
+				},
+				{
+					"own": true,
+					"name": "check-project-and-run"
+				},
+				{
+					"own": false,
+					"module": "send-command"
+				},
+				{
+					"own": true,
+					"name": "report-run-status"
+				},
+				{
+					"own": true,
+					"name": "start-session"
+				},
+				{
+					"own": true,
+					"name": "watch-and-recover"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "ChatServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-conversation"
+				},
+				{
+					"own": false,
+					"module": "apply-change-once"
+				},
+				{
+					"own": true,
+					"name": "pass-message-to-agent"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "MessagesServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": false,
+					"module": "check-own-computer-key"
+				},
+				{
+					"own": false,
+					"module": "send-command"
+				},
+				{
+					"own": true,
+					"name": "keep-and-send-drafts"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "DecisionsServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": true,
+					"name": "check-question-computer-signature"
+				},
+				{
+					"own": true,
+					"name": "check-allowed-computer"
+				},
+				{
+					"own": false,
+					"module": "send-command"
+				},
+				{
+					"own": true,
+					"name": "check-question-before-asking"
+				},
+				{
+					"own": false,
+					"module": "check-delivery-receipt-signature"
+				},
+				{
+					"own": true,
+					"name": "deliver-to-chief-of-staff"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "FeedbackServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": false,
+					"module": "apply-change-once"
+				},
+				{
+					"own": true,
+					"name": "save-feedback-for-agent"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "ModelsServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": true,
+					"name": "check-model-computer-signature"
+				},
+				{
+					"own": true,
+					"name": "check-publisher"
+				},
+				{
+					"own": false,
+					"module": "apply-change-once"
+				},
+				{
+					"own": true,
+					"name": "pick-model-for-task"
+				},
+				{
+					"own": false,
+					"module": "check-delivery-receipt-signature"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "QuotaServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-quota-computer-signature"
+				},
+				{
+					"own": true,
+					"name": "join-quota-readings"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "PrototypesServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-can-open-or-comment"
+				},
+				{
+					"own": false,
+					"module": "send-command"
+				},
+				{
+					"own": true,
+					"name": "keep-design-versions"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "PlatformsServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-project-and-commit"
+				},
+				{
+					"own": false,
+					"module": "apply-change-once"
+				},
+				{
+					"own": true,
+					"name": "read-platforms-and-versions"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "AppsServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-project-and-origin"
+				},
+				{
+					"own": true,
+					"name": "check-release-approval"
+				},
+				{
+					"own": false,
+					"module": "send-command"
+				},
+				{
+					"own": true,
+					"name": "run-app-environments"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "CommentsServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-project-and-host"
+				},
+				{
+					"own": false,
+					"module": "apply-change-once"
+				},
+				{
+					"own": true,
+					"name": "keep-comments-and-make-tasks"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "TimelinesServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": false,
+					"module": "check-can-open-project"
+				},
+				{
+					"own": true,
+					"name": "check-and-play-conversations"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "PlansServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-own-plan-and-origin"
+				},
+				{
+					"own": false,
+					"module": "apply-change-once"
+				},
+				{
+					"own": true,
+					"name": "read-and-answer-the-map"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "ProjectsServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-project-role"
+				},
+				{
+					"own": true,
+					"name": "list-and-change-projects"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "PartsServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": false,
+					"module": "check-can-open-project"
+				},
+				{
+					"own": true,
+					"name": "read-parts"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "SyncServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-account-and-path"
+				},
+				{
+					"own": false,
+					"module": "apply-change-once"
+				},
+				{
+					"own": true,
+					"name": "read-or-append-sealed-data"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "SearchServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "answer-search"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "NotificationsServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-sender-proof"
+				},
+				{
+					"own": false,
+					"module": "apply-change-once"
+				},
+				{
+					"own": true,
+					"name": "keep-devices-and-quiet-hours"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "VaultServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-device-or-phone-signature"
+				},
+				{
+					"own": false,
+					"module": "apply-change-once"
+				},
+				{
+					"own": true,
+					"name": "carry-vault-request"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "SecureBrowserServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-phone-approval"
+				},
+				{
+					"own": false,
+					"module": "send-command"
+				},
+				{
+					"own": true,
+					"name": "open-protected-browser"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "SpeechServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": false,
+					"module": "reserve-limit"
+				},
+				{
+					"own": true,
+					"name": "turn-speech-into-text"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "DownloadsServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-released-file"
+				},
+				{
+					"own": true,
+					"name": "hand-out-mac-app"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				}
+			]
+		},
+		{
+			"name": "ComputersServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-access"
+				},
+				{
+					"own": true,
+					"name": "check-computer-or-admin-key"
+				},
+				{
+					"own": false,
+					"module": "apply-change-once"
+				},
+				{
+					"own": true,
+					"name": "decide-who-runs-what"
+				},
+				{
+					"own": true,
+					"name": "share-cpu-and-memory"
+				},
+				{
+					"own": true,
+					"name": "keep-service-running"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "MergesServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-own-computer-key"
+				},
+				{
+					"own": false,
+					"module": "apply-change-once"
+				},
+				{
+					"own": true,
+					"name": "give-area-or-merge-turn"
+				},
+				{
+					"own": false,
+					"module": "confirm-receipt"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "UIDesignFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-factory-references"
+				},
+				{
+					"own": true,
+					"name": "check-request-and-old-design"
+				},
+				{
+					"own": true,
+					"name": "draw-and-review-screens"
+				},
+				{
+					"own": false,
+					"module": "render-sheet"
+				},
+				{
+					"own": false,
+					"module": "commit-files"
+				},
+				{
+					"own": false,
+					"module": "publish-to-git"
+				},
+				{
+					"own": false,
+					"module": "tracker-review"
+				},
+				{
+					"own": true,
+					"name": "wait-for-your-approval"
+				}
+			]
+		},
+		{
+			"name": "UIPlanFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-factory-references"
+				},
+				{
+					"own": true,
+					"name": "load-design-and-rework"
+				},
+				{
+					"own": true,
+					"name": "split-design-into-parts"
+				},
+				{
+					"own": false,
+					"module": "render-sheet"
+				},
+				{
+					"own": false,
+					"module": "commit-files"
+				},
+				{
+					"own": false,
+					"module": "publish-to-git"
+				},
+				{
+					"own": false,
+					"module": "tracker-review"
+				}
+			]
+		},
+		{
+			"name": "UIBuildFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-factory-references"
+				},
+				{
+					"own": false,
+					"module": "check-approval"
+				},
+				{
+					"own": true,
+					"name": "start-build-record"
+				},
+				{
+					"own": true,
+					"name": "settle-parts-to-build"
+				},
+				{
+					"own": false,
+					"module": "waves"
+				},
+				{
+					"own": true,
+					"name": "code-part"
+				},
+				{
+					"own": false,
+					"module": "judge-part"
+				},
+				{
+					"own": false,
+					"module": "commit-files"
+				},
+				{
+					"own": false,
+					"module": "publish-to-git"
+				},
+				{
+					"own": true,
+					"name": "test-and-measure-page"
+				},
+				{
+					"own": true,
+					"name": "refine-and-land-page"
+				},
+				{
+					"own": false,
+					"module": "check-factory-references"
+				},
+				{
+					"own": true,
+					"name": "finish-build"
+				}
+			]
+		},
+		{
+			"name": "FactoryPlanFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-factory-references"
+				},
+				{
+					"own": false,
+					"module": "check-approval"
+				},
+				{
+					"own": true,
+					"name": "write-parts-and-test-rows"
+				},
+				{
+					"own": false,
+					"module": "render-sheet"
+				},
+				{
+					"own": false,
+					"module": "tracker-review"
+				}
+			]
+		},
+		{
+			"name": "FactoryBuildFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-factory-references"
+				},
+				{
+					"own": false,
+					"module": "check-approval"
+				},
+				{
+					"own": false,
+					"module": "waves"
+				},
+				{
+					"own": true,
+					"name": "build-part"
+				},
+				{
+					"own": false,
+					"module": "judge-part"
+				},
+				{
+					"own": false,
+					"module": "check-factory-references"
+				},
+				{
+					"own": false,
+					"module": "render-sheet"
+				},
+				{
+					"own": false,
+					"module": "publish-to-git"
+				},
+				{
+					"own": true,
+					"name": "record-run-and-open-pr"
+				}
+			]
+		},
+		{
+			"name": "TestFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": false,
+					"module": "check-factory-references"
+				},
+				{
+					"own": true,
+					"name": "load-target-and-pick-computer"
+				},
+				{
+					"own": true,
+					"name": "run-and-compare"
+				},
+				{
+					"own": true,
+					"name": "report-pass-or-fail"
+				}
+			]
+		},
+		{
+			"name": "LandFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": true,
+					"name": "validate-request"
+				},
+				{
+					"own": true,
+					"name": "read-change"
+				},
+				{
+					"own": true,
+					"name": "select-units"
+				},
+				{
+					"own": true,
+					"name": "run-units"
+				},
+				{
+					"own": true,
+					"name": "compare-with-main"
+				},
+				{
+					"own": true,
+					"name": "name-worse-parts"
+				},
+				{
+					"own": true,
+					"name": "merge-change"
+				},
+				{
+					"own": true,
+					"name": "record-receipt"
+				}
+			]
+		},
+		{
+			"name": "UIRefineFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": true,
+					"name": "validate-refine-request"
+				},
+				{
+					"own": true,
+					"name": "choose-worst-parts"
+				},
+				{
+					"own": true,
+					"name": "propose-edits"
+				},
+				{
+					"own": true,
+					"name": "apply-edits"
+				},
+				{
+					"own": false,
+					"module": "commit-files"
+				},
+				{
+					"own": true,
+					"name": "measure-parts"
+				},
+				{
+					"own": true,
+					"name": "keep-better-round"
+				},
+				{
+					"own": true,
+					"name": "decide-next-round"
+				},
+				{
+					"own": false,
+					"module": "publish-to-git"
+				},
+				{
+					"own": true,
+					"name": "open-pull-request"
+				},
+				{
+					"own": true,
+					"name": "land-page"
+				},
+				{
+					"own": true,
+					"name": "record-outcome"
+				}
+			]
+		},
+		{
+			"name": "FactoryDesignFactory",
+			"side": "Server",
+			"planned": true,
+			"plannedReason": "in the final prototype, not designed yet",
+			"line": [
+				{
+					"own": true,
+					"name": "read-brief"
+				},
+				{
+					"own": true,
+					"name": "draw-factory"
+				},
+				{
+					"own": true,
+					"name": "self-check"
+				},
+				{
+					"own": true,
+					"name": "fix-factory"
+				},
+				{
+					"own": false,
+					"module": "render-sheet"
+				},
+				{
+					"own": false,
+					"module": "commit-files"
+				},
+				{
+					"own": false,
+					"module": "tracker-review"
+				},
+				{
+					"own": true,
+					"name": "write-receipt"
+				},
+				{
+					"own": true,
+					"name": "record-approval"
+				}
+			]
+		},
+		{
+			"name": "FactoryReferenceCheckFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": true,
+					"name": "parse-design-sources"
+				},
+				{
+					"own": true,
+					"name": "apply-rules"
+				},
+				{
+					"own": true,
+					"name": "compare-components"
+				},
+				{
+					"own": true,
+					"name": "compare-references"
+				},
+				{
+					"own": true,
+					"name": "format-report"
+				}
+			]
+		},
+		{
+			"name": "BackupServerFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": true,
+					"name": "check-admin-key"
+				},
+				{
+					"own": true,
+					"name": "verify-backup-and-restore"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "PrototypeFactory",
+			"side": "Server",
+			"line": [
+				{
+					"own": true,
+					"name": "draw-and-check-prototype"
+				}
+			]
+		},
+		{
+			"name": "RelayServerFactory",
+			"side": "Server",
+			"planned": true,
+			"plannedReason": "in the final prototype, not designed yet",
+			"line": [
+				{
+					"own": false,
+					"module": "reserve-limit"
+				},
+				{
+					"own": true,
+					"name": "check-device-or-computer-proof"
+				},
+				{
+					"own": true,
+					"name": "pair-device"
+				},
+				{
+					"own": true,
+					"name": "pass-sealed-messages"
+				},
+				{
+					"own": false,
+					"module": "respond"
+				}
+			]
+		},
+		{
+			"name": "GameFactory",
+			"side": "App",
+			"planned": true,
+			"plannedReason": "in the final prototype, not designed yet",
+			"line": [
+				{
+					"own": true,
+					"name": "open-game-project"
+				},
+				{
+					"own": true,
+					"name": "check-level"
+				},
+				{
+					"own": true,
+					"name": "save-level-and-checkpoint"
+				},
+				{
+					"own": false,
+					"module": "remember-on-device"
+				}
+			]
+		}
+	],
+	"modules": [
+		{
+			"name": "check-access"
+		},
+		{
+			"name": "respond"
+		},
+		{
+			"name": "hub-read"
+		},
+		{
+			"name": "remember-on-device"
+		},
+		{
+			"name": "publish-to-git"
+		},
+		{
+			"name": "commit-files"
+		},
+		{
+			"name": "render-sheet"
+		},
+		{
+			"name": "tracker-review"
+		},
+		{
+			"name": "judge-part"
+		},
+		{
+			"name": "check-factory-references"
+		},
+		{
+			"name": "confirm-receipt"
+		},
+		{
+			"name": "send-command"
+		},
+		{
+			"name": "apply-change-once"
+		},
+		{
+			"name": "reserve-limit"
+		},
+		{
+			"name": "waves"
+		},
+		{
+			"name": "check-approval"
+		},
+		{
+			"name": "check-can-open-project"
+		},
+		{
+			"name": "check-own-computer-key"
+		},
+		{
+			"name": "check-delivery-receipt-signature"
+		}
+	],
+	"renamed": [
+		[
+			"CommentBadge",
+			"StatusLabel",
+			"Comment icon and the number of open comments. A tap opens them."
+		],
+		[
+			"CommitBadge",
+			"StatusLabel",
+			"The short commit, with main, branch or behind as its word and tone. A tap on a plan opens the plan. On a detail page it shows who, when and the pull request under it."
+		],
+		[
+			"TestStatusBadge",
+			"StatusLabel",
+			"Test icon, a word such as Tested or 2 failing, and its tone. A tap opens every test. On a detail page the test details sit under it."
+		],
+		[
+			"BuildBadge",
+			"StatusLabel",
+			"Built, Building or Not built, with the share built as its number. On a detail page what is missing sits under it."
+		],
+		[
+			"PartCard",
+			"ItemCard",
+			"New name"
+		],
+		[
+			"AgentCard",
+			"ItemCard",
+			"A status dot, the name and the model as its label, what it is doing, the map so far, and Open chat."
+		],
+		[
+			"PlanCard",
+			"ItemCard",
+			"Project and state labels, the title, progress as the quiet line, and what the plan has as labels."
+		],
+		[
+			"PlatformCard",
+			"ItemCard",
+			"An icon and status, the version as the quiet line, and counts as labels. The detail view adds facts and two buttons."
+		],
+		[
+			"TimelineCard",
+			"ItemCard",
+			"A title with the check result, who added it, and one row to play each conversation."
+		],
+		[
+			"SettingRow",
+			"ListRow",
+			"Right side: a switch or a list to choose from. It can sit under the text when it is wide."
+		],
+		[
+			"ScreenshotCaseRow",
+			"ListRow",
+			"Left: pass or fail mark. Opens in place; the captures and buttons go in the opened slot."
+		],
+		[
+			"UnitTestRow",
+			"ListRow",
+			"Left: pass or fail mark. Under the text: the failure message, result, time and History link."
+		],
+		[
+			"HistoryList",
+			"ListGroup",
+			"Rows are commits. Heading counts them and has Compare two: pick two rows."
+		],
+		[
+			"TestRunList",
+			"ListGroup",
+			"Rows are test runs, plans being built, or parts that still need a run. Heading can carry a status."
+		],
+		[
+			"NotificationList",
+			"ListGroup",
+			"Rows are vault requests and work to review, in a box behind the bell, with its own empty text."
+		],
+		[
+			"FactorySplit",
+			"ListGroup",
+			"Rows are the factories in use, front end and back end."
+		],
+		[
+			"PartInspectorSheet",
+			"DetailPanel",
+			"Comes up from the bottom. Content: facts about the tapped part. Buttons: History and Go to page."
+		],
+		[
+			"TestBreakdownSheet",
+			"DetailPanel",
+			"Comes in from the side. Content: totals, screenshot cases and unit tests. Button: History."
+		],
+		[
+			"QuotaMeter",
+			"Meter",
+			"New name"
+		],
+		[
+			"LoadMeter",
+			"Meter",
+			"Three bars (CPU, memory, disk), orange from 85%"
+		],
+		[
+			"BuildProgress",
+			"Meter",
+			"One bar with a count of what is built"
+		],
+		[
+			"VersionPicker",
+			"Picker",
+			"New name"
+		],
+		[
+			"PlatformPicker",
+			"Picker",
+			"Groups are platforms and screen sizes, shown as a menu"
+		],
+		[
+			"DesignMatchView",
+			"CompareView",
+			"The two sources are the prototype and the real app, with a difference overlay and approve or reject buttons"
+		],
+		[
+			"PlatformBreakdown",
+			"PlatformMatrix",
+			"Columns are the five platform families; rows include percent built and tests"
+		],
+		[
+			"ScreenGallery",
+			"ImageCard",
+			"Many pictures as small ones you tap to see large, with a count"
+		],
+		[
+			"PhoneApproval",
+			"VaultRequest",
+			"Shown on the phone; you approve there with Face ID"
+		],
+		[
+			"ContainerBrowserView",
+			"SecureBrowser",
+			"The live browser in a box, with its bar, state and buttons"
+		],
+		[
+			"VaultViews",
+			"VaultPage",
+			"A page, not a part: the list of Vault views goes to the Vault page"
+		],
+		[
+			"HubHomePage",
+			"HomePage",
+			"Name in the code today"
+		],
+		[
+			"HubHome",
+			"HomePage",
+			"Name in the code today"
+		],
+		[
+			"DesktopHome",
+			"HomePage",
+			"Name in the code today"
+		],
+		[
+			"HubTasksDuetPage",
+			"TasksPage",
+			"Name in the code today"
+		],
+		[
+			"HubRemindersPage",
+			"SchedulesPage",
+			"Name in the code today"
+		],
+		[
+			"HubScheduledPage",
+			"SchedulesPage",
+			"Name in the code today"
+		],
+		[
+			"HubAgentsPage",
+			"AgentsPage",
+			"Name in the code today"
+		],
+		[
+			"HubExplorePartsPage",
+			"ProjectsPage",
+			"Name in the code today"
+		],
+		[
+			"HubProjectOverviewPage",
+			"ProjectsPage",
+			"Name in the code today"
+		],
+		[
+			"HubProjectFactoriesPage",
+			"ProjectsPage",
+			"Name in the code today"
+		],
+		[
+			"ExplorerPlatforms",
+			"PlatformsPage",
+			"Name in the code today"
+		],
+		[
+			"HubPlansPage",
+			"PlansPage",
+			"Name in the code today"
+		],
+		[
+			"HubVaultPage",
+			"VaultPage",
+			"Name in the code today"
+		],
+		[
+			"HubSettingsPage",
+			"SettingsPage",
+			"Name in the code today"
+		],
+		[
+			"HubSignInGatePage",
+			"SignInPage",
+			"Name in the code today"
+		],
+		[
+			"HubAppShell",
+			"AppShell",
+			"Name in the code today"
+		],
+		[
+			"HubFrame",
+			"AppShell",
+			"Name in the code today"
+		],
+		[
+			"HubPagesShell",
+			"AppShell",
+			"Name in the code today"
+		],
+		[
+			"NativeHomeShell",
+			"AppShell",
+			"Name in the code today"
+		],
+		[
+			"HubHomeHeader",
+			"PageHeader",
+			"Name in the code today"
+		],
+		[
+			"HubRemindersPageTitle",
+			"PageHeader",
+			"Name in the code today"
+		],
+		[
+			"HubHomeBoardNav",
+			"PageHeader",
+			"Name in the code today"
+		],
+		[
+			"TaskScopeBar",
+			"ScopeSwitch",
+			"Name in the code today"
+		],
+		[
+			"HubScopeSwitch",
+			"ScopeSwitch",
+			"Name in the code today"
+		],
+		[
+			"TaskDetailPane",
+			"DetailPanel",
+			"Name in the code today"
+		],
+		[
+			"TaskDetailHeader",
+			"DetailPanel",
+			"Name in the code today"
+		],
+		[
+			"HubHomeBoardDetail",
+			"DetailPanel",
+			"Name in the code today"
+		],
+		[
+			"HubHomeReminderDetail",
+			"DetailPanel",
+			"Name in the code today"
+		],
+		[
+			"HubHomeComputerDetail",
+			"DetailPanel",
+			"Name in the code today"
+		],
+		[
+			"HubReplyDetail",
+			"DetailPanel",
+			"Name in the code today"
+		],
+		[
+			"ReminderRow",
+			"ListRow",
+			"Name in the code today"
+		],
+		[
+			"HubHomeRow",
+			"ListRow",
+			"Name in the code today"
+		],
+		[
+			"HubHomeReminder",
+			"ListRow",
+			"Name in the code today"
+		],
+		[
+			"HubCalendarItemRow",
+			"ListRow",
+			"Name in the code today"
+		],
+		[
+			"DeviceListRow",
+			"ListRow",
+			"Name in the code today"
+		],
+		[
+			"HubReplyListCard",
+			"ListRow",
+			"Name in the code today"
+		],
+		[
+			"HubHomePreference",
+			"ListRow",
+			"Name in the code today"
+		],
+		[
+			"AppearanceSettings",
+			"ListRow",
+			"Name in the code today"
+		],
+		[
+			"AgentSettings",
+			"ListRow",
+			"Name in the code today"
+		],
+		[
+			"LinkedComputers",
+			"ListRow",
+			"Name in the code today"
+		],
+		[
+			"ReminderGroupCard",
+			"ListGroup",
+			"Name in the code today"
+		],
+		[
+			"ReminderList",
+			"ListGroup",
+			"Name in the code today"
+		],
+		[
+			"CardFrame",
+			"ListGroup",
+			"Name in the code today"
+		],
+		[
+			"SectionHeading",
+			"ListGroup",
+			"Name in the code today"
+		],
+		[
+			"HubHomeReminderGroup",
+			"ListGroup",
+			"Name in the code today"
+		],
+		[
+			"HubHomeNeedsYou",
+			"ListGroup",
+			"Name in the code today"
+		],
+		[
+			"HubHomeNotifications",
+			"ListGroup",
+			"Name in the code today"
+		],
+		[
+			"HubHomeCards",
+			"NumberTile",
+			"Name in the code today"
+		],
+		[
+			"HubHomeCard",
+			"NumberTile",
+			"Name in the code today"
+		],
+		[
+			"Pill",
+			"StatusLabel",
+			"Name in the code today"
+		],
+		[
+			"TaskStatusIcon",
+			"StatusLabel",
+			"Name in the code today"
+		],
+		[
+			"AttentionChip",
+			"StatusLabel",
+			"Name in the code today"
+		],
+		[
+			"ReminderMetaTag",
+			"StatusLabel",
+			"Name in the code today"
+		],
+		[
+			"PlanBadge",
+			"StatusLabel",
+			"Name in the code today"
+		],
+		[
+			"TaskUndoToast",
+			"UndoMessage",
+			"Name in the code today"
+		],
+		[
+			"EmptyState",
+			"EmptyMessage",
+			"Name in the code today"
+		],
+		[
+			"LoadingState",
+			"EmptyMessage",
+			"Name in the code today"
+		],
+		[
+			"HubHomeSkeleton",
+			"EmptyMessage",
+			"Name in the code today"
+		],
+		[
+			"ProjectOverviewState",
+			"EmptyMessage",
+			"Name in the code today"
+		],
+		[
+			"TaskRow",
+			"TaskCard",
+			"Name in the code today"
+		],
+		[
+			"HubHomeBoardCard",
+			"TaskCard",
+			"Name in the code today"
+		],
+		[
+			"HubHomeWorkCards",
+			"TaskCard",
+			"Name in the code today"
+		],
+		[
+			"HubHomeWork",
+			"TaskCard",
+			"Name in the code today"
+		],
+		[
+			"ProjectOverviewItem",
+			"TaskCard",
+			"Name in the code today"
+		],
+		[
+			"TaskListSection",
+			"TaskBoard",
+			"Name in the code today"
+		],
+		[
+			"HubHomeBoard",
+			"TaskBoard",
+			"Name in the code today"
+		],
+		[
+			"HubHomeBoardCards",
+			"TaskBoard",
+			"Name in the code today"
+		],
+		[
+			"HubHomeBoardStrip",
+			"TaskBoard",
+			"Name in the code today"
+		],
+		[
+			"HubPersonalBoardView",
+			"TaskBoard",
+			"Name in the code today"
+		],
+		[
+			"TaskStepsCard",
+			"StepList",
+			"Name in the code today"
+		],
+		[
+			"TaskOptionList",
+			"ChoiceList",
+			"Name in the code today"
+		],
+		[
+			"HubHomeChoices",
+			"ChoiceList",
+			"Name in the code today"
+		],
+		[
+			"ChoiceRows",
+			"ChoiceList",
+			"Name in the code today"
+		],
+		[
+			"ChoiceDialog",
+			"ChoiceList",
+			"Name in the code today"
+		],
+		[
+			"OtherAnswerModal",
+			"ChoiceList",
+			"Name in the code today"
+		],
+		[
+			"HubHomeOutgoingDraftCard",
+			"DraftCard",
+			"Name in the code today"
+		],
+		[
+			"HubHomeOutgoingDraftEditor",
+			"DraftCard",
+			"Name in the code today"
+		],
+		[
+			"HubSendCard",
+			"DraftCard",
+			"Name in the code today"
+		],
+		[
+			"ImageZoom",
+			"ImageCard",
+			"Name in the code today"
+		],
+		[
+			"AskDesignViewer",
+			"ImageCard",
+			"Name in the code today"
+		],
+		[
+			"HubDockChat",
+			"ChatWindow",
+			"Name in the code today"
+		],
+		[
+			"HubDock",
+			"ChatWindow",
+			"Name in the code today"
+		],
+		[
+			"HubDockList",
+			"ChatWindow",
+			"Name in the code today"
+		],
+		[
+			"HubDockPick",
+			"ChatWindow",
+			"Name in the code today"
+		],
+		[
+			"HubPersonalChatOverlay",
+			"ChatWindow",
+			"Name in the code today"
+		],
+		[
+			"HubHomeCosChat",
+			"ChatWindow",
+			"Name in the code today"
+		],
+		[
+			"FloatingChat",
+			"ChatWindow",
+			"Name in the code today"
+		],
+		[
+			"TaskMessageBubble",
+			"MessageBubble",
+			"Name in the code today"
+		],
+		[
+			"MessageList",
+			"MessageBubble",
+			"Name in the code today"
+		],
+		[
+			"TaskBottomInput",
+			"MessageBox",
+			"Name in the code today"
+		],
+		[
+			"HubHomeComposer",
+			"MessageBox",
+			"Name in the code today"
+		],
+		[
+			"Composer",
+			"MessageBox",
+			"Name in the code today"
+		],
+		[
+			"HubHomeAsk",
+			"MessageBox",
+			"Name in the code today"
+		],
+		[
+			"HubCalendarPage",
+			"ScheduleCalendar",
+			"Name in the code today"
+		],
+		[
+			"HubCalendarPhone",
+			"ScheduleCalendar",
+			"Name in the code today"
+		],
+		[
+			"HubHomeSchedule",
+			"ScheduleCalendar",
+			"Name in the code today"
+		],
+		[
+			"ExplorePartDetail",
+			"PartContract",
+			"Name in the code today"
+		],
+		[
+			"ContractPanel",
+			"PartContract",
+			"Name in the code today"
+		],
+		[
+			"DetailsPanel",
+			"PartContract",
+			"Name in the code today"
+		],
+		[
+			"RelationshipsPanel",
+			"PartContract",
+			"Name in the code today"
+		],
+		[
+			"MeasuresPanel",
+			"PageSpeed",
+			"Name in the code today"
+		],
+		[
+			"RequestReviewView",
+			"VaultRequest",
+			"Name in the code today"
+		],
+		[
+			"RequestsView",
+			"VaultRequest",
+			"Name in the code today"
+		],
+		[
+			"CardEditor",
+			"SecretForm",
+			"Name in the code today"
+		],
+		[
+			"EntryEditor",
+			"SecretForm",
+			"Name in the code today"
+		],
+		[
+			"PrivateBrowserReviewView",
+			"SecureBrowser",
+			"Name in the code today"
+		],
+		[
+			"SpeechMicButton",
+			"SpeakButton",
+			"Name in the code today"
+		],
+		[
+			"EntityCard",
+			"ItemCard",
+			"Name in the code today"
+		],
+		[
+			"ProjectOverviewCard",
+			"ItemCard",
+			"Name in the code today"
+		],
+		[
+			"HubHomeProjectCard",
+			"ItemCard",
+			"Name in the code today"
+		],
+		[
+			"HubAgentCard",
+			"ItemCard",
+			"Name in the code today"
+		],
+		[
+			"HubAgentDetailPage",
+			"ItemCard",
+			"Name in the code today"
+		],
+		[
+			"HubHomeAgents",
+			"ItemCard",
+			"Name in the code today"
+		],
+		[
+			"HubHomeAgentsSection",
+			"ItemCard",
+			"Name in the code today"
+		],
+		[
+			"HubHomePlans",
+			"ItemCard",
+			"Name in the code today"
+		],
+		[
+			"HubHomePlannable",
+			"ItemCard",
+			"Name in the code today"
+		],
+		[
+			"HubHomePlanDetail",
+			"ItemCard",
+			"Name in the code today"
+		],
+		[
+			"HubHomeNotStarted",
+			"ItemCard",
+			"Name in the code today"
+		],
+		[
+			"ExplorerPlatformDetails",
+			"ItemCard",
+			"Name in the code today"
+		],
+		[
+			"HubHomeQuota",
+			"Meter",
+			"Name in the code today"
+		],
+		[
+			"HubHomeQuotaPills",
+			"Meter",
+			"Name in the code today"
+		],
+		[
+			"HubQuotaSubscription",
+			"Meter",
+			"Name in the code today"
+		],
+		[
+			"HubHomeUsage",
+			"Meter",
+			"Name in the code today"
+		],
+		[
+			"HubHomeUsageList",
+			"Meter",
+			"Name in the code today"
+		],
+		[
+			"DesignFactory",
+			"FactoryDesignFactory",
+			"Name in the code today"
+		]
+	]
+}
