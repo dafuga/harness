@@ -61,8 +61,7 @@ export function withState(name: string, props: object, state: string) {
 		StatusLabel: { label: text },
 		EmptyMessage: { text },
 		ListRow: { quietLine: text },
-		UndoMessage: { message: text },
-		PageHeader: { summary: text },
+		PageHeader: { summary: loading ? text : 'Could not load' },
 		NumberTile: { number: 0, status: text },
 		MessageBubble: { text },
 		MessageBox: { placeholder: text },
@@ -77,9 +76,6 @@ export function withState(name: string, props: object, state: string) {
 			part: { id: 'demo', title: 'Tasks', category: 'Pages', status: text, summary: text }
 		},
 		SettingRow: { value: text },
-		PartContract: {
-			contract: { inputs: [], outputs: [], states: [], errors: error ? [error] : [] }
-		},
 		ScopeSwitch: { value: 'all' },
 		VaultRequest: empty ? { request: null } : loading ? { busy: true } : { error, disabled: true },
 		SecretForm: empty

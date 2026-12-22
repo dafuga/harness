@@ -7,6 +7,7 @@ import {
 	catalogBuildProgressCard
 } from '../../../reports/tests/e2e/support/component-previews/commitBuildFixtures';
 import { createRawSnippet } from 'svelte';
+import { samples } from './componentSamples';
 import { quotaMeterFixture, searchWindowFixture } from './componentFixtureData';
 const title = 'Review the sample release';
 const item = {
@@ -257,8 +258,8 @@ const options: Record<string, object> = {
 	SpotPicker: { projectId: 'atlas', partId: 'TasksPage', body: title }
 };
 export function propsFor(name: string, state: string) {
-	if (!options[name]) throw Error('Missing isolated fixture ' + name);
-	const props = options[name];
+	const props = samples[name] ?? options[name];
+	if (!props) throw Error('Missing isolated fixture ' + name);
 	if (state.endsWith('-detail'))
 		return {
 			...props,

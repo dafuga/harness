@@ -5,11 +5,14 @@
 		kind = 'empty',
 		title,
 		text,
+		bars = false,
 		retry
 	}: {
 		kind?: 'empty' | 'loading' | 'error' | 'failed' | 'offline';
 		title?: string;
 		text: string;
+		/** Grey placeholder bars instead of words while loading. */
+		bars?: boolean;
 		retry?: () => void;
 	} = $props();
 </script>
@@ -20,8 +23,12 @@
 	data-kind={kind}
 	role={kind === 'error' || kind === 'failed' ? 'alert' : 'status'}
 >
-	{#if title}<hx-h3 class="em-title">{title}</hx-h3>{/if}
-	<hx-p class="em-text">{text}</hx-p>
+	{#if bars}<hx-span class="em-bar" aria-hidden="true"></hx-span><hx-span class="em-bar" aria-hidden="true"></hx-span
+		><hx-span class="em-bar" aria-hidden="true"></hx-span><hx-span class="em-read">{text}</hx-span>
+	{:else}
+		{#if title}<hx-h3 class="em-title">{title}</hx-h3>{/if}
+		{#if text}<hx-p class="em-text">{text}</hx-p>{/if}
+	{/if}
 	{#if retry}<hx-button type="button" onclick={retry}>Try again</hx-button>{/if}
 </hx-div>
 
@@ -48,6 +55,32 @@
 	div[data-kind='loading'],
 	div[data-kind='offline'] {
 		color: var(--hx-color-text-muted);
+	}
+	div[data-kind='loading']:has(.em-bar) {
+		justify-items: start;
+		gap: 0;
+		padding: 0;
+		border: 0;
+	}
+	.em-bar {
+		width: 90%;
+		height: var(--hx-space-14);
+		border-radius: var(--hx-radius-pill);
+		background: var(--hx-color-border-strong);
+	}
+	.em-bar:first-child {
+		width: 45%;
+		height: var(--hx-space-18);
+	}
+	.em-bar:nth-child(3) {
+		width: 75%;
+	}
+	.em-read {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
 	}
 	.em-title {
 		margin: 0;
