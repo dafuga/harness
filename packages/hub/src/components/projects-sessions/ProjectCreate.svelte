@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_kiwx5uumot -->
 <script lang="ts">
-	import Select from '$shared/Select.svelte';
+	import Select from '$shared/shared-primitives/Select.svelte';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import type {

@@ -7,8 +7,8 @@
 	import { hubHomeSource } from './hubHomeSource.svelte';
 	import { homeDownloadConfig } from '../../configs/public-site/homeDownloadConfig';
 	import Pill from '$shared/explorer-ui/explorer-kit/Pill.svelte';
-	import PageHeader from '../shared-primitives/PageHeader.svelte';
-	import ScopeSwitch from '../shared-primitives/ScopeSwitch.svelte';
+	import PageHeader from '../../../../reports/src/components/projects-sessions/hub-home/PageHeader.svelte';
+	import ScopeSwitch from '$reports/components/projects-sessions/hub-home/ScopeSwitch.svelte';
 	import TaskBoard from '../shared-primitives/TaskBoard.svelte';
 	import TaskDetailPane from '../../built/components/tasks-duet/TaskDetailPane.svelte';
 	import UndoMessage from '$reports/components/projects-sessions/hub-home/UndoMessage.svelte';
@@ -87,8 +87,10 @@
 			placeholder={bareHeader ? undefined : 'Find a task'}
 		>
 			{#if splitWorkPersonal && !bareHeader}<ScopeSwitch
-					scope={active}
-					onChange={(s) => {
+					iconsOnly
+					value={active === 'all' ? 'both' : active}
+					onChange={(value) => {
+						const s = value === 'both' ? 'all' : value;
 						chosen = s;
 						onScopeChange?.(s);
 						project = null;

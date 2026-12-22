@@ -40,7 +40,7 @@ test('the public marketing HomePage does not count as the Hub home page', () =>
 		);
 		writeText(
 			root,
-			'packages/hub/src/components/public-site/HomePage.svelte',
+			'packages/hub/src/components/public-site/PublicHomePage.svelte',
 			`<script lang="ts">import { pitch } from '../../lib/factories/MarketingFactory';</script>`
 		);
 		writeText(root, 'prototype.html', prototypeListing('HomePage', 'HomeFactory'));

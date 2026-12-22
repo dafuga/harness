@@ -4,7 +4,7 @@
 <script lang="ts">
 	import EmptyState from '$shared/explorer-ui/explorer-kit/EmptyState.svelte';
 	import Pill from '$shared/explorer-ui/explorer-kit/Pill.svelte';
-	import Select from '$shared/Select.svelte';
+	import Select from '$shared/shared-primitives/Select.svelte';
 	import SegmentedChoice from '../../shared-primitives/SegmentedChoice.svelte';
 	import type {
 		DesignVersion,
