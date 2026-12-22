@@ -1,3 +1,4 @@
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { visualReview } from './homeVisualReview';
 import { scheduleTarget } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
 import type {
@@ -33,8 +34,7 @@ const chat = root + '/chat';
 const agentsPath = root + '/agents';
 const documentPath = root + '/doc';
 const designPath = root + '/design';
-const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
-const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
+const { json } = respond({ refusals: {} });
 // Up to 65 plans with four 24 KiB stage artifacts, plus the existing Home snapshot.
 const maxHomeBytes = 8 * 1024 * 1024;
 const unreadable = { granted: false, snapshot: null };
@@ -54,7 +54,7 @@ export async function serveHubHome(request: Request, deps: HomeDeps): Promise<Re
 		if (cause instanceof ZodError || cause instanceof SyntaxError)
 			return json({ error: 'invalid-input' }, 400);
 		const response = hubHttpFailure(cause);
-		response.headers.set('Cache-Control', headers['Cache-Control']);
+		response.headers.set('Cache-Control', 'private, no-store');
 		return response;
 	}
 }

@@ -1,3 +1,4 @@
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { version } from '$app/environment';
 import { env } from '$env/dynamic/private';
 import { hubEnvConfig } from '../../../../../configs/development-tooling/hubEnvConfig';
@@ -21,10 +22,7 @@ import { resolveOwnerProject } from '../ownerProjectScope';
 import { servePlatformRelease } from './servePlatformsRelease';
 import type { PlatformsRouteAction, PlatformsServerDeps } from './servePlatforms.types';
 
-const PLATFORMS_HEADERS = {
-	'Cache-Control': 'private, no-store',
-	'X-Content-Type-Options': 'nosniff'
-};
+const { json } = respond({ refusals: {} });
 
 const PLATFORMS_STATUS_BY_CODE: Record<PlatformsServerErrorCode, number> = {
 	PROJECT_NOT_FOUND: 404,
@@ -38,8 +36,7 @@ const PLATFORMS_OP_MAP: Record<string, PlatformsRouteAction> = {
 	'platforms-release': 'release'
 };
 
-const platformsJson = (body: unknown, status = 200) =>
-	Response.json(body, { status, headers: PLATFORMS_HEADERS });
+const platformsJson = (body: unknown, status = 200) => json(body, status);
 
 const platformsErrorResponse = (r: Extract<PlatformsServerResult<unknown>, { ok: false }>) =>
 	platformsJson({ error: r.code, message: r.message }, PLATFORMS_STATUS_BY_CODE[r.code]);

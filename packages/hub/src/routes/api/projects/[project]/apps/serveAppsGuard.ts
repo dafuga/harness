@@ -1,3 +1,4 @@
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { nativePreviewGrant } from '../projectPreviewOrigin';
 import { z } from 'zod';
 import { AppsFactoryError, prepareViewerTarget } from '../../../../../lib/factories/AppsFactory';
@@ -9,10 +10,7 @@ import type {
 import type { AppsRouteAction, AppsServerDeps } from './serveApps.types';
 import type { AppsActionBody, AppsBuildOpenBody } from './serveAppsGuard.types';
 
-export const APPS_HEADERS = {
-	'Cache-Control': 'private, no-store',
-	'X-Content-Type-Options': 'nosniff'
-};
+const { json } = respond({ refusals: {} });
 
 export const APPS_STATUS_BY_CODE: Record<AppsServerErrorCode, number> = {
 	PROJECT_NOT_FOUND: 404,
@@ -39,8 +37,7 @@ const buildOpenBodySchema = z.strictObject({
 
 export type { AppsActionBody, AppsBuildOpenBody };
 
-export const appsJson = (body: unknown, status = 200) =>
-	Response.json(body, { status, headers: APPS_HEADERS });
+export const appsJson = (body: unknown, status = 200) => json(body, status);
 
 export const appsErrorResponse = (r: Extract<AppsServerResult<unknown>, { ok: false }>) =>
 	appsJson(

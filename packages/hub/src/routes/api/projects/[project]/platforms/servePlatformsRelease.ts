@@ -1,3 +1,4 @@
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { isPlatformId } from '../../../../../lib/factories/PlatformsServerFactory';
 import type { PlatformId } from '../../../../../lib/factories/PlatformsServerFactory.types';
 import { platformReleaseInputSchema, toPublicPlatformRelease } from '../apps/platformReleasesStore';
@@ -5,13 +6,9 @@ import type { PlatformReleaseInput } from '../apps/platformReleasesStore.types';
 import { nativePreviewGrant } from '../projectPreviewOrigin';
 import type { PlatformsServerDeps } from './servePlatforms.types';
 
-const RELEASE_HEADERS = {
-	'Cache-Control': 'private, no-store',
-	'X-Content-Type-Options': 'nosniff'
-};
+const { json } = respond({ refusals: {} });
 
-const releaseJson = (body: unknown, status = 200) =>
-	Response.json(body, { status, headers: RELEASE_HEADERS });
+const releaseJson = (body: unknown, status = 200) => json(body, status);
 
 const ownerMatches = (actorId: string, ownerId?: string) =>
 	ownerId === undefined || actorId === ownerId.trim();
