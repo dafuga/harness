@@ -3,6 +3,8 @@ import type { FactoryRunOptions, FactoryRunReceipt } from '../factoryRun.types';
 export interface RefinePageRequest {
 	page: string;
 	parts: string[];
+	/** The same parts, small to large, each wave refined before the next. Default: all at once. */
+	waves?: string[][];
 	item: string;
 	worktree: string;
 	/** Commit to measure first. */
