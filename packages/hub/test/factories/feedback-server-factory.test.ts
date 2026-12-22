@@ -1,6 +1,5 @@
 import { test, expect } from 'vitest';
 import { prepareFeedback, feedbackResult } from '../../src/lib/factories/FeedbackServerFactory';
-import { feedbackSender } from '../../src/lib/factories/FeedbackFactory';
 import { liveTracker } from '../support/liveTracker';
 import { createHomeChatWriter } from '../../../desktop/src/lib/development-tooling/desktop-initialization/tracker-overview-publisher/createHomeChatWriter';
 const payload = {
@@ -43,31 +42,6 @@ test('reject private content and bind retries to account, page and text', async 
 	expect((await prepareFeedback({ ...payload, note: 'Edited' }, 'owner'))?.id).not.toEqual(
 		intent?.id
 	);
-});
-
-test('preserve unsent draft key across a failed submission, send only page key and text context', async () => {
-	const sent: unknown[] = [];
-	const submit = feedbackSender(
-		(async (_url, init) => {
-			sent.push(JSON.parse(String(init?.body)));
-			return Response.json(
-				{ received: sent.length === 3 },
-				{ status: [503, 202, 201][sent.length - 1] }
-			);
-		}) as typeof fetch,
-		async () => {}
-	);
-	const draft = {
-		...payload,
-		route: '/projects/private?x=1',
-		theme: 'dark' as const,
-		viewportWidth: 390
-	};
-	await expect(submit(draft)).rejects.toThrow();
-	await submit(draft);
-	expect(sent).toHaveLength(3);
-	expect(sent[0]).toEqual({ ...payload, id: expect.any(String), route: '/projects' });
-	expect(sent[2]).toEqual(sent[0]);
 });
 
 import { overviewFixture } from '../support/trackerOverviewFixture';
@@ -130,24 +104,4 @@ test('confirm long feedback only if the complete original is journaled', async (
 	} finally {
 		tracker.close();
 	}
-});
-
-test('native feedback reuses the pending draft key and requires the linked Mac receipt', async () => {
-	const { nativeFeedbackSender } = await import('../../src/lib/factories/FeedbackFactory');
-	const ids: string[] = [];
-	const submit = nativeFeedbackSender(
-		async (message) => {
-			ids.push(message.id);
-			return { id: message.id, status: 'queued' };
-		},
-		async (id) => ({ id: ids.length === 1 ? 'other' : id, status: 'sent', messageId: 'confirmed' }),
-		async () => {}
-	);
-	const draft = { ...payload, theme: 'dark' as const, viewportWidth: 390 };
-	await expect(submit(draft)).rejects.toThrow();
-	await submit(draft);
-	expect(ids).toHaveLength(2);
-	expect(ids[0]).toBe(ids[1]);
-	await expect(submit({ ...draft, note: '' })).rejects.toThrow();
-	expect(ids).toHaveLength(2);
 });

@@ -1,12 +1,13 @@
 import { env } from '$env/dynamic/private';
-import type { RequestHandler } from './$types';
-import { hubEnvConfig } from '../../../configs/development-tooling/hubEnvConfig';
-import { overviewSessions } from '../tracker-overview/trackerOverviewPolicy';
-import { outgoingGateway } from '../../(projects-sessions)/api/outgoing-drafts/outgoingGateway';
-import { hubRuntime } from '../[...path]/hubRuntime';
-import { serveHubHome } from './homePolicy';
+import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
+import { overviewSessions } from '../../routes/api/tracker-overview/trackerOverviewPolicy';
+import { outgoingGateway } from '../../routes/(projects-sessions)/api/outgoing-drafts/outgoingGateway';
+import { hubRuntime } from '../../routes/api/[...path]/hubRuntime';
+import type { HubApiFactoryEvent } from './hubApiFactoryDispatch.types';
+import { serveHubHome } from '../../routes/api/hub-home/homePolicy';
 
-export const handleHome: RequestHandler = ({ request, platform }) => {
+/** HomeServerFactory handler for /api/hub-home and its design and doc reads. */
+export const handleHome = ({ request, platform }: HubApiFactoryEvent): Promise<Response> => {
 	const privateEnv: Record<string, unknown> = { ...env, ...platform?.env };
 	const config = hubEnvConfig(privateEnv);
 	return serveHubHome(request, {

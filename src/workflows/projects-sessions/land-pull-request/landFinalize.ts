@@ -5,6 +5,7 @@ import type {
 	LandAttemptContext,
 	LandDependencies,
 	LandResult,
+	LandStepTimings,
 	PullRequestInfo,
 	UnitRunReceipt
 } from './landPullRequest.types';
@@ -30,7 +31,17 @@ export async function executeSquashMerge(
 	throw new ExpectedCliError(`PR #${pr} merge could not be confirmed on GitHub.`);
 }
 
-export async function finalizeMerged(
+function unitCounts(receipt: UnitRunReceipt | undefined) {
+	if (!receipt) return { testsRun: 0, testsTotal: 0, testsCached: 0, knownFailures: 0 };
+	return {
+		testsRun: receipt.rows.length,
+		testsTotal: receipt.total,
+		testsCached: receipt.cached,
+		knownFailures: receipt.gate?.known.length ?? 0
+	};
+}
+
+function buildLandSummary(
 	ctx: LandAttemptContext,
 	data: {
 		pull: PullRequestInfo;
@@ -39,15 +50,15 @@ export async function finalizeMerged(
 		mergeSha: string;
 		rebased: boolean;
 		receipt?: UnitRunReceipt;
-		toleratedUnits?: string[];
+		toleratedUnits: string[];
+		steps?: LandStepTimings;
+		historyUpdated: boolean;
 	}
-): Promise<LandResult> {
-	const toleratedUnits = data.toleratedUnits ?? [];
-	const historyUpdated = !ctx.options.skipTests && toleratedUnits.length === 0;
-	if (historyUpdated) {
-		ctx.deps.units.recordBranchLastTested(ctx.gitCommonDir, data.pull.baseRefName, data.mergeSha);
-	}
-	const summary: Omit<LandResult, 'note'> = {
+): Omit<LandResult, 'note'> {
+	const acceptedTolerances = Boolean(
+		ctx.options.acceptTolerances && data.toleratedUnits.length > 0
+	);
+	return {
 		status: 'merged',
 		repo: ctx.repo,
 		pr: data.pull.number,
@@ -59,17 +70,41 @@ export async function finalizeMerged(
 		rebased: data.rebased,
 		skippedTests: Boolean(ctx.options.skipTests),
 		skippedBy: ctx.skippedBy,
-		acceptedTolerances: Boolean(ctx.options.acceptTolerances && toleratedUnits.length > 0),
+		acceptedTolerances,
 		acceptedBy: ctx.options.acceptTolerances ? ctx.acceptedBy : undefined,
-		toleratedUnits,
-		testsRun: data.receipt ? data.receipt.rows.length : 0,
-		testsTotal: data.receipt ? data.receipt.total : 0,
-		testsCached: data.receipt ? data.receipt.cached : 0,
+		toleratedUnits: data.toleratedUnits,
+		...unitCounts(data.receipt),
 		elapsedMs: ctx.now() - ctx.started,
+		steps: data.steps,
 		attempts: ctx.attempt,
-		historyUpdated
+		historyUpdated: data.historyUpdated
 	};
+}
+
+export async function finalizeMerged(
+	ctx: LandAttemptContext,
+	data: {
+		pull: PullRequestInfo;
+		baseSha: string;
+		head: string;
+		mergeSha: string;
+		rebased: boolean;
+		receipt?: UnitRunReceipt;
+		toleratedUnits?: string[];
+		steps?: LandStepTimings;
+	}
+): Promise<LandResult> {
+	const finalizeStart = ctx.now();
+	const toleratedUnits = data.toleratedUnits ?? [];
+	const historyUpdated = !ctx.options.skipTests && toleratedUnits.length === 0;
+	if (historyUpdated)
+		ctx.deps.units.recordBranchLastTested(ctx.gitCommonDir, data.pull.baseRefName, data.mergeSha);
+	const steps = data.steps
+		? { ...data.steps, finalizeMs: Math.max(0, Math.round(ctx.now() - finalizeStart)) }
+		: undefined;
+	const summary = buildLandSummary(ctx, { ...data, toleratedUnits, steps, historyUpdated });
 	const note = formatSuccessNote(summary);
 	if (ctx.options.item) await ctx.deps.tracker.postNote(ctx.options.item, note);
+	if (steps) steps.finalizeMs = Math.max(0, Math.round(ctx.now() - finalizeStart));
 	return { ...summary, note };
 }

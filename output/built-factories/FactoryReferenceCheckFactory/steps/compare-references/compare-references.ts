@@ -35,6 +35,14 @@ function normPage(raw: string): string {
 	if (s === 'hubroot') return 'home';
 	return s;
 }
+/** Why a factory's named host module does not prove the app uses it. */
+function hostProblem(hostUse: unknown, name: string): string | undefined {
+	if (!isRecord(hostUse)) return undefined;
+	const use = hostUse[name];
+	if (!isRecord(use)) return 'the design names no host module for it';
+	if (use.live !== true) return `${String(use.host)} is not loaded by the app`;
+	return use.uses === true ? undefined : `${String(use.host)} does not import it`;
+}
 function selectPages(spec: Rec, targetKey: string | undefined): Rec[] {
 	const pages = Array.isArray(spec.pages) ? spec.pages.filter(isRecord) : [];
 	if (!targetKey) return pages;
@@ -128,7 +136,7 @@ export async function executeCompareReferences(input: Record<string, unknown>): 
 		if (!actuals?.length) continue;
 		const imported = new Set(actuals.flatMap((a) => toStringList(a.imports)));
 		for (const ref of Array.isArray(p.factories) ? p.factories.filter(isRecord) : []) {
-			if (ref.planned === true || ref.viaShell === true) continue;
+			if (ref.planned === true) continue;
 			const name = String(ref.name ?? '');
 			const source = String(ref.source ?? '');
 			if (ref.side === 'server') {
@@ -140,6 +148,17 @@ export async function executeCompareReferences(input: Record<string, unknown>): 
 					page: pn,
 					source,
 					message: `Design lists server factory ${name} for page "${pn}", but it is not wired in Worker dispatch.`
+				});
+			} else if (ref.viaShell === true) {
+				const problem = hostProblem(repo.hostUse, name);
+				if (!problem) continue;
+				emit({
+					code: 'design-lists-unused-factory',
+					severity: 'error',
+					factory: name,
+					page: pn,
+					source,
+					message: `Design lists ${name} for page "${pn}" through a shared view, but ${problem}.`
 				});
 			} else if (!imported.has(name)) {
 				emit({

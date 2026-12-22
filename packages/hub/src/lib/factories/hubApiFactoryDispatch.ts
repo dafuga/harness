@@ -3,7 +3,7 @@ import { createFactoryRouteHandler as mapRoute } from './WayfinderMapServer';
 import { handleComputers, handleComputerMode } from './ComputersServerFactory';
 import { serveTimelines } from './TimelinesServerFactory';
 import { serveChat } from './chatServerFactory';
-import { handleHome } from '../../routes/api/hub-home/handleHome';
+import { handleHome } from './HomeServerFactory';
 import { servePrototypes } from '../../routes/api/prototypes/servePrototypes';
 import { handleSchedules } from './SchedulesServerFactory';
 import { handleQuota } from './QuotaServerFactory';
@@ -21,12 +21,14 @@ import type {
 import {
 	serveAccountSyncRoute,
 	serveHubApiGateway,
-	serveHubPersonal,
 	serveOutgoingDraftsRoute,
-	serveProtectedBrowserRoute,
+	serveProtectedBrowserRoute
+} from './hubApiFactoryHandlers';
+import {
+	serveHubPersonal,
 	serveTrackerDeliveriesRoute,
 	serveTrackerOverviewRoute
-} from './hubApiFactoryHandlers';
+} from './TasksServerFactory';
 import { serveCloudGrant } from './serveCloudGrant';
 import { serveDownloadAsset } from './serveDownloadAsset';
 import { serveFeedback } from './serveFeedback';
@@ -82,7 +84,7 @@ export const HUB_API_FACTORY_BINDINGS: readonly HubApiFactoryRouteBinding[] = [
 	bind('AgentsServerFactory', ['/api/hub-home/agents'], ['POST', 'DELETE']),
 	bind('TasksServerFactory', ['/api/hub-personal'], ['GET', 'POST']),
 	bind(
-		'PushNotificationsFactory',
+		'NotificationsServerFactory',
 		['/api/push', '/api/push/sender', '/api/push/subscription'],
 		['GET', 'POST', 'DELETE']
 	),
@@ -120,17 +122,15 @@ const WORKER_HANDLERS: Record<HubWorkerApiFactoryName, HubApiFactoryHandler> = {
 	QuotaServerFactory: handleQuota,
 	PlansServerFactory: mapRoute('PlansServerFactory', 'read'),
 	SearchServerFactory: handleSearch,
-	HomeServerFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
+	HomeServerFactory: handleHome,
 	ChatServerFactory: serveChat,
 	TimelinesServerFactory: serveTimelines,
-	AgentsServerFactory: async (event) => handleHome(event as Parameters<typeof handleHome>[0]),
+	AgentsServerFactory: handleHome,
 	TasksServerFactory: serveTrackerOverviewRoute,
-	PersonalApiFactory: serveHubPersonal,
-	PushNotificationsFactory: (event) =>
+	NotificationsServerFactory: (event) =>
 		handlePush({ request: event.request, platform: event.platform }),
 	SpeechServerFactory: (event) =>
 		handleSpeech({ request: event.request, platform: event.platform }),
-	TrackerOverviewFactory: serveTrackerOverviewRoute,
 	MessagesServerFactory: serveOutgoingDraftsRoute,
 	VaultServerFactory: serveCloudGrant,
 	DownloadsServerFactory: serveDownloadAsset,
@@ -148,7 +148,8 @@ const priorNames: Record<LegacyServerFactoryName, HubWorkerApiFactoryName> = {
 	CloudGrantsFactory: 'VaultServerFactory',
 	OutgoingDraftsFactory: 'MessagesServerFactory',
 	ProtectedBrowserFactory: 'SecureBrowserServerFactory',
-	SpeechTranscriptionFactory: 'SpeechServerFactory'
+	SpeechTranscriptionFactory: 'SpeechServerFactory',
+	PushNotificationsFactory: 'NotificationsServerFactory'
 };
 const currentName = (name: HubWorkerApiFactoryName | LegacyServerFactoryName) =>
 	Object.hasOwn(priorNames, name)
@@ -195,8 +196,6 @@ export async function dispatchHubApiFactory(
 	event: HubApiFactoryEvent,
 	operation: HubApiFactoryOperation = 'default'
 ): Promise<Response> {
-	if (factory === 'TrackerOverviewFactory' && operation === 'deliveries')
-		return serveTrackerDeliveriesRoute(event);
 	const name = currentName(factory);
 	const direct = (
 		OP_HANDLERS as Partial<Record<HubWorkerApiFactoryName, typeof handleAppsOperation>>

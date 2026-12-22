@@ -32,6 +32,28 @@ test('trackerSupervisorStatus queries scheduler once without item_notes or chase
 	]);
 });
 
+test('trackerSupervisorStatus uses active spoke scheduler for request waits when runtime.scheduler is undefined', () => {
+	const { scheduler, runtime } = statusFixture({ attachRuntimeScheduler: false });
+	const result = trackerSupervisorStatus(
+		runtime,
+		new Date(NOW).toISOString(),
+		undefined,
+		scheduler as never
+	);
+	const autolaunch = result.autolaunch as unknown as {
+		computers: { computer: string; state: string }[];
+		ready: { id: string }[];
+		skipped: { id: string; reason: string }[];
+	};
+	expect(autolaunch.computers.find((c) => c.computer === 'daniel-primary-mbp')?.state).toBe(
+		'polling'
+	);
+	expect(autolaunch.ready.map((item) => item.id)).toEqual(['i1', 'i2']);
+	expect(autolaunch.skipped.map((item) => [item.id, item.reason])).toEqual([
+		['i3', 'waiting on Daniel']
+	]);
+});
+
 function seedItems(database: DatabaseSync) {
 	new TrackerSchemaAdapter(database, { now: () => NOW, databaseId: () => 'fixture' }).initialize();
 	const insert = database.prepare(
@@ -75,7 +97,7 @@ function makeScheduler() {
 	return { scheduler, calls: () => statusCalls };
 }
 
-function statusFixture() {
+function statusFixture({ attachRuntimeScheduler = true } = {}) {
 	db = new DatabaseSync(':memory:');
 	seedItems(db);
 	const queries: string[] = [];
@@ -101,7 +123,7 @@ function statusFixture() {
 		machines: { rows: () => [] },
 		backups: {},
 		spokeStatus: () => ({ connected: true, pending_push: 0 }),
-		scheduler
+		scheduler: attachRuntimeScheduler ? scheduler : undefined
 	} as unknown as TrackerNativeRuntimeService;
 	return { queries, scheduler, runtime, calls };
 }

@@ -1,0 +1,255 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-needs-review-box",
+	"uid": "u_kq3a362ldg",
+	"kind": "component",
+	"title": "NeedsReviewBox",
+	"responsibility": "Shows a build that missed the design match target: the miss, each part, each round and the ways on.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.explorer-ui-explorer-kit-card",
+			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.projects-sessions-hub-home-list-row",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-code",
+			"reports.component.shared-primitives-atoms-html-dd",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-dl",
+			"reports.component.shared-primitives-atoms-html-dt",
+			"reports.component.shared-primitives-atoms-html-h3",
+			"reports.component.shared-primitives-atoms-html-h4",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-strong",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/NeedsReviewBox.css",
+			"packages/reports/src/components/projects-sessions/hub-home/NeedsReviewBox.svelte"
+		],
+		"symbols": [
+			"NeedsReviewBox",
+			"NeedsReviewBox.icon",
+			"NeedsReviewBox.meta",
+			"NeedsReviewBox.actions"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"primitives": [
+			"reports.component.explorer-ui-explorer-kit-card",
+			"reports.component.explorer-ui-explorer-kit-pill"
+		],
+		"inputs": [
+			{
+				"name": "NeedsReviewBox.match",
+				"type": "BuildDesignMatchData",
+				"required": true,
+				"description": "The build that needs review, with its parts, rounds, branch or plan and pull request."
+			},
+			{
+				"name": "NeedsReviewBox.onOpenPart",
+				"type": "(partId: string) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Makes each part row open that part; rows are plain text without it."
+			},
+			{
+				"name": "NeedsReviewBox.onOpenPr",
+				"type": "(prNumber: number) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Makes the pull request number a button; plain text without it."
+			},
+			{
+				"name": "NeedsReviewBox.onLand",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Adds Land anyway."
+			},
+			{
+				"name": "NeedsReviewBox.onAccept",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Adds Accept tolerance."
+			},
+			{
+				"name": "NeedsReviewBox.onRebuild",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Adds Rebuild."
+			}
+		],
+		"outputs": [
+			{
+				"name": "NeedsReviewBox",
+				"type": "markup",
+				"description": "A box with facts, part rows, rounds, and the given actions or the manual land command."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "NeedsReviewBox.icon",
+				"inputs": [
+					{
+						"name": "NeedsReviewBox.icon.name",
+						"type": "keyof typeof ICONS",
+						"required": true,
+						"description": "Which icon to draw."
+					}
+				],
+				"outputs": [
+					{
+						"name": "NeedsReviewBox.icon",
+						"type": "markup",
+						"description": "A decorative icon hidden from screen readers."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "NeedsReviewBox.meta",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "NeedsReviewBox.meta",
+						"type": "markup",
+						"description": "Coloured percentage and difference count."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			},
+			{
+				"name": "NeedsReviewBox.actions",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "NeedsReviewBox.actions",
+						"type": "markup",
+						"description": "A status icon and, when the row opens, a chevron."
+					}
+				],
+				"errors": [],
+				"errorStatus": "declared"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-pill",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-list-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-code",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-dd",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-dl",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-dt",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h3",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h4",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-strong",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-design-match-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/NeedsReviewBox.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/NeedsReviewBox.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

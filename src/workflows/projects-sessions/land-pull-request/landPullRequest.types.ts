@@ -7,6 +7,9 @@ export interface LandPullRequestOptions {
 	acceptTolerances?: boolean;
 	by?: string;
 	full?: boolean;
+	prDiff?: boolean;
+	/** Parts this change builds. They must reach their design target to land. */
+	targets?: string[];
 	share?: 'all' | 'local';
 	repo?: string;
 	cwd?: string;
@@ -47,12 +50,28 @@ export interface UnitRunReceipt {
 	cached: number;
 	elapsedMs: number;
 	rows: UnitFailureRow[];
+	gate?: LandGate;
+}
+
+export interface LandGateFinding {
+	id: string;
+	reason: string;
+	match?: number;
+	baseMatch?: number;
+}
+
+export interface LandGate {
+	blocking: LandGateFinding[];
+	known: LandGateFinding[];
 }
 
 export interface UnitRunRequest {
 	worktree: string;
 	commit: string;
 	base?: string;
+	/** The commit this change must not score worse than. */
+	against: string;
+	targets?: string[];
 	full?: boolean;
 	share?: 'all' | 'local';
 }
@@ -66,6 +85,16 @@ export interface LandAttemptSummary {
 	executed: number;
 	cached: number;
 	elapsedMs: number;
+}
+
+export interface LandStepTimings {
+	prReadMs: number;
+	fetchMs: number;
+	worktreeMs: number;
+	unitsMs: number;
+	pushMs: number;
+	mergeMs: number;
+	finalizeMs: number;
 }
 
 export interface LandResult {
@@ -86,7 +115,10 @@ export interface LandResult {
 	testsRun: number;
 	testsTotal: number;
 	testsCached: number;
+	/** Units that already fail on the base branch. */
+	knownFailures: number;
 	elapsedMs: number;
+	steps?: LandStepTimings;
 	attempts: number;
 	historyUpdated: boolean;
 	note: string;
