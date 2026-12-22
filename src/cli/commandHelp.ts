@@ -107,9 +107,9 @@ export const commandHelp = [
 	},
 	{
 		name: 'land',
-		signature: 'land <pr>',
-		description: 'Test affected Harness units, squash-merge a PR, and record the result.',
-		term: 'land [options] <pr>',
+		signature: 'land [pr]',
+		description: 'Test what a pull request changes, merge it if nothing got worse, and record it.',
+		term: 'land [options] [pr]',
 		aliases: []
 	},
 	{
