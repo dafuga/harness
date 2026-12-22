@@ -6,7 +6,11 @@ import { findFactoryModule } from '@dafuga01/factory-runtime/modules/factoryModu
 import { toPascalCase } from '../../../../core/case';
 import { ExpectedCliError } from '../../../../core/errors';
 import { checkGit } from '../../../../../scripts/shared-checks/checkGit';
-import { referencePath } from '../../../../../scripts/shared-checks/checkUnitReferences';
+import {
+	pagePlanPath,
+	referencePath
+} from '../../../../../scripts/shared-checks/TestFactory/pictureSets';
+import { choosePictures } from './pagePictures';
 import { designPath } from '../../../../../packages/hub/src/lib/explorer/readPartContractAndMedia';
 import { imports, pinned } from '../../build-command/UIBuildFactory/existingUiFiles';
 import { doubleParts, neededParts, planPage, staleParts } from './pageParts';
@@ -49,7 +53,7 @@ const pagesSchema = z.object({
 
 const json = (root: string, path: string): unknown =>
 	JSON.parse(readFileSync(join(root, path), 'utf8'));
-const planFile = (page: string) => join(referencePath, 'pages', name.parse(page) + '.json');
+const planFile = (page: string) => pagePlanPath(name.parse(page));
 
 function prototypeList(root: string) {
 	const path = join(referencePath, 'prototype.json');
@@ -90,7 +94,8 @@ function readPage(root: string, page: string) {
 	const design = prototypeList(root);
 	if (!design) throw new ExpectedCliError('The final prototype list is missing: prototype.json.');
 	const { pages } = pagesSchema.parse(json(root, designPath));
-	const entry = Object.values(pages).find((row) => toPascalCase(row.name) + 'Page' === page);
+	const [route, entry] =
+		Object.entries(pages).find(([, row]) => toPascalCase(row.name) + 'Page' === page) ?? [];
 	const factories = entry?.own.a ?? [];
 	const tracked = checkGit(root, ['ls-files', '-z']).split('\0');
 	const live = neededParts(design, page, factories).map((part): LivePart => {
@@ -102,7 +107,7 @@ function readPage(root: string, page: string) {
 		.filter((file) => file.endsWith('.svelte') && !own.includes(file))
 		.map((file) => basename(file, '.svelte'));
 	const doubles = doubleParts(design, used, live, factories);
-	return { version: design.version, live, doubles };
+	return { version: design.version, live, doubles, route };
 }
 
 function refuse(page: string, reasons: readonly string[], next: string): never {
@@ -116,13 +121,14 @@ function savedPlan(root: string, page: string) {
 
 /** `harness plan page <Page>`: pin the exact version of every part the page uses. */
 export function savePagePlan(root: string, page: string) {
-	const { version, live, doubles } = readPage(root, page);
+	const { version, live, doubles, route } = readPage(root, page);
 	if (doubles.length) refuse(page, doubles, 'Use the part that is there, then plan again.');
 	const { plan, plannedAgain } = planPage(page, version, live, savedPlan(root, page));
 	const path = join(root, planFile(page));
 	mkdirSync(dirname(path), { recursive: true });
 	writeFileSync(path, JSON.stringify(plan, null, '\t') + '\n');
-	return { plan: planFile(page), prototype: version, plannedAgain, parts: plan.parts };
+	const pictures = choosePictures(root, page, route, plan.parts);
+	return { plan: planFile(page), prototype: version, pictures, plannedAgain, parts: plan.parts };
 }
 
 /** Before `harness build page <Page>`: the plan must still be exactly what the code has. */
