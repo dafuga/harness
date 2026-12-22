@@ -21,7 +21,10 @@ export const COMMAND_ENTRIES = [
  */
 export const KEPT_ROOTS = [
 	'src/commands/projects-sessions/tracker-command/fetchNativeTracker.ts',
-	'src/commands/projects-sessions/tracker-command/runNativeTracker.ts'
+	'src/commands/projects-sessions/tracker-command/runNativeTracker.ts',
+	// Only the removed check queue connected these two, and what they load, to a command.
+	'src/utils/execution-runtimes/withMacHeavyTestLane.ts',
+	'src/utils/reports-media/run-isolated/runIsolated.ts'
 ];
 const COMMAND_SHELL = /^src\/commands\/(.*\/)?[^/]+(Command|Cli)\.ts$/;
 const COMMAND_CODE = /^(src|scripts)\//;
