@@ -10,6 +10,7 @@ import { designTarget } from '../../../planning-collaboration/design-command/pro
 import type { FactoryJsonRecord } from '../factoryBuild.types';
 import { commandOutput } from '../LandFactory/landFactoryProcess';
 import { computeImageBoxDeltas } from './existingUiDiagnostics';
+import { includeLandPhases } from '../../../../utils/development-tooling/buildTiming';
 
 const unreached = 'Prototype target not reached';
 // A refined picture always differs from the last approved one. Landing asks for that approval.
@@ -26,6 +27,7 @@ const rowSchema = z.object({
 const engineSchema = z.object({
 	head: z.string(),
 	elapsedMs: z.number(),
+	stages: z.looseObject({ previewMs: z.number(), picturesMs: z.number() }).partial().optional(),
 	rows: z.array(rowSchema),
 	reused: z.array(rowSchema)
 });
@@ -63,6 +65,18 @@ export async function runDesignUnits(root: string, commit: string, ids: string[]
 	}
 }
 
+/** Previews are built first, then the pictures are taken and compared in one go. */
+function noteStages({
+	previewMs = 0,
+	picturesMs = 0
+}: z.infer<typeof engineSchema>['stages'] = {}) {
+	const events = [
+		{ phase: 'pool', part: 'preview', startMs: 0, elapsedMs: previewMs },
+		{ phase: 'capture', part: 'pictures', startMs: previewMs, elapsedMs: picturesMs }
+	];
+	includeLandPhases(JSON.stringify({ timing: { wallMs: previewMs + picturesMs, events } }));
+}
+
 /** `unit-engine:measure`: every case of the parts at one commit. A case without a result fails. */
 export async function refineMeasure(
 	_root: string,
@@ -85,6 +99,7 @@ export async function refineMeasure(
 		shots.map(({ id }) => id),
 		timeout
 	);
+	noteStages(result.stages);
 	if (result.head !== commit) throw Error('The engine measured another commit');
 	const rows = new Map([...result.reused, ...result.rows].map((row) => [row.id, row]));
 	const picture = (id: string, suffix: string) => {

@@ -4,6 +4,7 @@ import {
 	refineMeasure,
 	runDesignUnits
 } from '../src/commands/development-tooling/factory-command/UIRefineFactory/refineMeasure';
+import { buildTiming } from '../src/utils/development-tooling/buildTiming';
 import { unitJobs } from '../scripts/shared-checks/checkUnitJobs';
 
 const commit = 'a'.repeat(40);
@@ -85,3 +86,22 @@ test('the real engine accepts how pictures are asked for', async () => {
 	const asked = runDesignUnits(process.cwd(), head, ['no-such-unit'], 60_000);
 	await expect(asked).rejects.toThrow('Unknown units: no-such-unit');
 }, 70_000);
+
+test('the time of previews and pictures is told apart', async () => {
+	const run: typeof runDesignUnits = async () => {
+		await new Promise((done) => setTimeout(done, 30));
+		return {
+			head: commit,
+			elapsedMs: 30,
+			stages: { previewMs: 10, picturesMs: 15 },
+			rows: [],
+			reused: []
+		};
+	};
+	const request = { worktree: process.cwd(), commit, parts: ['PlansPage'], timeoutMs: 60_000 };
+	const { timing } = await buildTiming('PlansPage', () => refineMeasure('', request, run));
+	expect(timing.events).toMatchObject([
+		{ phase: 'pool', part: 'preview', elapsedMs: 10 },
+		{ phase: 'capture', part: 'pictures', elapsedMs: 15 }
+	]);
+});
