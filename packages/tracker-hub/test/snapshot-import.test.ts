@@ -107,7 +107,13 @@ test('MOCK signed NUC claim holds only the overlapping Mac launch during a start
 				});
 				await runtime.scheduler!.tick(new AbortController().signal);
 				if (id === ids[1]) {
-					expect(runtime.store.getMeta('watchdog_alerts')).toContain('waiting for nuc0000001');
+					// Held for the overlap, and recorded as waiting; the alert only comes after 5 minutes.
+					const admission = runtime.store.getMeta('tracker_area_admission:' + id);
+					expect(JSON.parse(admission!)).toMatchObject({
+						waits: [expect.stringContaining('waiting for nuc0000001')],
+						alerted: []
+					});
+					expect(runtime.store.getMeta('watchdog_alerts') ?? '').not.toContain('nuc0000001');
 					runtime.store.appendLocal({ itemId: id, fields: { status: 'blocked', auto: null } });
 				}
 			}
