@@ -1,0 +1,480 @@
+{
+	"merge-change:merged": {
+		"comparison": {
+			"status": "clear",
+			"blocking": [],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "1111111111111111111111111111111111111111"
+		},
+		"blocking-parts": [],
+		"change": {
+			"mode": "land",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				}
+			]
+		},
+		"validated-request": {
+			"mode": "land",
+			"pr": 42,
+			"batchBranch": "feature/add"
+		},
+		"selected-units": {
+			"scope": "affected",
+			"units": [
+				"unit-a",
+				"unit-b"
+			],
+			"directParts": [
+				"src/a.ts",
+				"src/b.ts"
+			],
+			"skipped": false,
+			"reason": null
+		},
+		"$actions": {
+			"github:read": {
+				"reply": {
+					"headCommit": "2222222222222222222222222222222222222222",
+					"state": "OPEN"
+				}
+			},
+			"git:read": {
+				"reply": {
+					"baseCommit": "1111111111111111111111111111111111111111",
+					"files": [],
+					"parts": []
+				}
+			},
+			"pull-request:merge": {
+				"reply": {
+					"status": "merged",
+					"mergeCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	"merge-change:blocked": {
+		"comparison": {
+			"status": "blocked",
+			"blocking": [
+				"unit-a"
+			],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "1111111111111111111111111111111111111111"
+		},
+		"blocking-parts": [
+			"unit-a"
+		],
+		"change": {
+			"mode": "land",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				}
+			]
+		},
+		"validated-request": {
+			"mode": "land",
+			"pr": 42,
+			"batchBranch": "feature/add"
+		},
+		"selected-units": {
+			"scope": "affected",
+			"units": [
+				"unit-a",
+				"unit-b"
+			],
+			"directParts": [
+				"src/a.ts",
+				"src/b.ts"
+			],
+			"skipped": false,
+			"reason": null
+		}
+	},
+	"merge-change:direct-moved-elsewhere": {
+		"comparison": {
+			"status": "clear",
+			"blocking": [],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "1111111111111111111111111111111111111111"
+		},
+		"blocking-parts": [],
+		"change": {
+			"mode": "direct",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-direct",
+			"files": [
+				"src/a.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				}
+			]
+		},
+		"validated-request": {
+			"mode": "direct",
+			"pr": 42,
+			"batchBranch": "feature/add"
+		},
+		"selected-units": {
+			"scope": "affected",
+			"units": [
+				"unit-a",
+				"unit-b"
+			],
+			"directParts": [
+				"src/a.ts",
+				"src/b.ts"
+			],
+			"skipped": false,
+			"reason": null
+		},
+		"$actions": {
+			"github:read": {
+				"reply": {
+					"headCommit": "2222222222222222222222222222222222222222",
+					"state": "OPEN"
+				}
+			},
+			"git:read": {
+				"reply": {
+					"baseCommit": "3333333333333333333333333333333333333333",
+					"files": [
+						"src/other.ts"
+					],
+					"parts": [
+						"src/other.ts"
+					]
+				}
+			},
+			"pull-request:merge": {
+				"reply": {
+					"status": "merged",
+					"mergeCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	"merge-change:direct-overlap": {
+		"comparison": {
+			"status": "clear",
+			"blocking": [],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "1111111111111111111111111111111111111111"
+		},
+		"blocking-parts": [],
+		"change": {
+			"mode": "direct",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-direct",
+			"files": [
+				"src/a.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				}
+			]
+		},
+		"validated-request": {
+			"mode": "direct",
+			"pr": 42,
+			"batchBranch": "feature/add"
+		},
+		"selected-units": {
+			"scope": "affected",
+			"units": [
+				"unit-a",
+				"unit-b"
+			],
+			"directParts": [
+				"src/a.ts",
+				"src/b.ts"
+			],
+			"skipped": false,
+			"reason": null
+		},
+		"$actions": {
+			"github:read": {
+				"reply": {
+					"headCommit": "2222222222222222222222222222222222222222",
+					"state": "OPEN"
+				}
+			},
+			"git:read": {
+				"reply": {
+					"baseCommit": "3333333333333333333333333333333333333333",
+					"files": [
+						"src/other.ts"
+					],
+					"parts": [
+						"src/b.ts"
+					]
+				}
+			}
+		}
+	},
+	"merge-change:land-base-moved": {
+		"comparison": {
+			"status": "clear",
+			"blocking": [],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "1111111111111111111111111111111111111111"
+		},
+		"blocking-parts": [],
+		"change": {
+			"mode": "land",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				}
+			]
+		},
+		"validated-request": {
+			"mode": "land",
+			"pr": 42,
+			"batchBranch": "feature/add"
+		},
+		"selected-units": {
+			"scope": "affected",
+			"units": [
+				"unit-a",
+				"unit-b"
+			],
+			"directParts": [
+				"src/a.ts",
+				"src/b.ts"
+			],
+			"skipped": false,
+			"reason": null
+		},
+		"$actions": {
+			"github:read": {
+				"reply": {
+					"headCommit": "2222222222222222222222222222222222222222",
+					"state": "OPEN"
+				}
+			},
+			"git:read": {
+				"reply": {
+					"baseCommit": "3333333333333333333333333333333333333333",
+					"files": [
+						"src/other.ts"
+					],
+					"parts": [
+						"src/other.ts"
+					]
+				}
+			}
+		}
+	},
+	"merge-change:head-moved": {
+		"comparison": {
+			"status": "clear",
+			"blocking": [],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "1111111111111111111111111111111111111111"
+		},
+		"blocking-parts": [],
+		"change": {
+			"mode": "land",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				}
+			]
+		},
+		"validated-request": {
+			"mode": "land",
+			"pr": 42,
+			"batchBranch": "feature/add"
+		},
+		"selected-units": {
+			"scope": "affected",
+			"units": [
+				"unit-a",
+				"unit-b"
+			],
+			"directParts": [
+				"src/a.ts",
+				"src/b.ts"
+			],
+			"skipped": false,
+			"reason": null
+		},
+		"$actions": {
+			"github:read": {
+				"reply": {
+					"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+					"state": "OPEN"
+				}
+			},
+			"git:read": {
+				"reply": {
+					"baseCommit": "1111111111111111111111111111111111111111",
+					"files": [],
+					"parts": []
+				}
+			}
+		}
+	},
+	"merge-change:merge-fails": {
+		"comparison": {
+			"status": "clear",
+			"blocking": [],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "1111111111111111111111111111111111111111"
+		},
+		"blocking-parts": [],
+		"change": {
+			"mode": "land",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				}
+			]
+		},
+		"validated-request": {
+			"mode": "land",
+			"pr": 42,
+			"batchBranch": "feature/add"
+		},
+		"selected-units": {
+			"scope": "affected",
+			"units": [
+				"unit-a",
+				"unit-b"
+			],
+			"directParts": [
+				"src/a.ts",
+				"src/b.ts"
+			],
+			"skipped": false,
+			"reason": null
+		},
+		"$actions": {
+			"github:read": {
+				"reply": {
+					"headCommit": "2222222222222222222222222222222222222222",
+					"state": "OPEN"
+				}
+			},
+			"git:read": {
+				"reply": {
+					"baseCommit": "1111111111111111111111111111111111111111",
+					"files": [],
+					"parts": []
+				}
+			},
+			"pull-request:merge": {
+				"error": "MERGE_FAILED"
+			}
+		}
+	}
+}

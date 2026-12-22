@@ -1,0 +1,44 @@
+[
+	{
+		"id": "name-worse-parts:none",
+		"lane": "call",
+		"description": "Nothing blocks: an empty array and no outside call.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison",
+			"change"
+		],
+		"expectedOutputFields": [
+			"blocking-parts"
+		]
+	},
+	{
+		"id": "name-worse-parts:named",
+		"lane": "call",
+		"description": "Two blocking units are matched to their parts and pull requests.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison",
+			"change"
+		],
+		"expectedOutputFields": [
+			"blocking-parts"
+		]
+	},
+	{
+		"id": "name-worse-parts:graph-failed",
+		"lane": "call",
+		"description": "The graph read throws; entries are still returned.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison",
+			"change"
+		],
+		"expectedOutputFields": [
+			"blocking-parts"
+		]
+	}
+]

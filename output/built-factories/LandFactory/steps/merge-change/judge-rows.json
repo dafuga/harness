@@ -1,0 +1,121 @@
+[
+	{
+		"id": "merge-change:merged",
+		"lane": "call",
+		"description": "Nothing blocks and nothing moved: squash merge.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison",
+			"blocking-parts",
+			"change",
+			"validated-request",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"merge-result"
+		]
+	},
+	{
+		"id": "merge-change:blocked",
+		"lane": "call",
+		"description": "A blocking unit: status blocked, no outside call.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison",
+			"blocking-parts",
+			"change",
+			"validated-request",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"merge-result"
+		]
+	},
+	{
+		"id": "merge-change:direct-moved-elsewhere",
+		"lane": "call",
+		"description": "direct: the batch moved but touched no changed file or directly checked part, so it merges.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison",
+			"blocking-parts",
+			"change",
+			"validated-request",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"merge-result"
+		]
+	},
+	{
+		"id": "merge-change:direct-overlap",
+		"lane": "call",
+		"description": "direct: a new batch commit touches a directly checked part, so retry.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison",
+			"blocking-parts",
+			"change",
+			"validated-request",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"merge-result"
+		]
+	},
+	{
+		"id": "merge-change:land-base-moved",
+		"lane": "call",
+		"description": "land: any base move is a retry.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison",
+			"blocking-parts",
+			"change",
+			"validated-request",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"merge-result"
+		]
+	},
+	{
+		"id": "merge-change:head-moved",
+		"lane": "call",
+		"description": "The head changed after checking: retry in every mode.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison",
+			"blocking-parts",
+			"change",
+			"validated-request",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"merge-result"
+		]
+	},
+	{
+		"id": "merge-change:merge-fails",
+		"lane": "call",
+		"description": "The merge call throws: status blocked, mergeCommit null, nothing thrown.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"comparison",
+			"blocking-parts",
+			"change",
+			"validated-request",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"merge-result"
+		]
+	}
+]

@@ -88,7 +88,7 @@ export function recordRun(
 	recordScores(state.home, tree, rows.map(toScore));
 	writeTestRuns(root, state.head, jobs, rows);
 	// A filtered run says nothing about the units it left out.
-	if (!base || options.pages || options.only || options.changed) return;
+	if (!base || options.units || options.pages || options.only || options.changed) return;
 	const baseTree = checkGit(root, ['rev-parse', base + '^{tree}']);
 	carryScores(state.home, { base: baseTree, head: tree }, new Set(jobs.map((job) => job.id)));
 }
