@@ -1,4 +1,5 @@
 // @harness-uid u_tw7jbalogk
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { PrototypesFactory } from './PrototypesFactory';
 import {
 	MAX_PROTOTYPE_IMPORT_JSON_BYTES,
@@ -11,6 +12,10 @@ import type {
 import { hubHttpFailure } from '../../routes/api/[...path]/hub-api-controller/hubHttp';
 import { readOverviewText } from '../../routes/api/tracker-overview/trackerOverviewBody';
 
+const access = checkAccess({
+	who: 'owner',
+	allow: [{ kind: 'browser' }, { kind: 'native', resource: 'projects' }]
+});
 const IMPORTS_PATH = '/api/prototypes/imports';
 const MAX_NATIVE_COMMENT_JSON_BYTES = 65_536;
 
@@ -24,12 +29,6 @@ function privateHeaders(): Record<string, string> {
 
 function reply(body: unknown, status = 200): Response {
 	return Response.json(body, { status, headers: privateHeaders() });
-}
-
-function hasAllowedScope(session: VerifiedPrototypeSession): boolean {
-	return (
-		session.kind === 'browser' || (session.kind === 'native' && session.resource === 'projects')
-	);
 }
 
 async function readAction(request: Request, maxBytes: number) {
@@ -106,8 +105,7 @@ async function authorizeImports(
 	if (!ownerId || url.pathname !== IMPORTS_PATH) return reply({ error: 'not-found' }, 404);
 	const session = deps.sessions ? await deps.sessions.resolve(request) : null;
 	if (!session) return reply({ error: 'session-required' }, 401);
-	if (session.actor.id !== ownerId || !hasAllowedScope(session))
-		return reply({ error: 'forbidden' }, 403);
+	if (!access(session, ownerId).allowed) return reply({ error: 'forbidden' }, 403);
 	if (!isImportsMethod(request.method)) return reply({ error: 'method-denied' }, 405);
 	return session;
 }

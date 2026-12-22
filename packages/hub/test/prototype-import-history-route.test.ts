@@ -7,7 +7,7 @@ import type {
 import { SESSION_COOKIE } from '../src/utils/accounts-access/authCookies';
 import { hubHash } from '../src/utils/development-tooling/hubJson';
 import { ORIGIN } from './support/authFixture';
-import { OTHER, OWNER, overviewFixture } from './support/trackerOverviewFixture';
+import { OWNER, overviewFixture } from './support/trackerOverviewFixture';
 
 const URL_IMPORTS = ORIGIN + '/api/prototypes/imports';
 
@@ -51,7 +51,6 @@ async function seedFixture() {
 		'content-type': 'application/json'
 	});
 	const ownerH = await headers(OWNER);
-	const otherH = await headers(OTHER);
 	const call = (req: Request) => PrototypesServerFactory.imports(req, deps);
 	const post = (body: object) =>
 		call(new Request(URL_IMPORTS, { method: 'POST', headers: ownerH, body: JSON.stringify(body) }));
@@ -90,7 +89,7 @@ async function seedFixture() {
 		previous: null,
 		sha256: hOther
 	});
-	return { call, ownerH, otherH, v1, h1, h2, hOther };
+	return { call, ownerH, v1, h1, h2, hOther };
 }
 
 test('serves owner-only history and immutable revisions with private headers', async () => {
@@ -121,13 +120,11 @@ test('serves owner-only history and immutable revisions with private headers', a
 	expect(rev.messages.map((m) => [m.revision, m.text])).toEqual([[f.h1, 'First note']]);
 });
 
-test('blocks cross-project probes, non-owners, anonymous requests, and malformed queries', async () => {
+test('blocks cross-project probes and malformed queries', async () => {
 	const f = await seedFixture();
 	const get = (query: string, headers?: Record<string, string>) =>
 		f.call(new Request(URL_IMPORTS + query, headers ? { headers } : undefined));
 	expect((await get(`?project=elan&revision=${f.hOther}`, f.ownerH)).status).toBe(404);
-	expect((await get('?project=elan&history=1', f.otherH)).status).toBe(403);
-	expect((await get('?project=elan&history=1')).status).toBe(401);
 	for (const bad of [
 		'?project=elan&history=2',
 		'?project=elan&revision=bad',

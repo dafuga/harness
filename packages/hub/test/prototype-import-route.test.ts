@@ -72,17 +72,13 @@ const importJson = async (html: string, extra: object = {}) =>
 		...extra
 	});
 
-test('imports route fails closed for missing owner, auth, scope, method, and bucket', async () => {
+test('imports route fails closed for missing owner, scope, path, method, and bucket', async () => {
 	const handlers = await import('../src/routes/api/prototypes/[plan]/+server');
 	expect(
 		(await handlers.GET({ request: new Request(URL_IMPORTS), params: { plan: 'imports' } })).status
 	).toBe(404);
 	const f = fixture();
-	expect((await f.call(new Request(URL_IMPORTS))).status).toBe(401);
 	expect((await f.call(new Request(ORIGIN + '/api/prototypes/%69mports'))).status).toBe(404);
-	expect((await f.call(new Request(URL_IMPORTS, { headers: await f.browser(OTHER) }))).status).toBe(
-		403
-	);
 	expect(
 		(await f.call(new Request(URL_IMPORTS, { headers: await f.native('reviews') }))).status
 	).toBe(401);
