@@ -61,20 +61,28 @@ export function hideFloating(part: Element): { names: string[]; hidden: number }
 	};
 	const names = new Set<string>();
 	const floats = new Set<HTMLElement>();
+	let redrawn = 0;
 	for (const hit of view.harnessOver!) {
+		// Replaced since it was found: look again rather than judge a node that is gone.
+		if (!hit.isConnected) {
+			redrawn++;
+			continue;
+		}
 		const float = floating(hit);
-		if (float && !float.hasAttribute('data-picture-style')) floats.add(float);
+		if (float) floats.add(float);
 		else {
 			const kind = hit.tagName.toLowerCase() + (hit.classList[0] ? '.' + hit.classList[0] : '');
 			names.add(hit.id ? `#${hit.id}` : kind);
 		}
 	}
 	for (const float of floats) {
-		float.setAttribute('data-picture-style', float.style.cssText);
+		// The page may show a layer again: hide it again, but remember the style it first had.
+		if (!float.hasAttribute('data-picture-style'))
+			float.setAttribute('data-picture-style', float.style.cssText);
 		float.style.setProperty('opacity', '0', 'important');
 		float.style.setProperty('transition', 'none', 'important');
 	}
-	return { names: [...names], hidden: floats.size };
+	return { names: [...names], hidden: floats.size + redrawn };
 }
 
 /** What cuts the part off: the window, or a box around it that hides its overflow. */
@@ -96,6 +104,15 @@ export function cutOff(part: Element): string[] {
 			found.push(`it is cut off by ${at.id ? '#' + at.id : at.tagName.toLowerCase()}`);
 	}
 	return found;
+}
+
+/** Scrolls the part into view. A browser stops on a whole pixel, which can leave a sliver behind. */
+export function bringIntoView(part: Element) {
+	part.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+	const { bottom } = part.getBoundingClientRect();
+	for (let at = part.parentElement; at; at = at.parentElement)
+		if (at.scrollHeight > at.clientHeight && bottom > at.getBoundingClientRect().bottom)
+			at.scrollTop += 1;
 }
 
 /** How many more pixels of window height the part needs to be shown whole. */

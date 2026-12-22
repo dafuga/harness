@@ -2,6 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { ExpectedCliError } from '../../../../core/errors';
 import type { PartCase } from './partPicture.types';
 import {
+	bringIntoView,
 	cutOff,
 	findOver,
 	hideFloating,
@@ -23,7 +24,7 @@ const frames = (page: Page) =>
 /** Makes the window as tall as the part needs, so nothing below the fold is lost. */
 async function fitHeight(page: Page, part: Locator) {
 	for (let attempt = 0; attempt < 4; attempt++) {
-		await part.evaluate((el) => el.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+		await part.evaluate(bringIntoView);
 		await frames(page);
 		const missing = await part.evaluate(missingHeight);
 		if (missing <= 0) return;

@@ -1,6 +1,11 @@
 import { chromium, type Browser, type Page } from '@playwright/test';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { takePartPicture } from '../src/commands/development-tooling/factory-command/UIPlanFactory/partPicture';
+import {
+	findOver,
+	hideFloating,
+	markPainted
+} from '../src/commands/development-tooling/factory-command/UIPlanFactory/partPictureDom';
 
 const meta = { part: 'ListGroup', state: 'default', viewport: 'phone' };
 let browser: Browser;
@@ -69,4 +74,38 @@ test('a control that will not stay hidden refuses the picture', async () => {
 	await expect(take(overlay('position:fixed') + redraws(100))).rejects.toThrow(
 		'Picture refused for ListGroup (default, phone): something that is redrawn is drawn over it.'
 	);
+});
+
+test('a part left a fraction under a footer by scroll rounding is scrolled fully clear', async () => {
+	await page.goto('about:blank');
+	await page.setContent(
+		'<body style="margin:0"><div style="height:400px;overflow-y:auto"><div style="height:500.4px"></div>' +
+			'<div id="part" style="height:200px;background:#0a0"></div><div style="height:300px"></div></div>' +
+			'<div style="height:60px;background:#f00"></div></body>'
+	);
+	const taken = await takePartPicture(page, page.locator('#part'), meta);
+	expect(taken).not.toBeNull();
+});
+
+test('a control the page shows again after it was hidden is hidden once more', async () => {
+	const clean = await take('');
+	const reshows = `<script>const menu = document.querySelector('#menu'); const watch = new MutationObserver(() => { if (menu.style.opacity !== '0') return; watch.disconnect(); menu.style.opacity = '1'; }); watch.observe(menu, { attributes: true });</script>`;
+	const taken = await take(overlay('position:fixed') + reshows);
+	expect(taken!.bytes.equals(clean!.bytes)).toBe(true);
+});
+
+test('a message replaced between being found and being hidden is looked at again', async () => {
+	await page.goto('about:blank');
+	await page.setContent(
+		'<body style="margin:0"><div id="part" style="height:200px;background:#345"></div>' +
+			overlay('position:fixed')
+	);
+	const part = page.locator('#part');
+	await part.evaluate(markPainted);
+	await part.evaluate(findOver);
+	await page.evaluate(() => {
+		const old = document.querySelector('#menu')!;
+		old.replaceWith(old.cloneNode(true));
+	});
+	expect(await part.evaluate(hideFloating)).toEqual({ names: [], hidden: 1 });
 });

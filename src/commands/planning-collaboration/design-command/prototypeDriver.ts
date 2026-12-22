@@ -70,7 +70,7 @@ export async function dispatchHubAction(page: Page, action: string): Promise<voi
 export async function applyHubState(page: Page, state: string): Promise<void> {
 	let mapped = 'filled';
 	if (state === 'unavailable') mapped = 'error';
-	else if (state === 'empty' || state === 'loading') mapped = state;
+	else if (['empty', 'loading', 'busy', 'pool-status'].includes(state)) mapped = state;
 	await dispatchHubAction(page, 'pstate:' + mapped);
 }
 
