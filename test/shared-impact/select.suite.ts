@@ -1,30 +1,30 @@
-import type { Written } from './shared-select-impact.test.types';
-import * as sourceIndex from '../src/services/development-tooling/source-index-service/SourceIndexService';
+import type { Written } from '../shared-select-impact.test.types';
+import type * as sourceIndex from '../../src/services/development-tooling/source-index-service/SourceIndexService';
 import { readdirSync } from 'node:fs';
 import { beforeAll, expect, test } from 'vitest';
-import { HandlerRuntimeAdapter } from '../packages/reports/src/components/explorer-ui/harness-compare/HandlerRuntimeAdapter';
-import { WorkingTreeAdapter } from '../src/adapters/git-source-history/WorkingTreeAdapter';
-import type { ImpactReport, ImpactSide } from '../src/core/development-tooling/impactTypes';
-import { ImpactService } from '../src/services/reports-media/impact-service/ImpactService';
-import { SourceGraphService } from '../src/services/SourceGraphService';
-import { impactKernel } from '../src/utils/impact-kernel/impactKernel';
+import { HandlerRuntimeAdapter } from '../../packages/reports/src/components/explorer-ui/harness-compare/HandlerRuntimeAdapter';
+import { WorkingTreeAdapter } from '../../src/adapters/git-source-history/WorkingTreeAdapter';
+import type { ImpactReport, ImpactSide } from '../../src/core/development-tooling/impactTypes';
+import { ImpactService } from '../../src/services/reports-media/impact-service/ImpactService';
+import { SourceGraphService } from '../../src/services/SourceGraphService';
+import { impactKernel } from '../../src/utils/impact-kernel/impactKernel';
 import {
 	hasExpectedSourceBinding,
 	readBuildAliases,
 	readSelectImports
-} from './utils/shared-select-impact/imports';
-import { loadUnits } from '../src/workflows/development-tooling/load-units/loadUnits';
+} from '../utils/shared-select-impact/imports';
+import type { LoadedUnits } from '../../src/workflows/development-tooling/load-units/loadUnits';
+import { indexer, sharedUnits } from './units';
 const select = 'packages/reports/src/components/Select.svelte';
 const canonicalSelect = 'packages/reports/src/components/shared-primitives/Select.svelte';
 const selectTest = 'packages/reports/test/components/select.test.ts';
-const indexer = new sourceIndex.SourceIndexService();
 const analysis = new ImpactService(new HandlerRuntimeAdapter(impactKernel));
 const reports = new Map<string, Promise<ImpactReport>>();
-let loaded: Awaited<ReturnType<typeof loadUnits>>;
+let loaded: LoadedUnits;
 let builds: Record<string, Record<string, string>>;
 let written: Written[];
 beforeAll(async () => {
-	loaded = await loadUnits(process.cwd(), undefined, indexer);
+	loaded = await sharedUnits();
 	builds = Object.fromEntries(
 		readdirSync('packages').map((name) => [name, readBuildAliases(name)])
 	);
