@@ -1,11 +1,16 @@
 .oh-page {
-	--oh-muted: var(--hx-color-text-muted);
-	--oh-warn: var(--hx-color-warning);
-	--oh-ok: var(--hx-color-success);
-	--oh-info: var(--hx-color-info);
-	--oh-card: var(--hx-color-surface);
-	--oh-line: var(--hx-color-border);
-	color: var(--hx-color-text);
+	--oh-muted: var(--hx-color-hub-text-quiet);
+	--oh-warn: var(--hx-color-hub-warning);
+	--oh-ok: var(--hx-color-hub-ok);
+	--oh-info: var(--hx-color-hub-info);
+	--oh-card: var(--hx-color-hub-surface);
+	--oh-line: var(--hx-color-hub-line);
+	/* The map bar on a task row reads these. */
+	--ok: var(--oh-ok);
+	--info: var(--oh-info);
+	--warn: var(--oh-warn);
+	--raised: var(--hx-color-hub-raised);
+	color: var(--hx-color-hub-text);
 	display: flex;
 	flex-direction: column;
 	gap: var(--hx-space-18);
@@ -14,9 +19,13 @@
 .oh-page :is(h2, p) {
 	margin: 0;
 }
+.oh-heading {
+	min-height: 53px;
+}
 .oh-heading h2 {
 	display: block;
-	font-size: var(--hx-type-size-2xl);
+	font-size: var(--hx-type-size-page-title);
+	line-height: 1.2;
 	font-weight: var(--hx-style-weight-semibold);
 	letter-spacing: var(--hx-style-tracking-tight);
 }
@@ -55,7 +64,7 @@
 	display: block;
 	font-size: var(--hx-type-size-stat);
 	font-weight: var(--hx-style-weight-semibold);
-	line-height: var(--hx-style-leading-compact);
+	line-height: 1.25;
 	letter-spacing: var(--hx-style-tracking-tight);
 }
 .oh-tile .oh-status {
@@ -93,7 +102,8 @@
 	display: flex;
 	align-items: center;
 	gap: var(--hx-space-12);
-	padding: var(--hx-space-13) 0;
+	padding: var(--hx-space-12) 0;
+	border-top: var(--hx-border-thin) solid var(--oh-line);
 }
 .oh-group .dot {
 	flex: none;
@@ -124,21 +134,21 @@
 	cursor: pointer;
 }
 .oh-group strong {
-	font-size: var(--hx-type-size-sm);
+	font-size: var(--hx-type-size-setting);
 	font-weight: var(--hx-style-weight-semibold);
 }
 .oh-group .sub {
 	display: block;
 	color: var(--oh-muted);
-	font-size: var(--hx-type-size-compact);
-	line-height: var(--hx-style-leading-snug);
+	margin-top: var(--hx-space-3);
+	font-size: var(--hx-type-size-compact-plus);
 }
 .oh-group .actions button {
-	background: var(--oh-line);
+	background: var(--hx-color-hub-bubble);
 	border: var(--hx-border-thin) solid var(--oh-line);
 	border-radius: var(--hx-radius-pill);
 	padding: 0 var(--hx-space-12);
-	min-height: 42px;
+	min-height: 32px;
 	color: inherit;
 	font: inherit;
 	font-size: var(--hx-type-size-compact);
@@ -184,32 +194,25 @@
 	}
 }
 @media (max-width: 719px) {
-	.oh-group [data-task-id] .li {
-		flex-wrap: nowrap;
-	}
-	.oh-group [data-task-id] .actions {
-		width: auto;
-		padding-left: 0;
-		max-width: 45%;
-	}
-	.oh-group [data-task-id] .t {
-		flex: 1;
-	}
-	.oh-group .li {
+	.oh-group .li:has(.actions) {
 		flex-wrap: wrap;
+	}
+	.oh-group .li:has(.actions) .t {
+		flex: 1 1 calc(100% - 20px);
 	}
 	.oh-group .actions {
 		width: 100%;
 		padding-left: var(--hx-space-20);
 	}
-	.oh-group .t {
-		flex: 1 1 75%;
+	.oh-group .actions button {
+		min-height: 40px;
 	}
 	.oh-tile {
 		padding: var(--hx-space-14);
 		min-height: 110px;
 	}
-	.oh-heading h2 {
+	/* Only the greeting stays; "Home" is already in the top bar. */
+	.oh-heading:not(.oh-greet) h2 {
 		display: none;
 	}
 }
@@ -226,6 +229,15 @@
 	background: color-mix(in srgb, currentColor 18%, transparent);
 }
 .oh-page .oh-retry {
-	justify-self: start;
-	align-self: flex-start;
+	min-height: 36px;
+	margin-top: var(--hx-space-12);
+	padding: 0 var(--hx-space-16);
+	background: var(--hx-color-hub-gold);
+	color: var(--hx-color-hub-on-gold);
+	border: 0;
+	border-radius: var(--hx-radius-pill);
+	font: inherit;
+	font-size: var(--hx-type-size-compact-plus);
+	font-weight: var(--hx-style-weight-semibold);
+	cursor: pointer;
 }

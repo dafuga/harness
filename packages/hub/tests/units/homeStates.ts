@@ -23,7 +23,7 @@ const running = [
 	['psec', 'Pingo', 'Fix the remaining shipping findings', 'Opus 5.5'],
 	['tkqa', 'TrellisPilot', 'QA checklist: ask Robbie and read the results', 'Ember']
 ] as const;
-const queued = 11;
+const queued = 8;
 const reminders = [
 	['Follow up on the venue hire request', 'Bluefern', -25],
 	['Check the Fairview fair dates', 'Quilting', -1],

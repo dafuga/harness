@@ -17,7 +17,7 @@ function agentActivityLabel(
 		return runningAgentCount === null ? 'Status unavailable' : `${runningAgentCount} running`;
 	}
 	if (runningCount === null) return 'Runs unavailable';
-	return runningCount === 1 ? '1 running task' : `${runningCount} running tasks`;
+	return `${runningCount} running`;
 }
 
 function collectUnavailable(values: {

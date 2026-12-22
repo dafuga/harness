@@ -70,7 +70,7 @@ test('HomeFactory aggregates sorted reminders, scope filtering, and separates ru
 	expect(both.entries.map((entry) => entry.id)).toEqual(['rem-1', 'rem-2']);
 	expect(both.tiles.find((tile) => tile.id === 'agents')).toMatchObject({
 		number: 2,
-		status: '4 running tasks'
+		status: '4 running'
 	});
 	expect(JSON.stringify(sources)).toBe(before);
 	const personal = aggregateHomeOverview({ ...sources, scope: 'personal' });

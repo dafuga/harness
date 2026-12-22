@@ -103,7 +103,7 @@
 	{:else if state === 'empty'}
 		<EmptyMessage title="Nothing to do" text="New tasks and reminders will show here." />
 	{:else}
-		<hx-div class="oh-heading">
+		<hx-div class="oh-heading oh-greet">
 			<hx-h2
 				>Good {hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}{firstName
 					? ', ' + firstName
@@ -194,25 +194,3 @@
 	{/if}
 </hx-div>
 
-<style>
-	.oh-page :global(.oh-group .li:has(.actions)) {
-		flex-wrap: nowrap;
-	}
-	.oh-page :global(.oh-group .actions) {
-		flex: none;
-		width: auto;
-		padding-left: 0;
-	}
-	.oh-page :global(.oh-group .li:has(.actions) strong) {
-		display: -webkit-box;
-		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 2;
-		line-clamp: 2;
-		overflow: hidden;
-	}
-	.oh-page :global(.oh-group .li:has(.actions) .sub) {
-		white-space: nowrap;
-		overflow: hidden;
-		text-overflow: ellipsis;
-	}
-</style>
