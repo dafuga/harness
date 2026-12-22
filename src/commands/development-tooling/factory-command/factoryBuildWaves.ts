@@ -8,7 +8,8 @@ import type {
 	FactoryStepBuildOutcome
 } from './factoryBuild.types';
 import type { FactoryPlannedPart } from './factoryPlan.types';
-import { buildSingleStep } from './factoryBuildStep';
+import { buildOrKeepStep } from './FactoryBuildFactory.kept';
+import { stepLine } from './FactoryBuildFactory.print';
 import {
 	createFakePrRunner,
 	createShellPrRunner,
@@ -38,7 +39,7 @@ export async function runWaves(
 		const waveUpstream = { ...upstreamOutputs };
 		const wave = await Promise.all(
 			waves[w].map((part) =>
-				buildSingleStep({
+				buildOrKeepStep({
 					...base,
 					part,
 					wave: w,
@@ -72,12 +73,7 @@ export function openBuildPr(
 	if (files.some((file) => file.startsWith('..') || isAbsolute(file))) {
 		throw new ExpectedCliError(`out-outside-repo: --out must be inside ${root} to open the PR.`);
 	}
-	const body = [
-		`Factory ${name} built from its approved plan.`,
-		...steps.map(
-			(step) => `- ${step.stepId}: ${step.verdicts.length} rows passed, ${step.attempts} attempt(s)`
-		)
-	].join('\n');
+	const body = [`Factory ${name} built from its approved plan.`, ...steps.map(stepLine)].join('\n');
 	const runner =
 		options.prRunner ?? (options.mock ? createFakePrRunner('') : createShellPrRunner());
 	const title = `feat: build factory ${name}`;

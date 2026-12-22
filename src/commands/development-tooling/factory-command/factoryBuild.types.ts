@@ -102,7 +102,8 @@ export interface FactoryBuiltStepResult {
 	name: string;
 	stepId: string;
 	unitId: string;
-	status: 'passed' | 'failed';
+	/** no-expected-values: an unchanged old step the build kept; never counted as passed. */
+	status: 'passed' | 'failed' | 'no-expected-values';
 	attempts: number;
 	costUsd: number;
 	startedAt: number;

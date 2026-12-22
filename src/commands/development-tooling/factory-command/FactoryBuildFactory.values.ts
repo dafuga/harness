@@ -9,7 +9,7 @@ import type {
 	FactoryRowOutcome,
 	FactoryStepBuildContext
 } from './factoryBuild.types';
-import { computeDependencyWaves, buildFactoryTaskPrompt } from './factoryBuildJudge';
+import { buildFactoryTaskPrompt } from './factoryBuildJudge';
 import { verdict } from './factoryBuildRowSamples';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
@@ -110,15 +110,6 @@ export function hideHeldOut(
 	return { rowId: 'held-out', lane: verdict.lane, passed: verdict.passed, reason };
 }
 
-/** A real build refuses to start while any step cannot be judged on values. */
-export function requireExpectedValues(outDir: string, parts: FactoryPlannedPart[]): void {
-	const open = parts.flatMap((part) => {
-		const problem = missingValues(part, readJudgeCases(outDir, part.stepId));
-		return problem ? [`${part.stepId}: ${problem}`] : [];
-	});
-	if (open.length) throw new ExpectedCliError(`Cannot judge values. ${open.join('; ')}.`);
-}
-
 /** The builder's prompt: the part with its visible cases, never a held-out one. */
 export function shownPrompt(
 	ctx: FactoryStepBuildContext,
@@ -147,10 +138,4 @@ export function aiValueVerdict(
 ) {
 	if (!row.expect || (!replayed.verdict.passed && 'output' in row.expect)) return replayed.verdict;
 	return valueVerdict(row, { value: replayed.output, error: replayed.error }) ?? replayed.verdict;
-}
-
-/** A real build stops here while a step has no values; an injected caller is a test seam. */
-export function buildWaves(parts: FactoryPlannedPart[], outDir: string, live: boolean) {
-	if (live) requireExpectedValues(outDir, parts);
-	return computeDependencyWaves(parts);
 }

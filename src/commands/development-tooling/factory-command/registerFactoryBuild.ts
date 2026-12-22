@@ -1,6 +1,6 @@
 // @harness-uid u_kw7hf3onif
 import { replayJudgeBuiltFactory } from './factoryBuildReplayJudge';
-import { printReplay } from './FactoryBuildFactory.print';
+import { keptNote, printReplay } from './FactoryBuildFactory.print';
 import { factoryCommandModel } from './registerFactoryRun';
 import { registerFactoryReferenceCheck } from './factoryReferenceCli';
 import type { Command } from 'commander';
@@ -47,7 +47,7 @@ export function registerFactoryBuild(build: Command): void {
 			console.log(
 				[
 					`${receipt.name} (${receipt.mode}) — ${receipt.status}`,
-					`Waves: ${receipt.waves.length} · Steps: ${receipt.steps.length} · Factories built: ${receipt.factoriesBuilt}`,
+					`Waves: ${receipt.waves.length} · Steps: ${receipt.steps.length} · Factories built: ${receipt.factoriesBuilt}${keptNote(receipt.steps)}`,
 					`Judge hash: ${receipt.judgeHash}`,
 					...receipt.steps
 						.filter((s) => s.issue)
