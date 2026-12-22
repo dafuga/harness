@@ -1,0 +1,52 @@
+[
+	{
+		"id": "propose-edits:style",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "Style edits are returned as given.",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"refine-brief"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"proposed-edits"
+		]
+	},
+	{
+		"id": "propose-edits:markup",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "Markup edits come with kind markup.",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"refine-brief"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"proposed-edits"
+		]
+	},
+	{
+		"id": "propose-edits:model-error",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "A model error stops the step under its own name.",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"refine-brief"
+		],
+		"expectedTools": []
+	},
+	{
+		"id": "propose-edits:wrong-shape",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "A reply without edits is refused.",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"refine-brief"
+		],
+		"expectedTools": []
+	}
+]
