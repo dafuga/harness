@@ -13,6 +13,8 @@ export async function runVitestFiles(
 	cap = () => Infinity,
 	peerPin?: string
 ) {
+	// A run of pictures alone has no file to test, so it must not pay for a build.
+	if (!jobs.length) return [];
 	await prepareCheckout(root);
 	const queue = nativeBatches(jobs);
 	const context = sweep.getStore();
