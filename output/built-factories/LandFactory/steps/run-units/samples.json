@@ -1,0 +1,200 @@
+{
+	"run-units:completed": {
+		"change": {
+			"mode": "land",
+			"pr": 12,
+			"title": "Tidy the list",
+			"baseBranch": "main",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": true,
+			"worktree": "/checkout",
+			"files": [
+				"src/list.ts"
+			],
+			"pulls": [
+				{
+					"number": 12,
+					"files": [
+						"src/list.ts"
+					]
+				}
+			]
+		},
+		"selected-units": {
+			"scope": "affected",
+			"units": [
+				"u1",
+				"u2"
+			],
+			"directParts": [
+				"ListPage"
+			],
+			"skipped": false,
+			"reason": null
+		},
+		"$actions": {
+			"unit-engine:run": {
+				"reply": {
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"rows": [
+						{
+							"id": "u1",
+							"kind": "code"
+						},
+						{
+							"id": "u2",
+							"kind": "visual",
+							"part": "ListPage",
+							"match": 93.5,
+							"designPassed": true,
+							"host": "nuc"
+						}
+					],
+					"baseline": [
+						{
+							"id": "u1",
+							"kind": "code"
+						}
+					],
+					"cached": 1,
+					"elapsedMs": 900
+				}
+			}
+		}
+	},
+	"run-units:missing-row": {
+		"change": {
+			"mode": "land",
+			"pr": 12,
+			"title": "Tidy the list",
+			"baseBranch": "main",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": true,
+			"worktree": "/checkout",
+			"files": [
+				"src/list.ts"
+			],
+			"pulls": [
+				{
+					"number": 12,
+					"files": [
+						"src/list.ts"
+					]
+				}
+			]
+		},
+		"selected-units": {
+			"scope": "affected",
+			"units": [
+				"u1",
+				"u2"
+			],
+			"directParts": [
+				"ListPage"
+			],
+			"skipped": false,
+			"reason": null
+		},
+		"$actions": {
+			"unit-engine:run": {
+				"reply": {
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"rows": [
+						{
+							"id": "u1",
+							"kind": "code"
+						}
+					],
+					"baseline": [
+						{
+							"id": "u1",
+							"kind": "code"
+						}
+					],
+					"cached": 1,
+					"elapsedMs": 900
+				}
+			}
+		}
+	},
+	"run-units:skipped": {
+		"change": {
+			"mode": "land",
+			"pr": 12,
+			"title": "Tidy the list",
+			"baseBranch": "main",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": true,
+			"worktree": "/checkout",
+			"files": [
+				"src/list.ts"
+			],
+			"pulls": [
+				{
+					"number": 12,
+					"files": [
+						"src/list.ts"
+					]
+				}
+			]
+		},
+		"selected-units": {
+			"scope": "affected",
+			"units": [],
+			"directParts": [],
+			"skipped": true,
+			"reason": "Tests skipped by Lead"
+		}
+	},
+	"run-units:engine-throws": {
+		"change": {
+			"mode": "land",
+			"pr": 12,
+			"title": "Tidy the list",
+			"baseBranch": "main",
+			"headBranch": "topic/list",
+			"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": true,
+			"worktree": "/checkout",
+			"files": [
+				"src/list.ts"
+			],
+			"pulls": [
+				{
+					"number": 12,
+					"files": [
+						"src/list.ts"
+					]
+				}
+			]
+		},
+		"selected-units": {
+			"scope": "affected",
+			"units": [
+				"u1",
+				"u2"
+			],
+			"directParts": [
+				"ListPage"
+			],
+			"skipped": false,
+			"reason": null
+		},
+		"$actions": {
+			"unit-engine:run": {
+				"error": "ENGINE_DOWN"
+			}
+		}
+	}
+}

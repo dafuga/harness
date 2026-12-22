@@ -1,4 +1,7 @@
-import { HUB_COMPONENT_SCENES } from '../src/commands/planning-collaboration/design-command/prototypeHubScenes';
+import {
+	HUB_PARTS,
+	hubComponentScenes
+} from '../src/commands/planning-collaboration/design-command/prototypeHubScenes';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -208,9 +211,18 @@ test('preview cannot write into existing plan directories or sign off a prototyp
 	).rejects.toThrow(/EEXIST/);
 });
 
-test('PartCard scene opens the collapsed Cards group without closing an open group', () => {
-	const scene = HUB_COMPONENT_SCENES.find((item) => item.parts.includes('PartCard'));
-	expect(scene?.clickSelectors).toContain(
-		'[data-a="pbo:pg:Harness:Component:Cards"]:not([aria-expanded="true"])'
-	);
+test('every final component has a scene per state the prototype draws', () => {
+	const map = Object.fromEntries(HUB_PARTS.map((part) => [part, [[`open:${part}`], []]]));
+	const none = { StatusLabel: { empty: 'n', loading: 'n', unavailable: 'n' } };
+	const html = `const PSC=${JSON.stringify(map)};\nconst CSNA=${JSON.stringify(none)};\n`;
+	const scenes = hubComponentScenes(html);
+	const states = (part: string) => scenes.filter((s) => s.parts[0] === part).map((s) => s.state);
+	expect(HUB_PARTS).toHaveLength(43);
+	expect(new Set(scenes.flatMap((s) => s.parts))).toEqual(new Set(HUB_PARTS));
+	expect(states('StatusLabel')).toEqual(['default']);
+	expect(states('Picker')).toEqual(['default', 'loading', 'empty', 'unavailable', 'sheet-open']);
+	expect(scenes.find((s) => s.id === 'TaskBoard-loading')?.then).toEqual([
+		'cstate:TaskBoard:loading'
+	]);
+	expect(() => hubComponentScenes('<p></p>')).toThrow(/no PSC map/);
 });
