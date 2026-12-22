@@ -1,8 +1,8 @@
-import type { TrackerSyncAuth } from '../../../../tracker-hub/src/lib/projects-sessions/auth/trackerSyncAuth';
 import type {
 	ModelRouteDecision,
 	ModelStatusRouteDeps
 } from '../../../../tracker-hub/src/lib/projects-sessions/model-status';
+import type { ComputerKeys } from './signedComputer.types';
 
 export type ModelPolicyReceiptStatus = 'applied' | 'rejected' | 'unconfirmed';
 
@@ -38,8 +38,7 @@ export type ModelRouteOutcome =
 	| { ok: true; decision: ModelRouteDecision; fallback: boolean; exhausted: readonly string[] }
 	| { ok: false; status: 400 | 404 | 503; error: string; exhausted?: readonly string[] };
 
-export interface ModelsServerDeps extends ModelStatusRouteDeps {
-	auth: TrackerSyncAuth;
+export interface ModelsServerDeps extends ModelStatusRouteDeps, ComputerKeys {
 	adminToken?: string;
 }
 
