@@ -1,13 +1,7 @@
 import { existsSync, mkdirSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import {
-	closeCheckScratch,
-	diskTmpEnvironment,
-	harnessTmpBase,
-	openCheckScratch
-} from '../scripts/shared-checks/checkScratchEnv';
-import { checkEnvironment } from '../scripts/shared-checks/checkScheduling';
+import { harnessTmpBase } from '../scripts/shared-checks/checkScratchEnv';
 import {
 	DEFAULT_SCRATCH_MAX_AGE_MS,
 	isSweepableTmpName,
@@ -20,51 +14,6 @@ function setAge(path: string, nowMs: number, ageMs: number): void {
 	const when = new Date(nowMs - ageMs);
 	utimesSync(path, when, when);
 }
-
-test('diskTmpEnvironment moves unset or /tmp TMPDIR and Node/Playwright caches to disk', () =>
-	withTempDir('hss-env-', (home) => {
-		const expectedBase = harnessTmpBase(home);
-		const fromUnset = diskTmpEnvironment({ HOME: home });
-		expect(fromUnset.TMPDIR).toBe(expectedBase);
-		expect(fromUnset.TMP).toBe(expectedBase);
-		expect(fromUnset.TEMP).toBe(expectedBase);
-		expect(fromUnset.NODE_COMPILE_CACHE).toBe(join(expectedBase, 'node-compile-cache'));
-		expect(fromUnset.PWTEST_CACHE_DIR).toBe(join(expectedBase, 'playwright-transform-cache'));
-
-		const fromSystemTmp = diskTmpEnvironment({ HOME: home, TMPDIR: '/tmp', TMP: '/tmp/' });
-		expect(fromSystemTmp.TMPDIR).toBe(expectedBase);
-		expect(fromSystemTmp.TMP).toBe(expectedBase);
-
-		const customDir = join(home, 'custom-tmp');
-		const fromCustom = diskTmpEnvironment({
-			HOME: home,
-			TMPDIR: customDir,
-			NODE_COMPILE_CACHE: join(home, 'custom-node')
-		});
-		expect(fromCustom.TMPDIR).toBe(customDir);
-		expect(fromCustom.NODE_COMPILE_CACHE).toBe(join(home, 'custom-node'));
-
-		const filtered = checkEnvironment({ ...fromUnset, SYNTHETIC_SECRET: 'blocked' });
-		expect(filtered.NODE_COMPILE_CACHE).toBe(fromUnset.NODE_COMPILE_CACHE);
-		expect(filtered.PWTEST_CACHE_DIR).toBe(fromUnset.PWTEST_CACHE_DIR);
-		expect(filtered.SYNTHETIC_SECRET).toBeUndefined();
-	}));
-
-test('openCheckScratch allocates a per-check disk scratch dir and closeCheckScratch removes it', () =>
-	withTempDir('hss-open-', (home) => {
-		const env: Record<string, string | undefined> = { HOME: home, TMPDIR: '/tmp' };
-		const scratch = openCheckScratch(env);
-		expect(scratch.startsWith(join(harnessTmpBase(home), 'runs', 'check-'))).toBe(true);
-		expect(env.TMPDIR).toBe(scratch);
-		expect(env.TMP).toBe(scratch);
-		expect(env.TEMP).toBe(scratch);
-		expect(existsSync(scratch)).toBe(true);
-		expect(existsSync(env.NODE_COMPILE_CACHE!)).toBe(true);
-		expect(existsSync(env.PWTEST_CACHE_DIR!)).toBe(true);
-		writeFileSync(join(scratch, 'artifact.txt'), 'temp');
-		closeCheckScratch(scratch);
-		expect(existsSync(scratch)).toBe(false);
-	}));
 
 test('isSweepableTmpName matches harness scratch and protects runtime IPC directories', () => {
 	for (const safe of [

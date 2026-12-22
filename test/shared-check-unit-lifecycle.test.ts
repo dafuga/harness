@@ -171,7 +171,7 @@ test('native peer keeps desktop local, validates the pin, retains reds and retur
 		]
 	});
 	const queue = nativeBatches(jobs);
-	expect(queue.map((batch) => batch.length)).toEqual([1, 24, 24, 24, 24, 24, 10]);
+	expect(queue.map((batch) => batch.length)).toEqual([1, 16, 16, 16, 16, 16, 16, 16, 16, 2]);
 	expect(await shareNative('pin', queue, fixture('old'))).toEqual([]);
 	expect(queue.flat()).toHaveLength(jobs.length);
 	const rows = await shareNative('pin', queue, fixture('pin'));

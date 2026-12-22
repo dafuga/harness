@@ -83,7 +83,7 @@ test('masks unauthenticated, wrong-resource and non-member callers as 404 privat
 		const res = await serveAppsServer(
 			new Request(`${ORIGIN}/api/projects/proj-atlas/apps`),
 			'list',
-			{ sessions, store },
+			{ ownerId: 'owner-1', sessions, store },
 			{ project: 'proj-atlas' }
 		);
 		expect(res.status).toBe(404);
@@ -111,7 +111,11 @@ test('masks unauthenticated, wrong-resource and non-member callers as 404 privat
 });
 
 test('rejects client-provided approvals, refusals and outcomes with 400 invalid-input', async () => {
-	const deps = { sessions: sessionsFor(makeSession('owner-1')), store: makeStore() };
+	const deps = {
+		ownerId: 'owner-1',
+		sessions: sessionsFor(makeSession('owner-1')),
+		store: makeStore()
+	};
 	const base = { versionToRelease: '1.3.0', expectedRevision: 'rev-3', idempotencyKey: 'cli-0001' };
 	for (const extra of [
 		{
@@ -133,7 +137,11 @@ test('rejects client-provided approvals, refusals and outcomes with 400 invalid-
 });
 
 test('guards asleep open, hidden Hub app, wrong methods and cross-origin POST', async () => {
-	const deps = { sessions: sessionsFor(makeSession('owner-1')), store: makeStore() };
+	const deps = {
+		ownerId: 'owner-1',
+		sessions: sessionsFor(makeSession('owner-1')),
+		store: makeStore()
+	};
 	const listRes = await serveAppsServer(
 		new Request(`${ORIGIN}/api/projects/proj-atlas/apps`),
 		'list',
@@ -185,7 +193,7 @@ const routeParams = { project: 'proj-atlas', env: 'production' };
 
 test('fails closed without server approval or receipt, and replays authoritative rollback', async () => {
 	const body = { versionToRelease: '1.3.0', expectedRevision: 'rev-3', idempotencyKey: 'rel-0001' };
-	const auth = { sessions: sessionsFor(makeSession('owner-1')) };
+	const auth = { ownerId: 'owner-1', sessions: sessionsFor(makeSession('owner-1')) };
 	const call = (store: AppsRouteStore) =>
 		serveAppsServer(
 			post('production', 'release', body),

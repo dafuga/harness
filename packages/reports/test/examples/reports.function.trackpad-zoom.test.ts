@@ -1,12 +1,15 @@
-import type { ZoomPoint, ZoomControls } from '../../src/utils/shared-primitives/trackpadZoom.types';
+import type {
+	ZoomPoint,
+	ZoomControls
+} from '../../src/components/shared-primitives/image-zoom/ImageZoom.trackpad.types';
 import { test } from 'vitest';
 import { expect } from '../../../../test/verificationExpect';
 import { recordExampleCases } from '../../../../test/support/recordExampleCases';
 import {
 	imageAnchor,
 	keepPointerInPlace
-} from '../../src/components/shared-primitives/image-zoom/trackpadZoom';
-import { trackpadZoom } from '../../src/utils/shared-primitives/trackpadZoom';
+} from '../../src/components/shared-primitives/image-zoom/ImageZoom.anchor';
+import { trackpadZoom } from '../../src/components/shared-primitives/image-zoom/ImageZoom.trackpad';
 
 function checkZoom(): {
 	prevented: boolean;

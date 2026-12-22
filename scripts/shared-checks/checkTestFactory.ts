@@ -2,48 +2,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { isContainerizedLinuxCheck } from './e2eContainerPlan';
-import { codePartAffinityKey } from './checkPrimaryHostCapacity';
-import { HostLeaseTracker, selectCheckHost } from './checkPrimaryHostLeases';
-import type { TrackerPlacement } from '../../src/utils/projects-sessions/trackerMachine.types';
-import type { CheckPlan } from './sharedCheck.types';
 import { checkGit } from './checkGit';
 import type { FactoryRunReceipt } from '../../src/commands/development-tooling/factory-command/factoryRun.types';
-import type { GateMode, TestFactoryPlanOptions } from './checkTestFactory.types';
-import type { CandidateTree, SharedCheck } from './sharedCheck.types';
-
-const offers = new HostLeaseTracker();
-export function testFactoryPlacement(plan: CheckPlan, local: string, placement?: TrackerPlacement) {
-	const partKey = codePartAffinityKey({
-		...plan,
-		checks: plan.checks.map((check) => {
-			const suite = check.e2eContainer?.suite;
-			if (!suite) return check;
-			const id =
-				suite === 'reports-web'
-					? 'packages/reports'
-					: suite === 'hub-web'
-						? 'packages/hub'
-						: 'e2e:container:' + suite;
-			return { ...check, id };
-		})
-	});
-	if (!placement) return undefined;
-	placement = { ...placement, ranked: placement.ranked.filter((row) => row.status === 'ok') };
-	const browser = plan.checks.some((check) => check.browser);
-	if (browser && plan.checks.some((check) => check.browser && !isContainerizedLinuxCheck(check)))
-		return undefined;
-	// This is an offer, not permission to execute. The worker probes its own local engine.
-	const hosts = browser ? ['dcnuc3'] : [local, 'dcnuc3'];
-	const choice = selectCheckHost({
-		partKey,
-		hosts,
-		placement,
-		activeLeases: offers.activeCounts()
-	});
-	if (choice.host !== 'dcnuc3') return undefined;
-	return { partKey, hosts, placement, leases: offers };
-}
+import type { GateMode } from './checkTestFactory.types';
 
 export const DEFAULT_TEST_FACTORY_MAX_MODEL = 'muse-ember-1.1';
 export const DEFAULT_TEST_FACTORY_BUDGET_USD = 0.25;
@@ -88,73 +49,6 @@ function treePaths(root: string, commit: string): ReadonlySet<string> {
 	return new Set(
 		checkGit(root, ['ls-tree', '-r', '--name-only', commit]).split('\n').filter(Boolean)
 	);
-}
-
-export function isTestFactoryCheck(check: SharedCheck): boolean {
-	return check.id.startsWith('test-factory:');
-}
-
-/** Build mock and (outside GitHub Actions) capped live Ember TestFactory checks for changed factories. */
-export function testFactoryChecks(
-	changedPaths: readonly string[],
-	headPaths: ReadonlySet<string>,
-	options: TestFactoryPlanOptions = {}
-): SharedCheck[] {
-	const configured = configuredTestFactoryModel();
-	const includeLive = options.includeLive ?? Boolean(configured);
-	const maxModel = options.maxModel ?? configured ?? DEFAULT_TEST_FACTORY_MAX_MODEL;
-	const budgetUsd = options.budgetUsd ?? DEFAULT_TEST_FACTORY_BUDGET_USD;
-	return changedFactories(changedPaths, headPaths).flatMap((name) => {
-		const checks: SharedCheck[] = [
-			{
-				id: `test-factory:${name}:mock`,
-				command: ['bun', 'src/index.ts', 'test', 'gate', '--factory', name, '--mode', 'mock']
-			}
-		];
-		if (includeLive) {
-			checks.push({
-				id: `test-factory:${name}:live`,
-				command: [
-					'bun',
-					'src/index.ts',
-					'test',
-					'gate',
-					'--factory',
-					name,
-					'--mode',
-					'live',
-					'--max-model',
-					maxModel,
-					'--budget-usd',
-					String(budgetUsd)
-				]
-			});
-		}
-		return checks;
-	});
-}
-
-/** Build TestFactory checks for a shared-checks candidate commit against its base. */
-export function candidateTestFactoryChecks(
-	{ repo, base, commit }: CandidateTree,
-	headPaths?: ReadonlySet<string>
-): SharedCheck[] {
-	const parent =
-		base === commit ? checkGit(repo, ['show', '-s', '--format=%P', commit]).split(' ')[0] : base;
-	if (!parent) return [];
-	const changed = checkGit(repo, [
-		'diff',
-		'--name-only',
-		'--no-renames',
-		parent,
-		commit,
-		'--',
-		'designs/factories/',
-		'output/built-factories/'
-	])
-		.split('\n')
-		.filter(Boolean);
-	return changed.length ? testFactoryChecks(changed, headPaths ?? treePaths(repo, commit)) : [];
 }
 
 /** Verify the real target factory.json exists and declares at least one step before running TestFactory. */

@@ -2,7 +2,7 @@
 	"mode": "LIVE",
 	"status": "complete",
 	"costUsd": 0,
-	"paidCalls": 7,
+	"paidCalls": 1,
 	"steps": [
 		{
 			"wave": 0,
@@ -11,8 +11,8 @@
 			"unitId": "service.landfactory-validate-request",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797887906171,
-			"finishedAt": 1797887906186,
+			"startedAt": 1797903620220,
+			"finishedAt": 1797903620252,
 			"lanes": [
 				"call",
 				"failure"
@@ -22,7 +22,7 @@
 					"rowId": "validate-request:land",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [validated-request] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"mode": "land",
 						"pr": "#12"
@@ -32,7 +32,7 @@
 					"rowId": "validate-request:sweep",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [validated-request] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"mode": "sweep"
 					}
@@ -41,56 +41,100 @@
 					"rowId": "validate-request:skip-tests-with-by",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [validated-request] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"mode": "land",
 						"pr": 12,
 						"skipTests": true,
-						"by": "Daniel"
+						"by": " Lead ",
+						"skipReason": " The engine is down "
 					}
 				},
 				{
 					"rowId": "validate-request:skip-tests-without-by",
 					"lane": "failure",
 					"passed": true,
-					"reason": "Refused the row inputs with AUTHORIZATION_REQUIRED.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"mode": "land",
 						"pr": 12,
-						"skipTests": true
+						"skipTests": true,
+						"skipReason": "The engine is down"
 					}
 				},
 				{
 					"rowId": "validate-request:accept-tolerances-without-by",
 					"lane": "failure",
 					"passed": true,
-					"reason": "Refused the row inputs with AUTHORIZATION_REQUIRED.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"mode": "land",
 						"pr": 12,
 						"acceptTolerances": true,
-						"by": "  "
+						"by": "   "
 					}
 				},
 				{
 					"rowId": "validate-request:missing-pr",
 					"lane": "failure",
 					"passed": true,
-					"reason": "Refused the row inputs with INVALID_REQUEST.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"mode": "direct"
 					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
 				}
 			],
 			"workload": {
-				"durationMs": 9.653,
+				"durationMs": 20.372,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/validate-request/validate-request.ts",
-			"codeSha256": "6a42fddcc0808647774cd9dc246fe1ae828dd06624b0eda944155564fd5d85ae",
-			"judgeRowsPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/validate-request/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/validate-request/samples.json",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/validate-request/validate-request.ts",
+			"codeSha256": "7a14cfc8eaf7dbe2395e791c6cada66c872c3ce488b97cd3d8b44b9a40b25cd1",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/validate-request/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/validate-request/samples.json",
 			"status": "passed",
 			"publishedToRegistry": true
 		},
@@ -99,10 +143,10 @@
 			"name": "ReadChange",
 			"stepId": "read-change",
 			"unitId": "adapter.landfactory-read-change",
-			"attempts": 1,
+			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797887906186,
-			"finishedAt": 1797887946516,
+			"startedAt": 1797903620252,
+			"finishedAt": 1797903620279,
 			"lanes": [
 				"call",
 				"failure"
@@ -112,45 +156,51 @@
 					"rowId": "read-change:land",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [change] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
-						"mode": "land",
-						"pr": 42,
-						"batchBranch": "batch/2026-01",
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
 						"$actions": {
 							"github:read": {
 								"reply": {
 									"pulls": [
 										{
-											"number": 42,
-											"title": "Add feature",
+											"number": 12,
+											"title": "Tidy the list",
 											"state": "OPEN",
 											"isDraft": false,
 											"isFork": false,
 											"baseBranch": "main",
-											"headBranch": "feature/add",
-											"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+											"headBranch": "topic/list",
+											"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 											"files": [
-												"src/a.ts"
+												"src/list.ts"
 											]
 										}
-									],
-									"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-									"state": "OPEN"
+									]
 								}
 							},
 							"git:read": {
 								"reply": {
-									"staged": [],
-									"baseCommit": "1111111111111111111111111111111111111111",
-									"sourceCommit": "2222222222222222222222222222222222222222",
+									"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 									"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-									"rebased": false,
-									"worktree": "worktree-land",
+									"rebased": true,
+									"worktree": "/checkout",
 									"files": [
-										"src/a.ts"
-									],
-									"parts": []
+										"src/list.ts"
+									]
 								}
 							}
 						}
@@ -160,45 +210,51 @@
 					"rowId": "read-change:direct",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [change] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
-						"mode": "direct",
-						"pr": 43,
-						"batchBranch": "batch/2026-01",
+						"validated-request": {
+							"mode": "direct",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
 						"$actions": {
 							"github:read": {
 								"reply": {
 									"pulls": [
 										{
-											"number": 43,
-											"title": "Direct fix",
+											"number": 12,
+											"title": "Tidy the list",
 											"state": "OPEN",
 											"isDraft": false,
 											"isFork": false,
-											"baseBranch": "batch/2026-01",
-											"headBranch": "feature/direct",
-											"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+											"baseBranch": "hub-finish-batch",
+											"headBranch": "topic/list",
+											"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 											"files": [
-												"src/b.ts"
+												"src/list.ts"
 											]
 										}
-									],
-									"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
-									"state": "OPEN"
+									]
 								}
 							},
 							"git:read": {
 								"reply": {
-									"staged": [],
-									"baseCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-									"sourceCommit": "2222222222222222222222222222222222222222",
-									"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+									"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+									"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
 									"rebased": true,
-									"worktree": "worktree-direct",
+									"worktree": "/checkout",
 									"files": [
-										"src/b.ts"
-									],
-									"parts": []
+										"src/list.ts"
+									]
 								}
 							}
 						}
@@ -208,59 +264,65 @@
 					"rowId": "read-change:sweep",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [change] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
-						"mode": "sweep",
-						"pr": null,
-						"batchBranch": "batch/2026-01",
+						"validated-request": {
+							"mode": "sweep",
+							"pr": null,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
 						"$actions": {
 							"github:read": {
 								"reply": {
 									"pulls": [
 										{
-											"number": 7,
-											"title": "First merged",
+											"number": 5,
+											"title": "Tidy the list",
 											"state": "MERGED",
 											"isDraft": false,
 											"isFork": false,
-											"baseBranch": "batch/2026-01",
-											"headBranch": "feature/one",
-											"headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+											"baseBranch": "hub-finish-batch",
+											"headBranch": "topic/list",
+											"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 											"files": [
-												"src/one.ts"
+												"a.ts"
 											]
 										},
 										{
-											"number": 8,
-											"title": "Second merged",
+											"number": 6,
+											"title": "Tidy the list",
 											"state": "MERGED",
 											"isDraft": false,
 											"isFork": false,
-											"baseBranch": "batch/2026-01",
-											"headBranch": "feature/two",
-											"headCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+											"baseBranch": "hub-finish-batch",
+											"headBranch": "topic/list",
+											"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 											"files": [
-												"src/two.ts"
+												"b.ts"
 											]
 										}
-									],
-									"headCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
-									"state": "OPEN"
+									]
 								}
 							},
 							"git:read": {
 								"reply": {
-									"staged": [],
-									"baseCommit": "1111111111111111111111111111111111111111",
-									"sourceCommit": "2222222222222222222222222222222222222222",
-									"headCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+									"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"sourceCommit": "cccccccccccccccccccccccccccccccccccccccc",
+									"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
 									"rebased": false,
-									"worktree": "worktree-sweep",
+									"worktree": "/checkout",
 									"files": [
-										"src/one.ts",
-										"src/two.ts"
-									],
-									"parts": []
+										"a.ts",
+										"b.ts"
+									]
 								}
 							}
 						}
@@ -270,31 +332,51 @@
 					"rowId": "read-change:draft",
 					"lane": "failure",
 					"passed": true,
-					"reason": "Refused the row inputs with CHANGE_NOT_LANDABLE.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
-						"mode": "land",
-						"pr": 44,
-						"batchBranch": "batch/2026-01",
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
 						"$actions": {
 							"github:read": {
 								"reply": {
 									"pulls": [
 										{
-											"number": 44,
-											"title": "Draft work",
+											"number": 12,
+											"title": "Tidy the list",
 											"state": "OPEN",
 											"isDraft": true,
 											"isFork": false,
 											"baseBranch": "main",
-											"headBranch": "feature/draft",
-											"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+											"headBranch": "topic/list",
+											"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 											"files": [
-												"src/a.ts"
+												"src/list.ts"
 											]
 										}
-									],
+									]
+								}
+							},
+							"git:read": {
+								"reply": {
+									"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 									"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-									"state": "OPEN"
+									"rebased": true,
+									"worktree": "/checkout",
+									"files": [
+										"src/list.ts"
+									]
 								}
 							}
 						}
@@ -304,31 +386,51 @@
 					"rowId": "read-change:wrong-base",
 					"lane": "failure",
 					"passed": true,
-					"reason": "Refused the row inputs with CHANGE_NOT_LANDABLE.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
-						"mode": "direct",
-						"pr": 45,
-						"batchBranch": "batch/2026-01",
+						"validated-request": {
+							"mode": "direct",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
 						"$actions": {
 							"github:read": {
 								"reply": {
 									"pulls": [
 										{
-											"number": 45,
-											"title": "Wrong base",
+											"number": 12,
+											"title": "Tidy the list",
 											"state": "OPEN",
 											"isDraft": false,
 											"isFork": false,
 											"baseBranch": "main",
-											"headBranch": "feature/wrong",
-											"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+											"headBranch": "topic/list",
+											"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 											"files": [
-												"src/b.ts"
+												"src/list.ts"
 											]
 										}
-									],
-									"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
-									"state": "OPEN"
+									]
+								}
+							},
+							"git:read": {
+								"reply": {
+									"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+									"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+									"rebased": true,
+									"worktree": "/checkout",
+									"files": [
+										"src/list.ts"
+									]
 								}
 							}
 						}
@@ -338,28 +440,74 @@
 					"rowId": "read-change:unreadable",
 					"lane": "failure",
 					"passed": true,
-					"reason": "Refused the row inputs with CHANGE_UNREADABLE.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
-						"mode": "land",
-						"pr": 46,
-						"batchBranch": "batch/2026-01",
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
 						"$actions": {
 							"github:read": {
-								"error": "CHANGE_UNREADABLE"
+								"error": "GITHUB_DOWN"
+							},
+							"git:read": {
+								"reply": {
+									"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+									"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+									"rebased": true,
+									"worktree": "/checkout",
+									"files": [
+										"src/list.ts"
+									]
+								}
 							}
 						}
 					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
 				}
 			],
 			"workload": {
-				"durationMs": 10.345,
+				"durationMs": 17.077,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/read-change/read-change.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/read-change/read-change.ts",
 			"codeSha256": "71576bfad4f01b3b794d5e59338fc341aaa21e24fcf2c50ecb86c44c02ed6ac8",
-			"judgeRowsPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/read-change/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/read-change/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/read-change/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/read-change/samples.json",
 			"status": "passed",
 			"publishedToRegistry": true
 		},
@@ -368,10 +516,10 @@
 			"name": "SelectUnits",
 			"stepId": "select-units",
 			"unitId": "adapter.landfactory-select-units",
-			"attempts": 1,
+			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797887946517,
-			"finishedAt": 1797887967474,
+			"startedAt": 1797903620279,
+			"finishedAt": 1797903620295,
 			"lanes": [
 				"call",
 				"failure"
@@ -381,35 +529,40 @@
 					"rowId": "select-units:affected",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [selected-units] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
 							"mode": "land",
-							"full": false,
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
 							"skipTests": false,
-							"targets": [
-								"src/a.ts"
-							]
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -418,14 +571,12 @@
 							"dependency-graph:read": {
 								"reply": {
 									"units": [
-										"unit-a",
-										"unit-b"
+										"u1",
+										"u2"
 									],
 									"parts": [
-										"src/a.ts",
-										"src/b.ts"
-									],
-									"reach": []
+										"ListPage"
+									]
 								}
 							}
 						}
@@ -435,35 +586,40 @@
 					"rowId": "select-units:direct",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [selected-units] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
 							"mode": "direct",
-							"full": false,
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
 							"skipTests": false,
-							"targets": [
-								"src/a.ts"
-							]
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"change": {
 							"mode": "direct",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -472,12 +628,11 @@
 							"dependency-graph:read": {
 								"reply": {
 									"units": [
-										"unit-a"
+										"u1"
 									],
 									"parts": [
-										"src/a.ts"
-									],
-									"reach": []
+										"ListPage"
+									]
 								}
 							}
 						}
@@ -487,36 +642,40 @@
 					"rowId": "select-units:skipped",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [selected-units] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
 							"mode": "land",
-							"full": false,
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
 							"skipTests": true,
-							"by": "Alice",
-							"targets": [
-								"src/a.ts"
-							]
+							"acceptTolerances": false,
+							"by": "Lead",
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -527,56 +686,79 @@
 					"rowId": "select-units:graph-failed",
 					"lane": "failure",
 					"passed": true,
-					"reason": "Refused the row inputs with UNITS_NOT_SELECTED.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
 							"mode": "land",
-							"full": false,
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
 							"skipTests": false,
-							"targets": [
-								"src/a.ts"
-							]
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
 						},
 						"$actions": {
 							"dependency-graph:read": {
-								"error": "DEPENDENCY_GRAPH_UNAVAILABLE"
+								"error": "GRAPH_DOWN"
 							}
 						}
 					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
 				}
 			],
 			"workload": {
-				"durationMs": 20.733,
+				"durationMs": 10.415,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/select-units/select-units.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/select-units/select-units.ts",
 			"codeSha256": "e682ecf41ebed67d959c4a757c994564d5400522fecd5f113f31c6dfd9213774",
-			"judgeRowsPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/select-units/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/select-units/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/select-units/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/select-units/samples.json",
 			"status": "passed",
 			"publishedToRegistry": true
 		},
@@ -585,10 +767,10 @@
 			"name": "RunUnits",
 			"stepId": "run-units",
 			"unitId": "adapter.landfactory-run-units",
-			"attempts": 1,
+			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797887967474,
-			"finishedAt": 1797887981656,
+			"startedAt": 1797903620295,
+			"finishedAt": 1797903620311,
 			"lanes": [
 				"call"
 			],
@@ -597,27 +779,27 @@
 					"rowId": "run-units:completed",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [unit-receipt] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -625,12 +807,11 @@
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-a",
-								"unit-b"
+								"u1",
+								"u2"
 							],
 							"directParts": [
-								"src/a.ts",
-								"src/b.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -641,38 +822,26 @@
 									"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
 									"rows": [
 										{
-											"id": "unit-a",
-											"kind": "code",
-											"part": "src/a.ts",
-											"match": true,
-											"designPassed": true
+											"id": "u1",
+											"kind": "code"
 										},
 										{
-											"id": "unit-b",
+											"id": "u2",
 											"kind": "visual",
-											"part": "src/b.ts",
-											"match": true,
+											"part": "ListPage",
+											"match": 93.5,
 											"designPassed": true,
-											"host": "local"
+											"host": "nuc"
 										}
 									],
 									"baseline": [
 										{
-											"id": "unit-a",
-											"kind": "code",
-											"part": "src/a.ts",
-											"match": true
-										},
-										{
-											"id": "unit-b",
-											"kind": "visual",
-											"part": "src/b.ts",
-											"match": false,
-											"designPassed": false
+											"id": "u1",
+											"kind": "code"
 										}
 									],
 									"cached": 1,
-									"elapsedMs": 1234
+									"elapsedMs": 900
 								}
 							}
 						}
@@ -682,27 +851,27 @@
 					"rowId": "run-units:missing-row",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [unit-receipt] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -710,12 +879,11 @@
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-a",
-								"unit-b"
+								"u1",
+								"u2"
 							],
 							"directParts": [
-								"src/a.ts",
-								"src/b.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -726,23 +894,18 @@
 									"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
 									"rows": [
 										{
-											"id": "unit-a",
-											"kind": "code",
-											"part": "src/a.ts",
-											"match": true,
-											"designPassed": true
+											"id": "u1",
+											"kind": "code"
 										}
 									],
 									"baseline": [
 										{
-											"id": "unit-a",
-											"kind": "code",
-											"part": "src/a.ts",
-											"match": false
+											"id": "u1",
+											"kind": "code"
 										}
 									],
-									"cached": 0,
-									"elapsedMs": 876
+									"cached": 1,
+									"elapsedMs": 900
 								}
 							}
 						}
@@ -752,27 +915,27 @@
 					"rowId": "run-units:skipped",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [unit-receipt] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -782,7 +945,7 @@
 							"units": [],
 							"directParts": [],
 							"skipped": true,
-							"reason": "unit selection skipped"
+							"reason": "Tests skipped by Lead"
 						}
 					}
 				},
@@ -790,27 +953,27 @@
 					"rowId": "run-units:engine-throws",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [unit-receipt] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -818,33 +981,50 @@
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-a",
-								"unit-b"
+								"u1",
+								"u2"
 							],
 							"directParts": [
-								"src/a.ts",
-								"src/b.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
 						},
 						"$actions": {
 							"unit-engine:run": {
-								"error": "UNIT_ENGINE_FAILED"
+								"error": "ENGINE_DOWN"
 							}
 						}
 					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
 				}
 			],
 			"workload": {
-				"durationMs": 10.068,
+				"durationMs": 10.718,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/run-units/run-units.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/run-units/run-units.ts",
 			"codeSha256": "1b9acdb11003c915148d980eda4ba4279718911b815643b060de90468431ef5a",
-			"judgeRowsPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/run-units/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/run-units/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/run-units/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/run-units/samples.json",
 			"status": "passed",
 			"publishedToRegistry": true
 		},
@@ -855,8 +1035,8 @@
 			"unitId": "service.landfactory-compare-with-main",
 			"attempts": 1,
 			"costUsd": 0,
-			"startedAt": 1797887981657,
-			"finishedAt": 1797888018242,
+			"startedAt": 1797903620311,
+			"finishedAt": 1797903693202,
 			"lanes": [
 				"call"
 			],
@@ -865,73 +1045,75 @@
 					"rowId": "compare-with-main:clear",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [comparison] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
 							"targets": [],
-							"acceptTolerances": false
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"unit-receipt": {
 							"status": "completed",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"baseCommit": "1111111111111111111111111111111111111111",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 							"rows": [
 								{
-									"id": "unit-a",
-									"kind": "code",
-									"part": "src/a.ts",
-									"match": true,
-									"designPassed": true
+									"id": "u1",
+									"kind": "code"
 								},
 								{
-									"id": "unit-b",
+									"id": "u2",
 									"kind": "visual",
-									"part": "src/b.ts",
-									"match": 98,
-									"designPassed": true,
-									"host": "local"
+									"part": "ListPage",
+									"match": 95,
+									"designPassed": true
 								}
 							],
 							"baseline": [
 								{
-									"id": "unit-a",
-									"kind": "code",
-									"part": "src/a.ts",
-									"match": true,
-									"designPassed": true
+									"id": "u1",
+									"kind": "code"
 								},
 								{
-									"id": "unit-b",
+									"id": "u2",
 									"kind": "visual",
-									"part": "src/b.ts",
-									"match": 97,
-									"designPassed": true,
-									"host": "local"
+									"part": "ListPage",
+									"match": 95,
+									"designPassed": true
 								}
 							],
-							"missing": []
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts",
-								"src/b.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts",
-										"src/b.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -939,12 +1121,11 @@
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-a",
-								"unit-b"
+								"u1",
+								"u2"
 							],
 							"directParts": [
-								"src/a.ts",
-								"src/b.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -955,57 +1136,63 @@
 					"rowId": "compare-with-main:known-failure",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [comparison] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
 							"targets": [],
-							"acceptTolerances": false
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"unit-receipt": {
 							"status": "completed",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"baseCommit": "1111111111111111111111111111111111111111",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 							"rows": [
 								{
-									"id": "unit-a",
+									"id": "u1",
 									"kind": "code",
-									"part": "src/a.ts",
-									"match": false,
-									"designPassed": false,
-									"error": "test failed"
+									"error": "expected 2"
 								}
 							],
 							"baseline": [
 								{
-									"id": "unit-a",
+									"id": "u1",
 									"kind": "code",
-									"part": "src/a.ts",
-									"match": false,
-									"designPassed": false,
-									"error": "test failed"
+									"error": "expected 3"
 								}
 							],
-							"missing": []
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -1013,10 +1200,10 @@
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-a"
+								"u1"
 							],
 							"directParts": [
-								"src/a.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -1027,56 +1214,62 @@
 					"rowId": "compare-with-main:new-failure",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [comparison] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
 							"targets": [],
-							"acceptTolerances": false
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"unit-receipt": {
 							"status": "completed",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"baseCommit": "1111111111111111111111111111111111111111",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 							"rows": [
 								{
-									"id": "unit-a",
+									"id": "u1",
 									"kind": "code",
-									"part": "src/a.ts",
-									"match": false,
-									"designPassed": false,
-									"error": "test failed"
+									"error": "expected 2"
 								}
 							],
 							"baseline": [
 								{
-									"id": "unit-a",
-									"kind": "code",
-									"part": "src/a.ts",
-									"match": true,
-									"designPassed": true
+									"id": "u1",
+									"kind": "code"
 								}
 							],
-							"missing": []
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -1084,10 +1277,10 @@
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-a"
+								"u1"
 							],
 							"directParts": [
-								"src/a.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -1098,75 +1291,81 @@
 					"rowId": "compare-with-main:score-drop",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [comparison] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
 							"targets": [],
-							"acceptTolerances": false
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"unit-receipt": {
 							"status": "completed",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"baseCommit": "1111111111111111111111111111111111111111",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 							"rows": [
 								{
-									"id": "page-1",
+									"id": "u1",
 									"kind": "visual",
-									"part": "src/page1.ts",
+									"part": "ListPage",
 									"match": 94.4,
-									"designPassed": true,
-									"host": "local"
+									"designPassed": true
 								},
 								{
-									"id": "page-2",
+									"id": "u2",
 									"kind": "visual",
-									"part": "src/page2.ts",
+									"part": "HomePage",
 									"match": 94.5,
-									"designPassed": true,
-									"host": "local"
+									"designPassed": true
 								}
 							],
 							"baseline": [
 								{
-									"id": "page-1",
+									"id": "u1",
 									"kind": "visual",
-									"part": "src/page1.ts",
+									"part": "ListPage",
 									"match": 95,
-									"designPassed": true,
-									"host": "local"
+									"designPassed": true
 								},
 								{
-									"id": "page-2",
+									"id": "u2",
 									"kind": "visual",
-									"part": "src/page2.ts",
+									"part": "HomePage",
 									"match": 95,
-									"designPassed": true,
-									"host": "local"
+									"designPassed": true
 								}
 							],
-							"missing": []
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/page1.ts",
-								"src/page2.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/page1.ts",
-										"src/page2.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -1174,12 +1373,11 @@
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"page-1",
-								"page-2"
+								"u1",
+								"u2"
 							],
 							"directParts": [
-								"src/page1.ts",
-								"src/page2.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -1190,59 +1388,69 @@
 					"rowId": "compare-with-main:target-below",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [comparison] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
 							"targets": [
-								"src/b.ts"
+								"ListPage"
 							],
-							"acceptTolerances": false
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"unit-receipt": {
 							"status": "completed",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"baseCommit": "1111111111111111111111111111111111111111",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 							"rows": [
 								{
-									"id": "unit-b",
+									"id": "u1",
 									"kind": "visual",
-									"part": "src/b.ts",
-									"match": 80,
-									"designPassed": false,
-									"host": "local"
+									"part": "ListPage",
+									"match": 89.9,
+									"designPassed": false
 								}
 							],
 							"baseline": [
 								{
-									"id": "unit-b",
+									"id": "u1",
 									"kind": "visual",
-									"part": "src/b.ts",
-									"match": 80,
-									"designPassed": false,
-									"host": "local"
+									"part": "ListPage",
+									"match": 89.9,
+									"designPassed": false
 								}
 							],
-							"missing": []
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/b.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/b.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -1250,10 +1458,10 @@
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-b"
+								"u1"
 							],
 							"directParts": [
-								"src/b.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -1264,55 +1472,63 @@
 					"rowId": "compare-with-main:cancelled",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [comparison] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
 							"targets": [],
-							"acceptTolerances": false
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"unit-receipt": {
 							"status": "completed",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"baseCommit": "1111111111111111111111111111111111111111",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 							"rows": [
 								{
-									"id": "unit-a",
+									"id": "u1",
 									"kind": "code",
-									"part": "src/a.ts",
-									"match": false,
-									"error": "Cancelled by user"
+									"error": "Run was cancelled"
 								}
 							],
 							"baseline": [
 								{
-									"id": "unit-a",
+									"id": "u1",
 									"kind": "code",
-									"part": "src/a.ts",
-									"match": false,
-									"error": "test failed"
+									"error": "Broken before"
 								}
 							],
-							"missing": []
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -1320,10 +1536,10 @@
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-a"
+								"u1"
 							],
 							"directParts": [
-								"src/a.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -1334,59 +1550,69 @@
 					"rowId": "compare-with-main:target-tolerance",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [comparison] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
 							"targets": [
-								"src/b.ts"
+								"ListPage"
 							],
-							"acceptTolerances": true
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": true,
+							"by": "Lead",
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"unit-receipt": {
 							"status": "completed",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"baseCommit": "1111111111111111111111111111111111111111",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 							"rows": [
 								{
-									"id": "unit-b",
+									"id": "u1",
 									"kind": "visual",
-									"part": "src/b.ts",
-									"match": 80,
-									"designPassed": false,
-									"host": "local"
+									"part": "ListPage",
+									"match": 88,
+									"designPassed": false
 								}
 							],
 							"baseline": [
 								{
-									"id": "unit-b",
+									"id": "u1",
 									"kind": "visual",
-									"part": "src/b.ts",
-									"match": 80,
-									"designPassed": false,
-									"host": "local"
+									"part": "ListPage",
+									"match": 91,
+									"designPassed": true
 								}
 							],
-							"missing": []
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/b.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/b.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -1394,10 +1620,10 @@
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-b"
+								"u1"
 							],
 							"directParts": [
-								"src/b.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -1408,56 +1634,65 @@
 					"rowId": "compare-with-main:target-unmeasured",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [comparison] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
 							"targets": [
-								"src/b.ts"
+								"ListPage"
 							],
-							"acceptTolerances": false
+							"item": null,
+							"skipTests": true,
+							"acceptTolerances": false,
+							"by": "Lead",
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"unit-receipt": {
 							"status": "skipped",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"baseCommit": "1111111111111111111111111111111111111111",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 							"rows": [],
 							"baseline": [],
 							"missing": [],
-							"reason": "Tests skipped"
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": "Tests skipped by Lead"
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/b.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/b.ts"
+										"src/list.ts"
 									]
 								}
 							]
 						},
 						"selected-units": {
 							"scope": "affected",
-							"units": [
-								"unit-b"
-							],
+							"units": [],
 							"directParts": [
-								"src/b.ts"
+								"ListPage"
 							],
-							"skipped": true,
-							"reason": "Tests skipped"
+							"skipped": false,
+							"reason": null
 						}
 					}
 				},
@@ -1465,59 +1700,58 @@
 					"rowId": "compare-with-main:missing-result",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [comparison] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
 							"targets": [],
-							"acceptTolerances": false
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"unit-receipt": {
 							"status": "completed",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"baseCommit": "1111111111111111111111111111111111111111",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 							"rows": [
 								{
-									"id": "unit-a",
-									"kind": "code",
-									"part": "src/a.ts",
-									"match": true,
-									"designPassed": true
+									"id": "u1",
+									"kind": "code"
 								}
 							],
-							"baseline": [
-								{
-									"id": "unit-a",
-									"kind": "code",
-									"part": "src/a.ts",
-									"match": true,
-									"designPassed": true
-								}
-							],
+							"baseline": [],
 							"missing": [
-								"unit-c"
-							]
+								"u2"
+							],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts",
-								"src/c.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts",
-										"src/c.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -1525,12 +1759,11 @@
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-a",
-								"unit-c"
+								"u1",
+								"u2"
 							],
 							"directParts": [
-								"src/a.ts",
-								"src/c.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -1541,40 +1774,130 @@
 					"rowId": "compare-with-main:receipt-failed",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [comparison] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
 							"targets": [],
-							"acceptTolerances": false
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"unit-receipt": {
 							"status": "failed",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"baseCommit": "1111111111111111111111111111111111111111",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 							"rows": [],
 							"baseline": [],
 							"missing": [],
-							"reason": "engine exploded"
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": "Engine stopped"
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [],
+							"directParts": [
+								"ListPage"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:reference-deleted",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"rows": [
+								{
+									"id": "u1",
+									"kind": "visual",
+									"part": "ListPage",
+									"error": "Missing prototype reference"
+								}
+							],
+							"baseline": [
+								{
+									"id": "u1",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 97,
+									"designPassed": true
+								}
+							],
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
+						},
+						"change": {
+							"mode": "land",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "main",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
 									]
 								}
 							]
@@ -1582,26 +1905,1222 @@
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-a"
+								"u1"
 							],
 							"directParts": [
-								"src/a.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
 						}
 					}
+				},
+				{
+					"rowId": "compare-with-main:new-error-same-score",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"rows": [
+								{
+									"id": "u1",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 97,
+									"designPassed": true,
+									"error": "Console error: x is undefined"
+								}
+							],
+							"baseline": [
+								{
+									"id": "u1",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 97,
+									"designPassed": true
+								}
+							],
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
+						},
+						"change": {
+							"mode": "land",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "main",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"u1"
+							],
+							"directParts": [
+								"ListPage"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:other-host",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"rows": [
+								{
+									"id": "u1",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 60,
+									"designPassed": false,
+									"host": "desktop"
+								}
+							],
+							"baseline": [
+								{
+									"id": "u1",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 97,
+									"designPassed": true,
+									"host": "hub"
+								}
+							],
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
+						},
+						"change": {
+							"mode": "land",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "main",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"u1"
+							],
+							"directParts": [
+								"ListPage"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:unreadable-row",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"rows": [
+								null,
+								{
+									"id": "u1",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 97,
+									"designPassed": true
+								}
+							],
+							"baseline": [
+								{
+									"id": "u1",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 97,
+									"designPassed": true
+								}
+							],
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
+						},
+						"change": {
+							"mode": "land",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "main",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"u1"
+							],
+							"directParts": [
+								"ListPage"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:unreadable-missing",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"rows": [
+								{
+									"id": "u1",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 97,
+									"designPassed": true
+								}
+							],
+							"baseline": [
+								{
+									"id": "u1",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 97,
+									"designPassed": true
+								}
+							],
+							"missing": [
+								null
+							],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
+						},
+						"change": {
+							"mode": "land",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "main",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"u1"
+							],
+							"directParts": [
+								"ListPage"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:named-gap",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"rows": [
+								{
+									"id": "p1",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "default",
+									"match": 95,
+									"designPassed": true
+								},
+								{
+									"id": "p2",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "empty",
+									"gap": {
+										"kind": "not-in-prototype",
+										"reason": "The prototype has no picture of this state"
+									}
+								}
+							],
+							"baseline": [
+								{
+									"id": "p1",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "default",
+									"match": 95,
+									"designPassed": true
+								}
+							],
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
+						},
+						"change": {
+							"mode": "land",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "main",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"u1",
+								"u2"
+							],
+							"directParts": [
+								"ListPage"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:copied-gap",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"rows": [
+								{
+									"id": "p1",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "default",
+									"match": 95,
+									"designPassed": true
+								},
+								{
+									"id": "p2",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "empty",
+									"gap": {
+										"kind": "not-in-prototype",
+										"reason": "The picture is a copy of default"
+									}
+								}
+							],
+							"baseline": [
+								{
+									"id": "p1",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "default",
+									"match": 95,
+									"designPassed": true
+								},
+								{
+									"id": "p2",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "empty",
+									"match": 97,
+									"designPassed": true
+								}
+							],
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
+						},
+						"change": {
+							"mode": "land",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "main",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"u1",
+								"u2"
+							],
+							"directParts": [
+								"ListPage"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:not-applicable",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"rows": [
+								{
+									"id": "p1",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "default",
+									"match": 95,
+									"designPassed": true
+								},
+								{
+									"id": "p3",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "unavailable",
+									"gap": {
+										"kind": "not-applicable",
+										"reason": "The page has no data to lose"
+									}
+								}
+							],
+							"baseline": [
+								{
+									"id": "p1",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "default",
+									"match": 95,
+									"designPassed": true
+								}
+							],
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
+						},
+						"change": {
+							"mode": "land",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "main",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"u1",
+								"u2"
+							],
+							"directParts": [
+								"ListPage"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:unnamed-missing",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"rows": [
+								{
+									"id": "p1",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "default",
+									"match": 95,
+									"designPassed": true
+								},
+								{
+									"id": "p2",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "empty",
+									"error": "Missing prototype reference p2, not named in the approved plan"
+								}
+							],
+							"baseline": [
+								{
+									"id": "p1",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "default",
+									"match": 95,
+									"designPassed": true
+								}
+							],
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
+						},
+						"change": {
+							"mode": "land",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "main",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"u1",
+								"u2"
+							],
+							"directParts": [
+								"ListPage"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:lost-picture",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"rows": [
+								{
+									"id": "p1",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "default",
+									"match": 95,
+									"designPassed": true
+								},
+								{
+									"id": "p2",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "empty",
+									"error": "This state lost its picture"
+								}
+							],
+							"baseline": [
+								{
+									"id": "p1",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "default",
+									"match": 95,
+									"designPassed": true
+								},
+								{
+									"id": "p2",
+									"kind": "visual",
+									"part": "ListPage",
+									"state": "empty",
+									"match": 97,
+									"designPassed": true
+								}
+							],
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
+						},
+						"change": {
+							"mode": "land",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "main",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"u1",
+								"u2"
+							],
+							"directParts": [
+								"ListPage"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:receipt-no-rows",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"rows": null,
+							"baseline": [
+								{
+									"id": "u1",
+									"kind": "code"
+								},
+								{
+									"id": "u2",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 95,
+									"designPassed": true
+								}
+							],
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
+						},
+						"change": {
+							"mode": "land",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "main",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"u1",
+								"u2"
+							],
+							"directParts": [
+								"ListPage"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:receipt-odd-status",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"unit-receipt": {
+							"status": "odd",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"rows": [
+								{
+									"id": "u1",
+									"kind": "code"
+								},
+								{
+									"id": "u2",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 95,
+									"designPassed": true
+								}
+							],
+							"baseline": [
+								{
+									"id": "u1",
+									"kind": "code"
+								},
+								{
+									"id": "u2",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 95,
+									"designPassed": true
+								}
+							],
+							"missing": [],
+							"cached": 0,
+							"elapsedMs": 0,
+							"reason": null
+						},
+						"change": {
+							"mode": "land",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "main",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"u1",
+								"u2"
+							],
+							"directParts": [
+								"ListPage"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "compare-with-main:receipt-empty",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"unit-receipt": {},
+						"change": {
+							"mode": "land",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "main",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"u1",
+								"u2"
+							],
+							"directParts": [
+								"ListPage"
+							],
+							"skipped": false,
+							"reason": null
+						}
+					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
 				}
 			],
 			"workload": {
-				"durationMs": 96.293,
+				"durationMs": 52.767,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/compare-with-main/compare-with-main.ts",
-			"codeSha256": "27e160352d83c1bedabd595e2c22681d06a127a67c4bbc0afb98e57c0bc68564",
-			"judgeRowsPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/compare-with-main/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/compare-with-main/samples.json",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/compare-with-main/compare-with-main.ts",
+			"codeSha256": "76097e63d439862512a3af9871066f233443e0d7e2c8fb5706bbc7f6b81f0976",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/compare-with-main/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/compare-with-main/samples.json",
 			"status": "passed",
 			"publishedToRegistry": true
 		},
@@ -1610,10 +3129,10 @@
 			"name": "NameWorseParts",
 			"stepId": "name-worse-parts",
 			"unitId": "adapter.landfactory-name-worse-parts",
-			"attempts": 1,
+			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797888018263,
-			"finishedAt": 1797888036184,
+			"startedAt": 1797903693203,
+			"finishedAt": 1797903693222,
 			"lanes": [
 				"call"
 			],
@@ -1622,34 +3141,34 @@
 					"rowId": "name-worse-parts:none",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [blocking-parts] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"comparison": {
 							"status": "clear",
 							"blocking": [],
 							"known": [],
 							"tolerated": [],
-							"comparedWith": "1111111111111111111111111111111111111111"
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -1660,50 +3179,47 @@
 					"rowId": "name-worse-parts:named",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [blocking-parts] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"comparison": {
 							"status": "blocked",
 							"blocking": [
 								{
-									"id": "unit-alpha",
-									"reason": "Part alpha changed without its test"
+									"id": "u1",
+									"reason": "expected 2",
+									"match": null,
+									"baseMatch": null
 								},
 								{
-									"id": "unit-beta",
-									"reason": "Part beta changed without its test"
+									"id": "u2",
+									"reason": "Scores lower than the base",
+									"match": 94,
+									"baseMatch": 95
 								}
 							],
 							"known": [],
 							"tolerated": [],
-							"comparedWith": "1111111111111111111111111111111111111111"
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts",
-								"src/b.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
-									]
-								},
-								{
-									"number": 43,
-									"files": [
-										"src/b.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -1711,29 +3227,22 @@
 						"$actions": {
 							"dependency-graph:read": {
 								"reply": {
-									"units": [
-										"unit-alpha",
-										"unit-beta"
-									],
-									"parts": [
-										"part-alpha",
-										"part-beta"
-									],
 									"reach": {
-										"unit-alpha": {
+										"u1": {
 											"parts": [
-												"part-alpha"
+												"ListPage"
 											],
 											"pulls": [
-												42
+												12
 											]
 										},
-										"unit-beta": {
+										"u2": {
 											"parts": [
-												"part-beta"
+												"HomePage",
+												"ListPage"
 											],
 											"pulls": [
-												43
+												12
 											]
 										}
 									}
@@ -1746,71 +3255,74 @@
 					"rowId": "name-worse-parts:graph-failed",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [blocking-parts] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"comparison": {
 							"status": "blocked",
 							"blocking": [
 								{
-									"id": "unit-alpha",
-									"reason": "Part alpha changed without its test"
+									"id": "u1",
+									"reason": "expected 2",
+									"match": null,
+									"baseMatch": null
 								},
 								{
-									"id": "unit-beta",
-									"reason": "Part beta changed without its test"
+									"id": "u2",
+									"reason": "Scores lower than the base",
+									"match": 94,
+									"baseMatch": 95
 								}
 							],
 							"known": [],
 							"tolerated": [],
-							"comparedWith": "1111111111111111111111111111111111111111"
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts",
-								"src/b.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
-									]
-								},
-								{
-									"number": 43,
-									"files": [
-										"src/b.ts"
+										"src/list.ts"
 									]
 								}
 							]
 						},
 						"$actions": {
 							"dependency-graph:read": {
-								"error": "DEPENDENCY_GRAPH_FAILED"
+								"error": "GRAPH_DOWN"
 							}
 						}
 					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
 				}
 			],
 			"workload": {
-				"durationMs": 7.869,
+				"durationMs": 11.088,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/name-worse-parts/name-worse-parts.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/name-worse-parts/name-worse-parts.ts",
 			"codeSha256": "16f2c35bf6bbdfd87b840231858153e644208c0dbcaea7a2d47c7464e359f6a8",
-			"judgeRowsPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/name-worse-parts/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/name-worse-parts/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/name-worse-parts/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/name-worse-parts/samples.json",
 			"status": "passed",
 			"publishedToRegistry": true
 		},
@@ -1819,10 +3331,10 @@
 			"name": "MergeChange",
 			"stepId": "merge-change",
 			"unitId": "adapter.landfactory-merge-change",
-			"attempts": 1,
+			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797888036184,
-			"finishedAt": 1797888065473,
+			"startedAt": 1797903693222,
+			"finishedAt": 1797903693253,
 			"lanes": [
 				"call"
 			],
@@ -1831,53 +3343,60 @@
 					"rowId": "merge-change:merged",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [merge-result] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"comparison": {
 							"status": "clear",
 							"blocking": [],
 							"known": [],
 							"tolerated": [],
-							"comparedWith": "1111111111111111111111111111111111111111"
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 						},
 						"blocking-parts": [],
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
 						},
 						"validated-request": {
 							"mode": "land",
-							"pr": 42,
-							"batchBranch": "feature/add"
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-a",
-								"unit-b"
+								"u1",
+								"u2"
 							],
 							"directParts": [
-								"src/a.ts",
-								"src/b.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -1885,13 +3404,13 @@
 						"$actions": {
 							"github:read": {
 								"reply": {
-									"headCommit": "2222222222222222222222222222222222222222",
+									"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 									"state": "OPEN"
 								}
 							},
 							"git:read": {
 								"reply": {
-									"baseCommit": "1111111111111111111111111111111111111111",
+									"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 									"files": [],
 									"parts": []
 								}
@@ -1899,7 +3418,7 @@
 							"pull-request:merge": {
 								"reply": {
 									"status": "merged",
-									"mergeCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
 								}
 							}
 						}
@@ -1909,57 +3428,78 @@
 					"rowId": "merge-change:blocked",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [merge-result] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"comparison": {
 							"status": "blocked",
 							"blocking": [
-								"unit-a"
+								{
+									"id": "u1",
+									"reason": "expected 2",
+									"match": null,
+									"baseMatch": null
+								}
 							],
 							"known": [],
 							"tolerated": [],
-							"comparedWith": "1111111111111111111111111111111111111111"
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 						},
 						"blocking-parts": [
-							"unit-a"
+							{
+								"id": "u1",
+								"parts": [
+									"ListPage"
+								],
+								"pulls": [
+									12
+								],
+								"reason": "expected 2"
+							}
 						],
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
 						},
 						"validated-request": {
 							"mode": "land",
-							"pr": 42,
-							"batchBranch": "feature/add"
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-a",
-								"unit-b"
+								"u1",
+								"u2"
 							],
 							"directParts": [
-								"src/a.ts",
-								"src/b.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -1970,53 +3510,60 @@
 					"rowId": "merge-change:direct-moved-elsewhere",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [merge-result] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"comparison": {
 							"status": "clear",
 							"blocking": [],
 							"known": [],
 							"tolerated": [],
-							"comparedWith": "1111111111111111111111111111111111111111"
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 						},
 						"blocking-parts": [],
 						"change": {
 							"mode": "direct",
-							"pr": 42,
-							"title": "Add feature",
-							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "hub-finish-batch",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-direct",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
 						},
 						"validated-request": {
 							"mode": "direct",
-							"pr": 42,
-							"batchBranch": "feature/add"
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-a",
-								"unit-b"
+								"u1",
+								"u2"
 							],
 							"directParts": [
-								"src/a.ts",
-								"src/b.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -2024,25 +3571,25 @@
 						"$actions": {
 							"github:read": {
 								"reply": {
-									"headCommit": "2222222222222222222222222222222222222222",
+									"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 									"state": "OPEN"
 								}
 							},
 							"git:read": {
 								"reply": {
-									"baseCommit": "3333333333333333333333333333333333333333",
+									"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
 									"files": [
-										"src/other.ts"
+										"src/vault.ts"
 									],
 									"parts": [
-										"src/other.ts"
+										"VaultPage"
 									]
 								}
 							},
 							"pull-request:merge": {
 								"reply": {
 									"status": "merged",
-									"mergeCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+									"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
 								}
 							}
 						}
@@ -2052,53 +3599,60 @@
 					"rowId": "merge-change:direct-overlap",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [merge-result] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"comparison": {
 							"status": "clear",
 							"blocking": [],
 							"known": [],
 							"tolerated": [],
-							"comparedWith": "1111111111111111111111111111111111111111"
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 						},
 						"blocking-parts": [],
 						"change": {
 							"mode": "direct",
-							"pr": 42,
-							"title": "Add feature",
-							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "hub-finish-batch",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-direct",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
 						},
 						"validated-request": {
 							"mode": "direct",
-							"pr": 42,
-							"batchBranch": "feature/add"
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-a",
-								"unit-b"
+								"u1",
+								"u2"
 							],
 							"directParts": [
-								"src/a.ts",
-								"src/b.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -2106,19 +3660,25 @@
 						"$actions": {
 							"github:read": {
 								"reply": {
-									"headCommit": "2222222222222222222222222222222222222222",
+									"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 									"state": "OPEN"
 								}
 							},
 							"git:read": {
 								"reply": {
-									"baseCommit": "3333333333333333333333333333333333333333",
+									"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
 									"files": [
-										"src/other.ts"
+										"src/shared.ts"
 									],
 									"parts": [
-										"src/b.ts"
+										"ListPage"
 									]
+								}
+							},
+							"pull-request:merge": {
+								"reply": {
+									"status": "merged",
+									"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
 								}
 							}
 						}
@@ -2128,53 +3688,60 @@
 					"rowId": "merge-change:land-base-moved",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [merge-result] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"comparison": {
 							"status": "clear",
 							"blocking": [],
 							"known": [],
 							"tolerated": [],
-							"comparedWith": "1111111111111111111111111111111111111111"
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 						},
 						"blocking-parts": [],
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
 						},
 						"validated-request": {
 							"mode": "land",
-							"pr": 42,
-							"batchBranch": "feature/add"
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-a",
-								"unit-b"
+								"u1",
+								"u2"
 							],
 							"directParts": [
-								"src/a.ts",
-								"src/b.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -2182,19 +3749,23 @@
 						"$actions": {
 							"github:read": {
 								"reply": {
-									"headCommit": "2222222222222222222222222222222222222222",
+									"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 									"state": "OPEN"
 								}
 							},
 							"git:read": {
 								"reply": {
-									"baseCommit": "3333333333333333333333333333333333333333",
+									"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
 									"files": [
-										"src/other.ts"
+										"docs/a.md"
 									],
-									"parts": [
-										"src/other.ts"
-									]
+									"parts": []
+								}
+							},
+							"pull-request:merge": {
+								"reply": {
+									"status": "merged",
+									"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
 								}
 							}
 						}
@@ -2204,53 +3775,60 @@
 					"rowId": "merge-change:head-moved",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [merge-result] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"comparison": {
 							"status": "clear",
 							"blocking": [],
 							"known": [],
 							"tolerated": [],
-							"comparedWith": "1111111111111111111111111111111111111111"
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 						},
 						"blocking-parts": [],
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
 						},
 						"validated-request": {
 							"mode": "land",
-							"pr": 42,
-							"batchBranch": "feature/add"
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-a",
-								"unit-b"
+								"u1",
+								"u2"
 							],
 							"directParts": [
-								"src/a.ts",
-								"src/b.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -2264,9 +3842,15 @@
 							},
 							"git:read": {
 								"reply": {
-									"baseCommit": "1111111111111111111111111111111111111111",
+									"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 									"files": [],
 									"parts": []
+								}
+							},
+							"pull-request:merge": {
+								"reply": {
+									"status": "merged",
+									"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
 								}
 							}
 						}
@@ -2276,53 +3860,60 @@
 					"rowId": "merge-change:merge-fails",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [merge-result] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"comparison": {
 							"status": "clear",
 							"blocking": [],
 							"known": [],
 							"tolerated": [],
-							"comparedWith": "1111111111111111111111111111111111111111"
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 						},
 						"blocking-parts": [],
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
 						},
 						"validated-request": {
 							"mode": "land",
-							"pr": 42,
-							"batchBranch": "feature/add"
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"selected-units": {
 							"scope": "affected",
 							"units": [
-								"unit-a",
-								"unit-b"
+								"u1",
+								"u2"
 							],
 							"directParts": [
-								"src/a.ts",
-								"src/b.ts"
+								"ListPage"
 							],
 							"skipped": false,
 							"reason": null
@@ -2330,33 +3921,245 @@
 						"$actions": {
 							"github:read": {
 								"reply": {
-									"headCommit": "2222222222222222222222222222222222222222",
+									"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 									"state": "OPEN"
 								}
 							},
 							"git:read": {
 								"reply": {
-									"baseCommit": "1111111111111111111111111111111111111111",
+									"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 									"files": [],
 									"parts": []
 								}
 							},
 							"pull-request:merge": {
-								"error": "MERGE_FAILED"
+								"error": "MERGE_DOWN"
 							}
 						}
 					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "merge-change:sweep-merged",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"comparison": {
+							"status": "clear",
+							"blocking": [],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+						},
+						"blocking-parts": [],
+						"change": {
+							"mode": "sweep",
+							"pr": null,
+							"title": "Tidy the list",
+							"baseBranch": "main",
+							"headBranch": "hub-finish-batch",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"validated-request": {
+							"mode": "sweep",
+							"pr": null,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"u1",
+								"u2"
+							],
+							"directParts": [
+								"ListPage"
+							],
+							"skipped": false,
+							"reason": null
+						},
+						"$actions": {
+							"github:read": {
+								"reply": {
+									"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+									"state": "OPEN"
+								}
+							},
+							"git:read": {
+								"reply": {
+									"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"files": [],
+									"parts": []
+								}
+							},
+							"pull-request:merge": {
+								"reply": {
+									"status": "merged",
+									"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "merge-change:direct-merged",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"comparison": {
+							"status": "clear",
+							"blocking": [],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+						},
+						"blocking-parts": [],
+						"change": {
+							"mode": "direct",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "hub-finish-batch",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"validated-request": {
+							"mode": "direct",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"selected-units": {
+							"scope": "affected",
+							"units": [
+								"u1",
+								"u2"
+							],
+							"directParts": [
+								"ListPage"
+							],
+							"skipped": false,
+							"reason": null
+						},
+						"$actions": {
+							"github:read": {
+								"reply": {
+									"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+									"state": "OPEN"
+								}
+							},
+							"git:read": {
+								"reply": {
+									"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"files": [],
+									"parts": []
+								}
+							},
+							"pull-request:merge": {
+								"reply": {
+									"status": "merged",
+									"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
 				}
 			],
 			"workload": {
-				"durationMs": 11.557,
+				"durationMs": 20.602,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/merge-change/merge-change.ts",
-			"codeSha256": "ea1b2639b88f91476f5c334f46d72fcef028da77cc297e3fc0a0bc563c83022d",
-			"judgeRowsPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/merge-change/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/merge-change/samples.json",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/merge-change/merge-change.ts",
+			"codeSha256": "f99c40416fe507e52c1068a4b609839817bb6b1350847f1ef21ef961c0bcd58c",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/merge-change/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/merge-change/samples.json",
 			"status": "passed",
 			"publishedToRegistry": true
 		},
@@ -2365,10 +4168,10 @@
 			"name": "RecordReceipt",
 			"stepId": "record-receipt",
 			"unitId": "adapter.landfactory-record-receipt",
-			"attempts": 1,
+			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797888065474,
-			"finishedAt": 1797888098740,
+			"startedAt": 1797903693253,
+			"finishedAt": 1797903693279,
 			"lanes": [
 				"call"
 			],
@@ -2377,36 +4180,40 @@
 					"rowId": "record-receipt:merged",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [receipt] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
-							"item": "item-42",
-							"skipTests": {
-								"by": "alice@example.com"
-							},
-							"acceptTolerances": {
-								"by": "bob@example.com"
-							}
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": "q7",
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"change": {
 							"mode": "land",
-							"pr": 42,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 42,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -2414,67 +4221,46 @@
 						"unit-receipt": {
 							"status": "completed",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"baseCommit": "1111111111111111111111111111111111111111",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 							"rows": [
 								{
-									"id": "unit-a",
-									"kind": "code",
-									"part": "src/a.ts",
-									"match": true,
-									"designPassed": true
+									"id": "u1",
+									"kind": "code"
 								},
 								{
-									"id": "unit-b",
+									"id": "u2",
 									"kind": "visual",
-									"part": "src/b.ts",
-									"match": true,
+									"part": "ListPage",
+									"match": 93.5,
 									"designPassed": true,
-									"host": "local"
+									"host": "nuc"
 								}
 							],
-							"baseline": [
-								{
-									"id": "unit-a",
-									"kind": "code",
-									"part": "src/a.ts",
-									"match": true
-								},
-								{
-									"id": "unit-b",
-									"kind": "visual",
-									"part": "src/b.ts",
-									"match": false,
-									"designPassed": false
-								}
-							],
+							"baseline": [],
 							"missing": [],
 							"cached": 1,
-							"elapsedMs": 1234
+							"elapsedMs": 900,
+							"reason": null
 						},
 						"comparison": {
 							"status": "clear",
 							"blocking": [],
-							"known": [
-								"known-flake-1"
-							],
-							"tolerated": [
-								"tolerance-1"
-							],
-							"comparedWith": "1111111111111111111111111111111111111111"
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 						},
 						"blocking-parts": [],
 						"merge-result": {
 							"status": "merged",
 							"reason": "Merged",
-							"mergeCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"headCommit": "2222222222222222222222222222222222222222"
+							"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
 						},
 						"$actions": {
 							"tracker:note": {
 								"reply": {
-									"ok": true,
-									"item": "item-42"
+									"ok": true
 								}
 							}
 						}
@@ -2484,30 +4270,40 @@
 					"rowId": "record-receipt:blocked",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [receipt] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
-							"item": "item-43"
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": "q7",
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"change": {
 							"mode": "land",
-							"pr": 43,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/b.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 43,
+									"number": 12,
 									"files": [
-										"src/b.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -2515,70 +4311,65 @@
 						"unit-receipt": {
 							"status": "completed",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"baseCommit": "1111111111111111111111111111111111111111",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 							"rows": [
 								{
-									"id": "unit-a",
-									"kind": "code",
-									"part": "src/a.ts",
-									"match": true,
-									"designPassed": true
+									"id": "u1",
+									"kind": "code"
 								},
 								{
-									"id": "unit-b",
+									"id": "u2",
 									"kind": "visual",
-									"part": "src/b.ts",
-									"match": false,
-									"designPassed": false,
-									"host": "local"
+									"part": "ListPage",
+									"match": 93.5,
+									"designPassed": true,
+									"host": "nuc"
 								}
 							],
-							"baseline": [
-								{
-									"id": "unit-b",
-									"kind": "visual",
-									"part": "src/b.ts",
-									"match": false,
-									"designPassed": false
-								}
-							],
+							"baseline": [],
 							"missing": [],
-							"cached": 0,
-							"elapsedMs": 987
+							"cached": 1,
+							"elapsedMs": 900,
+							"reason": null
 						},
 						"comparison": {
 							"status": "blocked",
 							"blocking": [
-								"unit-b"
+								{
+									"id": "u1",
+									"reason": "expected 2",
+									"match": null,
+									"baseMatch": null
+								}
 							],
 							"known": [],
 							"tolerated": [],
-							"comparedWith": "1111111111111111111111111111111111111111"
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 						},
 						"blocking-parts": [
 							{
-								"id": "unit-b",
+								"id": "u1",
 								"parts": [
-									"src/b.ts"
+									"ListPage",
+									"HomePage"
 								],
 								"pulls": [
-									43
+									12
 								],
-								"reason": "visual mismatch"
+								"reason": "expected 2"
 							}
 						],
 						"merge-result": {
 							"status": "blocked",
-							"reason": "Blocking visual mismatch on src/b.ts",
+							"reason": "1 unit(s) block merging",
 							"mergeCommit": null,
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"headCommit": "2222222222222222222222222222222222222222"
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 						},
 						"$actions": {
 							"tracker:note": {
 								"reply": {
-									"ok": true,
-									"item": "item-43"
+									"ok": true
 								}
 							}
 						}
@@ -2588,30 +4379,40 @@
 					"rowId": "record-receipt:retry",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [receipt] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
-							"item": "item-44"
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": "q7",
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"change": {
 							"mode": "land",
-							"pr": 44,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 44,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -2619,41 +4420,46 @@
 						"unit-receipt": {
 							"status": "completed",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"baseCommit": "1111111111111111111111111111111111111111",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 							"rows": [
 								{
-									"id": "unit-a",
-									"kind": "code",
-									"part": "src/a.ts",
-									"match": true,
-									"designPassed": true
+									"id": "u1",
+									"kind": "code"
+								},
+								{
+									"id": "u2",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 93.5,
+									"designPassed": true,
+									"host": "nuc"
 								}
 							],
 							"baseline": [],
 							"missing": [],
 							"cached": 1,
-							"elapsedMs": 456
+							"elapsedMs": 900,
+							"reason": null
 						},
 						"comparison": {
 							"status": "clear",
 							"blocking": [],
 							"known": [],
 							"tolerated": [],
-							"comparedWith": "1111111111111111111111111111111111111111"
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 						},
 						"blocking-parts": [],
 						"merge-result": {
 							"status": "retry",
-							"reason": "Infrastructure timeout, please retry",
+							"reason": "Base moved after checking; retry",
 							"mergeCommit": null,
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"headCommit": "2222222222222222222222222222222222222222"
+							"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
+							"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 						},
 						"$actions": {
 							"tracker:note": {
 								"reply": {
-									"ok": true,
-									"item": "item-44"
+									"ok": true
 								}
 							}
 						}
@@ -2663,30 +4469,40 @@
 					"rowId": "record-receipt:note-fails",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [receipt] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
-							"item": "item-45"
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": "q7",
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"change": {
 							"mode": "land",
-							"pr": 45,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 45,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -2694,39 +4510,45 @@
 						"unit-receipt": {
 							"status": "completed",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"baseCommit": "1111111111111111111111111111111111111111",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 							"rows": [
 								{
-									"id": "unit-a",
-									"kind": "code",
-									"part": "src/a.ts",
-									"match": true,
-									"designPassed": true
+									"id": "u1",
+									"kind": "code"
+								},
+								{
+									"id": "u2",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 93.5,
+									"designPassed": true,
+									"host": "nuc"
 								}
 							],
 							"baseline": [],
 							"missing": [],
-							"cached": 0,
-							"elapsedMs": 789
+							"cached": 1,
+							"elapsedMs": 900,
+							"reason": null
 						},
 						"comparison": {
 							"status": "clear",
 							"blocking": [],
 							"known": [],
 							"tolerated": [],
-							"comparedWith": "1111111111111111111111111111111111111111"
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 						},
 						"blocking-parts": [],
 						"merge-result": {
 							"status": "merged",
 							"reason": "Merged",
-							"mergeCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"headCommit": "2222222222222222222222222222222222222222"
+							"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
 						},
 						"$actions": {
 							"tracker:note": {
-								"error": "TRACKER_UNAVAILABLE"
+								"error": "TRACKER_DOWN"
 							}
 						}
 					}
@@ -2735,30 +4557,40 @@
 					"rowId": "record-receipt:no-item",
 					"lane": "call",
 					"passed": true,
-					"reason": "Returned [receipt] for success.",
+					"reason": "Gave exactly the expected result.",
 					"sample": {
 						"validated-request": {
-							"item": null
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": null,
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
 						},
 						"change": {
 							"mode": "land",
-							"pr": 46,
-							"title": "Add feature",
+							"pr": 12,
+							"title": "Tidy the list",
 							"baseBranch": "main",
-							"headBranch": "feature/add",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"sourceCommit": "2222222222222222222222222222222222222222",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"rebased": false,
-							"worktree": "worktree-land",
+							"rebased": true,
+							"worktree": "/checkout",
 							"files": [
-								"src/a.ts"
+								"src/list.ts"
 							],
 							"pulls": [
 								{
-									"number": 46,
+									"number": 12,
 									"files": [
-										"src/a.ts"
+										"src/list.ts"
 									]
 								}
 							]
@@ -2766,48 +4598,318 @@
 						"unit-receipt": {
 							"status": "completed",
 							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
-							"baseCommit": "1111111111111111111111111111111111111111",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 							"rows": [
 								{
-									"id": "unit-a",
-									"kind": "code",
-									"part": "src/a.ts",
-									"match": true,
-									"designPassed": true
+									"id": "u1",
+									"kind": "code"
+								},
+								{
+									"id": "u2",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 93.5,
+									"designPassed": true,
+									"host": "nuc"
 								}
 							],
 							"baseline": [],
 							"missing": [],
-							"cached": 0,
-							"elapsedMs": 321
+							"cached": 1,
+							"elapsedMs": 900,
+							"reason": null
 						},
 						"comparison": {
 							"status": "clear",
 							"blocking": [],
 							"known": [],
 							"tolerated": [],
-							"comparedWith": "1111111111111111111111111111111111111111"
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 						},
 						"blocking-parts": [],
 						"merge-result": {
 							"status": "merged",
 							"reason": "Merged",
-							"mergeCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-							"baseCommit": "1111111111111111111111111111111111111111",
-							"headCommit": "2222222222222222222222222222222222222222"
+							"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
 						}
 					}
+				},
+				{
+					"rowId": "record-receipt:changed-known",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": "q7",
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"change": {
+							"mode": "land",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "main",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"rows": [
+								{
+									"id": "u1",
+									"kind": "code"
+								},
+								{
+									"id": "u2",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 93.5,
+									"designPassed": true,
+									"host": "nuc"
+								}
+							],
+							"baseline": [],
+							"missing": [],
+							"cached": 1,
+							"elapsedMs": 900,
+							"reason": null
+						},
+						"comparison": {
+							"status": "clear",
+							"blocking": [],
+							"known": [
+								{
+									"id": "u1",
+									"reason": "expected 2",
+									"match": null,
+									"baseMatch": null,
+									"baseReason": "expected 3"
+								},
+								{
+									"id": "u3",
+									"reason": "old",
+									"match": null,
+									"baseMatch": null
+								}
+							],
+							"tolerated": [],
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+						},
+						"blocking-parts": [],
+						"merge-result": {
+							"status": "merged",
+							"reason": "Merged",
+							"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+						},
+						"$actions": {
+							"tracker:note": {
+								"reply": {
+									"ok": true
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "record-receipt:states-listed",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated-request": {
+							"mode": "land",
+							"pr": 12,
+							"batchBranch": "hub-finish-batch",
+							"targets": [],
+							"item": "q7",
+							"skipTests": false,
+							"acceptTolerances": false,
+							"by": null,
+							"skipReason": null,
+							"full": false,
+							"share": "auto"
+						},
+						"change": {
+							"mode": "land",
+							"pr": 12,
+							"title": "Tidy the list",
+							"baseBranch": "main",
+							"headBranch": "topic/list",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"rebased": true,
+							"worktree": "/checkout",
+							"files": [
+								"src/list.ts"
+							],
+							"pulls": [
+								{
+									"number": 12,
+									"files": [
+										"src/list.ts"
+									]
+								}
+							]
+						},
+						"unit-receipt": {
+							"status": "completed",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"rows": [
+								{
+									"id": "u1",
+									"kind": "code"
+								},
+								{
+									"id": "u2",
+									"kind": "visual",
+									"part": "ListPage",
+									"match": 93.5,
+									"designPassed": true,
+									"host": "nuc"
+								}
+							],
+							"baseline": [],
+							"missing": [],
+							"cached": 1,
+							"elapsedMs": 900,
+							"reason": null
+						},
+						"comparison": {
+							"status": "clear",
+							"blocking": [],
+							"known": [],
+							"tolerated": [],
+							"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"notInPrototype": [
+								{
+									"id": "p1",
+									"part": "ListPage",
+									"state": "empty",
+									"reason": "The prototype has no picture of this state"
+								},
+								{
+									"id": "p2",
+									"part": "ListPage",
+									"state": "empty",
+									"reason": "The prototype has no picture of this state"
+								},
+								{
+									"id": "p3",
+									"part": "VaultPage",
+									"state": "loading",
+									"reason": "The prototype has no picture of this state"
+								},
+								{
+									"id": "p4",
+									"part": "ListPage",
+									"state": "loading",
+									"reason": "The prototype has no picture of this state"
+								}
+							],
+							"notApplicable": [
+								{
+									"id": "p5",
+									"part": "ListPage",
+									"state": "unavailable",
+									"reason": "The page has no data to lose"
+								}
+							]
+						},
+						"blocking-parts": [],
+						"merge-result": {
+							"status": "merged",
+							"reason": "Merged",
+							"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+							"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+						},
+						"$actions": {
+							"tracker:note": {
+								"reply": {
+									"ok": true
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
 				}
 			],
 			"workload": {
-				"durationMs": 14.156,
+				"durationMs": 16.396,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/record-receipt/record-receipt.ts",
-			"codeSha256": "e52545f4fe62a0575c416e27f826a871fbcf942fe29ed1365fdd4a75933b2e77",
-			"judgeRowsPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/record-receipt/judge-rows.json",
-			"samplesPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/steps/record-receipt/samples.json",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/record-receipt/record-receipt.ts",
+			"codeSha256": "c134a9490c185a69ae65dc872aaca3cbdebd440255f2cf9605b317d766f2320c",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/record-receipt/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/steps/record-receipt/samples.json",
 			"status": "passed",
 			"publishedToRegistry": true
 		}
@@ -2819,62 +4921,14 @@
 	"modelCalls": [
 		{
 			"role": "code",
-			"unitId": "adapter.landfactory-read-change",
-			"model": "muse-ember-1.1",
-			"effort": "medium",
-			"costUsd": 0,
-			"paid": true
-		},
-		{
-			"role": "code",
-			"unitId": "adapter.landfactory-select-units",
-			"model": "muse-ember-1.1",
-			"effort": "medium",
-			"costUsd": 0,
-			"paid": true
-		},
-		{
-			"role": "code",
-			"unitId": "adapter.landfactory-run-units",
-			"model": "muse-ember-1.1",
-			"effort": "medium",
-			"costUsd": 0,
-			"paid": true
-		},
-		{
-			"role": "code",
 			"unitId": "service.landfactory-compare-with-main",
-			"model": "muse-ember-1.1",
-			"effort": "medium",
-			"costUsd": 0,
-			"paid": true
-		},
-		{
-			"role": "code",
-			"unitId": "adapter.landfactory-name-worse-parts",
-			"model": "muse-ember-1.1",
-			"effort": "medium",
-			"costUsd": 0,
-			"paid": true
-		},
-		{
-			"role": "code",
-			"unitId": "adapter.landfactory-merge-change",
-			"model": "muse-ember-1.1",
-			"effort": "medium",
-			"costUsd": 0,
-			"paid": true
-		},
-		{
-			"role": "code",
-			"unitId": "adapter.landfactory-record-receipt",
 			"model": "muse-ember-1.1",
 			"effort": "medium",
 			"costUsd": 0,
 			"paid": true
 		}
 	],
-	"judgeHash": "7b79ce08062cb4c20959c9228a428f71f890706466c69ced5eed6b1a0ca1afe2",
+	"judgeHash": "2039bf100375c77c84e64cd8e4c82859098c52ce7fed89de683e654e9531b91c",
 	"waves": [
 		[
 			"validate-request"
@@ -2902,17 +4956,17 @@
 		]
 	],
 	"sheet": {
-		"htmlPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/build-sheet.html",
-		"desktopPng": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/build-sheet.png",
-		"phonePng": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/build-sheet.phone.png"
+		"htmlPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/build-sheet.html",
+		"desktopPng": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/build-sheet.png",
+		"phonePng": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/build-sheet.phone.png"
 	},
 	"factoriesBuilt": 1,
 	"run": {
 		"factory": "LandFactory",
-		"runId": "build-mxxs5jsr",
+		"runId": "build-mxy1fw4i",
 		"mode": "live",
-		"commit": "c3ddc1f17c8a1e1b4985ab5c096e876ed8395b14",
-		"recordedAt": "2026-12-21T21:21:39.277Z",
+		"commit": "16030dc26e585f9e48a5160791686ca19221c562",
+		"recordedAt": "2026-12-22T01:41:38.293Z",
 		"status": "passed",
 		"spentUsd": 0,
 		"steps": [
@@ -2923,34 +4977,34 @@
 				"branches": 1,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 15
+				"durationMs": 32
 			},
 			{
 				"stepId": "read-change",
 				"kind": "code",
 				"status": "passed",
 				"branches": 1,
-				"attempts": 1,
+				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 40330
+				"durationMs": 27
 			},
 			{
 				"stepId": "select-units",
 				"kind": "code",
 				"status": "passed",
 				"branches": 1,
-				"attempts": 1,
+				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 20957
+				"durationMs": 16
 			},
 			{
 				"stepId": "run-units",
 				"kind": "code",
 				"status": "passed",
 				"branches": 1,
-				"attempts": 1,
+				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 14182
+				"durationMs": 16
 			},
 			{
 				"stepId": "compare-with-main",
@@ -2959,36 +5013,36 @@
 				"branches": 1,
 				"attempts": 1,
 				"costUsd": 0,
-				"durationMs": 36585
+				"durationMs": 72891
 			},
 			{
 				"stepId": "name-worse-parts",
 				"kind": "code",
 				"status": "passed",
 				"branches": 1,
-				"attempts": 1,
+				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 17921
+				"durationMs": 19
 			},
 			{
 				"stepId": "merge-change",
 				"kind": "code",
 				"status": "passed",
 				"branches": 1,
-				"attempts": 1,
+				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 29289
+				"durationMs": 31
 			},
 			{
 				"stepId": "record-receipt",
 				"kind": "code",
 				"status": "passed",
 				"branches": 1,
-				"attempts": 1,
+				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 33266
+				"durationMs": 26
 			}
 		]
 	},
-	"receiptPath": "/Users/danielfugere/projects/70v4h3-tasks2/output/built-factories/LandFactory/receipt.json"
+	"receiptPath": "/private/tmp/claude-501/s/822518241261/scratchpad/allowlist/output/built-factories/LandFactory/receipt.json"
 }

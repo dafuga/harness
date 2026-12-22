@@ -152,7 +152,8 @@ it('runs the BuildFactory wave from a Tracker request in mock mode', async () =>
 		modes: ['mock']
 	});
 	expect(summary.results[0]).toMatchObject({ passed: true, paidCalls: 0 });
-});
+	// The whole wave takes about 9 s on a quiet NUC.
+}, 30_000);
 
 it('runTestFactoryGate passes DesignFactory in mock mode and rejects missing factories', async () => {
 	const pass = await runTestFactoryGate({

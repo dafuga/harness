@@ -104,9 +104,20 @@ test('a targeted part without a prototype picture has no proof, so it blocks', a
 	];
 	const { receipt, merged } = await land({ targets: ['PlansPage'] }, { rows });
 	expect(merged).toBe(false);
-	expect((receipt.blocking as Row[]).map((b) => b.reason)).toEqual([
-		'Targeted part was not measured'
-	]);
+	expect((receipt.blocking as Row[]).map((b) => b.reason)).toEqual(['Missing prototype reference']);
+});
+
+test('a state outside the prototype lands, and is named in the receipt and the note', async () => {
+	const gap = { kind: 'not-in-prototype', reason: 'The prototype has no picture of this state' };
+	const rows = [{ id: 'u1', kind: 'visual', part: 'PlansPage', state: 'empty', gap }];
+	const { receipt, calls } = await land({}, { rows, baseline: [visual(97)] });
+	expect(receipt).toMatchObject({
+		status: 'merged',
+		known: 0,
+		notInPrototype: [{ id: 'u1', part: 'PlansPage', state: 'empty', reason: gap.reason }]
+	});
+	const note = calls.find((call) => call.name === 'tracker:note')!.request;
+	expect(note.body).toContain('Not in the prototype, not checked: PlansPage (empty)');
 });
 
 test.each([undefined, null, {}, { status: 'odd', rows: [] }, { status: 'completed' }])(

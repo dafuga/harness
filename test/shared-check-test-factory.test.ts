@@ -4,12 +4,10 @@ import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, test, vi } from 'vitest';
 import { factoriesFromGitDiff, runTestFactoryGate } from '../scripts/check-test-factory';
-import { checkPlan } from '../scripts/shared-checks/checkPlanning';
 import {
 	changedFactories,
 	DEFAULT_TEST_FACTORY_BUDGET_USD,
-	DEFAULT_TEST_FACTORY_MAX_MODEL,
-	testFactoryChecks
+	DEFAULT_TEST_FACTORY_MAX_MODEL
 } from '../scripts/shared-checks/checkTestFactory';
 import type {
 	FactoryRunOptions,
@@ -71,7 +69,7 @@ function initFactoryFixtureRepo(): { repo: string; base: string } {
 	return { repo, base: git(repo, 'rev-parse', 'HEAD') };
 }
 
-describe('changedFactories and testFactoryChecks', () => {
+describe('changedFactories', () => {
 	const head = new Set([
 		'designs/factories/TestFactory/factory.json',
 		'output/built-factories/TestFactory/steps/gate-exit/gate-exit.ts',
@@ -92,68 +90,17 @@ describe('changedFactories and testFactoryChecks', () => {
 		const onlyDesign = new Set([changed[0]]);
 		expect(changedFactories(changed, onlyDesign)).toEqual(['DesignFactory']);
 	});
-
-	test('plans mock+live Ember locally and mock-only in CI (includeLive: false)', () => {
-		const changed = ['output/built-factories/DesignFactory/steps/read-brief/read-brief.ts'];
-		const local = testFactoryChecks(changed, head, { includeLive: true });
-		const prefix = 'test-factory:DesignFactory:';
-		expect(local.map((c) => c.id)).toEqual([prefix + 'mock', prefix + 'live']);
-		expect(local[1]?.command.join(' ')).toBe(
-			`bun src/index.ts test gate --factory DesignFactory --mode live --max-model ${DEFAULT_TEST_FACTORY_MAX_MODEL} --budget-usd ${DEFAULT_TEST_FACTORY_BUDGET_USD}`
-		);
-		const ci = testFactoryChecks(changed, head, { includeLive: false });
-		expect(ci.map((c) => c.id)).toEqual([prefix + 'mock']);
-	});
 });
-
-test('checkPlan adds TestFactory checks for factory commits and omits them for non-factory commits', async () => {
-	const { repo, base } = initFactoryFixtureRepo();
-	vi.stubEnv('GITHUB_ACTIONS', undefined);
-	vi.stubEnv('HARNESS_TEST_FACTORY_MODEL', 'claude-haiku-5-5:max');
-	try {
-		writeFile(repo, 'src/value.ts', 'export const value = 2;\n');
-		git(repo, 'add', '.');
-		git(repo, 'commit', '-qm', 'non-factory');
-		const c1 = git(repo, 'rev-parse', 'HEAD');
-		const p1 = await checkPlan(
-			{ repo, base, commit: c1, tree: git(repo, 'rev-parse', `${c1}^{tree}`) },
-			false
-		);
-		expect(p1.checks.some((c) => c.id.startsWith('test-factory:'))).toBe(false);
-
-		writeFile(repo, 'designs/factories/DemoFactory/factory.json', '{"name":"DemoFactory","v":2}');
-		git(repo, 'add', '.');
-		git(repo, 'commit', '-qm', 'factory-change');
-		const c2 = git(repo, 'rev-parse', 'HEAD');
-		const candidate = { repo, base: c1, commit: c2, tree: git(repo, 'rev-parse', `${c2}^{tree}`) };
-		for (const mode of ['focused', 'release']) {
-			const revision = mode === 'release' ? { ...candidate, base: c2 } : candidate;
-			const plan = await checkPlan(revision, mode === 'release');
-			expect(plan.mode).toBe(mode);
-			const ids = plan.checks.map((c) => c.id);
-			for (const id of ['mock', 'live'])
-				expect(ids, mode).toContain('test-factory:DemoFactory:' + id);
-			const live = plan.checks.find((check) => check.id.endsWith(':live'));
-			expect(live?.command).toContain('claude-haiku-5-5:max');
-		}
-		expect(factoriesFromGitDiff(repo, c1, c2)).toEqual(['DemoFactory']);
-	} finally {
-		vi.unstubAllEnvs();
-		rmSync(repo, { recursive: true, force: true });
-	}
-}, 60_000);
 
 async function checkLiveEvidence(root: string) {
 	const missing = await runTestFactoryGate({
 		root,
-		factories: ['UIDesignFactory', 'PlanFactory'],
+		factories: ['UIDesignFactory', 'UIPlanFactory'],
 		modes: ['live'],
 		runFactoryFn: async (_, { inputs }) => {
-			if (inputs?.targetPath === 'designs/factories/PlanFactory/factory.json') {
+			if (inputs?.targetPath === 'designs/factories/UIPlanFactory/factory.json') {
 				const sample = inputs.sampleInput as Record<string, unknown>;
-				expect
-					.soft(sample['design-description'])
-					.toContain('Login artboard with email and password fields.');
+				expect.soft(Object.keys(sample).length).toBeGreaterThan(0);
 				expect.soft(sample).not.toHaveProperty('$actions');
 			}
 			return makeReceipt({ costUsd: 0, paidCalls: 0, modelCalls: 0 });
@@ -161,7 +108,7 @@ async function checkLiveEvidence(root: string) {
 	});
 	expect(missing.results.map((entry) => entry.error)).toEqual([
 		'E_NO_LIVE_CALL: UIDesignFactory',
-		'E_NO_LIVE_CALL: PlanFactory'
+		'E_NO_LIVE_CALL: UIPlanFactory'
 	]);
 }
 

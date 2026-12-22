@@ -87,7 +87,7 @@ async function setupRouteFixture() {
 		f.homeDeps().now
 	);
 	return {
-		deps: { sessions: f.homeDeps().sessions, store },
+		deps: { ownerId: OWNER.id, sessions: f.homeDeps().sessions, store },
 		owner: { authorization: `Bearer ${await f.native(OWNER)}` },
 		other: { authorization: `Bearer ${await f.native(OTHER)}` },
 		getUrl: `${ORIGIN}/api/projects/proj-atlas/apps/builds`

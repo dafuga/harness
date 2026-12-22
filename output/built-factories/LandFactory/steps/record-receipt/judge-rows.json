@@ -106,5 +106,23 @@
 		"expectedOutputFields": [
 			"receipt"
 		]
+	},
+	{
+		"id": "record-receipt:states-listed",
+		"lane": "call",
+		"description": "States the prototype does not have are listed by name; two screens of a state count once.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"change",
+			"unit-receipt",
+			"comparison",
+			"blocking-parts",
+			"merge-result"
+		],
+		"expectedOutputFields": [
+			"receipt"
+		]
 	}
 ]
