@@ -885,6 +885,97 @@
 				}
 			],
 			"proof": "call, failure, transition, flow-replay"
+		},
+		{
+			"name": "CompareTestData",
+			"stepId": "compare-test-data",
+			"unitId": "service.testfactory-compare-test-data",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Pure comparison; no outside calls and never throws. testDataCase is {id, cropSha256, partSha256, record, shown}: record is the saved record or null, shown is what the part showed when it was drawn, or null. Both record.shows and shown are {texts, pictures, icons, counts: [{name, count}], values, states: [{name, on}]}. Return {\"testDataVerdict\": {id, status, error, differences, inferred}}; inferred is record.inferred, or [] without a record. status is 'same' or 'failed', never anything else. In this order: when record is null, or record.crop.sha256 is not cropSha256, or record.partSha256 is not partSha256, it is failed with error 'test data differs: no current record' and differences []. When shown or record.shows is missing or one of its six fields is not an array, it is failed with error 'test data differs: the drawn part could not be read' and differences []. Otherwise compare the fields in the order texts, pictures, icons, counts, values, states, each as a bag of texts in which repeats count and order does not: texts are joined by a space and split at white space and the characters · • |, leaving out empty pieces; pictures, icons and values as they are, written as text; a count is name + ': ' + count; a state is name + ': ' + on, with nothing for a missing on. A field differs when the bags differ; its entry in differences is {field, missing: what only the record has, extra: what only the drawn part has}, both in their own order. No difference gives status 'same' and error null; otherwise status is 'failed' and error is 'test data differs: ' + the names of the fields that differ joined by ', '. The caller never skips, passes or sends a failed case to the model. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples.",
+				"inputs": [
+					"testDataCase"
+				],
+				"outputs": [
+					"testDataVerdict"
+				],
+				"errors": []
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:compare-test-data",
+				"flow:compare-test-data",
+				"failure:compare-test-data"
+			],
+			"judgeRows": [
+				{
+					"id": "compare-test-data:same",
+					"lane": "call",
+					"scenario": "success",
+					"description": "The part shows exactly the record.",
+					"checkMode": "contract",
+					"inputs": [
+						"testDataCase"
+					],
+					"expectedOutputFields": [
+						"testDataVerdict"
+					]
+				},
+				{
+					"id": "compare-test-data:split-text",
+					"lane": "call",
+					"scenario": "success",
+					"description": "The same words in other pieces are the same.",
+					"checkMode": "contract",
+					"inputs": [
+						"testDataCase"
+					],
+					"expectedOutputFields": [
+						"testDataVerdict"
+					]
+				},
+				{
+					"id": "compare-test-data:other-text",
+					"lane": "call",
+					"scenario": "success",
+					"description": "Other words fail and are named both ways.",
+					"checkMode": "contract",
+					"inputs": [
+						"testDataCase"
+					],
+					"expectedOutputFields": [
+						"testDataVerdict"
+					]
+				},
+				{
+					"id": "compare-test-data:no-record",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A crop without a record has failed.",
+					"checkMode": "contract",
+					"inputs": [
+						"testDataCase"
+					],
+					"expectedOutputFields": [
+						"testDataVerdict"
+					]
+				},
+				{
+					"id": "compare-test-data:stale-crop",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A record of an older picture has failed.",
+					"checkMode": "contract",
+					"inputs": [
+						"testDataCase"
+					],
+					"expectedOutputFields": [
+						"testDataVerdict"
+					]
+				}
+			],
+			"proof": "call"
 		}
 	],
 	"sharedModules": [
@@ -1008,6 +1099,7 @@
 			"step:render-result-sheet",
 			"step:gate-exit",
 			"step:select-test-host",
+			"step:compare-test-data",
 			"transition:idle->loading",
 			"transition:loading->running",
 			"transition:loading->diagnosing",
@@ -1023,12 +1115,14 @@
 			"flow:mock-test",
 			"flow:ai-test",
 			"flow:place-tests",
+			"flow:compare-test-data",
 			"failure:read-target-files",
 			"failure:run-target-factory",
 			"failure:run-baseline-command",
 			"failure:model-spend",
 			"failure:write-test-artifacts",
 			"failure:select-test-host",
+			"failure:compare-test-data",
 			"permission:read-target-files",
 			"permission:run-target-factory",
 			"permission:write-test-artifacts",
@@ -1045,6 +1139,7 @@
 			"step:render-result-sheet",
 			"step:gate-exit",
 			"step:select-test-host",
+			"step:compare-test-data",
 			"transition:idle->loading",
 			"transition:loading->running",
 			"transition:loading->diagnosing",
@@ -1060,12 +1155,14 @@
 			"flow:mock-test",
 			"flow:ai-test",
 			"flow:place-tests",
+			"flow:compare-test-data",
 			"failure:read-target-files",
 			"failure:run-target-factory",
 			"failure:run-baseline-command",
 			"failure:model-spend",
 			"failure:write-test-artifacts",
 			"failure:select-test-host",
+			"failure:compare-test-data",
 			"permission:read-target-files",
 			"permission:run-target-factory",
 			"permission:write-test-artifacts",
@@ -1074,22 +1171,22 @@
 		],
 		"uncoveredRows": []
 	},
-	"approvalHash": "33664577f04f0a953d62e088d0183486f8cfdbcfd3e2a9d5eb272efcdfb5a22f",
-	"judgeContentHash": "5b875db7b96215aadee5b8b220eb1ec5db498290ec8c5f041d4925cf46829333",
+	"approvalHash": "941547bc04d161b26bc96187351e31af2a092aebaf530a39f76d72aaee1644e1",
+	"judgeContentHash": "cb6ded0962c2dc672936110d9857964e44cccdf5ce96203b715427f595ef17ec",
 	"approvalDiff": {
 		"needsReapproval": true,
 		"previousApprovalHash": "33450d15529daa231999175daf21adf18e1eb3c51ef7bdd7ea1a296f61d852c9",
 		"currentApprovalHash": "33664577f04f0a953d62e088d0183486f8cfdbcfd3e2a9d5eb272efcdfb5a22f",
 		"judgeOnlyChanges": []
 	},
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| CheckHandoffSeams | service | factory-specific | Validate every inter-step hand-off against declared input/output schemas, catching object-vs-array seam mismatches, missing fields, and undeclared errors. | run-target-steps | step:check-handoff-seams, flow:mock-test, flow:ai-test | call, failure |\n| DiagnoseFailures | service | factory-specific | When any step, seam check, or baseline diff fails, summarize root-cause seam/contract findings using the model ladder; skipped or noop when everything passes. | run-baseline-compare | step:diagnose-failures, permission:model-spend, failure:model-spend, flow:mock-test, flow:ai-test | ai-replay |\n| GateExit | service | factory-specific | Exit 0 only when all steps, hand-off seam checks, and baseline comparisons pass; exit non-zero on any failure so TestFactory gates tracker land. | render-result-sheet | step:gate-exit, flow:mock-test, flow:ai-test | call, failure |\n| LoadTarget | adapter | factory-specific | Load and validate factory.json or module contract, inputs, outputs, and declared inter-step schemas for targetType at targetPath. | — | step:load-target, permission:read-target-files, failure:read-target-files, flow:mock-test, flow:ai-test | call, failure |\n| PrepareEnv | service | factory-specific | Enforce --mock offline guard (0 paid calls, fakes only) or --ai live budget ledger with spend cap and model ladder (muse-ember-1.1 -> claude-haiku-5-5:max -> claude-sonnet-5-5:medium), capped by budgetUsd and budget.maxRunUsd 1. | load-target | step:prepare-env, flow:mock-test, flow:ai-test | call, failure |\n| RenderResultSheet | adapter | factory-specific | Record per-step pass/fail, costUsd, paidCalls, outputs, and render a phone-width result sheet.png (reusing factoryBuildSheet style) plus test-receipt.json. | diagnose-failures | step:render-result-sheet, permission:write-test-artifacts, failure:write-test-artifacts, flow:mock-test, flow:ai-test | call, failure |\n| RunBaselineCompare | adapter | factory-specific | Optional: when baselineOutput or compareCommand is given, run or load the baseline output and compute a structural diff against the factory/module output; otherwise record a skipped passing comparison. | check-handoff-seams | step:run-baseline-compare, permission:run-baseline-command, failure:run-baseline-command, permission:read-target-files, failure:read-target-files, flow:mock-test, flow:ai-test | call, failure |\n| RunTargetSteps | adapter | factory-specific | Execute a factory flow step by step via #973's factoryRunRunner or execute a single module's judge rows via #973's factoryBuildRows/factoryBuildJudge without duplicating them. | prepare-env | step:run-target-steps, permission:read-target-files, failure:read-target-files, permission:run-target-factory, failure:run-target-factory, flow:mock-test, flow:ai-test | call, failure |\n| SelectTestHost | service | factory-specific | Pure server placement for place-tests: require placementRequest with partKey, kind (module, page, factory, component), runtime (container, web-review, macos-vm, contract) and candidates in stable rendezvous order, each candidate having node, fits, status, freeSlots and allowed, with rootless and primaryApproved booleans for restricted hosts; select the FIRST candidate with allowed true, fits true, status ok, freeSlots a positive integer, node one of daniel-primary-mbp, dcnuc3, harbor-mbp-2, and runtime support (container and web-review: trusted dcnuc3 first, then harbor-mbp-2, then daniel-primary-mbp only with explicit per-run permission when the NUC cannot fit and MB2 is unavailable; container execution on dcnuc3 requires verified rootless Podman at admission, retaining stable part affinity within each tier; macos-vm: harbor-mbp-2 only; contract: all three); never select a missing, busy, offline or unsupported node; emit placementDecision {host, partKey, usedFallback, reason}, deferring with host null when none fit and failing closed with no host selected on invalid input; no I/O, execution, leases or cancellation, which the harness test runner owns. | — | step:select-test-host, flow:place-tests, transition:idle->loading, transition:loading->running, transition:loading->diagnosing, transition:running->checking, transition:running->diagnosing, transition:checking->comparing, transition:checking->diagnosing, transition:comparing->rendering, transition:comparing->diagnosing, transition:diagnosing->rendering, transition:rendering->passed, transition:rendering->failed, failure:read-target-files, failure:run-target-factory, failure:run-baseline-command, failure:model-spend, failure:write-test-artifacts, failure:select-test-host, permission:read-target-files, permission:run-target-factory, permission:write-test-artifacts, permission:run-baseline-command, permission:model-spend | call, failure, transition, flow-replay |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| CheckHandoffSeams | service | factory-specific | Validate every inter-step hand-off against declared input/output schemas, catching object-vs-array seam mismatches, missing fields, and undeclared errors. | run-target-steps | step:check-handoff-seams, flow:mock-test, flow:ai-test | call, failure |\n| DiagnoseFailures | service | factory-specific | When any step, seam check, or baseline diff fails, summarize root-cause seam/contract findings using the model ladder; skipped or noop when everything passes. | run-baseline-compare | step:diagnose-failures, permission:model-spend, failure:model-spend, flow:mock-test, flow:ai-test | ai-replay |\n| GateExit | service | factory-specific | Exit 0 only when all steps, hand-off seam checks, and baseline comparisons pass; exit non-zero on any failure so TestFactory gates tracker land. | render-result-sheet | step:gate-exit, flow:mock-test, flow:ai-test | call, failure |\n| LoadTarget | adapter | factory-specific | Load and validate factory.json or module contract, inputs, outputs, and declared inter-step schemas for targetType at targetPath. | — | step:load-target, permission:read-target-files, failure:read-target-files, flow:mock-test, flow:ai-test | call, failure |\n| PrepareEnv | service | factory-specific | Enforce --mock offline guard (0 paid calls, fakes only) or --ai live budget ledger with spend cap and model ladder (muse-ember-1.1 -> claude-haiku-5-5:max -> claude-sonnet-5-5:medium), capped by budgetUsd and budget.maxRunUsd 1. | load-target | step:prepare-env, flow:mock-test, flow:ai-test | call, failure |\n| RenderResultSheet | adapter | factory-specific | Record per-step pass/fail, costUsd, paidCalls, outputs, and render a phone-width result sheet.png (reusing factoryBuildSheet style) plus test-receipt.json. | diagnose-failures | step:render-result-sheet, permission:write-test-artifacts, failure:write-test-artifacts, flow:mock-test, flow:ai-test | call, failure |\n| RunBaselineCompare | adapter | factory-specific | Optional: when baselineOutput or compareCommand is given, run or load the baseline output and compute a structural diff against the factory/module output; otherwise record a skipped passing comparison. | check-handoff-seams | step:run-baseline-compare, permission:run-baseline-command, failure:run-baseline-command, permission:read-target-files, failure:read-target-files, flow:mock-test, flow:ai-test | call, failure |\n| RunTargetSteps | adapter | factory-specific | Execute a factory flow step by step via #973's factoryRunRunner or execute a single module's judge rows via #973's factoryBuildRows/factoryBuildJudge without duplicating them. | prepare-env | step:run-target-steps, permission:read-target-files, failure:read-target-files, permission:run-target-factory, failure:run-target-factory, flow:mock-test, flow:ai-test | call, failure |\n| SelectTestHost | service | factory-specific | Pure server placement for place-tests: require placementRequest with partKey, kind (module, page, factory, component), runtime (container, web-review, macos-vm, contract) and candidates in stable rendezvous order, each candidate having node, fits, status, freeSlots and allowed, with rootless and primaryApproved booleans for restricted hosts; select the FIRST candidate with allowed true, fits true, status ok, freeSlots a positive integer, node one of daniel-primary-mbp, dcnuc3, harbor-mbp-2, and runtime support (container and web-review: trusted dcnuc3 first, then harbor-mbp-2, then daniel-primary-mbp only with explicit per-run permission when the NUC cannot fit and MB2 is unavailable; container execution on dcnuc3 requires verified rootless Podman at admission, retaining stable part affinity within each tier; macos-vm: harbor-mbp-2 only; contract: all three); never select a missing, busy, offline or unsupported node; emit placementDecision {host, partKey, usedFallback, reason}, deferring with host null when none fit and failing closed with no host selected on invalid input; no I/O, execution, leases or cancellation, which the harness test runner owns. | — | step:select-test-host, flow:place-tests, transition:idle->loading, transition:loading->running, transition:loading->diagnosing, transition:running->checking, transition:running->diagnosing, transition:checking->comparing, transition:checking->diagnosing, transition:comparing->rendering, transition:comparing->diagnosing, transition:diagnosing->rendering, transition:rendering->passed, transition:rendering->failed, failure:read-target-files, failure:run-target-factory, failure:run-baseline-command, failure:model-spend, failure:write-test-artifacts, failure:select-test-host, permission:read-target-files, permission:run-target-factory, permission:write-test-artifacts, permission:run-baseline-command, permission:model-spend | call, failure, transition, flow-replay |\n| CompareTestData | service | factory-specific | Pure comparison; no outside calls and never throws. testDataCase is {id, cropSha256, partSha256, record, shown}: record is the saved record or null, shown is what the part showed when it was drawn, or null. Both record.shows and shown are {texts, pictures, icons, counts: [{name, count}], values, states: [{name, on}]}. Return {\"testDataVerdict\": {id, status, error, differences, inferred}}; inferred is record.inferred, or [] without a record. status is 'same' or 'failed', never anything else. In this order: when record is null, or record.crop.sha256 is not cropSha256, or record.partSha256 is not partSha256, it is failed with error 'test data differs: no current record' and differences []. When shown or record.shows is missing or one of its six fields is not an array, it is failed with error 'test data differs: the drawn part could not be read' and differences []. Otherwise compare the fields in the order texts, pictures, icons, counts, values, states, each as a bag of texts in which repeats count and order does not: texts are joined by a space and split at white space and the characters · • \\|, leaving out empty pieces; pictures, icons and values as they are, written as text; a count is name + ': ' + count; a state is name + ': ' + on, with nothing for a missing on. A field differs when the bags differ; its entry in differences is {field, missing: what only the record has, extra: what only the drawn part has}, both in their own order. No difference gives status 'same' and error null; otherwise status is 'failed' and error is 'test data differs: ' + the names of the fields that differ joined by ', '. The caller never skips, passes or sends a failed case to the model. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples. | — | step:compare-test-data, flow:compare-test-data, failure:compare-test-data | call |",
 	"planPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/dea8c5a0dce62853b6be82aff6110fd54aa41092acf7f044414659dee58ef495/worktree/output/build-plans/factories/TestFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/dea8c5a0dce62853b6be82aff6110fd54aa41092acf7f044414659dee58ef495/worktree/output/build-plans/factories/TestFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/dea8c5a0dce62853b6be82aff6110fd54aa41092acf7f044414659dee58ef495/worktree/output/build-plans/factories/TestFactory/plan-table.png",
 	"phonePngPath": "/Users/danielfugere/.local/state/harness/tracker-native/attempts/dea8c5a0dce62853b6be82aff6110fd54aa41092acf7f044414659dee58ef495/worktree/output/build-plans/factories/TestFactory/plan-table.phone.png",
 	"review": {
-		"question": "Review the plan (33664577f04f)?",
-		"approvalHash": "33664577f04f0a953d62e088d0183486f8cfdbcfd3e2a9d5eb272efcdfb5a22f",
+		"question": "Review the plan (941547bc04d1)?",
+		"approvalHash": "941547bc04d161b26bc96187351e31af2a092aebaf530a39f76d72aaee1644e1",
 		"mode": "MOCK"
 	},
 	"modelCalls": [

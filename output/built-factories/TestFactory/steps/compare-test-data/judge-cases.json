@@ -1,0 +1,921 @@
+[
+	{
+		"id": "compare-test-data:same",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The part shows exactly the record.",
+		"input": {
+			"testDataCase": {
+				"id": "component-DemoRow-default-phone",
+				"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+				"record": {
+					"crop": {
+						"id": "component-DemoRow-default-phone",
+						"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					},
+					"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+					"props": {
+						"title": "Check the backup",
+						"quietLine": "Due now · Atlas",
+						"checked": true
+					},
+					"actions": [
+						"open"
+					],
+					"inferred": [],
+					"derived": [],
+					"shows": {
+						"texts": [
+							"Check the backup",
+							"Due now",
+							"· Atlas",
+							"Done"
+						],
+						"pictures": [],
+						"icons": [
+							"icon"
+						],
+						"counts": [],
+						"values": [],
+						"states": [
+							{
+								"name": "checked",
+								"on": ""
+							}
+						]
+					},
+					"box": {
+						"x": 0,
+						"y": 10,
+						"width": 358,
+						"height": 64
+					},
+					"viewport": "phone",
+					"state": "default",
+					"fixedTime": "2026-12-21T10:30:00Z"
+				},
+				"shown": {
+					"texts": [
+						"Check the backup",
+						"Due now",
+						"· Atlas",
+						"Done"
+					],
+					"pictures": [],
+					"icons": [
+						"icon"
+					],
+					"counts": [],
+					"values": [],
+					"states": [
+						{
+							"name": "checked",
+							"on": ""
+						}
+					]
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"testDataVerdict": {
+					"id": "component-DemoRow-default-phone",
+					"status": "same",
+					"error": null,
+					"differences": [],
+					"inferred": []
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-test-data:split-text",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The same words in other pieces are the same.",
+		"input": {
+			"testDataCase": {
+				"id": "component-DemoRow-default-phone",
+				"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+				"record": {
+					"crop": {
+						"id": "component-DemoRow-default-phone",
+						"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					},
+					"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+					"props": {
+						"title": "Check the backup",
+						"quietLine": "Due now · Atlas",
+						"checked": true
+					},
+					"actions": [
+						"open"
+					],
+					"inferred": [],
+					"derived": [],
+					"shows": {
+						"texts": [
+							"Check the backup",
+							"Due now",
+							"· Atlas",
+							"Done"
+						],
+						"pictures": [],
+						"icons": [
+							"icon"
+						],
+						"counts": [],
+						"values": [],
+						"states": [
+							{
+								"name": "checked",
+								"on": ""
+							}
+						]
+					},
+					"box": {
+						"x": 0,
+						"y": 10,
+						"width": 358,
+						"height": 64
+					},
+					"viewport": "phone",
+					"state": "default",
+					"fixedTime": "2026-12-21T10:30:00Z"
+				},
+				"shown": {
+					"texts": [
+						"Check the backup",
+						"Due now · Atlas",
+						"Done"
+					],
+					"pictures": [],
+					"icons": [
+						"icon"
+					],
+					"counts": [],
+					"values": [],
+					"states": [
+						{
+							"name": "checked",
+							"on": ""
+						}
+					]
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"testDataVerdict": {
+					"id": "component-DemoRow-default-phone",
+					"status": "same",
+					"error": null,
+					"differences": [],
+					"inferred": []
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-test-data:other-text",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Other words fail and are named both ways.",
+		"input": {
+			"testDataCase": {
+				"id": "component-DemoRow-default-phone",
+				"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+				"record": {
+					"crop": {
+						"id": "component-DemoRow-default-phone",
+						"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					},
+					"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+					"props": {
+						"title": "Check the backup",
+						"quietLine": "Due now · Atlas",
+						"checked": true
+					},
+					"actions": [
+						"open"
+					],
+					"inferred": [],
+					"derived": [],
+					"shows": {
+						"texts": [
+							"Check the backup",
+							"Due now",
+							"· Atlas",
+							"Done"
+						],
+						"pictures": [],
+						"icons": [
+							"icon"
+						],
+						"counts": [],
+						"values": [],
+						"states": [
+							{
+								"name": "checked",
+								"on": ""
+							}
+						]
+					},
+					"box": {
+						"x": 0,
+						"y": 10,
+						"width": 358,
+						"height": 64
+					},
+					"viewport": "phone",
+					"state": "default",
+					"fixedTime": "2026-12-21T10:30:00Z"
+				},
+				"shown": {
+					"texts": [
+						"Check the server",
+						"Due now",
+						"· Atlas",
+						"Done"
+					],
+					"pictures": [],
+					"icons": [
+						"icon"
+					],
+					"counts": [],
+					"values": [],
+					"states": [
+						{
+							"name": "checked",
+							"on": ""
+						}
+					]
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"testDataVerdict": {
+					"id": "component-DemoRow-default-phone",
+					"status": "failed",
+					"error": "test data differs: texts",
+					"differences": [
+						{
+							"field": "texts",
+							"missing": [
+								"backup"
+							],
+							"extra": [
+								"server"
+							]
+						}
+					],
+					"inferred": []
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-test-data:no-record",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A crop without a record has failed.",
+		"input": {
+			"testDataCase": {
+				"id": "component-DemoRow-default-phone",
+				"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+				"record": null,
+				"shown": {
+					"texts": [
+						"Check the backup",
+						"Due now",
+						"· Atlas",
+						"Done"
+					],
+					"pictures": [],
+					"icons": [
+						"icon"
+					],
+					"counts": [],
+					"values": [],
+					"states": [
+						{
+							"name": "checked",
+							"on": ""
+						}
+					]
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"testDataVerdict": {
+					"id": "component-DemoRow-default-phone",
+					"status": "failed",
+					"error": "test data differs: no current record",
+					"differences": [],
+					"inferred": []
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-test-data:stale-crop",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A record of an older picture has failed.",
+		"input": {
+			"testDataCase": {
+				"id": "component-DemoRow-default-phone",
+				"cropSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+				"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+				"record": {
+					"crop": {
+						"id": "component-DemoRow-default-phone",
+						"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					},
+					"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+					"props": {
+						"title": "Check the backup",
+						"quietLine": "Due now · Atlas",
+						"checked": true
+					},
+					"actions": [
+						"open"
+					],
+					"inferred": [],
+					"derived": [],
+					"shows": {
+						"texts": [
+							"Check the backup",
+							"Due now",
+							"· Atlas",
+							"Done"
+						],
+						"pictures": [],
+						"icons": [
+							"icon"
+						],
+						"counts": [],
+						"values": [],
+						"states": [
+							{
+								"name": "checked",
+								"on": ""
+							}
+						]
+					},
+					"box": {
+						"x": 0,
+						"y": 10,
+						"width": 358,
+						"height": 64
+					},
+					"viewport": "phone",
+					"state": "default",
+					"fixedTime": "2026-12-21T10:30:00Z"
+				},
+				"shown": {
+					"texts": [
+						"Check the backup",
+						"Due now",
+						"· Atlas",
+						"Done"
+					],
+					"pictures": [],
+					"icons": [
+						"icon"
+					],
+					"counts": [],
+					"values": [],
+					"states": [
+						{
+							"name": "checked",
+							"on": ""
+						}
+					]
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"testDataVerdict": {
+					"id": "component-DemoRow-default-phone",
+					"status": "failed",
+					"error": "test data differs: no current record",
+					"differences": [],
+					"inferred": []
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-test-data:held-stale-part",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A record for other prop types has failed.",
+		"input": {
+			"testDataCase": {
+				"id": "component-DemoRow-default-phone",
+				"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"partSha256": "9999999999999999999999999999999999999999999999999999999999999999",
+				"record": {
+					"crop": {
+						"id": "component-DemoRow-default-phone",
+						"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					},
+					"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+					"props": {
+						"title": "Check the backup",
+						"quietLine": "Due now · Atlas",
+						"checked": true
+					},
+					"actions": [
+						"open"
+					],
+					"inferred": [],
+					"derived": [],
+					"shows": {
+						"texts": [
+							"Check the backup",
+							"Due now",
+							"· Atlas",
+							"Done"
+						],
+						"pictures": [],
+						"icons": [
+							"icon"
+						],
+						"counts": [],
+						"values": [],
+						"states": [
+							{
+								"name": "checked",
+								"on": ""
+							}
+						]
+					},
+					"box": {
+						"x": 0,
+						"y": 10,
+						"width": 358,
+						"height": 64
+					},
+					"viewport": "phone",
+					"state": "default",
+					"fixedTime": "2026-12-21T10:30:00Z"
+				},
+				"shown": {
+					"texts": [
+						"Check the backup",
+						"Due now",
+						"· Atlas",
+						"Done"
+					],
+					"pictures": [],
+					"icons": [
+						"icon"
+					],
+					"counts": [],
+					"values": [],
+					"states": [
+						{
+							"name": "checked",
+							"on": ""
+						}
+					]
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"testDataVerdict": {
+					"id": "component-DemoRow-default-phone",
+					"status": "failed",
+					"error": "test data differs: no current record",
+					"differences": [],
+					"inferred": []
+				}
+			}
+		},
+		"heldOut": true
+	},
+	{
+		"id": "compare-test-data:held-icon",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A missing icon and a lost state fail.",
+		"input": {
+			"testDataCase": {
+				"id": "component-DemoRow-default-phone",
+				"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+				"record": {
+					"crop": {
+						"id": "component-DemoRow-default-phone",
+						"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					},
+					"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+					"props": {
+						"title": "Check the backup",
+						"quietLine": "Due now · Atlas",
+						"checked": true
+					},
+					"actions": [
+						"open"
+					],
+					"inferred": [],
+					"derived": [],
+					"shows": {
+						"texts": [
+							"Check the backup",
+							"Due now",
+							"· Atlas",
+							"Done"
+						],
+						"pictures": [],
+						"icons": [
+							"icon"
+						],
+						"counts": [],
+						"values": [],
+						"states": [
+							{
+								"name": "checked",
+								"on": ""
+							}
+						]
+					},
+					"box": {
+						"x": 0,
+						"y": 10,
+						"width": 358,
+						"height": 64
+					},
+					"viewport": "phone",
+					"state": "default",
+					"fixedTime": "2026-12-21T10:30:00Z"
+				},
+				"shown": {
+					"texts": [
+						"Check the backup",
+						"Due now",
+						"· Atlas",
+						"Done"
+					],
+					"pictures": [],
+					"icons": [],
+					"counts": [],
+					"values": [],
+					"states": []
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"testDataVerdict": {
+					"id": "component-DemoRow-default-phone",
+					"status": "failed",
+					"error": "test data differs: icons, states",
+					"differences": [
+						{
+							"field": "icons",
+							"missing": [
+								"icon"
+							],
+							"extra": []
+						},
+						{
+							"field": "states",
+							"missing": [
+								"checked: "
+							],
+							"extra": []
+						}
+					],
+					"inferred": []
+				}
+			}
+		},
+		"heldOut": true
+	},
+	{
+		"id": "compare-test-data:held-repeat",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A word that is shown twice instead of once fails.",
+		"input": {
+			"testDataCase": {
+				"id": "component-DemoRow-default-phone",
+				"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+				"record": {
+					"crop": {
+						"id": "component-DemoRow-default-phone",
+						"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					},
+					"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+					"props": {
+						"title": "Check the backup",
+						"quietLine": "Due now · Atlas",
+						"checked": true
+					},
+					"actions": [
+						"open"
+					],
+					"inferred": [],
+					"derived": [],
+					"shows": {
+						"texts": [
+							"Check the backup",
+							"Due now",
+							"· Atlas",
+							"Done"
+						],
+						"pictures": [],
+						"icons": [
+							"icon"
+						],
+						"counts": [],
+						"values": [],
+						"states": [
+							{
+								"name": "checked",
+								"on": ""
+							}
+						]
+					},
+					"box": {
+						"x": 0,
+						"y": 10,
+						"width": 358,
+						"height": 64
+					},
+					"viewport": "phone",
+					"state": "default",
+					"fixedTime": "2026-12-21T10:30:00Z"
+				},
+				"shown": {
+					"texts": [
+						"Check the backup",
+						"Due now",
+						"· Atlas",
+						"Done",
+						"Done"
+					],
+					"pictures": [],
+					"icons": [
+						"icon"
+					],
+					"counts": [],
+					"values": [],
+					"states": [
+						{
+							"name": "checked",
+							"on": ""
+						}
+					]
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"testDataVerdict": {
+					"id": "component-DemoRow-default-phone",
+					"status": "failed",
+					"error": "test data differs: texts",
+					"differences": [
+						{
+							"field": "texts",
+							"missing": [],
+							"extra": [
+								"Done"
+							]
+						}
+					],
+					"inferred": []
+				}
+			}
+		},
+		"heldOut": true
+	},
+	{
+		"id": "compare-test-data:held-count",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A different count, chart value and picture fail and inferred fields stay listed.",
+		"input": {
+			"testDataCase": {
+				"id": "component-DemoRow-default-phone",
+				"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+				"record": {
+					"crop": {
+						"id": "component-DemoRow-default-phone",
+						"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					},
+					"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+					"props": {
+						"title": "Check the backup",
+						"quietLine": "Due now · Atlas",
+						"checked": true
+					},
+					"actions": [
+						"open"
+					],
+					"inferred": [
+						"id"
+					],
+					"derived": [],
+					"shows": {
+						"texts": [
+							"Check the backup",
+							"Due now",
+							"· Atlas",
+							"Done"
+						],
+						"pictures": [
+							"a.png"
+						],
+						"icons": [
+							"icon"
+						],
+						"counts": [
+							{
+								"name": "rows",
+								"count": 3
+							}
+						],
+						"values": [
+							7,
+							8
+						],
+						"states": [
+							{
+								"name": "checked",
+								"on": ""
+							}
+						]
+					},
+					"box": {
+						"x": 0,
+						"y": 10,
+						"width": 358,
+						"height": 64
+					},
+					"viewport": "phone",
+					"state": "default",
+					"fixedTime": "2026-12-21T10:30:00Z"
+				},
+				"shown": {
+					"texts": [
+						"Check the backup",
+						"Due now",
+						"· Atlas",
+						"Done"
+					],
+					"pictures": [
+						"b.png"
+					],
+					"icons": [
+						"icon"
+					],
+					"counts": [
+						{
+							"name": "rows",
+							"count": 2
+						}
+					],
+					"values": [
+						7,
+						9
+					],
+					"states": [
+						{
+							"name": "checked",
+							"on": ""
+						}
+					]
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"testDataVerdict": {
+					"id": "component-DemoRow-default-phone",
+					"status": "failed",
+					"error": "test data differs: pictures, counts, values",
+					"differences": [
+						{
+							"field": "pictures",
+							"missing": [
+								"a.png"
+							],
+							"extra": [
+								"b.png"
+							]
+						},
+						{
+							"field": "counts",
+							"missing": [
+								"rows: 3"
+							],
+							"extra": [
+								"rows: 2"
+							]
+						},
+						{
+							"field": "values",
+							"missing": [
+								"8"
+							],
+							"extra": [
+								"9"
+							]
+						}
+					],
+					"inferred": [
+						"id"
+					]
+				}
+			}
+		},
+		"heldOut": true
+	},
+	{
+		"id": "compare-test-data:held-nothing-drawn",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A part that drew nothing readable has failed, never passed.",
+		"input": {
+			"testDataCase": {
+				"id": "component-DemoRow-default-phone",
+				"cropSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+				"record": {
+					"crop": {
+						"id": "component-DemoRow-default-phone",
+						"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					},
+					"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+					"props": {
+						"title": "Check the backup",
+						"quietLine": "Due now · Atlas",
+						"checked": true
+					},
+					"actions": [
+						"open"
+					],
+					"inferred": [],
+					"derived": [],
+					"shows": {
+						"texts": [
+							"Check the backup",
+							"Due now",
+							"· Atlas",
+							"Done"
+						],
+						"pictures": [],
+						"icons": [
+							"icon"
+						],
+						"counts": [],
+						"values": [],
+						"states": [
+							{
+								"name": "checked",
+								"on": ""
+							}
+						]
+					},
+					"box": {
+						"x": 0,
+						"y": 10,
+						"width": 358,
+						"height": 64
+					},
+					"viewport": "phone",
+					"state": "default",
+					"fixedTime": "2026-12-21T10:30:00Z"
+				},
+				"shown": null
+			}
+		},
+		"expect": {
+			"output": {
+				"testDataVerdict": {
+					"id": "component-DemoRow-default-phone",
+					"status": "failed",
+					"error": "test data differs: the drawn part could not be read",
+					"differences": [],
+					"inferred": []
+				}
+			}
+		},
+		"heldOut": true
+	}
+]

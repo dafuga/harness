@@ -1,0 +1,2493 @@
+[
+	{
+		"id": "read-crop-content:first",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Crops without a record are all open.",
+		"input": {
+			"validated target name": "DemoPage",
+			"vision-checked crops": [
+				{
+					"id": "component-DemoRow-default-phone"
+				}
+			],
+			"DOM element inventory": [
+				{
+					"tag": "main"
+				}
+			],
+			"plan-shared output": [
+				{
+					"name": "DemoRow"
+				}
+			],
+			"$actions": {
+				"crop-data:read": {
+					"reply": {
+						"crops": [
+							{
+								"id": "component-DemoRow-default-phone",
+								"part": "DemoRow",
+								"state": "default",
+								"viewport": "phone",
+								"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"padding": "12px",
+								"width": 358,
+								"fixedTime": "2026-12-21T10:30:00Z",
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								}
+							},
+							{
+								"id": "component-DemoList-default-phone",
+								"part": "DemoList",
+								"state": "default",
+								"viewport": "phone",
+								"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"padding": "12px",
+								"width": 358,
+								"fixedTime": "2026-12-21T10:30:00Z",
+								"shows": {
+									"texts": [
+										"Open work",
+										"2 in total",
+										"First task",
+										"Second task"
+									],
+									"pictures": [],
+									"icons": [],
+									"counts": [
+										{
+											"name": "rows",
+											"count": 2
+										}
+									],
+									"values": [],
+									"states": []
+								}
+							}
+						],
+						"parts": [
+							{
+								"part": "DemoRow",
+								"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": [
+									{
+										"name": "title",
+										"kind": "text",
+										"required": true
+									},
+									{
+										"name": "quietLine",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "checked",
+										"kind": "flag",
+										"required": false
+									},
+									{
+										"name": "id",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "model",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "open",
+										"kind": "action",
+										"required": true
+									}
+								],
+								"fixedTexts": [
+									"Done"
+								]
+							},
+							{
+								"part": "DemoList",
+								"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"props": [
+									{
+										"name": "label",
+										"kind": "text",
+										"required": true
+									},
+									{
+										"name": "total",
+										"kind": "number",
+										"required": false
+									},
+									{
+										"name": "rows",
+										"kind": "list",
+										"required": true,
+										"fields": [
+											{
+												"name": "id",
+												"kind": "text",
+												"required": true
+											},
+											{
+												"name": "name",
+												"kind": "text",
+												"required": true
+											},
+											{
+												"name": "tone",
+												"kind": "text",
+												"required": false,
+												"choices": [
+													"ok",
+													"warn"
+												]
+											}
+										]
+									},
+									{
+										"name": "openRow",
+										"kind": "action",
+										"required": true
+									}
+								],
+								"fixedTexts": [
+									"in total",
+									"No rows"
+								]
+							}
+						],
+						"records": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"crop contents": {
+					"crops": [
+						{
+							"id": "component-DemoRow-default-phone",
+							"part": "DemoRow",
+							"state": "default",
+							"viewport": "phone",
+							"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"box": {
+								"x": 0,
+								"y": 10,
+								"width": 358,
+								"height": 64
+							},
+							"padding": "12px",
+							"width": 358,
+							"fixedTime": "2026-12-21T10:30:00Z",
+							"shows": {
+								"texts": [
+									"Check the backup",
+									"Due now",
+									"· Atlas",
+									"Done"
+								],
+								"pictures": [],
+								"icons": [
+									"icon"
+								],
+								"counts": [],
+								"values": [],
+								"states": [
+									{
+										"name": "checked",
+										"on": ""
+									}
+								]
+							},
+							"partSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+						},
+						{
+							"id": "component-DemoList-default-phone",
+							"part": "DemoList",
+							"state": "default",
+							"viewport": "phone",
+							"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"box": {
+								"x": 0,
+								"y": 10,
+								"width": 358,
+								"height": 64
+							},
+							"padding": "12px",
+							"width": 358,
+							"fixedTime": "2026-12-21T10:30:00Z",
+							"shows": {
+								"texts": [
+									"Open work",
+									"2 in total",
+									"First task",
+									"Second task"
+								],
+								"pictures": [],
+								"icons": [],
+								"counts": [
+									{
+										"name": "rows",
+										"count": 2
+									}
+								],
+								"values": [],
+								"states": []
+							},
+							"partSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+						}
+					],
+					"parts": [
+						{
+							"part": "DemoRow",
+							"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+							"props": [
+								{
+									"name": "title",
+									"kind": "text",
+									"required": true
+								},
+								{
+									"name": "quietLine",
+									"kind": "text",
+									"required": false
+								},
+								{
+									"name": "checked",
+									"kind": "flag",
+									"required": false
+								},
+								{
+									"name": "id",
+									"kind": "text",
+									"required": false
+								},
+								{
+									"name": "model",
+									"kind": "text",
+									"required": false
+								},
+								{
+									"name": "open",
+									"kind": "action",
+									"required": true
+								}
+							],
+							"fixedTexts": [
+								"Done"
+							]
+						},
+						{
+							"part": "DemoList",
+							"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+							"props": [
+								{
+									"name": "label",
+									"kind": "text",
+									"required": true
+								},
+								{
+									"name": "total",
+									"kind": "number",
+									"required": false
+								},
+								{
+									"name": "rows",
+									"kind": "list",
+									"required": true,
+									"fields": [
+										{
+											"name": "id",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "name",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "tone",
+											"kind": "text",
+											"required": false,
+											"choices": [
+												"ok",
+												"warn"
+											]
+										}
+									]
+								},
+								{
+									"name": "openRow",
+									"kind": "action",
+									"required": true
+								}
+							],
+							"fixedTexts": [
+								"in total",
+								"No rows"
+							]
+						}
+					]
+				},
+				"current test data": []
+			},
+			"requests": [
+				{
+					"action": "crop-data:read",
+					"input": {
+						"target": "DemoPage",
+						"crops": [
+							{
+								"id": "component-DemoRow-default-phone"
+							}
+						],
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"shared": [
+							{
+								"name": "DemoRow"
+							}
+						]
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "read-crop-content:reused",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A record with the same crop, props and fixed text is current.",
+		"input": {
+			"validated target name": "DemoPage",
+			"$actions": {
+				"crop-data:read": {
+					"reply": {
+						"crops": [
+							{
+								"id": "component-DemoRow-default-phone",
+								"part": "DemoRow",
+								"state": "default",
+								"viewport": "phone",
+								"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"padding": "12px",
+								"width": 358,
+								"fixedTime": "2026-12-21T10:30:00Z",
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								}
+							},
+							{
+								"id": "component-DemoList-default-phone",
+								"part": "DemoList",
+								"state": "default",
+								"viewport": "phone",
+								"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"padding": "12px",
+								"width": 358,
+								"fixedTime": "2026-12-21T10:30:00Z",
+								"shows": {
+									"texts": [
+										"Open work",
+										"2 in total",
+										"First task",
+										"Second task"
+									],
+									"pictures": [],
+									"icons": [],
+									"counts": [
+										{
+											"name": "rows",
+											"count": 2
+										}
+									],
+									"values": [],
+									"states": []
+								}
+							}
+						],
+						"parts": [
+							{
+								"part": "DemoRow",
+								"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": [
+									{
+										"name": "title",
+										"kind": "text",
+										"required": true
+									},
+									{
+										"name": "quietLine",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "checked",
+										"kind": "flag",
+										"required": false
+									},
+									{
+										"name": "id",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "model",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "open",
+										"kind": "action",
+										"required": true
+									}
+								],
+								"fixedTexts": [
+									"Done"
+								]
+							},
+							{
+								"part": "DemoList",
+								"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"props": [
+									{
+										"name": "label",
+										"kind": "text",
+										"required": true
+									},
+									{
+										"name": "total",
+										"kind": "number",
+										"required": false
+									},
+									{
+										"name": "rows",
+										"kind": "list",
+										"required": true,
+										"fields": [
+											{
+												"name": "id",
+												"kind": "text",
+												"required": true
+											},
+											{
+												"name": "name",
+												"kind": "text",
+												"required": true
+											},
+											{
+												"name": "tone",
+												"kind": "text",
+												"required": false,
+												"choices": [
+													"ok",
+													"warn"
+												]
+											}
+										]
+									},
+									{
+										"name": "openRow",
+										"kind": "action",
+										"required": true
+									}
+								],
+								"fixedTexts": [
+									"in total",
+									"No rows"
+								]
+							}
+						],
+						"records": [
+							{
+								"crop": {
+									"id": "component-DemoList-default-phone",
+									"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+								},
+								"partSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"props": {
+									"label": "Open work",
+									"total": 2,
+									"rows": [
+										{
+											"id": "first",
+											"name": "First task",
+											"tone": "ok"
+										},
+										{
+											"id": "second",
+											"name": "Second task"
+										}
+									]
+								},
+								"actions": [
+									"openRow"
+								],
+								"inferred": [
+									"rows.*.id",
+									"rows.0.tone"
+								],
+								"derived": [],
+								"shows": {
+									"texts": [
+										"Open work",
+										"2 in total",
+										"First task",
+										"Second task"
+									],
+									"pictures": [],
+									"icons": [],
+									"counts": [
+										{
+											"name": "rows",
+											"count": 2
+										}
+									],
+									"values": [],
+									"states": []
+								},
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"viewport": "phone",
+								"state": "default",
+								"fixedTime": "2026-12-21T10:30:00Z"
+							},
+							{
+								"crop": {
+									"id": "component-DemoRow-default-phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": {
+									"title": "Check the backup",
+									"quietLine": "Due now · Atlas",
+									"checked": true
+								},
+								"actions": [
+									"open"
+								],
+								"inferred": [],
+								"derived": [],
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								},
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"viewport": "phone",
+								"state": "default",
+								"fixedTime": "2026-12-21T10:30:00Z"
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"crop contents": {
+					"crops": [
+						{
+							"id": "component-DemoRow-default-phone",
+							"part": "DemoRow",
+							"state": "default",
+							"viewport": "phone",
+							"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"box": {
+								"x": 0,
+								"y": 10,
+								"width": 358,
+								"height": 64
+							},
+							"padding": "12px",
+							"width": 358,
+							"fixedTime": "2026-12-21T10:30:00Z",
+							"shows": {
+								"texts": [
+									"Check the backup",
+									"Due now",
+									"· Atlas",
+									"Done"
+								],
+								"pictures": [],
+								"icons": [
+									"icon"
+								],
+								"counts": [],
+								"values": [],
+								"states": [
+									{
+										"name": "checked",
+										"on": ""
+									}
+								]
+							},
+							"partSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+						},
+						{
+							"id": "component-DemoList-default-phone",
+							"part": "DemoList",
+							"state": "default",
+							"viewport": "phone",
+							"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"box": {
+								"x": 0,
+								"y": 10,
+								"width": 358,
+								"height": 64
+							},
+							"padding": "12px",
+							"width": 358,
+							"fixedTime": "2026-12-21T10:30:00Z",
+							"shows": {
+								"texts": [
+									"Open work",
+									"2 in total",
+									"First task",
+									"Second task"
+								],
+								"pictures": [],
+								"icons": [],
+								"counts": [
+									{
+										"name": "rows",
+										"count": 2
+									}
+								],
+								"values": [],
+								"states": []
+							},
+							"partSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+						}
+					],
+					"parts": [
+						{
+							"part": "DemoRow",
+							"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+							"props": [
+								{
+									"name": "title",
+									"kind": "text",
+									"required": true
+								},
+								{
+									"name": "quietLine",
+									"kind": "text",
+									"required": false
+								},
+								{
+									"name": "checked",
+									"kind": "flag",
+									"required": false
+								},
+								{
+									"name": "id",
+									"kind": "text",
+									"required": false
+								},
+								{
+									"name": "model",
+									"kind": "text",
+									"required": false
+								},
+								{
+									"name": "open",
+									"kind": "action",
+									"required": true
+								}
+							],
+							"fixedTexts": [
+								"Done"
+							]
+						},
+						{
+							"part": "DemoList",
+							"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+							"props": [
+								{
+									"name": "label",
+									"kind": "text",
+									"required": true
+								},
+								{
+									"name": "total",
+									"kind": "number",
+									"required": false
+								},
+								{
+									"name": "rows",
+									"kind": "list",
+									"required": true,
+									"fields": [
+										{
+											"name": "id",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "name",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "tone",
+											"kind": "text",
+											"required": false,
+											"choices": [
+												"ok",
+												"warn"
+											]
+										}
+									]
+								},
+								{
+									"name": "openRow",
+									"kind": "action",
+									"required": true
+								}
+							],
+							"fixedTexts": [
+								"in total",
+								"No rows"
+							]
+						}
+					]
+				},
+				"current test data": [
+					{
+						"crop": {
+							"id": "component-DemoRow-default-phone",
+							"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+						},
+						"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"props": {
+							"title": "Check the backup",
+							"quietLine": "Due now · Atlas",
+							"checked": true
+						},
+						"actions": [
+							"open"
+						],
+						"inferred": [],
+						"derived": [],
+						"shows": {
+							"texts": [
+								"Check the backup",
+								"Due now",
+								"· Atlas",
+								"Done"
+							],
+							"pictures": [],
+							"icons": [
+								"icon"
+							],
+							"counts": [],
+							"values": [],
+							"states": [
+								{
+									"name": "checked",
+									"on": ""
+								}
+							]
+						},
+						"box": {
+							"x": 0,
+							"y": 10,
+							"width": 358,
+							"height": 64
+						},
+						"viewport": "phone",
+						"state": "default",
+						"fixedTime": "2026-12-21T10:30:00Z"
+					},
+					{
+						"crop": {
+							"id": "component-DemoList-default-phone",
+							"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+						},
+						"partSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"props": {
+							"label": "Open work",
+							"total": 2,
+							"rows": [
+								{
+									"id": "first",
+									"name": "First task",
+									"tone": "ok"
+								},
+								{
+									"id": "second",
+									"name": "Second task"
+								}
+							]
+						},
+						"actions": [
+							"openRow"
+						],
+						"inferred": [
+							"rows.*.id",
+							"rows.0.tone"
+						],
+						"derived": [],
+						"shows": {
+							"texts": [
+								"Open work",
+								"2 in total",
+								"First task",
+								"Second task"
+							],
+							"pictures": [],
+							"icons": [],
+							"counts": [
+								{
+									"name": "rows",
+									"count": 2
+								}
+							],
+							"values": [],
+							"states": []
+						},
+						"box": {
+							"x": 0,
+							"y": 10,
+							"width": 358,
+							"height": 64
+						},
+						"viewport": "phone",
+						"state": "default",
+						"fixedTime": "2026-12-21T10:30:00Z"
+					}
+				]
+			},
+			"requests": [
+				{
+					"action": "crop-data:read",
+					"input": {
+						"target": "DemoPage",
+						"crops": null,
+						"inventory": null,
+						"shared": null
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "read-crop-content:crop-changed",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A new picture makes the old record stale.",
+		"input": {
+			"validated target name": "DemoPage",
+			"$actions": {
+				"crop-data:read": {
+					"reply": {
+						"crops": [
+							{
+								"id": "component-DemoRow-default-phone",
+								"part": "DemoRow",
+								"state": "default",
+								"viewport": "phone",
+								"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"padding": "12px",
+								"width": 358,
+								"fixedTime": "2026-12-21T10:30:00Z",
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								}
+							},
+							{
+								"id": "component-DemoList-default-phone",
+								"part": "DemoList",
+								"state": "default",
+								"viewport": "phone",
+								"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"padding": "12px",
+								"width": 358,
+								"fixedTime": "2026-12-21T10:30:00Z",
+								"shows": {
+									"texts": [
+										"Open work",
+										"2 in total",
+										"First task",
+										"Second task"
+									],
+									"pictures": [],
+									"icons": [],
+									"counts": [
+										{
+											"name": "rows",
+											"count": 2
+										}
+									],
+									"values": [],
+									"states": []
+								}
+							}
+						],
+						"parts": [
+							{
+								"part": "DemoRow",
+								"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": [
+									{
+										"name": "title",
+										"kind": "text",
+										"required": true
+									},
+									{
+										"name": "quietLine",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "checked",
+										"kind": "flag",
+										"required": false
+									},
+									{
+										"name": "id",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "model",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "open",
+										"kind": "action",
+										"required": true
+									}
+								],
+								"fixedTexts": [
+									"Done"
+								]
+							},
+							{
+								"part": "DemoList",
+								"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"props": [
+									{
+										"name": "label",
+										"kind": "text",
+										"required": true
+									},
+									{
+										"name": "total",
+										"kind": "number",
+										"required": false
+									},
+									{
+										"name": "rows",
+										"kind": "list",
+										"required": true,
+										"fields": [
+											{
+												"name": "id",
+												"kind": "text",
+												"required": true
+											},
+											{
+												"name": "name",
+												"kind": "text",
+												"required": true
+											},
+											{
+												"name": "tone",
+												"kind": "text",
+												"required": false,
+												"choices": [
+													"ok",
+													"warn"
+												]
+											}
+										]
+									},
+									{
+										"name": "openRow",
+										"kind": "action",
+										"required": true
+									}
+								],
+								"fixedTexts": [
+									"in total",
+									"No rows"
+								]
+							}
+						],
+						"records": [
+							{
+								"crop": {
+									"id": "component-DemoRow-default-phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": {
+									"title": "Check the backup",
+									"quietLine": "Due now · Atlas",
+									"checked": true
+								},
+								"actions": [
+									"open"
+								],
+								"inferred": [],
+								"derived": [],
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								},
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"viewport": "phone",
+								"state": "default",
+								"fixedTime": "2026-12-21T10:30:00Z"
+							},
+							{
+								"crop": {
+									"id": "component-DemoList-default-phone",
+									"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+								},
+								"partSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"props": {
+									"label": "Open work",
+									"total": 2,
+									"rows": [
+										{
+											"id": "first",
+											"name": "First task",
+											"tone": "ok"
+										},
+										{
+											"id": "second",
+											"name": "Second task"
+										}
+									]
+								},
+								"actions": [
+									"openRow"
+								],
+								"inferred": [
+									"rows.*.id",
+									"rows.0.tone"
+								],
+								"derived": [],
+								"shows": {
+									"texts": [
+										"Open work",
+										"2 in total",
+										"First task",
+										"Second task"
+									],
+									"pictures": [],
+									"icons": [],
+									"counts": [
+										{
+											"name": "rows",
+											"count": 2
+										}
+									],
+									"values": [],
+									"states": []
+								},
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"viewport": "phone",
+								"state": "default",
+								"fixedTime": "2026-12-21T10:30:00Z"
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"crop contents": {
+					"crops": [
+						{
+							"id": "component-DemoRow-default-phone",
+							"part": "DemoRow",
+							"state": "default",
+							"viewport": "phone",
+							"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+							"box": {
+								"x": 0,
+								"y": 10,
+								"width": 358,
+								"height": 64
+							},
+							"padding": "12px",
+							"width": 358,
+							"fixedTime": "2026-12-21T10:30:00Z",
+							"shows": {
+								"texts": [
+									"Check the backup",
+									"Due now",
+									"· Atlas",
+									"Done"
+								],
+								"pictures": [],
+								"icons": [
+									"icon"
+								],
+								"counts": [],
+								"values": [],
+								"states": [
+									{
+										"name": "checked",
+										"on": ""
+									}
+								]
+							},
+							"partSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+						},
+						{
+							"id": "component-DemoList-default-phone",
+							"part": "DemoList",
+							"state": "default",
+							"viewport": "phone",
+							"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+							"box": {
+								"x": 0,
+								"y": 10,
+								"width": 358,
+								"height": 64
+							},
+							"padding": "12px",
+							"width": 358,
+							"fixedTime": "2026-12-21T10:30:00Z",
+							"shows": {
+								"texts": [
+									"Open work",
+									"2 in total",
+									"First task",
+									"Second task"
+								],
+								"pictures": [],
+								"icons": [],
+								"counts": [
+									{
+										"name": "rows",
+										"count": 2
+									}
+								],
+								"values": [],
+								"states": []
+							},
+							"partSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+						}
+					],
+					"parts": [
+						{
+							"part": "DemoRow",
+							"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+							"props": [
+								{
+									"name": "title",
+									"kind": "text",
+									"required": true
+								},
+								{
+									"name": "quietLine",
+									"kind": "text",
+									"required": false
+								},
+								{
+									"name": "checked",
+									"kind": "flag",
+									"required": false
+								},
+								{
+									"name": "id",
+									"kind": "text",
+									"required": false
+								},
+								{
+									"name": "model",
+									"kind": "text",
+									"required": false
+								},
+								{
+									"name": "open",
+									"kind": "action",
+									"required": true
+								}
+							],
+							"fixedTexts": [
+								"Done"
+							]
+						},
+						{
+							"part": "DemoList",
+							"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+							"props": [
+								{
+									"name": "label",
+									"kind": "text",
+									"required": true
+								},
+								{
+									"name": "total",
+									"kind": "number",
+									"required": false
+								},
+								{
+									"name": "rows",
+									"kind": "list",
+									"required": true,
+									"fields": [
+										{
+											"name": "id",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "name",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "tone",
+											"kind": "text",
+											"required": false,
+											"choices": [
+												"ok",
+												"warn"
+											]
+										}
+									]
+								},
+								{
+									"name": "openRow",
+									"kind": "action",
+									"required": true
+								}
+							],
+							"fixedTexts": [
+								"in total",
+								"No rows"
+							]
+						}
+					]
+				},
+				"current test data": [
+					{
+						"crop": {
+							"id": "component-DemoList-default-phone",
+							"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+						},
+						"partSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"props": {
+							"label": "Open work",
+							"total": 2,
+							"rows": [
+								{
+									"id": "first",
+									"name": "First task",
+									"tone": "ok"
+								},
+								{
+									"id": "second",
+									"name": "Second task"
+								}
+							]
+						},
+						"actions": [
+							"openRow"
+						],
+						"inferred": [
+							"rows.*.id",
+							"rows.0.tone"
+						],
+						"derived": [],
+						"shows": {
+							"texts": [
+								"Open work",
+								"2 in total",
+								"First task",
+								"Second task"
+							],
+							"pictures": [],
+							"icons": [],
+							"counts": [
+								{
+									"name": "rows",
+									"count": 2
+								}
+							],
+							"values": [],
+							"states": []
+						},
+						"box": {
+							"x": 0,
+							"y": 10,
+							"width": 358,
+							"height": 64
+						},
+						"viewport": "phone",
+						"state": "default",
+						"fixedTime": "2026-12-21T10:30:00Z"
+					}
+				]
+			},
+			"requests": [
+				{
+					"action": "crop-data:read",
+					"input": {
+						"target": "DemoPage",
+						"crops": null,
+						"inventory": null,
+						"shared": null
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "read-crop-content:unreadable",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The prototype cannot be read.",
+		"input": {
+			"validated target name": "DemoPage",
+			"$actions": {
+				"crop-data:read": {
+					"error": "NO_PROTOTYPE"
+				}
+			}
+		},
+		"expect": {
+			"error": "CROP_UNREADABLE",
+			"requests": [
+				{
+					"action": "crop-data:read",
+					"input": {
+						"target": "DemoPage",
+						"crops": null,
+						"inventory": null,
+						"shared": null
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "read-crop-content:held-part-changed",
+		"lane": "call",
+		"scenario": "success",
+		"description": "New prop types or fixed text make the record stale.",
+		"input": {
+			"validated target name": "DemoPage",
+			"$actions": {
+				"crop-data:read": {
+					"reply": {
+						"crops": [
+							{
+								"id": "component-DemoRow-default-phone",
+								"part": "DemoRow",
+								"state": "default",
+								"viewport": "phone",
+								"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"padding": "12px",
+								"width": 358,
+								"fixedTime": "2026-12-21T10:30:00Z",
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								}
+							}
+						],
+						"parts": [
+							{
+								"part": "DemoRow",
+								"sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+								"props": [
+									{
+										"name": "title",
+										"kind": "text",
+										"required": true
+									},
+									{
+										"name": "quietLine",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "checked",
+										"kind": "flag",
+										"required": false
+									},
+									{
+										"name": "id",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "model",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "open",
+										"kind": "action",
+										"required": true
+									}
+								],
+								"fixedTexts": [
+									"Done"
+								]
+							}
+						],
+						"records": [
+							{
+								"crop": {
+									"id": "component-DemoRow-default-phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": {
+									"title": "Check the backup",
+									"quietLine": "Due now · Atlas",
+									"checked": true
+								},
+								"actions": [
+									"open"
+								],
+								"inferred": [],
+								"derived": [],
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								},
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"viewport": "phone",
+								"state": "default",
+								"fixedTime": "2026-12-21T10:30:00Z"
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"crop contents": {
+					"crops": [
+						{
+							"id": "component-DemoRow-default-phone",
+							"part": "DemoRow",
+							"state": "default",
+							"viewport": "phone",
+							"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"box": {
+								"x": 0,
+								"y": 10,
+								"width": 358,
+								"height": 64
+							},
+							"padding": "12px",
+							"width": 358,
+							"fixedTime": "2026-12-21T10:30:00Z",
+							"shows": {
+								"texts": [
+									"Check the backup",
+									"Due now",
+									"· Atlas",
+									"Done"
+								],
+								"pictures": [],
+								"icons": [
+									"icon"
+								],
+								"counts": [],
+								"values": [],
+								"states": [
+									{
+										"name": "checked",
+										"on": ""
+									}
+								]
+							},
+							"partSha256": "9999999999999999999999999999999999999999999999999999999999999999"
+						}
+					],
+					"parts": [
+						{
+							"part": "DemoRow",
+							"sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+							"props": [
+								{
+									"name": "title",
+									"kind": "text",
+									"required": true
+								},
+								{
+									"name": "quietLine",
+									"kind": "text",
+									"required": false
+								},
+								{
+									"name": "checked",
+									"kind": "flag",
+									"required": false
+								},
+								{
+									"name": "id",
+									"kind": "text",
+									"required": false
+								},
+								{
+									"name": "model",
+									"kind": "text",
+									"required": false
+								},
+								{
+									"name": "open",
+									"kind": "action",
+									"required": true
+								}
+							],
+							"fixedTexts": [
+								"Done"
+							]
+						}
+					]
+				},
+				"current test data": []
+			},
+			"requests": [
+				{
+					"action": "crop-data:read",
+					"input": {
+						"target": "DemoPage",
+						"crops": null,
+						"inventory": null,
+						"shared": null
+					}
+				}
+			]
+		},
+		"heldOut": true
+	},
+	{
+		"id": "read-crop-content:held-no-part",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A crop whose part has no props cannot be read.",
+		"input": {
+			"validated target name": "DemoPage",
+			"$actions": {
+				"crop-data:read": {
+					"reply": {
+						"crops": [
+							{
+								"id": "component-DemoRow-default-phone",
+								"part": "DemoRow",
+								"state": "default",
+								"viewport": "phone",
+								"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"padding": "12px",
+								"width": 358,
+								"fixedTime": "2026-12-21T10:30:00Z",
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								}
+							},
+							{
+								"id": "component-DemoList-default-phone",
+								"part": "DemoList",
+								"state": "default",
+								"viewport": "phone",
+								"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"padding": "12px",
+								"width": 358,
+								"fixedTime": "2026-12-21T10:30:00Z",
+								"shows": {
+									"texts": [
+										"Open work",
+										"2 in total",
+										"First task",
+										"Second task"
+									],
+									"pictures": [],
+									"icons": [],
+									"counts": [
+										{
+											"name": "rows",
+											"count": 2
+										}
+									],
+									"values": [],
+									"states": []
+								}
+							}
+						],
+						"parts": [
+							{
+								"part": "DemoRow",
+								"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": [
+									{
+										"name": "title",
+										"kind": "text",
+										"required": true
+									},
+									{
+										"name": "quietLine",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "checked",
+										"kind": "flag",
+										"required": false
+									},
+									{
+										"name": "id",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "model",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "open",
+										"kind": "action",
+										"required": true
+									}
+								],
+								"fixedTexts": [
+									"Done"
+								]
+							}
+						],
+						"records": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CROP_UNREADABLE",
+			"requests": [
+				{
+					"action": "crop-data:read",
+					"input": {
+						"target": "DemoPage",
+						"crops": null,
+						"inventory": null,
+						"shared": null
+					}
+				}
+			]
+		},
+		"heldOut": true
+	},
+	{
+		"id": "read-crop-content:held-no-counts",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A crop without its counts cannot be read.",
+		"input": {
+			"validated target name": "DemoPage",
+			"$actions": {
+				"crop-data:read": {
+					"reply": {
+						"crops": [
+							{
+								"id": "component-DemoRow-default-phone",
+								"part": "DemoRow",
+								"state": "default",
+								"viewport": "phone",
+								"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"padding": "12px",
+								"width": 358,
+								"fixedTime": "2026-12-21T10:30:00Z",
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								}
+							}
+						],
+						"parts": [
+							{
+								"part": "DemoRow",
+								"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": [
+									{
+										"name": "title",
+										"kind": "text",
+										"required": true
+									},
+									{
+										"name": "quietLine",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "checked",
+										"kind": "flag",
+										"required": false
+									},
+									{
+										"name": "id",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "model",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "open",
+										"kind": "action",
+										"required": true
+									}
+								],
+								"fixedTexts": [
+									"Done"
+								]
+							}
+						],
+						"records": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CROP_UNREADABLE",
+			"requests": [
+				{
+					"action": "crop-data:read",
+					"input": {
+						"target": "DemoPage",
+						"crops": null,
+						"inventory": null,
+						"shared": null
+					}
+				}
+			]
+		},
+		"heldOut": true
+	},
+	{
+		"id": "read-crop-content:held-twice",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Two crops with one name cannot be read.",
+		"input": {
+			"validated target name": "DemoPage",
+			"$actions": {
+				"crop-data:read": {
+					"reply": {
+						"crops": [
+							{
+								"id": "component-DemoRow-default-phone",
+								"part": "DemoRow",
+								"state": "default",
+								"viewport": "phone",
+								"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"padding": "12px",
+								"width": 358,
+								"fixedTime": "2026-12-21T10:30:00Z",
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								}
+							},
+							{
+								"id": "component-DemoRow-default-phone",
+								"part": "DemoRow",
+								"state": "default",
+								"viewport": "phone",
+								"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"padding": "12px",
+								"width": 358,
+								"fixedTime": "2026-12-21T10:30:00Z",
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								}
+							}
+						],
+						"parts": [
+							{
+								"part": "DemoRow",
+								"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": [
+									{
+										"name": "title",
+										"kind": "text",
+										"required": true
+									},
+									{
+										"name": "quietLine",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "checked",
+										"kind": "flag",
+										"required": false
+									},
+									{
+										"name": "id",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "model",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "open",
+										"kind": "action",
+										"required": true
+									}
+								],
+								"fixedTexts": [
+									"Done"
+								]
+							}
+						],
+						"records": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CROP_UNREADABLE",
+			"requests": [
+				{
+					"action": "crop-data:read",
+					"input": {
+						"target": "DemoPage",
+						"crops": null,
+						"inventory": null,
+						"shared": null
+					}
+				}
+			]
+		},
+		"heldOut": true
+	},
+	{
+		"id": "read-crop-content:held-odd-records",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A record that cannot be read is not current.",
+		"input": {
+			"validated target name": "DemoPage",
+			"$actions": {
+				"crop-data:read": {
+					"reply": {
+						"crops": [
+							{
+								"id": "component-DemoRow-default-phone",
+								"part": "DemoRow",
+								"state": "default",
+								"viewport": "phone",
+								"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"padding": "12px",
+								"width": 358,
+								"fixedTime": "2026-12-21T10:30:00Z",
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								}
+							}
+						],
+						"parts": [
+							{
+								"part": "DemoRow",
+								"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": [
+									{
+										"name": "title",
+										"kind": "text",
+										"required": true
+									},
+									{
+										"name": "quietLine",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "checked",
+										"kind": "flag",
+										"required": false
+									},
+									{
+										"name": "id",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "model",
+										"kind": "text",
+										"required": false
+									},
+									{
+										"name": "open",
+										"kind": "action",
+										"required": true
+									}
+								],
+								"fixedTexts": [
+									"Done"
+								]
+							}
+						],
+						"records": [
+							null,
+							{
+								"crop": null
+							},
+							{
+								"crop": {
+									"id": "component-DemoRow-default-phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": {
+									"title": "Check the backup",
+									"quietLine": "Due now · Atlas",
+									"checked": true
+								},
+								"actions": [
+									"open"
+								],
+								"inferred": [],
+								"derived": [],
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								},
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"viewport": "phone",
+								"state": "default",
+								"fixedTime": "2026-12-21T10:30:00Z"
+							},
+							{
+								"crop": {
+									"id": "component-DemoRow-default-phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": {},
+								"actions": [
+									"open"
+								],
+								"inferred": [],
+								"derived": [],
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								},
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"viewport": "phone",
+								"state": "default",
+								"fixedTime": "2026-12-21T10:30:00Z"
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"crop contents": {
+					"crops": [
+						{
+							"id": "component-DemoRow-default-phone",
+							"part": "DemoRow",
+							"state": "default",
+							"viewport": "phone",
+							"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"box": {
+								"x": 0,
+								"y": 10,
+								"width": 358,
+								"height": 64
+							},
+							"padding": "12px",
+							"width": 358,
+							"fixedTime": "2026-12-21T10:30:00Z",
+							"shows": {
+								"texts": [
+									"Check the backup",
+									"Due now",
+									"· Atlas",
+									"Done"
+								],
+								"pictures": [],
+								"icons": [
+									"icon"
+								],
+								"counts": [],
+								"values": [],
+								"states": [
+									{
+										"name": "checked",
+										"on": ""
+									}
+								]
+							},
+							"partSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+						}
+					],
+					"parts": [
+						{
+							"part": "DemoRow",
+							"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+							"props": [
+								{
+									"name": "title",
+									"kind": "text",
+									"required": true
+								},
+								{
+									"name": "quietLine",
+									"kind": "text",
+									"required": false
+								},
+								{
+									"name": "checked",
+									"kind": "flag",
+									"required": false
+								},
+								{
+									"name": "id",
+									"kind": "text",
+									"required": false
+								},
+								{
+									"name": "model",
+									"kind": "text",
+									"required": false
+								},
+								{
+									"name": "open",
+									"kind": "action",
+									"required": true
+								}
+							],
+							"fixedTexts": [
+								"Done"
+							]
+						}
+					]
+				},
+				"current test data": [
+					{
+						"crop": {
+							"id": "component-DemoRow-default-phone",
+							"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+						},
+						"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"props": {
+							"title": "Check the backup",
+							"quietLine": "Due now · Atlas",
+							"checked": true
+						},
+						"actions": [
+							"open"
+						],
+						"inferred": [],
+						"derived": [],
+						"shows": {
+							"texts": [
+								"Check the backup",
+								"Due now",
+								"· Atlas",
+								"Done"
+							],
+							"pictures": [],
+							"icons": [
+								"icon"
+							],
+							"counts": [],
+							"values": [],
+							"states": [
+								{
+									"name": "checked",
+									"on": ""
+								}
+							]
+						},
+						"box": {
+							"x": 0,
+							"y": 10,
+							"width": 358,
+							"height": 64
+						},
+						"viewport": "phone",
+						"state": "default",
+						"fixedTime": "2026-12-21T10:30:00Z"
+					}
+				]
+			},
+			"requests": [
+				{
+					"action": "crop-data:read",
+					"input": {
+						"target": "DemoPage",
+						"crops": null,
+						"inventory": null,
+						"shared": null
+					}
+				}
+			]
+		},
+		"heldOut": true
+	}
+]
