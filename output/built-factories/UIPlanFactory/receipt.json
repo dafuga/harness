@@ -2,7 +2,7 @@
 	"mode": "LIVE",
 	"status": "complete",
 	"costUsd": 0,
-	"paidCalls": 0,
+	"paidCalls": 1,
 	"steps": [
 		{
 			"wave": 0,
@@ -12,8 +12,8 @@
 			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900711131,
-			"finishedAt": 1797900711131,
+			"startedAt": 1797904488542,
+			"finishedAt": 1797904488542,
 			"lanes": [
 				"call",
 				"cli",
@@ -26,10 +26,10 @@
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-inputs/check-inputs.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/check-inputs/check-inputs.ts",
 			"codeSha256": "2052996c2231bddac71a5149afe47b55197cfa159c330f27652738f73ea1707f",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-inputs/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-inputs/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/check-inputs/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/check-inputs/samples.json",
 			"publishedToRegistry": false
 		},
 		{
@@ -39,8 +39,8 @@
 			"unitId": "adapter.uiplanfactory-check-factory-references",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900711131,
-			"finishedAt": 1797900711579,
+			"startedAt": 1797904488543,
+			"finishedAt": 1797904489272,
 			"lanes": [
 				"call",
 				"failure"
@@ -85,14 +85,14 @@
 				}
 			],
 			"workload": {
-				"durationMs": 234.683,
+				"durationMs": 714.238,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-factory-references/check-factory-references.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/check-factory-references/check-factory-references.ts",
 			"codeSha256": "f2abfbb77f4ac92e0ebab2106b00354e61f4338534383afa38612a9c15070b9e",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-factory-references/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-factory-references/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/check-factory-references/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/check-factory-references/samples.json",
 			"status": "passed",
 			"publishedToRegistry": true
 		},
@@ -104,8 +104,8 @@
 			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900711363,
-			"finishedAt": 1797900711363,
+			"startedAt": 1797904488858,
+			"finishedAt": 1797904488858,
 			"lanes": [
 				"call",
 				"cli",
@@ -119,10 +119,10 @@
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/find-rework/find-rework.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/find-rework/find-rework.ts",
 			"codeSha256": "09e8c9ef7ec722d555210b9b1c571a20ee50babe8fa43862ea2e2fed078674a6",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/find-rework/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/find-rework/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/find-rework/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/find-rework/samples.json",
 			"publishedToRegistry": false
 		},
 		{
@@ -133,8 +133,8 @@
 			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900711470,
-			"finishedAt": 1797900711470,
+			"startedAt": 1797904489248,
+			"finishedAt": 1797904489248,
 			"lanes": [
 				"call",
 				"cli",
@@ -148,10 +148,10 @@
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/shared-only-mark-and-repost.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/shared-only-mark-and-repost.ts",
 			"codeSha256": "9cce8b49219650f7268e61b7f15d5eb76933aa91ecaf3e2244c22e968a8d8d3e",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/shared-only-mark-and-repost/samples.json",
 			"publishedToRegistry": false
 		},
 		{
@@ -162,8 +162,8 @@
 			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900711715,
-			"finishedAt": 1797900711715,
+			"startedAt": 1797904489618,
+			"finishedAt": 1797904489618,
 			"lanes": [
 				"call",
 				"failure"
@@ -174,10 +174,10 @@
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/load-and-capture/load-and-capture.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/load-and-capture/load-and-capture.ts",
 			"codeSha256": "c7d751a597818be7c2be378e273fe7eaa43dfc26a928e4a45628a6d9282de676",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/load-and-capture/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/load-and-capture/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/load-and-capture/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/load-and-capture/samples.json",
 			"publishedToRegistry": false
 		},
 		{
@@ -188,8 +188,8 @@
 			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900711824,
-			"finishedAt": 1797900711824,
+			"startedAt": 1797904489971,
+			"finishedAt": 1797904489971,
 			"lanes": [
 				"ai-replay"
 			],
@@ -199,10 +199,10 @@
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/infer-data/infer-data.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/infer-data/infer-data.ts",
 			"codeSha256": "84920330b719d7dadf8c518636faa74be8a2b0ee5d1819d4dcb34561a69b5046",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/infer-data/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/infer-data/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/infer-data/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/infer-data/samples.json",
 			"publishedToRegistry": false
 		},
 		{
@@ -213,8 +213,8 @@
 			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900711948,
-			"finishedAt": 1797900711948,
+			"startedAt": 1797904490285,
+			"finishedAt": 1797904490285,
 			"lanes": [
 				"ai-replay"
 			],
@@ -224,10 +224,10 @@
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-sections/plan-sections.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/plan-sections/plan-sections.ts",
 			"codeSha256": "cc27bfda7d3c1d69737a039cc6768470ec66512fa6515f31ea1cccecdea0d4f4",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-sections/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-sections/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/plan-sections/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/plan-sections/samples.json",
 			"publishedToRegistry": false
 		},
 		{
@@ -238,8 +238,8 @@
 			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900712088,
-			"finishedAt": 1797900712088,
+			"startedAt": 1797904490638,
+			"finishedAt": 1797904490638,
 			"lanes": [
 				"ai-replay"
 			],
@@ -249,10 +249,10 @@
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-shared/plan-shared.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/plan-shared/plan-shared.ts",
 			"codeSha256": "cebb68c8c44fafc350997f310172d9a8cbc033cef4ef84894660555abb4fc8c2",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-shared/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-shared/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/plan-shared/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/plan-shared/samples.json",
 			"publishedToRegistry": false
 		},
 		{
@@ -263,8 +263,8 @@
 			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900712232,
-			"finishedAt": 1797900712232,
+			"startedAt": 1797904490898,
+			"finishedAt": 1797904490898,
 			"lanes": [
 				"ai-replay"
 			],
@@ -274,10 +274,10 @@
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/select-and-crop/select-and-crop.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/select-and-crop/select-and-crop.ts",
 			"codeSha256": "7ed9d931dd6e64ddde1951cf79f4783d36f08de66655b2d1e3ec325686faf255",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/select-and-crop/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/select-and-crop/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/select-and-crop/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/select-and-crop/samples.json",
 			"publishedToRegistry": false
 		},
 		{
@@ -287,8 +287,8 @@
 			"unitId": "adapter.uiplanfactory-wire-prototype",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900712233,
-			"finishedAt": 1797900712458,
+			"startedAt": 1797904490899,
+			"finishedAt": 1797904491020,
 			"lanes": [
 				"call",
 				"failure"
@@ -1135,14 +1135,14 @@
 				}
 			],
 			"workload": {
-				"durationMs": 154.648,
-				"memoryBytes": 3198140,
+				"durationMs": 80.67,
+				"memoryBytes": 3134074,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/wire-prototype/wire-prototype.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/wire-prototype/wire-prototype.ts",
 			"codeSha256": "b7f4400a736cbcce488b241cf9b6c552e02e209da1a77e7efb24c50d4649c79e",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/wire-prototype/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/wire-prototype/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/wire-prototype/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/wire-prototype/samples.json",
 			"status": "passed",
 			"publishedToRegistry": true
 		},
@@ -1153,8 +1153,8 @@
 			"unitId": "service.uiplanfactory-choose-open-bindings",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900712458,
-			"finishedAt": 1797900712688,
+			"startedAt": 1797904491020,
+			"finishedAt": 1797904491334,
 			"lanes": [
 				"ai-replay"
 			],
@@ -1505,14 +1505,14 @@
 				}
 			],
 			"workload": {
-				"durationMs": 164.468,
+				"durationMs": 282.609,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/choose-open-bindings/choose-open-bindings.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/choose-open-bindings/choose-open-bindings.ts",
 			"codeSha256": "857a3237c2f41ebc96d890cdbd0358eb97c1a55c75f010d5725e72927afee29b",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/choose-open-bindings/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/choose-open-bindings/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/choose-open-bindings/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/choose-open-bindings/samples.json",
 			"status": "passed",
 			"publishedToRegistry": true
 		},
@@ -1524,8 +1524,8 @@
 			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900712681,
-			"finishedAt": 1797900712681,
+			"startedAt": 1797904491326,
+			"finishedAt": 1797904491326,
 			"lanes": [
 				"ai-replay"
 			],
@@ -1535,10 +1535,10 @@
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/review-crops/review-crops.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/review-crops/review-crops.ts",
 			"codeSha256": "a69621fad33cf232b09b68b4b325b56e27b37a7b7a2f369dbd870b5c702db3eb",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/review-crops/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/review-crops/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/review-crops/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/review-crops/samples.json",
 			"publishedToRegistry": false
 		},
 		{
@@ -1548,8 +1548,8 @@
 			"unitId": "adapter.uiplanfactory-check-wiring",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900712689,
-			"finishedAt": 1797900712964,
+			"startedAt": 1797904491335,
+			"finishedAt": 1797904491758,
 			"lanes": [
 				"call",
 				"failure"
@@ -2103,14 +2103,14 @@
 				}
 			],
 			"workload": {
-				"durationMs": 246.986,
+				"durationMs": 414.084,
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-wiring/check-wiring.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/check-wiring/check-wiring.ts",
 			"codeSha256": "9afca19dce0c83ae5b253adba17dbc8a8ed37b278b5b8404f4dc29cb14711d8b",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-wiring/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-wiring/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/check-wiring/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/check-wiring/samples.json",
 			"status": "passed",
 			"publishedToRegistry": true
 		},
@@ -2122,8 +2122,8 @@
 			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900712961,
-			"finishedAt": 1797900712961,
+			"startedAt": 1797904491734,
+			"finishedAt": 1797904491734,
 			"lanes": [
 				"ai-replay"
 			],
@@ -2133,11 +2133,1645 @@
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-change-fit/plan-change-fit.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/plan-change-fit/plan-change-fit.ts",
 			"codeSha256": "45925b50180175f7743dc5a5c7ba8320d2634bd4f5418e520e0a99251c5db421",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-change-fit/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/plan-change-fit/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/plan-change-fit/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/plan-change-fit/samples.json",
 			"publishedToRegistry": false
+		},
+		{
+			"wave": 8,
+			"name": "ReadCropContent",
+			"stepId": "read-crop-content",
+			"unitId": "adapter.uiplanfactory-read-crop-content",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797904491735,
+			"finishedAt": 1797904491763,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "read-crop-content:first",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "DemoPage",
+						"vision-checked crops": [
+							{
+								"id": "component-DemoRow-default-phone"
+							}
+						],
+						"DOM element inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"plan-shared output": [
+							{
+								"name": "DemoRow"
+							}
+						],
+						"$actions": {
+							"crop-data:read": {
+								"reply": {
+									"crops": [
+										{
+											"id": "component-DemoRow-default-phone",
+											"part": "DemoRow",
+											"state": "default",
+											"viewport": "phone",
+											"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+											"box": {
+												"x": 0,
+												"y": 10,
+												"width": 358,
+												"height": 64
+											},
+											"padding": "12px",
+											"width": 358,
+											"fixedTime": "2026-12-21T10:30:00Z",
+											"shows": {
+												"texts": [
+													"Check the backup",
+													"Due now",
+													"· Atlas",
+													"Done"
+												],
+												"pictures": [],
+												"icons": [
+													"icon"
+												],
+												"counts": [],
+												"values": [],
+												"states": [
+													{
+														"name": "checked",
+														"on": ""
+													}
+												]
+											}
+										},
+										{
+											"id": "component-DemoList-default-phone",
+											"part": "DemoList",
+											"state": "default",
+											"viewport": "phone",
+											"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+											"box": {
+												"x": 0,
+												"y": 10,
+												"width": 358,
+												"height": 64
+											},
+											"padding": "12px",
+											"width": 358,
+											"fixedTime": "2026-12-21T10:30:00Z",
+											"shows": {
+												"texts": [
+													"Open work",
+													"2 in total",
+													"First task",
+													"Second task"
+												],
+												"pictures": [],
+												"icons": [],
+												"counts": [
+													{
+														"name": "rows",
+														"count": 2
+													}
+												],
+												"values": [],
+												"states": []
+											}
+										}
+									],
+									"parts": [
+										{
+											"part": "DemoRow",
+											"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+											"props": [
+												{
+													"name": "title",
+													"kind": "text",
+													"required": true
+												},
+												{
+													"name": "quietLine",
+													"kind": "text",
+													"required": false
+												},
+												{
+													"name": "checked",
+													"kind": "flag",
+													"required": false
+												},
+												{
+													"name": "id",
+													"kind": "text",
+													"required": false
+												},
+												{
+													"name": "model",
+													"kind": "text",
+													"required": false
+												},
+												{
+													"name": "open",
+													"kind": "action",
+													"required": true
+												}
+											],
+											"fixedTexts": [
+												"Done"
+											]
+										},
+										{
+											"part": "DemoList",
+											"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+											"props": [
+												{
+													"name": "label",
+													"kind": "text",
+													"required": true
+												},
+												{
+													"name": "total",
+													"kind": "number",
+													"required": false
+												},
+												{
+													"name": "rows",
+													"kind": "list",
+													"required": true,
+													"fields": [
+														{
+															"name": "id",
+															"kind": "text",
+															"required": true
+														},
+														{
+															"name": "name",
+															"kind": "text",
+															"required": true
+														},
+														{
+															"name": "tone",
+															"kind": "text",
+															"required": false,
+															"choices": [
+																"ok",
+																"warn"
+															]
+														}
+													]
+												},
+												{
+													"name": "openRow",
+													"kind": "action",
+													"required": true
+												}
+											],
+											"fixedTexts": [
+												"in total",
+												"No rows"
+											]
+										}
+									],
+									"records": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "read-crop-content:reused",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "DemoPage",
+						"$actions": {
+							"crop-data:read": {
+								"reply": {
+									"crops": [
+										{
+											"id": "component-DemoRow-default-phone",
+											"part": "DemoRow",
+											"state": "default",
+											"viewport": "phone",
+											"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+											"box": {
+												"x": 0,
+												"y": 10,
+												"width": 358,
+												"height": 64
+											},
+											"padding": "12px",
+											"width": 358,
+											"fixedTime": "2026-12-21T10:30:00Z",
+											"shows": {
+												"texts": [
+													"Check the backup",
+													"Due now",
+													"· Atlas",
+													"Done"
+												],
+												"pictures": [],
+												"icons": [
+													"icon"
+												],
+												"counts": [],
+												"values": [],
+												"states": [
+													{
+														"name": "checked",
+														"on": ""
+													}
+												]
+											}
+										},
+										{
+											"id": "component-DemoList-default-phone",
+											"part": "DemoList",
+											"state": "default",
+											"viewport": "phone",
+											"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+											"box": {
+												"x": 0,
+												"y": 10,
+												"width": 358,
+												"height": 64
+											},
+											"padding": "12px",
+											"width": 358,
+											"fixedTime": "2026-12-21T10:30:00Z",
+											"shows": {
+												"texts": [
+													"Open work",
+													"2 in total",
+													"First task",
+													"Second task"
+												],
+												"pictures": [],
+												"icons": [],
+												"counts": [
+													{
+														"name": "rows",
+														"count": 2
+													}
+												],
+												"values": [],
+												"states": []
+											}
+										}
+									],
+									"parts": [
+										{
+											"part": "DemoRow",
+											"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+											"props": [
+												{
+													"name": "title",
+													"kind": "text",
+													"required": true
+												},
+												{
+													"name": "quietLine",
+													"kind": "text",
+													"required": false
+												},
+												{
+													"name": "checked",
+													"kind": "flag",
+													"required": false
+												},
+												{
+													"name": "id",
+													"kind": "text",
+													"required": false
+												},
+												{
+													"name": "model",
+													"kind": "text",
+													"required": false
+												},
+												{
+													"name": "open",
+													"kind": "action",
+													"required": true
+												}
+											],
+											"fixedTexts": [
+												"Done"
+											]
+										},
+										{
+											"part": "DemoList",
+											"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+											"props": [
+												{
+													"name": "label",
+													"kind": "text",
+													"required": true
+												},
+												{
+													"name": "total",
+													"kind": "number",
+													"required": false
+												},
+												{
+													"name": "rows",
+													"kind": "list",
+													"required": true,
+													"fields": [
+														{
+															"name": "id",
+															"kind": "text",
+															"required": true
+														},
+														{
+															"name": "name",
+															"kind": "text",
+															"required": true
+														},
+														{
+															"name": "tone",
+															"kind": "text",
+															"required": false,
+															"choices": [
+																"ok",
+																"warn"
+															]
+														}
+													]
+												},
+												{
+													"name": "openRow",
+													"kind": "action",
+													"required": true
+												}
+											],
+											"fixedTexts": [
+												"in total",
+												"No rows"
+											]
+										}
+									],
+									"records": [
+										{
+											"crop": {
+												"id": "component-DemoList-default-phone",
+												"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+											},
+											"partSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+											"props": {
+												"label": "Open work",
+												"total": 2,
+												"rows": [
+													{
+														"id": "first",
+														"name": "First task",
+														"tone": "ok"
+													},
+													{
+														"id": "second",
+														"name": "Second task"
+													}
+												]
+											},
+											"actions": [
+												"openRow"
+											],
+											"inferred": [
+												"rows.*.id",
+												"rows.0.tone"
+											],
+											"derived": [],
+											"shows": {
+												"texts": [
+													"Open work",
+													"2 in total",
+													"First task",
+													"Second task"
+												],
+												"pictures": [],
+												"icons": [],
+												"counts": [
+													{
+														"name": "rows",
+														"count": 2
+													}
+												],
+												"values": [],
+												"states": []
+											},
+											"box": {
+												"x": 0,
+												"y": 10,
+												"width": 358,
+												"height": 64
+											},
+											"viewport": "phone",
+											"state": "default",
+											"fixedTime": "2026-12-21T10:30:00Z"
+										},
+										{
+											"crop": {
+												"id": "component-DemoRow-default-phone",
+												"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+											},
+											"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+											"props": {
+												"title": "Check the backup",
+												"quietLine": "Due now · Atlas",
+												"checked": true
+											},
+											"actions": [
+												"open"
+											],
+											"inferred": [],
+											"derived": [],
+											"shows": {
+												"texts": [
+													"Check the backup",
+													"Due now",
+													"· Atlas",
+													"Done"
+												],
+												"pictures": [],
+												"icons": [
+													"icon"
+												],
+												"counts": [],
+												"values": [],
+												"states": [
+													{
+														"name": "checked",
+														"on": ""
+													}
+												]
+											},
+											"box": {
+												"x": 0,
+												"y": 10,
+												"width": 358,
+												"height": 64
+											},
+											"viewport": "phone",
+											"state": "default",
+											"fixedTime": "2026-12-21T10:30:00Z"
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "read-crop-content:crop-changed",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "DemoPage",
+						"$actions": {
+							"crop-data:read": {
+								"reply": {
+									"crops": [
+										{
+											"id": "component-DemoRow-default-phone",
+											"part": "DemoRow",
+											"state": "default",
+											"viewport": "phone",
+											"sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+											"box": {
+												"x": 0,
+												"y": 10,
+												"width": 358,
+												"height": 64
+											},
+											"padding": "12px",
+											"width": 358,
+											"fixedTime": "2026-12-21T10:30:00Z",
+											"shows": {
+												"texts": [
+													"Check the backup",
+													"Due now",
+													"· Atlas",
+													"Done"
+												],
+												"pictures": [],
+												"icons": [
+													"icon"
+												],
+												"counts": [],
+												"values": [],
+												"states": [
+													{
+														"name": "checked",
+														"on": ""
+													}
+												]
+											}
+										},
+										{
+											"id": "component-DemoList-default-phone",
+											"part": "DemoList",
+											"state": "default",
+											"viewport": "phone",
+											"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+											"box": {
+												"x": 0,
+												"y": 10,
+												"width": 358,
+												"height": 64
+											},
+											"padding": "12px",
+											"width": 358,
+											"fixedTime": "2026-12-21T10:30:00Z",
+											"shows": {
+												"texts": [
+													"Open work",
+													"2 in total",
+													"First task",
+													"Second task"
+												],
+												"pictures": [],
+												"icons": [],
+												"counts": [
+													{
+														"name": "rows",
+														"count": 2
+													}
+												],
+												"values": [],
+												"states": []
+											}
+										}
+									],
+									"parts": [
+										{
+											"part": "DemoRow",
+											"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+											"props": [
+												{
+													"name": "title",
+													"kind": "text",
+													"required": true
+												},
+												{
+													"name": "quietLine",
+													"kind": "text",
+													"required": false
+												},
+												{
+													"name": "checked",
+													"kind": "flag",
+													"required": false
+												},
+												{
+													"name": "id",
+													"kind": "text",
+													"required": false
+												},
+												{
+													"name": "model",
+													"kind": "text",
+													"required": false
+												},
+												{
+													"name": "open",
+													"kind": "action",
+													"required": true
+												}
+											],
+											"fixedTexts": [
+												"Done"
+											]
+										},
+										{
+											"part": "DemoList",
+											"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+											"props": [
+												{
+													"name": "label",
+													"kind": "text",
+													"required": true
+												},
+												{
+													"name": "total",
+													"kind": "number",
+													"required": false
+												},
+												{
+													"name": "rows",
+													"kind": "list",
+													"required": true,
+													"fields": [
+														{
+															"name": "id",
+															"kind": "text",
+															"required": true
+														},
+														{
+															"name": "name",
+															"kind": "text",
+															"required": true
+														},
+														{
+															"name": "tone",
+															"kind": "text",
+															"required": false,
+															"choices": [
+																"ok",
+																"warn"
+															]
+														}
+													]
+												},
+												{
+													"name": "openRow",
+													"kind": "action",
+													"required": true
+												}
+											],
+											"fixedTexts": [
+												"in total",
+												"No rows"
+											]
+										}
+									],
+									"records": [
+										{
+											"crop": {
+												"id": "component-DemoRow-default-phone",
+												"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+											},
+											"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+											"props": {
+												"title": "Check the backup",
+												"quietLine": "Due now · Atlas",
+												"checked": true
+											},
+											"actions": [
+												"open"
+											],
+											"inferred": [],
+											"derived": [],
+											"shows": {
+												"texts": [
+													"Check the backup",
+													"Due now",
+													"· Atlas",
+													"Done"
+												],
+												"pictures": [],
+												"icons": [
+													"icon"
+												],
+												"counts": [],
+												"values": [],
+												"states": [
+													{
+														"name": "checked",
+														"on": ""
+													}
+												]
+											},
+											"box": {
+												"x": 0,
+												"y": 10,
+												"width": 358,
+												"height": 64
+											},
+											"viewport": "phone",
+											"state": "default",
+											"fixedTime": "2026-12-21T10:30:00Z"
+										},
+										{
+											"crop": {
+												"id": "component-DemoList-default-phone",
+												"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+											},
+											"partSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+											"props": {
+												"label": "Open work",
+												"total": 2,
+												"rows": [
+													{
+														"id": "first",
+														"name": "First task",
+														"tone": "ok"
+													},
+													{
+														"id": "second",
+														"name": "Second task"
+													}
+												]
+											},
+											"actions": [
+												"openRow"
+											],
+											"inferred": [
+												"rows.*.id",
+												"rows.0.tone"
+											],
+											"derived": [],
+											"shows": {
+												"texts": [
+													"Open work",
+													"2 in total",
+													"First task",
+													"Second task"
+												],
+												"pictures": [],
+												"icons": [],
+												"counts": [
+													{
+														"name": "rows",
+														"count": 2
+													}
+												],
+												"values": [],
+												"states": []
+											},
+											"box": {
+												"x": 0,
+												"y": 10,
+												"width": 358,
+												"height": 64
+											},
+											"viewport": "phone",
+											"state": "default",
+											"fixedTime": "2026-12-21T10:30:00Z"
+										}
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "read-crop-content:unreadable",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "DemoPage",
+						"$actions": {
+							"crop-data:read": {
+								"error": "NO_PROTOTYPE"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				}
+			],
+			"workload": {
+				"durationMs": 14.419,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/read-crop-content/read-crop-content.ts",
+			"codeSha256": "b74992ae77ac146720c9f59a0ceb9eec4cb3a49dd00302b450158eba0cf93fe8",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/read-crop-content/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/read-crop-content/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
+		},
+		{
+			"wave": 9,
+			"name": "FillTestData",
+			"stepId": "fill-test-data",
+			"unitId": "service.uiplanfactory-fill-test-data",
+			"attempts": 0,
+			"costUsd": 0,
+			"startedAt": 1797904491764,
+			"finishedAt": 1797904492112,
+			"lanes": [
+				"ai-replay",
+				"call"
+			],
+			"verdicts": [
+				{
+					"rowId": "fill-test-data:one",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"crop contents": {
+							"crops": [
+								{
+									"id": "component-DemoRow-default-phone",
+									"part": "DemoRow",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Check the backup",
+											"Due now",
+											"· Atlas",
+											"Done"
+										],
+										"pictures": [],
+										"icons": [
+											"icon"
+										],
+										"counts": [],
+										"values": [],
+										"states": [
+											{
+												"name": "checked",
+												"on": ""
+											}
+										]
+									},
+									"partSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+								}
+							],
+							"parts": [
+								{
+									"part": "DemoRow",
+									"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"props": [
+										{
+											"name": "title",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "quietLine",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "checked",
+											"kind": "flag",
+											"required": false
+										},
+										{
+											"name": "id",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "model",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "open",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"Done"
+									]
+								}
+							]
+						},
+						"current test data": [],
+						"$model": {
+							"reply": {
+								"proposed test data": [
+									{
+										"crop": "component-DemoRow-default-phone",
+										"props": {
+											"title": "Check the backup",
+											"quietLine": "Due now · Atlas",
+											"checked": true
+										},
+										"inferred": [],
+										"derived": []
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"rowId": "fill-test-data:in-order",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"crop contents": {
+							"crops": [
+								{
+									"id": "component-DemoList-default-phone",
+									"part": "DemoList",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Open work",
+											"2 in total",
+											"First task",
+											"Second task"
+										],
+										"pictures": [],
+										"icons": [],
+										"counts": [
+											{
+												"name": "rows",
+												"count": 2
+											}
+										],
+										"values": [],
+										"states": []
+									},
+									"partSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+								},
+								{
+									"id": "component-DemoRow-default-phone",
+									"part": "DemoRow",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Check the backup",
+											"Due now",
+											"· Atlas",
+											"Done"
+										],
+										"pictures": [],
+										"icons": [
+											"icon"
+										],
+										"counts": [],
+										"values": [],
+										"states": [
+											{
+												"name": "checked",
+												"on": ""
+											}
+										]
+									},
+									"partSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+								}
+							],
+							"parts": [
+								{
+									"part": "DemoRow",
+									"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"props": [
+										{
+											"name": "title",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "quietLine",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "checked",
+											"kind": "flag",
+											"required": false
+										},
+										{
+											"name": "id",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "model",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "open",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"Done"
+									]
+								},
+								{
+									"part": "DemoList",
+									"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+									"props": [
+										{
+											"name": "label",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "total",
+											"kind": "number",
+											"required": false
+										},
+										{
+											"name": "rows",
+											"kind": "list",
+											"required": true,
+											"fields": [
+												{
+													"name": "id",
+													"kind": "text",
+													"required": true
+												},
+												{
+													"name": "name",
+													"kind": "text",
+													"required": true
+												},
+												{
+													"name": "tone",
+													"kind": "text",
+													"required": false,
+													"choices": [
+														"ok",
+														"warn"
+													]
+												}
+											]
+										},
+										{
+											"name": "openRow",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"in total",
+										"No rows"
+									]
+								}
+							]
+						},
+						"current test data": [],
+						"$model": {
+							"reply": {
+								"proposed test data": [
+									{
+										"crop": "component-DemoRow-default-phone",
+										"props": {
+											"title": "Check the backup",
+											"quietLine": "Due now · Atlas",
+											"checked": true,
+											"open": "open()"
+										},
+										"inferred": [],
+										"derived": []
+									},
+									{
+										"crop": "component-DemoList-default-phone",
+										"props": {
+											"label": "Open work",
+											"total": 2,
+											"rows": [
+												{
+													"id": "first",
+													"name": "First task",
+													"tone": "ok"
+												},
+												{
+													"id": "second",
+													"name": "Second task"
+												}
+											]
+										},
+										"inferred": [
+											"rows.*.id",
+											"rows.0.tone"
+										],
+										"derived": []
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"rowId": "fill-test-data:nothing-open",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"crop contents": {
+							"crops": [
+								{
+									"id": "component-DemoRow-default-phone",
+									"part": "DemoRow",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Check the backup",
+											"Due now",
+											"· Atlas",
+											"Done"
+										],
+										"pictures": [],
+										"icons": [
+											"icon"
+										],
+										"counts": [],
+										"values": [],
+										"states": [
+											{
+												"name": "checked",
+												"on": ""
+											}
+										]
+									},
+									"partSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+								}
+							],
+							"parts": [
+								{
+									"part": "DemoRow",
+									"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"props": [
+										{
+											"name": "title",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "quietLine",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "checked",
+											"kind": "flag",
+											"required": false
+										},
+										{
+											"name": "id",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "model",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "open",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"Done"
+									]
+								}
+							]
+						},
+						"current test data": [
+							{
+								"crop": {
+									"id": "component-DemoRow-default-phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": {
+									"title": "Check the backup",
+									"quietLine": "Due now · Atlas",
+									"checked": true
+								},
+								"actions": [
+									"open"
+								],
+								"inferred": [],
+								"derived": [],
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								},
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"viewport": "phone",
+								"state": "default",
+								"fixedTime": "2026-12-21T10:30:00Z"
+							}
+						]
+					}
+				},
+				{
+					"rowId": "fill-test-data:model-error",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"crop contents": {
+							"crops": [
+								{
+									"id": "component-DemoRow-default-phone",
+									"part": "DemoRow",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Check the backup",
+											"Due now",
+											"· Atlas",
+											"Done"
+										],
+										"pictures": [],
+										"icons": [
+											"icon"
+										],
+										"counts": [],
+										"values": [],
+										"states": [
+											{
+												"name": "checked",
+												"on": ""
+											}
+										]
+									},
+									"partSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+								}
+							],
+							"parts": [
+								{
+									"part": "DemoRow",
+									"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"props": [
+										{
+											"name": "title",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "quietLine",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "checked",
+											"kind": "flag",
+											"required": false
+										},
+										{
+											"name": "id",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "model",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "open",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"Done"
+									]
+								}
+							]
+						},
+						"current test data": [],
+						"$model": {
+							"error": "E_MODEL_EXEC"
+						}
+					}
+				},
+				{
+					"rowId": "fill-test-data:no-answer",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"crop contents": {
+							"crops": [
+								{
+									"id": "component-DemoRow-default-phone",
+									"part": "DemoRow",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Check the backup",
+											"Due now",
+											"· Atlas",
+											"Done"
+										],
+										"pictures": [],
+										"icons": [
+											"icon"
+										],
+										"counts": [],
+										"values": [],
+										"states": [
+											{
+												"name": "checked",
+												"on": ""
+											}
+										]
+									},
+									"partSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+								},
+								{
+									"id": "component-DemoList-default-phone",
+									"part": "DemoList",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Open work",
+											"2 in total",
+											"First task",
+											"Second task"
+										],
+										"pictures": [],
+										"icons": [],
+										"counts": [
+											{
+												"name": "rows",
+												"count": 2
+											}
+										],
+										"values": [],
+										"states": []
+									},
+									"partSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+								}
+							],
+							"parts": [
+								{
+									"part": "DemoRow",
+									"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"props": [
+										{
+											"name": "title",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "quietLine",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "checked",
+											"kind": "flag",
+											"required": false
+										},
+										{
+											"name": "id",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "model",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "open",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"Done"
+									]
+								},
+								{
+									"part": "DemoList",
+									"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+									"props": [
+										{
+											"name": "label",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "total",
+											"kind": "number",
+											"required": false
+										},
+										{
+											"name": "rows",
+											"kind": "list",
+											"required": true,
+											"fields": [
+												{
+													"name": "id",
+													"kind": "text",
+													"required": true
+												},
+												{
+													"name": "name",
+													"kind": "text",
+													"required": true
+												},
+												{
+													"name": "tone",
+													"kind": "text",
+													"required": false,
+													"choices": [
+														"ok",
+														"warn"
+													]
+												}
+											]
+										},
+										{
+											"name": "openRow",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"in total",
+										"No rows"
+									]
+								}
+							]
+						},
+						"current test data": [],
+						"$model": {
+							"reply": {
+								"proposed test data": [
+									{
+										"crop": "component-DemoRow-default-phone",
+										"props": {
+											"title": "Check the backup",
+											"quietLine": "Due now · Atlas",
+											"checked": true
+										},
+										"inferred": [],
+										"derived": []
+									}
+								]
+							}
+						}
+					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "ai-replay",
+					"passed": true,
+					"reason": "held-out case passed"
+				}
+			],
+			"workload": {
+				"durationMs": 341.418,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/fill-test-data/fill-test-data.ts",
+			"codeSha256": "1202bd5d4dfe396779860dc22b8b92ab145a401d92364723e22516cb18997ac6",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/fill-test-data/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/fill-test-data/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
 		},
 		{
 			"wave": 9,
@@ -2147,8 +3781,8 @@
 			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900713347,
-			"finishedAt": 1797900713347,
+			"startedAt": 1797904492101,
+			"finishedAt": 1797904492101,
 			"lanes": [
 				"call",
 				"failure"
@@ -2159,11 +3793,1374 @@
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/save-plan/save-plan.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/save-plan/save-plan.ts",
 			"codeSha256": "eb4e07d77cf0987b6ac1862f3c15e827e564b63d0e56e041d38a50aee422005b",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/save-plan/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/save-plan/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/save-plan/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/save-plan/samples.json",
 			"publishedToRegistry": false
+		},
+		{
+			"wave": 10,
+			"name": "CheckTestData",
+			"stepId": "check-test-data",
+			"unitId": "adapter.uiplanfactory-check-test-data",
+			"attempts": 1,
+			"costUsd": 0,
+			"startedAt": 1797904492113,
+			"finishedAt": 1797904557990,
+			"lanes": [
+				"call",
+				"failure"
+			],
+			"verdicts": [
+				{
+					"rowId": "check-test-data:row",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "DemoPage",
+						"crop contents": {
+							"crops": [
+								{
+									"id": "component-DemoRow-default-phone",
+									"part": "DemoRow",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Check the backup",
+											"Due now",
+											"· Atlas",
+											"Done"
+										],
+										"pictures": [],
+										"icons": [
+											"icon"
+										],
+										"counts": [],
+										"values": [],
+										"states": [
+											{
+												"name": "checked",
+												"on": ""
+											}
+										]
+									},
+									"partSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+								}
+							],
+							"parts": [
+								{
+									"part": "DemoRow",
+									"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"props": [
+										{
+											"name": "title",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "quietLine",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "checked",
+											"kind": "flag",
+											"required": false
+										},
+										{
+											"name": "id",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "model",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "open",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"Done"
+									]
+								}
+							]
+						},
+						"current test data": [],
+						"proposed test data": [
+							{
+								"crop": "component-DemoRow-default-phone",
+								"props": {
+									"title": "Check the backup",
+									"quietLine": "Due now · Atlas",
+									"checked": true
+								},
+								"inferred": [],
+								"derived": []
+							}
+						],
+						"$actions": {
+							"crop-data:write": {
+								"reply": {
+									"written": [
+										"component-DemoRow-default-phone"
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "check-test-data:list",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "DemoPage",
+						"crop contents": {
+							"crops": [
+								{
+									"id": "component-DemoList-default-phone",
+									"part": "DemoList",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Open work",
+											"2 in total",
+											"First task",
+											"Second task"
+										],
+										"pictures": [],
+										"icons": [],
+										"counts": [
+											{
+												"name": "rows",
+												"count": 2
+											}
+										],
+										"values": [],
+										"states": []
+									},
+									"partSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+								}
+							],
+							"parts": [
+								{
+									"part": "DemoList",
+									"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+									"props": [
+										{
+											"name": "label",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "total",
+											"kind": "number",
+											"required": false
+										},
+										{
+											"name": "rows",
+											"kind": "list",
+											"required": true,
+											"fields": [
+												{
+													"name": "id",
+													"kind": "text",
+													"required": true
+												},
+												{
+													"name": "name",
+													"kind": "text",
+													"required": true
+												},
+												{
+													"name": "tone",
+													"kind": "text",
+													"required": false,
+													"choices": [
+														"ok",
+														"warn"
+													]
+												}
+											]
+										},
+										{
+											"name": "openRow",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"in total",
+										"No rows"
+									]
+								}
+							]
+						},
+						"current test data": [],
+						"proposed test data": [
+							{
+								"crop": "component-DemoList-default-phone",
+								"props": {
+									"label": "Open work",
+									"total": 2,
+									"rows": [
+										{
+											"id": "first",
+											"name": "First task",
+											"tone": "ok"
+										},
+										{
+											"id": "second",
+											"name": "Second task"
+										}
+									]
+								},
+								"inferred": [
+									"rows.*.id",
+									"rows.0.tone"
+								],
+								"derived": []
+							}
+						],
+						"$actions": {
+							"crop-data:write": {
+								"reply": {
+									"written": [
+										"component-DemoList-default-phone"
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "check-test-data:kept",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "DemoPage",
+						"crop contents": {
+							"crops": [
+								{
+									"id": "component-DemoRow-default-phone",
+									"part": "DemoRow",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Check the backup",
+											"Due now",
+											"· Atlas",
+											"Done"
+										],
+										"pictures": [],
+										"icons": [
+											"icon"
+										],
+										"counts": [],
+										"values": [],
+										"states": [
+											{
+												"name": "checked",
+												"on": ""
+											}
+										]
+									},
+									"partSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+								}
+							],
+							"parts": [
+								{
+									"part": "DemoRow",
+									"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"props": [
+										{
+											"name": "title",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "quietLine",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "checked",
+											"kind": "flag",
+											"required": false
+										},
+										{
+											"name": "id",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "model",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "open",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"Done"
+									]
+								}
+							]
+						},
+						"current test data": [
+							{
+								"crop": {
+									"id": "component-DemoRow-default-phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+								},
+								"partSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"props": {
+									"title": "Check the backup",
+									"quietLine": "Due now · Atlas",
+									"checked": true
+								},
+								"actions": [
+									"open"
+								],
+								"inferred": [],
+								"derived": [],
+								"shows": {
+									"texts": [
+										"Check the backup",
+										"Due now",
+										"· Atlas",
+										"Done"
+									],
+									"pictures": [],
+									"icons": [
+										"icon"
+									],
+									"counts": [],
+									"values": [],
+									"states": [
+										{
+											"name": "checked",
+											"on": ""
+										}
+									]
+								},
+								"box": {
+									"x": 0,
+									"y": 10,
+									"width": 358,
+									"height": 64
+								},
+								"viewport": "phone",
+								"state": "default",
+								"fixedTime": "2026-12-21T10:30:00Z"
+							}
+						],
+						"proposed test data": [],
+						"$actions": {
+							"crop-data:write": {
+								"reply": {
+									"written": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "check-test-data:derived",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "DemoPage",
+						"crop contents": {
+							"crops": [
+								{
+									"id": "component-DemoRow-default-phone",
+									"part": "DemoRow",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Ada",
+											"Opus 5.5",
+											"Done"
+										],
+										"pictures": [],
+										"icons": [],
+										"counts": [],
+										"values": [],
+										"states": []
+									},
+									"partSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+								}
+							],
+							"parts": [
+								{
+									"part": "DemoRow",
+									"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"props": [
+										{
+											"name": "title",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "quietLine",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "checked",
+											"kind": "flag",
+											"required": false
+										},
+										{
+											"name": "id",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "model",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "open",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"Done"
+									]
+								}
+							]
+						},
+						"current test data": [],
+						"proposed test data": [
+							{
+								"crop": "component-DemoRow-default-phone",
+								"props": {
+									"title": "Ada",
+									"model": "claude-opus-5-5"
+								},
+								"inferred": [
+									"model"
+								],
+								"derived": [
+									{
+										"text": "Opus 5.5",
+										"from": "model"
+									}
+								]
+							}
+						],
+						"$actions": {
+							"crop-data:write": {
+								"reply": {
+									"written": [
+										"component-DemoRow-default-phone"
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "check-test-data:missing-text",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "DemoPage",
+						"crop contents": {
+							"crops": [
+								{
+									"id": "component-DemoRow-default-phone",
+									"part": "DemoRow",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Check the backup",
+											"Due now",
+											"· Atlas",
+											"Done"
+										],
+										"pictures": [],
+										"icons": [
+											"icon"
+										],
+										"counts": [],
+										"values": [],
+										"states": [
+											{
+												"name": "checked",
+												"on": ""
+											}
+										]
+									},
+									"partSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+								}
+							],
+							"parts": [
+								{
+									"part": "DemoRow",
+									"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"props": [
+										{
+											"name": "title",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "quietLine",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "checked",
+											"kind": "flag",
+											"required": false
+										},
+										{
+											"name": "id",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "model",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "open",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"Done"
+									]
+								}
+							]
+						},
+						"current test data": [],
+						"proposed test data": [
+							{
+								"crop": "component-DemoRow-default-phone",
+								"props": {
+									"title": "Check the backup",
+									"checked": true
+								},
+								"inferred": [],
+								"derived": []
+							}
+						],
+						"$actions": {
+							"crop-data:write": {
+								"reply": {
+									"written": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "check-test-data:invented",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "DemoPage",
+						"crop contents": {
+							"crops": [
+								{
+									"id": "component-DemoRow-default-phone",
+									"part": "DemoRow",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Check the backup",
+											"Due now",
+											"· Atlas",
+											"Done"
+										],
+										"pictures": [],
+										"icons": [
+											"icon"
+										],
+										"counts": [],
+										"values": [],
+										"states": [
+											{
+												"name": "checked",
+												"on": ""
+											}
+										]
+									},
+									"partSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+								}
+							],
+							"parts": [
+								{
+									"part": "DemoRow",
+									"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"props": [
+										{
+											"name": "title",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "quietLine",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "checked",
+											"kind": "flag",
+											"required": false
+										},
+										{
+											"name": "id",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "model",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "open",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"Done"
+									]
+								}
+							]
+						},
+						"current test data": [],
+						"proposed test data": [
+							{
+								"crop": "component-DemoRow-default-phone",
+								"props": {
+									"title": "Check the backup",
+									"quietLine": "Due now · Atlas",
+									"checked": true,
+									"id": "demo"
+								},
+								"inferred": [],
+								"derived": []
+							}
+						],
+						"$actions": {
+							"crop-data:write": {
+								"reply": {
+									"written": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "check-test-data:unknown-prop",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "DemoPage",
+						"crop contents": {
+							"crops": [
+								{
+									"id": "component-DemoRow-default-phone",
+									"part": "DemoRow",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Check the backup",
+											"Due now",
+											"· Atlas",
+											"Done"
+										],
+										"pictures": [],
+										"icons": [
+											"icon"
+										],
+										"counts": [],
+										"values": [],
+										"states": [
+											{
+												"name": "checked",
+												"on": ""
+											}
+										]
+									},
+									"partSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+								}
+							],
+							"parts": [
+								{
+									"part": "DemoRow",
+									"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"props": [
+										{
+											"name": "title",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "quietLine",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "checked",
+											"kind": "flag",
+											"required": false
+										},
+										{
+											"name": "id",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "model",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "open",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"Done"
+									]
+								}
+							]
+						},
+						"current test data": [],
+						"proposed test data": [
+							{
+								"crop": "component-DemoRow-default-phone",
+								"props": {
+									"title": "Check the backup",
+									"quietLine": "Due now · Atlas",
+									"checked": true,
+									"colour": "Done"
+								},
+								"inferred": [],
+								"derived": []
+							}
+						],
+						"$actions": {
+							"crop-data:write": {
+								"reply": {
+									"written": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "check-test-data:wrong-count",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "DemoPage",
+						"crop contents": {
+							"crops": [
+								{
+									"id": "component-DemoList-default-phone",
+									"part": "DemoList",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Open work",
+											"2 in total",
+											"First task",
+											"Second task"
+										],
+										"pictures": [],
+										"icons": [],
+										"counts": [
+											{
+												"name": "rows",
+												"count": 2
+											}
+										],
+										"values": [],
+										"states": []
+									},
+									"partSha256": "2222222222222222222222222222222222222222222222222222222222222222"
+								}
+							],
+							"parts": [
+								{
+									"part": "DemoList",
+									"sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+									"props": [
+										{
+											"name": "label",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "total",
+											"kind": "number",
+											"required": false
+										},
+										{
+											"name": "rows",
+											"kind": "list",
+											"required": true,
+											"fields": [
+												{
+													"name": "id",
+													"kind": "text",
+													"required": true
+												},
+												{
+													"name": "name",
+													"kind": "text",
+													"required": true
+												},
+												{
+													"name": "tone",
+													"kind": "text",
+													"required": false,
+													"choices": [
+														"ok",
+														"warn"
+													]
+												}
+											]
+										},
+										{
+											"name": "openRow",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"in total",
+										"No rows"
+									]
+								}
+							]
+						},
+						"current test data": [],
+						"proposed test data": [
+							{
+								"crop": "component-DemoList-default-phone",
+								"props": {
+									"label": "Open work",
+									"total": 2,
+									"rows": [
+										{
+											"id": "first",
+											"name": "First task",
+											"tone": "ok"
+										}
+									]
+								},
+								"inferred": [
+									"rows.*.id",
+									"rows.0.tone"
+								],
+								"derived": []
+							}
+						],
+						"$actions": {
+							"crop-data:write": {
+								"reply": {
+									"written": []
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "check-test-data:write-fails",
+					"lane": "failure",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "DemoPage",
+						"crop contents": {
+							"crops": [
+								{
+									"id": "component-DemoRow-default-phone",
+									"part": "DemoRow",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Check the backup",
+											"Due now",
+											"· Atlas",
+											"Done"
+										],
+										"pictures": [],
+										"icons": [
+											"icon"
+										],
+										"counts": [],
+										"values": [],
+										"states": [
+											{
+												"name": "checked",
+												"on": ""
+											}
+										]
+									},
+									"partSha256": "1111111111111111111111111111111111111111111111111111111111111111"
+								}
+							],
+							"parts": [
+								{
+									"part": "DemoRow",
+									"sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+									"props": [
+										{
+											"name": "title",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "quietLine",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "checked",
+											"kind": "flag",
+											"required": false
+										},
+										{
+											"name": "id",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "model",
+											"kind": "text",
+											"required": false
+										},
+										{
+											"name": "open",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"Done"
+									]
+								}
+							]
+						},
+						"current test data": [],
+						"proposed test data": [
+							{
+								"crop": "component-DemoRow-default-phone",
+								"props": {
+									"title": "Check the backup",
+									"quietLine": "Due now · Atlas",
+									"checked": true
+								},
+								"inferred": [],
+								"derived": []
+							}
+						],
+						"$actions": {
+							"crop-data:write": {
+								"error": "EACCES"
+							}
+						}
+					}
+				},
+				{
+					"rowId": "check-test-data:mixed",
+					"lane": "call",
+					"passed": true,
+					"reason": "Gave exactly the expected result.",
+					"sample": {
+						"validated target name": "DemoPage",
+						"crop contents": {
+							"crops": [
+								{
+									"id": "component-DemoSetting-default-phone",
+									"part": "DemoSetting",
+									"state": "default",
+									"viewport": "phone",
+									"sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Quiet hours"
+										],
+										"pictures": [],
+										"icons": [],
+										"counts": [],
+										"values": [],
+										"states": [
+											{
+												"name": "value",
+												"on": ""
+											}
+										]
+									},
+									"partSha256": "3333333333333333333333333333333333333333333333333333333333333333"
+								},
+								{
+									"id": "component-DemoSetting-choice-phone",
+									"part": "DemoSetting",
+									"state": "choice",
+									"viewport": "phone",
+									"sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+									"box": {
+										"x": 0,
+										"y": 10,
+										"width": 358,
+										"height": 64
+									},
+									"padding": "12px",
+									"width": 358,
+									"fixedTime": "2026-12-21T10:30:00Z",
+									"shows": {
+										"texts": [
+											"Theme",
+											"Dark"
+										],
+										"pictures": [],
+										"icons": [],
+										"counts": [],
+										"values": [],
+										"states": [
+											{
+												"name": "selected",
+												"on": "Dark"
+											}
+										]
+									},
+									"partSha256": "3333333333333333333333333333333333333333333333333333333333333333"
+								}
+							],
+							"parts": [
+								{
+									"part": "DemoSetting",
+									"sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+									"props": [
+										{
+											"name": "label",
+											"kind": "text",
+											"required": true
+										},
+										{
+											"name": "value",
+											"kind": "mixed",
+											"required": false
+										},
+										{
+											"name": "changed",
+											"kind": "action",
+											"required": true
+										}
+									],
+									"fixedTexts": [
+										"On",
+										"Off"
+									]
+								}
+							]
+						},
+						"current test data": [],
+						"proposed test data": [
+							{
+								"crop": "component-DemoSetting-default-phone",
+								"props": {
+									"label": "Quiet hours",
+									"value": true
+								},
+								"inferred": [],
+								"derived": []
+							},
+							{
+								"crop": "component-DemoSetting-choice-phone",
+								"props": {
+									"label": "Theme",
+									"value": "Dark"
+								},
+								"inferred": [],
+								"derived": []
+							}
+						],
+						"$actions": {
+							"crop-data:write": {
+								"reply": {
+									"written": [
+										"component-DemoSetting-default-phone",
+										"component-DemoSetting-choice-phone"
+									]
+								}
+							}
+						}
+					}
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "call",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				},
+				{
+					"rowId": "held-out",
+					"lane": "failure",
+					"passed": true,
+					"reason": "held-out case passed"
+				}
+			],
+			"workload": {
+				"durationMs": 54.018,
+				"memoryBytes": 0,
+				"gated": false
+			},
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/check-test-data/check-test-data.ts",
+			"codeSha256": "ac12207c25cfb0a9013b6bff65e55f3a4b699d1bb321e27040b2475ba2f7c409",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/check-test-data/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/check-test-data/samples.json",
+			"status": "passed",
+			"publishedToRegistry": true
 		},
 		{
 			"wave": 10,
@@ -2173,8 +5170,8 @@
 			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900713457,
-			"finishedAt": 1797900713457,
+			"startedAt": 1797904492585,
+			"finishedAt": 1797904492585,
 			"lanes": [
 				"ai-replay"
 			],
@@ -2184,10 +5181,10 @@
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/review-parts-sheet/review-parts-sheet.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/review-parts-sheet/review-parts-sheet.ts",
 			"codeSha256": "ad9248cb90b4834f8c8365ab89e1d80dac12eff325cdd5276287a30e36d8947d",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/review-parts-sheet/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/review-parts-sheet/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/review-parts-sheet/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/review-parts-sheet/samples.json",
 			"publishedToRegistry": false
 		},
 		{
@@ -2198,8 +5195,8 @@
 			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900713560,
-			"finishedAt": 1797900713560,
+			"startedAt": 1797904558304,
+			"finishedAt": 1797904558304,
 			"lanes": [
 				"ai-replay"
 			],
@@ -2209,10 +5206,10 @@
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-tables-and-pictures/check-tables-and-pictures.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/check-tables-and-pictures/check-tables-and-pictures.ts",
 			"codeSha256": "e0b39c7950f1c0a3c77d798e09dcf94738315c23b7aeea0c0d274ab449f2fa10",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-tables-and-pictures/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/check-tables-and-pictures/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/check-tables-and-pictures/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/check-tables-and-pictures/samples.json",
 			"publishedToRegistry": false
 		},
 		{
@@ -2223,8 +5220,8 @@
 			"status": "no-expected-values",
 			"attempts": 0,
 			"costUsd": 0,
-			"startedAt": 1797900713715,
-			"finishedAt": 1797900713715,
+			"startedAt": 1797904558645,
+			"finishedAt": 1797904558645,
 			"lanes": [
 				"call",
 				"cli",
@@ -2237,10 +5234,10 @@
 				"memoryBytes": 0,
 				"gated": false
 			},
-			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/publish-and-post-review/publish-and-post-review.ts",
+			"modulePath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/publish-and-post-review/publish-and-post-review.ts",
 			"codeSha256": "3b8af42abd97e5cf9deaf15215f3ea0a44416606031bd727727e79c755b23289",
-			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/publish-and-post-review/judge-rows.json",
-			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/steps/publish-and-post-review/samples.json",
+			"judgeRowsPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/publish-and-post-review/judge-rows.json",
+			"samplesPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/steps/publish-and-post-review/samples.json",
 			"publishedToRegistry": false
 		}
 	],
@@ -2248,8 +5245,17 @@
 	"name": "UIPlanFactory",
 	"model": "muse-ember-1.1",
 	"effort": "medium",
-	"modelCalls": [],
-	"judgeHash": "8ccf79cbb79283400a77980a95f9f36d4c6a90eb0435dca7467ea8b2a62bd14a",
+	"modelCalls": [
+		{
+			"role": "code",
+			"unitId": "adapter.uiplanfactory-check-test-data",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		}
+	],
+	"judgeHash": "e14ff95a0881f3f4f3e07ee859b615c9c39e8ba9743736da5ea34af4d54d1e85",
 	"waves": [
 		[
 			"check-inputs"
@@ -2281,12 +5287,15 @@
 		],
 		[
 			"check-wiring",
-			"plan-change-fit"
+			"plan-change-fit",
+			"read-crop-content"
 		],
 		[
+			"fill-test-data",
 			"save-plan"
 		],
 		[
+			"check-test-data",
 			"review-parts-sheet"
 		],
 		[
@@ -2297,17 +5306,17 @@
 		]
 	],
 	"sheet": {
-		"htmlPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/build-sheet.html",
-		"desktopPng": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/build-sheet.png",
-		"phonePng": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/build-sheet.phone.png"
+		"htmlPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/build-sheet.html",
+		"desktopPng": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/build-sheet.png",
+		"phonePng": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/build-sheet.phone.png"
 	},
-	"factoriesBuilt": 1,
+	"factoriesBuilt": 2,
 	"run": {
 		"factory": "UIPlanFactory",
-		"runId": "build-mxxznyna",
+		"runId": "build-mxy1yhow",
 		"mode": "live",
-		"commit": "40d60b19b6ceb654ee1e3f9617654cd3667a9080",
-		"recordedAt": "2026-12-22T00:51:55.574Z",
+		"commit": "1e502005134d7b1ff5921c59b2fcf61140c18ca4",
+		"recordedAt": "2026-12-22T01:56:06.053Z",
 		"status": "passed",
 		"spentUsd": 0,
 		"steps": [
@@ -2327,7 +5336,7 @@
 				"branches": 1,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 448
+				"durationMs": 729
 			},
 			{
 				"stepId": "find-rework",
@@ -2403,6 +5412,35 @@
 				"durationMs": 0
 			},
 			{
+				"stepId": "read-crop-content",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 28
+			},
+			{
+				"stepId": "fill-test-data",
+				"kind": "ai",
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 0,
+				"costUsd": 0,
+				"durationMs": 348
+			},
+			{
+				"stepId": "check-test-data",
+				"kind": "code",
+				"status": "passed",
+				"branches": 1,
+				"attempts": 1,
+				"costUsd": 0,
+				"durationMs": 65877
+			},
+			{
 				"stepId": "plan-change-fit",
 				"kind": "ai",
 				"model": "muse-ember-1.1",
@@ -2420,7 +5458,7 @@
 				"branches": 1,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 225
+				"durationMs": 121
 			},
 			{
 				"stepId": "choose-open-bindings",
@@ -2431,7 +5469,7 @@
 				"branches": 1,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 230
+				"durationMs": 314
 			},
 			{
 				"stepId": "check-wiring",
@@ -2440,7 +5478,7 @@
 				"branches": 1,
 				"attempts": 0,
 				"costUsd": 0,
-				"durationMs": 275
+				"durationMs": 423
 			},
 			{
 				"stepId": "save-plan",
@@ -2493,5 +5531,5 @@
 			}
 		]
 	},
-	"receiptPath": "/private/tmp/claude-501/s/822518241261/scratchpad/wiring/output/built-factories/UIPlanFactory/receipt.json"
+	"receiptPath": "/private/tmp/claude-501/s/822518241261/scratchpad/testdata/output/built-factories/UIPlanFactory/receipt.json"
 }

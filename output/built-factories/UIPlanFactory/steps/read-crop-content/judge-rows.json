@@ -1,0 +1,70 @@
+[
+	{
+		"id": "read-crop-content:first",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Crops without a record are all open.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"vision-checked crops",
+			"DOM element inventory",
+			"plan-shared output"
+		],
+		"expectedOutputFields": [
+			"crop contents",
+			"current test data"
+		]
+	},
+	{
+		"id": "read-crop-content:reused",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A record with the same crop, props and fixed text is current.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"vision-checked crops",
+			"DOM element inventory",
+			"plan-shared output"
+		],
+		"expectedOutputFields": [
+			"crop contents",
+			"current test data"
+		]
+	},
+	{
+		"id": "read-crop-content:crop-changed",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A new picture makes the old record stale.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"vision-checked crops",
+			"DOM element inventory",
+			"plan-shared output"
+		],
+		"expectedOutputFields": [
+			"crop contents",
+			"current test data"
+		]
+	},
+	{
+		"id": "read-crop-content:unreadable",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The prototype cannot be read.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"vision-checked crops",
+			"DOM element inventory",
+			"plan-shared output"
+		],
+		"expectedOutputFields": [
+			"crop contents",
+			"current test data"
+		]
+	}
+]

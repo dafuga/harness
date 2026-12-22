@@ -1,0 +1,162 @@
+[
+	{
+		"id": "check-test-data:row",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A value may run over several texts; the fixed text needs no value.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"crop contents",
+			"current test data",
+			"proposed test data"
+		],
+		"expectedOutputFields": [
+			"test data"
+		]
+	},
+	{
+		"id": "check-test-data:list",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Rows, their count and a number are found; hidden ids and a choice are named as inferred.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"crop contents",
+			"current test data",
+			"proposed test data"
+		],
+		"expectedOutputFields": [
+			"test data"
+		]
+	},
+	{
+		"id": "check-test-data:kept",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Current records stay and nothing is written.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"crop contents",
+			"current test data",
+			"proposed test data"
+		],
+		"expectedOutputFields": [
+			"test data"
+		]
+	},
+	{
+		"id": "check-test-data:derived",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A text the part makes from a hidden value is named with its field.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"crop contents",
+			"current test data",
+			"proposed test data"
+		],
+		"expectedOutputFields": [
+			"test data"
+		]
+	},
+	{
+		"id": "check-test-data:missing-text",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A text of the crop that no value explains stops the run.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"crop contents",
+			"current test data",
+			"proposed test data"
+		],
+		"expectedOutputFields": [
+			"test data"
+		]
+	},
+	{
+		"id": "check-test-data:invented",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A value the crop does not show and that is not named stops the run.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"crop contents",
+			"current test data",
+			"proposed test data"
+		],
+		"expectedOutputFields": [
+			"test data"
+		]
+	},
+	{
+		"id": "check-test-data:unknown-prop",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A prop the part does not accept stops the run.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"crop contents",
+			"current test data",
+			"proposed test data"
+		],
+		"expectedOutputFields": [
+			"test data"
+		]
+	},
+	{
+		"id": "check-test-data:wrong-count",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Another number of rows than the crop shows stops the run.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"crop contents",
+			"current test data",
+			"proposed test data"
+		],
+		"expectedOutputFields": [
+			"test data"
+		]
+	},
+	{
+		"id": "check-test-data:write-fails",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The records cannot be written.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"crop contents",
+			"current test data",
+			"proposed test data"
+		],
+		"expectedOutputFields": [
+			"test data"
+		]
+	},
+	{
+		"id": "check-test-data:mixed",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A mixed prop is a flag in one crop and a text in the other.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated target name",
+			"crop contents",
+			"current test data",
+			"proposed test data"
+		],
+		"expectedOutputFields": [
+			"test data"
+		]
+	}
+]

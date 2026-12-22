@@ -1,0 +1,76 @@
+[
+	{
+		"id": "fill-test-data:one",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "One open crop gets the props its own part accepts.",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"crop contents",
+			"current test data"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"proposed test data"
+		]
+	},
+	{
+		"id": "fill-test-data:in-order",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "Each part is asked on its own; the answers follow the order of the crops and action props are left out.",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"crop contents",
+			"current test data"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"proposed test data"
+		]
+	},
+	{
+		"id": "fill-test-data:nothing-open",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Every crop has a current record: the model is not asked.",
+		"checkMode": "contract",
+		"inputs": [
+			"crop contents",
+			"current test data"
+		],
+		"expectedOutputFields": [
+			"proposed test data"
+		]
+	},
+	{
+		"id": "fill-test-data:model-error",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "The model fails.",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"crop contents",
+			"current test data"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"proposed test data"
+		]
+	},
+	{
+		"id": "fill-test-data:no-answer",
+		"lane": "ai-replay",
+		"scenario": "success",
+		"description": "A crop without an answer is an unusable reply.",
+		"checkMode": "tools-inputs-shape",
+		"inputs": [
+			"crop contents",
+			"current test data"
+		],
+		"expectedTools": [],
+		"expectedOutputFields": [
+			"proposed test data"
+		]
+	}
+]
