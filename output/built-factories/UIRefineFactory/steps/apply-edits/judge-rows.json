@@ -115,5 +115,95 @@
 		"expectedOutputFields": [
 			"candidate"
 		]
+	},
+	{
+		"id": "apply-edits:condition",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The same rule for phones only is its own rule; a condition the file does not have is unknown.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"refine-brief",
+			"proposed-edits"
+		],
+		"expectedOutputFields": [
+			"candidate"
+		]
+	},
+	{
+		"id": "apply-edits:fixed-colors",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Colors that are no design token are dropped by name; the token is kept.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"refine-brief",
+			"proposed-edits"
+		],
+		"expectedOutputFields": [
+			"candidate"
+		]
+	},
+	{
+		"id": "apply-edits:fixed-sizes",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Fixed sizes are dropped where the app requires tokens, but a width may be fixed.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"refine-brief",
+			"proposed-edits"
+		],
+		"expectedOutputFields": [
+			"candidate"
+		]
+	},
+	{
+		"id": "apply-edits:unknown-token",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A token that does not exist, or a new one, is never written.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"refine-brief",
+			"proposed-edits"
+		],
+		"expectedOutputFields": [
+			"candidate"
+		]
+	},
+	{
+		"id": "apply-edits:names-skipped-parts",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Parts without styles are named before the dropped edits.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"refine-brief",
+			"proposed-edits"
+		],
+		"expectedOutputFields": [
+			"candidate"
+		]
+	},
+	{
+		"id": "apply-edits:transparent-text",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Transparent text and icons are dropped; a transparent background is kept.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"refine-brief",
+			"proposed-edits"
+		],
+		"expectedOutputFields": [
+			"candidate"
+		]
 	}
 ]

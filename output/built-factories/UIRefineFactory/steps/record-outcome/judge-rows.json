@@ -28,5 +28,20 @@
 		"expectedOutputFields": [
 			"outcome"
 		]
+	},
+	{
+		"id": "record-outcome:left-out",
+		"lane": "call",
+		"scenario": "success",
+		"description": "What was left out is in the report once, by name.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"published-pull",
+			"landing"
+		],
+		"expectedOutputFields": [
+			"outcome"
+		]
 	}
 ]

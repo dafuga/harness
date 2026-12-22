@@ -9,6 +9,7 @@ import { designPath } from '../../../../../packages/hub/src/lib/explorer/readPar
 import type { BuildOptions } from '../../build-command/buildStages.types';
 import { timingDirectory } from '../../../../utils/development-tooling/buildTiming';
 import { timedRun } from '../LandFactory/runTimes';
+import { checkPagePlan, isPrototypePage, savePagePlan } from '../UIPlanFactory/pagePlan';
 import { runInputs } from '../registerFactoryRun';
 import { runUiCommand } from '../uiCommandFactory';
 import { refinePage } from './refineRun';
@@ -86,12 +87,22 @@ export async function buildExistingPage(
 }
 
 /** Build a new page or bring an existing one closer; its timing line is written when it ends. */
-export function buildPage(name: string, options: BuildOptions) {
+function buildPage(name: string, options: BuildOptions) {
 	const root = process.cwd();
 	const { item, mock, out } = options;
+	if (!mock && isPrototypePage(root, name)) checkPagePlan(root, name);
 	const refine = refinesExistingPage(root, name, options);
 	const run = async (): Promise<object> =>
 		refine ? buildExistingPage(root, name, options) : runUiCommand('page', name, options);
 	const what = { kind: refine ? 'refine' : 'page', what: name, item, mock };
 	return timedRun(what, run, timingDirectory(out));
+}
+
+/** Pages of the final prototype are planned from its list, and built only from a current plan. */
+export function runPage(mode: 'design' | 'plan' | 'build', name: string, options: BuildOptions) {
+	if (options.dryRun) return undefined;
+	if (mode === 'build') return buildPage(name, options);
+	const root = process.cwd();
+	const listed = mode === 'plan' && !options.mock && isPrototypePage(root, name);
+	return listed ? savePagePlan(root, name) : undefined;
 }

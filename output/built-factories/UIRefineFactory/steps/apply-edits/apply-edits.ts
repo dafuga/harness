@@ -1,110 +1,92 @@
-function failCommit(): never { const e: any = new Error('COMMIT_FAILED'); e.code = 'COMMIT_FAILED'; throw e; }
+function fail(): never { const e = new Error('COMMIT_FAILED') as Error & { code: string }; e.code = 'COMMIT_FAILED'; throw e; }
 function isObj(v: unknown): v is Record<string, unknown> { return typeof v === 'object' && v !== null && !Array.isArray(v); }
-export async function executeApplyEdits(input: Record<string, unknown>, deps: { 'style-files': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  if (!isObj(input)) failCommit();
-  const vr: any = (input as any)['validated-request'];
-  const brief: any = (input as any)['refine-brief'];
-  const prop: any = (input as any)['proposed-edits'];
-  if (!isObj(vr) || !isObj(brief) || !isObj(prop)) failCommit();
-  const kind: any = prop.kind;
-  const briefParts: any[] = Array.isArray(brief.parts) ? brief.parts : [];
-  const parts: any[] = briefParts.filter((p: any) => isObj(p)).map((p: any) => p.part);
-  const selectors: any[] = [];
-  const markupEntries: any[] = [];
-  for (const p of briefParts) {
-    if (!isObj(p)) continue;
-    if (Array.isArray((p as any).selectors)) for (const s of (p as any).selectors) selectors.push(s);
-    if (Array.isArray((p as any).markup)) for (const m of (p as any).markup) markupEntries.push(m);
-  }
+function arr(v: unknown): unknown[] { return Array.isArray(v) ? v : []; }
+function normVal(after: unknown): string { if (typeof after !== 'string') return ''; let s = after.trim().toLowerCase(); if (s.endsWith('!important')) s = s.slice(0, s.length - '!important'.length).trim(); return s; }
+function isZero(s: string): boolean { return /^[+-]?(?:0+(?:\.0*)?|\.0+)(?:[a-z]+|%)?$/.test(s); }
+function countOcc(text: string, needle: string): number { if (needle === '') return 2; let c = 0; let i = text.indexOf(needle); while (i !== -1) { c++; i = text.indexOf(needle, i + Math.max(1, needle.length)); } return c; }
+function visible(s: string): string { return s.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(); }
+export async function executeApplyEdits(input: Record<string, unknown>, deps: { "style-files": (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
+  if (!isObj(input)) fail();
+  const validated = (input as Record<string, unknown>)['validated-request'];
+  const brief = (input as Record<string, unknown>)['refine-brief'];
+  const proposed = (input as Record<string, unknown>)['proposed-edits'];
+  if (!isObj(validated) || !isObj(brief) || !isObj(proposed)) fail();
+  const kind: unknown = proposed['kind'];
+  const partsRaw = arr(brief['parts']);
+  const partNames: unknown[] = [];
+  const selectors: Record<string, unknown>[] = [];
+  const markupEntries: Record<string, unknown>[] = [];
+  for (const p of partsRaw) { if (!isObj(p)) continue; partNames.push(p['part']); for (const s of arr(p['selectors'])) if (isObj(s)) selectors.push(s); for (const m of arr(p['markup'])) if (isObj(m)) markupEntries.push(m); }
+  const tokenNames = new Set<string>();
+  for (const t of arr(brief['tokens'])) if (isObj(t) && typeof t['name'] === 'string') tokenNames.add(t['name']);
   const skipped: string[] = [];
-  const keptStyles: any[] = [];
-  const keptMarkup: any[] = [];
-  const zeroRe = /^[+-]?(?:0+(?:\.0*)?|\.0+)(?:[a-z]+|%)?$/;
-  const isZero = (v: string) => zeroRe.test(v);
-  const hides = (propNorm: string, rawAfter: unknown): boolean => {
-    if (typeof rawAfter !== 'string') return false;
-    let v = rawAfter.trim().toLowerCase();
-    if (v.endsWith('!important')) v = v.slice(0, -10).trim();
-    if (propNorm === 'opacity' || propNorm === 'font-size' || propNorm === 'width' || propNorm === 'height' || propNorm === 'max-width' || propNorm === 'max-height') return isZero(v);
-    if (propNorm === 'transform' || propNorm === 'scale') {
-      const re = /scale(?:3d|x|y|z)?\s*\(([^)]*)\)/g;
-      let m: any;
-      while ((m = re.exec(v)) !== null) {
-        const args = String(m[1]).split(',').map((s: string) => s.trim());
-        if (args.some((a: string) => isZero(a))) return true;
-      }
-      if (propNorm === 'scale') {
-        const toks = v.split(/\s+/).filter((t: string) => t.length > 0);
-        if (toks.some((t: string) => isZero(t))) return true;
-      }
-      return false;
+  for (const n of arr(brief['skipped'])) skipped.push('No editable styles: ' + String(n));
+  const keptStyles: Record<string, unknown>[] = [];
+  const keptMarkup: Record<string, unknown>[] = [];
+  const fixedPropRe = /^(?:color|background(?:-.+)?|border(?:-.+)?|outline(?:-.+)?|fill|stroke|font(?:-.+)?|line-height|letter-spacing|text-shadow|box-shadow|filter|backdrop-filter|accent-color|caret-color|scrollbar-color|text-decoration(?:-.+)?|border-spacing|padding(?:-.+)?|margin(?:-.+)?|(?:row-|column-)?gap|opacity|z-index|transition(?:-.+)?|animation(?:-.+)?)$/;
+  const fontLikeRe = /^(?:font(?:-.+)?|line-height|letter-spacing)$/;
+  for (const edit of arr(proposed['styles'])) {
+    if (!isObj(edit) || typeof edit['file'] !== 'string' || typeof edit['condition'] !== 'string' || typeof edit['selector'] !== 'string') { skipped.push('Unreadable edit'); continue; }
+    const file = edit['file'] as string; const condition = edit['condition'] as string; const selector = edit['selector'] as string;
+    const where = condition === '' ? selector : selector + ' in ' + condition;
+    let count = 0; for (const s of selectors) if (s['file'] === file && s['condition'] === condition && s['selector'] === selector) count++;
+    if (count === 0) { skipped.push('Unknown rule: ' + where); continue; }
+    if (count > 1) { skipped.push('Repeated rule: ' + where); continue; }
+    const propRaw: unknown = edit['property'];
+    const prop = typeof propRaw === 'string' ? propRaw.trim().toLowerCase() : '';
+    const after: unknown = edit['after'];
+    const unsafeProps = ['display', 'visibility', 'position', 'content', '-webkit-text-fill-color'];
+    if (unsafeProps.includes(prop) || prop.startsWith('--') || typeof after !== 'string' || after.length === 0 || /[;{}<>]|url\(|expression\(|@import|javascript:/i.test(after)) { skipped.push('Unsafe edit: ' + String(propRaw)); continue; }
+    const afterStr = after as string;
+    const v = normVal(afterStr);
+    let hides = false;
+    if (['opacity', 'font-size', 'width', 'height', 'max-width', 'max-height'].includes(prop) && isZero(v)) hides = true;
+    if (prop === 'transform') { const re = /(scale3d|scalex|scaley|scalez|scale)\s*\(([^)]*)\)/g; let m: RegExpExecArray | null; while ((m = re.exec(v)) !== null) { const args = m[2].split(','); for (const a of args) if (isZero(a.trim())) hides = true; } }
+    if (prop === 'scale') { const pieces = v.split(/\s+/).filter((x) => x.length > 0); for (const a of pieces) if (isZero(a)) hides = true; const re2 = /(scale3d|scalex|scaley|scalez|scale)\s*\(([^)]*)\)/g; let m2: RegExpExecArray | null; while ((m2 = re2.exec(v)) !== null) { const args = m2[2].split(','); for (const a of args) if (isZero(a.trim())) hides = true; } }
+    if ((prop === 'clip' || prop === 'clip-path') && v !== 'none' && v !== 'auto') hides = true;
+    if (prop === 'content-visibility' && v === 'hidden') hides = true;
+    if ((prop === 'color' || prop === 'fill' || prop === 'stroke') && v === 'transparent') hides = true;
+    if (hides) { skipped.push('Hides content: ' + String(propRaw)); continue; }
+    let unknownToken: string | null = null;
+    const tokenRe = /var\(\s*(--[\w-]+)/g; let tm: RegExpExecArray | null;
+    while ((tm = tokenRe.exec(afterStr)) !== null) { if (!tokenNames.has(tm[1])) { unknownToken = tm[1]; break; } }
+    if (unknownToken !== null) { skipped.push('Unknown token: ' + unknownToken); continue; }
+    if (fixedPropRe.test(prop)) {
+      const stripped = v.replace(/var\(\s*--[\w-]+\s*\)/g, ' ');
+      const pieces = stripped.split(/[\s,\/]+/);
+      const allowed = new Set<string>(['0', 'inherit', 'initial', 'unset']);
+      if (!fontLikeRe.test(prop)) for (const a of ['none', 'auto', 'normal', 'transparent', 'currentcolor', 'solid', 'dashed', 'dotted', 'double', 'inset', 'left', 'right', 'top', 'bottom', 'center']) allowed.add(a);
+      let fixed = false; for (const piece of pieces) { if (piece !== '' && !allowed.has(piece)) { fixed = true; break; } }
+      if (fixed) { skipped.push('Fixed value: ' + String(propRaw) + ': ' + afterStr); continue; }
     }
-    if (propNorm === 'clip' || propNorm === 'clip-path') return v !== 'none' && v !== 'auto';
-    if (propNorm === 'content-visibility') return v === 'hidden';
-    return false;
-  };
-  const stylesArr: any[] = Array.isArray(prop.styles) ? prop.styles : [];
-  for (const ed of stylesArr) {
-    if (!isObj(ed) || typeof ed.file !== 'string') { skipped.push('Unreadable edit'); continue; }
-    const matches = selectors.filter((s: any) => isObj(s) && s.file === ed.file && s.selector === ed.selector);
-    if (matches.length === 0) { skipped.push('Unknown rule: ' + ed.selector); continue; }
-    if (matches.length > 1) { skipped.push('Repeated rule: ' + ed.selector); continue; }
-    const propNorm = typeof ed.property === 'string' ? ed.property.trim().toLowerCase() : '';
-    const after: any = ed.after;
-    if (propNorm === 'display' || propNorm === 'visibility' || propNorm === 'position' || propNorm === 'content' || typeof after !== 'string' || after.length === 0 || /[;{}<>]|url\(|expression\(|@import|javascript:/i.test(after)) { skipped.push('Unsafe edit: ' + ed.property); continue; }
-    if (hides(propNorm, after)) { skipped.push('Hides content: ' + ed.property); continue; }
-    keptStyles.push(ed);
+    keptStyles.push(edit);
   }
-  const visible = (t: unknown): string => {
-    const s = typeof t === 'string' ? t : String((t as any) ?? '');
-    return s.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
-  };
-  const attrMatches = (t: unknown): string[] => {
-    if (typeof t !== 'string') return [];
-    const re = /(?<![\w-])(?:srcset|src|href)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
-    return t.match(re) ?? [];
-  };
-  const first60 = (t: unknown): string => (typeof t === 'string' ? t : String((t as any) ?? '')).slice(0, 60);
-  const markupArr: any[] = Array.isArray(prop.markup) ? prop.markup : [];
-  for (const ed of markupArr) {
-    if (!isObj(ed) || typeof ed.file !== 'string') { skipped.push('Unreadable edit'); continue; }
-    let text: any = '';
-    let found = false;
-    for (const en of markupEntries) {
-      if (isObj(en) && en.file === ed.file) { text = typeof en.text === 'string' ? en.text : ''; found = true; break; }
+  for (const edit of arr(proposed['markup'])) {
+    if (!isObj(edit) || typeof edit['file'] !== 'string' || typeof edit['before'] !== 'string' || typeof edit['after'] !== 'string') { skipped.push('Unreadable edit'); continue; }
+    const file = edit['file'] as string; const before = edit['before'] as string; const after = edit['after'] as string;
+    let occ = 0; for (const e of markupEntries) if (e['file'] === file && typeof e['text'] === 'string') occ += countOcc(e['text'] as string, before);
+    if (kind !== 'markup' || occ !== 1) { skipped.push('Unknown markup: ' + before.slice(0, 60)); continue; }
+    let unsafe = /<script\b|<style\b|\bon[a-z]+\s*=|javascript:|\{|\bstyle\s*[:=]|hidden/i.test(after);
+    if (!unsafe) {
+      const attrRe = /(?<![\w-])(?:srcset|src|href|fill|stroke|color)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi;
+      const beforeMatches = new Set<string>(); let bm: RegExpExecArray | null; const bre = /(?<![\w-])(?:srcset|src|href|fill|stroke|color)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi; while ((bm = bre.exec(before)) !== null) beforeMatches.add(bm[0]);
+      let am: RegExpExecArray | null; const are = /(?<![\w-])(?:srcset|src|href|fill|stroke|color)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi; while ((am = are.exec(after)) !== null) { if (!beforeMatches.has(am[0])) { unsafe = true; break; } }
+      void attrRe;
     }
-    let count = 0;
-    if (found && typeof ed.before === 'string' && ed.before.length > 0 && typeof text === 'string') count = text.split(ed.before).length - 1;
-    if (kind !== 'markup' || count !== 1) { skipped.push('Unknown markup: ' + first60(ed.before)); continue; }
-    let unsafe = false;
-    if (typeof ed.after !== 'string') unsafe = true;
-    else if (/<script\b|<style\b|\bon[a-z]+\s*=|javascript:|\{|\bstyle\s*[:=]|hidden/i.test(ed.after)) unsafe = true;
-    else {
-      const beforeAttrs = attrMatches(ed.before);
-      for (const a of attrMatches(ed.after)) { if (!beforeAttrs.includes(a)) { unsafe = true; break; } }
-    }
-    if (unsafe) { skipped.push('Unsafe markup: ' + first60(ed.after)); continue; }
-    if (visible(ed.before) !== visible(ed.after)) { skipped.push('Changed text: ' + first60(ed.after)); continue; }
-    keptMarkup.push(ed);
+    if (unsafe) { skipped.push('Unsafe markup: ' + after.slice(0, 60)); continue; }
+    if (visible(before) !== visible(after)) { skipped.push('Changed text: ' + after.slice(0, 60)); continue; }
+    keptMarkup.push(edit);
   }
-  if (keptStyles.length === 0 && keptMarkup.length === 0) {
-    return { candidate: { commit: null, kind, parts, edits: [], skipped } };
-  }
-  const files: string[] = [];
-  for (const ed of [...keptStyles, ...keptMarkup]) { if (!files.includes(ed.file)) files.push(ed.file); }
-  const message = 'fix: refine ' + vr.page + ', round ' + vr.round;
-  let reply: any;
-  try {
-    if (!deps || typeof deps['style-files'] !== 'function') failCommit();
-    reply = await deps['style-files']('commit', { worktree: vr.worktree, files, message, styles: keptStyles, markup: keptMarkup });
-  } catch (e: any) {
-    if (e && e.code === 'COMMIT_FAILED') throw e;
-    failCommit();
-  }
-  if (!isObj(reply)) failCommit();
-  const commit: any = reply.commit;
-  if (commit !== null && !(typeof commit === 'string' && /^[0-9a-f]{40}$/.test(commit))) failCommit();
-  if (Array.isArray(reply.skipped)) for (const s of reply.skipped) skipped.push(typeof s === 'string' ? s : String(s));
+  const candidateBase = { kind: kind, parts: partNames, skipped: skipped };
+  if (keptStyles.length === 0 && keptMarkup.length === 0) { return { candidate: { commit: null, kind: candidateBase.kind, parts: candidateBase.parts, edits: [], skipped: candidateBase.skipped } }; }
+  const files: string[] = []; for (const e of [...keptStyles, ...keptMarkup]) { const f = e['file'] as string; if (!files.includes(f)) files.push(f); }
+  let result: Record<string, unknown>;
+  try { result = await deps['style-files']('commit', { worktree: validated['worktree'], files: files, message: 'fix: refine ' + String(validated['page']) + ', round ' + String(validated['round']), styles: keptStyles, markup: keptMarkup }); } catch { fail(); }
+  if (!isObj(result)) fail();
+  const commitRaw: unknown = (result as Record<string, unknown>)['commit'];
+  const commit: unknown = commitRaw === undefined ? null : commitRaw;
+  if (commit !== null && !(typeof commit === 'string' && /^[0-9a-f]{40}$/.test(commit))) fail();
+  for (const s of arr((result as Record<string, unknown>)['skipped'])) skipped.push(typeof s === 'string' ? s : String(s));
   const edits = commit === null ? [] : [...keptStyles, ...keptMarkup];
-  return { candidate: { commit, kind, parts, edits, skipped } };
+  return { candidate: { commit: commit, kind: kind, parts: partNames, edits: edits, skipped: skipped } };
 }

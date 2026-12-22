@@ -280,6 +280,7 @@
 			"edits": [
 				{
 					"file": "src/DemoCard.svelte",
+					"condition": "",
 					"selector": ".box",
 					"property": "gap",
 					"before": "4px",
@@ -478,6 +479,7 @@
 			"edits": [
 				{
 					"file": "src/DemoCard.svelte",
+					"condition": "",
 					"selector": ".box",
 					"property": "gap",
 					"before": "4px",
@@ -866,6 +868,7 @@
 			"edits": [
 				{
 					"file": "src/DemoCard.svelte",
+					"condition": "",
 					"selector": ".box",
 					"property": "gap",
 					"before": "4px",

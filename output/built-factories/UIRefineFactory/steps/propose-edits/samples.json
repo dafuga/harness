@@ -11,12 +11,14 @@
 					"selectors": [
 						{
 							"file": "src/DemoCard.svelte",
+							"condition": "",
 							"selector": ".box"
 						}
 					],
 					"declarations": [
 						{
 							"file": "src/DemoCard.svelte",
+							"condition": "",
 							"selector": ".box",
 							"property": "gap",
 							"before": "4px"
@@ -25,6 +27,29 @@
 					"markup": []
 				}
 			],
+			"tokens": [
+				{
+					"name": "--hx-color-border",
+					"value": "#1f3144"
+				},
+				{
+					"name": "--hx-color-text-muted",
+					"value": "#8fa1b8"
+				},
+				{
+					"name": "--hx-opacity-quiet",
+					"value": "0.72"
+				},
+				{
+					"name": "--hx-space-6",
+					"value": "6px"
+				},
+				{
+					"name": "--hx-type-size-12",
+					"value": "12px"
+				}
+			],
+			"skipped": [],
 			"pictures": [
 				{
 					"id": "card-phone",
@@ -49,6 +74,7 @@
 					"styles": [
 						{
 							"file": "src/DemoCard.svelte",
+							"condition": "",
 							"selector": ".box",
 							"property": "gap",
 							"before": "4px",
@@ -72,12 +98,14 @@
 					"selectors": [
 						{
 							"file": "src/DemoCard.svelte",
+							"condition": "",
 							"selector": ".box"
 						}
 					],
 					"declarations": [
 						{
 							"file": "src/DemoCard.svelte",
+							"condition": "",
 							"selector": ".box",
 							"property": "gap",
 							"before": "4px"
@@ -91,6 +119,29 @@
 					]
 				}
 			],
+			"tokens": [
+				{
+					"name": "--hx-color-border",
+					"value": "#1f3144"
+				},
+				{
+					"name": "--hx-color-text-muted",
+					"value": "#8fa1b8"
+				},
+				{
+					"name": "--hx-opacity-quiet",
+					"value": "0.72"
+				},
+				{
+					"name": "--hx-space-6",
+					"value": "6px"
+				},
+				{
+					"name": "--hx-type-size-12",
+					"value": "12px"
+				}
+			],
+			"skipped": [],
 			"pictures": [
 				{
 					"id": "card-phone",
@@ -115,6 +166,7 @@
 					"styles": [
 						{
 							"file": "src/DemoCard.svelte",
+							"condition": "",
 							"selector": ".box",
 							"property": "gap",
 							"before": "4px",
@@ -144,12 +196,14 @@
 					"selectors": [
 						{
 							"file": "src/DemoCard.svelte",
+							"condition": "",
 							"selector": ".box"
 						}
 					],
 					"declarations": [
 						{
 							"file": "src/DemoCard.svelte",
+							"condition": "",
 							"selector": ".box",
 							"property": "gap",
 							"before": "4px"
@@ -158,6 +212,29 @@
 					"markup": []
 				}
 			],
+			"tokens": [
+				{
+					"name": "--hx-color-border",
+					"value": "#1f3144"
+				},
+				{
+					"name": "--hx-color-text-muted",
+					"value": "#8fa1b8"
+				},
+				{
+					"name": "--hx-opacity-quiet",
+					"value": "0.72"
+				},
+				{
+					"name": "--hx-space-6",
+					"value": "6px"
+				},
+				{
+					"name": "--hx-type-size-12",
+					"value": "12px"
+				}
+			],
+			"skipped": [],
 			"pictures": [
 				{
 					"id": "card-phone",
@@ -192,12 +269,14 @@
 					"selectors": [
 						{
 							"file": "src/DemoCard.svelte",
+							"condition": "",
 							"selector": ".box"
 						}
 					],
 					"declarations": [
 						{
 							"file": "src/DemoCard.svelte",
+							"condition": "",
 							"selector": ".box",
 							"property": "gap",
 							"before": "4px"
@@ -206,6 +285,29 @@
 					"markup": []
 				}
 			],
+			"tokens": [
+				{
+					"name": "--hx-color-border",
+					"value": "#1f3144"
+				},
+				{
+					"name": "--hx-color-text-muted",
+					"value": "#8fa1b8"
+				},
+				{
+					"name": "--hx-opacity-quiet",
+					"value": "0.72"
+				},
+				{
+					"name": "--hx-space-6",
+					"value": "6px"
+				},
+				{
+					"name": "--hx-type-size-12",
+					"value": "12px"
+				}
+			],
+			"skipped": [],
 			"pictures": [
 				{
 					"id": "card-phone",

@@ -63,5 +63,31 @@
 		"expectedOutputFields": [
 			"refine-brief"
 		]
+	},
+	{
+		"id": "choose-worst-parts:skips-part-without-styles",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The worst part has no styles of its own: it is named and the next worst is taken.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"refine-brief"
+		]
+	},
+	{
+		"id": "choose-worst-parts:page-when-parts-have-none",
+		"lane": "call",
+		"scenario": "success",
+		"description": "No component has styles of its own, so the page itself is tried.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"refine-brief"
+		]
 	}
 ]

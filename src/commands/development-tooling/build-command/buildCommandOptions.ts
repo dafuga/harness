@@ -1,7 +1,7 @@
 import { Option, type Command } from 'commander';
 import { collect } from '../factory-command/registerFactoryRun';
 import { runUiCommand } from '../factory-command/uiCommandFactory';
-import { buildPage } from '../factory-command/UIRefineFactory/refineExisting';
+import { runPage } from '../factory-command/UIRefineFactory/refineExisting';
 import { previewBuild } from './previewBuild';
 import type { BuildOptions } from './buildStages.types';
 
@@ -66,7 +66,8 @@ export async function executeUiModeAction(
 ) {
 	if (kind !== 'ui') printLegacyUiAliasHint(mode, kind);
 	const targetKind = kind === 'ui' ? (options.kind ?? 'page') : kind;
-	if (mode === 'build' && targetKind === 'page' && !options.dryRun) return buildPage(name, options);
+	const page = targetKind === 'page' ? runPage(mode, name, options) : undefined;
+	if (page) return page;
 	const flags = mode === 'build' ? options : { ...options, [mode]: true };
 	return flags.dryRun
 		? previewBuild(targetKind, name, flags)

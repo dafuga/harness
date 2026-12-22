@@ -1,72 +1,142 @@
-export async function executeChooseWorstParts(input: Record<string, unknown>, deps: { 'style-files': (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  const vr: any = ((input as any) && (input as any)['validated-request']) || {};
-  const remainingUsd = vr.remainingUsd;
-  const remainingMs = vr.remainingMs;
-  const worktree = vr.worktree;
-  const cases: any[] = Array.isArray(vr.best && vr.best.cases) ? vr.best.cases : [];
-  const history: any[] = Array.isArray(vr.history) ? vr.history : [];
-  const open: any[] = cases.filter((c: any) => typeof c.match === 'number' && c.passed === false && c.error === null && c.dataDiffers === false);
-  if (open.length === 0) {
-    return { 'refine-brief': { kind: 'style', parts: [], pictures: [], tried: [], reason: 'No case is left that edits can help', remainingUsd, remainingMs } };
+export async function executeChooseWorstParts(input: Record<string, unknown>, deps: { "style-files": (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
+  const validatedRequest: any = (input as any)?.["validated-request"];
+  if (!validatedRequest || typeof validatedRequest !== "object") {
+    const err: any = new Error("Missing validated-request");
+    err.code = "MISSING_VALIDATED_REQUEST";
+    throw err;
   }
-  const helped = (r: any) => r && r.kept === true && typeof r.gain === 'number' && r.gain >= 0.5;
-  const stalled = (part: string) => {
-    const rs = history.filter((r: any) => typeof r.round === 'number' && r.round >= 1 && Array.isArray(r.parts) && r.parts.includes(part));
-    if (rs.length < 2) return false;
-    const last = rs.slice(-2);
-    return last.every((r: any) => !helped(r));
-  };
-  const gapOf = (c: any) => (typeof c.target === 'number' ? c.target : 0) - (typeof c.match === 'number' ? c.match : 0);
-  const orderParts = (list: any[]): string[] => {
-    const byPart = new Map<string, number>();
-    for (const c of list) {
-      const g = gapOf(c);
-      const cur = byPart.get(c.part);
-      if (cur === undefined || g > cur) byPart.set(c.part, g);
-    }
-    const names = Array.from(byPart.keys());
-    names.sort((a: string, b: string) => {
-      const ga = byPart.get(a) as number;
-      const gb = byPart.get(b) as number;
-      if (gb !== ga) return gb - ga;
-      return a < b ? -1 : a > b ? 1 : 0;
-    });
-    return names.slice(0, 3);
-  };
-  const compOpen = open.filter((c: any) => c.kind === 'component');
-  const pageOpen = open.filter((c: any) => c.kind === 'page');
-  const compNames = orderParts(compOpen.filter((c: any) => !stalled(c.part)));
-  const pageNames = orderParts(pageOpen.filter((c: any) => !stalled(c.part)));
-  let chosen: string[];
-  let kind: string;
-  if (compNames.length > 0) { chosen = compNames; kind = 'style'; }
-  else if (pageNames.length > 0) { chosen = pageNames; kind = 'style'; }
-  else { chosen = orderParts(open); kind = 'markup'; }
-  const failBrief = () => ({ 'refine-brief': { kind, parts: [], pictures: [], tried: [], reason: 'No editable styles were found for ' + chosen.join(', '), remainingUsd, remainingMs } });
-  let reply: any;
-  try {
-    reply = await deps['style-files']('read', { worktree, parts: chosen });
-  } catch (e) {
-    return failBrief();
-  }
-  const returned: any[] = reply && Array.isArray(reply.parts) ? reply.parts : [];
-  const keptEntries = returned.filter((e: any) => e && ((Array.isArray(e.selectors) && e.selectors.length > 0) || (kind === 'markup' && Array.isArray(e.markup) && e.markup.length > 0)));
-  if (keptEntries.length === 0) return failBrief();
-  const partsOut = keptEntries.map((e: any) => ({ part: e.part, files: e.files, selectors: e.selectors, declarations: e.declarations, markup: kind === 'style' ? [] : (Array.isArray(e.markup) ? e.markup : []) }));
-  const keptNames = partsOut.map((p: any) => p.part);
-  const pictureCases = open.filter((c: any) => keptNames.includes(c.part));
-  pictureCases.sort((a: any, b: any) => {
-    const d = gapOf(b) - gapOf(a);
-    if (d !== 0) return d;
-    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+  const remainingUsd = validatedRequest.remainingUsd;
+  const remainingMs = validatedRequest.remainingMs;
+  const makeBrief = (kind: string, parts: any[], tokens: any[], skipped: any[], pictures: any[], tried: any[], reason: any) => ({
+    "refine-brief": { kind, parts, tokens, skipped, pictures, tried, reason, remainingUsd, remainingMs },
   });
-  const pictures = pictureCases.slice(0, 4).map((c: any) => ({ id: c.id, part: c.part, state: c.state, viewport: c.viewport, match: c.match, target: c.target, picture: c.picture, difference: c.difference, boxes: c.boxes }));
+  const cases: any[] = Array.isArray(validatedRequest?.best?.cases) ? validatedRequest.best.cases : [];
+  const history: any[] = Array.isArray(validatedRequest?.history) ? validatedRequest.history : [];
+  const isOpen = (c: any) => c && typeof c.match === "number" && c.passed === false && c.error === null && c.dataDiffers === false;
+  const openCases: any[] = cases.filter(isOpen);
+  if (openCases.length === 0) {
+    return makeBrief("style", [], [], [], [], [], "No case is left that edits can help");
+  }
+  const helped = (r: any) => r && r.kept === true && typeof r.gain === "number" && r.gain >= 0.5;
+  const stalled = (part: string) => {
+    const rounds = history.filter((r: any) => r && typeof r.round === "number" && r.round >= 1 && Array.isArray(r.parts) && r.parts.includes(part));
+    if (rounds.length < 2) return false;
+    const lastTwo = rounds.slice(-2);
+    return lastTwo.every((r: any) => !helped(r));
+  };
+  const gapOfCase = (c: any) => (typeof c.target === "number" && typeof c.match === "number" ? c.target - c.match : Number.NEGATIVE_INFINITY);
+  const partNamesSet = new Set<string>();
+  const partLargestGap = new Map<string, number>();
+  const partKinds = new Map<string, Set<string>>();
+  for (const c of openCases) {
+    const part = String(c.part);
+    partNamesSet.add(part);
+    const g = gapOfCase(c);
+    const prev = partLargestGap.get(part);
+    if (prev === undefined || g > prev) partLargestGap.set(part, g);
+    if (!partKinds.has(part)) partKinds.set(part, new Set<string>());
+    partKinds.get(part)!.add(String(c.kind));
+  }
+  const sortByGapThenName = (arr: string[]) => [...arr].sort((a, b) => {
+    const ga = partLargestGap.get(a) ?? Number.NEGATIVE_INFINITY;
+    const gb = partLargestGap.get(b) ?? Number.NEGATIVE_INFINITY;
+    if (gb !== ga) return gb - ga;
+    return a < b ? -1 : a > b ? 1 : 0;
+  });
+  const group1 = sortByGapThenName([...partNamesSet].filter((p) => partKinds.get(p)?.has("component") && !stalled(p)));
+  const group2 = sortByGapThenName([...partNamesSet].filter((p) => partKinds.get(p)?.has("page") && !stalled(p)));
+  const group3 = sortByGapThenName([...partNamesSet]);
+  const groups: string[][] = [group1, group2, group3];
+  const readingOrder: string[] = [];
+  const seenRO = new Set<string>();
+  for (const g of groups) {
+    for (const n of g) {
+      if (!seenRO.has(n)) { seenRO.add(n); readingOrder.push(n); }
+    }
+  }
+  let result: any;
+  try {
+    result = await deps["style-files"]("read", { worktree: validatedRequest.worktree, parts: readingOrder });
+  } catch (_e) {
+    return makeBrief("style", [], [], [], [], [], "No editable styles were found for " + readingOrder.join(", "));
+  }
+  const tokens: any[] = Array.isArray(result?.tokens) ? result.tokens : [];
+  const returnedParts: any[] = Array.isArray(result?.parts) ? result.parts : [];
+  const byPart = new Map<string, any>();
+  for (const e of returnedParts) {
+    if (e && typeof e.part === "string" && !byPart.has(e.part)) byPart.set(e.part, e);
+  }
+  const hasSelectors = (name: string) => {
+    const e = byPart.get(name);
+    return !!e && Array.isArray(e.selectors) && e.selectors.length >= 1;
+  };
+  const hasMarkup = (name: string) => {
+    const e = byPart.get(name);
+    return !!e && Array.isArray(e.markup) && e.markup.length >= 1;
+  };
+  const isUsable = (name: string, groupIdx: number) => {
+    if (!byPart.has(name)) return false;
+    if (groupIdx === 2) return hasSelectors(name) || hasMarkup(name);
+    return hasSelectors(name);
+  };
+  let usedIdx = -1;
+  let keptNames: string[] = [];
+  for (let i = 0; i < groups.length; i++) {
+    const usable = groups[i].filter((n) => isUsable(n, i));
+    if (usable.length >= 1) { usedIdx = i; keptNames = usable.slice(0, 3); break; }
+  }
+  if (usedIdx === -1) {
+    const skippedAll = readingOrder.filter((n) => !hasSelectors(n));
+    return makeBrief("markup", [], tokens, skippedAll, [], [], "No editable styles were found for " + readingOrder.join(", "));
+  }
+  const kind = usedIdx === 2 ? "markup" : "style";
+  const keptSet = new Set(keptNames);
+  const parts = keptNames.map((name) => {
+    const e = byPart.get(name);
+    return {
+      part: name,
+      files: Array.isArray(e?.files) ? e.files : [],
+      selectors: Array.isArray(e?.selectors) ? e.selectors : [],
+      declarations: Array.isArray(e?.declarations) ? e.declarations : [],
+      markup: usedIdx === 2 ? (Array.isArray(e?.markup) ? e.markup : []) : [],
+    };
+  });
+  const candidates: string[] = [];
+  const seenCand = new Set<string>();
+  for (let i = 0; i <= usedIdx; i++) {
+    for (const n of groups[i]) {
+      if (!seenCand.has(n)) { seenCand.add(n); candidates.push(n); }
+    }
+  }
+  const skipped = candidates.filter((n) => !keptSet.has(n) && !hasSelectors(n));
+  const pictures = openCases
+    .filter((c: any) => keptSet.has(String(c.part)))
+    .slice()
+    .sort((a: any, b: any) => {
+      const ga = gapOfCase(a); const gb = gapOfCase(b);
+      if (gb !== ga) return gb - ga;
+      const ia = String(a.id); const ib = String(b.id);
+      return ia < ib ? -1 : ia > ib ? 1 : 0;
+    })
+    .slice(0, 4)
+    .map((c: any) => ({
+      id: c.id,
+      part: c.part,
+      state: c.state,
+      viewport: c.viewport,
+      match: c.match,
+      target: c.target,
+      picture: c.picture,
+      difference: c.difference,
+      boxes: c.boxes,
+    }));
   const triedAll: any[] = [];
   for (const r of history) {
-    if (!helped(r) && Array.isArray(r.parts) && r.parts.some((p: any) => keptNames.includes(p)) && Array.isArray(r.edits)) {
-      for (const ed of r.edits) triedAll.push(ed);
-    }
+    if (!r || helped(r)) continue;
+    if (!Array.isArray(r.parts)) continue;
+    if (!r.parts.some((p: any) => keptSet.has(String(p)))) continue;
+    if (Array.isArray(r.edits)) triedAll.push(...r.edits);
   }
   const tried = triedAll.slice(-20);
-  return { 'refine-brief': { kind, parts: partsOut, pictures, tried, reason: null, remainingUsd, remainingMs } };
+  return makeBrief(kind, parts, tokens, skipped, pictures, tried, null);
 }
