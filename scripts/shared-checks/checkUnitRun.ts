@@ -11,6 +11,7 @@ import { startSweep, type SweepOptions } from './TestFactory/checkUnitSweep';
 import { changedFiles, chosenJobs, isPartial } from './TestFactory/checkUnitSelection';
 import type { UnitRunOptions, UnitSelection } from './checkUnitProtocol.types';
 import { finishRows, knownRows, reusedRows, runPending } from './TestFactory/checkUnitPending';
+import { prototypeReport, readGaps, withGaps } from './TestFactory/prototypeStates';
 export { runLanes } from './TestFactory/checkUnitPending';
 
 export function pinError(root: string, head: string) {
@@ -62,7 +63,8 @@ export async function runSelection(root: string, options: SweepOptions) {
 	const keys = cacheable.length ? resultKeys(root, cacheable) : [];
 	const cache = join(home, 'passed');
 	const files = new Map(cacheable.map((job, i) => [job.id, join(cache, keys[i]!)]));
-	const known = knownRows(home, tree, jobs, options);
+	const find = readGaps(root, options.against);
+	const known = withGaps(knownRows(home, tree, jobs, options), jobs, find);
 	const seen = new Set(known.map((row) => row.id));
 	const pending = jobs.filter((job) => {
 		if (trial || options.full) return true;
@@ -74,7 +76,7 @@ export async function runSelection(root: string, options: SweepOptions) {
 	const left = pending.filter((job) => !done.has(job.id));
 	const spent = { codeMs: 0, picturesMs: 0 };
 	const ran = await run.run(() => runPending(root, head, left, { ...options, tree }, spent));
-	const rows = finishRows(jobs, [...resumed, ...ran], !!options.design);
+	const rows = finishRows(jobs, withGaps([...resumed, ...ran], jobs, find), !!options.design);
 	// Preserve failed diagnostics without authorizing cache or branch advancement.
 	const error = trial ? undefined : pinError(root, head);
 	if (!trial && !error) recordRun(root, state, { tree, base, jobs, rows, options });
@@ -104,6 +106,7 @@ export async function runSelection(root: string, options: SweepOptions) {
 		resumed: resumed.length,
 		cached: jobs.length - pending.length,
 		...(gate ? { gate, reused: reusedRows(jobs, pending, known) } : {}),
+		...prototypeReport(root, jobs, [...known, ...rows], find),
 		rows
 	};
 }

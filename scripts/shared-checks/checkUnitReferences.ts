@@ -22,7 +22,7 @@ export function manifestHash(m: Manifest) {
 		})
 	);
 }
-function checkedManifest(dir: string) {
+export function checkedManifest(dir: string) {
 	const path = join(dir, 'reference-crops.json');
 	if (!existsSync(path)) throw Error('Missing prototype reference manifest');
 	const m = JSON.parse(readFileSync(path, 'utf8')) as Manifest & { manifestSha256: string };

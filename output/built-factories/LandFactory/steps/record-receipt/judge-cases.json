@@ -1823,5 +1823,851 @@
 				}
 			]
 		}
+	},
+	{
+		"id": "record-receipt:states-listed",
+		"lane": "call",
+		"scenario": "success",
+		"description": "States the prototype does not have are listed by name; two screens of a state count once.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": "q7",
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u1",
+						"kind": "code"
+					},
+					{
+						"id": "u2",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 93.5,
+						"designPassed": true,
+						"host": "nuc"
+					}
+				],
+				"baseline": [],
+				"missing": [],
+				"cached": 1,
+				"elapsedMs": 900,
+				"reason": null
+			},
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"notInPrototype": [
+					{
+						"id": "p1",
+						"part": "ListPage",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "p2",
+						"part": "ListPage",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "p3",
+						"part": "VaultPage",
+						"state": "loading",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "p4",
+						"part": "ListPage",
+						"state": "loading",
+						"reason": "The prototype has no picture of this state"
+					}
+				],
+				"notApplicable": [
+					{
+						"id": "p5",
+						"part": "ListPage",
+						"state": "unavailable",
+						"reason": "The page has no data to lose"
+					}
+				]
+			},
+			"blocking-parts": [],
+			"merge-result": {
+				"status": "merged",
+				"reason": "Merged",
+				"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+			},
+			"$actions": {
+				"tracker:note": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"receipt": {
+					"status": "merged",
+					"mode": "land",
+					"pr": 12,
+					"item": "q7",
+					"baseBranch": "main",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+					"unitsRun": 2,
+					"reused": 1,
+					"unitsMs": 900,
+					"known": 0,
+					"blocking": [],
+					"tolerated": [],
+					"skippedBy": null,
+					"skipReason": null,
+					"acceptedBy": null,
+					"noteRecorded": true,
+					"note": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0\nNot in the prototype, not checked: ListPage (empty, loading); VaultPage (loading)\nNot applicable: ListPage (unavailable)",
+					"notInPrototype": [
+						{
+							"id": "p1",
+							"part": "ListPage",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "p2",
+							"part": "ListPage",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "p3",
+							"part": "VaultPage",
+							"state": "loading",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "p4",
+							"part": "ListPage",
+							"state": "loading",
+							"reason": "The prototype has no picture of this state"
+						}
+					],
+					"notApplicable": [
+						{
+							"id": "p5",
+							"part": "ListPage",
+							"state": "unavailable",
+							"reason": "The page has no data to lose"
+						}
+					]
+				}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "q7",
+						"body": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0\nNot in the prototype, not checked: ListPage (empty, loading); VaultPage (loading)\nNot applicable: ListPage (unavailable)"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "record-receipt:held-states-many",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Every name is written, however many there are.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": "q7",
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u1",
+						"kind": "code"
+					},
+					{
+						"id": "u2",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 93.5,
+						"designPassed": true,
+						"host": "nuc"
+					}
+				],
+				"baseline": [],
+				"missing": [],
+				"cached": 1,
+				"elapsedMs": 900,
+				"reason": null
+			},
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"notInPrototype": [
+					{
+						"id": "page-Part1-empty-phone",
+						"part": "Part1",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part2-empty-phone",
+						"part": "Part2",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part3-empty-phone",
+						"part": "Part3",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part4-empty-phone",
+						"part": "Part4",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part5-empty-phone",
+						"part": "Part5",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part6-empty-phone",
+						"part": "Part6",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part7-empty-phone",
+						"part": "Part7",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part8-empty-phone",
+						"part": "Part8",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part9-empty-phone",
+						"part": "Part9",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part10-empty-phone",
+						"part": "Part10",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part11-empty-phone",
+						"part": "Part11",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part12-empty-phone",
+						"part": "Part12",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part13-empty-phone",
+						"part": "Part13",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part14-empty-phone",
+						"part": "Part14",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part15-empty-phone",
+						"part": "Part15",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part16-empty-phone",
+						"part": "Part16",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part17-empty-phone",
+						"part": "Part17",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part18-empty-phone",
+						"part": "Part18",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part19-empty-phone",
+						"part": "Part19",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part20-empty-phone",
+						"part": "Part20",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part21-empty-phone",
+						"part": "Part21",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part22-empty-phone",
+						"part": "Part22",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part23-empty-phone",
+						"part": "Part23",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part24-empty-phone",
+						"part": "Part24",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part25-empty-phone",
+						"part": "Part25",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part26-empty-phone",
+						"part": "Part26",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part27-empty-phone",
+						"part": "Part27",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part28-empty-phone",
+						"part": "Part28",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part29-empty-phone",
+						"part": "Part29",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					},
+					{
+						"id": "page-Part30-empty-phone",
+						"part": "Part30",
+						"state": "empty",
+						"reason": "The prototype has no picture of this state"
+					}
+				]
+			},
+			"blocking-parts": [],
+			"merge-result": {
+				"status": "merged",
+				"reason": "Merged",
+				"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+			},
+			"$actions": {
+				"tracker:note": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"receipt": {
+					"status": "merged",
+					"mode": "land",
+					"pr": 12,
+					"item": "q7",
+					"baseBranch": "main",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+					"unitsRun": 2,
+					"reused": 1,
+					"unitsMs": 900,
+					"known": 0,
+					"blocking": [],
+					"tolerated": [],
+					"skippedBy": null,
+					"skipReason": null,
+					"acceptedBy": null,
+					"noteRecorded": true,
+					"note": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0\nNot in the prototype, not checked: Part1 (empty); Part2 (empty); Part3 (empty); Part4 (empty); Part5 (empty); Part6 (empty); Part7 (empty); Part8 (empty); Part9 (empty); Part10 (empty); Part11 (empty); Part12 (empty); Part13 (empty); Part14 (empty); Part15 (empty); Part16 (empty); Part17 (empty); Part18 (empty); Part19 (empty); Part20 (empty); Part21 (empty); Part22 (empty); Part23 (empty); Part24 (empty); Part25 (empty); Part26 (empty); Part27 (empty); Part28 (empty); Part29 (empty); Part30 (empty)",
+					"notInPrototype": [
+						{
+							"id": "page-Part1-empty-phone",
+							"part": "Part1",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part2-empty-phone",
+							"part": "Part2",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part3-empty-phone",
+							"part": "Part3",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part4-empty-phone",
+							"part": "Part4",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part5-empty-phone",
+							"part": "Part5",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part6-empty-phone",
+							"part": "Part6",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part7-empty-phone",
+							"part": "Part7",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part8-empty-phone",
+							"part": "Part8",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part9-empty-phone",
+							"part": "Part9",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part10-empty-phone",
+							"part": "Part10",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part11-empty-phone",
+							"part": "Part11",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part12-empty-phone",
+							"part": "Part12",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part13-empty-phone",
+							"part": "Part13",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part14-empty-phone",
+							"part": "Part14",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part15-empty-phone",
+							"part": "Part15",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part16-empty-phone",
+							"part": "Part16",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part17-empty-phone",
+							"part": "Part17",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part18-empty-phone",
+							"part": "Part18",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part19-empty-phone",
+							"part": "Part19",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part20-empty-phone",
+							"part": "Part20",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part21-empty-phone",
+							"part": "Part21",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part22-empty-phone",
+							"part": "Part22",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part23-empty-phone",
+							"part": "Part23",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part24-empty-phone",
+							"part": "Part24",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part25-empty-phone",
+							"part": "Part25",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part26-empty-phone",
+							"part": "Part26",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part27-empty-phone",
+							"part": "Part27",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part28-empty-phone",
+							"part": "Part28",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part29-empty-phone",
+							"part": "Part29",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						},
+						{
+							"id": "page-Part30-empty-phone",
+							"part": "Part30",
+							"state": "empty",
+							"reason": "The prototype has no picture of this state"
+						}
+					]
+				}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "q7",
+						"body": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0\nNot in the prototype, not checked: Part1 (empty); Part2 (empty); Part3 (empty); Part4 (empty); Part5 (empty); Part6 (empty); Part7 (empty); Part8 (empty); Part9 (empty); Part10 (empty); Part11 (empty); Part12 (empty); Part13 (empty); Part14 (empty); Part15 (empty); Part16 (empty); Part17 (empty); Part18 (empty); Part19 (empty); Part20 (empty); Part21 (empty); Part22 (empty); Part23 (empty); Part24 (empty); Part25 (empty); Part26 (empty); Part27 (empty); Part28 (empty); Part29 (empty); Part30 (empty)"
+					}
+				}
+			]
+		},
+		"heldOut": true
+	},
+	{
+		"id": "record-receipt:held-states-nameless",
+		"lane": "call",
+		"scenario": "success",
+		"description": "An entry without a part or state is written as its id.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": "q7",
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "u1",
+						"kind": "code"
+					},
+					{
+						"id": "u2",
+						"kind": "visual",
+						"part": "ListPage",
+						"match": 93.5,
+						"designPassed": true,
+						"host": "nuc"
+					}
+				],
+				"baseline": [],
+				"missing": [],
+				"cached": 1,
+				"elapsedMs": 900,
+				"reason": null
+			},
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"notApplicable": [
+					{
+						"id": "p7",
+						"part": null,
+						"state": "empty",
+						"reason": "No data"
+					},
+					{
+						"id": "p8",
+						"part": "ListPage",
+						"state": "empty",
+						"reason": "No data"
+					},
+					{
+						"id": "p9",
+						"part": "ListPage",
+						"state": null,
+						"reason": "No data"
+					}
+				]
+			},
+			"blocking-parts": [],
+			"merge-result": {
+				"status": "merged",
+				"reason": "Merged",
+				"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+			},
+			"$actions": {
+				"tracker:note": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"receipt": {
+					"status": "merged",
+					"mode": "land",
+					"pr": 12,
+					"item": "q7",
+					"baseBranch": "main",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+					"unitsRun": 2,
+					"reused": 1,
+					"unitsMs": 900,
+					"known": 0,
+					"blocking": [],
+					"tolerated": [],
+					"skippedBy": null,
+					"skipReason": null,
+					"acceptedBy": null,
+					"noteRecorded": true,
+					"note": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0\nNot applicable: p7; ListPage (empty); p9",
+					"notApplicable": [
+						{
+							"id": "p7",
+							"part": null,
+							"state": "empty",
+							"reason": "No data"
+						},
+						{
+							"id": "p8",
+							"part": "ListPage",
+							"state": "empty",
+							"reason": "No data"
+						},
+						{
+							"id": "p9",
+							"part": "ListPage",
+							"state": null,
+							"reason": "No data"
+						}
+					]
+				}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "q7",
+						"body": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0\nNot applicable: p7; ListPage (empty); p9"
+					}
+				}
+			]
+		},
+		"heldOut": true
 	}
 ]
