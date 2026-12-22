@@ -24,6 +24,7 @@
 	import StatusLabel from './StatusLabel.svelte';
 	import PartDetailTests from './PartDetailTests.svelte';
 	import type { TestBreakdownData } from './testBreakdown.types';
+	import type { DesignMatchViewData } from './designMatch.types';
 	import './PartDetailSheet.css';
 
 	let {
@@ -42,6 +43,7 @@
 		onRunTests,
 		onOpenRun,
 		testBreakdown = null,
+		designMatch = null,
 		history = null,
 		historyCount = null,
 		loadPartHistory,
@@ -69,6 +71,7 @@
 		onRunTests?: () => void;
 		onOpenRun?: (sha: string) => void;
 		testBreakdown?: TestBreakdownData | null;
+		designMatch?: DesignMatchViewData | null;
 		history?: PartHistoryData | null;
 		historyCount?: number | null;
 		loadPartHistory?: (partId: string) => Promise<PartHistoryData | null>;
@@ -147,6 +150,7 @@
 						{test}
 						{testRuns}
 						{testBreakdown}
+						{designMatch}
 						currentSha={commit?.commit.sha ?? null}
 						{onRunTests}
 						{onOpenRun}
@@ -165,6 +169,7 @@
 					<PartDetailGroups
 						partId={part.id}
 						{groups}
+						{platforms}
 						{queued}
 						{running}
 						onClose={close}

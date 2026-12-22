@@ -11,7 +11,7 @@
 		"run.json": {
 			"name": "Checkout Redesign",
 			"id": "plan-checkout-redesign",
-			"trackerItem": "TRACKER-42",
+			"trackerItem": "abc123",
 			"status": "approved",
 			"approved": true,
 			"designApproved": true
@@ -24,7 +24,7 @@
 		"$actions": {
 			"git.commit:commit": {
 				"reply": {
-					"commit": "3f2a9c1e7b4a5d6"
+					"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 				}
 			},
 			"git.push-registry:push-registry": {
@@ -36,13 +36,13 @@
 			"git.push-build-plans:push-build-plans": {
 				"reply": {
 					"ok": true,
-					"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6"
+					"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 				}
 			},
 			"tracker.flag-review:flag-review": {
 				"reply": {
 					"ok": true,
-					"item": "TRACKER-42"
+					"item": "abc123"
 				}
 			}
 		}
@@ -59,7 +59,7 @@
 		"run.json": {
 			"name": "Checkout Redesign",
 			"id": "plan-checkout-redesign",
-			"trackerItem": "TRACKER-42",
+			"trackerItem": "abc123",
 			"status": "approved",
 			"approved": true,
 			"designApproved": true
@@ -73,7 +73,7 @@
 		"$actions": {
 			"git.commit:commit": {
 				"reply": {
-					"commit": "3f2a9c1e7b4a5d6"
+					"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 				}
 			},
 			"git.push-registry:push-registry": {
@@ -85,13 +85,13 @@
 			"git.push-build-plans:push-build-plans": {
 				"reply": {
 					"ok": true,
-					"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6"
+					"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 				}
 			},
 			"tracker.flag-review:flag-review": {
 				"reply": {
 					"ok": true,
-					"item": "TRACKER-42"
+					"item": "abc123"
 				}
 			}
 		}
@@ -108,7 +108,7 @@
 		"run.json": {
 			"name": "Checkout Redesign",
 			"id": "plan-checkout-redesign",
-			"trackerItem": "TRACKER-42",
+			"trackerItem": "abc123",
 			"status": "approved",
 			"approved": true,
 			"designApproved": true
@@ -121,7 +121,7 @@
 		"$actions": {
 			"git.commit:commit": {
 				"reply": {
-					"commit": "3f2a9c1e7b4a5d6"
+					"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 				}
 			},
 			"git.push-registry:push-registry": {
@@ -133,13 +133,13 @@
 			"git.push-build-plans:push-build-plans": {
 				"reply": {
 					"ok": true,
-					"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6"
+					"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 				}
 			},
 			"tracker.flag-review:flag-review": {
 				"reply": {
 					"ok": true,
-					"item": "TRACKER-42"
+					"item": "abc123"
 				}
 			}
 		}
@@ -156,7 +156,7 @@
 		"run.json": {
 			"name": "Checkout Redesign",
 			"id": "plan-checkout-redesign",
-			"trackerItem": "TRACKER-42",
+			"trackerItem": "abc123",
 			"status": "approved",
 			"approved": true,
 			"designApproved": true
@@ -169,7 +169,7 @@
 		"$actions": {
 			"git.commit:commit": {
 				"reply": {
-					"commit": "3f2a9c1e7b4a5d6"
+					"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 				}
 			},
 			"git.push-registry:push-registry": {
@@ -181,7 +181,7 @@
 			"tracker.flag-review:flag-review": {
 				"reply": {
 					"ok": true,
-					"item": "TRACKER-42"
+					"item": "abc123"
 				}
 			}
 		}
@@ -198,7 +198,7 @@
 		"run.json": {
 			"name": "Checkout Redesign",
 			"id": "plan-checkout-redesign",
-			"trackerItem": "TRACKER-42",
+			"trackerItem": "abc123",
 			"status": "approved",
 			"approved": true,
 			"designApproved": true
@@ -224,7 +224,7 @@
 		"run.json": {
 			"name": "Checkout Redesign",
 			"id": "plan-checkout-redesign",
-			"trackerItem": "TRACKER-42",
+			"trackerItem": "abc123",
 			"status": "approved",
 			"approved": true,
 			"designApproved": true
@@ -237,7 +237,7 @@
 		"$actions": {
 			"git.commit:commit": {
 				"reply": {
-					"commit": "3f2a9c1e7b4a5d6"
+					"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 				}
 			},
 			"git.push-registry:push-registry": {
@@ -249,13 +249,13 @@
 			"git.push-build-plans:push-build-plans": {
 				"reply": {
 					"ok": true,
-					"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6"
+					"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 				}
 			},
 			"tracker.flag-review:flag-review": {
 				"reply": {
 					"ok": true,
-					"item": "TRACKER-42"
+					"item": "abc123"
 				}
 			}
 		}

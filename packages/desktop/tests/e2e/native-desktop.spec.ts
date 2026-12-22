@@ -22,6 +22,7 @@ import { createPlanning } from '../../../planning/src/lib/planning/index';
 import type { DesktopBridge } from '../../src/models/DesktopBridge.types';
 import { PlanningFacadeAdapter } from '../../src/adapters/planning-facade-adapter/PlanningFacadeAdapter';
 import { chooseRow, currentRow, openRows } from './picker-rows';
+import { guardedElectron } from '../../../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/guard-electron';
 
 const desktopRoot = resolve(import.meta.dirname, '../..');
 const electronBinary = createRequire(import.meta.url)('electron') as string;
@@ -189,13 +190,15 @@ test('native isolated window uses real Git LFS planning and rejects historical w
 	let app: ElectronApplication | undefined;
 	try {
 		await project(root);
-		app = await _electron.launch({
-			executablePath: packagedApp ? join(packagedApp, 'Contents/MacOS/Harness') : electronBinary,
-			args: packagedApp
-				? [`--user-data-dir=${profile}`]
-				: [await makeTemporaryDesktopEntry(temp, desktopRoot)],
-			env: { ...electronFixtureEnvironment(), HARNESS_HUB_ORIGIN: hub.origin }
-		});
+		app = await _electron.launch(
+			guardedElectron({
+				executablePath: packagedApp ? join(packagedApp, 'Contents/MacOS/Harness') : electronBinary,
+				args: packagedApp
+					? [`--user-data-dir=${profile}`]
+					: [await makeTemporaryDesktopEntry(temp, desktopRoot)],
+				env: { ...electronFixtureEnvironment(), HARNESS_HUB_ORIGIN: hub.origin }
+			})
+		);
 		browserErrors.watch(app.context());
 		await app.evaluate(({ dialog }, directory) => {
 			dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [directory] });

@@ -4,7 +4,7 @@ import { createPlatformReleasesStore } from '../../src/routes/api/projects/[proj
 import { servePlatformsServer } from '../../src/routes/api/projects/[project]/platforms/servePlatforms';
 import * as releaseRoute from '../../src/routes/api/projects/[project]/platforms/[platform]/release/+server';
 import type { OverviewBucket } from '../../src/routes/api/tracker-overview/trackerOverviewCache.types';
-import { OWNER, overviewFixture } from '../support/trackerOverviewFixture';
+import { OTHER, OWNER, overviewFixture } from '../support/trackerOverviewFixture';
 import { ORIGIN } from '../support/authFixture';
 
 const body = {
@@ -40,14 +40,19 @@ const makeDeps = (f: ReturnType<typeof overviewFixture>) => ({
 			: null
 });
 
-test('POST release route rejects bad methods/origins/payloads, and keeps no-store', async () => {
+test('POST release route masks callers, rejects bad methods/origins/payloads, and keeps no-store', async () => {
 	expect(Object.keys(releaseRoute)).toEqual(['POST']);
 	const f = overviewFixture();
 	const deps = makeDeps(f);
 	const ownerAuth = { authorization: `Bearer ${await f.native(OWNER)}` };
+	const otherAuth = { authorization: `Bearer ${await f.native(OTHER)}` };
 	const call = (req: Request, platform = 'ios') =>
 		servePlatformsServer(req, 'release', deps, { project: 'harness', platform });
 
+	const unauth = await call(makePost('ios', body));
+	expect(unauth.status).toBe(404);
+	expect(unauth.headers.get('cache-control')).toBe('private, no-store');
+	expect((await call(makePost('ios', body, otherAuth))).status).toBe(404);
 	const badMethod = new Request(`${ORIGIN}/api/projects/harness/platforms/ios/release`, {
 		method: 'GET',
 		headers: ownerAuth

@@ -19,6 +19,11 @@ const access = checkAccess({
 const IMPORTS_PATH = '/api/prototypes/imports';
 const MAX_NATIVE_COMMENT_JSON_BYTES = 65_536;
 
+const access = checkAccess({
+	who: 'owner',
+	allow: [{ kind: 'browser' }, { kind: 'native', resource: 'projects' }]
+});
+
 function privateHeaders(): Record<string, string> {
 	return {
 		'Cache-Control': 'private, no-store',

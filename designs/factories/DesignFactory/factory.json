@@ -301,7 +301,7 @@
 		},
 		{
 			"id": "commit-design",
-			"summary": "Commit only factory.json and sheet.png. Refuse if anything else is staged.",
+			"summary": "Commit only factory.json and sheet.png. Refuse if anything else is staged. The paths sent are the bare file names; `harness design factory` commits them in the design folder, designs/factories/<Name>/ unless --out names another.",
 			"inputs": [
 				"factory.json",
 				"sheet.png"

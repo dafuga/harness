@@ -1,0 +1,193 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-platform-matrix",
+	"uid": "u_omo5b2hy5n",
+	"kind": "component",
+	"title": "PlatformMatrix",
+	"responsibility": "Shows what each platform of a project runs, has built and has tested.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-build-badge",
+			"reports.component.projects-sessions-hub-home-commit-badge",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-code",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-strong",
+			"reports.component.shared-primitives-atoms-html-td",
+			"reports.component.shared-primitives-atoms-html-th",
+			"reports.component.shared-primitives-atoms-html-tr",
+			"reports.component.shared-primitives-data-table"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/PlatformMatrix.svelte",
+			"packages/reports/src/components/projects-sessions/hub-home/PlatformMatrix.types.ts"
+		],
+		"symbols": ["PlatformMatrix", "PlatformMatrix.header", "PlatformProgress"]
+	},
+	"contract": {
+		"origin": "declared",
+		"primitives": ["reports.component.shared-primitives-data-table"],
+		"inputs": [
+			{
+				"name": "PlatformMatrix.platforms",
+				"type": "Platform[]",
+				"required": true,
+				"description": "The project platforms, one column each; unset ones say Not set up."
+			},
+			{
+				"name": "PlatformMatrix.rows",
+				"type": "Placement[]",
+				"required": true,
+				"description": "Parts and the platforms they run on, counted per kind."
+			},
+			{
+				"name": "PlatformMatrix.platformStatus",
+				"type": "Readonly<Record<string, PartCommitBuildData>>",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Latest commit and build per platform; rows hidden without them."
+			},
+			{
+				"name": "PlatformMatrix.progress",
+				"type": "Readonly<Record<string, PlatformProgress>>",
+				"required": false,
+				"default": {},
+				"description": "Built and tested figures per platform; rows hidden without them."
+			},
+			{
+				"name": "PlatformMatrix.intro",
+				"type": "string",
+				"required": false,
+				"default": "",
+				"description": "Sentence shown before the tap hint."
+			},
+			{
+				"name": "PlatformMatrix.choose",
+				"type": "(id: string, kind: Kind) => void",
+				"required": true,
+				"description": "Opens the parts of one kind on one platform."
+			}
+		],
+		"outputs": [
+			{
+				"name": "PlatformMatrix",
+				"type": "markup",
+				"description": "The platforms table."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "PlatformMatrix.header",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "PlatformMatrix.header",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-build-badge",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-commit-badge",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-code",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-strong",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-td",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-th",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-tr",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-data-table",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-part-commit-build-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/PlatformMatrix.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/PlatformMatrix.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

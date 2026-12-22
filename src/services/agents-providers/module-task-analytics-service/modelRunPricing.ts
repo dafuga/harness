@@ -21,6 +21,8 @@ const rates = new Map<string, StandardRates>(
 		},
 		'claude-sonnet-5-5': fixed(claude, [2, 0.1, 2.5, 4, 10]),
 		'claude-opus-5-5': fixed(claude, [4, 0.2, 5, 8, 20]),
+		'claude-sonnet-5-6': fixed(claude, [2, 0.1, 2.5, 4, 10]),
+		'claude-opus-5-6': fixed(claude, [4, 0.2, 5, 8, 20]),
 		'claude-fable-5-2': fixed(claude, [8, 0.2, 10, 16, 40]),
 		'gpt-6-luna': standard([0.1, 0.01, 0.125, 0.25, 0.5]),
 		'gpt-6.1-terra': standard([1, 0.05, 1.25, 2.5, 5]),

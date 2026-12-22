@@ -67,6 +67,25 @@ test('platform route modules export GET only and dispatch rejects unknown ops', 
 	expect(badOp.status).toBe(404);
 });
 
+test('masks unauthenticated, wrong-resource, non-owner and missing-owner callers as 404 private no-store', async () => {
+	const resolveProject = async (id: string) => (id === 'harness' ? trustedHarness : null);
+	for (const deps of [
+		{ ownerId: 'owner-1', sessions: sessionsFor(null), resolveProject },
+		{
+			ownerId: 'owner-1',
+			sessions: sessionsFor(makeSession('owner-1', 'native', 'other')),
+			resolveProject
+		},
+		{ ownerId: 'owner-1', sessions: sessionsFor(makeSession('intruder')), resolveProject },
+		{ ownerId: '', sessions: sessionsFor(makeSession('owner-1')), resolveProject }
+	]) {
+		const res = await getPlatforms(deps);
+		expect(res.status).toBe(404);
+		expect(res.headers.get('cache-control')).toBe('private, no-store');
+		expect(res.headers.get('x-content-type-options')).toBe('nosniff');
+	}
+});
+
 const ownerDeps = () => ({
 	ownerId: 'owner-1',
 	sessions: sessionsFor(makeSession('owner-1', 'native', 'projects')),

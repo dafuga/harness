@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../../../../test/support/browserTest';
+import { pinnedDeps } from './support/pinnedDeps';
 import { svelte, vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { createServer, type Plugin, type ViteDevServer } from 'vite';
 import { atomicComponents } from '../../../../src/templates/development-tooling/atomicPreprocess.js';
@@ -80,7 +81,11 @@ test.beforeAll(async () => {
 				'$app/environment': resolve('tests/e2e/support/shell/hubEnvironment.ts')
 			}
 		},
-		plugins: [previewPlugin(), svelte({ preprocess: [atomicComponents(), vitePreprocess()] })],
+		plugins: [
+			pinnedDeps(),
+			previewPlugin(),
+			svelte({ preprocess: [atomicComponents(), vitePreprocess()] })
+		],
 		server: { host: '127.0.0.1', port: 0, strictPort: false },
 		appType: 'custom'
 	});

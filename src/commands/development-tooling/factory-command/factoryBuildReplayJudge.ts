@@ -49,7 +49,7 @@ function readStep(outDir: string, file: string) {
 	return readFileSync(path, 'utf8');
 }
 
-export type ReplayStepStatus = 'passed' | 'failed' | 'no-expected-values';
+export type { ReplayStepStatus } from './FactoryBuildFactory.replay';
 
 async function replay(outDir: string, part: FactoryPlannedPart, actions?: string[]) {
 	const { stepId, unitId } = part;
