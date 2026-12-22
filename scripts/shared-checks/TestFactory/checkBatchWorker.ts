@@ -58,6 +58,8 @@ export function onWorker(worker: Worker, script: string, onLine: (line: string) 
 /** The checkout this tool runs from on a worker, and where its working files go. */
 export const toolsDir = (worker: Worker) => worker.dir + '-tools';
 export const stateDir = (worker: Worker) => worker.dir + '-state';
+/** Pictures need a checkout no test writes into: the engine refuses a changed one. */
+export const picturesDir = (worker: Worker) => worker.dir + '-pictures';
 
 /** Brings the warm checkouts to their commits; installs only when the lockfile changed. */
 export async function prepare(worker: Worker, commit: string, tools: string) {
@@ -68,13 +70,16 @@ export async function prepare(worker: Worker, commit: string, tools: string) {
 	const checkout = (dir: string, at: string) =>
 		`{ [ -d ${dir} ] || git -C ${worker.repo} worktree add -q --detach ${dir}; } && cd ${dir} && ` +
 		`{ git cat-file -e ${at}^{commit} 2>/dev/null || git fetch -q origin ${at}; } && git checkout -qf --detach ${at}`;
+	const install = (dir: string, mark: string) =>
+		`cd ${dir} && lock=$(git hash-object bun.lock) && { [ "$lock" = "$(cat ${state}/${mark} 2>/dev/null)" ] || { bun install --frozen-lockfile >/dev/null && echo "$lock" > ${state}/${mark}; }; }`;
 	const script = [
 		`mkdir -p ${state}`,
 		checkout(toolsDir(worker), tools),
+		checkout(picturesDir(worker), commit),
 		checkout(worker.dir, commit),
 		'echo @checkout',
-		'lock=$(git hash-object bun.lock)',
-		`{ [ "$lock" = "$(cat ${state}/lock 2>/dev/null)" ] || { bun install --frozen-lockfile >/dev/null && echo "$lock" > ${state}/lock; }; }`,
+		install(picturesDir(worker), 'lock-pictures'),
+		install(worker.dir, 'lock'),
 		`ln -sfn ${worker.dir}/node_modules ${toolsDir(worker)}/node_modules`,
 		'echo @install',
 		`bun ${toolsDir(worker)}/scripts/shared-checks/TestFactory/checkBatchFiles.ts ${state}`

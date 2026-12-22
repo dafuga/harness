@@ -1,9 +1,9 @@
 /**
- * The batch check: one command, lanes on both computers, compared with main's saved results.
+ * The batch check: one command, warm lanes on the NUC, compared with main's saved results.
  *
  *   bun scripts/shared-checks/TestFactory/checkBatch.ts <commit> [--save-main]
  *
- * Workers are read from ~/.local/state/harness/batch-check/workers.json ({"nuc": …, "mac": …}).
+ * Workers are read from ~/.local/state/harness/batch-check/workers.json ({"nuc": …}).
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir, hostname } from 'node:os';
@@ -11,33 +11,37 @@ import { join } from 'node:path';
 import { checkGit } from '../checkGit';
 import { isWorse, laneRows, type BatchRow } from './checkBatchRows';
 import { blame } from './checkBatchBlame';
-import { onWorker, prepare, stateDir, toolsDir, type Worker } from './checkBatchWorker';
+import {
+	onWorker,
+	picturesDir,
+	prepare,
+	stateDir,
+	toolsDir,
+	type Worker
+} from './checkBatchWorker';
 
 const home = join(homedir(), '.local/state/harness/batch-check');
 const reporter = 'scripts/shared-checks/TestFactory/checkBatchReporter.ts';
 const lanes = [
-	{ name: 'types', on: 'mac', run: 'bun x tsc --noEmit -p tsconfig.json --pretty false' },
+	{ name: 'types', run: 'bun x tsc --noEmit -p tsconfig.json --pretty false' },
 	{
 		name: 'references',
-		on: 'nuc',
 		run: 'bun src/cli/index.ts check-factories >/dev/null 2>&1 && echo \'@@{"id":"check-factories","ok":true}\' || echo \'@@{"id":"check-factories","ok":false}\''
 	},
 	{
 		name: 'tests',
-		on: 'nuc',
 		run: `bash STATE/tests.sh TOOLS/${reporter}`
 	},
 	{
 		name: 'pictures',
-		on: 'nuc',
 		run: 'bun TOOLS/src/cli/index.ts test units --units-file STATE/pictures.json'
 	}
 ] as const;
 
-type Workers = Record<'nuc' | 'mac', Worker>;
+type Workers = Record<'nuc', Worker>;
 
 /** Runs every lane at once; with main's results it stops all of them at the first worse row. */
-async function runAll(workers: Workers, main?: Map<string, BatchRow>) {
+async function runAll(worker: Worker, main?: Map<string, BatchRow>) {
 	const rows: BatchRow[] = [];
 	const seconds: Record<string, number> = {};
 	const broken: string[] = [];
@@ -47,11 +51,11 @@ async function runAll(workers: Workers, main?: Map<string, BatchRow>) {
 		lanes.map(async (lane) => {
 			const started = performance.now();
 			let count = 0;
-			const worker = workers[lane.on];
+			const dir = lane.name === 'pictures' ? picturesDir(worker) : worker.dir;
 			const command = lane.run
 				.replace('TOOLS', toolsDir(worker))
 				.replace('STATE', stateDir(worker));
-			const run = onWorker(worker, `cd ${worker.dir} && ${command}`, (line) => {
+			const run = onWorker(worker, `cd ${dir} && ${command}`, (line) => {
 				for (const row of laneRows(lane.name, line)) {
 					count++;
 					rows.push(row);
@@ -92,13 +96,11 @@ async function check(commit: string, save: boolean) {
 	const workers = JSON.parse(readFileSync(join(home, 'workers.json'), 'utf8')) as Workers;
 	const main = save ? undefined : savedMain(checkGit(root, ['merge-base', 'origin/main', sha]));
 	const tools = checkGit(join(import.meta.dirname, '../../..'), ['rev-parse', 'HEAD']);
-	const ready = await Promise.all(
-		[workers.nuc, workers.mac].map((worker) => prepare(worker, sha, tools))
-	);
+	const ready = await prepare(workers.nuc, sha, tools);
 	const prepared = (performance.now() - started) / 1000;
-	const run = await runAll(workers, main?.rows);
+	const run = await runAll(workers.nuc, main?.rows);
 	const tested = (performance.now() - started) / 1000 - prepared;
-	const listed = ready[0].listed;
+	const listed = ready.listed;
 	if (!listed.safety) run.broken.push('safety set: the list is empty');
 	const ran = new Set(run.rows.map((row) => row.id));
 	const known = run.rows.filter((row) => !row.ok && main && !isWorse(row, main.rows)).length;
@@ -110,23 +112,21 @@ async function check(commit: string, save: boolean) {
 			writeFileSync(join(home, name), saved);
 	}
 	const total = (performance.now() - started) / 1000;
-	const [nuc, mac] = ready.map((worker) => worker.times);
-	const stage = (name: string) => Math.max(nuc![name] ?? 0, mac![name] ?? 0);
 	timing({
 		at: new Date().toISOString(),
 		item: process.env.HARNESS_ITEM ?? '',
 		kind: 'sweep',
 		what: (save ? 'main ' : 'batch ') + sha.slice(0, 10),
-		host: 'both',
+		host: 'nuc',
 		from: hostname(),
-		workers: 5,
+		workers: 6,
 		units: ran.size,
 		reused: 0,
 		total_s: Math.round(total),
 		stages: {
-			checkout: stage('checkout'),
-			install: stage('install'),
-			select: stage('select'),
+			checkout: ready.times.checkout,
+			install: ready.times.install,
+			select: ready.times.select,
 			tests: tested,
 			compare: Math.max(0, total - prepared - tested)
 		},
