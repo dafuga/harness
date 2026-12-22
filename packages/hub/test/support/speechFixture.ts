@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { serveSpeech } from '../../src/routes/api/speech/speechPolicy';
-import type { SpeechPolicyDeps } from '../../src/routes/api/speech/speech.types';
+import { serveSpeech } from '../../src/lib/factories/SpeechServerFactory.serve';
+import type { SpeechPolicyDeps } from '../../src/lib/factories/SpeechServerFactory.types';
 import { SESSION_COOKIE } from '../../src/utils/accounts-access/authCookies';
 import { ORIGIN } from './authFixture';
 import { sheets } from './hubHomeFixture';
@@ -45,6 +45,7 @@ export async function speechHub(options: SpeechHubOptions = {}) {
 			groqModel: options.groqModel,
 			apiKey: options.apiKey,
 			dailyLimitSeconds: options.dailyLimitSeconds,
+			sharedDailyLimitSeconds: options.sharedDailyLimitSeconds,
 			log: (line: string) => logs.push(line),
 			createLiveProvider: (apiKey: string, model: string, provider) => {
 				liveFactoryCalls += 1;

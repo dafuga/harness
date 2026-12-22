@@ -1,9 +1,9 @@
-import { SpeechProviderError } from './SpeechProviderError';
+import { SpeechProviderError } from './SpeechServerFactory.providerError';
 import type {
 	SpeechTranscribeInput,
 	SpeechTranscribeResult,
 	SpeechTranscriptionProvider
-} from './speech.types';
+} from './SpeechServerFactory.types';
 
 const DEFAULT_TRANSCRIPT = 'Ship the paid speech fallback after checking the daily cap.';
 

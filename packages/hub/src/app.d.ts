@@ -29,6 +29,7 @@ declare global {
 				HARNESS_SPEECH_OPENAI_API_KEY?: string;
 				HARNESS_SPEECH_OPENAI_MODEL?: string;
 				HARNESS_SPEECH_DAILY_LIMIT_SECONDS?: string;
+				HARNESS_SPEECH_SHARED_DAILY_LIMIT_SECONDS?: string;
 				HARNESS_SPEECH_MOCK?: string;
 				REMOTE_HOSTS?: DurableObjectNamespace;
 			};

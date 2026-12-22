@@ -1,10 +1,10 @@
-import { SpeechProviderError } from './SpeechProviderError';
-import type { OpenAiSpeechOptions } from './openAiSpeechProvider.types';
+import { SpeechProviderError } from './SpeechServerFactory.providerError';
+import type { OpenAiSpeechOptions } from './SpeechServerFactory.openAi.types';
 import type {
 	SpeechTranscribeInput,
 	SpeechTranscribeResult,
 	SpeechTranscriptionProvider
-} from './speech.types';
+} from './SpeechServerFactory.types';
 
 const OPENAI_TRANSCRIPTIONS_URL = 'https://api.openai.com/v1/audio/transcriptions';
 const DEFAULT_TIMEOUT_MS = 20_000;

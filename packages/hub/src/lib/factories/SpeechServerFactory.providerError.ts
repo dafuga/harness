@@ -1,4 +1,4 @@
-import type { SpeechErrorCode } from './speech.types';
+import type { SpeechErrorCode } from './SpeechServerFactory.types';
 
 export class SpeechProviderError extends Error {
 	readonly code: SpeechErrorCode;

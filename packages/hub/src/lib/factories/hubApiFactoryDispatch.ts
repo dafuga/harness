@@ -9,7 +9,7 @@ import { handleSchedules } from './SchedulesServerFactory';
 import { handleQuota } from './QuotaServerFactory';
 import { handleSearch } from '../../routes/api/search/handleSearch';
 import { handlePush } from '../../routes/api/push/handlePush';
-import { handleSpeech } from '../../routes/api/speech/handleSpeech';
+import { handleSpeech } from './SpeechServerFactory.handle';
 import type {
 	HubApiFactoryEvent,
 	LegacyServerFactoryName,

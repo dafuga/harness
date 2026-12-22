@@ -1,7 +1,11 @@
-import { createMockSpeechProvider } from './mockSpeechProvider';
-import { createOpenAiSpeechProvider } from './openAiSpeechProvider';
-import { createSonioxSpeechProvider } from './sonioxSpeechProvider';
-import type { ResolvedSpeechProvider, SpeechPolicyDeps, SpeechProviderName } from './speech.types';
+import { createMockSpeechProvider } from './SpeechServerFactory.mock';
+import { createOpenAiSpeechProvider } from './SpeechServerFactory.openAi';
+import { createSonioxSpeechProvider } from './SpeechServerFactory.soniox';
+import type {
+	ResolvedSpeechProvider,
+	SpeechPolicyDeps,
+	SpeechProviderName
+} from './SpeechServerFactory.types';
 
 export const DEFAULT_SONIOX_MODEL = 'stt-async-v6';
 export const DEFAULT_GROQ_MODEL = 'whisper-large-v3-turbo';

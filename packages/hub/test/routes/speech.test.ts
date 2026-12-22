@@ -1,7 +1,7 @@
-import { SpeechProviderError } from '../../src/routes/api/speech/SpeechProviderError';
+import { SpeechProviderError } from '../../src/lib/factories/SpeechServerFactory.providerError';
 import { OTHER } from '../support/trackerOverviewFixture';
 import { expect, test } from 'vitest';
-import { createOpenAiSpeechProvider } from '../../src/routes/api/speech/openAiSpeechProvider';
+import { createOpenAiSpeechProvider } from '../../src/lib/factories/SpeechServerFactory.openAi';
 import { speechHub } from '../support/speechFixture';
 
 const ONE_DAY_MS = 24 * 60 * 60 * 1000;
@@ -214,6 +214,37 @@ test('live holds are atomic and provider failures release the reservation', asyn
 		expect(failed.status).toBe(504);
 
 		expect((await hub.serve(post())).status).toBe(200);
+	} finally {
+		await hub.close();
+	}
+});
+
+test('the total for everyone but the owner refuses a stranger and leaves the owner', async () => {
+	const hub = await speechHub({ environment: 'local', mock: true, sharedDailyLimitSeconds: 100 });
+	try {
+		const first = await hub.sessions.browser(OTHER);
+		const second = await hub.sessions.browser({ ...OTHER, id: 'synthetic-second' });
+		const owner = await hub.sessions.browser();
+		const say = (who: string, durationSeconds: number) =>
+			hub.serve(hub.postAudio(who, { durationSeconds }));
+		expect((await say(first, 90)).status).toBe(200);
+		const status = await (await hub.serve(hub.getStatus(second))).json();
+		expect(status).toMatchObject({ usedSeconds: 0, remainingSeconds: 10 });
+		const refused = await say(second, 11);
+		expect(refused.status).toBe(429);
+		expect(await refused.json()).toMatchObject({
+			error: 'daily-cap-reached',
+			usedSeconds: 0,
+			remainingSeconds: 10
+		});
+		// A refusal holds nothing: the last ten seconds are still there, and only once.
+		expect((await say(second, 10)).status).toBe(200);
+		expect((await say(second, 1)).status).toBe(429);
+		const mine = await say(owner, 120);
+		expect(mine.status).toBe(200);
+		expect(await mine.json()).toMatchObject({ usedSeconds: 120, remainingSeconds: 180 });
+		hub.advance(ONE_DAY_MS);
+		expect((await say(first, 10)).status).toBe(200);
 	} finally {
 		await hub.close();
 	}

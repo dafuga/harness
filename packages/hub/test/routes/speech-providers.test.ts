@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { createOpenAiSpeechProvider } from '../../src/routes/api/speech/openAiSpeechProvider';
-import { createSonioxSpeechProvider } from '../../src/routes/api/speech/sonioxSpeechProvider';
-import { SpeechProviderError } from '../../src/routes/api/speech/SpeechProviderError';
+import { createOpenAiSpeechProvider } from '../../src/lib/factories/SpeechServerFactory.openAi';
+import { createSonioxSpeechProvider } from '../../src/lib/factories/SpeechServerFactory.soniox';
+import { SpeechProviderError } from '../../src/lib/factories/SpeechServerFactory.providerError';
 import { speechHub } from '../support/speechFixture';
 
 test('mock mode supports deterministic EN, FR, ES and mixed fixtures with zero live calls', async () => {

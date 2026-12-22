@@ -3,7 +3,7 @@ import type {
 	SpeechQuotaReservation,
 	SpeechQuotaResult,
 	SpeechUsageTarget
-} from './speechUsageStore.types';
+} from './SpeechServerFactory.store.types';
 
 export function usageDayKey(now: number): string {
 	return new Date(now).toISOString().slice(0, 10);

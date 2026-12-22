@@ -1,10 +1,10 @@
-import { SpeechProviderError } from './SpeechProviderError';
-import type { SonioxSpeechOptions } from './sonioxSpeechProvider.types';
+import { SpeechProviderError } from './SpeechServerFactory.providerError';
+import type { SonioxSpeechOptions } from './SpeechServerFactory.soniox.types';
 import type {
 	SpeechTranscribeInput,
 	SpeechTranscribeResult,
 	SpeechTranscriptionProvider
-} from './speech.types';
+} from './SpeechServerFactory.types';
 
 const SONIOX_BASE_URL = 'https://api.soniox.com/v1';
 const DEFAULT_LANGUAGE_HINTS = ['en', 'fr', 'es'] as const;

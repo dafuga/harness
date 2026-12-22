@@ -27,6 +27,7 @@ const names = [
 	'HARNESS_SPEECH_OPENAI_API_KEY',
 	'HARNESS_SPEECH_OPENAI_MODEL',
 	'HARNESS_SPEECH_DAILY_LIMIT_SECONDS',
+	'HARNESS_SPEECH_SHARED_DAILY_LIMIT_SECONDS',
 	'HARNESS_SPEECH_MOCK'
 ] as const;
 /** Only product-dedicated settings are accepted; unrelated host credentials never enter runtime. */

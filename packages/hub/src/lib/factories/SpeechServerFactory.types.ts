@@ -1,5 +1,5 @@
-import type { RequestSessionService } from '../../../lib/verification-evidence/server/auth/request-session-service/RequestSessionService';
-import type { HubEnvironment } from '../../../models/accounts-access/HubAuth.types';
+import type { RequestSessionService } from '../verification-evidence/server/auth/request-session-service/RequestSessionService';
+import type { HubEnvironment } from '../../models/accounts-access/HubAuth.types';
 
 export type SpeechErrorCode =
 	| 'speech-mock-forbidden'
@@ -52,6 +52,10 @@ export interface SpeechPolicyDeps {
 	apiKey?: string;
 	model?: string;
 	dailyLimitSeconds?: number;
+	/** The day's total for everyone except the owner. */
+	sharedDailyLimitSeconds?: number;
+	/** The owner counts only against their own daily limit. */
+	ownerId?: string;
 	origin?: string;
 	sessions: Pick<RequestSessionService, 'resolve'> | null;
 	db?: D1Database;

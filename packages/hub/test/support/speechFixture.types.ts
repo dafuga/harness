@@ -1,4 +1,4 @@
-import type { SpeechProviderName } from '../../src/routes/api/speech/speech.types';
+import type { SpeechProviderName } from '../../src/lib/factories/SpeechServerFactory.types';
 
 export interface SpeechHubOptions {
 	environment?: 'local' | 'staging' | 'production';
@@ -10,6 +10,7 @@ export interface SpeechHubOptions {
 	groqModel?: string;
 	apiKey?: string;
 	dailyLimitSeconds?: number;
+	sharedDailyLimitSeconds?: number;
 }
 
 export interface AudioPostFields {

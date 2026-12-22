@@ -131,6 +131,8 @@ Harness replaces OS dictation across web, Mac, and iPhone with Hub-mediated
 `POST /api/speech` transcription capped in D1 (`0010-speech-usage.sql`) at
 **5 minutes (300 seconds) per UTC day per actor**
 (`HARNESS_SPEECH_DAILY_LIMIT_SECONDS`).
+Everyone except the owner also shares one total per UTC day, 30 minutes by default
+(`HARNESS_SPEECH_SHARED_DAILY_LIMIT_SECONDS`), counted apart from the owner's own use.
 
 - **Engines** (see [cheap-speech-to-text.md](specification/features/planned/cheap-speech-to-text.md)):
   - **Soniox** (`HARNESS_SPEECH_PROVIDER=soniox`, `HARNESS_SPEECH_SONIOX_API_KEY`,

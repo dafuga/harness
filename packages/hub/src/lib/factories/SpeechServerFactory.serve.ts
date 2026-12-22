@@ -1,22 +1,16 @@
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
-import {
-	clipSeconds,
-	SpeechServerFactory,
-	MAX_CLIP_SECONDS
-} from '../../../lib/factories/SpeechServerFactory';
-export {
-	DEFAULT_DAILY_LIMIT_SECONDS,
-	MAX_CLIP_SECONDS
-} from '../../../lib/factories/SpeechServerFactory';
-import { SpeechProviderError } from './SpeechProviderError';
-import { DEFAULT_OPENAI_MODEL, resolveSpeechProvider } from './speechProviderResolver';
+import { clipSeconds, SpeechServerFactory, MAX_CLIP_SECONDS } from './SpeechServerFactory';
+export { DEFAULT_DAILY_LIMIT_SECONDS, MAX_CLIP_SECONDS } from './SpeechServerFactory';
+import { SpeechProviderError } from './SpeechServerFactory.providerError';
+import { DEFAULT_OPENAI_MODEL, resolveSpeechProvider } from './SpeechServerFactory.providers';
 import type {
 	ResolvedSpeechProvider,
 	SpeechPolicyDeps,
 	SpeechTranscribeInput,
 	SpeechTranscribeResult
-} from './speech.types';
-import { readDailyUsage, refundDailyUsage, reserveDailyUsage } from './speechUsageStore';
+} from './SpeechServerFactory.types';
+import { speechBudget } from './SpeechServerFactory.budget';
+import { readDailyUsage } from './SpeechServerFactory.store';
 
 export const DEFAULT_SPEECH_MODEL = DEFAULT_OPENAI_MODEL;
 const SUPPORTED_LANGUAGES = ['en', 'fr', 'es'] as const;
@@ -84,7 +78,20 @@ async function resolveFactory(
 	deps: SpeechPolicyDeps
 ): Promise<SpeechServerFactory | null> {
 	const session = deps.sessions ? await deps.sessions.resolve(request) : null;
-	return SpeechServerFactory.authorize(session, deps.now, deps.dailyLimitSeconds);
+	return SpeechServerFactory.authorize(session, deps.now, deps.dailyLimitSeconds, {
+		ownerId: deps.ownerId,
+		configuredLimit: deps.sharedDailyLimitSeconds
+	});
+}
+
+const budgetFor = (db: D1Database, factory: SpeechServerFactory) =>
+	speechBudget(db, factory.target(), factory.sharedLimit);
+
+/** Own usage, with nothing left once the shared total is spent. */
+async function visibleUsage(db: D1Database, factory: SpeechServerFactory, used: number) {
+	const usage = factory.usage(used);
+	const shared = await budgetFor(db, factory).sharedLeft();
+	return { ...usage, remainingSeconds: Math.min(usage.remainingSeconds, shared) };
 }
 
 async function handleStatus(request: Request, deps: SpeechPolicyDeps): Promise<Response> {
@@ -97,7 +104,7 @@ async function handleStatus(request: Request, deps: SpeechPolicyDeps): Promise<R
 		mock: resolved.mock,
 		provider: resolved.providerName,
 		languages: SUPPORTED_LANGUAGES,
-		...factory.usage(usedSeconds),
+		...(await visibleUsage(deps.db, factory, usedSeconds)),
 		maxClipSeconds: MAX_CLIP_SECONDS,
 		model: resolved.model
 	});
@@ -110,13 +117,15 @@ async function transcribeWithQuota(
 	input: SpeechTranscribeInput
 ): Promise<Response> {
 	// Live callers cannot choose the size of the hold by understating clip length.
+	const budget = budgetFor(db, factory);
 	const used = await readDailyUsage({ db, ...factory.target() });
-	const available = Math.min(MAX_CLIP_SECONDS, factory.limit - used);
-	const denied = (total: number) => refuse('cap', factory.usage(total));
+	const left = Math.min(factory.limit - used, await budget.sharedLeft());
+	const available = Math.min(MAX_CLIP_SECONDS, left);
+	const denied = async (total: number) => refuse('cap', await visibleUsage(db, factory, total));
 	if (available < 1) return denied(used);
 	const reservation = factory.reservation(resolved.mock ? input.durationSeconds : available);
 	if (!reservation) return refuse('invalid');
-	const quota = await reserveDailyUsage({ db, ...reservation });
+	const quota = await budget.reserve(reservation);
 	if (!quota.allowed) return denied(quota.usedSeconds);
 	const correlationId = crypto.randomUUID();
 	let result;
@@ -127,7 +136,7 @@ async function transcribeWithQuota(
 		if (result.mock !== resolved.mock)
 			throw new SpeechProviderError('provider-unavailable', 503, resolved.mock);
 	} catch (cause) {
-		await refundDailyUsage({ db, ...reservation });
+		await budget.refund(reservation.seconds, reservation.now);
 		if (cause instanceof SpeechProviderError)
 			return json({ error: cause.code, mock: cause.mock }, cause.status);
 		return refuse('provider', { mock: resolved.mock });
@@ -154,8 +163,7 @@ async function settleTranscript(
 	if (settlement.kind === 'over-use') return refuse('invalid');
 	if (settlement.kind === 'over-hold') return refuse('cap', factory.usage(used));
 	const { spent: seconds, unused } = settlement;
-	if (unused)
-		await refundDailyUsage({ db, ...factory.target(), now: factory.now, seconds: unused });
+	if (unused) await budgetFor(db, factory).refund(unused, factory.now);
 	const settled = { allowed: true, usedSeconds: await readDailyUsage({ db, ...factory.target() }) };
 	const intent = factory.prepare(seconds, settled, correlationId);
 	if (!intent) return unavailable();

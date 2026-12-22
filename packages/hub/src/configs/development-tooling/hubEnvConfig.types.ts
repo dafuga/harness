@@ -39,6 +39,8 @@ export interface HubEnv {
 	HARNESS_SPEECH_OPENAI_MODEL?: string;
 	/** Daily paid transcription cap in seconds per actor (defaults to 300 = 5 min/day). */
 	HARNESS_SPEECH_DAILY_LIMIT_SECONDS?: string;
+	/** Daily total for everyone except the owner (defaults to 1800 = 30 min). */
+	HARNESS_SPEECH_SHARED_DAILY_LIMIT_SECONDS?: string;
 	/** Set to "1" in local/staging to use deterministic mock speech fixtures; forbidden in production. */
 	HARNESS_SPEECH_MOCK?: string;
 	DB?: D1Database;
