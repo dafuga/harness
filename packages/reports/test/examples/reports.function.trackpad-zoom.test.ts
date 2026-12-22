@@ -1,7 +1,7 @@
 import type {
 	ZoomPoint,
 	ZoomControls
-} from '../../src/components/shared-primitives/image-zoom/ImageZoom.trackpad.types';
+} from '../../src/utils/shared-primitives/trackpadZoom.types';
 import { test } from 'vitest';
 import { expect } from '../../../../test/verificationExpect';
 import { recordExampleCases } from '../../../../test/support/recordExampleCases';
