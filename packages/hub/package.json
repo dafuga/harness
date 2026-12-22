@@ -46,6 +46,7 @@
 		"esbuild": "0.28.2"
 	},
 	"dependencies": {
+		"@dafuga01/factory-runtime": "workspace:*",
 		"jose": "6.2.12",
 		"collaboration": "workspace:*"
 	}
