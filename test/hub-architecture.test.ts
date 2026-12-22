@@ -164,7 +164,7 @@ test('tracker code the old land command loaded stays checked', () => {
 			[root]: `import { part } from '${posix.relative(posix.dirname(root), 'src/services/trackerPart')}';\nexport const call = () => part();`,
 			[caller]: 'export const part = () => 1;'
 		});
-		expect(Object.keys(hubArchitectureReport(app).commands)).toEqual([root, caller]);
+		expect(Object.keys(hubArchitectureReport(app).commands)).toEqual([root, caller].sort());
 	}
 });
 
