@@ -92,7 +92,7 @@ export function hubComponentScenes(html: string): HubComponentScene[] {
 }
 
 function pageOf(setup: string[]): string {
-	const route = setup.findLast((act) => act.startsWith('go:'))?.slice(3);
+	const route = setup.filter((act) => act.startsWith('go:')).pop()?.slice(3);
 	if (route) return route;
 	return setup.some((act) => act.startsWith('app:')) ? 'app' : 'prototype';
 }
