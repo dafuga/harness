@@ -1,3 +1,4 @@
+import type * as ChildProcess from 'node:child_process';
 import { join } from 'node:path';
 import { writeFile } from 'node:fs/promises';
 import { expect, test, vi } from 'vitest';
@@ -8,7 +9,7 @@ import { withTempDir } from './support/temporary';
 
 const tracker = vi.hoisted(() => ({ status: 0, stdout: '', args: [] as string[] }));
 vi.mock('node:child_process', async (importOriginal) => {
-	const real = await importOriginal<typeof import('node:child_process')>();
+	const real = await importOriginal<typeof ChildProcess>();
 	return {
 		...real,
 		spawnSync: (bin: string, args: string[], options: object) => {
