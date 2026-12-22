@@ -1,0 +1,167 @@
+{
+	"name-worse-parts:none": {
+		"comparison": {
+			"status": "clear",
+			"blocking": [],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "1111111111111111111111111111111111111111"
+		},
+		"change": {
+			"mode": "land",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				}
+			]
+		}
+	},
+	"name-worse-parts:named": {
+		"comparison": {
+			"status": "blocked",
+			"blocking": [
+				{
+					"id": "unit-alpha",
+					"reason": "Part alpha changed without its test"
+				},
+				{
+					"id": "unit-beta",
+					"reason": "Part beta changed without its test"
+				}
+			],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "1111111111111111111111111111111111111111"
+		},
+		"change": {
+			"mode": "land",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts",
+				"src/b.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				},
+				{
+					"number": 43,
+					"files": [
+						"src/b.ts"
+					]
+				}
+			]
+		},
+		"$actions": {
+			"dependency-graph:read": {
+				"reply": {
+					"units": [
+						"unit-alpha",
+						"unit-beta"
+					],
+					"parts": [
+						"part-alpha",
+						"part-beta"
+					],
+					"reach": {
+						"unit-alpha": {
+							"parts": [
+								"part-alpha"
+							],
+							"pulls": [
+								42
+							]
+						},
+						"unit-beta": {
+							"parts": [
+								"part-beta"
+							],
+							"pulls": [
+								43
+							]
+						}
+					}
+				}
+			}
+		}
+	},
+	"name-worse-parts:graph-failed": {
+		"comparison": {
+			"status": "blocked",
+			"blocking": [
+				{
+					"id": "unit-alpha",
+					"reason": "Part alpha changed without its test"
+				},
+				{
+					"id": "unit-beta",
+					"reason": "Part beta changed without its test"
+				}
+			],
+			"known": [],
+			"tolerated": [],
+			"comparedWith": "1111111111111111111111111111111111111111"
+		},
+		"change": {
+			"mode": "land",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts",
+				"src/b.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				},
+				{
+					"number": 43,
+					"files": [
+						"src/b.ts"
+					]
+				}
+			]
+		},
+		"$actions": {
+			"dependency-graph:read": {
+				"error": "DEPENDENCY_GRAPH_FAILED"
+			}
+		}
+	}
+}

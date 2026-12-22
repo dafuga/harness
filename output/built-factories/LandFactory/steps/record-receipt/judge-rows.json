@@ -1,0 +1,110 @@
+[
+	{
+		"id": "record-receipt:merged",
+		"lane": "call",
+		"description": "A merged run posts one note and returns noteRecorded true.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"change",
+			"unit-receipt",
+			"comparison",
+			"blocking-parts",
+			"merge-result"
+		],
+		"expectedOutputFields": [
+			"receipt"
+		]
+	},
+	{
+		"id": "record-receipt:blocked",
+		"lane": "call",
+		"description": "A blocked run lists its units and parts and is still recorded.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"change",
+			"unit-receipt",
+			"comparison",
+			"blocking-parts",
+			"merge-result"
+		],
+		"expectedOutputFields": [
+			"receipt"
+		]
+	},
+	{
+		"id": "record-receipt:retry",
+		"lane": "call",
+		"description": "A retry run is still recorded.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"change",
+			"unit-receipt",
+			"comparison",
+			"blocking-parts",
+			"merge-result"
+		],
+		"expectedOutputFields": [
+			"receipt"
+		]
+	},
+	{
+		"id": "record-receipt:note-fails",
+		"lane": "call",
+		"description": "The tracker note throws: the receipt is returned with noteRecorded false.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"change",
+			"unit-receipt",
+			"comparison",
+			"blocking-parts",
+			"merge-result"
+		],
+		"expectedOutputFields": [
+			"receipt"
+		]
+	},
+	{
+		"id": "record-receipt:no-item",
+		"lane": "call",
+		"description": "Without an item no outside call is made.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"change",
+			"unit-receipt",
+			"comparison",
+			"blocking-parts",
+			"merge-result"
+		],
+		"expectedOutputFields": [
+			"receipt"
+		]
+	},
+	{
+		"id": "record-receipt:changed-known",
+		"lane": "call",
+		"description": "A known failure with a different error is written with both messages.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"change",
+			"unit-receipt",
+			"comparison",
+			"blocking-parts",
+			"merge-result"
+		],
+		"expectedOutputFields": [
+			"receipt"
+		]
+	}
+]

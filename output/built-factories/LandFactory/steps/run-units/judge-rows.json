@@ -1,0 +1,58 @@
+[
+	{
+		"id": "run-units:completed",
+		"lane": "call",
+		"description": "Every selected unit returned a row; missing is empty.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"unit-receipt"
+		]
+	},
+	{
+		"id": "run-units:missing-row",
+		"lane": "call",
+		"description": "One selected unit has no row, so it is listed in missing and status stays completed.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"unit-receipt"
+		]
+	},
+	{
+		"id": "run-units:skipped",
+		"lane": "call",
+		"description": "A skipped selection makes no outside call.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"unit-receipt"
+		]
+	},
+	{
+		"id": "run-units:engine-throws",
+		"lane": "call",
+		"description": "The unit engine throws; status failed is returned and nothing is thrown.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"unit-receipt"
+		]
+	}
+]
