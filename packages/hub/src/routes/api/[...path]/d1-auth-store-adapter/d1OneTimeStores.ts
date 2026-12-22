@@ -109,6 +109,11 @@ function exchanges(db: D1Like, records: AuthRecordValidator): ExchangeStore {
 				.first<{ status: string }>();
 			return row?.status === 'approved';
 		},
+		async refuse(id, now) {
+			const update =
+				"UPDATE auth_native_exchanges SET status = 'consumed' WHERE id = ? AND status = 'pending' AND callback IS NULL AND expires_at > ? RETURNING status";
+			return Boolean(await db.prepare(update).bind(id, now).first());
+		},
 		async claim(id, now) {
 			const update =
 				"UPDATE auth_native_exchanges SET status = 'consumed' WHERE id = ? AND status = 'approved' AND expires_at > ? RETURNING *";

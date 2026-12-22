@@ -112,6 +112,52 @@ test('the page hears the tries left, then that the request is cancelled for good
 	expect(await approve(started.userCode)).toBe('400 code-cancelled');
 });
 
+test('refusing cancels a pending request once and never undoes an approval', async () => {
+	const hub = await hubFixture();
+	const browser = hub.browser();
+	await hub.signIn(browser);
+	const post = (path: string, body: object) => browser.post('/api/auth/native/' + path, body);
+	const refused = (await start(hub)).started;
+	const { handoffId, userCode } = refused;
+	expect((await post('refuse', { handoffId })).status).toBe(200);
+	expect(await errorOf(await post('approve', { handoffId, userCode }))).toBe('400 handoff-invalid');
+	expect(await errorOf(await post('refuse', { handoffId }))).toBe('400 handoff-invalid');
+	expect(await errorOf(await post('refuse', { handoffId: 'unknown'.repeat(6) }))).toBe(
+		'400 handoff-invalid'
+	);
+	const done = await approved(hub);
+	const after = await post('refuse', { handoffId: done.started.handoffId });
+	expect(await errorOf(after)).toBe('400 handoff-invalid');
+	expect((await native(hub, '/api/auth/native/exchange', done.exchange)).status).toBe(200);
+	const raced = (await start(hub)).started;
+	const both = await Promise.all([
+		post('refuse', { handoffId: raced.handoffId }),
+		post('approve', { handoffId: raced.handoffId, userCode: raced.userCode })
+	]);
+	expect(both.filter((response) => response.status === 200)).toHaveLength(1);
+});
+
+test('refuse and the device name need a browser session here; the poll has no name', async () => {
+	const hub = await hubFixture();
+	const { started } = await start(hub);
+	const body = { handoffId: started.handoffId };
+	const other = await exchanged(hub);
+	const browser = hub.browser();
+	await hub.signIn(browser);
+	for (const path of ['/api/auth/native/refuse', '/api/auth/native/request']) {
+		expect(await errorOf(await hub.browser().post(path, body))).toBe('401 session-required');
+		const foreign = await browser.post(path, body, { origin: 'https://evil.example' });
+		expect(await errorOf(foreign)).toBe('403 origin-denied');
+		const chained = await native(hub, path, body, other.session.authorization);
+		expect(await errorOf(chained)).toBe('401 session-required');
+	}
+	const poll = await native(hub, '/api/auth/native/poll', body);
+	expect(await poll.json()).toEqual({ status: 'pending', resource: 'projects' });
+	const named = await browser.post('/api/auth/native/request', body);
+	expect(named.headers.get('cache-control')).toContain('no-store');
+	expect(Object.keys((await named.json()) as object)).toEqual(['deviceName']);
+});
+
 test('an exchange is refused on replay, with a wrong verifier, and before approval', async () => {
 	const hub = await hubFixture();
 	const pending = await start(hub);

@@ -15,6 +15,8 @@ export class NativeHandoffController {
 		return {
 			'POST /api/auth/native/start': (request) => this.start(request),
 			'POST /api/auth/native/approve': (request) => this.approve(request),
+			'POST /api/auth/native/refuse': (request) => this.refuse(request),
+			'POST /api/auth/native/request': (request) => this.deviceName(request),
 			'POST /api/auth/native/return': (request) => this.authorizeBrowser(request),
 			'GET /api/auth/native/devices': (request) => this.devices(request, true),
 			'POST /api/auth/native/devices': (request) => this.removeDevice(request, true),
@@ -35,6 +37,18 @@ export class NativeHandoffController {
 		const session = await this.options.sessions.browser(request);
 		const input = this.input.nativeApprove(await readJson(request));
 		return authHttp(await this.options.handoff.approve(session, input));
+	}
+
+	private async refuse(request: Request): Promise<Response> {
+		await this.options.sessions.browser(request);
+		const { handoffId } = this.input.nativePoll(await readJson(request));
+		return authHttp(await this.options.handoff.refuse(handoffId));
+	}
+
+	private async deviceName(request: Request): Promise<Response> {
+		await this.options.sessions.browser(request);
+		const { handoffId } = this.input.nativePoll(await readJson(request));
+		return authHttp(await this.options.handoff.deviceName(handoffId));
 	}
 
 	private async authorizeBrowser(request: Request): Promise<Response> {
