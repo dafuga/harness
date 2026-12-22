@@ -34,7 +34,7 @@ export async function composeDesign(root: string, name: string, options: DesignO
 	const components = Object.keys(recipe.catalog);
 	const pictures: string[] = [];
 	if (options.screenshots) {
-		const { chromium } = await import('playwright');
+		const { chromium } = await import('playwright-core');
 		const browser = await chromium.launch();
 		try {
 			const page = await browser.newPage({ offline: true, reducedMotion: 'reduce' });

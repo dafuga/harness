@@ -95,7 +95,7 @@ function localPlan(out: string, recipe: Recipe) {
 }
 
 async function smoke(out: string, checks: unknown) {
-	const { chromium } = await import('playwright');
+	const { chromium } = await import('playwright-core');
 	const browser = await chromium.launch();
 	try {
 		const page = await browser.newPage({ offline: true });
