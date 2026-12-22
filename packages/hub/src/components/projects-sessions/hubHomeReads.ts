@@ -145,6 +145,14 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 			options.home(result);
 		}
 	});
+	const scoped = options.page ? { ...options, api: pageApi(options.page) } : options;
+	const linkedApi: HubHomeReadOptions['api'] = options.page
+		? {
+				...api,
+				get: (path, query) =>
+					path === '/api/remote/hosts' ? scoped.api.get(path, query) : api.get(path, query)
+			}
+		: api;
 	const linked = coalesced(async () => {
 		const reader = actor();
 		if (!reader || closed) return;
@@ -154,7 +162,7 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 		}
 		if (linkedHome?.actor !== reader) {
 			linkedHome?.service.close();
-			linkedHome = { actor: reader, service: new LinkedHomeService(api, reader) };
+			linkedHome = { actor: reader, service: new LinkedHomeService(linkedApi, reader) };
 		}
 		const result = await linkedHome.service.read();
 		if (!closed && reader === actor()) {
@@ -166,7 +174,6 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 			else options.linked(result);
 		}
 	});
-	const scoped = options.page ? { ...options, api: pageApi(options.page) } : options;
 	const queue = chatQueue(scoped, () => closed);
 	const follower = freshFollower(() => closed, options.refresh);
 	return {

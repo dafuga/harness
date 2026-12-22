@@ -62,10 +62,14 @@
 	const source = hubHomeSource();
 	let selectedPage = $state<HubPageId | null>(null);
 	const activePage = $derived(selectedPage ?? initialPage);
- const personal=createHubPersonalClient(untrack(()=>session.actor?.id),()=>['home','tasks','agents','reminders','scheduled'].includes(activePage)?pageTransport(activePage):null);
- const projectFetch=pageTransport('projects');
- setContext('harness:page-fetch',pageTransport);
- $effect.pre(()=>{void personal.load()});
+	const personal = createHubPersonalClient(
+		untrack(() => session.actor?.id),
+		() => ['home', 'tasks', 'agents', 'reminders', 'scheduled'].includes(activePage)
+			? pageTransport(activePage) : null
+	);
+	const projectFetch = pageTransport('projects');
+	setContext('harness:page-fetch', pageTransport);
+	$effect.pre(() => { void personal.load(); });
 	setContext('harness:page-data', (name: HubPageId | null) => {
 		selectedPage = name;
 	});

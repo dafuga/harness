@@ -46,7 +46,7 @@ This experiment uses trusted local plans. The host must supply the authenticated
 
 ## Workspace reads
 
-Declare allowed data in `designs/page-access.json` during planning. Each page names the sources it may read. The current workspace contract requires `write: []`. Use the session resolved by the server to identify the reader. Never accept a user, owner or field list from the browser.
+Declare allowed data in `designs/page-access.json` during planning. Each page names snapshot fields in `read`, named GET operations in `queries`, and named mutations in `write`. Empty arrays grant nothing. Register each operation in `designs/page-operations.json` with its method, service route and permitted query parameters. The server reconstructs a same-origin request and applies the existing service checks. Use the session resolved by the server to identify the reader. Never accept a user, owner or field list from the browser.
 
 The host compiles the policy with `pageAccess` from `@harness/engine/page-access` and a fixed source registry. An unknown page is denied. A user without an override has the page defaults within their existing access. A user entry is a complete allowlist, so this example grants only the Plans source on the Plans page to an otherwise eligible account.
 
@@ -56,7 +56,16 @@ The host compiles the policy with `pageAccess` from `@harness/engine/page-access
 
 Hub requests the workspace snapshot with `GET /api/hub-home?page=plans`. The server checks ownership and projects the response. The Plans collection selects its row fields and required permissions from `designs/engine-pages/plans.json`. No page factory runs to read a collection. On Home and Projects, the same endpoint supports `resource=projectList` and `resource=projectSnapshot&projectId=…` through the existing collaboration service. Project membership still applies.
 
-Plan and build the integrated example with `harness plan page PlansPage --target engine --no-publish` and `harness build page PlansPage --target engine --no-publish`. Other composed designs use fixture data. Linked computers, personal data, document downloads and actions have separate transports in this spike.
+Plan and build the integrated example with `harness plan page PlansPage --target engine --no-publish` and `harness build page PlansPage --target engine --no-publish`. Use the batch target for all registered screens, including embedded project views.
+
+```sh
+harness plan page HubPages --target engine --no-publish --json
+harness build page HubPages --target engine --no-publish --json
+```
+
+Planning runs up to three workers and records the selected component files, operation names and access policy. Build checks every input against the saved plans before running one Hub compilation. Register a distinct composition only after verifying its props and behavior. The planner requires a unique directly imported implementation. Standalone design previews retain their fixtures.
+
+The hosted workspace uses its existing Svelte screens and service handlers. Its JSON governs page data and operations. Authentication exchanges, linked-device sessions, native Vault operations and static assets retain their specialized transports. This experiment leaves other clients and the original service routes available.
 
 ## Factory contracts
 

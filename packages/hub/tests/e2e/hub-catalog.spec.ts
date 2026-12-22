@@ -5,7 +5,7 @@ import { catalogCapture, catalogDirectory } from './hub-home-capture';
 import { listProjectPlatforms } from '../../src/lib/factories/PlatformsServerFactory';
 import type { Capture } from './hub-catalog-fixture.types';
 import { fixture, account, publishHome } from './hub-catalog-fixture';
-import { enter, checkPlatforms } from './hub-catalog-flow';
+import { enter, openPlatforms } from './hub-catalog-flow';
 const directory = catalogDirectory();
 const sizes = {
 	desktop: { width: 1440, height: 900 },
@@ -59,6 +59,7 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 		projects: state.data.projects
 	});
 	const captures: Capture[] = [];
+	const renderer = await page.context().newCDPSession(page);
 	const sources = new Set<string>();
 	const bypasses = new Set<string>();
 	page.on('request', (request) => {
@@ -82,14 +83,10 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 		for (const slug of pages) {
 			state.signedIn = slug !== 'signin';
 			const started = performance.now();
-			const marker = await enter(page, slug);
+			const marker = slug === 'platforms' ? await openPlatforms(page) : await enter(page, slug);
 			await expect(marker, slug).toBeVisible({ timeout: 15000 });
 			const renderMs = Math.round(performance.now() - started);
-			const heap = await page.evaluate(
-				() =>
-					(performance as Performance & { memory?: { usedJSHeapSize: number } }).memory
-						?.usedJSHeapSize ?? null
-			);
+			const heap = (await renderer.send('Runtime.getHeapUsage')).usedSize;
 			console.log(JSON.stringify({ slug, viewport, renderMs, rendererHeapBytes: heap }));
 			if (slug === 'prototype') {
 				await expect(marker).toHaveJSProperty('naturalWidth', size.width);
@@ -106,7 +103,30 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 			await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 			await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 			const image = await catalog.save(page, slug, viewport, size);
-			if (slug === 'platforms') await checkPlatforms(page);
+			if (slug === 'platforms') {
+				await expect(page.locator('.proj-summary')).toHaveText('Harness runs on 5 platforms');
+				for (const name of [
+					'13 pages on iOS',
+					'49 components on Web',
+					'20 app factories on Web',
+					'29 server factories on Cloudflare Worker'
+				]) {
+					await expect(marker.getByRole('button', { name, exact: true })).toBeVisible();
+				}
+				await marker.getByRole('button', { name: '4 adapters on iOS' }).click();
+				await marker.getByRole('button', { name: 'Only here' }).click();
+				await marker.getByText('iPhone Vault', { exact: true }).click();
+				const sheet = page.getByRole('dialog', { name: 'iPhone Vault' });
+				const badges = sheet.locator('[data-part="PlatformBadges"]');
+				await expect(badges).toContainText('Only here');
+				await badges.getByRole('button', { name: 'iOS', exact: true }).click();
+				await expect(sheet).toHaveCount(0);
+				await page
+					.getByRole('group', { name: 'Project sections' })
+					.getByRole('button', { name: 'Pages', exact: true })
+					.click();
+				await expect(page.getByText('Home Page', { exact: true })).toBeVisible();
+			}
 			if (slug === 'home') await publishHome(page, image, captures, directory!);
 		}
 	}
@@ -121,6 +141,7 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 		'projects/projectList',
 		'projects/explore',
 		'platforms/platforms',
+		'platforms/apps',
 		'app/apps',
 		'prototype/imports',
 		'plans/snapshot',

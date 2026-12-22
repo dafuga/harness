@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { hubHomeFixture } from './hub-home-fixture';
 import { homeClock } from './hub-home-fixture-data';
-import { ada, atlas } from './hosted-fixture';
+import { ada } from './hosted-fixture';
 import contracts from '../../../reports/src/lib/projects-sessions/hub-home/hubContracts.json' with { type: 'json' };
 import type { Page } from '@playwright/test';
 import type { Capture } from './hub-catalog-fixture.types';
@@ -67,28 +67,30 @@ export async function fixture(
 			}
 		})
 	);
-	await page.route(/\/api\/hub-home\?page=app&operation=apps&arg\.project=[\w-]+$/, (route) =>
-		route.fulfill({
-			json: {
-				projectId: atlas,
-				revision: 'sample',
-				environmentsInOrder: [
-					{
-						order: 0,
-						environment: 'staging',
-						address: 'https://staging.example.test/',
-						version: 'v1.0',
-						health: 'asleep',
-						live: false,
-						asleep: true,
-						secureBrowser: true
-					}
-				]
-			}
-		})
+	await page.route(
+		/\/api\/hub-home\?page=(?:app|platforms|projects)&operation=apps&arg\.project=[\w-]+$/,
+		(route) =>
+			route.fulfill({
+				json: {
+					projectId: new URL(route.request().url()).searchParams.get('arg.project'),
+					revision: 'sample',
+					environmentsInOrder: [
+						{
+							order: 0,
+							environment: 'staging',
+							address: 'https://staging.example.test/',
+							version: 'v1.0',
+							health: 'asleep',
+							live: false,
+							asleep: true,
+							secureBrowser: true
+						}
+					]
+				}
+			})
 	);
 	await page.route(
-		new RegExp('/api/hub-home\\?page=app&operation=comments&arg\\.project=' + atlas + '&'),
+		/\/api\/hub-home\?page=(?:app|platforms|projects)&operation=comments&arg\.project=[\w-]+&/,
 		(route) => route.fulfill({ json: { comments: [], replies: [] } })
 	);
 	state.actor = ada;

@@ -25,6 +25,7 @@ export async function pageOperation(request: Request, deps: HomeDeps) {
 	const url = new URL(request.url);
 	const route = operations.decode(url.searchParams, request.method);
 	if (!route || !deps.localFetch || request.headers.has('authorization')) return null;
+	if (route.operation === 'linked' && route.target !== '/api/remote/hosts?linked=1') return null;
 	const guest =
 		route.page === 'signin' && route.operation === 'sessionStatus' && request.method === 'GET';
 	const session = guest ? null : await deps.sessions?.resolve(request);

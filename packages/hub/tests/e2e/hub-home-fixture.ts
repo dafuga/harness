@@ -88,7 +88,7 @@ export async function hubHomeFixture(
 		(route) => route.fulfill({ json: { currentDeviceId: null, devices: [] } })
 	);
 	await page.route(
-		/\/api\/(?:remote\/hosts\?linked=1|hub-home\?page=settings&operation=linked&q.linked=1)$/,
+		/\/api\/(?:remote\/hosts\?linked=1|hub-home\?page=\w+&operation=linked&q.linked=1)$/,
 		(route) => route.fulfill({ json: { computers: [] } })
 	);
 	await page.route('**/downloads/Harness-mac-arm64.zip', (route) =>

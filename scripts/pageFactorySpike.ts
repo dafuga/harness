@@ -58,7 +58,9 @@ function describe(name: string) {
 		deps.push(
 			'packages/reports/src/components/projects-sessions/hub-home/ProjectsPage.svelte',
 			'packages/reports/src/lib/projects-sessions/hub-home/nativeProjectPreview.ts',
-			'packages/reports/src/components/projects-sessions/hub-home/AppPageModal.svelte'
+			'packages/reports/src/components/projects-sessions/hub-home/AppPageModal.svelte',
+			'packages/reports/src/components/projects-sessions/hub-home/SpotPicker.svelte',
+			'packages/reports/src/components/projects-sessions/hub-home/PlatformsPage.svelte'
 		);
 	if (id === 'signin') deps.push('packages/hub/src/utils/accounts-access/browserAuth.ts');
 	const parts = engineParts(
