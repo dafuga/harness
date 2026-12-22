@@ -25,6 +25,33 @@ test('the browser owner queues one scoped message, only native claims it, and a 
 			actorId: OWNER.id,
 			snapshot: { plans: [plan] }
 		});
+		const scopedPage = async (suffix: string, account = cookie) =>
+			(await (
+				await serve(
+					new Request(homeRequest('GET', { cookie: account }).url + suffix, {
+						headers: homeRequest('GET', { cookie: account }).headers
+					})
+				)
+			).json()) as Record<string, unknown>;
+		const plans = await scopedPage('?page=plans');
+		expect(plans).toMatchObject({
+			granted: true,
+			page: 'plans',
+			fields: ['plans', 'agents', 'liveOverview'],
+			snapshot: { plans: [plan] }
+		});
+		expect(plans.snapshot).not.toHaveProperty('providers');
+		const settings = await scopedPage('?page=settings');
+		expect(settings.snapshot).not.toHaveProperty('plans');
+		expect(await scopedPage('?page=plans', other)).toEqual({ granted: false, snapshot: null });
+		expect(await scopedPage('?page=unknown')).toEqual({ granted: false, snapshot: null });
+		for (const suffix of [
+			'?page=plans&actor=owner',
+			'?page=plans&page=settings',
+			'?page=plans&fields=providers'
+		]) {
+			expect(await scopedPage(suffix)).toEqual({ error: 'not-found' });
+		}
 		const denied = await serve(homeRequest('GET', { cookie: other }));
 		expect(await denied.json()).toEqual({ granted: false, snapshot: null });
 		expect(denied.headers.get('cache-control')).toBe('private, no-store');

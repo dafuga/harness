@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import pageRules from '../designs/page-access.json';
 import { collection } from '../packages/engine/src/collection';
 import { ExpectedCliError } from '../src/core/errors';
 import { engineParts } from '../src/commands/development-tooling/factory-command/UIPlanFactory/pagePlan';
@@ -15,6 +16,12 @@ const inputs = [
 	'packages/engine/src/collection.ts',
 	manifest,
 	'packages/engine/src/access.ts',
+	'packages/engine/src/pageAccess.ts',
+	'designs/page-access.json',
+	'packages/hub/src/routes/api/hub-home/pageData.ts',
+	'packages/hub/src/components/projects-sessions/hubHomeReading.ts',
+	'packages/hub/src/components/projects-sessions/hubHomeReads.ts',
+	'packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts',
 	'packages/hub/src/routes/api/hub-home/homePolicy.ts',
 	'packages/hub/src/components/projects-sessions/hubHomeClient.ts'
 ];
@@ -49,7 +56,9 @@ export async function workspacePage(stage: 'plan' | 'build', name: string) {
 			serverFactory: 'HomeServerFactory',
 			scope: spec.permissions.read,
 			select: spec.query.select,
-			read: ['snapshot.plans', 'snapshot.agents', 'liveOverview'],
+			query: { page: spec.query.operation },
+			read: pageRules.pages.plans.read,
+			userPolicy: 'designs/page-access.json',
 			writes: []
 		}
 	};

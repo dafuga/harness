@@ -151,6 +151,8 @@ export async function composeWorkflow(
 			execFileSync('bun', ['scripts/designSpikeReview.ts', '--emit-only'], { stdio: 'pipe' });
 			Object.assign(result, {
 				query: data.query.operation,
+				endpoint: '/api/hub-home',
+				userPolicy: 'designs/page-access.json',
 				permissions: saved.workspace.permissions,
 				factoryTests: saved.factoryTests.map((f) => ({ name: f.name, cases: f.tests.length })),
 				select: data.query.select,

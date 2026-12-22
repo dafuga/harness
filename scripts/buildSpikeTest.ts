@@ -9,7 +9,7 @@ const plan = defaultPlan();
 const missing = buildPlan(plan, []);
 assert.equal(missing.gaps.length, 4);
 assert(!missing.html);
-assert.throws(() => buildPlan({ ...plan, factory: 'other' }), /Stale/);
+assert.throws(() => buildPlan(JSON.parse(JSON.stringify({ ...plan, factory: 'other' }))), /Stale/);
 assert.throws(
 	() => buildPlan({ ...plan, actions: { ...plan.actions, policies: [] } }),
 	/Missing field/

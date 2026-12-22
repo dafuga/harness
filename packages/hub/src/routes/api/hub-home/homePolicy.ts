@@ -1,8 +1,4 @@
-import {
-	plansCollection,
-	workspaceReader,
-	visiblePlans
-} from '../../../lib/projects-sessions/hubPlansCollection';
+import { readPage } from './pageData';
 import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { visualReview } from './homeVisualReview';
@@ -25,13 +21,7 @@ import {
 import { reconcileHomeDocuments } from './homeDocumentStore';
 import { readOverviewText } from '../tracker-overview/trackerOverviewInput';
 import { chatId, chatInput, chatOutcome, controlledChange, parseHomePayload } from './homePayload';
-import {
-	changeControlled,
-	readControlled,
-	readHomeSnapshot,
-	readPublishedHome,
-	storeHome
-} from './homeStore';
+import { changeControlled, readControlled, readPublishedHome, storeHome } from './homeStore';
 import { chatReceipt, claimChat, finishChat, queueChat } from './homeChatStore';
 import { ringAccount } from '../sync/syncAccount';
 import type { HomeDeps } from './homePolicy.types';
@@ -100,15 +90,23 @@ async function browserHome(request: Request, url: URL, deps: HomeDeps, actor: Ac
 }
 
 async function browserSnapshot(url: URL, deps: HomeDeps, actor: string) {
-	if (url.search) return json({ error: 'not-found' }, 404);
-	const reader = workspaceReader(actor, deps.ownerId?.trim());
-	if (!plansCollection.permits(reader)) return json(unreadable);
-	const snapshot = deps.bucket ? await readHomeSnapshot(deps.bucket, actor, deps.now) : null;
+	const parameters = [...url.searchParams.entries()];
+	if (
+		parameters.length &&
+		(parameters.length !== 1 || parameters[0]![0] !== 'page' || !parameters[0]![1])
+	)
+		return json({ error: 'not-found' }, 404);
+	const page = parameters[0]?.[1] ?? 'home';
+	const result = await readPage(page, actor, deps);
+	if (!result) return json(unreadable);
+	const fields = result.access.read;
 	return json({
 		granted: true,
 		actorId: actor,
-		snapshot: snapshot ? { ...snapshot, plans: visiblePlans(reader, snapshot.plans) } : null,
-		controlled: deps.bucket ? await readControlled(deps.bucket, actor) : [],
+		snapshot: result.data,
+		...(parameters.length ? { page, fields } : {}),
+		controlled:
+			deps.bucket && fields.includes('agents') ? await readControlled(deps.bucket, actor) : [],
 		...(deps.accounts && { live: true }),
 		...(deps.outgoingDrafts && { outgoingDrafts: true })
 	});

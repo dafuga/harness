@@ -6,7 +6,7 @@ import { coalesced } from '$reports/lib/projects-sessions/realtime/coalesced';
 import { LinkedHomeService } from '../../services/networking-security/LinkedHomeService';
 import type { DesignCanvasData } from '$reports/utils/planning-collaboration/designCanvas.types';
 import type { TrackerAttachmentDocument } from '../../../../../src/utils/projects-sessions/trackerAttachment.types';
-import { readHome } from './hubHomeClient';
+import { readHome, selectSnapshot } from './hubHomeClient';
 import type { HubHomeReadOptions, HubHomeReads, LinkedHomeSession } from './hubHomeReads.types';
 export type { HubHomeReadOptions, HubHomeReads } from './hubHomeReads.types';
 
@@ -133,29 +133,47 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 	const { api, actor } = options;
 	let linkedHome: LinkedHomeSession | undefined;
 	let closed = false;
+	let fields: string[] | undefined;
 	const stored = coalesced(async () => {
 		const reader = actor();
 		if (!reader || closed) return;
-		const answer = await readHome(api);
+		const answer = await readHome(api, options.page);
 		const result =
 			answer.actorId && reader !== answer.actorId ? { granted: false, snapshot: null } : answer;
-		if (!closed && reader === actor()) options.home(result);
+		if (!closed && reader === actor()) {
+			fields = result.granted ? answer.fields : undefined;
+			options.home(result);
+		}
 	});
 	const linked = coalesced(async () => {
 		const reader = actor();
 		if (!reader || closed) return;
+		if (options.page && !fields?.length) {
+			options.linked({ linked: 0, answered: 0, unlisted: true, snapshot: null });
+			return;
+		}
 		if (linkedHome?.actor !== reader) {
 			linkedHome?.service.close();
 			linkedHome = { actor: reader, service: new LinkedHomeService(api, reader) };
 		}
 		const result = await linkedHome.service.read();
-		if (!closed && reader === actor()) options.linked(result);
+		if (!closed && reader === actor()) {
+			if (options.page)
+				options.linked({
+					...result,
+					snapshot: result.snapshot && fields ? selectSnapshot(result.snapshot, fields) : null
+				});
+			else options.linked(result);
+		}
 	});
 	const queue = chatQueue(options, () => closed);
 	const follower = freshFollower(() => closed, options.refresh);
 	return {
 		async read() {
-			await Promise.all([stored(), linked()]);
+			if (options.page) {
+				await stored();
+				if (!closed) await linked();
+			} else await Promise.all([stored(), linked()]);
 		},
 		receipt: queue.receipt,
 		async personalTasks(input) {

@@ -20,6 +20,7 @@ import type {
 
 /** The one Home reading of a signed-in page, shared by Home and the agents dock. */
 export interface HubHomeSource {
+	selectPage?: (page: string) => void;
 	/** The Hub's stored Home; null until it has answered. */
 	readonly home: ReadHomeResult | null;
 	/** The linked computers' own answer; null until the first one arrives. */
@@ -45,6 +46,7 @@ export interface HubHomeSource {
 
 /** What the shared source has read, as the page sees it. */
 export interface Readings {
+	page?: string;
 	account: string | null;
 	cached: HomeSnapshotCache | null;
 	fallback: OwnerHomeSnapshot | null;

@@ -85,12 +85,14 @@ function watchHome(
 	browser: HostedBrowser,
 	state: Readings,
 	reading: Reading,
-	wanted: () => string | undefined
+	wanted: () => string | undefined,
+	selected: () => string
 ) {
 	const pushes = $derived(Boolean(state.home?.granted && state.home.live));
 	$effect(() => {
 		const account = wanted();
-		if (account) return untrack(() => readFor(browser, state, reading, account));
+		const page = selected();
+		if (account) return untrack(() => readFor(browser, state, reading, account, page));
 	});
 	$effect(() => {
 		if (!pushes) return;
@@ -130,7 +132,8 @@ export function provideHubHomeSource(
 	const state = $state<Readings>(initialReadings());
 	const reading: Reading = { reads: null, readTurn: 0, readAllAt: 0, listeners: new SvelteSet() };
 	const account = $derived(wanted());
-	const mine = $derived(account === state.account);
+	let currentPage = $state('home');
+	const mine = $derived(account === state.account && currentPage === state.page);
 	const cached = $derived(mine ? state.cached : null);
 	const controlled = $derived.by(
 		() => (mine && state.home?.granted && state.home.controlled) || cached?.controlled || []
@@ -145,8 +148,17 @@ export function provideHubHomeSource(
 				)
 	);
 	const snapshot = $derived(raw ? listedHomeSnapshot(raw, controlled) : null);
-	watchHome(browser, state, reading, () => account);
+	watchHome(
+		browser,
+		state,
+		reading,
+		() => account,
+		() => currentPage
+	);
 	return setContext<HubHomeSource>(sourceKey, {
+		selectPage(page) {
+			currentPage = page;
+		},
 		get home() {
 			return mine ? state.home : null;
 		},

@@ -5,11 +5,14 @@ import { hash } from './hubSpikeCatalog';
 import { spec } from './hubSpikeModel';
 import { renderHub } from './hubSpikeRender';
 import { outputFor } from './layoutSpike';
+import pageRules from '../designs/page-access.json';
 import { fixture } from './hubSpikeBindings';
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
 const save = (path: string, data: unknown) => writeFileSync(path, JSON.stringify(data, null, 2));
 export function hubPlan(name: string) {
 	const { info, schema, key } = spec(name);
+	const policy = pageRules.pages[info.id as keyof typeof pageRules.pages];
+	assert(policy, 'Missing data policy for ' + info.id);
 	const recipe = read('designs/engine-pages/' + info.id + '.json');
 	assert.equal(recipe.key, key, 'Reference changed');
 	assert.deepEqual(recipe.references, info.references);
@@ -76,6 +79,9 @@ export function hubPlan(name: string) {
 		references: info.references,
 		data: {
 			source: 'mock',
+			endpoint: '/api/hub-home',
+			query: { page: info.id },
+			workspace: { ...policy, session: 'server', userPolicy: 'designs/page-access.json' },
 			outbound: [],
 			read: sources,
 			permissions: { designer: { read: sources, write: rules } },
@@ -108,7 +114,17 @@ export async function hubWorkflow(stage: string, name: string) {
 	assert.deepEqual(design.design, plan.rows.design, 'Recompose after changing a design');
 	if (stage === 'plan') {
 		save(file, plan);
-		return { stage, page: name, file, actions: plan.checks.items, source: 'mock', outbound: [] };
+		return {
+			stage,
+			page: name,
+			file,
+			actions: plan.checks.items,
+			source: 'mock',
+			endpoint: plan.data.endpoint,
+			query: plan.data.query,
+			workspace: plan.data.workspace,
+			outbound: []
+		};
 	}
 	assert.deepEqual(read(file), plan, 'Replan after changing a design');
 	if (stage === 'build') {

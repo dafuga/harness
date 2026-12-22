@@ -5,10 +5,32 @@ import type { HomeOutgoingSource } from '$reports/components/projects-sessions/h
 import type { BrowserApi } from '../../utils/browserApi';
 import type { ReadHomeResult } from '$reports/components/projects-sessions/hub-home/hubHomeView.types';
 
+import { projectFields } from '../../../../engine/src/pageAccess';
+export function selectSnapshot(
+	data: OwnerHomeSnapshot,
+	fields: readonly string[]
+): OwnerHomeSnapshot {
+	return {
+		overview: { status: 'unavailable' },
+		agents: [],
+		plans: [],
+		scheduled: [],
+		providers: { routines: null, quota: null },
+		...projectFields(data, fields)
+	};
+}
+type PageResult = ReadHomeResult & { fields?: string[]; page?: string };
 /** The owner projection uses a successful response with a neutral body when unavailable. */
-export async function readHome(api: BrowserApi): Promise<ReadHomeResult> {
+export async function readHome(api: BrowserApi, page?: string): Promise<PageResult> {
 	try {
-		return await api.get<ReadHomeResult>('/api/hub-home');
+		if (!page) return await api.get<ReadHomeResult>('/api/hub-home');
+		const result = await api.get<PageResult>('/api/hub-home', { page });
+		if (!result.granted || !result.actorId || result.page !== page || !Array.isArray(result.fields))
+			return { granted: false, snapshot: null };
+		return {
+			...result,
+			snapshot: result.snapshot ? selectSnapshot(result.snapshot, result.fields) : null
+		};
 	} catch {
 		return { granted: false, snapshot: null, transient: true };
 	}

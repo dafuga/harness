@@ -1,3 +1,4 @@
+import accessRules from '../../../../designs/page-access.json';
 import { needCards, planArtifacts, showColumn } from './hub-home-click-through';
 import type { Page } from '@playwright/test';
 import { expect } from '../../../../test/support/browserTest';
@@ -109,13 +110,15 @@ export async function hubHomeFixture(
 		await route.fulfill({ json: { controlled: [...controlled] } });
 	});
 	await projectFixture(page, data.projects, mode === 'loading' ? pending : undefined);
-	await page.route('**/api/hub-home', async (route) => {
+	await page.route(/\/api\/hub-home(?:\?|$)/, async (route) => {
+		const pageId = new URL(route.request().url()).searchParams.get('page') ?? 'home';
+		const fields = accessRules.pages[pageId as keyof typeof accessRules.pages]?.read ?? [];
 		if (mode === 'loading') await pending;
 		const granted = state.signedIn && state.actor.id === ada.id;
 		await route.fulfill({
 			json: {
 				granted,
-				...(granted && { actorId: state.actor.id }),
+				...(granted && { actorId: state.actor.id, page: pageId, fields }),
 				snapshot: granted && (mode !== 'unavailable' || released) ? snapshot : null,
 				controlled: [...controlled],
 				live,

@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "default": "deny",
+  "pages": {
+    "home": {
+      "read": [
+        "overview",
+        "incomplete",
+        "agents",
+        "projectDirectory",
+        "openAsks",
+        "reminders",
+        "plans",
+        "scheduled",
+        "overdue",
+        "providers",
+        "providerPreference",
+        "quotaUsage",
+        "liveOverview"
+      ],
+      "write": []
+    },
+    "tasks": {
+      "read": [
+        "overview",
+        "incomplete",
+        "agents",
+        "openAsks",
+        "plans",
+        "reminders",
+        "scheduled",
+        "overdue",
+        "providers",
+        "liveOverview"
+      ],
+      "write": []
+    },
+    "agents": {
+      "read": [
+        "overview",
+        "incomplete",
+        "agents",
+        "openAsks",
+        "providers",
+        "liveOverview"
+      ],
+      "write": []
+    },
+    "plans": {
+      "read": [
+        "plans",
+        "agents",
+        "liveOverview"
+      ],
+      "write": []
+    },
+    "projects": {
+      "read": [
+        "projectDirectory",
+        "overview",
+        "agents",
+        "plans",
+        "liveOverview"
+      ],
+      "write": []
+    },
+    "reminders": {
+      "read": [
+        "reminders",
+        "scheduled",
+        "overdue",
+        "agents"
+      ],
+      "write": []
+    },
+    "scheduled": {
+      "read": [
+        "scheduled",
+        "overdue",
+        "agents"
+      ],
+      "write": []
+    },
+    "settings": {
+      "read": [
+        "providerPreference",
+        "providers",
+        "quotaUsage"
+      ],
+      "write": []
+    },
+    "computers": {
+      "read": [
+        "overview",
+        "liveOverview"
+      ],
+      "write": []
+    },
+    "platforms": {
+      "read": [
+        "projectDirectory"
+      ],
+      "write": []
+    },
+    "app": {
+      "read": [
+        "projectDirectory"
+      ],
+      "write": []
+    },
+    "prototype": {
+      "read": [
+        "projectDirectory"
+      ],
+      "write": []
+    },
+    "vault": {
+      "read": [],
+      "write": []
+    },
+    "signin": {
+      "read": [],
+      "write": []
+    }
+  },
+  "users": {}
+}

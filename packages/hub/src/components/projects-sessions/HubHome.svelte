@@ -10,7 +10,7 @@
 	import type { ProjectSummary } from 'collaboration';
 	import type { ProjectSnapshot } from '../../../../desktop/src/models/development-tooling/Desktop.types';
 	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-	import { onMount, tick, untrack } from 'svelte';
+	import { onMount, tick, untrack,setContext } from 'svelte';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 	import { quotaForHome } from '$reports/lib/projects-sessions/hub-home/quotaView';
 	import { homeSnapshot } from './hubHomeClient';
@@ -59,6 +59,10 @@
 	);
 	const personal = createHubPersonalClient();
 	const source = hubHomeSource();
+ let selectedPage=$state<HubPageId|null>(null);
+ setContext('harness:page-data',(name:HubPageId|null)=>{selectedPage=name;});
+ $effect.pre(()=>{source.selectPage?.(selectedPage??initialPage)});
+ onMount(()=>()=>source.selectPage?.('home'));
 	const cosChat = homeCosChat()!;
 	let workspace: ReturnType<typeof HubPersonalWorkspace> | undefined = $state();
 	let selected = $state<HomeSection | null>(null);
