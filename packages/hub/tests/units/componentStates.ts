@@ -74,7 +74,6 @@ export function withState(name: string, props: object, state: string) {
 		PartCard: {
 			part: { id: 'demo', title: 'Tasks', category: 'Pages', status: text, summary: text }
 		},
-		SettingRow: { value: text },
 		PartContract: {
 			contract: { inputs: [], outputs: [], states: [], errors: error ? [error] : [] }
 		},

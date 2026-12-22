@@ -179,12 +179,6 @@ const options: Record<string, object> = {
 	CommentList: { review, draft: '' },
 	AppWindow: { environments: [], project: 'Atlas' },
 	BrowserBar: { project: 'Atlas', environments: [] },
-	SettingRow: {
-		name: 'Split work and personal',
-		help: 'Show the work and personal icons beside search.',
-		value: true,
-		changed: action
-	},
 	VaultRequest: {
 		request: {
 			id: '11111111-1111-4111-8111-111111111111',

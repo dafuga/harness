@@ -39,7 +39,6 @@ async function render() {
 		'PageHeader',
 		'SearchWindow',
 		'AgentCard',
-		'SettingRow',
 		'ScopeSwitch',
 		'ListRow',
 		'ListGroup'
@@ -61,16 +60,6 @@ async function render() {
 		holder.style.width = window.innerWidth <= 640 ? '358px' : '380px';
 		holder.style.display = 'grid';
 		if (window.innerWidth > 640) holder.style.minHeight = '278px';
-		target.appendChild(holder);
-		mountTarget = holder;
-	} else if (name === 'SettingRow') {
-		target.classList.add('settings');
-		const holder = document.createElement('div');
-		holder.className = 'oh-group';
-		holder.style.width = window.innerWidth <= 640 ? '328px' : '686px';
-		holder.style.padding = '0';
-		holder.style.border = '0';
-		holder.style.background = 'var(--hx-color-surface)';
 		target.appendChild(holder);
 		mountTarget = holder;
 	} else if (name === 'ScopeSwitch') {
