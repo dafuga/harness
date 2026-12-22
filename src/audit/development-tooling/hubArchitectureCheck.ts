@@ -15,17 +15,24 @@ import type { AuditFinding } from './types';
 
 export const HUB_ALLOW_LIST = 'harness.hub-architecture.json';
 
-const runFiles = (sources: HubSources, entries: RegExp[]) =>
-	[...reachableFiles(sources, entries)].filter((path) => path.startsWith('packages/')).sort();
+const runFiles = (sources: HubSources, entries: RegExp[], folder = /^packages\//) =>
+	[...reachableFiles(sources, entries)].filter((path) => folder.test(path)).sort();
+
+/** Workers ship what they load, so their files under root src/ count too. */
+const workerFiles = (sources: HubSources) => runFiles(sources, [WORKER_ENTRY], /^(packages|src)\//);
 
 /** @pure The LOGIC and UI lists for code the Hub apps and Cloudflare Workers run, and the COMMAND list for the build tools. */
 export function hubArchitectureReport(sources: HubSources): HubArchitectureReport {
-	const files = runFiles(sources, [APP_ENTRY, WORKER_ENTRY]);
+	const commands = commandViolations(sources);
+	const files = [
+		...new Set([...runFiles(sources, [APP_ENTRY, WORKER_ENTRY]), ...workerFiles(sources)])
+	].sort();
 	return {
 		reached: files.length,
-		logic: files.filter((path) => breaksLogicRule(sources, path)),
+		// A file on the COMMAND list is already counted there.
+		logic: files.filter((path) => !(path in commands) && breaksLogicRule(sources, path)),
 		ui: files.filter((path) => breaksUiRule(sources, path)),
-		commands: commandViolations(sources)
+		commands
 	};
 }
 
@@ -94,7 +101,7 @@ export function checkHubArchitecture(
 	// Once: files only a Worker runs may join the lists until main's list counts the Workers.
 	const app = new Set(base && !base.workers ? runFiles(sources, [APP_ENTRY]) : []);
 	const first = new Set(
-		base && !base.workers ? runFiles(sources, [WORKER_ENTRY]).filter((path) => !app.has(path)) : []
+		base && !base.workers ? workerFiles(sources).filter((path) => !app.has(path)) : []
 	);
 	return {
 		...report,

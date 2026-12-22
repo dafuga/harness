@@ -1207,7 +1207,9 @@
 		"packages/tracker-hub/src/lib/projects-sessions/timers/timerTime.ts",
 		"packages/tracker-hub/src/lib/projects-sessions/timers/webPushJob.ts",
 		"packages/tracker-hub/src/lib/projects-sessions/timers/webPushState.ts",
-		"packages/tracker-hub/src/lib/projects-sessions/timers/workerWebPush.ts"
+		"packages/tracker-hub/src/lib/projects-sessions/timers/workerWebPush.ts",
+		"src/services/projects-sessions/tracker-web-push-service/encryptWebPush.ts",
+		"src/utils/projects-sessions/isWebPushEndpoint.ts"
 	],
 	"ui": [
 		"packages/desktop/src/components/execution-runtimes/RuntimeArtifact.svelte",

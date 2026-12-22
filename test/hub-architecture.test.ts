@@ -138,6 +138,21 @@ test('this repository has no Hub violations beyond its allow-list', () => {
 	expect(auditHubArchitecture(root)).toEqual([]);
 }, 30_000);
 
+test('root src files a Worker loads are counted once', () => {
+	const entry = 'packages/relay/src/index.ts';
+	const shared = 'src/utils/shared.ts';
+	const report = hubArchitectureReport(
+		sources({
+			[entry]:
+				"import { shared } from '../../../src/utils/shared';\nexport default { fetch: shared };",
+			[shared]: 'export const shared = () => 1;'
+		})
+	);
+	expect(
+		[...report.logic, ...Object.keys(report.commands)].filter((p) => p === shared)
+	).toHaveLength(1);
+});
+
 test('a Worker is counted, and its files join the list only the first time', () => {
 	const entry = 'packages/relay/src/index.ts';
 	const planted = 'packages/relay/src/rooms.ts';
