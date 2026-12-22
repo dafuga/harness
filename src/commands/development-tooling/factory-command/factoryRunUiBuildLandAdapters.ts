@@ -29,14 +29,14 @@ export function ensureBuildPr(root: string, branch: string, title: string, body:
 }
 
 export function invokeHarnessLand(root: string, prNumber: number, item?: string) {
-	const args = ['run', 'src/cli/index.ts', 'land', String(prNumber), '--pr-diff', '--json'];
+	const args = ['run', 'src/cli/index.ts', 'land', String(prNumber), '--json'];
 	if (item) args.push('--item', item);
 	try {
 		const output = execFileSync('bun', args, {
 			cwd: root,
 			encoding: 'utf8',
 			timeout: 300_000,
-			env: { ...process.env, HARNESS_BUILD_LAND_TIMING: '1' },
+			env: process.env,
 			stdio: ['ignore', 'pipe', 'pipe']
 		}).trim();
 		includeLandPhases(output);

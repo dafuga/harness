@@ -46,8 +46,15 @@
 			"root": "packages/e2e-gate"
 		}
 	],
-	"tests": ["test/", "tests/"],
-	"global": ["**/.prettierignore", "tsconfig.api.json", "specification/measurements/"],
+	"tests": [
+		"test/",
+		"tests/"
+	],
+	"global": [
+		"**/.prettierignore",
+		"tsconfig.api.json",
+		"specification/measurements/"
+	],
 	"ignored": [
 		"**/*.md",
 		"designs/factories/",

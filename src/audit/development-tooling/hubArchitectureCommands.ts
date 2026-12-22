@@ -15,6 +15,17 @@ export const COMMAND_ENTRIES = [
 	'src/commands/development-tooling/factory-command/factoryReferenceCli.ts',
 	'src/commands/projects-sessions/LandCommand.ts'
 ];
+/**
+ * Tracker code the old land command loaded. Landing no longer loads it, but it is not cleaned up,
+ * so it stays checked from the two files that command called. Not the whole tracker command.
+ */
+export const KEPT_ROOTS = [
+	'src/commands/projects-sessions/tracker-command/fetchNativeTracker.ts',
+	'src/commands/projects-sessions/tracker-command/runNativeTracker.ts',
+	// Only the removed check queue connected these two, and what they load, to a command.
+	'src/utils/execution-runtimes/withMacHeavyTestLane.ts',
+	'src/utils/reports-media/run-isolated/runIsolated.ts'
+];
 const COMMAND_SHELL = /^src\/commands\/(.*\/)?[^/]+(Command|Cli)\.ts$/;
 const COMMAND_CODE = /^(src|scripts)\//;
 
@@ -36,10 +47,10 @@ function spawnedScripts(sources: HubSources, path: string, tree: ts.SourceFile):
 	return found;
 }
 
-/** @pure Files under src/ and scripts/ that those commands load or start. */
+/** @pure Files under src/ and scripts/ that those commands and the kept roots load or start. */
 export function commandFiles(sources: HubSources): Set<string> {
 	const seen = new Set<string>();
-	const queue = COMMAND_ENTRIES.filter((path) => sources.files.has(path));
+	const queue = [...COMMAND_ENTRIES, ...KEPT_ROOTS].filter((path) => sources.files.has(path));
 	while (queue.length) {
 		const path = queue.pop() as string;
 		if (seen.has(path)) continue;

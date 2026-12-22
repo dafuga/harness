@@ -79,6 +79,13 @@ const modules: readonly FactoryModuleEntry[] = [
 		inputs: ['store', 'key', 'value'],
 		outputs: ['value or null', 'stored or not'],
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/rememberOnDevice.ts'
+	},
+	{
+		name: 'time-line',
+		job: 'Say in one line where the time of a run went',
+		inputs: ['spans', 'units', 'total'],
+		outputs: ['timing line'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/timeLine.ts'
 	}
 ];
 

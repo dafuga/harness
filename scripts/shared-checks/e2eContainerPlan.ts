@@ -1,10 +1,9 @@
 import type { E2eRunOptions } from '../../src/commands/execution-runtimes/e2e-runner/e2eRunner.types';
 import {
 	focusedPlaywright,
-	playwrightSelector,
 	validFocus
 } from '../../src/commands/execution-runtimes/e2e-runner/e2eContainerArgs';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import {
 	loadE2eConfigFile,
 	isPinnedImageReference,
@@ -12,18 +11,6 @@ import {
 	type E2eProfileName
 } from '../../packages/e2e-gate/src';
 import type { SharedCheck } from './sharedCheck.types';
-
-/** Build a cache-keyed SharedCheck for a containerized suite in harness.tester.json. */
-export async function planContainerE2eCheck(
-	repoDir: string,
-	suiteName: string,
-	profileOverride?: E2eProfileName,
-	seedOverride?: number,
-	kind = 'module'
-): Promise<SharedCheck | null> {
-	const config = await loadE2eConfigFile(join(repoDir, 'harness.tester.json'));
-	return containerCheck(config, suiteName, kind, profileOverride, seedOverride);
-}
 
 function containerCheck(
 	config: E2eConfig,
@@ -198,31 +185,4 @@ export async function runTestFactoryE2e(
 	});
 	if (options.dryRun) console.log(JSON.stringify(result, null, 2));
 	return result.exitCode;
-}
-
-// Preserve workspace and selectors. Refuse ambiguous matches and unsupported shell syntax.
-export function configuredSuiteCheck(
-	config: E2eConfig,
-	cwd: string,
-	command: string
-): SharedCheck | null {
-	const focus = playwrightSelector(command);
-	const matches = Object.entries(config.suites).filter(([, suite]) => {
-		if (
-			suite.runtime !== 'container' ||
-			(suite.target && suite.target !== 'local') ||
-			config.credentials?.envFromVault.length
-		)
-			return false;
-		const args = suite.command;
-		if (focus !== undefined) return cwd === args[3] && Boolean(focusedPlaywright(args, focus));
-		if (!args.every((arg) => /^[a-zA-Z0-9._:@/-]+$/.test(arg))) return false;
-		if (cwd === '.') return args.join(' ') === command;
-		return (
-			args.slice(0, 4).join(' ') === 'bun run --cwd ' + cwd &&
-			command === 'bun run ' + args.slice(4).join(' ')
-		);
-	});
-	if (matches.length !== 1) return null;
-	return containerCheck(config, matches[0][0], 'module', undefined, undefined, focus);
 }
