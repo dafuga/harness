@@ -19,6 +19,7 @@ import { fixture, item, tmux } from './tracker-agent-pause-fixture';
 import { agentProcesses } from '../../../src/services/projects-sessions/tracker-node-service/agent-pause/agentProcesses';
 import { paneBackgroundWork } from '../../../src/services/projects-sessions/watchdog-pane-service/paneBackgroundWork';
 import type { WatchdogPane } from '../../../src/services/projects-sessions/WatchdogPaneService.types';
+import { releaseWorkingRuns } from '../../../src/services/projects-sessions/tracker-node-service/agent-pause/agentResume';
 import { codexComposer } from '../../../src/services/projects-sessions/watchdog-pane-service/codexPaneComposer';
 
 it('pauses between two steps and resumes with the one fixed sentence', async () => {
@@ -76,6 +77,17 @@ it('sees an idle Codex input line that is framed by rules', () => {
 	const rule = '─'.repeat(40);
 	const screen = [rule, '› ', rule, '  GPT-6-Luna medium · ~/work', '  ? for shortcuts'];
 	expect(codexComposer(screen, 1)).toEqual({ row: 1, draft: '' });
+});
+
+it('takes the mark off a paused run that is working again', async () => {
+	const client = fixture();
+	await client.act('pause');
+	await releaseWorkingRuns(client.options, new AbortController().signal);
+	expect(Object.keys(pausedRuns(client.store))).toEqual(['7']);
+	client.record('user', 'Someone typed in the session.');
+	await releaseWorkingRuns(client.options, new AbortController().signal);
+	expect(pausedRuns(client.store)).toEqual({});
+	expect(client.notes.join()).toContain('working again');
 });
 
 it('counts a command Codex left running in the background', () => {

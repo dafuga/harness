@@ -8,6 +8,7 @@ import { createSpokeJournal } from './tracker-spoke-sync/trackerSpokeFixture';
 export const token = 'a'.repeat(64);
 export const item = 'abc123';
 export const tmux = `auto-${item}-r7`;
+import type { AgentPauseOptions } from '../../../src/services/projects-sessions/tracker-node-service/agent-pause/agentPause.types';
 const rule = '─'.repeat(20);
 const screen = (working: boolean) =>
 	['', rule, '❯ ', rule, `⏵⏵ bypass permissions on${working ? ' · esc to interrupt' : ''}`].join(
@@ -128,13 +129,14 @@ export function fixture(run: Record<string, unknown> = {}) {
 		...{ tmux, session_id: token, project: 'demo', ended_at: null },
 		...run
 	};
-	const transition = agentPauseTransition({
+	const options: AgentPauseOptions = {
 		store,
 		host,
 		runs: { activeLocal: () => [row] as never },
 		note: (_item, text) => void notes.push(text),
 		mergeOwner: (agent, brief) => namesMergeOwner(brief, agent)
-	});
+	};
+	const transition = agentPauseTransition(options);
 	const target = { id: 7, itemId: item, startedAt: 100 };
 	const act = (action: 'pause' | 'resume') =>
 		transition(
@@ -142,5 +144,5 @@ export function fixture(run: Record<string, unknown> = {}) {
 			{ ...target, expected: action === 'pause' ? 'running' : 'paused' },
 			new AbortController().signal
 		);
-	return { world, host, store, notes, row, transition, act, record, call };
+	return { world, host, store, notes, row, transition, act, record, call, options };
 }

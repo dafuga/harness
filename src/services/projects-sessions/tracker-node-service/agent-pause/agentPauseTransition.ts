@@ -3,7 +3,13 @@ import { inspectAgent } from './agentPauseInspect';
 import { launchedRun } from './agentPauseRun';
 import { markPausedRun, pausedRuns } from './pausedRuns';
 import { resumeAgent } from './agentResume';
-import type { AgentPauseOptions, AgentReady, AgentRun, AgentTransition } from './agentPause.types';
+import type {
+	AgentPauseOptions,
+	AgentReady,
+	AgentRun,
+	AgentTransition,
+	PauseMark
+} from './agentPause.types';
 
 /** The computer side of pause and resume. A refusal is a note on the item and no new state. */
 export function agentPauseTransition(options: AgentPauseOptions): AgentTransition {
@@ -29,16 +35,16 @@ async function pauseAgent(options: AgentPauseOptions, run: AgentRun, signal: Abo
 	const mark = { itemId, startedAt, tmux, token, at: host.now() };
 	// Marked before the wait, so no watcher types into the session while it is being paused.
 	markPausedRun(store, run.id, { ...mark, phase: 'pausing' });
-	let paneKey: string | undefined;
+	let still: Pick<PauseMark, 'paneKey' | 'stamp'> | undefined;
 	try {
 		const stopped = await stopBetweenSteps(options, run, signal);
 		if (typeof stopped === 'string') note(itemId, stopped);
-		else paneKey = stopped.target.pane.key;
+		else still = { paneKey: stopped.target.pane.key, stamp: stopped.step.stamp };
 	} finally {
-		const paused = paneKey ? ({ ...mark, phase: 'paused', paneKey } as const) : undefined;
+		const paused = still ? ({ ...mark, ...still, phase: 'paused' } as const) : undefined;
 		markPausedRun(store, run.id, paused);
 	}
-	if (!paneKey) return undefined;
+	if (!still) return undefined;
 	note(itemId, `paused run #${run.id}`);
 	return 'paused' as const;
 }

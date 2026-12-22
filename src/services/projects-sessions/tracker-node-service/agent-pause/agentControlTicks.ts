@@ -10,6 +10,7 @@ import { trackerAgentControl } from '../trackerAgentControl';
 import type { TrackerNodeConfig } from '../trackerNodeConfig.types';
 import { agentPauseHost } from './agentPauseHost';
 import { namesMergeOwner } from './agentPauseRun';
+import { releaseWorkingRuns } from './agentResume';
 import { forgetEndedRuns } from './pausedRuns';
 import { agentPauseTransition } from './agentPauseTransition';
 import type { AgentPauseHostConfig, AgentRun } from './agentPause.types';
@@ -29,18 +30,20 @@ export function agentControlTicks(
 	const runs = new TrackerRunReadRepository(store.database, store.node);
 	const note = (itemId: string, text: string) =>
 		store.appendLocal({ itemId, fields: { 'note+': text } });
-	const transition = agentPauseTransition({
+	const options = {
 		store,
 		runs,
 		note,
 		host: agentPauseHost(host),
-		mergeOwner: (run, brief) => ownsMerge(store, run, brief)
-	});
+		mergeOwner: (run: AgentRun, brief: string) => ownsMerge(store, run, brief)
+	};
+	const transition = agentPauseTransition(options);
 	const poll = trackerAgentControl({ store, link, runs, transition });
 	let after = 0;
 	return {
 		'agent-controls': async (signal: AbortSignal) => {
 			forgetEndedRuns(store, new Set(runs.activeLocal().map(({ id }) => Number(id))));
+			await releaseWorkingRuns(options, signal);
 			if (Date.now() < after) return;
 			after = Date.now() + retryAfter;
 			await poll(signal);
