@@ -11,6 +11,7 @@
 	--warn: var(--oh-warn);
 	--raised: var(--hx-color-hub-raised);
 	color: var(--hx-color-hub-text);
+	line-height: var(--hx-style-leading-normal);
 	display: flex;
 	flex-direction: column;
 	gap: var(--hx-space-18);
@@ -133,6 +134,14 @@
 	background: transparent;
 	cursor: pointer;
 }
+.oh-group .mut {
+	display: block;
+	color: var(--oh-muted);
+	font-size: var(--hx-type-size-compact-plus);
+}
+.oh-group .mgrid {
+	margin-top: var(--hx-space-6);
+}
 .oh-group strong {
 	font-size: var(--hx-type-size-setting);
 	font-weight: var(--hx-style-weight-semibold);
@@ -212,7 +221,13 @@
 		min-height: 110px;
 	}
 	/* Only the greeting stays; "Home" is already in the top bar. */
+	.oh-heading:not(.oh-greet) {
+		min-height: 0;
+	}
 	.oh-heading:not(.oh-greet) h2 {
+		display: none;
+	}
+	.oh-heading:not(.oh-greet):not(:has(p)) {
 		display: none;
 	}
 }
