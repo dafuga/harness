@@ -1,4 +1,6 @@
 // @harness-uid u_k4rxbz6pq3
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import type { HubEnv } from '../../../configs/development-tooling/hubEnvConfig.types';
 import { authConfig } from '../../../lib/verification-evidence/server/auth/authConfig';
 import { createD1AuthStore } from '../../../lib/verification-evidence/server/auth/auth';
@@ -33,13 +35,19 @@ function privateHeaders(): Record<string, string> {
 	return { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
 }
 
-function problem(status: number, error: string): Response {
-	return Response.json({ error }, { status, headers: privateHeaders() });
-}
-
-function overview(body: unknown, status: number): Response {
-	return Response.json(body, { status, headers: privateHeaders() });
-}
+/** Any session of the owner reads; only the Mac app with project scope publishes. */
+const reader = checkAccess({ who: 'owner', allow: [{ kind: 'browser' }, { kind: 'native' }] });
+const publisher = checkAccess({ who: 'owner', allow: [{ kind: 'native', resource: 'projects' }] });
+const { json, refuse } = respond({
+	refusals: {
+		'not-configured': [404, 'not-found'],
+		'no-session': [401, 'session-required'],
+		'not-owner': [403, 'forbidden'],
+		'wrong-scope': [403, 'forbidden'],
+		invalid: [400, 'invalid-input'],
+		unavailable: [503, 'unavailable']
+	}
+});
 
 /**
  * The owner-only overview. Configuration, then authentication, then authorization, and only then
@@ -59,21 +67,17 @@ export async function serveTrackerOverview(
 }
 
 async function dispatch(request: Request, deps: OverviewDeps): Promise<Response> {
-	const ownerId = deps.ownerId;
-	if (!ownerId || new URL(request.url).pathname !== OVERVIEW_PATH) return problem(404, 'not-found');
-	const session = deps.sessions ? await deps.sessions.resolve(request) : null;
-	if (!session) return problem(401, 'session-required');
-	if (session.actor.id !== ownerId) return problem(403, 'forbidden');
-	const key = await overviewKey(ownerId);
+	if (new URL(request.url).pathname !== OVERVIEW_PATH) return refuse('not-configured');
+	const ownerId = deps.ownerId?.trim() ? deps.ownerId : undefined;
+	const session = ownerId && deps.sessions ? await deps.sessions.resolve(request) : null;
+	const access = reader(session, ownerId);
+	if (!access.allowed) return refuse(access.reason);
+	const key = await overviewKey(access.actorId);
 	if (request.method === 'GET') return read(request, deps, key);
-	if (!isNativePublish(request, session)) return problem(403, 'forbidden');
-	if (new URL(request.url).search !== '') return problem(400, 'invalid-input');
+	if (request.method !== 'PUT' || !publisher(session, ownerId).allowed)
+		return refuse('wrong-scope');
+	if (new URL(request.url).search !== '') return refuse('invalid');
 	return publish(request, deps, key);
-}
-
-/** Only a native client holding a project-scoped session may PUT; browser and other scopes are refused. */
-function isNativePublish(request: Request, session: { kind: string; resource: string }): boolean {
-	return request.method === 'PUT' && session.kind === 'native' && session.resource === 'projects';
 }
 
 async function read(
@@ -82,9 +86,9 @@ async function read(
 	key: string
 ): Promise<Response> {
 	if (new URL(request.url).search !== '' || request.body !== null)
-		return problem(400, 'invalid-input');
+		return refuse('invalid');
 	const snapshot = deps.bucket ? await readOverview(deps.bucket, key, deps.now) : null;
-	return snapshot ? overview(snapshot, 200) : overview({ status: 'unavailable' }, 503);
+	return snapshot ? json(snapshot) : json({ status: 'unavailable' }, 503);
 }
 
 async function publish(
@@ -92,7 +96,7 @@ async function publish(
 	deps: Pick<OverviewDeps, 'bucket' | 'now'>,
 	key: string
 ): Promise<Response> {
-	if (!deps.bucket) return problem(503, 'unavailable');
+	if (!deps.bucket) return refuse('unavailable');
 	const payload = parseOverviewPayload(await readOverviewText(request));
 	if (payload.status === 'unavailable') await clearOverview(deps.bucket, key);
 	else await storeOverview(deps.bucket, key, payload, deps.now);

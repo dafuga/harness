@@ -61,7 +61,7 @@ export function gitPushAction(root: string, request: FactoryJsonRecord) {
 	checkRemote(root, remote);
 	const spec = sha + ':' + dest;
 	const flags = ['--porcelain', '--no-follow-tags', '--recurse-submodules=no'];
-	const result = pushGit(root, 'push', ...flags, '--', remote, spec);
+	const result = pushGit(root, 'push', '--no-thin', ...flags, '--', remote, spec);
 	const updated = /^[ *]\t/m.test(result); // New ref or fast-forward, never '=' (no-op).
 	if (!updated || pushGit(root, 'ls-remote', '--refs', '--', remote, dest) !== sha + '\t' + dest)
 		throw coded('E_GIT_PUSH_FAILED', 'No verified update to the requested Git ref');

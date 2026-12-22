@@ -217,6 +217,9 @@
     "packages/relay": {
       "name": "relay",
       "version": "0.1.0",
+      "dependencies": {
+        "@dafuga01/factory-runtime": "workspace:*",
+      },
       "devDependencies": {
         "@cloudflare/workers-types": "4.20260702.1",
         "@eslint/js": "^9.25.1",
@@ -259,6 +262,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@aws-sdk/client-s3": "^3.1138.0",
+        "@dafuga01/factory-runtime": "workspace:*",
         "dompurify": "3.4.17",
         "marked": "18.2.0",
         "mermaid": "12.3.0",
@@ -294,6 +298,9 @@
     "packages/tracker-hub": {
       "name": "tracker-hub",
       "version": "0.1.0",
+      "dependencies": {
+        "@dafuga01/factory-runtime": "workspace:*",
+      },
       "devDependencies": {
         "@cloudflare/workers-types": "4.20260702.1",
         "@eslint/js": "^9.25.1",

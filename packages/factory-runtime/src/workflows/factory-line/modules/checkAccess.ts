@@ -24,7 +24,8 @@ export function checkAccess(settings: AccessSettings) {
 	return (session: AccessSession | null | undefined, ownerId?: string): AccessDecision => {
 		if (who === 'owner' && !ownerId?.trim()) return refuse('not-configured');
 		if (!session) return refuse('no-session');
-		const { id } = session.actor;
+		// A session without a usable id is refused like a blank one, never thrown on.
+		const id = typeof session.actor?.id === 'string' ? session.actor.id : '';
 		if (who === 'owner' ? id !== ownerId : !id.trim()) return refuse('not-owner');
 		const scoped = allow.some(
 			(rule) =>

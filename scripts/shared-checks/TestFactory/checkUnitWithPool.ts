@@ -4,6 +4,8 @@ import { runJobs } from '../checkUnitClient';
 import type { UnitJob, UnitSelection } from '../checkUnitProtocol.types';
 import { unitThread } from '../checkUnitThread';
 import { ensurePool, poolStatus } from '../checkUnitPoolRun';
+import { socketPath } from '../checkUnitBroker';
+import { poolRoot, previewParts, showPreviews } from './warmPool';
 
 /** A built Hub takes about a minute to prepare and then captures twice as fast. */
 const builtPoolShots = 200;
@@ -34,9 +36,14 @@ export async function withPool(
 		}
 	}
 	const dev = options.dev ?? prefersDev(pending);
+	const parts = dev ? previewParts(pending, options.design) : undefined;
 	const cleanup = ready
 		? undefined
-		: await phase('pool', () => ensurePool(root, head, { trial, dev, tree, ephemeral }));
+		: await phase('pool', () =>
+				ensurePool(root, head, { trial, dev, tree, ephemeral, needPreview: !parts })
+			);
+	if (pending.some((job) => job.shot?.kind === 'component'))
+		await phase('pool', () => showPreviews(poolRoot(root, socketPath(root)), parts));
 	try {
 		return await phase('capture', () =>
 			runJobs(root, head, pending, options.share === 'all', contexts)

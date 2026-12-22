@@ -1,3 +1,4 @@
+import { checkOwnComputerKey } from '@dafuga01/factory-runtime/modules/checkOwnComputerKey';
 import { controlRoot, routeAgentControl } from './agentControlRoutes';
 import { importSnapshot } from '../store/importSnapshot';
 import type {
@@ -61,12 +62,11 @@ export async function workerJobs(
 		return await state.blockConcurrencyWhile(async () => {
 			const caller = readCaller(request);
 			const peer = request.headers.get('x-tracker-node') ?? '';
-			if (
-				!caller ||
-				store.isRevoked(caller.key) ||
-				(job === 'backup' ? caller.verified !== 'admin' : caller.verified !== 'node' || !peer)
-			)
-				return trackerHubResponse(401, { error: 'unauthorized' });
+			const allowed =
+				job === 'backup'
+					? caller?.verified === 'admin' && !store.isRevoked(caller.key)
+					: checkOwnComputerKey((key) => store.isRevoked(key))(caller, peer).allowed;
+			if (!allowed) return trackerHubResponse(401, { error: 'unauthorized' });
 			if (!store.jobs.run(job, () => true))
 				return trackerHubResponse(503, { error: 'job inactive' });
 			const result = await dispatch(

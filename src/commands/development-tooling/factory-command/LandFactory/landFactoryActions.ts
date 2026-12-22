@@ -150,7 +150,7 @@ async function mergeSweep(root: string, request: FactoryJsonRecord) {
 	const parents = ['-p', baseCommit, '-p', headCommit];
 	const merge = await command(worktree, 'git', ['commit-tree', tree, ...parents, '-m', message]);
 	// A plain push only fast-forwards, so it is refused when main moved after the last read.
-	await command(root, 'git', ['push', 'origin', `${merge}:refs/heads/${baseBranch}`]);
+	await command(root, 'git', ['push', '--no-thin', 'origin', `${merge}:refs/heads/${baseBranch}`]);
 	return { status: 'merged', mergeCommit: merge };
 }
 
@@ -162,6 +162,15 @@ async function mergedCommit(git: LandGitAdapter, repo: string, pr: number) {
 		await delay(500);
 	}
 	throw Error('GitHub did not confirm the merge');
+}
+
+/** Whether the pull request now targets another branch, or its branch has another commit. */
+async function baseChanged(git: LandGitAdapter, repo: string, request: FactoryJsonRecord) {
+	const [pull, commit] = await Promise.all([
+		git.readPull(repo, Number(request.pr)),
+		git.remoteBranchSha(String(request.baseBranch))
+	]);
+	return pull.baseRefName !== request.baseBranch || commit !== request.baseCommit;
 }
 
 /** `pull-request:merge`: merge exactly the checked commit, or report that something moved. */
@@ -177,6 +186,8 @@ export async function landMerge(root: string, request: FactoryJsonRecord) {
 			const branch = String(request.headBranch);
 			await git.pushBranch(String(request.worktree), branch, String(request.sourceCommit));
 		}
+		// GitHub only checks the head of a squash, so the base is compared here, right before it.
+		if (await baseChanged(git, repo, request)) return { status: 'moved', mergeCommit: null };
 		await phase('merge', () => git.mergePull(repo, pr, head));
 		return { status: 'merged', mergeCommit: await mergedCommit(git, repo, pr) };
 	} catch (error) {
