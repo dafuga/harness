@@ -86,7 +86,7 @@ for (const viewport of VIEWPORTS) {
 		await expect(page.getByText('In the real app').first()).toBeVisible();
 		await expect(page.getByText('Compare two').first()).toBeVisible();
 		await expect(page.getByText('1 file changed').first()).toBeVisible();
-		await expect(page.getByText('What runs where').first()).toBeVisible();
+		await expect(page.getByRole('heading', { name: 'Platforms' }).first()).toBeVisible();
 
 		const overflow = await page.evaluate(() => {
 			const diff = document.documentElement.scrollWidth - document.documentElement.clientWidth;
