@@ -92,6 +92,8 @@ export async function buildExistingPage(
 	const place = { worktree: root, commit, baseBranch };
 	const waves = partWaves(root, page, parts);
 	const result = await run({ page, parts, waves, item: item.data, ...place, ...limits });
+	// A run that could not finish is an error for whoever started it; a review is a result.
+	if (result.status === 'stopped') process.exitCode = 1;
 	return { ...result, page, parts, item: item.data };
 }
 
