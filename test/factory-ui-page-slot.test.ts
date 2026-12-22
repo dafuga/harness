@@ -3,6 +3,7 @@ import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, expect, test, vi } from 'vitest';
 import { runUiPartTester } from '../src/commands/development-tooling/factory-command/factoryRunUiPartTester';
+import { comparisonCss } from '../src/commands/planning-collaboration/design-command/prototypeComparisonMode';
 import { hubStyles } from '../src/commands/development-tooling/factory-command/factoryUiHubCss';
 import { withTempRepo } from './support/temporary';
 import type { TemporaryRepo } from './support/temporary.types';
@@ -142,7 +143,10 @@ test.each([
 		expect(html).toContain('padding:var(--narrow)');
 		expect(html).toContain('padding-bottom:var(--clearance)');
 		expect(html).toContain("default-src 'none'");
-		expect(html).not.toMatch(/untrusted|Private title|<h1|<button|<nav|data-part=|NEVER EXECUTE/);
+		// The capture's own design-only rules name parts in selectors; they are not mounted markup.
+		expect(html.replaceAll(comparisonCss, '')).not.toMatch(
+			/untrusted|Private title|<h1|<button|<nav|data-part=|NEVER EXECUTE/
+		);
 	})
 );
 test.each([
