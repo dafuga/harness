@@ -1,4 +1,5 @@
 import { sweep } from './checkUnitEvents';
+import { takePreviewMs } from './warmPool';
 import { scheduleNative } from '../checkUnitCapacity';
 import { runVitestFiles, nativeWorkerLimit } from '../checkUnitThread';
 import { withPool } from '../checkUnitPoolRun';
@@ -44,14 +45,16 @@ export async function runPending(
 	head: string,
 	pending: UnitJob[],
 	options: UnitSelection & { tree?: string },
-	spent: { codeMs: number; picturesMs: number }
+	spent: { codeMs: number; picturesMs: number; previewMs?: number }
 ) {
-	const timed = async (stage: keyof typeof spent, work: () => Promise<Receipt[]>) => {
+	const timed = async (stage: 'codeMs' | 'picturesMs', work: () => Promise<Receipt[]>) => {
 		const started = performance.now();
 		try {
 			return await work();
 		} finally {
-			spent[stage] = Math.max(spent[stage], performance.now() - started);
+			const preview = stage === 'picturesMs' ? takePreviewMs() : 0;
+			if (preview) spent.previewMs = preview;
+			spent[stage] = Math.max(spent[stage], performance.now() - started - preview);
 		}
 	};
 	const trial = !!options.trial;

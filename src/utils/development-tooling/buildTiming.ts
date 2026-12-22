@@ -154,7 +154,7 @@ export function includeLandPhases(output: string) {
 		const offset = performance.now() - trace.start - timing.wallMs;
 		for (const event of timing.events) {
 			if (
-				!['merge', 'units', 'ci', 'memory', 'queue'].includes(event.phase) ||
+				!['merge', 'units', 'ci', 'memory', 'queue', 'pool', 'capture'].includes(event.phase) ||
 				!Number.isFinite(event.elapsedMs) ||
 				!Number.isFinite(event.startMs)
 			)
