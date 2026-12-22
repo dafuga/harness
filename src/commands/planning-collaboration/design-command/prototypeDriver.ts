@@ -1,7 +1,10 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Locator, Page } from '@playwright/test';
-import { showWantedPart, takePartPicture } from '../../development-tooling/factory-command/UIPlanFactory/partPicture';
+import {
+	showWantedPart,
+	takePartPicture
+} from '../../development-tooling/factory-command/UIPlanFactory/partPicture';
 import { pngHeaderDimensions, sha256Hex } from './prototypeReferenceCropsSchema';
 import { comparisonCss, layoutCrop } from './prototypeComparisonMode';
 import { PROTOTYPE_PART_ATTRIBUTE } from './prototypeView';
@@ -68,10 +71,8 @@ export async function dispatchHubAction(page: Page, action: string): Promise<voi
 }
 
 export async function applyHubState(page: Page, state: string): Promise<void> {
-	let mapped = 'filled';
-	if (state === 'unavailable') mapped = 'error';
-	else if (['empty', 'loading'].includes(state)) mapped = state;
-	await dispatchHubActions(page, HUB_STATE_ACTIONS[state] ?? ['pstate:' + mapped]);
+	const shared = state === 'unavailable' ? 'error' : state === 'default' ? 'filled' : state;
+	await dispatchHubActions(page, HUB_STATE_ACTIONS[state] ?? ['pstate:' + shared]);
 }
 
 async function firstVisible(locator: Locator): Promise<Locator | null> {
