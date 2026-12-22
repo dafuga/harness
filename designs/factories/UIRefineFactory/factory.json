@@ -128,7 +128,7 @@
     },
     {
       "id": "find-differences",
-      "summary": "Open every case in the warm pool beside the same state and size of the approved prototype. List each difference as a missing state, sample data, or an element with its property, wanted and found value. List the files this run may change, from the page plan: the parts' component files, style files no other page uses, and this page's sample data. Name everything else under cannot-do with its reason.",
+      "summary": "Open every case in the warm pool beside the same state and size of the approved prototype. List each difference as a missing state, sample data, or an element with its property, wanted and found value. List the files this run may change, from the page plan. Parts for approval, sign-in, email proof, secrets, the Vault and the secure browser, and any part that sends, approves, merges or deletes, get styles only. Name everything else under cannot-do with its reason.",
       "kind": "code",
       "placement": "host:local",
       "mock": {
@@ -149,7 +149,7 @@
     },
     {
       "id": "write-missing-code",
-      "summary": "Write the code of the missing states in the listed component files only. A state draws only what comes in as props. The brief holds, per state, the prototype picture, its part of the prototype list, its markup, the page host's rules, the current source and the shared components to reuse. With no missing state there is no call. Return whole files, never invented content.",
+      "summary": "Write the code of the missing states in the listed component files only, never in a styles-only part. A state draws only its props, and its buttons call only callbacks the part already gets. The brief holds, per state, the picture, its part of the prototype list and markup, the page host's rules, the current source and shared components. With no missing state there is no call. Return whole files that keep everything already there.",
       "kind": "ai",
       "ai": {
         "model": "muse-ember-1.1",
@@ -188,7 +188,7 @@
     },
     {
       "id": "apply-code",
-      "summary": "Write the page's sample data from the published prototype. Check every proposed file before writing: its real path is on the list, no network or storage, no new import outside the components and their types, no raw HTML, no address outside the app, no branch for a test, no picture of the state, no page text copied from the picture. Type check, then commit. A refused file stops only its own part, with the reason.",
+      "summary": "Write the page's sample data from the published prototype. Check every proposed file before writing: real path on the list, everything of the old file still there except lines of a listed difference, no network or storage, no outside import, raw HTML or outside address, no branch for a test, no picture or copied page text. Type check, then commit. A refused file stops only its own part, with the reason.",
       "kind": "code",
       "placement": "host:local",
       "mock": {
@@ -883,6 +883,21 @@
       "action": "publish-branch",
       "failure": "The finished diff holds a file or a line that these checks refuse.",
       "handling": "Do not push and do not open a pull request; report it with the file named."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A returned file drops or changes an existing prop, handler, condition, screen reader label or script line that is not part of a listed difference.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A button of a new state calls anything but a callback the part already gets.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
+    },
+    {
+      "action": "apply-code",
+      "failure": "Code is returned for a styles-only part: NativeApproval, EmailProofPanel, the sign-in page, VaultRequest, SecretForm, SecureBrowser, or a part that sends, approves, merges or deletes, such as DraftCard and Merges.",
+      "handling": "Refuse the file, stop that part with the reason, go on with the other parts."
     }
   ],
   "data": [
