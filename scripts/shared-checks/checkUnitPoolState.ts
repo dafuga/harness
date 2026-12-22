@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { checkGit } from './checkGit';
 import { uiTreeHash } from './checkUnitBuild';
+import { moveTo } from './TestFactory/warmPool';
 import {
 	readActivePoolRecord,
 	readSocketStatus,
@@ -27,7 +28,12 @@ export function poolIdleTimeoutMs(env: Record<string, string | undefined> = proc
 	return 20 * 60 * 1000;
 }
 
-export function createPoolState(root: string, trial: boolean, liveDev: boolean) {
+export function createPoolState(
+	root: string,
+	trial: boolean,
+	liveDev: boolean,
+	restartThread = () => {}
+) {
 	const pin = checkGit(root, ['rev-parse', 'HEAD']).trim();
 	const tree = checkGit(root, ['rev-parse', pin + '^{tree}']).trim();
 	let lastActivityAt = Date.now();
@@ -40,16 +46,8 @@ export function createPoolState(root: string, trial: boolean, liveDev: boolean) 
 		touch: () => {
 			lastActivityAt = Date.now();
 		},
-		repin: async (nextPin: string, _needPreview: boolean, expectedTree?: string) => {
-			const headNow = checkGit(root, ['rev-parse', 'HEAD']).trim();
-			const treeNow = checkGit(root, ['rev-parse', 'HEAD^{tree}']).trim();
-			if (headNow !== nextPin && treeNow !== expectedTree) return false;
-			// Loaded modules stay in memory, so only an identical tree can be served without a restart.
-			if (treeNow !== state.tree) return false;
-			if (!trial && checkGit(root, ['status', '--porcelain'])) return false;
-			state.pin = nextPin;
-			return true;
-		},
+		repin: (pin, needPreview, wanted) =>
+			moveTo(root, state, { pin, tree: wanted, trial, needPreview }, restartThread),
 		shutdown: () => stopFn()
 	};
 	return {
@@ -110,12 +108,12 @@ export async function tryReuseLocalPool(
 export async function spawnDetachedPool(
 	root: string,
 	head: string,
-	opts: { trial: boolean; dev: boolean; ephemeral?: boolean },
+	opts: { trial: boolean; dev: boolean; ephemeral?: boolean; needPreview?: boolean },
 	probe: () => Promise<PoolStatusPayload | null | undefined>
 ): Promise<(() => Promise<void>) | undefined> {
 	const args = ['bun', 'src/cli/index.ts', 'test', 'units', '--serve'];
 	if (opts.trial) args.push('--trial');
-	if (opts.dev) args.push('--dev');
+	if (opts.dev) args.push('--dev', ...(opts.needPreview === false ? ['--later-preview'] : []));
 	const ephemeral = opts.ephemeral || process.env.HARNESS_UNIT_POOL_EPHEMERAL === '1';
 	const child = Bun.spawn(args, {
 		cwd: root,

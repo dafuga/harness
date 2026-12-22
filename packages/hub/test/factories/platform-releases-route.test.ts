@@ -22,10 +22,33 @@ const makePost = (platform: string, payload: unknown, headers: Record<string, st
 		body: JSON.stringify(payload)
 	});
 
+/** R2's conditional writes: a write on a stale version is not made. */
+function conditional(f: ReturnType<typeof overviewFixture>): OverviewBucket {
+	const bucket = f.bucket as unknown as OverviewBucket;
+	const versions = new Map<string, number>();
+	return {
+		delete: (key: string) => bucket.delete(key),
+		get: async (key: string) => {
+			const stored = await bucket.get(key);
+			return stored && { text: () => stored.text(), etag: String(versions.get(key) ?? 0) };
+		},
+		put: async (key: string, body: string, options?: R2PutOptions) => {
+			const onlyIf = options?.onlyIf as R2Conditional | undefined;
+			const exists = Boolean(await bucket.get(key));
+			const version = String(versions.get(key) ?? 0);
+			if (onlyIf?.etagDoesNotMatch === '*' && exists) return null;
+			if (onlyIf?.etagMatches && onlyIf.etagMatches !== version) return null;
+			versions.set(key, Number(version) + 1);
+			await bucket.put(key, body);
+			return { etag: String(Number(version) + 1) };
+		}
+	} as unknown as OverviewBucket;
+}
+
 const makeDeps = (f: ReturnType<typeof overviewFixture>) => ({
 	ownerId: OWNER.id,
 	sessions: f.homeDeps().sessions,
-	releaseStore: createPlatformReleasesStore(f.bucket as unknown as OverviewBucket, OWNER.id),
+	releaseStore: createPlatformReleasesStore(conditional(f), OWNER.id),
 	resolveProject: async (projectId: string) =>
 		projectId === 'harness'
 			? {
@@ -165,8 +188,26 @@ test('a stored release naming another owner is not read', async () => {
 	const store = createPlatformReleasesStore(bucket, OWNER.id);
 	const writer = createPlatformReleasesStore(capture, OWNER.id);
 	const record = writer.draftRelease({ projectId: 'harness', platform: 'ios', release: body });
-	await writer.putRelease(record);
+	await writer.putRelease(record, null);
 	expect(await store.getRelease('harness', 'ios')).not.toBeNull();
 	await bucket.put(key, JSON.stringify({ ...record, ownerId: OTHER.id }));
 	expect(await store.getRelease('harness', 'ios')).toBeNull();
+});
+
+test('two reports at the same moment do not overwrite each other', async () => {
+	const f = overviewFixture();
+	const deps = makeDeps(f);
+	const ownerAuth = { authorization: `Bearer ${await f.native(OWNER)}` };
+	const send = (version: string, recordedAt: string) =>
+		servePlatformsServer(
+			makePost('ios', { version, recordedAt, status: 'Live' }, ownerAuth),
+			'release',
+			deps,
+			{ project: 'harness', platform: 'ios' }
+		);
+	await Promise.all([
+		send('2.0.0', '2026-12-21T10:00:00.000Z'),
+		send('1.9.0', '2026-12-21T09:00:00.000Z')
+	]);
+	expect((await deps.releaseStore.getRelease('harness', 'ios'))?.version).toBe('2.0.0');
 });
