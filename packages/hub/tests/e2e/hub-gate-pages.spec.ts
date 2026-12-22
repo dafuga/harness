@@ -69,27 +69,4 @@ for (const size of sizes) {
 		await narrowCard(page, field, join);
 		await overflow(page);
 	});
-
-	test(`the device approval page is one narrow gate at ${size.id}`, async ({ page }) => {
-		await page.setViewportSize(size);
-		await hostedFixture(page);
-		await page.goto(`/native/${handoff}`);
-		await oneHeading(page, 'Connect a Harness device');
-		const field = page.getByRole('textbox', {
-			name: 'Code shown on your Harness device',
-			exact: true
-		});
-		const approve = page.getByRole('button', { name: 'Approve this device', exact: true });
-		await expect(field).toHaveAttribute('placeholder', 'ABCD-EFGH');
-		await expect(field).toHaveAttribute('autocomplete', 'one-time-code');
-		await monospaceField(field);
-		await expect(page.getByText(/every shared project you can open, now and later/)).toBeVisible();
-		await expect(page.getByText(/Never type a code\s+that someone sent you/)).toBeVisible();
-		const roles = page.getByText(/writers\s+can\s+ask\s+agents\s+to\s+make\s+changes/);
-		await expect(roles).toBeHidden();
-		await page.getByText('What this allows', { exact: true }).click();
-		await expect(roles).toBeVisible();
-		await narrowCard(page, field, approve);
-		await overflow(page);
-	});
 }

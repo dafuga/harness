@@ -2,8 +2,8 @@ import { expect, test } from '../../../../test/support/browserTest';
 import { atlas, hostedFixture } from './hosted-fixture';
 import { handoff, userCode } from './hosted-native';
 
-const field = { name: 'Code shown on your Harness device', exact: true };
-const approve = { name: 'Approve this device', exact: true };
+const field = { name: 'Type the code it shows', exact: true };
+const approve = { name: 'Approve', exact: true };
 
 test('the approval page names what is asked, and takes the typed code in a body, never an address', async ({
 	page,
@@ -34,15 +34,15 @@ test('the approval page names what is asked, and takes the typed code in a body,
 	}
 	const approvals = () => state.calls.filter((call) => call.path.endsWith('/native/approve'));
 	expect(approvals()).toEqual([]);
-	await page.getByRole('textbox', field).fill('wxyz-0000');
+	await page.getByRole('textbox', field).fill('wxyz-2222');
 	await page.getByRole('button', approve).click();
 	await expect(page.getByRole('alert')).toContainText(/wrong, expired or already used/);
 	await page.getByRole('textbox', field).fill(` ${userCode.toLowerCase()} `);
 	await page.getByRole('button', approve).click();
-	await expect(page.getByRole('status')).toContainText('Approved.');
+	await expect(page.getByRole('heading', { name: 'Connected' })).toBeVisible();
 	await expect(page.getByRole('textbox')).toHaveCount(0);
 	expect(approvals().map((call) => call.body)).toEqual([
-		{ handoffId: handoff, userCode: 'WXYZ-0000' },
+		{ handoffId: handoff, userCode: 'WXYZ-2222' },
 		{ handoffId: handoff, userCode }
 	]);
 	expect(page.url()).not.toContain(userCode);
@@ -60,7 +60,7 @@ test('a request for one project names that project', async ({ page }) => {
 test('an expired request offers nothing to approve', async ({ page }) => {
 	const state = await hostedFixture(page, { native: { status: 'expired', resource: 'projects' } });
 	await page.goto(`/native/${handoff}`);
-	await expect(page.getByText('This request has expired.')).toBeVisible();
+	await expect(page.getByText('The code has expired')).toBeVisible();
 	await expect(page.getByRole('textbox')).toHaveCount(0);
 	expect(state.calls.filter((call) => call.path.endsWith('/native/approve'))).toEqual([]);
 });

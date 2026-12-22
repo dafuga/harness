@@ -25,7 +25,15 @@
 </hx-main>
 
 <style>
+	/* The Hub shell's own palette: this card is outside the shell. */
 	.gate {
+		--hx-color-surface: #212121;
+		--hx-color-surface-raised: #212121;
+		--hx-color-background: #191919;
+		--hx-color-text: #f5f4f1;
+		--hx-color-text-muted: #a3a19a;
+		--hx-color-border: #31312e;
+		--hx-color-border-strong: #5c5b55;
 		box-sizing: border-box;
 		min-height: 100dvh;
 		display: grid;
@@ -36,6 +44,15 @@
 			max(var(--hx-space-16), env(safe-area-inset-bottom));
 		background: var(--hx-color-background);
 		color: var(--hx-color-text);
+	}
+	:global(:root[data-theme='light']) .gate {
+		--hx-color-surface: #f1f0ed;
+		--hx-color-surface-raised: #f1f0ed;
+		--hx-color-background: #fbfaf8;
+		--hx-color-text: #191919;
+		--hx-color-text-muted: #65645e;
+		--hx-color-border: #dedcd6;
+		--hx-color-border-strong: #c9c6be;
 	}
 	:global(html[data-environment='capacitor']) .gate {
 		min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
@@ -63,15 +80,15 @@
 	}
 	.title {
 		margin: 0;
-		font-size: var(--hx-type-size-2xl);
+		font-size: 25px;
 		font-weight: var(--hx-style-weight-bold);
-		line-height: var(--hx-style-leading-tight);
-		letter-spacing: var(--hx-style-tracking-tight);
+		line-height: 1.2;
+		letter-spacing: normal;
 	}
 	.lede {
 		margin: 0;
-		font-size: var(--hx-type-size-sm);
-		line-height: var(--hx-style-leading-normal);
+		font-size: 15px;
+		line-height: 22px;
 	}
 	.hint {
 		margin: 0;
