@@ -2,6 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_bn5dkeye42 -->
 <script lang="ts">
+	import StateBox from '../../../../reports/src/components/projects-sessions/hub-home/StateBox.svelte';
 	import { scheduleMonth } from '../../lib/factories/schedulesView';
 	import type { SchedulesModel } from '../../lib/factories/SchedulesFactory.calendar.types';
 	import type { Snippet } from 'svelte';
@@ -11,22 +12,25 @@
 		onDayPicked,
 		onMonthChanged,
 		notice,
-		children
+		children,
+		empty
 	}: {
 		model: SchedulesModel;
 		onDayPicked: (day: string) => void;
 		onMonthChanged: (day: string) => void;
 		children?: Snippet;
+		/** Said instead of the month when nothing is scheduled at all. */
+		empty?: string;
 		/** The loading or could-not-load look. */
 		notice?: { loading?: boolean; error?: string; retry?: () => void };
 	} = $props();
 </script>
 
-{#if notice?.loading || notice?.error}<EmptyMessage
-		kind={notice.error ? 'failed' : 'loading'}
-		text={notice.error ?? 'Loading…'}
-		retry={notice.retry}
-	/>{:else}
+{#if notice?.loading || notice?.error || empty}
+	<hx-div class="state" data-part="ScheduleCalendar" data-harness-component="schedule-calendar">
+		<StateBox {notice} {empty} />
+	</hx-div>
+{:else}
 	<hx-div class="head">
 		<hx-h2 class="sp">{model.heading}</hx-h2>
 		<hx-button
@@ -79,3 +83,12 @@
 	{#if !model.cells.some((cell) => cell.items.length)}<EmptyMessage text="Nothing scheduled" />{/if}
 	{@render children?.()}
 {/if}
+
+<style>
+	.state {
+		padding: var(--hx-space-14);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		border-radius: var(--hx-radius-sheet);
+		background: var(--hx-color-surface);
+	}
+</style>

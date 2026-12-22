@@ -14,6 +14,7 @@ import '$reports/lib/styles/hub-home/opus-shell.css';
 import '$reports/lib/styles/hub-home/opus-home.css';
 import '$reports/lib/styles/hub-home/settings-page.css';
 import { propsFor } from './componentProps';
+import { partExample } from './partExamples';
 import { listExample } from './listExamples';
 const modules = import.meta.glob<{ default: Component; example?: Record<string, unknown> }>([
 	'../../../reports/src/components/projects-sessions/hub-home/*.svelte',
@@ -54,8 +55,15 @@ async function render() {
 		target.style.boxSizing = 'content-box';
 		target.style.maxWidth = '1168px';
 	}
+	// The prototype draws these in a column of a project page.
+	const columnParts = new Set(['PageSpeed', 'PartContract', 'PlatformBadges']);
 	let mountTarget: HTMLElement = target;
-	if (name === 'AgentCard') {
+	if (columnParts.has(name)) {
+		const holder = document.createElement('div');
+		holder.style.width = window.innerWidth <= 640 ? '350px' : '399px';
+		target.appendChild(holder);
+		mountTarget = holder;
+	} else if (name === 'AgentCard') {
 		const holder = document.createElement('div');
 		holder.style.width = window.innerWidth <= 640 ? '358px' : '380px';
 		holder.style.display = 'grid';
@@ -93,13 +101,14 @@ async function render() {
 		target.appendChild(holder);
 		mountTarget = holder;
 	}
-	if (['SchedulesCalendar', 'SchedulesJobs', 'ScheduleCalendar', 'PageHeader'].includes(name)) {
+	if (['SchedulesCalendar', 'SchedulesJobs', 'ScheduleCalendar'].includes(name)) {
 		document.body.classList.add('opus-tasks', 'schedules');
 		target.classList.add('page');
 	}
 	mount(component.default, {
 		target: mountTarget,
 		props:
+			partExample(name, state) ??
 			listExample(name, state) ??
 			scheduleProps(name, state) ??
 			withState(name, component.example ?? propsFor(name, state), state)

@@ -1,10 +1,19 @@
+import { applyChangeOnce } from '@dafuga01/factory-runtime/modules/applyChangeOnce';
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { z } from 'zod';
-import { hubHash } from '../../../utils/development-tooling/hubJson';
-import { readOverviewText } from '../tracker-overview/trackerOverviewBody';
-import { bindings, decide, Outage, readMap, type Binding } from './mapGithub';
+import { hubHash } from '../../utils/development-tooling/hubJson';
+import { readOverviewText } from '../../routes/api/tracker-overview/trackerOverviewBody';
+import { bindings, decide, Outage, readMap, type Binding } from './PlansServerFactory.github';
 
 class Conflict extends Error {}
+
+/** The owner with project scope. Anyone else is told the map is missing. */
+const access = checkAccess({ who: 'owner', allow: [{ resource: 'projects' }] });
+export type MapSession = { actor: { id: string }; kind: string; resource?: string };
+export const mayUseMaps = (session: MapSession, owner: string | undefined): boolean =>
+	access(session, owner).allowed;
+const once = applyChangeOnce({ revision: 'none', journalPrefix: '', fence: false });
 const confirmation = z.strictObject({
 	confirmed: z.literal(true),
 	revision: z.string().regex(/^[a-f0-9]{64}$/)
@@ -19,7 +28,7 @@ export const missing = () => json({ error: 'not-found' }, 404);
 export const unavailable = () => json({ error: 'unavailable' }, 503);
 type Scope = {
 	owner: string;
-	actor: string;
+	session: MapSession;
 	task: string;
 	project: string | null;
 	updatedAt: string;
@@ -71,14 +80,32 @@ async function write(
 	if (id !== undefined && !map.tickets.some((t) => t.id === id && t.state === 'open'))
 		throw new Conflict();
 	const key = id === undefined ? target.key + map.content : target.key;
-	const reserved = await scope.bucket.put(key, 'pending', {
-		onlyIf: new Headers({ 'If-None-Match': '*' })
-	});
-	if (!reserved) throw new Conflict();
+	await reserve(scope.bucket, key);
 	return confirm(scope.bucket, key, () =>
 		decide(b, map, id ?? b.map, 'answer' in data ? String(data.answer) : undefined)
 	);
 }
+/**
+ * One decision per request. A decision already reserved is never taken again; the conditional
+ * write is the single step that settles two requests arriving together.
+ */
+async function reserve(bucket: R2Bucket, key: string) {
+	const prior = await bucket.head(key);
+	const decision = once(
+		{ id: key, hash: key, payload: null },
+		{
+			find: () => (prior ? { hash: key, answer: null } : undefined),
+			read: () => ({ state: null, revision: 0 }),
+			write: () => ({ revision: 0 })
+		},
+		() => ({ ok: true, state: null, answer: null })
+	);
+	const reserved =
+		decision.applied &&
+		(await bucket.put(key, 'pending', { onlyIf: new Headers({ 'If-None-Match': '*' }) }));
+	if (!reserved) throw new Conflict();
+}
+
 async function confirm(bucket: R2Bucket, key: string, send: () => ReturnType<typeof decide>) {
 	// An ambiguous host result must never unlock an automatic replay.
 	try {
@@ -93,7 +120,7 @@ async function confirm(bucket: R2Bucket, key: string, send: () => ReturnType<typ
 }
 
 export async function serveMap(request: Request, scope: Scope, id?: number) {
-	if (scope.actor !== scope.owner || !scope.project) return missing();
+	if (!mayUseMaps(scope.session, scope.owner) || !scope.project) return missing();
 	try {
 		const matches = bindings
 			.parse(scope.configuration)
