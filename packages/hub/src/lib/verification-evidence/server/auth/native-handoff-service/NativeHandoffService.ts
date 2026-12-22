@@ -5,6 +5,7 @@ import {
 	NATIVE_AUDIENCE
 } from '../../../../../models/accounts-access/HubAuth.types';
 import type {
+	AuthFailureCode,
 	NativeApproveInput,
 	NativeCallback,
 	NativeAuthorization,
@@ -92,6 +93,15 @@ async function approvingSession(
 	return parent;
 }
 
+/** @pure What the approving page may hear: tries left, cancelled, or nothing about the request. */
+function codeRefusal(record: NativeExchangeRecord | null, now: number): AuthFailureCode {
+	const failed = record?.failedAttempts;
+	if (!record || !failed || record.expiresAt <= now) return 'handoff-invalid';
+	if (failed >= 3) return 'code-cancelled';
+	if (record.status !== 'pending') return 'handoff-invalid';
+	return failed === 1 ? 'code-wrong-2' : 'code-wrong-1';
+}
+
 /** Binds the system-browser return or typed-code recovery to the initiating device's PKCE proof. */
 export class NativeHandoffService {
 	constructor(private readonly options: NativeHandoffOptions) {}
@@ -139,7 +149,8 @@ export class NativeHandoffService {
 			parentHash: session.idHash,
 			now: this.options.now()
 		});
-		const record = approved ? await this.options.store.find(input.handoffId) : null;
+		const record = await this.options.store.find(input.handoffId);
+		if (!approved) return authFail(codeRefusal(record, this.options.now()));
 		return record ? { approved: true, resource: record.resource } : authFail('handoff-invalid');
 	}
 

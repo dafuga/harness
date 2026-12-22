@@ -7,6 +7,7 @@ import {
 	partContractReply,
 	runFactoryPlan
 } from '../src/commands/development-tooling/factory-command/factoryPlanRunner';
+import { isRetryableSchemaError } from '../src/commands/development-tooling/factory-command/factoryPlanNormalize';
 import { synthesizeFactoryParts } from '../src/commands/development-tooling/factory-command/factoryPlanSynthesis';
 import { createFakeAskNotifier } from '../src/services/planning-collaboration/factory-review-service/commitAndAsk';
 import { loadDoorLockFixture } from './support/factories/doorLockFixture';
@@ -178,4 +179,14 @@ it('stops after 2 Ember retries on persistent schema failure without falling bac
 
 	expect(targetAttempts).toBe(3);
 	expect(seenModels.every((m) => m === 'muse-ember-1.1')).toBe(true);
+});
+
+it('retries a bad answer of any model by its error code, and nothing else', () => {
+	const coded = (code: string) => Object.assign(new Error('Invalid response.'), { code });
+	expect(isRetryableSchemaError(coded('E_MODEL_OUTPUT'))).toBe(true);
+	expect(isRetryableSchemaError(coded('E_MUSE_BAD_OUTPUT'))).toBe(true);
+	expect(isRetryableSchemaError('E_MODEL_OUTPUT: Invalid response.')).toBe(true);
+	expect(isRetryableSchemaError(coded('E_BUDGET_CAP'))).toBe(false);
+	expect(isRetryableSchemaError(new Error('E_MODEL_OUTPUT is only mentioned'))).toBe(false);
+	expect(isRetryableSchemaError(null)).toBe(false);
 });
