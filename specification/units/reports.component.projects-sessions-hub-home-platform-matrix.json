@@ -1,14 +1,14 @@
 {
 	"schemaVersion": 1,
-	"uid": "u_omo5b2hy5n",
 	"id": "reports.component.projects-sessions-hub-home-platform-matrix",
+	"uid": "u_omo5b2hy5n",
 	"kind": "component",
 	"title": "PlatformMatrix",
 	"responsibility": "Shows what each platform of a project runs, has built and has tested.",
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"composition": {
-		"level": "molecule",
+		"level": "organism",
 		"uses": [
 			"reports.component.projects-sessions-hub-home-build-badge",
 			"reports.component.projects-sessions-hub-home-commit-badge",
@@ -30,17 +30,11 @@
 			"packages/reports/src/components/projects-sessions/hub-home/PlatformMatrix.svelte",
 			"packages/reports/src/components/projects-sessions/hub-home/PlatformMatrix.types.ts"
 		],
-		"symbols": [
-			"PlatformMatrix",
-			"PlatformMatrix.header",
-			"PlatformProgress"
-		]
+		"symbols": ["PlatformMatrix", "PlatformMatrix.header", "PlatformProgress"]
 	},
 	"contract": {
 		"origin": "declared",
-		"primitives": [
-			"reports.component.shared-primitives-data-table"
-		],
+		"primitives": ["reports.component.shared-primitives-data-table"],
 		"inputs": [
 			{
 				"name": "PlatformMatrix.platforms",
