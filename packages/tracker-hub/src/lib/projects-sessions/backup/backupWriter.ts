@@ -4,7 +4,7 @@ import {
 	pointerObjectKey,
 	snapshotObjectKey
 } from './backupFormat';
-import { BackupServerFactory } from './backupVerify';
+import { BackupServerFactory } from './BackupServerFactory.verify';
 import type { WriteHubBackupOptions } from './backupInternal.types';
 import type {
 	TrackerBackupBucket,

@@ -1,4 +1,4 @@
-import { BackupServerFactory } from './backupVerify';
+import { BackupServerFactory } from './BackupServerFactory.verify';
 import { importJournalOps, importMetaRows } from '../store/trackerHubImport';
 import { initializeTrackerHub } from '../store/trackerHubSchema';
 import { ensurePendingStateTable, exportHubSnapshot, readConsistentHubData } from './backupFormat';

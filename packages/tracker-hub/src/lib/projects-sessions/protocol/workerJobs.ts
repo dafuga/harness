@@ -6,7 +6,7 @@ import type {
 	TrackerHubPayload
 } from '../../../models/projects-sessions/TrackerHub.types';
 import type { JobStore } from '../store/jobFence.types';
-import { routeAdminBackup } from '../backup/backupRoutes';
+import { serveAdminBackup } from '../backup/BackupServerFactory';
 import { ModelStatusSqlStore } from '../model-status/ModelStatusSqlStore';
 import { routeModelStatus, modelStatusPullPolicy } from '../model-status/modelStatusRoutes';
 import { TasksServerFactory } from './TrackerHubRouter';
@@ -62,11 +62,19 @@ export async function workerJobs(
 		return await state.blockConcurrencyWhile(async () => {
 			const caller = readCaller(request);
 			const peer = request.headers.get('x-tracker-node') ?? '';
-			const allowed =
-				job === 'backup'
-					? caller?.verified === 'admin' && !store.isRevoked(caller.key)
-					: checkOwnComputerKey((key) => store.isRevoked(key))(caller, peer).allowed;
-			if (!allowed) return trackerHubResponse(401, { error: 'unauthorized' });
+			// The backup factory checks its own admin key.
+			if (job === 'backup')
+				return await serveAdminBackup({
+					caller,
+					isRevoked: (key) => store.isRevoked(key),
+					active: () => store.jobs.run(job, () => true) ?? false,
+					deps: () => backupDeps(state.storage, store, env) ?? null,
+					method: request.method,
+					path,
+					body
+				}).catch((error) => hubErrorResponse(request, error));
+			if (!checkOwnComputerKey((key) => store.isRevoked(key))(caller, peer).allowed)
+				return trackerHubResponse(401, { error: 'unauthorized' });
 			if (!store.jobs.run(job, () => true))
 				return trackerHubResponse(503, { error: 'job inactive' });
 			const result = await dispatch(
@@ -98,12 +106,6 @@ async function dispatch(
 	const { request, path, body, peer, job } = input;
 	const { method } = request;
 	if (job === 'starts') return routeAgentControl(storage, env, { method, path, peer, body });
-	if (job === 'backup') {
-		const deps = backupDeps(storage, store, env);
-		return deps
-			? routeAdminBackup(deps, method, path, body)
-			: trackerHubResponse(503, { error: 'backup binding missing' });
-	}
 	if (job === 'phone-replica')
 		return TasksServerFactory(store, { peer, scoped: true }).phone(
 			input,

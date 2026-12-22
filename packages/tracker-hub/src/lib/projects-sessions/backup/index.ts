@@ -24,7 +24,7 @@ export {
 	type MockBackupFault
 } from './backupMock';
 export { compareHubStates, restoreHubBackup, type RestoreHubBackupOptions } from './backupRestore';
-export { routeAdminBackup, type BackupAdminDeps } from './backupRoutes';
+export { routeAdminBackup, type BackupAdminDeps } from './BackupServerFactory';
 export type {
 	TrackerBackupBucket,
 	TrackerBackupCadence,

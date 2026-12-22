@@ -12,7 +12,7 @@ import type {
 	TrackerBackupSnapshot
 } from './backupTypes';
 import type { RawOpRow } from './backupInternal.types';
-import { verifyBackupSnapshot } from './backupVerify';
+import { verifyBackupSnapshot } from './BackupServerFactory.verify';
 
 export { verifyBackupSnapshot };
 

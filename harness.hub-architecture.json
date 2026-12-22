@@ -1109,8 +1109,6 @@
 		"packages/tracker-hub/src/lib/projects-sessions/auth/verifyBearerToken.ts",
 		"packages/tracker-hub/src/lib/projects-sessions/backup/backupFormat.ts",
 		"packages/tracker-hub/src/lib/projects-sessions/backup/backupJobRunner.ts",
-		"packages/tracker-hub/src/lib/projects-sessions/backup/backupRoutes.ts",
-		"packages/tracker-hub/src/lib/projects-sessions/backup/backupVerify.ts",
 		"packages/tracker-hub/src/lib/projects-sessions/backup/backupWriter.ts",
 		"packages/tracker-hub/src/lib/projects-sessions/chief/ChiefAlertsService.ts",
 		"packages/tracker-hub/src/lib/projects-sessions/chief/SqlChiefJobFence.ts",

@@ -98,7 +98,7 @@ const fixtures: Record<string, [string, (api: Record<string, any>) => unknown]> 
 			})
 	],
 	BackupServerFactory: [
-		tracker + 'backup/backupVerify.ts',
+		tracker + 'backup/BackupServerFactory.verify.ts',
 		(m) => assert.rejects(m.verifyBackupSnapshot('{}'), /unsupported or missing version/)
 	]
 };
