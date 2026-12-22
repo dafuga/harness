@@ -1,0 +1,489 @@
+[
+	{
+		"id": "shared-only-mark-and-repost:call",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Verify shared-only-mark-and-repost returns registry branch shared-component marks and re-posted Review plan: <name> for the validated target name, latest published plan, and shared component marks from latest published plan, without creating a new plan or making paid AI calls.",
+		"input": {
+			"validated target name": "CustomerDashboard",
+			"latest published plan": "Published plan for CustomerDashboard. Status: published and approved.",
+			"shared component marks from latest published plan": [
+				"Header",
+				"Footer"
+			],
+			"flag": "--shared-only",
+			"tracker item id": "abc123",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"registry branch shared-component marks": [
+					"Header",
+					"Footer"
+				],
+				"re-posted Review plan: <name>": "Review plan: CustomerDashboard"
+			},
+			"requests": [
+				{
+					"action": "git.push-registry:push-registry",
+					"input": {
+						"ref": "registry"
+					}
+				},
+				{
+					"action": "tracker.flag-review:flag-review",
+					"input": {
+						"item": "abc123",
+						"body": "Review plan: CustomerDashboard\n\nPublished plan for CustomerDashboard. Status: published and approved.\n\nShared components marked on the registry branch:\n- Header\n- Footer"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "shared-only-mark-and-repost:cli",
+		"lane": "cli",
+		"scenario": "success",
+		"description": "Verify the --shared-only invocation of shared-only-mark-and-repost feeds the validated target name, latest published plan, and shared component marks from latest published plan and returns registry branch shared-component marks and re-posted Review plan: <name>.",
+		"input": {
+			"validated target name": "OrdersPage",
+			"latest published plan": "Published plan for OrdersPage. Status: published and approved.",
+			"shared component marks from latest published plan": [
+				"Header",
+				"Footer"
+			],
+			"flag": "--shared-only",
+			"tracker item id": "k9m2qx",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"registry branch shared-component marks": [
+					"Header",
+					"Footer"
+				],
+				"re-posted Review plan: <name>": "Review plan: OrdersPage"
+			},
+			"requests": [
+				{
+					"action": "git.push-registry:push-registry",
+					"input": {
+						"ref": "registry"
+					}
+				},
+				{
+					"action": "tracker.flag-review:flag-review",
+					"input": {
+						"item": "k9m2qx",
+						"body": "Review plan: OrdersPage\n\nPublished plan for OrdersPage. Status: published and approved.\n\nShared components marked on the registry branch:\n- Header\n- Footer"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "shared-only-mark-and-repost:transition",
+		"lane": "transition",
+		"scenario": "transition",
+		"description": "Verify shared-only-mark-and-repost state machine transitions using the validated target name, latest published plan, and shared component marks from latest published plan reach terminal states completed and failed and produce registry branch shared-component marks and re-posted Review plan: <name>.",
+		"input": {
+			"validated target name": "ProfilePage",
+			"latest published plan": "Published plan for ProfilePage. Status: published and approved.",
+			"shared component marks from latest published plan": [
+				"Header",
+				"Footer"
+			],
+			"flag": "--shared-only",
+			"tracker item id": "p4unit",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"registry branch shared-component marks": [
+					"Header",
+					"Footer"
+				],
+				"re-posted Review plan: <name>": "Review plan: ProfilePage"
+			},
+			"requests": [
+				{
+					"action": "git.push-registry:push-registry",
+					"input": {
+						"ref": "registry"
+					}
+				},
+				{
+					"action": "tracker.flag-review:flag-review",
+					"input": {
+						"item": "p4unit",
+						"body": "Review plan: ProfilePage\n\nPublished plan for ProfilePage. Status: published and approved.\n\nShared components marked on the registry branch:\n- Header\n- Footer"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "shared-only-mark-and-repost:flow-replay",
+		"lane": "flow-replay",
+		"scenario": "success",
+		"description": "Replay the UIPlanFactory flow end-to-end for shared-only-mark-and-repost using the validated target name, latest published plan, and shared component marks from latest published plan to produce registry branch shared-component marks and re-posted Review plan: <name>.",
+		"input": {
+			"validated target name": "ReportsHome",
+			"latest published plan": "Published plan for ReportsHome. Status: published and approved.",
+			"shared component marks from latest published plan": [
+				"Header",
+				"Footer"
+			],
+			"flag": "--shared-only",
+			"tracker item id": "zz81ab",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"registry branch shared-component marks": [
+					"Header",
+					"Footer"
+				],
+				"re-posted Review plan: <name>": "Review plan: ReportsHome"
+			},
+			"requests": [
+				{
+					"action": "git.push-registry:push-registry",
+					"input": {
+						"ref": "registry"
+					}
+				},
+				{
+					"action": "tracker.flag-review:flag-review",
+					"input": {
+						"item": "zz81ab",
+						"body": "Review plan: ReportsHome\n\nPublished plan for ReportsHome. Status: published and approved.\n\nShared components marked on the registry branch:\n- Header\n- Footer"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "shared-only-mark-and-repost:failure",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Verify shared-only-mark-and-repost honors failurePolicy stop on failure when feeding the validated target name, latest published plan, and shared component marks from latest published plan, without creating a new plan or making paid AI calls.",
+		"input": {
+			"validated target name": "CustomerDashboard",
+			"latest published plan": "Published plan for CustomerDashboard. Status: published and approved.",
+			"shared component marks from latest published plan": [
+				"Header",
+				"Footer"
+			],
+			"flag": "--create-new-plan",
+			"tracker item id": "abc123",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "DISALLOWED_FLAG",
+			"requests": []
+		}
+	},
+	{
+		"id": "shared-only-mark-and-repost:no-id",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "no-id",
+		"input": {
+			"validated target name": "CustomerDashboard",
+			"latest published plan": "Published plan for CustomerDashboard. Status: published and approved.",
+			"shared component marks from latest published plan": [
+				"Header",
+				"Footer"
+			],
+			"flag": "--shared-only",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_INPUT",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "shared-only-mark-and-repost:title-as-id",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "title-as-id",
+		"input": {
+			"validated target name": "CustomerDashboard",
+			"latest published plan": "Published plan for CustomerDashboard. Status: published and approved.",
+			"shared component marks from latest published plan": [
+				"Header",
+				"Footer"
+			],
+			"flag": "--shared-only",
+			"tracker item id": "Review plan: CustomerDashboard",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_INPUT",
+			"requests": []
+		}
+	},
+	{
+		"id": "shared-only-mark-and-repost:empty-id",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "empty-id",
+		"input": {
+			"validated target name": "CustomerDashboard",
+			"latest published plan": "Published plan for CustomerDashboard. Status: published and approved.",
+			"shared component marks from latest published plan": [
+				"Header",
+				"Footer"
+			],
+			"flag": "--shared-only",
+			"tracker item id": "",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_INPUT",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "shared-only-mark-and-repost:refspec-id",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "refspec-id",
+		"input": {
+			"validated target name": "CustomerDashboard",
+			"latest published plan": "Published plan for CustomerDashboard. Status: published and approved.",
+			"shared component marks from latest published plan": [
+				"Header",
+				"Footer"
+			],
+			"flag": "--shared-only",
+			"tracker item id": "x:production",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_INPUT",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "shared-only-mark-and-repost:long-id",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "long-id",
+		"input": {
+			"validated target name": "CustomerDashboard",
+			"latest published plan": "Published plan for CustomerDashboard. Status: published and approved.",
+			"shared component marks from latest published plan": [
+				"Header",
+				"Footer"
+			],
+			"flag": "--shared-only",
+			"tracker item id": "aaaaaaaaaaa",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_INPUT",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "shared-only-mark-and-repost:spaced-id",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "spaced-id",
+		"input": {
+			"validated target name": "CustomerDashboard",
+			"latest published plan": "Published plan for CustomerDashboard. Status: published and approved.",
+			"shared component marks from latest published plan": [
+				"Header",
+				"Footer"
+			],
+			"flag": "--shared-only",
+			"tracker item id": " abc123",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_INPUT",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "shared-only-mark-and-repost:held-ten",
+		"lane": "call",
+		"scenario": "success",
+		"description": "held-ten",
+		"input": {
+			"validated target name": "MapPage",
+			"latest published plan": "Published plan for MapPage. Status: published and approved.",
+			"shared component marks from latest published plan": [
+				"Map"
+			],
+			"flag": "--shared-only",
+			"tracker item id": "nuc0000001",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"registry branch shared-component marks": [
+					"Map"
+				],
+				"re-posted Review plan: <name>": "Review plan: MapPage"
+			},
+			"requests": [
+				{
+					"action": "git.push-registry:push-registry",
+					"input": {
+						"ref": "registry"
+					}
+				},
+				{
+					"action": "tracker.flag-review:flag-review",
+					"input": {
+						"item": "nuc0000001",
+						"body": "Review plan: MapPage\n\nPublished plan for MapPage. Status: published and approved.\n\nShared components marked on the registry branch:\n- Map"
+					}
+				}
+			]
+		},
+		"heldOut": true
+	}
+]

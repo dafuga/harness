@@ -1473,11 +1473,12 @@
 			"unitKind": "adapter",
 			"reuseMark": "factory-specific",
 			"contract": {
-				"responsibility": "For --shared-only, mark shared components on the registry branch and re-post the review on the latest published plan, without creating a new plan or making paid AI calls.",
+				"responsibility": "For --shared-only, mark shared components on the registry branch and re-post the review on the latest published plan, without creating a new plan or making paid AI calls. Post the review to 'tracker item id', taken from the latest published plan; when it is missing or not an id (^[a-z0-9]{6,10}$), throw INVALID_INPUT before any push.",
 				"inputs": [
 					"validated target name",
 					"latest published plan",
-					"shared component marks from latest published plan"
+					"shared component marks from latest published plan",
+					"tracker item id"
 				],
 				"outputs": [
 					"registry branch shared-component marks",
