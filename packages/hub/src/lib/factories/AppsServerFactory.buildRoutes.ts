@@ -1,13 +1,14 @@
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
 import {
 	deriveBuildOpenIdempotencyKey,
 	listProjectBuilds,
 	normAppsEnv,
 	prepareBuildOpenIntent
-} from '../../../../../lib/factories/AppsServerFactory';
-import type { AppsReleaseIntent } from '../../../../../lib/factories/AppsServerFactory.types';
-import type { AppsServerReceipt } from './appsStore.types';
-import type { AppsRouteAction, AppsRouteStore } from './serveApps.types';
-import { appsErrorResponse, appsJson, readAppsBuildOpenBody } from './serveAppsGuard';
+} from './AppsServerFactory';
+import type { AppsReleaseIntent } from './AppsServerFactory.types';
+import type { AppsServerReceipt } from './AppsServerFactory.store.types';
+import type { AppsRouteAction, AppsRouteStore } from './AppsServerFactory.serve.types';
+import { appsErrorResponse, appsJson, readAppsBuildOpenBody } from './AppsServerFactory.guard';
 
 export const APPS_OP_MAP: Record<string, AppsRouteAction> = {
 	default: 'list',
@@ -19,17 +20,24 @@ export const APPS_OP_MAP: Record<string, AppsRouteAction> = {
 	'apps-build-open': 'build-open'
 };
 
-export function appsReceiptMatches(
+const recorded = confirmReceipt({ outcomes: ['recorded'] });
+
+/** The server's receipt for exactly this release, or nothing. */
+export function confirmReleaseReceipt(
 	receipt: AppsServerReceipt | null,
 	intent: AppsReleaseIntent
-): boolean {
-	if (!receipt) return false;
-	return (
-		receipt.projectId === intent.projectId &&
-		normAppsEnv(receipt.environment) === intent.environment &&
-		receipt.versionToRelease === intent.versionToRelease &&
-		receipt.idempotencyKey === intent.idempotencyKey
-	);
+): AppsServerReceipt | null {
+	const proof = recorded(receipt, {
+		parse: (value) => (value ?? undefined) as AppsServerReceipt | undefined,
+		match: (found) =>
+			found.projectId === intent.projectId &&
+			normAppsEnv(found.environment) === intent.environment &&
+			found.versionToRelease === intent.versionToRelease &&
+			found.idempotencyKey === intent.idempotencyKey
+				? 'recorded'
+				: undefined
+	});
+	return proof.confirmed ? proof.receipt : null;
 }
 
 /** Serves GET /api/projects/[project]/apps/builds for an authorized member. */
