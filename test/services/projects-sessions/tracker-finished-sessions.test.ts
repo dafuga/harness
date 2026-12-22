@@ -1,3 +1,4 @@
+import type { StatementSync } from 'node:sqlite';
 import { expect, test, vi } from 'vitest';
 import { withTempDir } from '../../support/temporary';
 import { measureWorkload } from '../../support/measureWorkload';
@@ -50,25 +51,26 @@ test('a finished run frees its slot, the queued run starts and the pane closes w
 async function verifyWatchdogNoteReads({ runtime, database }: TrackerSlotFixture) {
 	const note = 'Archived note about the finished run';
 	runtime.store.appendLocal({ itemId: 'first00001', fields: { 'note+': note } });
+	// The watchdog prepared its note queries when it was built, so watch the statements run.
+	const statements = Object.getPrototypeOf(database.prepare('SELECT 1')) as StatementSync;
 	const queried: string[] = [];
-	const prepare = database.prepare.bind(database);
-	const spy = vi.spyOn(database, 'prepare').mockImplementation((sql) => {
-		const statement = prepare(sql);
-		if (sql.includes('SELECT hlc, node, text FROM item_notes')) {
-			const all = statement.all.bind(statement);
-			vi.spyOn(statement, 'all').mockImplementation((...bindings) => {
+	const spies = (['get', 'all'] as const).map((method) => {
+		const run = statements[method] as (...bindings: unknown[]) => never;
+		return vi.spyOn(statements, method).mockImplementation(function (
+			this: StatementSync,
+			...bindings: unknown[]
+		) {
+			if (/(count, max\(hlc\)|hlc, node, text) .*FROM item_notes/.test(this.sourceSQL))
 				queried.push(String(bindings[0]));
-				return all(...bindings);
-			});
-		}
-		return statement;
+			return run.apply(this, bindings);
+		});
 	});
 	try {
 		await runtime.watchdog!.inspect(null, new AbortController().signal);
 		expect(queried).toContain('second0001');
 		expect(queried).not.toContain('first00001');
 	} finally {
-		spy.mockRestore();
+		for (const spy of spies) spy.mockRestore();
 	}
 	const item = await runtime.items.handle(
 		new Request('http://tracker-fixture.invalid/items/first00001')
