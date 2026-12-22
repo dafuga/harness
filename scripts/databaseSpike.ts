@@ -24,7 +24,7 @@ const postgresApp = '/Applications/Postgres.app/Contents/Versions/latest/bin';
 const program = (name: string) =>
 	existsSync(join(postgresApp, name)) ? join(postgresApp, name) : name;
 const pgEnv = { PATH: process.env.PATH, LC_ALL: 'C', PGCONNECT_TIMEOUT: '4' };
-function localPostgres(socket: string): RecordDatabase {
+export function socketQuery(socket: string) {
 	function sql(text: string, params: Record<string, string> = {}) {
 		return execFileSync(
 			program('psql'),
@@ -44,11 +44,13 @@ function localPostgres(socket: string): RecordDatabase {
 			{ env: pgEnv, input: text + ';\n', encoding: 'utf8', timeout: 8000 }
 		).trim();
 	}
-	return postgresRecords(sql);
+	return sql;
 }
 
 /** A new cluster per test. A short private socket path fits macOS's Unix socket limit. */
-export async function withPostgres(run: (open: () => RecordDatabase) => Promise<void>) {
+export async function withPostgres(
+	run: (open: () => RecordDatabase, socket: string) => Promise<void>
+) {
 	const home = mkdtempSync('/tmp/harness-plans-');
 	const data = join(home, 'cluster');
 	const execute = (bin: string, args: string[]) =>
@@ -77,7 +79,7 @@ export async function withPostgres(run: (open: () => RecordDatabase) => Promise<
 			'-w',
 			'start'
 		]);
-		await run(() => localPostgres(home));
+		await run(() => postgresRecords(socketQuery(home)), home);
 	} finally {
 		if (existsSync(join(data, 'postmaster.pid')))
 			execute('pg_ctl', ['-D', data, '-m', 'fast', '-w', 'stop']);

@@ -1,3 +1,12 @@
+import { recordFactories } from '../packages/hub/src/routes/api/hub-home/recordFactories';
+import { randomUUID } from 'node:crypto';
+import { realpathSync, renameSync, rmSync } from 'node:fs';
+import { basename, resolve } from 'node:path';
+import {
+	databasePlan,
+	databaseSchema,
+	type DatabasePlan
+} from '../packages/engine/src/recordEvents';
 import assert from 'node:assert/strict';
 import { promisify } from 'node:util';
 import registry from '../designs/page-operations.json';
@@ -14,6 +23,9 @@ import { engineParts } from '../src/commands/development-tooling/factory-command
 const manifest = 'designs/engine-pages/plans.json';
 
 const inputs = [
+	'designs/database.json',
+	'packages/hub/src/routes/api/hub-home/recordFactories.ts',
+	'packages/engine/src/recordEvents.ts',
 	'packages/hub/src/routes/+layout.server.ts',
 	'packages/hub/src/routes/+layout.ts',
 	'packages/hub/src/routes/+layout.svelte',
@@ -91,6 +103,7 @@ function describe(name: string) {
 			read: policy.read,
 			queries: policy.queries,
 			writes: policy.write,
+			records: (policy as { records?: string[] }).records ?? [],
 			actions,
 			userPolicy: 'designs/page-access.json'
 		}
@@ -120,7 +133,15 @@ export async function workspacePage(stage: 'plan' | 'build', name: string) {
 	if (process.cwd() !== fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, ''))
 		throw new ExpectedCliError('Run the engine target from the Harness checkout.');
 	pageOperations(registry.operations);
-	pageAccess(pageRules, registry.sources, registry.operations);
+	const db = databasePlan(read('designs/database.json'));
+	pageAccess(pageRules, registry.sources, registry.operations, db.fields);
+	const missingFactories = db.triggers
+		.filter((t) => !Object.hasOwn(recordFactories(), t.factory))
+		.map((t) => t.factory);
+	if (stage === 'build' && missingFactories.length)
+		throw new ExpectedCliError(
+			'Missing registered database factories: ' + [...new Set(missingFactories)].join(', ')
+		);
 	const all = name === 'HubPages';
 	const plans = all
 		? await batch(Object.values(registry.pages).map((page) => page.name))
@@ -145,8 +166,16 @@ export async function workspacePage(stage: 'plan' | 'build', name: string) {
 	if (stage === 'plan') {
 		mkdirSync(output, { recursive: true });
 		for (const row of rows) writeFileSync(row.file, JSON.stringify(row.plan, null, 2) + '\n');
-		return all ? { stage, name, pages: rows } : rows[0];
+		return all
+			? {
+					stage,
+					name,
+					pages: rows,
+					database: { fields: db.fields, triggers: db.triggers, missingFactories }
+				}
+			: rows[0];
 	}
+	writeFileSync(join(output, 'database-d1.sql'), databaseSchema(db, 'd1').join(';\n') + ';\n');
 	const log = join(output, 'hub-build.log');
 	try {
 		const result = execFileSync('bun', ['run', '--cwd', 'packages/hub', 'build'], {
@@ -181,4 +210,264 @@ export async function workspacePage(stage: 'plan' | 'build', name: string) {
 		JSON.stringify(receipt, null, 2) + '\n'
 	);
 	return receipt;
+}
+type Options = {
+	read?: string;
+	queries?: string;
+	records?: string;
+	write?: string;
+	entry?: string;
+	scope?: string;
+	user?: string;
+	bind?: string;
+	route?: string;
+	method?: string;
+	params?: string;
+	apply?: boolean;
+	on?: string;
+	factory?: string;
+	remove?: boolean;
+	roles?: string;
+	account?: string;
+};
+function check(ok: unknown, message: string): asserts ok {
+	if (!ok) throw new ExpectedCliError(message);
+}
+function csv(text: string) {
+	const values = text === 'none' ? [] : text.split(',').map((s) => s.trim());
+	check(
+		values.every(Boolean) && values.length === new Set(values).size,
+		'Expected unique names or none'
+	);
+	return values;
+}
+const safe = (key: string) =>
+	/^[a-zA-Z][a-zA-Z0-9_]*$/.test(key) &&
+	!Object.hasOwn(Object.prototype, key) &&
+	key !== 'prototype';
+function local(root: string, file: string) {
+	root = realpathSync(root);
+	const path = resolve(root, file);
+	check(
+		path.startsWith(resolve(root) + '/') && existsSync(path) && realpathSync(path) === path,
+		'Expected a local file for ' + file
+	);
+	return path;
+}
+function configFile(root: string, name: string) {
+	const path = local(root, 'designs/' + name + '.json');
+	const text = readFileSync(path, 'utf8');
+	return { path, text, data: JSON.parse(text) };
+}
+function save(files: ReturnType<typeof configFile>[], apply?: boolean) {
+	const changed = files.filter(
+		(f) => JSON.stringify(f.data) !== JSON.stringify(JSON.parse(f.text))
+	);
+	if (apply) {
+		const pending = changed.map((f) => ({ ...f, temp: f.path + '.' + randomUUID() + '.tmp' }));
+		const done: typeof pending = [];
+		try {
+			for (const file of pending)
+				writeFileSync(file.temp, JSON.stringify(file.data, null, 2) + '\n', { flag: 'wx' });
+			for (const file of pending) {
+				check(readFileSync(file.path, 'utf8') === file.text, 'Configuration changed during review');
+				renameSync(file.temp, file.path);
+				done.push(file);
+			}
+		} catch (error) {
+			for (const file of done) writeFileSync(file.path, file.text);
+			throw error;
+		} finally {
+			for (const file of pending) rmSync(file.temp, { force: true });
+		}
+	}
+	return {
+		applied: Boolean(apply && changed.length),
+		changes: changed.map((f) => basename(f.path))
+	};
+}
+export function configureDatabase(root: string, field: string | undefined, opts: Options) {
+	const file = configFile(root, 'database');
+	const data = file.data;
+	if (opts.account !== undefined || opts.roles !== undefined) {
+		check(
+			!field &&
+				opts.account &&
+				opts.roles &&
+				!opts.on &&
+				!opts.factory &&
+				!opts.read &&
+				!opts.write &&
+				!opts.remove,
+			'Specify only --account and --roles'
+		);
+		check(
+			!Object.hasOwn(Object.prototype, opts.account) && opts.account !== 'prototype',
+			'Invalid account'
+		);
+		(data.roles ??= {})[opts.account] = csv(opts.roles);
+		const checked = databasePlan(data);
+		return {
+			...save([file], opts.apply),
+			account: opts.account,
+			roles: checked.roles[opts.account]
+		};
+	}
+	if (!field) {
+		check(
+			!opts.on && !opts.factory && !opts.read && !opts.write && !opts.remove,
+			'Choose collection.field first'
+		);
+		return databasePlan(data);
+	}
+	const [collection, ...path] = field.split('.');
+	const key = path.join('.');
+	const match = (item: { collection: string; field: string }) =>
+		item.collection === collection && item.field === key;
+	const current = data.fields.find(match);
+	if (!current) check(opts.read && opts.write, 'New fields require read and write permissions');
+	const next = {
+		collection,
+		field: key,
+		read: opts.read ?? current?.read,
+		write: opts.write ?? current?.write
+	};
+	if (current) Object.assign(current, next);
+	else data.fields.push(next);
+	if (opts.factory || opts.on || opts.remove) {
+		check(opts.factory && opts.on && safe(opts.factory), 'Supply both --on and --factory');
+		const events = csv(opts.on);
+		check(
+			events.length && events.every((e) => ['added', 'changed', 'deleted'].includes(e)),
+			'Unknown database event'
+		);
+		for (const event of events) {
+			const binding = { collection, field: key, event, factory: opts.factory };
+			const exists = data.triggers.findIndex(
+				(t: DatabasePlan['triggers'][number]) =>
+					match(t) && t.event === event && t.factory === opts.factory
+			);
+			if (opts.remove) {
+				check(exists >= 0, 'Unknown binding');
+				data.triggers.splice(exists, 1);
+			} else if (exists < 0) data.triggers.push(binding);
+		}
+	}
+	const plan = databasePlan(data);
+	return { ...save([file], opts.apply), field: next, triggers: plan.triggers.filter(match) };
+}
+export function configurePage(root: string, name: string, opts: Options) {
+	const routes = configFile(root, 'page-operations');
+	const policy = configFile(root, 'page-access');
+	const { pages, operations, sources } = routes.data;
+	let id = Object.keys(pages).find((k) => pages[k].name === name || k === name);
+	const kinds = ['read', 'queries', 'write', 'records'] as const;
+	if (!id) {
+		check(
+			opts.entry &&
+				/^[A-Z][a-zA-Z0-9]+Page$/.test(name) &&
+				kinds.every((k) => k === 'records' || opts[k] !== undefined) &&
+				!opts.user,
+			'New pages require a design, entry and explicit permissions'
+		);
+		id = name.slice(0, -4).toLowerCase();
+		check(
+			safe(id) &&
+				!Object.hasOwn(pages, id) &&
+				['workspace', 'project'].includes(opts.scope ?? 'workspace'),
+			'Invalid page or scope'
+		);
+		check(
+			/^packages\/[\w-]+\/src\/[\w/-]+\.svelte$/.test(opts.entry),
+			'Expected an existing component'
+		);
+		local(root, opts.entry);
+		local(root, 'designs/engine-pages/' + id + '.json');
+		pages[id] = { name, entry: opts.entry, scope: opts.scope ?? 'workspace' };
+		policy.data.pages[id] = { read: [], queries: [], write: [] };
+	} else check(!opts.entry && !opts.scope, 'Page already registered');
+	const grants = policy.data.pages[id];
+	check((!opts.route && !opts.method && !opts.params) || opts.bind, 'Expected --bind');
+	if (opts.bind) {
+		check(
+			!opts.user &&
+				safe(opts.bind) &&
+				!Object.hasOwn(operations, opts.bind) &&
+				!sources.includes(opts.bind),
+			'Expected a new operation'
+		);
+		check(
+			opts.route &&
+				/^\/api\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(opts.route) &&
+				!/^\/api\/(auth|hub-home)(\/|$)/.test(opts.route),
+			'Expected a fixed non-auth service route'
+		);
+		check(
+			opts.method && ['GET', 'POST', 'DELETE'].includes(opts.method),
+			'Expected GET, POST or DELETE'
+		);
+		const path = local(root, 'packages/hub/src/routes' + opts.route + '/+server.ts');
+		check(
+			new RegExp('^export (?:const|(?:async )?function) ' + opts.method + '\\b', 'm').test(
+				readFileSync(path, 'utf8')
+			),
+			'Missing handler'
+		);
+		check(
+			!Object.values(operations).some((v) => {
+				const r = v as { path: string; method: string };
+				return r.path === opts.route && r.method === opts.method;
+			}),
+			'Operation already registered'
+		);
+		operations[opts.bind] = {
+			method: opts.method,
+			path: opts.route,
+			query: csv(opts.params ?? 'none')
+		};
+	}
+	const actor = opts.user;
+	const users = policy.data.users;
+	if (actor !== undefined) {
+		check(
+			/^[a-zA-Z0-9][\w.:-]{0,190}$/.test(actor) &&
+				!Object.hasOwn(Object.prototype, actor) &&
+				actor !== 'prototype',
+			'Invalid account'
+		);
+		if (kinds.some((k) => opts[k] !== undefined)) {
+			const previous = users[actor]?.[id] ?? [];
+			const values = kinds.flatMap((k) => {
+				const list =
+					opts[k] !== undefined
+						? csv(opts[k]!)
+						: previous.filter((x: string) => (grants[k] ?? []).includes(x));
+				check(
+					list.every((x: string) => (grants[k] ?? []).includes(x)),
+					'User exceeds page policy'
+				);
+				return list;
+			});
+			(users[actor] ??= {})[id] = values;
+		}
+	} else for (const k of kinds) if (opts[k] !== undefined) grants[k] = csv(opts[k]!);
+	if (opts.bind)
+		check(
+			[...grants.queries, ...grants.write].includes(opts.bind),
+			'Grant the new operation in the same plan'
+		);
+	pageOperations(operations);
+	const db = databasePlan(configFile(root, 'database').data);
+	const access = pageAccess(policy.data, sources, operations, db.fields);
+	const result = actor ? access.authorize({ page: id }, { actor, owner: actor }) : grants;
+	return {
+		...save([routes, policy], opts.apply),
+		page: id,
+		...pages[id],
+		grants: result,
+		available: { read: sources, operations, records: db.fields },
+		...(actor
+			? { account: actor, otherPages: 'Only explicitly granted pages remain available.' }
+			: {})
+	};
 }

@@ -4,3 +4,4 @@ export * from './compose';
 export { pageData } from './pageData';
 export { searchCatalog } from './search';
 export * from './access';
+export * from './recordEvents';

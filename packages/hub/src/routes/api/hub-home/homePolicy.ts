@@ -1,4 +1,4 @@
-import { readPage, readProjects, pageOperation } from './pageData';
+import { readPage, readProjects, pageOperation, recordOperation } from './pageData';
 import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { visualReview } from './homeVisualReview';
@@ -43,6 +43,8 @@ export async function serveHubHome(request: Request, deps: HomeDeps): Promise<Re
 	const url = new URL(request.url);
 	const read = url.pathname === root && request.method === 'GET';
 	try {
+		if (url.pathname === root && url.searchParams.has('collection'))
+			return (await recordOperation(request, deps)) ?? refuse('hidden');
 		if (url.pathname === root && url.searchParams.has('operation')) {
 			return (await pageOperation(request, deps)) ?? refuse('hidden');
 		}

@@ -40,6 +40,62 @@ export async function loadCliProgram(args: readonly string[]): Promise<Command> 
 
 export function configureWorkflow(selectedCommand: Command, model: string) {
 	const family = selectedCommand.name();
+	if (family === 'plan') {
+		selectedCommand
+			.command('configure <page>')
+			.description('Inspect or configure workspace page access. Preview by default.')
+			.option('--read <names>', 'Comma-separated snapshot fields. Use none for an empty list.')
+			.option(
+				'--records <grants>',
+				'Comma-separated record grants such as read.tasks.status,write.tasks.status.'
+			)
+			.option('--queries <names>', 'Registered read operations, comma-separated or none.')
+			.option('--write <names>', 'Registered actions, comma-separated or none.')
+			.option(
+				'--user <account>',
+				'Narrow access for one account. Other pages are denied unless listed.'
+			)
+			.option('--entry <file>', 'Register an existing Svelte entry for this design.')
+			.option('--scope <scope>', 'Workspace or project scope for a new page.')
+			.option(
+				'--bind <operation>',
+				'Register an existing Hub service in the same update as its permission.'
+			)
+			.option('--route <path>', 'Service route such as /api/schedules.')
+			.option('--method <verb>', 'GET, POST or DELETE for --bind.')
+			.option('--params <names>', 'Allowed query arguments for --bind.')
+			.option('--apply', 'Write the reviewed changes. Omit to preview.')
+			.option('--json', 'Print the result as JSON.')
+			.action(async (page: string, opts) => {
+				const { configurePage } = await import('../../scripts/pageFactorySpike');
+				const result = configurePage(selectedCommand.opts().root ?? process.cwd(), page, opts);
+				console.log(JSON.stringify(result, null, 2));
+			});
+	}
+	if (family === 'plan')
+		selectedCommand
+			.command('database [field]')
+			.description('Inspect or plan database field permissions and post-commit factories.')
+			.option('--read <rule>', 'owner, role.<name> or never')
+			.option('--write <rule>', 'owner, role.<name> or never')
+			.option('--account <id>', 'Assign roles for the verified account')
+			.option('--roles <names>', 'Comma-separated roles or none')
+			.option('--on <events>', 'Comma-separated added, changed, deleted')
+			.option('--factory <name>', 'Registered server factory for the selected events')
+			.option('--remove', 'Remove this factory binding for the selected events')
+			.option('--apply', 'Save the reviewed database plan')
+			.option('--json', 'Print the result as JSON')
+			.action(async (field: string | undefined, opts) => {
+				const { configureDatabase } = await import('../../scripts/pageFactorySpike');
+				console.log(
+					JSON.stringify(
+						configureDatabase(selectedCommand.opts().root ?? process.cwd(), field, opts),
+						null,
+						2
+					)
+				);
+			});
+
 	if (family === 'plan' || family === 'build') {
 		const compose = selectedCommand
 			.command('compose <page>')

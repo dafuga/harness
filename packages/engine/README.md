@@ -91,3 +91,30 @@ Search the catalog before creating a component. Run `harness design components C
 - Commit the reviewed `designs/components.json` with the project. The catalog resolves former roles to the current implementation on each composition. Re-run `harness design compose <page>` with the original options, then `harness plan compose <page>`, `harness build compose <page>` and `harness test <page>`. Verify the result in each affected state.
 
 These commands change the design catalog. Cached pages can only tell you about designs present in that checkout. The commands leave Svelte files, handwritten imports, fixed Hub migration adapters and deployed pages alone. To undo a change, revert its catalog edit and recompose the affected pages.
+
+## Hub migration branch
+
+Run the checkout's commands with `bun src/cli/index.ts` in place of `harness` until the candidate is installed. Review the preview before adding `--apply`. The commands edit project JSON only. Commit reviewed changes before Plan pins the inputs.
+
+- `harness plan configure SettingsPage --json` shows the entry, current permissions and available operations. A page operation is a name for a server request. The registry fixes the route, method and accepted arguments. Use `--bind` with an existing service and grant it in the same update.
+- `harness plan database tasks.status --read owner --write role.editor --on added,changed,deleted --factory HomeServerFactory` plans a scalar field and events. First use requires both permissions. Adding a value, changing it and removing it are distinct. JSON null counts as a value. A missing key counts as absent. Run `harness plan database --account example --roles editor` to plan that role for an account. Roles from the browser are never accepted.
+- `harness plan configure TasksPage --records read.tasks.status,write.tasks.status` limits which fields the page can use. `--user example --records read.tasks.status` further limits that account. Account overrides are complete allowlists. Omitted pages are denied. The Hub currently confines records to the signed-in account. Only the host can pass a different owner and verified roles to the engine.
+- `harness plan page HubPages --target engine --no-publish --json` plans all entries with three workers. `harness build page HubPages --target engine --no-publish --json` checks those plans and factory registration, writes D1 migration SQL alongside the local build receipt and compiles one Hub worker. Neither command applies migrations or deploys.
+
+### Runtime
+
+The server reads the session and the page projection through the same Hub endpoint used by the browser. It checks the actor and page before sending initial HTML and Svelte hydration data. Anonymous requests receive the sign-in view. The response is private and cannot be cached. Project details, live updates and device connections can still load in the browser.
+
+The host imports `@harness/engine/database`. Use `d1Records(binding, plan, factories)` for D1 or `asyncRecords(driver, plan, factories)` with `sqliteDriver` or `postgresDriver`. Run `migrate()` once for a reviewed database plan using a dedicated connection. This owns the engine record table and trigger definitions. It never watches unrelated app tables. Direct driver methods are privileged. Page traffic uses `recordEndpoint` with page grants and a verified account. GET and POST use `/api/hub-home?page=tasks&collection=tasks&id=example`. A POST carries `revision`, `changes` and optional `unset` field names. Use a null revision to create. Stale revisions return HTTP 409.
+
+A database trigger queues each event in the same transaction as its write. The adapter drains committed events after its writes. Call `dispatch()` from a scheduled server job for retries and changes written outside the adapter. Delivery is at least once. Deduplicate side effects by event ID. HTTP 202 means the record committed with delivery pending. Drain outstanding events before retiring a binding. The registered Hub callback is a best-effort Home refresh for the account named in the record key. Other apps supply their own trusted registry. The shipped Hub database plan starts empty. No production data or existing app tables are migrated.
+
+### Local verification
+
+Run `bun scripts/pageAccessSpikeTest.ts` for the policies and CLI configuration, and `bun scripts/recordEventsTest.ts` for SQLite and an isolated PostgreSQL cluster. The Hub route suite exercises the D1 endpoint using local Miniflare. Run the complete adapter checks on D1 with Node and the installed esbuild binary.
+
+```sh
+node_modules/.bin/esbuild scripts/recordEventsTest.ts --platform=node --format=esm --bundle --external:miniflare --external:bun --external:bun:sqlite --external:./databaseSpike --outfile=.cache/harness/d1-check.mjs
+node .cache/harness/d1-check.mjs d1
+```
+

@@ -15,7 +15,7 @@
 		"visibility": "internal"
 	},
 	"owns": {
-		"source": ["packages/hub/src/routes/+layout.svelte", "packages/hub/src/routes/+layout.ts"],
+		"source": ["packages/hub/src/routes/+layout.svelte", "packages/hub/src/routes/+layout.ts","packages/hub/src/routes/+layout.server.ts"],
 		"symbols": ["+layout", "ssr"]
 	},
 	"contract": {
@@ -36,9 +36,9 @@
 			},
 			{
 				"name": "ssr",
-				"type": "false",
-				"description": "This layout module exports `false` for SvelteKit's `ssr` setting. It tells SvelteKit to render hosted pages in the browser, where the signed-in session and bridge live.",
-				"examples": [false]
+				"type": "true",
+				"description": "Render the first response using the verified session and the requested page permissions.",
+				"examples": [true]
 			}
 		],
 		"errors": [],

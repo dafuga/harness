@@ -98,3 +98,51 @@ assert.throws(() =>
 	)
 );
 console.log('Page operations, user restrictions, method and parameter checks passed');
+
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { configurePage, configureDatabase } from './pageFactorySpike';
+const copy = mkdtempSync(join(tmpdir(), 'harness-grants-'));
+try {
+	mkdirSync(join(copy, 'designs'));
+	for (const file of ['database', 'page-operations', 'page-access']) {
+		const name = 'designs/' + file + '.json';
+		copyFileSync(name, join(copy, name));
+	}
+	const configure = (page: string, options: Parameters<typeof configurePage>[2]) =>
+		configurePage(copy, page, options);
+	const field = 'tasks.status';
+	assert.throws(() => configureDatabase(copy, field, { read: 'owner', apply: true }));
+	assert.throws(() => configure('tasks', { records: 'read.tasks.status', apply: true }));
+	configureDatabase(copy, field, {
+		read: 'owner',
+		write: 'role.editor',
+		on: 'added,changed,deleted',
+		factory: 'HomeServerFactory',
+		apply: true
+	});
+	configureDatabase(copy, undefined, { account: 'a', roles: 'editor', apply: true });
+	const original = readFileSync(join(copy, 'designs/page-access.json'), 'utf8');
+	configure('tasks', { records: 'read.tasks.status' });
+	assert.equal(readFileSync(join(copy, 'designs/page-access.json'), 'utf8'), original);
+	configure('tasks', { records: 'read.tasks.status,write.tasks.status', apply: true });
+	configure('tasks', { user: 'a', records: 'read.tasks.status', apply: true });
+	assert.throws(() => configure('tasks', { user: 'a', records: 'read.tasks.secret', apply: true }));
+	assert.throws(() => configure('tasks', { user: '__proto__', read: 'none', apply: true }));
+	assert.throws(() => configure('tasks', { user: 'a', read: 'notRegistered', apply: true }));
+	assert.equal(configure('settings', { user: 'a' }).grants, null);
+	const dir = join(copy, 'packages/hub/src/routes/api/example');
+	mkdirSync(dir, { recursive: true });
+	writeFileSync(join(dir, '+server.ts'), 'export const GET = handler;');
+	const options = { bind: 'example', method: 'GET', route: '/api/example', apply: true };
+	assert.throws(() => configure('settings', options));
+	assert.throws(() =>
+		configure('settings', { ...options, route: '/api/auth/status', queries: 'example' })
+	);
+	configure('settings', { ...options, queries: 'example' });
+	assert.deepEqual(configure('settings', {}).grants.queries, ['example']);
+	console.log('Field, operation, account and permission configuration passed in isolated files.');
+} finally {
+	rmSync(copy, { recursive: true, force: true });
+}

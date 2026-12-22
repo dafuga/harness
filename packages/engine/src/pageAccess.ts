@@ -7,12 +7,24 @@ const key = z
 // The Prototype screen is a literal route, never a record field or property path.
 const pageId = z.union([key, z.literal('prototype')]);
 const columns = z.array(key).refine((fields) => new Set(fields).size === fields.length);
-const page = z.strictObject({ read: columns, queries: columns.default([]), write: columns });
+const recordGrant = z
+	.string()
+	.regex(/^(read|write)\.[a-zA-Z][a-zA-Z0-9_]*(?:\.[a-zA-Z][a-zA-Z0-9_]*)+$/);
+const uniqueNames = (v: string[]) => new Set(v).size === v.length;
+const page = z.strictObject({
+	read: columns,
+	queries: columns.default([]),
+	write: columns,
+	records: z.array(recordGrant).refine(uniqueNames).default([])
+});
 const schema = z.strictObject({
 	version: z.literal(1),
 	default: z.literal('deny'),
 	pages: z.record(pageId, page),
-	users: z.record(z.string().min(1), z.record(pageId, columns))
+	users: z.record(
+		z.string().min(1),
+		z.record(pageId, z.array(z.union([key, recordGrant])).refine(uniqueNames))
+	)
 });
 const request = z.strictObject({ page: pageId });
 export type PageIdentity = { actor: string; owner: string };
@@ -28,10 +40,16 @@ export function projectFields<T extends object>(source: T, fields: readonly stri
 export function pageAccess(
 	raw: unknown,
 	available: readonly string[],
-	operations: Record<string, { method: string }> = {}
+	operations: Record<string, { method: string }> = {},
+	database: readonly { collection: string; field: string }[] = []
 ) {
 	const { pages, users } = schema.parse(raw);
 	for (const rule of Object.values(pages)) {
+		for (const grant of rule.records)
+			if (
+				!database.some((f) => f.collection + '.' + f.field === grant.slice(grant.indexOf('.') + 1))
+			)
+				throw Error('Unknown record field ' + grant);
 		for (const op of [...rule.queries, ...rule.write]) {
 			if (
 				!Object.hasOwn(operations, op) ||
@@ -49,7 +67,12 @@ export function pageAccess(
 			if (
 				!Object.hasOwn(pages, id) ||
 				!fields.every((field) =>
-					[...pages[id]!.read, ...pages[id]!.queries, ...pages[id]!.write].includes(field)
+					[
+						...pages[id]!.read,
+						...pages[id]!.queries,
+						...pages[id]!.write,
+						...pages[id]!.records
+					].includes(field)
 				)
 			)
 				throw Error('User exceeds page policy ' + id);
@@ -69,7 +92,8 @@ export function pageAccess(
 			actor: identity.actor,
 			read: allowed(rule.read),
 			queries: allowed(rule.queries),
-			write: allowed(rule.write)
+			write: allowed(rule.write),
+			records: allowed(rule.records)
 		};
 	}
 	async function query<T extends object>(

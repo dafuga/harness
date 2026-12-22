@@ -349,3 +349,63 @@ test('page operations use only registered routes for the browser session and pre
 		{ path: '/api/push', method: 'POST', body: '{"quiet":true}' }
 	]);
 });
+
+test('the shared endpoint scopes D1 fields and fires the planned factory after a committed change', async () => {
+	const { d1Records, recordEndpoint } = await import('../../../engine/src/recordEvents');
+	const { pageAccess } = await import('../../../engine/src/pageAccess');
+	const fixture = overviewFixture();
+	const cookie = await fixture.browser();
+	const other = await fixture.browser(OTHER);
+	const { db, close } = await sheets('');
+	try {
+		const fields = [{ collection: 'tasks', field: 'status', read: 'owner', write: 'owner' }];
+		const triggers = ['added', 'changed', 'deleted'].map((event) => ({
+			collection: 'tasks',
+			field: 'status',
+			event,
+			factory: 'TaskStatusFactory'
+		}));
+		const seen: string[] = [];
+		const database = d1Records(
+			db,
+			{ version: 1, fields, triggers },
+			{
+				TaskStatusFactory(event) {
+					seen.push(event.event);
+				}
+			}
+		);
+		await database.migrate();
+		const grants = ['read.tasks.status', 'write.tasks.status'];
+		const policy = pageAccess(
+			{
+				version: 1,
+				default: 'deny',
+				pages: { tasks: { read: [], write: [], records: grants } },
+				users: { [OTHER.id]: { tasks: [grants[0]] } }
+			},
+			[],
+			{},
+			fields
+		);
+		const deps = { ...fixture.homeDeps(), db, records: recordEndpoint(database, policy) };
+		const query = '?page=tasks&collection=tasks&id=demo';
+		const post = (body: unknown, who = cookie, path = query) =>
+			serveHubHome(homeRequest('POST', { cookie: who }, path, body), deps);
+		const get = (who: string) => serveHubHome(homeRequest('GET', { cookie: who }, query), deps);
+		const add = { revision: null, changes: { status: 'ready' } };
+		expect((await post(add, other)).status).toBe(404);
+		expect((await post(add, cookie, query + '&actorId=any')).status).toBe(404);
+		expect((await post(add, cookie, query.replace('page=tasks', 'page=home'))).status).toBe(404);
+		expect((await post({ ...add, changes: { secret: true } })).status).toBe(404);
+		expect((await post(add)).status).toBe(200);
+		expect((await post(add)).status).toBe(409);
+		expect(await (await get(cookie)).json()).toEqual({ revision: 0, data: { status: 'ready' } });
+		expect((await get(other)).status).toBe(404);
+		expect((await post({ revision: 0, changes: { status: 'done' } })).status).toBe(200);
+		expect((await post({ revision: 1, changes: {}, unset: ['status'] })).status).toBe(200);
+		expect(seen).toEqual(['added', 'changed', 'deleted']);
+	} finally {
+		await close();
+	}
+});
