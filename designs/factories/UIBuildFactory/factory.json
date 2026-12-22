@@ -445,7 +445,7 @@
 		},
 		{
 			"id": "click-chosen-controls",
-			"summary": "In one mock run of the built page, use each control whose binding Ember chose and check that exactly the planned step is called, with the planned port. A wrong, missing or extra call fails the build and names the control. No chosen control means nothing to click.",
+			"summary": "In one mock run of the built page, use each control whose binding Ember chose and check that exactly the planned step is called, with the planned port. A wrong, missing or extra call fails the build and names the control. No chosen control means nothing to click. A control that only changes the view must call no step and must visibly change the page; otherwise it is a dead button and is named.",
 			"inputs": [
 				"settled-plan",
 				"landed-parts"

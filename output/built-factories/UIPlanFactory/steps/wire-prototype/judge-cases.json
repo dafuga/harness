@@ -179,7 +179,7 @@
 							"route": "/tasks",
 							"factory": "route",
 							"step": "/tasks",
-							"port": "open",
+							"port": "navigate",
 							"module": "route /tasks",
 							"moduleSha256": null,
 							"definitionSha256": null,
@@ -1424,7 +1424,7 @@
 							"factory": "route",
 							"step": "view",
 							"port": "none",
-							"module": "route view",
+							"module": "route /view",
 							"moduleSha256": null,
 							"definitionSha256": null,
 							"source": "reused"

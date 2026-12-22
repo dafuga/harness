@@ -777,7 +777,7 @@
 		},
 		{
 			"id": "wire-prototype",
-			"summary": "Bind every prototype control and data field of the page to a step and port of the page's own factories. Reuse an earlier binding from the plan while its step and port still exist. Bind the rest only on an exact match of action name and arguments, or as a page link. List what is left with every step and port that could take it. A control that sends, pays, deletes, approves, signs in, or opens Vault or the secure browser needs an exact match, or stops the plan by name; a step that does any of these is never offered for another control.",
+			"summary": "Bind every prototype control and data field of the page to a step and port of the page's own factories. Reuse an earlier binding from the plan while its step and port still exist. Bind the rest only on an exact match of action name and arguments, or as a page link. List what is left with every step and port that could take it. A control that sends, pays, deletes, approves, signs in, or opens Vault or the secure browser needs an exact match, or stops the plan by name; a step that does any of these is never offered for another control. A control that is not one of these also gets the offer: only changes the view, calls no step.",
 			"inputs": [
 				"validated target name",
 				"DOM element inventory",

@@ -858,7 +858,7 @@
 								"factory": "route",
 								"step": "view",
 								"port": "none",
-								"module": "route view",
+								"module": "route /view",
 								"moduleSha256": null,
 								"definitionSha256": null,
 								"source": "ember"
@@ -883,7 +883,7 @@
 						"factory": "route",
 						"step": "view",
 						"port": "none",
-						"module": "route view",
+						"module": "route /view",
 						"moduleSha256": null,
 						"definitionSha256": null,
 						"source": "ember"

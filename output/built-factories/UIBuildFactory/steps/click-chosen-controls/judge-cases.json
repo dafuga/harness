@@ -57,6 +57,7 @@
 							{
 								"id": "action .tidy",
 								"found": true,
+								"changed": true,
 								"calls": [
 									{
 										"factory": "ListFactory",
@@ -176,6 +177,7 @@
 							{
 								"id": "action .tidy",
 								"found": true,
+								"changed": true,
 								"calls": [
 									{
 										"factory": "ListFactory",
@@ -270,6 +272,7 @@
 							{
 								"id": "action .tidy",
 								"found": true,
+								"changed": true,
 								"calls": [
 									{
 										"factory": "ListFactory",
@@ -318,7 +321,7 @@
 						"factory": "route",
 						"step": "view",
 						"port": "none",
-						"module": "route view",
+						"module": "route /view",
 						"moduleSha256": null,
 						"definitionSha256": null,
 						"source": "ember"
@@ -333,6 +336,7 @@
 							{
 								"id": "action .tidy",
 								"found": true,
+								"changed": true,
 								"calls": []
 							}
 						]
@@ -379,7 +383,7 @@
 						"factory": "route",
 						"step": "view",
 						"port": "none",
-						"module": "route view",
+						"module": "route /view",
 						"moduleSha256": null,
 						"definitionSha256": null,
 						"source": "ember"
@@ -394,6 +398,7 @@
 							{
 								"id": "action .tidy",
 								"found": true,
+								"changed": true,
 								"calls": [
 									{
 										"factory": "ListFactory",
@@ -450,6 +455,7 @@
 							{
 								"id": "action .tidy",
 								"found": false,
+								"changed": true,
 								"calls": [
 									{
 										"factory": "ListFactory",
@@ -467,6 +473,124 @@
 		},
 		"expect": {
 			"error": "CONTROL_NOT_PROVEN"
+		},
+		"heldOut": true
+	},
+	{
+		"id": "click-chosen-controls:dead-button",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A control that only changes the view but changes nothing is a dead button.",
+		"input": {
+			"settled-plan": {
+				"page": "ListPage",
+				"pageBindings": [
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null,
+						"route": null,
+						"factory": "route",
+						"step": "view",
+						"port": "none",
+						"module": "route /view",
+						"moduleSha256": null,
+						"definitionSha256": null,
+						"source": "ember"
+					}
+				]
+			},
+			"landed-parts": [],
+			"$actions": {
+				"page-mock:click": {
+					"reply": {
+						"results": [
+							{
+								"id": "action .tidy",
+								"found": true,
+								"changed": false,
+								"calls": []
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CONTROL_NOT_PROVEN"
+		}
+	},
+	{
+		"id": "click-chosen-controls:held-step-without-change",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A control that calls its step need not change the page in the mock run.",
+		"input": {
+			"settled-plan": {
+				"page": "ListPage",
+				"pageBindings": [
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null,
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "filter",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "ember"
+					}
+				]
+			},
+			"landed-parts": [],
+			"$actions": {
+				"page-mock:click": {
+					"reply": {
+						"results": [
+							{
+								"id": "action .tidy",
+								"found": true,
+								"changed": false,
+								"calls": [
+									{
+										"factory": "ListFactory",
+										"step": "load-items",
+										"ports": [
+											"filter"
+										]
+									}
+								]
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"clicked-controls": {
+					"page": "ListPage",
+					"clicked": [
+						{
+							"id": "action .tidy",
+							"label": "Tidy",
+							"factory": "ListFactory",
+							"step": "load-items",
+							"port": "filter"
+						}
+					]
+				}
+			}
 		},
 		"heldOut": true
 	}
