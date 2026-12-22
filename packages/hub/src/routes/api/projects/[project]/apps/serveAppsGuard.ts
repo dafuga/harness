@@ -1,3 +1,4 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { nativePreviewGrant } from '../projectPreviewOrigin';
 import { z } from 'zod';
@@ -11,6 +12,10 @@ import type { AppsRouteAction, AppsServerDeps } from './serveApps.types';
 import type { AppsActionBody, AppsBuildOpenBody } from './serveAppsGuard.types';
 
 const { json } = respond({ refusals: {} });
+const access = checkAccess({
+	who: 'owner',
+	allow: [{ kind: 'browser' }, { kind: 'native', resource: 'projects' }]
+});
 
 export const APPS_STATUS_BY_CODE: Record<AppsServerErrorCode, number> = {
 	PROJECT_NOT_FOUND: 404,
@@ -55,20 +60,13 @@ export const appsErrorResponse = (r: Extract<AppsServerResult<unknown>, { ok: fa
 		APPS_STATUS_BY_CODE[r.code]
 	);
 
-const appsSessionAllowed = (session: { kind: string; resource?: string }) =>
-	session.kind === 'browser' || (session.kind === 'native' && session.resource === 'projects');
-
-const appsOwnerMatches = (actorId: string, ownerId?: string) =>
-	ownerId === undefined || actorId === ownerId.trim();
-
 export async function appsActor(request: Request, deps: AppsServerDeps) {
-	if (deps.ownerId !== undefined && !deps.ownerId.trim()) return null;
+	const ownerId = deps.ownerId?.trim();
+	if (!ownerId) return null;
 	const session = await deps.sessions?.resolve(request);
-	const actorId = session?.actor.id;
-	if (!session || !actorId || !appsSessionAllowed(session)) return null;
-	return appsOwnerMatches(actorId, deps.ownerId)
-		? { actorId, native: nativePreviewGrant(request, session) }
-		: null;
+	const decision = access(session, ownerId);
+	if (!session || !decision.allowed) return null;
+	return { actorId: decision.actorId, native: nativePreviewGrant(request, session) };
 }
 
 function checkMutationRequest(
