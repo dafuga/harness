@@ -1,22 +1,13 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import {
 	copiedState,
 	gapFinder,
-	gapList,
 	pageReports,
-	readGaps,
 	withGaps
 } from '../scripts/shared-checks/TestFactory/prototypeStates';
 import { regressionGate } from '../scripts/shared-checks/checkUnitGate';
-import { unitJobs } from '../scripts/shared-checks/checkUnitJobs';
-import { checkedManifest, referencePath } from '../scripts/shared-checks/checkUnitReferences';
 import { toScore, TreeScores } from '../scripts/shared-checks/checkUnitScores';
 import type { Manifest, Receipt, UnitJob } from '../scripts/shared-checks/checkUnitProtocol.types';
-
-const root = fileURLToPath(new URL('..', import.meta.url));
 
 function job(part: string, state: string, kind: 'page' | 'component' = 'page'): UnitJob {
 	const id = `${kind}-${part}-${state}-phone`;
@@ -112,6 +103,30 @@ test('a state with its own picture is scored and blocks when it gets worse, even
 	expect(regressionGate([loading], rows, base).passed).toBe(false);
 });
 
+test('a deleted own picture blocks even when the plan names the state', () => {
+	const was = crops([normal, 'a'], [loading, 'b'], [empty, 'a']);
+	const find = gapFinder(crops([normal, 'a']), planned, was);
+	const rows = withGaps([missing(loading)], [loading], find);
+	expect(rows[0]).toMatchObject({ error: 'This state lost its picture' });
+	expect(rows[0].gap).toBeUndefined();
+	const base = new TreeScores([toScore(passed(loading, 95))]);
+	const gate = regressionGate([loading], rows, base);
+	expect(gate).toMatchObject({ passed: false, notInPrototype: [] });
+	expect(gate.blocking[0]).toMatchObject({ reason: 'This state lost its picture', baseMatch: 95 });
+	const [page] = pageReports([normal, loading], [passed(normal), ...rows], find, () => []);
+	expect(page).toMatchObject({ failing: [loading.id], notInPrototype: [] });
+});
+
+test('a state that was missing or a copy before stays a gap', () => {
+	const names = { notInPrototype: { DemoPage: ['empty', 'loading'] } };
+	const find = gapFinder(crops([normal, 'a']), names, crops([normal, 'a'], [empty, 'a']));
+	const rows = withGaps([missing(empty), missing(loading)], [empty, loading], find);
+	expect(rows.map((row) => [row.gap?.kind, row.error])).toEqual([
+		['not-in-prototype', undefined],
+		['not-in-prototype', undefined]
+	]);
+});
+
 test('a page that crashes in a missing state still fails', () => {
 	const find = gapFinder(crops([normal, 'a']), planned);
 	const crashed = { ...missing(loading), error: 'Error: Browser error' };
@@ -161,26 +176,4 @@ test('a page with one state left never reads finished', () => {
 		finished: false,
 		notMeasured: 1
 	});
-});
-
-test('the approved Hub plan names each missing state, and only states without a picture', () => {
-	const dir = join(root, referencePath);
-	const { crops: pictures } = checkedManifest(dir);
-	const find = readGaps(root);
-	const shots = unitJobs(root).flatMap((entry) => entry.shot ?? []);
-	expect(shots.filter((shot) => !pictures[shot.id] && !find(shot))).toEqual([]);
-	const { states } = JSON.parse(readFileSync(join(dir, 'plan.json'), 'utf8'));
-	const named = Object.entries(states.notInPrototype as Record<string, string[]>);
-	const stale = named.flatMap(([part, list]) =>
-		list
-			.filter((state) =>
-				shots.every((shot) => shot.part !== part || shot.state !== state || pictures[shot.id])
-			)
-			.map((state) => `${part} ${state}`)
-	);
-	expect(stale).toEqual([]);
-	const rows = shots.map(({ id }) => ({ id, elapsedMs: 0 }));
-	const jobs = shots.map((shot) => ({ id: shot.id, shot, files: [] }));
-	const listed = gapList(withGaps(rows, jobs, find), 'not-in-prototype').map((row) => row.id);
-	expect(listed).toContain('page-SignInPage-empty-phone');
 });

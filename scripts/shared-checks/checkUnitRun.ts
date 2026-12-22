@@ -128,7 +128,7 @@ export async function runSelection(root: string, options: UnitSelection) {
 	const keys = cacheable.length ? resultKeys(root, cacheable) : [];
 	const cache = join(home, 'passed');
 	const files = new Map(cacheable.map((job, i) => [job.id, join(cache, keys[i]!)]));
-	const find = readGaps(root);
+	const find = readGaps(root, options.against);
 	const known = withGaps(knownRows(home, tree, jobs, options), jobs, find);
 	const seen = new Set(known.map((row) => row.id));
 	const pending = jobs.filter((job) => {

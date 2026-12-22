@@ -4235,5 +4235,268 @@
 			}
 		},
 		"heldOut": true
+	},
+	{
+		"id": "compare-with-main:lost-picture",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A real picture was deleted and the plan names the state: the engine sends an error, so it blocks.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "visual",
+						"part": "ListPage",
+						"state": "default",
+						"match": 95,
+						"designPassed": true
+					},
+					{
+						"id": "p2",
+						"kind": "visual",
+						"part": "ListPage",
+						"state": "empty",
+						"error": "This state lost its picture"
+					}
+				],
+				"baseline": [
+					{
+						"id": "p1",
+						"kind": "visual",
+						"part": "ListPage",
+						"state": "default",
+						"match": 95,
+						"designPassed": true
+					},
+					{
+						"id": "p2",
+						"kind": "visual",
+						"part": "ListPage",
+						"state": "empty",
+						"match": 97,
+						"designPassed": true
+					}
+				],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "blocked",
+					"blocking": [
+						{
+							"id": "p2",
+							"reason": "This state lost its picture",
+							"match": null,
+							"baseMatch": 97
+						}
+					],
+					"known": [],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:held-lost-and-copied",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A lost picture blocks even with tolerances accepted; next to it a copy the base also had is only listed.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": true,
+				"by": "Lead",
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "p1",
+						"kind": "visual",
+						"part": "ListPage",
+						"state": "default",
+						"match": 95,
+						"designPassed": true
+					},
+					{
+						"id": "p2",
+						"kind": "visual",
+						"part": "ListPage",
+						"state": "empty",
+						"error": "This state lost its picture"
+					},
+					{
+						"id": "p3",
+						"kind": "visual",
+						"part": "ListPage",
+						"state": "loading",
+						"gap": {
+							"kind": "not-in-prototype",
+							"reason": "The picture is a copy of default"
+						}
+					}
+				],
+				"baseline": [
+					{
+						"id": "p1",
+						"kind": "visual",
+						"part": "ListPage",
+						"state": "default",
+						"match": 95,
+						"designPassed": true
+					},
+					{
+						"id": "p2",
+						"kind": "visual",
+						"part": "ListPage",
+						"state": "empty",
+						"match": 97,
+						"designPassed": true
+					},
+					{
+						"id": "p3",
+						"kind": "visual",
+						"part": "ListPage",
+						"state": "loading",
+						"match": 96,
+						"designPassed": true
+					}
+				],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "blocked",
+					"blocking": [
+						{
+							"id": "p2",
+							"reason": "This state lost its picture",
+							"match": null,
+							"baseMatch": 97
+						}
+					],
+					"known": [],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"notInPrototype": [
+						{
+							"id": "p3",
+							"part": "ListPage",
+							"state": "loading",
+							"reason": "The picture is a copy of default"
+						}
+					]
+				}
+			}
+		},
+		"heldOut": true
 	}
 ]

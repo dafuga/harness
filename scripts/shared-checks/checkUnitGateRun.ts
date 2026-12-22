@@ -46,7 +46,7 @@ export async function gateRows(
 		const files = asked.filter((job) => job.testFile);
 		const result = [...local, ...(files.length ? await runVitestFiles(root, files) : [])];
 		recordScores(home, tree, result.map(toScore));
-		replaceRows(rows, withGaps(result, jobs, readGaps(root)));
+		replaceRows(rows, withGaps(result, jobs, readGaps(root, base)));
 	};
 	const byId = new Map(jobs.map((job) => [job.id, job]));
 	// Code failures from the other computer run here before they are compared.
