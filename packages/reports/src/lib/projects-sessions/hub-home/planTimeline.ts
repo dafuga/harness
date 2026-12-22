@@ -1,3 +1,4 @@
+import { readHub } from '@dafuga01/factory-runtime/modules/readHub';
 import { z } from 'zod';
 import { timelineVersion, timelinePlayer, type TimelineScene } from './TimelinesFactory';
 import type { TrackerArtifact } from '../../../../../../src/utils/projects-sessions/trackerPlanning.types';
@@ -51,16 +52,12 @@ function timelineAddress(address: string) {
 		return null;
 	return { revision, path: url.pathname + '?' + new URLSearchParams({ projectId, commit }) };
 }
+const read = readHub({ cache: 'no-store' });
 export async function readTimeline(
 	link: NonNullable<ReturnType<typeof timelineLink>>,
 	signal: AbortSignal
 ) {
-	const response = await fetch(link.path, {
-		credentials: 'same-origin',
-		cache: 'no-store',
-		redirect: 'error',
-		signal
-	});
+	const response = await read(link.path, { send: fetch, signal });
 	if (!response.ok) throw Error('Timeline unavailable');
 	const result = z
 		.object({
@@ -69,7 +66,7 @@ export async function readTimeline(
 			playerVersion: z.literal('1.0.0'),
 			conversations: z.array(z.custom<TimelineScene>(validScene)).max(80)
 		})
-		.parse(await response.json());
+		.parse(response.data);
 	if (
 		result.revision !== link.revision ||
 		new Set(result.conversations.map((c) => c.id)).size !== result.conversations.length

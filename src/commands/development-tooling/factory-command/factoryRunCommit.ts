@@ -5,15 +5,14 @@ import {
 	copyFileSync,
 	lstatSync,
 	mkdirSync,
-	mkdtempSync,
 	readFileSync,
 	realpathSync,
 	renameSync,
 	rmSync,
 	writeFileSync
 } from 'node:fs';
-import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
+import { commitFiles } from '@dafuga01/factory-runtime/modules/commitFiles';
 import { GitAdapter } from '../../../adapters/git-source-history/GitAdapter';
 
 function refuse(message: string, code = 'E_BAD_ACTION_REQUEST'): never {
@@ -101,23 +100,6 @@ async function currentBranch(git: GitAdapter, request: Record<string, unknown>) 
 	return branch;
 }
 
-// Construct a tree from the branch tip and only the recorded bytes. Git pathspecs,
-// working tree filters and previously staged files cannot contribute other content.
-async function outputTree(git: GitAdapter, parent: string, entries: Map<string, Buffer>) {
-	const scratch = mkdtempSync(join(tmpdir(), 'factory-commit-'));
-	const env = { GIT_INDEX_FILE: join(scratch, 'index') };
-	try {
-		await git.run(['read-tree', parent], { env });
-		for (const [path, input] of entries) {
-			const blob = await git.run(['hash-object', '-w', '--stdin'], { input });
-			await git.run(['update-index', '--add', '--cacheinfo', '100644', blob, path], { env });
-		}
-		return await git.run(['write-tree'], { env });
-	} finally {
-		rmSync(scratch, { recursive: true, force: true });
-	}
-}
-
 async function commitOutputs(
 	git: GitAdapter,
 	entries: Map<string, Buffer>,
@@ -131,11 +113,17 @@ async function commitOutputs(
 	const parent = await git.run(['rev-parse', '--verify', branch]);
 	const paths = [...entries.keys()];
 	await git.run(['--literal-pathspecs', 'diff', '--cached', '--quiet', parent, '--', ...paths]);
-	const tree = await outputTree(git, parent, entries);
+	// Built from the branch tip and only the recorded bytes. Git pathspecs, working tree
+	// filters and previously staged files cannot contribute other content.
+	const files = [...entries].map(([path, bytes]) => ({ path, bytes }));
+	const message = String(request.message ?? 'factory run');
+	const { commit, tree } = await commitFiles(
+		(args, { index, input }) =>
+			git.run(args, { input, env: index ? { GIT_INDEX_FILE: index } : undefined }),
+		{ parent, files, message }
+	);
 	if (tree === (await git.run(['rev-parse', parent + '^{tree}'])))
 		refuse('No changed factory output');
-	const message = String(request.message ?? 'factory run');
-	const commit = await git.run(['commit-tree', tree, '-p', parent, '-m', message]);
 	for (const [path, expected] of entries) {
 		const actual = await git.bytes(['cat-file', 'blob', commit + ':' + path]);
 		if (!actual.equals(expected)) refuse('Factory commit did not preserve the written bytes');

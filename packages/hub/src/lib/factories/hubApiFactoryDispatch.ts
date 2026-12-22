@@ -1,5 +1,5 @@
-import { catalogRoutes } from './serveExploreApi';
-import { createFactoryRouteHandler as mapRoute } from './WayfinderMapServer';
+import { catalogRoutes } from './PartsServerFactory.explore';
+import { createFactoryRouteHandler as mapRoute } from './PlansServerFactory.maps';
 import { handleComputers, handleComputerMode } from './ComputersServerFactory';
 import { serveTimelines } from './TimelinesServerFactory';
 import { serveChat } from './chatServerFactory';
@@ -34,7 +34,7 @@ import { serveDownloadAsset } from './serveDownloadAsset';
 import { serveFeedback } from './serveFeedback';
 import { handleAppsOperation } from '../../routes/api/projects/[project]/apps/serveApps';
 import { handleCommentsOperation } from '../../routes/api/projects/[project]/comments/serveComments';
-import { handlePlatformsOperation } from '../../routes/api/projects/[project]/platforms/servePlatforms';
+import { handlePlatformsOperation } from './PlatformsServerFactory.serve';
 const bind = (
 	factory: HubApiFactoryRouteBinding['factory'],
 	routes: readonly string[],

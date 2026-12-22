@@ -129,13 +129,13 @@
 		overflow-wrap: anywhere;
 	}
 	.tbc-text :global(strong) {
-		font-size: calc(var(--hx-type-size-sm) + var(--hx-border-thin) / 2);
+		font-size: var(--hx-type-size-setting);
 		font-weight: var(--hx-style-weight-semibold);
 		line-height: calc(var(--hx-space-22) + var(--hx-border-thin) / 2);
 	}
 	.tbc-muted {
 		color: var(--hx-color-text-muted);
-		font-size: calc(var(--hx-type-size-compact) + var(--hx-border-thin) / 2);
+		font-size: var(--hx-type-size-compact-plus);
 	}
 	.tbc-summary {
 		line-height: calc(var(--hx-space-22) + var(--hx-border-thin));

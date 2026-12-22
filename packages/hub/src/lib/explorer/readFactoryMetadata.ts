@@ -30,6 +30,7 @@ const FACTORY_CONSUMERS: Record<string, string[]> = {
 	PrototypesServerFactory: ['/api/prototypes/[plan]', '/api/prototypes/imports'],
 	SchedulesServerFactory: ['/api/schedules'],
 	QuotaServerFactory: ['/api/quota'],
+	RelayServerFactory: ['/v1/hosts/[host]/connect', '/v1/hosts/[host]/pairings/[id]'],
 	SearchServerFactory: ['/api/search'],
 	ExplorerFactory: [
 		'HubProjectFactoriesPage',

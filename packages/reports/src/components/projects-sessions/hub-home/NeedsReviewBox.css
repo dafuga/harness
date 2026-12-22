@@ -22,7 +22,7 @@
 	margin: 0;
 }
 .nrb h3 {
-	font-size: calc(var(--hx-type-size-md) - var(--hx-border-thin));
+	font-size: var(--hx-type-size-sm);
 }
 .nrb h4 {
 	margin-top: var(--hx-space-8);
@@ -101,7 +101,7 @@
 	color: var(--hx-color-success);
 }
 .nrb-parts strong {
-	font-size: calc(var(--hx-type-size-sm) + var(--hx-border-thin) / 2);
+	font-size: var(--hx-type-size-setting);
 	font-weight: var(--hx-style-weight-semibold);
 }
 .nrb-parts .sub {
@@ -126,7 +126,7 @@
 	padding: var(--hx-space-8) var(--hx-space-10);
 	border: var(--hx-border-thin) solid var(--hx-color-border);
 	border-radius: var(--hx-radius);
-	font-size: calc(var(--hx-type-size-sm) + var(--hx-border-thin) / 2);
+	font-size: var(--hx-type-size-setting);
 }
 .nrb-round-name {
 	margin-right: var(--hx-space-6);
@@ -165,7 +165,7 @@
 	cursor: pointer;
 }
 .nrb-quiet {
-	font-size: calc(var(--hx-type-size-compact) + var(--hx-border-thin) / 2);
+	font-size: var(--hx-type-size-compact-plus);
 }
 .nrb-round .nrb-quiet {
 	font-size: var(--hx-type-size-compact);
@@ -186,9 +186,9 @@
 	margin-top: var(--hx-space-10);
 }
 .nrb-actions .nrb-btn {
-	font-size: calc(var(--hx-type-size-compact) + var(--hx-border-thin) / 2);
+	font-size: var(--hx-type-size-compact-plus);
 }
 .nrb code {
 	font-family: var(--hx-font-family-code);
-	font-size: calc(var(--hx-type-size-xs) + var(--hx-border-thin) / 2);
+	font-size: var(--hx-type-size-model);
 }

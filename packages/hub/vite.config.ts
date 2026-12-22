@@ -43,7 +43,7 @@ export default defineConfig(async () => ({
 			apply: 'build',
 			enforce: 'post',
 			transform(code, id, options) {
-				if (!id.endsWith('/lib/factories/serveExploreApi.ts')) return;
+				if (!id.endsWith('/lib/factories/PartsServerFactory.explore.ts')) return;
 				if (!options?.ssr) throw new Error('The project catalog belongs on the server');
 				return 'const __HUB_CATALOG__ = ' + buildCatalog() + ';\n' + code;
 			}
