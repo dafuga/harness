@@ -2,7 +2,10 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { z } from 'zod';
-import { findFactoryModule } from '@dafuga01/factory-runtime/modules/factoryModules';
+import {
+	listFactoryModules,
+	findFactoryModule
+} from '@dafuga01/factory-runtime/modules/factoryModules';
 import { toPascalCase } from '../../../../core/case';
 import { ExpectedCliError } from '../../../../core/errors';
 import { checkGit } from '../../../../../scripts/shared-checks/checkGit';
@@ -78,9 +81,16 @@ function versionOf(root: string, files: readonly string[]) {
 	return hash.digest('hex');
 }
 
+/** The prototype and the code may order the words of a name differently: hub-read, read-hub. */
+export function moduleFile(part: string) {
+	const words = (name: string) => name.split('-').sort().join(' ');
+	const same = listFactoryModules().filter((entry) => words(entry.name) === words(part));
+	return (findFactoryModule(part) ?? (same.length === 1 ? same[0] : undefined))?.file;
+}
+
 function sourcesOf(tracked: readonly string[], kind: PagePartKind, part: string) {
 	if (kind === 'module') {
-		const file = findFactoryModule(part)?.file;
+		const file = moduleFile(part);
 		return file ? [file] : [];
 	}
 	const source =

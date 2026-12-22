@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, test } from 'vitest';
 import {
 	checkPagePlan,
 	isPrototypePage,
+	moduleFile,
 	plannedParts,
 	savePagePlan
 } from '../src/commands/development-tooling/factory-command/UIPlanFactory/pagePlan';
@@ -130,4 +131,10 @@ test('a part to build is refused while it is missing and once somebody else buil
 	expect(refusal()).toContain('The component Meter is not built yet.');
 	commit({ [ui + 'Meter.svelte']: '<p>meter</p>\n' });
 	expect(refusal()).toContain(`The component Meter exists already: ${ui}Meter.svelte.`);
+});
+
+test('a module is found when only the order of its words differs', () => {
+	expect(moduleFile('hub-read')).toBe(moduleFile('read-hub'));
+	expect(moduleFile('read-hub')).toMatch(/readHub\.ts$/);
+	expect(moduleFile('hub-write')).toBeUndefined();
 });
