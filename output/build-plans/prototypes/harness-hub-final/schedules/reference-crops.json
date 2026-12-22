@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T06:06:03.465Z",
+  "generatedAt": "2026-12-22T06:31:59.981Z",
   "prototype": {
     "artifact": "Mkdmryjnj1QL6DHTYBZ91L",
-    "version": "1797918279-16a2",
-    "sha256": "883c1ebeef322ae473badd1870af81bddf30b67758e10e1888e4d86d099daa46",
+    "version": "1797919839-2e0c",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
     "sourcePath": "index.html",
     "markerContract": "data-part-or-data-m"
   },
   "approval": {
     "status": "approved",
     "approvedBy": "Chief of Staff (order to capture page by page; BUILD GO 22 Dec)",
-    "approvedAt": "2026-12-22T06:05:57.941Z",
+    "approvedAt": "2026-12-22T06:31:54.576Z",
     "trackerItem": "70hn3j",
-    "proofSha256": "dfa4df716b49cedd16af8543075652de7616225d5e7c3df7b08675e78b334fa8"
+    "proofSha256": "07e275d7d581cfef8f35624c31a6e3e684c1f216f50ee34b0d18869401488cb6"
   },
   "mockFixture": {
     "source": "prototype-inline-seed",
-    "sha256": "883c1ebeef322ae473badd1870af81bddf30b67758e10e1888e4d86d099daa46",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
     "fixedTime": "2026-12-21T10:30:00Z",
     "timezoneId": "UTC",
     "locale": "en-US",
@@ -126,27 +126,6 @@
         "method": "viewport"
       }
     },
-    "page-SchedulesPage-default-desktop": {
-      "id": "page-SchedulesPage-default-desktop",
-      "kind": "page",
-      "part": "SchedulesPage",
-      "page": "reminders",
-      "state": "default",
-      "viewport": "desktop",
-      "file": "reference-crops/page-SchedulesPage-default-desktop.png",
-      "sha256": "ec79e8912f8e6c764e86c272cc102921f716361c700729964261ace6ebaec5cc",
-      "bytes": 115893,
-      "width": 1440,
-      "height": 900,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 1440,
-        "height": 900,
-        "selector": "viewport",
-        "method": "viewport"
-      }
-    },
     "page-SchedulesPage-default-phone": {
       "id": "page-SchedulesPage-default-phone",
       "kind": "page",
@@ -168,16 +147,16 @@
         "method": "viewport"
       }
     },
-    "component-AppShell-reminders-empty-desktop": {
-      "id": "component-AppShell-reminders-empty-desktop",
-      "kind": "component",
-      "part": "AppShell",
+    "page-SchedulesPage-default-desktop": {
+      "id": "page-SchedulesPage-default-desktop",
+      "kind": "page",
+      "part": "SchedulesPage",
       "page": "reminders",
-      "state": "reminders-empty",
+      "state": "default",
       "viewport": "desktop",
-      "file": "reference-crops/component-AppShell-reminders-empty-desktop.png",
-      "sha256": "87143c6bbe5e915f52efad19bab5e303c2a2c56b1f8d1dbcc4e4256e540f6333",
-      "bytes": 40360,
+      "file": "reference-crops/page-SchedulesPage-default-desktop.png",
+      "sha256": "ec79e8912f8e6c764e86c272cc102921f716361c700729964261ace6ebaec5cc",
+      "bytes": 115893,
       "width": 1440,
       "height": 900,
       "crop": {
@@ -185,6 +164,27 @@
         "y": 0,
         "width": 1440,
         "height": 900,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "component-AppShell-reminders-empty-phone": {
+      "id": "component-AppShell-reminders-empty-phone",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "reminders",
+      "state": "reminders-empty",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppShell-reminders-empty-phone.png",
+      "sha256": "e2802b4bc1c129ebb4164cb1f812bb5584dcf8c06122b1008a25ff3fe71d5c0f",
+      "bytes": 20130,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
         "selector": "AppShell",
         "method": "bbox"
       }
@@ -210,37 +210,16 @@
         "method": "bbox"
       }
     },
-    "component-AppShell-reminders-empty-phone": {
-      "id": "component-AppShell-reminders-empty-phone",
+    "component-AppShell-reminders-empty-desktop": {
+      "id": "component-AppShell-reminders-empty-desktop",
       "kind": "component",
       "part": "AppShell",
       "page": "reminders",
       "state": "reminders-empty",
-      "viewport": "phone",
-      "file": "reference-crops/component-AppShell-reminders-empty-phone.png",
-      "sha256": "e2802b4bc1c129ebb4164cb1f812bb5584dcf8c06122b1008a25ff3fe71d5c0f",
-      "bytes": 20130,
-      "width": 390,
-      "height": 844,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 390,
-        "height": 844,
-        "selector": "AppShell",
-        "method": "bbox"
-      }
-    },
-    "page-SchedulesPage-empty-desktop": {
-      "id": "page-SchedulesPage-empty-desktop",
-      "kind": "page",
-      "part": "SchedulesPage",
-      "page": "reminders",
-      "state": "empty",
       "viewport": "desktop",
-      "file": "reference-crops/page-SchedulesPage-empty-desktop.png",
-      "sha256": "74ac76fd99499626a71c19a194bbc01386b0c58044a2c1c90c2c0cbc56898bb3",
-      "bytes": 47626,
+      "file": "reference-crops/component-AppShell-reminders-empty-desktop.png",
+      "sha256": "87143c6bbe5e915f52efad19bab5e303c2a2c56b1f8d1dbcc4e4256e540f6333",
+      "bytes": 40360,
       "width": 1440,
       "height": 900,
       "crop": {
@@ -248,6 +227,27 @@
         "y": 0,
         "width": 1440,
         "height": 900,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-SchedulesPage-empty-phone": {
+      "id": "page-SchedulesPage-empty-phone",
+      "kind": "page",
+      "part": "SchedulesPage",
+      "page": "reminders",
+      "state": "empty",
+      "viewport": "phone",
+      "file": "reference-crops/page-SchedulesPage-empty-phone.png",
+      "sha256": "6e887fe8bc628d39f9aeeb106bec6fad724217319515badd5143b6557277fe12",
+      "bytes": 28686,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
         "selector": "viewport",
         "method": "viewport"
       }
@@ -273,25 +273,46 @@
         "method": "viewport"
       }
     },
-    "page-SchedulesPage-empty-phone": {
-      "id": "page-SchedulesPage-empty-phone",
+    "page-SchedulesPage-empty-desktop": {
+      "id": "page-SchedulesPage-empty-desktop",
       "kind": "page",
       "part": "SchedulesPage",
       "page": "reminders",
       "state": "empty",
-      "viewport": "phone",
-      "file": "reference-crops/page-SchedulesPage-empty-phone.png",
-      "sha256": "6e887fe8bc628d39f9aeeb106bec6fad724217319515badd5143b6557277fe12",
-      "bytes": 28686,
-      "width": 390,
-      "height": 844,
+      "viewport": "desktop",
+      "file": "reference-crops/page-SchedulesPage-empty-desktop.png",
+      "sha256": "74ac76fd99499626a71c19a194bbc01386b0c58044a2c1c90c2c0cbc56898bb3",
+      "bytes": 47626,
+      "width": 1440,
+      "height": 900,
       "crop": {
         "x": 0,
         "y": 0,
-        "width": 390,
-        "height": 844,
+        "width": 1440,
+        "height": 900,
         "selector": "viewport",
         "method": "viewport"
+      }
+    },
+    "component-AppShell-reminders-loading-tablet": {
+      "id": "component-AppShell-reminders-loading-tablet",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "reminders",
+      "state": "reminders-loading",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppShell-reminders-loading-tablet.png",
+      "sha256": "8deddddab4ca6bcf03fac7aa51afd2d6d81caf5937c0f29429523fd8233ee074",
+      "bytes": 23956,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "AppShell",
+        "method": "bbox"
       }
     },
     "component-AppShell-reminders-loading-phone": {
@@ -323,8 +344,8 @@
       "state": "reminders-loading",
       "viewport": "desktop",
       "file": "reference-crops/component-AppShell-reminders-loading-desktop.png",
-      "sha256": "5f6ee49f8f015a584c1e28d3cf9b1991e3140a8c12cba7ca38d66e2868e74547",
-      "bytes": 41516,
+      "sha256": "36de6a5f072eb76b95fc337cc8e518df78a470361592203dc91be8af268f9c51",
+      "bytes": 41509,
       "width": 1440,
       "height": 900,
       "crop": {
@@ -336,16 +357,16 @@
         "method": "bbox"
       }
     },
-    "component-AppShell-reminders-loading-tablet": {
-      "id": "component-AppShell-reminders-loading-tablet",
-      "kind": "component",
-      "part": "AppShell",
+    "page-SchedulesPage-loading-tablet": {
+      "id": "page-SchedulesPage-loading-tablet",
+      "kind": "page",
+      "part": "SchedulesPage",
       "page": "reminders",
-      "state": "reminders-loading",
+      "state": "loading",
       "viewport": "tablet",
-      "file": "reference-crops/component-AppShell-reminders-loading-tablet.png",
-      "sha256": "8deddddab4ca6bcf03fac7aa51afd2d6d81caf5937c0f29429523fd8233ee074",
-      "bytes": 23956,
+      "file": "reference-crops/page-SchedulesPage-loading-tablet.png",
+      "sha256": "a58ece9b84878af765988935d997680b45cfadb615f0b23e9c4f2beb98174967",
+      "bytes": 25106,
       "width": 834,
       "height": 1194,
       "crop": {
@@ -353,8 +374,8 @@
         "y": 0,
         "width": 834,
         "height": 1194,
-        "selector": "AppShell",
-        "method": "bbox"
+        "selector": "viewport",
+        "method": "viewport"
       }
     },
     "page-SchedulesPage-loading-phone": {
@@ -386,8 +407,8 @@
       "state": "loading",
       "viewport": "desktop",
       "file": "reference-crops/page-SchedulesPage-loading-desktop.png",
-      "sha256": "7944b21528ea891c7531c9bc3b5e1fec1207bb9581b374136897ff307a5ef28d",
-      "bytes": 40753,
+      "sha256": "d38e117d9b9b8d89af840d8875d6a09ee3e3de72297fcd1bbbd1d124de816991",
+      "bytes": 40751,
       "width": 1440,
       "height": 900,
       "crop": {
@@ -395,27 +416,6 @@
         "y": 0,
         "width": 1440,
         "height": 900,
-        "selector": "viewport",
-        "method": "viewport"
-      }
-    },
-    "page-SchedulesPage-loading-tablet": {
-      "id": "page-SchedulesPage-loading-tablet",
-      "kind": "page",
-      "part": "SchedulesPage",
-      "page": "reminders",
-      "state": "loading",
-      "viewport": "tablet",
-      "file": "reference-crops/page-SchedulesPage-loading-tablet.png",
-      "sha256": "a58ece9b84878af765988935d997680b45cfadb615f0b23e9c4f2beb98174967",
-      "bytes": 25106,
-      "width": 834,
-      "height": 1194,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 834,
-        "height": 1194,
         "selector": "viewport",
         "method": "viewport"
       }
@@ -470,8 +470,8 @@
       "state": "reminders-unavailable",
       "viewport": "desktop",
       "file": "reference-crops/component-AppShell-reminders-unavailable-desktop.png",
-      "sha256": "3fc4c0ed7ad922c98c61cc738bcaa3841a4a02272ff218a782b27b4318551b65",
-      "bytes": 40368,
+      "sha256": "87143c6bbe5e915f52efad19bab5e303c2a2c56b1f8d1dbcc4e4256e540f6333",
+      "bytes": 40360,
       "width": 1440,
       "height": 900,
       "crop": {
@@ -491,8 +491,8 @@
       "state": "unavailable",
       "viewport": "phone",
       "file": "reference-crops/page-SchedulesPage-unavailable-phone.png",
-      "sha256": "9fc8bbfa739f17dcd14abad1d5e9b3d1b93fb2c73fee197bfd12840e71421c25",
-      "bytes": 30527,
+      "sha256": "43f53e1036b5af580693d80ff33fe3d8f1b62dfb91e44d76992abd36d1e058d4",
+      "bytes": 30518,
       "width": 390,
       "height": 844,
       "crop": {
@@ -500,27 +500,6 @@
         "y": 0,
         "width": 390,
         "height": 844,
-        "selector": "viewport",
-        "method": "viewport"
-      }
-    },
-    "page-SchedulesPage-unavailable-desktop": {
-      "id": "page-SchedulesPage-unavailable-desktop",
-      "kind": "page",
-      "part": "SchedulesPage",
-      "page": "reminders",
-      "state": "unavailable",
-      "viewport": "desktop",
-      "file": "reference-crops/page-SchedulesPage-unavailable-desktop.png",
-      "sha256": "59c437013a81f9d12c6d8f89001b7b344b59ccae78197c505ee06ee85303f1ca",
-      "bytes": 47914,
-      "width": 1440,
-      "height": 900,
-      "crop": {
-        "x": 0,
-        "y": 0,
-        "width": 1440,
-        "height": 900,
         "selector": "viewport",
         "method": "viewport"
       }
@@ -546,6 +525,27 @@
         "method": "viewport"
       }
     },
+    "page-SchedulesPage-unavailable-desktop": {
+      "id": "page-SchedulesPage-unavailable-desktop",
+      "kind": "page",
+      "part": "SchedulesPage",
+      "page": "reminders",
+      "state": "unavailable",
+      "viewport": "desktop",
+      "file": "reference-crops/page-SchedulesPage-unavailable-desktop.png",
+      "sha256": "c4ef8f588dd1511024ea5c8c843d1e37112453ec48f21669baa3f9c2ee94ce12",
+      "bytes": 47914,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
     "component-ScheduleCalendar-default-phone": {
       "id": "component-ScheduleCalendar-default-phone",
       "kind": "component",
@@ -567,27 +567,6 @@
         "method": "data-m"
       }
     },
-    "component-ScheduleCalendar-loading-phone": {
-      "id": "component-ScheduleCalendar-loading-phone",
-      "kind": "component",
-      "part": "ScheduleCalendar",
-      "page": "reminders",
-      "state": "loading",
-      "viewport": "phone",
-      "file": "reference-crops/component-ScheduleCalendar-loading-phone.png",
-      "sha256": "2f4ac370a28562cb33a28cac7b183df8efcfbf3bcce23aaede790cc3eadfba61",
-      "bytes": 1246,
-      "width": 358,
-      "height": 48,
-      "crop": {
-        "x": 16,
-        "y": 252,
-        "width": 358,
-        "height": 48,
-        "selector": "[data-m~=\"ScheduleCalendar\"]",
-        "method": "data-m"
-      }
-    },
     "component-ScheduleCalendar-default-tablet": {
       "id": "component-ScheduleCalendar-default-tablet",
       "kind": "component",
@@ -605,6 +584,27 @@
         "y": 205,
         "width": 728,
         "height": 504,
+        "selector": "[data-m~=\"ScheduleCalendar\"]",
+        "method": "data-m"
+      }
+    },
+    "component-ScheduleCalendar-loading-phone": {
+      "id": "component-ScheduleCalendar-loading-phone",
+      "kind": "component",
+      "part": "ScheduleCalendar",
+      "page": "reminders",
+      "state": "loading",
+      "viewport": "phone",
+      "file": "reference-crops/component-ScheduleCalendar-loading-phone.png",
+      "sha256": "2f4ac370a28562cb33a28cac7b183df8efcfbf3bcce23aaede790cc3eadfba61",
+      "bytes": 1246,
+      "width": 358,
+      "height": 48,
+      "crop": {
+        "x": 16,
+        "y": 252,
+        "width": 358,
+        "height": 48,
         "selector": "[data-m~=\"ScheduleCalendar\"]",
         "method": "data-m"
       }
@@ -693,6 +693,27 @@
         "method": "data-m"
       }
     },
+    "component-ScheduleCalendar-empty-tablet": {
+      "id": "component-ScheduleCalendar-empty-tablet",
+      "kind": "component",
+      "part": "ScheduleCalendar",
+      "page": "reminders",
+      "state": "empty",
+      "viewport": "tablet",
+      "file": "reference-crops/component-ScheduleCalendar-empty-tablet.png",
+      "sha256": "f63b2cc4178393cbef409cc39afdaeeeb208cff76deb67ab9c682423d63e5eb7",
+      "bytes": 3844,
+      "width": 728,
+      "height": 99,
+      "crop": {
+        "x": 86,
+        "y": 205,
+        "width": 728,
+        "height": 98,
+        "selector": "[data-m~=\"ScheduleCalendar\"]",
+        "method": "data-m"
+      }
+    },
     "component-ScheduleCalendar-unavailable-phone": {
       "id": "component-ScheduleCalendar-unavailable-phone",
       "kind": "component",
@@ -710,27 +731,6 @@
         "y": 252,
         "width": 358,
         "height": 280,
-        "selector": "[data-m~=\"ScheduleCalendar\"]",
-        "method": "data-m"
-      }
-    },
-    "component-ScheduleCalendar-empty-tablet": {
-      "id": "component-ScheduleCalendar-empty-tablet",
-      "kind": "component",
-      "part": "ScheduleCalendar",
-      "page": "reminders",
-      "state": "empty",
-      "viewport": "tablet",
-      "file": "reference-crops/component-ScheduleCalendar-empty-tablet.png",
-      "sha256": "1bcb6803183b19f721bf5ba1eeffcdcda82fbd82869e3903928542c569e6696f",
-      "bytes": 3851,
-      "width": 728,
-      "height": 99,
-      "crop": {
-        "x": 86,
-        "y": 205,
-        "width": 728,
-        "height": 98,
         "selector": "[data-m~=\"ScheduleCalendar\"]",
         "method": "data-m"
       }
@@ -799,5 +799,5 @@
       }
     }
   },
-  "manifestSha256": "e7ff0dd591e82d053a7b2e0080f2d14b198e014b0e3da629b565d0db4552ddcd"
+  "manifestSha256": "4d481a16fbd46ef92242c31bab187806124c9c8f940af015a3d00d32f1f06f8d"
 }

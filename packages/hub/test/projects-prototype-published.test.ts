@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { serveExploreParts } from '../src/lib/factories/serveExploreApi';
+import { serveExploreParts } from '../src/lib/factories/PartsServerFactory.explore';
 import type { LiveProjectPartsSnapshot } from '../src/lib/explorer/readLiveProjectParts.types';
 import { explorerParts } from '../../reports/src/lib/projects-sessions/hub-home/ProjectsFactory';
 

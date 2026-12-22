@@ -3,21 +3,21 @@
   "name": "harness-hub-computers",
   "prototype": {
     "artifact": "Mkdmryjnj1QL6DHTYBZ91L",
-    "version": "1797918279-16a2",
-    "sha256": "883c1ebeef322ae473badd1870af81bddf30b67758e10e1888e4d86d099daa46",
+    "version": "1797919839-2e0c",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
     "sourcePath": "index.html",
     "markerContract": "data-part-or-data-m"
   },
   "approval": {
     "status": "approved",
     "approvedBy": "Chief of Staff (order to capture page by page; BUILD GO 22 Dec)",
-    "approvedAt": "2026-12-22T06:07:09.102Z",
+    "approvedAt": "2026-12-22T06:33:52.001Z",
     "trackerItem": "70hn3j",
-    "proofSha256": "f7910af3a6cea90c36412425e1263e7566c39daaa7e225447dbfdb295fb79341"
+    "proofSha256": "e765a9dd9b7efdc5d4c7d63eb89d038961010378eee764f875b34385ddb242ae"
   },
   "mockFixture": {
     "source": "prototype-inline-seed",
-    "sha256": "883c1ebeef322ae473badd1870af81bddf30b67758e10e1888e4d86d099daa46",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
     "fixedTime": "2026-12-21T10:30:00Z",
     "timezoneId": "UTC",
     "locale": "en-US",
@@ -25,9 +25,9 @@
     "designOnlyHidden": true
   },
   "snapshotPath": "prototype-snapshot.html",
-  "snapshotSha256": "883c1ebeef322ae473badd1870af81bddf30b67758e10e1888e4d86d099daa46",
+  "snapshotSha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
   "referenceCropsPath": "reference-crops.json",
-  "referenceCropsSha256": "a6665ccc1da8e19763e5cb620dee6b74095f277a3408d0c398d92af7ea71be57",
+  "referenceCropsSha256": "4efa60e9eef823091cdd3de5c821b5ee107f817d85278955fd8ce13d2f108369",
   "parts": [
     "AppShell",
     "ComputersPage"
@@ -37,7 +37,7 @@
       "id": "ComputersPage",
       "componentName": "ComputersPage",
       "layout": "AppShell",
-      "content": "Approved prototype page ComputersPage from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype page ComputersPage from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "page-ComputersPage-default-desktop",
@@ -163,7 +163,7 @@
           "state": "loading",
           "viewport": "phone",
           "file": "reference-crops/page-ComputersPage-loading-phone.png",
-          "sha256": "4760634cf030440ccf5850c7b7e81591d58d7b5ca4664033ffe9d20a1c600035",
+          "sha256": "79a6a7568a861515607595ef5d9ff48ebb0d2fd1609819bfd762f37cc67f9caa",
           "width": 390,
           "height": 844,
           "crop": {
@@ -231,7 +231,7 @@
           "state": "pool-status",
           "viewport": "tablet",
           "file": "reference-crops/page-ComputersPage-pool-status-tablet.png",
-          "sha256": "99954e5e19e5b75f87d473614ba50a6cac8e208d75eedb55992d56fc97e638be",
+          "sha256": "b4d3fdc6e9fa2011f9df132015120fca9c6f56c19dc39bdadfff5911b1e5648c",
           "width": 834,
           "height": 1194,
           "crop": {
@@ -282,7 +282,7 @@
           "state": "unavailable",
           "viewport": "tablet",
           "file": "reference-crops/page-ComputersPage-unavailable-tablet.png",
-          "sha256": "44cf544478ddf1e3bea555b846d41ead3432786c432265fc1e33211777a15ee4",
+          "sha256": "ccf9cec434238fce6f533a1781a75ba22ddb261d8b8a97041b9f817ae653b8a6",
           "width": 834,
           "height": 1194,
           "crop": {

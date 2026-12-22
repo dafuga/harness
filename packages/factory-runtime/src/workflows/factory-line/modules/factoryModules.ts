@@ -25,6 +25,13 @@ const modules: readonly FactoryModuleEntry[] = [
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/checkOwnComputerKey.ts'
 	},
 	{
+		name: 'check-can-open-project',
+		job: 'Let a read go on only if you can open that project',
+		inputs: ['signed-in person', 'project'],
+		outputs: ['allowed or refused'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/checkCanOpenProject.ts'
+	},
+	{
 		name: 'reserve-limit',
 		job: 'Hold a capped amount and settle it',
 		inputs: ['configured limit', 'amount'],
