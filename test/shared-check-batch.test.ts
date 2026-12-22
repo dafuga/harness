@@ -1,0 +1,29 @@
+import { expect, it } from 'vitest';
+import { isWorse, laneRows } from '../scripts/shared-checks/TestFactory/checkBatchRows';
+
+const main = new Map(
+	[
+		{ id: 'ok', ok: true },
+		{ id: 'red', ok: false },
+		{ id: 'score', ok: false, match: 80 }
+	].map((row) => [row.id, row])
+);
+
+it('counts a new failure and a lower score as worse, a failure main already has as not', () => {
+	expect(isWorse({ id: 'ok', ok: false }, main)).toBe(true);
+	expect(isWorse({ id: 'added', ok: false }, main)).toBe(true);
+	expect(isWorse({ id: 'red', ok: false }, main)).toBe(false);
+	expect(isWorse({ id: 'score', ok: false, match: 79.8 }, main)).toBe(false);
+	expect(isWorse({ id: 'score', ok: false, match: 60 }, main)).toBe(true);
+	expect(isWorse({ id: 'ok', ok: true }, main)).toBe(false);
+});
+
+it('reads rows from reporter lines, type errors and the engine result', () => {
+	expect(laneRows('tests', '@@{"id":"a","ok":true}')).toEqual([{ id: 'a', ok: true }]);
+	expect(laneRows('types', 'src/a.ts(3,7): error TS2322: No.')).toEqual([
+		{ id: 'src/a.ts TS2322: No.', ok: false }
+	]);
+	const result = '{"rows":[{"id":"p","error":"low","match":40,"elapsedMs":5}]}';
+	expect(laneRows('pictures', result)).toEqual([{ id: 'p', ok: false, match: 40, ms: 5 }]);
+	expect(laneRows('pictures', 'building')).toEqual([]);
+});
