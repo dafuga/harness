@@ -34,7 +34,7 @@ const lanes = [
 	{
 		name: 'pictures',
 		on: 'nuc',
-		run: 'bun TOOLS/src/cli/index.ts test units --units-file STATE/pictures.json'
+		run: 'HARNESS_UNIT_POOL_EPHEMERAL=1 bun TOOLS/src/cli/index.ts test units --units-file STATE/pictures.json'
 	}
 ] as const;
 
