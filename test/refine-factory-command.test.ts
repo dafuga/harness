@@ -12,6 +12,8 @@ let root = '';
 const git = (...args: string[]) =>
 	execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: 'pipe' }).trim();
 const done = {
+	cases: [],
+	changedParts: [],
 	status: 'landed' as const,
 	reason: 'every part passed',
 	bestCommit: null,

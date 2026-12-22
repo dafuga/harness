@@ -6,6 +6,11 @@ import {
 	withinTime
 } from '../src/commands/development-tooling/factory-command/UIRefineFactory/refineRun';
 import { partWaves } from '../src/commands/development-tooling/factory-command/UIRefineFactory/partWaves';
+import {
+	changedParts,
+	joinHistories,
+	scoresOf
+} from '../src/commands/development-tooling/factory-command/UIRefineFactory/refineScores';
 import type { RefineDeps } from '../src/commands/development-tooling/factory-command/UIRefineFactory/refineRun.types';
 
 type Reply = {
@@ -81,6 +86,8 @@ test('rounds repeat until the factory lands the page, with cost and time carried
 		rounds: 2,
 		costUsd: 0.75,
 		elapsedMs: 4000,
+		cases: [],
+		changedParts: [],
 		outcome: { landed: true }
 	});
 	expect(runs.map((run) => run.flow)).toEqual(['verify', 'round', 'round', 'settle']);
@@ -244,4 +251,31 @@ test('the waves follow what the components really draw', () => {
 	const at = (part: string) => waves.findIndex((wave) => wave.includes(part));
 	expect(waves.flat().sort()).toEqual(['ListGroup', 'ListRow', 'SettingsPage', 'StatusLabel']);
 	expect(at('ListRow')).toBeLessThan(at('SettingsPage'));
+});
+
+test('the scores of waves are joined over all pictures, not taken from two different ones', () => {
+	const entry = (round: number, average: number, kept: boolean, part: string) => ({
+		...{ round, average, kept, parts: [part] }
+	});
+	const small = {
+		history: [entry(0, 50, true, 'ListRow'), entry(1, 60, true, 'ListRow')],
+		cases: [1, 2, 3]
+	};
+	const page = {
+		history: [entry(0, 90, true, 'PlansPage'), entry(1, 80, false, 'PlansPage')],
+		cases: [1]
+	};
+	const joined = joinHistories([small, page]);
+	expect(joined.map(({ average }: any) => average)).toEqual([60, 60, 80, 67.5]);
+	expect(changedParts(joined)).toEqual(['ListRow']);
+	const score = {
+		part: 'A',
+		state: 'empty',
+		viewport: 'phone',
+		match: 91,
+		target: 90,
+		passed: true,
+		error: null
+	};
+	expect(scoresOf([{ ...score, picture: '/tmp/x.png' }, { part: 'B' }])).toEqual([score]);
 });
