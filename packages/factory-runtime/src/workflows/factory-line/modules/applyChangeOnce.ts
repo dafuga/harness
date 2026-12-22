@@ -5,6 +5,7 @@ import type {
 	ApplyOnceSettings,
 	Change,
 	ChangeStore,
+	Reservation,
 	Transition
 } from './applyChangeOnce.types';
 import { moduleSettings } from './moduleSettings';
@@ -14,6 +15,8 @@ const schema = z.strictObject({
 	journalPrefix: z.string(),
 	fence: z.boolean()
 });
+
+const reserving = z.strictObject({ journalPrefix: z.string() });
 
 /** A change is saved once: a repeat gets the first answer and writes nothing. */
 export function applyChangeOnce(settings: ApplyOnceSettings) {
@@ -49,4 +52,18 @@ export function applyChangeOnce(settings: ApplyOnceSettings) {
 			return { applied: false, reason: 'unconfirmed', cause };
 		}
 	};
+}
+
+/**
+ * The form for storage that can only write on a condition. `reserve` is that one write: it says
+ * `new` when this call made it and `already there` when something else had. Only `new` goes on.
+ * A failed write throws, and any other answer is not `new`.
+ */
+export function reserveChangeOnce(settings: { journalPrefix: string }) {
+	const { journalPrefix } = moduleSettings('apply-change-once', reserving, settings);
+	return async (
+		id: string,
+		reserve: (key: string) => Promise<Reservation>
+	): Promise<Reservation> =>
+		(await reserve(journalPrefix + id)) === 'new' ? 'new' : 'already there';
 }

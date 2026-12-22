@@ -1,3 +1,4 @@
+import type { Reservation } from '../../../../factory-runtime/src/workflows/factory-line/modules/applyChangeOnce.types';
 import type { PlatformId, PlatformReleaseRecord } from './PlatformsServerFactory.types';
 
 /** Validated payload accepted by POST /api/projects/[project]/platforms/[platform]/release. */
@@ -47,5 +48,11 @@ export interface PlatformReleasesStore {
 		platform: PlatformId;
 		release: PlatformReleaseInput;
 	}): StoredPlatformRelease;
-	putRelease(record: StoredPlatformRelease): Promise<void>;
+	/** The stored record with the version a write has to be made against. */
+	readRelease(
+		projectId: string,
+		platform: PlatformId
+	): Promise<{ record: StoredPlatformRelease | null; etag: string | null }>;
+	/** Writes only if the stored version is still the one read. */
+	putRelease(record: StoredPlatformRelease, etag: string | null): Promise<Reservation>;
 }

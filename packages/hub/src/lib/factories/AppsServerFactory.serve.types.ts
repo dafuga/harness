@@ -4,9 +4,9 @@ import type {
 	AppsProjectRecord,
 	AppsReleaseIntent,
 	AppsReleaseOutcome
-} from '../../../../../lib/factories/AppsServerFactory.types';
-import type { OverviewDeps } from '../../../tracker-overview/trackerOverviewPolicy.types';
-import type { AppsServerReceipt } from './appsStore.types';
+} from './AppsServerFactory.types';
+import type { OverviewDeps } from '../../routes/api/tracker-overview/trackerOverviewPolicy.types';
+import type { AppsServerReceipt } from './AppsServerFactory.store.types';
 
 export type AppsRouteAction = 'list' | 'open' | 'start' | 'release' | 'builds' | 'build-open';
 

@@ -1,16 +1,16 @@
 import { z } from 'zod';
-import { normAppsEnv } from '../../../../../lib/factories/AppsServerFactory';
+import { normAppsEnv } from './AppsServerFactory';
 import type {
 	AppsApprovalRecord,
 	AppsBuildOpenIntent,
 	AppsProjectRecord,
 	AppsReleaseIntent,
 	AppsReleaseOutcome
-} from '../../../../../lib/factories/AppsServerFactory.types';
-import { overviewKey } from '../../../tracker-overview/trackerOverviewCache';
-import type { OverviewBucket } from '../../../tracker-overview/trackerOverviewCache.types';
-import type { AppsServerReceipt } from './appsStore.types';
-import type { AppsRouteStore } from './serveApps.types';
+} from './AppsServerFactory.types';
+import { overviewKey } from '../../routes/api/tracker-overview/trackerOverviewCache';
+import type { OverviewBucket } from '../../routes/api/tracker-overview/trackerOverviewCache.types';
+import type { AppsServerReceipt } from './AppsServerFactory.store.types';
+import type { AppsRouteStore } from './AppsServerFactory.serve.types';
 
 const NAMESPACE = 'apps-server/v1/';
 const HEALTH_VALUES = [

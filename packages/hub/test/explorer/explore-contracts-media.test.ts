@@ -34,9 +34,9 @@ test('readLiveProjectParts populates declared contracts on every built page and 
 		expect(Array.isArray(part.contract?.inputs)).toBe(true);
 		expect(Array.isArray(part.contract?.outputs)).toBe(true);
 	}
-	const tasksPage = snapshot.pages.find((p) => p.name === 'HubTasksDuetPage');
+	const tasksPage = snapshot.pages.find((p) => p.name === 'TasksPage');
 	expect(tasksPage?.contract?.inputs).toContain('tasks');
-	expect(tasksPage?.contract?.states).toContain('desktopSplit');
+	expect(tasksPage?.contract?.states).toContain('splitWorkPersonal');
 });
 
 test('ExplorePartDetail renders contract fields and verified dark screenshots without broken images', () => {

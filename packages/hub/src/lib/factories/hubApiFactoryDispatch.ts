@@ -32,7 +32,7 @@ import {
 import { serveCloudGrant } from './serveCloudGrant';
 import { serveDownloadAsset } from './DownloadsServerFactory';
 import { serveFeedback } from './serveFeedback';
-import { handleAppsOperation } from '../../routes/api/projects/[project]/apps/serveApps';
+import { handleAppsOperation } from './AppsServerFactory.serve';
 import { handleCommentsOperation } from '../../routes/api/projects/[project]/comments/serveComments';
 import { handlePlatformsOperation } from './PlatformsServerFactory.serve';
 const bind = (

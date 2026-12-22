@@ -1,4 +1,5 @@
 import { applyChangeOnce } from '@dafuga01/factory-runtime/modules/applyChangeOnce';
+import { reserveChangeOnce } from '@dafuga01/factory-runtime/modules/applyChangeOnce';
 import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { isPlatformId } from './PlatformsServerFactory';
@@ -23,6 +24,7 @@ const access = checkAccess({
 });
 
 const once = applyChangeOnce({ revision: 'none', journalPrefix: '', fence: false });
+const reserve = reserveChangeOnce({ journalPrefix: '' });
 
 const releaseJson = (body: unknown, status = 200) => json(body, status);
 
@@ -86,13 +88,15 @@ const nextRelease = (current: StoredPlatformRelease | null, incoming: StoredPlat
 	return { ok: true, state: incoming, answer: incoming } as const;
 };
 
-/** One release record per platform, changed once for each report. */
-async function recordPlatformRelease(
+type Report = { projectId: string; platform: PlatformId; release: PlatformReleaseInput };
+
+/** Judges one report against the record read, and writes it only over that same record. */
+async function recordAgainstStored(
 	store: PlatformReleasesStore,
-	report: { projectId: string; platform: PlatformId; release: PlatformReleaseInput }
-): Promise<RecordPlatformReleaseResult> {
+	report: Report
+): Promise<RecordPlatformReleaseResult | 'changed meanwhile'> {
 	const incoming = store.draftRelease(report);
-	const existing = await store.getRelease(incoming.projectId, incoming.platform);
+	const { record: existing, etag } = await store.readRelease(incoming.projectId, incoming.platform);
 	const key = incoming.idempotencyKey ?? '';
 	const result = once(
 		{ id: key, hash: releaseFields(incoming), payload: incoming },
@@ -107,14 +111,25 @@ async function recordPlatformRelease(
 		nextRelease
 	);
 	if (result.applied) {
-		await store.putRelease(incoming);
-		return { ok: true, record: incoming, applied: true, replayed: false };
+		const state = await reserve(key, () => store.putRelease(incoming, etag));
+		return state === 'new'
+			? { ok: true, record: incoming, applied: true, replayed: false }
+			: 'changed meanwhile';
 	}
 	if (result.reason === 'unconfirmed') throw result.cause;
 	if (!existing) throw new Error('Release was not recorded.');
 	if (result.reason === 'id-reused') return { ok: false, code: 'idempotency-conflict', existing };
 	const older = result.reason === 'refused' && result.why === 'older';
 	return { ok: true, record: existing, applied: false, replayed: !older };
+}
+
+/** One release record per platform. A report that lost the write is judged once more. */
+async function recordPlatformRelease(store: PlatformReleasesStore, report: Report) {
+	for (let attempt = 0; attempt < 2; attempt++) {
+		const recorded = await recordAgainstStored(store, report);
+		if (recorded !== 'changed meanwhile') return recorded;
+	}
+	throw new Error('Release kept changing.');
 }
 
 async function persistRelease(

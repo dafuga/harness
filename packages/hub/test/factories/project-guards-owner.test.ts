@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { SessionRecord } from '../../src/models/accounts-access/HubAuthStore.types';
-import { serveAppsServer } from '../../src/routes/api/projects/[project]/apps/serveApps';
+import { serveAppsServer } from '../../src/lib/factories/AppsServerFactory.serve';
 import { serveCommentsServer } from '../../src/routes/api/projects/[project]/comments/serveComments';
 import { servePlatformsServer } from '../../src/lib/factories/PlatformsServerFactory.serve';
 
@@ -86,8 +86,9 @@ test('a platform release is recorded only for the configured owner', async () =>
 	};
 	const releaseStore = {
 		getRelease: async () => null,
+		readRelease: async () => ({ record: null, etag: null }),
 		draftRelease: () => ({ ...release, ownerId: 'owner-1', projectId: 'harness', platform: 'ios' }),
-		putRelease: async () => {}
+		putRelease: async () => 'new' as const
 	};
 	await expectOwnerOnly(
 		(ownerId, actorId) =>
