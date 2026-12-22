@@ -46,6 +46,12 @@ it.each([
 	expect(pausedRuns(client.store)).toEqual({});
 });
 
+it('looks again when a repainting screen could not be captured', async () => {
+	const client = fixture();
+	client.world.blankLooks = 3;
+	expect(await client.act('pause')).toBe('paused');
+});
+
 it('interrupts nothing while a step does not finish', async () => {
 	const client = fixture();
 	client.call();

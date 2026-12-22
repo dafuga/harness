@@ -39,6 +39,8 @@ export async function inspectAgent(
 	if (!target) return refused('the session recorded for this run could not be confirmed');
 	const refusal = launchRefusal(options, run, target);
 	if (refusal) return refused(refusal);
+	// A repainting screen cannot be captured whole: look again, and give up at the time limit.
+	if (target.pane.screen === null) return wait('the session screen could not be read');
 	const work = await processesOf(host, run, target, signal);
 	if (!work) return refused('the processes of the session could not be determined');
 	if (work.shipping) return refused('a git push, merge or deploy command is running');
@@ -57,7 +59,7 @@ function launchRefusal(
 	run: AgentRun,
 	{ pane }: TrackerTmuxPane
 ): string | undefined {
-	if (!pane.live || pane.screen === null) return 'the session screen could not be read';
+	if (!pane.live) return 'the agent in the session has exited';
 	const attempt = host.attempt(run);
 	if (!attempt) return 'the launch record of this run could not be read';
 	if (attempt.marks.length) return 'the run is deploying or merging';

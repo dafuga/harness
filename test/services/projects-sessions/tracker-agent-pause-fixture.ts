@@ -48,7 +48,9 @@ function fakeWorld(clock: () => number) {
 		brief: 'Do the work.',
 		command: '',
 		records: [] as object[],
-		onInterrupt: true
+		onInterrupt: true,
+		/** How many next looks find a screen that could not be captured. */
+		blankLooks: 0
 	};
 	const record = (type: 'user' | 'assistant', content: unknown, stop?: string) =>
 		world.records.push({
@@ -71,7 +73,12 @@ function fakeHost(
 	now: () => number
 ): AgentPauseHost {
 	return {
-		pane: async () => (world.gone ? 'gone' : fakePane(world.working)),
+		pane: async () => {
+			if (world.gone) return 'gone';
+			const found = fakePane(world.working);
+			if (world.blankLooks && (world.blankLooks -= 1) >= 0) found.pane.screen = null;
+			return found;
+		},
 		processes: async () =>
 			world.unknown
 				? undefined
