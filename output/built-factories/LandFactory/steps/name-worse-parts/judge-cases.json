@@ -39,7 +39,8 @@
 		"expect": {
 			"output": {
 				"blocking-parts": []
-			}
+			},
+			"requests": []
 		}
 	},
 	{
@@ -142,7 +143,30 @@
 						"reason": "Scores lower than the base"
 					}
 				]
-			}
+			},
+			"requests": [
+				{
+					"action": "dependency-graph:read",
+					"input": {
+						"query": "reach",
+						"worktree": "/checkout",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"units": [
+							"u1",
+							"u2"
+						],
+						"pulls": [
+							{
+								"number": 12,
+								"files": [
+									"src/list.ts"
+								]
+							}
+						]
+					}
+				}
+			]
 		}
 	},
 	{
@@ -216,7 +240,30 @@
 						"reason": "Scores lower than the base (could not identify the part)"
 					}
 				]
-			}
+			},
+			"requests": [
+				{
+					"action": "dependency-graph:read",
+					"input": {
+						"query": "reach",
+						"worktree": "/checkout",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"units": [
+							"u1",
+							"u2"
+						],
+						"pulls": [
+							{
+								"number": 12,
+								"files": [
+									"src/list.ts"
+								]
+							}
+						]
+					}
+				}
+			]
 		}
 	},
 	{
@@ -314,7 +361,36 @@
 						"reason": "expected 5"
 					}
 				]
-			}
+			},
+			"requests": [
+				{
+					"action": "dependency-graph:read",
+					"input": {
+						"query": "reach",
+						"worktree": "/checkout",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"units": [
+							"z8",
+							"u1"
+						],
+						"pulls": [
+							{
+								"number": 5,
+								"files": [
+									"a.ts"
+								]
+							},
+							{
+								"number": 6,
+								"files": [
+									"b.ts"
+								]
+							}
+						]
+					}
+				}
+			]
 		}
 	}
 ]
