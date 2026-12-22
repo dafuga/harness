@@ -42,3 +42,6 @@ export type ApplyOnceResult<S, A, W> =
 	| { applied: false; reason: 'refused'; why: W }
 	/** The store failed. Inside a transaction, throw `cause` so it rolls back. */
 	| { applied: false; reason: 'unconfirmed'; cause: unknown };
+
+/** What a conditional write found. */
+export type Reservation = 'new' | 'already there';

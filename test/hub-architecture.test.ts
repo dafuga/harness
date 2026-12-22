@@ -208,4 +208,7 @@ test('a Worker is counted, and its files join the list only the first time', () 
 		checkHubArchitecture(worker, listed, base).findings.map((finding) => finding.path);
 	expect(rules({ logic: [], ui: [] })).toEqual([app]);
 	expect(rules({ logic: [app], ui: [], workers: true })).toEqual([entry, planted]);
+	const unmarked = { logic: [app, entry, planted], ui: [] };
+	const after = checkHubArchitecture(worker, unmarked, { ...listed }).findings;
+	expect(after.map((finding) => finding.path)).toEqual(['harness.hub-architecture.json']);
 });

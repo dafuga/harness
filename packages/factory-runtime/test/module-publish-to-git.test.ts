@@ -35,7 +35,7 @@ describe('publish-to-git', () => {
 		const result = await publish(fake.git, { ref: 'build/x', remote: 'origin' });
 		expect(result).toEqual({ ref: 'build/x', dest: 'refs/heads/build/x', sha });
 		expect(fake.pushes()).toEqual([
-			`push --porcelain --no-follow-tags --recurse-submodules=no -- origin ${sha}:refs/heads/build/x`
+			`push --porcelain --no-thin --no-follow-tags --recurse-submodules=no -- origin ${sha}:refs/heads/build/x`
 		]);
 	});
 	it('pushes a plan ref named by its commit', async () => {
