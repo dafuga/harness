@@ -52,7 +52,7 @@ const baseMatch = base ? matchOf(base) : null;
 const failing = !!error || row['designPassed'] === false;
 const visual = isVisual(row);
 const targeted = isTargeted(row);
-if (error && /cancel|abort|timed out|interrupted/i.test(error)) { pushBlock(id, error, match, baseMatch, row, false); continue; }
+if (error && /cancel|abort|timed out|interrupted/i.test(error)) { pushBlock(id, error, match, baseMatch, row, true); continue; }
 const gap = row['gap'];
 if (visual && gap !== null && gap !== undefined && !error && match === null) {
 if (isRec(gap) && (gap['kind'] === 'not-in-prototype' || gap['kind'] === 'not-applicable') && typeof gap['reason'] === 'string' && (gap['reason'] as string).trim().length > 0) { const item = { id, part: row['part'] ?? null, state: row['state'] ?? null, reason: gap['reason'] as string }; if (gap['kind'] === 'not-in-prototype') notInPrototype.push(item); else notApplicable.push(item); } else pushBlock(id, 'A result could not be read', null, baseMatch, row, false);
@@ -60,7 +60,7 @@ continue;
 }
 if (targeted && match !== null && row['designPassed'] !== true) { pushBlock(id, 'Targeted part is below its design target', match, baseMatch, row, false); continue; }
 if (visual && match === null) { const mb = measuredBase(row); if (mb) { let reason: string; if (error && error.includes('Missing prototype reference')) reason = 'The prototype reference is missing but the base was measured'; else if (!error) reason = 'Measured on the base but not now'; else reason = error; pushBlock(id, reason, null, matchOf(mb), row, false); continue; } }
-if (visual && !targeted && !base) { const ob = otherHostBase(row); if (ob) { pushBlock(id, 'Measured on another host', match, matchOf(ob), row, false); continue; } }
+if (visual && !targeted && !base) { const ob = otherHostBase(row); if (ob) { pushBlock(id, 'Measured on another host', match, matchOf(ob), row, true); continue; } }
 if (visual && match !== null && error) { const proto = error === 'Prototype target not reached' && row['designPassed'] === false; let never = false; if (!proto) { if (base) { if (!errOf(base)) never = true; } else if (row['designPassed'] !== false) never = true; } if (never) { pushBlock(id, error, match, baseMatch, row, true); continue; } }
 if (targeted) {
 if (match !== null) continue;

@@ -5063,5 +5063,212 @@
 			}
 		},
 		"heldOut": true
+	},
+	{
+		"id": "compare-with-main:held-tolerance-timed-out",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Accepted tolerances never accept a picture that timed out, even with a score.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": true,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "v7",
+						"kind": "visual",
+						"part": "ChatWindow",
+						"match": 91.2,
+						"designPassed": true,
+						"host": "mac",
+						"error": "Capture timed out after 6 s"
+					}
+				],
+				"baseline": [
+					{
+						"id": "v7",
+						"kind": "visual",
+						"part": "ChatWindow",
+						"match": 91.4,
+						"designPassed": true,
+						"host": "mac"
+					}
+				],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"v7"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "blocked",
+					"blocking": [
+						{
+							"id": "v7",
+							"reason": "Capture timed out after 6 s",
+							"match": 91.2,
+							"baseMatch": 91.4
+						}
+					],
+					"known": [],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
+	},
+	{
+		"id": "compare-with-main:held-tolerance-other-host",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Accepted tolerances never accept a picture that only another computer measured before.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": true,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"unit-receipt": {
+				"status": "completed",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"rows": [
+					{
+						"id": "v8",
+						"kind": "visual",
+						"part": "ListRow",
+						"match": 93,
+						"designPassed": true,
+						"host": "nuc"
+					}
+				],
+				"baseline": [
+					{
+						"id": "v8",
+						"kind": "visual",
+						"part": "ListRow",
+						"match": 93.1,
+						"designPassed": true,
+						"host": "mac"
+					}
+				],
+				"missing": [],
+				"cached": 0,
+				"elapsedMs": 0,
+				"reason": null
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"v8"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"comparison": {
+					"status": "blocked",
+					"blocking": [
+						{
+							"id": "v8",
+							"reason": "Measured on another host",
+							"match": 93,
+							"baseMatch": 93.1
+						}
+					],
+					"known": [],
+					"tolerated": [],
+					"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+				}
+			}
+		}
 	}
 ]
