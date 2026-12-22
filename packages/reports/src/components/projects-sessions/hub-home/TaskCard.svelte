@@ -87,6 +87,10 @@
 		</hx-div>
 	{/if}
 {/snippet}
+{#snippet homeDetails()}
+	<hx-span class="sub">{[project, status].filter(Boolean).join(' · ')}</hx-span>
+	{@render cardDetails()}
+{/snippet}
 {#snippet actionButton()}
 	{#if action}<hx-button
 			type="button"
@@ -109,23 +113,11 @@
 		data-harness-component="task-card"
 		data-task-id={id}
 	>
-		{#if layout === 'home' && (map || review || context)}
-			<ListRow
-				{title}
-				dotColor={tone === 'ok' ? 'ok' : 'warn'}
-				{open}
-				buttons={action ? [{ label: action.label, tone: action.tone }] : []}
-				buttonTapped={(_, event) => action?.run(event)}
-			>
-				{#snippet meta()}
-					<hx-span class="sub">{[project, status].filter(Boolean).join(' · ')}</hx-span>
-					{@render cardDetails()}
-				{/snippet}
-			</ListRow>
-		{:else if layout === 'home'}
+		{#if layout === 'home'}
 			<ListRow
 				{title}
 				quietLine={[project, status].filter(Boolean).join(' · ')}
+				meta={map || review || context ? homeDetails : undefined}
 				dotColor={tone === 'ok' ? 'ok' : 'warn'}
 				{open}
 				buttons={action ? [{ label: action.label, tone: action.tone }] : []}
