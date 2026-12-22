@@ -16,7 +16,13 @@ export function isWorse(row: BatchRow, main: Map<string, BatchRow>) {
 
 /** @pure The rows a line of lane output holds: reporter lines, the engine's result, type errors. */
 export function laneRows(lane: string, line: string): BatchRow[] {
-	if (line.startsWith('@@')) return [JSON.parse(line.slice(2))];
+	if (line.startsWith('@@'))
+		try {
+			return [JSON.parse(line.slice(2))];
+		} catch {
+			// A broken line is a failure to look at, never a pass and never a crash.
+			return [{ id: 'unreadable ' + lane + ' result: ' + line.slice(0, 120), ok: false }];
+		}
 	if (lane === 'types') {
 		const found = /^(.+?)\(\d+,\d+\): error (TS\d+: .*)$/.exec(line);
 		return found ? [{ id: found[1] + ' ' + found[2], ok: false }] : [];

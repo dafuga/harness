@@ -26,4 +26,5 @@ it('reads rows from reporter lines, type errors and the engine result', () => {
 	const result = '{"rows":[{"id":"p","error":"low","match":40,"elapsedMs":5}]}';
 	expect(laneRows('pictures', result)).toEqual([{ id: 'p', ok: false, match: 40, ms: 5 }]);
 	expect(laneRows('pictures', 'building')).toEqual([]);
+	expect(laneRows('tests', '@@{"id":"a"')).toEqual([expect.objectContaining({ ok: false })]);
 });
