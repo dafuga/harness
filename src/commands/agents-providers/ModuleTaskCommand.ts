@@ -5,6 +5,7 @@ import { ModuleTaskService } from '../../services/agents-providers/ModuleTaskSer
 import { ModuleTaskWorkerService } from '../../services/agents-providers/ModuleTaskWorkerService';
 import { TaskWorkerInterruptedError, type WorkerFlags } from './ModuleTaskCommand.types';
 import { parseWorkerConcurrency, runWorkerPool } from './module-task-command/runWorkerPool';
+import { watchWorkerHome } from './module-task-command/watchWorkerHome';
 import { validateTrackerId } from '../../adapters/agents-providers/module-task-runner-adapter/trackerHandoff';
 import { taskPlatformSchema } from '../../repositories/agents-providers/module-task-repository/taskSchemas';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
@@ -141,6 +142,11 @@ async function worker(flags: WorkerFlags): Promise<void> {
 		stop = () => controller.abort(new TaskWorkerInterruptedError('Task worker interrupted.'));
 	process.once('SIGINT', stop);
 	process.once('SIGTERM', stop);
+	const release = watchWorkerHome(() => {
+		stop();
+		// A step that ignores the interruption does not keep an orphaned worker running.
+		setTimeout(() => process.exit(1), 30_000).unref();
+	});
 	try {
 		const service = new ModuleTaskWorkerService(undefined, undefined, tracker, {
 			allowTaskChecks: flags.allowTaskChecks,
@@ -163,6 +169,7 @@ async function worker(flags: WorkerFlags): Promise<void> {
 			}
 		});
 	} finally {
+		release();
 		process.off('SIGINT', stop);
 		process.off('SIGTERM', stop);
 	}
