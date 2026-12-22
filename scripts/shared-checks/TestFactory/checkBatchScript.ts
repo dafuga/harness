@@ -8,10 +8,10 @@ one() {
 	cd "$BATCH_ROOT/$(head -1 "$1")" && tail -n +2 "$1" | xargs $LIMIT node "$BATCH_ROOT/node_modules/vitest/vitest.mjs" run --maxWorkers=${workers} --minWorkers=1 --no-cache --testTimeout=20000 --reporter="$REPORTER" >"$1.log" 2>&1
 	# One whole line per write, so lines of runs side by side never mix.
 	grep --line-buffered '^@@' "$1.log"
-	# A listed file that reported nothing did not run: that is a failure, never silence.
+	# A listed file that reported nothing was cut off or did not load: not finished, never silence.
 	tail -n +2 "$1" | while read -r file; do
 		name="\${file#$BATCH_ROOT/}"
-		grep -qF -e "\\"id\\":\\"$name > " -e "\\"id\\":\\"$name\\"" "$1.log" || printf '@@{"id":"%s","ok":false}\\n' "$name"
+		grep -qF -e "\\"id\\":\\"$name > " -e "\\"id\\":\\"$name\\"" "$1.log" || printf '@@{"id":"%s","ok":false,"why":"not-finished"}\\n' "$name"
 	done
 }
 export -f one

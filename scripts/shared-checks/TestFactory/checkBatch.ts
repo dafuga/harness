@@ -9,7 +9,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { homedir, hostname } from 'node:os';
 import { join } from 'node:path';
 import { checkGit } from '../checkGit';
-import { isWorse, laneRows, notPassing, verdict, type BatchRow } from './checkBatchRows';
+import { isWorse, laneRows, notPassing, perPage, verdict, type BatchRow } from './checkBatchRows';
 import { blame } from './checkBatchBlame';
 import {
 	onWorker,
@@ -24,17 +24,17 @@ const home = join(homedir(), '.local/state/harness/batch-check');
 const reporter = 'scripts/shared-checks/TestFactory/checkBatchReporter.ts';
 const lanes = [
 	{ name: 'types', on: 'mac', run: 'bun x tsc --noEmit -p tsconfig.json --pretty false' },
-	{
-		name: 'references',
-		on: 'mac',
-		run: 'bun src/cli/index.ts check-factories >/dev/null 2>&1 && echo \'@@{"id":"check-factories","ok":true}\' || echo \'@@{"id":"check-factories","ok":false}\''
-	},
 	{ name: 'safety', on: 'mac', run: `bash STATE/safety.sh TOOLS/${reporter}` },
-	{ name: 'factory', on: 'mac', run: `bash STATE/factory.sh TOOLS/${reporter}` },
 	{
 		name: 'pictures',
 		on: 'nuc',
 		run: 'HARNESS_UNIT_POOL_EPHEMERAL=1 bun TOOLS/src/cli/index.ts test units --units-file STATE/pictures.json'
+	},
+	{ name: 'factory', on: 'nuc', run: `bash STATE/factory.sh TOOLS/${reporter}` },
+	{
+		name: 'references',
+		on: 'nuc',
+		run: 'bun src/cli/index.ts plan check-factories >/dev/null 2>&1 && echo \'@@{"id":"check-factories","ok":true}\' || echo \'@@{"id":"check-factories","ok":false}\''
 	}
 ] as const;
 
@@ -85,11 +85,10 @@ async function runAll(workers: Workers, chosen: Lane[], main?: Map<string, Batch
 		}
 		console.error(`${lane.name}: ${count} results, ${seconds[lane.name]} s`);
 	};
-	// A gated computer takes its lanes in turn; any other takes them all at once.
+	// Each computer takes its lanes in turn and the computers work side by side.
 	await Promise.all(
-		Object.entries(workers).map(async ([name, worker]) => {
+		Object.entries(workers).map(async ([name]) => {
 			const own = chosen.filter((lane) => lane.on === name);
-			if (!worker.slot) return void (await Promise.all(own.map(runLane)));
 			for (const lane of own) if (!first) await runLane(lane);
 		})
 	);
@@ -112,7 +111,11 @@ function saveMain(
 	const file = join(home, `main-${commit}.json`);
 	const lanesSaved = existsSync(file) ? savedMain(commit).lanes : {};
 	for (const [name, rows] of Object.entries(run.lanesRows))
-		if (!run.broken.some((lane) => lane.startsWith(name + ':'))) lanesSaved[name] = rows;
+		if (
+			!run.broken.some((lane) => lane.startsWith(name + ':')) &&
+			!rows.some((row) => row.why === 'not-finished')
+		)
+			lanesSaved[name] = rows;
 	writeFileSync(file, JSON.stringify({ commit, lanes: lanesSaved }));
 }
 
@@ -162,7 +165,7 @@ async function check(commit: string, save: boolean, only?: string) {
 		what: (save ? 'main ' : 'batch ') + sha.slice(0, 10),
 		host: used.join('+'),
 		from: hostname(),
-		workers: readied[0]!.listed.workers,
+		workers: Math.max(...readied.map((ready) => ready.listed.workers)),
 		units: ran.size,
 		reused: 0,
 		total_s: Math.round(total),
@@ -192,6 +195,7 @@ async function check(commit: string, save: boolean, only?: string) {
 				listed,
 				ran: run.rows.length,
 				notPassing: notPassing(run.rows),
+				pages: perPage(run.rows),
 				failingAsOnMain: known,
 				worse: run.first?.id,
 				causedBy: caused,

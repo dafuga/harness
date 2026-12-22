@@ -27,7 +27,7 @@ it('reports a listed file that gave no result as a failure', () => {
 			.map((line) => JSON.parse(line.slice(2)));
 		expect(rows).toEqual([
 			{ id: 'a.test.ts > works', ok: true },
-			{ id: 'b.test.ts', ok: false }
+			{ id: 'b.test.ts', ok: false, why: 'not-finished' }
 		]);
 	} finally {
 		rmSync(root, { recursive: true, force: true });

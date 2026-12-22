@@ -3,6 +3,7 @@ import {
 	isWorse,
 	laneRows,
 	notPassing,
+	perPage,
 	verdict
 } from '../scripts/shared-checks/TestFactory/checkBatchRows';
 
@@ -51,7 +52,24 @@ it('counts a picture without a reference apart from a real error', () => {
 	expect(notPassing(read)).toEqual({
 		belowTarget: 1,
 		noReference: 1,
+		notFinished: 0,
 		errors: 1,
 		firstErrors: ['p2']
 	});
+});
+
+it('counts each page on its own, and a cut-off file is neither failed nor passed', () => {
+	expect(
+		perPage([
+			{ id: 'page-Home-default-phone', ok: true },
+			{ id: 'page-Home-empty-phone', ok: false, why: 'no-reference' },
+			{ id: 'component-Pill-default-phone', ok: true }
+		])
+	).toEqual({ Home: { passed: 1, below90: 0, noReference: 1, errors: 0 } });
+	const cut = { id: 'ok', ok: false, why: 'not-finished' as const };
+	expect(isWorse(cut, main)).toBe(false);
+	const rows = [cut, ...[...main.values()].slice(1)];
+	const run = { rows, broken: [] as string[] };
+	expect(verdict(run, main, false)).toBe('review');
+	expect(run.broken[0]).toContain('not finished');
 });
