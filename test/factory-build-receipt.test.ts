@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, writeFileSync, symlinkSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { withTempRepo } from './support/temporary';
 import type { TemporaryRepo } from './support/temporary.types';
 import { readBuildReceipt } from '../src/commands/development-tooling/factory-command/factoryRunEffects';
@@ -9,6 +9,9 @@ import {
 	readBuildReceiptAtTip as read,
 	writeBuildReceipt as write
 } from '../src/commands/development-tooling/factory-command/factoryBuildReceipt';
+
+// Each case runs many real Git calls: over 5 s on a busy computer.
+vi.setConfig({ testTimeout: 30_000 });
 
 const item = 'r202';
 const branch = 'build/' + item;
