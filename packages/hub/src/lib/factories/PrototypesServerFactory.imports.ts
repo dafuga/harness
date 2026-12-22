@@ -12,10 +12,6 @@ import type {
 import { hubHttpFailure } from '../../routes/api/[...path]/hub-api-controller/hubHttp';
 import { readOverviewText } from '../../routes/api/tracker-overview/trackerOverviewBody';
 
-const access = checkAccess({
-	who: 'owner',
-	allow: [{ kind: 'browser' }, { kind: 'native', resource: 'projects' }]
-});
 const IMPORTS_PATH = '/api/prototypes/imports';
 const MAX_NATIVE_COMMENT_JSON_BYTES = 65_536;
 
