@@ -8,6 +8,7 @@ import {
 	jobCommand,
 	jobSummary
 } from '../../src/lib/factories/SchedulesFactory';
+import { prepareSchedule } from '../../src/lib/factories/SchedulesFactory.prepare';
 const instant = '2026-12-31T17:15:00Z';
 const input = {
 	now: Date.parse(instant),
@@ -48,6 +49,22 @@ test('correct month, scoped rows and separate reminder/job identities at a zone 
 	expect(projectSchedules({ ...input, scope: 'personal' }).jobs).toEqual([]);
 	expect(projectSchedules({ ...input, timeZone: 'Europe/Lisbon' }).today).toBe('2026-12-31');
 	expect(scheduleMonth(model.today, -1)).toBe('2026-12-01');
+});
+test('one call prepares what the page draws for a tab and scope', () => {
+	const view = prepareSchedule(input, 'Reminders');
+	expect(view.summary).toBe('1 due now · 1 coming up');
+	expect(view.areas.map((area) => [area.title, area.rows.length])).toEqual([
+		['Work', 0],
+		['Personal', 2]
+	]);
+	expect([view.scope, view.compact, view.list]).toEqual(['both', false, 'default']);
+	expect(prepareSchedule(input, 'Repeating jobs').summary).toBe('0 repeating jobs on · 1 paused');
+	expect(prepareSchedule(input, 'Reminders', 'work').list).toBe('empty');
+	const quiet = { ...input, live: [], runs: [] };
+	expect(prepareSchedule(quiet, 'Reminders').list).toBe('compact-empty');
+	expect(prepareSchedule({ ...quiet, loading: true }, 'Reminders').list).toBe('compact-loading');
+	expect(prepareSchedule({ ...quiet, live: null }, 'Reminders').list).toBe('compact-unavailable');
+	expect(prepareSchedule({ ...input, live: null }, 'Reminders').list).toBe('unavailable');
 });
 test('no demo data or one-shot jobs, display the full chosen month', () => {
 	expect(projectSchedules({ ...input, live: null, runs: null }).todayRows).toEqual([]);
