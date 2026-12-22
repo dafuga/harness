@@ -7,18 +7,13 @@ import { liveModelCaller } from '../factoryRunModel';
 import { runFactory } from '../factoryRunRunner';
 import { refineRestoreStyles } from './refineFiles';
 import { branchHolds } from './refinePublish';
+import { decisionSchema, joinWaves, roundSchema } from './refineState';
+import type { Measured } from './refineState';
+import { changedParts, scoresOf } from './refineScores';
 import type { RefineDeps, RefinePageRequest, RefinePageResult } from './refineRun.types';
 
 const factory = 'UIRefineFactory';
 const capReached = /PAGE_CAP_REACHED|E_BUDGET_CAP/;
-const roundSchema = z.looseObject({
-	best: z.looseObject({ commit: z.string(), cases: z.array(z.unknown()).optional() }),
-	history: z.array(z.unknown())
-});
-const decisionSchema = z.looseObject({
-	action: z.enum(['again', 'land', 'review']),
-	reason: z.string()
-});
 const briefSchema = z.looseObject({
 	pictures: z.array(z.looseObject({ difference: z.string().nullable() }))
 });
@@ -126,13 +121,6 @@ function pageRun(request: RefinePageRequest, deps: RefineDeps) {
 }
 
 type PageRun = ReturnType<typeof pageRun>;
-type Measured = {
-	result: z.infer<typeof roundSchema>;
-	decision: z.infer<typeof decisionSchema>;
-	rounds: number;
-	/** The run itself failed, so nothing may be published. */
-	stopped?: string;
-};
 
 /** Refine one wave of parts from `commit` until the factory is done with it. */
 async function refineWave(
@@ -165,23 +153,6 @@ async function refineWave(
 	return { result, decision, rounds };
 }
 
-/** Every wave is measured alone, so together they are only a result once all is measured again. */
-function joinWaves(done: Measured[], last: Measured): Measured {
-	const cases = done.flatMap(({ result }) => result.best.cases ?? []);
-	const failed = done.filter(({ decision }) => decision.action !== 'land');
-	return {
-		result: {
-			best: { commit: last.result.best.commit, cases },
-			history: done.flatMap(({ result }) => result.history)
-		},
-		decision: {
-			action: failed.length ? 'review' : 'land',
-			reason: [...new Set(failed.map(({ decision }) => decision.reason))].join('; ')
-		},
-		rounds: done.reduce((sum, { rounds }) => sum + rounds, 0)
-	};
-}
-
 /**
  * Refine a page's parts from small to large, the page last, until UIRefineFactory decides to
  * stop. Every choice is the factory's; this only repeats its flows and carries the best along.
@@ -195,8 +166,15 @@ export async function refinePage(
 	const end = (
 		status: RefinePageResult['status'],
 		reason: string,
-		state: Pick<RefinePageResult, 'bestCommit' | 'rounds' | 'outcome'>
-	) => ({ status, reason, ...state, costUsd: run.spent(), elapsedMs: run.elapsed() });
+		state: Pick<RefinePageResult, 'bestCommit' | 'rounds' | 'outcome'>,
+		best: Partial<Measured['result']> = {}
+	) => ({
+		...{ status, reason, ...state },
+		cases: scoresOf(best.best?.cases),
+		changedParts: changedParts(best.history ?? []),
+		costUsd: run.spent(),
+		elapsedMs: run.elapsed()
+	});
 	const done: Measured[] = [];
 	let commit = request.commit;
 	for (const [at, parts] of waves.entries()) {
@@ -227,8 +205,8 @@ export async function refinePage(
 		decision: `${decision.action}: ${decision.reason}`
 	});
 	const state = { bestCommit: result.best.commit, rounds };
-	if (settled.error) return end('stopped', settled.error, state);
+	if (settled.error) return end('stopped', settled.error, state, result);
 	const outcome = settled.outputs.outcome;
 	const landed = z.looseObject({ landed: z.literal(true) }).safeParse(outcome).success;
-	return end(landed ? 'landed' : 'review', decision.reason, { ...state, outcome });
+	return end(landed ? 'landed' : 'review', decision.reason, { ...state, outcome }, result);
 }
