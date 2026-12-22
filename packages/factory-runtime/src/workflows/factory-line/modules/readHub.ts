@@ -4,8 +4,9 @@ import { moduleSettings } from './moduleSettings';
 import type { ReadHubRequest, ReadHubResult, ReadHubSettings } from './readHub.types';
 
 const schema = z.strictObject({ cache: z.enum(['default', 'no-store']) });
-// One leading slash: '//host' and '/\host' would leave the Hub.
-const sameOrigin = /^\/(?![/\\])/;
+// One leading slash, then no backslash or control character anywhere: browsers read '/\host' as
+// another site and drop a tab, so '/<tab>/host' becomes '//host'.
+const sameOrigin = /^\/(?!\/)[^\\\p{Cc}]*$/u;
 
 /**
  * GET one Hub address on the same origin, never following a redirect. A refusal keeps its status

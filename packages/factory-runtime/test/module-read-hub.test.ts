@@ -41,16 +41,23 @@ describe('read-hub', () => {
 		const { send } = sender(() => new Response('<html>'));
 		await expect(readHub({ cache: 'default' })('/api/x', { send })).rejects.toThrow(SyntaxError);
 	});
-	it.each(['//evil.test/x', '/\\evil.test', 'https://evil.test/x', 'api/x', ''])(
-		'refuses %j without sending',
-		async (address) => {
-			const { calls, send } = sender(() => Response.json({}));
-			await expect(readHub({ cache: 'default' })(address, { send })).rejects.toThrow(
-				'Not a Hub address'
-			);
-			expect(calls).toEqual([]);
-		}
-	);
+	it.each([
+		'//evil.test/x',
+		'/\\evil.test',
+		'https://evil.test/x',
+		'api/x',
+		'',
+		'/\t/evil.test',
+		'/api/x\\y',
+		'/api/x\n',
+		'/api/\u0000'
+	])('refuses %j without sending', async (address) => {
+		const { calls, send } = sender(() => Response.json({}));
+		await expect(readHub({ cache: 'default' })(address, { send })).rejects.toThrow(
+			'Not a Hub address'
+		);
+		expect(calls).toEqual([]);
+	});
 	it.each([{}, { cache: 'reload' }, { cache: 'default', redirect: 'follow' }])(
 		'refuses the settings %j',
 		(settings) => {
