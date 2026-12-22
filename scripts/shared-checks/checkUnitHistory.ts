@@ -5,7 +5,7 @@ import { hostname } from 'node:os';
 import { join, resolve } from 'node:path';
 import { checkGit } from './checkGit';
 import type { Receipt, UnitJob } from './checkUnitProtocol.types';
-import { dependencies, graph } from './checkUnitGraph';
+import { dependencies, graph, withReads } from './TestFactory/checkUnitReads';
 
 export function branchState(root: string) {
 	const branch = checkGit(root, ['branch', '--show-current']);
@@ -60,7 +60,7 @@ export function resultKeys(root: string, jobs: UnitJob[]) {
 	}
 	const paths = [...hashes.keys()];
 	const imports = graph(root, paths);
-	return cacheKeys(imports, hashes, jobs);
+	return cacheKeys(imports, hashes, withReads(root, jobs, hashes));
 }
 
 export function cacheKeys(

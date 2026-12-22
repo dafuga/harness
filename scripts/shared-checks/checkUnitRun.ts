@@ -6,7 +6,7 @@ import { checkGit } from './checkGit';
 import { gateRows } from './checkUnitGateRun';
 import { recordRun } from './TestFactory.testRuns';
 import { allPassed, branchState, recordSelection, resultKeys } from './checkUnitHistory';
-import { unitJobs } from './checkUnitJobs';
+import { unitJobs } from './TestFactory/checkUnitReads';
 import { startSweep, type SweepOptions } from './TestFactory/checkUnitSweep';
 import { changedFiles, chosenJobs, isPartial } from './TestFactory/checkUnitSelection';
 import type { UnitRunOptions, UnitSelection } from './checkUnitProtocol.types';
