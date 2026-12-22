@@ -98,7 +98,20 @@
 					"mergeCommit": "cccccccccccccccccccccccccccccccccccccccc",
 					"note": "Merged #7"
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "land-factory:run",
+					"input": {
+						"pr": 7,
+						"targets": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"item": "a1"
+					}
+				}
+			]
 		}
 	},
 	{
@@ -232,7 +245,8 @@
 					"mergeCommit": null,
 					"note": "Sent to review"
 				}
-			}
+			},
+			"requests": []
 		}
 	},
 	{
@@ -334,7 +348,20 @@
 					"mergeCommit": null,
 					"note": "1 unit blocks"
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "land-factory:run",
+					"input": {
+						"pr": 7,
+						"targets": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"item": "a1"
+					}
+				}
+			]
 		}
 	},
 	{
@@ -468,7 +495,8 @@
 					"mergeCommit": null,
 					"note": "A case is below its target"
 				}
-			}
+			},
+			"requests": []
 		},
 		"heldOut": true
 	},
@@ -571,7 +599,8 @@
 					"mergeCommit": null,
 					"note": "The branch could not be pushed"
 				}
-			}
+			},
+			"requests": []
 		},
 		"heldOut": true
 	},
@@ -670,7 +699,20 @@
 					"mergeCommit": null,
 					"note": "LandFactory failed: E_LAND"
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "land-factory:run",
+					"input": {
+						"pr": 7,
+						"targets": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"item": "a1"
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -773,7 +815,20 @@
 					"mergeCommit": null,
 					"note": "LandFactory gave no clear answer"
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "land-factory:run",
+					"input": {
+						"pr": 7,
+						"targets": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"item": "a1"
+					}
+				}
+			]
 		},
 		"heldOut": true
 	}

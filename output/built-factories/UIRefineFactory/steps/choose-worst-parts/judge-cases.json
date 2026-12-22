@@ -187,7 +187,18 @@
 					"remainingUsd": 1.5,
 					"remainingMs": 480000
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:read",
+					"input": {
+						"worktree": "/checkout",
+						"parts": [
+							"DemoCard"
+						]
+					}
+				}
+			]
 		}
 	},
 	{
@@ -418,7 +429,18 @@
 					"remainingUsd": 1.5,
 					"remainingMs": 480000
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:read",
+					"input": {
+						"worktree": "/checkout",
+						"parts": [
+							"DemoPage"
+						]
+					}
+				}
+			]
 		}
 	},
 	{
@@ -786,7 +808,19 @@
 					"remainingUsd": 1.5,
 					"remainingMs": 480000
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:read",
+					"input": {
+						"worktree": "/checkout",
+						"parts": [
+							"DemoPage",
+							"DemoCard"
+						]
+					}
+				}
+			]
 		}
 	},
 	{
@@ -911,7 +945,8 @@
 					"remainingUsd": 1.5,
 					"remainingMs": 480000
 				}
-			}
+			},
+			"requests": []
 		}
 	},
 	{
@@ -1039,7 +1074,18 @@
 					"remainingUsd": 1.5,
 					"remainingMs": 480000
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:read",
+					"input": {
+						"worktree": "/checkout",
+						"parts": [
+							"DemoCard"
+						]
+					}
+				}
+			]
 		}
 	},
 	{
@@ -1389,7 +1435,20 @@
 					"remainingUsd": 1.5,
 					"remainingMs": 480000
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:read",
+					"input": {
+						"worktree": "/checkout",
+						"parts": [
+							"Beta",
+							"Alpha",
+							"Gamma"
+						]
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -1629,7 +1688,18 @@
 					"remainingUsd": 1.5,
 					"remainingMs": 480000
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:read",
+					"input": {
+						"worktree": "/checkout",
+						"parts": [
+							"DemoCard"
+						]
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -1810,7 +1880,19 @@
 					"remainingUsd": 1.5,
 					"remainingMs": 480000
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:read",
+					"input": {
+						"worktree": "/checkout",
+						"parts": [
+							"DemoNote",
+							"DemoCard"
+						]
+					}
+				}
+			]
 		},
 		"heldOut": true
 	}

@@ -131,7 +131,25 @@
 					"draft": false,
 					"error": null
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "git:push-branch",
+					"input": {
+						"branch": "build/a1",
+						"expectedCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					}
+				},
+				{
+					"action": "pull-request:open",
+					"input": {
+						"branch": "build/a1",
+						"title": "fix: refine DemoPage toward its prototype",
+						"body": "Tracker item a1\nRounds: 0\nReason: why",
+						"draft": false
+					}
+				}
+			]
 		}
 	},
 	{
@@ -266,7 +284,25 @@
 					"draft": true,
 					"error": null
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "git:push-branch",
+					"input": {
+						"branch": "build/a1",
+						"expectedCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					}
+				},
+				{
+					"action": "pull-request:open",
+					"input": {
+						"branch": "build/a1",
+						"title": "fix: refine DemoPage toward its prototype",
+						"body": "Tracker item a1\nRounds: 0\nReason: why",
+						"draft": true
+					}
+				}
+			]
 		}
 	},
 	{
@@ -398,7 +434,16 @@
 					"draft": true,
 					"error": "The branch could not be pushed"
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "git:push-branch",
+					"input": {
+						"branch": "build/a1",
+						"expectedCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					}
+				}
+			]
 		}
 	},
 	{
@@ -529,7 +574,25 @@
 					"draft": true,
 					"error": "The pull request could not be opened"
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "git:push-branch",
+					"input": {
+						"branch": "build/a1",
+						"expectedCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					}
+				},
+				{
+					"action": "pull-request:open",
+					"input": {
+						"branch": "build/a1",
+						"title": "fix: refine DemoPage toward its prototype",
+						"body": "Tracker item a1\nRounds: 0\nReason: why",
+						"draft": false
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -663,7 +726,25 @@
 					"draft": true,
 					"error": "The pull request could not be opened"
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "git:push-branch",
+					"input": {
+						"branch": "build/a1",
+						"expectedCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					}
+				},
+				{
+					"action": "pull-request:open",
+					"input": {
+						"branch": "build/a1",
+						"title": "fix: refine DemoPage toward its prototype",
+						"body": "Tracker item a1\nRounds: 0\nReason: why",
+						"draft": true
+					}
+				}
+			]
 		},
 		"heldOut": true
 	}

@@ -194,7 +194,29 @@
 					],
 					"skipped": []
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:commit",
+					"input": {
+						"worktree": "/checkout",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"message": "fix: refine DemoPage, round 1",
+						"styles": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px",
+								"after": "6px"
+							}
+						],
+						"markup": []
+					}
+				}
+			]
 		}
 	},
 	{
@@ -417,7 +439,29 @@
 						"Unsafe edit: gap"
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:commit",
+					"input": {
+						"worktree": "/checkout",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"message": "fix: refine DemoPage, round 1",
+						"styles": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px",
+								"after": "6px"
+							}
+						],
+						"markup": []
+					}
+				}
+			]
 		}
 	},
 	{
@@ -613,7 +657,8 @@
 						"Repeated rule: .box"
 					]
 				}
-			}
+			},
+			"requests": []
 		}
 	},
 	{
@@ -812,7 +857,27 @@
 					],
 					"skipped": []
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:commit",
+					"input": {
+						"worktree": "/checkout",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"message": "fix: refine DemoPage, round 1",
+						"styles": [],
+						"markup": [
+							{
+								"file": "src/DemoCard.svelte",
+								"before": "<b>x</b>",
+								"after": "<b class=\"box\">x</b>"
+							}
+						]
+					}
+				}
+			]
 		}
 	},
 	{
@@ -986,7 +1051,29 @@
 			}
 		},
 		"expect": {
-			"error": "COMMIT_FAILED"
+			"error": "COMMIT_FAILED",
+			"requests": [
+				{
+					"action": "style-files:commit",
+					"input": {
+						"worktree": "/checkout",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"message": "fix: refine DemoPage, round 1",
+						"styles": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px",
+								"after": "6px"
+							}
+						],
+						"markup": []
+					}
+				}
+			]
 		}
 	},
 	{
@@ -1203,7 +1290,29 @@
 						"Unknown markup: <i>"
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:commit",
+					"input": {
+						"worktree": "/checkout",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"message": "fix: refine DemoPage, round 1",
+						"styles": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px",
+								"after": "6px"
+							}
+						],
+						"markup": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -1396,7 +1505,29 @@
 						"Stale or ambiguous style: .box gap"
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:commit",
+					"input": {
+						"worktree": "/checkout",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"message": "fix: refine DemoPage, round 1",
+						"styles": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px",
+								"after": "6px"
+							}
+						],
+						"markup": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -1585,7 +1716,8 @@
 						"Unreadable edit"
 					]
 				}
-			}
+			},
+			"requests": []
 		},
 		"heldOut": true
 	},
@@ -1804,7 +1936,27 @@
 						"Unsafe markup: <a href=\"/b\">Go</a>"
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:commit",
+					"input": {
+						"worktree": "/checkout",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"message": "fix: refine DemoPage, round 1",
+						"styles": [],
+						"markup": [
+							{
+								"file": "src/DemoCard.svelte",
+								"before": "<a href=\"/a\">Go</a>",
+								"after": "<a class=\"link\" href=\"/a\">Go</a>"
+							}
+						]
+					}
+				}
+			]
 		}
 	},
 	{
@@ -1999,7 +2151,8 @@
 						"Changed text: <b>x</b><i>new</i>"
 					]
 				}
-			}
+			},
+			"requests": []
 		}
 	},
 	{
@@ -2222,7 +2375,29 @@
 						"Hides content: height"
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:commit",
+					"input": {
+						"worktree": "/checkout",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"message": "fix: refine DemoPage, round 1",
+						"styles": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "opacity",
+								"before": "4px",
+								"after": "0.5"
+							}
+						],
+						"markup": []
+					}
+				}
+			]
 		}
 	},
 	{
@@ -2429,7 +2604,8 @@
 						"Unsafe markup: <img src=/j.png>"
 					]
 				}
-			}
+			},
+			"requests": []
 		},
 		"heldOut": true
 	},
@@ -2636,7 +2812,27 @@
 						"Changed text: <p>One</p>"
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:commit",
+					"input": {
+						"worktree": "/checkout",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"message": "fix: refine DemoPage, round 1",
+						"styles": [],
+						"markup": [
+							{
+								"file": "src/DemoCard.svelte",
+								"before": "<p>One  two</p>",
+								"after": "<div class=\"row\"><p>One two</p></div>"
+							}
+						]
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -2920,7 +3116,43 @@
 						"Hides content: Opacity"
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:commit",
+					"input": {
+						"worktree": "/checkout",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"message": "fix: refine DemoPage, round 1",
+						"styles": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "width",
+								"before": "4px",
+								"after": "10px"
+							},
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "transform",
+								"before": "4px",
+								"after": "scale(0.5)"
+							},
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "clip-path",
+								"before": "4px",
+								"after": "none"
+							}
+						],
+						"markup": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -3136,7 +3368,29 @@
 						"Unsafe edit: POSITION"
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:commit",
+					"input": {
+						"worktree": "/checkout",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"message": "fix: refine DemoPage, round 1",
+						"styles": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "Font-Size",
+								"before": "4px",
+								"after": "12px"
+							}
+						],
+						"markup": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -3315,7 +3569,29 @@
 			}
 		},
 		"expect": {
-			"error": "COMMIT_FAILED"
+			"error": "COMMIT_FAILED",
+			"requests": [
+				{
+					"action": "style-files:commit",
+					"input": {
+						"worktree": "/checkout",
+						"files": [
+							"src/DemoCard.svelte"
+						],
+						"message": "fix: refine DemoPage, round 1",
+						"styles": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px",
+								"after": "6px"
+							}
+						],
+						"markup": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	}

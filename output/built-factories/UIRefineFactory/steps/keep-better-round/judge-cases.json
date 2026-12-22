@@ -192,7 +192,8 @@
 						}
 					]
 				}
-			}
+			},
+			"requests": []
 		}
 	},
 	{
@@ -507,7 +508,8 @@
 						}
 					]
 				}
-			}
+			},
+			"requests": []
 		}
 	},
 	{
@@ -822,7 +824,16 @@
 						}
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:restore",
+					"input": {
+						"worktree": "/checkout",
+						"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					}
+				}
+			]
 		}
 	},
 	{
@@ -1121,7 +1132,8 @@
 						}
 					]
 				}
-			}
+			},
+			"requests": []
 		}
 	},
 	{
@@ -1326,7 +1338,16 @@
 			}
 		},
 		"expect": {
-			"error": "RESTORE_FAILED"
+			"error": "RESTORE_FAILED",
+			"requests": [
+				{
+					"action": "style-files:restore",
+					"input": {
+						"worktree": "/checkout",
+						"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					}
+				}
+			]
 		}
 	},
 	{
@@ -1641,7 +1662,16 @@
 						}
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:restore",
+					"input": {
+						"worktree": "/checkout",
+						"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -1941,7 +1971,16 @@
 						}
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:restore",
+					"input": {
+						"worktree": "/checkout",
+						"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -2257,7 +2296,16 @@
 						}
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "style-files:restore",
+					"input": {
+						"worktree": "/checkout",
+						"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -2465,7 +2513,16 @@
 			}
 		},
 		"expect": {
-			"error": "RESTORE_FAILED"
+			"error": "RESTORE_FAILED",
+			"requests": [
+				{
+					"action": "style-files:restore",
+					"input": {
+						"worktree": "/checkout",
+						"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+					}
+				}
+			]
 		},
 		"heldOut": true
 	}
