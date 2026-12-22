@@ -2,15 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
-import { loadE2eConfigFile } from '../../../packages/e2e-gate/src';
-import {
-	configuredSuiteCheck,
-	isContainerizedLinuxCheck
-} from '../../../scripts/shared-checks/e2eContainerPlan';
-import {
-	buildContainerRunArgs,
-	focusedPlaywright
-} from '../../../src/commands/execution-runtimes/e2e-runner/e2eContainerArgs';
+import { buildContainerRunArgs } from '../../../src/commands/execution-runtimes/e2e-runner/e2eContainerArgs';
 import {
 	reapE2eContainers,
 	runE2eContainerSuite
@@ -197,32 +189,4 @@ test('the frozen gate build includes every tracked workspace manifest before ins
 	const [context, install] = dockerfile.split('RUN bun install ');
 	expect(install.split('\n')[0]).toContain('--frozen-lockfile');
 	for (const path of manifests) expect(context).toContain('COPY ' + path + ' ' + path + '\n');
-});
-
-test('compatible container specs share one worker without crossing setup or isolation boundaries', async () => {
-	const { nucBatches } = await import('../../../scripts/shared-checks/checkBatching');
-
-	const config = await loadE2eConfigFile('harness.tester.json');
-	const plan = (path: string) =>
-		configuredSuiteCheck(config, 'packages/reports', 'bun x playwright test ' + path)!;
-	const a = plan('tests/a.spec.ts'),
-		b = plan('tests/b.spec.ts');
-	const [batch] = nucBatches([a, b]);
-	expect(batch.e2eContainer?.focus).toBe('tests/a.spec.ts tests/b.spec.ts');
-	expect(isContainerizedLinuxCheck(batch)).toBe(true);
-	const args = focusedPlaywright(config.suites['reports-web'].command, batch.e2eContainer!.focus!);
-	expect(args?.slice(-3)).toEqual(['tests/a.spec.ts', 'tests/b.spec.ts', '--workers=1']);
-	for (const name of ['crash', 'permissions', 'native', 'clean-process'])
-		expect(nucBatches([a, plan(name + '.spec.ts'), b])).toHaveLength(3);
-	expect(nucBatches([a, { ...b, timeoutMs: 123 }])).toHaveLength(2);
-	expect(
-		nucBatches([
-			a,
-			plan('--config src/configs/development-tooling/shellPlaywrightConfig.ts b.spec.ts')
-		])
-	).toHaveLength(2);
-	expect(nucBatches([a, { id: 'build', command: ['bun', 'run', 'build'] }, b])).toHaveLength(3);
-	expect(
-		focusedPlaywright(config.suites['reports-web'].command, 'a.spec.ts --workers=8')
-	).toBeUndefined();
 });

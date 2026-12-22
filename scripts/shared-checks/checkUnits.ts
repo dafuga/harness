@@ -7,7 +7,7 @@ import { servePool } from './checkUnitBroker';
 import { poolCall, runJobs } from './checkUnitClient';
 import { branchState, allPassed } from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
-import { chosenUnits } from './TestFactory/checkUnitSelection';
+import { chosenUnits, shardNote } from './TestFactory/checkUnitSelection';
 import { unitFlags } from './TestFactory/checkUnitFlags';
 import type { UnitFlags } from './TestFactory/checkUnitSelection.types';
 
@@ -57,7 +57,7 @@ export async function runUnits(args: string[], root = process.cwd()) {
 	if (special) return special;
 	const units = chosenUnits(values['units-file']);
 	const result = await runSelection(root, { ...values, units });
-	console.log(JSON.stringify(result));
+	console.log(JSON.stringify({ ...result, ...shardNote() }));
 	return result.completed ? 0 : 1;
 }
 async function startPool(root: string, trial: boolean, slots: number, liveDev = false) {

@@ -1,12 +1,13 @@
 // @harness-uid u_n6dmwj3gpk
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { readOverviewText } from '../../../api/tracker-overview/trackerOverviewBody';
 import { hubHttpFailure } from '../../../api/[...path]/hub-api-controller/hubHttp';
 import { MessagesServerFactory } from '../../../../lib/factories/MessagesServerFactory';
 import type { OutgoingDraftDeps } from './serveOutgoingDrafts.types';
 
 const path = '/api/outgoing-drafts';
-const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
-const error = (status: number, code: string) => Response.json({ error: code }, { status, headers });
+const { json } = respond({ refusals: {} });
+const error = (status: number, code: string) => json({ error: code }, status);
 /** Private to the owner. The Tracker grant and Access service credentials stay server-side. */
 export async function serveOutgoingDrafts(request: Request, deps: OutgoingDraftDeps) {
 	if (!isOutgoingDraftLocation(new URL(request.url), deps.ownerId)) return error(404, 'not-found');
@@ -30,7 +31,7 @@ async function boundedBody(request: Request) {
 		return await readOverviewText(request, 96 * 1024);
 	} catch (cause) {
 		const response = hubHttpFailure(cause);
-		response.headers.set('Cache-Control', headers['Cache-Control']);
+		response.headers.set('Cache-Control', 'private, no-store');
 		return response;
 	}
 }

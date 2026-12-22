@@ -36,7 +36,7 @@ export function invokeHarnessLand(root: string, prNumber: number, item?: string)
 			cwd: root,
 			encoding: 'utf8',
 			timeout: 300_000,
-			env: { ...process.env, HARNESS_BUILD_LAND_TIMING: '1' },
+			env: process.env,
 			stdio: ['ignore', 'pipe', 'pipe']
 		}).trim();
 		includeLandPhases(output);

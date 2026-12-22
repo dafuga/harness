@@ -20,6 +20,7 @@ import { earlyCompare } from '../scripts/shared-checks/TestFactory/checkUnitEarl
 import { sweep } from '../scripts/shared-checks/TestFactory/checkUnitEvents';
 import { runSliced } from '../scripts/shared-checks/TestFactory/checkUnitSlices';
 import { nativeBatches } from '../scripts/shared-checks/TestFactory/checkUnitBatches';
+import { runVitestFiles } from '../scripts/shared-checks/TestFactory/checkUnitFiles';
 import { prepareCheckout } from '../scripts/shared-checks/TestFactory/checkUnitPrepare';
 import { fixedWorkers } from '../scripts/shared-checks/TestFactory/checkUnitSweep';
 import { unitProgress } from '../scripts/shared-checks/TestFactory/checkUnitProgress';
@@ -268,4 +269,14 @@ test('a computer that drops out leaves its pictures to this one', async () => {
 	await shareQueue('pin', false, queue, [], rows);
 	expect(rows).toEqual([]);
 	expect(queue.map((j) => j.id).sort()).toEqual(['one', 'two']);
+});
+
+test('a run with no code test files does not build the checkout', async () => {
+	const root = mkdtempSync(join(tmpdir(), 'units-nothing-'));
+	try {
+		writeFileSync(join(root, 'package.json'), '{"scripts":{"build":"exit 1"}}');
+		await expect(runVitestFiles(root, [])).resolves.toEqual([]);
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
 });

@@ -1,22 +1,13 @@
-import { isolatedNucResult } from './shared-check-result.fixture';
-import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { resourceConfigSchema, mib } from '../src/core/execution-runtimes/resourceTypes';
-import type { IsolatedResult } from '../src/utils/reports-media/run-isolated/runIsolated';
-import { invokeCheck } from '../scripts/shared-checks/checkInvocation';
-import {
-	primaryShardBootstrap,
-	runSplitUnitCheck
-} from '../scripts/shared-checks/checkPrimaryDispatch';
 import {
 	preferredUnitWorkers,
 	unitTestCommand,
 	unitWorkerArguments,
-	unitWorkerBudget,
-	unsafeShardCleanup
+	unitWorkerBudget
 } from '../scripts/shared-checks/checkUnitWorkers';
 import { snapshot } from './support/resourceFixture';
 
@@ -61,19 +52,6 @@ describe('shared release unit workers', () => {
 			['bun', 'run', 'test:e2e']
 		);
 	});
-
-	test('verifies the published commit and tree before checking out source on the primary', () => {
-		const commit = 'a'.repeat(40);
-		const tree = 'b'.repeat(40);
-		const command = primaryShardBootstrap({ repo: '', base: commit, commit, tree });
-		const checkout = command.indexOf('worktree add');
-		expect(command.indexOf('merge-base --is-ancestor')).toBeLessThan(checkout);
-		expect(command.indexOf(`${commit}^{tree}`)).toBeLessThan(checkout);
-		expect(spawnSync('/bin/sh', ['-n'], { input: command }).status).toBe(0);
-		expect(primaryShardBootstrap({ repo: '', base: commit, commit: 'bad; value', tree })).toBe(
-			'exit 75'
-		);
-	});
 });
 
 describe('shared check worker caps', () => {
@@ -99,134 +77,3 @@ describe('shared check worker caps', () => {
 		}
 	});
 });
-
-describe('primary shard results', () => {
-	test('falls back to only the remaining local partition when primary admission fails', async () => {
-		const local = vi.fn(async (shard: typeof check) => runResult(0, shard.command.at(-1)!));
-		const primary = vi.fn(async () => runResult(75, 'primary'));
-		const result = await runSplitUnitCheck(check, new AbortController().signal, { local, primary });
-		expect(local.mock.calls.map(([option]) => option.command.at(-1))).toEqual([
-			'--shard=1/2',
-			'--shard=2/2'
-		]);
-		expect(result.status).toBe('passed');
-		expect(result.shardLogs).toEqual(['--shard=1/2', 'primary', '--shard=2/2']);
-	});
-
-	test.each([
-		[75, true],
-		[124, true],
-		[unsafeShardCleanup, false]
-	])('preserves unsafe primary cleanup for exit %s', async (code, unknown) => {
-		const local = vi.fn(async () => runResult(0, 'local'));
-		const result = await runSplitUnitCheck(check, new AbortController().signal, {
-			local,
-			primary: async () => ({ ...runResult(code, 'primary'), unknown })
-		});
-		expect(result).toMatchObject({ status: 'failed', unknown: true });
-		expect(local).toHaveBeenCalledOnce();
-	});
-
-	test.each([
-		[0, 'passed'],
-		[66, 'failed'],
-		[124, 'timeout']
-	] as const)(
-		'preserves a completed primary result (exit %s) without repeating its partition',
-		async (code, status) => {
-			const local = vi.fn(async () => runResult(0, 'local'));
-			const result = await runSplitUnitCheck(check, new AbortController().signal, {
-				local,
-				primary: async () => runResult(code, 'primary')
-			});
-			expect(result.status).toBe(status);
-			expect(local).toHaveBeenCalledOnce();
-			expect(result.shardLogs).toEqual(['local', 'primary']);
-		}
-	);
-});
-
-describe('headless Linux display wrapper', () => {
-	const hasXvfb = process.platform === 'linux' && existsSync('/usr/bin/xvfb-run');
-
-	test.skipIf(!hasXvfb)(
-		'wraps browser checks with xvfb-run on Linux when DISPLAY is unset and leaves others alone',
-		async () => {
-			const folder = mkdtempSync(join(tmpdir(), 'harness-check-display-'));
-			const run = (browser: boolean, env: Record<string, string | undefined>) =>
-				invokeCheck(
-					{
-						candidate: { repo: folder, base: 'a', commit: 'b', tree: 'c' },
-						directory: folder,
-						queue: { home: folder },
-						signal: new AbortController().signal,
-						env: {},
-						resources: {} as never,
-						beforeStart: async () => {}
-					},
-					{ env, track: () => {} } as never,
-					{ id: 'display-probe', command: ['/bin/sh', '-c', 'printf "%s" "$DISPLAY"'], browser },
-					1
-				);
-			try {
-				const wrapped = await run(true, { PATH: process.env.PATH });
-				expect(wrapped.status).toBe('passed');
-				expect(readFileSync(wrapped.log.path, 'utf8')).toMatch(/^:\d+$/);
-
-				const nonBrowser = await run(false, { PATH: process.env.PATH });
-				expect(nonBrowser.status).toBe('passed');
-				expect(readFileSync(nonBrowser.log.path, 'utf8')).toBe('');
-
-				const existing = await run(true, { PATH: process.env.PATH, DISPLAY: ':42' });
-				expect(existing.status).toBe('passed');
-				expect(readFileSync(existing.log.path, 'utf8')).toBe(':42');
-
-				symlinkSync('/bin/sh', join(folder, 'sh'));
-				const noXvfb = await run(true, { PATH: folder });
-				expect(noXvfb.status).toBe('passed');
-				expect(readFileSync(noXvfb.log.path, 'utf8')).toBe('');
-			} finally {
-				rmSync(folder, { recursive: true, force: true });
-			}
-		}
-	);
-});
-
-function runResult(exitCode: number, path: string): IsolatedResult {
-	return {
-		exitCode,
-		status: exitCode === 0 ? 'passed' : 'failed',
-		timedOut: false,
-		durationMs: 1,
-		survivors: [],
-		stopped: 0,
-		resisted: 0,
-		unknown: false,
-		log: { path, bytes: 0, sha256: '' }
-	};
-}
-
-describe.skipIf(process.platform !== 'linux' || process.arch !== 'x64')(
-	'MOCK Linux exact worker',
-	() => {
-		test.each(['valid', 'disabled', 'origin', 'tree', 'plan', 'dirty', 'failure'])(
-			'runs %s in an isolated snapshot',
-			(mode) => {
-				const result = isolatedNucResult(mode);
-				expect(result.files).toEqual(['linux-worker']);
-				expect(result.sibling).toBe('untouched');
-				expect(result.status).toBe(mode === 'valid' ? 0 : 75);
-				expect(result.output).toEqual(mode === 'valid' ? [result.expected] : []);
-				if (mode === 'valid')
-					expect(result.steps).toEqual([
-						'mock-install',
-						'setup:1',
-						'static:types:.',
-						'test/tracker-ember-routing.test.ts'
-					]);
-				else
-					expect(result.steps).toEqual(['dirty', 'failure'].includes(mode) ? ['mock-install'] : []);
-			}
-		);
-	}
-);

@@ -1,3 +1,4 @@
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { z } from 'zod';
 import { PersonalMockStore } from '../../../lib/projects-sessions/personalMockStore';
 import { PersonalMockStoreError } from '../../../lib/projects-sessions/PersonalMockStoreError';
@@ -11,8 +12,8 @@ import type { PersonalApiDeps } from './personalApiHandlers.types';
 
 export type { PersonalApiDeps };
 
-const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
-const error = (status: number, code: string) => Response.json({ error: code }, { status, headers });
+const { json } = respond({ refusals: {} });
+const error = (status: number, code: string) => json({ error: code }, status);
 const MAX_BODY_BYTES = 96 * 1024;
 const id = z.string().min(1).max(80);
 const revision = z.int().positive();
@@ -98,23 +99,20 @@ export async function servePersonal(request: Request, deps: PersonalApiDeps): Pr
 	const store = deps.store;
 	if (!store) {
 		if (deps.allowLiveFallback && request.method === 'GET') {
-			return Response.json(
-				{
-					mock: false,
-					scope: 'both',
-					agents: [],
-					drafts: [],
-					replyTasks: [],
-					reminders: [],
-					calendarItems: [],
-					chess: null
-				},
-				{ headers }
-			);
+			return json({
+				mock: false,
+				scope: 'both',
+				agents: [],
+				drafts: [],
+				replyTasks: [],
+				reminders: [],
+				calendarItems: [],
+				chess: null
+			});
 		}
 		return error(503, 'personal-unavailable');
 	}
-	if (request.method === 'GET') return Response.json(store.snapshot(), { headers });
+	if (request.method === 'GET') return json(store.snapshot());
 	if (request.method !== 'POST') return error(405, 'method-not-allowed');
 	const body = await boundedJson(request);
 	if (body instanceof Response) return body;
@@ -132,7 +130,7 @@ export async function serveMockOutgoingDrafts(
 	if (denied) return denied;
 	const store = deps.store;
 	if (!store) return error(503, 'drafts-unavailable');
-	if (request.method === 'GET') return Response.json(store.listDrafts(), { headers });
+	if (request.method === 'GET') return json(store.listDrafts());
 	if (request.method !== 'POST') return error(405, 'method-not-allowed');
 	const body = await boundedJson(request);
 	if (body instanceof Response) return body;
@@ -204,7 +202,7 @@ function applyOutgoingAction(store: PersonalMockStore, input: z.infer<typeof out
 
 function runStoreAction(run: () => unknown): Response {
 	try {
-		return Response.json(run(), { headers });
+		return json(run());
 	} catch (cause) {
 		if (cause instanceof PersonalMockStoreError && cause.kind === 'not-found') {
 			return error(404, 'not-found');

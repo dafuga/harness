@@ -1,5 +1,5 @@
 // @harness-uid u_f2ujfotg6p
-import { buildTiming } from '../../utils/development-tooling/buildTiming';
+import { timedRun } from '../development-tooling/factory-command/LandFactory/runTimes';
 import type { Command } from 'commander';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import type { FactoryOutsideAdapter } from '../development-tooling/factory-command/factoryRun.types';
@@ -55,9 +55,8 @@ export class LandCommand {
 			targets: flags.target,
 			share: parseShareMode(flags.share)
 		};
-		const run = () => runLandFactory(request, outside);
-		const timed = process.env.HARNESS_BUILD_LAND_TIMING === '1';
-		const result = timed ? await buildTiming('land', run) : await run();
+		const what = { kind: request.mode, what: pr ? `#${pr.replace('#', '')}` : 'batch', item };
+		const result = await timedRun(what, () => runLandFactory(request, outside));
 		if (flags.json) console.log(JSON.stringify(result));
 		else if (result.status === 'merged') console.log(result.note);
 		else console.error(result.note);

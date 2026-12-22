@@ -62,7 +62,7 @@ it('shows allowed enum values in the contract prompt', async () => {
 	await runFactoryPlan('DoorLock', {
 		root,
 		skipPngRender: true,
-		item: 'it-1542',
+		item: 'it1542',
 		maxModel: 'muse-ember-1.1',
 		notifier: createFakeAskNotifier(),
 		modelCaller: async (req) => {
@@ -87,7 +87,7 @@ it('strips unknown keys on testRow (e.g. expectedError) and maps near-miss enum 
 	const receipt = await runFactoryPlan('DoorLock', {
 		root,
 		skipPngRender: true,
-		item: 'it-1542',
+		item: 'it1542',
 		maxModel: 'muse-ember-1.1',
 		notifier: createFakeAskNotifier(),
 		modelCaller: quirkyPlanCaller(parts)
@@ -112,7 +112,7 @@ it('retries Ember up to 2 times on schema failure feeding back exact validation 
 	const receipt = await runFactoryPlan('DoorLock', {
 		root,
 		skipPngRender: true,
-		item: 'it-1542',
+		item: 'it1542',
 		maxModel: 'muse-ember-1.1',
 		notifier: createFakeAskNotifier(),
 		modelCaller: async (req) => {
@@ -156,7 +156,7 @@ it('stops after 2 Ember retries on persistent schema failure without falling bac
 		runFactoryPlan('DoorLock', {
 			root,
 			skipPngRender: true,
-			item: 'it-1542',
+			item: 'it1542',
 			maxModel: 'muse-ember-1.1',
 			notifier: createFakeAskNotifier(),
 			modelCaller: async (req) => {

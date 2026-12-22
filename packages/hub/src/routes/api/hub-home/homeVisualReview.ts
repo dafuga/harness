@@ -1,3 +1,4 @@
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { z } from 'zod';
 import { readOverviewText } from '../tracker-overview/trackerOverviewBody';
 import { homeKey } from './homeStore';
@@ -28,8 +29,7 @@ const decision = z.strictObject({
 	key: hash,
 	action: z.enum(['approve', 'reject'])
 });
-const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
-const json = (value: unknown, status = 200) => Response.json(value, { status, headers });
+const { json } = respond({ refusals: {} });
 async function keyFor(data: unknown) {
 	const bytes = new TextEncoder().encode(JSON.stringify(data));
 	const hash = await crypto.subtle.digest('SHA-256', bytes);

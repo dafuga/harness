@@ -17,7 +17,7 @@ test('HubProjectOverviewPage renders live project counts and main pages', () => 
 	expect(body).toContain('Pages');
 	expect(body).toContain('Components');
 	expect(body).toContain('Factories');
-	expect(body).toContain('HubProjectFactoriesPage');
+	expect(body).toContain('PlansPage');
 });
 
 test('HubExplorePartsPage renders live Pages, Components, and Factories tabs from readLiveProjectParts', () => {
@@ -31,12 +31,14 @@ test('HubExplorePartsPage renders live Pages, Components, and Factories tabs fro
 	const pagesHtml = render(HubExplorePartsPage, {
 		props: { snapshot, initialTab: 'pages' }
 	}).body;
-	expect(pagesHtml).toContain('HubProjectFactoriesPage');
-	expect(pagesHtml).toContain('HubRemindersPage');
+	expect(pagesHtml).toContain('PlansPage');
+	expect(pagesHtml).toContain('HubTasksDuetPage');
+	expect(pagesHtml).not.toContain('HubRemindersPage');
 
 	const componentsHtml = render(HubExplorePartsPage, {
 		props: { snapshot, initialTab: 'components' }
 	}).body;
-	expect(componentsHtml).toContain('CardFrame');
-	expect(componentsHtml).toContain('ReminderRow');
+	expect(componentsHtml).toContain('TaskCard');
+	expect(componentsHtml).toContain('TaskRow');
+	expect(componentsHtml).not.toContain('ReminderRow');
 });
