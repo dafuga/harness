@@ -134,11 +134,11 @@
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: var(--hx-space-16);
-		padding: 4px 0 14px;
+		padding: var(--hx-space-4) 0 var(--hx-space-14);
 		min-width: 0;
 		color: var(--hx-color-text);
-		font-size: 13.5px;
-		line-height: 19.5px;
+		font-size: var(--hx-type-size-compact-plus);
+		line-height: var(--hx-style-leading-compact-copy);
 	}
 
 	.load-empty {
@@ -167,8 +167,8 @@
 
 	.load-value {
 		font-variant-numeric: var(--hx-style-numeric-tabular);
-		font-weight: 700;
-		line-height: 19.5px;
+		font-weight: var(--hx-style-weight-bold);
+		line-height: var(--hx-style-leading-compact-copy);
 		color: var(--hx-color-text);
 	}
 
@@ -178,8 +178,8 @@
 
 	.load-detail {
 		color: var(--hx-color-text-muted);
-		font-size: 13.5px;
-		line-height: 19.5px;
+		font-size: var(--hx-type-size-compact-plus);
+		line-height: var(--hx-style-leading-compact-copy);
 		overflow-wrap: anywhere;
 	}
 

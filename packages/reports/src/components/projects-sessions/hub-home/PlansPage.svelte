@@ -110,7 +110,7 @@
 			line-height: var(--hx-style-leading-normal);
 		}
 		.plans-error {
-			margin-top: 34px;
+			margin-top: var(--hx-space-34);
 		}
 		section.oh-page > :global([data-part="EmptyMessage"]) {
 			margin-top: calc(var(--hx-space-20) + var(--hx-space-14));

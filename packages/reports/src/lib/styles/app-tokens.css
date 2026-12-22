@@ -59,6 +59,30 @@
 	--hx-color-personal-primary-text: #fff;
 	--hx-color-personal-sheet-scrim: rgba(0, 0, 0, 0.35);
 	--hx-color-agent-note: rgba(128, 128, 128, 0.06);
+	/* Fixed colours of the approved Hub designs, the same in both themes. */
+	--hx-color-graphite-900: #191919;
+	--hx-color-graphite-850: #212121;
+	--hx-color-graphite-800: #2a2a28;
+	--hx-color-graphite-750: #30302e;
+	--hx-color-graphite-700: #31312e;
+	--hx-color-graphite-600: #45443f;
+	--hx-color-graphite-500: #5c5b55;
+	--hx-color-graphite-450: #65645e;
+	--hx-color-graphite-400: #8d8b84;
+	--hx-color-graphite-350: #a3a19a;
+	--hx-color-graphite-300: #b0aea8;
+	--hx-color-graphite-250: #cfcdc7;
+	--hx-color-paper-400: #dedcd6;
+	--hx-color-paper-350: #e1e0db;
+	--hx-color-paper-300: #e9e8e4;
+	--hx-color-paper-200: #f1f0ed;
+	--hx-color-paper-100: #f5f4f1;
+	--hx-color-paper-50: #fbfaf8;
+	--hx-color-design-gold: #f3c33b;
+	--hx-color-design-gold-deep: #4f3d0f;
+	--hx-color-design-blue-deep: #22609e;
+	--hx-color-design-green-deep: #1c6b54;
+	--hx-color-design-wash: rgba(128, 128, 128, 0.1);
 	/* Typography and spacing: the choices to read, then the scale each one is drawn from. */
 	--hx-font-family-body:
 		Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -114,6 +138,7 @@
 	--hx-style-leading-title: 1.35;
 	--hx-style-leading-copy: 1.45;
 	--hx-style-leading-label: 16px;
+	--hx-style-leading-compact-copy: 19.5px;
 	--hx-style-leading-tab: 20px;
 	--hx-style-leading-badge: 21px;
 	--hx-style-tracking-tight: -0.02em;
