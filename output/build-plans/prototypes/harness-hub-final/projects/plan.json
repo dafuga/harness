@@ -1,0 +1,1896 @@
+{
+  "schemaVersion": 1,
+  "name": "harness-hub-projects",
+  "prototype": {
+    "artifact": "Mkdmryjnj1QL6DHTYBZ91L",
+    "version": "1797919839-2e0c",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "sourcePath": "index.html",
+    "markerContract": "data-part-or-data-m"
+  },
+  "approval": {
+    "status": "approved",
+    "approvedBy": "Chief of Staff (order to capture page by page; BUILD GO 22 Dec)",
+    "approvedAt": "2026-12-22T06:26:05.101Z",
+    "trackerItem": "70hn3j",
+    "proofSha256": "3661a34dc62bb75d05a16d0c6c77305a906de22e33edeea7655612b163ce2377"
+  },
+  "mockFixture": {
+    "source": "prototype-inline-seed",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "fixedTime": "2026-12-21T10:30:00Z",
+    "timezoneId": "UTC",
+    "locale": "en-US",
+    "theme": "dark",
+    "designOnlyHidden": true
+  },
+  "snapshotPath": "prototype-snapshot.html",
+  "snapshotSha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+  "referenceCropsPath": "reference-crops.json",
+  "referenceCropsSha256": "19476eeafe5869a21fc5390b5ad6521ef8dba177aea6cfe6099ed140ee65229c",
+  "parts": [
+    "AppShell",
+    "CommentList",
+    "CommitDiffView",
+    "CompareView",
+    "PageSpeed",
+    "PartContract",
+    "PlatformBadges",
+    "ProjectsPage",
+    "SpotPicker"
+  ],
+  "sections": [
+    {
+      "id": "ProjectsPage",
+      "componentName": "ProjectsPage",
+      "layout": "AppShell",
+      "content": "Approved prototype page ProjectsPage from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "page-ProjectsPage-code-desktop",
+          "state": "code",
+          "viewport": "desktop",
+          "file": "reference-crops/page-ProjectsPage-code-desktop.png",
+          "sha256": "de139f32861b2bb342a3cb9ad94df513a5b07d03b32091ab007b86025f10234e",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-code-phone",
+          "state": "code",
+          "viewport": "phone",
+          "file": "reference-crops/page-ProjectsPage-code-phone.png",
+          "sha256": "0eb1bcc622b12f4f492c22431623e4c1e34971476869c58d4f180e770f6a677c",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-code-tablet",
+          "state": "code",
+          "viewport": "tablet",
+          "file": "reference-crops/page-ProjectsPage-code-tablet.png",
+          "sha256": "abee16aa88779305ccf7644383522874f79d1e2913192ace1efa996ac0db909a",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-ProjectsPage-default-desktop.png",
+          "sha256": "88e5a5341d90d443584bf797935caa132a8e5f375871d09a507cd7f2f8aeb1fd",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-ProjectsPage-default-phone.png",
+          "sha256": "c8b9f20f8b8faf242359c1b53d36a04aa53b020f70c88488a204f10cf88afa87",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/page-ProjectsPage-default-tablet.png",
+          "sha256": "02c1448447a7ecce44051c61f0b7c4ffeac465b7fd701cbb431656232375d2bc",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-ProjectsPage-empty-desktop.png",
+          "sha256": "c2be77cfce512ff23454ca5e305c8e751d69fab5b2b8deea2665b613d10cdd2d",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-ProjectsPage-empty-phone.png",
+          "sha256": "8ee54d01a4e61874454a02e69ec75cbd62374c20932467083d77974c2592b368",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-empty-tablet",
+          "state": "empty",
+          "viewport": "tablet",
+          "file": "reference-crops/page-ProjectsPage-empty-tablet.png",
+          "sha256": "5a6b786f72dc41cec5387a17a2302f0b95bac3eea6c3cdae5c6121b2bb9ca349",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-ProjectsPage-loading-desktop.png",
+          "sha256": "1917a665e0ad61677970af4f7714123605b3798c7c28852858ff20da39696430",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-ProjectsPage-loading-phone.png",
+          "sha256": "ac4a9074d0c97a3444073adfde4f9166c001fa60b4ed95fddac56c15005f6fe8",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-loading-tablet",
+          "state": "loading",
+          "viewport": "tablet",
+          "file": "reference-crops/page-ProjectsPage-loading-tablet.png",
+          "sha256": "544119e395d9c0d4f1b7b38785dbb22d75ff07e92dac1462e04adb4393a2fbba",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-ProjectsPage-unavailable-desktop.png",
+          "sha256": "757f8f90c3d1ec47a175653ed11de0e3dce2015e164df882a1af9eb253ffe023",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-ProjectsPage-unavailable-phone.png",
+          "sha256": "a825bb8de1fe7c195ffc2a7b924a807079bf94d9a3d9b3d64a9d18ccdd30a5a1",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ProjectsPage-unavailable-tablet",
+          "state": "unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/page-ProjectsPage-unavailable-tablet.png",
+          "sha256": "f581518e7f518ef249707dc14431e4d6bfa5b9fa28410d4906f52af3145b623d",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "path": "packages/reports/src/components/projects-sessions/hub-home/AppShell.svelte",
+      "name": "AppShell",
+      "componentName": "AppShell",
+      "content": "Layout (AppShell) · shared header, navigation, notifications, chat, page padding and safe areas",
+      "referenceCrops": [
+        {
+          "id": "component-AppShell-projects-code-desktop",
+          "state": "projects-code",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-projects-code-desktop.png",
+          "sha256": "6d7aa447b04852234163e03d4b314a84fd91b5e18cf0c611d0724c808295c204",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-projects-code-phone",
+          "state": "projects-code",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-projects-code-phone.png",
+          "sha256": "fe383c9f5ee9e1f0429ed4ba20851d9637a6d149db08ba0b1b814044cdaec8ff",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-projects-code-tablet",
+          "state": "projects-code",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-projects-code-tablet.png",
+          "sha256": "27ef1903235294bbd43f816873561dcce0b10bac14c5c93e120bbcf2e79cde06",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-projects-default-desktop",
+          "state": "projects-default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-projects-default-desktop.png",
+          "sha256": "bc86b4f6e3df698297d635b8e18aaf30971070ec026d54ec9c67bf38c96f4e62",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-projects-default-phone",
+          "state": "projects-default",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-projects-default-phone.png",
+          "sha256": "fe383c9f5ee9e1f0429ed4ba20851d9637a6d149db08ba0b1b814044cdaec8ff",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-projects-default-tablet",
+          "state": "projects-default",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-projects-default-tablet.png",
+          "sha256": "8dc7fc2961945b82356a3fb2285381d1aca37bab0390af812e40f0b5de4142dd",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-projects-empty-desktop",
+          "state": "projects-empty",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-projects-empty-desktop.png",
+          "sha256": "6e9b809037fc7d879e5321b48ab13a819e9da0605837440752317a1cf28ad229",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-projects-empty-phone",
+          "state": "projects-empty",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-projects-empty-phone.png",
+          "sha256": "67dca80d8c0d81fa5627dc1f65a6f78247a08f34deddf1bc5695f20f78c87ae6",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-projects-empty-tablet",
+          "state": "projects-empty",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-projects-empty-tablet.png",
+          "sha256": "91d7d5aecbd000b60f16c309b405aa9969939874515b71657d8fa5f5dcd3b359",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-projects-loading-desktop",
+          "state": "projects-loading",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-projects-loading-desktop.png",
+          "sha256": "338cc0d2ba6d5c89993eb278c070d648b73d638666dce06ca586bb42743853c0",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-projects-loading-phone",
+          "state": "projects-loading",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-projects-loading-phone.png",
+          "sha256": "3d03f847808e5da64c3fd22f626821a481a32b301283c01638e5129644f11c45",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-projects-loading-tablet",
+          "state": "projects-loading",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-projects-loading-tablet.png",
+          "sha256": "8febe572d089dce07932aff831b98bffffcd5cb2603cc091e084eedf3895b544",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-projects-unavailable-desktop",
+          "state": "projects-unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-projects-unavailable-desktop.png",
+          "sha256": "6e9b809037fc7d879e5321b48ab13a819e9da0605837440752317a1cf28ad229",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-projects-unavailable-phone",
+          "state": "projects-unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-projects-unavailable-phone.png",
+          "sha256": "67dca80d8c0d81fa5627dc1f65a6f78247a08f34deddf1bc5695f20f78c87ae6",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-projects-unavailable-tablet",
+          "state": "projects-unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-projects-unavailable-tablet.png",
+          "sha256": "91d7d5aecbd000b60f16c309b405aa9969939874515b71657d8fa5f5dcd3b359",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CommentList",
+      "componentName": "CommentList",
+      "content": "Approved prototype component CommentList from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "component-CommentList-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CommentList-default-desktop.png",
+          "sha256": "f8ab395a1140c9c8c7a4414738d4b5b7377dd989f83f08a90d9394a550cc8f4d",
+          "width": 560,
+          "height": 260,
+          "crop": {
+            "x": 440,
+            "y": 641,
+            "width": 560,
+            "height": 259,
+            "selector": "[data-m~=\"CommentList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommentList-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-CommentList-default-phone.png",
+          "sha256": "cffcf3f2f80dc1152699964f6eca12a32a43f4a1bd54df27c6fae56437867b3a",
+          "width": 390,
+          "height": 334,
+          "crop": {
+            "x": 0,
+            "y": 511,
+            "width": 390,
+            "height": 333,
+            "selector": "[data-m~=\"CommentList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommentList-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/component-CommentList-default-tablet.png",
+          "sha256": "4ada87f546aaca9f9b3a9918c3ce36ad049be0b206af4f8bd740c477b979f78d",
+          "width": 560,
+          "height": 260,
+          "crop": {
+            "x": 137,
+            "y": 935,
+            "width": 560,
+            "height": 259,
+            "selector": "[data-m~=\"CommentList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommentList-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CommentList-empty-desktop.png",
+          "sha256": "b5e9b5e2ea2060f39d553a7c294b693f7105aab5d60ab7fef72231660d052e10",
+          "width": 560,
+          "height": 76,
+          "crop": {
+            "x": 440,
+            "y": 824,
+            "width": 560,
+            "height": 76,
+            "selector": "[data-m~=\"CommentList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommentList-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/component-CommentList-empty-phone.png",
+          "sha256": "c12820cedd9a4246a00655d98e729ae6ca325c40e6c3fee7b1a70b80a731bbd5",
+          "width": 390,
+          "height": 76,
+          "crop": {
+            "x": 0,
+            "y": 768,
+            "width": 390,
+            "height": 76,
+            "selector": "[data-m~=\"CommentList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommentList-empty-tablet",
+          "state": "empty",
+          "viewport": "tablet",
+          "file": "reference-crops/component-CommentList-empty-tablet.png",
+          "sha256": "9b066686448327549c81f7b73df4ea845ce9284a17158fd856a7abb40f8a534a",
+          "width": 560,
+          "height": 76,
+          "crop": {
+            "x": 137,
+            "y": 1118,
+            "width": 560,
+            "height": 76,
+            "selector": "[data-m~=\"CommentList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommentList-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CommentList-loading-desktop.png",
+          "sha256": "a1d679d31cf5435dc057a68d972aef0efabaa2866f7f732d4d6a800d7604382c",
+          "width": 560,
+          "height": 47,
+          "crop": {
+            "x": 440,
+            "y": 853,
+            "width": 560,
+            "height": 47,
+            "selector": "[data-m~=\"CommentList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommentList-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/component-CommentList-loading-phone.png",
+          "sha256": "7ee3b09b5c049db6ae9e079d011d30dae8b31b70615648577c9bf817f4d938e7",
+          "width": 390,
+          "height": 47,
+          "crop": {
+            "x": 0,
+            "y": 797,
+            "width": 390,
+            "height": 47,
+            "selector": "[data-m~=\"CommentList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommentList-loading-tablet",
+          "state": "loading",
+          "viewport": "tablet",
+          "file": "reference-crops/component-CommentList-loading-tablet.png",
+          "sha256": "3b126e4bf437d3f6991a74822785daf856d57401ee8e531ee0b36b1f52f04883",
+          "width": 560,
+          "height": 47,
+          "crop": {
+            "x": 137,
+            "y": 1147,
+            "width": 560,
+            "height": 47,
+            "selector": "[data-m~=\"CommentList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommentList-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CommentList-unavailable-desktop.png",
+          "sha256": "d2eae6694742f06e0e027d43df65779f20989c61a079f103121df712c44b4809",
+          "width": 560,
+          "height": 129,
+          "crop": {
+            "x": 440,
+            "y": 772,
+            "width": 560,
+            "height": 128,
+            "selector": "[data-m~=\"CommentList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommentList-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/component-CommentList-unavailable-phone.png",
+          "sha256": "cfa53b66e8a9e07bda222f4df715c2ba9dbc16b0bde4eaac6d8c7f39d0b670b3",
+          "width": 390,
+          "height": 137,
+          "crop": {
+            "x": 0,
+            "y": 708,
+            "width": 390,
+            "height": 136,
+            "selector": "[data-m~=\"CommentList\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommentList-unavailable-tablet",
+          "state": "unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/component-CommentList-unavailable-tablet.png",
+          "sha256": "479dbc6533c4af54862b4f89077f1ab658a881238541c25604220004ace2906a",
+          "width": 560,
+          "height": 129,
+          "crop": {
+            "x": 137,
+            "y": 1066,
+            "width": 560,
+            "height": 128,
+            "selector": "[data-m~=\"CommentList\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CommitDiffView",
+      "componentName": "CommitDiffView",
+      "content": "Approved prototype component CommitDiffView from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "component-CommitDiffView-compare-open-desktop",
+          "state": "compare-open",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CommitDiffView-compare-open-desktop.png",
+          "sha256": "4e39d8590515a163363fc6540021a5854bf0eaf55328d739eb87a2e60198d306",
+          "width": 439,
+          "height": 780,
+          "crop": {
+            "x": 1001,
+            "y": 57,
+            "width": 439,
+            "height": 780,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommitDiffView-compare-open-phone",
+          "state": "compare-open",
+          "viewport": "phone",
+          "file": "reference-crops/component-CommitDiffView-compare-open-phone.png",
+          "sha256": "7b8faad60c921756fbd2158de872d580f93a00e15c764b732e65ce778b51c32b",
+          "width": 390,
+          "height": 710,
+          "crop": {
+            "x": 0,
+            "y": 65,
+            "width": 390,
+            "height": 710,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommitDiffView-compare-open-tablet",
+          "state": "compare-open",
+          "viewport": "tablet",
+          "file": "reference-crops/component-CommitDiffView-compare-open-tablet.png",
+          "sha256": "d43a7ba62977fb255ec01a38d89c27da48db8c01b6cb8967ce4da6f04eb7d54a",
+          "width": 439,
+          "height": 1074,
+          "crop": {
+            "x": 395,
+            "y": 57,
+            "width": 439,
+            "height": 1074,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommitDiffView-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CommitDiffView-default-desktop.png",
+          "sha256": "19f7eff677f9461b17180d8a06d46fc4f15cc969d443292f1c51e94338bd3411",
+          "width": 439,
+          "height": 780,
+          "crop": {
+            "x": 1001,
+            "y": 57,
+            "width": 439,
+            "height": 780,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommitDiffView-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-CommitDiffView-default-phone.png",
+          "sha256": "94dfccf5719b3c644197807d8e563d491765380f8dc70f786c129b2cd9946fc3",
+          "width": 390,
+          "height": 710,
+          "crop": {
+            "x": 0,
+            "y": 65,
+            "width": 390,
+            "height": 710,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommitDiffView-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/component-CommitDiffView-default-tablet.png",
+          "sha256": "a95629485c5f1cd5a340c601d48442b12f2ba7b73c09dd94d7a839f085f8f005",
+          "width": 439,
+          "height": 1074,
+          "crop": {
+            "x": 395,
+            "y": 57,
+            "width": 439,
+            "height": 1074,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommitDiffView-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CommitDiffView-empty-desktop.png",
+          "sha256": "f843b5645841a76feff1802ead8e9e428def755c4cfd5aa97d6b60bf99665075",
+          "width": 439,
+          "height": 780,
+          "crop": {
+            "x": 1001,
+            "y": 57,
+            "width": 439,
+            "height": 780,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommitDiffView-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/component-CommitDiffView-empty-phone.png",
+          "sha256": "d1e20d45ea39d13e5f1edee91e17a8d3760dc48d67ca3a8795e5ef9b6f8044fd",
+          "width": 390,
+          "height": 710,
+          "crop": {
+            "x": 0,
+            "y": 65,
+            "width": 390,
+            "height": 710,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommitDiffView-empty-tablet",
+          "state": "empty",
+          "viewport": "tablet",
+          "file": "reference-crops/component-CommitDiffView-empty-tablet.png",
+          "sha256": "c69e89da2fa28a59c514a2648f497978e78046727985df8d51f852512ac50ea5",
+          "width": 439,
+          "height": 1074,
+          "crop": {
+            "x": 395,
+            "y": 57,
+            "width": 439,
+            "height": 1074,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommitDiffView-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CommitDiffView-loading-desktop.png",
+          "sha256": "6b2f7364448bffecbc041dd09b7fedf9c43b44110d35b97513b0e9e956b3727a",
+          "width": 439,
+          "height": 780,
+          "crop": {
+            "x": 1001,
+            "y": 57,
+            "width": 439,
+            "height": 780,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommitDiffView-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/component-CommitDiffView-loading-phone.png",
+          "sha256": "ebe0423d69f6c70b1b04e5a73be1b509ac48558b7eb14717e3d6cc5a95adeb76",
+          "width": 390,
+          "height": 710,
+          "crop": {
+            "x": 0,
+            "y": 65,
+            "width": 390,
+            "height": 710,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommitDiffView-loading-tablet",
+          "state": "loading",
+          "viewport": "tablet",
+          "file": "reference-crops/component-CommitDiffView-loading-tablet.png",
+          "sha256": "5adf7af9c26ec66f60a6de4cb83f4b77c3c45d39f5e0b06a1c573aa1ae31f082",
+          "width": 439,
+          "height": 1074,
+          "crop": {
+            "x": 395,
+            "y": 57,
+            "width": 439,
+            "height": 1074,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommitDiffView-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CommitDiffView-unavailable-desktop.png",
+          "sha256": "1aa0666f876dd54ab56d77121ef64e44f7784610cf8ab0009fee4d84987e0a4b",
+          "width": 439,
+          "height": 780,
+          "crop": {
+            "x": 1001,
+            "y": 57,
+            "width": 439,
+            "height": 780,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommitDiffView-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/component-CommitDiffView-unavailable-phone.png",
+          "sha256": "b47ed86d920d1ea042004facf2781d8a8916ef3e8d99185eb80151a08d4dc2b0",
+          "width": 390,
+          "height": 710,
+          "crop": {
+            "x": 0,
+            "y": 65,
+            "width": 390,
+            "height": 710,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CommitDiffView-unavailable-tablet",
+          "state": "unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/component-CommitDiffView-unavailable-tablet.png",
+          "sha256": "b72f216c7a7abf7b8e09f9957d68a5ae799905f8bf72faefb9b68aa244cbc352",
+          "width": 439,
+          "height": 1074,
+          "crop": {
+            "x": 395,
+            "y": 57,
+            "width": 439,
+            "height": 1074,
+            "selector": "[data-m~=\"CommitDiffView\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "CompareView",
+      "componentName": "CompareView",
+      "content": "Approved prototype component CompareView from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "component-CompareView-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CompareView-default-desktop.png",
+          "sha256": "cda546134319b53f84abd62c5030e22171f014b095a50d0cea9725d15f4355b9",
+          "width": 443,
+          "height": 51,
+          "crop": {
+            "x": 734,
+            "y": 127,
+            "width": 443,
+            "height": 49,
+            "selector": "[data-m~=\"CompareView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CompareView-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-CompareView-default-phone.png",
+          "sha256": "80f2a2e7a7901a7459efb818f52ec87f1f58e8d525b4578e7c1a83bf0ef51288",
+          "width": 115,
+          "height": 51,
+          "crop": {
+            "x": 12,
+            "y": 125,
+            "width": 115,
+            "height": 49,
+            "selector": "[data-m~=\"CompareView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CompareView-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/component-CompareView-default-tablet.png",
+          "sha256": "e25577d0cc06973892f8692171f6f2fe27b4c4a2698d0556ba52b38349555dd8",
+          "width": 140,
+          "height": 51,
+          "crop": {
+            "x": 431,
+            "y": 127,
+            "width": 140,
+            "height": 49,
+            "selector": "[data-m~=\"CompareView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CompareView-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CompareView-empty-desktop.png",
+          "sha256": "c7b79aac4109381cb7f13200e1b1266e2ef8215ceea53a3f1d8c025d3870916f",
+          "width": 443,
+          "height": 31,
+          "crop": {
+            "x": 734,
+            "y": 136,
+            "width": 443,
+            "height": 31,
+            "selector": "[data-m~=\"CompareView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CompareView-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/component-CompareView-empty-phone.png",
+          "sha256": "e5f9e5f35f8c5af3fed253e37ba449348eca87c43d2da3e5b669e332e5318730",
+          "width": 115,
+          "height": 31,
+          "crop": {
+            "x": 12,
+            "y": 134,
+            "width": 115,
+            "height": 31,
+            "selector": "[data-m~=\"CompareView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CompareView-empty-tablet",
+          "state": "empty",
+          "viewport": "tablet",
+          "file": "reference-crops/component-CompareView-empty-tablet.png",
+          "sha256": "cf071698b42521b696f942aaa7d4aecaa9cf0a925e077c8b70acec10bc2b71ac",
+          "width": 140,
+          "height": 31,
+          "crop": {
+            "x": 431,
+            "y": 136,
+            "width": 140,
+            "height": 31,
+            "selector": "[data-m~=\"CompareView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CompareView-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CompareView-loading-desktop.png",
+          "sha256": "b9ca40bd506698356aa93e3b0226b73e06c23967c1b6bac2710c618aa97814a3",
+          "width": 443,
+          "height": 23,
+          "crop": {
+            "x": 734,
+            "y": 141,
+            "width": 443,
+            "height": 22,
+            "selector": "[data-m~=\"CompareView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CompareView-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/component-CompareView-loading-phone.png",
+          "sha256": "4d0bf5beebd7fb98ce0bbb638926e76bd5b21d97f683bfdc8c6230343747257d",
+          "width": 115,
+          "height": 23,
+          "crop": {
+            "x": 12,
+            "y": 139,
+            "width": 115,
+            "height": 22,
+            "selector": "[data-m~=\"CompareView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CompareView-loading-tablet",
+          "state": "loading",
+          "viewport": "tablet",
+          "file": "reference-crops/component-CompareView-loading-tablet.png",
+          "sha256": "9e9eb36d5941bd794a98f841048d037c0bc8ea3257d89cb346a45eccde11b45a",
+          "width": 140,
+          "height": 23,
+          "crop": {
+            "x": 431,
+            "y": 141,
+            "width": 140,
+            "height": 22,
+            "selector": "[data-m~=\"CompareView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CompareView-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/component-CompareView-unavailable-desktop.png",
+          "sha256": "07828ace4df3d46af6d63c327e26ff9042be7f6a939bb323c997bbab6a1d046b",
+          "width": 443,
+          "height": 31,
+          "crop": {
+            "x": 734,
+            "y": 136,
+            "width": 443,
+            "height": 31,
+            "selector": "[data-m~=\"CompareView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CompareView-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/component-CompareView-unavailable-phone.png",
+          "sha256": "4d15a2597218a9ee09f649e6d0e9b37603a2984f1fdc279392be10fc0f9e071f",
+          "width": 115,
+          "height": 31,
+          "crop": {
+            "x": 12,
+            "y": 134,
+            "width": 115,
+            "height": 31,
+            "selector": "[data-m~=\"CompareView\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-CompareView-unavailable-tablet",
+          "state": "unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/component-CompareView-unavailable-tablet.png",
+          "sha256": "2d21b7b57b43781ea19c737f5b930e80bcc0e751bc22534797f25457208e68a4",
+          "width": 140,
+          "height": 31,
+          "crop": {
+            "x": 431,
+            "y": 136,
+            "width": 140,
+            "height": 31,
+            "selector": "[data-m~=\"CompareView\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PageSpeed",
+      "componentName": "PageSpeed",
+      "content": "Approved prototype component PageSpeed from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "component-PageSpeed-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PageSpeed-default-desktop.png",
+          "sha256": "e93336cd62b18f6a6da04c939b9a4043769af159158eab4ebaa6694e48856213",
+          "width": 399,
+          "height": 248,
+          "crop": {
+            "x": 1021,
+            "y": 324,
+            "width": 399,
+            "height": 247,
+            "selector": "[data-m~=\"PageSpeed\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PageSpeed-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-PageSpeed-default-phone.png",
+          "sha256": "9c85b3b4a629ed3db1571768051e8b08f774484f51d9f4852372f74bf0144284",
+          "width": 350,
+          "height": 248,
+          "crop": {
+            "x": 20,
+            "y": 296,
+            "width": 350,
+            "height": 247,
+            "selector": "[data-m~=\"PageSpeed\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PageSpeed-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/component-PageSpeed-default-tablet.png",
+          "sha256": "673909230b399262d8a291f2b4cc11e8ce0fd906cf94e9fa30a436b12c4e1518",
+          "width": 399,
+          "height": 248,
+          "crop": {
+            "x": 415,
+            "y": 552,
+            "width": 399,
+            "height": 247,
+            "selector": "[data-m~=\"PageSpeed\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PageSpeed-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PageSpeed-empty-desktop.png",
+          "sha256": "c171095e7d490ddb6ef175c6d75c3149cd42da2ceff145f3dc3357e566aa13d3",
+          "width": 399,
+          "height": 106,
+          "crop": {
+            "x": 1021,
+            "y": 400,
+            "width": 399,
+            "height": 105,
+            "selector": "[data-m~=\"PageSpeed\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PageSpeed-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/component-PageSpeed-empty-phone.png",
+          "sha256": "80e61fe5430e4bf4c96216c219fb816e8c5571721493b88e600816f895532caf",
+          "width": 350,
+          "height": 105,
+          "crop": {
+            "x": 20,
+            "y": 367,
+            "width": 350,
+            "height": 105,
+            "selector": "[data-m~=\"PageSpeed\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PageSpeed-empty-tablet",
+          "state": "empty",
+          "viewport": "tablet",
+          "file": "reference-crops/component-PageSpeed-empty-tablet.png",
+          "sha256": "4fe1a6c5325f2e54eb27b2a2c963da13babcad8d656d2a0348c698f10aae8752",
+          "width": 399,
+          "height": 106,
+          "crop": {
+            "x": 415,
+            "y": 694,
+            "width": 399,
+            "height": 105,
+            "selector": "[data-m~=\"PageSpeed\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PageSpeed-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PageSpeed-loading-desktop.png",
+          "sha256": "2e949fe899b82877855cef8a2143bc58ff0ac81ef974d0ea1d7f67e884b08aab",
+          "width": 399,
+          "height": 77,
+          "crop": {
+            "x": 1021,
+            "y": 429,
+            "width": 399,
+            "height": 76,
+            "selector": "[data-m~=\"PageSpeed\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PageSpeed-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/component-PageSpeed-loading-phone.png",
+          "sha256": "d732f41e833c04f401c69c63bc7ec49645134365d25e9c66b376897298a583f9",
+          "width": 350,
+          "height": 77,
+          "crop": {
+            "x": 20,
+            "y": 382,
+            "width": 350,
+            "height": 76,
+            "selector": "[data-m~=\"PageSpeed\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PageSpeed-loading-tablet",
+          "state": "loading",
+          "viewport": "tablet",
+          "file": "reference-crops/component-PageSpeed-loading-tablet.png",
+          "sha256": "448c88e1e9c70be0a8a4bf7338295a78680bb7dd6e440afc03cf0514ede79614",
+          "width": 399,
+          "height": 77,
+          "crop": {
+            "x": 415,
+            "y": 723,
+            "width": 399,
+            "height": 76,
+            "selector": "[data-m~=\"PageSpeed\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PageSpeed-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PageSpeed-unavailable-desktop.png",
+          "sha256": "a638ada1c6169b14c994321e84f0a98fac7691f80f727e63b7f0b44a8015ad63",
+          "width": 399,
+          "height": 159,
+          "crop": {
+            "x": 1021,
+            "y": 368,
+            "width": 399,
+            "height": 158,
+            "selector": "[data-m~=\"PageSpeed\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PageSpeed-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/component-PageSpeed-unavailable-phone.png",
+          "sha256": "8c2a04e6978342178ffd0de080996936a995cfb123607cfb50d06bf92e0ff0de",
+          "width": 350,
+          "height": 166,
+          "crop": {
+            "x": 20,
+            "y": 337,
+            "width": 350,
+            "height": 166,
+            "selector": "[data-m~=\"PageSpeed\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PageSpeed-unavailable-tablet",
+          "state": "unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/component-PageSpeed-unavailable-tablet.png",
+          "sha256": "ae3872ee83374a9f219d078b321f1a5b48c5bc2e357a2d6fa58a62efe87d6575",
+          "width": 399,
+          "height": 159,
+          "crop": {
+            "x": 415,
+            "y": 641,
+            "width": 399,
+            "height": 158,
+            "selector": "[data-m~=\"PageSpeed\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PartContract",
+      "componentName": "PartContract",
+      "content": "Approved prototype component PartContract from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "component-PartContract-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PartContract-default-desktop.png",
+          "sha256": "ae44af98225061ca198d3ccc64107bb2ae8321b878a412cf75f811b50dd37c7f",
+          "width": 399,
+          "height": 280,
+          "crop": {
+            "x": 1021,
+            "y": 307,
+            "width": 399,
+            "height": 280,
+            "selector": "[data-m~=\"PartContract\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PartContract-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-PartContract-default-phone.png",
+          "sha256": "6237def472057d3d9ddb9840d1451f9d2bc7715dce70ef7bf33b542617de2b63",
+          "width": 350,
+          "height": 281,
+          "crop": {
+            "x": 20,
+            "y": 280,
+            "width": 350,
+            "height": 280,
+            "selector": "[data-m~=\"PartContract\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PartContract-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/component-PartContract-default-tablet.png",
+          "sha256": "ae44af98225061ca198d3ccc64107bb2ae8321b878a412cf75f811b50dd37c7f",
+          "width": 399,
+          "height": 280,
+          "crop": {
+            "x": 415,
+            "y": 454,
+            "width": 399,
+            "height": 280,
+            "selector": "[data-m~=\"PartContract\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PartContract-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PartContract-empty-desktop.png",
+          "sha256": "9ac2004eda3623f68bf223e05a2aeb261d0abbb964ee2ad7a4f39d39c2e44e76",
+          "width": 399,
+          "height": 105,
+          "crop": {
+            "x": 1021,
+            "y": 394,
+            "width": 399,
+            "height": 105,
+            "selector": "[data-m~=\"PartContract\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PartContract-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/component-PartContract-empty-phone.png",
+          "sha256": "30798d6d888b73d821856a1decefbc367a6c20d83526160da07b25362dae532c",
+          "width": 350,
+          "height": 106,
+          "crop": {
+            "x": 20,
+            "y": 368,
+            "width": 350,
+            "height": 105,
+            "selector": "[data-m~=\"PartContract\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PartContract-empty-tablet",
+          "state": "empty",
+          "viewport": "tablet",
+          "file": "reference-crops/component-PartContract-empty-tablet.png",
+          "sha256": "dbcf4e6f518aef7b64b5ae2c0af17f6d6a8f97af62b4f18f7bc973105bd57d5d",
+          "width": 399,
+          "height": 105,
+          "crop": {
+            "x": 415,
+            "y": 541,
+            "width": 399,
+            "height": 105,
+            "selector": "[data-m~=\"PartContract\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PartContract-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PartContract-loading-desktop.png",
+          "sha256": "b8402a8cc771af1264507b95da95e15316a3b18483252af8b75a8a6d0ee87b23",
+          "width": 399,
+          "height": 77,
+          "crop": {
+            "x": 1021,
+            "y": 409,
+            "width": 399,
+            "height": 76,
+            "selector": "[data-m~=\"PartContract\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PartContract-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/component-PartContract-loading-phone.png",
+          "sha256": "d937eda93e1f436a4887c34af8cf27ef0521dd7e5fc470d009019d0f819bc9d9",
+          "width": 350,
+          "height": 77,
+          "crop": {
+            "x": 20,
+            "y": 382,
+            "width": 350,
+            "height": 76,
+            "selector": "[data-m~=\"PartContract\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PartContract-loading-tablet",
+          "state": "loading",
+          "viewport": "tablet",
+          "file": "reference-crops/component-PartContract-loading-tablet.png",
+          "sha256": "62ef1673e139be424513ff9de2e08febbd51352b317f915f2454e64fc8b8265f",
+          "width": 399,
+          "height": 77,
+          "crop": {
+            "x": 415,
+            "y": 556,
+            "width": 399,
+            "height": 76,
+            "selector": "[data-m~=\"PartContract\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PartContract-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PartContract-unavailable-desktop.png",
+          "sha256": "db23b9756b5c465e2d52fcc278036227dcd4993659fcc65802c98200a193cb5b",
+          "width": 399,
+          "height": 158,
+          "crop": {
+            "x": 1021,
+            "y": 368,
+            "width": 399,
+            "height": 158,
+            "selector": "[data-m~=\"PartContract\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PartContract-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/component-PartContract-unavailable-phone.png",
+          "sha256": "8682f1e71935727625b7e6ff1b7af7104d324c89bdbdcc1c727f52b64002dd67",
+          "width": 350,
+          "height": 167,
+          "crop": {
+            "x": 20,
+            "y": 337,
+            "width": 350,
+            "height": 166,
+            "selector": "[data-m~=\"PartContract\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PartContract-unavailable-tablet",
+          "state": "unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/component-PartContract-unavailable-tablet.png",
+          "sha256": "40a3626984efe9e40c2bd543a35734243cea6dadcf0433fdc5240329ffe2ed10",
+          "width": 399,
+          "height": 158,
+          "crop": {
+            "x": 415,
+            "y": 515,
+            "width": 399,
+            "height": 158,
+            "selector": "[data-m~=\"PartContract\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PlatformBadges",
+      "componentName": "PlatformBadges",
+      "content": "Approved prototype component PlatformBadges from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "component-PlatformBadges-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PlatformBadges-default-desktop.png",
+          "sha256": "762173f5252a7868956b10b789af8a10fdc036fb6a84afa5928c97cfdc8d5a31",
+          "width": 399,
+          "height": 96,
+          "crop": {
+            "x": 1021,
+            "y": 741,
+            "width": 399,
+            "height": 96,
+            "selector": "[data-m~=\"PlatformBadges\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformBadges-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-PlatformBadges-default-phone.png",
+          "sha256": "d4707a15e5d8e1703407a09f937368686e43f393e8f1e6bfeecdbd3867414cb9",
+          "width": 350,
+          "height": 105,
+          "crop": {
+            "x": 20,
+            "y": 368,
+            "width": 350,
+            "height": 104,
+            "selector": "[data-m~=\"PlatformBadges\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformBadges-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/component-PlatformBadges-default-tablet.png",
+          "sha256": "89aa71ffdb20c9ae38dcd3d43746578f019c5461a53f2088bd5210effdd73aa2",
+          "width": 399,
+          "height": 96,
+          "crop": {
+            "x": 415,
+            "y": 777,
+            "width": 399,
+            "height": 96,
+            "selector": "[data-m~=\"PlatformBadges\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SpotPicker",
+      "componentName": "SpotPicker",
+      "content": "Approved prototype component SpotPicker from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "component-SpotPicker-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-SpotPicker-default-desktop.png",
+          "sha256": "b5fe51ab9da1a710492cad044c0a8471709aa289c49c02d93005129df3004e59",
+          "width": 439,
+          "height": 66,
+          "crop": {
+            "x": 1001,
+            "y": 835,
+            "width": 439,
+            "height": 66,
+            "selector": "[data-m~=\"SpotPicker\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SpotPicker-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-SpotPicker-default-phone.png",
+          "sha256": "6550fdd80634ef972c9088c65ed5a4518258ceff64c979b25cf03cbc8348303f",
+          "width": 390,
+          "height": 106,
+          "crop": {
+            "x": 0,
+            "y": 738,
+            "width": 390,
+            "height": 106,
+            "selector": "[data-m~=\"SpotPicker\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SpotPicker-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/component-SpotPicker-default-tablet.png",
+          "sha256": "335fe7050465fb6074f2a59cc4ac35e54e61e2497c904794fedf283ff3c9b519",
+          "width": 439,
+          "height": 66,
+          "crop": {
+            "x": 395,
+            "y": 1129,
+            "width": 439,
+            "height": 66,
+            "selector": "[data-m~=\"SpotPicker\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SpotPicker-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/component-SpotPicker-loading-desktop.png",
+          "sha256": "5120e8fd95a4a9c137a386c247afaedb002a6f583fd5ed2d3692e8439415fa72",
+          "width": 439,
+          "height": 39,
+          "crop": {
+            "x": 1001,
+            "y": 861,
+            "width": 439,
+            "height": 39,
+            "selector": "[data-m~=\"SpotPicker\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SpotPicker-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/component-SpotPicker-loading-phone.png",
+          "sha256": "3c4ba0feb0138728a48232d9f2aa4f060fcad89c93c8b43f8d393c9c1f144f8d",
+          "width": 390,
+          "height": 71,
+          "crop": {
+            "x": 0,
+            "y": 773,
+            "width": 390,
+            "height": 71,
+            "selector": "[data-m~=\"SpotPicker\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SpotPicker-loading-tablet",
+          "state": "loading",
+          "viewport": "tablet",
+          "file": "reference-crops/component-SpotPicker-loading-tablet.png",
+          "sha256": "4de05faf653696f495713e3fe9f32f92957c8c1a33dd779493c3723416f315a2",
+          "width": 439,
+          "height": 39,
+          "crop": {
+            "x": 395,
+            "y": 1155,
+            "width": 439,
+            "height": 39,
+            "selector": "[data-m~=\"SpotPicker\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SpotPicker-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/component-SpotPicker-unavailable-desktop.png",
+          "sha256": "98793a9eb8a3921e50b33627924b336cfd231c84c2d851f6ecda501dcaba2ff4",
+          "width": 439,
+          "height": 45,
+          "crop": {
+            "x": 1001,
+            "y": 856,
+            "width": 439,
+            "height": 45,
+            "selector": "[data-m~=\"SpotPicker\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SpotPicker-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/component-SpotPicker-unavailable-phone.png",
+          "sha256": "de908dd125a2ed589f865bc6c3cfb6b0454eb28a70e6a1da217ae5e98206fd95",
+          "width": 390,
+          "height": 160,
+          "crop": {
+            "x": 0,
+            "y": 685,
+            "width": 390,
+            "height": 159,
+            "selector": "[data-m~=\"SpotPicker\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SpotPicker-unavailable-tablet",
+          "state": "unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/component-SpotPicker-unavailable-tablet.png",
+          "sha256": "df9fe1ba96d538b132ab0834c30cc88b1738847e247f72b64a1fa452bafc8520",
+          "width": 439,
+          "height": 45,
+          "crop": {
+            "x": 395,
+            "y": 1150,
+            "width": 439,
+            "height": 45,
+            "selector": "[data-m~=\"SpotPicker\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    }
+  ]
+}

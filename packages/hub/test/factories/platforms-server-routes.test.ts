@@ -6,7 +6,7 @@ import type {
 	OwnerProjectBucket,
 	TrustedOwnerProject
 } from '../../src/routes/api/projects/[project]/ownerProjectScope.types';
-import { servePlatformsServer } from '../../src/routes/api/projects/[project]/platforms/servePlatforms';
+import { servePlatformsServer } from '../../src/lib/factories/PlatformsServerFactory.serve';
 import * as listRoute from '../../src/routes/api/projects/[project]/platforms/+server';
 import * as detailRoute from '../../src/routes/api/projects/[project]/platforms/[platform]/+server';
 
@@ -199,7 +199,10 @@ test('passes stored platform release records to GET list and detail without leak
 	const releaseStore = {
 		listReleases: async (id: string) => (id === 'harness' ? [rec] : []),
 		getRelease: async () => null,
-		recordRelease: async () => {
+		draftRelease: () => {
+			throw new Error('unexpected write');
+		},
+		putRelease: async () => {
 			throw new Error('unexpected write');
 		}
 	};

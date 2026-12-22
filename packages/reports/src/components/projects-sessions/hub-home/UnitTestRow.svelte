@@ -73,7 +73,7 @@
 		line-height: var(--hx-style-leading-normal);
 	}
 	.tbu-text :global(strong) {
-		font-size: calc(var(--hx-type-size-sm) + var(--hx-border-thin) / 2);
+		font-size: var(--hx-type-size-setting);
 		font-weight: var(--hx-style-weight-semibold);
 	}
 	.tbu-icon {
@@ -100,7 +100,7 @@
 	}
 	.tbu-muted {
 		color: var(--hx-color-text-muted);
-		font-size: calc(var(--hx-type-size-compact) + var(--hx-border-thin) / 2);
+		font-size: var(--hx-type-size-compact-plus);
 	}
 	.tbu-failure {
 		color: var(--hx-color-error);
@@ -131,7 +131,7 @@
 		border: 0;
 		background: transparent;
 		font: inherit;
-		font-size: calc(var(--hx-type-size-compact) + var(--hx-border-thin) / 2);
+		font-size: var(--hx-type-size-compact-plus);
 		color: var(--hx-color-text-muted);
 		cursor: pointer;
 	}

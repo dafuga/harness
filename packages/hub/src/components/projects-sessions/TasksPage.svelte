@@ -101,7 +101,7 @@
 		{:else if unavailable}
 			<hx-div class="tasks-unavailable">
 				<hx-h2>This page could not load</hx-h2>
-				<hx-p class="mut" style="margin: 6px 0 14px">The main Mac is not answering. Your tasks are safe.</hx-p>
+				<hx-p class="mut" style="margin: var(--hx-space-6) 0 var(--hx-space-14)">The main Mac is not answering. Your tasks are safe.</hx-p>
 				<hx-div class="tasks-actions">
 					<hx-button type="button" class="btn pri" onclick={() => source?.refresh?.()}>Try again</hx-button>
 					{#if offerConnection}<hx-a class="btn sm pri" href={homeDownloadConfig.mac.path} data-sveltekit-reload>Connect a computer</hx-a>{/if}
@@ -198,17 +198,17 @@
 	:global(.opus-tasks .tasks-loading) {
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
-		gap: 14px;
+		gap: var(--hx-space-14);
 	}
 	:global(.opus-tasks .task-skeleton) {
 		height: 120px;
-		border-radius: 14px;
+		border-radius: var(--hx-radius-sheet);
 		background: var(--surface);
 	}
 	:global(.opus-tasks .tasks-unavailable) {
-		padding: 16px;
-		border: 1px solid var(--line);
-		border-radius: 16px;
+		padding: var(--hx-space-16);
+		border: var(--hx-border-thin) solid var(--line);
+		border-radius: var(--hx-radius-xlarge);
 		background: var(--surface);
 	}
 </style>

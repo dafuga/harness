@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { PrototypesFactory } from '../src/lib/factories/PrototypesFactory';
 import { PrototypesServerFactory } from '../src/lib/factories/PrototypesServerFactory';
-import { serveExploreParts } from '../src/lib/factories/serveExploreApi';
+import { serveExploreParts } from '../src/lib/factories/PartsServerFactory.explore';
 import type { LiveProjectPartsSnapshot } from '../src/lib/explorer/readLiveProjectParts.types';
 import type { HubApiRuntime } from '../src/utils/networking-security/hubRuntime';
 import {
