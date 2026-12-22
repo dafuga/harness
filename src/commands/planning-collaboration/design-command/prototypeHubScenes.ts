@@ -1,6 +1,5 @@
 import type { HubComponentScene, HubPageRecipe } from './prototypeReferenceCrops.types';
 
-const BASE = ['default', 'empty', 'loading', 'unavailable'];
 const FILL = ['pstate:filled'];
 const page = (
 	pageName: string,
@@ -11,7 +10,7 @@ const page = (
 	pageName,
 	route,
 	setup,
-	states: [...BASE, ...extra]
+	states: ['default', 'empty', 'loading', 'unavailable', ...extra]
 });
 const scene = (
 	key: `${string}@${string}`,
@@ -60,7 +59,7 @@ export const HUB_COMPONENT_SCENES: HubComponentScene[] = [
 		[...FILL, 'go:tasks', 'task:bf189'],
 		['DetailPanel', 'StepList', 'ChoiceList', 'MessageBubble', 'MessageBox', 'SpeakButton']
 	),
-	scene('task-chess@tasks', [...FILL, 'go:tasks', 'task:chess'], ['ChessBoard', 'DraftCard']),
+	scene('task-chess@tasks', [...FILL, 'go:tasks', 'task:chess'], ['DraftCard']),
 	scene('task-wfmap@tasks', [...FILL, 'go:tasks', 'task:wfmap'], ['WayfinderMap']),
 	scene('plan-p2@plans', [...FILL, 'go:plans', 'plan:p2'], ['ScreenGallery', 'ImageCard']),
 	scene('plan-p7@plans', [...FILL, 'go:plans', 'plan:p7'], ['TimelineCard']),
@@ -96,6 +95,7 @@ export const HUB_COMPONENT_SCENES: HubComponentScene[] = [
 			'TestRunList'
 		]
 	),
+	scene('tests@projects', [...FILL, 'part:BuildFlexity:DownloadProgress'], ['TestStatusBadge']),
 	scene(
 		'part-detail-history@projects',
 		[...FILL, 'go:projects', 'part:Harness:TaskCard', 'ptab:history'],
@@ -148,7 +148,7 @@ export const HUB_COMPONENT_SCENES: HubComponentScene[] = [
 	scene('vault-req@vault', [...FILL, 'go:vault', 'vreq:v1'], ['VaultRequest']),
 	scene('vault-take@vault', [...FILL, 'go:vault', 'vtake:v1'], ['SecureBrowser']),
 	scene('vault-secret@vault', [...FILL, 'go:vault', 'vscan'], ['SecretForm']),
-	scene('settings-main@settings', [...FILL, 'go:settings'], ['SettingRow', 'FeedbackButton']),
+	scene('settings-main@settings', [...FILL, 'go:settings'], ['SettingRow']),
 	scene('search-modal@home', [...FILL, 'go:home', 'search'], ['SearchWindow']),
 	scene(
 		'chat-dock@home',
