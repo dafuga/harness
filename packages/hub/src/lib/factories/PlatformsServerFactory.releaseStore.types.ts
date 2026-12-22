@@ -1,7 +1,4 @@
-import type {
-	PlatformId,
-	PlatformReleaseRecord
-} from '../../../../../lib/factories/PlatformsServerFactory.types';
+import type { PlatformId, PlatformReleaseRecord } from './PlatformsServerFactory.types';
 
 /** Validated payload accepted by POST /api/projects/[project]/platforms/[platform]/release. */
 export interface PlatformReleaseInput {
@@ -40,13 +37,15 @@ export type RecordPlatformReleaseResult =
 			readonly existing: StoredPlatformRelease;
 	  };
 
-/** Owner-scoped storage adapter for per-platform release records (latest recordedAt wins). */
+/** Owner-scoped storage for per-platform release records. It decides nothing. */
 export interface PlatformReleasesStore {
 	getRelease(projectId: string, platform: PlatformId): Promise<StoredPlatformRelease | null>;
 	listReleases(projectId: string): Promise<readonly PlatformReleaseRecord[]>;
-	recordRelease(input: {
+	/** The record a report would be stored as, for this store's owner. */
+	draftRelease(input: {
 		projectId: string;
 		platform: PlatformId;
 		release: PlatformReleaseInput;
-	}): Promise<RecordPlatformReleaseResult>;
+	}): StoredPlatformRelease;
+	putRelease(record: StoredPlatformRelease): Promise<void>;
 }
