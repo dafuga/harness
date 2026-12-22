@@ -95,7 +95,11 @@ export const HUB_COMPONENT_SCENES: HubComponentScene[] = [
 			'TestRunList'
 		]
 	),
-	scene('tests@projects', [...FILL, 'part:BuildFlexity:DownloadProgress'], ['TestStatusBadge']),
+	scene(
+		'badges@projects',
+		[...FILL, 'go:projects', 'xp:BuildFlexity', 'xk:Component'],
+		['TestStatusBadge']
+	),
 	scene(
 		'part-detail-history@projects',
 		[...FILL, 'go:projects', 'part:Harness:TaskCard', 'ptab:history'],
