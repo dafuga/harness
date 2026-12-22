@@ -16,6 +16,7 @@ import {
 	onWorker,
 	picturesDir,
 	prepare,
+	quote,
 	stateDir,
 	toolsDir,
 	type Worker
