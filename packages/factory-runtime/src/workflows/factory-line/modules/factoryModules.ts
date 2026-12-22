@@ -18,6 +18,13 @@ const modules: readonly FactoryModuleEntry[] = [
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/applyChangeOnce.ts'
 	},
 	{
+		name: 'check-own-computer-key',
+		job: 'Let a computer in only on its own key',
+		inputs: ['verified caller', 'computer'],
+		outputs: ['computer or refused'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/checkOwnComputerKey.ts'
+	},
+	{
 		name: 'reserve-limit',
 		job: 'Hold a capped amount and settle it',
 		inputs: ['configured limit', 'amount'],
