@@ -8,7 +8,13 @@
 	import ListGroup from './ListGroup.svelte';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import { getContext } from 'svelte';
-	import { homePageData, homeTaskCounter, type HomeTaskCounter } from './homePageData';
+	import {
+		homePageData,
+		homeState,
+		homeTaskCounter,
+		ticketMaps,
+		type HomeTaskCounter
+	} from './homePageData';
 	import { formatModelName } from '$reports/lib/projects-sessions/hub-home/modelDisplayName';
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 	import { homeCosChat } from './hubHomeChatContext.svelte';
@@ -44,16 +50,7 @@
 	const data = $derived(
 		homePageData(view, personal, scope, countTasks, vaultPending ?? null)
 	);
-	// No answer yet, no answer at all, or an answer with nothing in it.
-	const state = $derived.by(() => {
-		if (!view.overview) return 'loading';
-		if (view.overview.status === 'unavailable' && view.owner && !view.needsMac && !data.needs)
-			return 'unavailable';
-		const listed = data.needs + data.running.length + data.entries.length;
-		if (view.overview.status === 'ready' && data.taskCount === 0 && !listed && !vaultPending)
-			return 'empty';
-		return 'ready';
-	});
+	const state = $derived(homeState(view, data, vaultPending));
 	const models = $derived.by(() => {
 		const byItem = new Map<string, string>();
 		if (scope === 'personal') return byItem;
@@ -66,6 +63,7 @@
 			if (agent.itemId && agent.model) byItem.set(agent.itemId, agent.model);
 		return byItem;
 	});
+	const maps = $derived(ticketMaps(view));
 	const tasks = () => navigate('tasks');
 	const agents = () => navigate('agents');
 	const reminders = () => navigate('reminders');
@@ -133,7 +131,8 @@
 					id={ask.itemId}
 					title={ask.title}
 					project={formatProjectName(ask.agentName)}
-					status={formatModelName(models.get(ask.itemId)) ?? ''}
+					status={[formatModelName(models.get(ask.itemId)), 'needs you'].filter(Boolean).join(' · ')}
+				map={maps.get(ask.itemId)}
 					open={(event) => answer(event, ask.itemId)}
 					action={{
 						label: chat ? (ask.options.length ? 'Choose' : 'Answer') : 'Open board',

@@ -182,3 +182,36 @@ export function visibleAgentCards(agents: readonly DirectoryAgent[], live: Agent
 	const folded = [...rows.values()].map((row) => ({ ...row, actionable: false }));
 	return [...direct, ...folded];
 }
+
+/** No answer yet, no answer at all, or an answer with nothing in it. */
+export function homeState(
+	view: HomeView,
+	data: ReturnType<typeof homePageData>,
+	vaultPending: number | undefined
+) {
+	if (!view.overview) return 'loading';
+	const gone = view.overview.status === 'unavailable' && view.owner && !view.needsMac;
+	if (gone && !data.needs) return 'unavailable';
+	const listed = data.needs + data.running.length + data.entries.length;
+	const idle = view.overview.status === 'ready' && data.taskCount === 0;
+	return idle && !listed && !vaultPending ? 'empty' : 'ready';
+}
+
+/** A task with a map draws one bar per ticket, finished ones first. */
+export function ticketMaps(view: HomeView) {
+	const rows = (view.computers?.snapshot?.liveOverview?.projects ?? []).flatMap((p) => p.rows);
+	return new Map(
+		rows.flatMap((row) => {
+			const progress = row.mapProgress;
+			if (!progress?.total) return [];
+			const counts: [string, number][] = [
+				['done', progress.done ?? 0],
+				['work', progress.working ?? 0],
+				['you', progress.blocked ?? 0]
+			];
+			const tk = counts.flatMap(([s, n]) => Array.from({ length: n }, () => ({ s })));
+			while (tk.length < progress.total) tk.push({ s: 'wait' });
+			return [[row.itemId, { state: 'on' as const, tk }] as const];
+		})
+	);
+}

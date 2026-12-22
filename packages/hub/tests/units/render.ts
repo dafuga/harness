@@ -1,4 +1,5 @@
 import { plansSnapshot, planMap } from './componentStates';
+import { homeMorning, homeSnapshotState } from './homeStates';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -22,6 +23,11 @@ export async function prepare(
 			planImages(snapshot);
 			planMap(snapshot);
 		}
+	}
+	if (route === 'home') {
+		await page.clock.setFixedTime(homeMorning);
+		state.actor = { ...state.actor, name: 'Jordan Doe' };
+		homeSnapshotState(snapshot, mode ?? 'default');
 	}
 	await page.route('**/api/explore/built/harness*', (route) =>
 		route.fulfill({ json: { parts: [] } })

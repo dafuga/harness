@@ -92,7 +92,20 @@
 	data-harness-component="task-card"
 	data-task-id={id}
 >
-	{#if layout === 'home'}
+	{#if layout === 'home' && map}
+		<ListRow
+			{title}
+			dotColor={tone === 'ok' ? 'ok' : 'warn'}
+			{open}
+			buttons={action ? [{ label: action.label, tone: action.tone }] : []}
+			buttonTapped={(_, event) => action?.run(event)}
+		>
+			{#snippet meta()}
+				<hx-span class="sub">{[project, status].filter(Boolean).join(' · ')}</hx-span>
+				{@render cardDetails()}
+			{/snippet}
+		</ListRow>
+	{:else if layout === 'home'}
 		<ListRow
 			{title}
 			quietLine={[project, status].filter(Boolean).join(' · ')}
@@ -126,17 +139,20 @@
 
 <style>
 	:global(.tc .mgrid),
-	:global(.tk-row .mgrid) {
+	:global(.tk-row .mgrid),
+	:global(.oh-group .mgrid) {
 		display: grid;
 		gap: var(--hx-space-5);
 	}
 	:global(.tc .mbar),
-	:global(.tk-row .mbar) {
+	:global(.tk-row .mbar),
+	:global(.oh-group .mbar) {
 		display: flex;
 		gap: var(--hx-space-3);
 	}
 	:global(.tc .mbar .map-ticket),
-	:global(.tk-row .mbar .map-ticket) {
+	:global(.tk-row .mbar .map-ticket),
+	:global(.oh-group .mbar .map-ticket) {
 		flex: 1;
 		height: 7px;
 		border-radius: var(--hx-radius-xsmall);
