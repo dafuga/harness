@@ -1,20 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { posix } from 'node:path';
 import { beforeAll, expect, test } from 'vitest';
-import { HandlerRuntimeAdapter } from '../packages/reports/src/components/explorer-ui/harness-compare/HandlerRuntimeAdapter';
-import { WorkingTreeAdapter } from '../src/adapters/git-source-history/WorkingTreeAdapter';
-import type { ImpactReport, ImpactSide } from '../src/core/development-tooling/impactTypes';
-import { ImpactService } from '../src/services/reports-media/impact-service/ImpactService';
-import { SourceGraphService } from '../src/services/SourceGraphService';
-import {
-	SourceIndexService,
-	type SourceIndex
-} from '../src/services/development-tooling/source-index-service/SourceIndexService';
-import { impactKernel } from '../src/utils/impact-kernel/impactKernel';
-import {
-	loadUnits,
-	type LoadedUnits
-} from '../src/workflows/development-tooling/load-units/loadUnits';
+import { HandlerRuntimeAdapter } from '../../packages/reports/src/components/explorer-ui/harness-compare/HandlerRuntimeAdapter';
+import { WorkingTreeAdapter } from '../../src/adapters/git-source-history/WorkingTreeAdapter';
+import type { ImpactReport, ImpactSide } from '../../src/core/development-tooling/impactTypes';
+import { ImpactService } from '../../src/services/reports-media/impact-service/ImpactService';
+import { SourceGraphService } from '../../src/services/SourceGraphService';
+import { type SourceIndex } from '../../src/services/development-tooling/source-index-service/SourceIndexService';
+import { impactKernel } from '../../src/utils/impact-kernel/impactKernel';
+import { type LoadedUnits } from '../../src/workflows/development-tooling/load-units/loadUnits';
+import { indexer, sharedUnits } from './units';
 
 /**
  * THE SHARED SEARCH OF THE TOP BAR. The desktop's top bar renders the entity search of the reports
@@ -27,12 +22,11 @@ const sourceOf = (id: string): string =>
 const search = sourceOf('reports.component.entity-search');
 const bar = sourceOf('desktop.component.nav-bar');
 const specifier = '$shared/' + posix.relative('packages/reports/src/components', search);
-const indexer = new SourceIndexService();
 const analysis = new ImpactService(new HandlerRuntimeAdapter(impactKernel));
 let loaded: LoadedUnits;
 let bare: SourceIndex;
 beforeAll(async () => {
-	loaded = await loadUnits(process.cwd(), undefined, indexer);
+	loaded = await sharedUnits();
 	const kept = loaded.config.references.filter(
 		(entry) => entry.from !== bar || entry.specifier !== specifier
 	);

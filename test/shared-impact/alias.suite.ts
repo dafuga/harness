@@ -1,21 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, expect, test } from 'vitest';
-import { HandlerRuntimeAdapter } from '../packages/reports/src/components/explorer-ui/harness-compare/HandlerRuntimeAdapter';
-import { WorkingTreeAdapter } from '../src/adapters/git-source-history/WorkingTreeAdapter';
-import type { ImpactReport, ImpactSide } from '../src/core/development-tooling/impactTypes';
-import { ImpactService } from '../src/services/reports-media/impact-service/ImpactService';
-import { SourceGraphService } from '../src/services/SourceGraphService';
-import {
-	SourceIndexService,
-	type SourceIndex
-} from '../src/services/development-tooling/source-index-service/SourceIndexService';
-import { impactKernel } from '../src/utils/impact-kernel/impactKernel';
-import { scanImports } from '../src/services/source-index-service/scanImports';
-import {
-	loadUnits,
-	type LoadedUnits
-} from '../src/workflows/development-tooling/load-units/loadUnits';
+import { HandlerRuntimeAdapter } from '../../packages/reports/src/components/explorer-ui/harness-compare/HandlerRuntimeAdapter';
+import { WorkingTreeAdapter } from '../../src/adapters/git-source-history/WorkingTreeAdapter';
+import type { ImpactReport, ImpactSide } from '../../src/core/development-tooling/impactTypes';
+import { ImpactService } from '../../src/services/reports-media/impact-service/ImpactService';
+import { SourceGraphService } from '../../src/services/SourceGraphService';
+import { type SourceIndex } from '../../src/services/development-tooling/source-index-service/SourceIndexService';
+import { impactKernel } from '../../src/utils/impact-kernel/impactKernel';
+import { scanImports } from '../../src/services/source-index-service/scanImports';
+import { type LoadedUnits } from '../../src/workflows/development-tooling/load-units/loadUnits';
+import { indexer, sharedUnits } from './units';
 
 /**
  * THE HUB IMPORTS DESKTOP SOURCE THROUGH ITS BUILD ALIAS. Each such import has to be an edge of
@@ -25,13 +20,12 @@ import {
  */
 const hub = 'packages/hub/src/';
 const alias = '$desktop';
-const indexer = new SourceIndexService();
 const analysis = new ImpactService(new HandlerRuntimeAdapter(impactKernel));
 const reports = new Map<string, Promise<ImpactReport>>();
 let loaded: LoadedUnits;
 let written: Array<{ from: string; specifier: string; to: string | undefined }>;
 beforeAll(async () => {
-	loaded = await loadUnits(process.cwd(), undefined, indexer);
+	loaded = await sharedUnits();
 	written = [...loaded.index.files.keys()].filter((path) => path.startsWith(hub)).flatMap(imports);
 }, 60_000);
 
