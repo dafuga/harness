@@ -9,10 +9,9 @@
 	"owns": {
 		"source": [
 			"../reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
-			"../reports/src/components/projects-sessions/hub-home/PlanCard.svelte",
 			"../reports/src/lib/projects-sessions/hub-home/PlansFactory.ts"
 		],
-		"symbols": ["PlansPage", "PlanCard", "planCard", "planCards"]
+		"symbols": ["PlansPage", "planCard", "planCards"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -27,7 +26,7 @@
 		"outputs": [{ "name": "open", "type": "(id: string) => void" }],
 		"errors": ["Plans unavailable with optional retry when plans is null and not loading"]
 	},
-	"dependencies": ["component.empty-message", "component.status-label"],
+	"dependencies": ["component.empty-message", "component.item-card", "component.status-label"],
 	"runtime": {
 		"kind": "ui-component",
 		"entry": "../reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
@@ -46,9 +45,7 @@
 		"page-PlansPage-loading-desktop",
 		"page-PlansPage-loading-phone",
 		"page-PlansPage-unavailable-desktop",
-		"page-PlansPage-unavailable-phone",
-		"component-PlanCard-default-desktop",
-		"component-PlanCard-default-phone"
+		"page-PlansPage-unavailable-phone"
 	],
 	"budgets": {
 		"size": "frozen",

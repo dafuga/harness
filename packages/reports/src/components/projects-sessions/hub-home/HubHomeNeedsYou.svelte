@@ -4,7 +4,7 @@
 <script lang="ts">
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import { askKey, homeCosChat, provideHomeCosChat } from './hubHomeChatContext.svelte';
-	import Modal from '../../Modal.svelte';
+	import Modal from '../../shared-primitives/Modal.svelte';
 	import { browserViewerUrl } from '../../../lib/projects-sessions/hub-home/homeOpenAsks';
 	import { tick, type Snippet } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';

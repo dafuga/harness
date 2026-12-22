@@ -13,7 +13,6 @@
 	},
 	"owns": {
 		"source": [
-			"packages/reports/src/components/FilterDialog.svelte",
 			"packages/reports/src/components/shared-primitives/FilterDialog.svelte"
 		],
 		"symbols": ["FilterDialog", "FilterDialog", "FilterDialog.footer"]

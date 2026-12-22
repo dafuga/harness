@@ -3,7 +3,7 @@
 <!-- @harness-uid u_r6xro6gszn -->
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import Modal from '$reports/components/Modal.svelte';
+	import Modal from '$reports/components/shared-primitives/Modal.svelte';
 	import type { PushQuietHours } from '../../lib/networking-security/hubPush.types';
 	import { lastDelivery } from './hubHomeNotificationText';
 

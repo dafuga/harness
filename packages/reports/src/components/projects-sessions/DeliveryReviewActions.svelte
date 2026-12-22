@@ -48,7 +48,7 @@
 
 <script lang="ts">
 	import MessageBox from './hub-home/MessageBox.svelte';
-	import Modal from '../Modal.svelte';
+	import Modal from '../shared-primitives/Modal.svelte';
 	import type { DeliveryReviewActionsProps } from './DeliveryReviewActions.types';
 	import { reviewScreenshotMax } from '../../../../../src/utils/projects-sessions/trackerDeliveryReview';
 

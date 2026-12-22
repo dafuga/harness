@@ -53,14 +53,6 @@ const options: Record<string, object> = {
 	SearchWindow: { ...searchWindowFixture, onClose: action },
 	ScopeSwitch: { value: 'both', iconsOnly: true, onChange: action },
 	DetailPanel: { title, children, onClose: action },
-	ListRow: {
-		title: 'Follow up on the access application',
-		quietLine: 'Due now · Greymass',
-		dotColor: 'warn',
-		buttons: [{ label: 'Snooze' }, { label: 'Done', tone: 'ok' }],
-		buttonTapped: action
-	},
-	ListGroup: { title: 'Active', children },
 	NumberTile: { id: 'tasks', label: 'Open tasks', number: 3, open: action },
 	StatusLabel: { state: 'ready', label: 'Online' },
 	UndoMessage: { message: 'Task completed', undo: action },
@@ -147,39 +139,6 @@ const options: Record<string, object> = {
 			cells: [{ items: [], iso: date, day: 21, selected: true, count: 1 }]
 		}
 	},
-	PlanCard: {
-		card: {
-			plan: {
-				...plan,
-				id: 'p6',
-				title: 'Agree the shared parts for every Hub page',
-				project: 'Harness',
-				state: 'in-review',
-				total: 9,
-				done: 4
-			},
-			map: {
-				itemId: 'p6',
-				title: 'Agree the shared parts for every Hub page',
-				url: 'https://github.com/example/hub/issues/42'
-			},
-			progress: {
-				kind: 'map',
-				draft: false,
-				done: 4,
-				total: 9,
-				segments: ['done', 'done', 'done', 'done', 'working', 'working', 'you', 'open', 'open'],
-				text: '4 of 9 tickets'
-			},
-			waiting: true,
-			status: 'needs you',
-			model: 'Opus 5.5',
-			images: 0,
-			prototypeReady: false,
-			comments: 0
-		},
-		open: action
-	},
 	PartCard: { part: { ...item, category: 'Pages', name: 'TasksPage' } },
 	PartContract: { contract: { inputs: ['title'], outputs: ['open'], states: [], errors: [] } },
 	PageSpeed: {},
@@ -187,12 +146,6 @@ const options: Record<string, object> = {
 	CommentList: { review, draft: '' },
 	AppWindow: { environments: [], project: 'Atlas' },
 	BrowserBar: { project: 'Atlas', environments: [] },
-	SettingRow: {
-		name: 'Split work and personal',
-		help: 'Show the work and personal icons beside search.',
-		value: true,
-		changed: action
-	},
 	VaultRequest: {
 		request: {
 			id: '11111111-1111-4111-8111-111111111111',
@@ -253,7 +206,6 @@ const options: Record<string, object> = {
 	PlatformCard: { p: platform, rows: [] },
 	PlatformMatrix: { platforms: [platform], rows: [] },
 	PlatformBadges: { platforms: [platform] },
-	CommentBadge: { count: 3 },
 	SpotPicker: { projectId: 'atlas', partId: 'TasksPage', body: title }
 };
 export function propsFor(name: string, state: string) {

@@ -99,7 +99,7 @@ export async function isolated(page: Page, name: string, state: string) {
 	await page.clock.setFixedTime(new Date('2026-12-21T10:30:00Z'));
 	await page.goto(origin + '/?state=' + state + '#' + name);
 	await expect(page.locator('main[data-ready="' + name + '"]')).toBeAttached({ timeout: 2500 });
-	if (state !== 'default' && ['CommentBadge', 'StepList'].includes(name)) {
+	if (state !== 'default' && name === 'StepList') {
 		await expect(page.locator('main *:visible')).toHaveCount(0);
 		await page.locator('main').evaluate((node, part) => {
 			node.dataset.absentPart = part;
@@ -173,7 +173,7 @@ export async function showState(
 	if (state === 'default' || route === 'signin') {
 		await openPage(page, route);
 		if (route === 'plans')
-			await expect(page.locator('[data-part="PlansPage"] [data-part="PlanCard"]')).toHaveCount(8);
+			await expect(page.locator('[data-part="PlansPage"] [data-part="ItemCard"]')).toHaveCount(8);
 		return;
 	}
 	await page.goto('/?page=' + route);
