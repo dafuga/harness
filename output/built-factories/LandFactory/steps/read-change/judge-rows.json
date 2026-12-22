@@ -1,0 +1,71 @@
+[
+	{
+		"id": "read-change:land",
+		"lane": "call",
+		"description": "An open pull request to main is read and pinned to the main commit.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"change"
+		]
+	},
+	{
+		"id": "read-change:direct",
+		"lane": "call",
+		"description": "An open pull request to the batch branch is pinned to the batch branch commit, not main.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"change"
+		]
+	},
+	{
+		"id": "read-change:sweep",
+		"lane": "call",
+		"description": "A sweep reads the batch branch against main and keeps the merged pulls with their files.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"change"
+		]
+	},
+	{
+		"id": "read-change:draft",
+		"lane": "failure",
+		"description": "A draft pull request throws CHANGE_NOT_LANDABLE.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "read-change:wrong-base",
+		"lane": "failure",
+		"description": "mode direct with a pull request whose base is main throws CHANGE_NOT_LANDABLE.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "read-change:unreadable",
+		"lane": "failure",
+		"description": "github read throws, so CHANGE_UNREADABLE is thrown.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		]
+	}
+]

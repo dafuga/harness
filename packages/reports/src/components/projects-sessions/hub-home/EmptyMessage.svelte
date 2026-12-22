@@ -9,7 +9,7 @@
 	}: {
 		kind?: 'empty' | 'loading' | 'error' | 'failed' | 'offline';
 		title?: string;
-		text: string;
+		text?: string;
 		retry?: () => void;
 	} = $props();
 </script>
@@ -21,7 +21,7 @@
 	role={kind === 'error' || kind === 'failed' ? 'alert' : 'status'}
 >
 	{#if title}<hx-h3 class="em-title">{title}</hx-h3>{/if}
-	<hx-p class="em-text">{text}</hx-p>
+	{#if text}<hx-p class="em-text">{text}</hx-p>{/if}
 	{#if retry}<hx-button type="button" onclick={retry}>Try again</hx-button>{/if}
 </hx-div>
 

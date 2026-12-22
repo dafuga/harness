@@ -3,6 +3,9 @@
 <!-- @harness-uid u_s3svhkzvmr -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import EmptyMessage from './EmptyMessage.svelte';
+	import ListRowControl from './ListRowControl.svelte';
+	import type { ListNotice, ListRowControl as Control } from './listRow.types';
 	let {
 		title,
 		quietLine,
@@ -14,6 +17,8 @@
 		inline = false,
 		meta,
 		actions,
+		control,
+		notice,
 		lead,
 		details,
 		expanded = false,
@@ -34,6 +39,9 @@
 		details?: Snippet;
 		expanded?: boolean;
 		actions?: Snippet;
+		/** A switch, choices or a list on the right. */
+		control?: Control;
+		notice?: ListNotice;
 		buttonTapped?: (index: number, event: MouseEvent) => void;
 	} = $props();
 </script>
@@ -45,6 +53,11 @@
 	</hx-span>
 {/snippet}
 {#snippet body()}
+	{#if notice?.error}
+		<EmptyMessage title="Could not load" text={notice.error} retry={notice.retry} />
+	{:else if !notice?.loading}{@render content()}{/if}
+{/snippet}
+{#snippet content()}
 	{#if lead}{@render lead()}{/if}
 	{#if dotColor}<hx-span class={'dot ' + dotColor} data-field="dotColor" aria-hidden="true"
 		></hx-span>{/if}
@@ -72,6 +85,8 @@
 	{:else}{@render caption()}{/if}
 	{#if actions}
 		{@render actions()}
+	{:else if control}
+		<ListRowControl name={title} {...control} />
 	{:else if buttons.length && title}
 		<hx-div class="row actions" data-field="buttons">
 			{#each buttons.slice(0, 2) as button, index}
@@ -87,8 +102,11 @@
 	{/if}
 {/snippet}
 {#snippet row()}
-	<hx-div data-part="ListRow" class="li stackp" data-harness-component="list-row"
-		>{@render body()}</hx-div
+	<hx-div
+		data-part="ListRow"
+		class="li stackp"
+		aria-busy={notice?.loading}
+		data-harness-component="list-row">{@render body()}</hx-div
 	>
 {/snippet}
 {#if inline}

@@ -60,7 +60,6 @@ export function withState(name: string, props: object, state: string) {
 		TaskCard: { summary: text, status: text },
 		StatusLabel: { label: text },
 		EmptyMessage: { text },
-		ListRow: { quietLine: text },
 		UndoMessage: { message: text },
 		PageHeader: { summary: text },
 		NumberTile: { number: 0, status: text },
@@ -75,7 +74,6 @@ export function withState(name: string, props: object, state: string) {
 		PartCard: {
 			part: { id: 'demo', title: 'Tasks', category: 'Pages', status: text, summary: text }
 		},
-		SettingRow: { value: text },
 		PartContract: {
 			contract: { inputs: [], outputs: [], states: [], errors: error ? [error] : [] }
 		},

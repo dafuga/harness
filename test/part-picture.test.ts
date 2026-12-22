@@ -1,6 +1,9 @@
 import { chromium, type Browser, type Page } from '@playwright/test';
 import { afterAll, beforeAll, expect, test } from 'vitest';
-import { takePartPicture } from '../src/commands/development-tooling/factory-command/UIPlanFactory/partPicture';
+import {
+	showWantedPart,
+	takePartPicture
+} from '../src/commands/development-tooling/factory-command/UIPlanFactory/partPicture';
 import {
 	findOver,
 	hideFloating,
@@ -104,8 +107,19 @@ test('a message replaced between being found and being hidden is looked at again
 	await part.evaluate(markPainted);
 	await part.evaluate(findOver);
 	await page.evaluate(() => {
-		const old = document.querySelector('#menu')!;
+		const old = globalThis.document.querySelector('#menu')!;
 		old.replaceWith(old.cloneNode(true));
 	});
 	expect(await part.evaluate(hideFloating)).toEqual({ names: [], hidden: 1 });
+});
+
+test('a design-only part a scene names is shown, and other design-only things are not', async () => {
+	await page.goto('about:blank');
+	await page.setContent(
+		'<style>[data-design-only]:not([data-design-only="false"]){display:none}</style>' +
+			'<div data-m="PartInspectorSheet" data-design-only>Sheet</div><div data-m="Other" data-design-only>Note</div>'
+	);
+	await showWantedPart(page, 'PartInspectorSheet');
+	await expect(page.locator('[data-m="PartInspectorSheet"]').isVisible()).resolves.toBe(true);
+	await expect(page.locator('[data-m="Other"]').isVisible()).resolves.toBe(false);
 });

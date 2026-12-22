@@ -9,6 +9,8 @@ import { join } from 'node:path';
 import { homedir } from 'node:os';
 import { z } from 'zod';
 import type { Receipt, UnitJob } from './checkUnitProtocol.types';
+import { saveRows } from './TestFactory/checkUnitEvents';
+export { shareNative } from './TestFactory/checkUnitShareNative';
 
 // Local trusted command ending in "harness test units" on the other computer.
 export function unitPeer(
@@ -93,6 +95,7 @@ async function collect(
 			const receipt = receiveAppShot(row);
 			waiting.delete(row.id);
 			rows.push({ ...receipt, host: node });
+			saveRows([{ ...receipt, host: node }]);
 			if (job.shot) submit();
 		}
 	}
@@ -100,61 +103,4 @@ async function collect(
 
 export function portable(job: UnitJob) {
 	return job.testFile && !job.testFile.startsWith('packages/desktop/');
-}
-
-const nativeRows = z.array(
-	z.object({
-		id: z.string(),
-		elapsedMs: z.number().finite().nonnegative(),
-		error: z.string().min(1).optional()
-	})
-);
-
-export async function shareNative(pin: string, queue: UnitJob[][], peer = unitPeer()) {
-	const { command, node } = peer;
-	const child = spawn(command[0]!, [...command.slice(1), '--bridge', '--commit', pin], {
-		stdio: ['pipe', 'pipe', 'inherit']
-	});
-	const lines = createInterface({ input: child.stdout });
-	const input = lines[Symbol.asyncIterator]();
-	const stop = () => {
-		lines.close();
-		child.kill();
-	};
-	child.on('error', stop);
-	child.stdin.on('error', stop);
-	let timer = setTimeout(stop, 90000);
-	const idle = setInterval(() => {
-		if (!queue.length) stop();
-	}, 200);
-	const rows: Receipt[] = [];
-	let active: UnitJob[] | undefined;
-	try {
-		const hello = JSON.parse((await input.next()).value);
-		clearInterval(idle);
-		if (!hello.native || hello.pin !== pin || hello.trial !== false) return rows;
-		clearTimeout(timer);
-		for (;;) {
-			const index = queue.findIndex((b) => b.every(portable));
-			if (index < 0) break;
-			active = queue.splice(index, 1)[0]!;
-			const ids = active.map((j) => j.id);
-			timer = setTimeout(stop, 620000);
-			child.stdin.write(JSON.stringify(ids) + '\n');
-			const batch = nativeRows.parse(JSON.parse((await input.next()).value));
-			clearTimeout(timer);
-			if (batch.length !== ids.length || batch.some((r, i) => r.id !== ids[i])) break;
-			rows.push(...batch.map((r) => ({ ...r, host: node })));
-			active = undefined;
-		}
-	} catch {
-		// Retry only unacknowledged work locally if the peer exits or sends malformed data.
-	} finally {
-		clearInterval(idle);
-		clearTimeout(timer);
-		if (active) queue.unshift(active);
-		child.stdin.end();
-		stop();
-	}
-	return rows;
 }
