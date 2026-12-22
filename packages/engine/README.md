@@ -118,3 +118,10 @@ node_modules/.bin/esbuild scripts/recordEventsTest.ts --platform=node --format=e
 node .cache/harness/d1-check.mjs d1
 ```
 
+
+After the Hub build, verify the compiled SvelteKit server and hydration with temporary D1 sessions. These checks require no live user login.
+
+```sh
+node_modules/.bin/esbuild scripts/verifyHubSsr.mjs --bundle --format=esm --platform=node --external:miniflare --external:playwright --external:jose '--external:cloudflare:*' '--alias:$reports=./packages/reports/src' '--alias:$desktop=./packages/desktop/src' --outfile=.cache/harness/ssr-check.mjs
+node .cache/harness/ssr-check.mjs
+```

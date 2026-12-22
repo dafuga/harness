@@ -1,4 +1,4 @@
-import { recordFactories } from '../packages/hub/src/routes/api/hub-home/recordFactories';
+import { registeredRecordFactories } from '../packages/hub/src/routes/api/hub-home/recordFactories';
 import { randomUUID } from 'node:crypto';
 import { realpathSync, renameSync, rmSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
@@ -135,8 +135,9 @@ export async function workspacePage(stage: 'plan' | 'build', name: string) {
 	pageOperations(registry.operations);
 	const db = databasePlan(read('designs/database.json'));
 	pageAccess(pageRules, registry.sources, registry.operations, db.fields);
+	const registered = new Set<string>(registeredRecordFactories);
 	const missingFactories = db.triggers
-		.filter((t) => !Object.hasOwn(recordFactories(), t.factory))
+		.filter((t) => !registered.has(t.factory))
 		.map((t) => t.factory);
 	if (stage === 'build' && missingFactories.length)
 		throw new ExpectedCliError(
