@@ -14,6 +14,7 @@ import '$reports/lib/styles/hub-home/opus-shell.css';
 import '$reports/lib/styles/hub-home/opus-home.css';
 import '$reports/lib/styles/hub-home/settings-page.css';
 import { propsFor } from './componentProps';
+import { listExample } from './listExamples';
 const modules = import.meta.glob<{ default: Component; example?: Record<string, unknown> }>([
 	'../../../reports/src/components/projects-sessions/hub-home/*.svelte',
 	'../../../reports/src/components/shared-primitives/SpeakButton.svelte',
@@ -110,6 +111,7 @@ async function render() {
 	mount(component.default, {
 		target: mountTarget,
 		props:
+			listExample(name, state) ??
 			scheduleProps(name, state) ??
 			withState(name, component.example ?? propsFor(name, state), state)
 	});

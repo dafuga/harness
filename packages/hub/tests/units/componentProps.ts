@@ -53,14 +53,6 @@ const options: Record<string, object> = {
 	SearchWindow: { ...searchWindowFixture, onClose: action },
 	ScopeSwitch: { value: 'both', iconsOnly: true, onChange: action },
 	DetailPanel: { title, children, onClose: action },
-	ListRow: {
-		title: 'Follow up on the access application',
-		quietLine: 'Due now · Greymass',
-		dotColor: 'warn',
-		buttons: [{ label: 'Snooze' }, { label: 'Done', tone: 'ok' }],
-		buttonTapped: action
-	},
-	ListGroup: { title: 'Active', children },
 	NumberTile: { id: 'tasks', label: 'Open tasks', number: 3, open: action },
 	StatusLabel: { state: 'ready', label: 'Online' },
 	UndoMessage: { message: 'Task completed', undo: action },

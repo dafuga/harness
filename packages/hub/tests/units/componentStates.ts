@@ -60,7 +60,6 @@ export function withState(name: string, props: object, state: string) {
 		TaskCard: { summary: text, status: text },
 		StatusLabel: { label: text },
 		EmptyMessage: { text },
-		ListRow: { quietLine: text },
 		UndoMessage: { message: text },
 		PageHeader: { summary: text },
 		NumberTile: { number: 0, status: text },
