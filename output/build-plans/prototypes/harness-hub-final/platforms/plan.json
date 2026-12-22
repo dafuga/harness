@@ -1,0 +1,675 @@
+{
+  "schemaVersion": 1,
+  "name": "harness-hub-platforms",
+  "prototype": {
+    "artifact": "Mkdmryjnj1QL6DHTYBZ91L",
+    "version": "1797919839-2e0c",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "sourcePath": "index.html",
+    "markerContract": "data-part-or-data-m"
+  },
+  "approval": {
+    "status": "approved",
+    "approvedBy": "Chief of Staff (order to capture page by page; BUILD GO 22 Dec)",
+    "approvedAt": "2026-12-22T06:27:11.852Z",
+    "trackerItem": "70hn3j",
+    "proofSha256": "7df078446fccb909755eb1e280d579a5724640545ce767d62c6fea75b6a4b37a"
+  },
+  "mockFixture": {
+    "source": "prototype-inline-seed",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "fixedTime": "2026-12-21T10:30:00Z",
+    "timezoneId": "UTC",
+    "locale": "en-US",
+    "theme": "dark",
+    "designOnlyHidden": true
+  },
+  "snapshotPath": "prototype-snapshot.html",
+  "snapshotSha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+  "referenceCropsPath": "reference-crops.json",
+  "referenceCropsSha256": "dcc1823b3afc8ee45c7d0e2cddab622e030076725b3c1353c7d74d0f13e97305",
+  "parts": [
+    "AppShell",
+    "PlatformMatrix",
+    "PlatformsPage"
+  ],
+  "sections": [
+    {
+      "id": "PlatformsPage",
+      "componentName": "PlatformsPage",
+      "layout": "AppShell",
+      "content": "Approved prototype page PlatformsPage from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "page-PlatformsPage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-PlatformsPage-default-desktop.png",
+          "sha256": "514e2d512217fd61d3b98e0e35e981fa748c21c8865a9dfe2d24289dda6d69ae",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-PlatformsPage-default-phone.png",
+          "sha256": "1de2285cc5eb9facc9fc38f1ed1c680211f10cae1026c5b4d11239d21ba0490d",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/page-PlatformsPage-default-tablet.png",
+          "sha256": "86f8d152139b0cc7a7609819557c78c9ab316157a4404bb9aec987b5daccecb0",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-PlatformsPage-empty-desktop.png",
+          "sha256": "c2be77cfce512ff23454ca5e305c8e751d69fab5b2b8deea2665b613d10cdd2d",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-PlatformsPage-empty-phone.png",
+          "sha256": "8ee54d01a4e61874454a02e69ec75cbd62374c20932467083d77974c2592b368",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-empty-tablet",
+          "state": "empty",
+          "viewport": "tablet",
+          "file": "reference-crops/page-PlatformsPage-empty-tablet.png",
+          "sha256": "5a6b786f72dc41cec5387a17a2302f0b95bac3eea6c3cdae5c6121b2bb9ca349",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-PlatformsPage-loading-desktop.png",
+          "sha256": "1917a665e0ad61677970af4f7714123605b3798c7c28852858ff20da39696430",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-PlatformsPage-loading-phone.png",
+          "sha256": "ac4a9074d0c97a3444073adfde4f9166c001fa60b4ed95fddac56c15005f6fe8",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-loading-tablet",
+          "state": "loading",
+          "viewport": "tablet",
+          "file": "reference-crops/page-PlatformsPage-loading-tablet.png",
+          "sha256": "544119e395d9c0d4f1b7b38785dbb22d75ff07e92dac1462e04adb4393a2fbba",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-PlatformsPage-unavailable-desktop.png",
+          "sha256": "f9de5a727a67069b25c73d634cf375442f1c42d133d8fa57b0ffd4a58fe97b17",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-PlatformsPage-unavailable-phone.png",
+          "sha256": "a825bb8de1fe7c195ffc2a7b924a807079bf94d9a3d9b3d64a9d18ccdd30a5a1",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-PlatformsPage-unavailable-tablet",
+          "state": "unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/page-PlatformsPage-unavailable-tablet.png",
+          "sha256": "f581518e7f518ef249707dc14431e4d6bfa5b9fa28410d4906f52af3145b623d",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "path": "packages/reports/src/components/projects-sessions/hub-home/AppShell.svelte",
+      "name": "AppShell",
+      "componentName": "AppShell",
+      "content": "Layout (AppShell) · shared header, navigation, notifications, chat, page padding and safe areas",
+      "referenceCrops": [
+        {
+          "id": "component-AppShell-platforms-default-desktop",
+          "state": "platforms-default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-platforms-default-desktop.png",
+          "sha256": "38cfa2e4398dd22d3e8f8b3d01e6fbb281abbeafb28f195796a563672593a082",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-platforms-default-phone",
+          "state": "platforms-default",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-platforms-default-phone.png",
+          "sha256": "fe383c9f5ee9e1f0429ed4ba20851d9637a6d149db08ba0b1b814044cdaec8ff",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-platforms-default-tablet",
+          "state": "platforms-default",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-platforms-default-tablet.png",
+          "sha256": "c5c258efdfde59d5ba820d168f50f6083eb5c3147317d9dc7c13f0587129990d",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-platforms-empty-desktop",
+          "state": "platforms-empty",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-platforms-empty-desktop.png",
+          "sha256": "6e9b809037fc7d879e5321b48ab13a819e9da0605837440752317a1cf28ad229",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-platforms-empty-phone",
+          "state": "platforms-empty",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-platforms-empty-phone.png",
+          "sha256": "67dca80d8c0d81fa5627dc1f65a6f78247a08f34deddf1bc5695f20f78c87ae6",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-platforms-empty-tablet",
+          "state": "platforms-empty",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-platforms-empty-tablet.png",
+          "sha256": "91d7d5aecbd000b60f16c309b405aa9969939874515b71657d8fa5f5dcd3b359",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-platforms-loading-desktop",
+          "state": "platforms-loading",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-platforms-loading-desktop.png",
+          "sha256": "338cc0d2ba6d5c89993eb278c070d648b73d638666dce06ca586bb42743853c0",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-platforms-loading-phone",
+          "state": "platforms-loading",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-platforms-loading-phone.png",
+          "sha256": "3d03f847808e5da64c3fd22f626821a481a32b301283c01638e5129644f11c45",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-platforms-loading-tablet",
+          "state": "platforms-loading",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-platforms-loading-tablet.png",
+          "sha256": "8febe572d089dce07932aff831b98bffffcd5cb2603cc091e084eedf3895b544",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-platforms-unavailable-desktop",
+          "state": "platforms-unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-platforms-unavailable-desktop.png",
+          "sha256": "34725b6b3c7e4788409ada3dfcfe6df59468074fb8b60e470aa34fe19ca981e3",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-platforms-unavailable-phone",
+          "state": "platforms-unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-platforms-unavailable-phone.png",
+          "sha256": "67dca80d8c0d81fa5627dc1f65a6f78247a08f34deddf1bc5695f20f78c87ae6",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-platforms-unavailable-tablet",
+          "state": "platforms-unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-platforms-unavailable-tablet.png",
+          "sha256": "91d7d5aecbd000b60f16c309b405aa9969939874515b71657d8fa5f5dcd3b359",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        }
+      ]
+    },
+    {
+      "name": "PlatformMatrix",
+      "componentName": "PlatformMatrix",
+      "content": "Approved prototype component PlatformMatrix from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "component-PlatformMatrix-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PlatformMatrix-default-desktop.png",
+          "sha256": "3654db2d8a38026fef902458d9d6ab64b1b53ad06e22afbfc8c0cd44c1e6c0a5",
+          "width": 1168,
+          "height": 526,
+          "crop": {
+            "x": 244,
+            "y": 375,
+            "width": 1168,
+            "height": 525,
+            "selector": "[data-m~=\"PlatformMatrix\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformMatrix-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-PlatformMatrix-default-phone.png",
+          "sha256": "7d422744c4fa85321231707ab5085c13d5236270b04d1c1cdba8ff29a9f448a2",
+          "width": 358,
+          "height": 699,
+          "crop": {
+            "x": 16,
+            "y": 101,
+            "width": 358,
+            "height": 698,
+            "selector": "[data-m~=\"PlatformMatrix\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformMatrix-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/component-PlatformMatrix-default-tablet.png",
+          "sha256": "3a13cae7dcf21c3a811d8cc7dde231e0aabb7d98b079ba9b9f2fcee1eb76c747",
+          "width": 728,
+          "height": 642,
+          "crop": {
+            "x": 86,
+            "y": 552,
+            "width": 728,
+            "height": 642,
+            "selector": "[data-m~=\"PlatformMatrix\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformMatrix-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PlatformMatrix-empty-desktop.png",
+          "sha256": "3671d828fde9b27f674c42b8eef58d44b6bd05d2fbb593fa3ae37d81a3a6a320",
+          "width": 1168,
+          "height": 110,
+          "crop": {
+            "x": 244,
+            "y": 791,
+            "width": 1168,
+            "height": 109,
+            "selector": "[data-m~=\"PlatformMatrix\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformMatrix-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/component-PlatformMatrix-empty-phone.png",
+          "sha256": "76603007530e2be778d1c11510c16192ba6b22b5f4cb8e744c26ad15391d10ec",
+          "width": 358,
+          "height": 106,
+          "crop": {
+            "x": 16,
+            "y": 398,
+            "width": 358,
+            "height": 105,
+            "selector": "[data-m~=\"PlatformMatrix\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformMatrix-empty-tablet",
+          "state": "empty",
+          "viewport": "tablet",
+          "file": "reference-crops/component-PlatformMatrix-empty-tablet.png",
+          "sha256": "32ca9f630ec39770a647ed1ed1f08fc596e67b880d239eb0fafdb817ed1fdef4",
+          "width": 728,
+          "height": 110,
+          "crop": {
+            "x": 86,
+            "y": 887,
+            "width": 728,
+            "height": 109,
+            "selector": "[data-m~=\"PlatformMatrix\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformMatrix-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PlatformMatrix-loading-desktop.png",
+          "sha256": "c4badb76e58753a085a03ee9fceaf549a6f95e90fde5fe1ec2b3917adb8a273e",
+          "width": 1168,
+          "height": 81,
+          "crop": {
+            "x": 244,
+            "y": 820,
+            "width": 1168,
+            "height": 80,
+            "selector": "[data-m~=\"PlatformMatrix\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformMatrix-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/component-PlatformMatrix-loading-phone.png",
+          "sha256": "1d948bc6105782c784ad3a18b54a47e1fc279e72c045ba473935510b39f1476b",
+          "width": 358,
+          "height": 77,
+          "crop": {
+            "x": 16,
+            "y": 413,
+            "width": 358,
+            "height": 76,
+            "selector": "[data-m~=\"PlatformMatrix\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformMatrix-loading-tablet",
+          "state": "loading",
+          "viewport": "tablet",
+          "file": "reference-crops/component-PlatformMatrix-loading-tablet.png",
+          "sha256": "db5a15b1c837f82be8bf6167e0a3c5dfe757188052165176d0abdc7699465e0a",
+          "width": 728,
+          "height": 81,
+          "crop": {
+            "x": 86,
+            "y": 887,
+            "width": 728,
+            "height": 80,
+            "selector": "[data-m~=\"PlatformMatrix\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformMatrix-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/component-PlatformMatrix-unavailable-desktop.png",
+          "sha256": "eae02217e819a3875479c09d54133ea693cbdf52932a31e8f9dfebb100b30c8c",
+          "width": 1168,
+          "height": 162,
+          "crop": {
+            "x": 244,
+            "y": 739,
+            "width": 1168,
+            "height": 161,
+            "selector": "[data-m~=\"PlatformMatrix\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformMatrix-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/component-PlatformMatrix-unavailable-phone.png",
+          "sha256": "42a4d00643ba0ca4febf6a0f6890b78cf02af4a8e8e08cc988c4d108828086d8",
+          "width": 358,
+          "height": 166,
+          "crop": {
+            "x": 16,
+            "y": 368,
+            "width": 358,
+            "height": 165,
+            "selector": "[data-m~=\"PlatformMatrix\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-PlatformMatrix-unavailable-tablet",
+          "state": "unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/component-PlatformMatrix-unavailable-tablet.png",
+          "sha256": "169cdde6bacf9d838de6bcb8429af142db499f22d2433fa7bfdb47c9d478c46a",
+          "width": 728,
+          "height": 162,
+          "crop": {
+            "x": 86,
+            "y": 887,
+            "width": 728,
+            "height": 161,
+            "selector": "[data-m~=\"PlatformMatrix\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    }
+  ]
+}
