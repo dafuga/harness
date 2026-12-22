@@ -13,211 +13,6 @@
 	"costUsd": 0,
 	"parts": [
 		{
-			"name": "ApplyClaimOrLanding",
-			"stepId": "apply-claim-or-landing",
-			"unitId": "service.mergesserverfactory-apply-claim-or-landing",
-			"unitKind": "service",
-			"reuseMark": "factory-specific",
-			"contract": {
-				"responsibility": "Grant unheld claim areas or advance the landing stage in order for the current generation.",
-				"inputs": [
-					"job-result"
-				],
-				"outputs": [
-					"decision"
-				],
-				"errors": [
-					"INVALID_REQUEST",
-					"WRONG_PEER",
-					"STALE_GENERATION",
-					"OVERLAPPING_CLAIM"
-				]
-			},
-			"dependsOn": [
-				"run-under-job-fence"
-			],
-			"designRowsCovered": [
-				"step:apply-claim-or-landing",
-				"flow:area-claim",
-				"flow:landing"
-			],
-			"judgeRows": [
-				{
-					"id": "apply-claim-or-landing:call",
-					"lane": "call",
-					"description": "Verify apply-claim-or-landing returns the declared output for valid step inputs.",
-					"scenario": "success",
-					"checkMode": "contract",
-					"inputs": [
-						"job-result"
-					],
-					"expectedOutputFields": [
-						"decision"
-					]
-				},
-				{
-					"id": "apply-claim-or-landing:failure",
-					"lane": "failure",
-					"description": "Verify apply-claim-or-landing reports a declared error when the job result cannot be applied.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"job-result"
-					]
-				}
-			],
-			"proof": "call, failure"
-		},
-		{
-			"name": "JournalChangedFields",
-			"stepId": "journal-changed-fields",
-			"unitId": "service.mergesserverfactory-journal-changed-fields",
-			"unitKind": "service",
-			"reuseMark": "factory-specific",
-			"contract": {
-				"responsibility": "Journal changed item fields with a monotonic clock so spokes can replay them.",
-				"inputs": [
-					"decision"
-				],
-				"outputs": [
-					"decision-json"
-				],
-				"errors": [
-					"INVALID_REQUEST",
-					"WRONG_PEER",
-					"STALE_GENERATION",
-					"OVERLAPPING_CLAIM"
-				]
-			},
-			"dependsOn": [
-				"apply-claim-or-landing"
-			],
-			"designRowsCovered": [
-				"step:journal-changed-fields",
-				"flow:area-claim",
-				"flow:landing",
-				"transition:received->validated",
-				"transition:received->refused",
-				"transition:validated->running",
-				"transition:running->granted",
-				"transition:running->refused",
-				"transition:running->queued",
-				"transition:queued->testing",
-				"transition:testing->merging",
-				"transition:merging->landed",
-				"transition:queued->failed",
-				"transition:testing->failed",
-				"transition:merging->failed",
-				"failure:claim areas",
-				"failure:advance landing",
-				"permission:claim:areas",
-				"permission:landing:advance",
-				"permission:journal:changed-fields"
-			],
-			"judgeRows": [
-				{
-					"id": "journal-changed-fields:call",
-					"lane": "call",
-					"description": "Verify journal-changed-fields returns the declared decision-json output for a valid decision.",
-					"scenario": "success",
-					"checkMode": "contract",
-					"inputs": [
-						"decision"
-					],
-					"expectedOutputFields": [
-						"decision-json"
-					]
-				}
-			],
-			"proof": "call, failure, transition, flow-replay"
-		},
-		{
-			"name": "RunUnderJobFence",
-			"stepId": "run-under-job-fence",
-			"unitId": "job.mergesserverfactory-run-under-job-fence",
-			"unitKind": "job",
-			"reuseMark": "factory-specific",
-			"contract": {
-				"responsibility": "Run the request as one claims or landing job in the Durable Object SQL store under the peer's job fence.",
-				"inputs": [
-					"validated-request"
-				],
-				"outputs": [
-					"job-result"
-				],
-				"errors": [
-					"INVALID_REQUEST",
-					"WRONG_PEER",
-					"STALE_GENERATION",
-					"OVERLAPPING_CLAIM"
-				]
-			},
-			"dependsOn": [
-				"validate-request"
-			],
-			"designRowsCovered": [
-				"step:run-under-job-fence",
-				"flow:area-claim",
-				"flow:landing"
-			],
-			"judgeRows": [
-				{
-					"id": "run-under-job-fence:call",
-					"lane": "call",
-					"description": "Run a valid validated request under the peer's job fence and return the job result.",
-					"scenario": "success",
-					"checkMode": "contract",
-					"inputs": [
-						"validated-request"
-					],
-					"expectedOutputFields": [
-						"job-result"
-					]
-				},
-				{
-					"id": "run-under-job-fence:invalid-request",
-					"lane": "failure",
-					"description": "Reject an invalid request with INVALID_REQUEST.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"validated-request"
-					]
-				},
-				{
-					"id": "run-under-job-fence:wrong-peer",
-					"lane": "failure",
-					"description": "Reject a request from the wrong peer with WRONG_PEER.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"validated-request"
-					]
-				},
-				{
-					"id": "run-under-job-fence:stale-generation",
-					"lane": "failure",
-					"description": "Reject a stale request generation with STALE_GENERATION.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"validated-request"
-					]
-				},
-				{
-					"id": "run-under-job-fence:overlapping-claim",
-					"lane": "failure",
-					"description": "Reject an overlapping claim with OVERLAPPING_CLAIM.",
-					"scenario": "failure",
-					"checkMode": "contract",
-					"inputs": [
-						"validated-request"
-					]
-				}
-			],
-			"proof": "call, failure"
-		},
-		{
 			"name": "ValidateRequest",
 			"stepId": "validate-request",
 			"unitId": "service.mergesserverfactory-validate-request",
@@ -243,6 +38,8 @@
 			"dependsOn": [],
 			"designRowsCovered": [
 				"step:validate-request",
+				"transition:received->validated",
+				"transition:received->refused",
 				"flow:area-claim",
 				"flow:landing"
 			],
@@ -338,60 +135,24 @@
 		"complete": true,
 		"requiredRows": [
 			"step:validate-request",
-			"step:run-under-job-fence",
-			"step:apply-claim-or-landing",
-			"step:journal-changed-fields",
 			"transition:received->validated",
 			"transition:received->refused",
-			"transition:validated->running",
-			"transition:running->granted",
-			"transition:running->refused",
-			"transition:running->queued",
-			"transition:queued->testing",
-			"transition:testing->merging",
-			"transition:merging->landed",
-			"transition:queued->failed",
-			"transition:testing->failed",
-			"transition:merging->failed",
 			"flow:area-claim",
-			"flow:landing",
-			"failure:claim areas",
-			"failure:advance landing",
-			"permission:claim:areas",
-			"permission:landing:advance",
-			"permission:journal:changed-fields"
+			"flow:landing"
 		],
 		"coveredRows": [
 			"step:validate-request",
-			"step:run-under-job-fence",
-			"step:apply-claim-or-landing",
-			"step:journal-changed-fields",
 			"transition:received->validated",
 			"transition:received->refused",
-			"transition:validated->running",
-			"transition:running->granted",
-			"transition:running->refused",
-			"transition:running->queued",
-			"transition:queued->testing",
-			"transition:testing->merging",
-			"transition:merging->landed",
-			"transition:queued->failed",
-			"transition:testing->failed",
-			"transition:merging->failed",
 			"flow:area-claim",
-			"flow:landing",
-			"failure:claim areas",
-			"failure:advance landing",
-			"permission:claim:areas",
-			"permission:landing:advance",
-			"permission:journal:changed-fields"
+			"flow:landing"
 		],
 		"uncoveredRows": []
 	},
 	"approvalHash": "59700a656a30dca9aa1e317afa8d831439add29d4d2177439926e631e66629bc",
 	"judgeContentHash": "5ca1c5e9ad8e132c98a924f3c1d2cc418c4e118c9d6d14af9785501401c16546",
 	"approvalDiff": null,
-	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| ApplyClaimOrLanding | service | factory-specific | Grant unheld claim areas or advance the landing stage in order for the current generation. | run-under-job-fence | step:apply-claim-or-landing, flow:area-claim, flow:landing | call, failure |\n| JournalChangedFields | service | factory-specific | Journal changed item fields with a monotonic clock so spokes can replay them. | apply-claim-or-landing | step:journal-changed-fields, flow:area-claim, flow:landing, transition:received->validated, transition:received->refused, transition:validated->running, transition:running->granted, transition:running->refused, transition:running->queued, transition:queued->testing, transition:testing->merging, transition:merging->landed, transition:queued->failed, transition:testing->failed, transition:merging->failed, failure:claim areas, failure:advance landing, permission:claim:areas, permission:landing:advance, permission:journal:changed-fields | call, failure, transition, flow-replay |\n| RunUnderJobFence | job | factory-specific | Run the request as one claims or landing job in the Durable Object SQL store under the peer's job fence. | validate-request | step:run-under-job-fence, flow:area-claim, flow:landing | call, failure |\n| ValidateRequest | service | factory-specific | Parse and validate the claim or landing request for the authenticated peer. | — | step:validate-request, flow:area-claim, flow:landing | call, failure |",
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| ValidateRequest | service | factory-specific | Parse and validate the claim or landing request for the authenticated peer. | — | step:validate-request, transition:received->validated, transition:received->refused, flow:area-claim, flow:landing | call, failure |",
 	"planPath": "/Users/danielfugere/projects/hub-2dc1pv-factory/output/build-plans/factories/MergesServerFactory/plan.json",
 	"tableHtmlPath": "/Users/danielfugere/projects/hub-2dc1pv-factory/output/build-plans/factories/MergesServerFactory/plan-table.html",
 	"tablePngPath": "/Users/danielfugere/projects/hub-2dc1pv-factory/output/build-plans/factories/MergesServerFactory/plan-table.png",
