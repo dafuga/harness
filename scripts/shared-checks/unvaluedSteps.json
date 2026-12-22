@@ -284,7 +284,6 @@
 	"TestFactory/load-target",
 	"TestFactory/prepare-env",
 	"TestFactory/render-result-sheet",
-	"TestFactory/run-baseline-compare",
 	"TestFactory/run-target-steps",
 	"TestFactory/select-test-host",
 	"TimelinesFactory/build-player-request",

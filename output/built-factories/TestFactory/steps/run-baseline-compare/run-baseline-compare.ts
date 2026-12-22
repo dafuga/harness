@@ -53,6 +53,16 @@ const content = result.content;
 if (typeof content === 'string') { return parseText(content); }
 return content;
 }
+function refuseOutsidePaths(value: unknown): void {
+const paths: string[] = [];
+if (typeof value === 'string') { if (looksLikePath(value)) { paths.push(value); } }
+else if (Array.isArray(value)) { if (value.every((item) => typeof item === 'string' && looksLikePath(item))) { paths.push(...(value as string[])); } }
+else if (isRecord(value) && Object.keys(value).length === 1 && typeof value.path === 'string') { paths.push(value.path); }
+for (const item of paths) {
+const path = item.trim();
+if (/^([\\/]|[A-Za-z]:)/.test(path) || path.split(/[\\/]/).includes('..')) { throw makeError('CONTRACT_VALIDATION_FAILED', 'Path must stay inside the run folder: ' + path); }
+}
+}
 async function loadValue(value: unknown, deps: Deps, fallback: string): Promise<unknown> {
 if (typeof value === 'string') {
 const trimmed = value.trim();
@@ -162,6 +172,8 @@ throw makeError('CONTRACT_VALIDATION_FAILED', 'compareCommand must be a string o
 }
 }
 if (!hasBaseline && !hasCompare) { return { baselineDiff: { skipped: true, differences: [] }, baselinePassed: true }; }
+refuseOutsidePaths(input.targetOutputs);
+refuseOutsidePaths(input.baselineOutput);
 const targetResult = await loadValue(input.targetOutputs, deps, 'TARGET_LOAD_FAILED');
 if (hasBaseline) {
 const baselineResult = await loadValue(input.baselineOutput, deps, 'BASELINE_COMPARE_FAILED');

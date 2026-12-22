@@ -33,7 +33,6 @@
 	"TasksServerFactory/pull-tasks-and-changes",
 	"TestFactory/load-target",
 	"TestFactory/render-result-sheet",
-	"TestFactory/run-baseline-compare",
 	"TestFactory/run-target-steps",
 	"UIBuildFactory/benchmark-page-and-modules",
 	"UIBuildFactory/finish-build",
