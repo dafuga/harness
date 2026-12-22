@@ -42,7 +42,7 @@
 
 <style>
 	:global(.oh-page .oh-tile[data-part='NumberTile']:disabled) {
-		opacity: 1;
+		opacity: var(--hx-opacity-full);
 		cursor: default;
 	}
 	:global(.oh-page .oh-tile[data-part='NumberTile'][aria-busy='true'] > span) {
@@ -71,7 +71,7 @@
 		margin: var(--hx-space-2);
 		width: 14px;
 		height: 14px;
-		border: var(--hx-border-medium, 2px) solid currentColor;
+		border: var(--hx-border-thick) solid currentColor;
 		border-top-color: transparent;
 		border-radius: var(--hx-radius-pill);
 	}

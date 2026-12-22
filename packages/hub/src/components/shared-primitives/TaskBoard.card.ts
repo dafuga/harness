@@ -1,5 +1,5 @@
 import { canShowTaskDone, type DuetTaskItem } from '../../built/components/tasks-duet/duetTasks.types';
-import { projectName, taskColumn, taskColumns } from './tasksView';
+import { projectName, taskColumn, taskColumns } from '../../lib/factories/tasksView';
 
 const actionLabels = new Set(['Review', 'Answer', 'Play', 'Choose', 'Read']);
 

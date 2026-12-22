@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { taskCardView } from '../../../src/lib/factories/TasksFactory.card';
+import { taskCardView } from '../../../src/components/shared-primitives/TaskBoard.card';
 
 test('a ready task that needs no choice offers Done on the shared card', () => {
 	const task = {

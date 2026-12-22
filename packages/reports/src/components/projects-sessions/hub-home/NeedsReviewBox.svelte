@@ -193,7 +193,7 @@
 		width: 97px;
 		height: 15px;
 	}
-	@media (min-width: 761px) {
+	@media (min-width: 1051px) {
 		.nrb-pill > :global(:has(> .nrb-quiet)) {
 			min-height: calc(var(--hx-space-22) + var(--hx-space-3));
 		}

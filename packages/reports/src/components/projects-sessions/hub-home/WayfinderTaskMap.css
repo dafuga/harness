@@ -160,7 +160,7 @@
 	line-height: var(--hx-style-leading-normal);
 }
 .wtm summary {
-	font-weight: var(--hx-style-weight-regular, 400);
+	font-weight: var(--hx-style-weight-regular);
 }
 .wtm-rows li[data-state='done'] .wtm-icon {
 	position: relative;
