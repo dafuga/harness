@@ -74,5 +74,5 @@ test('a failing session check says nothing about Home', async () => {
 		now: 0
 	} as unknown as HomeDeps;
 	const response = await serveHubHome(new Request(root), deps);
-	expect(response.status).toBe(500);
+	expect(response.status).toBe(503);
 });
