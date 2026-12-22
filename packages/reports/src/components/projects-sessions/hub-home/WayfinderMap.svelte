@@ -8,6 +8,8 @@
 	} from '$reports/lib/projects-sessions/hub-home/plansView';
 	import type { MapSummary } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import { onMount } from 'svelte';
+	import WayfinderTaskMap from './WayfinderTaskMap.svelte';
+	import type { WayfinderTaskMapActions, WayfinderTaskMapData } from './wayfinderTaskMap.types';
 	import {
 		readMap,
 		confirmDecision,
@@ -15,7 +17,17 @@
 		type PublishedMap,
 		type Decision
 	} from '$reports/lib/projects-sessions/hub-home/wayfinderClient';
-	let { map, plan }: { map?: MapSummary; plan?: { id: string; project: string } } = $props();
+	let {
+		map,
+		plan,
+		task,
+		...actions
+	}: {
+		map?: MapSummary;
+		plan?: { id: string; project: string };
+		/** A map drawn from data alone, with start, approve and answer handled by the page. */
+		task?: WayfinderTaskMapData;
+	} & WayfinderTaskMapActions = $props();
 	let detail = $state.raw<PublishedMap>();
 	let decision = $state<Decision>();
 	let receipt = $state<{ issue: number; url: string; closed: boolean }>();
@@ -90,7 +102,9 @@
 	);
 </script>
 
-{#if map}
+{#if task}
+	<WayfinderTaskMap map={task} {...actions} />
+{:else if map}
 	<hx-a
 		href={map.url}
 		target="_blank"
