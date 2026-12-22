@@ -1,0 +1,264 @@
+[
+	{
+		"id": "commit-design:call",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Commits exactly factory.json and sheet.png and returns the commit.",
+		"input": {
+			"factory.json": {
+				"schemaVersion": 1,
+				"summary": "Checks invoices against purchase orders.",
+				"name": "InvoiceChecker"
+			},
+			"sheet.png": "sheet.png",
+			"$actions": {
+				"git:read": {
+					"reply": {
+						"staged": [
+							"factory.json",
+							"sheet.png"
+						]
+					}
+				},
+				"git:commit": {
+					"reply": {
+						"commit": "3f2a9c1e7b"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"commit": "3f2a9c1e7b"
+			},
+			"requests": [
+				{
+					"action": "git:read",
+					"input": {}
+				},
+				{
+					"action": "git:commit",
+					"input": {
+						"paths": [
+							"factory.json",
+							"sheet.png"
+						],
+						"message": "Add design for InvoiceChecker"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "commit-design:refused-unrelated-staged",
+		"lane": "failure",
+		"scenario": "refused-action",
+		"description": "Another staged file refuses the run before any commit.",
+		"input": {
+			"factory.json": {
+				"schemaVersion": 1,
+				"summary": "Checks invoices against purchase orders.",
+				"name": "InvoiceChecker"
+			},
+			"sheet.png": "sheet.png",
+			"$actions": {
+				"git:read": {
+					"reply": {
+						"staged": [
+							"factory.json",
+							"sheet.png",
+							"README.md"
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "E_UNRELATED_STAGED",
+			"requests": [
+				{
+					"action": "git:read",
+					"input": {}
+				}
+			]
+		}
+	},
+	{
+		"id": "commit-design:failure-commit-failed",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A failing git commit is reported as E_COMMIT_FAILED.",
+		"input": {
+			"factory.json": {
+				"schemaVersion": 1,
+				"summary": "Checks invoices against purchase orders.",
+				"name": "InvoiceChecker"
+			},
+			"sheet.png": "sheet.png",
+			"$actions": {
+				"git:read": {
+					"reply": {
+						"staged": [
+							"factory.json",
+							"sheet.png"
+						]
+					}
+				},
+				"git:commit": {
+					"error": "E_COMMIT_FAILED"
+				}
+			}
+		},
+		"expect": {
+			"error": "E_COMMIT_FAILED",
+			"requests": [
+				{
+					"action": "git:read",
+					"input": {}
+				},
+				{
+					"action": "git:commit",
+					"input": {
+						"paths": [
+							"factory.json",
+							"sheet.png"
+						],
+						"message": "Add design for InvoiceChecker"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "commit-design:transition-after-draw-sheet",
+		"lane": "transition",
+		"scenario": "transition",
+		"description": "After draw-sheet, both files are committed.",
+		"input": {
+			"factory.json": {
+				"schemaVersion": 1,
+				"summary": "Checks invoices against purchase orders.",
+				"name": "InvoiceChecker"
+			},
+			"sheet.png": "sheet.png",
+			"$actions": {
+				"git:read": {
+					"reply": {
+						"staged": [
+							"factory.json",
+							"sheet.png"
+						]
+					}
+				},
+				"git:commit": {
+					"reply": {
+						"commit": "8b41d0c5a2"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"commit": "8b41d0c5a2"
+			},
+			"requests": [
+				{
+					"action": "git:read",
+					"input": {}
+				},
+				{
+					"action": "git:commit",
+					"input": {
+						"paths": [
+							"factory.json",
+							"sheet.png"
+						],
+						"message": "Add design for InvoiceChecker"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "commit-design:held-nothing-staged",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Nothing staged beforehand still commits only the two files.",
+		"input": {
+			"factory.json": {
+				"schemaVersion": 1,
+				"summary": "Checks invoices against purchase orders.",
+				"name": "ParcelRouter"
+			},
+			"sheet.png": "sheet.png",
+			"$actions": {
+				"git:read": {
+					"reply": {
+						"staged": []
+					}
+				},
+				"git:commit": {
+					"reply": {
+						"commit": "c07d5e19aa"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"commit": "c07d5e19aa"
+			},
+			"requests": [
+				{
+					"action": "git:read",
+					"input": {}
+				},
+				{
+					"action": "git:commit",
+					"input": {
+						"paths": [
+							"factory.json",
+							"sheet.png"
+						],
+						"message": "Add design for ParcelRouter"
+					}
+				}
+			]
+		},
+		"heldOut": true
+	},
+	{
+		"id": "commit-design:held-nested-path-staged",
+		"lane": "failure",
+		"scenario": "refused-action",
+		"description": "A same-named file in another folder is unrelated.",
+		"input": {
+			"factory.json": {
+				"schemaVersion": 1,
+				"summary": "Checks invoices against purchase orders.",
+				"name": "ParcelRouter"
+			},
+			"sheet.png": "sheet.png",
+			"$actions": {
+				"git:read": {
+					"reply": {
+						"staged": [
+							"sheet.png",
+							"notes/factory.json"
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "E_UNRELATED_STAGED",
+			"requests": [
+				{
+					"action": "git:read",
+					"input": {}
+				}
+			]
+		},
+		"heldOut": true
+	}
+]
