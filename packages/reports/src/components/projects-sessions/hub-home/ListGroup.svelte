@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import EmptyMessage from './EmptyMessage.svelte';
+	import StateBox from './StateBox.svelte';
 	import type { ListNotice } from './listRow.types';
 	let {
 		title,
@@ -47,29 +47,16 @@
 		</hx-div>
 	{/if}
 	{#if status}<hx-p class="list-group-status" role="status">{status}</hx-p>{/if}
-	{#if notice?.error}
-		<EmptyMessage title="Could not load" text={notice.error} retry={notice.retry} />
-	{:else if notice?.loading}
-		<hx-div class="list-group-wait" role="status" aria-label="Loading">
-			<hx-span></hx-span><hx-span></hx-span><hx-span></hx-span>
-		</hx-div>
-	{:else if children}{@render children()}{:else if empty}<EmptyMessage title={empty} />{/if}
+	{#if notice?.error || notice?.loading}
+		<StateBox {notice} />
+	{:else if children}{@render children()}{:else if empty}<StateBox {empty} />{/if}
 	{#if foot}{@render foot()}{/if}
 </hx-section>
 
 <style>
-	.list-group-wait span {
-		display: block;
-		width: 75%;
-		height: 14px;
-		border-radius: var(--hx-radius-pill);
-		background: var(--hx-color-surface-raised);
-	}
-	.list-group-wait span:first-child {
-		width: 45%;
-		height: 18px;
-	}
-	.list-group-wait span:nth-child(2) {
-		width: 90%;
+	@media (max-width: 760px) {
+		:global(.oh-page) .oh-group:has(:global(.state-box)) {
+			padding: var(--hx-space-14);
+		}
 	}
 </style>

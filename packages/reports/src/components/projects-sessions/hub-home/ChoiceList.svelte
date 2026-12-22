@@ -6,6 +6,8 @@
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import { hasWebLink } from '$reports/utils/strings/linkSegments';
 	import type { HomeChoice } from './hubHomeChoices.types';
+	import StateBox from './StateBox.svelte';
+	import type { ListNotice } from './listRow.types';
 
 	let {
 		choices,
@@ -14,7 +16,8 @@
 		compact = false,
 		opensDialog = false,
 		onpick,
-		children
+		children,
+		notice
 	}: {
 		choices: HomeChoice[];
 		busy?: boolean;
@@ -23,6 +26,8 @@
 		opensDialog?: boolean;
 		onpick: (number: number, trigger: HTMLElement) => void;
 		children?: Snippet;
+		/** Loading or failed, in place of the choices. */
+		notice?: ListNotice;
 	} = $props();
 
 	const available = $derived(
@@ -44,7 +49,11 @@
 	);
 </script>
 
-{#if available}
+{#if notice}
+	<hx-div data-part="ChoiceList">
+		<hx-div class="choices-state"><StateBox {notice} /></hx-div>
+	</hx-div>
+{:else if available}
 	<hx-div
 		data-part="ChoiceList"
 		class="hh-choices"
@@ -112,3 +121,50 @@
 		{/if}
 	</hx-button>
 {/snippet}
+
+<style>
+	:global(.hh-choices:not(.hh-choices-compact)) {
+		display: grid;
+		gap: var(--hx-space-9);
+	}
+	:global(.hh-choices:not(.hh-choices-compact) .hh-choice) {
+		display: grid;
+		justify-items: start;
+		gap: var(--hx-space-3);
+		padding: var(--hx-space-11) var(--hx-space-12);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		align-content: start;
+		border-radius: var(--hx-radius-large);
+		background: var(--hx-color-hub-inset);
+		color: var(--hx-color-text);
+		font-size: var(--hx-type-size-compact);
+		line-height: var(--hx-style-leading-normal);
+		text-align: left;
+	}
+	:global(.hh-choices:not(.hh-choices-compact) .hh-choice[data-recommended]) {
+		border-color: color-mix(in srgb, var(--hx-color-primary) 47%, transparent);
+	}
+	:global(.hh-choices:not(.hh-choices-compact) .hh-choice strong) {
+		font-size: var(--hx-type-size-sm);
+	}
+	:global(.hh-choices:not(.hh-choices-compact) .hh-choice-badge) {
+		order: -1;
+		padding: var(--hx-space-2) var(--hx-space-9);
+		border-radius: var(--hx-radius-pill);
+		background: color-mix(in srgb, var(--hx-color-primary) 14%, transparent);
+		color: var(--hx-color-primary);
+		font-size: var(--hx-type-size-xs);
+		font-weight: var(--hx-style-weight-semibold);
+	}
+	:global(.hh-choices:not(.hh-choices-compact) .hh-choice-effect) {
+		color: var(--hx-color-hub-text-supporting);
+	}
+	@media (min-width: 761px) {
+		:global(.hh-choices:not(.hh-choices-compact)) {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.choices-state {
+			width: 50%;
+		}
+	}
+</style>

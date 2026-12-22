@@ -3,7 +3,8 @@
 <!-- @harness-uid u_s3svhkzvmr -->
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import EmptyMessage from './EmptyMessage.svelte';
+	import StateBox from './StateBox.svelte';
+	import HarnessIcon from '../../explorer-ui/HarnessIcon.svelte';
 	import ListRowControl from './ListRowControl.svelte';
 	import type { ListNotice, ListRowControl as Control } from './listRow.types';
 	let {
@@ -54,8 +55,13 @@
 {/snippet}
 {#snippet body()}
 	{#if notice?.error}
-		<EmptyMessage title="Could not load" text={notice.error} retry={notice.retry} />
-	{:else if !notice?.loading}{@render content()}{/if}
+		<hx-span class="row-failed-line">Could not load</hx-span>
+		<hx-div class="row-failed-box">
+			<StateBox {notice} />
+		</hx-div>
+	{:else if notice?.loading}
+		<hx-span class="row-wait" role="status" aria-label="Loading"></hx-span>
+	{:else}{@render content()}{/if}
 {/snippet}
 {#snippet content()}
 	{#if lead}{@render lead()}{/if}
@@ -95,7 +101,11 @@
 					class={'btn sm ' + (button.tone ?? '')}
 					disabled={button.disabled || !buttonTapped}
 					data-action="buttonTapped"
-					onclick={(event: MouseEvent) => buttonTapped?.(index, event)}>{button.label}</hx-button
+					onclick={(event: MouseEvent) => buttonTapped?.(index, event)}
+					>{#if button.tone === 'ok'}<HarnessIcon
+							name="check"
+							size={14}
+						/>{/if}{button.label}</hx-button
 				>
 			{/each}
 		</hx-div>
@@ -117,3 +127,29 @@
 			>{/if}</hx-div
 	>
 {:else}{@render row()}{/if}
+
+<style>
+	.row-wait {
+		display: block;
+		min-height: var(--hx-space-16);
+	}
+	.row-failed-line {
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-compact-plus);
+	}
+	.row-failed-box {
+		display: none;
+		width: 72%;
+	}
+	@media (max-width: 640px) {
+		.row-wait {
+			min-height: calc(var(--hx-space-44) + var(--hx-space-3));
+		}
+		.row-failed-line {
+			display: none;
+		}
+		.row-failed-box {
+			display: block;
+		}
+	}
+</style>

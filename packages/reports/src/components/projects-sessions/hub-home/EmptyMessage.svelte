@@ -77,4 +77,15 @@
 		outline: var(--hx-border-thick) solid var(--hx-color-primary);
 		outline-offset: var(--hx-space-2);
 	}
+	div[data-kind='empty'] {
+		gap: 0;
+	}
+	div[data-kind='empty'] button {
+		margin: 0;
+		padding: 0 var(--hx-space-12);
+		border: var(--hx-border-thin) solid var(--hx-color-border);
+		background: var(--hx-color-surface-raised);
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-compact);
+	}
 </style>
