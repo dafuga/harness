@@ -20,3 +20,11 @@ export interface CommittedFiles {
 	/** Lets a caller refuse a commit that changes nothing. */
 	tree: string;
 }
+
+export interface CommitWorkingRequest {
+	/** Paths whose working-tree content goes into the commit. */
+	files: readonly string[];
+	message: string;
+	/** The first parent's tree is the base. */
+	parents: readonly string[];
+}

@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { commitFiles } from '../src/workflows/factory-line/modules/commitFiles';
+import { commitFiles, commitWorkingFiles } from '../src/workflows/factory-line/modules/commitFiles';
 import type { CommitGit } from '../src/workflows/factory-line/modules/commitFiles.types';
 
 let root: string;
@@ -74,5 +74,20 @@ describe('commit-files', () => {
 		await expect(commitFiles(git, { parent, files, message: 'm' })).rejects.toThrow();
 		expect(indexes.length).toBeGreaterThan(0);
 		expect(existsSync(dirname(indexes[0]!))).toBe(false);
+	});
+	it('commits only the named working files on the first parent', () => {
+		writeFileSync(join(root, 'new.txt'), 'new\n');
+		writeFileSync(join(root, 'kept.txt'), 'not named\n');
+		const before = state();
+		const run = (args: string[], index?: string) =>
+			sh(args, index ? { GIT_INDEX_FILE: index } : {}).trim();
+		const commit = commitWorkingFiles(run, {
+			files: ['new.txt'],
+			message: 'feat: mock',
+			parents: [parent]
+		});
+		expect(show(commit, 'new.txt')).toBe('new\n');
+		expect(show(commit, 'kept.txt')).toBe('kept\n');
+		expect(state()).toBe(before);
 	});
 });
