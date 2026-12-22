@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkedManifest, referencePath } from '../checkUnitReferences';
+import { unitJobs } from '../checkUnitJobs';
 import type { Manifest, Receipt, Shot, UnitJob } from '../checkUnitProtocol.types';
 import design from '../../../packages/reports/src/lib/projects-sessions/hub-home/hubContracts.json' with { type: 'json' };
 import type { PageReport, PlannedStates, PrototypeGap } from './prototypeStates.types';
@@ -89,6 +90,22 @@ export function gapList(rows: readonly Receipt[], kind: PrototypeGap['kind']) {
 	return rows.flatMap(({ id, gap }) => (gap?.kind === kind ? [{ id, reason: gap.reason }] : []));
 }
 
+/** What a build can compare with a picture, and by name what it cannot. */
+export function drawnJobs(root: string, jobs: UnitJob[]) {
+	const find = readGaps(root);
+	const drawn = jobs.filter((job) => !job.shot || !find(job.shot));
+	const rows = jobs.map(({ id }) => ({ id, elapsedMs: 0 }));
+	return { drawn, ...gapLists(withGaps(rows, jobs, find)) };
+}
+
+/** @pure Both lists, as every report carries them. */
+export function gapLists(rows: readonly Receipt[]) {
+	return {
+		notInPrototype: gapList(rows, 'not-in-prototype'),
+		notApplicable: gapList(rows, 'not-applicable')
+	};
+}
+
 /** The components a page's approved contract lists. */
 function pageComponents(route: string): readonly string[] {
 	const pages = design.pages as Record<string, { own?: { c?: string[] } }>;
@@ -133,4 +150,16 @@ export function pageReports(
 			}
 		];
 	});
+}
+
+/** The states without their own picture, and what is left of each measured page. */
+export function prototypeReport(
+	root: string,
+	jobs: readonly UnitJob[],
+	rows: readonly Receipt[],
+	find: FindGap
+) {
+	if (!jobs.some((job) => job.shot)) return {};
+	const pages = jobs.some((job) => job.shot?.kind === 'page');
+	return { ...gapLists(rows), pages: pages ? pageReports(unitJobs(root), rows, find) : [] };
 }

@@ -68,11 +68,11 @@ test('a named missing state has no score, is not passed and does not block', () 
 test('a missing state nobody named fails and blocks', () => {
 	const find = gapFinder(crops([normal, 'a']), planned);
 	const rows = withGaps([missing(empty)], [empty], find);
-	expect(rows[0]!.gap).toBeUndefined();
-	expect(rows[0]!.error).toContain('not named in the approved plan');
+	expect(rows[0].gap).toBeUndefined();
+	expect(rows[0].error).toContain('not named in the approved plan');
 	const gate = regressionGate([empty], rows, new TreeScores());
 	expect(gate.passed).toBe(false);
-	expect(gate.blocking[0]!.reason).toContain('not named');
+	expect(gate.blocking[0].reason).toContain('not named');
 });
 
 test('a copied picture is found by its hash, without being named', () => {
@@ -82,7 +82,7 @@ test('a copied picture is found by its hash, without being named', () => {
 	const find = gapFinder(pictures, {});
 	const [copy] = withGaps([passed(empty)], [empty], find);
 	expect(copy).not.toHaveProperty('match');
-	expect(copy!.gap).toEqual({
+	expect(copy.gap).toEqual({
 		kind: 'not-in-prototype',
 		reason: 'The picture is a copy of default'
 	});
@@ -107,7 +107,7 @@ test('other parts, kinds, screens and pages of the frame are no copies', () => {
 test('a state with its own picture is scored and blocks when it gets worse, even when named', () => {
 	const find = gapFinder(crops([normal, 'a'], [loading, 'b']), planned);
 	const rows = withGaps([passed(loading, 80)], [loading], find);
-	expect(rows[0]!.match).toBe(80);
+	expect(rows[0].match).toBe(80);
 	const base = new TreeScores([toScore(passed(loading, 95))]);
 	expect(regressionGate([loading], rows, base).passed).toBe(false);
 });
@@ -116,7 +116,7 @@ test('a page that crashes in a missing state still fails', () => {
 	const find = gapFinder(crops([normal, 'a']), planned);
 	const crashed = { ...missing(loading), error: 'Error: Browser error' };
 	const rows = withGaps([crashed], [loading], find);
-	expect(rows[0]!.error).toBe('Error: Browser error');
+	expect(rows[0].error).toBe('Error: Browser error');
 	expect(regressionGate([loading], rows, new TreeScores()).passed).toBe(false);
 });
 
@@ -135,7 +135,7 @@ test('a page with one state left never reads finished', () => {
 	const measured = [passed(normal), missing(loading), missing(broken), passed(card)];
 	const report = (pictures: [UnitJob, string][], rows = measured) => {
 		const find = gapFinder(crops(...pictures), planned);
-		return pageReports(catalog, withGaps(rows, catalog, find), find, components)[0]!;
+		return pageReports(catalog, withGaps(rows, catalog, find), find, components)[0];
 	};
 	const drawn: [UnitJob, string][] = [
 		[normal, 'a'],

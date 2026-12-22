@@ -1,4 +1,4 @@
-import { gapList } from './TestFactory/prototypeStates';
+import { gapLists } from './TestFactory/prototypeStates';
 import type { Receipt, UnitJob } from './checkUnitProtocol.types';
 import { scoreHost, type TreeScores } from './checkUnitScores';
 import type { GateFinding, GateResult, UnitScore } from './checkUnitScores.types';
@@ -22,8 +22,7 @@ function visualVerdict(row: Receipt, base: UnitScore | undefined): Verdict {
 	if (row.match === undefined) {
 		if (!failing) return { kind: 'passed' };
 		const wasBroken = base ? base.match === undefined && base.error : false;
-		if (wasBroken) return { kind: 'known', reason: row.error ?? 'Capture failed' };
-		return { kind: 'blocking', reason: row.error ?? 'Capture failed' };
+		return { kind: wasBroken ? 'known' : 'blocking', reason: row.error ?? 'Capture failed' };
 	}
 	if (base?.match !== undefined) {
 		if (base.designPassed && !row.designPassed)
@@ -62,8 +61,7 @@ export function regressionGate(
 	const known: GateFinding[] = [];
 	for (const row of rows) {
 		const job = byId.get(row.id);
-		if (!job) continue;
-		if (row.gap && !row.error) continue;
+		if (!job || (row.gap && !row.error)) continue;
 		const before = base.get(row.id, scoreHost(row));
 		const targeted = isTarget(job, targets);
 		const verdict = targeted
@@ -78,11 +76,5 @@ export function regressionGate(
 	const seen = new Set(rows.map((row) => row.id));
 	for (const job of jobs)
 		if (!seen.has(job.id)) blocking.push({ id: job.id, reason: 'No result was returned' });
-	return {
-		passed: blocking.length === 0,
-		blocking,
-		known,
-		notInPrototype: gapList(rows, 'not-in-prototype'),
-		notApplicable: gapList(rows, 'not-applicable')
-	};
+	return { passed: blocking.length === 0, blocking, known, ...gapLists(rows) };
 }

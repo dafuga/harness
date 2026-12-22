@@ -40,14 +40,10 @@ export async function gateRows(
 	const targets = new Set(options.target ?? []);
 	const rerun = async (ids: ReadonlySet<string>) => {
 		if (!ids.size) return;
-		const local = await withPool(
-			root,
-			head,
-			jobs.filter((j) => ids.has(j.id) && !j.testFile),
-			{ tree },
-			Infinity
-		);
-		const files = jobs.filter((j) => ids.has(j.id) && j.testFile);
+		const asked = jobs.filter((job) => ids.has(job.id));
+		const shots = asked.filter((job) => !job.testFile);
+		const local = await withPool(root, head, shots, { tree }, Infinity);
+		const files = asked.filter((job) => job.testFile);
 		const result = [...local, ...(files.length ? await runVitestFiles(root, files) : [])];
 		recordScores(home, tree, result.map(toScore));
 		replaceRows(rows, withGaps(result, jobs, readGaps(root)));

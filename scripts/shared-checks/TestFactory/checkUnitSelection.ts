@@ -40,3 +40,12 @@ export function chosenJobs(root: string, ids: string[]) {
 	if (wanted.size) throw Error('Unknown units: ' + [...wanted].slice(0, 5).join(', '));
 	return jobs;
 }
+
+/** Results from earlier runs on the same content, so a caller can tell reused from missing. */
+export function reusedRows(jobs: UnitJob[], pending: UnitJob[], known: Receipt[]): Receipt[] {
+	const ran = new Set(pending.map((job) => job.id));
+	const scored = new Map(known.map((row) => [row.id, row]));
+	return jobs.flatMap((job) =>
+		ran.has(job.id) ? [] : [scored.get(job.id) ?? { id: job.id, elapsedMs: 0 }]
+	);
+}

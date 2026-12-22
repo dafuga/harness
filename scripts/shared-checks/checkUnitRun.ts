@@ -11,8 +11,8 @@ import { readScores, scoreHost } from './checkUnitScores';
 import { recordRun } from './TestFactory.testRuns';
 import { allPassed, branchState, recordSelection, resultKeys } from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
-import { changedFiles, chosenJobs, isPartial } from './TestFactory/checkUnitSelection';
-import { gapList, pageReports, readGaps, withGaps } from './TestFactory/prototypeStates';
+import { changedFiles, chosenJobs, isPartial, reusedRows } from './TestFactory/checkUnitSelection';
+import { prototypeReport, readGaps, withGaps } from './TestFactory/prototypeStates';
 import type { Receipt, UnitRunOptions, UnitSelection, UnitJob } from './checkUnitProtocol.types';
 
 export function pinError(root: string, head: string) {
@@ -166,32 +166,6 @@ export async function runSelection(root: string, options: UnitSelection) {
 		...prototypeReport(root, jobs, [...known, ...rows], find),
 		rows
 	};
-}
-
-/** States without their own picture, and what is left of each measured page. */
-function prototypeReport(
-	root: string,
-	jobs: UnitJob[],
-	rows: Receipt[],
-	find: ReturnType<typeof readGaps>
-) {
-	if (!jobs.some((job) => job.shot)) return {};
-	return {
-		notInPrototype: gapList(rows, 'not-in-prototype'),
-		notApplicable: gapList(rows, 'not-applicable'),
-		pages: jobs.some((job) => job.shot?.kind === 'page')
-			? pageReports(unitJobs(root), rows, find)
-			: []
-	};
-}
-
-/** Results from earlier runs on the same content, so a caller can tell reused from missing. */
-function reusedRows(jobs: UnitJob[], pending: UnitJob[], known: Receipt[]): Receipt[] {
-	const ran = new Set(pending.map((job) => job.id));
-	const scored = new Map(known.map((row) => [row.id, row]));
-	return jobs.flatMap((job) =>
-		ran.has(job.id) ? [] : [scored.get(job.id) ?? { id: job.id, elapsedMs: 0 }]
-	);
 }
 
 /** Landing API. Only complete, non-trial selections can advance local history. */
