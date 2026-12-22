@@ -1,15 +1,15 @@
 import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
-import { nativePreviewGrant } from '../projectPreviewOrigin';
+import { nativePreviewGrant } from '../../routes/api/projects/[project]/projectPreviewOrigin';
 import { z } from 'zod';
-import { AppsFactoryError, prepareViewerTarget } from '../../../../../lib/factories/AppsFactory';
+import { AppsFactoryError, prepareViewerTarget } from './AppsFactory';
 import type {
 	AppsProjectRecord,
 	AppsServerErrorCode,
 	AppsServerResult
-} from '../../../../../lib/factories/AppsServerFactory.types';
-import type { AppsRouteAction, AppsServerDeps } from './serveApps.types';
-import type { AppsActionBody, AppsBuildOpenBody } from './serveAppsGuard.types';
+} from './AppsServerFactory.types';
+import type { AppsRouteAction, AppsServerDeps } from './AppsServerFactory.serve.types';
+import type { AppsActionBody, AppsBuildOpenBody } from './AppsServerFactory.guard.types';
 
 const { json } = respond({ refusals: {} });
 const access = checkAccess({

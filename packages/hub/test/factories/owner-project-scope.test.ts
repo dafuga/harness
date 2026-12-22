@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { createAppsBucketStore } from '../../src/routes/api/projects/[project]/apps/appsStore';
-import { serveAppsServer } from '../../src/routes/api/projects/[project]/apps/serveApps';
+import { createAppsBucketStore } from '../../src/lib/factories/AppsServerFactory.store';
+import { serveAppsServer } from '../../src/lib/factories/AppsServerFactory.serve';
 import { serveCommentsServer } from '../../src/routes/api/projects/[project]/comments/serveComments';
 import { ensureOwnerCommentsProject } from '../../src/routes/api/projects/[project]/comments/serveCommentsProject';
 import {
