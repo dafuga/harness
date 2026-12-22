@@ -70,7 +70,7 @@ export const HUB_COMPONENT_SCENES: HubComponentScene[] = [
 	scene(
 		'projects-parts@projects',
 		[...FILL, 'go:projects', 'xp:Harness', 'xk:Component'],
-		['PartCard', 'BuildBadge', 'BuildProgress', 'CommitBadge', 'TestStatusBadge'],
+		['PartCard', 'BuildBadge', 'BuildProgress', 'CommitBadge'],
 		{ clickSelectors: ['[data-a="pbo:pg:Harness:Component:Cards"]:not([aria-expanded="true"])'] }
 	),
 	scene(
@@ -86,20 +86,11 @@ export const HUB_COMPONENT_SCENES: HubComponentScene[] = [
 	scene(
 		'part-detail-comp@projects',
 		[...FILL, 'go:projects', 'part:Harness:TaskCard'],
-		[
-			'PartDetailSheet',
-			'PartContract',
-			'CommitBadge',
-			'BuildBadge',
-			'TestStatusBadge',
-			'TestRunList'
-		]
+		['PartDetailSheet', 'PartContract', 'CommitBadge', 'BuildBadge', 'TestRunList']
 	),
-	scene(
-		'badges@projects',
-		[...FILL, 'go:projects', 'xp:BuildFlexity', 'xk:Component'],
-		['TestStatusBadge']
-	),
+	scene('badges@projects', [...FILL, 'go:projects', 'xp:BuildFlexity'], ['TestStatusBadge'], {
+		clickSelectors: ['.pcg section:first-child .pbh:not([aria-expanded="true"])']
+	}),
 	scene(
 		'part-detail-history@projects',
 		[...FILL, 'go:projects', 'part:Harness:TaskCard', 'ptab:history'],
