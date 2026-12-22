@@ -8,8 +8,11 @@ import type {
 	PublishToGitSettings
 } from './publishToGit.types';
 
-const schema = z.strictObject({ allow: z.array(z.enum(['topic', 'plan'])).min(1) });
-const topic = /^(?!HEAD$|main$|master$|refs\/)\w[\w./-]*$/;
+const schema = z.strictObject({ allow: z.array(z.enum(['topic', 'plan', 'build'])).min(1) });
+const topic = /^(?!HEAD$|refs\/)\w[\w./-]*$/;
+const buildBranch = /^build\/\w[\w./-]*$/;
+/** Never pushed, whatever `allow` says: landing has its own pushes. */
+const protectedBranch = /^(main|master|hub-finish-batch)$/i;
 const planRef = /^refs\/harness\/build-plans\/([a-f0-9]{40}|[a-f0-9]{64})$/;
 /** Published design and plan names embed the exact commit, independent of HEAD. */
 const designBranch = /^design\/.+-([a-f0-9]{40}|[a-f0-9]{64})$/;
@@ -34,8 +37,12 @@ type Git = ReturnType<typeof quiet>;
 async function target(git: Git, ref: string, allow: PublishToGitSettings['allow']) {
 	const branch = ref.replace(/^refs\/heads\//, '');
 	const plan = planRef.exec(ref);
-	if (!(plan ? allow.includes('plan') : allow.includes('topic') && topic.test(branch)))
-		refuse('E_BAD_ACTION_REQUEST', 'Expected a single topic branch or pinned plan');
+	const branchAllowed =
+		!protectedBranch.test(branch) &&
+		((allow.includes('topic') && topic.test(branch)) ||
+			(allow.includes('build') && buildBranch.test(branch)));
+	if (!(plan ? allow.includes('plan') : branchAllowed))
+		refuse('E_BAD_ACTION_REQUEST', 'Expected an allowed branch or pinned plan');
 	const dest = plan ? ref : 'refs/heads/' + branch;
 	await git('check-ref-format', dest);
 	const pin = plan?.[1] ?? designBranch.exec(branch)?.[1];

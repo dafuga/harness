@@ -1,9 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
+import { commitFiles } from '@dafuga01/factory-runtime/modules/commitFiles';
 import type { FactoryJsonRecord as Row } from './factoryBuild.types';
 import { readBuildReceiptAtTip, writeBuildReceipt } from './factoryBuildReceipt';
 import { readBuildReceipt } from './factoryRunEffects';
@@ -144,7 +142,7 @@ function checkedFiles(root: string, bag: Row) {
 	});
 }
 
-export function commitWave(root: string, bag: Row, parent: string) {
+export async function commitWave(root: string, bag: Row, parent: string) {
 	requireWave(initialTip(root, bag) === parent);
 	const files = checkedFiles(root, bag);
 	const ref = 'refs/heads/build/' + bag.item;
@@ -153,25 +151,13 @@ export function commitWave(root: string, bag: Row, parent: string) {
 			.split('\n')
 			.includes('branch ' + ref)
 	);
-	const dir = mkdtempSync(join(tmpdir(), 'ui-build-'));
-	const index = join(dir, 'index');
-	try {
-		git(root, ['read-tree', parent], index);
-		for (const { path, content } of files) {
-			const blob = git(root, ['hash-object', '-w', '--stdin'], index, Buffer.from(content));
-			git(root, ['update-index', '--add', '--cacheinfo', '100644,' + blob + ',' + path], index);
-		}
-		const tree = git(root, ['write-tree'], index);
-		const commit = git(
-			root,
-			['commit-tree', tree, '-p', parent, '-m', 'feat: land verified UI wave'],
-			index
-		);
-		git(root, ['update-ref', '--no-deref', ref, commit, parent]);
-		return commit;
-	} finally {
-		rmSync(dir, { recursive: true, force: true });
-	}
+	const { commit } = await commitFiles((args, { index, input }) => git(root, args, index, input), {
+		parent,
+		files: files.map(({ path, content }) => ({ path, bytes: content })),
+		message: 'feat: land verified UI wave'
+	});
+	git(root, ['update-ref', '--no-deref', ref, commit, parent]);
+	return commit;
 }
 
 export async function completeWave(root: string, bag: Row, waveCommit: string) {

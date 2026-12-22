@@ -19,9 +19,15 @@ function run(cmd: string, args: string[], cwd: string): string {
 	return execFileSync(cmd, args, { cwd, encoding: 'utf8', timeout: 60_000 }).trim();
 }
 
-const publish = publishToGit({ allow: ['topic', 'plan'] });
+const publishReview = publishToGit({ allow: ['topic', 'plan'] });
+/** `git push-branch` is UIBuildFactory's push, which only ever publishes build branches. */
+const publishBuild = publishToGit({ allow: ['build'] });
 
-export async function gitPushAction(root: string, request: FactoryJsonRecord) {
+export async function gitPushAction(
+	root: string,
+	request: FactoryJsonRecord,
+	publish = publishReview
+) {
 	const { ref = request.branch, remote = 'origin', expectedCommit } = request;
 	if (typeof ref !== 'string' || (request.branch !== undefined && request.branch !== ref))
 		throw coded('E_BAD_ACTION_REQUEST', 'Expected one ref');
@@ -122,7 +128,7 @@ export const EXTENDED_HANDLERS: Record<
 	'git:push-branch': async (root, req) => {
 		if (typeof req.branch !== 'string' || req.branch.startsWith('refs/harness/'))
 			throw coded('E_BAD_ACTION_REQUEST', 'Expected a branch');
-		return { ok: true, branch: (await gitPushAction(root, req)).ref };
+		return { ok: true, branch: (await gitPushAction(root, req, publishBuild)).ref };
 	},
 	'queue:requeue-blamed-children': () => ({ ok: true, requeued: [] }),
 	'task:add': (_root, req) => ({ id: String(req.id ?? 'pending'), ok: true }),

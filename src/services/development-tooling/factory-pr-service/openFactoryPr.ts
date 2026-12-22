@@ -1,7 +1,8 @@
 // @harness-uid u_7kti2rkrlq
 import { execFile, execFileSync } from 'node:child_process';
-import { rmSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { publishToGit } from '@dafuga01/factory-runtime/modules/publishToGit';
 import { ExpectedCliError } from '../../../core/errors';
@@ -81,11 +82,9 @@ function fakeRemote() {
  */
 function commitFilesToBranch(input: FactoryPrInput, pushedTip?: string): string {
 	const { root } = input;
-	const indexPath = resolve(
-		root,
-		git(root, ['rev-parse', '--git-path', 'harness-factory-pr.index'])
-	);
-	const env = { ...process.env, GIT_INDEX_FILE: indexPath };
+	// One index per call: builds sharing a checkout must not mix their files.
+	const scratch = mkdtempSync(join(tmpdir(), 'factory-pr-'));
+	const env = { ...process.env, GIT_INDEX_FILE: join(scratch, 'index') };
 	try {
 		git(root, ['read-tree', 'HEAD'], env);
 		git(root, ['update-index', '--add', '--', ...input.files], env);
@@ -95,7 +94,7 @@ function commitFilesToBranch(input: FactoryPrInput, pushedTip?: string): string 
 		git(root, ['update-ref', `refs/heads/${input.branch}`, commit]);
 		return commit;
 	} finally {
-		rmSync(indexPath, { force: true });
+		rmSync(scratch, { recursive: true, force: true });
 	}
 }
 
@@ -104,7 +103,9 @@ async function runStep(input: FactoryPrInput, call: FactoryPrCall, error: string
 		return await input.runner.run(input.root, call);
 	} catch (cause) {
 		const detail = cause instanceof Error ? cause.message : String(cause);
-		throw new ExpectedCliError(`${error}: ${call.command} ${call.args[0]} failed: ${detail}`);
+		// Git's push and fetch errors can carry the remote address, so they are never passed on.
+		const shown = error === 'push-failed' ? '' : `: ${detail}`;
+		throw new ExpectedCliError(`${error}: ${call.command} ${call.args[0]} failed${shown}`);
 	}
 }
 
