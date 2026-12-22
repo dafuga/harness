@@ -59,7 +59,7 @@
 <style>
 	.status {
 		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-sm);
+		font-size: var(--hx-type-size-xs);
 		font-weight: var(--hx-style-weight-medium);
 	}
 	button {
@@ -69,9 +69,9 @@
 		cursor: pointer;
 		color: var(--hx-color-text-muted);
 		min-height: 44px;
-		padding: 0 var(--hx-space-14);
+		padding: 0 var(--hx-space-10);
 		border-radius: var(--hx-radius-pill);
-		font-size: var(--hx-type-size-sm);
+		font-size: var(--hx-type-size-xs);
 		font-weight: var(--hx-style-weight-medium);
 		white-space: nowrap;
 	}
@@ -87,7 +87,7 @@
 	.choices {
 		display: inline-flex;
 		flex-wrap: wrap;
-		gap: var(--hx-space-2);
+		gap: var(--hx-space-1);
 		max-width: 100%;
 		padding: var(--hx-space-3);
 		border: var(--hx-border-thin) solid var(--hx-color-border);
@@ -102,13 +102,13 @@
 	.inp {
 		min-height: 44px;
 		max-width: 100%;
-		padding: var(--hx-space-8) var(--hx-space-12);
+		padding: var(--hx-space-4) var(--hx-space-12);
 		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
 		border-radius: var(--hx-radius-compact);
 		background: var(--hx-color-inset);
 		color: var(--hx-color-text);
 		font: inherit;
-		font-size: var(--hx-type-size-sm);
+		font-size: var(--hx-type-size-xs);
 	}
 	.inp:disabled {
 		opacity: var(--hx-opacity-disabled);
@@ -118,7 +118,7 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		min-width: 50px;
+		min-width: var(--hx-space-44);
 		padding: 0;
 	}
 	.track {
@@ -129,7 +129,7 @@
 		border-radius: var(--hx-radius-pill);
 		width: 46px;
 		height: 27px;
-		padding: var(--hx-space-3);
+		padding: var(--hx-space-2);
 		transition: background var(--hx-motion-fast) var(--hx-motion-ease);
 	}
 	.track::before {
