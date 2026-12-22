@@ -57,6 +57,10 @@ export type AuthFailureCode =
 	| 'email-delivery-failed'
 	| 'session-required'
 	| 'handoff-invalid'
+	/** A wrong device code, with the tries that are left; the third wrong one cancels. */
+	| 'code-wrong-2'
+	| 'code-wrong-1'
+	| 'code-cancelled'
 	| 'github-not-connected'
 	| 'github-unavailable'
 	| 'repository-denied'

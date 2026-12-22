@@ -1,6 +1,7 @@
 // @harness-uid u_kw7hf3onif
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { renderSheet } from '@dafuga01/factory-runtime/modules/renderSheet';
 import type { ArtboardSize } from '../../../../packages/reports/src/utils/planning-collaboration/designCanvas.types';
 import { factoryAiModelLadder } from '../../../configs/agents-providers/factoryAiModelConfig';
 import { loadChromium } from '../../../services/planning-collaboration/design-canvas-service/loadChromium';
@@ -64,36 +65,14 @@ export async function shootSheetPng(
 	size: number | ArtboardSize,
 	path: string
 ) {
-	const browser = await (await loadChromium(root)).launch();
-	try {
-		const context = await browser.newContext({
-			viewport: typeof size === 'number' ? { width: size, height: 844 } : size,
-			deviceScaleFactor: 1,
-			javaScriptEnabled: false
-		});
-		try {
-			await context.route('**/*', (route) => route.abort());
-			const page = await context.newPage();
-			await page.setContent(html, { waitUntil: 'load' });
-			await page.screenshot({ path, fullPage: typeof size === 'number', animations: 'disabled' });
-			if (typeof size !== 'number') {
-				return await page.evaluate(() =>
-					Array.from(globalThis.document.body.querySelectorAll('*'))
-						.filter((el) => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }))
-						.map((el) => ({
-							tag: el.localName,
-							id: el.id,
-							className: el.getAttribute('class') ?? ''
-						}))
-				);
-			}
-			return undefined;
-		} finally {
-			await context.close();
-		}
-	} finally {
-		await browser.close();
-	}
+	const fixed = typeof size !== 'number';
+	const viewport = typeof size === 'number' ? { width: size, height: 844 } : size;
+	const [shot] = await renderSheet({ measure: fixed ? 'elements' : 'none' })({
+		launch: async () => (await loadChromium(root)).launch(),
+		html,
+		shots: [{ width: viewport.width, height: viewport.height, path, fullPage: !fixed }]
+	});
+	return shot?.elements;
 }
 
 /** Write the plan review sheet HTML and render its desktop (1440px) and phone (390px) pictures offline. */
