@@ -76,7 +76,8 @@ function fakeHost(
 		pane: async () => {
 			if (world.gone) return 'gone';
 			const found = fakePane(world.working);
-			if (world.blankLooks && (world.blankLooks -= 1) >= 0) (found.pane as { screen: string | null }).screen = null;
+			if (world.blankLooks && (world.blankLooks -= 1) >= 0)
+				(found.pane as { screen: string | null }).screen = null;
 			return found;
 		},
 		processes: async () =>
@@ -84,7 +85,12 @@ function fakeHost(
 				? undefined
 				: [
 						{ pid: 10, tty: 'ttys0', ppid: 1, args: '/bin/sh launch.sh' },
-						{ pid: 11, tty: 'ttys0', ppid: 10, args: `claude --session-id ${trackerClaudeSessionId(token)}` },
+						{
+							pid: 11,
+							tty: 'ttys0',
+							ppid: 10,
+							args: `claude --session-id ${trackerClaudeSessionId(token)}`
+						},
 						...(world.command ? [{ pid: 12, tty: 'ttys0', ppid: 11, args: world.command }] : [])
 					],
 		transcript: async () => world.records.map((line) => JSON.stringify(line)),

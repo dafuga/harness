@@ -38,6 +38,8 @@ async function processTable(signal: AbortSignal): Promise<AgentProcess[] | undef
 	if (result?.code !== 0) return undefined;
 	return result.stdout.split('\n').flatMap((line) => {
 		const match = /^\s*(\d+)\s+(\d+)\s+(\S+)\s+(.*)$/.exec(line);
-		return match ? [{ pid: Number(match[1]), ppid: Number(match[2]), tty: match[3], args: match[4] }] : [];
+		return match
+			? [{ pid: Number(match[1]), ppid: Number(match[2]), tty: match[3], args: match[4] }]
+			: [];
 	});
 }
