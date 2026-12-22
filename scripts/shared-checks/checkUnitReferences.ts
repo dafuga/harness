@@ -2,7 +2,8 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Manifest, Shot } from './checkUnitProtocol.types';
-export const referencePath = 'output/build-plans/prototypes/harness-hub';
+import { pictureFolder, screenOf } from './TestFactory/pictureSets';
+export { referencePath } from './TestFactory/pictureSets';
 export const digest = (data: Buffer | string) => createHash('sha256').update(data).digest('hex');
 const hex = /^[0-9a-f]{64}$/;
 export function manifestHash(m: Manifest) {
@@ -70,14 +71,11 @@ function entry(m: Manifest, s: Shot) {
 	return crop;
 }
 export function readReference(root: string, s: Shot) {
-	const dir = join(root, referencePath);
+	const dir = join(root, pictureFolder(root, s));
 	const m = checkedManifest(dir);
 	requireApproval(m);
 	const crop = entry(m, s);
-	const size = m.viewports[s.viewport];
-	const [w, h] = s.viewport === 'phone' ? [390, 844] : [1440, 900];
-	if (size?.width !== w || size?.height !== h || size?.deviceScaleFactor !== 1)
-		throw Error('Prototype viewport mismatch');
+	const { width: w, height: h } = screenOf(m, s.viewport);
 	if (s.kind === 'page' && (crop.width !== w || crop.height !== h))
 		throw Error('Incorrect prototype page dimensions');
 	const image = readFileSync(join(dir, crop.file));

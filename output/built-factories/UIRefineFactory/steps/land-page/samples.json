@@ -1,0 +1,295 @@
+{
+	"land-page:merged": {
+		"validated-request": {
+			"page": "DemoPage",
+			"parts": [
+				"DemoCard",
+				"DemoPage"
+			],
+			"item": "a1",
+			"worktree": "/checkout",
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"round": 1,
+			"maxRounds": 5,
+			"maxUsd": 2,
+			"maxMinutes": 10,
+			"remainingUsd": 1.5,
+			"remainingMs": 480000,
+			"best": {
+				"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"cases": [
+					{
+						"id": "card-desktop",
+						"part": "DemoCard",
+						"kind": "component",
+						"state": "default",
+						"viewport": "desktop",
+						"target": 90,
+						"match": 95,
+						"passed": true,
+						"needsApproval": false,
+						"error": null,
+						"dataDiffers": false,
+						"picture": "/shots/card-desktop.png",
+						"difference": "/shots/card-desktop.diff.png",
+						"boxes": []
+					},
+					{
+						"id": "page-desktop",
+						"part": "DemoPage",
+						"kind": "page",
+						"state": "default",
+						"viewport": "desktop",
+						"target": 90,
+						"match": 92,
+						"passed": true,
+						"needsApproval": false,
+						"error": null,
+						"dataDiffers": false,
+						"picture": "/shots/page-desktop.png",
+						"difference": "/shots/page-desktop.diff.png",
+						"boxes": []
+					}
+				]
+			},
+			"history": [
+				{
+					"round": 0,
+					"kind": "measure",
+					"kept": true,
+					"gain": 0,
+					"average": 84.25,
+					"shortfall": 30,
+					"parts": [
+						"DemoCard",
+						"DemoPage"
+					],
+					"edits": []
+				}
+			],
+			"decision": "land",
+			"reason": null
+		},
+		"published-pull": {
+			"number": 7,
+			"url": "https://example.test/7",
+			"draft": false,
+			"error": null
+		},
+		"$actions": {
+			"land-factory:run": {
+				"reply": {
+					"status": "merged",
+					"mergeCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"note": "Merged #7"
+				}
+			}
+		}
+	},
+	"land-page:review": {
+		"validated-request": {
+			"page": "DemoPage",
+			"parts": [
+				"DemoCard",
+				"DemoPage"
+			],
+			"item": "a1",
+			"worktree": "/checkout",
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"round": 1,
+			"maxRounds": 5,
+			"maxUsd": 2,
+			"maxMinutes": 10,
+			"remainingUsd": 1.5,
+			"remainingMs": 480000,
+			"best": {
+				"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"cases": [
+					{
+						"id": "card-phone",
+						"part": "DemoCard",
+						"kind": "component",
+						"state": "default",
+						"viewport": "phone",
+						"target": 90,
+						"match": 80,
+						"passed": false,
+						"needsApproval": false,
+						"error": null,
+						"dataDiffers": false,
+						"picture": "/shots/card-phone.png",
+						"difference": "/shots/card-phone.diff.png",
+						"boxes": []
+					},
+					{
+						"id": "card-desktop",
+						"part": "DemoCard",
+						"kind": "component",
+						"state": "default",
+						"viewport": "desktop",
+						"target": 90,
+						"match": 95,
+						"passed": true,
+						"needsApproval": false,
+						"error": null,
+						"dataDiffers": false,
+						"picture": "/shots/card-desktop.png",
+						"difference": "/shots/card-desktop.diff.png",
+						"boxes": []
+					},
+					{
+						"id": "page-phone",
+						"part": "DemoPage",
+						"kind": "page",
+						"state": "default",
+						"viewport": "phone",
+						"target": 90,
+						"match": 70,
+						"passed": false,
+						"needsApproval": false,
+						"error": null,
+						"dataDiffers": false,
+						"picture": "/shots/page-phone.png",
+						"difference": "/shots/page-phone.diff.png",
+						"boxes": []
+					},
+					{
+						"id": "page-desktop",
+						"part": "DemoPage",
+						"kind": "page",
+						"state": "default",
+						"viewport": "desktop",
+						"target": 90,
+						"match": 92,
+						"passed": true,
+						"needsApproval": false,
+						"error": null,
+						"dataDiffers": false,
+						"picture": "/shots/page-desktop.png",
+						"difference": "/shots/page-desktop.diff.png",
+						"boxes": []
+					}
+				]
+			},
+			"history": [
+				{
+					"round": 0,
+					"kind": "measure",
+					"kept": true,
+					"gain": 0,
+					"average": 84.25,
+					"shortfall": 30,
+					"parts": [
+						"DemoCard",
+						"DemoPage"
+					],
+					"edits": []
+				}
+			],
+			"decision": "review",
+			"reason": null
+		},
+		"published-pull": {
+			"number": 7,
+			"url": "https://example.test/7",
+			"draft": true,
+			"error": null
+		},
+		"$actions": {
+			"land-factory:run": {
+				"reply": {
+					"status": "merged",
+					"mergeCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"note": "Merged #7"
+				}
+			}
+		}
+	},
+	"land-page:blocked": {
+		"validated-request": {
+			"page": "DemoPage",
+			"parts": [
+				"DemoCard",
+				"DemoPage"
+			],
+			"item": "a1",
+			"worktree": "/checkout",
+			"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+			"round": 1,
+			"maxRounds": 5,
+			"maxUsd": 2,
+			"maxMinutes": 10,
+			"remainingUsd": 1.5,
+			"remainingMs": 480000,
+			"best": {
+				"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"cases": [
+					{
+						"id": "card-desktop",
+						"part": "DemoCard",
+						"kind": "component",
+						"state": "default",
+						"viewport": "desktop",
+						"target": 90,
+						"match": 95,
+						"passed": true,
+						"needsApproval": false,
+						"error": null,
+						"dataDiffers": false,
+						"picture": "/shots/card-desktop.png",
+						"difference": "/shots/card-desktop.diff.png",
+						"boxes": []
+					},
+					{
+						"id": "page-desktop",
+						"part": "DemoPage",
+						"kind": "page",
+						"state": "default",
+						"viewport": "desktop",
+						"target": 90,
+						"match": 92,
+						"passed": true,
+						"needsApproval": false,
+						"error": null,
+						"dataDiffers": false,
+						"picture": "/shots/page-desktop.png",
+						"difference": "/shots/page-desktop.diff.png",
+						"boxes": []
+					}
+				]
+			},
+			"history": [
+				{
+					"round": 0,
+					"kind": "measure",
+					"kept": true,
+					"gain": 0,
+					"average": 84.25,
+					"shortfall": 30,
+					"parts": [
+						"DemoCard",
+						"DemoPage"
+					],
+					"edits": []
+				}
+			],
+			"decision": "land",
+			"reason": null
+		},
+		"published-pull": {
+			"number": 7,
+			"url": "https://example.test/7",
+			"draft": false,
+			"error": null
+		},
+		"$actions": {
+			"land-factory:run": {
+				"reply": {
+					"status": "blocked",
+					"mergeCommit": null,
+					"note": "1 unit blocks"
+				}
+			}
+		}
+	}
+}

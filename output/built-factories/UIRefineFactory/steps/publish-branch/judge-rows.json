@@ -1,0 +1,41 @@
+[
+	{
+		"id": "publish-branch:land",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A page that may land gets a ready pull request.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"published-pull"
+		]
+	},
+	{
+		"id": "publish-branch:review",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A page for review gets a draft.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"published-pull"
+		]
+	},
+	{
+		"id": "publish-branch:push-fails",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The push fails: no pull request.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"published-pull"
+		]
+	}
+]
