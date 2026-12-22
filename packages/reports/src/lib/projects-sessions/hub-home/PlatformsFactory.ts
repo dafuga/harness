@@ -33,7 +33,10 @@ const tools = new Set([
 	'FactoryPlanFactory',
 	'FactoryBuildFactory',
 	'UIPlanFactory',
-	'UIBuildFactory'
+	'UIBuildFactory',
+	'UIDesignFactory',
+	'PrototypeFactory',
+	'FactoryReferenceCheckFactory'
 ]);
 const distributed = new Set(['AgentsServerFactory', 'AppsServerFactory']);
 

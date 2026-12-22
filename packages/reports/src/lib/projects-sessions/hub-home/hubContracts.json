@@ -2143,6 +2143,45 @@
 				"errors": ["The result is not approved — Stops before the next step."]
 			}
 		},
+		"UIDesignFactory": {
+			"id": "UIDesignFactory",
+			"name": "Design a page or component",
+			"description": "Draws a page or component and asks for review.",
+			"contract": {
+				"inputs": ["the name of a page or component"],
+				"outputs": ["result to review"],
+				"reads": ["code and designs in git"],
+				"saves": ["files on a branch, never live"],
+				"states": [],
+				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
+		"PrototypeFactory": {
+			"id": "PrototypeFactory",
+			"name": "Prototype a page",
+			"description": "Makes a clickable prototype of a page with made-up data.",
+			"contract": {
+				"inputs": ["the name of a page"],
+				"outputs": ["result to review"],
+				"reads": ["code and designs in git"],
+				"saves": ["files on a branch, never live"],
+				"states": [],
+				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
+		"FactoryReferenceCheckFactory": {
+			"id": "FactoryReferenceCheckFactory",
+			"name": "Check factory wiring",
+			"description": "Checks that designs, factories and pages agree.",
+			"contract": {
+				"inputs": ["the repository"],
+				"outputs": ["errors and warnings"],
+				"reads": ["code and designs in git"],
+				"saves": [],
+				"states": [],
+				"errors": ["Wiring disagrees — The check fails."]
+			}
+		},
 		"TestFactory": {
 			"id": "TestFactory",
 			"name": "Test a part",
