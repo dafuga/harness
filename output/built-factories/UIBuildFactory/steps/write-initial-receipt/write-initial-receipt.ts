@@ -56,6 +56,9 @@ export async function executeWriteInitialReceipt(input: Record<string, unknown>,
     throw fail('TRACKER_ITEM_NOT_FOUND', 'tracker-item does not match validated-request item');
   }
   const branch = 'build/' + item;
+  if (!/^build\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(branch) || branch.includes('..')) {
+    throw fail('INVALID_BUILD_REQUEST', 'only a build/ branch may be pushed');
+  }
   if (!deps || typeof deps.git !== 'function') {
     throw fail('INVALID_BUILD_REQUEST', 'git adapter is required');
   }
