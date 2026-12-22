@@ -1,10 +1,15 @@
 import type { UnitJob } from '../checkUnitProtocol.types';
 
-/** Small enough to finish well inside the time limit on one worker, and to share between computers. */
-export const nativeBatchFiles = 24;
+/**
+ * A group ends with its slowest file. The slow command line files therefore run first in small
+ * groups, so one of them never holds a large group.
+ */
+export const slowGroupFiles = 3;
+export const nativeBatchFiles = 16;
+const slow = (job: UnitJob) => job.testFile!.endsWith('.e2e.test.ts');
 
 // Keep each workspace's Vitest config and bound memory independently of browser workers.
-export function nativeBatches(jobs: UnitJob[]) {
+function grouped(jobs: UnitJob[], size: number) {
 	const groups = new Map<string, UnitJob[]>();
 	for (const job of jobs) {
 		const workspace = job.testFile!.match(/^packages\/[^/]+/)?.[0] ?? '';
@@ -14,8 +19,17 @@ export function nativeBatches(jobs: UnitJob[]) {
 	}
 	return [...groups.values()].flatMap((group) => {
 		const batches: UnitJob[][] = [];
-		for (let i = 0; i < group.length; i += nativeBatchFiles)
-			batches.push(group.slice(i, i + nativeBatchFiles));
+		for (let i = 0; i < group.length; i += size) batches.push(group.slice(i, i + size));
 		return batches;
 	});
+}
+
+export function nativeBatches(jobs: UnitJob[]) {
+	return [
+		...grouped(jobs.filter(slow), slowGroupFiles),
+		...grouped(
+			jobs.filter((job) => !slow(job)),
+			nativeBatchFiles
+		)
+	];
 }

@@ -1,13 +1,14 @@
-import {
-	minReserveMemoryMiB,
-	preferredUnitWorkers
-} from '../../../../../scripts/shared-checks/checkUnitWorkers';
+import { minReserveMemoryMiB } from '../../../../../scripts/shared-checks/checkUnitWorkers';
 import { mib } from '../../../../core/execution-runtimes/resourceTypes';
 import type { ResourceQueueService } from '../../../../services/execution-runtimes/ResourceQueueService';
 
+/** Cores a run of code tests leaves to the rest of the computer. */
+const spareCores = 2;
+
 /**
- * Unit tests of a landing keep a share of a larger computer while others are busy on it. The
- * sample also counts the load of the batch that just ended, so on its own it can drop to one.
+ * Vitest workers from cores and free memory (2 GiB each above the reserve). The load at the moment
+ * of asking is not counted: it includes the group that just ended and once held a group to one
+ * worker for half an hour. Memory pressure, a lease and an explicit cap still bound the count.
  */
 export async function landingUnitWorkers(
 	resources: Pick<ResourceQueueService, 'home' | 'snapshot'>,
@@ -15,12 +16,10 @@ export async function landingUnitWorkers(
 	cap: number
 ): Promise<number> {
 	const sample = await resources.snapshot();
-	const reading = { home: resources.home, snapshot: async () => sample };
-	const preferred = await preferredUnitWorkers(reading, env, cap);
-	const limited = !!env.HARNESS_SHARED_CHECK_MAX_WORKERS || !!env.HARNESS_RESOURCE_LEASE;
-	if (limited || sample.status !== 'available' || sample.memoryPressure !== 'normal')
-		return preferred;
+	if (sample.status !== 'available' || sample.memoryPressure !== 'normal') return 1;
 	const spare = sample.memoryAvailableBytes - minReserveMemoryMiB * mib;
-	const share = Math.min(Math.floor(sample.usableCores * 0.4), Math.floor(spare / (2048 * mib)));
-	return Math.max(preferred, Math.min(cap, share));
+	const shared = Number(env.HARNESS_SHARED_CHECK_MAX_WORKERS) || Infinity;
+	const leased = env.HARNESS_RESOURCE_LEASE ? Number(env.HARNESS_RESOURCE_CPUS) || 1 : Infinity;
+	const fits = Math.floor(spare / (2048 * mib));
+	return Math.max(1, Math.min(cap, shared, leased, sample.usableCores - spareCores, fits));
 }

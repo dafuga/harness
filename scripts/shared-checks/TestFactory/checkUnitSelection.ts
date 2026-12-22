@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { checkGit } from '../checkGit';
 import type { branchState } from '../checkUnitHistory';
 import { unitJobs } from '../checkUnitJobs';
-import type { Receipt, UnitJob, UnitSelection } from '../checkUnitProtocol.types';
+import type { UnitSelection } from '../checkUnitProtocol.types';
 
 /** Whether only some units are asked for. Refuses filters that conflict or would select nothing. */
 export function isPartial(options: UnitSelection): boolean {
@@ -39,13 +39,4 @@ export function chosenJobs(root: string, ids: string[]) {
 	const jobs = unitJobs(root, undefined, true).filter((job) => wanted.delete(job.id));
 	if (wanted.size) throw Error('Unknown units: ' + [...wanted].slice(0, 5).join(', '));
 	return jobs;
-}
-
-/** Results from earlier runs on the same content, so a caller can tell reused from missing. */
-export function reusedRows(jobs: UnitJob[], pending: UnitJob[], known: Receipt[]): Receipt[] {
-	const ran = new Set(pending.map((job) => job.id));
-	const scored = new Map(known.map((row) => [row.id, row]));
-	return jobs.flatMap((job) =>
-		ran.has(job.id) ? [] : [scored.get(job.id) ?? { id: job.id, elapsedMs: 0 }]
-	);
 }
