@@ -72,32 +72,19 @@ test.each([
 	});
 });
 
-test('only isolated Vault shell clearance may be empty and it must reserve inert space', async () => {
+test('an empty part is refused, whatever its name or mount', async () => {
 	const page = await browser.newPage();
-	let html = '';
+	const html =
+		'<div data-part="vault-chief" aria-hidden="true" style="height:64px;pointer-events:none"></div>';
 	const mount = {
 		target: 'packages/hub/src/components/projects-sessions/VaultChief.svelte',
-		props: { chiefLabel: 'Chief of Staff', phoneLabel: 'Chief' }
+		props: {}
 	};
-	const valid =
-		'<div data-part="vault-chief" data-chief-label="Chief of Staff" data-phone-label="Chief" aria-hidden="true" style="height:64px;pointer-events:none"></div>';
 	try {
 		await page.route('**/*', (route) => route.fulfill({ contentType: 'text/html', body: html }));
-		html = valid;
-		expect(await captureUiPart(page, 'vault-chief', true, mount)).toHaveLength(3);
-		await expect(captureUiPart(page, 'vault-chief', true)).rejects.toThrow('Invalid rendered part');
-		for (html of [
-			valid + valid,
-			valid.replace('64px', '1px'),
-			valid.replace('none', 'auto'),
-			valid.replace('true', 'false'),
-			valid.replace('</div>', '<button>Chief</button></div>'),
-			valid.replace('Chief of Staff', 'Other')
-		]) {
-			await expect(captureUiPart(page, 'vault-chief', true, mount)).rejects.toThrow(
-				'Invalid rendered part'
-			);
-		}
+		await expect(captureUiPart(page, 'vault-chief', true, mount)).rejects.toThrow(
+			'Invalid rendered part'
+		);
 	} finally {
 		await page.close();
 	}

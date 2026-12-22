@@ -1349,7 +1349,6 @@
 		"src/commands/development-tooling/factory-command/factoryRunUsage.ts": 103,
 		"src/commands/development-tooling/factory-command/factorySharedCatalog.ts": 98,
 		"src/commands/development-tooling/factory-command/factorySharedInputs.ts": 87,
-		"src/commands/development-tooling/factory-command/factoryUiClearance.ts": 40,
 		"src/commands/development-tooling/factory-command/factoryUiFieldAccess.ts": 99,
 		"src/commands/development-tooling/factory-command/factoryUiFieldHelpers.ts": 166,
 		"src/commands/development-tooling/factory-command/factoryUiFieldScope.ts": 151,

@@ -1,5 +1,4 @@
 // @harness-uid u_azpn7vgv3q
-import { isVaultClearance } from './factoryUiClearance';
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -65,31 +64,6 @@ async function inspect(page: Page, part: string, fixture: boolean, width: number
 	return results.filter((result) => result.part === part);
 }
 
-// A shell-owned launcher has no page content. Its isolated target must instead
-// prove an empty, inert clearance box carrying the two approved label bindings.
-async function verifyClearance(page: Page, props: Record<string, unknown>) {
-	const valid = await page.locator('[data-part="vault-chief"]').evaluateAll(
-		(nodes, labels) => {
-			if (nodes.length !== 1) return false;
-			const node = nodes[0] as HTMLElement;
-			const box = node.getBoundingClientRect();
-			const view = node.ownerDocument.defaultView!;
-			const style = view.getComputedStyle(node);
-			const empty = node.matches('div[aria-hidden="true"]:empty') && node.tabIndex < 0;
-			const space =
-				box.height >= 44 && box.height <= view.innerHeight && box.width >= view.innerWidth / 2;
-			const bound =
-				node.dataset.chiefLabel === labels.chief && node.dataset.phoneLabel === labels.phone;
-			const controls = node.ownerDocument.querySelector(
-				'button,a,input,select,textarea,[role="button"]'
-			);
-			return [empty, space, bound, !controls, style.pointerEvents === 'none'].every(Boolean);
-		},
-		{ chief: props.chiefLabel, phone: props.phoneLabel }
-	);
-	requireProof(valid, 'Invalid rendered part');
-}
-
 async function observe(
 	page: Page,
 	part: string,
@@ -106,10 +80,6 @@ async function observe(
 	);
 	const matches = await inspect(page, part, fixture, width);
 	const expected = { part, visible: true, meaningful: true, fits: true };
-	if (fixture && mount && isVaultClearance(part, mount.target)) {
-		await verifyClearance(page, mount.props);
-		expected.meaningful = false;
-	}
 	requireProof(isDeepStrictEqual(matches, [expected]), 'Invalid rendered part');
 	if (mount) await verifyPageContent(page, part, width, mount);
 	const bounds = pageSlot

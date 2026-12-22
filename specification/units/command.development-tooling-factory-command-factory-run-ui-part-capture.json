@@ -8,8 +8,13 @@
 	"responsibilityOrigin": "derived",
 	"status": "active",
 	"owns": {
-		"source": ["src/commands/development-tooling/factory-command/factoryRunUiPartCapture.ts"],
-		"symbols": ["captureUiPart", "saveUiPart"]
+		"source": [
+			"src/commands/development-tooling/factory-command/factoryRunUiPartCapture.ts"
+		],
+		"symbols": [
+			"captureUiPart",
+			"saveUiPart"
+		]
 	},
 	"contract": {
 		"origin": "derived",
@@ -135,11 +140,6 @@
 		},
 		{
 			"unit": "command.development-tooling-factory-command-factory-run-ui-stage",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
-			"unit": "command.development-tooling-factory-command-factory-ui-clearance",
 			"via": "import",
 			"origin": "derived"
 		},
