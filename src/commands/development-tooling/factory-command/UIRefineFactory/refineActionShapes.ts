@@ -4,7 +4,7 @@ const shape = (takes: string[], returns: string[]): FactoryActionShape => ({ tak
 
 /** What UIRefineFactory's live outside actions take and return. */
 export const REFINE_ACTION_SHAPES: Record<string, FactoryActionShape> = {
-	'style-files:read': shape(['worktree', 'parts'], ['parts']),
+	'style-files:read': shape(['worktree', 'parts'], ['parts', 'tokens']),
 	'style-files:commit': shape(
 		['worktree', 'files', 'message', 'styles?', 'markup?'],
 		['commit', 'files', 'skipped']

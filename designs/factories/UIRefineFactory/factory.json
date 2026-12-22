@@ -105,7 +105,7 @@
     },
     {
       "id": "choose-worst-parts",
-      "summary": "Pick at most 3 parts and 4 pictures below target, worst first: components first, pages once every component passes or has stalled. Add box differences, editable styles and edits that did not help. Leave out cases whose test data differs.",
+      "summary": "Pick at most 3 parts and 4 pictures below target, worst first: components first, then the page itself. A part without editable styles is named and the next worst is taken. Add box differences, styles with their screen-size condition, design tokens and edits that did not help. Leave out cases whose test data differs.",
       "kind": "code",
       "inputs": [
         "validated-request"
@@ -126,7 +126,7 @@
     },
     {
       "id": "propose-edits",
-      "summary": "Return style edits for the chosen parts, or markup edits once two style rounds in a row did not help. The call may use only what is left of the page's money and time. Never script code, hidden elements or invented content.",
+      "summary": "Return style edits for the chosen parts, or markup edits once two style rounds in a row did not help. An edit names its condition from those in the file and uses design tokens. The call may use only what is left of the page's money and time. Never script code, hidden elements or invented content.",
       "kind": "ai",
       "ai": {
         "model": "muse-ember-1.1",
@@ -165,7 +165,7 @@
     },
     {
       "id": "apply-edits",
-      "summary": "Drop edits that name an unknown or repeated rule, are unsafe or touch script code. Commit the rest locally. With no usable edit there is no candidate.",
+      "summary": "Drop edits that name an unknown or repeated rule or condition, a fixed value where a token belongs or a token that does not exist, are unsafe or touch script code. Name every dropped edit and skipped part. Commit the rest locally. With no usable edit there is no candidate.",
       "kind": "code",
       "inputs": [
         "validated-request",
@@ -296,7 +296,7 @@
     },
     {
       "id": "record-outcome",
-      "summary": "Write the tracker note: scores before and after, rounds kept and undone, model, cost, time, the caps and why it stopped.",
+      "summary": "Write the tracker note: scores before and after, rounds kept and undone, model, cost, time, the caps and why it stopped, with everything left out by name.",
       "kind": "code",
       "inputs": [
         "validated-request",

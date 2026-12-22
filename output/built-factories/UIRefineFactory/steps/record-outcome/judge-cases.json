@@ -84,6 +84,7 @@
 						"edits": [
 							{
 								"file": "src/DemoCard.svelte",
+								"condition": "",
 								"selector": ".box",
 								"property": "gap",
 								"before": "4px",
@@ -240,6 +241,7 @@
 						"edits": [
 							{
 								"file": "src/DemoCard.svelte",
+								"condition": "",
 								"selector": ".box",
 								"property": "gap",
 								"before": "4px",
@@ -425,6 +427,7 @@
 						"edits": [
 							{
 								"file": "src/DemoCard.svelte",
+								"condition": "",
 								"selector": ".box",
 								"property": "gap",
 								"before": "4px",
@@ -479,6 +482,347 @@
 					"input": {
 						"item": "a1",
 						"body": "DemoPage: 84.25% to 84.25% on average, 2 of 4 cases at target\nRounds: 0 kept, 1 undone\nUsed: $2.00 of $2 subscription allowance, 10.0 of 10 minutes\nStopped: no reason given\nPull request: none\nLanding: skipped, The branch could not be pushed"
+					}
+				}
+			]
+		},
+		"heldOut": true
+	},
+	{
+		"id": "record-outcome:left-out",
+		"lane": "call",
+		"scenario": "success",
+		"description": "What was left out is in the report once, by name.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"cases": [
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					},
+					{
+						"round": 1,
+						"kind": "style",
+						"kept": false,
+						"gain": -2,
+						"average": 80,
+						"shortfall": 20,
+						"parts": [
+							"DemoCard"
+						],
+						"edits": [
+							{
+								"file": "src/DemoCard.svelte",
+								"condition": "",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px",
+								"after": "5px"
+							}
+						],
+						"skipped": [
+							"No editable styles: Alpha",
+							"Fixed value: color: #fff"
+						]
+					},
+					{
+						"round": 2,
+						"kind": "style",
+						"kept": true,
+						"gain": 9,
+						"average": 93.5,
+						"shortfall": 0,
+						"parts": [
+							"DemoCard"
+						],
+						"edits": [],
+						"skipped": [
+							"No editable styles: Alpha"
+						]
+					}
+				],
+				"decision": "land",
+				"reason": "Every case reaches its target"
+			},
+			"published-pull": {
+				"number": 7,
+				"url": "https://example.test/7",
+				"draft": false,
+				"error": null
+			},
+			"landing": {
+				"status": "merged",
+				"mergeCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"note": "Merged #7"
+			},
+			"$actions": {
+				"tracker:note": {
+					"reply": {
+						"ok": true,
+						"item": "a1"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"outcome": {
+					"landed": true,
+					"status": "merged",
+					"pull": "https://example.test/7",
+					"before": 84.25,
+					"after": 93.5,
+					"passing": 2,
+					"total": 2,
+					"kept": 1,
+					"undone": 1,
+					"spentUsd": 0.5,
+					"note": "DemoPage: 84.25% to 93.5% on average, 2 of 2 cases at target\nRounds: 1 kept, 1 undone\nUsed: $0.50 of $2 subscription allowance, 2.0 of 10 minutes\nStopped: Every case reaches its target\nPull request: https://example.test/7\nLanding: merged, Merged #7\nLeft out: No editable styles: Alpha; Fixed value: color: #fff",
+					"noteRecorded": true
+				}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "a1",
+						"body": "DemoPage: 84.25% to 93.5% on average, 2 of 2 cases at target\nRounds: 1 kept, 1 undone\nUsed: $0.50 of $2 subscription allowance, 2.0 of 10 minutes\nStopped: Every case reaches its target\nPull request: https://example.test/7\nLanding: merged, Merged #7\nLeft out: No editable styles: Alpha; Fixed value: color: #fff"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "record-outcome:held-left-out-many",
+		"lane": "call",
+		"scenario": "success",
+		"description": "More than ten texts are counted.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"cases": [
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					},
+					{
+						"round": 1,
+						"kind": "style",
+						"kept": false,
+						"gain": -2,
+						"average": 80,
+						"shortfall": 20,
+						"parts": [
+							"DemoCard"
+						],
+						"edits": [
+							{
+								"file": "src/DemoCard.svelte",
+								"condition": "",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px",
+								"after": "5px"
+							}
+						],
+						"skipped": [
+							"Unknown rule: .r0",
+							"Unknown rule: .r1",
+							"Unknown rule: .r2",
+							"Unknown rule: .r3",
+							"Unknown rule: .r4",
+							"Unknown rule: .r5",
+							"Unknown rule: .r6"
+						]
+					},
+					{
+						"round": 2,
+						"kind": "style",
+						"kept": true,
+						"gain": 9,
+						"average": 93.5,
+						"shortfall": 0,
+						"parts": [
+							"DemoCard"
+						],
+						"edits": [],
+						"skipped": [
+							"Unknown rule: .r5",
+							"Unknown rule: .r6",
+							"Unknown rule: .r7",
+							"Unknown rule: .r8",
+							"Unknown rule: .r9",
+							"Unknown rule: .r10",
+							"Unknown rule: .r11",
+							"Unknown rule: .r12"
+						]
+					}
+				],
+				"decision": "land",
+				"reason": "Every case reaches its target"
+			},
+			"published-pull": {
+				"number": 7,
+				"url": "https://example.test/7",
+				"draft": false,
+				"error": null
+			},
+			"landing": {
+				"status": "merged",
+				"mergeCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"note": "Merged #7"
+			},
+			"$actions": {
+				"tracker:note": {
+					"reply": {
+						"ok": true,
+						"item": "a1"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"outcome": {
+					"landed": true,
+					"status": "merged",
+					"pull": "https://example.test/7",
+					"before": 84.25,
+					"after": 93.5,
+					"passing": 2,
+					"total": 2,
+					"kept": 1,
+					"undone": 1,
+					"spentUsd": 0.5,
+					"note": "DemoPage: 84.25% to 93.5% on average, 2 of 2 cases at target\nRounds: 1 kept, 1 undone\nUsed: $0.50 of $2 subscription allowance, 2.0 of 10 minutes\nStopped: Every case reaches its target\nPull request: https://example.test/7\nLanding: merged, Merged #7\nLeft out: Unknown rule: .r0; Unknown rule: .r1; Unknown rule: .r2; Unknown rule: .r3; Unknown rule: .r4; Unknown rule: .r5; Unknown rule: .r6; Unknown rule: .r7; Unknown rule: .r8; Unknown rule: .r9 and 3 more",
+					"noteRecorded": true
+				}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "a1",
+						"body": "DemoPage: 84.25% to 93.5% on average, 2 of 2 cases at target\nRounds: 1 kept, 1 undone\nUsed: $0.50 of $2 subscription allowance, 2.0 of 10 minutes\nStopped: Every case reaches its target\nPull request: https://example.test/7\nLanding: merged, Merged #7\nLeft out: Unknown rule: .r0; Unknown rule: .r1; Unknown rule: .r2; Unknown rule: .r3; Unknown rule: .r4; Unknown rule: .r5; Unknown rule: .r6; Unknown rule: .r7; Unknown rule: .r8; Unknown rule: .r9 and 3 more"
 					}
 				}
 			]
