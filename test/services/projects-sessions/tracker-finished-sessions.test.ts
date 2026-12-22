@@ -1,4 +1,3 @@
-import type { StatementSync } from 'node:sqlite';
 import { expect, test, vi } from 'vitest';
 import { withTempDir } from '../../support/temporary';
 import { measureWorkload } from '../../support/measureWorkload';
@@ -12,6 +11,7 @@ import {
 } from '../../support/trackerSlotFixture';
 import type { TrackerSlotFixture } from '../../support/trackerSlotFixture.types';
 import { verifyAnswerKeepsBlock } from '../../support/trackerAnswerKeepsBlock';
+import { verifyWatchdogNoteReads } from '../../support/trackerWatchdogNoteReads';
 const noon = Date.parse('2026-11-25T12:00:00Z');
 const minute = 60_000;
 vi.setConfig({ testTimeout: 90_000 });
@@ -47,41 +47,6 @@ test('a finished run frees its slot, the queued run starts and the pane closes w
 		expect(hub.panes()).toEqual(['auto-second-r2']);
 		await verifyWatchdogNoteReads(hub);
 	}));
-
-async function verifyWatchdogNoteReads({ runtime, database }: TrackerSlotFixture) {
-	const note = 'Archived note about the finished run';
-	runtime.store.appendLocal({ itemId: 'first00001', fields: { 'note+': note } });
-	// The watchdog prepared its note queries when it was built, so watch the statements run.
-	const statements = Object.getPrototypeOf(database.prepare('SELECT 1')) as StatementSync;
-	const queried: string[] = [];
-	const spies = (['get', 'all'] as const).map((method) => {
-		const run = statements[method] as (...bindings: unknown[]) => never;
-		return vi.spyOn(statements, method).mockImplementation(function (
-			this: StatementSync,
-			...bindings: unknown[]
-		) {
-			if (/(count, max\(hlc\)|hlc, node, text) .*FROM item_notes/.test(this.sourceSQL))
-				queried.push(String(bindings[0]));
-			return run.apply(this, bindings);
-		});
-	});
-	try {
-		await runtime.watchdog!.inspect(null, new AbortController().signal);
-		expect(queried).toContain('second0001');
-		expect(queried).not.toContain('first00001');
-	} finally {
-		for (const spy of spies) spy.mockRestore();
-	}
-	const item = await runtime.items.handle(
-		new Request('http://tracker-fixture.invalid/items/first00001')
-	);
-	expect(await item.json()).toMatchObject({
-		status: 'done',
-		notes_log: expect.arrayContaining([
-			{ node: 'daniel-primary-mbp', text: note, at: expect.any(String) }
-		])
-	});
-}
 
 test('a session idle with a final report finishes its run and is not relaunched', () =>
 	slotCase('idle-final-report', async (hub) => {
