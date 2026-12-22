@@ -100,6 +100,11 @@ export async function prepare(worker: Worker, commit: string, tools: string) {
 	times.select = (performance.now() - mark) / 1000;
 	return {
 		times,
-		listed: JSON.parse(listed) as { files: number; pictures: number; safety: number }
+		listed: JSON.parse(listed) as {
+			files: number;
+			pictures: number;
+			safety: number;
+			workers: number;
+		}
 	};
 }

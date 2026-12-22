@@ -26,14 +26,11 @@ const lanes = [
 	{ name: 'types', on: 'mac', run: 'bun x tsc --noEmit -p tsconfig.json --pretty false' },
 	{
 		name: 'references',
-		on: 'nuc',
+		on: 'mac',
 		run: 'bun src/cli/index.ts check-factories >/dev/null 2>&1 && echo \'@@{"id":"check-factories","ok":true}\' || echo \'@@{"id":"check-factories","ok":false}\''
 	},
-	{
-		name: 'tests',
-		on: 'mac',
-		run: `bash STATE/tests.sh TOOLS/${reporter}`
-	},
+	{ name: 'safety', on: 'mac', run: `bash STATE/safety.sh TOOLS/${reporter}` },
+	{ name: 'factory', on: 'mac', run: `bash STATE/factory.sh TOOLS/${reporter}` },
 	{
 		name: 'pictures',
 		on: 'nuc',
@@ -53,6 +50,9 @@ async function runAll(workers: Workers, chosen: Lane[], main?: Map<string, Batch
 	let first: BatchRow | undefined;
 	await Promise.all(
 		chosen.map(async (lane) => {
+			// Kept in full: a lane that gives no result has to say why.
+			const log = join(home, 'lane-' + lane.name + '.log');
+			writeFileSync(log, '');
 			const worker = workers[lane.on];
 			const started = performance.now();
 			let count = 0;
@@ -61,6 +61,7 @@ async function runAll(workers: Workers, chosen: Lane[], main?: Map<string, Batch
 				.replace('TOOLS', toolsDir(worker))
 				.replace('STATE', stateDir(worker));
 			const run = onWorker(worker, `cd ${dir} && ${command}`, (line) => {
+				appendFileSync(log, line + '\n');
 				for (const row of laneRows(lane.name, line)) {
 					count++;
 					rows.push(row);
@@ -75,7 +76,7 @@ async function runAll(workers: Workers, chosen: Lane[], main?: Map<string, Batch
 			// Type errors are the rows of that lane, so silence there is success.
 			const ran = lane.name === 'types' ? result.code === 0 || count > 0 : count > 0;
 			if (!ran && !first) {
-				broken.push(lane.name + ': ' + result.tail.slice(-300));
+				broken.push(`${lane.name}: ${result.tail.slice(-300)} (all of it: ${log})`);
 				console.error(broken.at(-1));
 			}
 			console.error(`${lane.name}: ${count} results, ${seconds[lane.name]} s`);
@@ -133,7 +134,7 @@ async function check(commit: string, save: boolean, only?: string) {
 		what: (save ? 'main ' : 'batch ') + sha.slice(0, 10),
 		host: used.join('+'),
 		from: hostname(),
-		workers: 6,
+		workers: readied[0]!.listed.workers,
 		units: ran.size,
 		reused: 0,
 		total_s: Math.round(total),

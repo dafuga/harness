@@ -1,4 +1,5 @@
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkGit } from '../checkGit';
 import { unitJobs } from '../checkUnitJobs';
@@ -17,30 +18,35 @@ const files = checkGit(root, ['ls-files', '*.test.ts'])
 	.filter((testFile) => !/(^output\/|\.e2e\.)/.test(testFile) && isLight({ testFile }, safety));
 const pictures = unitJobs(root, undefined, true).filter((job) => job.shot);
 /**
- * Small one-worker Vitest runs, six side by side, each in its own workspace with its own
- * configuration. One slow file then holds back only its own run.
+ * Small one-worker Vitest runs, each in its own workspace with its own configuration, so one slow
+ * file holds back only its own run.
  */
-function writeJobs() {
+function writeJobs(folder: string, names: string[]) {
 	const groups = new Map<string, string[]>();
-	for (const file of files) {
+	for (const file of names) {
 		const workspace = file.match(/^packages\/[^/]+/)?.[0] ?? '.';
 		groups.set(workspace, [...(groups.get(workspace) ?? []), file]);
 	}
-	const jobs = join(out, 'jobs');
-	rmSync(jobs, { recursive: true, force: true });
-	mkdirSync(jobs);
+	rmSync(folder, { recursive: true, force: true });
+	mkdirSync(folder);
 	let count = 0;
-	for (const [workspace, names] of groups) {
-		const parts = Math.max(1, Math.round(names.length / 12));
+	for (const [workspace, files] of groups) {
+		const parts = Math.max(1, Math.round(files.length / 12));
 		for (let part = 0; part < parts; part++) {
-			const chosen = names.filter((_, at) => at % parts === part);
+			const chosen = files.filter((_, at) => at % parts === part);
 			const text = [workspace, ...chosen.map((name) => join(root, name))].join('\n') + '\n';
-			writeFileSync(join(jobs, String(count++).padStart(3, '0')), text);
+			writeFileSync(join(folder, String(count++).padStart(3, '0')), text);
 		}
 	}
 }
-/** Runs the jobs; `$1` is the reporter. A failed file is reported by it, so the script succeeds. */
-const script = `export BATCH_ROOT="$PWD" REPORTER="$1"
+
+/** Runs a folder of jobs; a failed file is reported by the reporter, so the script succeeds. */
+function writeScript(name: string, names: string[], parallel: number) {
+	const folder = join(out, name);
+	writeJobs(folder, names);
+	writeFileSync(
+		join(out, name + '.sh'),
+		`export BATCH_ROOT="$PWD" REPORTER="$1"
 # macOS has no timeout of its own.
 export LIMIT="$(command -v timeout || command -v gtimeout)"
 LIMIT="\${LIMIT:+$LIMIT 280}"
@@ -50,12 +56,34 @@ one() {
 	grep --line-buffered '^@@' "$1.log"
 }
 export -f one
-ls ${out}/jobs/* | xargs -P ${workers} -I{} bash -c 'one {}'
+ls ${folder}/??? | xargs -P ${parallel} -I{} bash -c 'one {}'
 true
-`;
-writeJobs();
-writeFileSync(join(out, 'tests.sh'), script);
+`
+	);
+}
+
+/** A shared computer short of memory gets two runs at most. */
+function freeMemory() {
+	if (process.platform !== 'darwin') return 100;
+	const report = execFileSync('memory_pressure', { encoding: 'utf8' });
+	return Number(/free percentage: (\d+)%/.exec(report)?.[1] ?? 0);
+}
+
+const budget = freeMemory() > 35 ? workers : Math.min(2, workers);
+// Types takes one of the runs and the factory tests another; the safety set gets the rest.
+const listed = [...safety].filter((file) => existsSync(join(root, file)));
+writeScript('safety', listed, Math.max(1, budget - 2));
+writeScript(
+	'factory',
+	files.filter((file) => !safety.has(file)),
+	1
+);
 writeFileSync(join(out, 'pictures.json'), JSON.stringify(pictures.map((job) => job.id)));
 console.log(
-	JSON.stringify({ files: files.length, pictures: pictures.length, safety: safety.size })
+	JSON.stringify({
+		files: files.length,
+		pictures: pictures.length,
+		safety: safety.size,
+		workers: budget
+	})
 );
