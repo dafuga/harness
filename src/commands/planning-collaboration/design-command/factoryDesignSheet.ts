@@ -1,6 +1,7 @@
 // @harness-uid u_mivrfzcqpq
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { renderSheet } from '@dafuga01/factory-runtime/modules/renderSheet';
 import {
 	formatAiModelLadder,
 	type FactorySpec,
@@ -127,32 +128,15 @@ ${renderStepSvg(spec.steps)}
 
 const PHONE_WIDTH = 390;
 
+/** The phone picture's scroll width, so a sheet that scrolls sideways is refused. */
 async function screenshotSheet(root: string, html: string, shots: Array<[number, number, string]>) {
-	let scrollWidth = 0;
-	const browser = await (await loadChromium(root)).launch();
-	try {
-		for (const [width, height, path] of shots) {
-			const context = await browser.newContext({
-				viewport: { width, height },
-				deviceScaleFactor: 1,
-				javaScriptEnabled: false
-			});
-			try {
-				await context.route('**/*', (route) => route.abort());
-				const page = await context.newPage();
-				await page.setContent(html, { waitUntil: 'load' });
-				await page.screenshot({ path, fullPage: true });
-				if (width === PHONE_WIDTH) {
-					scrollWidth = Number(await page.evaluate('document.documentElement.scrollWidth'));
-				}
-			} finally {
-				await context.close();
-			}
-		}
-	} finally {
-		await browser.close();
-	}
-	return scrollWidth;
+	const rendered = await renderSheet({ measure: 'scroll-width' })({
+		launch: async () => (await loadChromium(root)).launch(),
+		html,
+		shots: shots.map(([width, height, path]) => ({ width, height, path, fullPage: true }))
+	});
+	const phone = rendered[shots.findIndex(([width]) => width === PHONE_WIDTH)];
+	return phone?.scrollWidth ?? 0;
 }
 
 async function renderSheetPngs(root: string, outDir: string, html: string, sheetPath: string) {

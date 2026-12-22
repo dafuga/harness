@@ -1,0 +1,100 @@
+[
+	{
+		"id": "decide-next-round:land",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Every case reaches its target.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"round-result"
+		],
+		"expectedOutputFields": [
+			"decision"
+		]
+	},
+	{
+		"id": "decide-next-round:again",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Two cases are below target.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"round-result"
+		],
+		"expectedOutputFields": [
+			"decision"
+		]
+	},
+	{
+		"id": "decide-next-round:other-data",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Only a case with other test data is left.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"round-result"
+		],
+		"expectedOutputFields": [
+			"decision"
+		]
+	},
+	{
+		"id": "decide-next-round:rounds",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The rounds are used up.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"round-result"
+		],
+		"expectedOutputFields": [
+			"decision"
+		]
+	},
+	{
+		"id": "decide-next-round:money",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The money is used up.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"round-result"
+		],
+		"expectedOutputFields": [
+			"decision"
+		]
+	},
+	{
+		"id": "decide-next-round:time",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The time is used up.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"round-result"
+		],
+		"expectedOutputFields": [
+			"decision"
+		]
+	},
+	{
+		"id": "decide-next-round:stalled",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Style and markup both stopped helping.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"round-result"
+		],
+		"expectedOutputFields": [
+			"decision"
+		]
+	}
+]

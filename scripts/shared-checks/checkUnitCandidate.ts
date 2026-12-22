@@ -17,7 +17,7 @@ const candidateCropSchema = z.object({
 	kind: z.enum(['page', 'component']),
 	part: z.string().min(1).max(120),
 	state: z.string().min(1).max(80),
-	viewport: z.enum(['phone', 'desktop'])
+	viewport: z.enum(['phone', 'tablet', 'desktop'])
 });
 
 export const candidateRenderRequestSchema = z.object({
