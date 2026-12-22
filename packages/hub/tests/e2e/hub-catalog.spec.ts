@@ -107,10 +107,11 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 					return { width: image.naturalWidth, height: image.naturalHeight };
 				}, captures.at(-1)!.file);
 				expect(saved).toEqual(size);
-				const picker = page.getByRole('combobox', { name: 'Screen size' });
+				const picker = page.locator('.prototype .sizes select');
 				if (captures.length === 1) await expect(picker).toHaveCount(0);
 				else {
-					await expect(picker).toBeVisible();
+					if (size.width <= 640) await expect(picker).toBeHidden();
+					else await expect(picker).toBeVisible();
 					await expect(picker.locator('option')).toHaveCount(captures.length);
 					await expect(picker.locator('option:checked')).toContainText(viewport);
 				}
