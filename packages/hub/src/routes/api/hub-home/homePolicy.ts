@@ -1,3 +1,4 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { visualReview } from './homeVisualReview';
 import { scheduleTarget } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
@@ -34,22 +35,26 @@ const chat = root + '/chat';
 const agentsPath = root + '/agents';
 const documentPath = root + '/doc';
 const designPath = root + '/design';
-const { json } = respond({ refusals: {} });
+/** The owner in a browser, or in the Mac app with project scope. Anyone else learns nothing. */
+const access = checkAccess({
+	who: 'owner',
+	allow: [{ kind: 'browser' }, { kind: 'native', resource: 'projects' }]
+});
+const { json, refuse } = respond({ refusals: { hidden: [404, 'not-found'] } });
 // Up to 65 plans with four 24 KiB stage artifacts, plus the existing Home snapshot.
 const maxHomeBytes = 8 * 1024 * 1024;
 const unreadable = { granted: false, snapshot: null };
-async function verifiedOwner(request: Request, deps: HomeDeps) {
-	if (!deps.ownerId || !deps.sessions) return null;
-	const session = await deps.sessions.resolve(request);
-	return session?.actor.id === deps.ownerId ? session : null;
-}
 export async function serveHubHome(request: Request, deps: HomeDeps): Promise<Response> {
 	const url = new URL(request.url);
 	const read = url.pathname === root && request.method === 'GET';
 	try {
-		const owner = await verifiedOwner(request, deps);
-		if (!owner) return read ? json(unreadable) : json({ error: 'not-found' }, 404);
-		return await dispatchHome(request, url, deps, owner);
+		const session = deps.ownerId?.trim() ? await deps.sessions?.resolve(request) : null;
+		const decision = access(session, deps.ownerId);
+		// A signed-in owner with the wrong kind of session is hidden even from the plain read.
+		if (!session || (!decision.allowed && decision.reason !== 'wrong-scope'))
+			return read ? json(unreadable) : refuse('hidden');
+		if (!decision.allowed) return refuse('hidden');
+		return await dispatchHome(request, url, deps, session);
 	} catch (cause) {
 		if (cause instanceof ZodError || cause instanceof SyntaxError)
 			return json({ error: 'invalid-input' }, 400);
@@ -63,11 +68,10 @@ async function dispatchHome(
 	request: Request,
 	url: URL,
 	deps: HomeDeps,
-	owner: { actor: Actor; kind: string; resource: string }
+	owner: { actor: Actor; kind: string }
 ) {
 	const actor = owner.actor.id;
-	const native = owner.kind === 'native' && owner.resource === 'projects';
-	if (!native && owner.kind !== 'browser') return json({ error: 'not-found' }, 404);
+	const native = owner.kind === 'native';
 	if (url.pathname === root && url.search === '?visual-review')
 		return visualReview(request, deps, actor, native);
 	if (url.pathname === designPath && request.method === 'GET') {
