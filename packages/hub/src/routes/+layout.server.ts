@@ -1,6 +1,6 @@
 import type { LayoutServerLoad } from './$types';
 import { serverPage } from '../../../engine/src/pageAccess';
-import registry from '../../../../designs/page-operations.json';
+import registry from '../../../../designs/page-access.json';
 import { browserAuth } from '../utils/accounts-access/browserAuth';
 import { browserApi } from './browserApi';
 import { readHome } from '../components/projects-sessions/hubHomeClient';
@@ -10,9 +10,9 @@ export const load = (async ({ route, url, fetch, setHeaders }) => {
 	if (!route.id || !workspace.has(route.id)) return { initial: null };
 	setHeaders({ 'cache-control': 'private, no-store' });
 	const requested = url.searchParams.get('page') ?? (route.id.slice(1) || 'home');
-	const page = Object.hasOwn(registry.pages, requested) ? requested : 'home';
+	const page = Object.hasOwn(registry.pages, requested) ? requested : '';
 	const api = browserApi((path, init) =>
-		fetch(path, { ...init, redirect: 'error', cache: 'no-store' })
+		fetch(path, { headers: init?.headers, redirect: 'manual', credentials: 'same-origin' })
 	);
 	const initial = await serverPage(page, browserAuth(api).status, (key) =>
 		readHome(api, key)
