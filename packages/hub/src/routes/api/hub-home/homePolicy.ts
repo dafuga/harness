@@ -1,3 +1,8 @@
+import {
+	plansCollection,
+	workspaceReader,
+	visiblePlans
+} from '../../../lib/projects-sessions/hubPlansCollection';
 import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { visualReview } from './homeVisualReview';
@@ -96,10 +101,13 @@ async function browserHome(request: Request, url: URL, deps: HomeDeps, actor: Ac
 
 async function browserSnapshot(url: URL, deps: HomeDeps, actor: string) {
 	if (url.search) return json({ error: 'not-found' }, 404);
+	const reader = workspaceReader(actor, deps.ownerId?.trim());
+	if (!plansCollection.permits(reader)) return json(unreadable);
+	const snapshot = deps.bucket ? await readHomeSnapshot(deps.bucket, actor, deps.now) : null;
 	return json({
 		granted: true,
 		actorId: actor,
-		snapshot: deps.bucket ? await readHomeSnapshot(deps.bucket, actor, deps.now) : null,
+		snapshot: snapshot ? { ...snapshot, plans: visiblePlans(reader, snapshot.plans) } : null,
 		controlled: deps.bucket ? await readControlled(deps.bucket, actor) : [],
 		...(deps.accounts && { live: true }),
 		...(deps.outgoingDrafts && { outgoingDrafts: true })

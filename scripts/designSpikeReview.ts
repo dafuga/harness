@@ -15,8 +15,7 @@ const data: ReturnType<typeof plansData> = read('page-data');
 const { items }: { items: Candidate[] } = read('inventory');
 const selected = Object.keys(read('recipe').catalog);
 const scores: Record<string, number> = existsSync(out + '/scores.json') ? read('scores') : {};
-const planning = read('factory'),
-	example = existsSync(out + '/modules.json') ? read('modules') : null;
+const example = existsSync(out + '/modules.json') ? read('modules') : null;
 const escape = (v: string) =>
 	v
 		.replaceAll('&', '&amp;')
@@ -90,7 +89,7 @@ const manifest = JSON.stringify({
 	pageChecks,
 	data,
 	components: read('recipe'),
-	factory: planning.factory.name
+	factory: null
 }).replaceAll('<', '\\u003c');
 const page = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plans · Harness review</title><style>
@@ -120,18 +119,16 @@ ${actionStyles}</style><header><b>Harness / Plans</b><span class="tag">Offline s
 <img alt="Selected page comparison"></div></section>
 <aside><nav><button aria-pressed="false" data-tab="actions">Actions</button><button aria-pressed="true" data-tab="values">Data</button>
 <button aria-pressed="false" data-tab="factories">Factories</button><button aria-pressed="false" data-tab="parts">Components</button></nav>
-${actionEditor}<div id="values"><span class="tag">${escape(data.factory)} · ${data.fields.length} fields</span>
+${actionEditor}<div id="values"><span class="tag">${escape(data.query.operation)} · ${data.fields.length} fields</span>
 <h1>What the page reads</h1><p>The server requests the list and detail together. Select a view to trace which fields it uses.</p>
 <select id="filter" aria-label="View bindings"><option value="">All views</option>${data.views.map((v) => `<option>${escape(v.name)}</option>`).join('')}</select>
 <details><summary>Local and mock values</summary>${local}</details>
 ${fieldList}<p><a href="page-data.json">Inspect query and bindings ↗</a></p></div>
-<div id="factories" hidden><span class="tag">${planning.scanned} designs searched</span><h1>${escape(data.factory)}</h1>
-<p>${escape(planning.factory.summary)}</p><article><b>Owner · plans:read + plans:detail</b>
-<p>The mock server checks scope and fields before reading. The client hydrates the same cards and can load a tab-local design copy.</p>
-<p>${escape(labels(data.query.select))}</p></article>
-<h2>Factory search</h2><p>${escape(planning.shortlist.map((f: { name: string }) => f.name).join(' → '))}</p>
-<p>PlansFactory covers the requested outputs. Module search was skipped for this page.</p>
-<a href="factory.json">Inspect factory match ↗</a>
+<div id="factories" hidden><span class="tag">Engine query</span><h1>Owner-only plan data</h1>
+<p>The engine checks the signed-in account and each field before reading. Opening Plans runs no factory.</p>
+<article><b>Workspace fields</b><p>${workspace.query.select.map((key: string) => escape(workspace.permissions.fields[key].label)).join(' · ')}</p>
+<p>Read only · No data sent by page actions</p></article>
+<h2>Action factories in the design preview</h2><p>${factoryTests.map((f: { name: string }) => escape(f.name)).join(', ')} handles the optional display preference.</p>
 ${
 	example
 		? `<h2>When a factory is missing</h2><p>${escape(example.brief.goal)} These suggestions come from ${example.moduleCount} runtime modules. They require review.</p>
@@ -237,6 +234,8 @@ if (!process.argv.includes('--emit-only')) {
 		await tab.selectOption('#filter', 'Detail');
 		assert.equal(await tab.locator('[data-views]:visible').count(), 3);
 		await tab.getByText('Factories', { exact: true }).click();
+		await tab.getByText('Owner-only plan data', { exact: true }).waitFor();
+		assert(!JSON.stringify(planFile).includes('PlansFactory'));
 		assert.equal(await tab.locator('a[href="modules.json"]').isVisible(), Boolean(example));
 		if (example) assert(await tab.getByText('check-access', { exact: true }).isVisible());
 		await tab.getByText('Components', { exact: true }).click();
@@ -259,7 +258,7 @@ if (!process.argv.includes('--emit-only')) {
 			'Plan editor, event callbacks, no-op, denial, field policies, second control and export passed'
 		);
 		console.log(
-			'Inspector, field filters, component usage, factory search, optional comparisons and phone width passed'
+			'Inspector, field filters, component usage, query permissions, optional comparisons and phone width passed'
 		);
 	} finally {
 		await browser.close();

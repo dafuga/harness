@@ -115,14 +115,14 @@ try {
 		await page.waitForSelector('body[data-ready=default]');
 		const shell = await page.locator('.hs-shell').elementHandle();
 		await page.keyboard.press('F2');
-		await panel.getByText('Refresh from mock factory').click();
-		await page.waitForSelector('body[data-ready=factory]');
-		await page.getByText('Updated by the mock factory').waitFor();
+		await panel.getByText('Refresh from mock store').click();
+		await page.waitForSelector('body[data-ready=refresh]');
+		await page.getByText('Updated by the mock store').waitFor();
 		assert(await shell!.evaluate((el) => el.isConnected));
 		await page.keyboard.press('F2');
 		await panel.getByText('Read saved design offline').click();
 		await page.getByText(/Offline copy/).waitFor();
-		assert.equal(await page.getByText('Updated by the mock factory').count(), 0);
+		assert.equal(await page.getByText('Updated by the mock store').count(), 0);
 		await page.reload();
 		await page.getByText(/Offline copy/).waitFor();
 		assert.equal(await page.locator('[data-part=PlanCard]').count(), 1);

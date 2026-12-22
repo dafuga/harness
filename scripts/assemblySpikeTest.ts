@@ -6,7 +6,63 @@ import { assemble } from '../packages/engine/src/runtime';
 import { inventory, design } from '../packages/engine/src/design';
 import { plans } from './plansSpikeView';
 const { catalog } = design(inventory('packages/reports/src/components'), plans, '$shared/');
-import { trialFactory, flow } from './plansSpikeFixture';
+import { project } from './plansSpikeFixture';
+import { checkAccess } from '../packages/factory-runtime/src/workflows/factory-line/modules/checkAccess';
+import { readHub } from '../packages/factory-runtime/src/workflows/factory-line/modules/readHub';
+const access = checkAccess({ who: 'owner', allow: [{ kind: 'browser' }] });
+const read = readHub({ cache: 'no-store' });
+// Intentionally out of dependency order. Missing edges, cycles and wrong input kinds fail before execution.
+const flow: Step[] = [
+	{ id: 'summary', use: 'project', bind: { data: 'payload' } },
+	{ id: 'payload', use: 'read', bind: { access: 'grant' } },
+	{ id: 'grant', use: 'authorize', bind: {} }
+];
+function trialFactory(
+	rows: unknown,
+	actor: string | null = 'mock-owner',
+	steps = flow,
+	fail = false
+) {
+	let reads = 0;
+	const permit = Symbol('allowed');
+	const catalog: Record<string, Operation> = {
+		authorize: {
+			needs: {},
+			produces: 'read-permit',
+			run: () => {
+				const decision = access(
+					actor ? { actor: { id: actor }, kind: 'browser' } : null,
+					'mock-owner'
+				);
+				if (!decision.allowed) throw Error('Refused: ' + decision.reason);
+				return permit;
+			}
+		},
+		read: {
+			needs: { access: 'read-permit' },
+			produces: 'records',
+			run: async (args) => {
+				if (args.access !== permit) throw Error('Access required');
+				const response = await read('/mock/plans', {
+					send: async () => {
+						reads++;
+						return Response.json(rows, { status: fail ? 503 : 200 });
+					}
+				});
+				if (!response.ok) throw Error('Read failed: ' + response.status);
+				return response.data;
+			}
+		},
+		project: { needs: { data: 'records' }, produces: 'cards', run: ({ data }) => project(data) }
+	};
+	const pipeline = assemble(catalog, steps, 'summary');
+	return {
+		waves: pipeline.waves,
+		reads: () => reads,
+		run: async () => (await pipeline.run()) as ReturnType<typeof project>
+	};
+}
+
 import type { Operation, Step } from '../packages/engine/src/index';
 
 const foreign = {

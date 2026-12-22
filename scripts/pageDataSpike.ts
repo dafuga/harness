@@ -1,29 +1,8 @@
 import { pageData } from '../packages/engine/src/index';
 export { pageData };
-import type { View, FieldInfo, Origin } from '../packages/engine/src/index';
-const field = (key: string, label: string): FieldInfo => ({
-	key,
-	label,
-	write: 'never',
-	grant: 'plans:read'
-});
-export const schema: FieldInfo[] = [
-	field('id', 'Plan ID'),
-	field('project', 'Project'),
-	field('title', 'Title'),
-	field('state', 'State'),
-	field('model', 'Model'),
-	field('hasMap', 'Linked map'),
-	field('commentCount', 'Comment count'),
-	field('screenshotCount', 'Screenshot count'),
-	field('prototypeReady', 'Prototype available'),
-	field('hasTimeline', 'Timeline available'),
-	field('reviewCount', 'Builds to review'),
-	field('ticketProgress', 'Ticket counts'),
-	field('stepProgress', 'Step counts'),
-	{ key: 'description', label: 'Description', write: 'never', grant: 'plans:detail' },
-	{ key: 'steps', label: 'Step titles and status', write: 'never', grant: 'plans:detail' }
-];
+import type { View, Origin } from '../packages/engine/src/index';
+import { plansCollection } from '../packages/hub/src/lib/projects-sessions/hubPlansCollection';
+export const schema = plansCollection.preview;
 
 const local = (local: string): Origin => ({ local });
 const read = (...fields: string[]): Origin => ({ fields });
@@ -31,8 +10,8 @@ const action = local('Local interaction');
 const ui = local('Presentation');
 const status = local('Store state');
 const sample = local('Mock shell data');
-export function plansData(factory: string, page: View[], panel: View[]) {
-	return pageData('plans', factory, schema, [
+export function plansData(page: View[], panel: View[]) {
+	return pageData(plansCollection.spec.query.operation, null, schema, [
 		{
 			name: 'Plans',
 			view: page,

@@ -2,7 +2,7 @@ import { seedRows } from './querySpike';
 import assert from 'node:assert/strict';
 import { get } from 'svelte/store';
 import { resource } from '../packages/engine/src/runtime';
-import { plansStore, trialFactory } from './plansSpikeFixture';
+import { plansStore, readRecords } from './plansSpikeFixture';
 import type { Scope } from '../packages/engine/src/index';
 const data = new Map<string, string>();
 const open = () => ({
@@ -23,24 +23,24 @@ await offline.load(scope);
 assert.deepEqual(get(offline), { status: 'offline', data: seed });
 await offline.load({ ...scope, workspace: 'b' });
 assert.equal(get(offline).status, 'unavailable');
-await offline.load({ ...scope, source: 'factory' });
+await offline.load({ ...scope, source: 'workspace' });
 assert.equal(get(offline).status, 'unavailable');
 await offline.load({ ...scope, owner: 'other' }, async () => {
 	throw Error('should not read');
 });
 assert.equal(get(offline).status, 'refused');
-const factoryScope = { ...scope, source: 'factory' } as const;
-await offline.load(factoryScope, async () => (await trialFactory(seed).run()).rows);
+const workspaceScope = { ...scope, source: 'workspace' } as const;
+await offline.load(workspaceScope, async () => readRecords(seed));
 assert.deepEqual(get(offline).data, seed);
-await offline.load(factoryScope, async () => []);
+await offline.load(workspaceScope, async () => []);
 assert.deepEqual(get(offline).data, []);
-await offline.load(factoryScope);
+await offline.load(workspaceScope);
 assert.deepEqual(get(offline).data, []);
 await offline.load(scope, async () => [{}]);
 assert.equal(get(offline).status, 'unavailable');
 let finish!: (data: unknown) => void;
 const old = store.load(scope, () => new Promise((resolve) => (finish = resolve)));
-await store.load(factoryScope, async () => []);
+await store.load(workspaceScope, async () => []);
 finish(seed);
 await old;
 assert.deepEqual(get(store).data, []);
@@ -55,5 +55,5 @@ let reads = 0;
 await denied.load(scope, async () => reads++);
 assert.equal(reads, 0);
 console.log(
-	'Seed, offline restore, factory replacement, invalid records, scope isolation and late response passed'
+	'Seed, offline restore, workspace replacement, invalid records, scope isolation and late response passed'
 );

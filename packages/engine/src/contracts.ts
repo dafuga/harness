@@ -47,7 +47,11 @@ export type SearchItem = {
 	file: string;
 	outputs: readonly string[];
 };
-export type Scope = { source: 'design' | 'factory'; owner: string; workspace: string };
+export type Scope = {
+	source: 'design' | 'factory' | 'workspace';
+	owner: string;
+	workspace: string;
+};
 export type Snapshot<T> =
 	| { status: 'loading' | 'refused' | 'unavailable'; data: null }
 	| { status: 'offline' | 'ready'; data: T };

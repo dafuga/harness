@@ -10,7 +10,7 @@ import { comparePixels } from './shared-checks/checkUnitPixels';
 import { defaultPlan, buildPlan, digest, layoutFor, pageScenario } from './buildSpike';
 import { outputFor } from './layoutSpike';
 import { mockData, publishPlan } from './renderSpike';
-import { plan, pageBrief } from './plannerSpike';
+import { plan } from './plannerSpike';
 import { componentSnapshot } from '../packages/engine/src/design';
 import { componentRules } from './componentSpike';
 import { plansData } from './pageDataSpike';
@@ -143,18 +143,15 @@ export async function composeWorkflow(
 	const result: Record<string, unknown> = { page, stage };
 	if (stage === 'plan') {
 		if (builtin) {
-			const found = plan(pageBrief);
-			if (found.action !== 'reuse' || found.factory?.name !== 'PlansFactory')
-				throw new ExpectedCliError('Review the factory selection.');
-			const data = plansData(found.factory.name, recipe.plans, recipe.detail);
+			const data = plansData(recipe.plans, recipe.detail);
 			await publishPlan(out, data.query);
-			save(out + '/factory.json', found);
 			save(out + '/page-data.json', data);
 			const saved = defaultPlan();
 			save(file, saved);
 			execFileSync('bun', ['scripts/designSpikeReview.ts', '--emit-only'], { stdio: 'pipe' });
 			Object.assign(result, {
-				factory: saved.factory,
+				query: data.query.operation,
+				permissions: saved.workspace.permissions,
 				factoryTests: saved.factoryTests.map((f) => ({ name: f.name, cases: f.tests.length })),
 				select: data.query.select,
 				review: out + '/review.html#plan'
@@ -183,8 +180,6 @@ export async function composeWorkflow(
 		if (builtin) {
 			const built = buildPlan(saved);
 			if (!built.html) throw new ExpectedCliError('Missing modules ' + JSON.stringify(built.gaps));
-			const { supplyFactory } = await import('./pageFactorySpike');
-			result.factoryBuild = await supplyFactory(saved.workspace, source);
 			html = built.html;
 		} else {
 			assert.deepEqual(
@@ -197,7 +192,7 @@ export async function composeWorkflow(
 		writeFileSync(out + '/built.html', html);
 		save(out + '/built.plan.json', saved);
 		result.file = out + '/built.html';
-		result.source = builtin ? 'Plans simulation' : 'client mock';
+		result.source = builtin ? 'Permission-checked design store' : 'client mock';
 	} else if (stage === 'test') {
 		if (
 			!existsSync(out + '/built.plan.json') ||

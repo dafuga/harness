@@ -31,6 +31,7 @@
 	import { createHubPersonalClient } from './hubPersonalClient.svelte';
 	import { followNeedsLink } from './followNeedsLink.svelte';
 	import HubBuiltReminders from './HubBuiltReminders.svelte';
+	import { workspaceReader } from '../../lib/projects-sessions/hubPlansCollection';
 	import HubPlansCollection from './HubPlansCollection.svelte';
 	import HubBuiltSettings from './HubBuiltSettings.svelte';
 	import HubBuiltTasksDuet from './HubBuiltTasksDuet.svelte';
@@ -267,7 +268,7 @@
 
 <!-- prettier-ignore -->
 {#snippet builtPlans()}
- <HubPlansCollection plans={view.plans} agents={view.agents} overview={view.computers?.snapshot?.liveOverview} loading={!settled} refresh={source.refresh} openPlan={(id) => open('plans', id)} />
+ <HubPlansCollection reader={workspaceReader(session.actor?.id,home?.granted ? home.actorId : undefined)} plans={view.plans} agents={view.agents} overview={view.computers?.snapshot?.liveOverview} loading={!settled} refresh={source.refresh} openPlan={(id) => open('plans', id)} />
 {/snippet}
 
 {#snippet builtComputers()}<HubComputersPage computers={shownComputers} loading={Boolean(computersActor) && computersState.loading} errorMessage={computersActor && computersState.error ? computers.plainComputerError(computersState.error) : null} readOnly={computersState.fallback} pendingComputerId={computerPending?.id ?? null} pendingAction={computerPending?.action ?? null} onRefresh={() => void loadComputers()} onModeIntent={(card, action) => void changeComputerMode(card, action)} />{/snippet}

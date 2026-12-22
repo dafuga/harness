@@ -2,8 +2,12 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_kggjxuvm24 -->
 <script lang="ts">
-	import { plansCollection } from '../../lib/projects-sessions/hubPlansCollection';
-	import { linkedMaps } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
+	import {
+		plansCollection,
+		visiblePlans,
+		type workspaceReader
+	} from '../../lib/projects-sessions/hubPlansCollection';
+	import { linkedMaps, planCards } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import type { HomePlan, HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { HomeLiveOverview } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
 	import ItemCard from '$reports/components/projects-sessions/hub-home/ItemCard.svelte';
@@ -14,6 +18,7 @@
 	import EmptyMessage from '$reports/components/projects-sessions/hub-home/EmptyMessage.svelte';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	let {
+		reader,
 		plans,
 		agents,
 		overview,
@@ -21,6 +26,7 @@
 		refresh,
 		loading = false
 	}: {
+		reader: ReturnType<typeof workspaceReader>;
 		plans: HomePlan[] | null;
 		agents: HomeAgent[] | null;
 		overview?: HomeLiveOverview | null;
@@ -38,13 +44,9 @@
 		})
 	);
 	const result = $derived(
-		loading || !plans
+		loading || !plans || !plansCollection.permits(reader)
 			? null
-			: plansCollection.project({
-					plans,
-					agents: agents ?? [],
-					maps: linkedMaps(overview ?? undefined)
-				})
+			: planCards(visiblePlans(reader, plans), agents ?? [], linkedMaps(overview ?? undefined))
 	);
 	const count = $derived(result?.cards.length ?? 0);
 </script>
@@ -56,7 +58,7 @@
 	data-harness-component="plans-page"
 	data-part="PlansPage"
 	data-engine-layout={spec.layout}
-	data-factory={spec.factory}
+	data-query={spec.query.operation}
 >
 	<hx-div class="oh-heading">
 		<hx-h2>{spec.page}</hx-h2>

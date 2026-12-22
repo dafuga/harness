@@ -133,7 +133,7 @@ const entry = builtin
 import {writable} from 'svelte/store';
 import {initialBindings,interactive,primary,mockSession,envelope} from 'event-preview';
 import Fixture from './Fixture.svelte';
-import {trialFactory,plansStore,project} from 'factory-fixture';
+import {readRecords,plansStore,project} from 'store-fixture';
 function present(rows,connection){
 let mode='default',latest,actions=interactive(initialBindings),bindings=initialBindings,planning=false;
 let pending=false,saveMessage='';
@@ -185,18 +185,18 @@ function choose(state){
 }
 function switcher(label='Mock data'){
  if(connection)return;
- show('Plans preview',label+' · choose a state to preview', ['default','empty','loading','unavailable','factory','offline'].map(id=>({
- id,title: ({default:'Eight plans',factory:'Refresh from mock factory',offline:'Read saved design offline'})[id]||id[0].toUpperCase()+id.slice(1), status:id===mode?'active':'',open:()=>choose(id)})))
+ show('Plans preview',label+' · choose a state to preview', ['default','empty','loading','unavailable','refresh','offline'].map(id=>({
+ id,title: ({default:'Eight plans',refresh:'Refresh from mock store',offline:'Read saved design offline'})[id]||id[0].toUpperCase()+id.slice(1), status:id===mode?'active':'',open:()=>choose(id)})))
 }
 function refresh(){
  delete document.body.dataset.ready;
  if(mode==='loading')return store.clear();
- const factory=mode==='factory'||mode==='unavailable';
- const scope={source:factory?'factory':'design',owner:'mock-owner',workspace:mode==='empty'?'empty':'plans'};
+ const refreshRequested=mode==='refresh'||mode==='unavailable';
+ const scope={source:refreshRequested?'workspace':'design',owner:'mock-owner',workspace:mode==='empty'?'empty':'plans'};
  if(mode==='offline')return store.load(scope);
- if(!factory)return store.load(scope,async()=>mode==='empty'?[]:rows);
- const updated=rows.map((r,i)=>i===0?{...r,title:'Updated by the mock factory'}:r);
- return store.load(scope,async()=>(await trialFactory(updated,scope.owner,undefined,mode==='unavailable').run()).rows);
+ if(!refreshRequested)return store.load(scope,async()=>mode==='empty'?[]:rows);
+ const updated=rows.map((r,i)=>i===0?{...r,title:'Updated by the mock store'}:r);
+ return store.load(scope,async()=>{if(mode==='unavailable')throw Error('Read failed');return readRecords(updated)});
 }
 function update(snapshot){
  latest=snapshot;
@@ -226,13 +226,13 @@ function update(snapshot){
    loading,notice,cards,summary:loading?'Loading…':notice?'\\u00a0':cards.length+' plans · '+result.waiting+' waiting for you'};
  if(connection)vm.summary+=' · '+connection.engine+' test DB'+(saveMessage?' · '+saveMessage:'');
  if(status==='offline')vm.summary+=' · Offline copy';
- if(mode==='factory'&&data)vm.summary+=' · Mock factory';
+ if(mode==='refresh'&&data)vm.summary+=' · Mock store';
  model.set(vm);
 }
 update({status:'ready',data:rows});
 function start(){
  if(connection){
-   store.seed({owner:'mock-owner',source:'factory',workspace:'test-db'},rows);
+   store.seed({owner:'mock-owner',source:'workspace',workspace:'test-db'},rows);
    store.subscribe(update);
    document.body.dataset.ready='database';
    return;
@@ -283,7 +283,7 @@ const settings = {
 		query: resolve('scripts/querySpike.ts'),
 		$reports: reports,
 		$shared: reports + '/components',
-		'factory-fixture': resolve('scripts/plansSpikeFixture.ts')
+		'store-fixture': resolve('scripts/plansSpikeFixture.ts')
 	}
 };
 const client = await compilePage('client', { ...settings, entry: entry + clientEntry });

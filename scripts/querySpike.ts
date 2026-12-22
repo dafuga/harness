@@ -1,29 +1,15 @@
 // A persisted query. Only the server supplies the session, scope and resolver.
 import { z } from 'zod';
-import { trialFactory } from './plansSpikeFixture';
-import { schema } from './pageDataSpike';
+import { plansCollection } from '../packages/hub/src/lib/projects-sessions/hubPlansCollection';
 import type { Principal } from '../packages/engine/src/index';
-
-import { queryResolver } from '../packages/engine/src/index';
-const resolvePlans = queryResolver(
-	'plans',
-	schema,
-	(p) =>
-		p.owner === 'mock-owner' &&
-		p.actor === p.owner &&
-		p.workspace === 'plans' &&
-		p.grants.includes('plans:read')
-);
-export async function resolveQuery(
+import { readRecords } from './plansSpikeFixture';
+const resolvePlans = plansCollection.resolvePreview('mock-owner');
+export function resolveQuery(
 	request: unknown,
 	principal: Principal | null,
 	read: () => Promise<unknown>
 ) {
-	return resolvePlans(
-		request,
-		principal,
-		async (actor) => (await trialFactory(await read(), actor.actor).run()).rows
-	);
+	return resolvePlans(request, principal, async () => readRecords(await read()));
 }
 
 // Only the fixture adapter knows the prototype's abbreviated keys or example numbers.

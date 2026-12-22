@@ -71,12 +71,6 @@ export function plan(brief: Brief, entries = factories(), loadModules = listFact
 		'Apple NLEmbedding English + word overlap'
 	);
 }
-export const pageBrief: Brief = {
-	goal: 'Show the list of plans, ticket progress and the steps inside a selected plan.',
-	context: { app: 'hub', actsFor: 'owner', environment: 'live' },
-	permissions: [{ action: 'plans:read', scope: 'authorized-plans' }],
-	outputs: ['plan-summary-cards', 'plan-detail', 'plan-state']
-};
 export const exampleBrief: Brief = {
 	goal: 'Prepare a private illustrated digest of saved reading lists.',
 	context: { app: 'hub', actsFor: 'owner', environment: 'live' },

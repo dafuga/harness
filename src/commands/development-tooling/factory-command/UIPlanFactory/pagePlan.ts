@@ -100,7 +100,8 @@ function readPage(
 	const { pages } = pagesSchema.parse(json(root, designPath));
 	const [route, entry] =
 		Object.entries(pages).find(([, row]) => toPascalCase(row.name) + 'Page' === page) ?? [];
-	const factories = entry?.own.a ?? [];
+	// An engine collection reads its declared query directly. Prototype factory guesses apply only to legacy pages.
+	const factories = binding ? [] : (entry?.own.a ?? []);
 	const tracked = checkGit(root, ['ls-files', '-z']).split('\0');
 	const needed = neededParts(design, page, factories);
 	for (const component of binding?.components ?? []) {
@@ -117,13 +118,8 @@ function readPage(
 				version: versionOf(root, [binding.entry, ...binding.dependencies])
 			};
 		}
-		// The older prototype called the registered read-hub operation hub-read.
-		const resolved =
-			binding && part.kind === 'module' && part.name === 'hub-read'
-				? { ...part, name: 'read-hub' }
-				: part;
-		const files = sourcesOf(tracked, resolved.kind, resolved.name);
-		return { ...resolved, files, version: files.length ? versionOf(root, files) : null };
+		const files = sourcesOf(tracked, part.kind, part.name);
+		return { ...part, files, version: files.length ? versionOf(root, files) : null };
 	});
 	const own = live[0].files;
 	const used = [...imports(root, own)]

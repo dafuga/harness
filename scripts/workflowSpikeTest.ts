@@ -20,7 +20,8 @@ for (const page of ['Plans', 'ReleaseReviews']) {
 	assert.equal(saved.page, page);
 	assert(saved.layout.config.name);
 	if (page === 'Plans') {
-		assert.equal(saved.factoryDefinition, 'designs/factories/PlansFactory/factory.json');
+		assert.equal(saved.factory, null);
+		assert.equal(saved.workspace.permissions.read, 'owner');
 		assert.equal(saved.data.query.select.length, 15);
 	} else assert.deepEqual(saved.outbound, []);
 	const built = cli('build', 'compose', page, '--json');
@@ -30,12 +31,12 @@ for (const page of ['Plans', 'ReleaseReviews']) {
 	const test = cli('test', page, ...(page === 'Plans' ? ['--database', 'both'] : []));
 	assert.equal(test.browser, 'passed');
 	if (page === 'Plans') {
-		assert.equal(test.factoryTests.total, 7);
+		assert.equal(test.factoryTests.total, 4);
 		assert.equal(test.factoryTests.passed, true);
 		const report = JSON.parse(readFileSync(test.factoryTests.report, 'utf8'));
-		assert.equal(report.results.length, 7);
+		assert.equal(report.results.length, 4);
 		assert(report.results.every((result: { passed: boolean }) => result.passed));
-		console.log('Seven factory scenarios passed in the CLI');
+		console.log('Four action scenarios passed in the CLI');
 	} else assert(!test.factoryTests);
 	console.log(page, test.databaseChecks ?? 'Local page browser passed.');
 }

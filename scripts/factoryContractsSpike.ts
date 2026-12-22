@@ -1,16 +1,6 @@
 // Trusted project bindings. The engine never imports a path or evaluates code from the test JSON.
 import { z } from 'zod';
-import { readFileSync } from 'node:fs';
-import {
-	FactoryFailure,
-	flowAdapter,
-	testFactories,
-	type FactoryAdapter
-} from '../packages/engine/src/testing';
-import { executeReadPlans } from '../output/built-factories/PlansFactory/steps/read-plans/read-plans';
-import { executeFormatPlanSummaryCards } from '../output/built-factories/PlansFactory/steps/format-plan-summary-cards/format-plan-summary-cards';
-import { executeLoadPlanDetail } from '../output/built-factories/PlansFactory/steps/load-plan-detail/load-plan-detail';
-import { executeHandlePlanStates } from '../output/built-factories/PlansFactory/steps/handle-plan-states/handle-plan-states';
+import { FactoryFailure, testFactories, type FactoryAdapter } from '../packages/engine/src/testing';
 import { initial, primary, mockSession, interactive, install, baseFields } from './eventSpike';
 import type { defaultPlan } from './buildSpike';
 
@@ -65,46 +55,6 @@ function preference(actions: Page['actions']): FactoryAdapter {
 		};
 	};
 }
-export async function checkPageFactories(
-	page: Pick<Page, 'factoryTests'> & Partial<Pick<Page, 'actions'>>
-) {
-	const definition = JSON.parse(
-		readFileSync('designs/factories/PlansFactory/factory.json', 'utf8')
-	);
-	const run = flowAdapter(
-		definition,
-		'supply-plans-views',
-		{
-			'read-plans': executeReadPlans,
-			'format-plan-summary-cards': executeFormatPlanSummaryCards,
-			'load-plan-detail': executeLoadPlanDetail,
-			'handle-plan-states': (input, _actor, effects) =>
-				executeHandlePlanStates(input, {
-					plans: async (action, payload) => {
-						effects.request({ action, payload });
-						throw Error('Unexpected external request');
-					}
-				})
-		},
-		'plan-state'
-	);
-	const plans: FactoryAdapter = async (input, actor, effects) => {
-		if (actor !== 'owner') throw Error('Unknown fixture');
-		try {
-			const { id, title, state, totalPlans, progressPercent } = (await run(
-				input,
-				actor,
-				effects
-			)) as Record<string, unknown>;
-			return { id, title, state, totalPlans, progressPercent };
-		} catch (error) {
-			const code = (error as { code?: string })?.code;
-			if (code === 'PLAN_UNAVAILABLE' || code === 'EMPTY_PLANS') throw new FactoryFailure(code);
-			throw error;
-		}
-	};
-	return testFactories(page.factoryTests, {
-		PlansFactory: plans,
-		...(page.actions ? { PreferenceFactory: preference(page.actions) } : {})
-	});
+export async function checkPageFactories(page: Pick<Page, 'factoryTests' | 'actions'>) {
+	return testFactories(page.factoryTests, { PreferenceFactory: preference(page.actions) });
 }

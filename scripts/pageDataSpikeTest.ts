@@ -3,11 +3,7 @@ import { pageData, plansData, schema } from './pageDataSpike';
 import { inventory, design } from '../packages/engine/src/design';
 import { plans, detail } from './plansSpikeView';
 const items = inventory('packages/reports/src/components');
-const data = plansData(
-	'PlansFactory',
-	design(items, plans, '').views!,
-	design(items, detail, '').views!
-);
+const data = plansData(design(items, plans, '').views!, design(items, detail, '').views!);
 assert.equal(data.query.select.length, schema.length);
 assert(!data.views[0]!.select.includes('description'));
 assert.deepEqual(data.views[1]!.select, ['title', 'description', 'steps']);

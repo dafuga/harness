@@ -45,14 +45,14 @@ export function defaultPlan() {
 		pageChecks: pageScenario(),
 		design: digest(out),
 		layout: layoutFor(out),
-		factoryDefinition: read('factory').factory.file,
+		factoryDefinition: null,
 		workspace: workspaceSpec(),
 		factoryTests: contracts.parse(
 			JSON.parse(readFileSync('scripts/factoryContractsSpike.json', 'utf8'))
 		),
 		data: read('page-data'),
 		components: read('recipe'),
-		factory: read('factory').factory.name,
+		factory: null,
 		actions: wire(initialBindings),
 		dependencies
 	};

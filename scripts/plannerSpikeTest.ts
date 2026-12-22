@@ -1,11 +1,21 @@
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
-import { factories, plan, pageBrief, exampleBrief } from './plannerSpike';
+import { factories, plan, exampleBrief } from './plannerSpike';
+// Search is for explicit operations, independent of the Plans read path.
+const operationBrief = {
+	goal: 'Verify a Tracker backup snapshot before restoring it to an empty store.',
+	context: { app: 'Tracker hub', actsFor: 'admin', environment: 'live' },
+	permissions: [
+		{ action: 'backup:read', scope: 'object-storage-snapshot' },
+		{ action: 'backup:restore', scope: 'empty-target-store' }
+	],
+	outputs: ['verified-summary']
+};
 const entries = factories();
 const never = (): never => {
 	throw Error('Unexpected module search');
 };
-const factory = plan(pageBrief, entries, never);
+const factory = plan(operationBrief, entries, never);
 assert(factory.action === 'reuse');
 console.log(
 	factory.action,
@@ -13,11 +23,11 @@ console.log(
 	factory.shortlist.map((f) => f.name)
 );
 assert.equal(factory.action, 'reuse');
-assert.equal(factory.factory?.name, 'PlansFactory');
-assert(factory.shortlist.some((i) => i.name === 'PlansFactory'));
-assert.equal(plan({ ...pageBrief, permissions: [] }, entries, never).action, 'review');
-assert.equal(plan({ goal: pageBrief.goal }, entries, never).action, 'review');
-assert.equal(plan(pageBrief, [...entries, factory.factory!], never).action, 'review');
+assert.equal(factory.factory?.name, 'BackupServerFactory');
+assert(factory.shortlist.some((i) => i.name === 'BackupServerFactory'));
+assert.equal(plan({ ...operationBrief, permissions: [] }, entries, never).action, 'review');
+assert.equal(plan({ goal: operationBrief.goal }, entries, never).action, 'review');
+assert.equal(plan(operationBrief, [...entries, factory.factory!], never).action, 'review');
 const proposal = plan(exampleBrief, entries);
 writeFileSync('.cache/harness/rbscd6/modules.json', JSON.stringify(proposal, null, 2));
 console.log(

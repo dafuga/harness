@@ -3,7 +3,7 @@ import type { View, FieldInfo, DataPage } from './contracts';
 
 export function pageData(
 	operation: string,
-	factory: string,
+	factory: string | null,
 	schema: FieldInfo[],
 	pages: DataPage[]
 ) {
