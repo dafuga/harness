@@ -113,7 +113,8 @@ const rowSchema = z.object({
 	host: z.string().optional(),
 	match: z.number().optional(),
 	designPassed: z.boolean().optional(),
-	error: z.string().optional()
+	error: z.string().optional(),
+	gap: z.object({ kind: z.string(), reason: z.string() }).optional()
 });
 const engineSchema = z.object({
 	head: z.string(),
@@ -158,7 +159,8 @@ function describeRows(
 	const shots = new Map(unitJobs(root).map((job) => [job.id, job.shot]));
 	const describe = (row: z.infer<typeof rowSchema>) => {
 		const shot = shots.get(row.id);
-		return { ...row, host: scoreHost(row), kind: shot ? 'visual' : 'code', part: shot?.part };
+		const named = { part: shot?.part, state: shot?.state };
+		return { ...row, host: scoreHost(row), kind: shot ? 'visual' : 'code', ...named };
 	};
 	return {
 		rows: [...result.rows, ...result.reused].map(describe),
