@@ -94,7 +94,7 @@
 		padding: var(--hx-space-14);
 		border: var(--hx-border-thin) solid var(--hx-color-border);
 		border-radius: var(--hx-radius-xlarge);
-		background: var(--hx-color-surface);
+		background: var(--hx-color-surface-raised);
 		color: var(--hx-color-text);
 		overflow-wrap: anywhere;
 	}
@@ -105,6 +105,11 @@
 	}
 	h3 {
 		font-size: var(--hx-type-size-sm);
+	}
+	@media (max-width: 760px) {
+		h3 {
+			margin-block: var(--hx-space-1);
+		}
 	}
 	.steps ol {
 		list-style: none;
