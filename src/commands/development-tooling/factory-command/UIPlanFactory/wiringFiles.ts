@@ -1,10 +1,12 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { z } from 'zod';
 import { designPath } from '../../../../../packages/hub/src/lib/explorer/readPartContractAndMedia';
 import { toPascalCase } from '../../../../core/case';
 import type { FactoryJsonRecord } from '../factoryBuild.types';
-import { wiring } from '../uiWiringPlan';
+import { discoverComponents } from '../uiWiringDiscovery';
+import { coverage, wiring } from '../uiWiringPlan';
+import { proposeUiWiring } from '../uiWiringPropose';
 import { resolveOwner } from '../uiWiringRegistry';
 
 const name = z.string().regex(/^[A-Za-z][\w-]{0,95}$/);
@@ -60,29 +62,116 @@ function describeFactory(root: string, factory: string) {
 	};
 }
 
-/** `wiring-files:read`: the page's own steps with their current hashes, and earlier bindings. */
+const row = z.looseObject({
+	selector: z.string().optional(),
+	action: z.string().optional(),
+	field: z.string().optional(),
+	args: z.array(z.string()).optional(),
+	attributes: z.record(z.string(), z.unknown()).optional()
+});
+
+/** The prototype's own name for a control. Its values, as in `task:t1`, are sample data. */
+function ownName(rows: z.infer<typeof row>[], kind: string, selector: string) {
+	const found = rows.find((entry) => entry.selector === selector);
+	const key = kind === 'field' ? 'field' : 'action';
+	const given = found?.[key] ?? found?.attributes?.['data-' + key];
+	const text = typeof given === 'string' ? given.split(':')[0] : undefined;
+	return { name: text, args: found?.args ?? [] };
+}
+
+/** Every control and field of the page, with the component and prop that own it. */
+function pageControls(root: string, page: string, request: FactoryJsonRecord) {
+	const input = {
+		name: page,
+		kind: 'page',
+		'DOM element inventory': request.inventory,
+		'plan-sections output': request.sections,
+		'plan-shared output': request.shared
+	};
+	const own = discoverComponents(root, input, [{ component: page }]);
+	const componentPath = own.find((path) => path.endsWith(`/${page}.svelte`));
+	const rows = z.array(row).catch([]).parse(request.inventory);
+	const { bindings } = proposeUiWiring(root, { ...input, componentPath });
+	return bindings.map((item) => {
+		const { kind, selector, label, component, prop } = item;
+		const named = ownName(rows, kind, selector);
+		return {
+			id: `${kind} ${selector}`,
+			...{ kind, selector, label, component, prop },
+			name: named.name ?? prop,
+			args: named.args,
+			list: item.list ?? null,
+			route: kind === 'route' ? item.step : null
+		};
+	});
+}
+
+const prototypePlan = 'output/build-plans/prototypes/harness-hub/plan.json';
+
+/** One folder per page beside the approved plan, which itself never changes. */
+function pageFiles(root: string, page: string, request: FactoryJsonRecord) {
+	const plan = planPath.parse(request.planPath ?? prototypePlan);
+	const beside = dirname(plan);
+	const dir = basename(beside) === page ? beside : join(beside, page);
+	const data = existsSync(join(root, plan)) ? read(root, plan) : {};
+	const { name: target } = z.looseObject({ name: z.string().default(page) }).parse(data);
+	return { target, chosen: join(dir, 'page-bindings.json'), wiring: join(dir, 'ui-wiring.json') };
+}
+
+/** `wiring-files:read`: the page's controls, its own steps and the bindings made earlier. */
 export function readWiringFiles(root: string, request: FactoryJsonRecord) {
 	const page = name.parse(request.page);
-	const path = request.planPath === undefined ? undefined : planPath.parse(request.planPath);
-	const plan = path && existsSync(join(root, path)) ? read(root, path) : {};
-	const { pageBindings } = z
-		.looseObject({ pageBindings: z.array(z.unknown()).default([]) })
-		.parse(plan);
+	const { chosen } = pageFiles(root, page, request);
 	return {
 		page,
+		controls: pageControls(root, page, request),
 		factories: ownFactories(root, page).map((factory) => describeFactory(root, factory)),
-		earlier: pageBindings
+		earlier: existsSync(join(root, chosen)) ? z.array(z.unknown()).parse(read(root, chosen)) : []
 	};
 }
 
-/** `wiring-files:write`: the page's wiring beside its plan. The approved plan never changes. */
+const bound = z.looseObject({
+	...{ id: z.string(), kind: z.enum(['action', 'field', 'route']), selector: z.string() },
+	...{ label: z.string(), component: z.string(), prop: z.string() },
+	...{ factory: z.string(), step: z.string(), port: z.string(), source: z.string() },
+	list: z.unknown(),
+	route: z.string().nullable()
+});
+
+/** A link and a control that only changes the view call no step: both are routes to the build. */
+function wiringRow({ list, route, id: _id, source: _source, ...entry }: z.infer<typeof bound>) {
+	const kind = entry.factory === 'route' ? ('route' as const) : entry.kind;
+	return { ...entry, kind, ...(list ? { list } : {}), ...(route ? { route } : {}) };
+}
+
+/** `wiring-files:write`: the page's wiring with the present hashes, and who chose each binding. */
 export function writeWiringFiles(root: string, request: FactoryJsonRecord) {
-	const plan = planPath.parse(request.planPath);
-	const data = wiring.parse(request.wiring);
-	if (data.target !== request.page) throw Error('The wiring belongs to another page');
-	if (data.issues.length) throw Error('Wiring with open issues is never written');
-	const path = join(dirname(plan), 'ui-wiring.json');
-	mkdirSync(join(root, dirname(plan)), { recursive: true });
-	writeFileSync(join(root, path), JSON.stringify(data, null, '\t') + '\n');
-	return { path };
+	const page = name.parse(request.page);
+	const files = pageFiles(root, page, request);
+	const bindings = z
+		.array(bound)
+		.parse(request.bindings)
+		.map((entry) => ({ ...entry, ...resolveOwner(root, wiringRow(entry)) }));
+	const missing = bindings.filter((entry) => entry.factory !== 'route' && !entry.moduleSha256);
+	if (missing.length) throw Error('Not built: ' + missing.map(({ label }) => label).join(', '));
+	const rows = bindings.map(wiringRow);
+	const data = wiring.parse({
+		version: 1,
+		target: files.target,
+		kind: 'page',
+		inventory: rows.map(({ kind, selector, label, ...entry }) => ({
+			...{ kind, selector, label },
+			...('list' in entry ? { list: entry.list } : {})
+		})),
+		bindings: rows,
+		states: proposeUiWiring(root, { name: page, kind: 'page' }).states,
+		issues: []
+	});
+	const issues: string[] = [];
+	coverage(data.inventory, data, issues);
+	if (issues.length) throw Error(issues.join('; '));
+	mkdirSync(join(root, dirname(files.wiring)), { recursive: true });
+	writeFileSync(join(root, files.chosen), JSON.stringify(bindings, null, '\t') + '\n');
+	writeFileSync(join(root, files.wiring), JSON.stringify(data, null, '\t') + '\n');
+	return { path: files.wiring, bindings };
 }

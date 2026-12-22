@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import {
 	cpSync,
 	existsSync,
@@ -14,6 +16,7 @@ import {
 	readWiringFiles,
 	writeWiringFiles
 } from '../src/commands/development-tooling/factory-command/UIPlanFactory/wiringFiles';
+import { readWiring } from '../src/commands/development-tooling/factory-command/uiWiringProof';
 
 const contract = 'packages/reports/src/lib/projects-sessions/hub-home/hubContracts.json';
 const step = 'output/built-factories/PlansFactory/steps/read-plans/read-plans.ts';
@@ -71,34 +74,93 @@ test('changed step code gets another hash, and a step that is not built has none
 	expect(readPlans().step.owner).toBeNull();
 });
 
-test('earlier bindings come from the plan, and an unknown page is refused', () => {
-	put(planPath, JSON.stringify({ name: 'PlansPage', pageBindings: [{ prop: 'open' }] }));
-	expect(readPlans(planPath).earlier).toEqual([{ prop: 'open' }]);
+const inventory = [
+	{ tag: 'a', selector: '.tasks', attributes: { href: '#tasks' }, label: 'Tasks' },
+	{
+		tag: 'article',
+		selector: '.plan',
+		action: 'openPlan:p1',
+		args: ['planId'],
+		label: 'Open plan'
+	},
+	{ tag: 'button', selector: '.fold', action: 'fold:3', label: 'Show less' },
+	{ tag: 'div', selector: '.count', field: 'planCount' }
+];
+const controls = () => readWiringFiles(root, { page: 'PlansPage', planPath, inventory }).controls;
+const step1 = { factory: 'PlansFactory', step: 'read-plans' };
+
+test('controls keep the names of the prototype, never its sample values', () => {
+	const rows = controls();
+	const pick = (label: string) => rows.find((entry) => entry.label === label);
+	expect(pick('Open plan')).toMatchObject({ kind: 'action', name: 'openPlan', args: ['planId'] });
+	expect(pick('Show less')).toMatchObject({ name: 'fold', args: [], list: null, route: null });
+	expect(pick('planCount')).toMatchObject({ kind: 'field', name: 'planCount' });
+	expect(new Set(rows.map(({ component, prop }) => component + prop)).size).toBe(rows.length);
+	expect(rows.every(({ component }) => component.endsWith('.svelte'))).toBe(true);
 	expect(() => readWiringFiles(root, { page: 'NoSuchPage' })).toThrow('lists no page NoSuchPage');
 	expect(() => readWiringFiles(root, { page: 'PlansPage', planPath: '../plan.json' })).toThrow();
 });
 
-test('wiring is written beside the plan, never into it, and never with open issues', () => {
-	const plan = JSON.stringify({ name: 'PlansPage' });
+const choices: Record<string, object> = {
+	'Open plan': { ...step1, port: 'authorized-plans' },
+	'Show less': { factory: 'route', step: 'view', port: 'none' },
+	planCount: { ...step1, port: 'plans-with-progress' }
+};
+const bindings = () =>
+	controls().map((entry) => ({
+		...entry,
+		...(entry.route
+			? { factory: 'route', step: entry.route, port: 'navigate', source: 'link' }
+			: { ...choices[entry.label], source: 'ember' })
+	}));
+const wiringPath = 'output/build-plans/hub/PlansPage/ui-wiring.json';
+
+test('wiring is written beside the plan and read back as earlier bindings', () => {
+	const plan = JSON.stringify({ name: 'HarnessHub' });
 	put(planPath, plan);
-	const wiring = {
-		version: 1,
-		target: 'PlansPage',
-		inventory: [],
-		bindings: [],
-		states: [],
-		issues: []
-	};
-	const request = { page: 'PlansPage', planPath, wiring };
-	const path = 'output/build-plans/hub/PlansPage/ui-wiring.json';
-	expect(() =>
-		writeWiringFiles(root, { ...request, wiring: { ...wiring, issues: ['Unmapped'] } })
-	).toThrow('open issues');
-	expect(() => writeWiringFiles(root, { ...request, page: 'HomePage' })).toThrow('another page');
-	expect(existsSync(join(root, path))).toBe(false);
-	expect(writeWiringFiles(root, request)).toEqual({ path });
-	expect(JSON.parse(text(path))).toEqual(wiring);
+	const written = writeWiringFiles(root, { page: 'PlansPage', planPath, bindings: bindings() });
+	expect(written.path).toBe(wiringPath);
+	const saved = JSON.parse(text(wiringPath));
+	expect(saved).toMatchObject({ target: 'HarnessHub', kind: 'page', issues: [] });
+	const kinds = saved.bindings.map((entry: { kind: string }) => entry.kind);
+	expect(kinds.toSorted()).toEqual(['action', 'field', 'route', 'route']);
 	expect(text(planPath)).toBe(plan);
+	const { earlier } = readWiringFiles(root, { page: 'PlansPage', planPath });
+	expect(earlier).toEqual(written.bindings);
+	expect(earlier).toContainEqual(
+		expect.objectContaining({ label: 'Open plan', module: step, source: 'ember' })
+	);
+});
+
+test('a step without code or a port that does not exist is never written', () => {
+	put(planPath, '{}');
+	const ready = bindings();
+	const wrong = ready.map((entry) => ({ ...entry, port: 'no-such-port' }));
+	expect(() => writeWiringFiles(root, { page: 'PlansPage', planPath, bindings: wrong })).toThrow();
+	rmSync(join(root, step));
+	expect(() => writeWiringFiles(root, { page: 'PlansPage', planPath, bindings: ready })).toThrow();
+	expect(existsSync(join(root, wiringPath))).toBe(false);
+});
+
+test('the strict staleness check accepts committed wiring and refuses it once a module changed', () => {
+	const plan = JSON.stringify({ name: 'HarnessHub' });
+	put(planPath, plan);
+	writeWiringFiles(root, { page: 'PlansPage', planPath, bindings: bindings() });
+	const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+	git('init', '-q');
+	git('add', '-A');
+	const who = ['-c', 'user.name=t', '-c', 'user.email=t@example.test'];
+	git(...who, 'commit', '-qm', 'wiring');
+	const input = {
+		name: 'HarnessHub',
+		planCommit: git('rev-parse', 'HEAD').trim(),
+		planPath,
+		planSha256: createHash('sha256').update(plan).digest('hex'),
+		wiringPath
+	};
+	expect(readWiring(root, input).bindings).toHaveLength(4);
+	put(step, text(step) + '\n// changed\n');
+	expect(() => readWiring(root, input)).toThrow('stale');
 });
 
 test.each(['HomePage', 'ProjectsPage', 'SettingsPage', 'SignInPage', 'SchedulesPage', 'VaultPage'])(

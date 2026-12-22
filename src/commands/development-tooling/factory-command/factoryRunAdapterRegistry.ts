@@ -7,6 +7,7 @@ import { runTargetFactoryAction, sshDcnuc3Action, testerRunAction } from './fact
 import type { FactoryHostHandler } from './factoryRun.types';
 import { LAND_HANDLERS } from './LandFactory/landFactoryHandlers';
 import { UI_BUILD_HANDLERS } from './UIBuildFactory/uiBuildHandlers';
+import { UI_PLAN_ALIASES, UI_PLAN_HANDLERS } from './UIPlanFactory/uiPlanHandlers';
 import { REFINE_HANDLERS } from './UIRefineFactory/refineHandlers';
 
 function coded(code: string, message: string): Error {
@@ -94,14 +95,7 @@ export const FAMILY_ALIASES: Record<string, [string, string]> = {
 	'tracker-claim-note': ['tracker', 'comment'],
 	'playwright-capture': ['render', 'capture'],
 	playwright: ['render', 'capture'],
-	'tracker.read-review': ['tracker', 'read-item'],
-	'filesystem.read-design-manifest': ['fs', 'read'],
-	'playwright.launch': ['render', 'capture'],
-	'filesystem.write-plan': ['fs', 'write'],
-	'git.commit': ['git', 'commit'],
-	'git.push-registry': ['git', 'push'],
-	'git.push-build-plans': ['git', 'push'],
-	'tracker.flag-review': ['tracker', 'comment']
+	...UI_PLAN_ALIASES
 };
 
 export const EXTENDED_HANDLERS: Record<string, FactoryHostHandler> = {
@@ -136,6 +130,7 @@ export const EXTENDED_HANDLERS: Record<string, FactoryHostHandler> = {
 	'budget:check': () => ({ ok: true, affordable: true }),
 	'tester:run': (root, req, outDir) => testerRunAction(root, outDir ?? root, req),
 	...UI_BUILD_HANDLERS,
+	...UI_PLAN_HANDLERS,
 	...REFINE_HANDLERS,
 	// Missing live effects stay unwired. The runner reports E_ACTION_NOT_WIRED
 	// and mock replay continues to use each step's scripted actions.

@@ -3,6 +3,7 @@ import type { FactoryModelScript } from './factoryBuild.types';
 import type { FactoryActionCall, FactoryActionShape } from './factoryActionShapes.types';
 import { LAND_ACTION_SHAPES } from './LandFactory/landActionShapes';
 import { UI_BUILD_ACTION_SHAPES } from './UIBuildFactory/uiBuildActionShapes';
+import { UI_PLAN_ACTION_SHAPES, UI_PLAN_FAMILY_SHAPES } from './UIPlanFactory/uiPlanActionShapes';
 import { REFINE_ACTION_SHAPES } from './UIRefineFactory/refineActionShapes';
 
 const shape = (takes: string[], returns: string[]): FactoryActionShape => ({ takes, returns });
@@ -44,6 +45,7 @@ const FIXED: Record<string, FactoryActionShape> = {
 	'test:run-part-tester': shape(['part?', 'target?'], ['ok', 'passed']),
 	'part-tester:run': shape(['part?', 'target?'], ['ok', 'passed']),
 	...UI_BUILD_ACTION_SHAPES,
+	...UI_PLAN_ACTION_SHAPES,
 	...REFINE_ACTION_SHAPES,
 	'judge:prepare': shape(['targets?', 'plan?'], ['ok', 'prepared']),
 	'target:prepare': shape(['targets?', 'plan?'], ['ok', 'prepared']),
@@ -82,15 +84,7 @@ const FAMILY_SHAPES: Record<string, FactoryActionShape> = {
 	'ssh-dcnuc3': shape(['command', 'cwd?'], ['ok', 'stdout']),
 	'run-baseline-command': shape(['command', 'cwd?'], ['ok', 'stdout']),
 	'model-spend': shape(['amountUsd', 'stepId?'], ['ok', 'reservedUsd']),
-	'tracker.read-review': TRACKER_READ,
-	'filesystem.read-design-manifest': FS_READ,
-	'playwright.launch': RENDER,
-	'ai.call': shape(['prompt', 'model?', 'budgetUsd?'], ['ok', 'output', 'costUsd']),
-	'filesystem.write-plan': FS_WRITE,
-	'git.commit': GIT_COMMIT,
-	'git.push-registry': GIT_PUSH,
-	'git.push-build-plans': GIT_PUSH,
-	'tracker.flag-review': TRACKER_COMMENT
+	...UI_PLAN_FAMILY_SHAPES
 };
 
 /**
