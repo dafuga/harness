@@ -1,19 +1,19 @@
 .hp-chat-overlay[data-harness-component='personal-chat-overlay'] {
-	--hx-color-surface: #212121;
+	--hx-color-surface: var(--hx-color-graphite-850);
 	--hx-color-surface-raised: #292929;
-	--hx-color-border: #31312e;
+	--hx-color-border: var(--hx-color-graphite-700);
 	--hx-color-border-strong: #42423e;
-	--hx-color-text: #f5f4f1;
-	--hx-color-text-muted: #b0aea8;
-	--hx-color-text-supporting: #b0aea8;
+	--hx-color-text: var(--hx-color-paper-100);
+	--hx-color-text-muted: var(--hx-color-graphite-300);
+	--hx-color-text-supporting: var(--hx-color-graphite-300);
 	--hx-color-background: #2d2d2b;
-	--hx-color-primary-soft: #4f3d0f;
-	--hx-color-primary-line: #4f3d0f;
+	--hx-color-primary-soft: var(--hx-color-design-gold-deep);
+	--hx-color-primary-line: var(--hx-color-design-gold-deep);
 	--home-accent: #f7c436;
-	--hx-color-primary: #f5f4f1;
-	--hx-color-primary-contrast: #191919;
+	--hx-color-primary: var(--hx-color-paper-100);
+	--hx-color-primary-contrast: var(--hx-color-graphite-900);
 	color-scheme: dark;
-	background: #212121;
+	background: var(--hx-color-graphite-850);
 	color: var(--hx-color-text);
 	font-size: var(--hx-type-size-sm);
 	line-height: var(--hx-style-leading-copy);
@@ -81,8 +81,8 @@
 .hp-chat-overlay .hh-send {
 	border-radius: var(--hx-radius-send);
 	padding-inline: var(--hx-space-12);
-	color: #191919;
-	background: #f5f4f1;
+	color: var(--hx-color-graphite-900);
+	background: var(--hx-color-paper-100);
 }
 .hp-chat-overlay .po-item-meta {
 	margin: var(--hx-space-8) var(--hx-space-6);
