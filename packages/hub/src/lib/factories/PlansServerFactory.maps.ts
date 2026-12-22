@@ -1,9 +1,8 @@
-import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { env } from '$env/dynamic/private';
 import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
 import { readPublishedHome } from '../../routes/api/hub-home/homeStore';
 import { overviewSessions } from '../../routes/api/tracker-overview/trackerOverviewPolicy';
-import { denied, missing, serveMap, unavailable } from '../../routes/api/maps/mapPolicy';
+import { denied, missing, mayUseMaps, serveMap, unavailable } from './PlansServerFactory.map';
 import type { HubApiFactoryHandler } from './hubApiFactoryDispatch.types';
 
 const routes = {
@@ -11,9 +10,6 @@ const routes = {
 	approve: /^\/api\/maps\/([^/]+)\/approve$/,
 	answer: /^\/api\/maps\/([^/]+)\/tickets\/([1-9]\d{0,11})\/answer$/
 };
-
-/** The owner with project scope. Anyone else is told the map is missing. */
-const access = checkAccess({ who: 'owner', allow: [{ resource: 'projects' }] });
 
 /** PlansServerFactory map operations. Resolve only the owner's published project plan. */
 export function createFactoryRouteHandler(
@@ -67,7 +63,7 @@ async function resolveMap(
 		request,
 		{
 			owner,
-			actor: session.actor.id,
+			session,
 			task,
 			project,
 			updatedAt,
@@ -80,7 +76,7 @@ async function resolveMap(
 
 async function ownerSession(config: ReturnType<typeof hubEnvConfig>, request: Request) {
 	const session = await overviewSessions(config)?.resolve(request);
-	return session && access(session, config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID).allowed
+	return session && mayUseMaps(session, config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID)
 		? session
 		: null;
 }

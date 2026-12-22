@@ -86,8 +86,8 @@
 	}
 	.heading p {
 		margin: 0;
-		font-size: 13px;
-		line-height: 1.35;
+		font-size: var(--hx-type-size-compact);
+		line-height: var(--hx-style-leading-title);
 		color: var(--hx-color-text-muted);
 	}
 	.cards {
@@ -119,13 +119,13 @@
 	section[data-part="AgentsPage"] :global(.oh-empty :is(h1, h2, h3)) {
 		font-size: var(--hx-type-size-base);
 		font-weight: var(--hx-style-weight-bold);
-		line-height: 1.35;
+		line-height: var(--hx-style-leading-title);
 		text-align: left;
 		color: var(--hx-color-text);
 	}
 	section[data-part="AgentsPage"] :global(.oh-empty p) {
 		font-size: var(--hx-type-size-compact-plus);
-		line-height: 1.45;
+		line-height: var(--hx-style-leading-copy);
 		color: var(--hx-color-text-muted);
 		text-align: left;
 	}
@@ -133,7 +133,7 @@
 		color: var(--hx-color-warning);
 		font-size: var(--hx-type-size-compact-plus);
 		font-weight: var(--hx-style-weight-bold);
-		line-height: 1.35;
+		line-height: var(--hx-style-leading-title);
 		text-align: left;
 	}
 </style>
