@@ -1,9 +1,9 @@
 import { env } from '$env/dynamic/private';
-import { hubEnvConfig } from '../../../configs/development-tooling/hubEnvConfig';
-import type { HubApiFactoryEvent } from '../../../lib/factories/hubApiFactoryDispatch.types';
-import { PrototypesServerFactory } from '../../../lib/factories/PrototypesServerFactory';
-import { hubRuntime } from '../[...path]/hubRuntime';
-import { overviewSessions } from '../tracker-overview/trackerOverviewPolicy';
+import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
+import type { HubApiFactoryEvent } from './hubApiFactoryDispatch.types';
+import { PrototypesServerFactory } from './PrototypesServerFactory';
+import { hubRuntime } from '../../routes/api/[...path]/hubRuntime';
+import { overviewSessions } from '../../routes/api/tracker-overview/trackerOverviewPolicy';
 
 export function servePrototypes({ request, platform, params }: HubApiFactoryEvent) {
 	const config = hubEnvConfig({ ...env, ...platform?.env });
