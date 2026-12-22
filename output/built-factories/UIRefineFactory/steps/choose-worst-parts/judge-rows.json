@@ -1,0 +1,67 @@
+[
+	{
+		"id": "choose-worst-parts:components-first",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A component below target comes before a page with a larger gap.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"refine-brief"
+		]
+	},
+	{
+		"id": "choose-worst-parts:pages-after-stall",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A component that stalled gives way to the page.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"refine-brief"
+		]
+	},
+	{
+		"id": "choose-worst-parts:markup-last",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Once every part has stalled on styles, markup may change and earlier edits are named.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"refine-brief"
+		]
+	},
+	{
+		"id": "choose-worst-parts:nothing-open",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Only other test data and errors are left: nothing is read.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"refine-brief"
+		]
+	},
+	{
+		"id": "choose-worst-parts:unreadable",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Styles cannot be read.",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request"
+		],
+		"expectedOutputFields": [
+			"refine-brief"
+		]
+	}
+]

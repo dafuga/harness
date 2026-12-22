@@ -1,0 +1,1634 @@
+{
+	"mode": "LIVE",
+	"name": "UIRefineFactory",
+	"model": "muse-ember-1.1",
+	"effort": "medium",
+	"modelLadder": [
+		{
+			"model": "muse-ember-1.1",
+			"effort": "medium"
+		}
+	],
+	"designPath": "designs/factories/UIRefineFactory/factory.json",
+	"costUsd": 0,
+	"parts": [
+		{
+			"name": "ApplyEdits",
+			"stepId": "apply-edits",
+			"unitId": "adapter.uirefinefactory-apply-edits",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Return {\"candidate\": {commit, kind, parts, edits, skipped}}. kind is proposed-edits.kind and parts are the part names of refine-brief.parts. Check every style edit, then every markup edit, in order; skipped starts with 'No editable styles: ' + name for every name in refine-brief.skipped, and a dropped edit adds one text. A style edit is {file, condition, selector, property, before, after}; condition is copied from the file, or '' for a rule that always applies. where is selector when condition is '', otherwise selector + ' in ' + condition. It is dropped with 'Unknown rule: ' + where when no selectors entry of the brief's parts has the same file, condition and selector, or 'Repeated rule: ' + where when more than one entry has; with 'Unsafe edit: ' + property when property is display, visibility, position or content or starts with '--', or when after is not a non-empty string or matches /[;{}<>]|url\\(|expression\\(|@import|javascript:/i; with 'Hides content: ' + property when it would hide the element; with 'Unknown token: ' + name when after uses a token that does not exist; or with 'Fixed value: ' + property + ': ' + after when it writes a fixed value where a token belongs. To test that, trim and lowercase after and remove a trailing '!important'. A value is zero when it matches /^[+-]?(?:0+(?:\\.0*)?|\\.0+)(?:[a-z]+|%)?$/. An edit hides when property is opacity, font-size, width, height, max-width or max-height and the value is zero; when property is transform or scale and one of the arguments of a scale function (scale, scale3d, scaleX, scaleY, scaleZ; split at commas and trimmed), or for scale one of the space separated values, is zero; when property is clip or clip-path and the value is neither 'none' nor 'auto'; or when property is content-visibility and the value is 'hidden'. A token does not exist when a name found by /var\\(\\s*(--[\\w-]+)/g in after is not the name of an entry of refine-brief.tokens; the first such name is the one given. A value is fixed only for a property matching /^(?:color|background(?:-.+)?|border(?:-.+)?|outline(?:-.+)?|fill|stroke|font(?:-.+)?|line-height|letter-spacing|text-shadow|box-shadow|filter|backdrop-filter|accent-color|caret-color|scrollbar-color|text-decoration(?:-.+)?|border-spacing|padding(?:-.+)?|margin(?:-.+)?|(?:row-|column-)?gap|opacity|z-index|transition(?:-.+)?|animation(?:-.+)?)$/. For those, replace every /var\\(\\s*--[\\w-]+\\s*\\)/g in the lowercased value without '!important' by a space and split the rest at white space, commas and slashes; the value is fixed when a non-empty piece is not allowed. Allowed pieces are 0, inherit, initial and unset, and, unless the property matches /^(?:font(?:-.+)?|line-height|letter-spacing)$/, also none, auto, normal, transparent, currentcolor, solid, dashed, dotted, double, inset, left, right, top, bottom and center. Other properties, such as width, may have fixed values. The property is trimmed and lowercased for all of these tests. That is only for the tests: the text in skipped, like the kept edit, has the property exactly as it was given. A markup edit {file, before, after} is dropped with 'Unknown markup: ' + the first 60 characters of before when kind is not 'markup' or before does not occur exactly once in the text of the brief's markup entry with the same file; with 'Unsafe markup: ' + the first 60 characters of after when after matches /<script\\b|<style\\b|\\bon[a-z]+\\s*=|javascript:|\\{|\\bstyle\\s*[:=]|hidden/i, so any {...} expression and any style attribute is refused, or when after has a src, href, srcset, fill, stroke or color attribute (found with /(?<![\\w-])(?:srcset|src|href|fill|stroke|color)\\s*=\\s*(?:\"[^\"]*\"|'[^']*'|[^\\s>]+)/gi) whose whole matched text is not also such a match in before; and with 'Changed text: ' + the first 60 characters of after when the visible text differs, the visible text of before and of after being the text with every /<[^>]*>/g removed, runs of white space made one space, and trimmed. The checks run in the order given and the first that applies names the reason. An edit that is not an object with string file, or a style edit without string condition and selector, is dropped with 'Unreadable edit'. When no edit is left make no outside call and return commit null and edits []. Otherwise call deps['style-files']('commit', {worktree, files: the files of the kept edits without duplicates in order, message: 'fix: refine ' + page + ', round ' + round, styles: kept style edits, markup: kept markup edits}) once; it returns {commit, files, skipped}. commit is its commit, or null; edits are the kept style edits followed by the kept markup edits, or [] when commit is null; its skipped texts are added at the end of skipped. When the call throws, or commit is neither null nor 40 lowercase hex characters, throw COMMIT_FAILED. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples.",
+				"inputs": [
+					"validated-request",
+					"refine-brief",
+					"proposed-edits"
+				],
+				"outputs": [
+					"candidate"
+				],
+				"errors": [
+					"COMMIT_FAILED"
+				]
+			},
+			"dependsOn": [
+				"propose-edits"
+			],
+			"designRowsCovered": [
+				"step:apply-edits",
+				"permission:style-files:commit",
+				"failure:style-files:commit",
+				"flow:round"
+			],
+			"judgeRows": [
+				{
+					"id": "apply-edits:commit",
+					"lane": "call",
+					"scenario": "success",
+					"description": "One usable style edit becomes the candidate.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"refine-brief",
+						"proposed-edits"
+					],
+					"expectedOutputFields": [
+						"candidate"
+					]
+				},
+				{
+					"id": "apply-edits:drops",
+					"lane": "call",
+					"scenario": "success",
+					"description": "Unknown and unsafe edits are dropped, the usable one is committed.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"refine-brief",
+						"proposed-edits"
+					],
+					"expectedOutputFields": [
+						"candidate"
+					]
+				},
+				{
+					"id": "apply-edits:nothing-usable",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A repeated rule leaves no candidate and no commit.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"refine-brief",
+						"proposed-edits"
+					],
+					"expectedOutputFields": [
+						"candidate"
+					]
+				},
+				{
+					"id": "apply-edits:markup",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A markup edit is committed with kind markup.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"refine-brief",
+						"proposed-edits"
+					],
+					"expectedOutputFields": [
+						"candidate"
+					]
+				},
+				{
+					"id": "apply-edits:commit-fails",
+					"lane": "failure",
+					"scenario": "failure",
+					"description": "The commit is refused.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"refine-brief",
+						"proposed-edits"
+					]
+				},
+				{
+					"id": "apply-edits:markup-expressions",
+					"lane": "call",
+					"scenario": "success",
+					"description": "Expressions, style attributes and new addresses are dropped; an address that was there may stay.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"refine-brief",
+						"proposed-edits"
+					],
+					"expectedOutputFields": [
+						"candidate"
+					]
+				},
+				{
+					"id": "apply-edits:markup-text",
+					"lane": "call",
+					"scenario": "success",
+					"description": "Markup that changes the visible text is dropped.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"refine-brief",
+						"proposed-edits"
+					],
+					"expectedOutputFields": [
+						"candidate"
+					]
+				},
+				{
+					"id": "apply-edits:hiding-styles",
+					"lane": "call",
+					"scenario": "success",
+					"description": "Styles that make an element invisible are dropped, visible values are kept.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"refine-brief",
+						"proposed-edits"
+					],
+					"expectedOutputFields": [
+						"candidate"
+					]
+				},
+				{
+					"id": "apply-edits:condition",
+					"lane": "call",
+					"scenario": "success",
+					"description": "The same rule for phones only is its own rule; a condition the file does not have is unknown.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"refine-brief",
+						"proposed-edits"
+					],
+					"expectedOutputFields": [
+						"candidate"
+					]
+				},
+				{
+					"id": "apply-edits:fixed-colors",
+					"lane": "call",
+					"scenario": "success",
+					"description": "Colors that are no design token are dropped by name; the token is kept.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"refine-brief",
+						"proposed-edits"
+					],
+					"expectedOutputFields": [
+						"candidate"
+					]
+				},
+				{
+					"id": "apply-edits:fixed-sizes",
+					"lane": "call",
+					"scenario": "success",
+					"description": "Fixed sizes are dropped where the app requires tokens, but a width may be fixed.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"refine-brief",
+						"proposed-edits"
+					],
+					"expectedOutputFields": [
+						"candidate"
+					]
+				},
+				{
+					"id": "apply-edits:unknown-token",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A token that does not exist, or a new one, is never written.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"refine-brief",
+						"proposed-edits"
+					],
+					"expectedOutputFields": [
+						"candidate"
+					]
+				},
+				{
+					"id": "apply-edits:names-skipped-parts",
+					"lane": "call",
+					"scenario": "success",
+					"description": "Parts without styles are named before the dropped edits.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"refine-brief",
+						"proposed-edits"
+					],
+					"expectedOutputFields": [
+						"candidate"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "ChooseWorstParts",
+			"stepId": "choose-worst-parts",
+			"unitId": "adapter.uirefinefactory-choose-worst-parts",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Return {\"refine-brief\": {kind, parts, tokens, skipped, pictures, tried, reason, remainingUsd, remainingMs}}; this step never throws. Read validated-request.best.cases, each {id, part, kind, state, viewport, target, match, passed, needsApproval, error, dataDiffers, picture, difference, boxes}, where kind is component or page, match is a number or null, error is a string or null. A case is open when match is a number, passed is false, error is null and dataDiffers is false. history holds rounds {round, kind, kept, gain, parts, edits}. A round helped when kept is true and gain is 0.5 or more. A part has stalled when at least two rounds with round 1 or more name it in parts and the last two of those did not help. There are three groups of part names, holding only parts with an open case: group 1 the components (kind component) that have not stalled; group 2 the pages (kind page) that have not stalled; group 3 every part. Inside a group the parts are ordered by their largest gap (target minus match over open cases), largest first, then by name. The reading order is group 1, then group 2, then the names of group 3 that are not yet in it. Call deps['style-files']('read', {worktree, parts: all names in reading order}) exactly once; it returns {parts: [{part, files, selectors, declarations, markup}], tokens}. selectors are {file, condition, selector} and declarations {file, condition, selector, property, before}; condition is the screen size or other condition the rule stands under, as written in the file, or '' when it always applies. An entry is usable in groups 1 and 2 when it has at least one selector, and in group 3 when it has at least one selector or at least one markup entry; a name without a returned entry is not usable. Look at the groups in order and use the first one with a usable part: parts are the entries of its first 3 usable names, in the order of the group, each kept as {part, files, selectors, declarations, markup}, with markup [] unless group 3 is used. kind is 'markup' when group 3 is used, otherwise 'style'. tokens is the returned tokens list unchanged, or [] when it is not an array. skipped is, in reading order and without duplicates, every name of the groups up to and including the used one whose entry is missing or has no selector, leaving out the parts that are kept. pictures are the open cases of those kept parts, largest gap first, then by id, at most 4, each {id, part, state, viewport, match, target, picture, difference, boxes}. tried is every entry of edits, in order, from the rounds that did not help and name at least one of the kept parts, only the last 20. reason is null. remainingUsd and remainingMs are copied from validated-request. When there is no open case make no outside call and use kind 'style', empty arrays and reason 'No case is left that edits can help'. When the call throws, use kind 'style', empty arrays and reason 'No editable styles were found for ' + all names in reading order joined by ', '. When no group has a usable part, do the same with kind 'markup', tokens as returned, and skipped holding every name in reading order that has no selector. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples.",
+				"inputs": [
+					"validated-request"
+				],
+				"outputs": [
+					"refine-brief"
+				],
+				"errors": []
+			},
+			"dependsOn": [
+				"validate-refine-request"
+			],
+			"designRowsCovered": [
+				"step:choose-worst-parts",
+				"permission:style-files:read",
+				"failure:style-files:read",
+				"flow:round"
+			],
+			"judgeRows": [
+				{
+					"id": "choose-worst-parts:components-first",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A component below target comes before a page with a larger gap.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request"
+					],
+					"expectedOutputFields": [
+						"refine-brief"
+					]
+				},
+				{
+					"id": "choose-worst-parts:pages-after-stall",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A component that stalled gives way to the page.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request"
+					],
+					"expectedOutputFields": [
+						"refine-brief"
+					]
+				},
+				{
+					"id": "choose-worst-parts:markup-last",
+					"lane": "call",
+					"scenario": "success",
+					"description": "Once every part has stalled on styles, markup may change and earlier edits are named.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request"
+					],
+					"expectedOutputFields": [
+						"refine-brief"
+					]
+				},
+				{
+					"id": "choose-worst-parts:nothing-open",
+					"lane": "call",
+					"scenario": "success",
+					"description": "Only other test data and errors are left: nothing is read.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request"
+					],
+					"expectedOutputFields": [
+						"refine-brief"
+					]
+				},
+				{
+					"id": "choose-worst-parts:unreadable",
+					"lane": "call",
+					"scenario": "success",
+					"description": "Styles cannot be read.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request"
+					],
+					"expectedOutputFields": [
+						"refine-brief"
+					]
+				},
+				{
+					"id": "choose-worst-parts:skips-part-without-styles",
+					"lane": "call",
+					"scenario": "success",
+					"description": "The worst part has no styles of its own: it is named and the next worst is taken.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request"
+					],
+					"expectedOutputFields": [
+						"refine-brief"
+					]
+				},
+				{
+					"id": "choose-worst-parts:page-when-parts-have-none",
+					"lane": "call",
+					"scenario": "success",
+					"description": "No component has styles of its own, so the page itself is tried.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request"
+					],
+					"expectedOutputFields": [
+						"refine-brief"
+					]
+				}
+			],
+			"proof": "call"
+		},
+		{
+			"name": "DecideNextRound",
+			"stepId": "decide-next-round",
+			"unitId": "service.uirefinefactory-decide-next-round",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Return {\"decision\": {action, reason}} from round-result.best.cases, round-result.history and validated-request; make no outside call. A case is good when passed is true, error is null and dataDiffers is false. A case is open when match is a number, passed is false, error is null and dataDiffers is false. Use the first rule that applies. (1) Every case is good: action 'land', reason 'Every case reaches its target'. (2) No case is open: action 'review'; reason is 'Test data differs in ' + the ids with dataDiffers true joined by ', ' when there is one, and otherwise 'Errors in ' + the ids with an error joined by ', '. (3) validated-request.round is maxRounds or more: 'review', 'All ' + maxRounds + ' rounds are used'. (4) remainingUsd is 0 or less: 'review', \"The page's money is used up\". (5) remainingMs is 0 or less: 'review', \"The page's time is used up\". (6) The last two history entries with round 1 or more both have kind 'markup' and neither helped, where an entry helped when kept is true and gain is 0.5 or more: 'review', 'Two rounds of style and of markup edits did not help'. (7) Otherwise 'again' with reason N + ' cases are below target', N being the number of open cases. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples.",
+				"inputs": [
+					"validated-request",
+					"round-result"
+				],
+				"outputs": [
+					"decision"
+				],
+				"errors": []
+			},
+			"dependsOn": [
+				"keep-better-round"
+			],
+			"designRowsCovered": [
+				"step:decide-next-round",
+				"flow:verify",
+				"flow:round"
+			],
+			"judgeRows": [
+				{
+					"id": "decide-next-round:land",
+					"lane": "call",
+					"scenario": "success",
+					"description": "Every case reaches its target.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"round-result"
+					],
+					"expectedOutputFields": [
+						"decision"
+					]
+				},
+				{
+					"id": "decide-next-round:again",
+					"lane": "call",
+					"scenario": "success",
+					"description": "Two cases are below target.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"round-result"
+					],
+					"expectedOutputFields": [
+						"decision"
+					]
+				},
+				{
+					"id": "decide-next-round:other-data",
+					"lane": "call",
+					"scenario": "success",
+					"description": "Only a case with other test data is left.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"round-result"
+					],
+					"expectedOutputFields": [
+						"decision"
+					]
+				},
+				{
+					"id": "decide-next-round:rounds",
+					"lane": "call",
+					"scenario": "success",
+					"description": "The rounds are used up.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"round-result"
+					],
+					"expectedOutputFields": [
+						"decision"
+					]
+				},
+				{
+					"id": "decide-next-round:money",
+					"lane": "call",
+					"scenario": "success",
+					"description": "The money is used up.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"round-result"
+					],
+					"expectedOutputFields": [
+						"decision"
+					]
+				},
+				{
+					"id": "decide-next-round:time",
+					"lane": "call",
+					"scenario": "success",
+					"description": "The time is used up.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"round-result"
+					],
+					"expectedOutputFields": [
+						"decision"
+					]
+				},
+				{
+					"id": "decide-next-round:stalled",
+					"lane": "call",
+					"scenario": "success",
+					"description": "Style and markup both stopped helping.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"round-result"
+					],
+					"expectedOutputFields": [
+						"decision"
+					]
+				}
+			],
+			"proof": "call"
+		},
+		{
+			"name": "KeepBetterRound",
+			"stepId": "keep-better-round",
+			"unitId": "adapter.uirefinefactory-keep-better-round",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Return {\"round-result\": {kept, best, history}}. The gap of a case is 0 when passed is true, its target when match is null, otherwise target minus match but never below 0. Shortfall is the sum of the gaps and average is the mean match, null counting as 0; both are rounded to 2 decimals. best is {commit, cases}. FIRST: when validated-request.best is null, kept is true, best is {commit: measurements.commit, cases: measurements.cases} and history is [{round: 0, kind: 'measure', kept: true, gain: 0, average, shortfall, parts: validated-request.parts, edits: [], skipped: []}] for these cases; no outside call. OTHERWISE candidate is given, and history is validated-request.history plus one entry {round: validated-request.round, kind: candidate.kind, kept, gain, average, shortfall, parts: candidate.parts, edits: candidate.edits, skipped: candidate.skipped}. When candidate.commit is null: kept false, gain 0, average and shortfall those of best.cases, best unchanged, no outside call. Otherwise gain is the shortfall of best.cases minus the shortfall of the measured cases, rounded to 2 decimals, and average and shortfall are those of the measured cases. kept is true only when gain is above 0 and every case of best.cases that passed has a measured case with the same id that passes. When kept, best is the measured commit and cases and there is no outside call. When not kept, best is unchanged and deps['style-files']('restore', {worktree, commit: best.commit}) is called once; it returns {commit}. Throw RESTORE_FAILED when that call throws or returns another commit. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples.",
+				"inputs": [
+					"validated-request",
+					"candidate",
+					"measurements"
+				],
+				"outputs": [
+					"round-result"
+				],
+				"errors": [
+					"RESTORE_FAILED"
+				]
+			},
+			"dependsOn": [
+				"measure-parts"
+			],
+			"designRowsCovered": [
+				"step:keep-better-round",
+				"permission:style-files:restore",
+				"failure:style-files:restore",
+				"flow:verify",
+				"flow:round"
+			],
+			"judgeRows": [
+				{
+					"id": "keep-better-round:first",
+					"lane": "call",
+					"scenario": "success",
+					"description": "The first measurement is the best result.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"candidate",
+						"measurements"
+					],
+					"expectedOutputFields": [
+						"round-result"
+					]
+				},
+				{
+					"id": "keep-better-round:better",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A smaller shortfall is kept.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"candidate",
+						"measurements"
+					],
+					"expectedOutputFields": [
+						"round-result"
+					]
+				},
+				{
+					"id": "keep-better-round:breaks-a-pass",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A smaller shortfall that breaks a passing case is undone.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"candidate",
+						"measurements"
+					],
+					"expectedOutputFields": [
+						"round-result"
+					]
+				},
+				{
+					"id": "keep-better-round:no-candidate",
+					"lane": "call",
+					"scenario": "success",
+					"description": "No usable edit: nothing to undo.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"candidate",
+						"measurements"
+					],
+					"expectedOutputFields": [
+						"round-result"
+					]
+				},
+				{
+					"id": "keep-better-round:restore-fails",
+					"lane": "failure",
+					"scenario": "failure",
+					"description": "The best commit cannot be restored.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"candidate",
+						"measurements"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "LandPage",
+			"stepId": "land-page",
+			"unitId": "adapter.uirefinefactory-land-page",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Return {\"landing\": {status, mergeCommit, note}}; this step never throws. Only when validated-request.decision is 'land', every case of best.cases has passed true, error null and dataDiffers false, and published-pull.number is a number: call deps['land-factory']('run', {pr: number, targets: validated-request.parts, item}) once; it returns {status, mergeCommit, note}, which are returned as they are. status is 'merged', 'blocked', 'retry' or 'refused'; any other status, or status 'merged' without a 40 character lowercase hex mergeCommit, gives {status: 'refused', mergeCommit: null, note: 'LandFactory gave no clear answer'}. When the call throws return {status: 'refused', mergeCommit: null, note: 'LandFactory failed: ' + the error message}. In every other case make no outside call and return status 'skipped', mergeCommit null and note: published-pull.error when number is null; otherwise 'A case is below its target' when decision is 'land'; otherwise 'Sent to review'. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples.",
+				"inputs": [
+					"validated-request",
+					"published-pull"
+				],
+				"outputs": [
+					"landing"
+				],
+				"errors": []
+			},
+			"dependsOn": [
+				"publish-branch"
+			],
+			"designRowsCovered": [
+				"step:land-page",
+				"permission:land-factory:run",
+				"failure:land-factory:run",
+				"flow:settle"
+			],
+			"judgeRows": [
+				{
+					"id": "land-page:merged",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A page that passes is landed.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"published-pull"
+					],
+					"expectedOutputFields": [
+						"landing"
+					]
+				},
+				{
+					"id": "land-page:review",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A page for review is never landed.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"published-pull"
+					],
+					"expectedOutputFields": [
+						"landing"
+					]
+				},
+				{
+					"id": "land-page:blocked",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A blocked landing leaves the pull request.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"published-pull"
+					],
+					"expectedOutputFields": [
+						"landing"
+					]
+				}
+			],
+			"proof": "call"
+		},
+		{
+			"name": "MeasureParts",
+			"stepId": "measure-parts",
+			"unitId": "adapter.uirefinefactory-measure-parts",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "candidate may be undefined. The commit to measure is candidate.commit when candidate exists and its commit is not null; otherwise validated-request.best.commit when best is not null; otherwise validated-request.commit. Call deps['unit-engine']('measure', {worktree, commit, parts: validated-request.parts, timeoutMs}) exactly once, where timeoutMs is remainingMs. The engine uses the warm capture pool the build already uses; never open a browser. It returns {commit, elapsedMs, cases}. Return {\"measurements\": {commit, elapsedMs, cases}} with those values. In cases, any entry whose match is not a number gets passed false and, when its error is null, error 'No score'; other entries stay unchanged. Throw MEASUREMENT_FAILED when the call throws, when the returned commit is not the requested one, when cases is not a non-empty array, or when a part of validated-request.parts has no case. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples.",
+				"inputs": [
+					"validated-request",
+					"candidate"
+				],
+				"outputs": [
+					"measurements"
+				],
+				"errors": [
+					"MEASUREMENT_FAILED"
+				]
+			},
+			"dependsOn": [
+				"validate-refine-request"
+			],
+			"designRowsCovered": [
+				"step:measure-parts",
+				"permission:unit-engine:measure",
+				"failure:unit-engine:measure",
+				"flow:verify",
+				"flow:round"
+			],
+			"judgeRows": [
+				{
+					"id": "measure-parts:candidate",
+					"lane": "call",
+					"scenario": "success",
+					"description": "The candidate commit is measured.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"candidate"
+					],
+					"expectedOutputFields": [
+						"measurements"
+					]
+				},
+				{
+					"id": "measure-parts:first",
+					"lane": "call",
+					"scenario": "success",
+					"description": "The first measurement uses the requested commit.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"candidate"
+					],
+					"expectedOutputFields": [
+						"measurements"
+					]
+				},
+				{
+					"id": "measure-parts:no-score",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A case without a score never passes.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"candidate"
+					],
+					"expectedOutputFields": [
+						"measurements"
+					]
+				},
+				{
+					"id": "measure-parts:engine-fails",
+					"lane": "failure",
+					"scenario": "failure",
+					"description": "The capture run fails.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"candidate"
+					]
+				},
+				{
+					"id": "measure-parts:other-commit",
+					"lane": "failure",
+					"scenario": "failure",
+					"description": "Results of another commit are refused.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"candidate"
+					]
+				}
+			],
+			"proof": "call, failure"
+		},
+		{
+			"name": "ProposeEdits",
+			"stepId": "propose-edits",
+			"unitId": "service.uirefinefactory-propose-edits",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "When refine-brief.parts is empty, return {\"proposed-edits\": {kind: refine-brief.kind, styles: [], markup: []}} without a model call. Otherwise call deps.model({prompt, facts: {'refine-brief': refine-brief}}) exactly once and return {\"proposed-edits\": {kind, styles, markup}}: kind is refine-brief.kind, styles and markup are the arrays of the same names in the reply's 'proposed-edits' object. A missing array counts as []. When kind is 'style' markup is always []. The prompt asks for edits that bring the attached difference pictures closer to the approved prototype: for kind style, styles as {file, condition, selector, property, before, after} that change a listed declaration (before is its exact present value) or add a property to a listed selector (before is an empty string), with file, condition and selector copied exactly from one listed entry; for kind markup, also markup as {file, before, after} where before is exact text that occurs once in the listed markup. The prompt says: at most 48 edits, an edit with condition '' changes every screen size, so when only one viewport is below target use a listed condition that covers only that viewport, never write a condition that is not listed, write every color, space, border, corner, shadow, opacity and text size or weight as var(--name) with a name from tokens whose value is nearest to the picture and never as a fixed value, never invent or change a token, never repeat an edit from tried, never touch script code, never hide elements (no zero size, opacity or scale, no clipping) or use display, visibility or position, never change visible text, never add {...} expressions, style attributes or new src, href or srcset addresses, never invent content, and return empty arrays when nothing safe is left. A model error is passed on unchanged. A reply without a 'proposed-edits' object, or with styles or markup that is not an array, throws E_MODEL_SCHEMA. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples.",
+				"inputs": [
+					"refine-brief"
+				],
+				"outputs": [
+					"proposed-edits"
+				],
+				"errors": [
+					"E_MODEL_SCHEMA"
+				]
+			},
+			"dependsOn": [
+				"choose-worst-parts"
+			],
+			"designRowsCovered": [
+				"step:propose-edits",
+				"flow:round"
+			],
+			"judgeRows": [
+				{
+					"id": "propose-edits:style",
+					"lane": "ai-replay",
+					"scenario": "success",
+					"description": "Style edits are returned as given.",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"refine-brief"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"proposed-edits"
+					]
+				},
+				{
+					"id": "propose-edits:markup",
+					"lane": "ai-replay",
+					"scenario": "success",
+					"description": "Markup edits come with kind markup.",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"refine-brief"
+					],
+					"expectedTools": [],
+					"expectedOutputFields": [
+						"proposed-edits"
+					]
+				},
+				{
+					"id": "propose-edits:model-error",
+					"lane": "ai-replay",
+					"scenario": "success",
+					"description": "A model error stops the step under its own name.",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"refine-brief"
+					],
+					"expectedTools": []
+				},
+				{
+					"id": "propose-edits:wrong-shape",
+					"lane": "ai-replay",
+					"scenario": "success",
+					"description": "A reply without edits is refused.",
+					"checkMode": "tools-inputs-shape",
+					"inputs": [
+						"refine-brief"
+					],
+					"expectedTools": []
+				}
+			],
+			"proof": "ai-replay"
+		},
+		{
+			"name": "PublishBranch",
+			"stepId": "publish-branch",
+			"unitId": "adapter.uirefinefactory-publish-branch",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Return {\"published-pull\": {number, url, draft, error}}; this step never throws. draft is true unless validated-request.decision is 'land'. First call deps.git('push-branch', {branch: 'build/' + item, expectedCommit: best.commit}). Then call deps['pull-request']('open', {branch, title, body, draft}) with title 'fix: refine ' + page + ' toward its prototype' and body the lines 'Tracker item ' + item, 'Rounds: ' + the number of history entries with round 1 or more, 'Reason: ' + reason (or 'none'), joined by newlines. It returns {number, url, draft}; copy number and url, and error is null. When the push throws, do not open a pull request. When either call throws, or number is not a number, return number null, url null, draft true and error 'The branch could not be pushed' or 'The pull request could not be opened'. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples.",
+				"inputs": [
+					"validated-request"
+				],
+				"outputs": [
+					"published-pull"
+				],
+				"errors": []
+			},
+			"dependsOn": [
+				"validate-refine-request"
+			],
+			"designRowsCovered": [
+				"step:publish-branch",
+				"permission:git:push-branch",
+				"failure:git:push-branch",
+				"permission:pull-request:open",
+				"failure:pull-request:open",
+				"flow:settle"
+			],
+			"judgeRows": [
+				{
+					"id": "publish-branch:land",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A page that may land gets a ready pull request.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request"
+					],
+					"expectedOutputFields": [
+						"published-pull"
+					]
+				},
+				{
+					"id": "publish-branch:review",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A page for review gets a draft.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request"
+					],
+					"expectedOutputFields": [
+						"published-pull"
+					]
+				},
+				{
+					"id": "publish-branch:push-fails",
+					"lane": "call",
+					"scenario": "success",
+					"description": "The push fails: no pull request.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request"
+					],
+					"expectedOutputFields": [
+						"published-pull"
+					]
+				}
+			],
+			"proof": "call"
+		},
+		{
+			"name": "RecordOutcome",
+			"stepId": "record-outcome",
+			"unitId": "adapter.uirefinefactory-record-outcome",
+			"unitKind": "adapter",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Return {\"outcome\": {landed, status, pull, before, after, passing, total, kept, undone, spentUsd, note, noteRecorded}}; this step never throws. landed is true only when landing.status is 'merged'; status is landing.status; pull is published-pull.url. before and after are the average of the first and of the last kept history entry. total is the number of best.cases and passing those with passed true, error null and dataDiffers false. kept and undone count history entries with round 1 or more by their kept value. spentUsd is maxUsd minus remainingUsd rounded to 4 decimals. note is these lines joined by newlines: page + ': ' + before + '% to ' + after + '% on average, ' + passing + ' of ' + total + ' cases at target'; 'Rounds: ' + kept + ' kept, ' + undone + ' undone'; 'Used: $' + spentUsd with 2 decimals + ' of $' + maxUsd + ' subscription allowance, ' + used + ' of ' + maxMinutes + ' minutes' where used is maxMinutes minus remainingMs / 60000 with 1 decimal; 'Stopped: ' + reason (or 'no reason given'); 'Pull request: ' + pull (or 'none'); 'Landing: ' + landing.status + ', ' + landing.note; and, only when a history entry has a text in skipped, 'Left out: ' + the different texts in order, at most 10, joined by '; ', followed by ' and ' + N + ' more' when there are N others. A history entry without skipped counts as []. Then call deps.tracker('note', {item, body: note}) once; noteRecorded is true when it returns and false when it throws. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples.",
+				"inputs": [
+					"validated-request",
+					"published-pull",
+					"landing"
+				],
+				"outputs": [
+					"outcome"
+				],
+				"errors": []
+			},
+			"dependsOn": [
+				"land-page"
+			],
+			"designRowsCovered": [
+				"step:record-outcome",
+				"permission:tracker:note",
+				"failure:tracker:note",
+				"flow:settle",
+				"transition:validate->measure",
+				"transition:validate->choose",
+				"transition:choose->propose",
+				"transition:propose->apply",
+				"transition:apply->measure",
+				"transition:measure->keep",
+				"transition:keep->decide",
+				"transition:decide->validate",
+				"transition:decide->publish",
+				"transition:publish->land",
+				"transition:publish->recorded",
+				"transition:land->recorded",
+				"failure:measure-parts",
+				"failure:choose-worst-parts",
+				"failure:apply-edits",
+				"failure:keep-better-round",
+				"failure:decide-next-round",
+				"failure:land-page",
+				"failure:unit-engine:measure",
+				"failure:style-files:restore",
+				"failure:style-files:read",
+				"failure:style-files:commit",
+				"failure:git:push-branch",
+				"failure:pull-request:open",
+				"failure:land-factory:run",
+				"failure:propose-edits",
+				"permission:style-files:read",
+				"permission:style-files:commit",
+				"permission:style-files:restore",
+				"permission:git:push-branch",
+				"permission:pull-request:open",
+				"permission:land-factory:run",
+				"permission:unit-engine:measure"
+			],
+			"judgeRows": [
+				{
+					"id": "record-outcome:landed",
+					"lane": "call",
+					"scenario": "success",
+					"description": "The note names scores, rounds, limits and the landing.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"published-pull",
+						"landing"
+					],
+					"expectedOutputFields": [
+						"outcome"
+					]
+				},
+				{
+					"id": "record-outcome:note-fails",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A lost note does not hide the outcome.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"published-pull",
+						"landing"
+					],
+					"expectedOutputFields": [
+						"outcome"
+					]
+				},
+				{
+					"id": "record-outcome:left-out",
+					"lane": "call",
+					"scenario": "success",
+					"description": "What was left out is in the report once, by name.",
+					"checkMode": "contract",
+					"inputs": [
+						"validated-request",
+						"published-pull",
+						"landing"
+					],
+					"expectedOutputFields": [
+						"outcome"
+					]
+				}
+			],
+			"proof": "call"
+		},
+		{
+			"name": "ValidateRefineRequest",
+			"stepId": "validate-refine-request",
+			"unitId": "service.uirefinefactory-validate-refine-request",
+			"unitKind": "service",
+			"reuseMark": "factory-specific",
+			"contract": {
+				"responsibility": "Return {\"validated-request\": {page, parts, item, worktree, commit, round, maxRounds, maxUsd, maxMinutes, remainingUsd, remainingMs, best, history, decision, reason}} with every key present. page and worktree are trimmed non-empty strings. item is a string matching /^[\\w.-]+$/. parts is a non-empty array of non-empty strings, duplicates removed. commit is 40 lowercase hex characters. max-rounds is a whole number from 1 to 20, default 5. round is a whole number from 0 to maxRounds. max-usd is a number above 0 and up to 5, default 2. max-minutes is a number from 1 to 30, default 10. spent-usd and elapsed-ms are numbers of 0 or more, default 0. A default is used only for undefined or null. remainingUsd is maxUsd minus spent-usd rounded to 4 decimals and never below 0; remainingMs is maxMinutes * 60000 minus elapsed-ms and never below 0. best is null when undefined or null, otherwise an object whose commit is 40 lowercase hex characters and whose cases is an array; it is returned unchanged. history defaults to [] and must be an array. decision is null when undefined or null; otherwise it is the string 'land' or 'review', optionally followed by ': ' and a reason, and is returned as decision with only that word and reason with the text after ': ', or null without one. Settling means decision is not null: best is then required and the caps are not checked. When decision is null and round is 1 or more, best is required. Every bad value throws INVALID_REQUEST. After all of those checks, when decision is null and round is 1 or more and remainingUsd or remainingMs is 0, throw PAGE_CAP_REACHED. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples.",
+				"inputs": [
+					"page",
+					"parts",
+					"item",
+					"worktree",
+					"commit",
+					"round",
+					"max-rounds",
+					"max-usd",
+					"max-minutes",
+					"spent-usd",
+					"elapsed-ms",
+					"best",
+					"history",
+					"decision"
+				],
+				"outputs": [
+					"validated-request"
+				],
+				"errors": [
+					"INVALID_REQUEST",
+					"PAGE_CAP_REACHED"
+				]
+			},
+			"dependsOn": [],
+			"designRowsCovered": [
+				"step:validate-refine-request",
+				"flow:verify",
+				"flow:round",
+				"flow:settle"
+			],
+			"judgeRows": [
+				{
+					"id": "validate-refine-request:round",
+					"lane": "call",
+					"scenario": "success",
+					"description": "A new round within its caps.",
+					"checkMode": "contract",
+					"inputs": [
+						"page",
+						"parts",
+						"item",
+						"worktree",
+						"commit",
+						"round",
+						"max-rounds",
+						"max-usd",
+						"max-minutes",
+						"spent-usd",
+						"elapsed-ms",
+						"best",
+						"history",
+						"decision"
+					],
+					"expectedOutputFields": [
+						"validated-request"
+					]
+				},
+				{
+					"id": "validate-refine-request:first",
+					"lane": "call",
+					"scenario": "success",
+					"description": "The first measurement fills every default.",
+					"checkMode": "contract",
+					"inputs": [
+						"page",
+						"parts",
+						"item",
+						"worktree",
+						"commit",
+						"round",
+						"max-rounds",
+						"max-usd",
+						"max-minutes",
+						"spent-usd",
+						"elapsed-ms",
+						"best",
+						"history",
+						"decision"
+					],
+					"expectedOutputFields": [
+						"validated-request"
+					]
+				},
+				{
+					"id": "validate-refine-request:settle",
+					"lane": "call",
+					"scenario": "success",
+					"description": "Settling keeps the decision and its reason, even with the caps used up.",
+					"checkMode": "contract",
+					"inputs": [
+						"page",
+						"parts",
+						"item",
+						"worktree",
+						"commit",
+						"round",
+						"max-rounds",
+						"max-usd",
+						"max-minutes",
+						"spent-usd",
+						"elapsed-ms",
+						"best",
+						"history",
+						"decision"
+					],
+					"expectedOutputFields": [
+						"validated-request"
+					]
+				},
+				{
+					"id": "validate-refine-request:no-best",
+					"lane": "failure",
+					"scenario": "failure",
+					"description": "A round without a best result.",
+					"checkMode": "contract",
+					"inputs": [
+						"page",
+						"parts",
+						"item",
+						"worktree",
+						"commit",
+						"round",
+						"max-rounds",
+						"max-usd",
+						"max-minutes",
+						"spent-usd",
+						"elapsed-ms",
+						"best",
+						"history",
+						"decision"
+					]
+				},
+				{
+					"id": "validate-refine-request:rounds-range",
+					"lane": "failure",
+					"scenario": "failure",
+					"description": "More than 20 rounds.",
+					"checkMode": "contract",
+					"inputs": [
+						"page",
+						"parts",
+						"item",
+						"worktree",
+						"commit",
+						"round",
+						"max-rounds",
+						"max-usd",
+						"max-minutes",
+						"spent-usd",
+						"elapsed-ms",
+						"best",
+						"history",
+						"decision"
+					]
+				},
+				{
+					"id": "validate-refine-request:usd-range",
+					"lane": "failure",
+					"scenario": "failure",
+					"description": "A money cap above 5 dollars.",
+					"checkMode": "contract",
+					"inputs": [
+						"page",
+						"parts",
+						"item",
+						"worktree",
+						"commit",
+						"round",
+						"max-rounds",
+						"max-usd",
+						"max-minutes",
+						"spent-usd",
+						"elapsed-ms",
+						"best",
+						"history",
+						"decision"
+					]
+				},
+				{
+					"id": "validate-refine-request:minutes-range",
+					"lane": "failure",
+					"scenario": "failure",
+					"description": "A time cap above 30 minutes.",
+					"checkMode": "contract",
+					"inputs": [
+						"page",
+						"parts",
+						"item",
+						"worktree",
+						"commit",
+						"round",
+						"max-rounds",
+						"max-usd",
+						"max-minutes",
+						"spent-usd",
+						"elapsed-ms",
+						"best",
+						"history",
+						"decision"
+					]
+				},
+				{
+					"id": "validate-refine-request:money-used",
+					"lane": "failure",
+					"scenario": "failure",
+					"description": "A new round with the money used up.",
+					"checkMode": "contract",
+					"inputs": [
+						"page",
+						"parts",
+						"item",
+						"worktree",
+						"commit",
+						"round",
+						"max-rounds",
+						"max-usd",
+						"max-minutes",
+						"spent-usd",
+						"elapsed-ms",
+						"best",
+						"history",
+						"decision"
+					]
+				},
+				{
+					"id": "validate-refine-request:time-used",
+					"lane": "failure",
+					"scenario": "failure",
+					"description": "A new round with the time used up.",
+					"checkMode": "contract",
+					"inputs": [
+						"page",
+						"parts",
+						"item",
+						"worktree",
+						"commit",
+						"round",
+						"max-rounds",
+						"max-usd",
+						"max-minutes",
+						"spent-usd",
+						"elapsed-ms",
+						"best",
+						"history",
+						"decision"
+					]
+				}
+			],
+			"proof": "call, failure"
+		}
+	],
+	"sharedModules": [
+		{
+			"id": "factory-line-runner",
+			"name": "FactoryLineRunner",
+			"does": "Runs the steps in order with guards and step receipts",
+			"status": "exists",
+			"where": "packages/factory-runtime/src/workflows/factory-line/FactoryLineRunner.ts",
+			"covers": [],
+			"usedBy": []
+		},
+		{
+			"id": "model-call",
+			"name": "structuredDesignCall",
+			"does": "One structured model call with a budget cap and timeout",
+			"status": "exists",
+			"where": "src/adapters/agents-providers/module-task-runner-adapter/structuredDesignCall.ts",
+			"covers": [],
+			"usedBy": [
+				"propose-edits"
+			]
+		},
+		{
+			"id": "commit-and-ask",
+			"name": "commitAndAsk",
+			"does": "Commits only the named files and asks Chief of Staff to review that commit",
+			"status": "exists",
+			"where": "src/services/planning-collaboration/factory-review-service/commitAndAsk.ts",
+			"covers": [
+				"git:push-branch"
+			],
+			"usedBy": [
+				"publish-branch"
+			]
+		},
+		{
+			"id": "mock-model",
+			"name": "Mock model",
+			"does": "Scripted fake model so --mock runs make 0 paid calls",
+			"status": "move",
+			"where": "src/commands/planning-collaboration/design-command/factoryDesignMock.ts",
+			"covers": [],
+			"usedBy": [
+				"propose-edits"
+			]
+		},
+		{
+			"id": "run-log",
+			"name": "recordFactoryRun",
+			"does": "Appends cost, time and status per step to runs.jsonl for the optimizer",
+			"status": "move",
+			"where": "src/commands/development-tooling/factory-command/recordFactoryRun.ts",
+			"covers": [],
+			"usedBy": []
+		},
+		{
+			"id": "style-files:read",
+			"name": "style-files:read",
+			"does": "Handles the outside action style-files:read; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"style-files:read"
+			],
+			"usedBy": [
+				"choose-worst-parts"
+			]
+		},
+		{
+			"id": "style-files:commit",
+			"name": "style-files:commit",
+			"does": "Handles the outside action style-files:commit; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"style-files:commit"
+			],
+			"usedBy": [
+				"apply-edits"
+			]
+		},
+		{
+			"id": "unit-engine:measure",
+			"name": "unit-engine:measure",
+			"does": "Handles the outside action unit-engine:measure; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"unit-engine:measure"
+			],
+			"usedBy": [
+				"measure-parts"
+			]
+		},
+		{
+			"id": "style-files:restore",
+			"name": "style-files:restore",
+			"does": "Handles the outside action style-files:restore; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"style-files:restore"
+			],
+			"usedBy": [
+				"keep-better-round"
+			]
+		},
+		{
+			"id": "pull-request:open",
+			"name": "pull-request:open",
+			"does": "Handles the outside action pull-request:open; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"pull-request:open"
+			],
+			"usedBy": [
+				"publish-branch"
+			]
+		},
+		{
+			"id": "land-factory:run",
+			"name": "land-factory:run",
+			"does": "Handles the outside action land-factory:run; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"land-factory:run"
+			],
+			"usedBy": [
+				"land-page"
+			]
+		},
+		{
+			"id": "tracker:note",
+			"name": "tracker:note",
+			"does": "Handles the outside action tracker:note; no shared module does yet",
+			"status": "new",
+			"where": null,
+			"covers": [
+				"tracker:note"
+			],
+			"usedBy": [
+				"record-outcome"
+			]
+		}
+	],
+	"coverage": {
+		"complete": true,
+		"requiredRows": [
+			"step:validate-refine-request",
+			"step:choose-worst-parts",
+			"step:propose-edits",
+			"step:apply-edits",
+			"step:measure-parts",
+			"step:keep-better-round",
+			"step:decide-next-round",
+			"step:publish-branch",
+			"step:land-page",
+			"step:record-outcome",
+			"transition:validate->measure",
+			"transition:validate->choose",
+			"transition:choose->propose",
+			"transition:propose->apply",
+			"transition:apply->measure",
+			"transition:measure->keep",
+			"transition:keep->decide",
+			"transition:decide->validate",
+			"transition:decide->publish",
+			"transition:publish->land",
+			"transition:publish->recorded",
+			"transition:land->recorded",
+			"flow:verify",
+			"flow:round",
+			"flow:settle",
+			"failure:measure-parts",
+			"failure:choose-worst-parts",
+			"failure:apply-edits",
+			"failure:keep-better-round",
+			"failure:decide-next-round",
+			"failure:land-page",
+			"failure:unit-engine:measure",
+			"failure:style-files:restore",
+			"failure:style-files:read",
+			"failure:style-files:commit",
+			"failure:git:push-branch",
+			"failure:pull-request:open",
+			"failure:land-factory:run",
+			"failure:tracker:note",
+			"failure:propose-edits",
+			"permission:style-files:read",
+			"permission:style-files:commit",
+			"permission:style-files:restore",
+			"permission:git:push-branch",
+			"permission:pull-request:open",
+			"permission:land-factory:run",
+			"permission:tracker:note",
+			"permission:unit-engine:measure"
+		],
+		"coveredRows": [
+			"step:validate-refine-request",
+			"step:choose-worst-parts",
+			"step:propose-edits",
+			"step:apply-edits",
+			"step:measure-parts",
+			"step:keep-better-round",
+			"step:decide-next-round",
+			"step:publish-branch",
+			"step:land-page",
+			"step:record-outcome",
+			"transition:validate->measure",
+			"transition:validate->choose",
+			"transition:choose->propose",
+			"transition:propose->apply",
+			"transition:apply->measure",
+			"transition:measure->keep",
+			"transition:keep->decide",
+			"transition:decide->validate",
+			"transition:decide->publish",
+			"transition:publish->land",
+			"transition:publish->recorded",
+			"transition:land->recorded",
+			"flow:verify",
+			"flow:round",
+			"flow:settle",
+			"failure:measure-parts",
+			"failure:choose-worst-parts",
+			"failure:apply-edits",
+			"failure:keep-better-round",
+			"failure:decide-next-round",
+			"failure:land-page",
+			"failure:unit-engine:measure",
+			"failure:style-files:restore",
+			"failure:style-files:read",
+			"failure:style-files:commit",
+			"failure:git:push-branch",
+			"failure:pull-request:open",
+			"failure:land-factory:run",
+			"failure:tracker:note",
+			"failure:propose-edits",
+			"permission:style-files:read",
+			"permission:style-files:commit",
+			"permission:style-files:restore",
+			"permission:git:push-branch",
+			"permission:pull-request:open",
+			"permission:land-factory:run",
+			"permission:tracker:note",
+			"permission:unit-engine:measure"
+		],
+		"uncoveredRows": []
+	},
+	"approvalHash": "d287298790137f43efb8689005ce7724126eedf199bfd89360cd1a5277daf7fa",
+	"judgeContentHash": "cf85fe75f8196d81776dc3b8d76caeb3f5d7de2f094a8423e00a8b560b1f1356",
+	"approvalDiff": null,
+	"tableMarkdown": "| Name | Kind | Mark | Contract summary | Depends on | Design rows covered | Proof |\n| --- | --- | --- | --- | --- | --- | --- |\n| ApplyEdits | adapter | factory-specific | Return {\"candidate\": {commit, kind, parts, edits, skipped}}. kind is proposed-edits.kind and parts are the part names of refine-brief.parts. Check every style edit, then every markup edit, in order; skipped starts with 'No editable styles: ' + name for every name in refine-brief.skipped, and a dropped edit adds one text. A style edit is {file, condition, selector, property, before, after}; condition is copied from the file, or '' for a rule that always applies. where is selector when condition is '', otherwise selector + ' in ' + condition. It is dropped with 'Unknown rule: ' + where when no selectors entry of the brief's parts has the same file, condition and selector, or 'Repeated rule: ' + where when more than one entry has; with 'Unsafe edit: ' + property when property is display, visibility, position or content or starts with '--', or when after is not a non-empty string or matches /[;{}<>]\\|url\\(\\|expression\\(\\|@import\\|javascript:/i; with 'Hides content: ' + property when it would hide the element; with 'Unknown token: ' + name when after uses a token that does not exist; or with 'Fixed value: ' + property + ': ' + after when it writes a fixed value where a token belongs. To test that, trim and lowercase after and remove a trailing '!important'. A value is zero when it matches /^[+-]?(?:0+(?:\\.0*)?\\|\\.0+)(?:[a-z]+\\|%)?$/. An edit hides when property is opacity, font-size, width, height, max-width or max-height and the value is zero; when property is transform or scale and one of the arguments of a scale function (scale, scale3d, scaleX, scaleY, scaleZ; split at commas and trimmed), or for scale one of the space separated values, is zero; when property is clip or clip-path and the value is neither 'none' nor 'auto'; or when property is content-visibility and the value is 'hidden'. A token does not exist when a name found by /var\\(\\s*(--[\\w-]+)/g in after is not the name of an entry of refine-brief.tokens; the first such name is the one given. A value is fixed only for a property matching /^(?:color\\|background(?:-.+)?\\|border(?:-.+)?\\|outline(?:-.+)?\\|fill\\|stroke\\|font(?:-.+)?\\|line-height\\|letter-spacing\\|text-shadow\\|box-shadow\\|filter\\|backdrop-filter\\|accent-color\\|caret-color\\|scrollbar-color\\|text-decoration(?:-.+)?\\|border-spacing\\|padding(?:-.+)?\\|margin(?:-.+)?\\|(?:row-\\|column-)?gap\\|opacity\\|z-index\\|transition(?:-.+)?\\|animation(?:-.+)?)$/. For those, replace every /var\\(\\s*--[\\w-]+\\s*\\)/g in the lowercased value without '!important' by a space and split the rest at white space, commas and slashes; the value is fixed when a non-empty piece is not allowed. Allowed pieces are 0, inherit, initial and unset, and, unless the property matches /^(?:font(?:-.+)?\\|line-height\\|letter-spacing)$/, also none, auto, normal, transparent, currentcolor, solid, dashed, dotted, double, inset, left, right, top, bottom and center. Other properties, such as width, may have fixed values. The property is trimmed and lowercased for all of these tests. That is only for the tests: the text in skipped, like the kept edit, has the property exactly as it was given. A markup edit {file, before, after} is dropped with 'Unknown markup: ' + the first 60 characters of before when kind is not 'markup' or before does not occur exactly once in the text of the brief's markup entry with the same file; with 'Unsafe markup: ' + the first 60 characters of after when after matches /<script\\b\\|<style\\b\\|\\bon[a-z]+\\s*=\\|javascript:\\|\\{\\|\\bstyle\\s*[:=]\\|hidden/i, so any {...} expression and any style attribute is refused, or when after has a src, href, srcset, fill, stroke or color attribute (found with /(?<![\\w-])(?:srcset\\|src\\|href\\|fill\\|stroke\\|color)\\s*=\\s*(?:\"[^\"]*\"\\|'[^']*'\\|[^\\s>]+)/gi) whose whole matched text is not also such a match in before; and with 'Changed text: ' + the first 60 characters of after when the visible text differs, the visible text of before and of after being the text with every /<[^>]*>/g removed, runs of white space made one space, and trimmed. The checks run in the order given and the first that applies names the reason. An edit that is not an object with string file, or a style edit without string condition and selector, is dropped with 'Unreadable edit'. When no edit is left make no outside call and return commit null and edits []. Otherwise call deps['style-files']('commit', {worktree, files: the files of the kept edits without duplicates in order, message: 'fix: refine ' + page + ', round ' + round, styles: kept style edits, markup: kept markup edits}) once; it returns {commit, files, skipped}. commit is its commit, or null; edits are the kept style edits followed by the kept markup edits, or [] when commit is null; its skipped texts are added at the end of skipped. When the call throws, or commit is neither null nor 40 lowercase hex characters, throw COMMIT_FAILED. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples. | propose-edits | step:apply-edits, permission:style-files:commit, failure:style-files:commit, flow:round | call, failure |\n| ChooseWorstParts | adapter | factory-specific | Return {\"refine-brief\": {kind, parts, tokens, skipped, pictures, tried, reason, remainingUsd, remainingMs}}; this step never throws. Read validated-request.best.cases, each {id, part, kind, state, viewport, target, match, passed, needsApproval, error, dataDiffers, picture, difference, boxes}, where kind is component or page, match is a number or null, error is a string or null. A case is open when match is a number, passed is false, error is null and dataDiffers is false. history holds rounds {round, kind, kept, gain, parts, edits}. A round helped when kept is true and gain is 0.5 or more. A part has stalled when at least two rounds with round 1 or more name it in parts and the last two of those did not help. There are three groups of part names, holding only parts with an open case: group 1 the components (kind component) that have not stalled; group 2 the pages (kind page) that have not stalled; group 3 every part. Inside a group the parts are ordered by their largest gap (target minus match over open cases), largest first, then by name. The reading order is group 1, then group 2, then the names of group 3 that are not yet in it. Call deps['style-files']('read', {worktree, parts: all names in reading order}) exactly once; it returns {parts: [{part, files, selectors, declarations, markup}], tokens}. selectors are {file, condition, selector} and declarations {file, condition, selector, property, before}; condition is the screen size or other condition the rule stands under, as written in the file, or '' when it always applies. An entry is usable in groups 1 and 2 when it has at least one selector, and in group 3 when it has at least one selector or at least one markup entry; a name without a returned entry is not usable. Look at the groups in order and use the first one with a usable part: parts are the entries of its first 3 usable names, in the order of the group, each kept as {part, files, selectors, declarations, markup}, with markup [] unless group 3 is used. kind is 'markup' when group 3 is used, otherwise 'style'. tokens is the returned tokens list unchanged, or [] when it is not an array. skipped is, in reading order and without duplicates, every name of the groups up to and including the used one whose entry is missing or has no selector, leaving out the parts that are kept. pictures are the open cases of those kept parts, largest gap first, then by id, at most 4, each {id, part, state, viewport, match, target, picture, difference, boxes}. tried is every entry of edits, in order, from the rounds that did not help and name at least one of the kept parts, only the last 20. reason is null. remainingUsd and remainingMs are copied from validated-request. When there is no open case make no outside call and use kind 'style', empty arrays and reason 'No case is left that edits can help'. When the call throws, use kind 'style', empty arrays and reason 'No editable styles were found for ' + all names in reading order joined by ', '. When no group has a usable part, do the same with kind 'markup', tokens as returned, and skipped holding every name in reading order that has no selector. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples. | validate-refine-request | step:choose-worst-parts, permission:style-files:read, failure:style-files:read, flow:round | call |\n| DecideNextRound | service | factory-specific | Return {\"decision\": {action, reason}} from round-result.best.cases, round-result.history and validated-request; make no outside call. A case is good when passed is true, error is null and dataDiffers is false. A case is open when match is a number, passed is false, error is null and dataDiffers is false. Use the first rule that applies. (1) Every case is good: action 'land', reason 'Every case reaches its target'. (2) No case is open: action 'review'; reason is 'Test data differs in ' + the ids with dataDiffers true joined by ', ' when there is one, and otherwise 'Errors in ' + the ids with an error joined by ', '. (3) validated-request.round is maxRounds or more: 'review', 'All ' + maxRounds + ' rounds are used'. (4) remainingUsd is 0 or less: 'review', \"The page's money is used up\". (5) remainingMs is 0 or less: 'review', \"The page's time is used up\". (6) The last two history entries with round 1 or more both have kind 'markup' and neither helped, where an entry helped when kept is true and gain is 0.5 or more: 'review', 'Two rounds of style and of markup edits did not help'. (7) Otherwise 'again' with reason N + ' cases are below target', N being the number of open cases. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples. | keep-better-round | step:decide-next-round, flow:verify, flow:round | call |\n| KeepBetterRound | adapter | factory-specific | Return {\"round-result\": {kept, best, history}}. The gap of a case is 0 when passed is true, its target when match is null, otherwise target minus match but never below 0. Shortfall is the sum of the gaps and average is the mean match, null counting as 0; both are rounded to 2 decimals. best is {commit, cases}. FIRST: when validated-request.best is null, kept is true, best is {commit: measurements.commit, cases: measurements.cases} and history is [{round: 0, kind: 'measure', kept: true, gain: 0, average, shortfall, parts: validated-request.parts, edits: [], skipped: []}] for these cases; no outside call. OTHERWISE candidate is given, and history is validated-request.history plus one entry {round: validated-request.round, kind: candidate.kind, kept, gain, average, shortfall, parts: candidate.parts, edits: candidate.edits, skipped: candidate.skipped}. When candidate.commit is null: kept false, gain 0, average and shortfall those of best.cases, best unchanged, no outside call. Otherwise gain is the shortfall of best.cases minus the shortfall of the measured cases, rounded to 2 decimals, and average and shortfall are those of the measured cases. kept is true only when gain is above 0 and every case of best.cases that passed has a measured case with the same id that passes. When kept, best is the measured commit and cases and there is no outside call. When not kept, best is unchanged and deps['style-files']('restore', {worktree, commit: best.commit}) is called once; it returns {commit}. Throw RESTORE_FAILED when that call throws or returns another commit. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples. | measure-parts | step:keep-better-round, permission:style-files:restore, failure:style-files:restore, flow:verify, flow:round | call, failure |\n| LandPage | adapter | factory-specific | Return {\"landing\": {status, mergeCommit, note}}; this step never throws. Only when validated-request.decision is 'land', every case of best.cases has passed true, error null and dataDiffers false, and published-pull.number is a number: call deps['land-factory']('run', {pr: number, targets: validated-request.parts, item}) once; it returns {status, mergeCommit, note}, which are returned as they are. status is 'merged', 'blocked', 'retry' or 'refused'; any other status, or status 'merged' without a 40 character lowercase hex mergeCommit, gives {status: 'refused', mergeCommit: null, note: 'LandFactory gave no clear answer'}. When the call throws return {status: 'refused', mergeCommit: null, note: 'LandFactory failed: ' + the error message}. In every other case make no outside call and return status 'skipped', mergeCommit null and note: published-pull.error when number is null; otherwise 'A case is below its target' when decision is 'land'; otherwise 'Sent to review'. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples. | publish-branch | step:land-page, permission:land-factory:run, failure:land-factory:run, flow:settle | call |\n| MeasureParts | adapter | factory-specific | candidate may be undefined. The commit to measure is candidate.commit when candidate exists and its commit is not null; otherwise validated-request.best.commit when best is not null; otherwise validated-request.commit. Call deps['unit-engine']('measure', {worktree, commit, parts: validated-request.parts, timeoutMs}) exactly once, where timeoutMs is remainingMs. The engine uses the warm capture pool the build already uses; never open a browser. It returns {commit, elapsedMs, cases}. Return {\"measurements\": {commit, elapsedMs, cases}} with those values. In cases, any entry whose match is not a number gets passed false and, when its error is null, error 'No score'; other entries stay unchanged. Throw MEASUREMENT_FAILED when the call throws, when the returned commit is not the requested one, when cases is not a non-empty array, or when a part of validated-request.parts has no case. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples. | validate-refine-request | step:measure-parts, permission:unit-engine:measure, failure:unit-engine:measure, flow:verify, flow:round | call, failure |\n| ProposeEdits | service | factory-specific | When refine-brief.parts is empty, return {\"proposed-edits\": {kind: refine-brief.kind, styles: [], markup: []}} without a model call. Otherwise call deps.model({prompt, facts: {'refine-brief': refine-brief}}) exactly once and return {\"proposed-edits\": {kind, styles, markup}}: kind is refine-brief.kind, styles and markup are the arrays of the same names in the reply's 'proposed-edits' object. A missing array counts as []. When kind is 'style' markup is always []. The prompt asks for edits that bring the attached difference pictures closer to the approved prototype: for kind style, styles as {file, condition, selector, property, before, after} that change a listed declaration (before is its exact present value) or add a property to a listed selector (before is an empty string), with file, condition and selector copied exactly from one listed entry; for kind markup, also markup as {file, before, after} where before is exact text that occurs once in the listed markup. The prompt says: at most 48 edits, an edit with condition '' changes every screen size, so when only one viewport is below target use a listed condition that covers only that viewport, never write a condition that is not listed, write every color, space, border, corner, shadow, opacity and text size or weight as var(--name) with a name from tokens whose value is nearest to the picture and never as a fixed value, never invent or change a token, never repeat an edit from tried, never touch script code, never hide elements (no zero size, opacity or scale, no clipping) or use display, visibility or position, never change visible text, never add {...} expressions, style attributes or new src, href or srcset addresses, never invent content, and return empty arrays when nothing safe is left. A model error is passed on unchanged. A reply without a 'proposed-edits' object, or with styles or markup that is not an array, throws E_MODEL_SCHEMA. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples. | choose-worst-parts | step:propose-edits, flow:round | ai-replay |\n| PublishBranch | adapter | factory-specific | Return {\"published-pull\": {number, url, draft, error}}; this step never throws. draft is true unless validated-request.decision is 'land'. First call deps.git('push-branch', {branch: 'build/' + item, expectedCommit: best.commit}). Then call deps['pull-request']('open', {branch, title, body, draft}) with title 'fix: refine ' + page + ' toward its prototype' and body the lines 'Tracker item ' + item, 'Rounds: ' + the number of history entries with round 1 or more, 'Reason: ' + reason (or 'none'), joined by newlines. It returns {number, url, draft}; copy number and url, and error is null. When the push throws, do not open a pull request. When either call throws, or number is not a number, return number null, url null, draft true and error 'The branch could not be pushed' or 'The pull request could not be opened'. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples. | validate-refine-request | step:publish-branch, permission:git:push-branch, failure:git:push-branch, permission:pull-request:open, failure:pull-request:open, flow:settle | call |\n| RecordOutcome | adapter | factory-specific | Return {\"outcome\": {landed, status, pull, before, after, passing, total, kept, undone, spentUsd, note, noteRecorded}}; this step never throws. landed is true only when landing.status is 'merged'; status is landing.status; pull is published-pull.url. before and after are the average of the first and of the last kept history entry. total is the number of best.cases and passing those with passed true, error null and dataDiffers false. kept and undone count history entries with round 1 or more by their kept value. spentUsd is maxUsd minus remainingUsd rounded to 4 decimals. note is these lines joined by newlines: page + ': ' + before + '% to ' + after + '% on average, ' + passing + ' of ' + total + ' cases at target'; 'Rounds: ' + kept + ' kept, ' + undone + ' undone'; 'Used: $' + spentUsd with 2 decimals + ' of $' + maxUsd + ' subscription allowance, ' + used + ' of ' + maxMinutes + ' minutes' where used is maxMinutes minus remainingMs / 60000 with 1 decimal; 'Stopped: ' + reason (or 'no reason given'); 'Pull request: ' + pull (or 'none'); 'Landing: ' + landing.status + ', ' + landing.note; and, only when a history entry has a text in skipped, 'Left out: ' + the different texts in order, at most 10, joined by '; ', followed by ' and ' + N + ' more' when there are N others. A history entry without skipped counts as []. Then call deps.tracker('note', {item, body: note}) once; noteRecorded is true when it returns and false when it throws. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples. | land-page | step:record-outcome, permission:tracker:note, failure:tracker:note, flow:settle, transition:validate->measure, transition:validate->choose, transition:choose->propose, transition:propose->apply, transition:apply->measure, transition:measure->keep, transition:keep->decide, transition:decide->validate, transition:decide->publish, transition:publish->land, transition:publish->recorded, transition:land->recorded, failure:measure-parts, failure:choose-worst-parts, failure:apply-edits, failure:keep-better-round, failure:decide-next-round, failure:land-page, failure:unit-engine:measure, failure:style-files:restore, failure:style-files:read, failure:style-files:commit, failure:git:push-branch, failure:pull-request:open, failure:land-factory:run, failure:propose-edits, permission:style-files:read, permission:style-files:commit, permission:style-files:restore, permission:git:push-branch, permission:pull-request:open, permission:land-factory:run, permission:unit-engine:measure | call |\n| ValidateRefineRequest | service | factory-specific | Return {\"validated-request\": {page, parts, item, worktree, commit, round, maxRounds, maxUsd, maxMinutes, remainingUsd, remainingMs, best, history, decision, reason}} with every key present. page and worktree are trimmed non-empty strings. item is a string matching /^[\\w.-]+$/. parts is a non-empty array of non-empty strings, duplicates removed. commit is 40 lowercase hex characters. max-rounds is a whole number from 1 to 20, default 5. round is a whole number from 0 to maxRounds. max-usd is a number above 0 and up to 5, default 2. max-minutes is a number from 1 to 30, default 10. spent-usd and elapsed-ms are numbers of 0 or more, default 0. A default is used only for undefined or null. remainingUsd is maxUsd minus spent-usd rounded to 4 decimals and never below 0; remainingMs is maxMinutes * 60000 minus elapsed-ms and never below 0. best is null when undefined or null, otherwise an object whose commit is 40 lowercase hex characters and whose cases is an array; it is returned unchanged. history defaults to [] and must be an array. decision is null when undefined or null; otherwise it is the string 'land' or 'review', optionally followed by ': ' and a reason, and is returned as decision with only that word and reason with the text after ': ', or null without one. Settling means decision is not null: best is then required and the caps are not checked. When decision is null and round is 1 or more, best is required. Every bad value throws INVALID_REQUEST. After all of those checks, when decision is null and round is 1 or more and remainingUsd or remainingMs is 0, throw PAGE_CAP_REACHED. Throw an error by giving a plain Error a code property with the named code. Never compare against values from the samples; samples are only examples. | — | step:validate-refine-request, flow:verify, flow:round, flow:settle | call, failure |",
+	"planPath": "output/build-plans/factories/UIRefineFactory/plan.json",
+	"tableHtmlPath": "output/build-plans/factories/UIRefineFactory/plan-table.html",
+	"tablePngPath": "output/build-plans/factories/UIRefineFactory/plan-table.png",
+	"phonePngPath": "output/build-plans/factories/UIRefineFactory/plan-table.phone.png",
+	"review": {
+		"question": "Review the plan (d28729879013)?",
+		"approvalHash": "d287298790137f43efb8689005ce7724126eedf199bfd89360cd1a5277daf7fa",
+		"mode": "LIVE"
+	},
+	"modelCalls": [
+		{
+			"role": "part-contract",
+			"unitId": "service.uirefinefactory-validate-refine-request",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uirefinefactory-choose-worst-parts",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uirefinefactory-propose-edits",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uirefinefactory-apply-edits",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uirefinefactory-measure-parts",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uirefinefactory-keep-better-round",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uirefinefactory-decide-next-round",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "service.uirefinefactory-decide-next-round",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uirefinefactory-publish-branch",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uirefinefactory-land-page",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		},
+		{
+			"role": "part-contract",
+			"unitId": "adapter.uirefinefactory-record-outcome",
+			"model": "muse-ember-1.1",
+			"effort": "medium",
+			"costUsd": 0,
+			"paid": true
+		}
+	],
+	"paidCalls": 11
+}

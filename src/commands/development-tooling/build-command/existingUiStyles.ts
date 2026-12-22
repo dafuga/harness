@@ -1,7 +1,5 @@
-import { phase } from '../../../utils/development-tooling/buildTiming';
 import postcss from 'postcss';
 import { z } from 'zod';
-import type { FactoryRunModelCaller } from '../factory-command/factoryRun.types';
 
 const property =
 	/^(?:(?:margin|padding)(?:-(?:inline|block|top|left|right|bottom)(?:-start|-end)?)?|(?:row-|column-)?gap|(?:min-|max-)?(?:height|width)|font-size|font-weight|line-height|letter-spacing|text-align|color|background(?:-color)?|border(?:-(?:top|right|bottom|left|color|width|radius))?|box-shadow|opacity|align-items|justify-(?:content|items)|grid-template-columns|flex(?:-(?:grow|shrink|basis))?)$/;
@@ -91,40 +89,4 @@ export function applyStyles(files: Map<string, string>, edits: unknown) {
 		result.set(change.file, slice.prefix + root.toString() + slice.suffix);
 	}
 	return result;
-}
-
-function isEmberLaunchFailure(model: string, err: unknown): boolean {
-	return (
-		model === 'muse-ember-1.1' &&
-		err instanceof Error &&
-		'code' in err &&
-		err.code === 'E_MODEL_EXEC'
-	);
-}
-
-export async function proposeStyles(
-	call: FactoryRunModelCaller,
-	prompt: string,
-	model = 'muse-ember-1.1',
-	options?: { schema?: z.ZodType; systemPrompt?: string; images?: readonly string[] }
-) {
-	if (!['muse-ember-1.1', 'gemini-helium'].includes(model)) throw Error('Expected Ember or Helium');
-	const request = {
-		stepId: 'code-part',
-		model,
-		effort: 'high',
-		maxBudgetUsd: 0,
-		schema: options?.schema ?? schema,
-		prompt,
-		images: options?.images,
-		systemPrompt:
-			options?.systemPrompt ??
-			'Improve the existing UI to match its approved prototype design. Inspect the attached diff/reference images, measured box deltas, and region summaries carefully. You may update listed CSS declarations (exact matching before value) or add a new safe visual declaration to an existing listed selector using before: "". Never use display/visibility/position, never hide elements, alter behavior, or approximate missing content. Favor existing design tokens. Return empty edits only if no safe improvement exists.'
-	};
-	try {
-		return await phase('model', () => call(request), model, 1);
-	} catch (e) {
-		if (!isEmberLaunchFailure(model, e)) throw e;
-		return phase('model', () => call({ ...request, model: 'gemini-helium' }), 'gemini-helium', 1);
-	}
 }

@@ -1,8 +1,7 @@
-import { timingDirectory } from '../../../utils/development-tooling/buildTiming';
 import { Option, type Command } from 'commander';
 import { collect } from '../factory-command/registerFactoryRun';
-import { timedRun } from '../factory-command/LandFactory/runTimes';
 import { runUiCommand } from '../factory-command/uiCommandFactory';
+import { buildPage } from '../factory-command/UIRefineFactory/refineExisting';
 import { previewBuild } from './previewBuild';
 import type { BuildOptions } from './buildStages.types';
 
@@ -45,7 +44,7 @@ export function createUiTarget(command: Command, kind: string, mode: string) {
 		.option('--target <target>', 'Build target.')
 		.option(
 			'--mode <mode>',
-			'Build mode. Use refine with pinned page measurements for local style repairs.'
+			'Build mode. Use refine to bring an existing page closer to its prototype.'
 		);
 }
 
@@ -59,22 +58,6 @@ function printLegacyUiAliasHint(
 	);
 }
 
-/** A page build or refine; its timing line is written when it ends. */
-function buildPage(name: string, options: BuildOptions) {
-	const { item, mock, mode } = options;
-	const run = async (): Promise<object> => {
-		if (mode !== 'refine') return runUiCommand('page', name, options);
-		return (await import('./buildExistingUi')).refineExistingPage(name, options);
-	};
-	const what = { kind: mode === 'refine' ? mode : 'page', what: name, item, mock };
-	return timedRun(what, run, timingDirectory(options.out));
-}
-
-function buildsPage(kind: string, { mode, dryRun }: BuildOptions) {
-	if (mode === 'refine' && kind !== 'page') throw new Error('Refine is a page build.');
-	return kind === 'page' && (mode === 'refine' || !dryRun);
-}
-
 export async function executeUiModeAction(
 	mode: 'design' | 'plan' | 'build',
 	kind: 'ui' | 'component' | 'page' | 'feature',
@@ -83,7 +66,7 @@ export async function executeUiModeAction(
 ) {
 	if (kind !== 'ui') printLegacyUiAliasHint(mode, kind);
 	const targetKind = kind === 'ui' ? (options.kind ?? 'page') : kind;
-	if (mode === 'build' && buildsPage(targetKind, options)) return buildPage(name, options);
+	if (mode === 'build' && targetKind === 'page' && !options.dryRun) return buildPage(name, options);
 	const flags = mode === 'build' ? options : { ...options, [mode]: true };
 	return flags.dryRun
 		? previewBuild(targetKind, name, flags)
