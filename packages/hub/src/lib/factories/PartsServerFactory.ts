@@ -1,38 +1,72 @@
-import type { ProjectSnapshot } from '../../../../desktop/src/models/development-tooling/Desktop.types';
-import type {
-	HarnessRevision,
-	HarnessMeasurement
-} from '$reports/models/explorer-ui/Harness.types';
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
+import { checkCanOpenProject } from '@dafuga01/factory-runtime/modules/checkCanOpenProject';
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import type { Context } from '../../routes/api/[...path]/hub-api-controller/HubApiController.types';
 import { hubFail } from '../../utils/development-tooling/hubJson';
-import { hubHttp } from '../../utils/networking-security/hub-http/hubHttp';
 import type { hubQuery } from '../../routes/api/[...path]/hub-api-controller/hubHttp';
 import { hostedCapabilities } from '../../../../desktop/src/utils/hostedCapabilities';
+import { pageTimings } from './PartsServerFactory.timings';
 import { executable } from './ProjectsServerFactory';
+
+// The front door resolved the session; either kind may act, so the kind is not read here.
+const access = checkAccess({ who: 'signed-in', allow: [{ kind: 'browser' }, { kind: 'native' }] });
+const receipt = confirmReceipt({ outcomes: ['matched'] });
+const { json } = respond({ refusals: {} });
+const commitPattern = /^[a-f0-9]{40}$/;
+const entityReads = ['entity', 'history', 'source', 'messages', 'threads', 'image'];
+
+function reply(body: unknown, status = 200): Response {
+	const response = json(body, status);
+	response.headers.set('Referrer-Policy', 'no-referrer');
+	return response;
+}
+
+/** Answers only with what was asked for; an answer for anything else is not passed on. */
+function asked<T>(value: T, matches: (value: T) => boolean): Response {
+	const confirmed = receipt(value, {
+		parse: () => value,
+		match: () => (matches(value) ? 'matched' : undefined)
+	}).confirmed;
+	return confirmed ? reply(value) : reply({ error: 'unavailable' }, 503);
+}
+
+/** Nothing of a project is read before this person can open it. */
+async function mustOpen({ api, actor, projectId }: Context) {
+	const canOpen = checkCanOpenProject({
+		open: (actorId, project) => api.getProject({ ...actor, id: actorId }, project)
+	});
+	if (!(await canOpen(actor.id, projectId)).allowed) return hubFail('forbidden');
+}
 
 export async function readParts(
 	c: Context,
 	operation: string,
 	parseQuery: typeof hubQuery
 ): Promise<Response> {
-	const { actor, projection, projectId, request } = c;
-	if (request.method !== 'GET') return hubHttp({ error: 'method-denied' }, 405);
+	const { actor, projectId, request } = c;
+	if (!access({ actor, kind: 'browser' }).allowed) return reply({ error: 'session-required' }, 401);
+	if (request.method !== 'GET') return reply({ error: 'method-denied' }, 405);
 	const params = new URL(request.url).searchParams;
 	for (const key of ['commit', 'branch', 'entityId', 'path', 'version', 'sha256', 'page']) {
 		if (params.getAll(key).length > 1) return hubFail('invalid-input');
 	}
+	const commit = params.get('commit');
 	if (operation === 'registry') {
-		const commit = params.get('commit');
-		if (!commit || !/^[a-f0-9]{40}$/.test(commit)) return hubFail('invalid-input');
-		return hubHttp(await projection.registry(actor, projectId, commit));
+		if (!commit || !commitPattern.test(commit)) return hubFail('invalid-input');
+		await mustOpen(c);
+		return reply(await c.projection.registry(actor, projectId, commit));
 	}
-	if (operation === 'snapshot') return readSnapshot(c, params);
+	if (operation === 'snapshot') {
+		if (commit !== null && !commitPattern.test(commit)) return hubFail('invalid-input');
+		await mustOpen(c);
+		return readSnapshot(c, params);
+	}
 	return readEntity(c, operation, parseQuery);
 }
 async function readSnapshot(c: Context, params: URLSearchParams) {
 	const { actor, api, projection, projectId } = c;
 	const commit = params.get('commit');
-	if (commit !== null && !/^[a-f0-9]{40}$/.test(commit)) return hubFail('invalid-input');
 	const snapshot = await projection.snapshot(actor, projectId, {
 		branch: params.get('branch'),
 		commit
@@ -48,12 +82,13 @@ async function readSnapshot(c: Context, params: URLSearchParams) {
 		const web = row.planned ? undefined : timings?.seconds.get(row.id);
 		return { ...row, pageSpeed: web === undefined ? null : { loadSeconds: { Web: web } } };
 	});
-	return hubHttp({
+	const shown = {
 		...snapshot,
 		entities,
 		writable: agents && !commit && snapshot.revision.atTip,
 		capabilities: hostedCapabilities({ ...project, executionAvailable: agents }, projectId)
-	});
+	};
+	return asked(shown, (answer) => answer.project.id === projectId);
 }
 
 function parseHistoryPage(raw: string | null): number {
@@ -68,125 +103,26 @@ async function readEntity(
 	operation: string,
 	parseQuery: typeof hubQuery
 ): Promise<Response> {
-	if (!['entity', 'history', 'source', 'messages', 'threads', 'image'].includes(operation))
-		return hubHttp({ error: 'not-found' }, 404);
+	if (!entityReads.includes(operation)) return reply({ error: 'not-found' }, 404);
 	const { actor, api, projection, projectId, request } = c,
 		q = parseQuery(request);
-	const reads = {
-		history: () =>
-			projection.history(actor, projectId, {
-				...q,
-				page: parseHistoryPage(new URL(request.url).searchParams.get('page'))
-			}),
-		entity: () => projection.entity(actor, projectId, q),
-		source: () => projection.source(actor, projectId, q),
-		messages: () => projection.messages(actor, projectId, q),
-		threads: () => api.listThreads(actor, { projectId, entityId: q.entityId, commit: q.commit })
-	};
+	const page =
+		operation === 'history' ? parseHistoryPage(new URL(request.url).searchParams.get('page')) : 1;
+	await mustOpen(c);
 	if (operation === 'image')
 		return new Response(new Uint8Array(await projection.image(actor, projectId, q)), {
 			headers: {
 				'Content-Type': 'image/png',
-				'Cache-Control': 'no-store',
+				'Cache-Control': 'private, no-store',
 				'X-Content-Type-Options': 'nosniff'
 			}
 		});
-	const read = Object.hasOwn(reads, operation) ? reads[operation as keyof typeof reads] : null;
-	return read ? hubHttp(await read()) : hubHttp({ error: 'not-found' }, 404);
-}
-
-function evidencePin(c: Context, snapshot: ProjectSnapshot) {
-	const pin = snapshot.cache?.identity;
-	if (!pin?.notesRevision || !pin.evidenceRevision) return;
-	if (
-		snapshot.project.id !== c.projectId ||
-		pin.projectId !== c.projectId ||
-		pin.principalId !== c.actor.id ||
-		pin.sourceCommit !== snapshot.revision.commit
-	)
-		return;
-	return { ...pin, notesRevision: pin.notesRevision };
-}
-
-// Resolve one pinned evidence history for the entire catalog, never one per page.
-async function pageTimings(c: Context, snapshot: ProjectSnapshot) {
-	const { actor, projectId, projection } = c;
-	const pin = evidencePin(c, snapshot);
-	if (!pin) return;
-	const page = snapshot.entities.find((row) => row.category === 'pages' && !row.planned);
-	if (!page) return;
-	const { branch, commit, tip } = snapshot.revision;
-	try {
-		const base = await projection.load(actor, projectId, commit);
-		const keys = ['repositoryId', 'sourceTree', 'notesRevision', 'evidenceRevision'] as const;
-		if (keys.some((key) => base.identity[key] !== pin[key])) return;
-		// Most commits have no check. Avoid opening the complete evidence history for those.
-		const notes = await base.source.tree(base.repository, pin.notesRevision);
-		if (!notes.some((entry) => entry.path.replaceAll('/', '') === commit)) return;
-		const { revisions } = await projection.evidenceScope(
-			base,
-			{
-				projectId,
-				branch,
-				commit,
-				entityId: page.id,
-				mode: commit === tip ? 'current' : 'commit'
-			},
-			tip
-		);
-		return { repository: JSON.stringify(base.repository), seconds: webSeconds(revisions.head) };
-	} catch {
-		// An unreadable optional check must not hide the catalog. Membership is rechecked above.
-		return;
-	}
-}
-
-function passedChecks(head: HarnessRevision) {
-	const observations = head.records
-		.filter((r) => r.valid && r.status === 'passed' && r.source.commit === head.commit)
-		.map((r) => ({ finishedAt: r.finishedAt, measurements: r.measurements }));
-	for (const { green, units, gap } of head.regressions ?? []) {
-		if (gap || green?.status !== 'passed' || green.commit !== head.commit) continue;
-		observations.push({
-			finishedAt: green.finishedAt,
-			measurements: (green.measurements ?? []).filter((m) => units.includes(m.unit))
-		});
-	}
-	return observations.sort((a, b) => Date.parse(b.finishedAt) - Date.parse(a.finishedAt));
-}
-
-function measuredSeconds(m: HarnessMeasurement) {
-	// Preview and fixture documents also publish browser-navigation-ms.
-	if (!m.method?.startsWith('Whole route Chromium NavigationTiming')) return;
-	if (m.value === null || !Number.isFinite(m.value) || m.value <= 0) return;
-	return m.value / 1000;
-}
-
-function webNavigation(m: HarnessMeasurement, commit: string) {
-	return (
-		m.metric === 'browser-navigation-ms' &&
-		m.target === 'http' &&
-		m.unitOfMeasure === 'ms' &&
-		m.testedRevision === commit &&
-		m.profile &&
-		m.workload &&
-		!m.callable &&
-		!m.partial &&
-		!m.unavailable
-	);
-}
-
-// PageSpeed has one Web slot. Keep the slowest observed load from the latest matching check.
-function webSeconds(head: HarnessRevision) {
-	const seconds = new Map<string, number>();
-	for (const run of passedChecks(head)) {
-		const times = new Map<string, number>();
-		for (const m of run.measurements) {
-			if (!webNavigation(m, head.commit) || seconds.has(m.unit)) continue;
-			const value = measuredSeconds(m);
-			if (value !== undefined) times.set(m.unit, Math.max(times.get(m.unit) ?? 0, value));
-		}
-		for (const [unit, time] of times) seconds.set(unit, time);
-	}
-	return seconds;
+	if (operation === 'source')
+		return asked(await projection.source(actor, projectId, q), (source) => source.path === q.path);
+	if (operation === 'history')
+		return reply(await projection.history(actor, projectId, { ...q, page }));
+	if (operation === 'entity') return reply(await projection.entity(actor, projectId, q));
+	if (operation === 'messages') return reply(await projection.messages(actor, projectId, q));
+	const { entityId, commit } = q;
+	return reply(await api.listThreads(actor, { projectId, entityId, commit }));
 }

@@ -1,4 +1,4 @@
-import { catalogRoutes } from './serveExploreApi';
+import { catalogRoutes } from './PartsServerFactory.explore';
 import { createFactoryRouteHandler as mapRoute } from './WayfinderMapServer';
 import { handleComputers, handleComputerMode } from './ComputersServerFactory';
 import { serveTimelines } from './TimelinesServerFactory';
