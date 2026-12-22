@@ -65,3 +65,16 @@ it('a session without an actor id is refused, not thrown on', () => {
 			});
 	}
 });
+
+it('public lets anyone in without an actor id, and must say why', () => {
+	const open = checkAccess({ who: 'public', why: 'a released file' });
+	for (const input of [null, undefined, { kind: 'browser', actor: { id: 'someone' } }])
+		expect(open(input)).toEqual({ allowed: true, actorId: '' });
+	for (const settings of [
+		{ who: 'public' },
+		{ who: 'public', why: '  ' },
+		{ who: 'public', why: 'x', allow: [{ kind: 'browser' }] },
+		{ who: 'owner', allow: [{ kind: 'browser' }], why: 'x' }
+	])
+		expect(() => checkAccess(settings as never)).toThrow('Invalid check-access settings');
+});
