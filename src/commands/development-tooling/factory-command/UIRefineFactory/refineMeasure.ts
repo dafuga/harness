@@ -18,7 +18,9 @@ const rowSchema = z.object({
 	id: z.string(),
 	match: z.number().optional(),
 	designPassed: z.boolean().optional(),
-	error: z.string().optional()
+	error: z.string().optional(),
+	/** The approved plan says the prototype has no picture of this state. */
+	gap: z.object({ kind: z.string(), reason: z.string() }).optional()
 });
 /** `reused` holds the pictures that already passed on exactly this source. */
 const engineSchema = z.object({
@@ -28,6 +30,10 @@ const engineSchema = z.object({
 	reused: z.array(rowSchema)
 });
 type EngineRow = z.infer<typeof rowSchema>;
+
+/** The engine's own reason, which stands above a stack trace. */
+const failure = (text: string) =>
+	/^error: .+/im.exec(text)?.[0].slice(0, 300) ?? text.trim().slice(-300);
 
 /** The engine keeps its own warm pool, so a round never opens a second browser pool. */
 export async function runDesignUnits(root: string, commit: string, ids: string[], timeout: number) {
@@ -42,7 +48,7 @@ export async function runDesignUnits(root: string, commit: string, ids: string[]
 			.split('\n')
 			.reverse()
 			.find((line) => line.startsWith('{"'));
-		if (!last) throw Error('The unit engine returned no result: ' + text.trim().slice(-300));
+		if (!last) throw Error('The unit engine returned no result: ' + failure(text));
 		return engineSchema.parse(JSON.parse(last));
 	} finally {
 		rmSync(folder, { recursive: true, force: true });
@@ -83,10 +89,12 @@ export async function refineMeasure(
 		const boxes = image && !result.passed ? boxChanges(worktree, shot, image) : [];
 		return { ...result, picture: image, difference: picture(id, '.diff.png'), boxes };
 	};
+	// Nothing can be refined toward a picture that does not exist. Landing lists these states.
+	const drawn = shots.filter(({ id }) => !isGap(rows.get(id)));
 	return {
 		commit,
 		elapsedMs: Math.round(result.elapsedMs),
-		cases: shots.map(({ id, shot }) => ({
+		cases: drawn.map(({ id, shot }) => ({
 			id,
 			part: shot.part,
 			kind: shot.kind,
@@ -109,6 +117,10 @@ function boxChanges(root: string, shot: Shot, image: string) {
 		return [];
 	}
 }
+
+/** A row that also failed or scored was measured, so it stays a case. */
+const isGap = (row: EngineRow | undefined) =>
+	!!row?.gap && row.error === undefined && row.match === undefined;
 
 /** Below target is a score, not an error; everything else the engine reports is one. */
 function caseResult(row: EngineRow | undefined) {

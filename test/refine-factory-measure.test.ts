@@ -1,7 +1,8 @@
+import { execFileSync } from 'node:child_process';
 import { expect, test } from 'vitest';
 import {
 	refineMeasure,
-	type runDesignUnits
+	runDesignUnits
 } from '../src/commands/development-tooling/factory-command/UIRefineFactory/refineMeasure';
 import { unitJobs } from '../scripts/shared-checks/checkUnitJobs';
 
@@ -58,7 +59,29 @@ test('results of another commit and parts without pictures are refused', async (
 });
 
 test('a picture the engine reused counts like a new one', async () => {
-	const reused = [{ id: ids[0]!, match: 97, designPassed: true }];
+	const reused = [{ id: ids[0], match: 97, designPassed: true }];
 	const { cases } = await measure([], commit, ['PlansPage'], reused).result;
 	expect(cases.find((entry) => entry.id === ids[0])).toMatchObject({ match: 97, passed: true });
 });
+
+test('a state the prototype does not have is no case, unless it failed or was scored', async () => {
+	const gap = { kind: 'not-in-prototype', reason: 'The prototype has no picture of this state' };
+	const [none, failed, scored] = ids;
+	const { cases } = await measure([
+		{ id: none, gap },
+		{ id: failed, gap, error: 'This state lost its picture' },
+		{ id: scored, gap, match: 88, designPassed: false }
+	]).result;
+	const byId = new Map(cases.map((entry) => [entry.id, entry]));
+	expect(byId.has(none)).toBe(false);
+	expect(byId.get(failed)).toMatchObject({ passed: false, error: 'This state lost its picture' });
+	expect(byId.get(scored)).toMatchObject({ match: 88, passed: false });
+	expect(cases).toHaveLength(ids.length - 1);
+});
+
+// The engine checks its flags before the names, so this error proves that it takes the flags.
+test('the real engine accepts how pictures are asked for', async () => {
+	const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+	const asked = runDesignUnits(process.cwd(), head, ['no-such-unit'], 60_000);
+	await expect(asked).rejects.toThrow('Unknown units: no-such-unit');
+}, 70_000);
