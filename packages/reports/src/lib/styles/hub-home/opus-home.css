@@ -222,12 +222,9 @@
 	}
 	/* Only the greeting stays; "Home" is already in the top bar. */
 	.oh-heading:not(.oh-greet) {
-		min-height: 0;
+		min-height: var(--hx-space-16);
 	}
 	.oh-heading:not(.oh-greet) h2 {
-		display: none;
-	}
-	.oh-heading:not(.oh-greet):not(:has(p)) {
 		display: none;
 	}
 }
@@ -255,4 +252,9 @@
 	font-size: var(--hx-type-size-compact-plus);
 	font-weight: var(--hx-style-weight-semibold);
 	cursor: pointer;
+}
+@media (max-width: 719px) {
+	.oh-page .oh-retry {
+		min-height: 42px;
+	}
 }
