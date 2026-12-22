@@ -1,3 +1,5 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { env } from '$env/dynamic/private';
 import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
 import { readPublishedHome } from '../../routes/api/hub-home/homeStore';
@@ -5,9 +7,13 @@ import { overviewSessions } from '../../routes/api/tracker-overview/trackerOverv
 import type { OverviewDeps } from '../../routes/api/tracker-overview/trackerOverviewPolicy.types';
 import type { HubApiFactoryEvent } from './hubApiFactoryDispatch.types';
 
-const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
-const denied = () => Response.json({ error: 'not-found' }, { status: 404, headers });
-const unavailable = () => Response.json({ error: 'unavailable' }, { status: 503, headers });
+const access = checkAccess({
+	who: 'owner',
+	allow: [{ kind: 'browser' }, { kind: 'native', resource: 'projects' }]
+});
+const { json, refuse } = respond({
+	refusals: { denied: [404, 'not-found'], unavailable: [503, 'unavailable'] }
+});
 
 function scheduleScope(request: Request) {
 	const { pathname, searchParams } = new URL(request.url);
@@ -20,24 +26,21 @@ function scheduleScope(request: Request) {
 
 async function ownerAccess(request: Request, deps: OverviewDeps) {
 	const session = await deps.sessions?.resolve(request);
-	if (!session || session.actor.id !== deps.ownerId) return false;
-	if (session.kind !== 'browser' && !(session.kind === 'native' && session.resource === 'projects'))
-		return false;
-	return true;
+	return access(session, deps.ownerId).allowed;
 }
 
 /** Only the configured owner can select a view. Timer authority never comes from HTTP. */
 export async function serveSchedules(request: Request, deps: OverviewDeps) {
 	const scope = scheduleScope(request);
-	if (!scope || !deps.ownerId?.trim()) return denied();
+	if (!scope || !deps.ownerId?.trim()) return refuse('denied');
 	try {
-		if (!(await ownerAccess(request, deps))) return denied();
-		if (!deps.bucket) return unavailable();
+		if (!(await ownerAccess(request, deps))) return refuse('denied');
+		if (!deps.bucket) return refuse('unavailable');
 		const home = await readPublishedHome(deps.bucket, deps.ownerId, deps.now);
-		if (!home) return unavailable();
+		if (!home) return refuse('unavailable');
 		return scheduleResponse(home, scope);
 	} catch {
-		return unavailable();
+		return refuse('unavailable');
 	}
 }
 
@@ -52,7 +55,7 @@ function scheduleResponse(
 		scope === 'personal'
 			? []
 			: [...home.scheduled, ...(home.overdue ?? [])].filter((row) => row.recurring);
-	return Response.json({ reminders, jobs }, { headers });
+	return json({ reminders, jobs });
 }
 
 export function handleSchedules({ request, platform }: HubApiFactoryEvent) {
