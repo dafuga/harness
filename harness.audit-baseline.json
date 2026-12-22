@@ -4602,12 +4602,6 @@
 			"value": 223
 		},
 		{
-			"path": "test/examples/workflow.run-audit.test.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 221
-		},
-		{
 			"path": "test/factory-build-seams.test.ts",
 			"rule": "small-file",
 			"subject": "file",
