@@ -7,9 +7,9 @@ import type {
 } from '../../src/lib/factories/AppsServerFactory.types';
 import { dispatchHubApiFactory } from '../../src/lib/factories/hubApiFactoryDispatch';
 import type { SessionRecord } from '../../src/models/accounts-access/HubAuthStore.types';
-import type { AppsServerReceipt } from '../../src/routes/api/projects/[project]/apps/appsStore.types';
-import { serveAppsServer } from '../../src/routes/api/projects/[project]/apps/serveApps';
-import type { AppsRouteStore } from '../../src/routes/api/projects/[project]/apps/serveApps.types';
+import type { AppsServerReceipt } from '../../src/lib/factories/AppsServerFactory.store.types';
+import { serveAppsServer } from '../../src/lib/factories/AppsServerFactory.serve';
+import type { AppsRouteStore } from '../../src/lib/factories/AppsServerFactory.serve.types';
 
 const ORIGIN = 'https://hub.example';
 const baseProject: AppsProjectRecord = {

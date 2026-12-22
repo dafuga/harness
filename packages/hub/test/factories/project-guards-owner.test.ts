@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import type { SessionRecord } from '../../src/models/accounts-access/HubAuthStore.types';
-import { serveAppsServer } from '../../src/routes/api/projects/[project]/apps/serveApps';
+import { serveAppsServer } from '../../src/lib/factories/AppsServerFactory.serve';
 import { serveCommentsServer } from '../../src/routes/api/projects/[project]/comments/serveComments';
 import { servePlatformsServer } from '../../src/lib/factories/PlatformsServerFactory.serve';
 
