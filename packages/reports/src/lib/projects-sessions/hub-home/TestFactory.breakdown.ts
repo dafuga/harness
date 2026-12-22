@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { TestBreakdownData } from '../../../components/projects-sessions/hub-home/testBreakdown.types';
 import type { TestStatusData } from '../../../components/projects-sessions/hub-home/testRun.types';
+import { shortCommit } from '../../../helpers/strings/shortCommit';
 import { toTestStatusData } from './testStatusView';
 
 const testRowSchema = z.object({
@@ -82,7 +83,7 @@ export function toPartTests(
 	const failing = rows.filter((row) => row.result === 'fail');
 	const test = toTestStatusData({
 		visual,
-		currentSha: currentSha.slice(0, 7),
+		currentSha: shortCommit(currentSha),
 		running: current && rows.some((row) => row.result === 'run'),
 		run: current
 			? {
@@ -92,7 +93,7 @@ export function toPartTests(
 					failingNames: failing.map((row) => row.name)
 				}
 			: null,
-		lastTestedSha: current ? null : commitSha.slice(0, 7)
+		lastTestedSha: current ? null : shortCommit(commitSha)
 	});
 	const testBreakdown = toTestBreakdown(name, test, record);
 	return testBreakdown ? { test, testBreakdown } : null;
