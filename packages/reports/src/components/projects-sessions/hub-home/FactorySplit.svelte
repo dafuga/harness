@@ -1,4 +1,4 @@
-<!-- @harness-tier molecule -->
+<!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <!-- @harness-uid u_ikss72cmix -->
 <script lang="ts">
