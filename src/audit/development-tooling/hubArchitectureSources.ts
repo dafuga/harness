@@ -17,9 +17,9 @@ function git(root: string, args: string[]): string {
 	});
 }
 
-function baseAllowList(root: string): HubAllowList | undefined {
+function allowListAt(root: string, ref: string): HubAllowList | undefined {
 	try {
-		return JSON.parse(git(root, ['show', `origin/main:${HUB_ALLOW_LIST}`]));
+		return JSON.parse(git(root, ['show', `${ref}:${HUB_ALLOW_LIST}`]));
 	} catch {
 		return undefined;
 	}
@@ -30,5 +30,8 @@ export function auditHubArchitecture(root: string): AuditFinding[] {
 	const listPath = join(root, HUB_ALLOW_LIST);
 	if (!existsSync(listPath)) return [];
 	const allowed = JSON.parse(readFileSync(listPath, 'utf8')) as HubAllowList;
-	return checkHubArchitecture(readHubSources(root), allowed, baseAllowList(root)).findings;
+	const base = allowListAt(root, 'origin/main');
+	// Main has no list until the first batch lands, so coverage is held to the batch branch.
+	const previous = base ?? allowListAt(root, 'origin/hub-finish-batch');
+	return checkHubArchitecture(readHubSources(root), allowed, base, previous).findings;
 }

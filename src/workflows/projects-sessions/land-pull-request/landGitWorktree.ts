@@ -7,7 +7,7 @@ import {
 	rmSync,
 	symlinkSync
 } from 'node:fs';
-import { hostname, tmpdir, userInfo } from 'node:os';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { lastingCheckout } from '../../../../scripts/shared-checks/checkUnitCheckout';
@@ -90,6 +90,7 @@ export async function checkAncestor(
 	}
 }
 
+/** Put the base under the change: rebase, or merge when the branch already contains merges. */
 export async function rebaseIfNeeded(
 	git: GitExec,
 	worktree: string,
@@ -100,10 +101,13 @@ export async function rebaseIfNeeded(
 		git(['fetch', '--no-tags', 'origin', base], worktree)
 	);
 	if (await checkAncestor(git, base, current, worktree)) return { head: current, rebased: false };
+	// Replaying a branch that already merged its base can conflict with work it already holds.
+	const merges = await git(['rev-list', '--merges', '-n', '1', `${base}..HEAD`], worktree);
+	const [action, ...options] = merges ? ['merge', '--no-edit'] : ['rebase'];
 	try {
-		await git(['rebase', base], worktree);
+		await git([action, ...options, base], worktree);
 	} catch (error) {
-		await git(['rebase', '--abort'], worktree).catch(() => {});
+		await git([action, '--abort'], worktree).catch(() => {});
 		throw error;
 	}
 	return { head: shaSchema.parse(await git(['rev-parse', 'HEAD'], worktree)), rebased: true };
@@ -126,26 +130,4 @@ export async function pushRebasedHead(
 		],
 		worktree
 	);
-}
-
-export async function buildDiffSummary(
-	git: GitExec,
-	worktree: string,
-	base: string,
-	head: string
-): Promise<string> {
-	const stat = await git(['diff', '--stat', base, head], worktree).catch(() => '');
-	const patch = await git(['diff', '--unified=1', '--no-color', base, head], worktree).catch(
-		() => ''
-	);
-	const excerpt = patch.length > 1200 ? `${patch.slice(0, 1200)}\n... [truncated]` : patch;
-	return [stat, excerpt].filter(Boolean).join('\n');
-}
-
-export async function resolveDefaultActor(git: GitExec): Promise<string> {
-	const envActor = process.env.HARNESS_LAND_BY ?? process.env.TRACKER_ACTOR;
-	if (envActor?.trim()) return envActor.trim();
-	const gitName = await git(['config', '--get', 'user.name']).catch(() => '');
-	if (gitName) return `${gitName}@${hostname()}`;
-	return `${userInfo().username}@${hostname()}`;
 }

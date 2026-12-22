@@ -1,0 +1,1971 @@
+[
+	{
+		"id": "merge-change:merged",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The rebased commit that was checked is the one merged.",
+		"input": {
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"state": "OPEN"
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"files": [],
+						"parts": []
+					}
+				},
+				"pull-request:merge": {
+					"reply": {
+						"status": "merged",
+						"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"merge-result": {
+					"status": "merged",
+					"reason": "Merged",
+					"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+				}
+			},
+			"requests": [
+				{
+					"action": "github:read",
+					"input": {
+						"query": "head",
+						"mode": "land",
+						"pr": 12,
+						"batchBranch": "hub-finish-batch"
+					}
+				},
+				{
+					"action": "git:read",
+					"input": {
+						"query": "moved",
+						"baseBranch": "main",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"worktree": "/checkout"
+					}
+				},
+				{
+					"action": "pull-request:merge",
+					"input": {
+						"mode": "land",
+						"pr": 12,
+						"method": "squash",
+						"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"baseBranch": "main",
+						"headBranch": "topic/list",
+						"worktree": "/checkout"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "merge-change:blocked",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A blocking unit stops the merge without an outside call.",
+		"input": {
+			"comparison": {
+				"status": "blocked",
+				"blocking": [
+					{
+						"id": "u1",
+						"reason": "expected 2",
+						"match": null,
+						"baseMatch": null
+					}
+				],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [
+				{
+					"id": "u1",
+					"parts": [
+						"ListPage"
+					],
+					"pulls": [
+						12
+					],
+					"reason": "expected 2"
+				}
+			],
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			}
+		},
+		"expect": {
+			"output": {
+				"merge-result": {
+					"status": "blocked",
+					"reason": "1 unit(s) block merging",
+					"mergeCommit": null,
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+				}
+			},
+			"requests": []
+		}
+	},
+	{
+		"id": "merge-change:direct-moved-elsewhere",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The batch moved somewhere else, so it still merges.",
+		"input": {
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"change": {
+				"mode": "direct",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "hub-finish-batch",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"validated-request": {
+				"mode": "direct",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"state": "OPEN"
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
+						"files": [
+							"src/vault.ts"
+						],
+						"parts": [
+							"VaultPage"
+						]
+					}
+				},
+				"pull-request:merge": {
+					"reply": {
+						"status": "merged",
+						"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"merge-result": {
+					"status": "merged",
+					"reason": "Merged",
+					"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+					"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+				}
+			},
+			"requests": [
+				{
+					"action": "github:read",
+					"input": {
+						"query": "head",
+						"mode": "direct",
+						"pr": 12,
+						"batchBranch": "hub-finish-batch"
+					}
+				},
+				{
+					"action": "git:read",
+					"input": {
+						"query": "moved",
+						"baseBranch": "hub-finish-batch",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"worktree": "/checkout"
+					}
+				},
+				{
+					"action": "pull-request:merge",
+					"input": {
+						"mode": "direct",
+						"pr": 12,
+						"method": "squash",
+						"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
+						"baseBranch": "hub-finish-batch",
+						"headBranch": "topic/list",
+						"worktree": "/checkout"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "merge-change:direct-overlap",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The batch moved over a checked part.",
+		"input": {
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"change": {
+				"mode": "direct",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "hub-finish-batch",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"validated-request": {
+				"mode": "direct",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"state": "OPEN"
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
+						"files": [
+							"src/shared.ts"
+						],
+						"parts": [
+							"ListPage"
+						]
+					}
+				},
+				"pull-request:merge": {
+					"reply": {
+						"status": "merged",
+						"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"merge-result": {
+					"status": "retry",
+					"reason": "Base moved over changed files or directly checked parts; retry",
+					"mergeCommit": null,
+					"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
+					"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+				}
+			},
+			"requests": [
+				{
+					"action": "github:read",
+					"input": {
+						"query": "head",
+						"mode": "direct",
+						"pr": 12,
+						"batchBranch": "hub-finish-batch"
+					}
+				},
+				{
+					"action": "git:read",
+					"input": {
+						"query": "moved",
+						"baseBranch": "hub-finish-batch",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"worktree": "/checkout"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "merge-change:land-base-moved",
+		"lane": "call",
+		"scenario": "success",
+		"description": "land retries on any base move.",
+		"input": {
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"state": "OPEN"
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
+						"files": [
+							"docs/a.md"
+						],
+						"parts": []
+					}
+				},
+				"pull-request:merge": {
+					"reply": {
+						"status": "merged",
+						"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"merge-result": {
+					"status": "retry",
+					"reason": "Base moved after checking; retry",
+					"mergeCommit": null,
+					"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
+					"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+				}
+			},
+			"requests": [
+				{
+					"action": "github:read",
+					"input": {
+						"query": "head",
+						"mode": "land",
+						"pr": 12,
+						"batchBranch": "hub-finish-batch"
+					}
+				},
+				{
+					"action": "git:read",
+					"input": {
+						"query": "moved",
+						"baseBranch": "main",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"worktree": "/checkout"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "merge-change:head-moved",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A new head is never merged.",
+		"input": {
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+						"state": "OPEN"
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"files": [],
+						"parts": []
+					}
+				},
+				"pull-request:merge": {
+					"reply": {
+						"status": "merged",
+						"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"merge-result": {
+					"status": "retry",
+					"reason": "Head moved after checking; retry",
+					"mergeCommit": null,
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"headCommit": "dddddddddddddddddddddddddddddddddddddddd"
+				}
+			},
+			"requests": [
+				{
+					"action": "github:read",
+					"input": {
+						"query": "head",
+						"mode": "land",
+						"pr": 12,
+						"batchBranch": "hub-finish-batch"
+					}
+				},
+				{
+					"action": "git:read",
+					"input": {
+						"query": "moved",
+						"baseBranch": "main",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"worktree": "/checkout"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "merge-change:merge-fails",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A failed merge is not called merged.",
+		"input": {
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"state": "OPEN"
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"files": [],
+						"parts": []
+					}
+				},
+				"pull-request:merge": {
+					"error": "MERGE_DOWN"
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"merge-result": {
+					"status": "blocked",
+					"reason": "Merge call failed",
+					"mergeCommit": null,
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+				}
+			},
+			"requests": [
+				{
+					"action": "github:read",
+					"input": {
+						"query": "head",
+						"mode": "land",
+						"pr": 12,
+						"batchBranch": "hub-finish-batch"
+					}
+				},
+				{
+					"action": "git:read",
+					"input": {
+						"query": "moved",
+						"baseBranch": "main",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"worktree": "/checkout"
+					}
+				},
+				{
+					"action": "pull-request:merge",
+					"input": {
+						"mode": "land",
+						"pr": 12,
+						"method": "squash",
+						"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"baseBranch": "main",
+						"headBranch": "topic/list",
+						"worktree": "/checkout"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "merge-change:held-file-overlap",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The batch moved over a changed file.",
+		"heldOut": true,
+		"input": {
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"change": {
+				"mode": "direct",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "hub-finish-batch",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"validated-request": {
+				"mode": "direct",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"state": "OPEN"
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
+						"files": [
+							"src/other.ts",
+							"src/list.ts"
+						],
+						"parts": []
+					}
+				},
+				"pull-request:merge": {
+					"reply": {
+						"status": "merged",
+						"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"merge-result": {
+					"status": "retry",
+					"reason": "Base moved over changed files or directly checked parts; retry",
+					"mergeCommit": null,
+					"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
+					"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+				}
+			},
+			"requests": [
+				{
+					"action": "github:read",
+					"input": {
+						"query": "head",
+						"mode": "direct",
+						"pr": 12,
+						"batchBranch": "hub-finish-batch"
+					}
+				},
+				{
+					"action": "git:read",
+					"input": {
+						"query": "moved",
+						"baseBranch": "hub-finish-batch",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"worktree": "/checkout"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "merge-change:held-unknown-move",
+		"lane": "call",
+		"scenario": "success",
+		"description": "An unknown batch move is a retry.",
+		"heldOut": true,
+		"input": {
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"change": {
+				"mode": "direct",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "hub-finish-batch",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"validated-request": {
+				"mode": "direct",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"state": "OPEN"
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
+						"parts": []
+					}
+				},
+				"pull-request:merge": {
+					"reply": {
+						"status": "merged",
+						"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"merge-result": {
+					"status": "retry",
+					"reason": "Base moved and moved files could not be checked; retry",
+					"mergeCommit": null,
+					"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
+					"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+				}
+			},
+			"requests": [
+				{
+					"action": "github:read",
+					"input": {
+						"query": "head",
+						"mode": "direct",
+						"pr": 12,
+						"batchBranch": "hub-finish-batch"
+					}
+				},
+				{
+					"action": "git:read",
+					"input": {
+						"query": "moved",
+						"baseBranch": "hub-finish-batch",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"worktree": "/checkout"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "merge-change:held-late-move",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The base moved during the merge.",
+		"heldOut": true,
+		"input": {
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"state": "OPEN"
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"files": [],
+						"parts": []
+					}
+				},
+				"pull-request:merge": {
+					"reply": {
+						"status": "moved",
+						"mergeCommit": null
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"merge-result": {
+					"status": "retry",
+					"reason": "Base moved during merge; retry",
+					"mergeCommit": null,
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+				}
+			},
+			"requests": [
+				{
+					"action": "github:read",
+					"input": {
+						"query": "head",
+						"mode": "land",
+						"pr": 12,
+						"batchBranch": "hub-finish-batch"
+					}
+				},
+				{
+					"action": "git:read",
+					"input": {
+						"query": "moved",
+						"baseBranch": "main",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"worktree": "/checkout"
+					}
+				},
+				{
+					"action": "pull-request:merge",
+					"input": {
+						"mode": "land",
+						"pr": 12,
+						"method": "squash",
+						"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"baseBranch": "main",
+						"headBranch": "topic/list",
+						"worktree": "/checkout"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "merge-change:held-odd-commit",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A merge without a real commit is not proven.",
+		"heldOut": true,
+		"input": {
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"state": "OPEN"
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"files": [],
+						"parts": []
+					}
+				},
+				"pull-request:merge": {
+					"reply": {
+						"status": "merged",
+						"mergeCommit": "soon"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"merge-result": {
+					"status": "blocked",
+					"reason": "Merge returned an invalid merge commit",
+					"mergeCommit": null,
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+				}
+			},
+			"requests": [
+				{
+					"action": "github:read",
+					"input": {
+						"query": "head",
+						"mode": "land",
+						"pr": 12,
+						"batchBranch": "hub-finish-batch"
+					}
+				},
+				{
+					"action": "git:read",
+					"input": {
+						"query": "moved",
+						"baseBranch": "main",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"worktree": "/checkout"
+					}
+				},
+				{
+					"action": "pull-request:merge",
+					"input": {
+						"mode": "land",
+						"pr": 12,
+						"method": "squash",
+						"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"baseBranch": "main",
+						"headBranch": "topic/list",
+						"worktree": "/checkout"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "merge-change:held-closed",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A closed pull request is not merged.",
+		"heldOut": true,
+		"input": {
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"state": "CLOSED"
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"files": [],
+						"parts": []
+					}
+				},
+				"pull-request:merge": {
+					"reply": {
+						"status": "merged",
+						"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"merge-result": {
+					"status": "retry",
+					"reason": "Pull request is not open; retry",
+					"mergeCommit": null,
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+				}
+			},
+			"requests": [
+				{
+					"action": "github:read",
+					"input": {
+						"query": "head",
+						"mode": "land",
+						"pr": 12,
+						"batchBranch": "hub-finish-batch"
+					}
+				},
+				{
+					"action": "git:read",
+					"input": {
+						"query": "moved",
+						"baseBranch": "main",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"worktree": "/checkout"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "merge-change:held-sweep-moved",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A sweep retries on any move of main.",
+		"heldOut": true,
+		"input": {
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"change": {
+				"mode": "sweep",
+				"pr": null,
+				"title": "Sweep hub-finish-batch",
+				"baseBranch": "main",
+				"headBranch": "hub-finish-batch",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": false,
+				"worktree": "/checkout",
+				"files": [
+					"a.ts",
+					"b.ts"
+				],
+				"pulls": [
+					{
+						"number": 5,
+						"files": [
+							"a.ts"
+						]
+					},
+					{
+						"number": 6,
+						"files": [
+							"b.ts"
+						]
+					}
+				]
+			},
+			"validated-request": {
+				"mode": "sweep",
+				"pr": null,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"state": "OPEN"
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
+						"files": [],
+						"parts": []
+					}
+				},
+				"pull-request:merge": {
+					"reply": {
+						"status": "merged",
+						"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"merge-result": {
+					"status": "retry",
+					"reason": "Base moved after checking; retry",
+					"mergeCommit": null,
+					"baseCommit": "dddddddddddddddddddddddddddddddddddddddd",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+				}
+			},
+			"requests": [
+				{
+					"action": "github:read",
+					"input": {
+						"query": "head",
+						"mode": "sweep",
+						"pr": null,
+						"batchBranch": "hub-finish-batch"
+					}
+				},
+				{
+					"action": "git:read",
+					"input": {
+						"query": "moved",
+						"baseBranch": "main",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"worktree": "/checkout"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "merge-change:sweep-merged",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A sweep merges the batch branch into main with a merge commit.",
+		"input": {
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"change": {
+				"mode": "sweep",
+				"pr": null,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "hub-finish-batch",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"validated-request": {
+				"mode": "sweep",
+				"pr": null,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"state": "OPEN"
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"files": [],
+						"parts": []
+					}
+				},
+				"pull-request:merge": {
+					"reply": {
+						"status": "merged",
+						"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"merge-result": {
+					"status": "merged",
+					"reason": "Merged",
+					"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+				}
+			},
+			"requests": [
+				{
+					"action": "github:read",
+					"input": {
+						"query": "head",
+						"mode": "sweep",
+						"pr": null,
+						"batchBranch": "hub-finish-batch"
+					}
+				},
+				{
+					"action": "git:read",
+					"input": {
+						"query": "moved",
+						"baseBranch": "main",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"worktree": "/checkout"
+					}
+				},
+				{
+					"action": "pull-request:merge",
+					"input": {
+						"mode": "sweep",
+						"pr": null,
+						"method": "merge",
+						"sourceCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"baseBranch": "main",
+						"headBranch": "hub-finish-batch",
+						"worktree": "/checkout"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "merge-change:direct-merged",
+		"lane": "call",
+		"scenario": "success",
+		"description": "direct squashes into the batch branch.",
+		"input": {
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"change": {
+				"mode": "direct",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "hub-finish-batch",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"validated-request": {
+				"mode": "direct",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"state": "OPEN"
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"files": [],
+						"parts": []
+					}
+				},
+				"pull-request:merge": {
+					"reply": {
+						"status": "merged",
+						"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"merge-result": {
+					"status": "merged",
+					"reason": "Merged",
+					"mergeCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc"
+				}
+			},
+			"requests": [
+				{
+					"action": "github:read",
+					"input": {
+						"query": "head",
+						"mode": "direct",
+						"pr": 12,
+						"batchBranch": "hub-finish-batch"
+					}
+				},
+				{
+					"action": "git:read",
+					"input": {
+						"query": "moved",
+						"baseBranch": "hub-finish-batch",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"worktree": "/checkout"
+					}
+				},
+				{
+					"action": "pull-request:merge",
+					"input": {
+						"mode": "direct",
+						"pr": 12,
+						"method": "squash",
+						"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"baseBranch": "hub-finish-batch",
+						"headBranch": "topic/list",
+						"worktree": "/checkout"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "merge-change:held-land-other",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Another land with its own values.",
+		"input": {
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"blocking-parts": [],
+			"change": {
+				"mode": "land",
+				"pr": 47,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/search",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "1111111111111111111111111111111111111111",
+				"headCommit": "2222222222222222222222222222222222222222",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"validated-request": {
+				"mode": "land",
+				"pr": 47,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"selected-units": {
+				"scope": "affected",
+				"units": [
+					"u1",
+					"u2"
+				],
+				"directParts": [
+					"ListPage"
+				],
+				"skipped": false,
+				"reason": null
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"headCommit": "1111111111111111111111111111111111111111",
+						"state": "OPEN"
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"files": [],
+						"parts": []
+					}
+				},
+				"pull-request:merge": {
+					"reply": {
+						"status": "merged",
+						"mergeCommit": "3333333333333333333333333333333333333333"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"merge-result": {
+					"status": "merged",
+					"reason": "Merged",
+					"mergeCommit": "3333333333333333333333333333333333333333",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"headCommit": "2222222222222222222222222222222222222222"
+				}
+			},
+			"requests": [
+				{
+					"action": "github:read",
+					"input": {
+						"query": "head",
+						"mode": "land",
+						"pr": 47,
+						"batchBranch": "hub-finish-batch"
+					}
+				},
+				{
+					"action": "git:read",
+					"input": {
+						"query": "moved",
+						"baseBranch": "main",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"worktree": "/checkout"
+					}
+				},
+				{
+					"action": "pull-request:merge",
+					"input": {
+						"mode": "land",
+						"pr": 47,
+						"method": "squash",
+						"sourceCommit": "1111111111111111111111111111111111111111",
+						"headCommit": "2222222222222222222222222222222222222222",
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"baseBranch": "main",
+						"headBranch": "topic/search",
+						"worktree": "/checkout"
+					}
+				}
+			]
+		},
+		"heldOut": true
+	}
+]

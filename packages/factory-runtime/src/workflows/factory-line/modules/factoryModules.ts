@@ -65,6 +65,13 @@ const modules: readonly FactoryModuleEntry[] = [
 		inputs: ['results', 'findings', 'round', 'items'],
 		outputs: ['done, again or stop'],
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/chooseBlamed.ts'
+	},
+	{
+		name: 'time-line',
+		job: 'Say in one line where the time of a run went',
+		inputs: ['spans', 'units', 'total'],
+		outputs: ['timing line'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/timeLine.ts'
 	}
 ];
 
