@@ -56,7 +56,6 @@
 	"UIPlanFactory/load-and-capture",
 	"UIPlanFactory/publish-and-post-review",
 	"UIPlanFactory/save-plan",
-	"UIPlanFactory/shared-only-mark-and-repost",
 	"UiDesign/draw-artboards",
 	"UiDesign/fix-artboards"
 ]
