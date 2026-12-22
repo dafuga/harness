@@ -3,7 +3,7 @@ import type { CropComparisonResult } from '../../planning-collaboration/design-c
 export interface ReferenceCropComparisonRecord {
 	cropId: string;
 	state: string;
-	viewport: 'phone' | 'desktop';
+	viewport: 'phone' | 'tablet' | 'desktop';
 	referenceFile: string;
 	referenceSha256: string;
 	result: CropComparisonResult;
