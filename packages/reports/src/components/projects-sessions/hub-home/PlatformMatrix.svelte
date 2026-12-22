@@ -1,5 +1,6 @@
-<!-- @harness-tier molecule -->
+<!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
+<!-- @harness-uid u_omo5b2hy5n -->
 <script lang="ts">
 	import DataTable from '../../shared-primitives/DataTable.svelte';
 	import BuildBadge from './BuildBadge.svelte';

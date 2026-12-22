@@ -1,3 +1,4 @@
+// @harness-uid u_omo5b2hy5n
 import type { Kind } from '$reports/lib/projects-sessions/hub-home/platformsView';
 
 /** What has been built and tested on one platform. */
