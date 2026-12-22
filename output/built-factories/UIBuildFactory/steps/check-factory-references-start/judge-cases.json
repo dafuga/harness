@@ -1,0 +1,94 @@
+[
+	{
+		"id": "check-factory-references-start:call",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The input name is the target.",
+		"input": {
+			"name": "SettingsPage"
+		},
+		"expect": {
+			"output": {
+				"factory-check-start": {
+					"phase": "build-start",
+					"checked": true,
+					"target": "SettingsPage"
+				}
+			}
+		}
+	},
+	{
+		"id": "check-factory-references-start:failure",
+		"lane": "failure",
+		"scenario": "success",
+		"description": "Without a name or target the text is empty; the runner makes the check itself.",
+		"input": {},
+		"expect": {
+			"output": {
+				"factory-check-start": {
+					"phase": "build-start",
+					"checked": true,
+					"target": ""
+				}
+			}
+		}
+	},
+	{
+		"id": "check-factory-references-start:target-only",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Without a name the target name is used.",
+		"input": {
+			"target name": "home"
+		},
+		"expect": {
+			"output": {
+				"factory-check-start": {
+					"phase": "build-start",
+					"checked": true,
+					"target": "home"
+				}
+			}
+		}
+	},
+	{
+		"id": "check-factory-references-start:held-both",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The name goes before the target.",
+		"input": {
+			"name": "TasksPage",
+			"target name": "vault"
+		},
+		"expect": {
+			"output": {
+				"factory-check-start": {
+					"phase": "build-start",
+					"checked": true,
+					"target": "TasksPage"
+				}
+			}
+		},
+		"heldOut": true
+	},
+	{
+		"id": "check-factory-references-start:held-other",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Other inputs change nothing.",
+		"input": {
+			"item": "x1",
+			"target name": "agents"
+		},
+		"expect": {
+			"output": {
+				"factory-check-start": {
+					"phase": "build-start",
+					"checked": true,
+					"target": "agents"
+				}
+			}
+		},
+		"heldOut": true
+	}
+]
