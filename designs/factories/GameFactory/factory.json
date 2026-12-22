@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "name": "GameFactory",
+  "summary": "Opens a game project, checks its levels and saves them with their checkpoints on this computer (packages/desktop/src/lib/factories/GameFactory.ts). Mac app only.",
+  "context": {
+    "app": "desktop",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "gameDocument"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 2,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "open-game-project",
+      "summary": "Open the game and its levels with openGameProject; an older version or a host that cannot save is read-only.",
+      "kind": "code",
+      "inputs": [
+        "projectId",
+        "commit"
+      ],
+      "outputs": [
+        "game",
+        "revision",
+        "readonly"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      }
+    },
+    {
+      "id": "check-level",
+      "summary": "Refuse a level that cannot be played with checkLevel.",
+      "kind": "code",
+      "inputs": [
+        "game",
+        "viewId"
+      ],
+      "outputs": [
+        "problems"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      }
+    },
+    {
+      "id": "save-level-and-checkpoint",
+      "summary": "Save with saveLevels, passing the revision the page opened, so a newer save is never overwritten; changes stay on this computer.",
+      "kind": "code",
+      "inputs": [
+        "game",
+        "revision"
+      ],
+      "outputs": [
+        "savedRevision"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      }
+    },
+    {
+      "id": "remember-on-device",
+      "summary": "Keep the level that was open with the shared remember-on-device module; never a token, key or session.",
+      "kind": "code",
+      "inputs": [
+        "projectId",
+        "viewId"
+      ],
+      "outputs": [
+        "openLevel"
+      ],
+      "placement": "client",
+      "mock": {
+        "mode": "fixture"
+      }
+    }
+  ]
+}
