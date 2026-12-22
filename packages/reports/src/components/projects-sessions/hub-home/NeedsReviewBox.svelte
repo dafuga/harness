@@ -5,6 +5,7 @@
 	import Card from '../../explorer-ui/explorer-kit/Card.svelte';
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
 	import ListRow from './ListRow.svelte';
+	import type { ListNotice } from './listRow.types';
 	import type { BuildDesignMatchData } from './designMatch.types';
 	import './NeedsReviewBox.css';
 
@@ -14,10 +15,15 @@
 		onOpenPr,
 		onLand,
 		onAccept,
-		onRebuild
+		onRebuild,
+		compact = false,
+		notice
 	}: {
 		/** A build that missed the design match target after its last round. */
-		match: BuildDesignMatchData;
+		match?: BuildDesignMatchData;
+		/** Draws only the pill, for a card or a row. */
+		compact?: boolean;
+		notice?: ListNotice;
 		/** Opens a part's differences; rows are plain text without it. */
 		onOpenPart?: (partId: string) => void;
 		/** Opens the pull request. */
@@ -37,7 +43,7 @@
 	};
 
 	const under = $derived(
-		(match.parts ?? []).filter((part) => part.matchPercent < match.targetPercent).length
+		(match?.parts ?? []).filter((part) => part.matchPercent < match!.targetPercent).length
 	);
 </script>
 
@@ -52,95 +58,114 @@
 	>
 {/snippet}
 
-<Card as="section" variant="module" tone="nrb" label="Needs review" component="needs-review-box">
-	<hx-div class="nrb-head">
-		<hx-h3>Design match missed the target</hx-h3>
-		<Pill variant="compact" tone="warn">{@render icon('eye')}Needs review</Pill>
-	</hx-div>
-	<hx-dl class="nrb-facts">
-		<hx-dt>Design match</hx-dt>
-		<hx-dd
-			><hx-strong class="nrb-under">{Math.round(match.finalMatchPercent)}%</hx-strong> · target
-			{match.targetPercent}%{under
-				? ` · ${under} ${under === 1 ? 'part' : 'parts'} under`
-				: ''}</hx-dd
+{#if compact}
+	<hx-span class="nrb-pill" data-part="NeedsReviewBox" data-harness-component="needs-review-box">
+		<Pill variant="compact" tone="warn"
+			>{#if notice?.loading}<hx-span class="nrb-wait" aria-label="Loading"></hx-span
+				>{:else if notice?.error}Could not load{:else}{@render icon('eye')}Needs review{/if}</Pill
 		>
-		{#if match.model}
-			<hx-dt>Model</hx-dt>
-			<hx-dd>{match.model}</hx-dd>
-		{/if}
-		{#if match.planTitle || match.branch || match.prNumber}
-			<hx-dt>{match.planTitle ? 'Plan' : 'Branch'}</hx-dt>
-			<hx-dd>
-				{#if match.planTitle || match.branch}<Pill variant="compact" tone="info"
-						>{match.planTitle ?? match.branch}</Pill
-					>{/if}
-				{#if match.prNumber}
-					{#if onOpenPr}
-						<hx-button type="button" class="nrb-link" onclick={() => onOpenPr(match.prNumber!)}
-							>PR #{match.prNumber}</hx-button
-						>
-					{:else}<hx-span>PR #{match.prNumber}</hx-span>{/if}
-				{/if}
-			</hx-dd>
-		{/if}
-	</hx-dl>
-	{#if match.parts?.length}
-		<hx-h4>Each part</hx-h4>
-		<hx-div class="nrb-parts">
-			{#each match.parts as part (part.id)}
-				{@const met = part.matchPercent >= match.targetPercent}
-				<ListRow title={part.label} open={onOpenPart ? () => onOpenPart(part.id) : undefined}>
-					{#snippet meta()}
-						<hx-span class="sub"
-							><hx-span class={met ? 'nrb-met' : 'nrb-under'}
-								>{Math.round(part.matchPercent)}%</hx-span
+	</hx-span>
+{:else if match}
+	<Card as="section" variant="module" tone="nrb" label="Needs review" component="needs-review-box">
+		<hx-div class="nrb-head">
+			<hx-h3>Design match missed the target</hx-h3>
+			<Pill variant="compact" tone="warn">{@render icon('eye')}Needs review</Pill>
+		</hx-div>
+		<hx-dl class="nrb-facts">
+			<hx-dt>Design match</hx-dt>
+			<hx-dd
+				><hx-strong class="nrb-under">{Math.round(match.finalMatchPercent)}%</hx-strong> · target
+				{match.targetPercent}%{under
+					? ` · ${under} ${under === 1 ? 'part' : 'parts'} under`
+					: ''}</hx-dd
+			>
+			{#if match.model}
+				<hx-dt>Model</hx-dt>
+				<hx-dd>{match.model}</hx-dd>
+			{/if}
+			{#if match.planTitle || match.branch || match.prNumber}
+				<hx-dt>{match.planTitle ? 'Plan' : 'Branch'}</hx-dt>
+				<hx-dd>
+					{#if match.planTitle || match.branch}<Pill variant="compact" tone="info"
+							>{match.planTitle ?? match.branch}</Pill
+						>{/if}
+					{#if match.prNumber}
+						{#if onOpenPr}
+							<hx-button type="button" class="nrb-link" onclick={() => onOpenPr(match.prNumber!)}
+								>PR #{match.prNumber}</hx-button
 							>
-							of {match.targetPercent}% · {part.differences}
-							{part.differences === 1 ? 'difference' : 'differences'} to decide</hx-span
-						>
-					{/snippet}
-					{#snippet actions()}
-						<hx-span class={met ? 'nrb-met nrb-mark' : 'nrb-under nrb-mark'}
-							>{@render icon(met ? 'ok' : 'eye')}</hx-span
-						>
-						{#if onOpenPart}<hx-span class="nrb-next">{@render icon('next')}</hx-span>{/if}
-					{/snippet}
-				</ListRow>
+						{:else}<hx-span>PR #{match.prNumber}</hx-span>{/if}
+					{/if}
+				</hx-dd>
+			{/if}
+		</hx-dl>
+		{#if match.parts?.length}
+			<hx-h4>Each part</hx-h4>
+			<hx-div class="nrb-parts">
+				{#each match.parts as part (part.id)}
+					{@const met = part.matchPercent >= match.targetPercent}
+					<ListRow title={part.label} open={onOpenPart ? () => onOpenPart(part.id) : undefined}>
+						{#snippet meta()}
+							<hx-span class="sub"
+								><hx-span class={met ? 'nrb-met' : 'nrb-under'}
+									>{Math.round(part.matchPercent)}%</hx-span
+								>
+								of {match.targetPercent}% · {part.differences}
+								{part.differences === 1 ? 'difference' : 'differences'} to decide</hx-span
+							>
+						{/snippet}
+						{#snippet actions()}
+							<hx-span class={met ? 'nrb-met nrb-mark' : 'nrb-under nrb-mark'}
+								>{@render icon(met ? 'ok' : 'eye')}</hx-span
+							>
+							{#if onOpenPart}<hx-span class="nrb-next">{@render icon('next')}</hx-span>{/if}
+						{/snippet}
+					</ListRow>
+				{/each}
+			</hx-div>
+		{/if}
+		<hx-h4>Rounds</hx-h4>
+		<hx-div class="nrb-rounds">
+			{#each match.rounds as round (round.round)}
+				<hx-div class="nrb-round">
+					<hx-span
+						><hx-strong class="nrb-round-name">Round {round.round}</hx-strong>
+						{round.model ? `${round.model} · ` : ''}{Math.round(round.matchPercent)}%</hx-span
+					>
+					{#if round.summary}<hx-span class="nrb-quiet">{round.summary}</hx-span>{/if}
+				</hx-div>
 			{/each}
 		</hx-div>
-	{/if}
-	<hx-h4>Rounds</hx-h4>
-	<hx-div class="nrb-rounds">
-		{#each match.rounds as round (round.round)}
-			<hx-div class="nrb-round">
-				<hx-span
-					><hx-strong class="nrb-round-name">Round {round.round}</hx-strong>
-					{round.model ? `${round.model} · ` : ''}{Math.round(round.matchPercent)}%</hx-span
-				>
-				{#if round.summary}<hx-span class="nrb-quiet">{round.summary}</hx-span>{/if}
+		{#if onLand || onAccept || onRebuild}
+			<hx-div class="nrb-actions">
+				{#if onLand}<hx-button type="button" class="nrb-btn" onclick={onLand}
+						>{@render icon('up')}Land anyway</hx-button
+					>{/if}
+				{#if onAccept}<hx-button type="button" class="nrb-btn" onclick={onAccept}
+						>{@render icon('ok')}Accept tolerance</hx-button
+					>{/if}
+				{#if onRebuild}<hx-button type="button" class="nrb-btn nrb-primary" onclick={onRebuild}
+						>{@render icon('redo')}Rebuild</hx-button
+					>{/if}
 			</hx-div>
-		{/each}
-	</hx-div>
-	{#if onLand || onAccept || onRebuild}
-		<hx-div class="nrb-actions">
-			{#if onLand}<hx-button type="button" class="nrb-btn" onclick={onLand}
-					>{@render icon('up')}Land anyway</hx-button
-				>{/if}
-			{#if onAccept}<hx-button type="button" class="nrb-btn" onclick={onAccept}
-					>{@render icon('ok')}Accept tolerance</hx-button
-				>{/if}
-			{#if onRebuild}<hx-button type="button" class="nrb-btn nrb-primary" onclick={onRebuild}
-					>{@render icon('redo')}Rebuild</hx-button
-				>{/if}
-		</hx-div>
-		<hx-p class="nrb-quiet">
-			Land anyway runs <hx-code>harness land</hx-code>{match.prNumber
-				? ` on PR #${match.prNumber}`
-				: ''}: it tests the touched units, merges and records the miss here. Accept tolerance
-			approves the open differences, so the test passes. Rebuild runs another round.
-		</hx-p>
-	{:else if match.manualLandCommand}
-		<hx-p class="nrb-quiet">To land anyway: <hx-code>{match.manualLandCommand}</hx-code></hx-p>
-	{/if}
-</Card>
+			<hx-p class="nrb-quiet">
+				Land anyway runs <hx-code>harness land</hx-code>{match.prNumber
+					? ` on PR #${match.prNumber}`
+					: ''}: it tests the touched units, merges and records the miss here. Accept tolerance
+				approves the open differences, so the test passes. Rebuild runs another round.
+			</hx-p>
+		{:else if match.manualLandCommand}
+			<hx-p class="nrb-quiet">To land anyway: <hx-code>{match.manualLandCommand}</hx-code></hx-p>
+		{/if}
+	</Card>
+{/if}
+
+<style>
+	.nrb-pill {
+		display: inline-flex;
+	}
+	.nrb-wait {
+		width: 97px;
+		height: 14px;
+	}
+</style>

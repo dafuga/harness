@@ -3,6 +3,9 @@
 <script lang="ts">
 	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
 	import ListRow from './ListRow.svelte';
+	import NeedsReviewBox from './NeedsReviewBox.svelte';
+	import StateBox from './StateBox.svelte';
+	import type { ListNotice } from './listRow.types';
 	let {
 		id,
 		title,
@@ -16,7 +19,9 @@
 		summary,
 		open,
 		action,
-		map
+		map,
+		review,
+		notice
 	}: {
 		id: string;
 		title: string;
@@ -31,6 +36,10 @@
 		open: (event: MouseEvent) => void;
 		action?: { label: string; tone?: 'ok'; run: (event: MouseEvent) => void };
 		map?: { state: 'on' | 'offer'; tk?: { s: string }[] };
+		/** A build that missed its design match; the line says by how much. */
+		review?: string;
+		/** Loading or failed, drawn in place of the task. */
+		notice?: ListNotice;
 	} = $props();
 	const mapTickets = $derived.by(() => {
 		const order = ['done', 'work', 'you', 'wait', 'ready'];
@@ -60,6 +69,9 @@
 {#snippet cardDetails()}
 	{#if context}<hx-div class="mut">{context}</hx-div>{/if}
 	{#if summary}<hx-div class="mut">{summary}</hx-div>{/if}
+	{#if review}
+		<hx-div class="rvm"><NeedsReviewBox compact /><hx-span class="mut">{review}</hx-span></hx-div>
+	{/if}
 	{#if map?.state === 'offer'}
 		<hx-div class="mut">Big task, needs a map</hx-div>
 	{:else if map?.state === 'on' && mapTickets.length}
@@ -82,60 +94,66 @@
 			onclick={action.run}>{action.label}</hx-button
 		>{/if}
 {/snippet}
-<hx-article
-	class={layout === 'home'
-		? undefined
-		: layout === 'row'
-			? 'tk-row' + (action ? ' has-action' : '') + (selected ? ' sel' : '')
-			: 'tc' + (selected ? ' sel' : '')}
-	data-part="TaskCard"
-	data-harness-component="task-card"
-	data-task-id={id}
->
-	{#if layout === 'home' && map}
-		<ListRow
-			{title}
-			dotColor={tone === 'ok' ? 'ok' : 'warn'}
-			{open}
-			buttons={action ? [{ label: action.label, tone: action.tone }] : []}
-			buttonTapped={(_, event) => action?.run(event)}
-		>
-			{#snippet meta()}
-				<hx-span class="sub">{[project, status].filter(Boolean).join(' · ')}</hx-span>
+{#if notice?.loading || notice?.error}
+	<hx-article class="tc" data-part="TaskCard" data-harness-component="task-card" aria-busy={notice.loading}>
+		<StateBox {notice} />
+	</hx-article>
+{:else}
+	<hx-article
+		class={layout === 'home'
+			? undefined
+			: layout === 'row'
+				? 'tk-row' + (action ? ' has-action' : '') + (selected ? ' sel' : '')
+				: 'tc' + (selected ? ' sel' : '')}
+		data-part="TaskCard"
+		data-harness-component="task-card"
+		data-task-id={id}
+	>
+		{#if layout === 'home' && (map || review || context)}
+			<ListRow
+				{title}
+				dotColor={tone === 'ok' ? 'ok' : 'warn'}
+				{open}
+				buttons={action ? [{ label: action.label, tone: action.tone }] : []}
+				buttonTapped={(_, event) => action?.run(event)}
+			>
+				{#snippet meta()}
+					<hx-span class="sub">{[project, status].filter(Boolean).join(' · ')}</hx-span>
+					{@render cardDetails()}
+				{/snippet}
+			</ListRow>
+		{:else if layout === 'home'}
+			<ListRow
+				{title}
+				quietLine={[project, status].filter(Boolean).join(' · ')}
+				dotColor={tone === 'ok' ? 'ok' : 'warn'}
+				{open}
+				buttons={action ? [{ label: action.label, tone: action.tone }] : []}
+				buttonTapped={(_, event) => action?.run(event)}
+			/>
+		{:else if layout === 'row'}
+			<hx-i class={'dot ' + tone} aria-hidden="true"></hx-i>
+			<hx-div class="tk-main">
+				<hx-button type="button" class="ttl tk-title" onclick={open}>{title}</hx-button>
+				<hx-div class="tk-sub">{[project, status].filter(Boolean).join(' · ')}</hx-div>
 				{@render cardDetails()}
-			{/snippet}
-		</ListRow>
-	{:else if layout === 'home'}
-		<ListRow
-			{title}
-			quietLine={[project, status].filter(Boolean).join(' · ')}
-			dotColor={tone === 'ok' ? 'ok' : 'warn'}
-			{open}
-			buttons={action ? [{ label: action.label, tone: action.tone }] : []}
-			buttonTapped={(_, event) => action?.run(event)}
-		/>
-	{:else if layout === 'row'}
-		<hx-i class={'dot ' + tone} aria-hidden="true"></hx-i>
-		<hx-div class="tk-main">
-			<hx-button type="button" class="ttl tk-title" onclick={open}>{title}</hx-button>
-			<hx-div class="tk-sub">{[project, status].filter(Boolean).join(' · ')}</hx-div>
+			</hx-div>
+			{#if action}
+				{@render actionButton()}
+			{:else if time}
+				<hx-span class="mut tk-time">{time}</hx-span>
+			{/if}
+		{:else}
+			<hx-div class="top"
+				><Pill variant="compact">{project}</Pill><hx-span class="sp"></hx-span>{time}</hx-div
+			>
+			<hx-button type="button" class="ttl" onclick={open}>{title}</hx-button>
+			<hx-div class="model"><hx-i class={'dot ' + tone}></hx-i>{status}</hx-div>
 			{@render cardDetails()}
-		</hx-div>
-		{#if action}
 			{@render actionButton()}
-		{:else if time}
-			<hx-span class="mut tk-time">{time}</hx-span>
 		{/if}
-	{:else}
-		<hx-div class="top"
-			><Pill variant="compact">{project}</Pill><hx-span class="sp"></hx-span>{time}</hx-div
-		>
-		<hx-button type="button" class="ttl" onclick={open}>{title}</hx-button>
-		<hx-div class="model"><hx-i class={'dot ' + tone}></hx-i>{status}</hx-div>
-		{@render cardDetails()}
-		{@render actionButton()}
-	{/if}
-</hx-article>
+	</hx-article>
+{/if}
 
 <style>
 	:global(.tc .mgrid),
