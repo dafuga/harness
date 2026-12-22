@@ -1,6 +1,6 @@
 # @harness/engine
 
-This local TypeScript library contains the shared parts of the composition experiment. Harness supplies its own catalog, credentials, page definitions, UI components, database drivers and factory modules. The engine does not import the Hub or read a project directory on startup.
+This local TypeScript library provides the shared engine for Hub and other Harness projects. Harness supplies its own catalog, credentials, page definitions, UI components, database drivers and factory modules. The engine does not import the Hub or read a project directory on startup.
 
 A Bun project can link the package with a local file dependency. Link the existing factory runtime package as well and supply the peer versions in package.json.
 
@@ -16,15 +16,18 @@ A Bun project can link the package with a local file dependency. Link the existi
 | Import                     | Responsibility                                                                                                    |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `@harness/engine`          | Component composition, field selection, permission checks, request payloads, factory selection, database adapters |
+| `@harness/engine/database` | Record access, D1, SQLite and PostgreSQL drivers, schema generation and post-commit factory dispatch |
 | `@harness/engine/design`   | Find typed Svelte props and slots, resolve layouts, report missing and ambiguous contracts                        |
 | `@harness/engine/compiler` | Compile a virtual Svelte tree for browsers or SSR                                                                 |
 | `@harness/engine/runtime`  | Observable store, operation graph, revision checks and replay journal                                             |
 
 For a small consumer, run `bun packages/engine/test/consumer.ts` from the Harness checkout. It copies this package to a temporary app, links only its declared dependencies, creates a Book component and server-renders a query result.
 
+The Hub migration candidate uses the [page and database commands](#hub-migration-branch). The standalone examples below use mock data. Their test database options are independent of the worker's D1 binding.
+
 ## Local Harness example
 
-Run the command from the experiment checkout with `bun src/cli/index.ts` in place of the installed `harness` binary.
+Run the command from the migration branch with `bun src/cli/index.ts` in place of the installed `harness` binary.
 
 ```sh
 harness design compose Plans --screenshots
@@ -42,7 +45,7 @@ Design saves a mock page. Plan selects data and wiring and writes JSON under `.c
 
 Bare `harness test` runs affected units and then tests local built pages if the unit run succeeds. The explicit `harness test units` path remains available. The optional database checks exercise a fixed Plans contract and request modes using disposable test databases. Use `bun scripts/databaseSpikeServer.ts sqlite` to serve the selected Plans build on loopback with a mock owner.
 
-This experiment uses trusted local plans. The host must supply the authenticated principal and its grants. The mock owner, boolean preference rules and test database drivers are examples. Never install a browser-supplied plan or use these fixtures for live data.
+The local example uses trusted plans. The host must supply the authenticated principal and its grants. The mock owner, boolean preference rules and test database drivers are examples. Never install a browser-supplied plan or use these fixtures for live data.
 
 ## Workspace reads
 
@@ -71,7 +74,7 @@ The hosted workspace uses its existing Svelte screens and service handlers. Its 
 
 Import `testFactories` and `flowAdapter` from `@harness/engine/testing`. A project registers trusted, offline operations by name. Supply a JSON array of factories, each with a name and a nonempty tests array. Each case requires a name, actor (`as`), input, and either an exact output or a domain error code under `expect`. Omitted writes, triggers, modules and requests must be empty. Every list is ordered and duplicates count.
 
-The spike keeps its examples in `scripts/factoryContractsSpike.json`. Plan copies the approved scenarios to the page plan. Build checks them against the source, and `harness test Plans` runs them and saves `factory-tests.json`. After changing expected behavior, update the JSON and run Plan and Build again. The receipt reports the mismatched categories without copying payloads.
+The example contracts live in `scripts/factoryContractsSpike.json`. Plan copies the approved scenarios to the page plan. Build checks them against the source, and `harness test Plans` runs them and saves `factory-tests.json`. After changing expected behavior, update the JSON and run Plan and Build again. The receipt reports the mismatched categories without copying payloads.
 
 The host supplies a fresh fixture and routes operations through the recorder. The recorder observes injected effects and does not sandbox arbitrary code. The engine checks Plans as a query. The preference adapter runs the actual binding and separate mock scenarios for alternative data destinations.
 
