@@ -23,5 +23,7 @@ export async function ensurePool(root: string, head: string, need: PoolNeed) {
 	if (initial?.pin === head && initial.trial === trial) return undefined;
 	if (await tryReuseLocalPool(socketPath(root), head, { trial, dev, needPreview, tree }))
 		return undefined;
-	return spawnDetachedPool(root, head, { trial, dev, ephemeral }, () => poolStatus(root, head));
+	return spawnDetachedPool(root, head, { trial, dev, ephemeral, needPreview }, () =>
+		poolStatus(root, head)
+	);
 }

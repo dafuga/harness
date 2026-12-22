@@ -69,7 +69,7 @@ async function startPool(root: string, trial: boolean, slots: number, liveDev = 
 	try {
 		if (liveDev) {
 			await syncSharedHub(root);
-			await buildPreview(root);
+			if (!process.argv.includes('--later-preview')) await buildPreview(root);
 		} else {
 			await buildHub(root);
 		}
