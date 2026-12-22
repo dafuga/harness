@@ -1,7 +1,12 @@
 import { expect, test } from 'vitest';
 import { PrototypesFactory } from '../src/lib/factories/PrototypesFactory';
 import { actor, commit, project, unit } from './support/projectionFixture';
-import { comment, scope, prototypeFixture as fixture } from './support/prototypeServerFixture';
+import {
+	apply,
+	comment,
+	scope,
+	prototypeFixture as fixture
+} from './support/prototypeServerFixture';
 
 test('real collaboration persists the signed actor and exact version, serializes replies and invalidates approval', async () => {
 	const f = await fixture();

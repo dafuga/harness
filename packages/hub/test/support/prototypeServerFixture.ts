@@ -1,4 +1,4 @@
-import { vi } from 'vitest';
+import { expect, vi } from 'vitest';
 import { PrototypesServerFactory } from '../../src/lib/factories/PrototypesServerFactory';
 import { designFixture } from './designFixture';
 import { actor, commit, project, unit } from './projectionFixture';

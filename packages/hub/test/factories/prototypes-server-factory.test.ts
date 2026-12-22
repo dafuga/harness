@@ -1,6 +1,11 @@
 import { expect, test } from 'vitest';
-import { actor, project, outsider } from '../support/projectionFixture';
-import { scope, prototypeFixture as fixture } from '../support/prototypeServerFixture';
+import { project, outsider } from '../support/projectionFixture';
+import {
+	apply,
+	comment,
+	scope,
+	prototypeFixture as fixture
+} from '../support/prototypeServerFixture';
 
 test('rejects spoofing, foreign origins, moved tips, offline reads and anonymous requests', async () => {
 	const f = await fixture();
