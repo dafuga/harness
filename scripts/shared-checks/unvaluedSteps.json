@@ -77,7 +77,6 @@
 	"DecisionsServerFactory/pick-up-question",
 	"DecisionsServerFactory/queue-answer-and-alert",
 	"DesignFactory/ask-review",
-	"DesignFactory/commit-design",
 	"DesignFactory/draw-factory",
 	"DesignFactory/draw-sheet",
 	"DesignFactory/fix-factory",

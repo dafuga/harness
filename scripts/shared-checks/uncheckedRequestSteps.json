@@ -14,7 +14,6 @@
 	"BuildFactory/test-and-eye-review-part",
 	"BuildFactory/write-receipt",
 	"DesignFactory/ask-review",
-	"DesignFactory/commit-design",
 	"DesignFactory/draw-factory",
 	"DesignFactory/draw-sheet",
 	"DesignFactory/fix-factory",
