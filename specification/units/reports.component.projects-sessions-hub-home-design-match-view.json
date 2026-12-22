@@ -1,0 +1,300 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-design-match-view",
+	"uid": "u_rperjqxhmn",
+	"kind": "component",
+	"title": "DesignMatchView",
+	"responsibility": "Shows how the real app compares with the prototype and offers one decision for all differences.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.explorer-ui-explorer-kit-card",
+			"reports.component.explorer-ui-explorer-kit-empty-state",
+			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.projects-sessions-hub-home-list-row",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-code",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-figcaption",
+			"reports.component.shared-primitives-atoms-html-figure",
+			"reports.component.shared-primitives-atoms-html-h3",
+			"reports.component.shared-primitives-atoms-html-h4",
+			"reports.component.shared-primitives-atoms-html-img",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-strong",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg",
+			"reports.component.shared-primitives-compare-panes"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/DesignMatchView.css",
+			"packages/reports/src/components/projects-sessions/hub-home/DesignMatchView.svelte"
+		],
+		"symbols": [
+			"DesignMatchView",
+			"DesignMatchView.icon",
+			"DesignMatchView.marks",
+			"DesignMatchView.row",
+			"DesignMatchView.children"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"primitives": [
+			"reports.component.explorer-ui-explorer-kit-card",
+			"reports.component.explorer-ui-explorer-kit-empty-state",
+			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.shared-primitives-compare-panes"
+		],
+		"inputs": [
+			{
+				"name": "DesignMatchView.data",
+				"type": "DesignMatchViewData",
+				"required": true,
+				"description": "Match numbers, pictures, marked differences and page parts for one commit."
+			},
+			{
+				"name": "DesignMatchView.onApproveAll",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Approves every open difference; the button is hidden without it."
+			},
+			{
+				"name": "DesignMatchView.onRejectAll",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Rejects every open difference; the button is hidden without it."
+			},
+			{
+				"name": "DesignMatchView.onUndoApproval",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Undoes approvals; the button is hidden without it."
+			},
+			{
+				"name": "DesignMatchView.onComment",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Starts a comment about one part; the link is hidden without it."
+			},
+			{
+				"name": "DesignMatchView.onOpenPart",
+				"type": "(partId: string) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Opens a page part; part rows are plain text without it."
+			}
+		],
+		"outputs": [
+			{
+				"name": "DesignMatchView",
+				"type": "markup",
+				"description": "The design match section."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "DesignMatchView.icon",
+				"inputs": [
+					{
+						"name": "DesignMatchView.icon.name",
+						"type": "keyof typeof ICONS",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "DesignMatchView.icon",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "DesignMatchView.marks",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "DesignMatchView.marks",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "DesignMatchView.row",
+				"inputs": [
+					{
+						"name": "DesignMatchView.row.difference",
+						"type": "DesignMatchDifference",
+						"required": true
+					},
+					{
+						"name": "DesignMatchView.row.n",
+						"type": "number",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "DesignMatchView.row",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "DesignMatchView.children",
+				"inputs": [
+					{
+						"name": "DesignMatchView.children.shown",
+						"type": "ComparisonPane<string>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "DesignMatchView.children",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-empty-state",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-pill",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-list-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-code",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-figcaption",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-figure",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h3",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h4",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-img",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-strong",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-compare-panes",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-design-match-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.helper.verification-evidence-comparison-panes",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/DesignMatchView.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/DesignMatchView.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
