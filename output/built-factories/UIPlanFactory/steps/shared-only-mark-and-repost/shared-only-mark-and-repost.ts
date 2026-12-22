@@ -182,8 +182,14 @@ assertAllowedFlag(input);
 const itemId = (input as Record<string, unknown>)['tracker item id'];
 if (typeof itemId !== 'string' || !/^[a-z0-9]{6,10}$/.test(itemId)) throw fail('INVALID_INPUT', 'tracker item id is missing or not an id');
 assertDesignApproved(input, planRaw);
+const planCommit = input['plan commit'];
+if (typeof planCommit !== 'string' || !/^[0-9a-f]{40}$/.test(planCommit)) throw fail('INVALID_INPUT', 'plan commit is missing or not 40 hex characters');
+let approval: unknown = input['recorded approval'];
+if (typeof approval === 'string') { try { approval = JSON.parse(approval); } catch { approval = undefined; } }
+const record = approval && typeof approval === 'object' ? (approval as Record<string, unknown>) : {};
+if (record['status'] !== 'approved' || record['commit'] !== planCommit) throw fail('DESIGN_NOT_APPROVED', 'recorded approval {status: approved, commit} of this plan commit is required');
 // Shared-only mode reuses the latest published plan: no new plan is created and no paid model call is made.
-const pushResult = await callOutside('git.push-registry', 'git', 'push-registry', { ref: 'registry' }, 'SAVE_FAILED');
+const pushResult = await callOutside('git.push-registry', 'git', 'push-registry', { ref: 'refs/heads/planfactory/registry', remote: 'origin' }, 'SAVE_FAILED');
 if (pushResult && typeof pushResult === 'object' && 'ok' in pushResult && pushResult.ok !== true) throw fail('SAVE_FAILED', 'registry push did not succeed');
 const bodyLines: string[] = ['Review plan: ' + targetName, '', planText, '', 'Shared components marked on the registry branch:'];
 for (const line of marksLines) bodyLines.push('- ' + line);

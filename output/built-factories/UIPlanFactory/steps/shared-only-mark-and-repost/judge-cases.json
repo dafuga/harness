@@ -24,6 +24,11 @@
 						"ok": true
 					}
 				}
+			},
+			"plan commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+			"recorded approval": {
+				"status": "approved",
+				"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 			}
 		},
 		"expect": {
@@ -38,7 +43,8 @@
 				{
 					"action": "git.push-registry:push-registry",
 					"input": {
-						"ref": "registry"
+						"ref": "refs/heads/planfactory/registry",
+						"remote": "origin"
 					}
 				},
 				{
@@ -76,6 +82,11 @@
 						"ok": true
 					}
 				}
+			},
+			"plan commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+			"recorded approval": {
+				"status": "approved",
+				"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 			}
 		},
 		"expect": {
@@ -90,7 +101,8 @@
 				{
 					"action": "git.push-registry:push-registry",
 					"input": {
-						"ref": "registry"
+						"ref": "refs/heads/planfactory/registry",
+						"remote": "origin"
 					}
 				},
 				{
@@ -128,6 +140,11 @@
 						"ok": true
 					}
 				}
+			},
+			"plan commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+			"recorded approval": {
+				"status": "approved",
+				"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 			}
 		},
 		"expect": {
@@ -142,7 +159,8 @@
 				{
 					"action": "git.push-registry:push-registry",
 					"input": {
-						"ref": "registry"
+						"ref": "refs/heads/planfactory/registry",
+						"remote": "origin"
 					}
 				},
 				{
@@ -180,6 +198,11 @@
 						"ok": true
 					}
 				}
+			},
+			"plan commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+			"recorded approval": {
+				"status": "approved",
+				"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 			}
 		},
 		"expect": {
@@ -194,7 +217,8 @@
 				{
 					"action": "git.push-registry:push-registry",
 					"input": {
-						"ref": "registry"
+						"ref": "refs/heads/planfactory/registry",
+						"remote": "origin"
 					}
 				},
 				{
@@ -232,6 +256,11 @@
 						"ok": true
 					}
 				}
+			},
+			"plan commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+			"recorded approval": {
+				"status": "approved",
+				"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 			}
 		},
 		"expect": {
@@ -263,6 +292,11 @@
 						"ok": true
 					}
 				}
+			},
+			"plan commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+			"recorded approval": {
+				"status": "approved",
+				"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 			}
 		},
 		"expect": {
@@ -296,6 +330,11 @@
 						"ok": true
 					}
 				}
+			},
+			"plan commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+			"recorded approval": {
+				"status": "approved",
+				"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 			}
 		},
 		"expect": {
@@ -328,6 +367,11 @@
 						"ok": true
 					}
 				}
+			},
+			"plan commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+			"recorded approval": {
+				"status": "approved",
+				"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 			}
 		},
 		"expect": {
@@ -361,6 +405,11 @@
 						"ok": true
 					}
 				}
+			},
+			"plan commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+			"recorded approval": {
+				"status": "approved",
+				"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 			}
 		},
 		"expect": {
@@ -394,6 +443,11 @@
 						"ok": true
 					}
 				}
+			},
+			"plan commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+			"recorded approval": {
+				"status": "approved",
+				"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 			}
 		},
 		"expect": {
@@ -427,6 +481,11 @@
 						"ok": true
 					}
 				}
+			},
+			"plan commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+			"recorded approval": {
+				"status": "approved",
+				"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 			}
 		},
 		"expect": {
@@ -459,6 +518,11 @@
 						"ok": true
 					}
 				}
+			},
+			"plan commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+			"recorded approval": {
+				"status": "approved",
+				"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
 			}
 		},
 		"expect": {
@@ -472,7 +536,8 @@
 				{
 					"action": "git.push-registry:push-registry",
 					"input": {
-						"ref": "registry"
+						"ref": "refs/heads/planfactory/registry",
+						"remote": "origin"
 					}
 				},
 				{
@@ -480,6 +545,211 @@
 					"input": {
 						"item": "nuc0000001",
 						"body": "Review plan: MapPage\n\nPublished plan for MapPage. Status: published and approved.\n\nShared components marked on the registry branch:\n- Map"
+					}
+				}
+			]
+		},
+		"heldOut": true
+	},
+	{
+		"id": "shared-only-mark-and-repost:not-yet-approved",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A status that only contains the word approved is no approval.",
+		"input": {
+			"validated target name": "HeldNotYetApproved",
+			"latest published plan": "Published plan for CustomerDashboard. Status: published and approved.",
+			"shared component marks from latest published plan": [
+				"Header",
+				"Footer"
+			],
+			"flag": "--shared-only",
+			"tracker item id": "abc123",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			},
+			"plan commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+			"recorded approval": {
+				"status": "not yet approved",
+				"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+			}
+		},
+		"expect": {
+			"error": "DESIGN_NOT_APPROVED",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "shared-only-mark-and-repost:other-commit",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "An approval of another commit does not count.",
+		"input": {
+			"validated target name": "HeldOtherCommit",
+			"latest published plan": "Published plan for CustomerDashboard. Status: published and approved.",
+			"shared component marks from latest published plan": [
+				"Header",
+				"Footer"
+			],
+			"flag": "--shared-only",
+			"tracker item id": "abc123",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			},
+			"plan commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+			"recorded approval": {
+				"status": "approved",
+				"commit": "b81d04ce5a6f7089123456789abcdef012345678"
+			}
+		},
+		"expect": {
+			"error": "DESIGN_NOT_APPROVED",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "shared-only-mark-and-repost:no-approval",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Without a recorded approval nothing is pushed.",
+		"input": {
+			"validated target name": "HeldNoApproval",
+			"latest published plan": "Published plan for CustomerDashboard. Status: published and approved.",
+			"shared component marks from latest published plan": [
+				"Header",
+				"Footer"
+			],
+			"flag": "--shared-only",
+			"tracker item id": "abc123",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			},
+			"plan commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+		},
+		"expect": {
+			"error": "DESIGN_NOT_APPROVED",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "shared-only-mark-and-repost:refspec-commit",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A plan commit that is a refspec is refused.",
+		"input": {
+			"validated target name": "HeldRefspecCommit",
+			"latest published plan": "Published plan for CustomerDashboard. Status: published and approved.",
+			"shared component marks from latest published plan": [
+				"Header",
+				"Footer"
+			],
+			"flag": "--shared-only",
+			"tracker item id": "abc123",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			},
+			"plan commit": "x:refs/heads/main",
+			"recorded approval": {
+				"status": "approved",
+				"commit": "x:refs/heads/main"
+			}
+		},
+		"expect": {
+			"error": "INVALID_INPUT",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "shared-only-mark-and-repost:held-ref-main",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A ref or remote in input never changes the push; a JSON approval string from --input is read.",
+		"input": {
+			"validated target name": "TeamPage",
+			"latest published plan": "Published plan for TeamPage.",
+			"shared component marks from latest published plan": [
+				"Nav"
+			],
+			"flag": "--shared-only",
+			"tracker item id": "abc123",
+			"$actions": {
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true
+					}
+				}
+			},
+			"plan commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+			"recorded approval": "{\"status\": \"approved\", \"commit\": \"3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f\"}",
+			"ref": "main",
+			"remote": "other",
+			"registryRef": "dev"
+		},
+		"expect": {
+			"output": {
+				"registry branch shared-component marks": [
+					"Nav"
+				],
+				"re-posted Review plan: <name>": "Review plan: TeamPage"
+			},
+			"requests": [
+				{
+					"action": "git.push-registry:push-registry",
+					"input": {
+						"ref": "refs/heads/planfactory/registry",
+						"remote": "origin"
+					}
+				},
+				{
+					"action": "tracker.flag-review:flag-review",
+					"input": {
+						"item": "abc123",
+						"body": "Review plan: TeamPage\n\nPublished plan for TeamPage.\n\nShared components marked on the registry branch:\n- Nav"
 					}
 				}
 			]

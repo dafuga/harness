@@ -50,7 +50,6 @@
 	"UIPlanFactory/check-tables-and-pictures",
 	"UIPlanFactory/find-rework",
 	"UIPlanFactory/load-and-capture",
-	"UIPlanFactory/publish-and-post-review",
 	"UIPlanFactory/save-plan",
 	"UiDesign/draw-artboards",
 	"UiDesign/fix-artboards"

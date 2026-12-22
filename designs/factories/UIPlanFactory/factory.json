@@ -954,7 +954,7 @@
 		},
 		{
 			"id": "publish-and-post-review",
-			"summary": "When not mock, commit the plan run locally, push shared component marks to the registry branch, push refs/harness/build-plans/<commit>, and flag Review plan: <name> on the tracker (mark/post failures are non-fatal so a paid plan is never lost; optional --follow waits for approval).",
+			"summary": "When not mock: stop unless check.json says status passed; commit only this run's plan.txt and plan.md; require a 40 hex commit; push shared component marks only to refs/heads/planfactory/registry on origin, ignoring any ref or remote in input; push refs/harness/build-plans/<commit>; flag Review plan: <name> only on a tracker item id (^[a-z0-9]{6,10}$) from the run's item, never the plan name, else warn and flag nothing. Mark and post failures are non-fatal so a paid plan is never lost; optional --follow waits for approval. No approval of this commit can exist yet, so none is checked or claimed.",
 			"inputs": [
 				"plan.txt",
 				"plan.md",
@@ -999,12 +999,14 @@
 		},
 		{
 			"id": "shared-only-mark-and-repost",
-			"summary": "For --shared-only, mark shared components on the registry branch and re-post the review on the latest published plan, without creating a new plan or making paid AI calls. Post the review to 'tracker item id', taken from the latest published plan; when it is missing or not an id (^[a-z0-9]{6,10}$), throw INVALID_INPUT before any push.",
+			"summary": "For --shared-only, mark shared components and re-post the review on the latest published plan, without a new plan or paid AI calls. Post to 'tracker item id'; when it is not an id (^[a-z0-9]{6,10}$) or 'plan commit' is not 40 hex, throw INVALID_INPUT. Unless 'recorded approval' has status exactly 'approved' and commit equal to 'plan commit', throw DESIGN_NOT_APPROVED. Only then push refs/heads/planfactory/registry on origin. No step supplies 'plan commit' or 'recorded approval' yet: pass them with --input.",
 			"inputs": [
 				"validated target name",
 				"latest published plan",
 				"shared component marks from latest published plan",
-				"tracker item id"
+				"tracker item id",
+				"plan commit",
+				"recorded approval"
 			],
 			"outputs": [
 				"registry branch shared-component marks",
