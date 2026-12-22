@@ -64,3 +64,43 @@ test('an expired request offers nothing to approve', async ({ page }) => {
 	await expect(page.getByRole('textbox')).toHaveCount(0);
 	expect(state.calls.filter((call) => call.path.endsWith('/native/approve'))).toEqual([]);
 });
+
+test('an open request shows its warnings, the name as plain text, and nothing inside a frame', async ({
+	page,
+	baseURL
+}) => {
+	await hostedFixture(page, { deviceName: '<b>x</b>' });
+	await page.goto(`/native/${handoff}`);
+	await expect(page.getByRole('heading', { name: 'Connect <b>x</b>?' })).toBeVisible();
+	await expect(
+		page.getByText(/every shared project you can open, now and later as \S+@/)
+	).toBeVisible();
+	await expect(page.getByText('The device gave itself this name.')).toBeVisible();
+	await expect(page.getByText(/Never type a code\s+that someone sent you/)).toBeVisible();
+	await expect(page.getByRole('button', approve)).toBeDisabled();
+	await page.getByRole('textbox', field).fill('WXYZ-234');
+	await expect(page.getByRole('button', approve)).toBeDisabled();
+	// The Hub refuses any frame by header. Without it, the page's own guard still offers nothing.
+	const direct = await page.request.get(`/native/${handoff}`);
+	expect(direct.headers()['x-frame-options']).toBe('DENY');
+	// The dev server's live-reload socket cannot open from a re-served page.
+	await page.routeWebSocket(/token=/, () => {});
+	await page.route(`**/native/${handoff}`, async (route) => {
+		const response = await route.fetch();
+		const headers = response.headers();
+		delete headers['x-frame-options'];
+		delete headers['content-security-policy'];
+		await route.fulfill({ response, headers });
+	});
+	await page.route('**/framer', (route) =>
+		route.fulfill({
+			contentType: 'text/html',
+			body: `<iframe src="${baseURL}/native/${handoff}" style="width:600px;height:700px"></iframe>`
+		})
+	);
+	await page.goto('/framer');
+	const framed = page.frameLocator('iframe');
+	await expect(framed.getByText('Open this page in its own browser tab')).toBeVisible();
+	await expect(framed.getByRole('button', approve)).toHaveCount(0);
+	await expect(framed.getByRole('button', { name: 'Refuse', exact: true })).toHaveCount(0);
+});
