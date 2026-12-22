@@ -142,7 +142,10 @@ test.each([
 		expect(html).toContain('padding:var(--narrow)');
 		expect(html).toContain('padding-bottom:var(--clearance)');
 		expect(html).toContain("default-src 'none'");
-		expect(html).not.toMatch(/untrusted|Private title|<h1|<button|<nav|data-part=|NEVER EXECUTE/);
+		expect(html).not.toMatch(/untrusted|Private title|NEVER EXECUTE/);
+		// The shared style that hides design-only parts names them in selectors; that is not markup.
+		const markup = html.replace(/<style[\s\S]*?<\/style>/g, '');
+		expect(markup).not.toMatch(/<h1|<button|<nav|data-part=/);
 	})
 );
 test.each([
