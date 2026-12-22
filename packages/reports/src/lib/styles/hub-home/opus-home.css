@@ -199,15 +199,15 @@
 		flex-wrap: wrap;
 	}
 	.oh-group .actions {
-		width: 100%;
-		padding-left: var(--hx-space-20);
+		width: auto;
+		padding-left: var(--hx-space-12);
 	}
 	.oh-group .t {
-		flex: 1 1 75%;
+		flex: 1 1 auto;
 	}
 	.oh-tile {
 		padding: var(--hx-space-14);
-		min-height: 110px;
+		min-height: var(--hx-space-96);
 	}
 	.oh-heading h2 {
 		display: none;

@@ -19,7 +19,7 @@
 	margin-top: var(--hx-space-2);
 }
 .oh-page.settings .settings-alert {
-	margin: var(--hx-space-4) 0 0;
+	margin: var(--hx-space-2) 0 0;
 	color: var(--hx-color-error);
 	font-size: var(--hx-type-size-sm);
 }
@@ -32,8 +32,8 @@
 	align-items: center;
 	padding: var(--hx-space-2) var(--hx-space-10);
 	border-radius: var(--hx-radius-pill);
-	background: var(--hx-color-surface-raised);
-	color: var(--hx-color-text-supporting);
+	background: var(--hx-color-hub-raised);
+	color: var(--hx-color-hub-text-supporting);
 	font-size: var(--hx-type-size-xs);
 	font-weight: var(--hx-style-weight-semibold);
 	white-space: nowrap;
@@ -46,8 +46,8 @@
 	min-height: 44px;
 	padding: 0 var(--hx-space-14);
 	border-radius: var(--hx-radius-pill);
-	border: var(--hx-border-thin) solid var(--hx-color-border);
-	background: var(--hx-color-bubble);
+	border: var(--hx-border-thin) solid var(--hx-color-hub-line);
+	background: var(--hx-color-hub-bubble);
 	color: var(--hx-color-text);
 	font: inherit;
 	font-size: var(--hx-type-size-sm);
@@ -81,7 +81,7 @@
 @media (max-width: 640px) {
 	.oh-page.settings .oh-group .li .settings-pill,
 	.oh-page.settings .oh-group .li .settings-action {
-		margin-left: var(--hx-space-20);
+		margin-left: var(--hx-space-12);
 	}
 	.oh-page.settings .settings-foot .settings-action {
 		margin-left: 0;

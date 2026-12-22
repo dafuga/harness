@@ -60,16 +60,16 @@
 <style>
 	.list-group-wait span {
 		display: block;
-		width: 75%;
-		height: 14px;
+		width: 90%;
+		height: 18px;
 		border-radius: var(--hx-radius-pill);
-		background: var(--hx-color-surface-raised);
+		background: var(--hx-color-hub-raised);
 	}
 	.list-group-wait span:first-child {
-		width: 45%;
-		height: 18px;
+		width: 60%;
+		height: 22px;
 	}
 	.list-group-wait span:nth-child(2) {
-		width: 90%;
+		width: 98%;
 	}
 </style>
