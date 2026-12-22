@@ -25,7 +25,19 @@ const response = z.object({
 export type Platform = z.infer<typeof platform>;
 export type Scope = 'all' | 'shared' | 'only';
 export type Placement = { part: ProjectPart; kind: Kind; on: string[] };
-const tools = new Set(['DesignFactory', 'BuildFactory', 'PlanFactory', 'TestFactory']);
+const tools = new Set([
+	'DesignFactory',
+	'BuildFactory',
+	'PlanFactory',
+	'TestFactory',
+	'FactoryPlanFactory',
+	'FactoryBuildFactory',
+	'UIPlanFactory',
+	'UIBuildFactory',
+	'UIDesignFactory',
+	'PrototypeFactory',
+	'FactoryReferenceCheckFactory'
+]);
 const distributed = new Set(['AgentsServerFactory', 'AppsServerFactory']);
 
 export async function readPlatforms(project: string, send: AppViewerFetcher = fetch) {
