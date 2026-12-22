@@ -6,6 +6,7 @@ import type { OverviewDeps } from '../tracker-overview/trackerOverviewPolicy.typ
 import type { HubApiRuntime } from '../../../utils/networking-security/hubRuntime';
 
 export interface HomeDeps extends OverviewDeps {
+	localFetch?: typeof fetch;
 	projects?: () => HubApiRuntime;
 	loadDocument?: (
 		actor: Actor,

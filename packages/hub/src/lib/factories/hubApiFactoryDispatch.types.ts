@@ -69,6 +69,7 @@ export type HubApiFactoryOperation =
 
 /** Minimal SvelteKit RequestEvent shape accepted by Hub backend factory handlers and tests. */
 export interface HubApiFactoryEvent {
+	fetch?: typeof fetch;
 	request: Request;
 	platform?: App.Platform;
 	url?: URL;

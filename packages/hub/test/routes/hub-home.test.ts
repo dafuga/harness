@@ -291,3 +291,61 @@ test('workspace project reads apply the page rules before checking project membe
 	expect(denied.status).toBe(403);
 	expect(calls).toEqual([OTHER.id, OTHER.id + '@' + projectId]);
 });
+
+test('page operations use only registered routes for the browser session and preserve action bodies', async () => {
+	const fixture = overviewFixture();
+	const cookie = await fixture.browser();
+	const bearer = await fixture.native();
+	const calls: { path: string; method: string; body: string }[] = [];
+	const localFetch = (async (input: Request) => {
+		const url = new URL(input.url);
+		calls.push({ path: url.pathname + url.search, method: input.method, body: await input.text() });
+		return Response.json({ accepted: true });
+	}) as unknown as typeof fetch;
+	async function invoke(
+		query: string,
+		method = 'GET',
+		auth: { cookie?: string; bearer?: string } = { cookie },
+		cross = false
+	) {
+		const request = homeRequest(
+			method,
+			auth,
+			'?' + query,
+			method === 'GET' ? undefined : { quiet: true }
+		);
+		if (cross) request.headers.set('origin', 'https://other.invalid');
+		return serveHubHome(request, { ...fixture.homeDeps(), localFetch });
+	}
+	for (const query of [
+		'page=plans&operation=devices',
+		'page=app&operation=devices',
+		'page=signin&operation=apps&arg.project=x',
+		'page=home&operation=devices&owner=other',
+		'page=settings&operation=changeDevices',
+		'page=prototype&operation=imports&q.url=other',
+		'page=settings&operation=devices&page=settings'
+	]) {
+		expect((await invoke(query)).status).toBe(404);
+	}
+	const query = 'page=settings&operation=devices';
+	expect((await invoke(query, 'GET', {})).status).toBe(404);
+	expect((await invoke(query, 'GET', { bearer })).status).toBe(404);
+	expect(
+		(await invoke('page=settings&operation=changeNotifications', 'POST', { cookie }, true)).status
+	).toBe(404);
+	expect(calls).toEqual([]);
+	expect((await invoke('page=signin&operation=sessionStatus', 'GET', {})).status).toBe(200);
+	expect((await invoke(query)).headers.get('cache-control')).toBe('private, no-store');
+	expect(
+		(await invoke('page=app&operation=comments&arg.project=harness&q.version=abc&q.page=home'))
+			.status
+	).toBe(200);
+	expect((await invoke('page=settings&operation=changeNotifications', 'POST')).status).toBe(200);
+	expect(calls).toEqual([
+		{ path: '/api/auth/status', method: 'GET', body: '' },
+		{ path: '/api/account/devices', method: 'GET', body: '' },
+		{ path: '/api/projects/harness/comments?version=abc&page=home', method: 'GET', body: '' },
+		{ path: '/api/push', method: 'POST', body: '{"quiet":true}' }
+	]);
+});

@@ -1,0 +1,290 @@
+{
+  "pages": {
+    "home": {
+      "name": "HomePage",
+      "entry": "packages/reports/src/components/projects-sessions/hub-home/HomePage.svelte",
+      "scope": "workspace"
+    },
+    "tasks": {
+      "name": "TasksPage",
+      "entry": "packages/hub/src/components/projects-sessions/HubBuiltTasksDuet.svelte",
+      "scope": "workspace"
+    },
+    "agents": {
+      "name": "AgentsPage",
+      "entry": "packages/reports/src/components/projects-sessions/hub-home/HubPersonalAgentsView.svelte",
+      "scope": "workspace"
+    },
+    "reminders": {
+      "name": "SchedulesPage",
+      "entry": "packages/hub/src/components/projects-sessions/HubBuiltReminders.svelte",
+      "scope": "workspace"
+    },
+    "projects": {
+      "name": "ProjectsPage",
+      "entry": "packages/reports/src/components/projects-sessions/hub-home/ProjectsPage.svelte",
+      "scope": "workspace"
+    },
+    "plans": {
+      "name": "PlansPage",
+      "entry": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+      "scope": "workspace"
+    },
+    "computers": {
+      "name": "ComputersPage",
+      "entry": "packages/hub/src/built/pages/HubComputersPage.svelte",
+      "scope": "workspace"
+    },
+    "settings": {
+      "name": "SettingsPage",
+      "entry": "packages/hub/src/components/projects-sessions/HubBuiltSettings.svelte",
+      "scope": "workspace"
+    },
+    "vault": {
+      "name": "VaultPage",
+      "entry": "packages/reports/src/components/projects-sessions/hub-home/VaultPage.svelte",
+      "scope": "pairedDevice"
+    },
+    "signin": {
+      "name": "SignInPage",
+      "entry": "packages/hub/src/components/accounts-access/SignInPage.svelte",
+      "scope": "public"
+    },
+    "prototype": {
+      "name": "PrototypePage",
+      "entry": "packages/reports/src/components/projects-sessions/hub-home/PrototypePage.svelte",
+      "scope": "project"
+    },
+    "platforms": {
+      "name": "PlatformsPage",
+      "entry": "packages/reports/src/components/projects-sessions/hub-home/PlatformsPage.svelte",
+      "scope": "project"
+    },
+    "app": {
+      "name": "AppPage",
+      "entry": "packages/reports/src/components/projects-sessions/hub-home/AppPage.svelte",
+      "scope": "project"
+    }
+  },
+  "operations": {
+    "sessionStatus": {
+      "method": "GET",
+      "path": "/api/auth/status",
+      "query": []
+    },
+    "personal": {
+      "method": "GET",
+      "path": "/api/hub-personal",
+      "query": []
+    },
+    "personalUpdate": {
+      "method": "POST",
+      "path": "/api/hub-personal",
+      "query": []
+    },
+    "doc": {
+      "method": "GET",
+      "path": "/api/hub-home/doc",
+      "query": [
+        "id"
+      ]
+    },
+    "design": {
+      "method": "GET",
+      "path": "/api/hub-home/design",
+      "query": [
+        "id"
+      ]
+    },
+    "chatReceipt": {
+      "method": "GET",
+      "path": "/api/hub-home/chat",
+      "query": [
+        "id"
+      ]
+    },
+    "chat": {
+      "method": "POST",
+      "path": "/api/hub-home/chat",
+      "query": []
+    },
+    "control": {
+      "method": "POST",
+      "path": "/api/hub-home/agents",
+      "query": []
+    },
+    "releaseControl": {
+      "method": "DELETE",
+      "path": "/api/hub-home/agents",
+      "query": []
+    },
+    "computers": {
+      "method": "GET",
+      "path": "/api/computers",
+      "query": [
+        "project"
+      ]
+    },
+    "computerMode": {
+      "method": "POST",
+      "path": "/api/computers/:computer/mode",
+      "query": []
+    },
+    "devices": {
+      "method": "GET",
+      "path": "/api/account/devices",
+      "query": []
+    },
+    "changeDevices": {
+      "method": "POST",
+      "path": "/api/account/devices",
+      "query": []
+    },
+    "notifications": {
+      "method": "GET",
+      "path": "/api/push",
+      "query": []
+    },
+    "changeNotifications": {
+      "method": "POST",
+      "path": "/api/push",
+      "query": []
+    },
+    "linked": {
+      "method": "GET",
+      "path": "/api/remote/hosts",
+      "query": [
+        "linked"
+      ]
+    },
+    "subscribe": {
+      "method": "POST",
+      "path": "/api/push/subscription",
+      "query": []
+    },
+    "unsubscribe": {
+      "method": "DELETE",
+      "path": "/api/push/subscription",
+      "query": []
+    },
+    "explore": {
+      "method": "GET",
+      "path": "/api/explore",
+      "query": []
+    },
+    "built": {
+      "method": "GET",
+      "path": "/api/explore/built/:project",
+      "query": []
+    },
+    "history": {
+      "method": "GET",
+      "path": "/api/explore/history/:part",
+      "query": [
+        "commit",
+        "limit"
+      ]
+    },
+    "commit": {
+      "method": "GET",
+      "path": "/api/explore/commit/:sha",
+      "query": [
+        "from",
+        "to",
+        "part"
+      ]
+    },
+    "platforms": {
+      "method": "GET",
+      "path": "/api/projects/:project/platforms",
+      "query": []
+    },
+    "apps": {
+      "method": "GET",
+      "path": "/api/projects/:project/apps",
+      "query": []
+    },
+    "builds": {
+      "method": "GET",
+      "path": "/api/projects/:project/apps/builds",
+      "query": []
+    },
+    "openBuild": {
+      "method": "POST",
+      "path": "/api/projects/:project/apps/builds/:version/open",
+      "query": []
+    },
+    "comments": {
+      "method": "GET",
+      "path": "/api/projects/:project/comments",
+      "query": [
+        "version",
+        "host",
+        "part",
+        "page",
+        "refresh"
+      ]
+    },
+    "comment": {
+      "method": "POST",
+      "path": "/api/projects/:project/comments",
+      "query": []
+    },
+    "reply": {
+      "method": "POST",
+      "path": "/api/projects/:project/comments/:id/reply",
+      "query": []
+    },
+    "resolve": {
+      "method": "POST",
+      "path": "/api/projects/:project/comments/:id/resolve",
+      "query": []
+    },
+    "imports": {
+      "method": "GET",
+      "path": "/api/prototypes/imports",
+      "query": [
+        "project",
+        "history",
+        "revision"
+      ]
+    },
+    "importComment": {
+      "method": "POST",
+      "path": "/api/prototypes/imports",
+      "query": []
+    },
+    "review": {
+      "method": "GET",
+      "path": "/api/prototypes/:part",
+      "query": [
+        "projectId",
+        "branch",
+        "commit",
+        "version"
+      ]
+    },
+    "reviewComment": {
+      "method": "POST",
+      "path": "/api/prototypes/:part",
+      "query": []
+    }
+  },
+  "sources": [
+    "overview",
+    "incomplete",
+    "agents",
+    "openAsks",
+    "reminders",
+    "plans",
+    "scheduled",
+    "overdue",
+    "providers",
+    "projectDirectory",
+    "providerPreference",
+    "quotaUsage",
+    "liveOverview",
+    "projectList",
+    "projectSnapshot"
+  ]
+}

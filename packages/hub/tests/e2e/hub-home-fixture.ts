@@ -83,11 +83,13 @@ export async function hubHomeFixture(
 ) {
 	const state = await hostedFixture(page, { actor: { ...ada, name: 'Daniel' } });
 	await liveWorkspaceFixture(page);
-	await page.route('**/api/account/devices', (route) =>
-		route.fulfill({ json: { currentDeviceId: null, devices: [] } })
+	await page.route(
+		/\/api\/(?:account\/devices|hub-home\?page=settings&operation=devices)$/,
+		(route) => route.fulfill({ json: { currentDeviceId: null, devices: [] } })
 	);
-	await page.route(/\/api\/remote\/hosts\?linked=1$/, (route) =>
-		route.fulfill({ json: { computers: [] } })
+	await page.route(
+		/\/api\/(?:remote\/hosts\?linked=1|hub-home\?page=settings&operation=linked&q.linked=1)$/,
+		(route) => route.fulfill({ json: { computers: [] } })
 	);
 	await page.route('**/downloads/Harness-mac-arm64.zip', (route) =>
 		route.fulfill({ status: 200, contentType: 'text/html', body: '' })
@@ -109,16 +111,19 @@ export async function hubHomeFixture(
 	});
 	const sent: unknown[] = [];
 	const controlled = new Set<string>();
-	await page.route('**/api/hub-home/agents', async (route) => {
-		const { id } = route.request().postDataJSON() as { id: string };
-		if (route.request().method() === 'POST') controlled.add(id);
-		else controlled.delete(id);
-		await route.fulfill({ json: { controlled: [...controlled] } });
-	});
+	await page.route(
+		/\/api\/hub-home(?:\/agents|\?page=\w+&operation=(?:control|releaseControl))$/,
+		async (route) => {
+			const { id } = route.request().postDataJSON() as { id: string };
+			if (route.request().method() === 'POST') controlled.add(id);
+			else controlled.delete(id);
+			await route.fulfill({ json: { controlled: [...controlled] } });
+		}
+	);
 	await projectFixture(page, data.projects, mode === 'loading' ? pending : undefined);
 	await page.route(/\/api\/hub-home(?:\?|$)/, async (route) => {
 		const params = new URL(route.request().url()).searchParams;
-		if (params.has('resource')) return route.fallback();
+		if (params.has('resource') || params.has('operation')) return route.fallback();
 		const pageId = params.get('page') ?? 'home';
 		const fields = accessRules.pages[pageId as keyof typeof accessRules.pages]?.read ?? [];
 		if (mode === 'loading') await pending;
@@ -134,15 +139,19 @@ export async function hubHomeFixture(
 			}
 		});
 	});
-	await page.route(/\/api\/hub-home\/chat(?:\?|$)/, async (route) => {
-		if (route.request().method() === 'POST') {
-			const message = route.request().postDataJSON();
-			sent.push(message);
-			return route.fulfill({ status: 202, json: { id: message.id, status: 'queued' } });
+	await page.route(
+		/\/api\/hub-home(?:\/chat(?:\?|$)|\?page=\w+&operation=chat(?:Receipt)?(?:&|$))/,
+		async (route) => {
+			if (route.request().method() === 'POST') {
+				const message = route.request().postDataJSON();
+				sent.push(message);
+				return route.fulfill({ status: 202, json: { id: message.id, status: 'queued' } });
+			}
+			const params = new URL(route.request().url()).searchParams;
+			const id = params.get('q.id') ?? params.get('id');
+			return route.fulfill({ json: { id, status: 'sent' } });
 		}
-		const id = new URL(route.request().url()).searchParams.get('id');
-		return route.fulfill({ json: { id, status: 'sent' } });
-	});
+	);
 	return { release, sent, state, snapshot, controlled };
 }
 

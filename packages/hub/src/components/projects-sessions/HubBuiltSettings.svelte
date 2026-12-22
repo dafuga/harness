@@ -29,7 +29,9 @@
 	import type { HubBuiltSettingsProps } from './hubSettingsHost.types';
 
 	let { agents, preferences, onPreferencesChange, storage }: HubBuiltSettingsProps = $props();
-	const { api, session } = browserContext();
+	import {pageApi} from './hubHomeClient';
+ const {session}=browserContext();
+ const api=pageApi('settings');
 	const accountId = $derived(session.actor?.id);
 
 	let taskPrefs = $state<TaskPreferences>(

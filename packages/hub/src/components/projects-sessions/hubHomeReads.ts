@@ -6,7 +6,7 @@ import { coalesced } from '$reports/lib/projects-sessions/realtime/coalesced';
 import { LinkedHomeService } from '../../services/networking-security/LinkedHomeService';
 import type { DesignCanvasData } from '$reports/utils/planning-collaboration/designCanvas.types';
 import type { TrackerAttachmentDocument } from '../../../../../src/utils/projects-sessions/trackerAttachment.types';
-import { readHome, selectSnapshot } from './hubHomeClient';
+import { readHome, selectSnapshot, pageApi } from './hubHomeClient';
 import type { HubHomeReadOptions, HubHomeReads, LinkedHomeSession } from './hubHomeReads.types';
 export type { HubHomeReadOptions, HubHomeReads } from './hubHomeReads.types';
 
@@ -166,7 +166,8 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 			else options.linked(result);
 		}
 	});
-	const queue = chatQueue(options, () => closed);
+	const scoped = options.page ? { ...options, api: pageApi(options.page) } : options;
+	const queue = chatQueue(scoped, () => closed);
 	const follower = freshFollower(() => closed, options.refresh);
 	return {
 		async read() {
@@ -186,7 +187,7 @@ export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
 		},
 		send: homeSender(queue, () => linkedHome, follower),
 		readDocument: homeDocumentReader(
-			options,
+			scoped,
 			() => linkedHome,
 			() => closed
 		),

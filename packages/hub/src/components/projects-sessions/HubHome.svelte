@@ -13,7 +13,8 @@
 	import { onMount, tick, untrack, setContext } from 'svelte';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 	import { quotaForHome } from '$reports/lib/projects-sessions/hub-home/quotaView';
-	import { homeSnapshot } from './hubHomeClient';
+	import {readProjectParts} from '$reports/lib/projects-sessions/hub-home/ProjectsFactory.read';
+ import {homeSnapshot,pageApi,pageTransport} from './hubHomeClient';
 	import { hubHomeSource } from './hubHomeSource.svelte';
 	import { provideHubSpecDocuments } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
 	import { homeCosChat } from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
@@ -57,10 +58,14 @@
 	const initialPage = $derived(
 		(page.url.searchParams.get('page') as HubPageId | null) ?? defaultPage
 	);
-	const personal = createHubPersonalClient();
+
 	const source = hubHomeSource();
 	let selectedPage = $state<HubPageId | null>(null);
 	const activePage = $derived(selectedPage ?? initialPage);
+ const personal=createHubPersonalClient(untrack(()=>session.actor?.id),()=>['home','tasks','agents','reminders','scheduled'].includes(activePage)?pageTransport(activePage):null);
+ const projectFetch=pageTransport('projects');
+ setContext('harness:page-fetch',pageTransport);
+ $effect.pre(()=>{void personal.load()});
 	setContext('harness:page-data', (name: HubPageId | null) => {
 		selectedPage = name;
 	});
@@ -170,7 +175,6 @@
 		});
 	});
 	onMount(() => {
-		void personal.load();
 		const stop = source.onRefresh(listProjects);
 		// A return to Home reads again; on first load that read is already under way.
 		if (home) source.reread();
@@ -223,7 +227,7 @@
 	}
 	async function changeSession(id: string, add: boolean) {
 		const method = add ? 'POST' : 'DELETE';
-		const result = await api.send<{ controlled: string[] }>(method, '/api/hub-home/agents', { id });
+		const result = await pageApi(activePage).send<{ controlled: string[] }>(method, '/api/hub-home/agents', { id });
 		source.setControlled(result.controlled);
 		source.refresh();
 	}
@@ -238,7 +242,7 @@
 		const turn = ++computersFlight,
 			keep = computersState.actor === actor && !computersState.fallback ? computersState.rows : [];
 		computersState = { actor, rows: keep, loading: true, error: null, fallback: false };
-		const res = await computers.fetchComputers();
+		const res = await computers.fetchComputers({fetcher:pageTransport('computers')});
 		if (turn !== computersFlight || actor !== session.actor?.id || !home?.granted) return;
 		if (res.ok)
 			return void (computersState = {
@@ -269,7 +273,7 @@
 			});
 		const turn = ++computersFlight;
 		computerPending = { id: card.id, action };
-		const res = await computers.sendComputerModeIntent(prep.intent);
+		const res = await computers.sendComputerModeIntent(prep.intent,{fetcher:pageTransport('computers')});
 		if (turn !== computersFlight || actor !== session.actor?.id || !home?.granted) return;
 		computerPending = null;
 		if (!res.ok)
@@ -279,7 +283,7 @@
 			};
 		else await loadComputers();
 	};
-	const computersActor = $derived(home?.granted ? (session.actor?.id ?? null) : null);
+	const computersActor = $derived(activePage==='computers' && home?.granted ? (session.actor?.id ?? null) : null);
 	const shownComputers = $derived(
 		!computersActor
 			? []
@@ -319,9 +323,9 @@
 			accountName={session.actor?.name}
 			bind:this={workspace}
 			{readProject}
-			{readExplorer}
+			readExplorer={api.transport ? ()=>readProjectParts(projectFetch) : readExplorer}
 			{taskPreferences}
-			commitBuildFetch={(input, init) => fetch(input, init)}
+			commitBuildFetch={projectFetch}
 			{view}
 			personal={personal.snapshot}
 			actions={personal.actions}

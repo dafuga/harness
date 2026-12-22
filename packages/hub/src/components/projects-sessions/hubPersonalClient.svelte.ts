@@ -68,8 +68,8 @@ function confirmStatus(action: string, draft: PersonalWorkspaceDraft, body: unkn
 		throw new Error('Edit not confirmed.');
 }
 
-async function requestUpdate(payload: Record<string, unknown>) {
-	const res = await fetch('/api/hub-personal', {
+async function requestUpdate(payload: Record<string, unknown>, send: typeof fetch) {
+	const res = await send('/api/hub-personal', {
 		method: 'POST',
 		credentials: 'include',
 		headers: { 'Content-Type': 'application/json' },
@@ -83,17 +83,26 @@ async function requestUpdate(payload: Record<string, unknown>) {
 }
 
 /** Reactive client store for /api/hub-personal (mock mode in dev/test, local scope in live). */
-export function createHubPersonalClient(userId = 'owner') {
+export function createHubPersonalClient(
+	userId = 'owner',
+	channel: () => typeof fetch | null = () => fetch
+) {
 	const storage = typeof localStorage !== 'undefined' ? localStorage : null;
 	let snapshot = $state<PersonalWorkspaceSnapshot | null>(null);
 	let messages = $state<PersonalChatMessage[]>([]);
 
+	let turn = 0;
 	async function load(): Promise<void> {
+		const id = ++turn,
+			send = channel();
+		snapshot = null;
+		messages = [];
+		if (!send) return;
 		try {
-			const res = await fetch('/api/hub-personal', { credentials: 'include' });
+			const res = await send('/api/hub-personal', { credentials: 'include' });
 			if (!res.ok) return;
 			const data = (await res.json()) as PersonalWorkspaceSnapshot;
-			snapshot = { ...data, messages };
+			if (id === turn) snapshot = { ...data, messages };
 		} catch {
 			// Live production or offline fallback: scope stays locally persisted without errors.
 		}
@@ -104,7 +113,11 @@ export function createHubPersonalClient(userId = 'owner') {
 			if (payload.action === 'set-scope') return;
 			throw new Error('Personal workspace updates are unavailable.');
 		}
-		const next = await requestUpdate(payload);
+		const send = channel(),
+			id = turn;
+		if (!send) throw Error('Workspace unavailable');
+		const next = await requestUpdate(payload, send);
+		if (id !== turn) throw Error('Workspace changed');
 		if (payload.action === 'set-scope') return;
 		if (next?.mock !== true || !Array.isArray(next.drafts))
 			throw new Error('Workspace update not confirmed.');

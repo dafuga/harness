@@ -5,7 +5,9 @@ import type { HomeOutgoingSource } from '$reports/components/projects-sessions/h
 import type { BrowserApi } from '../../utils/browserApi';
 import type { ReadHomeResult } from '$reports/components/projects-sessions/hub-home/hubHomeView.types';
 
-import { projectFields } from '../../../../engine/src/pageAccess';
+import registry from '../../../../../designs/page-operations.json';
+import { browserApi } from '../../routes/browserApi';
+import { pageOperations, projectFields } from '../../../../engine/src/pageAccess';
 export function selectSnapshot(
 	data: OwnerHomeSnapshot,
 	fields: readonly string[]
@@ -46,4 +48,21 @@ export function homeOutgoing(api: BrowserApi): HomeOutgoingSource {
 		read: () => api.get(homeOutgoingPath),
 		write: (action) => api.send('POST', homeOutgoingPath, action)
 	};
+}
+
+const operations = pageOperations(registry.operations);
+export function pageTransport(page: string, send: typeof fetch = fetch) {
+	return (async (input: string | URL | Request, init?: RequestInit) => {
+		if (typeof input !== 'string') throw Error('Page requests must name a registered resource');
+		const params = operations.encode(page, init?.method ?? 'GET', input);
+		return send('/api/hub-home?' + params, {
+			...init,
+			credentials: 'same-origin',
+			redirect: 'error',
+			cache: 'no-store'
+		});
+	}) as typeof fetch;
+}
+export function pageApi(page: string) {
+	return browserApi(pageTransport(page));
 }

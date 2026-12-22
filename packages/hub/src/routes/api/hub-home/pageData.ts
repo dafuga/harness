@@ -2,7 +2,8 @@ import type { Actor } from 'collaboration';
 import { listProjects } from '../../../lib/factories/ProjectsServerFactory';
 import { readParts } from '../../../lib/factories/PartsServerFactory';
 import { hubQuery } from '../[...path]/hub-api-controller/hubHttp';
-import { pageAccess, projectFields } from '../../../../../engine/src/pageAccess';
+import registry from '../../../../../../designs/page-operations.json';
+import { pageAccess, pageOperations, projectFields } from '../../../../../engine/src/pageAccess';
 import rules from '../../../../../../designs/page-access.json';
 import {
 	workspaceReader,
@@ -12,22 +13,41 @@ import {
 import type { HomeDeps } from './homePolicy.types';
 import { readHomeSnapshot } from './homeStore';
 
-const snapshotFields = [
-	'overview',
-	'incomplete',
-	'agents',
-	'openAsks',
-	'reminders',
-	'plans',
-	'scheduled',
-	'overdue',
-	'providers',
-	'projectDirectory',
-	'providerPreference',
-	'quotaUsage',
-	'liveOverview'
-];
-const access = pageAccess(rules, [...snapshotFields, 'projectList', 'projectSnapshot']);
+const snapshotFields = registry.sources.filter(
+	(key) => key !== 'projectList' && key !== 'projectSnapshot'
+);
+const access = pageAccess(rules, registry.sources, registry.operations);
+const operations = pageOperations(registry.operations);
+
+// The handler resolves the browser session. Internal requests still run each service's
+// own authorization, membership, CSRF, input validation and replay checks.
+export async function pageOperation(request: Request, deps: HomeDeps) {
+	const url = new URL(request.url);
+	const route = operations.decode(url.searchParams, request.method);
+	if (!route || !deps.localFetch || request.headers.has('authorization')) return null;
+	const guest =
+		route.page === 'signin' && route.operation === 'sessionStatus' && request.method === 'GET';
+	const session = guest ? null : await deps.sessions?.resolve(request);
+	const actor = guest ? 'public' : session?.kind === 'browser' ? session.actor.id : null;
+	if (!actor) return null;
+	const grants = access.authorize({ page: route.page }, { actor, owner: actor });
+	const read = request.method === 'GET';
+	if (!grants || !(read ? grants.queries : grants.write).includes(route.operation)) return null;
+	if (
+		!read &&
+		(request.headers.get('origin') !== url.origin ||
+			request.headers.get('content-type')?.split(';')[0]?.trim() !== 'application/json')
+	)
+		return null;
+	const target = new URL(route.target, url.origin);
+	if (target.origin !== url.origin || target.pathname === '/api/hub-home') return null;
+	const inner = new Request(target, request);
+	const response = await deps.localFetch(inner, { redirect: 'manual' });
+	if (response.status >= 300 && response.status < 400) return null;
+	const headers = new Headers(response.headers);
+	headers.set('Cache-Control', 'private, no-store');
+	return new Response(response.body, { status: response.status, headers });
+}
 
 // A person's own collaboration list is independent of the owner-only Home snapshot.
 // The project service checks membership again before reading any project content.
