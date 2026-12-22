@@ -7,10 +7,13 @@
 	import { browserAuth } from '../../../utils/accounts-access/browserAuth';
 	import { browserContext } from '../../../utils/development-tooling/browserContext';
 	import { nativeScope } from './nativeScope';
+	import type { ApiFailure } from '../../../utils/browserApi';
 	let { handoffId }: { handoffId: string } = $props();
 	const { api, projects, session } = browserContext();
 	const auth = browserAuth(api);
-	let request = $state<'reading' | 'pending' | 'approved' | 'expired' | 'unavailable'>('reading');
+	let request = $state<
+		'reading' | 'pending' | 'approved' | 'expired' | 'cancelled' | 'unavailable'
+	>('reading');
 	let scope = $state('');
 	let code = $state('');
 	let error = $state('');
@@ -39,7 +42,10 @@
 			done = true;
 			code = '';
 		} catch (cause) {
-			error = String(cause);
+			const failed = cause as Partial<ApiFailure>;
+			error = failed.message ?? String(cause);
+			// Three wrong codes end the request, so there is no field left to type in.
+			if (failed.code === 'code-cancelled') request = 'cancelled';
 		} finally {
 			busy = false;
 		}
@@ -58,6 +64,7 @@
 			<hx-strong>This request has expired.</hx-strong> Start again on your Harness device to get a new
 			code.
 		</hx-p>
+	{:else if request === 'cancelled'}<hx-p role="alert">{error}</hx-p>
 	{:else if request === 'approved'}<hx-p>
 			<hx-strong>This request was already approved.</hx-strong> Nothing more is needed here.
 		</hx-p>
