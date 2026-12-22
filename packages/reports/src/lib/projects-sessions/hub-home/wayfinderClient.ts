@@ -1,3 +1,4 @@
+import { readHub } from '@dafuga01/factory-runtime/modules/readHub';
 import { z } from 'zod';
 
 const issue = z.object({
@@ -32,10 +33,11 @@ function path(task: string) {
 	return '/api/maps/' + encodeURIComponent(task);
 }
 const options = { credentials: 'same-origin', redirect: 'error', cache: 'no-store' } as const;
+const read = readHub({ cache: 'no-store' });
 export async function readMap(task: string, project: string, signal: AbortSignal) {
-	const response = await fetch(path(task), { ...options, signal });
+	const response = await read(path(task), { send: fetch, signal });
 	if (!response.ok) throw new Error('Map unavailable');
-	const map = snapshot.parse(await response.json());
+	const map = snapshot.parse(response.data);
 	const base = map.url.slice(0, map.url.lastIndexOf('/') + 1);
 	const ids = new Set([map.id]);
 	if (map.task !== task || map.project !== project || map.url !== base + map.id)

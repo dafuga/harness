@@ -19,6 +19,7 @@
 	import * as computers from '../../lib/factories/ComputersFactory';
 	import * as settings from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
 	import { explorerParts } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
+	import { readProjectParts } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory.read';
 	import type { HubHomeServices } from './hubHomeSource.types';
 	import HubHome from './HubHome.svelte';
 
@@ -26,7 +27,10 @@
 	const { api, session } = browserContext();
 	const services: HubHomeServices = {
 		computers,
-		readExplorer: async () => explorerParts(await api.get('/api/explore')),
+		readExplorer: async () =>
+			api.transport
+				? readProjectParts(api.transport)
+				: explorerParts(await api.get('/api/explore')),
 		settingsStorage: settings,
 		taskPreferences: { read: settings.readTaskPreferences, save: settings.saveTaskPreferences },
 		openPersonalTasks: personalTaskSession
