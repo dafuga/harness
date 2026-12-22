@@ -12,17 +12,26 @@ const key = (scope: ChatScope) =>
 /** Keeps a message on this device until the server accepts it. Never for Vault or secret input. */
 export function keepUnsentMessage(draft: ChatDraft, open: () => DeviceStore | null): boolean {
 	if (!draft.scope.accountId.trim()) return false;
-	const kept = draft.state === 'accepted' ? null : { id: draft.id, text: draft.text };
-	return device.write(open, key(draft.scope), kept);
+	const { id, text, state } = draft;
+	return device.write(open, key(draft.scope), state === 'accepted' ? null : { id, text, state });
 }
 
-/** The kept message as an editable draft with its first id, so a resend is not a second message. */
+/** Forgets the kept message; call it when `ChatFactory.receive` returns null. */
+export function clearUnsentMessage(scope: ChatScope, open: () => DeviceStore | null): boolean {
+	return Boolean(scope.accountId.trim()) && device.write(open, key(scope), null);
+}
+
+/**
+ * The kept message with its first id. Only one still being written is editable: any other may
+ * have arrived, so it comes back as failed and can only be sent again unchanged.
+ */
 export function readUnsentMessage(
 	scope: ChatScope,
 	open: () => DeviceStore | null
 ): ChatDraft | null {
 	if (!scope.accountId.trim()) return null;
-	const kept = device.read(open, key(scope)) as { id?: unknown; text?: unknown } | null;
+	const kept = device.read(open, key(scope)) as Partial<ChatDraft> | null;
 	if (typeof kept?.id !== 'string' || typeof kept.text !== 'string' || !kept.text) return null;
-	return { scope, id: kept.id, text: kept.text, state: 'editing' };
+	const state = kept.state === 'editing' ? 'editing' : 'failed';
+	return { scope, id: kept.id, text: kept.text, state };
 }

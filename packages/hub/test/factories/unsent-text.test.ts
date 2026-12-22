@@ -1,5 +1,10 @@
 import { expect, it } from 'vitest';
-import { keepUnsentMessage, readUnsentMessage } from '../../src/lib/factories/chatFactory.unsent';
+import { ChatFactory } from '../../src/lib/factories/chatFactory';
+import {
+	clearUnsentMessage,
+	keepUnsentMessage,
+	readUnsentMessage
+} from '../../src/lib/factories/chatFactory.unsent';
 import {
 	keepUnsentComment,
 	readUnsentComment
@@ -26,11 +31,30 @@ it('keeps a message until it is accepted, under its account', () => {
 	const draft = { scope, id: 'm1', text: 'hello', state: 'failed' } as const;
 	keepUnsentMessage(draft, open);
 	expect(Object.keys(saved)).toEqual(['harness.hub.unsentMessage.u/i/agent/a%2F1/t']);
-	expect(readUnsentMessage(scope, open)).toEqual({ ...draft, state: 'editing' });
+	expect(readUnsentMessage(scope, open)).toEqual(draft);
 	expect(readUnsentMessage({ ...scope, accountId: 'other' }, open)).toBeNull();
 	keepUnsentMessage({ ...draft, state: 'accepted' }, open);
 	expect(readUnsentMessage(scope, open)).toBeNull();
 	expect(keepUnsentMessage({ ...draft, scope: { ...scope, accountId: ' ' } }, open)).toBe(false);
+});
+
+it.each([
+	['editing', 'editing'],
+	['sending', 'failed'],
+	['failed', 'failed']
+] as const)('brings a %s message back as %s with its id and text', (state, back) => {
+	const { open } = memory();
+	keepUnsentMessage({ scope, id: 'm1', text: 'hello', state }, open);
+	expect(readUnsentMessage(scope, open)).toEqual({ scope, id: 'm1', text: 'hello', state: back });
+});
+
+it('keeps nothing once a sending message is reported sent', () => {
+	const { open } = memory();
+	const draft = { scope, id: 'm1', text: 'hello', state: 'sending' } as const;
+	keepUnsentMessage(draft, open);
+	expect(ChatFactory.receive(draft, { scope, id: 'm1', status: 'sent' })).toBeNull();
+	expect(clearUnsentMessage(scope, open)).toBe(true);
+	expect(readUnsentMessage(scope, open)).toBeNull();
 });
 
 it('keeps comment text per account and place', () => {
