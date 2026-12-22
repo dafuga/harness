@@ -127,6 +127,17 @@ function exchangeTests(name: string, create: () => Promise<AuthStore>): void {
 		});
 	});
 
+	test(`${name}: refuse ends only a pending typed-code request that is still open`, async () => {
+		const { exchanges } = await create();
+		await exchanges.create(exchangeRecord());
+		expect(await exchanges.refuse('handoff-a', 5000)).toBe(false);
+		expect(await exchanges.refuse('handoff-a', 2000)).toBe(true);
+		expect(await exchanges.refuse('handoff-a', 2000)).toBe(false);
+		expect(await exchanges.find('handoff-a')).toMatchObject({ status: 'consumed' });
+		expect((await exchanges.find('handoff-a'))?.failedAttempts ?? 0).toBe(0);
+		await exchanges.create(exchangeRecord({ id: 'handoff-b', callback: 'ios' }));
+		expect(await exchanges.refuse('handoff-b', 2000)).toBe(false);
+	});
 	test(`${name}: an approved exchange is consumed by exactly one caller`, async () => {
 		const store = await create();
 		await store.exchanges.create(exchangeRecord());

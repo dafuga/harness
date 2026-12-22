@@ -154,6 +154,22 @@ export class NativeHandoffService {
 		return record ? { approved: true, resource: record.resource } : authFail('handoff-invalid');
 	}
 
+	/** Cancels a pending typed-code request. It never approves and never undoes an approval. */
+	async refuse(handoffId: string): Promise<{ refused: true }> {
+		const refused = await this.options.store.refuse(handoffId, this.options.now());
+		return refused ? { refused: true } : authFail('handoff-invalid');
+	}
+
+	/** The name the asking device gave itself: a label to read, never proof of anything. */
+	async deviceName(handoffId: string): Promise<{ deviceName: string | null }> {
+		const record = await this.options.store.find(handoffId);
+		const open =
+			record?.status === 'pending' &&
+			record.callback === undefined &&
+			record.expiresAt > this.options.now();
+		return open ? { deviceName: record.deviceName ?? null } : authFail('handoff-invalid');
+	}
+
 	authorizeBrowser(session: SessionRecord, handoffId: string) {
 		return authorizeBrowser(this.options, session, handoffId);
 	}

@@ -163,6 +163,12 @@ function exchanges(rows: Rows<NativeExchangeRecord>): ExchangeStore {
 			});
 			return true;
 		},
+		async refuse(id, now) {
+			const record = live(id, now, 'pending');
+			if (!record || record.callback !== undefined) return false;
+			record.status = 'consumed';
+			return true;
+		},
 		async claim(id, now) {
 			const record = live(id, now, 'approved');
 			if (!record) return null;
