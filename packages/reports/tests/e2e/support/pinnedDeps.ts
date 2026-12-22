@@ -11,7 +11,8 @@ export function pinnedDeps(): Plugin {
 	const cacheDir = resolve('node_modules', '.vite-specs', String(process.pid));
 	return {
 		name: 'pinned-deps',
-		config: () => ({ cacheDir, optimizeDeps: { noDiscovery: true } }),
+		// A spec's entry is virtual and cannot be scanned, so every component is named instead.
+		config: () => ({ cacheDir, optimizeDeps: { entries: ['src/components/**/*.svelte'] } }),
 		closeBundle: () => rmSync(cacheDir, { recursive: true, force: true })
 	};
 }
