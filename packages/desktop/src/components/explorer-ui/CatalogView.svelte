@@ -5,8 +5,8 @@
 <script lang="ts">
 	import EmptyState from '$shared/explorer-ui/explorer-kit/EmptyState.svelte';
 	import { helperContract } from '../../../../../src/utils/development-tooling/helperContract';
-	import Select from '$shared/Select.svelte';
-	import FilterDialog from '$shared/FilterDialog.svelte';
+	import Select from '$shared/shared-primitives/Select.svelte';
+	import FilterDialog from '$shared/shared-primitives/FilterDialog.svelte';
 	import { explorerName } from '$reports/utils/explorer-ui/explorerName';
 	import type { Workspace } from '../../lib/stores/projects-sessions/workspace.svelte';
 	import type { CatalogEntity } from '../../models/development-tooling/Desktop.types';

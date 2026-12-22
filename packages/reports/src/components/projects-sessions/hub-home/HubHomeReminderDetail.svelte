@@ -6,7 +6,7 @@
 	import HubNewReminderDialog from './HubNewReminderDialog.svelte';
 	import type { NewReminderInput } from '$reports/lib/projects-sessions/hub-home/hubCalendarModel.types';
 	import { reminderDraft } from '$reports/lib/projects-sessions/hub-home/reminderTimes';
-	import Modal from '$reports/components/Modal.svelte';
+	import Modal from '$reports/components/shared-primitives/Modal.svelte';
 	import DetailList from '$reports/components/shared-primitives/DetailList.svelte';
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import type { HomeReminder } from '$reports/lib/projects-sessions/hub-home/hubHome.types';

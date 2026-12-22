@@ -4,7 +4,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { onMount, tick } from 'svelte';
-	import Modal from '$reports/components/Modal.svelte';
+	import Modal from '$reports/components/shared-primitives/Modal.svelte';
 	import { splitHomeSchedule } from '$reports/lib/projects-sessions/hub-home/homeSchedule';
 	import type {
 		HomeChatInput,

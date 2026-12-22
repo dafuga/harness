@@ -8,7 +8,7 @@
 	import type { ComparisonPane } from '$reports/helpers/verification-evidence/comparisonPanes.types';
 	import { shortCommit } from '$reports/helpers/strings/shortCommit';
 
-	import Select from '$shared/Select.svelte';
+	import Select from '$shared/shared-primitives/Select.svelte';
 
 	import {
 		entityScreens,

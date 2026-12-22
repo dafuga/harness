@@ -9,7 +9,7 @@
 	import ScopeSwitch from './ScopeSwitch.svelte';
 	import NotificationList from './NotificationList.svelte';
 	import { summarizeNotifications } from '$reports/lib/projects-sessions/hub-home/notificationsView';
-	import Modal from '$reports/components/Modal.svelte';
+	import Modal from '$reports/components/shared-primitives/Modal.svelte';
 	let {
 		title,
 		searchAction,

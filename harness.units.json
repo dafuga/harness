@@ -200,8 +200,8 @@
 		},
 		{
 			"from": "packages/desktop/src/components/development-tooling/TrackerWork.svelte",
-			"specifier": "$reports/components/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$reports/components/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "The feature uses the shared component or data contract resolved by the app build."
 		},
 		{
@@ -236,8 +236,8 @@
 		},
 		{
 			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomePlanDetail.svelte",
-			"specifier": "$reports/components/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$reports/components/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "The feature uses the shared component or data contract resolved by the app build."
 		},
 		{
@@ -626,8 +626,8 @@
 		},
 		{
 			"from": "packages/hub/src/components/projects-sessions/HubHomeNotificationSettings.svelte",
-			"specifier": "$reports/components/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$reports/components/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "The notification settings open in the shared Modal."
 		},
 		{
@@ -644,8 +644,8 @@
 		},
 		{
 			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeDialogs.svelte",
-			"specifier": "$reports/components/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$reports/components/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Hub Home uses the Reports display contract through the app build alias."
 		},
 		{
@@ -674,8 +674,8 @@
 		},
 		{
 			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeHeader.svelte",
-			"specifier": "$reports/components/BrandMark.svelte",
-			"to": "packages/reports/src/components/BrandMark.svelte",
+			"specifier": "$reports/components/shared-primitives/BrandMark.svelte",
+			"to": "packages/reports/src/components/shared-primitives/BrandMark.svelte",
 			"reason": "Hub Home uses the Reports display contract through the app build alias."
 		},
 		{
@@ -998,8 +998,8 @@
 		},
 		{
 			"from": "packages/hub/src/components/projects-sessions/HostedWorkspace.svelte",
-			"specifier": "$shared/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$shared/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Resolve the shared Reports import through the consuming workspace’s build alias."
 		},
 		{
@@ -1052,26 +1052,26 @@
 		},
 		{
 			"from": "packages/desktop/src/components/agents-providers/AgentControls.svelte",
-			"specifier": "$shared/Select.svelte",
-			"to": "packages/reports/src/components/Select.svelte",
+			"specifier": "$shared/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
 			"reason": "The desktop's build alias $shared is packages/reports/src/components: the agent controls render the Select of the reports package."
 		},
 		{
 			"from": "packages/desktop/src/components/explorer-ui/CatalogView.svelte",
-			"specifier": "$shared/Select.svelte",
-			"to": "packages/reports/src/components/Select.svelte",
+			"specifier": "$shared/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
 			"reason": "The desktop's build alias $shared is packages/reports/src/components: the catalog view renders the Select of the reports package."
 		},
 		{
 			"from": "packages/desktop/src/components/planning-collaboration/design-panel/DesignPanel.svelte",
-			"specifier": "$shared/Select.svelte",
-			"to": "packages/reports/src/components/Select.svelte",
+			"specifier": "$shared/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
 			"reason": "The desktop's build alias $shared is packages/reports/src/components: the design panel renders the Select of the reports package."
 		},
 		{
 			"from": "packages/desktop/src/components/projects-sessions/project-switcher/ProjectSwitcher.svelte",
-			"specifier": "$shared/Select.svelte",
-			"to": "packages/reports/src/components/Select.svelte",
+			"specifier": "$shared/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
 			"reason": "The desktop's build alias $shared is packages/reports/src/components: the project switcher renders the Select of the reports package."
 		},
 		{
@@ -1082,50 +1082,50 @@
 		},
 		{
 			"from": "packages/desktop/src/components/shared-primitives/RevisionPicker.svelte",
-			"specifier": "$shared/Select.svelte",
-			"to": "packages/reports/src/components/Select.svelte",
+			"specifier": "$shared/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
 			"reason": "The desktop's build alias $shared is packages/reports/src/components: the revision picker renders the Select of the reports package."
 		},
 		{
 			"from": "packages/desktop/src/components/execution-runtimes/RuntimeScreens.svelte",
-			"specifier": "$shared/Select.svelte",
-			"to": "packages/reports/src/components/Select.svelte",
+			"specifier": "$shared/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
 			"reason": "The desktop's build alias $shared is packages/reports/src/components: the runtime screens render the Select of the reports package."
 		},
 		{
 			"from": "packages/hub/src/components/projects-sessions/invitation-form/InvitationForm.svelte",
-			"specifier": "$shared/Select.svelte",
-			"to": "packages/reports/src/components/Select.svelte",
+			"specifier": "$shared/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
 			"reason": "The hub's build alias $shared is packages/reports/src/components: the invitation form renders the Select of the reports package."
 		},
 		{
 			"from": "packages/hub/src/components/projects-sessions/ProjectCreate.svelte",
-			"specifier": "$shared/Select.svelte",
-			"to": "packages/reports/src/components/Select.svelte",
+			"specifier": "$shared/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
 			"reason": "The hub's build alias $shared is packages/reports/src/components: the project form renders the Select of the reports package."
 		},
 		{
 			"from": "packages/desktop/src/components/projects-sessions/nav-bar/NavBar.svelte",
-			"specifier": "$shared/BrandMark.svelte",
-			"to": "packages/reports/src/components/BrandMark.svelte",
+			"specifier": "$shared/shared-primitives/BrandMark.svelte",
+			"to": "packages/reports/src/components/shared-primitives/BrandMark.svelte",
 			"reason": "The desktop navbar renders the shared brand component through its configured $shared alias."
 		},
 		{
 			"from": "packages/desktop/src/components/projects-sessions/ProjectGate.svelte",
-			"specifier": "$shared/BrandMark.svelte",
-			"to": "packages/reports/src/components/BrandMark.svelte",
+			"specifier": "$shared/shared-primitives/BrandMark.svelte",
+			"to": "packages/reports/src/components/shared-primitives/BrandMark.svelte",
 			"reason": "The desktop project gate renders the shared brand component through its configured $shared alias."
 		},
 		{
 			"from": "packages/hub/src/components/shared-primitives/HubFrame.svelte",
-			"specifier": "$shared/BrandMark.svelte",
-			"to": "packages/reports/src/components/BrandMark.svelte",
+			"specifier": "$shared/shared-primitives/BrandMark.svelte",
+			"to": "packages/reports/src/components/shared-primitives/BrandMark.svelte",
 			"reason": "The hosted frame renders the shared brand component through its configured $shared alias."
 		},
 		{
-			"from": "packages/hub/src/components/public-site/HomePage.svelte",
-			"specifier": "$shared/BrandMark.svelte",
-			"to": "packages/reports/src/components/BrandMark.svelte",
+			"from": "packages/hub/src/components/public-site/PublicHomePage.svelte",
+			"specifier": "$shared/shared-primitives/BrandMark.svelte",
+			"to": "packages/reports/src/components/shared-primitives/BrandMark.svelte",
 			"reason": "The public Hub homepage renders the same brand component as the signed-in Hub frame."
 		},
 		{
@@ -1142,8 +1142,8 @@
 		},
 		{
 			"from": "packages/desktop/src/components/agents-providers/AgentSettings.svelte",
-			"specifier": "$shared/Select.svelte",
-			"to": "packages/reports/src/components/Select.svelte",
+			"specifier": "$shared/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
 			"reason": "The desktop Settings page reuses the shared Select through the configured $shared alias."
 		},
 		{
@@ -1160,8 +1160,8 @@
 		},
 		{
 			"from": "packages/desktop/src/components/explorer-ui/CatalogView.svelte",
-			"specifier": "$shared/FilterDialog.svelte",
-			"to": "packages/reports/src/components/FilterDialog.svelte",
+			"specifier": "$shared/shared-primitives/FilterDialog.svelte",
+			"to": "packages/reports/src/components/shared-primitives/FilterDialog.svelte",
 			"reason": "The shared catalog uses the same filter dialog on Web, Electron and iOS."
 		},
 		{
@@ -1196,8 +1196,8 @@
 		},
 		{
 			"from": "packages/desktop/src/components/development-tooling/EnvironmentPicker.svelte",
-			"specifier": "$shared/Select.svelte",
-			"to": "packages/reports/src/components/Select.svelte",
+			"specifier": "$shared/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
 			"reason": "Environment selection reuses the shared keyboard and value selection control."
 		},
 		{
@@ -1274,32 +1274,32 @@
 		},
 		{
 			"from": "packages/desktop/src/components/game-authoring/game-preview/GamePreview.svelte",
-			"specifier": "$shared/Select.svelte",
-			"to": "packages/reports/src/components/Select.svelte",
+			"specifier": "$shared/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
 			"reason": "Desktop build alias resolves this shared UI component to the reports package."
 		},
 		{
 			"from": "packages/desktop/src/components/game-authoring/GameCreate.svelte",
-			"specifier": "$shared/Select.svelte",
-			"to": "packages/reports/src/components/Select.svelte",
+			"specifier": "$shared/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
 			"reason": "Desktop build alias resolves this shared UI component to the reports package."
 		},
 		{
 			"from": "packages/desktop/src/components/game-authoring/GameCheckpointEditor.svelte",
-			"specifier": "$shared/Select.svelte",
-			"to": "packages/reports/src/components/Select.svelte",
+			"specifier": "$shared/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
 			"reason": "Desktop build alias resolves this shared UI component to the reports package."
 		},
 		{
 			"from": "packages/desktop/src/components/game-authoring/GameViewFields.svelte",
-			"specifier": "$shared/Select.svelte",
-			"to": "packages/reports/src/components/Select.svelte",
+			"specifier": "$shared/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
 			"reason": "Desktop build alias resolves this shared UI component to the reports package."
 		},
 		{
 			"from": "packages/desktop/src/components/game-authoring/GameCheckpointPane.svelte",
-			"specifier": "$shared/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$shared/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Checkpoint authoring reuses the shared accessible modal rather than a separate dialog primitive."
 		},
 		{
@@ -1322,8 +1322,8 @@
 		},
 		{
 			"from": "packages/desktop/src/components/game-authoring/GameLevelBrief.svelte",
-			"specifier": "$shared/Select.svelte",
-			"to": "packages/reports/src/components/Select.svelte",
+			"specifier": "$shared/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
 			"reason": "Level briefs reuse the shared Select control for the generated level dimension."
 		},
 		{
@@ -3188,50 +3188,50 @@
 		},
 		{
 			"from": "packages/desktop/src/components/game-authoring/GameLiveAi.svelte",
-			"specifier": "$shared/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$shared/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Resolve the shared Reports import through the consuming workspace’s build alias."
 		},
 		{
 			"from": "packages/desktop/src/components/game-authoring/GameLiveAi.svelte",
-			"specifier": "$shared/Select.svelte",
-			"to": "packages/reports/src/components/Select.svelte",
+			"specifier": "$shared/shared-primitives/Select.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Select.svelte",
 			"reason": "Resolve the shared Reports import through the consuming workspace’s build alias."
 		},
 		{
 			"from": "packages/desktop/src/components/game-authoring/GameViewFields.svelte",
-			"specifier": "$shared/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$shared/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Resolve the shared Reports import through the consuming workspace’s build alias."
 		},
 		{
 			"from": "packages/desktop/src/components/networking-security/remote-phone-panel/RemotePhonePanel.svelte",
-			"specifier": "$shared/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$shared/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Resolve the shared Reports import through the consuming workspace’s build alias."
 		},
 		{
 			"from": "packages/desktop/src/components/projects-sessions/ProjectGate.svelte",
-			"specifier": "$shared/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$shared/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Resolve the shared Reports import through the consuming workspace’s build alias."
 		},
 		{
 			"from": "packages/hub/src/components/accounts-access/LinkedComputers.svelte",
-			"specifier": "$shared/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$shared/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Linked Computers uses the same shared dialog in the Hub build and source graph."
 		},
 		{
 			"from": "packages/hub/src/components/shared-primitives/HubFrame.svelte",
-			"specifier": "$shared/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$shared/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Resolve the shared Reports import through the consuming workspace’s build alias."
 		},
 		{
 			"from": "packages/hub/src/components/shared-primitives/MembersPanel.svelte",
-			"specifier": "$shared/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$shared/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Resolve the shared Reports import through the consuming workspace’s build alias."
 		},
 		{
@@ -3242,8 +3242,8 @@
 		},
 		{
 			"from": "packages/hub/src/routes/projects/+page.svelte",
-			"specifier": "$shared/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$shared/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Resolve the shared Reports import through the consuming workspace’s build alias."
 		},
 		{
@@ -3392,8 +3392,8 @@
 		},
 		{
 			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeChoices.svelte",
-			"specifier": "$reports/components/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$reports/components/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Connects Hub Home to the Reports component or contract used by this view."
 		},
 		{
@@ -3506,8 +3506,8 @@
 		},
 		{
 			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeCosChat.svelte",
-			"specifier": "$reports/components/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$reports/components/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Connects Hub Home to the Reports component or contract used by this view."
 		},
 		{
@@ -3686,8 +3686,8 @@
 		},
 		{
 			"from": "packages/desktop/src/components/projects-sessions/DesktopHome.svelte",
-			"specifier": "$shared/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$shared/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Resolve the Reports source used by Home through the workspace build alias."
 		},
 		{
@@ -4081,7 +4081,7 @@
 			"reason": "Hub Home read dependencies return the shared Home read result."
 		},
 		{
-			"from": "packages/hub/src/components/public-site/HomePage.svelte",
+			"from": "packages/hub/src/components/public-site/PublicHomePage.svelte",
 			"specifier": "$reports/lib/styles/home-scheme.css",
 			"to": "packages/reports/src/lib/styles/home-scheme.css",
 			"reason": "The public Home page uses the shared Home color scheme."
@@ -4556,8 +4556,8 @@
 		},
 		{
 			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeBoardDetail.svelte",
-			"specifier": "$reports/components/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$reports/components/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Resolves cross-workspace import through the package build alias."
 		},
 		{
@@ -4628,8 +4628,8 @@
 		},
 		{
 			"from": "packages/reports/src/components/projects-sessions/hub-home/HubHomeReminderDetail.svelte",
-			"specifier": "$reports/components/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$reports/components/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Resolves cross-workspace import through the package build alias."
 		},
 		{
@@ -4664,8 +4664,8 @@
 		},
 		{
 			"from": "packages/reports/src/components/projects-sessions/hub-home/HubNewReminderDialog.svelte",
-			"specifier": "$reports/components/Modal.svelte",
-			"to": "packages/reports/src/components/Modal.svelte",
+			"specifier": "$reports/components/shared-primitives/Modal.svelte",
+			"to": "packages/reports/src/components/shared-primitives/Modal.svelte",
 			"reason": "Resolves cross-workspace import through the package build alias."
 		},
 		{
@@ -5198,12 +5198,6 @@
 		},
 		{
 			"from": "packages/hub/src/routes/reminders/+page.svelte",
-			"specifier": "$reports/components/projects-sessions/hub-home/HubRemindersPage.svelte",
-			"to": "packages/reports/src/components/projects-sessions/hub-home/HubRemindersPage.svelte",
-			"reason": "The Reminders route renders the Reports page with its styles through the app build alias."
-		},
-		{
-			"from": "packages/hub/src/routes/reminders/+page.svelte",
 			"specifier": "$reports/lib/styles/home-scheme.css",
 			"to": "packages/reports/src/lib/styles/home-scheme.css",
 			"reason": "The Reminders route renders the Reports page with its styles through the app build alias."
@@ -5219,18 +5213,6 @@
 			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
 			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
 			"reason": "The test builds reminders of the shared Reports type through the app build alias."
-		},
-		{
-			"from": "packages/reports/src/components/projects-sessions/hub-home/HubRemindersPage.svelte",
-			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
-			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
-			"reason": "The Reminders page uses the shared reminder types and times through the app build alias."
-		},
-		{
-			"from": "packages/reports/src/components/projects-sessions/hub-home/HubRemindersPage.svelte",
-			"specifier": "$reports/lib/projects-sessions/hub-home/reminderTimes",
-			"to": "packages/reports/src/lib/projects-sessions/hub-home/reminderTimes.ts",
-			"reason": "The Reminders page uses the shared reminder types and times through the app build alias."
 		},
 		{
 			"from": "test/examples/desktop.module.development-tooling-desktop-initialization-tracker-overview-publisher-home-provider-reader.test.ts",
