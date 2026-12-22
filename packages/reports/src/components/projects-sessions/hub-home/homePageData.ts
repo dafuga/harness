@@ -187,13 +187,14 @@ export function visibleAgentCards(agents: readonly DirectoryAgent[], live: Agent
 export function homeState(
 	view: HomeView,
 	data: ReturnType<typeof homePageData>,
-	vaultPending: number | undefined
+	vaultPending: number | undefined,
+	loading: boolean
 ) {
-	if (!view.overview) return 'loading';
-	const gone = view.overview.status === 'unavailable' && view.owner && !view.needsMac;
-	if (gone && !data.needs) return 'unavailable';
 	const listed = data.needs + data.running.length + data.entries.length;
-	const idle = view.overview.status === 'ready' && data.taskCount === 0;
+	if (loading && !listed) return 'loading';
+	const gone = view.overview?.status === 'unavailable' && view.owner && !view.needsMac;
+	if (gone && !data.needs) return 'unavailable';
+	const idle = view.overview?.status === 'ready' && data.taskCount === 0;
 	return idle && !listed && !vaultPending ? 'empty' : 'ready';
 }
 

@@ -32,7 +32,8 @@
 		openVault,
 		vaultPending,
 		openReply,
-		retry
+		retry,
+		loading = false
 	}: {
 		firstName?: string;
 		view: HomeView;
@@ -44,13 +45,15 @@
 		openReply: (id: string) => void;
 		/** Reads again after the computer did not answer. */
 		retry?: () => void;
+		/** The first reading has not arrived. */
+		loading?: boolean;
 	} = $props();
 	const chat = homeCosChat();
 	const countTasks = getContext<HomeTaskCounter | undefined>(homeTaskCounter);
 	const data = $derived(
 		homePageData(view, personal, scope, countTasks, vaultPending ?? null)
 	);
-	const state = $derived(homeState(view, data, vaultPending));
+	const state = $derived(homeState(view, data, vaultPending, loading));
 	const models = $derived.by(() => {
 		const byItem = new Map<string, string>();
 		if (scope === 'personal') return byItem;
