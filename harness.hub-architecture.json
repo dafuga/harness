@@ -1230,7 +1230,7 @@
 		"src/commands/development-tooling/factory-command/factoryBuildReceipt.ts": 220,
 		"src/commands/development-tooling/factory-command/factoryBuildReplayJudge.ts": 88,
 		"src/commands/development-tooling/factory-command/factoryBuildRowSamples.ts": 111,
-		"src/commands/development-tooling/factory-command/factoryBuildRows.ts": 152,
+		"src/commands/development-tooling/factory-command/factoryBuildRows.ts": 156,
 		"src/commands/development-tooling/factory-command/factoryBuildRowsAi.ts": 61,
 		"src/commands/development-tooling/factory-command/factoryBuildRunner.ts": 173,
 		"src/commands/development-tooling/factory-command/factoryBuildRunnerConfig.ts": 72,

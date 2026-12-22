@@ -192,7 +192,22 @@
 					"actionOffers": [],
 					"fieldOffers": []
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		}
 	},
 	{
@@ -371,7 +386,22 @@
 					],
 					"fieldOffers": []
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		}
 	},
 	{
@@ -510,7 +540,22 @@
 						}
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		}
 	},
 	{
@@ -643,7 +688,22 @@
 					"actionOffers": [],
 					"fieldOffers": []
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		}
 	},
 	{
@@ -789,7 +849,22 @@
 					],
 					"fieldOffers": []
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		}
 	},
 	{
@@ -894,7 +969,22 @@
 			}
 		},
 		"expect": {
-			"error": "BINDING_NOT_GUESSED"
+			"error": "BINDING_NOT_GUESSED",
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		}
 	},
 	{
@@ -918,7 +1008,22 @@
 			}
 		},
 		"expect": {
-			"error": "WIRING_UNREADABLE"
+			"error": "WIRING_UNREADABLE",
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		}
 	},
 	{
@@ -1046,7 +1151,22 @@
 					"actionOffers": [],
 					"fieldOffers": []
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -1184,7 +1304,22 @@
 						}
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -1302,7 +1437,22 @@
 					],
 					"fieldOffers": []
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -1436,7 +1586,22 @@
 					"actionOffers": [],
 					"fieldOffers": []
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -1535,7 +1700,22 @@
 			}
 		},
 		"expect": {
-			"error": "BINDING_NOT_GUESSED"
+			"error": "BINDING_NOT_GUESSED",
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -1691,7 +1871,22 @@
 					],
 					"fieldOffers": []
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -1790,7 +1985,22 @@
 			}
 		},
 		"expect": {
-			"error": "BINDING_NOT_GUESSED"
+			"error": "BINDING_NOT_GUESSED",
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		}
 	},
 	{
@@ -1888,7 +2098,22 @@
 			}
 		},
 		"expect": {
-			"error": "BINDING_NOT_GUESSED"
+			"error": "BINDING_NOT_GUESSED",
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -2044,7 +2269,22 @@
 					],
 					"fieldOffers": []
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -2143,7 +2383,22 @@
 			}
 		},
 		"expect": {
-			"error": "BINDING_NOT_GUESSED"
+			"error": "BINDING_NOT_GUESSED",
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -2242,7 +2497,22 @@
 			}
 		},
 		"expect": {
-			"error": "BINDING_NOT_GUESSED"
+			"error": "BINDING_NOT_GUESSED",
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -2341,7 +2611,22 @@
 			}
 		},
 		"expect": {
-			"error": "BINDING_NOT_GUESSED"
+			"error": "BINDING_NOT_GUESSED",
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -2481,7 +2766,22 @@
 					],
 					"fieldOffers": []
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -2580,7 +2880,22 @@
 			}
 		},
 		"expect": {
-			"error": "BINDING_NOT_GUESSED"
+			"error": "BINDING_NOT_GUESSED",
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "VaultPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -2715,7 +3030,22 @@
 					"actionOffers": [],
 					"fieldOffers": []
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "wiring-files:read",
+					"input": {
+						"page": "ListPage",
+						"inventory": [
+							{
+								"tag": "main"
+							}
+						],
+						"sections": [],
+						"shared": []
+					}
+				}
+			]
 		},
 		"heldOut": true
 	}
