@@ -1,3 +1,6 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
+import { checkCanOpenProject } from '@dafuga01/factory-runtime/modules/checkCanOpenProject';
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { env } from '$env/dynamic/private';
 import { z } from 'zod';
 import {
@@ -9,7 +12,6 @@ import {
 import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
 import { hubRuntime } from '../../routes/api/[...path]/hubRuntime';
 import { hubHttpFailure } from '../../routes/api/[...path]/hub-api-controller/hubHttp';
-import { hubHttp } from '../../utils/networking-security/hub-http/hubHttp';
 import { hubRead, type HubSourceContext } from '../../utils/development-tooling/hubSource';
 import { hubJson, hubFail, hubHash } from '../../utils/development-tooling/hubJson';
 import type { HubApiRuntime } from '../../utils/networking-security/hubRuntime';
@@ -27,6 +29,16 @@ const play = scope.extend({
 		.regex(/^\d{1,4}(?:\.\d{1,3})?$/)
 		.default('0')
 });
+
+// The session's kind is not read here: either kind may act, so long as the actor has an id.
+const access = checkAccess({ who: 'signed-in', allow: [{ kind: 'browser' }, { kind: 'native' }] });
+const { json } = respond({ refusals: {} });
+
+function reply(body: unknown, status = 200): Response {
+	const response = json(body, status);
+	response.headers.set('Referrer-Policy', 'no-referrer');
+	return response;
+}
 
 async function read(context: HubSourceContext, version: string) {
 	const path = 'output/prototypes/' + version + '/prototype.json';
@@ -74,26 +86,32 @@ function playScene(current: Awaited<ReturnType<typeof read>>, values: Record<str
 	if (!scene) return hubFail('not-found');
 	const position = timelinePosition(scene, options, Number(time));
 	if (!position) return hubFail('invalid-input');
-	return hubHttp({ revision: version, conversation, ...position });
+	return reply({ revision: version, conversation, ...position });
 }
 export async function timelines(runtime: HubApiRuntime, request: Request, design?: string) {
 	try {
 		const actor = await runtime.auth.actor(request);
-		if (!actor) return hubHttp({ error: 'session-required' }, 401);
-		if (request.method !== 'GET') return hubHttp({ error: 'method-denied' }, 405);
+		if (!actor || !access({ actor, kind: 'browser' }).allowed)
+			return reply({ error: 'session-required' }, 401);
+		if (request.method !== 'GET') return reply({ error: 'method-denied' }, 405);
 		const { query, action, version, values } = timelineQuery(request, design);
-		const context = await runtime.connect().projection.load(actor, query.projectId, query.commit);
+		const { api, projection } = runtime.connect();
+		const canOpen = checkCanOpenProject({
+			open: (actorId, projectId) => api.getProject({ ...actor, id: actorId }, projectId)
+		});
+		if (!(await canOpen(actor.id, query.projectId)).allowed) return hubFail('forbidden');
+		const context = await projection.load(actor, query.projectId, query.commit);
 		const current = await read(context, version);
 		if (action === '/compare') {
 			const previous = current.parent ? await read(context, current.parent) : null;
-			return hubHttp({
+			return reply({
 				revision: version,
 				parent: current.parent,
 				...changedScenes(current.conversations, previous?.conversations ?? [])
 			});
 		}
 		if (action === '/play') return playScene(current, values);
-		return hubHttp(current);
+		return reply(current);
 	} catch (error) {
 		return hubHttpFailure(error);
 	}
