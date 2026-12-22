@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { env } from '$env/dynamic/private';
-import { applyChangeOnce } from '@dafuga01/factory-runtime/modules/applyChangeOnce';
+import { reserveChangeOnce } from '@dafuga01/factory-runtime/modules/applyChangeOnce';
 import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
@@ -10,7 +10,7 @@ import type {
 	HomeChatReceipt
 } from '$reports/lib/projects-sessions/hub-home/homeChat.types';
 import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
-import { chatReceipt, queueChat } from '../../routes/api/hub-home/homeChatStore';
+import { chatReceipt, insertChat } from '../../routes/api/hub-home/homeChatStore';
 import type { HomeDeps } from '../../routes/api/hub-home/homePolicy.types';
 import { ringAccount } from '../../routes/api/sync/syncAccount';
 import { readOverviewText } from '../../routes/api/tracker-overview/trackerOverviewBody';
@@ -20,7 +20,7 @@ import type { HubApiFactoryEvent } from './hubApiFactoryDispatch.types';
 // 1. The owner, on either kind of session.
 const access = checkAccess({ who: 'owner', allow: [{ kind: 'browser' }, { kind: 'native' }] });
 // 2. The same feedback sent again is saved once.
-const once = applyChangeOnce({ revision: 'none', journalPrefix: '', fence: false });
+const reserve = reserveChangeOnce({ journalPrefix: '' });
 // 4. Only the same id, sent or queued, counts.
 const confirm = confirmReceipt({ outcomes: ['sent', 'queued'] });
 // 5. Private JSON, never cached.
@@ -102,26 +102,11 @@ async function saveFeedbackForAgent(
 	intent: HomeChatInput,
 	deps: FeedbackDeps
 ) {
-	const prior = await chatReceipt(db, actor, intent.id, deps.now);
-	let queue = false;
 	// The id is a digest of account and content, so the same id is the same feedback.
-	const applied = once(
-		{ id: intent.id, hash: intent.id, payload: intent },
-		{
-			find: () => (prior ? { hash: intent.id, answer: prior } : undefined),
-			read: () => ({ state: null, revision: 0 }),
-			write: () => {
-				queue = true;
-				return { revision: 0 };
-			}
-		},
-		(state) => ({ ok: true, state, answer: null as HomeChatReceipt | null })
+	await reserve(intent.id, async () =>
+		(await insertChat(db, actor, intent, deps.now)) ? 'new' : 'already there'
 	);
-	const receipt = queue
-		? await queueChat(db, actor, intent, deps.now)
-		: applied.applied || applied.reason !== 'duplicate'
-			? null
-			: applied.answer;
+	const receipt = await chatReceipt(db, actor, intent.id, deps.now);
 	if (receipt?.status === 'queued') await ringAccount(deps.accounts ?? null, actor, 'chat');
 	return receipt;
 }
