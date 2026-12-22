@@ -8,6 +8,7 @@ export const unitFlags = {
 	json: { type: 'boolean' },
 	serve: { type: 'boolean' },
 	dev: { type: 'boolean' },
+	'later-preview': { type: 'boolean' },
 	contexts: { type: 'string' },
 	screenshots: { type: 'boolean' },
 	bridge: { type: 'boolean' },
