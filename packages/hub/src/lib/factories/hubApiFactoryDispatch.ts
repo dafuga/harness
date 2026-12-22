@@ -34,7 +34,7 @@ import { serveDownloadAsset } from './DownloadsServerFactory';
 import { serveFeedback } from './serveFeedback';
 import { handleAppsOperation } from '../../routes/api/projects/[project]/apps/serveApps';
 import { handleCommentsOperation } from '../../routes/api/projects/[project]/comments/serveComments';
-import { handlePlatformsOperation } from '../../routes/api/projects/[project]/platforms/servePlatforms';
+import { handlePlatformsOperation } from './PlatformsServerFactory.serve';
 const bind = (
 	factory: HubApiFactoryRouteBinding['factory'],
 	routes: readonly string[],

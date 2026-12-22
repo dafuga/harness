@@ -136,8 +136,11 @@ async function captureHubPageRecipe(
 		await dispatchHubActions(page, recipe.setup);
 		await applyHubState(page, state);
 		await waitForStableFrame(page);
-		const layout = await captureLayout(page, ctx.outDir, recipe.route, state, ctx.viewport);
-		ctx.collector.crops[layout.id] = layout;
+		if (recipe.route !== 'about') {
+			// About is shown signed out, without the Hub frame.
+			const layout = await captureLayout(page, ctx.outDir, recipe.route, state, ctx.viewport);
+			ctx.collector.crops[layout.id] = layout;
+		}
 		if (ctx.filters.partsAllow && !ctx.filters.partsAllow.has(recipe.pageName)) continue;
 		const entry = await captureViewportCrop(
 			page,
