@@ -9,6 +9,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, expect, type Browser } from '../../../../test/support/browserTest';
 import { hubUnits } from '../../../../scripts/shared-checks/checkHubUnits';
+import { screenSizes, withTablet } from '../../../../scripts/shared-checks/TestFactory/pictureSets';
 import { screenshots } from '../../../../scripts/shared-checks/checkUnitJobs';
 import type { Shot, Receipt } from '../../../../scripts/shared-checks/checkUnitProtocol.types';
 import type {
@@ -18,8 +19,7 @@ import type {
 import { renderCandidateOnBrowser } from './renderCandidate';
 import { showState, isolated } from './render';
 const root = resolve(import.meta.dirname, '../../../..');
-const shots = hubUnits(root, []).flatMap(screenshots);
-const sizes = { phone: { width: 390, height: 844 }, desktop: { width: 1440, height: 900 } };
+const shots = withTablet(root, hubUnits(root, []).flatMap(screenshots));
 const broker = process.env.HUB_UNIT_BROKER;
 const candidates = resolve(import.meta.dirname, '../../.cache/unit-candidates');
 
@@ -29,7 +29,7 @@ const frameFor = pageFrames();
 async function capture(browser: Browser, baseURL: string, shot: Shot) {
 	const page = await browser.newPage({
 		baseURL,
-		viewport: sizes[shot.viewport],
+		viewport: screenSizes[shot.viewport],
 		timezoneId: 'UTC',
 		locale: 'en-US',
 		deviceScaleFactor: 1,
