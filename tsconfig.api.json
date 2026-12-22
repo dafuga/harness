@@ -6,7 +6,7 @@
 		"emitDeclarationOnly": true,
 		"rootDir": "src",
 		"outDir": "dist/types",
-		"types": ["node"]
+		"types": ["node", "bun-types"]
 	},
 	"include": ["src/lib/*.ts"]
 }
