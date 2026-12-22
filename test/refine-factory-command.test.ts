@@ -54,6 +54,7 @@ test("works on the item's own branch and passes the limits on", async () => {
 	expect(run).toHaveBeenCalledExactlyOnceWith({
 		page: 'DemoPage',
 		parts: ['DemoPage'],
+		waves: [['DemoPage']],
 		item: 'a1',
 		worktree: root,
 		commit: git('rev-parse', 'HEAD'),

@@ -15,6 +15,7 @@ import {
 	plannedParts,
 	savePagePlan
 } from '../UIPlanFactory/pagePlan';
+import { partWaves } from './partWaves';
 import { runInputs } from '../registerFactoryRun';
 import { runUiCommand } from '../uiCommandFactory';
 import { refinePage } from './refineRun';
@@ -89,7 +90,8 @@ export async function buildExistingPage(
 	const baseBranch = z.string().optional().parse(supplied.base);
 	const commit = useBuildBranch(root, 'build/' + item.data);
 	const place = { worktree: root, commit, baseBranch };
-	const result = await run({ page, parts, item: item.data, ...place, ...limits });
+	const waves = partWaves(root, page, parts);
+	const result = await run({ page, parts, waves, item: item.data, ...place, ...limits });
 	return { ...result, page, parts, item: item.data };
 }
 
