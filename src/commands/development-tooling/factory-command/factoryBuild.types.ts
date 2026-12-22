@@ -36,7 +36,7 @@ export interface FactoryJudgeRowVerdict {
 	lane: FactoryJudgeLane;
 	passed: boolean;
 	reason: string;
-	/** Input values the row was run with: the build model's written sample, or name placeholders. */
+	requestsUnchecked?: boolean;
 	sample?: Record<string, unknown>;
 }
 

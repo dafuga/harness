@@ -15,6 +15,8 @@ import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
 const record = z.record(z.string(), z.unknown());
 
+const requests = z.array(z.strictObject({ action: z.string().min(1), input: record })).optional();
+
 const casesSchema = z.array(
 	z
 		.object({
@@ -24,8 +26,8 @@ const casesSchema = z.array(
 			description: z.string(),
 			input: record,
 			expect: z.union([
-				z.strictObject({ output: record }),
-				z.strictObject({ error: z.string().min(1) })
+				z.strictObject({ output: record, requests }),
+				z.strictObject({ error: z.string().min(1), requests })
 			]),
 			expectedTools: z.array(z.string()).optional(),
 			heldOut: z.boolean().optional()
@@ -107,7 +109,8 @@ export function hideHeldOut(
 ): FactoryJudgeRowVerdict {
 	if (!row.heldOut) return verdict;
 	const reason = verdict.passed ? 'held-out case passed' : 'held-out case failed';
-	return { rowId: 'held-out', lane: verdict.lane, passed: verdict.passed, reason };
+	const { lane, passed, requestsUnchecked } = verdict;
+	return { rowId: 'held-out', lane, passed, reason, requestsUnchecked };
 }
 
 /** The builder's prompt: the part with its visible cases, never a held-out one. */
