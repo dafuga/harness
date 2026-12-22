@@ -12,6 +12,7 @@ import { recordRun } from './TestFactory.testRuns';
 import { allPassed, branchState, recordSelection, resultKeys } from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
 import { changedFiles, chosenJobs, isPartial } from './TestFactory/checkUnitSelection';
+import { gapList, pageReports, readGaps, withGaps } from './TestFactory/prototypeStates';
 import type { Receipt, UnitRunOptions, UnitSelection, UnitJob } from './checkUnitProtocol.types';
 
 export function pinError(root: string, head: string) {
@@ -127,7 +128,8 @@ export async function runSelection(root: string, options: UnitSelection) {
 	const keys = cacheable.length ? resultKeys(root, cacheable) : [];
 	const cache = join(home, 'passed');
 	const files = new Map(cacheable.map((job, i) => [job.id, join(cache, keys[i]!)]));
-	const known = knownRows(home, tree, jobs, options);
+	const find = readGaps(root);
+	const known = withGaps(knownRows(home, tree, jobs, options), jobs, find);
 	const seen = new Set(known.map((row) => row.id));
 	const pending = jobs.filter((job) => {
 		if (trial || options.full) return true;
@@ -135,7 +137,7 @@ export async function runSelection(root: string, options: UnitSelection) {
 	});
 	const rows = finishRows(
 		jobs,
-		await runPending(root, head, pending, { ...options, tree }),
+		withGaps(await runPending(root, head, pending, { ...options, tree }), jobs, find),
 		!!options.design
 	);
 	// Preserve failed diagnostics without authorizing cache or branch advancement.
@@ -161,7 +163,25 @@ export async function runSelection(root: string, options: UnitSelection) {
 		elapsedMs,
 		cached: jobs.length - pending.length,
 		...(gate ? { gate, reused: reusedRows(jobs, pending, known) } : {}),
+		...prototypeReport(root, jobs, [...known, ...rows], find),
 		rows
+	};
+}
+
+/** States without their own picture, and what is left of each measured page. */
+function prototypeReport(
+	root: string,
+	jobs: UnitJob[],
+	rows: Receipt[],
+	find: ReturnType<typeof readGaps>
+) {
+	if (!jobs.some((job) => job.shot)) return {};
+	return {
+		notInPrototype: gapList(rows, 'not-in-prototype'),
+		notApplicable: gapList(rows, 'not-applicable'),
+		pages: jobs.some((job) => job.shot?.kind === 'page')
+			? pageReports(unitJobs(root), rows, find)
+			: []
 	};
 }
 

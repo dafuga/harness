@@ -5,6 +5,7 @@ import type { Receipt, UnitJob, UnitSelection } from './checkUnitProtocol.types'
 import { recordScores, toScore } from './checkUnitScores';
 import { runVitestFiles } from './checkUnitThread';
 import { checkGit } from './checkGit';
+import { readGaps, withGaps } from './TestFactory/prototypeStates';
 
 async function runLocally(root: string, pin: string, jobs: UnitJob[]): Promise<Receipt[]> {
 	const files = jobs.filter((job) => job.testFile);
@@ -49,7 +50,7 @@ export async function gateRows(
 		const files = jobs.filter((j) => ids.has(j.id) && j.testFile);
 		const result = [...local, ...(files.length ? await runVitestFiles(root, files) : [])];
 		recordScores(home, tree, result.map(toScore));
-		replaceRows(rows, result);
+		replaceRows(rows, withGaps(result, jobs, readGaps(root)));
 	};
 	const byId = new Map(jobs.map((job) => [job.id, job]));
 	// Code failures from the other computer run here before they are compared.

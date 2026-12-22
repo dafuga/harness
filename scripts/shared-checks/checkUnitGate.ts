@@ -1,10 +1,10 @@
+import { gapList } from './TestFactory/prototypeStates';
 import type { Receipt, UnitJob } from './checkUnitProtocol.types';
 import { scoreHost, type TreeScores } from './checkUnitScores';
 import type { GateFinding, GateResult, UnitScore } from './checkUnitScores.types';
 
 /** Captures repeat to within 0.001 points. This allows for changes nobody can see on a page. */
 export const regressionTolerance = 0.5;
-const missingReference = /Missing prototype reference/;
 
 type Verdict = { kind: 'passed' } | { kind: 'known' | 'blocking'; reason: string };
 
@@ -14,7 +14,6 @@ function targetVerdict(row: Receipt): Verdict {
 			? { kind: 'passed' }
 			: { kind: 'blocking', reason: 'Targeted part is below its design target' };
 	if (!row.error) return { kind: 'passed' };
-	if (missingReference.test(row.error)) return { kind: 'known', reason: 'No prototype crop' };
 	return { kind: 'blocking', reason: row.error };
 }
 
@@ -23,8 +22,7 @@ function visualVerdict(row: Receipt, base: UnitScore | undefined): Verdict {
 	if (row.match === undefined) {
 		if (!failing) return { kind: 'passed' };
 		const wasBroken = base ? base.match === undefined && base.error : false;
-		if (wasBroken || missingReference.test(row.error ?? ''))
-			return { kind: 'known', reason: row.error ?? 'Capture failed' };
+		if (wasBroken) return { kind: 'known', reason: row.error ?? 'Capture failed' };
 		return { kind: 'blocking', reason: row.error ?? 'Capture failed' };
 	}
 	if (base?.match !== undefined) {
@@ -65,6 +63,7 @@ export function regressionGate(
 	for (const row of rows) {
 		const job = byId.get(row.id);
 		if (!job) continue;
+		if (row.gap && !row.error) continue;
 		const before = base.get(row.id, scoreHost(row));
 		const targeted = isTarget(job, targets);
 		const verdict = targeted
@@ -79,5 +78,11 @@ export function regressionGate(
 	const seen = new Set(rows.map((row) => row.id));
 	for (const job of jobs)
 		if (!seen.has(job.id)) blocking.push({ id: job.id, reason: 'No result was returned' });
-	return { passed: blocking.length === 0, blocking, known };
+	return {
+		passed: blocking.length === 0,
+		blocking,
+		known,
+		notInPrototype: gapList(rows, 'not-in-prototype'),
+		notApplicable: gapList(rows, 'not-applicable')
+	};
 }

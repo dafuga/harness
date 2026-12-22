@@ -1,0 +1,136 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { checkedManifest, referencePath } from '../checkUnitReferences';
+import type { Manifest, Receipt, Shot, UnitJob } from '../checkUnitProtocol.types';
+import design from '../../../packages/reports/src/lib/projects-sessions/hub-home/hubContracts.json' with { type: 'json' };
+import type { PageReport, PlannedStates, PrototypeGap } from './prototypeStates.types';
+
+export const missingReference = /Missing prototype reference(?! manifest)/;
+/** What a comparison says about a picture. Anything else is a fault of the part itself. */
+const comparisonOnly = /^(?:Error: )?(?:Missing prototype reference |Prototype target not reached)/;
+const order = ['default', 'empty', 'loading', 'unavailable'];
+
+type FindGap = (shot: Shot) => PrototypeGap | undefined;
+
+function rank(state: string) {
+	const at = order.indexOf(state);
+	return at < 0 ? order.length : at;
+}
+
+/** AppShell has a state per page, such as `home-empty`; only the same page's states compare. */
+function split(shot: Pick<Shot, 'part' | 'state'>): [string, string] {
+	const at = shot.part === 'AppShell' ? shot.state.indexOf('-') : -1;
+	return at < 0 ? ['', shot.state] : [shot.state.slice(0, at), shot.state.slice(at + 1)];
+}
+
+/** @pure The state this one is an exact copy of. The first of the equal states keeps its picture. */
+export function copiedState(crops: Manifest['crops'], id: string): string | undefined {
+	const own = crops[id];
+	if (!own) return undefined;
+	const [page, state] = split(own);
+	const before = (other: string) =>
+		rank(other) - rank(state) || (other < state ? -1 : other > state ? 1 : 0);
+	const equal = Object.values(crops).filter((crop) => {
+		const [otherPage, other] = split(crop);
+		return (
+			crop.sha256 === own.sha256 &&
+			crop.part === own.part &&
+			crop.kind === own.kind &&
+			crop.viewport === own.viewport &&
+			otherPage === page &&
+			before(other) < 0
+		);
+	});
+	return equal.sort((a, b) => rank(split(a)[1]) - rank(split(b)[1]))[0]?.state;
+}
+
+/** @pure Whether a state is in the prototype. A picture of its own always counts, named or not. */
+export function gapFinder(crops: Manifest['crops'], planned: PlannedStates): FindGap {
+	return ({ id, part, state }) => {
+		const copy = copiedState(crops, id);
+		if (crops[id] && !copy) return undefined;
+		const reason = planned.notApplicable?.[part]?.[state]?.trim();
+		if (reason) return { kind: 'not-applicable', reason };
+		if (copy) return { kind: 'not-in-prototype', reason: `The picture is a copy of ${copy}` };
+		return planned.notInPrototype?.[part]?.includes(state)
+			? { kind: 'not-in-prototype', reason: 'The prototype has no picture of this state' }
+			: undefined;
+	};
+}
+
+/** Compares the approved pictures now, so a copy cannot be missed. */
+export function readGaps(root: string): FindGap {
+	const dir = join(root, referencePath);
+	const plan = join(dir, 'plan.json');
+	if (!existsSync(plan)) return () => undefined;
+	const { states = {} } = JSON.parse(readFileSync(plan, 'utf8')) as { states?: PlannedStates };
+	return gapFinder(checkedManifest(dir).crops, states);
+}
+
+/** @pure A state outside the prototype keeps no score. A crash of the part itself stays. */
+export function withGaps(rows: Receipt[], jobs: readonly UnitJob[], find: FindGap): Receipt[] {
+	const shots = new Map(jobs.map((job) => [job.id, job.shot]));
+	return rows.map((row) => {
+		const shot = shots.get(row.id);
+		const gap = shot && find(shot);
+		if (gap) {
+			const { id, host, elapsedMs, error } = row;
+			const fault = error && !comparisonOnly.test(error) ? { error } : {};
+			return { id, elapsedMs, ...(host ? { host } : {}), ...fault, gap };
+		}
+		return missingReference.test(row.error ?? '')
+			? { ...row, error: `Missing prototype reference ${row.id}, not named in the approved plan` }
+			: row;
+	});
+}
+
+/** @pure The named list every report shows. */
+export function gapList(rows: readonly Receipt[], kind: PrototypeGap['kind']) {
+	return rows.flatMap(({ id, gap }) => (gap?.kind === kind ? [{ id, reason: gap.reason }] : []));
+}
+
+/** The components a page's approved contract lists. */
+function pageComponents(route: string): readonly string[] {
+	const pages = design.pages as Record<string, { own?: { c?: string[] } }>;
+	return pages[route]?.own?.c ?? [];
+}
+
+/** @pure What is left of each page: its own states, its layout's and those of its components. */
+export function pageReports(
+	catalog: readonly UnitJob[],
+	rows: readonly Receipt[],
+	find: FindGap,
+	components: (route: string) => readonly string[] = pageComponents
+): PageReport[] {
+	const measured = new Map(rows.map((row) => [row.id, row]));
+	const shots = catalog.flatMap((job) => job.shot ?? []);
+	const pages = new Map(
+		shots.flatMap((shot) => (shot.kind === 'page' ? [[shot.part, shot.route] as const] : []))
+	);
+	return [...pages].flatMap(([page, route]) => {
+		const own = new Set([page, ...components(route)]);
+		const all = shots.filter(
+			(shot) => own.has(shot.part) || (shot.part === 'AppShell' && shot.route === route)
+		);
+		if (!all.some((shot) => shot.part === page && measured.has(shot.id))) return [];
+		const ids = (kind: PrototypeGap['kind']) =>
+			all.filter((shot) => find(shot)?.kind === kind).map((shot) => shot.id);
+		const drawn = all.filter((shot) => !find(shot));
+		const seen = drawn.filter((shot) => measured.has(shot.id));
+		const passes = ({ designPassed, error }: Receipt) => designPassed === true && !error;
+		const faults = all.filter((shot) => find(shot) && measured.get(shot.id)?.error);
+		const failing = [...seen.filter((shot) => !passes(measured.get(shot.id)!)), ...faults];
+		const notInPrototype = ids('not-in-prototype');
+		const notMeasured = drawn.length - seen.length;
+		return [
+			{
+				page,
+				finished: !notInPrototype.length && !failing.length && !notMeasured,
+				notInPrototype,
+				notApplicable: ids('not-applicable'),
+				failing: failing.map((shot) => shot.id),
+				notMeasured
+			}
+		];
+	});
+}
