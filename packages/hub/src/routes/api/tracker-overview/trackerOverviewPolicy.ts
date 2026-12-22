@@ -85,8 +85,7 @@ async function read(
 	deps: Pick<OverviewDeps, 'bucket' | 'now'>,
 	key: string
 ): Promise<Response> {
-	if (new URL(request.url).search !== '' || request.body !== null)
-		return refuse('invalid');
+	if (new URL(request.url).search !== '' || request.body !== null) return refuse('invalid');
 	const snapshot = deps.bucket ? await readOverview(deps.bucket, key, deps.now) : null;
 	return snapshot ? json(snapshot) : json({ status: 'unavailable' }, 503);
 }

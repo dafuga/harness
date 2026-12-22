@@ -1,18 +1,26 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
-	import BrandMark from '$shared/shared-primitives/BrandMark.svelte';
 	import type { Snippet } from 'svelte';
-	let { children }: { children: Snippet } = $props();
+	/** The one card of signing in: the front door, and approving a device with its own words. */
+	let {
+		title = 'Harness Hub',
+		lede,
+		footnote = 'Use the same account on every device.',
+		children
+	}: { title?: string; lede?: string; footnote?: string; children: Snippet } = $props();
 </script>
 
 <hx-main data-part="SignInPage" class="gate" aria-label="Sign in to Harness">
 	<hx-div class="card">
-		<hx-span class="logo"><BrandMark size={36} label="Harness" /></hx-span>
-		<hx-h1 class="title">Harness Hub</hx-h1>
-		<hx-p class="hint">See what your agents are doing, answer what they ask, from any device.</hx-p>
+		<hx-img class="logo" src="/favicon.svg" alt="Harness" width="44" height="44" />
+		<hx-h1 class="title">{title}</hx-h1>
+		{#if lede}<hx-p class="lede">{lede}</hx-p>
+		{:else}<hx-p class="hint"
+				>See what your agents are doing, answer what they ask, from any device.</hx-p
+			>{/if}
 		{@render children()}
-		<hx-p class="hint">Use the same account on every device.</hx-p>
+		{#if footnote}<hx-p class="hint">{footnote}</hx-p>{/if}
 	</hx-div>
 </hx-main>
 
@@ -49,13 +57,9 @@
 		box-shadow: var(--hx-shadow-float);
 	}
 	.logo {
-		display: grid;
-		place-items: center;
-		width: 60px;
-		height: 60px;
-		color: var(--hx-color-primary);
-		background: var(--hx-color-background);
-		border-radius: var(--hx-radius-large);
+		display: block;
+		width: 44px;
+		height: 44px;
 	}
 	.title {
 		margin: 0;
@@ -63,6 +67,11 @@
 		font-weight: var(--hx-style-weight-bold);
 		line-height: var(--hx-style-leading-tight);
 		letter-spacing: var(--hx-style-tracking-tight);
+	}
+	.lede {
+		margin: 0;
+		font-size: var(--hx-type-size-sm);
+		line-height: var(--hx-style-leading-normal);
 	}
 	.hint {
 		margin: 0;
