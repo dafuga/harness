@@ -2,61 +2,101 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import Select from '../../shared-primitives/Select.svelte';
-	import type { ListRowControl } from './listRow.types';
 	let {
 		name,
+		help,
 		value,
 		options = [],
-		as = 'choices',
-		id,
+		control = 'segmented',
+		selectId,
 		status,
 		disabled = false,
 		changed
-	}: ListRowControl & { name: string } = $props();
+	}: {
+		name: string;
+		help: string;
+		value: boolean | string | null;
+		options?: { value: string; label: string }[];
+		control?: 'segmented' | 'select';
+		selectId?: string;
+		status?: string;
+		disabled?: boolean;
+		changed?: (value: string | boolean) => void;
+	} = $props();
 </script>
 
-{#if value === null}
-	<hx-span class="status">{status ?? 'Unavailable'}</hx-span>
-{:else if typeof value === 'boolean'}
-	<hx-button
-		type="button"
-		class="switch"
-		role="switch"
-		aria-label={name}
-		aria-checked={value}
-		disabled={disabled || !changed}
-		onclick={() => changed?.(!value)}
-		><hx-span class="track" aria-hidden="true"></hx-span></hx-button
-	>
-{:else if as === 'select' && options.length > 0}
-	<Select
-		class="inp"
-		{id}
-		label={name}
-		{value}
-		disabled={disabled || !changed}
-		onchange={(event) => changed?.(event.currentTarget.value)}
-	>
-		{#each options as option (option.value)}
-			<hx-option value={option.value}>{option.label}</hx-option>
-		{/each}
-	</Select>
-{:else if options.length > 0}
-	<hx-div class="choices" role="group" aria-label={name}>
-		{#each options as option (option.value)}
-			<hx-button
-				type="button"
-				aria-pressed={option.value === value}
-				disabled={disabled || !changed}
-				onclick={() => changed?.(option.value)}>{option.label}</hx-button
-			>
-		{/each}
-	</hx-div>
-{:else}
-	<hx-span class="status">{value || status || 'Unavailable'}</hx-span>
-{/if}
+<hx-div class="setting" data-harness-component="setting-row" data-part="SettingRow">
+	<hx-div class="copy"><hx-strong>{name}</hx-strong><hx-p>{help}</hx-p></hx-div>
+	{#if value === null}
+		<hx-span class="status">{status ?? 'Unavailable'}</hx-span>
+	{:else if typeof value === 'boolean'}
+		<hx-button
+			type="button"
+			class="switch"
+			role="switch"
+			aria-label={name}
+			aria-checked={value}
+			disabled={disabled || !changed}
+			onclick={() => changed?.(!value)}
+			><hx-span class="track" aria-hidden="true"></hx-span></hx-button
+		>
+	{:else if control === 'select' && options.length > 0}
+		<Select
+			class="inp"
+			id={selectId}
+			label={name}
+			{value}
+			disabled={disabled || !changed}
+			onchange={(event) => changed?.(event.currentTarget.value)}
+		>
+			{#each options as option (option.value)}
+				<hx-option value={option.value}>{option.label}</hx-option>
+			{/each}
+		</Select>
+	{:else if options.length > 0}
+		<hx-div class="choices" role="group" aria-label={name}>
+			{#each options as option (option.value)}
+				<hx-button
+					type="button"
+					aria-pressed={option.value === value}
+					disabled={disabled || !changed}
+					onclick={() => changed?.(option.value)}>{option.label}</hx-button
+				>
+			{/each}
+		</hx-div>
+	{:else}
+		<hx-span class="status">{value || status || 'Unavailable'}</hx-span>
+	{/if}
+</hx-div>
 
 <style>
+	.setting {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: var(--hx-space-16);
+		flex-wrap: wrap;
+		padding-block: var(--hx-space-13);
+	}
+	.copy {
+		flex: 1 1 160px;
+		min-width: 0;
+		overflow-wrap: anywhere;
+	}
+	:global(.setting) + .setting {
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	}
+	strong {
+		font-size: var(--hx-type-size-sm);
+		font-weight: var(--hx-style-weight-semibold);
+		color: var(--hx-color-text);
+	}
+	p {
+		margin: var(--hx-space-3) 0 0;
+		color: var(--hx-color-text-muted);
+		font-size: var(--hx-type-size-compact);
+		line-height: 1.55;
+	}
 	.status {
 		color: var(--hx-color-text-muted);
 		font-size: var(--hx-type-size-sm);

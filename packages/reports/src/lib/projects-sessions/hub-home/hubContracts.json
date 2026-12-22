@@ -473,6 +473,7 @@
 					"TimelinePlayer",
 					"CommentList",
 					"StepList",
+					"SettingRow",
 					"ListRow",
 					"MessageBubble",
 					"MessageBox",
@@ -515,6 +516,7 @@
 					"VersionPicker",
 					"CommentList",
 					"StepList",
+					"SettingRow",
 					"ChoiceList",
 					"ListRow",
 					"MessageBubble",
@@ -610,7 +612,7 @@
 			"layout": "AppShell",
 			"name": "Settings",
 			"own": {
-				"c": ["ListGroup", "ListRow"],
+				"c": ["ListGroup", "ListRow", "SettingRow"],
 				"a": ["SettingsFactory"],
 				"s": [
 					"NotificationsServerFactory",
@@ -1281,7 +1283,19 @@
 				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
 			}
 		},
-
+		"SettingRow": {
+			"id": "SettingRow",
+			"name": "Setting",
+			"description": "A name, one line of help and a switch or a list.",
+			"contract": {
+				"inputs": ["name", "help", "value"],
+				"outputs": ["changed"],
+				"reads": [],
+				"saves": [],
+				"states": [],
+				"errors": ["Data is missing — Shows an empty or unavailable message, never sample work."]
+			}
+		},
 		"VaultRequest": {
 			"id": "VaultRequest",
 			"name": "Vault request",
