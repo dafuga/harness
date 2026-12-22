@@ -17,6 +17,8 @@ export interface AgentRun {
 export interface AgentProcess {
 	pid: number;
 	ppid: number;
+	/** Its controlling terminal, as `ps` names it. */
+	tty: string;
 	args: string;
 }
 

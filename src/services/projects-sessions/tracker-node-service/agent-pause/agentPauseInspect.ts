@@ -85,7 +85,7 @@ async function processesOf(
 ) {
 	const rows = await host.processes(signal);
 	const marker = cli === 'claude' ? trackerClaudeSessionId(token) : `${token}/brief.md`;
-	return rows && marker ? agentProcesses(rows, target.pid, marker) : undefined;
+	return rows && marker ? agentProcesses(rows, target.pid, { cli, marker }) : undefined;
 }
 
 function judgeStep(

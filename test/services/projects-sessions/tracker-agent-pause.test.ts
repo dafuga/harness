@@ -16,6 +16,9 @@ import {
 import { trackerAgentControl } from '../../../src/services/projects-sessions/tracker-node-service/trackerAgentControl';
 import { fixtureNode, fixtureSecret } from './tracker-spoke-sync/trackerSpokeFixture';
 import { fixture, item, tmux } from './tracker-agent-pause-fixture';
+import { agentProcesses } from '../../../src/services/projects-sessions/tracker-node-service/agent-pause/agentProcesses';
+import { paneBackgroundWork } from '../../../src/services/projects-sessions/watchdog-pane-service/paneBackgroundWork';
+import type { WatchdogPane } from '../../../src/services/projects-sessions/WatchdogPaneService.types';
 import { codexComposer } from '../../../src/services/projects-sessions/watchdog-pane-service/codexPaneComposer';
 
 it('pauses between two steps and resumes with the one fixed sentence', async () => {
@@ -73,6 +76,18 @@ it('sees an idle Codex input line that is framed by rules', () => {
 	const rule = '─'.repeat(40);
 	const screen = [rule, '› ', rule, '  GPT-6-Luna medium · ~/work', '  ? for shortcuts'];
 	expect(codexComposer(screen, 1)).toEqual({ row: 1, draft: '' });
+});
+
+it('counts a command Codex left running in the background', () => {
+	const rows = (tty: string) => [
+		{ pid: 1, ppid: 0, tty: 'ttys0', args: 'codex token/brief.md' },
+		{ pid: 2, ppid: 1, tty, args: 'sleep 97' }
+	];
+	const run = { cli: 'codex', marker: 'token/brief.md' } as const;
+	expect(agentProcesses(rows('??'), 1, run)?.commands).toBe(true);
+	expect(agentProcesses(rows('ttys0'), 1, run)?.commands).toBe(false);
+	const screen = '◦ Working (1m • esc to interrupt) · 1 background terminal running · /ps\n\n› ';
+	expect(paneBackgroundWork({ screen, y: 2 } as WatchdogPane)).toBe(true);
 });
 
 it('reads a Codex record: running, between two steps, ended', () => {

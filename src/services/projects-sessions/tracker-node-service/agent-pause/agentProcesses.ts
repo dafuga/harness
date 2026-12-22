@@ -23,11 +23,12 @@ function below(rows: readonly AgentProcess[], roots: readonly AgentProcess[]): A
 /**
  * What runs below the agent of one pane. The agent is the process there, other than a shell,
  * started with this attempt's own `marker`; without it nothing is known.
+ * Codex runs a command straight below itself, without a terminal, and keeps its own helpers on one.
  */
 export function agentProcesses(
 	rows: readonly AgentProcess[],
 	panePid: number,
-	marker: string
+	{ cli, marker }: { cli: 'claude' | 'codex'; marker: string }
 ): { commands: boolean; shipping: boolean } | undefined {
 	const pane = rows.filter(({ pid }) => pid === panePid);
 	const agents = [...pane, ...below(rows, pane)].filter(
@@ -38,7 +39,10 @@ export function agentProcesses(
 	const own = new Set(agents.map(({ pid }) => pid));
 	const work = below(rows, agents).filter(({ pid }) => !own.has(pid));
 	return {
-		commands: work.some((row) => shell.test(program(row))),
+		commands: work.some(
+			(row) =>
+				shell.test(program(row)) || (cli === 'codex' && own.has(row.ppid) && /^\?+$/.test(row.tty))
+		),
 		shipping: work.some(({ args }) => gitPush.test(args) || merge.test(args) || deploy.test(args))
 	};
 }

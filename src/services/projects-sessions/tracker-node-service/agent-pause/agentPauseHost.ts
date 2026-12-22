@@ -31,13 +31,13 @@ export function agentPauseHost(config: AgentPauseHostConfig): AgentPauseHost {
 async function processTable(signal: AbortSignal): Promise<AgentProcess[] | undefined> {
 	const result = await runTrackerHostCommand(
 		'/bin/ps',
-		['-Aww', '-o', 'pid=,ppid=,args='],
+		['-Aww', '-o', 'pid=,ppid=,tty=,args='],
 		signal,
 		{ maxBuffer: 16 * 1024 * 1024 }
 	).catch(() => undefined);
 	if (result?.code !== 0) return undefined;
 	return result.stdout.split('\n').flatMap((line) => {
-		const match = /^\s*(\d+)\s+(\d+)\s+(.*)$/.exec(line);
-		return match ? [{ pid: Number(match[1]), ppid: Number(match[2]), args: match[3] }] : [];
+		const match = /^\s*(\d+)\s+(\d+)\s+(\S+)\s+(.*)$/.exec(line);
+		return match ? [{ pid: Number(match[1]), ppid: Number(match[2]), tty: match[3], args: match[4] }] : [];
 	});
 }
