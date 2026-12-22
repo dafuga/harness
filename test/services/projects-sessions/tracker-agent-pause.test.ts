@@ -16,6 +16,7 @@ import {
 import { trackerAgentControl } from '../../../src/services/projects-sessions/tracker-node-service/trackerAgentControl';
 import { fixtureNode, fixtureSecret } from './tracker-spoke-sync/trackerSpokeFixture';
 import { fixture, item, tmux } from './tracker-agent-pause-fixture';
+import { codexComposer } from '../../../src/services/projects-sessions/watchdog-pane-service/codexPaneComposer';
 
 it('pauses between two steps and resumes with the one fixed sentence', async () => {
 	const { act, host, store } = fixture();
@@ -66,6 +67,12 @@ it('is not paused unless the agent is seen standing still', async () => {
 	expect(await client.act('pause')).toBeUndefined();
 	expect(client.host.interrupt).toHaveBeenCalledOnce();
 	expect(pausedRuns(client.store)).toEqual({});
+});
+
+it('sees an idle Codex input line that is framed by rules', () => {
+	const rule = '─'.repeat(40);
+	const screen = [rule, '› ', rule, '  GPT-6-Luna medium · ~/work', '  ? for shortcuts'];
+	expect(codexComposer(screen, 1)).toEqual({ row: 1, draft: '' });
 });
 
 it('reads a Codex record: running, between two steps, ended', () => {

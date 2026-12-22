@@ -36,7 +36,10 @@ function composerEnd(lines: readonly string[], row: number): number {
 }
 
 function hasComposerFooter(lines: readonly string[], end: number): boolean {
-	return !lines[end]?.trim() && lines.slice(end + 1).some((line) => footer.test(line));
+	// Codex sets the composer off from its footer with a blank line, or since 0.179 with a rule.
+	return (
+		/^\s*─*\s*$/u.test(lines[end] ?? '') && lines.slice(end + 1).some((line) => footer.test(line))
+	);
 }
 
 function promptText(lines: readonly string[], start: number, end: number): string {
