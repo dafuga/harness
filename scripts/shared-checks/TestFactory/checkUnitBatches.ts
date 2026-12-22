@@ -7,6 +7,15 @@ import type { UnitJob } from '../checkUnitProtocol.types';
 export const slowGroupFiles = 3;
 export const nativeBatchFiles = 16;
 const slow = (job: UnitJob) => job.testFile!.endsWith('.e2e.test.ts');
+export const slowBatch = (batch: readonly UnitJob[]) => batch.every(slow);
+
+/** Worker shares of the slow groups that run at once: 6 workers are 3 and 3, 4 are 3 and 1. */
+export function slowLanes(workers: number) {
+	const shares: number[] = [];
+	for (let left = workers; left > 0; left -= slowGroupFiles)
+		shares.push(Math.min(left, slowGroupFiles));
+	return shares;
+}
 
 // Keep each workspace's Vitest config and bound memory independently of browser workers.
 function grouped(jobs: UnitJob[], size: number) {
