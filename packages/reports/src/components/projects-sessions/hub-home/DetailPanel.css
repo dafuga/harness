@@ -1,0 +1,10 @@
+.hx-detail-panel[data-from='bottom'] {
+	position: fixed;
+	inset: auto 0 0;
+	z-index: var(--hx-layer-overlay);
+	max-height: 80dvh;
+	overflow-y: auto;
+	border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-xlarge) var(--hx-radius-xlarge) 0 0;
+	background: var(--hx-color-surface);
+}

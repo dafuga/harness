@@ -3,7 +3,7 @@
 <!-- @harness-uid u_fawmjo2keq -->
 <script lang="ts">
 	import { formatTime } from '$reports/helpers/strings/formatTime';
-	import Select from '$shared/Select.svelte';
+	import Select from '$shared/shared-primitives/Select.svelte';
 	import type { Invitation } from 'collaboration';
 	import { browserContext } from '../../../utils/development-tooling/browserContext';
 	import { invitationLink } from './browserProjects';

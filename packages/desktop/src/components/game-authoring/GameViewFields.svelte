@@ -2,8 +2,8 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_dhurrtwh3i -->
 <script lang="ts">
-	import Select from '$shared/Select.svelte';
-	import Modal from '$shared/Modal.svelte';
+	import Select from '$shared/shared-primitives/Select.svelte';
+	import Modal from '$shared/shared-primitives/Modal.svelte';
 	import { LevelValidator } from '../../../../game/src/index';
 	import type { GameView } from '../../../../game/src/models/game-authoring/Game.types';
 	import type { GameSection, GameViewFieldsProps as Props } from './GameViewFields.types';

@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_mpwfcgfs2f -->
 <script lang="ts">
-	import Select from '$shared/Select.svelte';
+	import Select from '$shared/shared-primitives/Select.svelte';
 	import { onMount } from 'svelte';
 	import { agentSettings } from '../../lib/agents-providers/agent-settings/agentSettings.svelte';
 	import { designCounts } from '../../utils/explorer-ui/composeModes';

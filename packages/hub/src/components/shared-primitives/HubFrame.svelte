@@ -2,8 +2,8 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_iileqbawb5 -->
 <script lang="ts">
-	import BrandMark from '$shared/BrandMark.svelte';
-	import Modal from '$shared/Modal.svelte';
+	import BrandMark from '$shared/shared-primitives/BrandMark.svelte';
+	import Modal from '$shared/shared-primitives/Modal.svelte';
 	import { resolve } from '$app/paths';
 	import type { Snippet } from 'svelte';
 	import AccountMenu from '../accounts-access/AccountMenu.svelte';

@@ -3,7 +3,7 @@
 <!-- @harness-uid u_ycw5bdtl23 -->
 <script lang="ts">
 	import { deliveryReviewKind } from '../../../../../../src/utils/projects-sessions/trackerDeliveryReview';
-	import Modal from '$reports/components/Modal.svelte';
+	import Modal from '$reports/components/shared-primitives/Modal.svelte';
 	import Pill from '$reports/components/explorer-ui/explorer-kit/Pill.svelte';
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import { waitAge } from '$reports/lib/projects-sessions/hub-home/waitAge';

@@ -2,7 +2,7 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import { previewFetcher, usePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
-	import Modal from '$reports/components/Modal.svelte';
+	import Modal from '$reports/components/shared-primitives/Modal.svelte';
 	import {
 		readProjectAppComments,
 		readProjectApps,

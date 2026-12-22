@@ -3,8 +3,8 @@
 <!-- @harness-uid u_akqlhtaphm -->
 <!-- @harness-view overview -->
 <script lang="ts">
-	import BrandMark from '$shared/BrandMark.svelte';
-	import Modal from '$shared/Modal.svelte';
+	import BrandMark from '$shared/shared-primitives/BrandMark.svelte';
+	import Modal from '$shared/shared-primitives/Modal.svelte';
 	import { resolve } from '$app/paths';
 	import { getContext, type Snippet } from 'svelte';
 	import type { RemotePhone } from '../../lib/stores/networking-security/remotePhone.svelte';

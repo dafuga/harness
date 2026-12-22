@@ -3,7 +3,7 @@
 <!-- @harness-uid u_q7k4xia3g7 -->
 <script lang="ts">
 	import { getContext } from 'svelte';
-	import Modal from '$shared/Modal.svelte';
+	import Modal from '$shared/shared-primitives/Modal.svelte';
 	import ChoiceRow from '../../shared-primitives/ChoiceRow.svelte';
 	import type { RemoteAccountComputer } from '../../../../../remote/src/models/networking-security/RemoteControl.types';
 	import type { RemotePhone } from '../../../lib/stores/networking-security/remotePhone.svelte';

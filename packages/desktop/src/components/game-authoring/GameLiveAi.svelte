@@ -2,8 +2,8 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <!-- @harness-uid u_hq2m7zd4bx -->
 <script lang="ts">
-	import Modal from '$shared/Modal.svelte';
-	import Select from '$shared/Select.svelte';
+	import Modal from '$shared/shared-primitives/Modal.svelte';
+	import Select from '$shared/shared-primitives/Select.svelte';
 	import type { GameLiveAiProps as Props } from './GameLiveAi.types';
 	/**
 	 * The live AI video control: one button opens a dialog that holds the model, the price, the
