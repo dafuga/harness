@@ -10,6 +10,7 @@ import { isLight, safetySet } from './checkUnitLight';
  */
 const root = process.cwd();
 const out = process.argv[2]!;
+const workers = Number(process.argv[3]) || 6;
 const safety = new Set(safetySet(join(import.meta.dirname, '../../..')));
 const files = checkGit(root, ['ls-files', '*.test.ts'])
 	.split('\n')
@@ -40,13 +41,16 @@ function writeJobs() {
 }
 /** Runs the jobs; `$1` is the reporter. A failed file is reported by it, so the script succeeds. */
 const script = `export BATCH_ROOT="$PWD" REPORTER="$1"
+# macOS has no timeout of its own.
+export LIMIT="$(command -v timeout || command -v gtimeout)"
+LIMIT="\${LIMIT:+$LIMIT 280}"
 one() {
-	cd "$BATCH_ROOT/$(head -1 "$1")" && tail -n +2 "$1" | xargs timeout 280 node "$BATCH_ROOT/node_modules/vitest/vitest.mjs" run --maxWorkers=1 --minWorkers=1 --no-cache --testTimeout=20000 --reporter="$REPORTER" >"$1.log" 2>&1
+	cd "$BATCH_ROOT/$(head -1 "$1")" && tail -n +2 "$1" | xargs $LIMIT node "$BATCH_ROOT/node_modules/vitest/vitest.mjs" run --maxWorkers=1 --minWorkers=1 --no-cache --testTimeout=20000 --reporter="$REPORTER" >"$1.log" 2>&1
 	# One whole line per write, so lines of runs side by side never mix.
 	grep --line-buffered '^@@' "$1.log"
 }
 export -f one
-ls ${out}/jobs/* | xargs -P 6 -I{} bash -c 'one {}'
+ls ${out}/jobs/* | xargs -P ${workers} -I{} bash -c 'one {}'
 true
 `;
 writeJobs();

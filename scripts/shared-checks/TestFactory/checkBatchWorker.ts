@@ -9,6 +9,10 @@ export interface Worker {
 	ssh?: string[];
 	repo: string;
 	dir: string;
+	/** Test runs side by side; a shared computer is given few. */
+	workers?: number;
+	/** Whether it renders pictures, which needs a checkout of their own. */
+	pictures?: boolean;
 }
 
 function shell(worker: Worker, script: string) {
@@ -75,14 +79,14 @@ export async function prepare(worker: Worker, commit: string, tools: string) {
 	const script = [
 		`mkdir -p ${state}`,
 		checkout(toolsDir(worker), tools),
-		checkout(picturesDir(worker), commit),
+		...(worker.pictures ? [checkout(picturesDir(worker), commit)] : []),
 		checkout(worker.dir, commit),
 		'echo @checkout',
-		install(picturesDir(worker), 'lock-pictures'),
+		...(worker.pictures ? [install(picturesDir(worker), 'lock-pictures')] : []),
 		install(worker.dir, 'lock'),
 		`ln -sfn ${worker.dir}/node_modules ${toolsDir(worker)}/node_modules`,
 		'echo @install',
-		`bun ${toolsDir(worker)}/scripts/shared-checks/TestFactory/checkBatchFiles.ts ${state}`
+		`bun ${toolsDir(worker)}/scripts/shared-checks/TestFactory/checkBatchFiles.ts ${state} ${worker.workers ?? 6}`
 	].join(' && ');
 	let listed = '';
 	const run = onWorker(worker, script, (line) => {

@@ -1,7 +1,7 @@
 /**
  * The batch check: one command, warm lanes on the NUC, compared with main's saved results.
  *
- *   bun scripts/shared-checks/TestFactory/checkBatch.ts <commit> [--save-main]
+ *   bun scripts/shared-checks/TestFactory/checkBatch.ts <commit> [--save-main] [--lanes=a,b]
  *
  * Workers are read from ~/.local/state/harness/batch-check/workers.json ({"nuc": …}).
  */
@@ -23,32 +23,37 @@ import {
 const home = join(homedir(), '.local/state/harness/batch-check');
 const reporter = 'scripts/shared-checks/TestFactory/checkBatchReporter.ts';
 const lanes = [
-	{ name: 'types', run: 'bun x tsc --noEmit -p tsconfig.json --pretty false' },
+	{ name: 'types', on: 'mac', run: 'bun x tsc --noEmit -p tsconfig.json --pretty false' },
 	{
 		name: 'references',
+		on: 'nuc',
 		run: 'bun src/cli/index.ts check-factories >/dev/null 2>&1 && echo \'@@{"id":"check-factories","ok":true}\' || echo \'@@{"id":"check-factories","ok":false}\''
 	},
 	{
 		name: 'tests',
+		on: 'mac',
 		run: `bash STATE/tests.sh TOOLS/${reporter}`
 	},
 	{
 		name: 'pictures',
+		on: 'nuc',
 		run: 'bun TOOLS/src/cli/index.ts test units --units-file STATE/pictures.json'
 	}
 ] as const;
 
-type Workers = Record<'nuc', Worker>;
+type Workers = Record<'nuc' | 'mac', Worker>;
+type Lane = (typeof lanes)[number];
 
 /** Runs every lane at once; with main's results it stops all of them at the first worse row. */
-async function runAll(worker: Worker, main?: Map<string, BatchRow>) {
+async function runAll(workers: Workers, chosen: Lane[], main?: Map<string, BatchRow>) {
 	const rows: BatchRow[] = [];
 	const seconds: Record<string, number> = {};
 	const broken: string[] = [];
 	const stops: (() => void)[] = [];
 	let first: BatchRow | undefined;
 	await Promise.all(
-		lanes.map(async (lane) => {
+		chosen.map(async (lane) => {
+			const worker = workers[lane.on];
 			const started = performance.now();
 			let count = 0;
 			const dir = lane.name === 'pictures' ? picturesDir(worker) : worker.dir;
@@ -69,7 +74,10 @@ async function runAll(worker: Worker, main?: Map<string, BatchRow>) {
 			seconds[lane.name] = Math.round((performance.now() - started) / 100) / 10;
 			// Type errors are the rows of that lane, so silence there is success.
 			const ran = lane.name === 'types' ? result.code === 0 || count > 0 : count > 0;
-			if (!ran && !first) broken.push(lane.name + ': ' + result.tail.slice(-300));
+			if (!ran && !first) {
+				broken.push(lane.name + ': ' + result.tail.slice(-300));
+				console.error(broken.at(-1));
+			}
 			console.error(`${lane.name}: ${count} results, ${seconds[lane.name]} s`);
 		})
 	);
@@ -89,24 +97,30 @@ function timing(line: object) {
 	appendFileSync(file, JSON.stringify(line) + '\n');
 }
 
-async function check(commit: string, save: boolean) {
+async function check(commit: string, save: boolean, only?: string) {
 	const started = performance.now();
 	const root = process.cwd();
 	const sha = checkGit(root, ['rev-parse', commit + '^{commit}']);
 	const workers = JSON.parse(readFileSync(join(home, 'workers.json'), 'utf8')) as Workers;
 	const main = save ? undefined : savedMain(checkGit(root, ['merge-base', 'origin/main', sha]));
 	const tools = checkGit(join(import.meta.dirname, '../../..'), ['rev-parse', 'HEAD']);
-	const ready = await prepare(workers.nuc, sha, tools);
+	const wanted = only?.split(',');
+	const chosen = lanes.filter((lane) => !wanted || wanted.includes(lane.name));
+	// Only the computers this run uses are prepared.
+	const used = [...new Set(chosen.map((lane) => lane.on))];
+	const readied = await Promise.all(used.map((name) => prepare(workers[name], sha, tools)));
+	const slowest = (stage: string) => Math.max(...readied.map((ready) => ready.times[stage] ?? 0));
 	const prepared = (performance.now() - started) / 1000;
-	const run = await runAll(workers.nuc, main?.rows);
+	const run = await runAll(workers, chosen, main?.rows);
 	const tested = (performance.now() - started) / 1000 - prepared;
-	const listed = ready.listed;
+	const listed = readied[0]!.listed;
 	if (!listed.safety) run.broken.push('safety set: the list is empty');
 	const ran = new Set(run.rows.map((row) => row.id));
 	const known = run.rows.filter((row) => !row.ok && main && !isWorse(row, main.rows)).length;
 	const result = run.first ? 'fail' : run.broken.length ? 'review' : 'pass';
 	const caused = run.first && main ? blame(root, main.commit, sha, run.first.id) : [];
-	if (save && !run.broken.some((lane) => !lane.startsWith('safety'))) {
+	// A run of some lanes is a measurement, never main's saved results.
+	if (save && !wanted && !run.broken.some((lane) => !lane.startsWith('safety'))) {
 		const saved = JSON.stringify({ commit: sha, rows: run.rows });
 		for (const name of [`main-${sha}.json`, 'main-latest.json'])
 			writeFileSync(join(home, name), saved);
@@ -117,16 +131,16 @@ async function check(commit: string, save: boolean) {
 		item: process.env.HARNESS_ITEM ?? '',
 		kind: 'sweep',
 		what: (save ? 'main ' : 'batch ') + sha.slice(0, 10),
-		host: 'nuc',
+		host: used.join('+'),
 		from: hostname(),
 		workers: 6,
 		units: ran.size,
 		reused: 0,
 		total_s: Math.round(total),
 		stages: {
-			checkout: ready.times.checkout,
-			install: ready.times.install,
-			select: ready.times.select,
+			checkout: slowest('checkout'),
+			install: slowest('install'),
+			select: slowest('select'),
 			tests: tested,
 			compare: Math.max(0, total - prepared - tested)
 		},
@@ -160,7 +174,8 @@ async function check(commit: string, save: boolean) {
 	return result === 'pass' || save ? 0 : 1;
 }
 
-const [commit, flag] = process.argv.slice(2);
-if (!commit) throw Error('Usage: checkBatch.ts <commit> [--save-main]');
+const [commit, ...flags] = process.argv.slice(2);
+if (!commit) throw Error('Usage: checkBatch.ts <commit> [--save-main] [--lanes=a,b]');
 mkdirSync(home, { recursive: true });
-process.exit(await check(commit, flag === '--save-main'));
+const only = flags.find((flag) => flag.startsWith('--lanes='))?.slice(8);
+process.exit(await check(commit, flags.includes('--save-main'), only));
