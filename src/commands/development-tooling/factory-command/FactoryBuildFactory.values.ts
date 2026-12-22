@@ -9,7 +9,8 @@ import type {
 	FactoryRowOutcome,
 	FactoryStepBuildContext
 } from './factoryBuild.types';
-import { computeDependencyWaves, buildFactoryTaskPrompt } from './factoryBuildJudge';
+import { buildFactoryTaskPrompt } from './factoryBuildJudge';
+import { planStepWaves } from './FactoryBuildFactory.waves';
 import { verdict } from './factoryBuildRowSamples';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
@@ -152,5 +153,5 @@ export function aiValueVerdict(
 /** A real build stops here while a step has no values; an injected caller is a test seam. */
 export function buildWaves(parts: FactoryPlannedPart[], outDir: string, live: boolean) {
 	if (live) requireExpectedValues(outDir, parts);
-	return computeDependencyWaves(parts);
+	return planStepWaves(parts);
 }
