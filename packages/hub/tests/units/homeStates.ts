@@ -18,7 +18,7 @@ const needs = [
 	['per27', 'Quilting', '2027 Fairview quilting fair dates are out', 'Gemini Neon']
 ] as const;
 /** The lines and button words the prototype's rows carry. */
-const rows: Record<string, object> = {
+const rowExtras: Record<string, object> = {
 	rv2417: { actionLabel: 'Review', review: '88% design match · target 90% · 3 rounds' },
 	rv2403: { actionLabel: 'Review', review: '87% design match · target 90% · 2 rounds' },
 	tk189: { commentContext: 'From your comment on Staging' },
@@ -126,7 +126,7 @@ export function homeSnapshotState(snapshot: OwnerHomeSnapshot, mode: string) {
 				options:
 					i === 2 ? [{ id: 'fix', label: 'Fix it now', effect: 'Starts the fix.' }] : [],
 				since: new Date(homeMorning - (needs.length - i) * 60_000).toISOString(),
-				...rows[itemId]
+				...rowExtras[itemId]
 			}))
 		: [];
 	snapshot.reminders = work
