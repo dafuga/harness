@@ -1,0 +1,473 @@
+[
+	{
+		"id": "click-chosen-controls:right",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The chosen control calls the planned step.",
+		"input": {
+			"settled-plan": {
+				"page": "ListPage",
+				"pageBindings": [
+					{
+						"id": "field .rows",
+						"kind": "field",
+						"selector": ".rows",
+						"label": "Items",
+						"component": "src/ListPage.svelte",
+						"prop": "items",
+						"list": {
+							"itemFields": [
+								"id",
+								"title"
+							]
+						},
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "items",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "exact"
+					},
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null,
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "filter",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "ember"
+					}
+				]
+			},
+			"landed-parts": [],
+			"$actions": {
+				"page-mock:click": {
+					"reply": {
+						"results": [
+							{
+								"id": "action .tidy",
+								"found": true,
+								"calls": [
+									{
+										"factory": "ListFactory",
+										"step": "load-items",
+										"ports": [
+											"filter"
+										]
+									}
+								]
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"clicked-controls": {
+					"page": "ListPage",
+					"clicked": [
+						{
+							"id": "action .tidy",
+							"label": "Tidy",
+							"factory": "ListFactory",
+							"step": "load-items",
+							"port": "filter"
+						}
+					]
+				}
+			}
+		}
+	},
+	{
+		"id": "click-chosen-controls:nothing-chosen",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Without a chosen control the page is not opened.",
+		"input": {
+			"settled-plan": {
+				"page": "ListPage",
+				"pageBindings": [
+					{
+						"id": "field .rows",
+						"kind": "field",
+						"selector": ".rows",
+						"label": "Items",
+						"component": "src/ListPage.svelte",
+						"prop": "items",
+						"list": {
+							"itemFields": [
+								"id",
+								"title"
+							]
+						},
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "items",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "exact"
+					}
+				]
+			},
+			"landed-parts": [],
+			"$actions": {
+				"page-mock:click": {
+					"reply": {
+						"results": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"clicked-controls": {
+					"page": "ListPage",
+					"clicked": []
+				}
+			}
+		}
+	},
+	{
+		"id": "click-chosen-controls:wrong-step",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Another step is called.",
+		"input": {
+			"settled-plan": {
+				"page": "ListPage",
+				"pageBindings": [
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null,
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "filter",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "ember"
+					}
+				]
+			},
+			"landed-parts": [],
+			"$actions": {
+				"page-mock:click": {
+					"reply": {
+						"results": [
+							{
+								"id": "action .tidy",
+								"found": true,
+								"calls": [
+									{
+										"factory": "ListFactory",
+										"step": "open-item",
+										"ports": [
+											"item-id"
+										]
+									}
+								]
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CONTROL_NOT_PROVEN"
+		}
+	},
+	{
+		"id": "click-chosen-controls:page-fails",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The page does not open.",
+		"input": {
+			"settled-plan": {
+				"page": "ListPage",
+				"pageBindings": [
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null,
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "filter",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "ember"
+					}
+				]
+			},
+			"landed-parts": [],
+			"$actions": {
+				"page-mock:click": {
+					"error": "E_POOL"
+				}
+			}
+		},
+		"expect": {
+			"error": "PAGE_MOCK_FAILED"
+		}
+	},
+	{
+		"id": "click-chosen-controls:held-extra-call",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "An extra call is wrong.",
+		"input": {
+			"settled-plan": {
+				"page": "ListPage",
+				"pageBindings": [
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null,
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "filter",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "ember"
+					}
+				]
+			},
+			"landed-parts": [],
+			"$actions": {
+				"page-mock:click": {
+					"reply": {
+						"results": [
+							{
+								"id": "action .tidy",
+								"found": true,
+								"calls": [
+									{
+										"factory": "ListFactory",
+										"step": "load-items",
+										"ports": [
+											"filter"
+										]
+									},
+									{
+										"factory": "ListFactory",
+										"step": "open-item",
+										"ports": [
+											"item-id"
+										]
+									}
+								]
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CONTROL_NOT_PROVEN"
+		},
+		"heldOut": true
+	},
+	{
+		"id": "click-chosen-controls:held-view",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A control that only changes the view may call nothing.",
+		"input": {
+			"settled-plan": {
+				"page": "ListPage",
+				"pageBindings": [
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null,
+						"route": null,
+						"factory": "route",
+						"step": "view",
+						"port": "none",
+						"module": "route view",
+						"moduleSha256": null,
+						"definitionSha256": null,
+						"source": "ember"
+					}
+				]
+			},
+			"landed-parts": [],
+			"$actions": {
+				"page-mock:click": {
+					"reply": {
+						"results": [
+							{
+								"id": "action .tidy",
+								"found": true,
+								"calls": []
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"clicked-controls": {
+					"page": "ListPage",
+					"clicked": [
+						{
+							"id": "action .tidy",
+							"label": "Tidy",
+							"factory": "route",
+							"step": "view",
+							"port": "none"
+						}
+					]
+				}
+			}
+		},
+		"heldOut": true
+	},
+	{
+		"id": "click-chosen-controls:held-view-calls",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A control said to change only the view calls a step.",
+		"input": {
+			"settled-plan": {
+				"page": "ListPage",
+				"pageBindings": [
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null,
+						"route": null,
+						"factory": "route",
+						"step": "view",
+						"port": "none",
+						"module": "route view",
+						"moduleSha256": null,
+						"definitionSha256": null,
+						"source": "ember"
+					}
+				]
+			},
+			"landed-parts": [],
+			"$actions": {
+				"page-mock:click": {
+					"reply": {
+						"results": [
+							{
+								"id": "action .tidy",
+								"found": true,
+								"calls": [
+									{
+										"factory": "ListFactory",
+										"step": "load-items",
+										"ports": [
+											"filter"
+										]
+									}
+								]
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CONTROL_NOT_PROVEN"
+		},
+		"heldOut": true
+	},
+	{
+		"id": "click-chosen-controls:held-not-found",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A control that is not on the page is not proven.",
+		"input": {
+			"settled-plan": {
+				"page": "ListPage",
+				"pageBindings": [
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null,
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "filter",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "ember"
+					}
+				]
+			},
+			"landed-parts": [],
+			"$actions": {
+				"page-mock:click": {
+					"reply": {
+						"results": [
+							{
+								"id": "action .tidy",
+								"found": false,
+								"calls": [
+									{
+										"factory": "ListFactory",
+										"step": "load-items",
+										"ports": [
+											"filter"
+										]
+									}
+								]
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CONTROL_NOT_PROVEN"
+		},
+		"heldOut": true
+	}
+]

@@ -1,0 +1,897 @@
+[
+	{
+		"id": "check-wiring:all-exact",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Nothing was open: the exact bindings are written.",
+		"input": {
+			"validated target name": "ListPage",
+			"exact bindings": {
+				"page": "ListPage",
+				"bindings": [
+					{
+						"id": "field .rows",
+						"kind": "field",
+						"selector": ".rows",
+						"label": "Items",
+						"component": "src/ListPage.svelte",
+						"prop": "items",
+						"list": {
+							"itemFields": [
+								"id",
+								"title"
+							]
+						},
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "items",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "exact"
+					}
+				]
+			},
+			"open controls": {
+				"controls": [],
+				"actionOffers": [],
+				"fieldOffers": []
+			},
+			"proposed bindings": [],
+			"$actions": {
+				"wiring-files:write": {
+					"reply": {
+						"path": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json",
+						"bindings": [
+							{
+								"id": "field .rows",
+								"kind": "field",
+								"selector": ".rows",
+								"label": "Items",
+								"component": "src/ListPage.svelte",
+								"prop": "items",
+								"list": {
+									"itemFields": [
+										"id",
+										"title"
+									]
+								},
+								"route": null,
+								"factory": "ListFactory",
+								"step": "load-items",
+								"port": "items",
+								"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+								"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"source": "exact"
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"page bindings": [
+					{
+						"id": "field .rows",
+						"kind": "field",
+						"selector": ".rows",
+						"label": "Items",
+						"component": "src/ListPage.svelte",
+						"prop": "items",
+						"list": {
+							"itemFields": [
+								"id",
+								"title"
+							]
+						},
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "items",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "exact"
+					}
+				],
+				"ui-wiring.json": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json"
+			}
+		}
+	},
+	{
+		"id": "check-wiring:chosen",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A choice that was offered is written and marked as chosen by Ember.",
+		"input": {
+			"validated target name": "ListPage",
+			"exact bindings": {
+				"page": "ListPage",
+				"bindings": [
+					{
+						"id": "field .rows",
+						"kind": "field",
+						"selector": ".rows",
+						"label": "Items",
+						"component": "src/ListPage.svelte",
+						"prop": "items",
+						"list": {
+							"itemFields": [
+								"id",
+								"title"
+							]
+						},
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "items",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "exact"
+					}
+				]
+			},
+			"open controls": {
+				"controls": [
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"name": "tidy",
+						"args": [],
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null
+					}
+				],
+				"actionOffers": [
+					{
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "filter",
+						"summary": "Reads the list."
+					},
+					{
+						"factory": "ListFactory",
+						"step": "open-item",
+						"port": "item-id",
+						"summary": "Loads one item."
+					},
+					{
+						"factory": "route",
+						"step": "view",
+						"port": "none",
+						"summary": "Only changes what this page shows. No step is called."
+					}
+				],
+				"fieldOffers": []
+			},
+			"proposed bindings": [
+				{
+					"id": "action .tidy",
+					"factory": "ListFactory",
+					"step": "load-items",
+					"port": "filter"
+				}
+			],
+			"$actions": {
+				"wiring-files:write": {
+					"reply": {
+						"path": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json",
+						"bindings": [
+							{
+								"id": "field .rows",
+								"kind": "field",
+								"selector": ".rows",
+								"label": "Items",
+								"component": "src/ListPage.svelte",
+								"prop": "items",
+								"list": {
+									"itemFields": [
+										"id",
+										"title"
+									]
+								},
+								"route": null,
+								"factory": "ListFactory",
+								"step": "load-items",
+								"port": "items",
+								"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+								"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"source": "exact"
+							},
+							{
+								"id": "action .tidy",
+								"kind": "action",
+								"selector": ".tidy",
+								"label": "Tidy",
+								"component": "src/ListPage.svelte",
+								"prop": "tidy",
+								"list": null,
+								"route": null,
+								"factory": "ListFactory",
+								"step": "load-items",
+								"port": "filter",
+								"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+								"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"source": "ember"
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"page bindings": [
+					{
+						"id": "field .rows",
+						"kind": "field",
+						"selector": ".rows",
+						"label": "Items",
+						"component": "src/ListPage.svelte",
+						"prop": "items",
+						"list": {
+							"itemFields": [
+								"id",
+								"title"
+							]
+						},
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "items",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "exact"
+					},
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null,
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "filter",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "ember"
+					}
+				],
+				"ui-wiring.json": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json"
+			}
+		}
+	},
+	{
+		"id": "check-wiring:none",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A control without an answer stops the plan.",
+		"input": {
+			"validated target name": "ListPage",
+			"exact bindings": {
+				"page": "ListPage",
+				"bindings": [
+					{
+						"id": "field .rows",
+						"kind": "field",
+						"selector": ".rows",
+						"label": "Items",
+						"component": "src/ListPage.svelte",
+						"prop": "items",
+						"list": {
+							"itemFields": [
+								"id",
+								"title"
+							]
+						},
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "items",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "exact"
+					}
+				]
+			},
+			"open controls": {
+				"controls": [
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"name": "tidy",
+						"args": [],
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null
+					},
+					{
+						"id": "field .total",
+						"kind": "field",
+						"selector": ".total",
+						"label": "How many",
+						"name": "total",
+						"args": [],
+						"component": "src/ListPage.svelte",
+						"prop": "total",
+						"list": null
+					}
+				],
+				"actionOffers": [
+					{
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "filter",
+						"summary": "Reads the list."
+					},
+					{
+						"factory": "ListFactory",
+						"step": "open-item",
+						"port": "item-id",
+						"summary": "Loads one item."
+					},
+					{
+						"factory": "route",
+						"step": "view",
+						"port": "none",
+						"summary": "Only changes what this page shows. No step is called."
+					}
+				],
+				"fieldOffers": [
+					{
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "items",
+						"summary": "Reads the list."
+					},
+					{
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "item-count",
+						"summary": "Reads the list."
+					},
+					{
+						"factory": "ListFactory",
+						"step": "open-item",
+						"port": "selected-item",
+						"summary": "Loads one item."
+					}
+				]
+			},
+			"proposed bindings": [
+				{
+					"id": "action .tidy",
+					"factory": "ListFactory",
+					"step": "load-items",
+					"port": "filter"
+				},
+				{
+					"id": "field .total",
+					"factory": null,
+					"step": null,
+					"port": null
+				}
+			],
+			"$actions": {
+				"wiring-files:write": {
+					"reply": {
+						"path": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json",
+						"bindings": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "BINDING_MISSING"
+		}
+	},
+	{
+		"id": "check-wiring:not-offered",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A step that was not offered is refused.",
+		"input": {
+			"validated target name": "ListPage",
+			"exact bindings": {
+				"page": "ListPage",
+				"bindings": [
+					{
+						"id": "field .rows",
+						"kind": "field",
+						"selector": ".rows",
+						"label": "Items",
+						"component": "src/ListPage.svelte",
+						"prop": "items",
+						"list": {
+							"itemFields": [
+								"id",
+								"title"
+							]
+						},
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "items",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "exact"
+					}
+				]
+			},
+			"open controls": {
+				"controls": [
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"name": "tidy",
+						"args": [],
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null
+					}
+				],
+				"actionOffers": [
+					{
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "filter",
+						"summary": "Reads the list."
+					},
+					{
+						"factory": "ListFactory",
+						"step": "open-item",
+						"port": "item-id",
+						"summary": "Loads one item."
+					},
+					{
+						"factory": "route",
+						"step": "view",
+						"port": "none",
+						"summary": "Only changes what this page shows. No step is called."
+					}
+				],
+				"fieldOffers": []
+			},
+			"proposed bindings": [
+				{
+					"id": "action .tidy",
+					"factory": "ListFactory",
+					"step": "send-note",
+					"port": "note-text"
+				}
+			],
+			"$actions": {
+				"wiring-files:write": {
+					"reply": {
+						"path": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json",
+						"bindings": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "BINDING_MISSING"
+		}
+	},
+	{
+		"id": "check-wiring:write-fails",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The file cannot be written.",
+		"input": {
+			"validated target name": "ListPage",
+			"exact bindings": {
+				"page": "ListPage",
+				"bindings": [
+					{
+						"id": "field .rows",
+						"kind": "field",
+						"selector": ".rows",
+						"label": "Items",
+						"component": "src/ListPage.svelte",
+						"prop": "items",
+						"list": {
+							"itemFields": [
+								"id",
+								"title"
+							]
+						},
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "items",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "exact"
+					}
+				]
+			},
+			"open controls": {
+				"controls": [],
+				"actionOffers": [],
+				"fieldOffers": []
+			},
+			"proposed bindings": [],
+			"$actions": {
+				"wiring-files:write": {
+					"error": "EACCES"
+				}
+			}
+		},
+		"expect": {
+			"error": "WIRING_NOT_WRITTEN"
+		}
+	},
+	{
+		"id": "check-wiring:held-field-offer",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "An action cannot take an offer meant for a field.",
+		"input": {
+			"validated target name": "ListPage",
+			"exact bindings": {
+				"page": "ListPage",
+				"bindings": [
+					{
+						"id": "field .rows",
+						"kind": "field",
+						"selector": ".rows",
+						"label": "Items",
+						"component": "src/ListPage.svelte",
+						"prop": "items",
+						"list": {
+							"itemFields": [
+								"id",
+								"title"
+							]
+						},
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "items",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "exact"
+					}
+				]
+			},
+			"open controls": {
+				"controls": [
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"name": "tidy",
+						"args": [],
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null
+					},
+					{
+						"id": "field .total",
+						"kind": "field",
+						"selector": ".total",
+						"label": "How many",
+						"name": "total",
+						"args": [],
+						"component": "src/ListPage.svelte",
+						"prop": "total",
+						"list": null
+					}
+				],
+				"actionOffers": [
+					{
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "filter",
+						"summary": "Reads the list."
+					},
+					{
+						"factory": "ListFactory",
+						"step": "open-item",
+						"port": "item-id",
+						"summary": "Loads one item."
+					},
+					{
+						"factory": "route",
+						"step": "view",
+						"port": "none",
+						"summary": "Only changes what this page shows. No step is called."
+					}
+				],
+				"fieldOffers": [
+					{
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "items",
+						"summary": "Reads the list."
+					},
+					{
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "item-count",
+						"summary": "Reads the list."
+					},
+					{
+						"factory": "ListFactory",
+						"step": "open-item",
+						"port": "selected-item",
+						"summary": "Loads one item."
+					}
+				]
+			},
+			"proposed bindings": [
+				{
+					"id": "action .tidy",
+					"factory": "ListFactory",
+					"step": "load-items",
+					"port": "items"
+				},
+				{
+					"id": "field .total",
+					"factory": "ListFactory",
+					"step": "load-items",
+					"port": "item-count"
+				}
+			],
+			"$actions": {
+				"wiring-files:write": {
+					"reply": {
+						"path": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json",
+						"bindings": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "BINDING_MISSING"
+		},
+		"heldOut": true
+	},
+	{
+		"id": "check-wiring:held-short-write",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A write that lost a binding is a failure.",
+		"input": {
+			"validated target name": "ListPage",
+			"exact bindings": {
+				"page": "ListPage",
+				"bindings": [
+					{
+						"id": "field .rows",
+						"kind": "field",
+						"selector": ".rows",
+						"label": "Items",
+						"component": "src/ListPage.svelte",
+						"prop": "items",
+						"list": {
+							"itemFields": [
+								"id",
+								"title"
+							]
+						},
+						"route": null,
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "items",
+						"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+						"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+						"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+						"source": "exact"
+					}
+				]
+			},
+			"open controls": {
+				"controls": [
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"name": "tidy",
+						"args": [],
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null
+					}
+				],
+				"actionOffers": [
+					{
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "filter",
+						"summary": "Reads the list."
+					},
+					{
+						"factory": "ListFactory",
+						"step": "open-item",
+						"port": "item-id",
+						"summary": "Loads one item."
+					},
+					{
+						"factory": "route",
+						"step": "view",
+						"port": "none",
+						"summary": "Only changes what this page shows. No step is called."
+					}
+				],
+				"fieldOffers": []
+			},
+			"proposed bindings": [
+				{
+					"id": "action .tidy",
+					"factory": "route",
+					"step": "view",
+					"port": "none"
+				}
+			],
+			"$actions": {
+				"wiring-files:write": {
+					"reply": {
+						"path": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json",
+						"bindings": [
+							{
+								"id": "field .rows",
+								"kind": "field",
+								"selector": ".rows",
+								"label": "Items",
+								"component": "src/ListPage.svelte",
+								"prop": "items",
+								"list": {
+									"itemFields": [
+										"id",
+										"title"
+									]
+								},
+								"route": null,
+								"factory": "ListFactory",
+								"step": "load-items",
+								"port": "items",
+								"module": "output/built-factories/ListFactory/steps/load-items/load-items.ts",
+								"moduleSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+								"definitionSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+								"source": "exact"
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "WIRING_NOT_WRITTEN"
+		},
+		"heldOut": true
+	},
+	{
+		"id": "check-wiring:held-view",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A control that only changes the view is written too.",
+		"input": {
+			"validated target name": "ListPage",
+			"exact bindings": {
+				"page": "ListPage",
+				"bindings": []
+			},
+			"open controls": {
+				"controls": [
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"name": "tidy",
+						"args": [],
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null
+					}
+				],
+				"actionOffers": [
+					{
+						"factory": "ListFactory",
+						"step": "load-items",
+						"port": "filter",
+						"summary": "Reads the list."
+					},
+					{
+						"factory": "ListFactory",
+						"step": "open-item",
+						"port": "item-id",
+						"summary": "Loads one item."
+					},
+					{
+						"factory": "route",
+						"step": "view",
+						"port": "none",
+						"summary": "Only changes what this page shows. No step is called."
+					}
+				],
+				"fieldOffers": []
+			},
+			"proposed bindings": [
+				{
+					"id": "action .tidy",
+					"factory": "route",
+					"step": "view",
+					"port": "none"
+				}
+			],
+			"$actions": {
+				"wiring-files:write": {
+					"reply": {
+						"path": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json",
+						"bindings": [
+							{
+								"id": "action .tidy",
+								"kind": "action",
+								"selector": ".tidy",
+								"label": "Tidy",
+								"component": "src/ListPage.svelte",
+								"prop": "tidy",
+								"list": null,
+								"route": null,
+								"factory": "route",
+								"step": "view",
+								"port": "none",
+								"module": "route view",
+								"moduleSha256": null,
+								"definitionSha256": null,
+								"source": "ember"
+							}
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"page bindings": [
+					{
+						"id": "action .tidy",
+						"kind": "action",
+						"selector": ".tidy",
+						"label": "Tidy",
+						"component": "src/ListPage.svelte",
+						"prop": "tidy",
+						"list": null,
+						"route": null,
+						"factory": "route",
+						"step": "view",
+						"port": "none",
+						"module": "route view",
+						"moduleSha256": null,
+						"definitionSha256": null,
+						"source": "ember"
+					}
+				],
+				"ui-wiring.json": "output/build-plans/prototypes/harness-hub/ListPage/ui-wiring.json"
+			}
+		},
+		"heldOut": true
+	}
+]
