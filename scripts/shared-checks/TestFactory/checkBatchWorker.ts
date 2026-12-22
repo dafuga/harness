@@ -114,3 +114,15 @@ export async function prepare(worker: Worker, commit: string, tools: string) {
 		}
 	};
 }
+
+/** Load and other people's test or build processes on a worker, as the run starts. */
+export async function alsoRunning(worker: Worker) {
+	const lines: string[] = [];
+	const names = 'ember|vitest|playwright|vite build';
+	await onWorker(
+		worker,
+		`uptime | sed 's/.*averages*: //'; ps -eo args= | grep -E '${names}' | grep -v -e grep -e ${quote(worker.dir)} | cut -c1-90 | sort | uniq -c | head -8`,
+		(line) => lines.push(line.trim())
+	).done;
+	return { load: lines[0] ?? 'unknown', others: lines.slice(1) };
+}

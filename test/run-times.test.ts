@@ -10,11 +10,13 @@ import { phase } from '../src/utils/development-tooling/buildTiming';
 
 let folder = '';
 beforeEach(() => {
+	vi.useFakeTimers({ toFake: ['setTimeout', 'Date', 'performance'] });
 	folder = mkdtempSync(join(tmpdir(), 'run-times-'));
 	vi.stubEnv('HARNESS_TIMES_FILE', join(folder, 'deep/times.jsonl'));
 	vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 afterEach(() => {
+	vi.useRealTimers();
 	vi.unstubAllEnvs();
 	vi.restoreAllMocks();
 	rmSync(folder, { recursive: true, force: true });
@@ -24,7 +26,8 @@ const lines = () =>
 		.trim()
 		.split('\n')
 		.map((text) => JSON.parse(text));
-const pause = (ms: number) => () => new Promise<void>((resolve) => setTimeout(resolve, ms));
+// A fake clock: the stages take exactly this long however busy the computer is.
+const pause = (ms: number) => () => vi.advanceTimersByTimeAsync(ms).then(() => undefined);
 
 test('every run leaves one line whose stages add up, passed or failed', async () => {
 	await timedRun({ kind: 'land', what: '#7', item: 'a1' }, async () => {

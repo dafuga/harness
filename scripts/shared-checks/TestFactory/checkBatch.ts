@@ -12,6 +12,7 @@ import { checkGit } from '../checkGit';
 import { isWorse, laneRows, notPassing, perPage, verdict, type BatchRow } from './checkBatchRows';
 import { blame } from './checkBatchBlame';
 import {
+	alsoRunning,
 	onWorker,
 	picturesDir,
 	prepare,
@@ -85,10 +86,11 @@ async function runAll(workers: Workers, chosen: Lane[], main?: Map<string, Batch
 		}
 		console.error(`${lane.name}: ${count} results, ${seconds[lane.name]} s`);
 	};
-	// Each computer takes its lanes in turn and the computers work side by side.
+	// Lanes run side by side; a computer with a slot takes one at a time.
 	await Promise.all(
-		Object.entries(workers).map(async ([name]) => {
+		Object.entries(workers).map(async ([name, worker]) => {
 			const own = chosen.filter((lane) => lane.on === name);
+			if (!worker.slot) return void (await Promise.all(own.map(runLane)));
 			for (const lane of own) if (!first) await runLane(lane);
 		})
 	);
@@ -146,6 +148,8 @@ async function check(commit: string, save: boolean, only?: string) {
 	const readied = await Promise.all(used.map((name) => prepare(workers[name], sha, tools)));
 	const slowest = (stage: string) => Math.max(...readied.map((ready) => ready.times[stage] ?? 0));
 	const prepared = (performance.now() - started) / 1000;
+	// What else had the computer, so a slow or failed run can be read correctly.
+	const others = await Promise.all(used.map((name) => alsoRunning(workers[name])));
 	const run = await runAll(workers, chosen, main);
 	const tested = (performance.now() - started) / 1000 - prepared;
 	const listed = readied[0]!.listed;
@@ -194,7 +198,9 @@ async function check(commit: string, save: boolean, only?: string) {
 				lanes: run.seconds,
 				listed,
 				ran: run.rows.length,
+				passed: run.rows.filter((row) => row.ok).length,
 				notPassing: notPassing(run.rows),
+				alsoRunning: Object.fromEntries(used.map((name, at) => [name, others[at]])),
 				pages: perPage(run.rows),
 				failingAsOnMain: known,
 				worse: run.first?.id,

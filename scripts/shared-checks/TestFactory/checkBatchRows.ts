@@ -30,6 +30,8 @@ export function notPassing(rows: BatchRow[]) {
 /** @pure Whether a row is worse than what main has saved for it: new failures and lower scores. */
 export function isWorse(row: BatchRow, main: Map<string, BatchRow>) {
 	const before = main.get(row.id);
+	// A state nobody has drawn yet is counted, but it is not the change making something worse.
+	if (!before && row.why === 'no-reference') return false;
 	// Not finished says nothing either way: the run goes to review instead.
 	if (row.ok || row.why === 'not-finished') return false;
 	if (!before || before.ok) return true;
@@ -94,12 +96,13 @@ export function laneRows(lane: string, line: string): BatchRow[] {
 		error?: string;
 		match?: number;
 		elapsedMs: number;
+		designPassed?: boolean;
+		gap?: object;
 	}[];
-	return rows.map(({ id, error, match, elapsedMs }) => ({
-		id,
-		ok: !error,
-		match,
-		ms: elapsedMs,
-		why: whyOf(error)
-	}));
+	return rows.map(({ id, error, match, elapsedMs, designPassed, gap }) => {
+		// Only a picture that was compared and reached its target passed.
+		const ok = designPassed === true && !error && !gap;
+		const why = gap ? 'no-reference' : whyOf(error);
+		return { id, ok, match, ms: elapsedMs, why };
+	});
 }

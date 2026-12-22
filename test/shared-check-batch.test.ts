@@ -58,6 +58,19 @@ it('counts a picture without a reference apart from a real error', () => {
 	});
 });
 
+it('never passes a picture that had nothing to compare with', () => {
+	const rows = [
+		{ id: 'a', designPassed: true, elapsedMs: 1 },
+		{ id: 'b', gap: { kind: 'not-applicable' }, elapsedMs: 1 },
+		{ id: 'c', elapsedMs: 1 }
+	];
+	const read = laneRows('pictures', JSON.stringify({ rows }));
+	expect(read.map((row) => row.ok)).toEqual([true, false, false]);
+	expect(notPassing(read)).toMatchObject({ noReference: 1, errors: 1 });
+	expect(isWorse(read[1]!, main)).toBe(false);
+	expect(isWorse({ ...read[1]!, id: 'ok' }, main)).toBe(true);
+});
+
 it('counts each page on its own, and a cut-off file is neither failed nor passed', () => {
 	expect(
 		perPage([
