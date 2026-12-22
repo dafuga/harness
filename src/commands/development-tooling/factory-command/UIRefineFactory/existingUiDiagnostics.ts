@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { PNG } from 'pngjs';
 import { z } from 'zod';
-import { summarizeDesignDifferences } from '../factory-command/factoryRunUiDesignDiffSummary';
+import { summarizeDesignDifferences } from '../factoryRunUiDesignDiffSummary';
 import type {
 	MeasuredBox,
 	MeasuredBoxDelta,
@@ -12,7 +12,7 @@ import type {
 } from './existingUiDiagnostics.types';
 
 const boxSchema = z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() });
-export const boxDeltaSchema = z.object({
+const boxDeltaSchema = z.object({
 	label: z.string(),
 	expected: boxSchema,
 	actual: boxSchema,
@@ -21,6 +21,25 @@ export const boxDeltaSchema = z.object({
 	dw: z.number(),
 	dh: z.number()
 });
+
+/** What a capture run reports for each picture of a page. */
+export const refineMeasurementsSchema = z
+	.array(
+		z.object({
+			part: z.string(),
+			state: z.string(),
+			viewport: z.enum(['phone', 'desktop']),
+			match: z.number().min(0).max(100),
+			expected: z.array(z.number()),
+			actual: z.array(z.number()),
+			diffImage: z.string().optional(),
+			referenceImage: z.string().optional(),
+			actualImage: z.string().optional(),
+			boxDeltas: z.array(boxDeltaSchema).optional()
+		})
+	)
+	.min(1)
+	.max(500);
 
 function resolveLocalFile(root: string, file?: string): string | undefined {
 	if (!file) return undefined;
@@ -59,7 +78,7 @@ function foregroundBox(png: PNG): MeasuredBox {
 	return { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 };
 }
 
-function computeImageBoxDeltas(refPng: PNG, actPng: PNG): MeasuredBoxDelta[] {
+export function computeImageBoxDeltas(refPng: PNG, actPng: PNG): MeasuredBoxDelta[] {
 	const deltas: MeasuredBoxDelta[] = [];
 	const expSize: MeasuredBox = { x: 0, y: 0, width: refPng.width, height: refPng.height };
 	const actSize: MeasuredBox = { x: 0, y: 0, width: actPng.width, height: actPng.height };

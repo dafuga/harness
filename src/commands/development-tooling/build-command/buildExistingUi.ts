@@ -14,7 +14,10 @@ import {
 import { designTarget } from '../../planning-collaboration/design-command/prototypeDesignTarget';
 import { editableSelectors, editableStyles, proposeStyles } from './existingUiStyles';
 import { applyUsableStyles } from './UIBuildFactory/existingUiUsableStyles';
-import { boxDeltaSchema, collectRefineDiagnostics } from './existingUiDiagnostics';
+import {
+	collectRefineDiagnostics,
+	refineMeasurementsSchema
+} from '../factory-command/UIRefineFactory/existingUiDiagnostics';
 import type { BuildOptions } from './buildStages.types';
 
 const input = z.object({
@@ -26,23 +29,7 @@ const input = z.object({
 	approvedPlan: z.record(z.string(), z.unknown()),
 	styles: z.array(z.string()).max(12),
 	proposal: z.array(z.string()).min(1).max(8).optional(),
-	measurements: z
-		.array(
-			z.object({
-				part: z.string(),
-				state: z.string(),
-				viewport: z.enum(['phone', 'desktop']),
-				match: z.number().min(0).max(100),
-				expected: z.array(z.number()),
-				actual: z.array(z.number()),
-				diffImage: z.string().optional(),
-				referenceImage: z.string().optional(),
-				actualImage: z.string().optional(),
-				boxDeltas: z.array(boxDeltaSchema).optional()
-			})
-		)
-		.min(1)
-		.max(500)
+	measurements: refineMeasurementsSchema
 });
 
 function verifyTargetCrops(

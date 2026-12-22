@@ -1,0 +1,702 @@
+{
+  "schemaVersion": 1,
+  "name": "UIRefineFactory",
+  "summary": "Refines existing Hub pages and components toward approved prototype pictures through measured rounds, then publishes, lands, or sends the result for review.",
+  "context": {
+    "app": "Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "approved prototype pictures",
+      "unit measurements",
+      "style and markup of the chosen parts"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 1,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [
+    {
+      "action": "style-files:read",
+      "scope": "worktree",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "style-files:commit",
+      "scope": "worktree",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "style-files:restore",
+      "scope": "worktree",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "git:push-branch",
+      "scope": "build/<item>",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "pull-request:open",
+      "scope": "build/<item>",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "land-factory:run",
+      "scope": "specified parts as targets",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "tracker:note",
+      "scope": "item",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "unit-engine:measure",
+      "scope": "pinned commit cases",
+      "limits": {
+        "maxPerRun": 1
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "validate-refine-request",
+      "summary": "Check page, parts, item, worktree, commit, round, maxRounds (1 to 20, default 5) and the page's caps: maxUsd (above 0 to 5, default 2) and maxMinutes (1 to 30, default 10), with what the page has spent so far. Refuse a new round once a cap is used up. Settle also needs a decision and the best result.",
+      "kind": "code",
+      "inputs": [
+        "page",
+        "parts",
+        "item",
+        "worktree",
+        "commit",
+        "round",
+        "max-rounds",
+        "max-usd",
+        "max-minutes",
+        "spent-usd",
+        "elapsed-ms",
+        "best",
+        "history",
+        "decision"
+      ],
+      "outputs": [
+        "validated-request"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      }
+    },
+    {
+      "id": "choose-worst-parts",
+      "summary": "Pick at most 3 parts and 4 pictures below target, worst first: components first, pages once every component passes or has stalled. Add box differences, editable styles and edits that did not help. Leave out cases whose test data differs.",
+      "kind": "code",
+      "inputs": [
+        "validated-request"
+      ],
+      "outputs": [
+        "refine-brief"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "outsideActions": [
+        "style-files:read"
+      ],
+      "after": [
+        "validate-refine-request"
+      ]
+    },
+    {
+      "id": "propose-edits",
+      "summary": "Return style edits for the chosen parts, or markup edits once two style rounds in a row did not help. The call may use only what is left of the page's money and time. Never script code, hidden elements or invented content.",
+      "kind": "ai",
+      "ai": {
+        "model": "muse-ember-1.1",
+        "effort": "high",
+        "fallbackOrder": [
+          "muse-ember-1.1"
+        ],
+        "promptFile": "prompts/propose-edits.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 1,
+          "perMinuteUsd": 1
+        },
+        "timeoutMs": 180000,
+        "validationCheck": {
+          "name": "edits-valid",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "refine-brief"
+      ],
+      "outputs": [
+        "proposed-edits"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "retries": {
+        "maxAttempts": 2
+      },
+      "after": [
+        "choose-worst-parts"
+      ]
+    },
+    {
+      "id": "apply-edits",
+      "summary": "Drop edits that name an unknown or repeated rule, are unsafe or touch script code. Commit the rest locally. With no usable edit there is no candidate.",
+      "kind": "code",
+      "inputs": [
+        "validated-request",
+        "refine-brief",
+        "proposed-edits"
+      ],
+      "outputs": [
+        "candidate"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "outsideActions": [
+        "style-files:commit"
+      ],
+      "after": [
+        "propose-edits"
+      ]
+    },
+    {
+      "id": "measure-parts",
+      "summary": "Capture every case of the parts in the warm capture pool the build already uses, never in a browser of its own, at the candidate commit, or at the requested commit when no edits were made in this run. Return match, target, pictures and any error per case, and mark a case whose test data differs from the prototype. A case without a result is an error.",
+      "kind": "code",
+      "inputs": [
+        "validated-request",
+        "candidate"
+      ],
+      "outputs": [
+        "measurements"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "outsideActions": [
+        "unit-engine:measure"
+      ],
+      "after": [
+        "validate-refine-request"
+      ]
+    },
+    {
+      "id": "keep-better-round",
+      "summary": "Shortfall is the sum over cases of how far each is below its target. Keep the candidate only when shortfall falls and no case that passed now fails or errors; otherwise restore the best commit. The first measurement is the best result.",
+      "kind": "code",
+      "inputs": [
+        "validated-request",
+        "candidate",
+        "measurements"
+      ],
+      "outputs": [
+        "round-result"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "outsideActions": [
+        "style-files:restore"
+      ],
+      "after": [
+        "measure-parts"
+      ]
+    },
+    {
+      "id": "decide-next-round",
+      "summary": "Return land when every case reaches its target without an error or differing test data. Return review when the rounds, the page's money or its time are used up, when only differing test data is left, or after two rounds in a row that were undone or gained under 0.5 points in both style and markup edits. Otherwise return again.",
+      "kind": "code",
+      "inputs": [
+        "validated-request",
+        "round-result"
+      ],
+      "outputs": [
+        "decision"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "after": [
+        "keep-better-round"
+      ]
+    },
+    {
+      "id": "publish-branch",
+      "summary": "Push build/<item> at the best commit and open its pull request: a draft when the decision is review.",
+      "kind": "code",
+      "inputs": [
+        "validated-request"
+      ],
+      "outputs": [
+        "published-pull"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "outsideActions": [
+        "git:push-branch",
+        "pull-request:open"
+      ],
+      "after": [
+        "validate-refine-request"
+      ]
+    },
+    {
+      "id": "land-page",
+      "summary": "Call LandFactory with the refined parts as targets, only on decision land. Nothing under target lands; a blocked landing leaves the pull request for review.",
+      "kind": "code",
+      "inputs": [
+        "validated-request",
+        "published-pull"
+      ],
+      "outputs": [
+        "landing"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "outsideActions": [
+        "land-factory:run"
+      ],
+      "after": [
+        "publish-branch"
+      ]
+    },
+    {
+      "id": "record-outcome",
+      "summary": "Write the tracker note: scores before and after, rounds kept and undone, model, cost, time, the caps and why it stopped.",
+      "kind": "code",
+      "inputs": [
+        "validated-request",
+        "published-pull",
+        "landing"
+      ],
+      "outputs": [
+        "outcome"
+      ],
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "outsideActions": [
+        "tracker:note"
+      ],
+      "after": [
+        "land-page"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "page",
+        "type": "string",
+        "description": "Existing page to refine."
+      },
+      {
+        "name": "parts",
+        "type": "array",
+        "description": "Parts of the page to bring to their target."
+      },
+      {
+        "name": "item",
+        "type": "string",
+        "description": "Tracker item; names the branch build/<item>."
+      },
+      {
+        "name": "worktree",
+        "type": "string",
+        "description": "Checkout the edits are made in."
+      },
+      {
+        "name": "commit",
+        "type": "string",
+        "description": "Commit to measure first."
+      },
+      {
+        "name": "round",
+        "type": "number",
+        "description": "This round, from 1; 0 for the first measurement."
+      },
+      {
+        "name": "max-rounds",
+        "type": "number",
+        "description": "Most rounds, 1 to 20; default 5."
+      },
+      {
+        "name": "max-usd",
+        "type": "number",
+        "description": "Most model spend for this page over all rounds, above 0 to 5 dollars; default 2."
+      },
+      {
+        "name": "max-minutes",
+        "type": "number",
+        "description": "Most time for this page over all rounds, 1 to 30 minutes; default 10."
+      },
+      {
+        "name": "spent-usd",
+        "type": "number",
+        "description": "Model spend of the earlier rounds."
+      },
+      {
+        "name": "elapsed-ms",
+        "type": "number",
+        "description": "Time since the first measurement started."
+      },
+      {
+        "name": "best",
+        "type": "object",
+        "description": "Best commit so far with its cases; absent before the first measurement."
+      },
+      {
+        "name": "history",
+        "type": "array",
+        "description": "Earlier rounds: kind of edit, gain, kept or undone, and the edits."
+      },
+      {
+        "name": "decision",
+        "type": "string",
+        "description": "Settle only: land or review, from the last round."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "round-result",
+        "type": "object",
+        "description": "Best commit and cases, and whether this round was kept."
+      },
+      {
+        "name": "decision",
+        "type": "object",
+        "description": "again, land or review, with the reason."
+      },
+      {
+        "name": "outcome",
+        "type": "object",
+        "description": "What the settle flow published, landed and recorded."
+      }
+    ],
+    "errors": [
+      {
+        "code": "INVALID_REQUEST",
+        "when": "An input is missing or outside its range."
+      },
+      {
+        "code": "MEASUREMENT_FAILED",
+        "when": "The capture run itself failed or was cancelled."
+      },
+      {
+        "code": "RESTORE_FAILED",
+        "when": "The best commit could not be restored."
+      },
+      {
+        "code": "COMMIT_FAILED",
+        "when": "Usable edits could not be committed."
+      },
+      {
+        "code": "PAGE_CAP_REACHED",
+        "when": "A new round is asked for after the page's money or time is used up."
+      }
+    ]
+  },
+  "states": {
+    "initial": "validate",
+    "terminal": [
+      "recorded"
+    ],
+    "nodes": [
+      {
+        "id": "validate",
+        "description": "Checking the request."
+      },
+      {
+        "id": "choose",
+        "description": "Choosing the worst parts."
+      },
+      {
+        "id": "propose",
+        "description": "Asking the model for edits."
+      },
+      {
+        "id": "apply",
+        "description": "Committing usable edits."
+      },
+      {
+        "id": "measure",
+        "description": "Capturing and scoring every case."
+      },
+      {
+        "id": "keep",
+        "description": "Keeping the round or restoring the best commit."
+      },
+      {
+        "id": "decide",
+        "description": "Choosing again, land or review."
+      },
+      {
+        "id": "publish",
+        "description": "Pushing the branch and opening its pull request."
+      },
+      {
+        "id": "land",
+        "description": "Landing through LandFactory."
+      },
+      {
+        "id": "recorded",
+        "description": "The outcome is noted."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "validate",
+        "to": "measure",
+        "on": "first measurement"
+      },
+      {
+        "from": "validate",
+        "to": "choose",
+        "on": "refine round"
+      },
+      {
+        "from": "choose",
+        "to": "propose",
+        "on": "parts chosen"
+      },
+      {
+        "from": "propose",
+        "to": "apply",
+        "on": "edits returned"
+      },
+      {
+        "from": "apply",
+        "to": "measure",
+        "on": "candidate committed or none"
+      },
+      {
+        "from": "measure",
+        "to": "keep",
+        "on": "cases scored"
+      },
+      {
+        "from": "keep",
+        "to": "decide",
+        "on": "round kept or undone"
+      },
+      {
+        "from": "decide",
+        "to": "validate",
+        "on": "again: the caller starts the next round"
+      },
+      {
+        "from": "decide",
+        "to": "publish",
+        "on": "land or review"
+      },
+      {
+        "from": "publish",
+        "to": "land",
+        "on": "decision is land"
+      },
+      {
+        "from": "publish",
+        "to": "recorded",
+        "on": "decision is review"
+      },
+      {
+        "from": "land",
+        "to": "recorded",
+        "on": "landed or blocked"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "verify",
+      "steps": [
+        "validate-refine-request",
+        "measure-parts",
+        "keep-better-round",
+        "decide-next-round"
+      ],
+      "description": "Code-only verification; the first measurement is the best result so far."
+    },
+    {
+      "name": "round",
+      "steps": [
+        "validate-refine-request",
+        "choose-worst-parts",
+        "propose-edits",
+        "apply-edits",
+        "measure-parts",
+        "keep-better-round",
+        "decide-next-round"
+      ],
+      "description": "One run is one round; the caller starts the next run when the decision is again."
+    },
+    {
+      "name": "settle",
+      "steps": [
+        "validate-refine-request",
+        "publish-branch",
+        "land-page",
+        "record-outcome"
+      ],
+      "description": "Publish the build branch, open a draft pull request for a page to review, call LandFactory only on a land decision, and record the outcome."
+    }
+  ],
+  "failures": [
+    {
+      "action": "measure-parts",
+      "failure": "A measurement result is missing or a case reports an error.",
+      "handling": "Treat it as an error, never a pass."
+    },
+    {
+      "action": "measure-parts",
+      "failure": "A case's test data differs from the prototype.",
+      "handling": "Mark it test-data-differs and never send it to the model; differing test data alone leads to review with its name."
+    },
+    {
+      "action": "choose-worst-parts",
+      "failure": "No part below target is left to send, because only differing test data or errors remain.",
+      "handling": "Return an empty brief with the reason; the decision is review."
+    },
+    {
+      "action": "apply-edits",
+      "failure": "Edits name unknown or repeated rules, are unsafe, or touch script code.",
+      "handling": "Drop those edits; no usable edit means no candidate."
+    },
+    {
+      "action": "keep-better-round",
+      "failure": "Candidate shortfall does not fall or a passing case becomes failing.",
+      "handling": "Restore the best commit."
+    },
+    {
+      "action": "decide-next-round",
+      "failure": "The rounds, the page's money or its time are used up, or two rounds in a row did not help with style and markup edits.",
+      "handling": "Decide review and keep the best commit."
+    },
+    {
+      "action": "land-page",
+      "failure": "Any part is below 90.",
+      "handling": "Do not land; only call LandFactory on decision land with these parts as targets."
+    },
+    {
+      "action": "unit-engine:measure",
+      "failure": "Measurement fails or a case result is missing.",
+      "handling": "Return an error for the affected case and never count it as a pass."
+    },
+    {
+      "action": "style-files:restore",
+      "failure": "The best commit cannot be restored.",
+      "handling": "Stop the round and report the restore failure."
+    },
+    {
+      "action": "style-files:read",
+      "failure": "Editable styles cannot be read for selected parts.",
+      "handling": "Do not propose edits for parts without readable styles."
+    },
+    {
+      "action": "style-files:commit",
+      "failure": "Usable edits cannot be committed locally.",
+      "handling": "Produce no candidate and report the commit failure."
+    },
+    {
+      "action": "git:push-branch",
+      "failure": "The build branch cannot be pushed.",
+      "handling": "Report the publish failure and send the result for review."
+    },
+    {
+      "action": "pull-request:open",
+      "failure": "A draft pull request cannot be opened.",
+      "handling": "Report the publish failure and send the result for review."
+    },
+    {
+      "action": "land-factory:run",
+      "failure": "Landing fails or any part is below 90.",
+      "handling": "Do not report a successful landing; send the result for review."
+    },
+    {
+      "action": "tracker:note",
+      "failure": "The outcome note cannot be recorded.",
+      "handling": "Return the outcome record and report that recording failed."
+    },
+    {
+      "action": "propose-edits",
+      "failure": "The model fails twice or its answer has the wrong shape.",
+      "handling": "Stop the run and name the model error. The best commit stays checked out."
+    },
+    {
+      "action": "propose-edits",
+      "failure": "The model call reaches the page's remaining money or time.",
+      "handling": "Stop the call, count what it cost, restore the best commit and decide review with the cap named."
+    },
+    {
+      "action": "unit-engine:measure",
+      "failure": "The warm capture pool is not running or serves another commit.",
+      "handling": "Move the same pool to the candidate commit; if that fails, stop with MEASUREMENT_FAILED. Never start a second browser pool."
+    }
+  ],
+  "data": [
+    {
+      "name": "round-history",
+      "owner": "UIRefineFactory",
+      "fields": [
+        "round",
+        "kind of edit",
+        "commit",
+        "shortfall",
+        "gain",
+        "kept",
+        "edits"
+      ],
+      "persistence": "external"
+    },
+    {
+      "name": "outcome",
+      "owner": "UIRefineFactory",
+      "fields": [
+        "scores before",
+        "scores after",
+        "rounds kept",
+        "rounds undone",
+        "model",
+        "cost",
+        "time",
+        "reason"
+      ],
+      "persistence": "external"
+    }
+  ]
+}

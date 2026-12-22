@@ -7,7 +7,7 @@ import {
 	museExecArgs,
 	prepareMuseImages
 } from '../src/commands/development-tooling/factory-command/factoryRunMuse';
-import { collectRefineDiagnostics } from '../src/commands/development-tooling/build-command/existingUiDiagnostics';
+import { collectRefineDiagnostics } from '../src/commands/development-tooling/factory-command/UIRefineFactory/existingUiDiagnostics';
 import {
 	applyStyles,
 	editableSelectors,

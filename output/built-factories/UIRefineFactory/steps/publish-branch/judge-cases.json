@@ -1,0 +1,670 @@
+[
+	{
+		"id": "publish-branch:land",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A page that may land gets a ready pull request.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": "land",
+				"reason": "why"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true,
+						"branch": "build/a1"
+					}
+				},
+				"pull-request:open": {
+					"reply": {
+						"number": 7,
+						"url": "https://example.test/7",
+						"draft": false
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"published-pull": {
+					"number": 7,
+					"url": "https://example.test/7",
+					"draft": false,
+					"error": null
+				}
+			}
+		}
+	},
+	{
+		"id": "publish-branch:review",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A page for review gets a draft.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": "review",
+				"reason": "why"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true,
+						"branch": "build/a1"
+					}
+				},
+				"pull-request:open": {
+					"reply": {
+						"number": 7,
+						"url": "https://example.test/7",
+						"draft": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"published-pull": {
+					"number": 7,
+					"url": "https://example.test/7",
+					"draft": true,
+					"error": null
+				}
+			}
+		}
+	},
+	{
+		"id": "publish-branch:push-fails",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The push fails: no pull request.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": "land",
+				"reason": "why"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"error": "E_GIT_PUSH_FAILED"
+				},
+				"pull-request:open": {
+					"reply": {
+						"number": 7,
+						"url": "https://example.test/7",
+						"draft": false
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"published-pull": {
+					"number": null,
+					"url": null,
+					"draft": true,
+					"error": "The branch could not be pushed"
+				}
+			}
+		}
+	},
+	{
+		"id": "publish-branch:held-pull-fails",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The pull request cannot be opened.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": "land",
+				"reason": "why"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true,
+						"branch": "build/a1"
+					}
+				},
+				"pull-request:open": {
+					"error": "E_GH"
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"published-pull": {
+					"number": null,
+					"url": null,
+					"draft": true,
+					"error": "The pull request could not be opened"
+				}
+			}
+		},
+		"heldOut": true
+	},
+	{
+		"id": "publish-branch:held-no-number",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A reply without a number is a failure.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": "review",
+				"reason": "why"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true,
+						"branch": "build/a1"
+					}
+				},
+				"pull-request:open": {
+					"reply": {
+						"url": "x"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"published-pull": {
+					"number": null,
+					"url": null,
+					"draft": true,
+					"error": "The pull request could not be opened"
+				}
+			}
+		},
+		"heldOut": true
+	}
+]
