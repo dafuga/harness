@@ -119,6 +119,12 @@ function savedPlan(root: string, page: string) {
 	return existsSync(path) ? planSchema.parse(json(root, planFile(page))) : undefined;
 }
 
+/** The page and its components, as its plan names them. */
+export function plannedParts(root: string, page: string) {
+	const parts = savedPlan(root, page)?.parts ?? [];
+	return parts.filter(({ kind }) => kind === 'page' || kind === 'component').map((p) => p.name);
+}
+
 /** `harness plan page <Page>`: pin the exact version of every part the page uses. */
 export function savePagePlan(root: string, page: string) {
 	const { version, live, doubles, route } = readPage(root, page);
