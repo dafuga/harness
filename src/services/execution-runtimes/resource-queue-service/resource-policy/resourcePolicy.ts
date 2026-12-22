@@ -87,8 +87,8 @@ function poolCpu(jobs: ResourceJob[], room: { measured: number; capacity: number
 	const running = jobs.filter((job) => job.state === 'running');
 	const reserved = (list: ResourceJob[]) => list.reduce((sum, job) => sum + job.cpus, 0);
 	const starting = running.filter((job) => {
-		const age = now - Date.parse(job.workerStarted ?? '');
-		return !(age >= warmUpMs);
+		const started = Date.parse(job.workerStarted ?? '') || job.createdAt;
+		return !(now - started >= warmUpMs);
 	});
 	return Math.min(room.measured - reserved(starting), room.capacity - reserved(running));
 }

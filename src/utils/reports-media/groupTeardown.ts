@@ -2,8 +2,8 @@
 import type { ChildProcess } from 'node:child_process';
 
 /**
- * Signals the whole process group of a command. Not used on macOS, where a group may hold a
- * service that the system shares with other commands.
+ * Signals the whole process group of a command. Only for a command spawned `detached`, whose
+ * group holds nothing but what it started.
  */
 export function signalGroup(child: ChildProcess, signal: 'SIGTERM' | 'SIGKILL'): void {
 	try {
