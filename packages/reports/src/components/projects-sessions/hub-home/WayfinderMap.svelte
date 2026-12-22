@@ -227,6 +227,12 @@
 {/if}
 
 <style>
+	.mapbox {
+		padding: var(--hx-space-14);
+		border: var(--hx-border-thin) solid var(--line, var(--hx-color-border));
+		border-radius: var(--hx-radius-xlarge);
+		background: var(--surface, var(--hx-color-surface-raised));
+	}
 	section {
 		display: grid;
 		gap: var(--hx-space-8);
