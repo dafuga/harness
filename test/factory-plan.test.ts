@@ -34,7 +34,7 @@ function approvedRepo(prefix: string, spec = loadDoorLockFixture()): string {
 }
 
 function mockPlan(root: string) {
-	return runFactoryPlan('DoorLock', { root, mock: true, skipPngRender: true, item: 'it-980' });
+	return runFactoryPlan('DoorLock', { root, mock: true, skipPngRender: true, item: 'it0980' });
 }
 
 it('plans DoorLock offline in mock mode with contracts, AI-step #1255 judge rows, and sorted review table', async () => {
