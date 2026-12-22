@@ -39,4 +39,38 @@
 	--hx-color-border-strong: #a9b1bb;
 	--hx-color-chip-grey: #e3e6eb;
 	--hx-color-shadow: color-mix(in srgb, #0d1a26 18%, transparent);
+	--hx-color-hub-background: #fbfaf8;
+	--hx-color-hub-surface: #f1f0ed;
+	--hx-color-hub-raised: #e1e0db;
+	--hx-color-hub-bubble: #e9e8e4;
+	--hx-color-hub-inset: #ffffff;
+	--hx-color-hub-column: #f6f5f2;
+	--hx-color-hub-text: #191919;
+	--hx-color-hub-text-supporting: #45443f;
+	--hx-color-hub-text-quiet: #65645e;
+	--hx-color-hub-line: #dedcd6;
+	--hx-color-hub-line-strong: #8d8b84;
+	--hx-color-hub-accent: #6e5510;
+	--hx-color-hub-me: #f3e3ae;
+	--hx-color-hub-info: #22609e;
+	--hx-color-hub-warning: #865300;
+	--hx-color-hub-board-warning: #8a5000;
+	--hx-color-hub-ok: #1c6b54;
+	--hx-color-hub-error: #ad434b;
+	--hx-color-hub-gold-soft: color-mix(
+		in srgb,
+		var(--hx-color-hub-gold) calc(100% * 56 / 255),
+		transparent
+	);
+	--hx-color-hub-hover: color-mix(
+		in srgb,
+		var(--hx-color-hub-on-gold) calc(100% * 10 / 255),
+		transparent
+	);
+	--hx-color-hub-scrim: color-mix(in srgb, var(--hx-color-hub-on-gold) 40%, transparent);
+	--hx-color-hub-float: color-mix(
+		in srgb,
+		var(--hx-color-hub-on-gold) calc(100% * 31 / 255),
+		transparent
+	);
 }
