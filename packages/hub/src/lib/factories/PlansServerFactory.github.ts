@@ -1,6 +1,7 @@
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
 import { z } from 'zod';
-import { TrackerGithubCommentAdapter } from '../../../../../../src/adapters/projects-sessions/TrackerGithubCommentAdapter';
-import { hubHash } from '../../../utils/development-tooling/hubJson';
+import { TrackerGithubCommentAdapter } from '../../../../../src/adapters/projects-sessions/TrackerGithubCommentAdapter';
+import { hubHash } from '../../utils/development-tooling/hubJson';
 
 const number = z.int().positive();
 export const bindings = z.array(
@@ -116,6 +117,8 @@ const comment = z.object({
 	body: z.string(),
 	user: z.object({ id: number })
 });
+/** A comment counts only when GitHub reads back exactly what was written. */
+const readBack = confirmReceipt({ outcomes: ['posted'] });
 async function post(b: Binding, id: number, body: string) {
 	const adapter = new TrackerGithubCommentAdapter({
 		account: b.account,
@@ -134,14 +137,17 @@ async function post(b: Binding, id: number, body: string) {
 	const { reference, url } = result.receipt;
 	if (url !== 'https://github.com/' + b.repo + '/issues/' + id + '#issuecomment-' + reference)
 		throw new Error();
-	const proof = comment.parse(await github(b, 'comments/' + reference));
-	if (
-		String(proof.id) !== reference ||
-		proof.html_url !== url ||
-		proof.user.id !== b.userId ||
-		proof.body !== body
-	)
-		throw new Error();
+	const proof = readBack(await github(b, 'comments/' + reference), {
+		parse: (value) => comment.safeParse(value).data,
+		match: (row) =>
+			String(row.id) === reference &&
+			row.html_url === url &&
+			row.user.id === b.userId &&
+			row.body === body
+				? 'posted'
+				: undefined
+	});
+	if (!proof.confirmed) throw new Error();
 	return url;
 }
 
