@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkGit } from '../checkGit';
 import { unitJobs } from '../checkUnitJobs';
+import { jobScript } from './checkBatchScript';
 import { isLight, safetySet } from './checkUnitLight';
 
 /**
@@ -40,26 +41,10 @@ function writeJobs(folder: string, names: string[]) {
 	}
 }
 
-/** Runs a folder of jobs; a failed file is reported by the reporter, so the script succeeds. */
 function writeScript(name: string, names: string[], parallel: number) {
 	const folder = join(out, name);
 	writeJobs(folder, names);
-	writeFileSync(
-		join(out, name + '.sh'),
-		`export BATCH_ROOT="$PWD" REPORTER="$1"
-# macOS has no timeout of its own.
-export LIMIT="$(command -v timeout || command -v gtimeout)"
-LIMIT="\${LIMIT:+$LIMIT 280}"
-one() {
-	cd "$BATCH_ROOT/$(head -1 "$1")" && tail -n +2 "$1" | xargs $LIMIT node "$BATCH_ROOT/node_modules/vitest/vitest.mjs" run --maxWorkers=1 --minWorkers=1 --no-cache --testTimeout=20000 --reporter="$REPORTER" >"$1.log" 2>&1
-	# One whole line per write, so lines of runs side by side never mix.
-	grep --line-buffered '^@@' "$1.log"
-}
-export -f one
-ls ${folder}/??? | xargs -P ${parallel} -I{} bash -c 'one {}'
-true
-`
-	);
+	writeFileSync(join(out, name + '.sh'), jobScript(folder, parallel));
 }
 
 /** A shared computer short of memory gets two runs at most. */

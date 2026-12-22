@@ -85,6 +85,8 @@ export async function prepare(worker: Worker, commit: string, tools: string) {
 		...(worker.pictures ? [install(picturesDir(worker), 'lock-pictures')] : []),
 		install(worker.dir, 'lock'),
 		`ln -sfn ${worker.dir}/node_modules ${toolsDir(worker)}/node_modules`,
+		// Generated configs come first: without them a test file fails to load.
+		`{ cd ${worker.dir}/packages/hub && bun run sync:shared >/dev/null && cd ${worker.dir}; }`,
 		'echo @install',
 		`bun ${toolsDir(worker)}/scripts/shared-checks/TestFactory/checkBatchFiles.ts ${state} ${worker.workers ?? 6}`
 	].join(' && ');
