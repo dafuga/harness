@@ -16,7 +16,7 @@ const { items }: { items: Candidate[] } = read('inventory');
 const selected = Object.keys(read('recipe').catalog);
 const scores: Record<string, number> = existsSync(out + '/scores.json') ? read('scores') : {};
 const planning = read('factory'),
-	example = existsSync(out + '/modules.json') ? read('modules') : { modules: [] };
+	example = existsSync(out + '/modules.json') ? read('modules') : null;
 const escape = (v: string) =>
 	v
 		.replaceAll('&', '&amp;')
@@ -59,7 +59,7 @@ const components = items
  <p>${escape(c.usedBy.join(' · '))}</p></details>`;
 	})
 	.join('');
-const examples = example.modules
+const examples = (example?.modules ?? [])
 	.map(
 		(m: { job: string; candidates: { name: string }[] }) =>
 			`<article><b>${escape(m.candidates[0]!.name)}</b><p>${escape(m.job)}</p></article>`
@@ -79,8 +79,10 @@ const runtime = buildSync({
 	minify: true,
 	write: false
 }).outputFiles[0]!.text;
-const { design, layout, factoryDefinition, factoryTests, pageChecks } = read('Plans.plan');
+const { design, layout, factoryDefinition, factoryTests, pageChecks, workspace } =
+	read('Plans.plan');
 const manifest = JSON.stringify({
+	workspace,
 	design,
 	layout,
 	factoryDefinition,
@@ -130,8 +132,12 @@ ${fieldList}<p><a href="page-data.json">Inspect query and bindings ↗</a></p></
 <h2>Factory search</h2><p>${escape(planning.shortlist.map((f: { name: string }) => f.name).join(' → '))}</p>
 <p>PlansFactory covers the requested outputs. Module search was skipped for this page.</p>
 <a href="factory.json">Inspect factory match ↗</a>
-<h2>When a factory is missing</h2><p>${escape(example.brief.goal)} These suggestions come from ${example.moduleCount} runtime modules. They require review.</p>
-${examples}<p><a href="modules.json">Inspect module candidates ↗</a></p></div>
+${
+	example
+		? `<h2>When a factory is missing</h2><p>${escape(example.brief.goal)} These suggestions come from ${example.moduleCount} runtime modules. They require review.</p>
+${examples}<p><a href="modules.json">Inspect module candidates ↗</a></p>`
+		: ''
+}</div>
 <div id="parts" hidden><span class="tag">${selected.length} reused · ${items.length} discovered</span><h1>Component usage</h1>
 <p>Expand a component for bindings and direct Svelte imports. Search the full catalog to find other parts.</p>
 <input type="search" aria-label="Component name" placeholder="Find a component" id="needle">
@@ -226,11 +232,13 @@ if (!process.argv.includes('--emit-only')) {
 		assert.equal(planFile.actions.policies.at(-1).write, 'never');
 		assert.equal(planFile.actions.bindings['ItemCard.onOpen'].save, false);
 		assert.equal(planFile.data.query.select.length, data.fields.length);
+		assert.deepEqual(planFile.workspace, workspace);
 		await tab.click('[data-tab=values]');
 		await tab.selectOption('#filter', 'Detail');
 		assert.equal(await tab.locator('[data-views]:visible').count(), 3);
 		await tab.getByText('Factories', { exact: true }).click();
-		assert(await tab.getByText('check-access', { exact: true }).isVisible());
+		assert.equal(await tab.locator('a[href="modules.json"]').isVisible(), Boolean(example));
+		if (example) assert(await tab.getByText('check-access', { exact: true }).isVisible());
 		await tab.getByText('Components', { exact: true }).click();
 		assert.equal(await tab.locator('[data-name]:visible').count(), 10);
 		await tab.fill('#needle', 'StatusLabel');
