@@ -12,6 +12,7 @@ import type { TrackerWireValue } from '../TrackerHubSyncService.types';
 import type { TrackerTelemetryParts } from './nativeTrackerTelemetry.types';
 import { TrackerSpokeSyncService } from '../TrackerSpokeSyncService';
 import { localRunnerStatus, machineReport } from './nativeTrackerLinks';
+import { changedRunHistory } from './changedRunHistory';
 
 export function composeTrackerTelemetry(
 	store: TrackerPersistenceService,
@@ -70,6 +71,7 @@ function telemetryExchange(
 	const now = options.now ?? Date.now;
 	let nextPoll = -Infinity;
 	let previousLaunchState = '';
+	const runHistory = changedRunHistory(now);
 	return async (signal: AbortSignal) => {
 		const active = runs.activeLocal();
 		const runner = localRunnerStatus(scheduler);
@@ -92,7 +94,9 @@ function telemetryExchange(
 			host_work: hostWork,
 			...(quota && { quota_usage: quota })
 		} as unknown as TrackerWireValue;
-		const received = await client.exchangeMachine(report, runs.exportLocal());
+		const history = runHistory(runs.exportLocal());
+		const received = await client.exchangeMachine(report, history.changed);
+		history.accept();
 		signal.throwIfAborted();
 		if (received.run_history) runs.importLinkHistory(received.run_history);
 		previousLaunchState = launchState;
