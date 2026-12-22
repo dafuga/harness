@@ -4,6 +4,9 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
+import { WasmModuleRuntimeAdapter } from '../src/adapters/WasmModuleRuntimeAdapter';
+import { WasmRuntimeAdapter } from '../src/adapters/execution-runtimes/wasm-runtime-adapter/WasmRuntimeAdapter';
+import { kernelArtifacts } from '../src/utils/kernelArtifacts';
 import { recordCapture } from '../src/utils/reports-media/record-capture/recordCapture';
 import { runHarness } from './support/cli';
 
@@ -138,3 +141,19 @@ test('kernel serve exposes a runtime over loopback HTTP', async () => {
 		child.kill();
 	}
 }, 60_000);
+
+test('the built kernel answers alike as a precompiled module, its bytes, a loader and the file', async () => {
+	const file = kernelArtifacts().wasm!;
+	const bytes = new Uint8Array(await readFile(file));
+	const request = { operation: 'version' };
+	const expected = await new WasmRuntimeAdapter(file).invoke(request);
+	expect(expected.ok).toBe(true);
+	const precompiled = new WasmModuleRuntimeAdapter(new WebAssembly.Module(bytes));
+	expect(precompiled.kind).toBe('wasm');
+	expect(await precompiled.invoke(request)).toEqual(expected);
+	expect(await new WasmModuleRuntimeAdapter(bytes).invoke(request)).toEqual(expected);
+	const loaded = new WasmModuleRuntimeAdapter(() => Promise.resolve(new WebAssembly.Module(bytes)));
+	expect(await loaded.invoke(request)).toEqual(expected);
+	expect(await loaded.memoryBytes()).toBeGreaterThan(0);
+	await loaded.close();
+});
