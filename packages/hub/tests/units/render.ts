@@ -28,6 +28,11 @@ export async function prepare(
 		await page.clock.setFixedTime(homeMorning);
 		state.actor = { ...state.actor, name: 'Jordan Doe' };
 		homeSnapshotState(snapshot, mode ?? 'default');
+		// "The main Mac is not answering" needs a linked computer to speak of.
+		if (mode === 'unavailable')
+			await page.route(/\/api\/remote\/hosts\?linked=1$/, (route) =>
+				route.fulfill({ json: { computers: [{ hostId: 'main-mac', name: 'Main Mac', online: true }] } })
+			);
 	}
 	await page.route('**/api/explore/built/harness*', (route) =>
 		route.fulfill({ json: { parts: [] } })

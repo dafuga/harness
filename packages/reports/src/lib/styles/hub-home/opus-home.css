@@ -223,7 +223,7 @@
 .oh-skeleton {
 	height: 120px;
 	border-radius: var(--hx-radius-sheet);
-	background: var(--raised);
+	background: color-mix(in srgb, currentColor 18%, transparent);
 }
 .oh-page .oh-retry {
 	justify-self: start;

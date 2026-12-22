@@ -85,7 +85,8 @@ async function contentMarker(page: Page, slug: string) {
 	if (slug === 'home')
 		return content
 			.getByRole('region', { name: 'Next reminders' })
-			.getByText(reminder.title, { exact: true });
+			.locator('[data-part="ListRow"]')
+			.first();
 	if (slug === 'tasks')
 		return content.locator('[data-harness-component="tasks-page"] .col:visible').first();
 	if (slug === 'agents' || slug === 'plans')
