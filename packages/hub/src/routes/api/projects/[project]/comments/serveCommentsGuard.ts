@@ -1,3 +1,4 @@
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { nativePreviewGrant } from '../projectPreviewOrigin';
 import { z } from 'zod';
 import type {
@@ -13,10 +14,7 @@ import type {
 	ReplyCommentBody,
 	ResolveCommentBody
 } from './serveComments.types';
-export const COMMENTS_HEADERS = {
-	'Cache-Control': 'private, no-store',
-	'X-Content-Type-Options': 'nosniff'
-};
+const { json } = respond({ refusals: {} });
 export const COMMENTS_STATUS_BY_CODE: Record<CommentsServerErrorCode, number> = {
 	PROJECT_FORBIDDEN: 404,
 	SCOPE_UNAUTHORIZED: 403,
@@ -47,8 +45,7 @@ const resolveBodySchema = z.strictObject({
 	expectedRevision: z.string().trim().min(1).max(64),
 	host: z.string().trim().max(160).optional()
 });
-export const commentsJson = (body: unknown, status = 200) =>
-	Response.json(body, { status, headers: COMMENTS_HEADERS });
+export const commentsJson = (body: unknown, status = 200) => json(body, status);
 export const commentsErrorResponse = (
 	result: Extract<CommentsServerResult<unknown>, { ok: false }>
 ) =>
