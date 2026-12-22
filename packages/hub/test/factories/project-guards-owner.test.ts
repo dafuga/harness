@@ -20,17 +20,18 @@ const project = {
 	shownInHub: true,
 	appProject: null
 };
-const sessionsFor = (id: string) => ({
+const sessionsFor = (id: string | undefined) => ({
 	resolve: async () =>
 		({ actor: { id }, kind: 'browser', resource: 'projects' }) as unknown as SessionRecord
 });
-type Call = (ownerId: string | undefined, actorId: string) => Promise<Response>;
+type Call = (ownerId: string | undefined, actorId: string | undefined) => Promise<Response>;
 
 /** Only the configured owner gets an answer; without one, nobody does. */
 async function expectOwnerOnly(call: Call, success: number) {
 	expect((await call(undefined, 'owner-1')).status).toBe(404);
 	expect((await call('   ', 'owner-1')).status).toBe(404);
 	expect((await call('owner-1', 'someone-else')).status).toBe(404);
+	expect((await call('owner-1', undefined)).status).toBe(404);
 	expect((await call(' owner-1 ', 'owner-1')).status).toBe(success);
 }
 

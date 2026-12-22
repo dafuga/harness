@@ -19,7 +19,7 @@ async function resolveActor(request: Request, deps: PlatformsServerDeps) {
 	const ownerId = deps.ownerId?.trim();
 	if (!ownerId) return null;
 	const session = await deps.sessions?.resolve(request);
-	const actor = session && { ...session, actor: { id: session.actor.id.trim() } };
+	const actor = session && { ...session, actor: { id: session.actor.id?.trim() ?? '' } };
 	const decision = access(actor, ownerId);
 	if (!session || !decision.allowed) return null;
 	return { actorId: decision.actorId, native: nativePreviewGrant(request, session) };
