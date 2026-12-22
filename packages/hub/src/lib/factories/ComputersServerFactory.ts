@@ -1,3 +1,5 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { env } from '$env/dynamic/private';
 import type { z } from 'zod';
 import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
@@ -16,7 +18,17 @@ import {
 import type { ComputersServerDeps } from './ComputersServerFactory.types';
 import type { HubApiFactoryEvent } from './hubApiFactoryDispatch.types';
 
-const HEADERS = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
+const access = checkAccess({
+	who: 'owner',
+	allow: [{ kind: 'browser' }, { kind: 'native', resource: 'projects' }]
+});
+const REFUSALS = {
+	'not-configured': [404, 'Not found'],
+	'no-session': [401, 'Authentication required'],
+	'not-owner': [403, 'Owner access required'],
+	'wrong-scope': [403, 'Project scope required']
+} as const;
+const { json } = respond({ refusals: {} });
 const MAX_MODE_BODY_BYTES = 16 * 1024;
 const FORWARD_ERROR_STATUSES = new Set([400, 401, 403, 404, 405, 409]);
 
@@ -89,13 +101,11 @@ async function checkOwnerAccess(
 	request: Request,
 	deps: ComputersServerDeps
 ): Promise<Response | null> {
-	if (!deps.ownerId?.trim()) return fail(404, 'UNAUTHORIZED', 'Not found');
-	const session = await deps.sessions?.resolve(request);
-	if (!session) return fail(401, 'UNAUTHORIZED', 'Authentication required');
-	if (session.actor.id !== deps.ownerId) return fail(403, 'UNAUTHORIZED', 'Owner access required');
-	if (session.kind !== 'browser' && !(session.kind === 'native' && session.resource === 'projects'))
-		return fail(403, 'UNAUTHORIZED', 'Project scope required');
-	return null;
+	const session = deps.ownerId?.trim() ? await deps.sessions?.resolve(request) : null;
+	const decision = access(session, deps.ownerId);
+	if (decision.allowed) return null;
+	const [status, error] = REFUSALS[decision.reason];
+	return fail(status, 'UNAUTHORIZED', error);
 }
 
 async function readModeBody(
@@ -108,7 +118,7 @@ async function readModeBody(
 		text = await readOverviewText(request, MAX_MODE_BODY_BYTES);
 	} catch (cause) {
 		const res = hubHttpFailure(cause);
-		res.headers.set('Cache-Control', HEADERS['Cache-Control']);
+		res.headers.set('Cache-Control', 'private, no-store');
 		return res;
 	}
 	try {
@@ -126,7 +136,7 @@ async function forwardList(path: string, deps: ComputersServerDeps): Promise<Res
 		if (upstream.status !== 200) return await forwardError(upstream, 'COMPUTER_OFFLINE');
 		const data = computerListPayloadSchema.safeParse(await upstream.json());
 		if (!data.success) return fail(503, 'COMPUTER_OFFLINE', 'Computers state is unavailable.');
-		return Response.json(data.data, { status: 200, headers: HEADERS });
+		return json(data.data);
 	} catch {
 		return fail(503, 'COMPUTER_OFFLINE', 'Could not reach the Tracker hub.');
 	}
@@ -150,7 +160,7 @@ async function forwardMode(
 		) {
 			return fail(503, 'PAUSE_NOT_DELIVERED', 'Mode change could not be confirmed.');
 		}
-		return Response.json(data.data, { status: 200, headers: HEADERS });
+		return json(data.data);
 	} catch {
 		return fail(503, 'PAUSE_NOT_DELIVERED', 'Mode change could not be confirmed.');
 	}
@@ -163,7 +173,7 @@ async function forwardError(upstream: Response, fallbackCode: string): Promise<R
 	}
 	const parsed = computerErrorPayloadSchema.safeParse(await upstream.json().catch(() => null));
 	if (!parsed.success) return fail(upstream.status, fallbackCode, 'Request was rejected.');
-	return Response.json(parsed.data, { status: upstream.status, headers: HEADERS });
+	return json(parsed.data, upstream.status);
 }
 
 function readProjectQuery(params: URLSearchParams): string | undefined | false {
@@ -180,5 +190,5 @@ function readComputerId(raw: string): string | null {
 }
 
 function fail(status: number, code: string, error: string): Response {
-	return Response.json({ ok: false, code, error }, { status, headers: HEADERS });
+	return json({ ok: false, code, error }, status);
 }
