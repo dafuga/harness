@@ -29,7 +29,7 @@ export async function approvedPlanRepo(root: string, spec: FactorySpec = loadDoo
 		root,
 		mock: true,
 		skipPngRender: true,
-		item: 'it-981'
+		item: 'it0981'
 	});
 	approveFactoryPlan('DoorLock', { root, commit: plan.ask.commit });
 	return root;

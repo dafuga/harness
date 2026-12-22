@@ -214,15 +214,15 @@ test('offline factory test replays built judge rows and names each step without 
 		const result = await route(['build', 'test', 'factory', 'DesignFactory']);
 		const names = result.parts.map((part: { stepId: string }) => part.stepId);
 		expect(names.length).toBeGreaterThan(0);
-		// DesignFactory has no judge cases yet: its code runs, but nothing may count as passed.
+		// Only commit-design has judge cases: every other step runs, but may not count as passed.
 		expect(result).toMatchObject({
 			name: 'DesignFactory',
 			kind: 'factory',
 			status: 'no-expected-values',
 			passed: false,
-			counts: { passed: 0, failed: 0, noExpectedValues: names.length }
+			counts: { passed: 1, failed: 0, noExpectedValues: names.length - 1 }
 		});
-		expect(result.unvaluedSteps).toEqual(names);
+		expect(result.unvaluedSteps).toEqual(names.filter((id: string) => id !== 'commit-design'));
 		expect(process.exitCode).toBe(1);
 	} finally {
 		process.exitCode = before;

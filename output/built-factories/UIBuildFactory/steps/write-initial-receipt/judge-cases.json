@@ -1,0 +1,322 @@
+[
+	{
+		"id": "write-initial-receipt:call",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Verify write-initial-receipt returns declared outputs [initial-receipt] for valid validated-request and tracker-item inputs.",
+		"input": {
+			"validated-request": {
+				"item": "UI-1",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"target": "production-web",
+				"mock": true
+			},
+			"tracker-item": "UI-1: web build",
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"initial-receipt": {
+					"item": "UI-1",
+					"mock": true,
+					"branch": "build/UI-1",
+					"requestedBranch": "build/UI-1",
+					"file": "build.json",
+					"name": "ui-build-factory",
+					"from": "main",
+					"target": "production-web",
+					"parts": [
+						"shell",
+						"dashboard"
+					],
+					"mode": "resume",
+					"concurrency": 1,
+					"status": "initial",
+					"receiptStatus": "continue",
+					"resumable": true,
+					"trackerItem": "UI-1: web build",
+					"pushed": true
+				}
+			},
+			"requests": [
+				{
+					"action": "git:push-branch",
+					"input": {
+						"branch": "build/UI-1"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "write-initial-receipt:call-tools",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Verify write-initial-receipt writes the initial receipt and pushes branch build/<item> via git:push-branch for valid validated-request and tracker-item inputs.",
+		"input": {
+			"validated-request": {
+				"item": "UI-2",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"target": "production-web",
+				"mock": true
+			},
+			"tracker-item": "UI-2: web build",
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"initial-receipt": {
+					"item": "UI-2",
+					"mock": true,
+					"branch": "build/UI-2",
+					"requestedBranch": "build/UI-2",
+					"file": "build.json",
+					"name": "ui-build-factory",
+					"from": "main",
+					"target": "production-web",
+					"parts": [
+						"shell",
+						"dashboard"
+					],
+					"mode": "resume",
+					"concurrency": 1,
+					"status": "initial",
+					"receiptStatus": "continue",
+					"resumable": true,
+					"trackerItem": "UI-2: web build",
+					"pushed": true
+				}
+			},
+			"requests": [
+				{
+					"action": "git:push-branch",
+					"input": {
+						"branch": "build/UI-2"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "write-initial-receipt:failure",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Verify write-initial-receipt fails without producing initial-receipt for invalid validated-request or tracker-item inputs.",
+		"input": {
+			"validated-request": {
+				"item": "UI-1",
+				"parts": [],
+				"target": "production-web",
+				"mock": true
+			},
+			"tracker-item": "UI-1: web build",
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		}
+	},
+	{
+		"id": "write-initial-receipt:refspec",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for item x:production-web",
+		"input": {
+			"validated-request": {
+				"item": "x:production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"target": "production-web",
+				"mock": true
+			},
+			"tracker-item": "x:production-web: web build",
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "write-initial-receipt:dots",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for item a/../../main",
+		"input": {
+			"validated-request": {
+				"item": "a/../../main",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"target": "production-web",
+				"mock": true
+			},
+			"tracker-item": "a/../../main: web build",
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		}
+	},
+	{
+		"id": "write-initial-receipt:empty-tail",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for item /",
+		"input": {
+			"validated-request": {
+				"item": "/",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"target": "production-web",
+				"mock": true
+			},
+			"tracker-item": "/: web build",
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "write-initial-receipt:leading-dash",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for item -x",
+		"input": {
+			"validated-request": {
+				"item": "-x",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"target": "production-web",
+				"mock": true
+			},
+			"tracker-item": "-x: web build",
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "write-initial-receipt:held-nested",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A nested item is pushed.",
+		"input": {
+			"validated-request": {
+				"item": "team/UI-9",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"target": "production-web",
+				"mock": true
+			},
+			"tracker-item": "team/UI-9: web build",
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"initial-receipt": {
+					"item": "team/UI-9",
+					"mock": true,
+					"branch": "build/team/UI-9",
+					"requestedBranch": "build/team/UI-9",
+					"file": "build.json",
+					"name": "ui-build-factory",
+					"from": "main",
+					"target": "production-web",
+					"parts": [
+						"shell",
+						"dashboard"
+					],
+					"mode": "resume",
+					"concurrency": 1,
+					"status": "initial",
+					"receiptStatus": "continue",
+					"resumable": true,
+					"trackerItem": "team/UI-9: web build",
+					"pushed": true
+				}
+			},
+			"requests": [
+				{
+					"action": "git:push-branch",
+					"input": {
+						"branch": "build/team/UI-9"
+					}
+				}
+			]
+		},
+		"heldOut": true
+	}
+]

@@ -18,7 +18,7 @@ it('with --approver coordinator, approves the self-checked plan and notes it ins
 		root,
 		mock: true,
 		skipPngRender: true,
-		item: 'it-980',
+		item: 'it0980',
 		approver: 'coordinator',
 		notifier
 	});
@@ -37,7 +37,7 @@ it('without an approver, still asks Chief of Staff and leaves the plan unapprove
 		root,
 		mock: true,
 		skipPngRender: true,
-		item: 'it-980'
+		item: 'it0980'
 	});
 	expect(receipt.ask.text).toMatch(/Review the plan/);
 	expect(() => readApprovedFactoryPlan('DoorLock', root)).toThrow(/not-approved/);

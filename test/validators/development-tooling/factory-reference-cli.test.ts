@@ -13,7 +13,6 @@ function writeJson(root: string, rel: string, value: unknown): void {
 test('plan and build factories declare FactoryReferenceCheckFactory and enforce it via runFactory', () => {
 	for (const name of [
 		'UIPlanFactory',
-		'PlanFactory',
 		'FactoryPlanFactory',
 		'UIBuildFactory',
 		'BuildFactory',

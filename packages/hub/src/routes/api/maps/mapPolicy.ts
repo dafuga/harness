@@ -1,3 +1,4 @@
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { z } from 'zod';
 import { hubHash } from '../../../utils/development-tooling/hubJson';
 import { readOverviewText } from '../tracker-overview/trackerOverviewBody';
@@ -12,8 +13,7 @@ const reply = confirmation.extend({
 	close: z.literal(true),
 	answer: z.string().trim().min(1).max(8000)
 });
-const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
-const json = (body: unknown, status = 200) => Response.json(body, { status, headers });
+const { json } = respond({ refusals: {} });
 export const denied = () => json({ error: 'denied' }, 403);
 export const missing = () => json({ error: 'not-found' }, 404);
 export const unavailable = () => json({ error: 'unavailable' }, 503);

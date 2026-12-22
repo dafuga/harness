@@ -28,6 +28,7 @@ import {
 	writePartContracts
 } from './factoryPlanContracts';
 import { checkPlanCoverage } from './factoryPlanCoverage';
+import { requireCommittable } from './FactoryPlanFactory.commit';
 import { registerFactoryPartsInRegistry } from './factoryPlanRegistry';
 import { planSharedModules } from './factoryPlanShared';
 import { synthesizeFactoryParts } from './factoryPlanSynthesis';
@@ -178,9 +179,7 @@ function reviewSteps(
 			};
 		},
 		'commit-request-approval': async ({ inputs }) => {
-			const current = readApprovedFactoryDesign(root, name);
-			if (JSON.stringify(current.spec) !== JSON.stringify(inputs.checkedDesign))
-				throw new ExpectedCliError('Design changed during planning');
+			requireCommittable(name, options.item, inputs);
 			const notifier = planNotifier(options, mock);
 			const approvalRequest = await commitAndAskFactoryPlan(
 				inputs.planJson as FactoryPlanRunResult,

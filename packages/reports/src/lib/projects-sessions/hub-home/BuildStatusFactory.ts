@@ -9,6 +9,7 @@ import {
 	type ProjectBuiltWireResponse,
 	type ProjectBuildView
 } from './BuildStatusFactory.types';
+import { toPartTests } from './TestFactory.breakdown';
 import { toDesignMatchData } from './UIBuildFactory.designMatch';
 import { mapLocation, mapMissingParts } from './UIBuildFactory.location';
 
@@ -76,6 +77,13 @@ export function toProjectBuildView(raw: ProjectBuiltWireResponse): ProjectBuildV
 		branch: raw.branch,
 		progress: toBuildProgressData(raw),
 		parts: raw.parts.map((entry) => toBuildBadgeData(entry, raw.parts)),
+		partTests: Object.fromEntries(
+			raw.parts.flatMap((entry) => {
+				const visual = entry.kind !== 'factory';
+				const tests = toPartTests(entry.id, entry.testRun, raw.commit, visual);
+				return tests ? [[entry.id, tests]] : [];
+			})
+		),
 		connectedParts: raw.connectedParts,
 		notConnectedParts: raw.notConnectedParts
 	};

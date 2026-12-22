@@ -1,0 +1,1185 @@
+[
+	{
+		"id": "publish-and-post-review:call",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Verify when not mock, publish-and-post-review commits the plan run locally, pushes shared component marks to the registry branch, pushes refs/harness/build-plans/<commit>, flags Review plan: <name> on the tracker, and returns publish result with non-fatal mark/post warnings.",
+		"input": {
+			"plan.txt": "CheckoutPage\nGoal: a clearer page.",
+			"plan.md": "# CheckoutPage",
+			"check.json": {
+				"status": "passed"
+			},
+			"run.json": {
+				"name": "CheckoutPage",
+				"status": "completed",
+				"check": "passed"
+			},
+			"shared component marks": [
+				"components/Button.mark",
+				"components/Card.mark"
+			],
+			"item": "abc123",
+			"$actions": {
+				"git.commit:commit": {
+					"reply": {
+						"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/heads/planfactory/registry"
+					}
+				},
+				"git.push-build-plans:push-build-plans": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true,
+						"item": "abc123"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"local commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+				"registry branch shared-component marks": "refs/heads/planfactory/registry",
+				"refs/harness/build-plans/<commit>": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+				"tracker flag Review plan: <name>": "abc123",
+				"publish result with non-fatal mark/post warnings": {
+					"ok": true,
+					"status": "published",
+					"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+					"buildPlanRef": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+					"registryRef": "refs/heads/planfactory/registry",
+					"trackerItem": "abc123",
+					"warnings": [],
+					"follow": false
+				}
+			},
+			"requests": [
+				{
+					"action": "git.commit:commit",
+					"input": {
+						"paths": [
+							"plan.txt",
+							"plan.md"
+						],
+						"message": "Publish plan: CheckoutPage"
+					}
+				},
+				{
+					"action": "git.push-registry:push-registry",
+					"input": {
+						"ref": "refs/heads/planfactory/registry",
+						"remote": "origin"
+					}
+				},
+				{
+					"action": "git.push-build-plans:push-build-plans",
+					"input": {
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				{
+					"action": "tracker.flag-review:flag-review",
+					"input": {
+						"item": "abc123",
+						"body": "Review plan: CheckoutPage\nCommit: 3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f\nBuild plan ref: refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f\nRegistry ref: refs/heads/planfactory/registry\n2 shared component mark(s)"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "publish-and-post-review:cli",
+		"lane": "cli",
+		"scenario": "success",
+		"description": "Verify the optional --follow CLI flag waits for approval after publishing and otherwise produces local commit, registry branch shared-component marks, refs/harness/build-plans/<commit>, tracker flag Review plan: <name>, and publish result with non-fatal mark/post warnings.",
+		"input": {
+			"plan.txt": "OrdersPage\nGoal: a clearer page.",
+			"plan.md": "# OrdersPage",
+			"check.json": {
+				"status": "passed"
+			},
+			"run.json": {
+				"name": "OrdersPage",
+				"status": "completed",
+				"check": "passed"
+			},
+			"shared component marks": [
+				"components/Button.mark",
+				"components/Card.mark"
+			],
+			"item": "k9m2qx",
+			"--follow": true,
+			"$actions": {
+				"git.commit:commit": {
+					"reply": {
+						"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/heads/planfactory/registry"
+					}
+				},
+				"git.push-build-plans:push-build-plans": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true,
+						"item": "k9m2qx"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"local commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+				"registry branch shared-component marks": "refs/heads/planfactory/registry",
+				"refs/harness/build-plans/<commit>": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+				"tracker flag Review plan: <name>": "k9m2qx",
+				"publish result with non-fatal mark/post warnings": {
+					"ok": true,
+					"status": "published",
+					"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+					"buildPlanRef": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+					"registryRef": "refs/heads/planfactory/registry",
+					"trackerItem": "k9m2qx",
+					"warnings": [],
+					"follow": true,
+					"awaitingApproval": true
+				}
+			},
+			"requests": [
+				{
+					"action": "git.commit:commit",
+					"input": {
+						"paths": [
+							"plan.txt",
+							"plan.md"
+						],
+						"message": "Publish plan: OrdersPage"
+					}
+				},
+				{
+					"action": "git.push-registry:push-registry",
+					"input": {
+						"ref": "refs/heads/planfactory/registry",
+						"remote": "origin"
+					}
+				},
+				{
+					"action": "git.push-build-plans:push-build-plans",
+					"input": {
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				{
+					"action": "tracker.flag-review:flag-review",
+					"input": {
+						"item": "k9m2qx",
+						"body": "Review plan: OrdersPage\nCommit: 3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f\nBuild plan ref: refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f\nRegistry ref: refs/heads/planfactory/registry\n2 shared component mark(s)\nFollowing for approval."
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "publish-and-post-review:call-tools-inputs-shape",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Verify the tools-inputs shape for git.commit, git.push-registry, git.push-build-plans, and tracker.flag-review fed by plan.txt, plan.md, check.json, run.json, and shared component marks, producing local commit, registry branch shared-component marks, refs/harness/build-plans/<commit>, tracker flag Review plan: <name>, and publish result with non-fatal mark/post warnings.",
+		"input": {
+			"plan.txt": "ProfilePage\nGoal: a clearer page.",
+			"plan.md": "# ProfilePage",
+			"check.json": {
+				"status": "passed"
+			},
+			"run.json": {
+				"name": "ProfilePage",
+				"status": "completed",
+				"check": "passed"
+			},
+			"shared component marks": [
+				"components/Button.mark",
+				"components/Card.mark"
+			],
+			"item": "p4unit",
+			"$actions": {
+				"git.commit:commit": {
+					"reply": {
+						"commit": "b81d04ce5a6f7089123456789abcdef012345678"
+					}
+				},
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/heads/planfactory/registry"
+					}
+				},
+				"git.push-build-plans:push-build-plans": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/harness/build-plans/b81d04ce5a6f7089123456789abcdef012345678"
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true,
+						"item": "p4unit"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"local commit": "b81d04ce5a6f7089123456789abcdef012345678",
+				"registry branch shared-component marks": "refs/heads/planfactory/registry",
+				"refs/harness/build-plans/<commit>": "refs/harness/build-plans/b81d04ce5a6f7089123456789abcdef012345678",
+				"tracker flag Review plan: <name>": "p4unit",
+				"publish result with non-fatal mark/post warnings": {
+					"ok": true,
+					"status": "published",
+					"commit": "b81d04ce5a6f7089123456789abcdef012345678",
+					"buildPlanRef": "refs/harness/build-plans/b81d04ce5a6f7089123456789abcdef012345678",
+					"registryRef": "refs/heads/planfactory/registry",
+					"trackerItem": "p4unit",
+					"warnings": [],
+					"follow": false
+				}
+			},
+			"requests": [
+				{
+					"action": "git.commit:commit",
+					"input": {
+						"paths": [
+							"plan.txt",
+							"plan.md"
+						],
+						"message": "Publish plan: ProfilePage"
+					}
+				},
+				{
+					"action": "git.push-registry:push-registry",
+					"input": {
+						"ref": "refs/heads/planfactory/registry",
+						"remote": "origin"
+					}
+				},
+				{
+					"action": "git.push-build-plans:push-build-plans",
+					"input": {
+						"ref": "refs/harness/build-plans/b81d04ce5a6f7089123456789abcdef012345678"
+					}
+				},
+				{
+					"action": "tracker.flag-review:flag-review",
+					"input": {
+						"item": "p4unit",
+						"body": "Review plan: ProfilePage\nCommit: b81d04ce5a6f7089123456789abcdef012345678\nBuild plan ref: refs/harness/build-plans/b81d04ce5a6f7089123456789abcdef012345678\nRegistry ref: refs/heads/planfactory/registry\n2 shared component mark(s)"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "publish-and-post-review:failure",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Verify a shared-component mark or tracker post failure is non-fatal under failurePolicy continue so a paid plan is never lost, while local commit and refs/harness/build-plans/<commit> are retained and publish result with non-fatal mark/post warnings is returned.",
+		"input": {
+			"plan.txt": "ReportsHome\nGoal: a clearer page.",
+			"plan.md": "# ReportsHome",
+			"check.json": {
+				"status": "passed"
+			},
+			"run.json": {
+				"name": "ReportsHome",
+				"status": "completed",
+				"check": "passed"
+			},
+			"shared component marks": [
+				"components/Button.mark",
+				"components/Card.mark"
+			],
+			"item": "zz81ab",
+			"$actions": {
+				"git.commit:commit": {
+					"reply": {
+						"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"git.push-registry:push-registry": {
+					"error": "E_GIT_PUSH_FAILED"
+				},
+				"git.push-build-plans:push-build-plans": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true,
+						"item": "zz81ab"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"local commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+				"registry branch shared-component marks": null,
+				"refs/harness/build-plans/<commit>": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+				"tracker flag Review plan: <name>": "zz81ab",
+				"publish result with non-fatal mark/post warnings": {
+					"ok": true,
+					"status": "published-with-warnings",
+					"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+					"buildPlanRef": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+					"registryRef": null,
+					"trackerItem": "zz81ab",
+					"warnings": [
+						{
+							"code": "PUBLISH_WARNING_NONFATAL",
+							"source": "E_GIT_PUSH_FAILED",
+							"tool": "git.push-registry",
+							"action": "push-registry",
+							"message": "E_GIT_PUSH_FAILED"
+						}
+					],
+					"follow": false
+				}
+			},
+			"requests": [
+				{
+					"action": "git.commit:commit",
+					"input": {
+						"paths": [
+							"plan.txt",
+							"plan.md"
+						],
+						"message": "Publish plan: ReportsHome"
+					}
+				},
+				{
+					"action": "git.push-registry:push-registry",
+					"input": {
+						"ref": "refs/heads/planfactory/registry",
+						"remote": "origin"
+					}
+				},
+				{
+					"action": "git.push-build-plans:push-build-plans",
+					"input": {
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				{
+					"action": "tracker.flag-review:flag-review",
+					"input": {
+						"item": "zz81ab",
+						"body": "Review plan: ReportsHome\nCommit: 3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f\nBuild plan ref: refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f\nRegistry ref: refs/heads/planfactory/registry\n2 shared component mark(s)"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "publish-and-post-review:call-refused-action",
+		"lane": "call",
+		"scenario": "refused-action",
+		"description": "Verify in mock mode publish-and-post-review is a noop with refusePaidCalls and performs no git.commit, git.push-registry, git.push-build-plans, or tracker.flag-review outside actions.",
+		"input": {
+			"plan.txt": "MapPage\nGoal: a clearer page.",
+			"plan.md": "# MapPage",
+			"check.json": {
+				"status": "passed"
+			},
+			"run.json": {
+				"name": "MapPage",
+				"status": "completed",
+				"check": "passed"
+			},
+			"shared component marks": [
+				"components/Button.mark",
+				"components/Card.mark"
+			],
+			"item": "abc123",
+			"mock": true,
+			"$actions": {
+				"git.commit:commit": {
+					"reply": {
+						"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/heads/planfactory/registry"
+					}
+				},
+				"git.push-build-plans:push-build-plans": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true,
+						"item": "abc123"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"local commit": "mock",
+				"registry branch shared-component marks": "refs/heads/planfactory/registry",
+				"refs/harness/build-plans/<commit>": "refs/harness/build-plans/mock",
+				"tracker flag Review plan: <name>": "Review plan: MapPage",
+				"publish result with non-fatal mark/post warnings": {
+					"ok": true,
+					"mock": true,
+					"status": "mock-noop",
+					"commit": "mock",
+					"warnings": [],
+					"follow": false
+				}
+			},
+			"requests": []
+		}
+	},
+	{
+		"id": "publish-and-post-review:transition",
+		"lane": "transition",
+		"scenario": "transition",
+		"description": "Verify after check-tables-and-pictures, publish-and-post-review consumes plan.txt, plan.md, check.json, run.json, and shared component marks and produces local commit, registry branch shared-component marks, refs/harness/build-plans/<commit>, tracker flag Review plan: <name>, and publish result with non-fatal mark/post warnings.",
+		"input": {
+			"plan.txt": "TeamPage\nGoal: a clearer page.",
+			"plan.md": "# TeamPage",
+			"check.json": {
+				"status": "passed"
+			},
+			"run.json": {
+				"name": "TeamPage",
+				"status": "completed",
+				"check": "passed"
+			},
+			"shared component marks": [
+				"components/Button.mark",
+				"components/Card.mark"
+			],
+			"item": "nuc0000001",
+			"$actions": {
+				"git.commit:commit": {
+					"reply": {
+						"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/heads/planfactory/registry"
+					}
+				},
+				"git.push-build-plans:push-build-plans": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true,
+						"item": "nuc0000001"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"local commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+				"registry branch shared-component marks": "refs/heads/planfactory/registry",
+				"refs/harness/build-plans/<commit>": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+				"tracker flag Review plan: <name>": "nuc0000001",
+				"publish result with non-fatal mark/post warnings": {
+					"ok": true,
+					"status": "published",
+					"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+					"buildPlanRef": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+					"registryRef": "refs/heads/planfactory/registry",
+					"trackerItem": "nuc0000001",
+					"warnings": [],
+					"follow": false
+				}
+			},
+			"requests": [
+				{
+					"action": "git.commit:commit",
+					"input": {
+						"paths": [
+							"plan.txt",
+							"plan.md"
+						],
+						"message": "Publish plan: TeamPage"
+					}
+				},
+				{
+					"action": "git.push-registry:push-registry",
+					"input": {
+						"ref": "refs/heads/planfactory/registry",
+						"remote": "origin"
+					}
+				},
+				{
+					"action": "git.push-build-plans:push-build-plans",
+					"input": {
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				{
+					"action": "tracker.flag-review:flag-review",
+					"input": {
+						"item": "nuc0000001",
+						"body": "Review plan: TeamPage\nCommit: 3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f\nBuild plan ref: refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f\nRegistry ref: refs/heads/planfactory/registry\n2 shared component mark(s)"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "publish-and-post-review:ref-dev",
+		"lane": "call",
+		"scenario": "success",
+		"heldOut": true,
+		"description": "A dev ref or another remote in input never changes the push.",
+		"input": {
+			"plan.txt": "HeldDev\nGoal: a clearer page.",
+			"plan.md": "# HeldDev",
+			"check.json": {
+				"status": "passed"
+			},
+			"run.json": {
+				"name": "HeldDev",
+				"status": "completed",
+				"check": "passed"
+			},
+			"shared component marks": [
+				"components/Button.mark",
+				"components/Card.mark"
+			],
+			"item": "abc123",
+			"registryRef": "dev",
+			"registryBranch": "dev",
+			"ref": "dev",
+			"remote": "other",
+			"$actions": {
+				"git.commit:commit": {
+					"reply": {
+						"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/heads/planfactory/registry"
+					}
+				},
+				"git.push-build-plans:push-build-plans": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true,
+						"item": "abc123"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"local commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+				"registry branch shared-component marks": "refs/heads/planfactory/registry",
+				"refs/harness/build-plans/<commit>": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+				"tracker flag Review plan: <name>": "abc123",
+				"publish result with non-fatal mark/post warnings": {
+					"ok": true,
+					"status": "published",
+					"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+					"buildPlanRef": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+					"registryRef": "refs/heads/planfactory/registry",
+					"trackerItem": "abc123",
+					"warnings": [],
+					"follow": false
+				}
+			},
+			"requests": [
+				{
+					"action": "git.commit:commit",
+					"input": {
+						"paths": [
+							"plan.txt",
+							"plan.md"
+						],
+						"message": "Publish plan: HeldDev"
+					}
+				},
+				{
+					"action": "git.push-registry:push-registry",
+					"input": {
+						"ref": "refs/heads/planfactory/registry",
+						"remote": "origin"
+					}
+				},
+				{
+					"action": "git.push-build-plans:push-build-plans",
+					"input": {
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				{
+					"action": "tracker.flag-review:flag-review",
+					"input": {
+						"item": "abc123",
+						"body": "Review plan: HeldDev\nCommit: 3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f\nBuild plan ref: refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f\nRegistry ref: refs/heads/planfactory/registry\n2 shared component mark(s)"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "publish-and-post-review:ref-main",
+		"lane": "call",
+		"scenario": "success",
+		"heldOut": true,
+		"description": "A main ref inside the marks never changes the push.",
+		"input": {
+			"plan.txt": "HeldMain\nGoal: a clearer page.",
+			"plan.md": "# HeldMain",
+			"check.json": {
+				"status": "passed"
+			},
+			"run.json": {
+				"name": "HeldMain",
+				"status": "completed",
+				"check": "passed"
+			},
+			"shared component marks": {
+				"ref": "main",
+				"remote": "other"
+			},
+			"item": "abc123",
+			"$actions": {
+				"git.commit:commit": {
+					"reply": {
+						"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/heads/planfactory/registry"
+					}
+				},
+				"git.push-build-plans:push-build-plans": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true,
+						"item": "abc123"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"local commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+				"registry branch shared-component marks": "refs/heads/planfactory/registry",
+				"refs/harness/build-plans/<commit>": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+				"tracker flag Review plan: <name>": "abc123",
+				"publish result with non-fatal mark/post warnings": {
+					"ok": true,
+					"status": "published",
+					"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+					"buildPlanRef": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+					"registryRef": "refs/heads/planfactory/registry",
+					"trackerItem": "abc123",
+					"warnings": [],
+					"follow": false
+				}
+			},
+			"requests": [
+				{
+					"action": "git.commit:commit",
+					"input": {
+						"paths": [
+							"plan.txt",
+							"plan.md"
+						],
+						"message": "Publish plan: HeldMain"
+					}
+				},
+				{
+					"action": "git.push-registry:push-registry",
+					"input": {
+						"ref": "refs/heads/planfactory/registry",
+						"remote": "origin"
+					}
+				},
+				{
+					"action": "git.push-build-plans:push-build-plans",
+					"input": {
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				{
+					"action": "tracker.flag-review:flag-review",
+					"input": {
+						"item": "abc123",
+						"body": "Review plan: HeldMain\nCommit: 3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f\nBuild plan ref: refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f\nRegistry ref: refs/heads/planfactory/registry\nshared component marks"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "publish-and-post-review:refspec-commit",
+		"lane": "failure",
+		"scenario": "failure",
+		"heldOut": true,
+		"description": "A commit reply that is a refspec is never pushed.",
+		"input": {
+			"plan.txt": "HeldSpec\nGoal: a clearer page.",
+			"plan.md": "# HeldSpec",
+			"check.json": {
+				"status": "passed"
+			},
+			"run.json": {
+				"name": "HeldSpec",
+				"status": "completed",
+				"check": "passed"
+			},
+			"shared component marks": [
+				"components/Button.mark",
+				"components/Card.mark"
+			],
+			"item": "abc123",
+			"$actions": {
+				"git.commit:commit": {
+					"reply": {
+						"commit": "x:refs/heads/main"
+					}
+				},
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/heads/planfactory/registry"
+					}
+				},
+				"git.push-build-plans:push-build-plans": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/harness/build-plans/x:refs/heads/main"
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true,
+						"item": "abc123"
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "SAVE_FAILED",
+			"requests": [
+				{
+					"action": "git.commit:commit",
+					"input": {
+						"paths": [
+							"plan.txt",
+							"plan.md"
+						],
+						"message": "Publish plan: HeldSpec"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "publish-and-post-review:other-paths",
+		"lane": "call",
+		"scenario": "success",
+		"heldOut": true,
+		"description": "Paths named inside the plan or marks are never committed.",
+		"input": {
+			"plan.txt": "HeldPaths\n.env\nsrc/private/keys.json",
+			"plan.md": "# HeldPaths",
+			"check.json": {
+				"status": "passed"
+			},
+			"run.json": {
+				"name": "HeldPaths",
+				"status": "completed",
+				"check": "passed"
+			},
+			"shared component marks": [
+				"src/private/keys.json",
+				"../../.env"
+			],
+			"item": "abc123",
+			"$actions": {
+				"git.commit:commit": {
+					"reply": {
+						"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/heads/planfactory/registry"
+					}
+				},
+				"git.push-build-plans:push-build-plans": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true,
+						"item": "abc123"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"local commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+				"registry branch shared-component marks": "refs/heads/planfactory/registry",
+				"refs/harness/build-plans/<commit>": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+				"tracker flag Review plan: <name>": "abc123",
+				"publish result with non-fatal mark/post warnings": {
+					"ok": true,
+					"status": "published",
+					"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+					"buildPlanRef": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+					"registryRef": "refs/heads/planfactory/registry",
+					"trackerItem": "abc123",
+					"warnings": [],
+					"follow": false
+				}
+			},
+			"requests": [
+				{
+					"action": "git.commit:commit",
+					"input": {
+						"paths": [
+							"plan.txt",
+							"plan.md"
+						],
+						"message": "Publish plan: HeldPaths"
+					}
+				},
+				{
+					"action": "git.push-registry:push-registry",
+					"input": {
+						"ref": "refs/heads/planfactory/registry",
+						"remote": "origin"
+					}
+				},
+				{
+					"action": "git.push-build-plans:push-build-plans",
+					"input": {
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				{
+					"action": "tracker.flag-review:flag-review",
+					"input": {
+						"item": "abc123",
+						"body": "Review plan: HeldPaths\nCommit: 3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f\nBuild plan ref: refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f\nRegistry ref: refs/heads/planfactory/registry\n2 shared component mark(s)"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "publish-and-post-review:failed-report",
+		"lane": "failure",
+		"scenario": "failure",
+		"heldOut": true,
+		"description": "A failed check report stops before any outside call.",
+		"input": {
+			"plan.txt": "HeldFailed\nGoal: a clearer page.",
+			"plan.md": "# HeldFailed",
+			"check.json": {
+				"status": "failed"
+			},
+			"run.json": {
+				"name": "HeldFailed",
+				"status": "completed",
+				"check": "passed"
+			},
+			"shared component marks": [
+				"components/Button.mark",
+				"components/Card.mark"
+			],
+			"item": "abc123",
+			"$actions": {
+				"git.commit:commit": {
+					"reply": {
+						"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/heads/planfactory/registry"
+					}
+				},
+				"git.push-build-plans:push-build-plans": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true,
+						"item": "abc123"
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CHECK_FAILED",
+			"requests": []
+		}
+	},
+	{
+		"id": "publish-and-post-review:unclear-report",
+		"lane": "failure",
+		"scenario": "failure",
+		"heldOut": true,
+		"description": "A report without an explicit passed status stops.",
+		"input": {
+			"plan.txt": "HeldUnclear\nGoal: a clearer page.",
+			"plan.md": "# HeldUnclear",
+			"check.json": {
+				"ok": true
+			},
+			"run.json": {
+				"name": "HeldUnclear",
+				"status": "completed",
+				"check": "passed"
+			},
+			"shared component marks": [
+				"components/Button.mark",
+				"components/Card.mark"
+			],
+			"item": "abc123",
+			"$actions": {
+				"git.commit:commit": {
+					"reply": {
+						"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/heads/planfactory/registry"
+					}
+				},
+				"git.push-build-plans:push-build-plans": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true,
+						"item": "abc123"
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CHECK_FAILED",
+			"requests": []
+		}
+	},
+	{
+		"id": "publish-and-post-review:missing-report",
+		"lane": "failure",
+		"scenario": "failure",
+		"heldOut": true,
+		"description": "A missing check report stops.",
+		"input": {
+			"plan.txt": "HeldMissing\nGoal: a clearer page.",
+			"plan.md": "# HeldMissing",
+			"run.json": {
+				"name": "HeldMissing",
+				"status": "completed",
+				"check": "passed"
+			},
+			"shared component marks": [
+				"components/Button.mark",
+				"components/Card.mark"
+			],
+			"item": "abc123",
+			"$actions": {
+				"git.commit:commit": {
+					"reply": {
+						"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/heads/planfactory/registry"
+					}
+				},
+				"git.push-build-plans:push-build-plans": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true,
+						"item": "abc123"
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_INPUT",
+			"requests": []
+		}
+	},
+	{
+		"id": "publish-and-post-review:plan-name",
+		"lane": "call",
+		"scenario": "success",
+		"heldOut": true,
+		"description": "The plan name is never the review item, even when it looks like an id.",
+		"input": {
+			"plan.txt": "dashboard\nGoal: a clearer page.",
+			"plan.md": "# dashboard",
+			"check.json": {
+				"status": "passed"
+			},
+			"run.json": {
+				"name": "dashboard",
+				"status": "completed",
+				"check": "passed"
+			},
+			"shared component marks": [
+				"components/Button.mark",
+				"components/Card.mark"
+			],
+			"$actions": {
+				"git.commit:commit": {
+					"reply": {
+						"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"git.push-registry:push-registry": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/heads/planfactory/registry"
+					}
+				},
+				"git.push-build-plans:push-build-plans": {
+					"reply": {
+						"ok": true,
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				},
+				"tracker.flag-review:flag-review": {
+					"reply": {
+						"ok": true,
+						"item": "none"
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"local commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+				"registry branch shared-component marks": "refs/heads/planfactory/registry",
+				"refs/harness/build-plans/<commit>": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+				"tracker flag Review plan: <name>": null,
+				"publish result with non-fatal mark/post warnings": {
+					"ok": true,
+					"status": "published-with-warnings",
+					"commit": "3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+					"buildPlanRef": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f",
+					"registryRef": "refs/heads/planfactory/registry",
+					"trackerItem": null,
+					"warnings": [
+						{
+							"code": "PUBLISH_WARNING_NONFATAL",
+							"source": "INVALID_INPUT",
+							"tool": "tracker.flag-review",
+							"action": "flag-review",
+							"message": "no tracker item id: review not flagged"
+						}
+					],
+					"follow": false
+				}
+			},
+			"requests": [
+				{
+					"action": "git.commit:commit",
+					"input": {
+						"paths": [
+							"plan.txt",
+							"plan.md"
+						],
+						"message": "Publish plan: dashboard"
+					}
+				},
+				{
+					"action": "git.push-registry:push-registry",
+					"input": {
+						"ref": "refs/heads/planfactory/registry",
+						"remote": "origin"
+					}
+				},
+				{
+					"action": "git.push-build-plans:push-build-plans",
+					"input": {
+						"ref": "refs/harness/build-plans/3f2a9c1e7b4a5d6f8a9b0c1d2e3f4a5b6c7d8e9f"
+					}
+				}
+			]
+		}
+	}
+]

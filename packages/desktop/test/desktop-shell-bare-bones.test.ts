@@ -5,12 +5,19 @@ import { expect, test, vi } from 'vitest';
 import DesktopTasksRouteView from '../src/components/projects-sessions/DesktopTasksRouteView.svelte';
 
 const native = vi.hoisted(() => ({
-	source: undefined as { settled: boolean; home: null } | undefined
+	source: undefined as { settled: boolean; home: null } | undefined,
+	url: new URL('https://localhost/tasks')
 }));
 vi.mock('../src/lib/stores/projects-sessions/nativeHome.svelte', () => ({
 	sharedNativeHome: () => native.source
 }));
-vi.mock('$app/state', () => ({ page: { url: new URL('https://localhost/tasks') } }));
+vi.mock('$app/state', () => ({
+	page: {
+		get url() {
+			return native.url;
+		}
+	}
+}));
 
 const DESKTOP_ROOT = resolve(import.meta.dirname, '..');
 const ROUTES_DIR = join(DESKTOP_ROOT, 'src', 'routes');
@@ -56,4 +63,13 @@ test.each([
 	const html = render(DesktopTasksRouteView).body;
 	expect(html).toContain(label);
 	expect(html).not.toContain('<button');
+});
+
+test('native demo Tasks renders the shared Tasks page without a source', () => {
+	native.source = undefined;
+	native.url = new URL('https://localhost/tasks?demo=1');
+	const html = render(DesktopTasksRouteView).body;
+	native.url = new URL('https://localhost/tasks');
+	expect(html).toContain('data-part="TasksPage"');
+	expect(html).not.toContain('Tasks unavailable');
 });

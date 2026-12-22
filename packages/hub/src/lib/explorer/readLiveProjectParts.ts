@@ -3,6 +3,7 @@ import type { ReadPageSpeedOptions } from './readPageSpeedMeasures.types';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
+import { byName, catalogParts, designSources } from '../factories/ExplorerFactory.catalogParts';
 import {
 	extractFactoryContract,
 	isWiredFactory,
@@ -17,9 +18,6 @@ import type {
 	WorkspaceGallery
 } from './readLiveProjectParts.types';
 import {
-	workspaceFiles,
-	designPath,
-	workspaceInventory,
 	parsePartContract,
 	resolvePartScreenshots,
 	workspaceCaptures
@@ -135,13 +133,18 @@ function publishedCaptures(root: string, files: Record<string, string>) {
 }
 
 function uiPartEntry(
-	ctx: { root: string; usedBy: Map<string, string[]>; gallery?: WorkspaceGallery },
+	ctx: {
+		root: string;
+		usedBy: Map<string, string[]>;
+		gallery?: WorkspaceGallery;
+		design?: boolean;
+	},
 	file: string,
 	kind: 'page' | 'component'
 ): ExplorerUiPartSummary {
 	const { root, usedBy, gallery } = ctx;
 	const source = basename(file, '.svelte');
-	const name = gallery && source === 'HubComputersPage' ? 'ComputersPage' : source;
+	const name = ctx.design && source === 'HubComputersPage' ? 'ComputersPage' : source;
 	const rel = relative(root, file).replace(/\\/g, '/');
 	const group = kind === 'page' ? 'pages' : (rel.split('/').at(-2) ?? 'shared');
 	const contract = parsePartContract(readFileSync(file, 'utf8'));
@@ -158,38 +161,35 @@ function uiPartEntry(
 	};
 }
 
-function readUiParts(root: string, gallery?: WorkspaceGallery) {
+function readUiParts(root: string, specs: ExplorerFactorySummary[], gallery?: WorkspaceGallery) {
 	const hubSrcDir = join(root, 'packages', 'hub', 'src'),
 		builtDir = join(hubSrcDir, 'built');
-	const pageFiles = gallery ? workspaceFiles(root) : listSvelteFiles(join(builtDir, 'pages'));
+	const design = designSources(root, listSvelteFiles);
+	const builtPages = listSvelteFiles(join(builtDir, 'pages'));
+	const pageFiles = design?.pages ?? builtPages;
 	const compFiles = listSvelteFiles(join(builtDir, 'components'));
 	const wrapperFiles = listSvelteFiles(join(hubSrcDir, 'components'));
-	const shared = gallery
-		? [
-				...listSvelteFiles(
-					join(root, 'packages/reports/src/components/projects-sessions/hub-home')
-				),
-				...listSvelteFiles(join(root, 'packages/reports/src/components/shared-primitives'))
-			]
-		: [];
+	const shared = design?.shared ?? [];
 	const all = [
 		...pageFiles,
-		...(gallery ? listSvelteFiles(join(builtDir, 'pages')) : []),
+		...(design ? [...builtPages, ...design.desktop] : []),
 		...shared,
 		...compFiles,
 		...listSvelteFiles(join(hubSrcDir, 'routes')),
 		...wrapperFiles
 	];
-	const ctx = { root, usedBy: collectUsedBy(root, all), gallery };
+	const ctx = { root, usedBy: collectUsedBy(root, all), gallery, design: !!design };
 	const pairs = gallery ? workspaceCaptures(gallery) : undefined;
-	return {
-		pages: pageFiles
-			.map((f, i) => ({ ...uiPartEntry(ctx, f, 'page'), ...pairs?.[i] }))
-			.sort((a, b) => a.name.localeCompare(b.name)),
-		components: (gallery ? [...shared, ...wrapperFiles, ...compFiles] : compFiles)
-			.map((f) => uiPartEntry(ctx, f, 'component'))
-			.sort((a, b) => a.name.localeCompare(b.name))
-	};
+	const entries = (files: string[], kind: 'page' | 'component') =>
+		files.map((file) => uiPartEntry(ctx, file, kind));
+	const pages = entries(pageFiles, 'page').map((page, i) => ({ ...page, ...pairs?.[i] }));
+	const components = entries(
+		design ? [...shared, ...wrapperFiles, ...compFiles] : compFiles,
+		'component'
+	);
+	if (!design) return { pages, components, factories: specs };
+	const old = [...entries(builtPages, 'page'), ...entries(compFiles, 'component')];
+	return catalogParts(root, { pages, components, old }, specs, ctx.usedBy, !!gallery);
 }
 
 /** Read live Harness project parts (pages, components, and active domain factories) from disk. */
@@ -201,10 +201,7 @@ export function readLiveProjectParts(
 ): LiveProjectPartsSnapshot {
 	const root = findRepoRoot(startDir);
 	const specs = readFactories(root);
-	const { pages, components: ui } = readUiParts(root, gallery);
-	const { components, factories } = gallery
-		? workspaceInventory(ui, specs, JSON.parse(readFileSync(join(root, designPath), 'utf8')))
-		: { components: ui, factories: specs };
+	const { pages, components, factories } = byName(readUiParts(root, specs, gallery));
 	return {
 		project,
 		source: 'live',

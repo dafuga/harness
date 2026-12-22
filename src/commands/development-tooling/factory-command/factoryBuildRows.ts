@@ -20,6 +20,7 @@ import {
 	splitScripts
 } from './factoryBuildRowSamples';
 import { evaluateRows } from './FactoryBuildFactory.rows';
+import { recordRequests, requestVerdict } from './FactoryBuildFactory.requests';
 import { aiValueVerdict, valueVerdict } from './FactoryBuildFactory.values';
 import { factoryStepExportName, isAiPart, outsideActionFamilies } from './factoryBuildJudge';
 import { judgeUpstreamSeam, settleStepCall as settle } from './factoryBuildSeam';
@@ -47,11 +48,13 @@ async function judgeCodeRow(
 		isAiPart(part) || families.length > 0
 			? scriptedFactoryDeps({ fields: part.contract.outputs, families, model: script, actions })
 			: undefined;
-	const outcome = await settle(() => fn(input, scripted?.deps));
+	const { step, calls } = recordRequests(fn);
+	const outcome = await settle(() => step(input, scripted?.deps));
 	const missing = scripted && unscriptedActionReason(scripted.record, actions);
+	const checked =
+		valueVerdict(row, outcome, missing) ?? codeRowVerdict(part, row, outcome, { failure, missing });
 	const judged = {
-		...(valueVerdict(row, outcome, missing) ??
-			codeRowVerdict(part, row, outcome, { failure, missing })),
+		...requestVerdict(row, checked, calls),
 		sample: keptSample(input, script, actions)
 	};
 	return { verdict: judged, output: passingOutput(judged.passed, failure, outcome.value) };
@@ -88,14 +91,15 @@ async function judgeAiRow(
 	const { input, script, actions } = splitScripts(
 		rowInput(row, part.contract.inputs, options.samples)
 	);
-	const replayed = await replayAiRow(part, row, fn, {
+	const { step, calls } = recordRequests(fn);
+	const replayed = await replayAiRow(part, row, step, {
 		input,
 		model: script,
 		actions,
 		wording,
 		outsideActions: options.outsideActions
 	});
-	const replayVerdict = aiValueVerdict(row, replayed);
+	const replayVerdict = requestVerdict(row, aiValueVerdict(row, replayed), calls);
 	const passedSuccess = replayVerdict.passed && row.scenario === 'success';
 	const kept = script ?? (passedSuccess ? { reply: replayed.reply } : undefined);
 	const copied = copiedDocShape(script?.reply);
