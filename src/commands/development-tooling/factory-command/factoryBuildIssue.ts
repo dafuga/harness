@@ -22,9 +22,7 @@ export function createFakeIssueOpener(): FactoryIssueOpener {
 /** The open item tracker names when it refuses `add` as similar; `same` only when its title starts with ours. */
 function openDuplicate(error: unknown, title: string): { id: string; same: boolean } | undefined {
 	const stderr = String((error as { stderr?: unknown })?.stderr ?? '');
-	if (!/similar item is already open|similar Tracker work already exists/i.test(stderr)) {
-		return undefined;
-	}
+	if (!/similar (item|tracker work)|already reported/i.test(stderr)) return undefined;
 	const match = stderr.match(/\[([a-z0-9]{6})\] ([^\n]*)/);
 	return match ? { id: match[1], same: match[2].startsWith(`${title}:`) } : undefined;
 }
