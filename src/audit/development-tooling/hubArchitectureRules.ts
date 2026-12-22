@@ -5,6 +5,7 @@ import {
 	readImports,
 	resolveImport
 } from '../../commands/development-tooling/factory-command/FactoryReferenceCheckFactory.graph';
+import { isSharedModule } from './hubArchitectureModules';
 import type { HubSources } from './hubArchitecture.types';
 
 const EXEMPT = /(^|\/)(configs|initializers)\/|\.config\.ts$|\.d\.ts$/;
@@ -116,10 +117,11 @@ export function hasBranch(sources: HubSources, path: string): boolean {
 	return contains(parseScript(path, sources.files.get(path) ?? ''), isBranch);
 }
 
-/** @pure Behaviour outside a factory or component, or a route or bridge that does more than pass on. */
+/** @pure Behaviour outside a factory, component or shared module, or a route or bridge that does more than pass on. */
 export function breaksLogicRule(sources: HubSources, path: string): boolean {
 	const tree = parseScript(path, sources.files.get(path) ?? '');
 	if (ROUTE.test(path) || BRIDGE.test(path)) return contains(tree, isBranch);
 	if (EXEMPT.test(path) || !hasRuntime(tree)) return false;
-	return !isFactoryPart(path, sources.factoryNames) && !isComponentPart(sources, path);
+	if (isFactoryPart(path, sources.factoryNames) || isComponentPart(sources, path)) return false;
+	return !isSharedModule(sources, path);
 }
