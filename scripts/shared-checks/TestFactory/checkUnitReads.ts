@@ -5,6 +5,7 @@ import { checkGit } from '../checkGit';
 import { dependencies, graph, vitestJobs } from '../checkUnitGraph';
 import { unitJobs as importedJobs } from '../checkUnitJobs';
 import type { UnitJob } from '../checkUnitProtocol.types';
+import { isLight, safetySet } from './checkUnitLight';
 
 export { dependencies, graph };
 
@@ -16,6 +17,18 @@ export interface ReadRecord {
 	unknown: boolean;
 	files: string[];
 	dirs: string[];
+}
+
+/** Reads are recorded and used for the light gate's tests only. */
+function gated(root: string) {
+	let safety: string[] = [];
+	try {
+		safety = safetySet(root);
+	} catch {
+		// A tree without the list, such as an older commit, has no safety tests.
+	}
+	const listed = new Set(safety);
+	return (job: UnitJob) => !!job.testFile && isLight(job, listed);
 }
 
 /** Kept beside the scores, so it travels wherever they are cached. */
@@ -91,10 +104,12 @@ export function touches(record: Pick<ReadRecord, 'files' | 'dirs'>, changed: str
 export function recordedReaders(root: string, changed: string[]): UnitJob[] {
 	const paths = checkGit(root, ['ls-files', '-z']).split('\0').filter(Boolean);
 	const current = records(root);
-	return vitestJobs(paths).filter((job) => {
-		const record = current(job);
-		return !record || touches(record, changed);
-	});
+	return vitestJobs(paths)
+		.filter(gated(root))
+		.filter((job) => {
+			const record = current(job);
+			return !record || touches(record, changed);
+		});
 }
 
 /** The units a change selects: those its imports reach, then the tests its reads reach. */
@@ -109,8 +124,9 @@ export function unitJobs(root: string, changed?: string[], includeTests = false)
 export function withReads(root: string, jobs: UnitJob[], blobs: Map<string, string>): UnitJob[] {
 	const head = checkGit(root, ['rev-parse', 'HEAD']);
 	const current = records(root);
+	const light = gated(root);
 	return jobs.map((job) => {
-		if (!job.testFile) return job;
+		if (!light(job)) return job;
 		const record = current(job);
 		if (!record) return { ...job, files: [...job.files, 'unknown-reads@' + head] };
 		const listed = new Set(record.dirs);
@@ -144,7 +160,7 @@ export function recordReads(root: string, log: string, passed: UnitJob[]) {
 		const out = folder(root);
 		const closure = closureOf(root, checkGit(root, ['rev-parse', 'HEAD']));
 		mkdirSync(out, { recursive: true });
-		for (const job of passed) {
+		for (const job of passed.filter(gated(root))) {
 			const events = tests.get(job.testFile!);
 			if (!events) continue;
 			const of = (wanted: string) =>

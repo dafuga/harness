@@ -134,8 +134,7 @@ test('a failing cross-package reader blocks landing even with visual tolerance',
 		const id = 'vitest:' + reader;
 		const selection = selectUnits(root, { base }).jobs.map((j) => j.id);
 		expect(selection).toContain(id);
-		// It never ran, so what it reads is unknown and it runs on any change.
-		expect(selection).toContain('vitest:packages/hub/test/other.test.ts');
+		expect(selection).not.toContain('vitest:packages/hub/test/other.test.ts');
 		const result = await runSelection(root, { only: id });
 		expect(result.passed).toBe(false);
 		expect(result.rows[0]?.error).toContain('contrast');

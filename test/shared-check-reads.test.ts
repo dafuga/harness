@@ -48,6 +48,8 @@ beforeAll(async () => {
 	write('package.json', '{"type":"module"}');
 	write('.gitignore', 'node_modules\n');
 	write('other.md', 'x\n');
+	const tests = names.map((name) => 'test/' + name + '.test.ts');
+	write('scripts/shared-checks/TestFactory/safetySet.json', JSON.stringify({ tests }));
 	write('test/scanner.test.ts', scanner);
 	write('test/plain.test.ts', plain);
 	write('test/spawner.test.ts', spawner);
