@@ -105,5 +105,144 @@
         "pass-sealed-messages"
       ]
     }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "Request",
+        "description": "A connect or pairing call, with its headers and bounded body."
+      },
+      {
+        "name": "sealedMessage",
+        "type": "bytes",
+        "description": "A message between a computer and its device, which the relay cannot read."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "response",
+        "type": "Response",
+        "description": "Private JSON that is never cached, or an open connection."
+      }
+    ],
+    "errors": [
+      {
+        "code": "rate-limited",
+        "when": "Pairing calls or failed connections reached the limit of the time window."
+      },
+      {
+        "code": "credential-invalid",
+        "when": "The key of the computer or device is missing or wrong."
+      },
+      {
+        "code": "origin-denied",
+        "when": "A browser came from an address that is not allowed."
+      },
+      {
+        "code": "tls-required",
+        "when": "A deployed relay was reached without a secure connection."
+      },
+      {
+        "code": "pairing-invalid",
+        "when": "The pairing is wrong, used or expired."
+      }
+    ]
+  },
+  "states": {
+    "initial": "received",
+    "terminal": [
+      "answered"
+    ],
+    "nodes": [
+      {
+        "id": "received",
+        "description": "A request arrived."
+      },
+      {
+        "id": "counted",
+        "description": "It is within the limit."
+      },
+      {
+        "id": "proven",
+        "description": "The caller proved which computer or device it is."
+      },
+      {
+        "id": "paired",
+        "description": "The device is paired."
+      },
+      {
+        "id": "passed",
+        "description": "The sealed message was passed on."
+      },
+      {
+        "id": "answered",
+        "description": "The response was returned."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "received",
+        "to": "counted",
+        "on": "reserve-limit"
+      },
+      {
+        "from": "counted",
+        "to": "proven",
+        "on": "check-device-or-computer-proof"
+      },
+      {
+        "from": "proven",
+        "to": "paired",
+        "on": "pair-device"
+      },
+      {
+        "from": "paired",
+        "to": "passed",
+        "on": "pass-sealed-messages"
+      },
+      {
+        "from": "passed",
+        "to": "answered",
+        "on": "respond"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "relay-request",
+      "steps": [
+        "reserve-limit",
+        "check-device-or-computer-proof",
+        "pair-device",
+        "pass-sealed-messages",
+        "respond"
+      ],
+      "description": "Count, prove, pair, pass on and answer."
+    }
+  ],
+  "failures": [
+    {
+      "action": "reserve-limit",
+      "failure": "Too many tries",
+      "handling": "Say to wait; the refused try is not stored."
+    },
+    {
+      "action": "check-device-or-computer-proof",
+      "failure": "Removed device",
+      "handling": "Disconnect at once, with every open pairing of the same sign-in."
+    }
+  ],
+  "data": [
+    {
+      "name": "Paired devices and open pairings",
+      "owner": "Harness relay",
+      "fields": [
+        "key fingerprint",
+        "device",
+        "pairing expiry"
+      ],
+      "persistence": "durable"
+    }
   ]
 }
