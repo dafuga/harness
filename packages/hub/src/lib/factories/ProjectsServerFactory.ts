@@ -1,10 +1,37 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
+import { confirmReceipt } from '@dafuga01/factory-runtime/modules/confirmReceipt';
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import type { Context } from '../../routes/api/[...path]/hub-api-controller/HubApiController.types';
 import { hubFail } from '../../utils/development-tooling/hubJson';
 import type { Actor, CollaborationApi } from 'collaboration';
 import type { HubApiRuntime } from '../../utils/networking-security/hubRuntime';
-import { hubBody, hubHttp } from '../../utils/networking-security/hub-http/hubHttp';
+import { hubBody } from '../../utils/networking-security/hub-http/hubHttp';
+
+// The front door resolved the session; either kind may act, so the kind is not read here.
+const access = checkAccess({ who: 'signed-in', allow: [{ kind: 'browser' }, { kind: 'native' }] });
+const receipt = confirmReceipt({ outcomes: ['matched'] });
+const { json } = respond({ refusals: {} });
+
+function reply(body: unknown, status = 200): Response {
+	const response = json(body, status);
+	response.headers.set('Referrer-Policy', 'no-referrer');
+	return response;
+}
+
+const signedIn = (actor: Actor): boolean => access({ actor, kind: 'browser' }).allowed;
+const sessionRequired = () => reply({ error: 'session-required' }, 401);
+
+/** Answers only with what was read or written for the project asked for. */
+function forProject<T>(value: T, projectId: string, named: (value: T) => string[], status = 200) {
+	const confirmed = receipt(value, {
+		parse: () => value,
+		match: () => (named(value).every((id) => id === projectId) ? 'matched' : undefined)
+	}).confirmed;
+	return confirmed ? reply(value, status) : reply({ error: 'unavailable' }, 503);
+}
 
 export async function listProjects(runtime: HubApiRuntime, actor: Actor): Promise<Response> {
+	if (!signedIn(actor)) return sessionRequired();
 	let connection: ReturnType<HubApiRuntime['connect']>;
 	try {
 		connection = runtime.connect();
@@ -16,13 +43,14 @@ export async function listProjects(runtime: HubApiRuntime, actor: Actor): Promis
 			'code' in error &&
 			error.code === 'collaboration-disabled'
 		)
-			return hubHttp([]);
+			return reply([]);
 		throw error;
 	}
-	return hubHttp(await connection.api.listProjects(actor));
+	return reply(await connection.api.listProjects(actor));
 }
 export async function collection(c: Pick<Context, 'api' | 'request' | 'actor'>) {
-	if (c.request.method !== 'POST') return hubHttp({ error: 'method-denied' }, 405);
+	if (!signedIn(c.actor)) return sessionRequired();
+	if (c.request.method !== 'POST') return reply({ error: 'method-denied' }, 405);
 	const body = await hubBody(c.request);
 	if (
 		typeof body.name !== 'string' ||
@@ -32,7 +60,7 @@ export async function collection(c: Pick<Context, 'api' | 'request' | 'actor'>) 
 		body.repositoryId < 1
 	)
 		return hubFail('invalid-input');
-	return hubHttp(
+	return reply(
 		await c.api.createProject(c.actor, {
 			name: body.name,
 			repositoryId: body.repositoryId
@@ -42,12 +70,17 @@ export async function collection(c: Pick<Context, 'api' | 'request' | 'actor'>) 
 }
 
 export async function readProject(c: Context, operation: string) {
-	if (c.request.method !== 'GET') return hubHttp({ error: 'method-denied' }, 405);
-	if (operation && operation !== 'members') return hubHttp({ error: 'not-found' }, 404);
+	if (!signedIn(c.actor)) return sessionRequired();
+	if (c.request.method !== 'GET') return reply({ error: 'method-denied' }, 405);
+	if (operation && operation !== 'members') return reply({ error: 'not-found' }, 404);
 	const { api, actor, projectId } = c;
-	if (operation === 'members') return hubHttp(await api.listMembers(actor, projectId));
+	if (operation === 'members')
+		return forProject(await api.listMembers(actor, projectId), projectId, (members) =>
+			members.map((member) => member.projectId)
+		);
 	const project = await api.getProject(actor, projectId);
-	return hubHttp({ ...project, executionAvailable: await executable(c, project) });
+	const shown = { ...project, executionAvailable: await executable(c, project) };
+	return forProject(shown, projectId, ({ id }) => [id]);
 }
 export async function manageMembers(
 	c: Context,
@@ -55,15 +88,16 @@ export async function manageMembers(
 ) {
 	const { api, actor, projectId, request } = c,
 		{ parts, body } = input;
+	if (!signedIn(actor)) return sessionRequired();
 	if (body.projectId !== undefined && body.projectId !== projectId) return hubFail('invalid-input');
 	if (parts.length === 2 && request.method === 'DELETE' && parts[0] === 'members' && parts[1]) {
 		const memberId = parts[1].trim();
 		if (!memberId) return hubFail('invalid-input');
 		await api.removeMember(actor, { projectId, memberId });
-		return hubHttp({ ok: true });
+		return reply({ ok: true });
 	}
 	if (request.method === 'POST' && parts[0] === 'invitations') return invitation(c, input);
-	return hubHttp({ error: 'method-denied' }, 405);
+	return reply({ error: 'method-denied' }, 405);
 }
 
 async function acceptInvitation(
@@ -72,13 +106,12 @@ async function acceptInvitation(
 ) {
 	const invitationId = input.parts[1]?.trim();
 	if (!invitationId || typeof input.body.code !== 'string') return hubFail('invalid-input');
-	return hubHttp(
-		await c.api.acceptInvitation(c.actor, {
-			projectId: c.projectId,
-			invitationId,
-			code: input.body.code
-		})
-	);
+	const accepted = await c.api.acceptInvitation(c.actor, {
+		projectId: c.projectId,
+		invitationId,
+		code: input.body.code
+	});
+	return forProject(accepted, c.projectId, ({ id }) => [id]);
 }
 
 async function invitation(c: Context, input: { parts: string[]; body: Record<string, unknown> }) {
@@ -91,14 +124,12 @@ async function invitation(c: Context, input: { parts: string[]; body: Record<str
 		(body.role !== 'viewer' && body.role !== 'commenter' && body.role !== 'writer')
 	)
 		return hubFail('invalid-input');
-	return hubHttp(
-		await api.createInvitation(actor, {
-			projectId,
-			email: body.email,
-			role: body.role
-		}),
-		201
-	);
+	const invitation = await api.createInvitation(actor, {
+		projectId,
+		email: body.email,
+		role: body.role
+	});
+	return forProject(invitation, projectId, (created) => [created.projectId], 201);
 }
 
 export async function executable(
