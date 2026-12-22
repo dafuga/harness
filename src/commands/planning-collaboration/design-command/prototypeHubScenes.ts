@@ -14,6 +14,9 @@ const page = (
 	setup,
 	states: ['default', 'empty', 'loading', 'unavailable', ...extra]
 });
+/** Connecting a device and confirming the email, which the prototype reaches as `conn:<state>`. */
+const SIGN_IN_STATES = `approve refused expired wrong done email emailsent emailwrong`.split(' ');
+
 export const HUB_PAGE_RECIPES: HubPageRecipe[] = [
 	page('HomePage', 'home', [...FILL, 'go:home'], ['busy']),
 	page('TasksPage', 'tasks', [...FILL, 'go:tasks'], ['busy']),
@@ -28,16 +31,14 @@ export const HUB_PAGE_RECIPES: HubPageRecipe[] = [
 	page('VaultPage', 'vault', [...FILL, 'go:vault']),
 	page('SettingsPage', 'settings', [...FILL, 'go:settings']),
 	page('AboutPage', 'about', ['about']),
-	page('SignInPage', 'signin', ['newdev'], ['email', 'emailsent', 'emailwrong'])
+	page('SignInPage', 'signin', ['newdev'], SIGN_IN_STATES)
 ];
 
 /** States a page reaches by its own actions rather than the shared four. */
 export const HUB_STATE_ACTIONS: Record<string, string[]> = {
 	busy: ['pstate:busy'],
 	'pool-status': ['pstate:pool-status'],
-	email: ['pstate:email'],
-	emailsent: ['pstate:emailsent'],
-	emailwrong: ['pstate:emailwrong'],
+	...Object.fromEntries(SIGN_IN_STATES.map((state) => [state, ['conn:' + state]])),
 	code: ['pstate:filled', 'xp:Harness', 'xk:Code']
 };
 
