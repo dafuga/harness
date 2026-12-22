@@ -12,7 +12,7 @@ export function signInState(status: AuthStatus | null | undefined, hasEmailProof
 
 /** The host validates the challenge, session, scope, approval and expiry again. */
 export function deviceApproval(
-	request: 'reading' | 'pending' | 'approved' | 'expired' | 'unavailable',
+	request: 'reading' | 'pending' | 'approved' | 'expired' | 'cancelled' | 'unavailable',
 	code: string,
 	blocked: boolean
 ) {
