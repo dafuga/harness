@@ -216,7 +216,7 @@ test('live /api/explore payload parses through explorerParts', async () => {
 
 test('the published Harness catalog exposes a versioned read-only review for both captures', async () => {
 	const payload = (await serveExploreParts().json()) as LiveProjectPartsSnapshot;
-	const tasks = explorerParts(payload).find((part) => part.id === 'HubTasksDuetPage');
+	const tasks = explorerParts(payload).find((part) => part.id === 'TasksPage');
 	expect(Boolean(tasks?.published)).toBe(true);
 	const review = tasks!.published!;
 	expect(review.images.map((image) => image.viewport)).toEqual(['desktop', 'phone']);

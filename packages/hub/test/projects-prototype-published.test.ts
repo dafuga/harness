@@ -5,7 +5,7 @@ import { explorerParts } from '../../reports/src/lib/projects-sessions/hub-home/
 
 test('published reviews keep a verified tablet image and reject mismatched paths', async () => {
 	const payload = (await serveExploreParts().json()) as LiveProjectPartsSnapshot;
-	const page = payload.pages.find((part) => part.name === 'HubTasksDuetPage')!;
+	const page = payload.pages.find((part) => part.name === 'TasksPage')!;
 	const path = '/api/explore/screenshot/tasks-tablet.png';
 	page.screenshots = { ...page.screenshots, tablet: path };
 	const image = { ...page.captures![0], viewport: 'tablet', path };
