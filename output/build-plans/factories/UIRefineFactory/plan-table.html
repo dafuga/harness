@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Plan: UIRefineFactory</title><style>*{box-sizing:border-box}body{margin:0;background:#f6f5f2;color:#1d1d1f;font:15px/1.35 'Inter',system-ui,sans-serif}
+.w{padding:28px 32px 32px;max-width:1440px}h1{font-size:26px;margin:0 0 4px}.sum{font-size:14px;color:#5b5b60;margin:0}
+.lbl{font:700 13px system-ui;letter-spacing:.04em;text-transform:uppercase;color:#5b5b60;margin:24px 0 10px}
+.line{display:grid;grid-template-columns:repeat(var(--n),minmax(0,180px));gap:12px}
+.tile{background:#fff;border:1px solid #deddd8;border-radius:12px;padding:12px;aspect-ratio:1;display:flex;flex-direction:column;gap:6px;overflow:hidden;min-width:0}
+.step.ai{border-top:5px solid #6b4fd8}.step.code{border-top:5px solid #2f7d5b}
+.top{display:flex;justify-content:space-between;align-items:center}.no{font:700 13px system-ui;color:#5b5b60}.n{font-weight:700;font-size:15px;line-height:1.2;overflow-wrap:normal;word-break:normal}
+.chip{align-self:flex-start;font:600 12px system-ui;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.chip.ai{background:#ece8fb;color:#4c35b0}.chip.code{background:#e3f1ea;color:#1f5e43}
+.job{font-size:13px;line-height:1.3;color:#3a3a3f;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;flex-shrink:0}
+.groups{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start}.grp{display:grid;gap:12px;grid-template-columns:repeat(var(--c),172px)}
+.gh{grid-column:1/-1;display:flex;gap:8px;align-items:center;font-weight:700}
+.g-exists{background:#e3f1ea;color:#1f5e43}.g-move{background:#fdf0d5;color:#8a5a00}.g-new{background:#dbeafe;color:#1e40af}
+.sh.exists{border-top:5px solid #2f7d5b}.sh.move{border-top:5px solid #c98a00}.sh.new{border-top:5px solid #2f5fd0}
+.uses{margin-top:auto;display:flex;gap:4px;flex-wrap:wrap}.use{font:700 12px system-ui;min-width:22px;text-align:center;padding:2px 6px;border-radius:999px;background:#efeee9;color:#3a3a3f}
+.cov{font-size:13px;color:#1f5e43;margin-top:4px}.cov.gap{color:#b42318}
+@media (max-width:760px){.w{padding:20px 16px}.tile{aspect-ratio:auto}.line{grid-template-columns:repeat(2,1fr)}.groups{display:block}.grp{grid-template-columns:repeat(2,1fr);margin-bottom:16px}}</style></head>
+<body><div class="w"><h1>Plan: UIRefineFactory</h1><p class="sum">10 factory modules (1 AI, 9 code); 12 shared: 3 exist, 2 to move to shared, 7 new. Numbers on shared tiles are the steps that use them.</p><div class="cov">Every design check has at least one test row ✓</div>
+<div class="lbl">Factory line</div>
+<div class="line" data-area="line" style="--n:9"><section class="tile step code" data-step="validate-refine-request">
+<div class="top"><span class="no">1</span><span class="chip code">Code</span></div><span class="n">Validate<wbr>Refine<wbr>Request</span>
+<span class="job">Return {&quot;validated-request&quot;: {page, parts, item, worktree, commit, round, maxRounds, maxUsd, maxMinutes, remainingUsd, remainingMs, best, history, decision, reason}} with every key present.</span></section>
+<section class="tile step code" data-step="choose-worst-parts">
+<div class="top"><span class="no">2</span><span class="chip code">Code</span></div><span class="n">Choose<wbr>Worst<wbr>Parts</span>
+<span class="job">Return {&quot;refine-brief&quot;: {kind, parts, tokens, skipped, pictures, tried, reason, remainingUsd, remainingMs}};</span></section>
+<section class="tile step ai" data-step="propose-edits">
+<div class="top"><span class="no">3</span><span class="chip ai">AI</span></div><span class="n">Propose<wbr>Edits</span>
+<span class="job">When refine-brief.parts is empty, return {&quot;proposed-edits&quot;: {kind: refine-brief.kind, styles: [], markup: []}} without a model call.</span></section>
+<section class="tile step code" data-step="apply-edits">
+<div class="top"><span class="no">4</span><span class="chip code">Code</span></div><span class="n">Apply<wbr>Edits</span>
+<span class="job">Return {&quot;candidate&quot;: {commit, kind, parts, edits, skipped}}.</span></section>
+<section class="tile step code" data-step="measure-parts">
+<div class="top"><span class="no">5</span><span class="chip code">Code</span></div><span class="n">Measure<wbr>Parts</span>
+<span class="job">candidate may be undefined.</span></section>
+<section class="tile step code" data-step="keep-better-round">
+<div class="top"><span class="no">6</span><span class="chip code">Code</span></div><span class="n">Keep<wbr>Better<wbr>Round</span>
+<span class="job">Return {&quot;round-result&quot;: {kept, best, history}}.</span></section>
+<section class="tile step code" data-step="decide-next-round">
+<div class="top"><span class="no">7</span><span class="chip code">Code</span></div><span class="n">Decide<wbr>Next<wbr>Round</span>
+<span class="job">Return {&quot;decision&quot;: {action, reason}} from round-result.best.cases, round-result.history and validated-request;</span></section>
+<section class="tile step code" data-step="publish-branch">
+<div class="top"><span class="no">8</span><span class="chip code">Code</span></div><span class="n">Publish<wbr>Branch</span>
+<span class="job">Return {&quot;published-pull&quot;: {number, url, draft, error}};</span></section>
+<section class="tile step code" data-step="land-page">
+<div class="top"><span class="no">9</span><span class="chip code">Code</span></div><span class="n">Land<wbr>Page</span>
+<span class="job">Return {&quot;landing&quot;: {status, mergeCommit, note}};</span></section>
+<section class="tile step code" data-step="record-outcome">
+<div class="top"><span class="no">10</span><span class="chip code">Code</span></div><span class="n">Record<wbr>Outcome</span>
+<span class="job">Return {&quot;outcome&quot;: {landed, status, pull, before, after, passing, total, kept, undone, spentUsd, note, noteRecorded}};</span></section></div>
+<div class="lbl">Shared modules</div>
+<div class="groups" data-area="shared"><div class="grp" data-group="exists" style="--c:3"><div class="gh"><span class="chip g-exists">Exists</span>3</div><section class="tile sh exists" data-shared="factory-line-runner">
+<span class="n">Factory<wbr>Line<wbr>Runner</span><span class="job">Runs the steps in order with guards and step receipts</span>
+<div class="uses"><span class="use">All</span></div></section><section class="tile sh exists" data-shared="model-call">
+<span class="n">structured<wbr>Design<wbr>Call</span><span class="job">One structured model call with a budget cap and timeout</span>
+<div class="uses"><span class="use" title="propose-edits">3</span></div></section><section class="tile sh exists" data-shared="commit-and-ask">
+<span class="n">commit<wbr>And<wbr>Ask</span><span class="job">Commits only the named files and asks Chief of Staff to review that commit</span>
+<div class="uses"><span class="use" title="publish-branch">8</span></div></section></div><div class="grp" data-group="move" style="--c:2"><div class="gh"><span class="chip g-move">Move to shared</span>2</div><section class="tile sh move" data-shared="mock-model">
+<span class="n">Mock model</span><span class="job">Scripted fake model so --mock runs make 0 paid calls</span>
+<div class="uses"><span class="use" title="propose-edits">3</span></div></section><section class="tile sh move" data-shared="run-log">
+<span class="n">record<wbr>Factory<wbr>Run</span><span class="job">Appends cost, time and status per step to runs.jsonl for the optimizer</span>
+<div class="uses"><span class="use">All</span></div></section></div><div class="grp" data-group="new" style="--c:3"><div class="gh"><span class="chip g-new">New</span>7</div><section class="tile sh new" data-shared="style-files:read">
+<span class="n">style-files:read</span><span class="job">Handles the outside action style-files:read;</span>
+<div class="uses"><span class="use" title="choose-worst-parts">2</span></div></section><section class="tile sh new" data-shared="style-files:commit">
+<span class="n">style-files:commit</span><span class="job">Handles the outside action style-files:commit;</span>
+<div class="uses"><span class="use" title="apply-edits">4</span></div></section><section class="tile sh new" data-shared="unit-engine:measure">
+<span class="n">unit-engine:measure</span><span class="job">Handles the outside action unit-engine:measure;</span>
+<div class="uses"><span class="use" title="measure-parts">5</span></div></section><section class="tile sh new" data-shared="style-files:restore">
+<span class="n">style-files:restore</span><span class="job">Handles the outside action style-files:restore;</span>
+<div class="uses"><span class="use" title="keep-better-round">6</span></div></section><section class="tile sh new" data-shared="pull-request:open">
+<span class="n">pull-request:open</span><span class="job">Handles the outside action pull-request:open;</span>
+<div class="uses"><span class="use" title="publish-branch">8</span></div></section><section class="tile sh new" data-shared="land-factory:run">
+<span class="n">land-factory:run</span><span class="job">Handles the outside action land-factory:run;</span>
+<div class="uses"><span class="use" title="land-page">9</span></div></section><section class="tile sh new" data-shared="tracker:note">
+<span class="n">tracker:note</span><span class="job">Handles the outside action tracker:note;</span>
+<div class="uses"><span class="use" title="record-outcome">10</span></div></section></div></div></div></body></html>
