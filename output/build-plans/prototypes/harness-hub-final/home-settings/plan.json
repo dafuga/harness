@@ -3,21 +3,21 @@
   "name": "harness-hub-home-settings",
   "prototype": {
     "artifact": "Mkdmryjnj1QL6DHTYBZ91L",
-    "version": "1797918279-16a2",
-    "sha256": "883c1ebeef322ae473badd1870af81bddf30b67758e10e1888e4d86d099daa46",
+    "version": "1797919839-2e0c",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
     "sourcePath": "index.html",
     "markerContract": "data-part-or-data-m"
   },
   "approval": {
     "status": "approved",
     "approvedBy": "Chief of Staff (order to capture page by page; BUILD GO 22 Dec)",
-    "approvedAt": "2026-12-22T05:49:43.383Z",
+    "approvedAt": "2026-12-22T06:30:34.288Z",
     "trackerItem": "70hn3j",
-    "proofSha256": "38dd7c7aab6ec772830492a902f2293d7eb42e91ed2fdb0fa9e4bf2ce725174f"
+    "proofSha256": "d309fa588d6f7b8dec1690384bd10329b378bfd9970980bba3f500e891f32182"
   },
   "mockFixture": {
     "source": "prototype-inline-seed",
-    "sha256": "883c1ebeef322ae473badd1870af81bddf30b67758e10e1888e4d86d099daa46",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
     "fixedTime": "2026-12-21T10:30:00Z",
     "timezoneId": "UTC",
     "locale": "en-US",
@@ -25,9 +25,9 @@
     "designOnlyHidden": true
   },
   "snapshotPath": "prototype-snapshot.html",
-  "snapshotSha256": "883c1ebeef322ae473badd1870af81bddf30b67758e10e1888e4d86d099daa46",
+  "snapshotSha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
   "referenceCropsPath": "reference-crops.json",
-  "referenceCropsSha256": "a3e336a21480cb2832a00b7ff05e68d9ba0b31faac56f59188f12d02c5ced995",
+  "referenceCropsSha256": "0c2c75d8ba49fd362647aebcf0439631c361cecfb0c6c133a2af5d3c8d340328",
   "parts": [
     "AppShell",
     "ChatWindow",
@@ -59,14 +59,14 @@
       "id": "HomePage",
       "componentName": "HomePage",
       "layout": "AppShell",
-      "content": "Approved prototype page HomePage from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype page HomePage from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "page-HomePage-busy-desktop",
           "state": "busy",
           "viewport": "desktop",
           "file": "reference-crops/page-HomePage-busy-desktop.png",
-          "sha256": "9fca750b350c87b80c44e055907f0649ef9b4c04fd378f9f40d16be8909717ad",
+          "sha256": "3967d296a9dd3b0951a86921b3e3442856648b70eadea18d78452bcce7165f67",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -83,7 +83,7 @@
           "state": "busy",
           "viewport": "phone",
           "file": "reference-crops/page-HomePage-busy-phone.png",
-          "sha256": "f52540f0af35ab1d89daabe8ee38c71babfdae4f7860f6acb5e35d11e35d0500",
+          "sha256": "d7a81ce42888fc9698048d42bab2445da36597a8a32352f97d483475cefa0037",
           "width": 390,
           "height": 844,
           "crop": {
@@ -100,7 +100,7 @@
           "state": "busy",
           "viewport": "tablet",
           "file": "reference-crops/page-HomePage-busy-tablet.png",
-          "sha256": "addcce6c0089c52e2bf827518af70aeba9aafe51f7031e24e73b48b5e5239637",
+          "sha256": "ed5e9380a719e26fbe85b4a5536f1c6b3882166a679105ce82249423b25d1b6e",
           "width": 834,
           "height": 1194,
           "crop": {
@@ -219,7 +219,7 @@
           "state": "loading",
           "viewport": "desktop",
           "file": "reference-crops/page-HomePage-loading-desktop.png",
-          "sha256": "4eba676153cb6a24157612524064d5d6dac1e9b7547c994d1a4eddb05ef141d3",
+          "sha256": "7a04c05546eec47679683a7c847b1c5ea3fb3a37a1aca4ebff7c0471a4864bf5",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -270,7 +270,7 @@
           "state": "unavailable",
           "viewport": "desktop",
           "file": "reference-crops/page-HomePage-unavailable-desktop.png",
-          "sha256": "b201c4e0bd0756daa2f97267115a2bea854ba6bb20de2b5deaf186a642666d72",
+          "sha256": "b696c3ac1f139a130d73d46940ae662b29d4def0bc3dee88f2d81e1856426fe9",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -287,7 +287,7 @@
           "state": "unavailable",
           "viewport": "phone",
           "file": "reference-crops/page-HomePage-unavailable-phone.png",
-          "sha256": "820fd05518320c84c47e3dd24ffa41b21dc810dc3d4d4f58667e0d81b95fe5a6",
+          "sha256": "d95c874a04927450aca0583cb102c8792febecb4219c7b13373406b7e0f356bf",
           "width": 390,
           "height": 844,
           "crop": {
@@ -304,7 +304,7 @@
           "state": "unavailable",
           "viewport": "tablet",
           "file": "reference-crops/page-HomePage-unavailable-tablet.png",
-          "sha256": "d91a4de0ab562d95dc948c4f7c45781f4f4d3890696bf77d012820346ced3d6d",
+          "sha256": "a4771ec12bf44229a63b6e8e4161ff7767b29d92119a8833cfc1339245324637",
           "width": 834,
           "height": 1194,
           "crop": {
@@ -322,7 +322,7 @@
       "id": "SettingsPage",
       "componentName": "SettingsPage",
       "layout": "AppShell",
-      "content": "Approved prototype page SettingsPage from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype page SettingsPage from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "page-SettingsPage-default-desktop",
@@ -346,7 +346,7 @@
           "state": "default",
           "viewport": "phone",
           "file": "reference-crops/page-SettingsPage-default-phone.png",
-          "sha256": "b57e696c9b9859eafbfc0907bbcf592bd331d8920604071094c0a2a3be062dc5",
+          "sha256": "55b5c5f1ffd856ef0e5960c696ed35b0865455e35c8d5d9d8a614c18d091a6fc",
           "width": 390,
           "height": 844,
           "crop": {
@@ -397,7 +397,7 @@
           "state": "empty",
           "viewport": "phone",
           "file": "reference-crops/page-SettingsPage-empty-phone.png",
-          "sha256": "3f8e1d2eb34c167f4a5c04249439aadf717f83b6cb0d26ecc86f1e51ae8bb6d8",
+          "sha256": "4fc2019c15f707c7b4d5ea2449c09fd98d10085dba11975890e45826c0fa0715",
           "width": 390,
           "height": 844,
           "crop": {
@@ -499,7 +499,7 @@
           "state": "unavailable",
           "viewport": "phone",
           "file": "reference-crops/page-SettingsPage-unavailable-phone.png",
-          "sha256": "b4e7baa225f834e990a66c58350a5f0715128260d350697cad2f6b19c22b1276",
+          "sha256": "f559e938220d669f8ae4ed864b091fa837bae1d230f0b4711e61767a2f520dc7",
           "width": 390,
           "height": 844,
           "crop": {
@@ -747,7 +747,7 @@
           "state": "home-unavailable",
           "viewport": "desktop",
           "file": "reference-crops/component-AppShell-home-unavailable-desktop.png",
-          "sha256": "3d09785cb00afe8d1f5f4b15bfa80bb78761443eb1a70288f62a5372e34fb6bb",
+          "sha256": "66d1128e334b0ef5e941d16c49b5592ac079c7ead75b1decfeb8bb03f038342b",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -1002,14 +1002,14 @@
     {
       "name": "ChatWindow",
       "componentName": "ChatWindow",
-      "content": "Approved prototype component ChatWindow from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component ChatWindow from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-ChatWindow-default-desktop",
           "state": "default",
           "viewport": "desktop",
           "file": "reference-crops/component-ChatWindow-default-desktop.png",
-          "sha256": "277eb66700a75af4bbc3a55ad0ce7d1040cbe9264f6f28028adbe5fe08a20f3e",
+          "sha256": "5f842cc29a44988144edf77efbfdf36c1b02fe2adc2ece8d8cf5a7a93d349995",
           "width": 370,
           "height": 700,
           "crop": {
@@ -1043,7 +1043,7 @@
           "state": "default",
           "viewport": "tablet",
           "file": "reference-crops/component-ChatWindow-default-tablet.png",
-          "sha256": "f8f92521a10a8b873349d163395ae0584cf52acbab478f868d66d6121e4eabbd",
+          "sha256": "aef8e529cb74686c7b4992a302c16cf245478899a245c4e7b85ca403314c6f76",
           "width": 370,
           "height": 700,
           "crop": {
@@ -1213,7 +1213,7 @@
     {
       "name": "ChoiceList",
       "componentName": "ChoiceList",
-      "content": "Approved prototype component ChoiceList from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component ChoiceList from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-ChoiceList-default-desktop",
@@ -1373,7 +1373,7 @@
     {
       "name": "DetailPanel",
       "componentName": "DetailPanel",
-      "content": "Approved prototype component DetailPanel from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component DetailPanel from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-DetailPanel-default-desktop",
@@ -1533,7 +1533,7 @@
     {
       "name": "DraftCard",
       "componentName": "DraftCard",
-      "content": "Approved prototype component DraftCard from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component DraftCard from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-DraftCard-default-desktop",
@@ -1693,7 +1693,7 @@
     {
       "name": "EmptyMessage",
       "componentName": "EmptyMessage",
-      "content": "Approved prototype component EmptyMessage from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component EmptyMessage from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-EmptyMessage-default-desktop",
@@ -1751,7 +1751,7 @@
     {
       "name": "ImageCard",
       "componentName": "ImageCard",
-      "content": "Approved prototype component ImageCard from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component ImageCard from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-ImageCard-default-desktop",
@@ -1962,7 +1962,7 @@
     {
       "name": "ListGroup",
       "componentName": "ListGroup",
-      "content": "Approved prototype component ListGroup from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component ListGroup from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-ListGroup-compare-open-desktop",
@@ -1986,7 +1986,7 @@
           "state": "compare-open",
           "viewport": "phone",
           "file": "reference-crops/component-ListGroup-compare-open-phone.png",
-          "sha256": "7ae152d1e5b5c8cd21e3405b045072863b0c1a10442673898efbb93e94a43372",
+          "sha256": "1de864e685f7447237d1edd7e562c962d2a3a5673b81f974f082bc53894ff34d",
           "width": 358,
           "height": 416,
           "crop": {
@@ -2224,7 +2224,7 @@
     {
       "name": "ListRow",
       "componentName": "ListRow",
-      "content": "Approved prototype component ListRow from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component ListRow from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-ListRow-default-desktop",
@@ -2384,7 +2384,7 @@
     {
       "name": "MessageBox",
       "componentName": "MessageBox",
-      "content": "Approved prototype component MessageBox from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component MessageBox from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-MessageBox-default-desktop",
@@ -2544,7 +2544,7 @@
     {
       "name": "MessageBubble",
       "componentName": "MessageBubble",
-      "content": "Approved prototype component MessageBubble from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component MessageBubble from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-MessageBubble-default-desktop",
@@ -2704,7 +2704,7 @@
     {
       "name": "Meter",
       "componentName": "Meter",
-      "content": "Approved prototype component Meter from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component Meter from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-Meter-default-desktop",
@@ -2813,7 +2813,7 @@
     {
       "name": "NeedsReviewBox",
       "componentName": "NeedsReviewBox",
-      "content": "Approved prototype component NeedsReviewBox from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component NeedsReviewBox from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-NeedsReviewBox-default-desktop",
@@ -3024,7 +3024,7 @@
     {
       "name": "NumberTile",
       "componentName": "NumberTile",
-      "content": "Approved prototype component NumberTile from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component NumberTile from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-NumberTile-default-desktop",
@@ -3185,7 +3185,7 @@
       "path": "packages/reports/src/components/projects-sessions/hub-home/PageHeader.svelte",
       "name": "PageHeader",
       "componentName": "PageHeader",
-      "content": "Approved prototype component PageHeader from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component PageHeader from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-PageHeader-default-desktop",
@@ -3345,7 +3345,7 @@
     {
       "name": "SearchWindow",
       "componentName": "SearchWindow",
-      "content": "Approved prototype component SearchWindow from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component SearchWindow from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-SearchWindow-default-desktop",
@@ -3556,7 +3556,7 @@
     {
       "name": "SpeakButton",
       "componentName": "SpeakButton",
-      "content": "Approved prototype component SpeakButton from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component SpeakButton from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-SpeakButton-default-desktop",
@@ -3614,7 +3614,7 @@
     {
       "name": "StatusLabel",
       "componentName": "StatusLabel",
-      "content": "Approved prototype component StatusLabel from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component StatusLabel from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-StatusLabel-default-desktop",
@@ -3672,7 +3672,7 @@
     {
       "name": "StepList",
       "componentName": "StepList",
-      "content": "Approved prototype component StepList from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component StepList from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-StepList-default-desktop",
@@ -3884,7 +3884,7 @@
       "path": "packages/reports/src/components/projects-sessions/hub-home/TaskCard.svelte",
       "name": "TaskCard",
       "componentName": "TaskCard",
-      "content": "Approved prototype component TaskCard from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component TaskCard from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-TaskCard-default-desktop",
@@ -4044,7 +4044,7 @@
     {
       "name": "UndoMessage",
       "componentName": "UndoMessage",
-      "content": "Approved prototype component UndoMessage from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component UndoMessage from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-UndoMessage-default-desktop",
@@ -4102,7 +4102,7 @@
     {
       "name": "WayfinderMap",
       "componentName": "WayfinderMap",
-      "content": "Approved prototype component WayfinderMap from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component WayfinderMap from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-WayfinderMap-default-desktop",
