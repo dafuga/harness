@@ -16,10 +16,12 @@ import { recoveryPollInterval, sessionHealthInterval } from './trackerSessionHea
 import type { TrackerWatchdogLaunch } from './trackerSessionHealth.types';
 import type { TrackerRecoveryState } from './trackerSessionRecovery.types';
 import {
+	dueWait,
 	emptyRecoveryState,
 	hostWait,
 	maxRecoveryAttempts,
 	recoveryBudget,
+	recoveryEligibleAt,
 	recoveryRung,
 	relaunchModel
 } from './trackerRecoveryHistory';
@@ -38,6 +40,12 @@ export async function recoverTrackerSession(
 	if (held) return held;
 	if (state.token) return checkRecovery(store, { item, key, state, latest }, now);
 	if (now < state.retryAt) return null;
+	// A future eligibility time is a scheduled wait, not a failed attempt.
+	const eligibleAt = recoveryEligibleAt(item, now);
+	if (eligibleAt !== null) {
+		saveRecovery(store, key, { ...state, token: null, retryAt: eligibleAt });
+		return waitingProgress(eligibleAt);
+	}
 	const rung = recoveryRung(latest, item, store.node, state.failures.length === 0);
 	if (latest && latest.cli !== 'none' && !rung)
 		return flagRecovery(
@@ -81,6 +89,10 @@ async function submitRecovery(
 	return rejectRecoverySubmission(store, { item, key, state }, now, result);
 }
 
+function waitingProgress(eligibleAt: number): string {
+	return `Tracker relaunch waiting until ${new Date(eligibleAt).toISOString()}; next check at that time.`;
+}
+
 function rejectRecoverySubmission(
 	store: TrackerPersistenceService,
 	{ item, key, state }: { item: TrackerItem; key: string; state: TrackerRecoveryState },
@@ -97,6 +109,11 @@ function rejectRecoverySubmission(
 	if (reason.startsWith(capabilityPreflightReasonPrefix)) {
 		saveRecovery(store, key, state);
 		return null;
+	}
+	if (dueWait(reason)) {
+		const retryAt = recoveryEligibleAt(item, now) ?? now + recoveryPollInterval;
+		saveRecovery(store, key, { ...state, token: null, retryAt });
+		return waitingProgress(retryAt);
 	}
 	if (hostWait(reason)) {
 		saveRecovery(store, key, state);

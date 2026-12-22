@@ -34,6 +34,8 @@ export interface TrackerSessionHealthSnapshot {
 	linkedItems: (runId: number) => readonly string[];
 	/** Panes whose finished run is judged by the run's own slot rule instead of its item. */
 	judgedByRun?: ReadonlySet<string>;
+	/** Items a recorded manual session binding names; absent means binding evidence is unavailable. */
+	sessionBoundItems?: ReadonlySet<string>;
 }
 
 /** The caller-supplied part of a session-health snapshot; the read repository fills the rest. */

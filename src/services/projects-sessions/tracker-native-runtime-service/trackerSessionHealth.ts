@@ -10,13 +10,16 @@ import type {
 	TrackerSessionHealthSnapshot
 } from './trackerSessionHealth.types';
 
-import { hasRecoveryBrief, recoveryHold } from './trackerRecoveryHistory';
 import { handLaunchNode } from './trackerHandLaunchSelection';
-import { recoveryGrace } from '../watchdog-recovery-service/watchdogRecoverySessions';
-
-export const sessionHealthInterval = recoveryGrace;
+import { manualSessionLiveness } from './trackerManualLiveness';
 import { handOwnedItems, paneItems, unownedPane } from './trackerSessionHealthPanes';
-export const recoveryPollInterval = 60_000;
+import {
+	missingIssue,
+	recoveryPollInterval,
+	sessionHealthInterval
+} from './trackerSessionHealthMissing';
+
+export { recoveryPollInterval, sessionHealthInterval };
 
 export function trackerSessionHealth(snapshot: TrackerSessionHealthSnapshot) {
 	const { host, items, panes } = snapshot;
@@ -55,12 +58,32 @@ function itemHealth(
 	const history = snapshot.runs(item.id);
 	const pending = pendingLaunch(snapshot, item, history);
 	const target = owner(item, history, Boolean(pending));
-	if (!canInspectItem(snapshot, target, history) || live) return undefined;
+	if (liveSessionSuppresses({ snapshot, item, target, history, live })) return undefined;
+	const liveness = manualSessionLiveness(item, snapshot.now, snapshot.sessionBoundItems);
 	if (pending?.run || ordinaryOpenItem(item))
 		return pending && overdueLaunch(snapshot, item, pending);
 	if (pending && waitingForPriorRequest(item, snapshot.now - pending.at)) return undefined;
-	const issue = missingIssue(snapshot, item, history);
+	const issue = missingIssue(snapshot, item, history, liveness);
 	return issue && assignTarget(issue, target, snapshot.host);
+}
+
+function liveSessionSuppresses({
+	snapshot,
+	item,
+	target,
+	history,
+	live
+}: {
+	snapshot: TrackerSessionHealthSnapshot;
+	item: TrackerItem;
+	target: string;
+	history: readonly TrackerListedRun[];
+	live: boolean;
+}): boolean {
+	if (!canInspectItem(snapshot, target, history) || live) return true;
+	// A manual desktop session with fresh recorded activity is live even though no pane or
+	// managed run can prove it; unknown liveness holds recovery instead of guessing dead.
+	return manualSessionLiveness(item, snapshot.now, snapshot.sessionBoundItems).state === 'live';
 }
 
 function assignTarget(issue: TrackerSessionHealthIssue, target: string, host: string) {
@@ -158,80 +181,4 @@ function stalledIssue(
 			: 'Launch already requested for over 10 minutes without a run.',
 		identity: `${run?.id ?? 'request'}:${at}`
 	};
-}
-
-function localActiveRun(history: readonly TrackerListedRun[], host: string) {
-	return history
-		.filter(({ node, state }) => node === host && ['running', 'verifying'].includes(state))
-		.at(-1);
-}
-
-function withinStartGrace(run: TrackerListedRun | undefined, now: number) {
-	return run?.started_at != null && now - run.started_at < 5 * recoveryPollInterval;
-}
-
-function missingIssue(
-	{ host, now, scheduleAt }: TrackerSessionHealthSnapshot,
-	item: TrackerItem,
-	history: readonly TrackerListedRun[]
-): TrackerSessionHealthIssue | undefined {
-	const activeRun = localActiveRun(history, host);
-	if (withinStartGrace(activeRun, now)) return undefined;
-	const latest = activeRun ?? history.at(-1);
-	const changedAt = activeRun?.started_at ?? scheduleAt(item.id);
-	const hasBrief = hasRecoveryBrief(item, latest);
-	const hold = recoveryHold(item, latest, { changedAt, now });
-	const aged = eligibleRecoveryAge(item, latest, now - changedAt);
-	return {
-		item_id: item.id,
-		host,
-		kind: 'missing',
-		session: latest?.tmux ?? null,
-		reason: missingReason({ activeRun, hasBrief, hold }),
-		identity: `${latest?.id ?? 'no-run'}:${changedAt}`,
-		...missingDisposition({ localActive: Boolean(activeRun), aged, hasBrief, hold })
-	};
-}
-
-function missingDisposition({
-	localActive,
-	aged,
-	hasBrief,
-	hold
-}: {
-	localActive: boolean;
-	aged: boolean;
-	hasBrief: boolean;
-	hold: string | null;
-}): { recover: boolean; blockReason?: string; unbound?: boolean } {
-	if (localActive || !aged) return { recover: false };
-	if (hold) return { recover: false, blockReason: hold };
-	if (!hasBrief)
-		return { recover: false, blockReason: 'No launch brief is available', unbound: true };
-	return { recover: true };
-}
-
-function eligibleRecoveryAge(item: TrackerItem, latest: TrackerListedRun | undefined, age: number) {
-	return (
-		latest?.state === 'finished' ||
-		item.launch_source === 'recovery' ||
-		age >= sessionHealthInterval
-	);
-}
-
-function missingReason({
-	activeRun,
-	hasBrief,
-	hold
-}: {
-	activeRun?: TrackerListedRun;
-	hasBrief: boolean;
-	hold: string | null;
-}) {
-	if (activeRun)
-		return `Tracker run #${activeRun.id} has no live tmux session. The launcher has not settled the run.`;
-	const reason = 'In-progress item has no live run or session.';
-	if (hold) return reason + ` Recovery held: ${hold}.`;
-	if (!hasBrief) return reason + ' No launch brief is available.';
-	return reason;
 }

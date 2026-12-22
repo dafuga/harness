@@ -17,6 +17,7 @@ import { trackerProviderHold } from './trackerProviderHolds';
 import { blockMissingItem, recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { readWatchdogAlerts } from './trackerHostWatchdogState';
 import { trackerSessionHealth } from './trackerSessionHealth';
+import { trackerSessionBoundItems } from './trackerManualLiveness';
 import { flagRecoveryError, recoverTrackerSession } from './trackerSessionRecovery';
 import type { TrackerWatchdogPort } from './trackerWatchdogPort.types';
 import type {
@@ -38,6 +39,7 @@ export function readTrackerSessionHealth(
 	const links = store.database.prepare('SELECT v FROM meta WHERE k GLOB ?');
 	return trackerSessionHealth({
 		...snapshot,
+		sessionBoundItems: trackerSessionBoundItems(store.database),
 		judgedByRun: runJudgedPanes(store, snapshot.panes, snapshot.now),
 		host: store.node,
 		reportUnassigned: store.node === 'daniel-primary-mbp',

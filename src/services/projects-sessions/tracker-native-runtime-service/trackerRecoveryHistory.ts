@@ -9,6 +9,7 @@ import { handLaunchNode, handLaunchSelection } from './trackerHandLaunchSelectio
 import { recoveryGrace } from '../watchdog-recovery-service/watchdogRecoverySessions';
 import {
 	finalReportHold,
+	trackerEligibilityAt,
 	trackerFlagBlocksRecovery
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { trackerStoredSchedulingHold } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchItemFields';
@@ -35,13 +36,34 @@ export function recoveryBudget(
 		return emptyRecoveryState;
 	return {
 		...stored,
-		failures: stored.failures.filter((reason) => !hostWait(reason))
+		failures: stored.failures.filter((reason) => !hostWait(reason) && !dueWait(reason))
 	};
 }
 
 /** A busy or short computer delays recovery without spending a relaunch attempt. */
 export function hostWait(reason: string) {
 	return reason === trackerHostCapacityHold || reason.startsWith(trackerResourceHoldPrefix);
+}
+
+/** Dispatcher rejections that only mean the item's eligibility time has not arrived yet. */
+export function dueWait(reason: string) {
+	return (
+		reason === 'item is not due' ||
+		reason === 'item start date is in the future' ||
+		reason === 'item is parked'
+	);
+}
+
+/** Next instant automatic recovery may submit, or null when the item is already eligible. */
+export function recoveryEligibleAt(item: TrackerItem, now: number): number | null {
+	return trackerEligibilityAt(
+		{
+			due: item.due,
+			start: item.start,
+			parkedUntil: Date.parse(item.parked_until ?? '') || null
+		},
+		now
+	);
 }
 
 function resetBudget(

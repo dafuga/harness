@@ -7,6 +7,8 @@ import type { TrackerItem } from '../../../repositories/projects-sessions/Tracke
 import { trackerFlagBlocksRecovery } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
+import { manualSessionLiveness, type ManualLiveness } from './trackerManualLiveness';
+import { maxRecoveryAttempts, recoveryEligibleAt } from './trackerRecoveryHistory';
 import type { TrackerRecoveryState } from './trackerSessionRecovery.types';
 
 function observedRecoveryOutcome(store: TrackerPersistenceService, itemId: string): string {
@@ -38,7 +40,11 @@ export function flagRecovery(
 			))
 	)
 		return null;
-	const reason = `Tracker recovery: ${detail} (${observedRecoveryOutcome(store, item.id)}).`;
+	const observed = observedRecoveryOutcome(store, item.id);
+	const liveness = manualSessionLiveness(current, now);
+	const mode = launchModeText(store, current, liveness);
+	const next = nextCheckText(current, state, now);
+	const reason = `Tracker recovery: ${detail}. Launch mode: ${mode}. Evidence: ${observed}; manual liveness ${livenessText(liveness)}. Next eligible check: ${next}.`;
 	recordWatchdogAlert(
 		store,
 		{
@@ -52,6 +58,37 @@ export function flagRecovery(
 		`${reason} On ${store.node}, Chief of Staff should inspect the launcher and unblock the item when retry is safe.`
 	);
 	return null;
+}
+
+function launchModeText(
+	store: TrackerPersistenceService,
+	current: TrackerItem,
+	liveness: ManualLiveness
+): string {
+	if (liveness.state !== 'none') return 'manual desktop';
+	const latest = new TrackerRunReadRepository(store.database, store.node)
+		.list({ itemId: current.id })
+		.filter(({ node }) => node === store.node)
+		.at(-1);
+	if (latest) return 'managed run';
+	return current.launch_source ?? 'unknown';
+}
+
+function nextCheckText(current: TrackerItem, state: TrackerRecoveryState, now: number): string {
+	const eligibleAt = recoveryEligibleAt(current, now);
+	if (eligibleAt !== null) return new Date(eligibleAt).toISOString();
+	if (state.failures.length >= maxRecoveryAttempts) return 'when Chief of Staff unblocks the item';
+	if (state.retryAt > now) return new Date(state.retryAt).toISOString();
+	return 'on the next watchdog pass';
+}
+
+function livenessText(liveness: ManualLiveness): string {
+	if (liveness.state === 'live')
+		return `live (last activity ${new Date(liveness.lastActivityAt).toISOString()})`;
+	if (liveness.state === 'expired')
+		return `expired (last activity ${new Date(liveness.lastActivityAt).toISOString()})`;
+	if (liveness.state === 'unknown') return 'unknown (no recorded manual session activity)';
+	return 'not recorded';
 }
 
 export function saveRecovery(
