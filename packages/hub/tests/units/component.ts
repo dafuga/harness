@@ -31,7 +31,7 @@ async function render() {
 	if (!entry) throw Error('Missing component source ' + name);
 	const component = await entry[1]();
 	const target = document.querySelector('main')!;
-	const hubContentParts = new Set(['PlanCard', 'EmptyMessage', 'PageHeader']);
+	const hubContentParts = new Set(['PlanCard', 'EmptyMessage', 'PageHeader', 'ScheduleCalendar']);
 	const hubShellParts = new Set([
 		'PlanCard',
 		'StatusLabel',
@@ -42,7 +42,14 @@ async function render() {
 		'AgentCard',
 		'ScopeSwitch',
 		'ListRow',
-		'ListGroup'
+		'ListGroup',
+		'PageSpeed',
+		'PartContract',
+		'PlatformBadges',
+		'ScheduleCalendar',
+		'UndoMessage',
+		'SpeakButton',
+		'PrototypeCanvas'
 	]);
 	if (hubShellParts.has(name)) {
 		document.body.classList.add('hs-shell');
