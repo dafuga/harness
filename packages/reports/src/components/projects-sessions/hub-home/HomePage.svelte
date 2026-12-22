@@ -8,8 +8,6 @@
 	import ListGroup from './ListGroup.svelte';
 	import { getContext } from 'svelte';
 	import { homePageData, homeTaskCounter, type HomeTaskCounter } from './homePageData';
-	import { summarizeAgentCards } from '$reports/lib/projects-sessions/hub-home/AgentsFactory';
-	import { homePageTiles } from '$reports/lib/projects-sessions/hub-home/HomeFactory';
 	import { formatModelName } from '$reports/lib/projects-sessions/hub-home/modelDisplayName';
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 	import { homeCosChat } from './hubHomeChatContext.svelte';
@@ -39,10 +37,8 @@
 	} = $props();
 	const chat = homeCosChat();
 	const countTasks = getContext<HomeTaskCounter | undefined>(homeTaskCounter);
-	const data = $derived(homePageData(view, personal, scope, countTasks));
-	// Same running rule as the Agents page: offline sessions never count as running.
-	const runningAgentCount = $derived(
-		data.agentCount === null ? null : summarizeAgentCards(data.agentCards, view.agents).running
+	const data = $derived(
+		homePageData(view, personal, scope, countTasks, vaultPending ?? null)
 	);
 	const models = $derived.by(() => {
 		const byItem = new Map<string, string>();
@@ -63,14 +59,6 @@
 		if (chat) chat.openAsk(event.currentTarget as HTMLElement, id);
 		else tasks();
 	}
-	const tiles = $derived(
-		homePageTiles({
-			...data,
-			scope,
-			runningAgentCount,
-			vaultPending: vaultPending ?? null
-		})
-	);
 	const openTile = { tasks, reminders, agents, vault: () => openVault() };
 	const hour = $derived(new Date(view.now).getHours());
 	const time = new Intl.DateTimeFormat(undefined, {
@@ -93,7 +81,7 @@
 		>
 	</hx-div>
 	<hx-div class="oh-tiles">
-		{#each tiles as tile (tile.id)}
+		{#each data.tiles as tile (tile.id)}
 			<NumberTile
 				id={tile.id}
 				label={tile.label}
@@ -118,14 +106,14 @@
 				}}
 			/>
 		{/each}
-		{#each data.replies as pair (pair.task.id)}
+		{#each data.replies as reply (reply.id)}
 			<TaskCard
 				layout="home"
-				id={pair.task.id}
-				title={pair.task.title}
-				status={pair.task.agent.label}
-				open={() => openReply(pair.task.id)}
-				action={{ label: 'Review reply', run: () => openReply(pair.task.id) }}
+				id={reply.id}
+				title={reply.title}
+				status={reply.agentLabel}
+				open={() => openReply(reply.id)}
+				action={{ label: 'Review reply', run: () => openReply(reply.id) }}
 			/>
 		{/each}
 		{#if !data.needs}<hx-p

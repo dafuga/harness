@@ -8,6 +8,7 @@ import {
 	mergedCalendarEntries,
 	buildReplyPairs
 } from './hubPersonalWorkspace';
+import { aggregateHomeOverview } from '$reports/lib/projects-sessions/hub-home/HomeFactory';
 
 function missingPersonal(scope: HubScope, personal: PersonalWorkspaceSnapshot | null) {
 	return scope !== 'work' && !personal;
@@ -101,7 +102,8 @@ export function homePageData(
 	view: HomeView,
 	personal: PersonalWorkspaceSnapshot | null,
 	scope: HubScope,
-	countTasks?: HomeTaskCounter
+	countTasks?: HomeTaskCounter,
+	vaultPending: number | null = null
 ) {
 	const work = scope !== 'personal';
 	const live = workOverview(view, work);
@@ -123,14 +125,22 @@ export function homePageData(
 	const missingWork = work && !live;
 	const missingAgents = unavailable || (work && !view.agents);
 	const personalTasks = scopedPersonalTasks(personal, accepts);
-	return {
+	// prepare-home: HomeFactory turns these counts into the tiles and states Home draws.
+	const overview = aggregateHomeOverview({
+		scope,
+		now: view.now,
 		asks,
-		replies,
-		entries,
-		due,
-		agents,
+		replies: replies.map(({ task, area }) => ({
+			id: task.id,
+			title: task.title,
+			area,
+			agentLabel: task.agent.label
+		})),
+		reminders: unavailable || !view.reminders ? null : entries,
+		agents: missingAgents ? null : agents,
+		liveAgents: view.agents ?? null,
 		running,
-		needs: asks.length + replies.length,
+		runningCount: missingWork ? null : total(projects.map((p) => p.running)),
 		taskCount: resolvedTaskCount({
 			view,
 			personal,
@@ -140,11 +150,11 @@ export function homePageData(
 			personalTasks: personalTasks.length,
 			missing: unavailable || missingWork
 		}),
-		agentCount: visibleCount(missingAgents, cards.length),
-		agentCards: cards,
-		reminderCount: visibleCount(unavailable || !view.reminders, entries.length),
-		runningCount: missingWork ? null : total(projects.map((p) => p.running))
-	};
+		vaultPending,
+		connection: view.trackerConnected ? 'connected' : 'offline'
+	});
+	// Rows already read stay listed even when one source leaves the count unknown.
+	return { ...overview, entries, due, agentCards: overview.cards };
 }
 
 export type AgentSources =
