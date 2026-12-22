@@ -111,7 +111,16 @@
 					"noteRecorded": true,
 					"note": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0"
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "q7",
+						"body": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0"
+					}
+				}
+			]
 		}
 	},
 	{
@@ -257,7 +266,16 @@
 					"noteRecorded": true,
 					"note": "Blocked #12: 1 unit(s) block merging\nUnits checked: 2, reused from earlier runs: 1, known failures: 0\n- u1: ListPage, HomePage; pulls #12; expected 2"
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "q7",
+						"body": "Blocked #12: 1 unit(s) block merging\nUnits checked: 2, reused from earlier runs: 1, known failures: 0\n- u1: ListPage, HomePage; pulls #12; expected 2"
+					}
+				}
+			]
 		}
 	},
 	{
@@ -372,7 +390,16 @@
 					"noteRecorded": true,
 					"note": "Must be retried #12: Base moved after checking; retry\nUnits checked: 2, reused from earlier runs: 1, known failures: 0"
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "q7",
+						"body": "Must be retried #12: Base moved after checking; retry\nUnits checked: 2, reused from earlier runs: 1, known failures: 0"
+					}
+				}
+			]
 		}
 	},
 	{
@@ -485,7 +512,16 @@
 					"noteRecorded": false,
 					"note": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0"
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "q7",
+						"body": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0"
+					}
+				}
+			]
 		}
 	},
 	{
@@ -593,7 +629,8 @@
 					"noteRecorded": false,
 					"note": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0"
 				}
-			}
+			},
+			"requests": []
 		}
 	},
 	{
@@ -696,7 +733,16 @@
 					"noteRecorded": true,
 					"note": "Merged #12 eeeeeeeeeeee\nUnits checked: 0, reused from earlier runs: 1, known failures: 0\nTests skipped by Lead: The engine is down\nTolerances accepted by Lead"
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "q7",
+						"body": "Merged #12 eeeeeeeeeeee\nUnits checked: 0, reused from earlier runs: 1, known failures: 0\nTests skipped by Lead: The engine is down\nTolerances accepted by Lead"
+					}
+				}
+			]
 		}
 	},
 	{
@@ -830,7 +876,16 @@
 					"noteRecorded": true,
 					"note": "Merged sweep eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 1\nTolerances accepted by Lead"
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "q7",
+						"body": "Merged sweep eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 1\nTolerances accepted by Lead"
+					}
+				}
+			]
 		}
 	},
 	{
@@ -1455,7 +1510,16 @@
 					"noteRecorded": true,
 					"note": "Blocked #12: 23 unit(s) block merging\nUnits checked: 2, reused from earlier runs: 1, known failures: 0\n- k1: HomePage; expected 1\n- k2: HomePage; expected 1\n- k3: HomePage; expected 1\n- k4: HomePage; expected 1\n- k5: HomePage; expected 1\n- k6: HomePage; expected 1\n- k7: HomePage; expected 1\n- k8: HomePage; expected 1\n- k9: HomePage; expected 1\n- k10: HomePage; expected 1\n- k11: HomePage; expected 1\n- k12: HomePage; expected 1\n- k13: HomePage; expected 1\n- k14: HomePage; expected 1\n- k15: HomePage; expected 1\n- k16: HomePage; expected 1\n- k17: HomePage; expected 1\n- k18: HomePage; expected 1\n- k19: HomePage; expected 1\n- k20: HomePage; expected 1\nand 3 more"
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "q7",
+						"body": "Blocked #12: 23 unit(s) block merging\nUnits checked: 2, reused from earlier runs: 1, known failures: 0\n- k1: HomePage; expected 1\n- k2: HomePage; expected 1\n- k3: HomePage; expected 1\n- k4: HomePage; expected 1\n- k5: HomePage; expected 1\n- k6: HomePage; expected 1\n- k7: HomePage; expected 1\n- k8: HomePage; expected 1\n- k9: HomePage; expected 1\n- k10: HomePage; expected 1\n- k11: HomePage; expected 1\n- k12: HomePage; expected 1\n- k13: HomePage; expected 1\n- k14: HomePage; expected 1\n- k15: HomePage; expected 1\n- k16: HomePage; expected 1\n- k17: HomePage; expected 1\n- k18: HomePage; expected 1\n- k19: HomePage; expected 1\n- k20: HomePage; expected 1\nand 3 more"
+					}
+				}
+			]
 		}
 	},
 	{
@@ -1584,7 +1648,16 @@
 					"noteRecorded": true,
 					"note": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 2\n- u1 fails here and on the base with different errors. Now: expected 2 Base: expected 3"
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "q7",
+						"body": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 2\n- u1 fails here and on the base with different errors. Now: expected 2 Base: expected 3"
+					}
+				}
+			]
 		}
 	},
 	{
@@ -1739,7 +1812,16 @@
 					"noteRecorded": true,
 					"note": "Blocked #12: 1 unit(s) block merging\nUnits checked: 2, reused from earlier runs: 1, known failures: 1\n- u1: ListPage, HomePage; pulls #12; expected 2\n- types:root fails here and on the base with different errors. Now: a.ts: one b.ts: two Base: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "q7",
+						"body": "Blocked #12: 1 unit(s) block merging\nUnits checked: 2, reused from earlier runs: 1, known failures: 1\n- u1: ListPage, HomePage; pulls #12; expected 2\n- types:root fails here and on the base with different errors. Now: a.ts: one b.ts: two Base: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+					}
+				}
+			]
 		}
 	},
 	{
@@ -1922,7 +2004,16 @@
 						}
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "q7",
+						"body": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0\nNot in the prototype, not checked: ListPage (empty, loading); VaultPage (loading)\nNot applicable: ListPage (unavailable)"
+					}
+				}
+			]
 		}
 	},
 	{
@@ -2401,7 +2492,16 @@
 						}
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "q7",
+						"body": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0\nNot in the prototype, not checked: Part1 (empty); Part2 (empty); Part3 (empty); Part4 (empty); Part5 (empty); Part6 (empty); Part7 (empty); Part8 (empty); Part9 (empty); Part10 (empty); Part11 (empty); Part12 (empty); Part13 (empty); Part14 (empty); Part15 (empty); Part16 (empty); Part17 (empty); Part18 (empty); Part19 (empty); Part20 (empty); Part21 (empty); Part22 (empty); Part23 (empty); Part24 (empty); Part25 (empty); Part26 (empty); Part27 (empty); Part28 (empty); Part29 (empty); Part30 (empty)"
+					}
+				}
+			]
 		},
 		"heldOut": true
 	},
@@ -2557,7 +2657,16 @@
 						}
 					]
 				}
-			}
+			},
+			"requests": [
+				{
+					"action": "tracker:note",
+					"input": {
+						"item": "q7",
+						"body": "Merged #12 eeeeeeeeeeee\nUnits checked: 2, reused from earlier runs: 1, known failures: 0\nNot applicable: p7; ListPage (empty); p9"
+					}
+				}
+			]
 		},
 		"heldOut": true
 	}
