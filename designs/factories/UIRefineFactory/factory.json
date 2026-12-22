@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "name": "UIRefineFactory",
-  "summary": "Refines existing Hub pages and components toward approved prototype pictures through measured rounds, then publishes, lands, or sends the result for review.",
+  "summary": "Brings existing Hub pages and components to their approved prototype pictures: finds what is missing, writes it, then refines in measured rounds and publishes, lands, or sends the result for review.",
   "context": {
     "app": "Hub",
     "environment": "live",
@@ -9,7 +9,9 @@
     "readableData": [
       "approved prototype pictures",
       "unit measurements",
-      "style and markup of the chosen parts"
+      "style and markup of the chosen parts",
+      "the prototype's page, states and sample data",
+      "source of the chosen parts"
     ]
   },
   "budget": {
@@ -72,6 +74,27 @@
       "limits": {
         "maxPerRun": 1
       }
+    },
+    {
+      "action": "unit-engine:inspect",
+      "scope": "pinned commit cases and the approved prototype version",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "part-files:read",
+      "scope": "component files of the chosen parts",
+      "limits": {
+        "maxPerRun": 1
+      }
+    },
+    {
+      "action": "part-files:commit",
+      "scope": "component files of the chosen parts and their generated sample data; never a host, server, sign-in, access, sending or landing file",
+      "limits": {
+        "maxPerRun": 1
+      }
     }
   ],
   "steps": [
@@ -104,8 +127,92 @@
       }
     },
     {
+      "id": "find-differences",
+      "summary": "Open every case in the warm pool beside the same state and size of the approved prototype. List each difference as one kind: a missing state, sample data, or an element with its property, the wanted value and the found value. Put what this factory may not change, such as a host or server file, under cannot-do with its reason.",
+      "kind": "code",
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "inputs": [
+        "validated-request"
+      ],
+      "outputs": [
+        "difference-list"
+      ],
+      "outsideActions": [
+        "unit-engine:inspect"
+      ],
+      "after": [
+        "validate-refine-request"
+      ]
+    },
+    {
+      "id": "write-missing-code",
+      "summary": "Write the code of the missing states, in the component files of the chosen parts only. The brief holds, per state, the prototype picture, its part of the prototype list, the prototype markup, the page host's rules, the current source and the shared components to reuse. With no missing state there is no call. Return whole files, never invented content.",
+      "kind": "ai",
+      "ai": {
+        "model": "muse-ember-1.1",
+        "effort": "high",
+        "fallbackOrder": [
+          "muse-ember-1.1"
+        ],
+        "promptFile": "prompts/write-missing-code.md",
+        "tools": [],
+        "spendCap": {
+          "perRunUsd": 1,
+          "perMinuteUsd": 1
+        },
+        "timeoutMs": 180000,
+        "validationCheck": {
+          "name": "files-valid",
+          "mode": "shape"
+        }
+      },
+      "inputs": [
+        "difference-list"
+      ],
+      "outputs": [
+        "proposed-files"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "fixture"
+      },
+      "retries": {
+        "maxAttempts": 2
+      },
+      "after": [
+        "find-differences"
+      ]
+    },
+    {
+      "id": "apply-code",
+      "summary": "Generate the sample data file from the prototype. Refuse a proposed file outside the chosen parts, or one that adds a network, storage, sign-in, access or sending call, raw HTML, a package, or an import that does not exist. Type check the rest and drop a file that fails, by name. Commit what is left locally; with nothing left there is no candidate.",
+      "kind": "code",
+      "placement": "host:local",
+      "mock": {
+        "mode": "local-fake"
+      },
+      "inputs": [
+        "validated-request",
+        "difference-list",
+        "proposed-files"
+      ],
+      "outputs": [
+        "candidate"
+      ],
+      "outsideActions": [
+        "part-files:read",
+        "part-files:commit"
+      ],
+      "after": [
+        "write-missing-code"
+      ]
+    },
+    {
       "id": "choose-worst-parts",
-      "summary": "Pick at most 3 parts and 4 pictures below target, worst first: components first, then the page itself. A part without editable styles is named and the next worst is taken. Add box differences, styles with their screen-size condition, design tokens and edits that did not help. Leave out cases whose test data differs.",
+      "summary": "Pick at most 3 parts and 4 pictures below target, worst first: components first, then the page itself. A part without editable styles is named and the next worst is taken. Give each measured difference as element, property, wanted and found, with styles and their screen-size condition, design tokens and edits that did not help.",
       "kind": "code",
       "inputs": [
         "validated-request"
@@ -126,7 +233,7 @@
     },
     {
       "id": "propose-edits",
-      "summary": "Return style edits for the chosen parts, or markup edits once two style rounds in a row did not help. An edit names its condition from those in the file and uses design tokens. The call may use only what is left of the page's money and time. Never script code, hidden elements or invented content.",
+      "summary": "Return style edits that turn a found value into the wanted one for the chosen parts, or markup edits once two style rounds in a row did not help. An edit names its condition from those in the file and uses design tokens. The call may use only what is left of the page's money and time. Never script code, hidden elements or invented content.",
       "kind": "ai",
       "ai": {
         "model": "muse-ember-1.1",
@@ -188,7 +295,7 @@
     },
     {
       "id": "measure-parts",
-      "summary": "Capture every case of the parts in the warm capture pool the build already uses, never in a browser of its own, at the candidate commit, or at the requested commit when no edits were made in this run. Return match, target, pictures and any error per case, and mark a case whose test data differs from the prototype. A case without a result is an error.",
+      "summary": "Capture every case of the parts in one warm pool that serves the checkout live, moved to the candidate commit without a new build. Return match, target, pictures and any error per case. A case without a result is an error. LandFactory measures the built Hub again before anything lands.",
       "kind": "code",
       "inputs": [
         "validated-request",
@@ -233,7 +340,7 @@
     },
     {
       "id": "decide-next-round",
-      "summary": "Return land when every case reaches its target without an error or differing test data. Return review when the rounds, the page's money or its time are used up, when only differing test data is left, or after two rounds in a row that were undone or gained under 0.5 points in both style and markup edits. Otherwise return again.",
+      "summary": "Return land when every case reaches its target without an error. Return review when the rounds, the page's money or its time are used up, when only what this factory cannot do is left, named, or after two rounds in a row that were undone or gained under 0.5 points. Otherwise return again.",
       "kind": "code",
       "inputs": [
         "validated-request",
@@ -442,6 +549,18 @@
         "description": "Checking the request."
       },
       {
+        "id": "compare",
+        "description": "Listing every difference from the prototype."
+      },
+      {
+        "id": "write",
+        "description": "Writing missing states."
+      },
+      {
+        "id": "check",
+        "description": "Checking and committing the code."
+      },
+      {
         "id": "choose",
         "description": "Choosing the worst parts."
       },
@@ -483,6 +602,26 @@
         "from": "validate",
         "to": "measure",
         "on": "first measurement"
+      },
+      {
+        "from": "validate",
+        "to": "compare",
+        "on": "first run after the first measurement"
+      },
+      {
+        "from": "compare",
+        "to": "write",
+        "on": "differences listed"
+      },
+      {
+        "from": "write",
+        "to": "check",
+        "on": "files returned or none needed"
+      },
+      {
+        "from": "check",
+        "to": "measure",
+        "on": "candidate committed or none"
       },
       {
         "from": "validate",
@@ -553,6 +692,19 @@
       "description": "Code-only verification; the first measurement is the best result so far."
     },
     {
+      "name": "prepare",
+      "steps": [
+        "validate-refine-request",
+        "find-differences",
+        "write-missing-code",
+        "apply-code",
+        "measure-parts",
+        "keep-better-round",
+        "decide-next-round"
+      ],
+      "description": "Runs once, before the style rounds: writes missing states and sample data. Round 1 follows when cases are still below target."
+    },
+    {
       "name": "round",
       "steps": [
         "validate-refine-request",
@@ -583,13 +735,8 @@
       "handling": "Treat it as an error, never a pass."
     },
     {
-      "action": "measure-parts",
-      "failure": "A case's test data differs from the prototype.",
-      "handling": "Mark it test-data-differs and never send it to the model; differing test data alone leads to review with its name."
-    },
-    {
       "action": "choose-worst-parts",
-      "failure": "No part below target is left to send, because only differing test data or errors remain.",
+      "failure": "No part below target is left to send, because only errors or work this factory cannot do remain.",
       "handling": "Return an empty brief with the reason; the decision is review."
     },
     {
@@ -666,6 +813,41 @@
       "action": "unit-engine:measure",
       "failure": "The warm capture pool is not running or serves another commit.",
       "handling": "Move the same pool to the candidate commit; if that fails, stop with MEASUREMENT_FAILED. Never start a second browser pool."
+    },
+    {
+      "action": "find-differences",
+      "failure": "The prototype has no such state, or its version is not the approved one.",
+      "handling": "Name the case under cannot-do; never compare with another version."
+    },
+    {
+      "action": "write-missing-code",
+      "failure": "The model fails twice or its answer has the wrong shape.",
+      "handling": "Go on without the missing state and name it in the outcome."
+    },
+    {
+      "action": "apply-code",
+      "failure": "A file is outside the chosen parts, adds a forbidden call or fails the type check.",
+      "handling": "Drop that file and name it; no usable file means no candidate."
+    },
+    {
+      "action": "apply-code",
+      "failure": "The prototype's sample data holds a private word.",
+      "handling": "Write no sample data and name the case; the repository is public."
+    },
+    {
+      "action": "unit-engine:inspect",
+      "failure": "A page or prototype state does not open.",
+      "handling": "Name the case as an error and go on with the others."
+    },
+    {
+      "action": "part-files:read",
+      "failure": "The source of a part cannot be read.",
+      "handling": "Leave the part out and name it."
+    },
+    {
+      "action": "part-files:commit",
+      "failure": "The files cannot be committed locally.",
+      "handling": "Put the files back, produce no candidate and report the commit failure."
     }
   ],
   "data": [
