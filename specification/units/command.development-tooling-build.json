@@ -63,6 +63,7 @@
 			"src/commands/development-tooling/factory-command/factoryBuildStatus.ts",
 			"src/commands/development-tooling/factory-command/factoryBuildStep.ts",
 			"src/commands/development-tooling/factory-command/factoryBuildWaves.ts",
+			"src/commands/development-tooling/factory-command/FactoryPlanFactory.commit.ts",
 			"src/commands/development-tooling/factory-command/factoryPlan.types.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanApproval.ts",
 			"src/commands/development-tooling/factory-command/factoryPlanContracts.ts",
