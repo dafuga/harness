@@ -361,7 +361,7 @@
 					{
 						"file": "src/DemoCard.svelte",
 						"selector": ".box",
-						"property": "display",
+						"property": "Display",
 						"before": "4px",
 						"after": "none"
 					},
@@ -413,7 +413,7 @@
 					],
 					"skipped": [
 						"Unknown rule: .gone",
-						"Unsafe edit: display",
+						"Unsafe edit: Display",
 						"Unsafe edit: gap"
 					]
 				}
