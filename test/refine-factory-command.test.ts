@@ -82,3 +82,19 @@ test('stops before any model call or branch when the request cannot be run safel
 	expect(git('branch', '--show-current')).toBe('main');
 	expect(run).not.toHaveBeenCalled();
 });
+
+test('a run that could not finish ends as an error, a review does not', async () => {
+	const before = process.exitCode;
+	const run = (status: 'review' | 'stopped') =>
+		vi.fn(() => Promise.resolve({ ...done, status, reason: 'x' }));
+	const build = (status: 'review' | 'stopped', item: string) =>
+		buildExistingPage(root, 'DemoPage', { item, parts: ['DemoPage'] }, run(status));
+	try {
+		await build('review', 'c1');
+		expect(process.exitCode).toBe(before);
+		await build('stopped', 'c2');
+		expect(process.exitCode).toBe(1);
+	} finally {
+		process.exitCode = before;
+	}
+});

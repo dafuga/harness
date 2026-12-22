@@ -1,5 +1,5 @@
 export async function executeMeasureParts(input: Record<string, unknown>, deps: { "unit-engine": (action: string, request: Record<string, unknown>) => Promise<Record<string, unknown>> }): Promise<Record<string, unknown>> {
-  const fail = (): never => { const e = new Error("MEASUREMENT_FAILED") as Error & { code: string }; e.code = "MEASUREMENT_FAILED"; throw e; };
+  const fail = (reason = ""): never => { const e = new Error("MEASUREMENT_FAILED" + (reason && ": " + reason)) as Error & { code: string }; e.code = "MEASUREMENT_FAILED"; throw e; };
   if (!input || typeof input !== "object") fail();
   const vr = (input as Record<string, unknown>)["validated-request"] as Record<string, unknown> | undefined;
   if (!vr || typeof vr !== "object") fail();
@@ -22,7 +22,7 @@ export async function executeMeasureParts(input: Record<string, unknown>, deps: 
   let result: Record<string, unknown>;
   try {
     result = await engine("measure", { worktree: vr["worktree"], commit: commit, parts: parts, timeoutMs: vr["remainingMs"] });
-  } catch { fail(); }
+  } catch (error) { fail(error instanceof Error ? error.message.slice(0, 600) : ""); }
   if (!result || typeof result !== "object") fail();
   if (result["commit"] !== commit) fail();
   const casesRaw = result["cases"];
