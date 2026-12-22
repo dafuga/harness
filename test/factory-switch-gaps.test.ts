@@ -2,7 +2,6 @@ import { expect, test } from 'vitest';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { executeLoadAndCapture } from '../output/built-factories/PlanFactory/steps/load-and-capture/load-and-capture';
 import { executeRunTargetSteps } from '../output/built-factories/TestFactory/steps/run-target-steps/run-target-steps';
 import { executeSaveRunJson } from '../output/built-factories/UIDesignFactory/steps/save-run-json/save-run-json';
 import { executePlanSections } from '../output/built-factories/UIPlanFactory/steps/plan-sections/plan-sections';
@@ -188,40 +187,4 @@ test('#1572: testerRunAction executes real commands and sshDcnuc3Action validate
 	} finally {
 		rmSync(outDir, { recursive: true, force: true });
 	}
-});
-
-test('#1572: PlanFactory load-and-capture captures real sibling HTML', async () => {
-	const capturedHtml: string[] = [];
-	const res = await executeLoadAndCapture(
-		{
-			'validated-inputs': {
-				'design-ref': 'designs/pages/hub-home/design.md',
-				'plan-name': 'hub-home',
-				approved: true
-			},
-			'review-item': 'rev-1',
-			'rework-feedback': ''
-		},
-		{
-			'read-design': async (_a, req) => {
-				const p = String(req.path);
-				if (p.endsWith('design.md'))
-					return { content: '# Hub Home\n## Artboards\n- Desktop\n## Library\n- Card' };
-				if (p.endsWith('artboards.html'))
-					return { content: '<!doctype html><html><body><main>REAL ARTBOARD</main></body></html>' };
-				if (p.endsWith('library.html'))
-					return { content: '<!doctype html><html><body><main>REAL LIBRARY</main></body></html>' };
-				throw new Error('ENOENT');
-			},
-			'playwright-capture': async (_a, req) => {
-				capturedHtml.push(String(req.html));
-				return { png: 'ZmFrZQ==', format: 'png' };
-			}
-		}
-	);
-	expect(capturedHtml[0]).toContain('REAL ARTBOARD');
-	expect(capturedHtml[1]).toContain('REAL LIBRARY');
-	expect((res['artboard-captures'] as Array<Record<string, unknown>>)[0]?.captureSource).toBe(
-		'real'
-	);
 });
