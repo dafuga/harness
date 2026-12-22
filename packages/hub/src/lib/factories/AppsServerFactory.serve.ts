@@ -1,30 +1,24 @@
 import { version } from '$app/environment';
 import { env } from '$env/dynamic/private';
-import { hubEnvConfig } from '../../../../../configs/development-tooling/hubEnvConfig';
+import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
 import {
 	deriveReleaseIdempotencyKey,
 	listProjectEnvironments,
 	prepareReleaseIntent,
 	recordReleaseOutcome
-} from '../../../../../lib/factories/AppsServerFactory';
-import type {
-	AppsReleaseIntent,
-	AppsReleaseOutcome
-} from '../../../../../lib/factories/AppsServerFactory.types';
-import type {
-	HubApiFactoryEvent,
-	HubApiFactoryOperation
-} from '../../../../../lib/factories/hubApiFactoryDispatch.types';
-import { overviewSessions } from '../../../tracker-overview/trackerOverviewPolicy';
-import { resolveOwnerProject } from '../ownerProjectScope';
-import { createAppsBucketStore } from './appsStore';
-import type { AppsServerReceipt } from './appsStore.types';
+} from './AppsServerFactory';
+import type { AppsReleaseIntent, AppsReleaseOutcome } from './AppsServerFactory.types';
+import type { HubApiFactoryEvent, HubApiFactoryOperation } from './hubApiFactoryDispatch.types';
+import { overviewSessions } from '../../routes/api/tracker-overview/trackerOverviewPolicy';
+import { resolveOwnerProject } from '../../routes/api/projects/[project]/ownerProjectScope';
+import { createAppsBucketStore } from './AppsServerFactory.store';
+import type { AppsServerReceipt } from './AppsServerFactory.store.types';
 import {
 	APPS_OP_MAP,
-	appsReceiptMatches,
+	confirmReleaseReceipt,
 	handleBuildOpen,
 	handleBuildsList
-} from './serveAppsBuilds';
+} from './AppsServerFactory.buildRoutes';
 import {
 	appsActor,
 	appsErrorResponse,
@@ -33,8 +27,8 @@ import {
 	checkOpenableViewer,
 	readAppsActionBody,
 	type AppsActionBody
-} from './serveAppsGuard';
-import type { AppsRouteAction, AppsServerDeps } from './serveApps.types';
+} from './AppsServerFactory.guard';
+import type { AppsRouteAction, AppsServerDeps } from './AppsServerFactory.serve.types';
 
 async function applyReceipt(
 	intent: AppsReleaseIntent,
@@ -74,8 +68,9 @@ async function recordOutcome(
 			? appsJson({ intent, outcome: replayed.data }, 200)
 			: appsErrorResponse(replayed);
 	}
-	const receipt = (await store.getReceipt?.(intent.projectId, intent.idempotencyKey)) ?? null;
-	if (!appsReceiptMatches(receipt, intent)) {
+	const found = (await store.getReceipt?.(intent.projectId, intent.idempotencyKey)) ?? null;
+	const receipt = confirmReleaseReceipt(found, intent);
+	if (!receipt) {
 		if (!intent.replayed) await store.saveIntent?.(intent);
 		return appsJson(
 			{
@@ -86,7 +81,7 @@ async function recordOutcome(
 			503
 		);
 	}
-	return applyReceipt(intent, receipt!, store);
+	return applyReceipt(intent, receipt, store);
 }
 
 async function finishMutation(
