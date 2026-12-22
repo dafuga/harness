@@ -37,6 +37,34 @@ const modules: readonly FactoryModuleEntry[] = [
 		inputs: ['body or reason'],
 		outputs: ['Response'],
 		file: 'packages/factory-runtime/src/workflows/factory-line/modules/respond.ts'
+	},
+	{
+		name: 'plan-waves',
+		job: 'Order items so each comes after what it needs',
+		inputs: ['items'],
+		outputs: ['waves or reason'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/planWaves.ts'
+	},
+	{
+		name: 'choose-kept',
+		job: 'After a stop, choose what is kept and what runs again',
+		inputs: ['items', 'records', 'check'],
+		outputs: ['kept, run again, recheck'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/chooseKept.ts'
+	},
+	{
+		name: 'run-waves',
+		job: 'Run items wave by wave, a limited number at once',
+		inputs: ['waves', 'run', 'save', 'slots'],
+		outputs: ['results, not started, why it stopped'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/runWaves.ts'
+	},
+	{
+		name: 'choose-blamed',
+		job: 'Choose the items that go back, and why',
+		inputs: ['results', 'findings', 'round', 'items'],
+		outputs: ['done, again or stop'],
+		file: 'packages/factory-runtime/src/workflows/factory-line/modules/chooseBlamed.ts'
 	}
 ];
 
