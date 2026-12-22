@@ -33,20 +33,25 @@ export async function loadCliProgram(args: readonly string[]): Promise<Command> 
 		const { factoryAiModelConfig } =
 			await import('../configs/agents-providers/factoryAiModelConfig');
 		const selectedCommand = program.commands.find((command) => command.name() === family);
-		if (selectedCommand && (family === 'plan' || family === 'build')) {
-			const compose = selectedCommand
-				.command('compose <page>')
-				.description('Use a saved composition in this local experiment.')
-				.option('--json', 'Print the result as JSON.');
-			if (family === 'build') compose.option('--plan <file>', 'Use a saved or exported plan.');
-			compose.action(async (page: string, options) => {
-				const { composeWorkflow } = await import('../../scripts/workflowSpike');
-				await composeWorkflow(family, page, options, selectedCommand.opts().root);
-			});
-		}
-		if (selectedCommand) setFactoryDefault(selectedCommand, factoryAiModelConfig.model);
+		if (selectedCommand) configureWorkflow(selectedCommand, factoryAiModelConfig.model);
 	}
 	return program;
+}
+
+export function configureWorkflow(selectedCommand: Command, model: string) {
+	const family = selectedCommand.name();
+	if (family === 'plan' || family === 'build') {
+		const compose = selectedCommand
+			.command('compose <page>')
+			.description('Use a saved composition in this local experiment.')
+			.option('--json', 'Print the result as JSON.');
+		if (family === 'build') compose.option('--plan <file>', 'Use a saved or exported plan.');
+		compose.action(async (page: string, options) => {
+			const { composeWorkflow } = await import('../../scripts/workflowSpike');
+			await composeWorkflow(family, page, options, selectedCommand.opts().root);
+		});
+	}
+	setFactoryDefault(selectedCommand, model);
 }
 
 // Only commands that actually accept a model participate. Keep recorded mock ladders intact.
