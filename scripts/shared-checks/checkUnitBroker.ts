@@ -151,11 +151,23 @@ export async function servePool(root: string, slots: number, trial: boolean, liv
 	const units = unitJobs(root);
 	const ids = new Set(units.filter((j) => !j.shot).map((j) => j.id));
 	const shots = new Set(units.filter((j) => j.shot).map((j) => j.id));
-	const vitest = unitThread(root);
+	let thread = unitThread(root);
+	const vitest: typeof thread = {
+		run: (names) => thread.run(names),
+		ready: () => thread.ready(),
+		close: () => thread.close(),
+		get pid() {
+			return thread.pid;
+		}
+	};
+	const freshThread = () => {
+		thread.close();
+		thread = unitThread(root);
+	};
 	const pool = await dispatch();
 	const secret = '/' + randomUUID();
 	const workers = browserChannel(pool, slots, secret);
-	const managed = createPoolState(root, trial, liveDev);
+	const managed = createPoolState(root, trial, liveDev, { freshThread });
 	const api = localChannel(pool, { slots, trial, ids, shots, vitest, state: managed.state });
 	api.listen(socket, () => chmodSync(socket, 0o600));
 	try {

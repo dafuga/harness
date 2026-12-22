@@ -1,9 +1,11 @@
 import { expect, test } from 'vitest';
-import { existsSync, mkdtempSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { localChannel } from '../scripts/shared-checks/checkUnitBrokerLocal';
 import {
+	createPoolState,
 	poolIdleTimeoutMs,
 	readSocketStatus,
 	registerActivePool,
@@ -116,4 +118,40 @@ test('poolIdleTimeoutMs respects valid overrides and defaults to 20 minutes', ()
 	expect(poolIdleTimeoutMs({})).toBe(20 * 60 * 1000);
 	expect(poolIdleTimeoutMs({ HARNESS_UNIT_POOL_IDLE_MS: '5000' })).toBe(5000);
 	expect(poolIdleTimeoutMs({ HARNESS_UNIT_POOL_IDLE_MS: 'bad' })).toBe(20 * 60 * 1000);
+});
+
+test('a live pool moves to a commit with only component changes and restarts for any other', async () => {
+	const root = mkdtempSync(join(tmpdir(), 'warm-pool-git-'));
+	const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' });
+	const commit = (file: string, text: string) => {
+		mkdirSync(dirname(join(root, file)), { recursive: true });
+		writeFileSync(join(root, file), text);
+		git('add', '.');
+		git('-c', 'user.name=t', '-c', 'user.email=t@example.test', 'commit', '-qm', 'fix: ' + file);
+		return git('rev-parse', 'HEAD').trim();
+	};
+	const row = 'packages/reports/src/components/Row.svelte';
+	try {
+		git('init', '-q');
+		commit(row, 'one');
+		const calls: string[] = [];
+		const update = {
+			preview: async () => void calls.push('preview'),
+			freshThread: () => void calls.push('thread')
+		};
+		const live = createPoolState(root, false, true, update).state;
+		const built = createPoolState(root, false, false, update).state;
+		const edited = commit(row, 'two');
+		expect(await built.repin(edited, true)).toBe(false);
+		expect(calls).toEqual([]);
+		expect(await live.repin(edited, true)).toBe(true);
+		expect(calls).toEqual(['preview', 'thread']);
+		expect(live).toMatchObject({ pin: edited, tree: git('rev-parse', 'HEAD^{tree}').trim() });
+		const code = commit('packages/hub/src/lib/route.ts', 'export {}');
+		expect(await live.repin(code, true)).toBe(false);
+		expect(live.pin).toBe(edited);
+		expect(calls).toHaveLength(2);
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
 });
