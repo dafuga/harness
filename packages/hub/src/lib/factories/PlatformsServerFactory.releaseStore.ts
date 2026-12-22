@@ -72,8 +72,7 @@ async function releaseKeyFor(
 	return `${NAMESPACE}${segment}/${SECTION}/${projectHash}/${platformHash}.json`;
 }
 
-async function readJson(bucket: OverviewBucket, key: string): Promise<unknown> {
-	const stored = await bucket.get(key);
+async function readJson(stored: { text(): Promise<string> } | null): Promise<unknown> {
 	if (!stored) return null;
 	try {
 		return JSON.parse(await stored.text()) as unknown;
@@ -82,10 +81,18 @@ async function readJson(bucket: OverviewBucket, key: string): Promise<unknown> {
 	}
 }
 
-async function writeJson(bucket: OverviewBucket, key: string, value: StoredPlatformRelease) {
-	await bucket.put(key, JSON.stringify(value), {
-		httpMetadata: { contentType: 'application/json' }
+/** True when the write was made: nothing had changed since the version named. */
+async function writeJson(
+	bucket: OverviewBucket,
+	key: string,
+	value: StoredPlatformRelease,
+	etag: string | null
+) {
+	const written = await bucket.put(key, JSON.stringify(value), {
+		httpMetadata: { contentType: 'application/json' },
+		onlyIf: etag ? { etagMatches: etag } : { etagDoesNotMatch: '*' }
 	});
+	return Boolean(written);
 }
 
 function normalizeRelease(
@@ -123,20 +130,20 @@ export function toPublicPlatformRelease(record: StoredPlatformRelease): Platform
 	};
 }
 
-async function readStoredRelease(
+async function readStored(
 	bucket: OverviewBucket,
 	ownerId: string,
 	projectId: string,
 	platform: PlatformId
-): Promise<StoredPlatformRelease | null> {
+): Promise<{ record: StoredPlatformRelease | null; etag: string | null }> {
 	const id = projectId.trim();
-	if (!ownerId || !id) return null;
-	const raw = await readJson(bucket, await releaseKeyFor(ownerId, id, platform));
-	const parsed = storedReleaseSchema.safeParse(raw);
-	if (!parsed.success) return null;
-	const data = parsed.data;
-	if (data.ownerId !== ownerId || data.projectId !== id || data.platform !== platform) return null;
-	return data;
+	if (!ownerId || !id) return { record: null, etag: null };
+	const stored = await bucket.get(await releaseKeyFor(ownerId, id, platform));
+	// An unreadable record is replaced, still only if it has not changed since.
+	const etag = stored?.etag ?? null;
+	const data = storedReleaseSchema.safeParse(await readJson(stored)).data;
+	const own = data?.ownerId === ownerId && data.projectId === id && data.platform === platform;
+	return { record: own ? data : null, etag };
 }
 
 /**
@@ -148,11 +155,14 @@ export function createPlatformReleasesStore(
 	ownerId: string
 ): PlatformReleasesStore {
 	const owner = ownerId.trim();
+	const readRelease = (projectId: string, platform: PlatformId) =>
+		readStored(bucket, owner, projectId, platform);
 	return {
-		getRelease: (projectId, platform) => readStoredRelease(bucket, owner, projectId, platform),
+		readRelease,
+		getRelease: async (projectId, platform) => (await readRelease(projectId, platform)).record,
 		async listReleases(projectId) {
 			const entries = await Promise.all(
-				PLATFORM_IDS.map((platform) => readStoredRelease(bucket, owner, projectId, platform))
+				PLATFORM_IDS.map(async (platform) => (await readRelease(projectId, platform)).record)
 			);
 			return entries
 				.filter((entry): entry is StoredPlatformRelease => entry !== null)
@@ -160,7 +170,9 @@ export function createPlatformReleasesStore(
 		},
 		draftRelease: ({ projectId, platform, release }) =>
 			normalizeRelease(owner, projectId.trim(), platform, release),
-		putRelease: async (record) =>
-			writeJson(bucket, await releaseKeyFor(owner, record.projectId, record.platform), record)
+		async putRelease(record, etag) {
+			const key = await releaseKeyFor(owner, record.projectId, record.platform);
+			return (await writeJson(bucket, key, record, etag)) ? 'new' : 'already there';
+		}
 	};
 }
