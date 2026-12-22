@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { publishToGit } from '../src/workflows/factory-line/modules/publishToGit';
 
@@ -90,4 +94,60 @@ describe('publish-to-git', () => {
 		expect(await code(result)).toBe('E_BAD_ACTION_REQUEST');
 		expect(() => publishToGit({ allow: [] })).toThrow('Invalid publish-to-git settings');
 	});
+});
+
+/** A checkout and a bare local remote; no user or system Git config, no network. */
+function withRemote(run: (git: (args: string[]) => string, bare: string) => Promise<void>) {
+	const root = mkdtempSync(join(tmpdir(), 'publish-test-'));
+	const env = {
+		PATH: process.env.PATH,
+		GIT_CONFIG_GLOBAL: '/dev/null',
+		GIT_CONFIG_NOSYSTEM: '1',
+		GIT_ALLOW_PROTOCOL: 'file',
+		GIT_AUTHOR_NAME: 'mock',
+		GIT_AUTHOR_EMAIL: 'mock@example.test',
+		GIT_COMMITTER_NAME: 'mock',
+		GIT_COMMITTER_EMAIL: 'mock@example.test'
+	};
+	const git = (args: string[]) =>
+		execFileSync('git', args, { cwd: root, env, encoding: 'utf8', stdio: 'pipe' });
+	const bare = join(root, 'remote.git');
+	git(['init', '-q']);
+	git(['init', '--bare', '-q', bare]);
+	git(['remote', 'add', 'origin', bare]);
+	git(['commit', '--allow-empty', '-qm', 'base']);
+	git(['branch', 'build/x']);
+	return run(git, bare).finally(() => rmSync(root, { recursive: true, force: true }));
+}
+
+describe('publish-to-git against a real remote', () => {
+	const refs = (git: (args: string[]) => string, bare: string) =>
+		git(['--git-dir', bare, 'for-each-ref', '--format=%(refname)']).trim();
+
+	it('sends only the asked branch, whatever the push config says', () =>
+		withRemote(async (git, bare) => {
+			git(['tag', '-a', 'sibling', '-m', 'not asked']);
+			git(['config', 'push.followTags', 'true']);
+			git(['config', 'remote.origin.push', 'refs/heads/build/x:refs/heads/extra']);
+			await publish(git, { ref: 'build/x', remote: 'origin' });
+			expect(refs(git, bare)).toBe('refs/heads/build/x');
+		}));
+	it('writes nothing for refspecs, options, bad names or a second push address', () =>
+		withRemote(async (git, bare) => {
+			const bad = ['--all', ':build/x', '+build/x', 'build/x:other', 'build/../x', '-bad'];
+			for (const ref of bad)
+				await expect(publish(git, { ref, remote: 'origin' })).rejects.toThrow();
+			await expect(publish(git, { ref: 'build/x', remote: bare })).rejects.toThrow();
+			git(['config', '--add', 'remote.origin.pushurl', bare]);
+			git(['config', '--add', 'remote.origin.pushurl', bare]);
+			await expect(publish(git, { ref: 'build/x', remote: 'origin' })).rejects.toThrow();
+			expect(refs(git, bare)).toBe('');
+		}));
+	it('fails when the remote hook rejects the push', () =>
+		withRemote(async (git, bare) => {
+			writeFileSync(join(bare, 'hooks', 'pre-receive'), '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+			const result = publish(git, { ref: 'build/x', remote: 'origin' });
+			expect(await code(result)).toBe('E_GIT_PUSH_FAILED');
+			expect(refs(git, bare)).toBe('');
+		}));
 });
