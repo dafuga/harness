@@ -1,24 +1,58 @@
 import { expect, it } from 'vitest';
-import { readLastEnvironment, saveLastEnvironment } from '../../src/lib/factories/AppsFactory.last';
+import { recordLastUsedEnvironment } from '../../src/lib/factories/AppsFactory';
 import {
-	readLastCompared,
-	saveLastCompared
+	keepLastEnvironments,
+	loadLastEnvironments
+} from '../../src/lib/factories/AppsFactory.last';
+import {
+	readLastComparison,
+	recordLastComparison
+} from '../../../reports/src/lib/projects-sessions/hub-home/CompareFactory';
+import {
+	keepLastCompared,
+	loadLastCompared
 } from '../../../reports/src/lib/projects-sessions/hub-home/CompareFactory.last';
 
-it('keeps the last environment and compared version under their own keys', () => {
+function memory() {
 	const saved: Record<string, string> = {};
 	const store = {
 		getItem: (key: string) => saved[key] ?? null,
 		setItem: (key: string, value: string) => void (saved[key] = value)
 	};
-	expect(readLastEnvironment('p', () => store)).toBeNull();
-	saveLastEnvironment('p', 'staging', () => store);
-	saveLastCompared('p', 'a/b', 'v2', store);
-	expect(saved).toEqual({
-		'harness.hub.lastEnvironment.p': 'staging',
-		'harness.hub.lastCompared.p/a%2Fb': 'v2'
+	return { saved, store };
+}
+const revision = { currentRevision: 'r1', expectedRevision: 'r1', authorized: true };
+
+it('keeps the recorded environment across a reload', () => {
+	const { saved, store } = memory();
+	const next = recordLastUsedEnvironment(
+		loadLastEnvironments(() => store),
+		{
+			...revision,
+			projectId: 'p',
+			environmentId: 'staging'
+		}
+	).store;
+	expect(keepLastEnvironments(next, () => store)).toBe(true);
+	expect(Object.keys(saved)).toEqual(['harness.hub.lastEnvironment']);
+	expect(loadLastEnvironments(() => store)).toEqual({
+		p: { environmentId: 'staging', revision: 'r1' }
 	});
-	expect(readLastEnvironment('p', () => store)).toBe('staging');
-	expect(readLastCompared('p', 'a/b', store)).toBe('v2');
-	expect(readLastCompared('p', 'other', store)).toBeNull();
+	saved['harness.hub.lastEnvironment'] = '{"p":{"environmentId":1}}';
+	expect(loadLastEnvironments(() => store)).toEqual({});
+});
+
+it('keeps the recorded comparison across a reload', () => {
+	const { saved, store } = memory();
+	const next = recordLastComparison(loadLastCompared(store), {
+		...revision,
+		projectId: 'p',
+		subjectId: 's',
+		leftKey: 'e:staging'
+	}).store;
+	expect(keepLastCompared(next, store)).toBe(true);
+	expect(Object.keys(saved)).toEqual(['harness.hub.lastCompared']);
+	expect(readLastComparison(loadLastCompared(store), 'p', 's')).toBe('e:staging');
+	saved['harness.hub.lastCompared'] = 'not json';
+	expect(loadLastCompared(store)).toEqual({});
 });

@@ -1,21 +1,22 @@
+import { z } from 'zod';
 import { rememberOnDevice } from '@dafuga01/factory-runtime/modules/rememberOnDevice';
 import type { DeviceStore } from '@dafuga01/factory-runtime/modules/rememberOnDevice.types';
+import type { AppsLastUsedStore } from './AppsFactory.types';
 
-const device = rememberOnDevice({ format: 'text' });
-const key = (project: string) => 'harness.hub.lastEnvironment.' + encodeURIComponent(project);
+const saved = z.record(z.string(), z.object({ environmentId: z.string(), revision: z.string() }));
+const device = rememberOnDevice({ format: 'json' });
+const key = 'harness.hub.lastEnvironment';
 
-/** The app environment this person used last in a project, or null. */
-export function readLastEnvironment(
-	project: string,
-	open: () => DeviceStore | null
-): string | null {
-	return (device.read(open, key(project)) as string | null) || null;
+/** The environments used last on this device, per project; empty if unusable. */
+export function loadLastEnvironments(open: () => DeviceStore | null): AppsLastUsedStore {
+	const parsed = saved.safeParse(device.read(open, key));
+	return parsed.success ? parsed.data : {};
 }
 
-export function saveLastEnvironment(
-	project: string,
-	environment: string,
+/** Keeps the store that `recordLastUsedEnvironment` returned. */
+export function keepLastEnvironments(
+	value: AppsLastUsedStore,
 	open: () => DeviceStore | null
 ): boolean {
-	return device.write(open, key(project), environment);
+	return device.write(open, key, value);
 }

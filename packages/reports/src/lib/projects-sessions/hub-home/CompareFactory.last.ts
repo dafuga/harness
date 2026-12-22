@@ -1,25 +1,25 @@
+import { z } from 'zod';
 import { rememberOnDevice } from '@dafuga01/factory-runtime/modules/rememberOnDevice';
+import type { CompareKey, CompareLastUsedStore } from './CompareFactory.types';
 import type { HubScopeStore } from './hubScope.types';
 
-const device = rememberOnDevice({ format: 'text' });
-const key = (project: string, subject: string) =>
-	'harness.hub.lastCompared.' + [project, subject].map(encodeURIComponent).join('/');
+const saved = z.record(
+	z.string(),
+	z.object({
+		leftKey: z.custom<CompareKey>((key) => typeof key === 'string'),
+		revision: z.string()
+	})
+);
+const device = rememberOnDevice({ format: 'json' });
+const key = 'harness.hub.lastCompared';
 
-/** The version this person compared a subject with last, or null. */
-export function readLastCompared(
-	project: string,
-	subject: string,
-	store?: HubScopeStore
-): string | null {
-	const saved = device.read(() => store ?? localStorage, key(project, subject));
-	return (saved as string | null) || null;
+/** The versions compared last on this device, for `readLastComparison`; empty if unusable. */
+export function loadLastCompared(store?: HubScopeStore): CompareLastUsedStore {
+	const parsed = saved.safeParse(device.read(() => store ?? localStorage, key));
+	return parsed.success ? parsed.data : {};
 }
 
-export function saveLastCompared(
-	project: string,
-	subject: string,
-	version: string,
-	store?: HubScopeStore
-): boolean {
-	return device.write(() => store ?? localStorage, key(project, subject), version);
+/** Keeps the store that `recordLastComparison` returned. */
+export function keepLastCompared(value: CompareLastUsedStore, store?: HubScopeStore): boolean {
+	return device.write(() => store ?? localStorage, key, value);
 }
