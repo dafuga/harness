@@ -39,6 +39,10 @@ async function mustOpen({ api, actor, projectId }: Context) {
 	if (!(await canOpen(actor.id, projectId)).allowed) return hubFail('forbidden');
 }
 
+const singleParams = ['commit', 'branch', 'entityId', 'path', 'version', 'sha256', 'page'];
+const repeated = (params: URLSearchParams) =>
+	singleParams.some((key) => params.getAll(key).length > 1);
+
 export async function readParts(
 	c: Context,
 	operation: string,
@@ -48,9 +52,7 @@ export async function readParts(
 	if (!access({ actor, kind: 'browser' }).allowed) return reply({ error: 'session-required' }, 401);
 	if (request.method !== 'GET') return reply({ error: 'method-denied' }, 405);
 	const params = new URL(request.url).searchParams;
-	for (const key of ['commit', 'branch', 'entityId', 'path', 'version', 'sha256', 'page']) {
-		if (params.getAll(key).length > 1) return hubFail('invalid-input');
-	}
+	if (repeated(params)) return hubFail('invalid-input');
 	const commit = params.get('commit');
 	if (operation === 'registry') {
 		if (!commit || !commitPattern.test(commit)) return hubFail('invalid-input');
