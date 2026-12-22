@@ -31,7 +31,9 @@ const tools = new Set([
 	'PlanFactory',
 	'TestFactory',
 	'FactoryPlanFactory',
-	'FactoryBuildFactory'
+	'FactoryBuildFactory',
+	'UIPlanFactory',
+	'UIBuildFactory'
 ]);
 const distributed = new Set(['AgentsServerFactory', 'AppsServerFactory']);
 

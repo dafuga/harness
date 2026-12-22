@@ -2117,6 +2117,32 @@
 				"errors": ["The result is not approved — Stops before the next step."]
 			}
 		},
+		"UIPlanFactory": {
+			"id": "UIPlanFactory",
+			"name": "Plan a page or component",
+			"description": "Splits an approved page or component design into parts.",
+			"contract": {
+				"inputs": ["the name of a page or component"],
+				"outputs": ["result to review"],
+				"reads": ["code and designs in git"],
+				"saves": ["files on a branch, never live"],
+				"states": [],
+				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
+		"UIBuildFactory": {
+			"id": "UIBuildFactory",
+			"name": "Build a page or component",
+			"description": "Builds an approved page or component and checks its match.",
+			"contract": {
+				"inputs": ["the name of a page or component"],
+				"outputs": ["result to review"],
+				"reads": ["code and designs in git"],
+				"saves": ["files on a branch, never live"],
+				"states": [],
+				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
 		"TestFactory": {
 			"id": "TestFactory",
 			"name": "Test a part",

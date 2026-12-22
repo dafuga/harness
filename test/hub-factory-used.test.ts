@@ -39,7 +39,8 @@ it('uses every factory the Hub design lists, from the apps, the command line or 
 	);
 	const unused = listed.filter((name) => {
 		const own = factoryModules(sources, name);
-		const run = new RegExp(`(runFactory\\(\\s*|name: )'${name}'`);
+		// A command names the line it runs: in the call, as its `name`, or in its table of modes.
+		const run = new RegExp(`(runFactory\\(\\s*|\\b(name|design|plan|build): )'${name}'`);
 		return ![...seen].some(
 			(path) =>
 				!own.has(path) &&

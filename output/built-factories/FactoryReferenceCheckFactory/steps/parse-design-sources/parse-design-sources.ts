@@ -371,7 +371,7 @@ function parseHubContracts(raw: unknown, source: string) {
 		const pr = plannedFor(name);
 		const side: FactorySide = name.endsWith('ServerFactory')
 			? 'server'
-			: /^(?:(?:Factory)?(?:Build|Plan)|Design|Test)Factory$/.test(name)
+			: /^(?:(?:Factory|UI)?(?:Build|Plan)|Design|Test)Factory$/.test(name)
 				? 'host'
 				: 'client';
 		standaloneFactories.push({
