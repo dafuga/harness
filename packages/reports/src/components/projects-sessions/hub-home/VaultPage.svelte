@@ -6,6 +6,7 @@
 	import ListRow from './ListRow.svelte';
 	import SecretForm from './SecretForm.svelte';
 	import SecureBrowser from './SecureBrowser.svelte';
+	import ContainerBrowserView from './ContainerBrowserView.svelte';
 	import StatusLabel from './StatusLabel.svelte';
 	import VaultPageRequests from './VaultPageRequests.svelte';
 	import VaultPageSecondary from './VaultPageSecondary.svelte';
@@ -29,7 +30,8 @@
 		initialTab = 'pending', loading = false, error = '', now = Date.now(), verifiedDevice = false,
 		activeRequest, secretRequirement, secretSaved = null, secureBrowser,
 		onRetry, onApprove, onDeny, onDecision, onTakeOver, onSaveSecret,
-		onScanCard, onHandBack, onStopBrowser, onToggleLogin
+		onScanCard, onHandBack, onStopBrowser, onToggleLogin, containerBrowser, onTakeOverBrowser,
+		onBrowserBack, onBrowserForward, onBrowserReload, onRestartBrowser
 	}: VaultPageProps = $props();
 
 	let chosenTab = $state<'pending' | 'history' | null>(null);
@@ -181,6 +183,14 @@
 				onStop={isOwnerAuthorized ? onStopBrowser : undefined}
 			/>
 		</ListGroup>
+	{/if}
+	{#if containerBrowser !== undefined}
+		<!-- prettier-ignore -->
+		<ContainerBrowserView {...(isOwnerAuthorized && containerBrowser) || { state: 'unavailable' }} disabled={!isOwnerAuthorized}
+			onBack={isOwnerAuthorized ? onBrowserBack : undefined} onForward={isOwnerAuthorized ? onBrowserForward : undefined}
+			onReload={isOwnerAuthorized ? onBrowserReload : undefined} onTakeOver={isOwnerAuthorized ? onTakeOverBrowser : undefined}
+			onHandBack={isOwnerAuthorized ? onHandBack : undefined} onStop={isOwnerAuthorized ? onStopBrowser : undefined}
+			onRestart={isOwnerAuthorized ? onRestartBrowser : undefined} />
 	{/if}
 	{#if !loading && !error && canShowRequests}
 		<VaultPageRequests

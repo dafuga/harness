@@ -1,4 +1,5 @@
 import type { SecretKind, SecretRequirement, SecretSavedSummary } from './SecretForm.types';
+import type { ContainerBrowserViewProps } from './ContainerBrowserView.types';
 import type { SecureBrowserStatus } from './SecureBrowser.types';
 import type { VaultRequestView } from './VaultRequest.types';
 
@@ -59,6 +60,7 @@ export interface VaultPageProps {
 	secretRequirement?: SecretRequirement | null;
 	secretSaved?: SecretSavedSummary | null;
 	secureBrowser?: VaultSecureBrowserInput | null;
+	containerBrowser?: VaultContainerBrowserInput | null;
 	onRetry?: () => void;
 	onApprove?: (id: string) => void;
 	onDeny?: (id: string) => void;
@@ -79,5 +81,16 @@ export interface VaultPageProps {
 	onScanCard?: () => void;
 	onHandBack?: () => void;
 	onStopBrowser?: () => void;
+	onTakeOverBrowser?: () => void;
+	onBrowserBack?: () => void;
+	onBrowserForward?: () => void;
+	onBrowserReload?: () => void;
+	onRestartBrowser?: () => void;
 	onToggleLogin?: (id: string, next: boolean) => void;
 }
+
+/** What the Vault page shows of a container browser; its actions follow the owner gate. */
+export type VaultContainerBrowserInput = Pick<
+	ContainerBrowserViewProps,
+	'title' | 'subtitle' | 'state' | 'url' | 'canBack' | 'canForward'
+>;

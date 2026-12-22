@@ -15,16 +15,6 @@
 		unavailable: 'Unavailable'
 	};
 
-	function safeHttpsSite(raw: unknown): { origin: string; display: string } | null {
-		if (typeof raw !== 'string') return null;
-		const trimmed = raw.trim();
-		if (!trimmed || /\s/.test(trimmed) || !URL.canParse(trimmed)) return null;
-		const parsed = new URL(trimmed);
-		if (parsed.protocol !== 'https:' || parsed.username || parsed.password) return null;
-		const path = parsed.pathname && parsed.pathname !== '/' ? parsed.pathname : '';
-		return { origin: parsed.origin, display: `${parsed.origin}${path}` };
-	}
-
 	function parseTimeLeft(value: number | string | undefined): { label: string; expired: boolean } {
 		if (typeof value === 'number') {
 			if (!Number.isFinite(value)) return { label: 'Unavailable', expired: false };
@@ -43,6 +33,7 @@
 </script>
 
 <script lang="ts">
+	import { readHttpsSite } from './readHttpsSite';
 	import EmptyMessage from './EmptyMessage.svelte';
 	import StatusLabel from './StatusLabel.svelte';
 	import './SecureBrowser.css';
@@ -71,7 +62,7 @@
 		onStop?: () => void;
 	} = $props();
 
-	const target = $derived(safeHttpsSite(site));
+	const target = $derived(readHttpsSite(site));
 	const timing = $derived(parseTimeLeft(timeLeft));
 	const effectiveStatus = $derived<SecureBrowserStatus | 'unavailable'>(
 		status === 'computer-off' || status === 'stopped'
@@ -196,11 +187,8 @@
 				disabled={!canHandBack}
 				onclick={() => onHandBack?.()}>Hand back</hx-button
 			>
-			<hx-button
-				type="button"
-				class="sb-btn sb-stop"
-				disabled={!canStop}
-				onclick={() => onStop?.()}>Stop</hx-button
+			<hx-button type="button" class="sb-btn sb-stop" disabled={!canStop} onclick={() => onStop?.()}
+				>Stop</hx-button
 			>
 		</hx-footer>
 	{/if}

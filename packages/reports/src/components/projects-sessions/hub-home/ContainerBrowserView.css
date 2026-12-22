@@ -1,0 +1,90 @@
+[data-part='ContainerBrowserView'].cbv {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hx-space-12);
+	min-width: 0;
+	padding: var(--hx-space-16);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-xlarge);
+	background: var(--hx-color-surface);
+}
+[data-part='ContainerBrowserView'] .cbv-head,
+[data-part='ContainerBrowserView'] .cbv-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--hx-space-8);
+}
+[data-part='ContainerBrowserView'] .cbv-head {
+	justify-content: space-between;
+}
+[data-part='ContainerBrowserView'] h3,
+[data-part='ContainerBrowserView'] .cbv-note {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+[data-part='ContainerBrowserView'] .cbv-note {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-compact-plus);
+}
+[data-part='ContainerBrowserView'] .cbv-bar {
+	display: flex;
+	align-items: center;
+	gap: var(--hx-space-6);
+	padding: var(--hx-space-6);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
+}
+[data-part='ContainerBrowserView'] .cbv-move {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 44px;
+	height: 44px;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+[data-part='ContainerBrowserView'] .cbv-url {
+	flex: 1;
+	min-width: 0;
+	padding: var(--hx-space-6) var(--hx-space-10);
+	border-radius: var(--hx-radius-small);
+	background: var(--hx-color-hover);
+	font-size: var(--hx-type-size-compact);
+	overflow-wrap: anywhere;
+}
+[data-part='ContainerBrowserView'] .cbv-page {
+	min-height: 190px;
+	padding: var(--hx-space-16);
+	border-radius: var(--hx-radius-large);
+	background: var(--hx-color-personal-primary-text);
+	color: var(--hx-color-hub-on-gold);
+}
+[data-part='ContainerBrowserView'][data-state='takeover'] .cbv-page {
+	box-shadow: inset 0 0 0 var(--hx-border-thick) var(--hx-color-success);
+}
+[data-part='ContainerBrowserView'] .cbv-btn {
+	min-height: 44px;
+	padding: 0 var(--hx-space-16);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-surface-raised);
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+[data-part='ContainerBrowserView'] .cbv-primary {
+	border-color: var(--hx-color-primary);
+	background: var(--hx-color-primary);
+	color: var(--hx-color-primary-contrast);
+}
+[data-part='ContainerBrowserView'] .cbv-stop {
+	color: var(--hx-color-error-ink);
+}
+[data-part='ContainerBrowserView'] button:disabled {
+	opacity: var(--hx-opacity-dim);
+	cursor: default;
+}
