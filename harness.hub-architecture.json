@@ -836,7 +836,6 @@
 		"packages/relay/src/lib/execution-runtimes/host-runtime/socket-frame-service/frameTooLarge.ts",
 		"packages/relay/src/lib/networking-security/relay/ConnectGuardMiddleware.ts",
 		"packages/relay/src/lib/networking-security/relay/PublicRelayController.ts",
-		"packages/relay/src/lib/networking-security/relay/RelayServerFactory.ts",
 		"packages/relay/src/lib/networking-security/sync/AccountSyncObject.ts",
 		"packages/relay/src/lib/networking-security/sync/SyncEnrollments.ts",
 		"packages/relay/src/lib/networking-security/sync/SyncHttp.ts",

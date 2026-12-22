@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "name": "RelayServerFactory",
+  "summary": "Keeps the live connection between a person's devices and computers and passes on sealed messages it cannot read.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "connection headers",
+      "pairing code",
+      "sealed message envelope"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 1,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "reserve-limit",
+      "summary": "Count pairing calls and failed connections per computer in a fixed time; a device with a valid key is never refused because of other people's failures.",
+      "kind": "code",
+      "inputs": [
+        "request"
+      ],
+      "outputs": [
+        "counted request or refusal"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "check-device-or-computer-proof",
+      "summary": "Require the secret key of that computer or device over a secure connection from an allowed address; refuse a removed device.",
+      "kind": "code",
+      "inputs": [
+        "counted request or refusal"
+      ],
+      "outputs": [
+        "proven caller"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "reserve-limit"
+      ]
+    },
+    {
+      "id": "pair-device",
+      "summary": "Pair a device with a computer: a pairing expires, is used once, and the computer approves exactly that request.",
+      "kind": "code",
+      "inputs": [
+        "proven caller"
+      ],
+      "outputs": [
+        "paired device"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "check-device-or-computer-proof"
+      ]
+    },
+    {
+      "id": "pass-sealed-messages",
+      "summary": "Pass sealed messages only between one computer and its own devices, within a size limit, without reading them.",
+      "kind": "code",
+      "inputs": [
+        "paired device"
+      ],
+      "outputs": [
+        "message passed on"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "pair-device"
+      ]
+    },
+    {
+      "id": "respond",
+      "summary": "Answer private JSON that is never cached.",
+      "kind": "code",
+      "inputs": [
+        "message passed on"
+      ],
+      "outputs": [
+        "response"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "pass-sealed-messages"
+      ]
+    }
+  ]
+}
