@@ -130,7 +130,6 @@
 				>Type the code it shows<hx-input
 					class="code"
 					placeholder="XXXX-XXXX"
-					maxlength="9"
 					bind:value={code}
 					required
 					autocomplete="one-time-code"
@@ -163,38 +162,44 @@
 
 <style>
 	.approve {
+		margin: 3px 0 0;
 		display: grid;
 		justify-items: center;
-		gap: 10px;
+		gap: 13px;
 		width: 100%;
 	}
 	.approve :global(label) {
 		display: grid;
 		justify-items: center;
-		gap: 6px;
+		gap: 8px;
 		width: 100%;
 		font-size: var(--hx-type-size-compact);
 		font-weight: var(--hx-style-weight-semibold);
 	}
 	.code {
 		box-sizing: border-box;
-		width: 100%;
+		width: min(100%, 354px);
 		min-height: 58px;
 		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
 		border-radius: var(--hx-radius-large);
-		background: var(--hx-color-background);
+		background: #262624;
 		color: var(--hx-color-text);
 		text-align: center;
 		text-transform: uppercase;
-		font-family: var(--hx-font-family-mono);
+		font-family: var(--hx-font-family-code);
 		font-size: 24px;
 		letter-spacing: 0.12em;
 	}
 	.note {
 		margin: 0;
 		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-compact);
-		line-height: var(--hx-style-leading-normal);
+		font-size: 14px;
+		line-height: 20px;
+	}
+	:global([data-part='SignInPage'] summary) {
+		margin-bottom: 3px;
+		font-weight: 400;
+		cursor: pointer;
 	}
 	.bad {
 		color: var(--hx-color-danger);
@@ -209,7 +214,7 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		min-height: 42px;
+		min-height: 36px;
 		padding: 0 16px;
 		border: var(--hx-border-thin) solid var(--hx-color-border);
 		border-radius: var(--hx-radius-pill);
@@ -229,5 +234,11 @@
 	.go:disabled {
 		opacity: 0.45;
 		cursor: default;
+	}
+	@media (max-width: 600px) {
+		.go,
+		.no {
+			min-height: 42px;
+		}
 	}
 </style>
