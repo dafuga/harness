@@ -1,0 +1,42 @@
+{
+	"schemaVersion": 1,
+	"page": "SettingsPage",
+	"prototype": "1797918279-16a2",
+	"parts": [
+		{
+			"kind": "page",
+			"name": "SettingsPage",
+			"action": "refine",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/SettingsPage.svelte",
+			"version": "c9e4cdf778bfb6f7418eb47b3ae493c7b448e082b96b72f63cbb1f1b81e27043"
+		},
+		{
+			"kind": "component",
+			"name": "ListRow",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/ListRow.svelte",
+			"version": "0be15115ff1a7cc844638fc565eba577b4450e6ad9ca5a8fae563a1faddb1bd5"
+		},
+		{
+			"kind": "component",
+			"name": "ListGroup",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/ListGroup.svelte",
+			"version": "9dab8ee0434a86edeeaa9b2df5ef51331e3a3c8fb52c7824842b050222ddf562"
+		},
+		{
+			"kind": "factory",
+			"name": "SettingsFactory",
+			"action": "reuse",
+			"file": "packages/reports/src/lib/projects-sessions/hub-home/SettingsFactory.ts",
+			"version": "800aa1fb48058f25b518e00937b82191646fd10c474e493f9a8871e343c2ae95"
+		},
+		{
+			"kind": "module",
+			"name": "remember-on-device",
+			"action": "reuse",
+			"file": "packages/factory-runtime/src/workflows/factory-line/modules/rememberOnDevice.ts",
+			"version": "49e30c14ae026725ec0d0442de3d26cc6fe40443a59ef76f948fd651b5e8c1a8"
+		}
+	]
+}

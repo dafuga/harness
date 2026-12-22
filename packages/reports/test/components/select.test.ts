@@ -1,7 +1,7 @@
 import { createRawSnippet } from 'svelte';
 import { render } from 'svelte/server';
 import { expect, test } from 'vitest';
-import Select from '../../src/components/Select.svelte';
+import Select from '../../src/components/shared-primitives/Select.svelte';
 
 const option = createRawSnippet(() => ({
 	render: () => '<option value="tablet">920px tablet</option>'

@@ -17,7 +17,7 @@ const picked = (file: string) => unitJobs(root, [file], true).map((job) => job.i
 
 test.each([
 	'packages/hub/src/components/shared-primitives/tasks.css',
-	'packages/reports/src/components/projects-sessions/hub-home/SettingRow.svelte'
+	'packages/reports/src/components/projects-sessions/hub-home/ListRowControl.svelte'
 ])(
 	'a change to %s picks the style test and still what uses the file',
 	(file) => {

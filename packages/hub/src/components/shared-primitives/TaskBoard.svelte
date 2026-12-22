@@ -40,7 +40,10 @@
 
 <script lang="ts">
 	import { tick, untrack } from 'svelte';
-	import TaskCard from './TaskCard.svelte';
+	import TaskCard from '$reports/components/projects-sessions/hub-home/TaskCard.svelte';
+	import TaskColumnChips from './TaskColumnChips.svelte';
+	import { taskCardView } from '../../lib/factories/taskCardView';
+	import EmptyMessage from '$reports/components/projects-sessions/hub-home/EmptyMessage.svelte';
 	import type { filterTaskBoard } from '../../lib/factories/tasksView';
 	let {
 		columns,
@@ -49,7 +52,8 @@
 		selectedId,
 		onOpen,
 		onDone,
-		onResume
+		onResume,
+		notice
 	}: {
 		columns: ReturnType<typeof filterTaskBoard>['columns'];
 		layout?: 'board' | 'list';
@@ -58,6 +62,7 @@
 		onOpen: (task: DuetTaskItem) => void;
 		onDone?: (task: DuetTaskItem) => void;
 		onResume?: (task: DuetTaskItem) => void;
+		notice?: { loading?: boolean; error?: string; retry?: () => void };
 	} = $props();
 	let active = $state('needs');
 	const current = $derived(columns.some((c) => c.id === active) ? active : (columns[0]?.id ?? ''));
@@ -142,65 +147,62 @@
 		});
 	});
 </script>
-
-<hx-div class="chips only-p" role="group" aria-label="Task columns">
-	{#each columns as col (col.id)}
-		<hx-button
-			type="button"
-			class={current === col.id ? 'chip on' : 'chip'}
-			aria-pressed={current === col.id}
-			onclick={() => {
-				active = col.id;
-				if (layout === 'list') lists[col.id]?.parentElement?.scrollIntoView({ block: 'nearest' });
-			}}>{col.label} <hx-span class="col-count">{col.tasks.length}</hx-span></hx-button
-		>
-	{/each}
-</hx-div>
-<hx-div
-	class={layout === 'board' ? 'board' : 'tlist'}
-	data-part="TaskBoard"
-	data-harness-component="task-board"
->
-	{#each columns as col (col.id)}
-		{@const win = computeTaskWindow(col.tasks, heights[layout], views[col.id] ?? null)}
-		{#if layout === 'board' || col.tasks.length}
-			<hx-section class={current === col.id ? 'col cur' : 'col'} aria-label={col.label}>
-				<hx-header class={layout === 'list' ? 'tlist-head' : undefined}
-					>{#if layout === 'board'}<hx-i class={'dot ' + col.tone}></hx-i>{/if}{col.label}<hx-span
-						class="n">{col.tasks.length}</hx-span
-					></hx-header
-				>
-				<hx-ul class={win.style ? 'tb-win' : undefined} style={win.style} use:bindList={col.id}>
-					{#each col.tasks.slice(win.start, win.end) as task (task.id)}
-						<hx-li data-task-id={task.id}
-							><TaskCard
-								{task}
-								layout={layout === 'board' ? 'card' : 'row'}
-								selected={task.id === selectedId}
-								{onOpen}
-								{onDone}
-								{onResume}
-							/></hx-li
-						>
-					{:else}
-						<hx-li
-							><hx-div class="empty"
-								>{query.trim()
-									? 'No match.'
-									: col.id === 'needs'
-										? 'Nothing needs you.'
-										: 'Empty.'}</hx-div
-							></hx-li
-						>
-					{/each}
-				</hx-ul>
-			</hx-section>
-		{/if}
-	{/each}
-	{#if layout === 'list' && !columns.some((c) => c.tasks.length)}<hx-div class="empty"
-			>No match.</hx-div
-		>{/if}
-</hx-div>
+{#if notice?.loading || notice?.error}<EmptyMessage
+		kind={notice.error ? 'failed' : 'loading'}
+		text={notice.error ?? 'Loading…'}
+		retry={notice.retry}
+	/>{:else}
+	<TaskColumnChips
+		{columns}
+		{current}
+		onPick={(id) => {
+			active = id;
+			if (layout === 'list') lists[id]?.parentElement?.scrollIntoView({ block: 'nearest' });
+		}}
+	/>
+	<hx-div
+		class={layout === 'board' ? 'board' : 'tlist'}
+		data-part="TaskBoard"
+		data-harness-component="task-board"
+	>
+		{#each columns as col (col.id)}
+			{@const win = computeTaskWindow(col.tasks, heights[layout], views[col.id] ?? null)}
+			{#if layout === 'board' || col.tasks.length}
+				<hx-section class={current === col.id ? 'col cur' : 'col'} aria-label={col.label}>
+					<hx-header class={layout === 'list' ? 'tlist-head' : undefined}
+						>{#if layout === 'board'}<hx-i class={'dot ' + col.tone}></hx-i>{/if}{col.label}<hx-span
+							class="n">{col.tasks.length}</hx-span
+						></hx-header
+					>
+					<hx-ul class={win.style ? 'tb-win' : undefined} style={win.style} use:bindList={col.id}>
+						{#each col.tasks.slice(win.start, win.end) as task (task.id)}
+							<hx-li data-task-id={task.id}
+								><TaskCard
+									{...taskCardView(task, { onOpen, onDone, onResume })}
+									layout={layout === 'board' ? 'card' : 'row'}
+									selected={task.id === selectedId}
+								/></hx-li
+							>
+						{:else}
+							<hx-li
+								><hx-div class="empty"
+									>{query.trim()
+										? 'No match.'
+										: col.id === 'needs'
+											? 'Nothing needs you.'
+											: 'Empty.'}</hx-div
+								></hx-li
+							>
+						{/each}
+					</hx-ul>
+				</hx-section>
+			{/if}
+		{/each}
+		{#if layout === 'list' && !columns.some((c) => c.tasks.length)}<hx-div class="empty"
+				>No match.</hx-div
+			>{/if}
+	</hx-div>
+{/if}
 
 <style>
 	.chips.only-p {
@@ -212,6 +214,6 @@
 		gap: var(--hx-space-4);
 	}
 	.col-count {
-		font-variant-numeric: proportional-nums;
+		font-variant-numeric: initial;
 	}
 </style>

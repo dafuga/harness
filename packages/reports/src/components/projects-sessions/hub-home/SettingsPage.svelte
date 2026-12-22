@@ -18,7 +18,7 @@
 		type SettingsPageProps
 	} from '$reports/lib/projects-sessions/hub-home/SettingsFactory';
 	import ListGroup from './ListGroup.svelte';
-	import SettingRow from './SettingRow.svelte';
+	import ListRow from './ListRow.svelte';
 	import SettingsDevicesSection from './SettingsDevicesSection.svelte';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	import '$reports/lib/styles/hub-home/settings-page.css';
@@ -88,105 +88,125 @@
 <hx-div class="oh-page settings" data-harness-component="settings-page" data-part="SettingsPage">
 	{#if subtitle}<hx-p class="settings-sub">{subtitle}</hx-p>{/if}
 	<ListGroup title="Tasks">
-		<SettingRow
-			name="Split work and personal"
-			help="Show the work and personal icons beside search."
-			value={preferences.split}
-			changed={(split) => change({ ...preferences, split: split === true })}
+		<ListRow
+			title="Split work and personal"
+			quietLine="Show the work and personal icons beside search."
+			control={{
+				value: preferences.split,
+				changed: (split) => change({ ...preferences, split: split === true })
+			}}
 		/>
-		<SettingRow
-			name="Layout"
-			help="How the Tasks page is drawn."
-			value={preferences.layout}
-			options={[
-				{ label: 'Board', value: 'board' },
-				{ label: 'List', value: 'list' }
-			]}
-			changed={(layout) => change({ ...preferences, layout: layout === 'list' ? 'list' : 'board' })}
+		<ListRow
+			title="Layout"
+			quietLine="How the Tasks page is drawn."
+			control={{
+				value: preferences.layout,
+				options: [
+					{ label: 'Board', value: 'board' },
+					{ label: 'List', value: 'list' }
+				],
+				changed: (layout) =>
+					change({ ...preferences, layout: layout === 'list' ? 'list' : 'board' })
+			}}
 		/>
 		{#if !saved}<hx-p class="settings-alert" role="alert">
 				This choice will reset when the app closes.
 			</hx-p>{/if}
 	</ListGroup>
 	<ListGroup title="Appearance">
-		<SettingRow
-			name="Colours"
-			help="Used on every device."
-			value={appearance}
-			options={[
-				{ label: 'Dark', value: 'dark' },
-				{ label: 'Light', value: 'light' }
-			]}
-			changed={chooseAppearance}
+		<ListRow
+			title="Colours"
+			quietLine="Used on every device."
+			control={{
+				value: appearance,
+				options: [
+					{ label: 'Dark', value: 'dark' },
+					{ label: 'Light', value: 'light' }
+				],
+				changed: chooseAppearance
+			}}
 		/>
 		{#if !appearanceSaved}<hx-p class="settings-alert" role="alert">
 				Not saved; this choice resets when the page reloads.
 			</hx-p>{/if}
 	</ListGroup>
 	<ListGroup title="Notifications">
-		<SettingRow
-			name="Notifications"
-			help="On this Mac and your iPhone."
-			value={pushToggleValue}
-			status={formatDeviceNotificationStatus(pushStatus)}
-			changed={onTogglePush ? (next) => onTogglePush(next === true) : undefined}
+		<ListRow
+			title="Notifications"
+			quietLine="On this Mac and your iPhone."
+			control={{
+				value: pushToggleValue,
+				status: formatDeviceNotificationStatus(pushStatus),
+				changed: onTogglePush ? (next) => onTogglePush(next === true) : undefined
+			}}
 		/>
-		<SettingRow
-			name="Quiet hours"
-			help={formatQuietHoursHelp(quietWindow)}
-			value={notificationPreferences ? quietWindow.enabled : null}
-			status={notificationPreferences ? undefined : 'Unavailable'}
-			changed={notificationChange && notificationPreferences
-				? (enabled) =>
-						notificationChange({
-							...notificationPreferences,
-							quiet: { ...quietWindow, enabled: enabled === true }
-						})
-				: undefined}
+		<ListRow
+			title="Quiet hours"
+			quietLine={formatQuietHoursHelp(quietWindow)}
+			control={{
+				value: notificationPreferences ? quietWindow.enabled : null,
+				status: notificationPreferences ? undefined : 'Unavailable',
+				changed:
+					notificationChange && notificationPreferences
+						? (enabled) =>
+								notificationChange({
+									...notificationPreferences,
+									quiet: { ...quietWindow, enabled: enabled === true }
+								})
+						: undefined
+			}}
 		/>
-		<SettingRow
-			name="30-minute digest"
-			help="Group quiet updates into one message."
-			value={notificationPreferences ? notificationPreferences.digest : null}
-			status={notificationPreferences ? undefined : 'Unavailable'}
-			changed={notificationChange && notificationPreferences
-				? (digest) => notificationChange({ ...notificationPreferences, digest: digest === true })
-				: undefined}
+		<ListRow
+			title="30-minute digest"
+			quietLine="Group quiet updates into one message."
+			control={{
+				value: notificationPreferences ? notificationPreferences.digest : null,
+				status: notificationPreferences ? undefined : 'Unavailable',
+				changed:
+					notificationChange && notificationPreferences
+						? (digest) =>
+								notificationChange({ ...notificationPreferences, digest: digest === true })
+						: undefined
+			}}
 		/>
 		{#if !notificationSaved}<hx-p class="settings-alert" role="alert">
 				This choice will reset when the app closes.
 			</hx-p>{/if}
 	</ListGroup>
 	<ListGroup title="Agents">
-		<SettingRow
-			name="Default agent"
-			help="Opens when you tap Ask for changes or the chat button."
-			value={selectedAgent}
-			options={agentItems}
-			control="select"
-			selectId="set-agent"
-			changed={agentChange
-				? (id) =>
-						agentChange({
-							defaultAgentId: typeof id === 'string' ? id : null,
-							defaultModel: selectedModel
-						})
-				: undefined}
+		<ListRow
+			title="Default agent"
+			quietLine="Opens when you tap Ask in chat or the chat button."
+			control={{
+				value: selectedAgent,
+				options: agentItems,
+				as: 'select',
+				id: 'set-agent',
+				changed: agentChange
+					? (id) =>
+							agentChange({
+								defaultAgentId: typeof id === 'string' ? id : null,
+								defaultModel: selectedModel
+							})
+					: undefined
+			}}
 		/>
-		<SettingRow
-			name="Model for new tasks"
-			help="You can change it on each task."
-			value={selectedModel}
-			options={modelItems}
-			control="select"
-			selectId="set-model"
-			changed={agentChange
-				? (model) =>
-						agentChange({
-							defaultAgentId: selectedAgent,
-							defaultModel: typeof model === 'string' ? model : null
-						})
-				: undefined}
+		<ListRow
+			title="Model for new tasks"
+			quietLine="You can change it on each task."
+			control={{
+				value: selectedModel,
+				options: modelItems,
+				as: 'select',
+				id: 'set-model',
+				changed: agentChange
+					? (model) =>
+							agentChange({
+								defaultAgentId: selectedAgent,
+								defaultModel: typeof model === 'string' ? model : null
+							})
+					: undefined
+			}}
 		/>
 		{#if !agentSaved}<hx-p class="settings-alert" role="alert">
 				This choice will reset when the app closes.

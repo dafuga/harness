@@ -3,7 +3,7 @@
 <!-- @harness-uid u_v7cjp2ngw4 -->
 <script lang="ts">
 	import '$reports/lib/styles/hub-home/personal-calendar.css';
-	import Modal from '$reports/components/Modal.svelte';
+	import Modal from '$reports/components/shared-primitives/Modal.svelte';
 	import { defaultNewReminderArea } from '$reports/lib/projects-sessions/hub-home/hubCalendarModel';
 	import type {
 		HubCalendarArea,

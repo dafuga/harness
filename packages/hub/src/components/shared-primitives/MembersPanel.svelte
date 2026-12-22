@@ -3,7 +3,7 @@
 <!-- @harness-uid u_pmdjhvtebz -->
 <!-- @harness-view overview -->
 <script lang="ts">
-	import Modal from '$shared/Modal.svelte';
+	import Modal from '$shared/shared-primitives/Modal.svelte';
 	import { resolve } from '$app/paths';
 	import { onMount } from 'svelte';
 	import type { Member, ProjectSummary } from 'collaboration';
