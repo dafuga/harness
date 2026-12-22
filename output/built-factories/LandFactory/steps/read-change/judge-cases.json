@@ -1,0 +1,652 @@
+[
+	{
+		"id": "read-change:land",
+		"lane": "call",
+		"scenario": "success",
+		"description": "An open pull request to main keeps the source and the rebased commit apart.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"pulls": [
+							{
+								"number": 12,
+								"title": "Tidy the list",
+								"state": "OPEN",
+								"isDraft": false,
+								"isFork": false,
+								"baseBranch": "main",
+								"headBranch": "topic/list",
+								"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+								"files": [
+									"src/list.ts"
+								]
+							}
+						]
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"rebased": true,
+						"worktree": "/checkout",
+						"files": [
+							"src/list.ts"
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"change": {
+					"mode": "land",
+					"pr": 12,
+					"title": "Tidy the list",
+					"baseBranch": "main",
+					"headBranch": "topic/list",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"rebased": true,
+					"worktree": "/checkout",
+					"files": [
+						"src/list.ts"
+					],
+					"pulls": [
+						{
+							"number": 12,
+							"files": [
+								"src/list.ts"
+							]
+						}
+					]
+				}
+			}
+		}
+	},
+	{
+		"id": "read-change:direct",
+		"lane": "call",
+		"scenario": "success",
+		"description": "direct is pinned to the batch branch.",
+		"input": {
+			"validated-request": {
+				"mode": "direct",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"pulls": [
+							{
+								"number": 12,
+								"title": "Tidy the list",
+								"state": "OPEN",
+								"isDraft": false,
+								"isFork": false,
+								"baseBranch": "hub-finish-batch",
+								"headBranch": "topic/list",
+								"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+								"files": [
+									"src/list.ts"
+								]
+							}
+						]
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"rebased": true,
+						"worktree": "/checkout",
+						"files": [
+							"src/list.ts"
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"change": {
+					"mode": "direct",
+					"pr": 12,
+					"title": "Tidy the list",
+					"baseBranch": "hub-finish-batch",
+					"headBranch": "topic/list",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"rebased": true,
+					"worktree": "/checkout",
+					"files": [
+						"src/list.ts"
+					],
+					"pulls": [
+						{
+							"number": 12,
+							"files": [
+								"src/list.ts"
+							]
+						}
+					]
+				}
+			}
+		}
+	},
+	{
+		"id": "read-change:sweep",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A sweep keeps every merged pull request with its files.",
+		"input": {
+			"validated-request": {
+				"mode": "sweep",
+				"pr": null,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"pulls": [
+							{
+								"number": 5,
+								"title": "Tidy the list",
+								"state": "MERGED",
+								"isDraft": false,
+								"isFork": false,
+								"baseBranch": "hub-finish-batch",
+								"headBranch": "topic/list",
+								"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+								"files": [
+									"a.ts"
+								]
+							},
+							{
+								"number": 6,
+								"title": "Tidy the list",
+								"state": "MERGED",
+								"isDraft": false,
+								"isFork": false,
+								"baseBranch": "hub-finish-batch",
+								"headBranch": "topic/list",
+								"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+								"files": [
+									"b.ts"
+								]
+							}
+						]
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"sourceCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"rebased": false,
+						"worktree": "/checkout",
+						"files": [
+							"a.ts",
+							"b.ts"
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"change": {
+					"mode": "sweep",
+					"pr": null,
+					"title": "Sweep hub-finish-batch",
+					"baseBranch": "main",
+					"headBranch": "hub-finish-batch",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"sourceCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"rebased": false,
+					"worktree": "/checkout",
+					"files": [
+						"a.ts",
+						"b.ts"
+					],
+					"pulls": [
+						{
+							"number": 5,
+							"files": [
+								"a.ts"
+							]
+						},
+						{
+							"number": 6,
+							"files": [
+								"b.ts"
+							]
+						}
+					]
+				}
+			}
+		}
+	},
+	{
+		"id": "read-change:draft",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A draft cannot land.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"pulls": [
+							{
+								"number": 12,
+								"title": "Tidy the list",
+								"state": "OPEN",
+								"isDraft": true,
+								"isFork": false,
+								"baseBranch": "main",
+								"headBranch": "topic/list",
+								"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+								"files": [
+									"src/list.ts"
+								]
+							}
+						]
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"rebased": true,
+						"worktree": "/checkout",
+						"files": [
+							"src/list.ts"
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CHANGE_NOT_LANDABLE"
+		}
+	},
+	{
+		"id": "read-change:wrong-base",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "direct refuses a pull request to main.",
+		"input": {
+			"validated-request": {
+				"mode": "direct",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"pulls": [
+							{
+								"number": 12,
+								"title": "Tidy the list",
+								"state": "OPEN",
+								"isDraft": false,
+								"isFork": false,
+								"baseBranch": "main",
+								"headBranch": "topic/list",
+								"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+								"files": [
+									"src/list.ts"
+								]
+							}
+						]
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"rebased": true,
+						"worktree": "/checkout",
+						"files": [
+							"src/list.ts"
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CHANGE_NOT_LANDABLE"
+		}
+	},
+	{
+		"id": "read-change:unreadable",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "GitHub cannot be read.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"$actions": {
+				"github:read": {
+					"error": "GITHUB_DOWN"
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"rebased": true,
+						"worktree": "/checkout",
+						"files": [
+							"src/list.ts"
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CHANGE_UNREADABLE"
+		}
+	},
+	{
+		"id": "read-change:held-empty-sweep",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A sweep with no pull requests is still read.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "sweep",
+				"pr": null,
+				"batchBranch": "batch/next",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"pulls": []
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"sourceCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"rebased": false,
+						"worktree": "/checkout",
+						"files": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"change": {
+					"mode": "sweep",
+					"pr": null,
+					"title": "Sweep batch/next",
+					"baseBranch": "main",
+					"headBranch": "batch/next",
+					"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"sourceCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"rebased": false,
+					"worktree": "/checkout",
+					"files": [],
+					"pulls": []
+				}
+			}
+		}
+	},
+	{
+		"id": "read-change:held-fork",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A fork cannot land.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"pulls": [
+							{
+								"number": 12,
+								"title": "Tidy the list",
+								"state": "OPEN",
+								"isDraft": false,
+								"isFork": true,
+								"baseBranch": "main",
+								"headBranch": "topic/list",
+								"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+								"files": [
+									"src/list.ts"
+								]
+							}
+						]
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"rebased": true,
+						"worktree": "/checkout",
+						"files": [
+							"src/list.ts"
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CHANGE_NOT_LANDABLE"
+		}
+	},
+	{
+		"id": "read-change:held-other-number",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The wrong pull request came back.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"pulls": [
+							{
+								"number": 13,
+								"title": "Tidy the list",
+								"state": "OPEN",
+								"isDraft": false,
+								"isFork": false,
+								"baseBranch": "main",
+								"headBranch": "topic/list",
+								"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+								"files": [
+									"src/list.ts"
+								]
+							}
+						]
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+						"rebased": true,
+						"worktree": "/checkout",
+						"files": [
+							"src/list.ts"
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CHANGE_NOT_LANDABLE"
+		}
+	},
+	{
+		"id": "read-change:held-short-commit",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A short commit is not a commit.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"$actions": {
+				"github:read": {
+					"reply": {
+						"pulls": [
+							{
+								"number": 12,
+								"title": "Tidy the list",
+								"state": "OPEN",
+								"isDraft": false,
+								"isFork": false,
+								"baseBranch": "main",
+								"headBranch": "topic/list",
+								"headCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+								"files": [
+									"src/list.ts"
+								]
+							}
+						]
+					}
+				},
+				"git:read": {
+					"reply": {
+						"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+						"headCommit": "abc1234",
+						"rebased": true,
+						"worktree": "/checkout",
+						"files": [
+							"src/list.ts"
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "CHANGE_UNREADABLE"
+		}
+	}
+]

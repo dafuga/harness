@@ -1,0 +1,168 @@
+{
+	"select-units:affected": {
+		"validated-request": {
+			"mode": "land",
+			"full": false,
+			"skipTests": false,
+			"targets": [
+				"src/a.ts"
+			]
+		},
+		"change": {
+			"mode": "land",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				}
+			]
+		},
+		"$actions": {
+			"dependency-graph:read": {
+				"reply": {
+					"units": [
+						"unit-a",
+						"unit-b"
+					],
+					"parts": [
+						"src/a.ts",
+						"src/b.ts"
+					],
+					"reach": []
+				}
+			}
+		}
+	},
+	"select-units:direct": {
+		"validated-request": {
+			"mode": "direct",
+			"full": false,
+			"skipTests": false,
+			"targets": [
+				"src/a.ts"
+			]
+		},
+		"change": {
+			"mode": "direct",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				}
+			]
+		},
+		"$actions": {
+			"dependency-graph:read": {
+				"reply": {
+					"units": [
+						"unit-a"
+					],
+					"parts": [
+						"src/a.ts"
+					],
+					"reach": []
+				}
+			}
+		}
+	},
+	"select-units:skipped": {
+		"validated-request": {
+			"mode": "land",
+			"full": false,
+			"skipTests": true,
+			"by": "Alice",
+			"targets": [
+				"src/a.ts"
+			]
+		},
+		"change": {
+			"mode": "land",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				}
+			]
+		}
+	},
+	"select-units:graph-failed": {
+		"validated-request": {
+			"mode": "land",
+			"full": false,
+			"skipTests": false,
+			"targets": [
+				"src/a.ts"
+			]
+		},
+		"change": {
+			"mode": "land",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				}
+			]
+		},
+		"$actions": {
+			"dependency-graph:read": {
+				"error": "DEPENDENCY_GRAPH_UNAVAILABLE"
+			}
+		}
+	}
+}

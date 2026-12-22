@@ -1,0 +1,320 @@
+[
+	{
+		"id": "name-worse-parts:none",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Nothing blocks and nothing is asked.",
+		"input": {
+			"comparison": {
+				"status": "clear",
+				"blocking": [],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			}
+		},
+		"expect": {
+			"output": {
+				"blocking-parts": []
+			}
+		}
+	},
+	{
+		"id": "name-worse-parts:named",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Each unit gets its parts and pull requests.",
+		"input": {
+			"comparison": {
+				"status": "blocked",
+				"blocking": [
+					{
+						"id": "u1",
+						"reason": "expected 2",
+						"match": null,
+						"baseMatch": null
+					},
+					{
+						"id": "u2",
+						"reason": "Scores lower than the base",
+						"match": 94,
+						"baseMatch": 95
+					}
+				],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"$actions": {
+				"dependency-graph:read": {
+					"reply": {
+						"reach": {
+							"u1": {
+								"parts": [
+									"ListPage"
+								],
+								"pulls": [
+									12
+								]
+							},
+							"u2": {
+								"parts": [
+									"HomePage",
+									"ListPage"
+								],
+								"pulls": [
+									12
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"blocking-parts": [
+					{
+						"id": "u1",
+						"parts": [
+							"ListPage"
+						],
+						"pulls": [
+							12
+						],
+						"reason": "expected 2"
+					},
+					{
+						"id": "u2",
+						"parts": [
+							"HomePage",
+							"ListPage"
+						],
+						"pulls": [
+							12
+						],
+						"reason": "Scores lower than the base"
+					}
+				]
+			}
+		}
+	},
+	{
+		"id": "name-worse-parts:graph-failed",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Entries are kept when the graph fails.",
+		"input": {
+			"comparison": {
+				"status": "blocked",
+				"blocking": [
+					{
+						"id": "u1",
+						"reason": "expected 2",
+						"match": null,
+						"baseMatch": null
+					},
+					{
+						"id": "u2",
+						"reason": "Scores lower than the base",
+						"match": 94,
+						"baseMatch": 95
+					}
+				],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"$actions": {
+				"dependency-graph:read": {
+					"error": "GRAPH_DOWN"
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"blocking-parts": [
+					{
+						"id": "u1",
+						"parts": [],
+						"pulls": [],
+						"reason": "expected 2 (could not identify the part)"
+					},
+					{
+						"id": "u2",
+						"parts": [],
+						"pulls": [],
+						"reason": "Scores lower than the base (could not identify the part)"
+					}
+				]
+			}
+		}
+	},
+	{
+		"id": "name-worse-parts:held-unknown-unit",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A unit the graph does not know keeps empty lists, in order.",
+		"heldOut": true,
+		"input": {
+			"comparison": {
+				"status": "blocked",
+				"blocking": [
+					{
+						"id": "z8",
+						"reason": "No result was returned",
+						"match": null,
+						"baseMatch": null
+					},
+					{
+						"id": "u1",
+						"reason": "expected 5",
+						"match": null,
+						"baseMatch": null
+					}
+				],
+				"known": [],
+				"tolerated": [],
+				"comparedWith": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"change": {
+				"mode": "sweep",
+				"pr": null,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 5,
+						"files": [
+							"a.ts"
+						]
+					},
+					{
+						"number": 6,
+						"files": [
+							"b.ts"
+						]
+					}
+				]
+			},
+			"$actions": {
+				"dependency-graph:read": {
+					"reply": {
+						"reach": {
+							"u1": {
+								"parts": [
+									"VaultPage"
+								],
+								"pulls": [
+									5,
+									6
+								]
+							}
+						}
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"blocking-parts": [
+					{
+						"id": "z8",
+						"parts": [],
+						"pulls": [],
+						"reason": "No result was returned"
+					},
+					{
+						"id": "u1",
+						"parts": [
+							"VaultPage"
+						],
+						"pulls": [
+							5,
+							6
+						],
+						"reason": "expected 5"
+					}
+				]
+			}
+		}
+	}
+]

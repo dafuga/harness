@@ -1,0 +1,457 @@
+[
+	{
+		"id": "select-units:affected",
+		"lane": "call",
+		"scenario": "success",
+		"description": "land selects the affected units.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"$actions": {
+				"dependency-graph:read": {
+					"reply": {
+						"units": [
+							"u1",
+							"u2"
+						],
+						"parts": [
+							"ListPage"
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"selected-units": {
+					"scope": "affected",
+					"units": [
+						"u1",
+						"u2"
+					],
+					"directParts": [
+						"ListPage"
+					],
+					"skipped": false,
+					"reason": null
+				}
+			}
+		}
+	},
+	{
+		"id": "select-units:direct",
+		"lane": "call",
+		"scenario": "success",
+		"description": "direct asks for the direct scope.",
+		"input": {
+			"validated-request": {
+				"mode": "direct",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"change": {
+				"mode": "direct",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"$actions": {
+				"dependency-graph:read": {
+					"reply": {
+						"units": [
+							"u1"
+						],
+						"parts": [
+							"ListPage"
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"selected-units": {
+					"scope": "direct",
+					"units": [
+						"u1"
+					],
+					"directParts": [
+						"ListPage"
+					],
+					"skipped": false,
+					"reason": null
+				}
+			}
+		}
+	},
+	{
+		"id": "select-units:skipped",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Skipped tests make no outside call and keep the name.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": true,
+				"acceptTolerances": false,
+				"by": "Lead",
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			}
+		},
+		"expect": {
+			"output": {
+				"selected-units": {
+					"scope": "affected",
+					"units": [],
+					"directParts": [],
+					"skipped": true,
+					"reason": "Tests skipped by Lead"
+				}
+			}
+		}
+	},
+	{
+		"id": "select-units:graph-failed",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The graph cannot be read.",
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"$actions": {
+				"dependency-graph:read": {
+					"error": "GRAPH_DOWN"
+				}
+			}
+		},
+		"expect": {
+			"error": "UNITS_NOT_SELECTED"
+		}
+	},
+	{
+		"id": "select-units:held-duplicates",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Order is kept, duplicates go, and targets join the parts.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [
+					"VaultPage",
+					"ListPage"
+				],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": true,
+				"share": "auto"
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"$actions": {
+				"dependency-graph:read": {
+					"reply": {
+						"units": [
+							"u9",
+							"u3",
+							"u9"
+						],
+						"parts": [
+							"ListPage",
+							"HomePage"
+						]
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"selected-units": {
+					"scope": "full",
+					"units": [
+						"u9",
+						"u3"
+					],
+					"directParts": [
+						"ListPage",
+						"HomePage",
+						"VaultPage"
+					],
+					"skipped": false,
+					"reason": null
+				}
+			}
+		}
+	},
+	{
+		"id": "select-units:held-direct-full",
+		"lane": "call",
+		"scenario": "success",
+		"description": "direct stays direct even with full, and no units is valid.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "direct",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": true,
+				"share": "auto"
+			},
+			"change": {
+				"mode": "direct",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"$actions": {
+				"dependency-graph:read": {
+					"reply": {
+						"units": [],
+						"parts": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"selected-units": {
+					"scope": "direct",
+					"units": [],
+					"directParts": [],
+					"skipped": false,
+					"reason": null
+				}
+			}
+		}
+	},
+	{
+		"id": "select-units:held-bad-units",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A unit that is not text is refused.",
+		"heldOut": true,
+		"input": {
+			"validated-request": {
+				"mode": "land",
+				"pr": 12,
+				"batchBranch": "hub-finish-batch",
+				"targets": [],
+				"item": null,
+				"skipTests": false,
+				"acceptTolerances": false,
+				"by": null,
+				"skipReason": null,
+				"full": false,
+				"share": "auto"
+			},
+			"change": {
+				"mode": "land",
+				"pr": 12,
+				"title": "Tidy the list",
+				"baseBranch": "main",
+				"headBranch": "topic/list",
+				"baseCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"sourceCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+				"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+				"rebased": true,
+				"worktree": "/checkout",
+				"files": [
+					"src/list.ts"
+				],
+				"pulls": [
+					{
+						"number": 12,
+						"files": [
+							"src/list.ts"
+						]
+					}
+				]
+			},
+			"$actions": {
+				"dependency-graph:read": {
+					"reply": {
+						"units": [
+							"u1",
+							7
+						],
+						"parts": []
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "UNITS_NOT_SELECTED"
+		}
+	}
+]

@@ -3,6 +3,7 @@ import {
 	proposeStyles,
 	applyStyles
 } from '../src/commands/development-tooling/build-command/existingUiStyles';
+import { applyUsableStyles } from '../src/commands/development-tooling/build-command/UIBuildFactory/existingUiUsableStyles';
 const css = '.task { gap: 8px; color: #fff; }';
 test('refinement only alters existing presentation values, never source or wiring', () => {
 	const files = new Map([['tasks.css', css]]);
@@ -32,6 +33,25 @@ test('refinement only alters existing presentation values, never source or wirin
 			{ file: 'Box.svelte', selector: '.box', property: 'padding', before: '24px', after: '16px' }
 		]).get('Box.svelte')
 	).toBe(svelte.replace('24px', '16px'));
+});
+test('one unusable edit does not discard the rest of the answer', () => {
+	const source = '.task { gap: 8px; }\n.btn { color: red; }\n.btn { color: blue; }';
+	const files = new Map([['tasks.css', source]]);
+	const good = {
+		file: 'tasks.css',
+		selector: '.task',
+		property: 'gap',
+		before: '8px',
+		after: '10px'
+	};
+	const repeated = { ...good, selector: '.btn', property: 'padding', before: '', after: '4px' };
+	const hidden = { ...good, property: 'display', before: '', after: 'none' };
+	const { changes, skipped } = applyUsableStyles(files, [repeated, good, hidden]);
+	expect(changes).toEqual([['tasks.css', source.replace('8px', '10px')]]);
+	expect(skipped).toHaveLength(2);
+	expect(skipped[0]).toContain('ambiguous selector: .btn');
+	expect(files.get('tasks.css')).toBe(source);
+	expect(applyUsableStyles(files, [repeated]).changes).toEqual([]);
 });
 test('only a launch failure retries the existing UI build with Helium', async () => {
 	const call = vi

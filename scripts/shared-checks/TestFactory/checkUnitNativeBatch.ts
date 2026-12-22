@@ -39,9 +39,19 @@ function stopWithEngine(child: ChildProcess) {
 	return release;
 }
 
-export function runNativeBatch(cwd: string, args: string[], timeoutMs: number) {
+export function runNativeBatch(
+	cwd: string,
+	args: string[],
+	timeoutMs: number,
+	env: Record<string, string> = {}
+) {
 	return new Promise<'timeout' | 'failed' | 'passed'>((resolve) => {
-		const child = spawn('node', args, { cwd, detached: grouped, stdio: 'ignore' });
+		const child = spawn('node', args, {
+			cwd,
+			detached: grouped,
+			stdio: 'ignore',
+			env: { ...process.env, ...env }
+		});
 		const release = stopWithEngine(child);
 		let cleanup: Promise<void> | undefined;
 		const timer = setTimeout(() => {
