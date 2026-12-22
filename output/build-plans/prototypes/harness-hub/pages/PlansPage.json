@@ -1,0 +1,105 @@
+{
+	"schemaVersion": 1,
+	"page": "PlansPage",
+	"prototype": "1797921644-5e9c",
+	"parts": [
+		{
+			"kind": "page",
+			"name": "PlansPage",
+			"action": "refine",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+			"version": "62eab2e38c5f1c4731db4bf1c8de4015d293c58ccc99225004e4c29803c99fce"
+		},
+		{
+			"kind": "component",
+			"name": "DetailPanel",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/DetailPanel.svelte",
+			"version": "4f379b755417d6d109a290cd56dc6f928fe156682523d666fce1be032802b755"
+		},
+		{
+			"kind": "component",
+			"name": "TaskCard",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/TaskCard.svelte",
+			"version": "d167a7747747b4f0bc3c09e2613ece81f6b40d1a5c6ea708b54c16d9d24501c8"
+		},
+		{
+			"kind": "component",
+			"name": "StepList",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/StepList.svelte",
+			"version": "3c9c6e1f5783ab513f83d63d4cca06ea03de27b68955f2446857388456232898"
+		},
+		{
+			"kind": "component",
+			"name": "ChoiceList",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/ChoiceList.svelte",
+			"version": "c283db141c2fd620c1e33e6f7799b1b1956039754bbf5a6c4aa8d5d464995418"
+		},
+		{
+			"kind": "component",
+			"name": "DraftCard",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/DraftCard.svelte",
+			"version": "3a8d2d684313471cbcd9a11e7791c39e1844304a3a5e8a4350179109ee692ce7"
+		},
+		{
+			"kind": "component",
+			"name": "ImageCard",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/ImageCard.svelte",
+			"version": "f31f7885a6995592d9bbf34871f53a950e6f7d86e5e7199852b99e1289985ef5"
+		},
+		{
+			"kind": "component",
+			"name": "WayfinderMap",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/WayfinderMap.svelte",
+			"version": "07ce53f6cd369860dab6a52c7cb786d82c359291f73bd96243be0f198f3e7160"
+		},
+		{
+			"kind": "component",
+			"name": "MessageBubble",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/MessageBubble.svelte",
+			"version": "56d4c0b0e660261321d42ed58e60b0b3faaab7faf16f0def55407f4b2392155a"
+		},
+		{
+			"kind": "component",
+			"name": "MessageBox",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/MessageBox.svelte",
+			"version": "c5a1a67e6a9d88c2ec7a54eafb77abe1701305d2493787f09583f470a624979a"
+		},
+		{
+			"kind": "component",
+			"name": "NeedsReviewBox",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/NeedsReviewBox.svelte",
+			"version": "1d18d926eea47178db6af3a8ae8162598d12785de7e14483a7ad5578b3b6c901"
+		},
+		{
+			"kind": "component",
+			"name": "ItemCard",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/ItemCard.svelte",
+			"version": "12b78da04454684216bfbd4a1cf2f62853fe6fceafcb4610d2d29c417a892dc2"
+		},
+		{
+			"kind": "factory",
+			"name": "PlansFactory",
+			"action": "reuse",
+			"file": "packages/reports/src/lib/projects-sessions/hub-home/PlansFactory.ts",
+			"version": "dced3112c4ee30beca009f25c276b5065d29618f9a70ca06b57167d00cc84597"
+		},
+		{
+			"kind": "module",
+			"name": "hub-read",
+			"action": "reuse",
+			"file": "packages/factory-runtime/src/workflows/factory-line/modules/readHub.ts",
+			"version": "52d2de45d8fabc8b28f6e94292f3c489416146ec02724c4fb7f1196f32daf555"
+		}
+	]
+}
