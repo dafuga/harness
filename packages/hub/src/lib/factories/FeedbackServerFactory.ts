@@ -95,22 +95,6 @@ export function feedbackResult(intent: HomeChatInput, receipt: HomeChatReceipt |
 type FeedbackDeps = Pick<HomeDeps, 'ownerId' | 'sessions' | 'db' | 'accounts' | 'now'>;
 const reply = (status: number, received = false) => json({ received }, status);
 
-/** 3. save-feedback-for-agent: queues the cleaned note; a repeat answers from what is stored. */
-async function saveFeedbackForAgent(
-	db: D1Database,
-	actor: string,
-	intent: HomeChatInput,
-	deps: FeedbackDeps
-) {
-	// The id is a digest of account and content, so the same id is the same feedback.
-	await reserve(intent.id, async () =>
-		(await insertChat(db, actor, intent, deps.now)) ? 'new' : 'already there'
-	);
-	const receipt = await chatReceipt(db, actor, intent.id, deps.now);
-	if (receipt?.status === 'queued') await ringAccount(deps.accounts ?? null, actor, 'chat');
-	return receipt;
-}
-
 export async function submitFeedback(request: Request, deps: FeedbackDeps) {
 	const session = await deps.sessions?.resolve(request);
 	const allowed = access(session, deps.ownerId);
@@ -127,6 +111,22 @@ export async function submitFeedback(request: Request, deps: FeedbackDeps) {
 	const receipt = await saveFeedbackForAgent(deps.db, allowed.actorId, intent, deps);
 	const result = feedbackResult(intent, receipt);
 	return reply(result.status, result.received);
+}
+
+/** 3. save-feedback-for-agent: queues the cleaned note; a repeat answers from what is stored. */
+async function saveFeedbackForAgent(
+	db: D1Database,
+	actor: string,
+	intent: HomeChatInput,
+	deps: FeedbackDeps
+) {
+	// The id is a digest of account and content, so the same id is the same feedback.
+	await reserve(intent.id, async () =>
+		(await insertChat(db, actor, intent, deps.now)) ? 'new' : 'already there'
+	);
+	const receipt = await chatReceipt(db, actor, intent.id, deps.now);
+	if (receipt?.status === 'queued') await ringAccount(deps.accounts ?? null, actor, 'chat');
+	return receipt;
 }
 
 /** FeedbackServerFactory: POST /api/feedback. */
