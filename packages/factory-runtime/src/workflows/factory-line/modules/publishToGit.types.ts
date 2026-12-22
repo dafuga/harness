@@ -3,8 +3,11 @@
 export type PublishGit = (args: string[]) => string | Promise<string>;
 
 export interface PublishToGitSettings {
-	/** Topic branches (never main or master), and plan refs named by their own commit. */
-	allow: readonly ('topic' | 'plan')[];
+	/**
+	 * Required. `topic`: any branch; `build`: only build/... branches; `plan`: plan refs named
+	 * by their own commit. main, master and hub-finish-batch are refused under every value.
+	 */
+	allow: readonly ('topic' | 'plan' | 'build')[];
 }
 
 export interface PublishRequest {

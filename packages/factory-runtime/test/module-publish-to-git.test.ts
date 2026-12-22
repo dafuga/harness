@@ -44,6 +44,8 @@ describe('publish-to-git', () => {
 		for (const [request, replies, expected] of [
 			[{ ref: 'main' }, {}, bad],
 			[{ ref: 'refs/heads/master' }, {}, bad],
+			[{ ref: 'hub-finish-batch' }, {}, bad],
+			[{ ref: 'refs/heads/Main' }, {}, bad],
 			[{ ref: 'HEAD' }, {}, bad],
 			[{ ref: 'refs/tags/v1' }, {}, bad],
 			[{ ref: 'design/Name-' + other }, {}, bad],
@@ -71,6 +73,15 @@ describe('publish-to-git', () => {
 		await expect(publish(git, { ref: 'build/x', remote: 'origin' })).rejects.toThrow(
 			'E_GIT_PUSH_FAILED: Could not resolve, push or verify the requested Git ref'
 		);
+	});
+	it('allows only build branches under build', async () => {
+		const buildOnly = publishToGit({ allow: ['build'] });
+		const fake = fakeGit({});
+		const topicRef = buildOnly(fake.git, { ref: 'feature/x', remote: 'origin' });
+		expect(await code(topicRef)).toBe('E_BAD_ACTION_REQUEST');
+		expect(fake.pushes()).toEqual([]);
+		const result = await buildOnly(fake.git, { ref: 'build/x', remote: 'origin' });
+		expect(result.dest).toBe('refs/heads/build/x');
 	});
 	it('limits the refs to the allowed kinds and refuses bad settings', async () => {
 		const topicOnly = publishToGit({ allow: ['topic'] });
