@@ -1,4 +1,5 @@
 export type DesignOptions = {
+	migrate?: boolean;
 	json?: boolean;
 	screenshots?: boolean;
 	layout?: string;

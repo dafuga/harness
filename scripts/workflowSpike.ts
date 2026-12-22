@@ -126,7 +126,14 @@ export async function composeWorkflow(
 	const out = outputFor(page);
 	const builtin = out === outputFor('Plans');
 	if (!existsSync(out + '/design.html')) throw new ExpectedCliError('Run design compose first.');
-	const recipe: Recipe = read(out + '/recipe.json');
+	const recipe: Recipe & { kind?: string } = read(out + '/recipe.json');
+	if (recipe.kind === 'hub') {
+		if (options.plan || options.database)
+			throw new ExpectedCliError('Hub migrations are local mock previews.');
+		const { hubWorkflow } = await import('./hubSpike');
+		console.log(JSON.stringify(await hubWorkflow(stage, page)));
+		return;
+	}
 	const file = out + (builtin ? '/Plans.plan.json' : '/page.plan.json');
 	const result: Record<string, unknown> = { page, stage };
 	if (stage === 'plan') {

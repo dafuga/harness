@@ -17,6 +17,10 @@ export class DesignCommand {
 		design
 			.command('compose <page>')
 			.description('Compose a mock page with a reusable layout and shared components.')
+			.option(
+				'--migrate',
+				'Compose a Hub page from its approved desktop and phone images with Muse Ember.'
+			)
 			.option('--layout <name>', 'Reuse this layout or save it when missing.')
 			.option('--pattern <kind>', 'Choose list or grid for a new layout.')
 			.option('--reference <page...>', 'Use existing pages for layout and component references.')

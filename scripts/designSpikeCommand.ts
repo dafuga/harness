@@ -1,4 +1,4 @@
-// Source-checkout experiment. This command never calls a provider or connects to a database.
+// Source-checkout experiment. Provider access is opt-in through --migrate.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -12,6 +12,15 @@ export async function composeDesign(root: string, name: string, options: DesignO
 	if (realpathSync(root) !== source)
 		throw new ExpectedCliError('Run this experiment in its Harness source checkout.');
 	const dir = outputFor(name);
+	if (options.migrate) {
+		if (Object.entries(options).some(([key, value]) => value && !['migrate', 'json'].includes(key)))
+			throw new ExpectedCliError(
+				'Migration takes the Hub page name and its registered references only.'
+			);
+		const { migrate } = await import('./hubSpikeModel');
+		console.log(JSON.stringify(await migrate(name)));
+		return;
+	}
 	try {
 		execFileSync('bun', ['scripts/plansSpike.ts', '--design-only', '--composition'], {
 			cwd: source,
