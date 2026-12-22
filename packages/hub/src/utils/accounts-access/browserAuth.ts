@@ -18,6 +18,12 @@ export function browserAuth(api: BrowserApi) {
 		logout: () => api.send<{ ok: boolean }>('POST', '/api/auth/logout'),
 		nativeRequest: (handoffId: string) =>
 			api.send<NativeRequest>('POST', '/api/auth/native/poll', { handoffId }),
+		/** The asking device's own name, for a signed-in browser only. */
+		nativeDeviceName: (handoffId: string) =>
+			api.send<{ deviceName: string | null }>('POST', '/api/auth/native/request', { handoffId }),
+		/** Cancels the request; it can never approve one. */
+		nativeRefuse: (handoffId: string) =>
+			api.send<{ refused: boolean }>('POST', '/api/auth/native/refuse', { handoffId }),
 		/** The typed code travels in the body; the signed-in browser session is the approver. */
 		nativeApprove: (handoffId: string, userCode: string) =>
 			api.send<{ approved: boolean; resource: string }>('POST', '/api/auth/native/approve', {
