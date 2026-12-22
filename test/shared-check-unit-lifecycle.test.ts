@@ -1,5 +1,6 @@
 import { shareNative } from '../scripts/shared-checks/checkUnitPeer';
-import { nativeBatches, runNativeBatch } from '../scripts/shared-checks/checkUnitThread';
+import { nativeBatches } from '../scripts/shared-checks/TestFactory/checkUnitBatches';
+import { runNativeBatch } from '../scripts/shared-checks/checkUnitThread';
 import { poolTemporaryDirectory } from '../scripts/shared-checks/checkUnitBuild';
 import { expect, test } from 'vitest';
 import { execFileSync } from 'node:child_process';
@@ -170,7 +171,7 @@ test('native peer keeps desktop local, validates the pin, retains reds and retur
 		]
 	});
 	const queue = nativeBatches(jobs);
-	expect(queue.map((batch) => batch.length)).toEqual([1, 64, 64, 2]);
+	expect(queue.map((batch) => batch.length)).toEqual([1, 24, 24, 24, 24, 24, 10]);
 	expect(await shareNative('pin', queue, fixture('old'))).toEqual([]);
 	expect(queue.flat()).toHaveLength(jobs.length);
 	const rows = await shareNative('pin', queue, fixture('pin'));

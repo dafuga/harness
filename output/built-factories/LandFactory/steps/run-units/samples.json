@@ -1,0 +1,220 @@
+{
+	"run-units:completed": {
+		"change": {
+			"mode": "land",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				}
+			]
+		},
+		"selected-units": {
+			"scope": "affected",
+			"units": [
+				"unit-a",
+				"unit-b"
+			],
+			"directParts": [
+				"src/a.ts",
+				"src/b.ts"
+			],
+			"skipped": false,
+			"reason": null
+		},
+		"$actions": {
+			"unit-engine:run": {
+				"reply": {
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"rows": [
+						{
+							"id": "unit-a",
+							"kind": "code",
+							"part": "src/a.ts",
+							"match": true,
+							"designPassed": true
+						},
+						{
+							"id": "unit-b",
+							"kind": "visual",
+							"part": "src/b.ts",
+							"match": true,
+							"designPassed": true,
+							"host": "local"
+						}
+					],
+					"baseline": [
+						{
+							"id": "unit-a",
+							"kind": "code",
+							"part": "src/a.ts",
+							"match": true
+						},
+						{
+							"id": "unit-b",
+							"kind": "visual",
+							"part": "src/b.ts",
+							"match": false,
+							"designPassed": false
+						}
+					],
+					"cached": 1,
+					"elapsedMs": 1234
+				}
+			}
+		}
+	},
+	"run-units:missing-row": {
+		"change": {
+			"mode": "land",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				}
+			]
+		},
+		"selected-units": {
+			"scope": "affected",
+			"units": [
+				"unit-a",
+				"unit-b"
+			],
+			"directParts": [
+				"src/a.ts",
+				"src/b.ts"
+			],
+			"skipped": false,
+			"reason": null
+		},
+		"$actions": {
+			"unit-engine:run": {
+				"reply": {
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"rows": [
+						{
+							"id": "unit-a",
+							"kind": "code",
+							"part": "src/a.ts",
+							"match": true,
+							"designPassed": true
+						}
+					],
+					"baseline": [
+						{
+							"id": "unit-a",
+							"kind": "code",
+							"part": "src/a.ts",
+							"match": false
+						}
+					],
+					"cached": 0,
+					"elapsedMs": 876
+				}
+			}
+		}
+	},
+	"run-units:skipped": {
+		"change": {
+			"mode": "land",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				}
+			]
+		},
+		"selected-units": {
+			"scope": "affected",
+			"units": [],
+			"directParts": [],
+			"skipped": true,
+			"reason": "unit selection skipped"
+		}
+	},
+	"run-units:engine-throws": {
+		"change": {
+			"mode": "land",
+			"pr": 42,
+			"title": "Add feature",
+			"baseBranch": "main",
+			"headBranch": "feature/add",
+			"baseCommit": "1111111111111111111111111111111111111111",
+			"sourceCommit": "2222222222222222222222222222222222222222",
+			"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+			"rebased": false,
+			"worktree": "worktree-land",
+			"files": [
+				"src/a.ts"
+			],
+			"pulls": [
+				{
+					"number": 42,
+					"files": [
+						"src/a.ts"
+					]
+				}
+			]
+		},
+		"selected-units": {
+			"scope": "affected",
+			"units": [
+				"unit-a",
+				"unit-b"
+			],
+			"directParts": [
+				"src/a.ts",
+				"src/b.ts"
+			],
+			"skipped": false,
+			"reason": null
+		},
+		"$actions": {
+			"unit-engine:run": {
+				"error": "UNIT_ENGINE_FAILED"
+			}
+		}
+	}
+}

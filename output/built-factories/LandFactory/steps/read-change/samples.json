@@ -1,0 +1,208 @@
+{
+	"read-change:land": {
+		"mode": "land",
+		"pr": 42,
+		"batchBranch": "batch/2026-01",
+		"$actions": {
+			"github:read": {
+				"reply": {
+					"pulls": [
+						{
+							"number": 42,
+							"title": "Add feature",
+							"state": "OPEN",
+							"isDraft": false,
+							"isFork": false,
+							"baseBranch": "main",
+							"headBranch": "feature/add",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"files": [
+								"src/a.ts"
+							]
+						}
+					],
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"state": "OPEN"
+				}
+			},
+			"git:read": {
+				"reply": {
+					"staged": [],
+					"baseCommit": "1111111111111111111111111111111111111111",
+					"sourceCommit": "2222222222222222222222222222222222222222",
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"rebased": false,
+					"worktree": "worktree-land",
+					"files": [
+						"src/a.ts"
+					],
+					"parts": []
+				}
+			}
+		}
+	},
+	"read-change:direct": {
+		"mode": "direct",
+		"pr": 43,
+		"batchBranch": "batch/2026-01",
+		"$actions": {
+			"github:read": {
+				"reply": {
+					"pulls": [
+						{
+							"number": 43,
+							"title": "Direct fix",
+							"state": "OPEN",
+							"isDraft": false,
+							"isFork": false,
+							"baseBranch": "batch/2026-01",
+							"headBranch": "feature/direct",
+							"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+							"files": [
+								"src/b.ts"
+							]
+						}
+					],
+					"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+					"state": "OPEN"
+				}
+			},
+			"git:read": {
+				"reply": {
+					"staged": [],
+					"baseCommit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"sourceCommit": "2222222222222222222222222222222222222222",
+					"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+					"rebased": true,
+					"worktree": "worktree-direct",
+					"files": [
+						"src/b.ts"
+					],
+					"parts": []
+				}
+			}
+		}
+	},
+	"read-change:sweep": {
+		"mode": "sweep",
+		"pr": null,
+		"batchBranch": "batch/2026-01",
+		"$actions": {
+			"github:read": {
+				"reply": {
+					"pulls": [
+						{
+							"number": 7,
+							"title": "First merged",
+							"state": "MERGED",
+							"isDraft": false,
+							"isFork": false,
+							"baseBranch": "batch/2026-01",
+							"headBranch": "feature/one",
+							"headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+							"files": [
+								"src/one.ts"
+							]
+						},
+						{
+							"number": 8,
+							"title": "Second merged",
+							"state": "MERGED",
+							"isDraft": false,
+							"isFork": false,
+							"baseBranch": "batch/2026-01",
+							"headBranch": "feature/two",
+							"headCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+							"files": [
+								"src/two.ts"
+							]
+						}
+					],
+					"headCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+					"state": "OPEN"
+				}
+			},
+			"git:read": {
+				"reply": {
+					"staged": [],
+					"baseCommit": "1111111111111111111111111111111111111111",
+					"sourceCommit": "2222222222222222222222222222222222222222",
+					"headCommit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+					"rebased": false,
+					"worktree": "worktree-sweep",
+					"files": [
+						"src/one.ts",
+						"src/two.ts"
+					],
+					"parts": []
+				}
+			}
+		}
+	},
+	"read-change:draft": {
+		"mode": "land",
+		"pr": 44,
+		"batchBranch": "batch/2026-01",
+		"$actions": {
+			"github:read": {
+				"reply": {
+					"pulls": [
+						{
+							"number": 44,
+							"title": "Draft work",
+							"state": "OPEN",
+							"isDraft": true,
+							"isFork": false,
+							"baseBranch": "main",
+							"headBranch": "feature/draft",
+							"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+							"files": [
+								"src/a.ts"
+							]
+						}
+					],
+					"headCommit": "cccccccccccccccccccccccccccccccccccccccc",
+					"state": "OPEN"
+				}
+			}
+		}
+	},
+	"read-change:wrong-base": {
+		"mode": "direct",
+		"pr": 45,
+		"batchBranch": "batch/2026-01",
+		"$actions": {
+			"github:read": {
+				"reply": {
+					"pulls": [
+						{
+							"number": 45,
+							"title": "Wrong base",
+							"state": "OPEN",
+							"isDraft": false,
+							"isFork": false,
+							"baseBranch": "main",
+							"headBranch": "feature/wrong",
+							"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+							"files": [
+								"src/b.ts"
+							]
+						}
+					],
+					"headCommit": "dddddddddddddddddddddddddddddddddddddddd",
+					"state": "OPEN"
+				}
+			}
+		}
+	},
+	"read-change:unreadable": {
+		"mode": "land",
+		"pr": 46,
+		"batchBranch": "batch/2026-01",
+		"$actions": {
+			"github:read": {
+				"error": "CHANGE_UNREADABLE"
+			}
+		}
+	}
+}

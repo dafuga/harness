@@ -1,8 +1,9 @@
 import { syncPhase, identifyPage } from '../../../utils/development-tooling/buildTiming';
 import { proposalSources, reviewProposal } from './existingUiProposal';
 import { execFileSync } from 'node:child_process';
+import { imports, pinned } from './UIBuildFactory/existingUiFiles';
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
-import { dirname, relative, resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { z } from 'zod';
 import { prepareUiTargets } from '../factory-command/factoryRunUiTargets';
 import { liveModelCaller } from '../factory-command/factoryRunModel';
@@ -11,7 +12,8 @@ import {
 	sha256Hex
 } from '../../planning-collaboration/design-command/prototypeReferenceCropsSchema';
 import { designTarget } from '../../planning-collaboration/design-command/prototypeDesignTarget';
-import { applyStyles, editableSelectors, editableStyles, proposeStyles } from './existingUiStyles';
+import { editableSelectors, editableStyles, proposeStyles } from './existingUiStyles';
+import { applyUsableStyles } from './UIBuildFactory/existingUiUsableStyles';
 import { boxDeltaSchema, collectRefineDiagnostics } from './existingUiDiagnostics';
 import type { BuildOptions } from './buildStages.types';
 
@@ -42,35 +44,6 @@ const input = z.object({
 		.min(1)
 		.max(500)
 });
-
-function pinned(root: string, file: string) {
-	const path = resolve(root, file);
-	if (!path.startsWith(root + '/') || realpathSync(path) !== path)
-		throw Error('Expected a local file');
-	const bytes = execFileSync('git', ['show', 'HEAD:' + relative(root, path)], {
-		cwd: root,
-		maxBuffer: 4 * 1024 * 1024
-	});
-	if (!bytes.equals(readFileSync(path))) throw Error('Uncommitted input: ' + file);
-	return bytes.toString();
-}
-
-function imports(root: string, files: string[]) {
-	const allowed = new Set<string>(files);
-	for (const file of files) {
-		const source = pinned(root, file);
-		for (const m of source.matchAll(
-			/^\s*import\s+(?:[^'"]+\s+from\s+)?['"]([^'"]+\.(?:css|svelte))['"];?/gm
-		)) {
-			const ref = m[1];
-			const path = ref.startsWith('$reports/')
-				? resolve(root, 'packages/reports/src', ref.slice(9))
-				: resolve(root, dirname(file), ref);
-			allowed.add(relative(root, path));
-		}
-	}
-	return allowed;
-}
 
 function verifyTargetCrops(
 	prepared: ReturnType<typeof prepareUiTargets>['prepared'],
@@ -149,11 +122,10 @@ async function applyStyleRefinement(
 ) {
 	const { pin, files, facts, parts, images } = ctx;
 	const answer = await proposeStyles(liveModelCaller(root), facts, options.model, { images });
-	const changes = applyStyles(
+	const { changes: edits, skipped } = applyUsableStyles(
 		files,
-		z.object({ edits: z.array(z.unknown()) }).parse(answer.data).edits
+		z.object({ edits: z.array(z.unknown()).max(48) }).parse(answer.data).edits
 	);
-	const edits = [...changes].filter(([f, s]) => files.get(f) !== s);
 	approvedTargets(root, name, pin);
 	for (const [file] of edits) pinned(root, file);
 	syncPhase('edits', () => {
@@ -168,6 +140,7 @@ async function applyStyleRefinement(
 		parts,
 		model: answer.model,
 		costUsd: answer.costUsd,
+		skipped,
 		changes: edits.map(([file, css]) => ({ file, sha256: sha256Hex(css) }))
 	};
 }
