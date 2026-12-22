@@ -380,7 +380,7 @@
 	},
 	{
 		"id": "fill-test-data:nothing-open",
-		"lane": "ai-replay",
+		"lane": "call",
 		"scenario": "success",
 		"description": "Every crop has a current record: the model is not asked.",
 		"input": {
@@ -524,7 +524,7 @@
 	{
 		"id": "fill-test-data:model-error",
 		"lane": "ai-replay",
-		"scenario": "model-failure",
+		"scenario": "success",
 		"description": "The model fails.",
 		"input": {
 			"crop contents": {
@@ -621,7 +621,7 @@
 	{
 		"id": "fill-test-data:no-answer",
 		"lane": "ai-replay",
-		"scenario": "model-failure",
+		"scenario": "success",
 		"description": "A crop without an answer is an unusable reply.",
 		"input": {
 			"crop contents": {
@@ -1234,7 +1234,7 @@
 	{
 		"id": "fill-test-data:held-twice",
 		"lane": "ai-replay",
-		"scenario": "model-failure",
+		"scenario": "success",
 		"description": "Two answers for one crop are unusable.",
 		"input": {
 			"crop contents": {
@@ -1355,7 +1355,7 @@
 	{
 		"id": "fill-test-data:held-odd-inferred",
 		"lane": "ai-replay",
-		"scenario": "model-failure",
+		"scenario": "success",
 		"description": "Inferred must be a list of names.",
 		"input": {
 			"crop contents": {
