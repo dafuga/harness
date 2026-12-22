@@ -1,6 +1,12 @@
 /** Sample data as the final prototype draws it. Every name in it is invented. */
 const action = () => {};
-const platform = (id: string, name: string) => ({ id, name, label: name, status: 'Ready', available: true });
+const platform = (id: string, name: string) => ({
+	id,
+	name,
+	label: name,
+	status: 'Ready',
+	available: true
+});
 const events: Record<string, [string, 'work' | 'personal'][]> = {
 	'2026-12-19': [
 		['Follow up on the venue booking', 'work'],
@@ -40,7 +46,9 @@ const samples: Record<string, object> = {
 		contract: {
 			inputs: ['task', 'layout: card or row'],
 			outputs: ['open', 'done', 'resume'],
-			reads: ['Only its props. A component has no factory: the page gets the data from its factories.'],
+			reads: [
+				'Only its props. A component has no factory: the page gets the data from its factories.'
+			],
 			saves: ['Nothing. It asks the page.'],
 			states: [],
 			errors: []
