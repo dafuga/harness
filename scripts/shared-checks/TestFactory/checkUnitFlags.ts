@@ -1,3 +1,5 @@
+import { parseArgs } from 'node:util';
+
 /** The flags of `harness test units`. */
 export const unitFlags = {
 	design: { type: 'boolean' },
@@ -15,6 +17,7 @@ export const unitFlags = {
 	share: { type: 'string' },
 	light: { type: 'boolean' },
 	workers: { type: 'string' },
+	scope: { type: 'string' },
 	status: { type: 'boolean' },
 	list: { type: 'boolean' },
 	full: { type: 'boolean' },
@@ -23,3 +26,7 @@ export const unitFlags = {
 	'units-file': { type: 'string' },
 	changed: { type: 'string', multiple: true }
 } as const;
+
+/** Bare words are the part names of `--scope part`. */
+export const parseUnitArgs = (args: string[]) =>
+	parseArgs({ args, options: unitFlags, allowPositionals: true });
