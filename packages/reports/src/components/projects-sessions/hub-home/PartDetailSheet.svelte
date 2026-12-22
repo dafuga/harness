@@ -169,6 +169,7 @@
 					<PartDetailGroups
 						partId={part.id}
 						{groups}
+						{platforms}
 						{queued}
 						{running}
 						onClose={close}
