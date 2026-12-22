@@ -147,7 +147,7 @@ async function assertVerifiedResolve(deps: Awaited<ReturnType<typeof setupRelayE
 	const forbidden = await serveCommentsServer(
 		postComment(resolvePath, body),
 		'resolve',
-		deps('agent-member', 'agent', ''),
+		deps('agent-member', 'agent', 'agent-member'),
 		resParams
 	);
 	expect(forbidden.status).toBe(403);
