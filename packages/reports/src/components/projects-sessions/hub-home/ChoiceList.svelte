@@ -6,6 +6,8 @@
 	import LinkifiedText from '$reports/components/shared-primitives/LinkifiedText.svelte';
 	import { hasWebLink } from '$reports/utils/strings/linkSegments';
 	import type { HomeChoice } from './hubHomeChoices.types';
+	import StateBox from './StateBox.svelte';
+	import type { ListNotice } from './listRow.types';
 
 	let {
 		choices,
@@ -14,7 +16,8 @@
 		compact = false,
 		opensDialog = false,
 		onpick,
-		children
+		children,
+		notice
 	}: {
 		choices: HomeChoice[];
 		busy?: boolean;
@@ -23,6 +26,8 @@
 		opensDialog?: boolean;
 		onpick: (number: number, trigger: HTMLElement) => void;
 		children?: Snippet;
+		/** Loading or failed, in place of the choices. */
+		notice?: ListNotice;
 	} = $props();
 
 	const available = $derived(
@@ -44,7 +49,11 @@
 	);
 </script>
 
-{#if available}
+{#if notice}
+	<hx-div data-part="ChoiceList">
+		<StateBox {notice} />
+	</hx-div>
+{:else if available}
 	<hx-div
 		data-part="ChoiceList"
 		class="hh-choices"

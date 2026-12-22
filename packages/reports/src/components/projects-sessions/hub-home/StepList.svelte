@@ -2,6 +2,8 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import HarnessIcon from '../../explorer-ui/HarnessIcon.svelte';
+	import StateBox from './StateBox.svelte';
+	import type { ListNotice } from './listRow.types';
 	type Step = {
 		id: string;
 		label: string;
@@ -13,8 +15,16 @@
 		steps,
 		foldDone = false,
 		compact = false,
-		label = 'Steps'
-	}: { steps: readonly Step[]; foldDone?: boolean; compact?: boolean; label?: string } = $props();
+		label = 'Steps',
+		notice
+	}: {
+		steps: readonly Step[];
+		foldDone?: boolean;
+		compact?: boolean;
+		label?: string;
+		/** Loading or failed. A full list with no steps says so. */
+		notice?: ListNotice;
+	} = $props();
 	let expanded = $state(false);
 	const done = $derived(steps.filter((step) => step.status === 'done').length);
 	const visible = $derived(
@@ -22,7 +32,11 @@
 	);
 </script>
 
-{#if steps.length}
+{#if notice || (!steps.length && !compact)}
+	<hx-section class="steps" data-harness-component="step-list" data-part="StepList">
+		<StateBox {notice} empty="No steps yet" />
+	</hx-section>
+{:else if steps.length}
 	<hx-section
 		class:steps={!compact}
 		aria-label={label}
