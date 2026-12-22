@@ -168,7 +168,7 @@ const workspacePaths = {
 	tasks: hub + 'projects-sessions/TasksPage',
 	reminders: hub + 'projects-sessions/SchedulesPage',
 	agents: shared + 'AgentsPage',
-	computers: 'packages/hub/src/built/pages/HubComputersPage',
+	computers: hub + 'projects-sessions/ComputersPage',
 	projects: shared + 'ProjectsPage',
 	platforms: shared + 'PlatformsPage',
 	plans: shared + 'PlansPage',

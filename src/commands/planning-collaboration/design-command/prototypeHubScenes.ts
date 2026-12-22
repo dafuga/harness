@@ -28,7 +28,7 @@ export const HUB_PAGE_RECIPES: HubPageRecipe[] = [
 	page('TasksPage', 'tasks', [...FILL, 'go:tasks'], ['busy']),
 	page('SchedulesPage', 'reminders', [...FILL, 'go:reminders']),
 	page('AgentsPage', 'agents', [...FILL, 'go:agents']),
-	page('HubComputersPage', 'computers', [...FILL, 'go:computers'], ['pool-status']),
+	page('ComputersPage', 'computers', [...FILL, 'go:computers'], ['pool-status']),
 	page('ProjectsPage', 'projects', [...FILL, 'go:projects']),
 	page('PlatformsPage', 'platforms', [...FILL, 'go:projects', 'xp:Harness', 'xk:Plat']),
 	page('PlansPage', 'plans', [...FILL, 'go:plans']),

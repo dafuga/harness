@@ -11,7 +11,7 @@ export const prototypeParts = {
 	PartDetailSheet: ['projects']
 };
 export const interactions: Record<string, string[]> = {
-	HubComputersPage: ['pool-status'],
+	ComputersPage: ['pool-status'],
 	PlatformPicker: ['sheet-open'],
 	PartDetailSheet: ['component-detail', 'factory-detail', 'module-detail'],
 	CompareView: ['compare-open'],

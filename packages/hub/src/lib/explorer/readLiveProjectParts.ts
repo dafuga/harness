@@ -141,7 +141,7 @@ function uiPartEntry(
 ): ExplorerUiPartSummary {
 	const { root, usedBy, gallery } = ctx;
 	const source = basename(file, '.svelte');
-	const name = gallery && source === 'HubComputersPage' ? 'ComputersPage' : source;
+	const name = source;
 	const rel = relative(root, file).replace(/\\/g, '/');
 	const group = kind === 'page' ? 'pages' : (rel.split('/').at(-2) ?? 'shared');
 	const contract = parsePartContract(readFileSync(file, 'utf8'));

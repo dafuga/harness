@@ -1,0 +1,323 @@
+[data-part='ComputersPage'].hx-page {
+	display: grid;
+	align-content: start;
+	box-sizing: border-box;
+	min-width: 0;
+	gap: 18px;
+	padding: 0;
+	overflow-x: hidden;
+	color: var(--hx-color-text);
+}
+[data-part='ComputersPage'] .hx-head,
+[data-part='ComputersPage'] .hx-sec,
+[data-part='ComputersPage'] .hx-cft,
+[data-part='ComputersPage'] .hx-panel-head,
+[data-part='ComputersPage'] .hx-notice,
+[data-part='ComputersPage'] .hx-run-row,
+[data-part='ComputersPage'] .hx-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--hx-space-8);
+	justify-content: space-between;
+}
+[data-part='ComputersPage'] .hx-head-copy,
+[data-part='ComputersPage'] .hx-title-col,
+[data-part='ComputersPage'] .hx-run-copy,
+[data-part='ComputersPage'] .hx-empty {
+	display: grid;
+	gap: var(--hx-space-4);
+	min-width: 0;
+}
+[data-part='ComputersPage'] .hx-two {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--hx-space-14);
+	align-items: start;
+}
+[data-part='ComputersPage'] .hx-card,
+[data-part='ComputersPage'] .hx-panel,
+[data-part='ComputersPage'] .hx-notice {
+	border-radius: 16px;
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	background: var(--hx-color-surface-raised);
+}
+[data-part='ComputersPage'] .hx-card {
+	display: flex;
+	flex-direction: column;
+	padding: var(--hx-space-16);
+	min-width: 0;
+}
+[data-part='ComputersPage'] .hx-card.is-sel {
+	border-color: var(--hx-color-primary);
+	background: var(--hx-color-primary-wash);
+}
+[data-part='ComputersPage'] .hx-sec {
+	align-items: flex-start;
+	flex-wrap: nowrap;
+	padding-bottom: 12px;
+	gap: 10px;
+}
+[data-part='ComputersPage'] .hx-sec .hx-muted {
+	margin-top: 3px;
+}
+[data-part='ComputersPage'] .hx-title-btn {
+	background: none;
+	border: 0;
+	padding: 0;
+	text-align: left;
+	color: inherit;
+	cursor: pointer;
+	font: inherit;
+}
+[data-part='ComputersPage'] .hx-head h1,
+[data-part='ComputersPage'] .hx-sec h2,
+[data-part='ComputersPage'] .hx-panel h2,
+[data-part='ComputersPage'] .hx-muted,
+[data-part='ComputersPage'] .hx-empty {
+	margin: 0;
+}
+[data-part='ComputersPage'] .hx-head h1 {
+	font-size: 24px;
+	font-weight: 650;
+	line-height: 30px;
+}
+[data-part='ComputersPage'] .hx-head {
+	justify-content: flex-start;
+	text-align: left;
+	padding-bottom: 0;
+}
+[data-part='ComputersPage'] .hx-head-copy {
+	gap: 3px;
+	justify-items: start;
+}
+[data-part='ComputersPage'] .hx-title-col {
+	gap: 0;
+}
+[data-part='ComputersPage'] .hx-sec h2,
+[data-part='ComputersPage'] .hx-panel h2 {
+	font-size: 16px;
+	font-weight: 650;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+[data-part='ComputersPage'] .hx-muted {
+	color: var(--hx-color-text-muted);
+	font-size: 13.5px;
+	line-height: 1.5;
+	overflow-wrap: anywhere;
+}
+[data-part='ComputersPage'] .hx-summary-blank {
+	min-height: 20px;
+}
+[data-part='ComputersPage'] .hx-loads {
+	padding: 0;
+}
+[data-part='ComputersPage'] .hx-icon {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 34px;
+	height: 34px;
+	border-radius: 10px;
+	background: rgba(128, 128, 128, 0.1);
+	color: var(--hx-color-text-muted);
+}
+[data-part='ComputersPage'] .hx-icon svg {
+	width: 16px;
+	height: 16px;
+}
+[data-part='ComputersPage'] .hx-run-copy {
+	flex: 1 1 auto;
+	gap: 0;
+}
+[data-part='ComputersPage'] .hx-run-copy strong {
+	font-size: 14.5px;
+	font-weight: 600;
+	line-height: 1.5;
+}
+[data-part='ComputersPage'] .hx-run-copy .hx-muted {
+	margin-top: 2px;
+}
+[data-part='ComputersPage'] .hx-run-row > .hx-muted {
+	white-space: nowrap;
+}
+[data-part='ComputersPage'] .hx-ldx {
+	padding: 12px 0;
+	border-top: var(--hx-border-thin) solid var(--hx-color-border);
+}
+[data-part='ComputersPage'] .hx-ldx:last-child {
+	padding-bottom: 0;
+}
+[data-part='ComputersPage'] .hx-runs {
+	display: grid;
+}
+[data-part='ComputersPage'] .hx-run-row {
+	flex-wrap: nowrap;
+	gap: 12px;
+	padding: 12px 0;
+	border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	font-size: var(--hx-type-size-sm);
+}
+[data-part='ComputersPage'] .hx-cft {
+	flex-wrap: nowrap;
+	gap: 8px;
+	border-top: var(--hx-border-thin) solid var(--hx-color-border);
+	padding-top: var(--hx-space-12);
+	min-height: 44px;
+}
+[data-part='ComputersPage'] .hx-slot {
+	flex: 1 1 0;
+	min-width: 0;
+}
+[data-part='ComputersPage'] .hx-actions {
+	flex: none;
+	justify-content: flex-end;
+}
+[data-part='ComputersPage'] .hx-pill {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	padding: 2px 9px;
+	border-radius: var(--hx-radius-pill);
+	border: none;
+	background: var(--hx-color-surface-raised);
+	color: var(--hx-color-text-muted);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 18px;
+	white-space: nowrap;
+}
+[data-part='ComputersPage'] .hx-pill[data-status='online'] {
+	border-color: var(--hx-color-success-line);
+	background: var(--hx-color-success-soft);
+	color: var(--hx-color-success);
+}
+[data-part='ComputersPage'] .hx-pill[data-status='draining'],
+[data-part='ComputersPage'] .hx-pill[data-status='paused'] {
+	border-color: var(--hx-color-warning-line);
+	background: var(--hx-color-warning-soft);
+	color: var(--hx-color-warning-ink);
+}
+[data-part='ComputersPage'] .hx-pill[data-status='offline'] {
+	background: rgba(128, 128, 128, 0.14);
+	color: var(--hx-color-text);
+}
+[data-part='ComputersPage'] .hx-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: 32px;
+	min-height: 32px;
+	padding: 0 12px;
+	border-radius: var(--hx-radius-pill);
+	border: 1px solid var(--hx-color-border);
+	background: rgba(128, 128, 128, 0.1);
+	color: var(--hx-color-text);
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	white-space: nowrap;
+}
+[data-part='ComputersPage'] .hx-btn.is-primary {
+	background: var(--hx-color-primary);
+	border-color: var(--hx-color-primary);
+	color: var(--hx-color-primary-contrast);
+}
+[data-part='ComputersPage'] .hx-btn:disabled {
+	opacity: var(--hx-opacity-dim);
+	cursor: not-allowed;
+}
+[data-part='ComputersPage'] .hx-lnk {
+	background: none;
+	border: 0;
+	padding: 0;
+	color: var(--hx-color-text-muted);
+	font-size: 13.5px;
+	white-space: nowrap;
+	cursor: pointer;
+}
+[data-part='ComputersPage'] .hx-notice {
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 16px;
+	border-color: var(--hx-color-border);
+	background: var(--hx-color-surface-raised);
+	font-size: var(--hx-type-size-sm);
+}
+[data-part='ComputersPage'] .hx-notice-copy {
+	display: grid;
+	gap: 2px;
+}
+[data-part='ComputersPage'] .hx-notice-copy strong {
+	font-size: 16px;
+	line-height: 24px;
+}
+[data-part='ComputersPage'] .hx-notice-copy span {
+	color: var(--hx-color-text-muted);
+	font-size: 13.5px;
+	line-height: 20px;
+}
+[data-part='ComputersPage'] .hx-notice .hx-btn {
+	height: 42px;
+	min-height: 42px;
+	border: none;
+	background: var(--hx-color-primary);
+	color: var(--hx-color-primary-contrast);
+}
+[data-part='ComputersPage'] .hx-empty {
+	padding: var(--hx-space-24) var(--hx-space-16);
+	text-align: center;
+	justify-items: center;
+	color: var(--hx-color-text-muted);
+	border: var(--hx-border-thin) dashed var(--hx-color-border);
+	border-radius: var(--hx-radius-large);
+	font-size: var(--hx-type-size-sm);
+}
+[data-part='ComputersPage'] .hx-panel {
+	display: grid;
+	gap: var(--hx-space-12);
+	padding: var(--hx-space-16);
+}
+[data-part='ComputersPage'] .hx-panel .hx-box {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--hx-space-8) var(--hx-space-16);
+	padding: var(--hx-space-12);
+	font-size: var(--hx-type-size-xs);
+	border-radius: var(--hx-radius-large);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	background: var(--hx-color-surface);
+}
+[data-part='ComputersPage'] .hx-panel .hx-box dt {
+	color: var(--hx-color-text-muted);
+}
+[data-part='ComputersPage'] .hx-panel .hx-box dd {
+	margin: 0;
+	overflow-wrap: anywhere;
+}
+@media (max-width: 960px) {
+	[data-part='ComputersPage'] .hx-two {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+@media (max-width: 640px) {
+	[data-part='ComputersPage'].hx-page {
+		padding: 0;
+		gap: 14px;
+	}
+	[data-part='ComputersPage'] .hx-card {
+		padding: 14px;
+	}
+	.hs-shell[data-page='computers'] [data-part='ComputersPage'] .hx-head h1 {
+		display: none;
+	}
+	[data-part='ComputersPage'] .hx-btn {
+		height: 40px;
+		min-height: 40px;
+	}
+	[data-part='ComputersPage'] .hx-run-copy .hx-muted {
+		margin-top: 3px;
+	}
+}

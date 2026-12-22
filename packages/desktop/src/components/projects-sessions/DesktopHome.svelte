@@ -12,7 +12,7 @@
 	import type { HubScope } from '$reports/lib/projects-sessions/hub-home/hubScope.types';
 	import HubBuiltReminders from '$hub/components/projects-sessions/HubBuiltReminders.svelte';
 	import HubBuiltTasksDuet from '$hub/components/projects-sessions/HubBuiltTasksDuet.svelte';
-	import HubComputersPage from '$hub/built/pages/HubComputersPage.svelte';
+	import ComputersPage from '$hub/components/projects-sessions/ComputersPage.svelte';
 	import { fromHomeComputers } from '$hub/lib/factories/ComputersFactory';
 	import { personalTaskSession } from '$hub/lib/factories/TasksFactory';
 	import {
@@ -163,7 +163,7 @@
 	{#if selected}<HubHomeDialogs {selected} {view} {agentId} {open} send={source.send} receipt={source.receipt} reload={() => { void source.sync(); void workspace.loadProjects(); }} {close} />{/if}
 </hx-div>
 {#snippet builtComputers()}
-	<HubComputersPage
+	<ComputersPage
 		computers={fromHomeComputers(
 			source.home?.liveOverview?.machines ?? [],
 			source.home?.liveOverview?.readAt

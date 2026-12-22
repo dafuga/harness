@@ -22,15 +22,9 @@ export function checkInventory(snapshot: ReturnType<typeof readLiveProjectParts>
 		'HubHomeComposer'
 	);
 	expect(snapshot.components.find((p) => p.name === 'LoadMeter')?.usedBy).toContain(
-		'HubComputersPage'
+		'ComputersPage'
 	);
-	expect(
-		snapshot.pages.every(
-			(p) =>
-				p.captures?.length === 3 &&
-				(p.name === 'ComputersPage'
-					? p.path.endsWith('/HubComputersPage.svelte')
-					: !p.path.includes('/built/'))
-		)
-	).toBe(true);
+	expect(snapshot.pages.every((p) => p.captures?.length === 3 && !p.path.includes('/built/'))).toBe(
+		true
+	);
 }

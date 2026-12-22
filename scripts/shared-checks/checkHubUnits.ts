@@ -30,12 +30,7 @@ export function hubUnits(root: string, paths: string[]): HubUnit[] {
 	};
 	for (const file of workspaceFiles(root)) {
 		const name = basename(file, '.svelte');
-		const route =
-			name === 'HubComputersPage'
-				? 'computers'
-				: name === 'SchedulesPage'
-					? 'reminders'
-					: name.replace(/Page$/, '').toLowerCase();
+		const route = name === 'SchedulesPage' ? 'reminders' : name.replace(/Page$/, '').toLowerCase();
 		add('page', name, [route], relative(root, file));
 	}
 	for (const { id } of Object.values(contract.contracts)) {

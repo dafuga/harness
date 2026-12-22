@@ -3,8 +3,8 @@
 <script lang="ts">
 	import '$reports/lib/styles/home-scheme.css';
 	import '$reports/lib/styles/hub-home/index.css';
-	import HubComputersPage from '$hub/built/pages/HubComputersPage.svelte';
-	import { computersPageExample } from '$hub/built/pages/HubComputersPage.examples';
+	import ComputersPage from '$hub/components/projects-sessions/ComputersPage.svelte';
+	import { computersPageExample } from '$hub/components/projects-sessions/ComputersPage.examples';
 	import HubPersonalWorkspace from '$reports/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte';
 	import { provideHomeCosChat } from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
 	import type { ProjectPart } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
@@ -39,7 +39,7 @@
 </script>
 
 {#snippet liveComputers()}
-	<HubComputersPage
+	<ComputersPage
 		computers={computersPageExample.computers}
 		summary={computersPageExample.summary}
 	/>
