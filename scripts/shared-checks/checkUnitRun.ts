@@ -160,7 +160,7 @@ export async function runSelection(root: string, options: UnitSelection) {
 		total: jobs.length,
 		elapsedMs,
 		cached: jobs.length - pending.length,
-		...(gate ? { gate, reused: reusedRows(jobs, pending, known) } : {}),
+		...((gate || options.design) && { gate, reused: reusedRows(jobs, pending, known) }),
 		rows
 	};
 }

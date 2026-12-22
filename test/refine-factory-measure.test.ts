@@ -11,11 +11,11 @@ const ids = unitJobs(process.cwd()).flatMap((job) =>
 );
 type Rows = Awaited<ReturnType<typeof runDesignUnits>>['rows'];
 
-function measure(rows: Rows, head = commit, parts = ['PlansPage']) {
+function measure(rows: Rows, head = commit, parts = ['PlansPage'], reused: Rows = []) {
 	const calls: unknown[][] = [];
 	const run: typeof runDesignUnits = async (...args) => {
 		calls.push(args);
-		return { head, elapsedMs: 12.6, rows };
+		return { head, elapsedMs: 12.6, rows, reused };
 	};
 	const request = { worktree: process.cwd(), commit, parts, timeoutMs: 60_000 };
 	return { calls, result: refineMeasure('', request, run) };
@@ -55,4 +55,10 @@ test('results of another commit and parts without pictures are refused', async (
 	const unknown = measure([], commit, ['PlansPage', 'NoSuchPage']);
 	await expect(unknown.result).rejects.toThrow('No pictures to measure for NoSuchPage');
 	expect(unknown.calls).toEqual([]);
+});
+
+test('a picture the engine reused counts like a new one', async () => {
+	const reused = [{ id: ids[0]!, match: 97, designPassed: true }];
+	const { cases } = await measure([], commit, ['PlansPage'], reused).result;
+	expect(cases.find((entry) => entry.id === ids[0])).toMatchObject({ match: 97, passed: true });
 });

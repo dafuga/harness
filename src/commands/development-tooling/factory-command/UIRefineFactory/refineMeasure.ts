@@ -14,19 +14,20 @@ import { computeImageBoxDeltas } from './existingUiDiagnostics';
 const unreached = 'Prototype target not reached';
 // A refined picture always differs from the last approved one. Landing asks for that approval.
 const unapproved = 'Build reference requires approval';
+const rowSchema = z.object({
+	id: z.string(),
+	match: z.number().optional(),
+	designPassed: z.boolean().optional(),
+	error: z.string().optional()
+});
+/** `reused` holds the pictures that already passed on exactly this source. */
 const engineSchema = z.object({
 	head: z.string(),
 	elapsedMs: z.number(),
-	rows: z.array(
-		z.object({
-			id: z.string(),
-			match: z.number().optional(),
-			designPassed: z.boolean().optional(),
-			error: z.string().optional()
-		})
-	)
+	rows: z.array(rowSchema),
+	reused: z.array(rowSchema)
 });
-type EngineRow = z.infer<typeof engineSchema>['rows'][number];
+type EngineRow = z.infer<typeof rowSchema>;
 
 /** The engine keeps its own warm pool, so a round never opens a second browser pool. */
 export async function runDesignUnits(root: string, commit: string, ids: string[], timeout: number) {
@@ -34,8 +35,7 @@ export async function runDesignUnits(root: string, commit: string, ids: string[]
 	const file = join(folder, 'units.json');
 	try {
 		writeFileSync(file, JSON.stringify(ids));
-		// Without --full the engine leaves out the rows it already knows.
-		const args = ['src/cli/index.ts', 'test', 'units', '--json', '--design', '--full'];
+		const args = ['src/cli/index.ts', 'test', 'units', '--json', '--design'];
 		const pins = ['--commit', commit, '--units-file', file];
 		const { text } = await commandOutput('bun', [...args, ...pins], root, timeout);
 		const last = text
@@ -72,7 +72,7 @@ export async function refineMeasure(
 		timeout
 	);
 	if (result.head !== commit) throw Error('The engine measured another commit');
-	const rows = new Map(result.rows.map((row) => [row.id, row]));
+	const rows = new Map([...result.reused, ...result.rows].map((row) => [row.id, row]));
 	const picture = (id: string, suffix: string) => {
 		const path = join(worktree, 'packages/hub/.cache/unit-candidates', id + suffix);
 		return existsSync(path) ? path : null;
