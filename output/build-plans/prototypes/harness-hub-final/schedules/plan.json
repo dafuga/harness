@@ -3,21 +3,21 @@
   "name": "harness-hub-schedules",
   "prototype": {
     "artifact": "Mkdmryjnj1QL6DHTYBZ91L",
-    "version": "1797918279-16a2",
-    "sha256": "883c1ebeef322ae473badd1870af81bddf30b67758e10e1888e4d86d099daa46",
+    "version": "1797919839-2e0c",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
     "sourcePath": "index.html",
     "markerContract": "data-part-or-data-m"
   },
   "approval": {
     "status": "approved",
     "approvedBy": "Chief of Staff (order to capture page by page; BUILD GO 22 Dec)",
-    "approvedAt": "2026-12-22T06:05:57.941Z",
+    "approvedAt": "2026-12-22T06:31:54.576Z",
     "trackerItem": "70hn3j",
-    "proofSha256": "dfa4df716b49cedd16af8543075652de7616225d5e7c3df7b08675e78b334fa8"
+    "proofSha256": "07e275d7d581cfef8f35624c31a6e3e684c1f216f50ee34b0d18869401488cb6"
   },
   "mockFixture": {
     "source": "prototype-inline-seed",
-    "sha256": "883c1ebeef322ae473badd1870af81bddf30b67758e10e1888e4d86d099daa46",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
     "fixedTime": "2026-12-21T10:30:00Z",
     "timezoneId": "UTC",
     "locale": "en-US",
@@ -25,9 +25,9 @@
     "designOnlyHidden": true
   },
   "snapshotPath": "prototype-snapshot.html",
-  "snapshotSha256": "883c1ebeef322ae473badd1870af81bddf30b67758e10e1888e4d86d099daa46",
+  "snapshotSha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
   "referenceCropsPath": "reference-crops.json",
-  "referenceCropsSha256": "e7ff0dd591e82d053a7b2e0080f2d14b198e014b0e3da629b565d0db4552ddcd",
+  "referenceCropsSha256": "4d481a16fbd46ef92242c31bab187806124c9c8f940af015a3d00d32f1f06f8d",
   "parts": [
     "AppShell",
     "ScheduleCalendar",
@@ -38,7 +38,7 @@
       "id": "SchedulesPage",
       "componentName": "SchedulesPage",
       "layout": "AppShell",
-      "content": "Approved prototype page SchedulesPage from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype page SchedulesPage from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "page-SchedulesPage-default-desktop",
@@ -147,7 +147,7 @@
           "state": "loading",
           "viewport": "desktop",
           "file": "reference-crops/page-SchedulesPage-loading-desktop.png",
-          "sha256": "7944b21528ea891c7531c9bc3b5e1fec1207bb9581b374136897ff307a5ef28d",
+          "sha256": "d38e117d9b9b8d89af840d8875d6a09ee3e3de72297fcd1bbbd1d124de816991",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -198,7 +198,7 @@
           "state": "unavailable",
           "viewport": "desktop",
           "file": "reference-crops/page-SchedulesPage-unavailable-desktop.png",
-          "sha256": "59c437013a81f9d12c6d8f89001b7b344b59ccae78197c505ee06ee85303f1ca",
+          "sha256": "c4ef8f588dd1511024ea5c8c843d1e37112453ec48f21669baa3f9c2ee94ce12",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -215,7 +215,7 @@
           "state": "unavailable",
           "viewport": "phone",
           "file": "reference-crops/page-SchedulesPage-unavailable-phone.png",
-          "sha256": "9fc8bbfa739f17dcd14abad1d5e9b3d1b93fb2c73fee197bfd12840e71421c25",
+          "sha256": "43f53e1036b5af580693d80ff33fe3d8f1b62dfb91e44d76992abd36d1e058d4",
           "width": 390,
           "height": 844,
           "crop": {
@@ -361,7 +361,7 @@
           "state": "reminders-loading",
           "viewport": "desktop",
           "file": "reference-crops/component-AppShell-reminders-loading-desktop.png",
-          "sha256": "5f6ee49f8f015a584c1e28d3cf9b1991e3140a8c12cba7ca38d66e2868e74547",
+          "sha256": "36de6a5f072eb76b95fc337cc8e518df78a470361592203dc91be8af268f9c51",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -412,7 +412,7 @@
           "state": "reminders-unavailable",
           "viewport": "desktop",
           "file": "reference-crops/component-AppShell-reminders-unavailable-desktop.png",
-          "sha256": "3fc4c0ed7ad922c98c61cc738bcaa3841a4a02272ff218a782b27b4318551b65",
+          "sha256": "87143c6bbe5e915f52efad19bab5e303c2a2c56b1f8d1dbcc4e4256e540f6333",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -463,7 +463,7 @@
     {
       "name": "ScheduleCalendar",
       "componentName": "ScheduleCalendar",
-      "content": "Approved prototype component ScheduleCalendar from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component ScheduleCalendar from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-ScheduleCalendar-default-desktop",
@@ -555,7 +555,7 @@
           "state": "empty",
           "viewport": "tablet",
           "file": "reference-crops/component-ScheduleCalendar-empty-tablet.png",
-          "sha256": "1bcb6803183b19f721bf5ba1eeffcdcda82fbd82869e3903928542c569e6696f",
+          "sha256": "f63b2cc4178393cbef409cc39afdaeeeb208cff76deb67ab9c682423d63e5eb7",
           "width": 728,
           "height": 99,
           "crop": {

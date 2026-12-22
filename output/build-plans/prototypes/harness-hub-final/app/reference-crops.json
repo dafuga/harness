@@ -1,0 +1,803 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-22T06:30:04.870Z",
+  "prototype": {
+    "artifact": "Mkdmryjnj1QL6DHTYBZ91L",
+    "version": "1797919839-2e0c",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "sourcePath": "index.html",
+    "markerContract": "data-part-or-data-m"
+  },
+  "approval": {
+    "status": "approved",
+    "approvedBy": "Chief of Staff (order to capture page by page; BUILD GO 22 Dec)",
+    "approvedAt": "2026-12-22T06:29:50.079Z",
+    "trackerItem": "70hn3j",
+    "proofSha256": "bab76e00cf4e608b02e2ac170c16b8043cab9af2c28f1fcc3e44f103f440ff50"
+  },
+  "mockFixture": {
+    "source": "prototype-inline-seed",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "fixedTime": "2026-12-21T10:30:00Z",
+    "timezoneId": "UTC",
+    "locale": "en-US",
+    "theme": "dark",
+    "designOnlyHidden": true
+  },
+  "viewports": {
+    "phone": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 1
+    },
+    "tablet": {
+      "width": 834,
+      "height": 1194,
+      "deviceScaleFactor": 1
+    },
+    "desktop": {
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1
+    }
+  },
+  "crops": {
+    "component-AppShell-app-default-phone": {
+      "id": "component-AppShell-app-default-phone",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "app",
+      "state": "app-default",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppShell-app-default-phone.png",
+      "sha256": "19589ca41d420e5c266646553b4c3cf867ef6c447e5e004b5fe469932a85a59e",
+      "bytes": 14766,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-app-default-tablet": {
+      "id": "component-AppShell-app-default-tablet",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "app",
+      "state": "app-default",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppShell-app-default-tablet.png",
+      "sha256": "2c6bdcea18952a84b86be6c78cc0aef754e8e46b599ea25dbfd8284ce3869152",
+      "bytes": 35499,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-app-default-desktop": {
+      "id": "component-AppShell-app-default-desktop",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "app",
+      "state": "app-default",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppShell-app-default-desktop.png",
+      "sha256": "5a1c646ecc2b6de4faed6b4a2aea1b27ca44e681f3736aea0e48010772796166",
+      "bytes": 69895,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-AppPage-default-phone": {
+      "id": "page-AppPage-default-phone",
+      "kind": "page",
+      "part": "AppPage",
+      "page": "app",
+      "state": "default",
+      "viewport": "phone",
+      "file": "reference-crops/page-AppPage-default-phone.png",
+      "sha256": "8dbedf9e7328463f3c02bb2d4a4b655cec6f9834c0bb6679a321480d518c651f",
+      "bytes": 69655,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-AppPage-default-desktop": {
+      "id": "page-AppPage-default-desktop",
+      "kind": "page",
+      "part": "AppPage",
+      "page": "app",
+      "state": "default",
+      "viewport": "desktop",
+      "file": "reference-crops/page-AppPage-default-desktop.png",
+      "sha256": "ae48139378c686adacbf1e3ed60bb388017a88c1f11ddd335ac8d13ac83b465b",
+      "bytes": 87315,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-AppPage-default-tablet": {
+      "id": "page-AppPage-default-tablet",
+      "kind": "page",
+      "part": "AppPage",
+      "page": "app",
+      "state": "default",
+      "viewport": "tablet",
+      "file": "reference-crops/page-AppPage-default-tablet.png",
+      "sha256": "4bc02673411b9c0c24119e8e38131b8675bf89944dd23ceb2d0b0c2c2c7c8fae",
+      "bytes": 85558,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "component-AppShell-app-empty-phone": {
+      "id": "component-AppShell-app-empty-phone",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "app",
+      "state": "app-empty",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppShell-app-empty-phone.png",
+      "sha256": "b6503c9eed1b1aa31c56ef9a30098fec5e425aa661043594f710ae74a0e03bf8",
+      "bytes": 9481,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-AppPage-empty-phone": {
+      "id": "page-AppPage-empty-phone",
+      "kind": "page",
+      "part": "AppPage",
+      "page": "app",
+      "state": "empty",
+      "viewport": "phone",
+      "file": "reference-crops/page-AppPage-empty-phone.png",
+      "sha256": "9f7c917927756c836aa28792eff05dbec8be56cacc2943827eaa2155a57f9d29",
+      "bytes": 13560,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "component-AppShell-app-empty-tablet": {
+      "id": "component-AppShell-app-empty-tablet",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "app",
+      "state": "app-empty",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppShell-app-empty-tablet.png",
+      "sha256": "e4955bfe88f84c220f7962825ca6802cdcb788493b617c8d34e75267ce9e4c70",
+      "bytes": 13937,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-app-empty-desktop": {
+      "id": "component-AppShell-app-empty-desktop",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "app",
+      "state": "app-empty",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppShell-app-empty-desktop.png",
+      "sha256": "eff7c4ab337432796d050e8daa543328cc979beadaaf2faf8a47689736c839d3",
+      "bytes": 15925,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-AppPage-empty-tablet": {
+      "id": "page-AppPage-empty-tablet",
+      "kind": "page",
+      "part": "AppPage",
+      "page": "app",
+      "state": "empty",
+      "viewport": "tablet",
+      "file": "reference-crops/page-AppPage-empty-tablet.png",
+      "sha256": "d09bce1ea24075a6ff8473a58bed7e03722e8cbd9b30c54e85b8459cf8d096bc",
+      "bytes": 19167,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-AppPage-empty-desktop": {
+      "id": "page-AppPage-empty-desktop",
+      "kind": "page",
+      "part": "AppPage",
+      "page": "app",
+      "state": "empty",
+      "viewport": "desktop",
+      "file": "reference-crops/page-AppPage-empty-desktop.png",
+      "sha256": "6714b0825511811f9d3611d280716cdaab09cec6175a1f0b2cdefff0bfcf800b",
+      "bytes": 19552,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "component-AppShell-app-loading-phone": {
+      "id": "component-AppShell-app-loading-phone",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "app",
+      "state": "app-loading",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppShell-app-loading-phone.png",
+      "sha256": "b6503c9eed1b1aa31c56ef9a30098fec5e425aa661043594f710ae74a0e03bf8",
+      "bytes": 9481,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-AppPage-loading-phone": {
+      "id": "page-AppPage-loading-phone",
+      "kind": "page",
+      "part": "AppPage",
+      "page": "app",
+      "state": "loading",
+      "viewport": "phone",
+      "file": "reference-crops/page-AppPage-loading-phone.png",
+      "sha256": "981a5af7cabb33a5d1a1f7b0d358b110c8897830a46cd3ec569201d431d29cba",
+      "bytes": 9772,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "component-AppShell-app-loading-desktop": {
+      "id": "component-AppShell-app-loading-desktop",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "app",
+      "state": "app-loading",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppShell-app-loading-desktop.png",
+      "sha256": "eff7c4ab337432796d050e8daa543328cc979beadaaf2faf8a47689736c839d3",
+      "bytes": 15925,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-app-loading-tablet": {
+      "id": "component-AppShell-app-loading-tablet",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "app",
+      "state": "app-loading",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppShell-app-loading-tablet.png",
+      "sha256": "e4955bfe88f84c220f7962825ca6802cdcb788493b617c8d34e75267ce9e4c70",
+      "bytes": 13937,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-app-unavailable-phone": {
+      "id": "component-AppShell-app-unavailable-phone",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "app",
+      "state": "app-unavailable",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppShell-app-unavailable-phone.png",
+      "sha256": "b6503c9eed1b1aa31c56ef9a30098fec5e425aa661043594f710ae74a0e03bf8",
+      "bytes": 9481,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-AppPage-loading-tablet": {
+      "id": "page-AppPage-loading-tablet",
+      "kind": "page",
+      "part": "AppPage",
+      "page": "app",
+      "state": "loading",
+      "viewport": "tablet",
+      "file": "reference-crops/page-AppPage-loading-tablet.png",
+      "sha256": "d258fcfb744eda65fa1e7ca19773d44f8b7c37ddc4f33fe163798c848ddb20bc",
+      "bytes": 15212,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-AppPage-loading-desktop": {
+      "id": "page-AppPage-loading-desktop",
+      "kind": "page",
+      "part": "AppPage",
+      "page": "app",
+      "state": "loading",
+      "viewport": "desktop",
+      "file": "reference-crops/page-AppPage-loading-desktop.png",
+      "sha256": "ca8367011b2c1715be5ff48245dccf9ac679ec2a6ab6f7f998495bd9b2df9167",
+      "bytes": 15558,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-AppPage-unavailable-phone": {
+      "id": "page-AppPage-unavailable-phone",
+      "kind": "page",
+      "part": "AppPage",
+      "page": "app",
+      "state": "unavailable",
+      "viewport": "phone",
+      "file": "reference-crops/page-AppPage-unavailable-phone.png",
+      "sha256": "a9d2e7f83f61812e3ad45a867fef5a9737bb86947cc6b60222af8fe75717a188",
+      "bytes": 17880,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "component-AppShell-app-unavailable-desktop": {
+      "id": "component-AppShell-app-unavailable-desktop",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "app",
+      "state": "app-unavailable",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppShell-app-unavailable-desktop.png",
+      "sha256": "eff7c4ab337432796d050e8daa543328cc979beadaaf2faf8a47689736c839d3",
+      "bytes": 15925,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-app-unavailable-tablet": {
+      "id": "component-AppShell-app-unavailable-tablet",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "app",
+      "state": "app-unavailable",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppShell-app-unavailable-tablet.png",
+      "sha256": "e4955bfe88f84c220f7962825ca6802cdcb788493b617c8d34e75267ce9e4c70",
+      "bytes": 13937,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-AppPage-unavailable-desktop": {
+      "id": "page-AppPage-unavailable-desktop",
+      "kind": "page",
+      "part": "AppPage",
+      "page": "app",
+      "state": "unavailable",
+      "viewport": "desktop",
+      "file": "reference-crops/page-AppPage-unavailable-desktop.png",
+      "sha256": "6e932aa6eae1c794bc09c36eb3054cdda9fd33d3611dd80df0208ed622a7b3c9",
+      "bytes": 24091,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-AppPage-unavailable-tablet": {
+      "id": "page-AppPage-unavailable-tablet",
+      "kind": "page",
+      "part": "AppPage",
+      "page": "app",
+      "state": "unavailable",
+      "viewport": "tablet",
+      "file": "reference-crops/page-AppPage-unavailable-tablet.png",
+      "sha256": "08954b39dea337bda7ed9741cb0978ee004193d2da4ef832462ba85e6f2e27f3",
+      "bytes": 23684,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "component-AppWindow-default-phone": {
+      "id": "component-AppWindow-default-phone",
+      "kind": "component",
+      "part": "AppWindow",
+      "page": "app",
+      "state": "default",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppWindow-default-phone.png",
+      "sha256": "45a017e66e972662fe6307f8ac64a8f1378f53920f343bb019930afaa64bb821",
+      "bytes": 48176,
+      "width": 390,
+      "height": 669,
+      "crop": {
+        "x": 0,
+        "y": 176,
+        "width": 390,
+        "height": 669,
+        "selector": "[data-m~=\"AppWindow\"]",
+        "method": "data-m"
+      }
+    },
+    "component-AppWindow-loading-phone": {
+      "id": "component-AppWindow-loading-phone",
+      "kind": "component",
+      "part": "AppWindow",
+      "page": "app",
+      "state": "loading",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppWindow-loading-phone.png",
+      "sha256": "27dfed14a13891e57feacf39892cef7a01cc2eba5148e363fcb5793397374b49",
+      "bytes": 2819,
+      "width": 390,
+      "height": 669,
+      "crop": {
+        "x": 0,
+        "y": 176,
+        "width": 390,
+        "height": 669,
+        "selector": "[data-m~=\"AppWindow\"]",
+        "method": "data-m"
+      }
+    },
+    "component-AppWindow-default-tablet": {
+      "id": "component-AppWindow-default-tablet",
+      "kind": "component",
+      "part": "AppWindow",
+      "page": "app",
+      "state": "default",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppWindow-default-tablet.png",
+      "sha256": "f899efac7ecd0c635f611ae27b8689325ff34448c7a931d659f89131a4cd5e91",
+      "bytes": 52482,
+      "width": 834,
+      "height": 1023,
+      "crop": {
+        "x": 0,
+        "y": 171,
+        "width": 834,
+        "height": 1023,
+        "selector": "[data-m~=\"AppWindow\"]",
+        "method": "data-m"
+      }
+    },
+    "component-AppWindow-empty-phone": {
+      "id": "component-AppWindow-empty-phone",
+      "kind": "component",
+      "part": "AppWindow",
+      "page": "app",
+      "state": "empty",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppWindow-empty-phone.png",
+      "sha256": "a9cef71d369f301205d4732b2398baab638bdfeeb4eafff739408172e835eb34",
+      "bytes": 6617,
+      "width": 390,
+      "height": 669,
+      "crop": {
+        "x": 0,
+        "y": 176,
+        "width": 390,
+        "height": 669,
+        "selector": "[data-m~=\"AppWindow\"]",
+        "method": "data-m"
+      }
+    },
+    "component-AppWindow-default-desktop": {
+      "id": "component-AppWindow-default-desktop",
+      "kind": "component",
+      "part": "AppWindow",
+      "page": "app",
+      "state": "default",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppWindow-default-desktop.png",
+      "sha256": "cd4d07ff73aab090f472be80bfa0ed67727cc0b3374549b2c0649c9d06a6c195",
+      "bytes": 53746,
+      "width": 1440,
+      "height": 729,
+      "crop": {
+        "x": 0,
+        "y": 171,
+        "width": 1440,
+        "height": 729,
+        "selector": "[data-m~=\"AppWindow\"]",
+        "method": "data-m"
+      }
+    },
+    "component-AppWindow-unavailable-phone": {
+      "id": "component-AppWindow-unavailable-phone",
+      "kind": "component",
+      "part": "AppWindow",
+      "page": "app",
+      "state": "unavailable",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppWindow-unavailable-phone.png",
+      "sha256": "afc54ee5048b2c78eb3038cc6d4c4955b8cb56b1fb802154da3e0d9105ed6b21",
+      "bytes": 11147,
+      "width": 390,
+      "height": 669,
+      "crop": {
+        "x": 0,
+        "y": 176,
+        "width": 390,
+        "height": 669,
+        "selector": "[data-m~=\"AppWindow\"]",
+        "method": "data-m"
+      }
+    },
+    "component-AppWindow-loading-tablet": {
+      "id": "component-AppWindow-loading-tablet",
+      "kind": "component",
+      "part": "AppWindow",
+      "page": "app",
+      "state": "loading",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppWindow-loading-tablet.png",
+      "sha256": "f41db2611b60b429c74ba9947829f77c0747aee03fb9c1f9adad07ad22168173",
+      "bytes": 5592,
+      "width": 834,
+      "height": 1023,
+      "crop": {
+        "x": 0,
+        "y": 171,
+        "width": 834,
+        "height": 1023,
+        "selector": "[data-m~=\"AppWindow\"]",
+        "method": "data-m"
+      }
+    },
+    "component-AppWindow-loading-desktop": {
+      "id": "component-AppWindow-loading-desktop",
+      "kind": "component",
+      "part": "AppWindow",
+      "page": "app",
+      "state": "loading",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppWindow-loading-desktop.png",
+      "sha256": "ecc83de885504d907576b1bb23c72d332ef85b2cbb9a6d7675696456b44e5aef",
+      "bytes": 5665,
+      "width": 1440,
+      "height": 729,
+      "crop": {
+        "x": 0,
+        "y": 171,
+        "width": 1440,
+        "height": 729,
+        "selector": "[data-m~=\"AppWindow\"]",
+        "method": "data-m"
+      }
+    },
+    "component-AppWindow-empty-tablet": {
+      "id": "component-AppWindow-empty-tablet",
+      "kind": "component",
+      "part": "AppWindow",
+      "page": "app",
+      "state": "empty",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppWindow-empty-tablet.png",
+      "sha256": "d7a324d533cc8a178af2709128ef7f628631e1df976f886bad45fb5591e514cc",
+      "bytes": 10308,
+      "width": 834,
+      "height": 1023,
+      "crop": {
+        "x": 0,
+        "y": 171,
+        "width": 834,
+        "height": 1023,
+        "selector": "[data-m~=\"AppWindow\"]",
+        "method": "data-m"
+      }
+    },
+    "component-AppWindow-empty-desktop": {
+      "id": "component-AppWindow-empty-desktop",
+      "kind": "component",
+      "part": "AppWindow",
+      "page": "app",
+      "state": "empty",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppWindow-empty-desktop.png",
+      "sha256": "2270336fe33acd13eeed188fd298383d48dc15a919f8811d65a8db9bea4746b6",
+      "bytes": 10565,
+      "width": 1440,
+      "height": 729,
+      "crop": {
+        "x": 0,
+        "y": 171,
+        "width": 1440,
+        "height": 729,
+        "selector": "[data-m~=\"AppWindow\"]",
+        "method": "data-m"
+      }
+    },
+    "component-AppWindow-unavailable-tablet": {
+      "id": "component-AppWindow-unavailable-tablet",
+      "kind": "component",
+      "part": "AppWindow",
+      "page": "app",
+      "state": "unavailable",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppWindow-unavailable-tablet.png",
+      "sha256": "6bd3eb6e0bab720c57f9efaf420f65d6697168240ce146e1b0b231598dc88811",
+      "bytes": 14973,
+      "width": 834,
+      "height": 1023,
+      "crop": {
+        "x": 0,
+        "y": 171,
+        "width": 834,
+        "height": 1023,
+        "selector": "[data-m~=\"AppWindow\"]",
+        "method": "data-m"
+      }
+    },
+    "component-AppWindow-unavailable-desktop": {
+      "id": "component-AppWindow-unavailable-desktop",
+      "kind": "component",
+      "part": "AppWindow",
+      "page": "app",
+      "state": "unavailable",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppWindow-unavailable-desktop.png",
+      "sha256": "bb568801e4f7817e7dd1ccbe4c951b95b25ad709520b82f17a18ffa82f3f7f5f",
+      "bytes": 15315,
+      "width": 1440,
+      "height": 729,
+      "crop": {
+        "x": 0,
+        "y": 171,
+        "width": 1440,
+        "height": 729,
+        "selector": "[data-m~=\"AppWindow\"]",
+        "method": "data-m"
+      }
+    }
+  },
+  "manifestSha256": "11677829de46e20c6f5bcb55fb63fdafdd070ab1b6dde6f371f7f9c67060d228"
+}

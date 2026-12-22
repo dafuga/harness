@@ -3,21 +3,21 @@
   "name": "harness-hub-tasks",
   "prototype": {
     "artifact": "Mkdmryjnj1QL6DHTYBZ91L",
-    "version": "1797918279-16a2",
-    "sha256": "883c1ebeef322ae473badd1870af81bddf30b67758e10e1888e4d86d099daa46",
+    "version": "1797919839-2e0c",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
     "sourcePath": "index.html",
     "markerContract": "data-part-or-data-m"
   },
   "approval": {
     "status": "approved",
     "approvedBy": "Chief of Staff (order to capture page by page; BUILD GO 22 Dec)",
-    "approvedAt": "2026-12-22T05:49:02.992Z",
+    "approvedAt": "2026-12-22T06:33:05.383Z",
     "trackerItem": "70hn3j",
-    "proofSha256": "a7617bbc12f1145d5aac0576edc4532d1e3b3f2bfd06df8e8651a7510d4a72d4"
+    "proofSha256": "7bf1f5bed6a00bc2dde6cef99f44c13ad2f658e9b0821ae7a1130a7fbb04ef37"
   },
   "mockFixture": {
     "source": "prototype-inline-seed",
-    "sha256": "883c1ebeef322ae473badd1870af81bddf30b67758e10e1888e4d86d099daa46",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
     "fixedTime": "2026-12-21T10:30:00Z",
     "timezoneId": "UTC",
     "locale": "en-US",
@@ -25,9 +25,9 @@
     "designOnlyHidden": true
   },
   "snapshotPath": "prototype-snapshot.html",
-  "snapshotSha256": "883c1ebeef322ae473badd1870af81bddf30b67758e10e1888e4d86d099daa46",
+  "snapshotSha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
   "referenceCropsPath": "reference-crops.json",
-  "referenceCropsSha256": "694470514c4cee0b54f8d25040c6fca43e0f731789c8f3de28929a2336caa45b",
+  "referenceCropsSha256": "c65d8682fc0af770b11d4cd13cc716b6a580c4f02d401ee4483c5fe47c630e7b",
   "parts": [
     "AppShell",
     "ScopeSwitch",
@@ -39,14 +39,14 @@
       "id": "TasksPage",
       "componentName": "TasksPage",
       "layout": "AppShell",
-      "content": "Approved prototype page TasksPage from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype page TasksPage from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "page-TasksPage-busy-desktop",
           "state": "busy",
           "viewport": "desktop",
           "file": "reference-crops/page-TasksPage-busy-desktop.png",
-          "sha256": "62c259e872a82f5f6cc37ae8ba33d7edc7f98a836ea229c6c5e5982fa779ecca",
+          "sha256": "e71aa74c2736ec3626fe44b24b5039503d52bc5898baf3c80789e48023b07666",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -80,7 +80,7 @@
           "state": "busy",
           "viewport": "tablet",
           "file": "reference-crops/page-TasksPage-busy-tablet.png",
-          "sha256": "29af9f41304819e0e19502dcc6570a45e28e7da82d018c44ee29919d267b75da",
+          "sha256": "4efa8a72bb8cb58f7b916993973577dd93066b424e2a662ed8f03304ca5ae4f2",
           "width": 834,
           "height": 1194,
           "crop": {
@@ -165,7 +165,7 @@
           "state": "empty",
           "viewport": "phone",
           "file": "reference-crops/page-TasksPage-empty-phone.png",
-          "sha256": "5f48a5152c53f1812445ac952d1ce44c9861c73a14bcf61a09a7e2c436ab88c8",
+          "sha256": "77e19b08a38cfedaff844cfddc8a6d88d48c00700c9290eb27792f2aac4fea74",
           "width": 390,
           "height": 844,
           "crop": {
@@ -216,7 +216,7 @@
           "state": "loading",
           "viewport": "phone",
           "file": "reference-crops/page-TasksPage-loading-phone.png",
-          "sha256": "207ac95ad7bfc68725c58f29fc2ce81c1a1fbfee3f56341d2183a366fb254b82",
+          "sha256": "454f63d12e155ccb6ad478940833e58321ed9e25a17a66869949a07365646b08",
           "width": 390,
           "height": 844,
           "crop": {
@@ -250,7 +250,7 @@
           "state": "unavailable",
           "viewport": "desktop",
           "file": "reference-crops/page-TasksPage-unavailable-desktop.png",
-          "sha256": "835e5548d1f68d2b0380ec01bcce702bfbb9db9d75f4d7e51a91b3937218b98c",
+          "sha256": "56ad69c2ecf59c51e2638f51fa421a131800ebee652ce55d03d94b24e510d29b",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -267,7 +267,7 @@
           "state": "unavailable",
           "viewport": "phone",
           "file": "reference-crops/page-TasksPage-unavailable-phone.png",
-          "sha256": "ee2f59f8da21ed5884e2dd6eff19b1494f914c100fa72371b4112e216f49e619",
+          "sha256": "7aed73f54195441259966e462866c8f6eb05dfee2c2f0e1de64e21d5c04bddc6",
           "width": 390,
           "height": 844,
           "crop": {
@@ -284,7 +284,7 @@
           "state": "unavailable",
           "viewport": "tablet",
           "file": "reference-crops/page-TasksPage-unavailable-tablet.png",
-          "sha256": "613a2144f90040aa4567d2b74d81087dbb4a7737e9d67e70d3f8e8ef1d66af3c",
+          "sha256": "c9b9486f7dd57831b059caf7fa7f308512ba89724261f39820f8e96f025e530f",
           "width": 834,
           "height": 1194,
           "crop": {
@@ -311,7 +311,7 @@
           "state": "tasks-busy",
           "viewport": "desktop",
           "file": "reference-crops/component-AppShell-tasks-busy-desktop.png",
-          "sha256": "77fbde5fd2fc6a7e692474fe4baee0e094cbe630b9f657b278a7ec9b112ab2e2",
+          "sha256": "92e20b98d1fe36e90577ab9ff96c3fc6aee98e2ad33f5adfa2fadd1fb9221c27",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -345,7 +345,7 @@
           "state": "tasks-busy",
           "viewport": "tablet",
           "file": "reference-crops/component-AppShell-tasks-busy-tablet.png",
-          "sha256": "c714ae72685337106cfc64e01f304f0ddedc00ebb143b440b890a0783e0af0ca",
+          "sha256": "256191d36e13c9e4cb79b0ea87139be2431df792ac81dfe87517f839f41167e7",
           "width": 834,
           "height": 1194,
           "crop": {
@@ -430,7 +430,7 @@
           "state": "tasks-empty",
           "viewport": "phone",
           "file": "reference-crops/component-AppShell-tasks-empty-phone.png",
-          "sha256": "19aad1aff9daaeca11c93a8cc219fea4447dbaa51611637508ad7aaf307757c7",
+          "sha256": "450bb0c561bfce0be0f47d85f44a93e9e19f25160790169cb43ece08abd37dab",
           "width": 390,
           "height": 844,
           "crop": {
@@ -481,7 +481,7 @@
           "state": "tasks-loading",
           "viewport": "phone",
           "file": "reference-crops/component-AppShell-tasks-loading-phone.png",
-          "sha256": "0ff53e72be3a95f8c43220366a4b87b72adfbcb11e195e7e0328e1824e32896e",
+          "sha256": "a4608593af97ecf1518d2a1b7e2ac83aab00c0531b4f4dc46eade05aa8e665c3",
           "width": 390,
           "height": 844,
           "crop": {
@@ -515,7 +515,7 @@
           "state": "tasks-unavailable",
           "viewport": "desktop",
           "file": "reference-crops/component-AppShell-tasks-unavailable-desktop.png",
-          "sha256": "48716e69d16bb65b9b4694a0d2b6cf7206ddc7c11ea8e9fe0d9e3512bc4c88a6",
+          "sha256": "406d9ff7ac8b3cd21b5d0105d35d05ff161cd7b1eaba3a7525485909733daf96",
           "width": 1440,
           "height": 900,
           "crop": {
@@ -532,7 +532,7 @@
           "state": "tasks-unavailable",
           "viewport": "phone",
           "file": "reference-crops/component-AppShell-tasks-unavailable-phone.png",
-          "sha256": "19aad1aff9daaeca11c93a8cc219fea4447dbaa51611637508ad7aaf307757c7",
+          "sha256": "450bb0c561bfce0be0f47d85f44a93e9e19f25160790169cb43ece08abd37dab",
           "width": 390,
           "height": 844,
           "crop": {
@@ -549,7 +549,7 @@
           "state": "tasks-unavailable",
           "viewport": "tablet",
           "file": "reference-crops/component-AppShell-tasks-unavailable-tablet.png",
-          "sha256": "5b14b48da4b34f05152beb1cf1078448ef59e74af43a1a686af385002abe722a",
+          "sha256": "5dc597900cb38400dd887106e0b453b2ecc7876284776f3bf09a7559c91d1997",
           "width": 834,
           "height": 1194,
           "crop": {
@@ -567,7 +567,7 @@
       "path": "packages/reports/src/components/projects-sessions/hub-home/ScopeSwitch.svelte",
       "name": "ScopeSwitch",
       "componentName": "ScopeSwitch",
-      "content": "Approved prototype component ScopeSwitch from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component ScopeSwitch from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-ScopeSwitch-default-desktop",
@@ -625,7 +625,7 @@
     {
       "name": "TaskBoard",
       "componentName": "TaskBoard",
-      "content": "Approved prototype component TaskBoard from Mkdmryjnj1QL6DHTYBZ91L@1797918279-16a2",
+      "content": "Approved prototype component TaskBoard from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
       "referenceCrops": [
         {
           "id": "component-TaskBoard-default-desktop",
