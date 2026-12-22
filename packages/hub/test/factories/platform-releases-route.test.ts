@@ -131,7 +131,7 @@ test('POST release refuses a reused key, keeps the newer report and never crosse
 	expect((await call(body)).status).toBe(201);
 	const later = { ...body, version: '1.0.4', recordedAt: '2026-12-20T19:00:00.000Z' };
 	expect(await call(later)).toEqual({ status: 409, body: { error: 'idempotency-conflict' } });
-	const { idempotencyKey: _key, ...unkeyed } = body;
+	const unkeyed = { ...body, idempotencyKey: undefined };
 	expect(await call(unkeyed)).toMatchObject({
 		status: 200,
 		body: { applied: false, replayed: true }
