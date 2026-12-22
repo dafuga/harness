@@ -62,7 +62,11 @@ function typeOnlyImport(node: ts.ImportDeclaration): boolean {
 }
 
 function aliasBase(sources: HubSources, from: string, specifier: string): string | undefined {
-	const [head, ...rest] = specifier.split('/');
+	const segments = specifier.split('/');
+	// A scoped package is named by its first two parts.
+	const [head, ...rest] = specifier.startsWith('@')
+		? [segments.slice(0, 2).join('/'), ...segments.slice(2)]
+		: segments;
 	const tail = rest.join('/');
 	if (specifier.startsWith('.')) return posix.join(posix.dirname(from), specifier);
 	if (head === '$reports') return posix.join('packages/reports/src', tail);
@@ -70,8 +74,21 @@ function aliasBase(sources: HubSources, from: string, specifier: string): string
 	if (head === '$shared') return posix.join('packages/reports/src/components', tail);
 	if (head === '$lib') return posix.join(from.split('/').slice(0, 2).join('/'), 'src/lib', tail);
 	const owner = sources.packages.get(head);
-	const target = owner?.exports[tail ? `./${tail}` : '.'];
+	const target = owner && exportTarget(owner.exports, tail ? `./${tail}` : '.');
 	return owner && target ? posix.join(owner.folder, target) : undefined;
+}
+
+/** A package export by its exact key, else by a `./folder/*` pattern. */
+function exportTarget(exports: Record<string, string>, key: string): string | undefined {
+	if (exports[key]) return exports[key];
+	for (const [pattern, target] of Object.entries(exports)) {
+		const [start, end, more] = pattern.split('*');
+		if (end === undefined || more !== undefined) continue;
+		if (key.length < start!.length + end.length) continue;
+		if (key.startsWith(start!) && key.endsWith(end))
+			return target.replace('*', key.slice(start!.length, key.length - end.length));
+	}
+	return undefined;
 }
 
 /** @pure The repository file an import points at, when it is one of ours. */
