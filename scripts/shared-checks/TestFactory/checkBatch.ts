@@ -61,9 +61,8 @@ async function runAll(workers: Workers, chosen: Lane[], main?: Map<string, Batch
 		let count = 0;
 		const dir = lane.name === 'pictures' ? picturesDir(worker) : worker.dir;
 		const command = lane.run.replace('TOOLS', toolsDir(worker)).replace('STATE', stateDir(worker));
-		const gated = worker.slot
-			? `${worker.slot} bash -c ${quote('echo @start; ' + command)}`
-			: command;
+		const slot = lane.name === 'pictures' ? (worker.pictureSlot ?? worker.slot) : worker.slot;
+		const gated = slot ? `${slot} bash -c ${quote('echo @start; ' + command)}` : command;
 		const run = onWorker(worker, `cd ${dir} && ${gated}`, (line) => {
 			if (line === '@start') started = performance.now();
 			appendFileSync(log, line + '\n');

@@ -15,6 +15,8 @@ export interface Worker {
 	pictures?: boolean;
 	/** A shared computer's gate for heavy work, such as `heavy`: its lanes then run one at a time. */
 	slot?: string;
+	/** A command that takes one of the picture slots of a shared computer. */
+	pictureSlot?: string;
 }
 
 export const quote = (text: string) => "'" + text.replaceAll("'", "'\\''") + "'";
