@@ -72,7 +72,7 @@ test('masks unauthenticated, wrong-resource and non-member callers as 404 privat
 		const res = await serveCommentsServer(
 			new Request(`${ORIGIN}/api/projects/proj-harbor/comments?host=hub.harbor.example`),
 			'list',
-			{ sessions, store },
+			{ ownerId: 'owner-1', sessions, store },
 			{ project: 'proj-harbor' }
 		);
 		expect(res.status).toBe(404);
@@ -85,14 +85,18 @@ test('masks unauthenticated, wrong-resource and non-member callers as 404 privat
 	expect(badOp.status).toBe(404);
 });
 test('enforces same-origin, HTTP method, body validation and unavailable store', async () => {
-	const deps = { sessions: sessionsFor(makeSession('owner-1')), store: makeStore() };
+	const deps = {
+		ownerId: 'owner-1',
+		sessions: sessionsFor(makeSession('owner-1')),
+		store: makeStore()
+	};
 	const url = `${ORIGIN}/api/projects/proj-harbor/comments`;
 	const params = { project: 'proj-harbor' };
 	const cases = [
 		[new Request(url, { method: 'DELETE' }), 'list', deps, 405],
 		[post('/api/projects/proj-harbor/comments', {}, 'https://evil.example'), 'create', deps, 403],
 		[post('/api/projects/proj-harbor/comments', { extra: true }), 'create', deps, 400],
-		[new Request(url), 'list', { sessions: deps.sessions, store: null }, 503]
+		[new Request(url), 'list', { ownerId: deps.ownerId, sessions: deps.sessions, store: null }, 503]
 	] as const;
 	for (const [req, action, d, expected] of cases) {
 		expect((await serveCommentsServer(req, action, d, params)).status).toBe(expected);
@@ -100,7 +104,7 @@ test('enforces same-origin, HTTP method, body validation and unavailable store',
 });
 test('creates idempotent comments and lists scoped items for members', async () => {
 	const store = makeStore();
-	const ownerDeps = { sessions: sessionsFor(makeSession('owner-1')), store };
+	const ownerDeps = { ownerId: 'owner-1', sessions: sessionsFor(makeSession('owner-1')), store };
 	const body = createPayload('c-100', 'http-cmt-001');
 	const created = await serveCommentsServer(
 		post('/api/projects/proj-harbor/comments', body),
@@ -126,7 +130,7 @@ test('creates idempotent comments and lists scoped items for members', async () 
 			`${ORIGIN}/api/projects/proj-harbor/comments?part=part-hero&host=hub.harbor.example`
 		),
 		'list',
-		{ sessions: sessionsFor(makeSession('member-1')), store },
+		{ ownerId: 'member-1', sessions: sessionsFor(makeSession('member-1')), store },
 		{ project: 'proj-harbor' }
 	);
 	expect(listed.status).toBe(200);
@@ -140,7 +144,7 @@ test('keeps comment waiting when no agent is free', async () => {
 	const waiting = await serveCommentsServer(
 		post('/api/projects/proj-harbor/comments', createPayload('c-101', 'http-cmt-002')),
 		'create',
-		{ sessions: sessionsFor(makeSession('owner-1')), store: busyStore },
+		{ ownerId: 'owner-1', sessions: sessionsFor(makeSession('owner-1')), store: busyStore },
 		{ project: 'proj-harbor' }
 	);
 	expect(waiting.status).toBe(503);
@@ -151,8 +155,9 @@ test('keeps comment waiting when no agent is free', async () => {
 });
 test('deduplicates replies, refuses agent resolution, and allows person resolution', async () => {
 	const store = makeStore();
-	const ownerDeps = { sessions: sessionsFor(makeSession('owner-1')), store };
+	const ownerDeps = { ownerId: 'owner-1', sessions: sessionsFor(makeSession('owner-1')), store };
 	const agentDeps = {
+		ownerId: 'member-1',
 		sessions: sessionsFor(makeSession('member-1', 'browser', 'projects', 'agent')),
 		store
 	};
@@ -209,7 +214,11 @@ test('originless project comments require a native bearer session without cookie
 		const req = post('/api/projects/proj-harbor/comments', createPayload('c-102', 'http-cmt-002'));
 		req.headers.delete('origin');
 		for (const [k, v] of Object.entries(headers)) req.headers.set(k, v);
-		const deps = { sessions: sessionsFor(makeSession('owner-1', kind)), store: makeStore() };
+		const deps = {
+			ownerId: 'owner-1',
+			sessions: sessionsFor(makeSession('owner-1', kind)),
+			store: makeStore()
+		};
 		return serveCommentsServer(req, 'create', deps, { project: 'proj-harbor' });
 	};
 	const auth = { authorization: 'Bearer fixture' };

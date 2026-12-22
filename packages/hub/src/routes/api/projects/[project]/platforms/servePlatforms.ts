@@ -1,3 +1,4 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { version } from '$app/environment';
 import { env } from '$env/dynamic/private';
@@ -23,6 +24,10 @@ import { servePlatformRelease } from './servePlatformsRelease';
 import type { PlatformsRouteAction, PlatformsServerDeps } from './servePlatforms.types';
 
 const { json } = respond({ refusals: {} });
+const access = checkAccess({
+	who: 'owner',
+	allow: [{ kind: 'browser' }, { kind: 'native', resource: 'projects' }]
+});
 
 const PLATFORMS_STATUS_BY_CODE: Record<PlatformsServerErrorCode, number> = {
 	PROJECT_NOT_FOUND: 404,
@@ -41,18 +46,14 @@ const platformsJson = (body: unknown, status = 200) => json(body, status);
 const platformsErrorResponse = (r: Extract<PlatformsServerResult<unknown>, { ok: false }>) =>
 	platformsJson({ error: r.code, message: r.message }, PLATFORMS_STATUS_BY_CODE[r.code]);
 
-const platformsSessionAllowed = (session: { kind: string; resource?: string }) =>
-	session.kind === 'browser' || (session.kind === 'native' && session.resource === 'projects');
-
-const ownerMatches = (actorId: string, ownerId?: string) =>
-	ownerId === undefined || actorId === ownerId.trim();
-
 async function resolveOwnerActor(request: Request, deps: PlatformsServerDeps) {
-	if (deps.ownerId !== undefined && !deps.ownerId.trim()) return null;
+	const ownerId = deps.ownerId?.trim();
+	if (!ownerId) return null;
 	const session = await deps.sessions?.resolve(request);
-	const actorId = session?.actor.id?.trim();
-	if (!session || !actorId || !platformsSessionAllowed(session)) return null;
-	return ownerMatches(actorId, deps.ownerId) ? actorId : null;
+	const actor = session && { ...session, actor: { id: session.actor.id?.trim() ?? '' } };
+	const decision = access(actor, ownerId);
+	if (!session || !decision.allowed) return null;
+	return decision.actorId;
 }
 
 function readExpectedCommit(url: URL): string | null | Response {
