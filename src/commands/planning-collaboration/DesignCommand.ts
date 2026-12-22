@@ -14,8 +14,45 @@ export class DesignCommand {
 			.description('Author, list and render design canvases of HTML artboards in designs/.')
 			.option('--root <path>', 'Project root holding designs/.', process.cwd());
 		new BuildCommand().registerMode(design, 'design');
+		const guide = [
+			'',
+			'Model guidance for design compose',
+			'Search harness design components [name] --json before adding a component.',
+			'Rename when only the name changes. Merge duplicate roles into the second component.',
+			'Check props, slots, actions, accessibility and states before applying a merge.',
+			'Preview first. Use --apply only after reviewing affected designs and source consumers.',
+			'Recompose affected pages with the original inputs, then run plan compose, build compose and test.',
+			'This changes design discovery only. Existing Svelte imports and Hub migration adapters stay intact.'
+		].join('\n');
+		design.addHelpText('after', guide);
+		design
+			.command('components [name]')
+			.description('Search the shared component catalog and its former names.')
+			.option('--json', 'Include inputs, slots, implementation paths and known Svelte consumers.')
+			.addHelpText('after', guide)
+			.action(async (name: string | undefined, options) => {
+				const { componentCommand } = await import('../../../scripts/componentSpike');
+				componentCommand(design.opts().root, undefined, options, name);
+			});
+		for (const operation of ['rename', 'merge'] as const) {
+			design
+				.command(operation + ' <from> <to>')
+				.description(
+					operation === 'rename'
+						? 'Rename a design component while keeping its implementation.'
+						: 'Merge a design component into an existing compatible component.'
+				)
+				.option('--apply', 'Save to designs/components.json. Default is a read-only preview.')
+				.option('--json', 'Print the change and affected designs as JSON.')
+				.addHelpText('after', guide)
+				.action(async (from: string, to: string, options) => {
+					const { componentCommand } = await import('../../../scripts/componentSpike');
+					componentCommand(design.opts().root, { operation, from, to }, options);
+				});
+		}
 		design
 			.command('compose <page>')
+			.addHelpText('after', guide)
 			.description('Compose a mock page with a reusable layout and shared components.')
 			.option(
 				'--migrate',

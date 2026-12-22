@@ -57,3 +57,14 @@ The host supplies a fresh fixture and routes operations through the recorder. Th
 The page plan's `pageChecks` contains the viewport, interactions, assertions and named component states. The host supplies a trusted built page and a pixel comparator. The engine writes each image to `pictures/<component>-<state>-<width>x<height>.png` alongside the build. A reference is an independent PNG of the same name under `references/`. There is no test file per component or state.
 
 Use `capture` to collect a new state. Without a reference the result is `unreviewed`. With an existing reference, both modes compare the pixels exactly. Use `compare` to require a reference. Missing required images and pixel differences fail the check. Neither mode writes to the reference directory.
+
+## Component decisions for agents
+
+Search the catalog before creating a component. Run `harness design components Card --json` and read the props, required fields, slots, former names and known Svelte consumers. Reuse an existing component whenever it already supports the interaction.
+
+- Use `harness design rename OldCard RecordCard --json` when the role has a better name and still needs the same implementation.
+- Use `harness design merge OldCard RecordCard --json` when both components exist and the second should handle both roles. Check states, event semantics, accessibility and ownership. Matching prop names and declared types alone cannot establish equivalent behavior.
+- Review the affected compositions and the surviving source. If the change is intended, repeat the command with `--apply`. Ambiguous names, incompatible props or slots, and new required inputs block the operation. Resolve missing behavior in a shared variant before merging.
+- Commit the reviewed `designs/components.json` with the project. The catalog resolves former roles to the current implementation on each composition. Re-run `harness design compose <page>` with the original options, then `harness plan compose <page>`, `harness build compose <page>` and `harness test <page>`. Verify the result in each affected state.
+
+These commands change the design catalog. Cached pages can only tell you about designs present in that checkout. The commands leave Svelte files, handwritten imports, fixed Hub migration adapters and deployed pages alone. To undo a change, revert its catalog edit and recompose the affected pages.

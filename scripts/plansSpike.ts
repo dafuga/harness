@@ -10,7 +10,8 @@ import { atomicComponents } from '../src/templates/development-tooling/atomicPre
 
 import { clientEntry, serverEntry, publishDemo, interSheet } from './renderSpike';
 import { compose } from '../packages/engine/src/index';
-import { design, inventory } from '../packages/engine/src/design';
+import { design, componentSnapshot } from '../packages/engine/src/design';
+import { designCatalog } from './componentSpike';
 import { plans, detail } from './plansSpikeView';
 
 import { pageStyles } from './plansSpikeLayout';
@@ -86,10 +87,10 @@ const seed = html.slice(html.indexOf('[', pos), html.indexOf('}],\n', pos) + 2);
 const rows = literal(parseExpressionAt(seed, 0, { ecmaVersion: 'latest' }));
 assert(Array.isArray(rows) && rows.length === 8);
 const started = performance.now();
-const items = inventory(reports + '/components', {
-	$reports: reports,
-	$shared: reports + '/components'
-});
+const {
+	catalog: { items },
+	rules
+} = designCatalog(process.cwd());
 const page = design(items, builtin ? plans : layout.views, '$shared/');
 const dialog = design(items, builtin ? detail : layout.panel, '$shared/');
 const decisions = [...page.decisions, ...dialog.decisions];
@@ -120,7 +121,11 @@ for (const [name, code] of Object.entries(virtual)) writeFileSync(out + '/' + na
 writeFileSync(out + '/layout.css', styles);
 writeFileSync(
 	out + '/recipe.json',
-	JSON.stringify({ catalog, plans: page.views, detail: dialog.views }, null, 2)
+	JSON.stringify(
+		{ catalog, plans: page.views, detail: dialog.views, rules: componentSnapshot(rules, catalog) },
+		null,
+		2
+	)
 );
 const entry = builtin
 	? `

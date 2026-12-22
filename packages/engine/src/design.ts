@@ -4,6 +4,7 @@ import { basename, dirname, relative, resolve } from 'node:path';
 import ts from 'typescript';
 import type { Candidate, Intent, Part, View } from './contracts';
 import { checkPorts } from './compose';
+export { componentCatalog, componentSnapshot, type ComponentChange } from './components';
 
 function parse(path: string, source: string) {
 	return ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -50,17 +51,19 @@ function contract(file: ts.SourceFile) {
 			const props: string[] = [],
 				slots: string[] = [],
 				required: string[] = [];
+			const types: Record<string, string> = Object.create(null);
 			for (const field of fields) {
 				if (!ts.isPropertySignature(field) || !ts.isIdentifier(field.name) || !field.type) return;
 				const name = field.name.text;
 				const type = field.type.getText();
+				types[name] = type;
 				if (/\bSnippet\b/.test(type)) {
 					if (/Snippet\s*</.test(type)) return;
 					slots.push(name);
 				} else props.push(name);
 				if (!field.questionToken) required.push(name);
 			}
-			return { props, slots, required };
+			return { props, slots, required, types };
 		}
 	}
 }
@@ -130,7 +133,10 @@ export function design(items: Candidate[], brief: Intent[], prefix: string) {
 				if (!terms.length) throw Error('Missing design role');
 				const inputs = Object.keys(node.props ?? {}),
 					names = Object.keys(slots ?? {});
-				const related = items.filter((c) => terms.every((t) => words(c.name).includes(t)));
+				const namesOf = (c: Candidate) => [c.name, ...(c.aliases ?? [])].map(words);
+				const related = items.filter((c) =>
+					namesOf(c).some((name) => terms.every((t) => name.includes(t)))
+				);
 				const compatible = related.filter((c) => {
 					if (c.unsupported) return false;
 					try {
@@ -142,7 +148,11 @@ export function design(items: Candidate[], brief: Intent[], prefix: string) {
 						return false;
 					}
 				});
-				const exact = compatible.filter((c) => words(c.name).length === terms.length);
+				const exact = compatible.filter((c) =>
+					namesOf(c).some(
+						(name) => name.length === terms.length && terms.every((t) => name.includes(t))
+					)
+				);
 				const options = exact.length ? exact : compatible;
 				const action = options.length === 1 ? 'reuse' : related.length ? 'review' : 'propose';
 				decisions.push({

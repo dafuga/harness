@@ -11,6 +11,8 @@ import { defaultPlan, buildPlan, digest, layoutFor, pageScenario } from './build
 import { outputFor } from './layoutSpike';
 import { mockData, publishPlan } from './renderSpike';
 import { plan, pageBrief } from './plannerSpike';
+import { componentSnapshot } from '../packages/engine/src/design';
+import { componentRules } from './componentSpike';
 import { plansData } from './pageDataSpike';
 
 const read = (file: string) => JSON.parse(readFileSync(file, 'utf8'));
@@ -126,7 +128,7 @@ export async function composeWorkflow(
 	const out = outputFor(page);
 	const builtin = out === outputFor('Plans');
 	if (!existsSync(out + '/design.html')) throw new ExpectedCliError('Run design compose first.');
-	const recipe: Recipe & { kind?: string } = read(out + '/recipe.json');
+	const recipe: Recipe & { kind?: string; rules?: unknown } = read(out + '/recipe.json');
 	if (recipe.kind === 'hub') {
 		if (options.plan || options.database)
 			throw new ExpectedCliError('Hub migrations are local mock previews.');
@@ -134,6 +136,9 @@ export async function composeWorkflow(
 		console.log(JSON.stringify(await hubWorkflow(stage, page)));
 		return;
 	}
+	const rules = componentRules(source);
+	if (JSON.stringify(recipe.rules) !== JSON.stringify(componentSnapshot(rules, recipe.catalog)))
+		throw new ExpectedCliError('Design components changed. Run design compose again.');
 	const file = out + (builtin ? '/Plans.plan.json' : '/page.plan.json');
 	const result: Record<string, unknown> = { page, stage };
 	if (stage === 'plan') {

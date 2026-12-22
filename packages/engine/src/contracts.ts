@@ -17,6 +17,8 @@ export type Candidate = Part & {
 	name: string;
 	tier: string;
 	usedBy: string[];
+	aliases?: string[];
+	types?: Record<string, string>;
 	unsupported?: string;
 };
 export type Intent = Omit<View, 'component' | 'slots'> & {
