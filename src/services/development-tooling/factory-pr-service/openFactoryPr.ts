@@ -135,7 +135,7 @@ export async function openFactoryPr(input: FactoryPrInput): Promise<FactoryPrRes
 	if (input.mock) return planned;
 	const remote = input.remote ?? 'origin';
 	const commit = commitFilesToBranch(input, await fetchPushedTip(input, remote));
-	await runStep(input, gitCall(['push', remote, branch]), 'push-failed');
+	await runStep(input, gitCall(['push', '--no-thin', remote, branch]), 'push-failed');
 	const url = await createOrEditPr(input);
 	return { ...planned, opened: true, commit, url };
 }

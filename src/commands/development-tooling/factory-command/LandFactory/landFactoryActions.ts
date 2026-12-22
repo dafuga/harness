@@ -150,7 +150,7 @@ async function mergeSweep(root: string, request: FactoryJsonRecord) {
 	const parents = ['-p', baseCommit, '-p', headCommit];
 	const merge = await command(worktree, 'git', ['commit-tree', tree, ...parents, '-m', message]);
 	// A plain push only fast-forwards, so it is refused when main moved after the last read.
-	await command(root, 'git', ['push', 'origin', `${merge}:refs/heads/${baseBranch}`]);
+	await command(root, 'git', ['push', '--no-thin', 'origin', `${merge}:refs/heads/${baseBranch}`]);
 	return { status: 'merged', mergeCommit: merge };
 }
 

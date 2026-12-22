@@ -84,7 +84,7 @@ it('opens a PR on factory/DoorLock with only the factory code and tests', async 
 	);
 	expect(pr.calls.map((call) => [call.command, call.args[0], call.args[1]])).toEqual([
 		['git', 'ls-remote', '--heads'],
-		['git', 'push', 'origin'],
+		['git', 'push', '--no-thin'],
 		['gh', 'pr', 'list'],
 		['gh', 'pr', 'create']
 	]);

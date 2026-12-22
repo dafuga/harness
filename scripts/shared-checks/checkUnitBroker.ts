@@ -146,7 +146,7 @@ export async function servePool(root: string, slots: number, trial: boolean, liv
 	if (existsSync(socket)) throw Error('Pool socket exists. Check the running pool first.');
 	const supervised = process.env.HARNESS_SUPERVISED_POOL === '1';
 	// A short-lived pool must not replace the warm pool other runs reuse.
-	const shared = !supervised && process.env.HARNESS_UNIT_POOL_EPHEMERAL !== '1';
+	const shared = !supervised && !process.env.HARNESS_UNIT_POOL_EPHEMERAL;
 	if (shared) await registerActivePool({ pid: process.pid, socket, root, liveDev, trial });
 	const units = unitJobs(root);
 	const ids = new Set(units.filter((j) => !j.shot).map((j) => j.id));
