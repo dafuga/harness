@@ -33,7 +33,7 @@ export async function replayStep(
 	return { status, passed: status === 'passed', missing, requestsUnchecked, verdicts };
 }
 
-export function replayTotals(parts: { status: ReplayStepStatus }[]) {
+export function replayTotals(parts: { stepId: string; status: ReplayStepStatus }[]) {
 	const count = (status: ReplayStepStatus) => parts.filter((part) => part.status === status).length;
 	const counts = {
 		passed: count('passed'),
@@ -46,5 +46,7 @@ export function replayTotals(parts: { status: ReplayStepStatus }[]) {
 		counts.noExpectedValues > 0,
 		counts.requestsNotChecked > 0
 	);
-	return { status, passed: status === 'passed', counts };
+	const unvalued = parts.filter((part) => part.status === 'no-expected-values');
+	const unvaluedSteps = unvalued.map((part) => part.stepId);
+	return { status, passed: status === 'passed', counts, unvaluedSteps };
 }
