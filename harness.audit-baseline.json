@@ -4602,12 +4602,6 @@
 			"value": 223
 		},
 		{
-			"path": "test/examples/service.projects-sessions-tracker-health-service-tracker-health-host-checks.test.ts",
-			"rule": "small-file",
-			"subject": "file",
-			"value": 229
-		},
-		{
 			"path": "test/examples/workflow.run-audit.test.ts",
 			"rule": "small-file",
 			"subject": "file",
