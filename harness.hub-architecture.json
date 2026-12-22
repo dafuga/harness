@@ -1235,7 +1235,6 @@
 		"src/commands/development-tooling/build-command/designReference.ts": 114,
 		"src/commands/development-tooling/build-command/designSelfCheckShell.ts": 192,
 		"src/commands/development-tooling/build-command/designSharedShell.ts": 158,
-		"src/commands/development-tooling/build-command/existingUiStyles.ts": 92,
 		"src/commands/development-tooling/build-command/previewBuild.ts": 14,
 		"src/commands/development-tooling/contracts-command/contractDocuments.ts": 31,
 		"src/commands/development-tooling/contracts-command/contractStates.ts": 41,

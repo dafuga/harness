@@ -1,4 +1,4 @@
-import { applyStyles } from '../existingUiStyles';
+import { applyStyles } from './existingUiStyles';
 
 /** Models sometimes name a rule that is missing or repeated. Keep the edits that do apply. */
 export function applyUsableStyles(files: Map<string, string>, edits: readonly unknown[]) {

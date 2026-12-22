@@ -11,7 +11,7 @@ import { computeImageBoxDeltas } from '../src/commands/development-tooling/facto
 import {
 	applyStyles,
 	editableSelectors
-} from '../src/commands/development-tooling/build-command/existingUiStyles';
+} from '../src/commands/development-tooling/factory-command/UIRefineFactory/existingUiStyles';
 
 function makePng(
 	width: number,
@@ -61,11 +61,21 @@ test('measured box deltas say how far the content moved and grew', () => {
 test('applyStyles allows adding safe visual declarations to existing selectors', () => {
 	const css = '.card { padding: 16px; }\n';
 	const files = new Map([['card.css', css]]);
-	expect(editableSelectors('card.css', css)).toEqual([{ file: 'card.css', selector: '.card' }]);
+	expect(editableSelectors('card.css', css)).toEqual([
+		{ file: 'card.css', condition: '', selector: '.card' }
+	]);
 	const updated = applyStyles(files, [
-		{ file: 'card.css', selector: '.card', property: 'border-bottom', before: '', after: 'none' },
 		{
 			file: 'card.css',
+			condition: '',
+			selector: '.card',
+			property: 'border-bottom',
+			before: '',
+			after: 'none'
+		},
+		{
+			file: 'card.css',
+			condition: '',
 			selector: '.card',
 			property: 'grid-template-columns',
 			before: '',
@@ -76,7 +86,14 @@ test('applyStyles allows adding safe visual declarations to existing selectors',
 	expect(updated).toContain('grid-template-columns: repeat(3, minmax(0, 1fr))');
 	expect(() =>
 		applyStyles(files, [
-			{ file: 'card.css', selector: '.missing', property: 'gap', before: '', after: '8px' }
+			{
+				file: 'card.css',
+				condition: '',
+				selector: '.missing',
+				property: 'gap',
+				before: '',
+				after: '8px'
+			}
 		])
 	).toThrow(/Unknown/);
 });

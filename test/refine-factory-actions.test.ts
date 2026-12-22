@@ -12,6 +12,7 @@ import {
 const contract = 'packages/reports/src/lib/projects-sessions/hub-home/hubContracts.json';
 const folder = 'packages/reports/src/components/projects-sessions/hub-home/';
 const card = folder + 'DemoCard.svelte';
+const tokenFile = 'packages/reports/src/lib/styles/app-tokens.css';
 const css = folder + 'demo.css';
 const source = `<script lang="ts">
 	import './demo.css';
@@ -37,6 +38,7 @@ beforeEach(() => {
 	root = realpathSync(mkdtempSync(join(tmpdir(), 'refine-files-')));
 	write(contract, JSON.stringify({ pages: {}, contracts: { a: { id: 'DemoCard' } } }));
 	write(card, source);
+	write(tokenFile, ':root { --hx-space-8: 8px; --hx-gold: red; }\n');
 	write(css, '.y { padding: 8px; }\n');
 	git('init', '-q');
 	git('config', 'user.name', 'Test');
@@ -48,6 +50,7 @@ afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 const gap = (after: string) => ({
 	file: card,
+	condition: '',
 	selector: '.x',
 	property: 'gap',
 	before: '4px',
@@ -57,15 +60,17 @@ const save = (edits: Record<string, unknown>) =>
 	refineCommitStyles('', { worktree: root, files: [card, css], message: 'fix: round 1', ...edits });
 
 test('reading lists rules of the part and its stylesheet, and markup without code', async () => {
-	const { parts } = await refineReadStyles('', { worktree: root, parts: ['DemoCard'] });
+	const { parts, tokens } = await refineReadStyles('', { worktree: root, parts: ['DemoCard'] });
+	expect(tokens).toEqual([{ name: '--hx-space-8', value: '8px' }]);
 	expect(parts).toHaveLength(1);
 	expect(parts[0]).toMatchObject({ part: 'DemoCard', files: [card] });
 	expect(parts[0].selectors).toEqual([
-		{ file: card, selector: '.x' },
-		{ file: css, selector: '.y' }
+		{ file: card, condition: '', selector: '.x' },
+		{ file: css, condition: '', selector: '.y' }
 	]);
 	expect(parts[0].declarations).toContainEqual({
 		file: css,
+		condition: '',
 		selector: '.y',
 		property: 'padding',
 		before: '8px'

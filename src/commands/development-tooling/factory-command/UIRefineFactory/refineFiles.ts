@@ -2,12 +2,14 @@ import { execFile } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { promisify } from 'node:util';
+import postcss from 'postcss';
 import { z } from 'zod';
 import { checkGit } from '../../../../../scripts/shared-checks/checkGit';
 import { hubUnits } from '../../../../../scripts/shared-checks/checkHubUnits';
-import { editableSelectors, editableStyles } from '../../build-command/existingUiStyles';
+import { appStyleTokensConfig } from '../../../../../packages/reports/src/configs/shared-primitives/appStyleTokensConfig';
+import { editableSelectors, editableStyles } from './existingUiStyles';
 import { imports, pinned } from '../../build-command/UIBuildFactory/existingUiFiles';
-import { applyUsableStyles } from '../../build-command/UIBuildFactory/existingUiUsableStyles';
+import { applyUsableStyles } from './existingUiUsableStyles';
 import type { FactoryJsonRecord } from '../factoryBuild.types';
 
 const exec = promisify(execFile);
@@ -44,12 +46,26 @@ function outsideScripts(source: string) {
 	return source.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, (code) => ' '.repeat(code.length));
 }
 
+/** The named design values an edit may use, without the aliases kept for old code. */
+function designTokens(root: string) {
+	const { tokenFile, legacyAliases } = appStyleTokensConfig;
+	const tokens = new Map<string, string>();
+	postcss.parse(pinned(root, tokenFile)).walkRules(':root', (rule) => {
+		if (rule.parent?.type === 'root')
+			rule.walkDecls(/^--/, (token) => {
+				if (!legacyAliases.test(token.prop)) tokens.set(token.prop, token.value);
+			});
+	});
+	return [...tokens].map(([name, value]) => ({ name, value }));
+}
+
 /** `style-files:read`: the rules and markup that may change for the given parts. */
 export async function refineReadStyles(_root: string, request: FactoryJsonRecord) {
 	const root = z.string().min(1).parse(request.worktree);
 	const parts = z.array(z.string()).min(1).parse(request.parts);
 	const own = componentFiles(root, parts);
 	return {
+		tokens: designTokens(root),
 		parts: parts.map((part) => {
 			const targets = own.get(part)!;
 			const files = [...imports(root, targets)].filter((file) => editable.test(file));
