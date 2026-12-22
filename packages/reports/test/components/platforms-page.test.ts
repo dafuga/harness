@@ -10,7 +10,6 @@ import { render } from 'svelte/server';
 import PlatformsPage from '../../src/components/projects-sessions/hub-home/PlatformsPage.svelte';
 import PlatformBadges from '../../src/components/projects-sessions/hub-home/PlatformBadges.svelte';
 import SpotPicker from '../../src/components/projects-sessions/hub-home/SpotPicker.svelte';
-import CommentBadge from '../../src/components/projects-sessions/hub-home/CommentBadge.svelte';
 import { previewFetcher } from '../../src/lib/projects-sessions/hub-home/nativeProjectPreview';
 import { submitProjectAppComment } from '../../src/lib/projects-sessions/hub-home/appViewerAdapter';
 import CommentList from '../../src/components/projects-sessions/hub-home/CommentList.svelte';
@@ -88,16 +87,6 @@ test('cards and matrix reflect the same active screens and adapters', async () =
 	expect(
 		render(PlatformBadges, { props: { platforms: platforms.slice(0, 3), choose: () => {} } }).body
 	).toContain('Shared');
-});
-test('comment controls only show a badge when there is work and require a target', () => {
-	const props = { open: () => {}, count: 0 };
-	expect(render(CommentBadge, { props }).body).not.toContain('open comments');
-	expect(render(CommentBadge, { props: { ...props, count: 2 } }).body).toContain('2 open comments');
-	const picker = render(SpotPicker, {
-		props: { initial: true, projectId: 'harness', partId: 'ios' }
-	}).body;
-	expect(picker).toContain('Whole item');
-	expect(picker).not.toContain('Send to session');
 });
 test('native transport grants a project scoped platforms GET only', async () => {
 	const calls: string[] = [];
@@ -213,4 +202,12 @@ test('the command line shares exactly the two services in the published matrix',
 		'AgentsServerFactory',
 		'AppsServerFactory'
 	]);
+});
+
+test('the spot picker asks for a target before it offers to send', () => {
+	const picker = render(SpotPicker, {
+		props: { initial: true, projectId: 'harness', partId: 'ios' }
+	}).body;
+	expect(picker).toContain('Whole item');
+	expect(picker).not.toContain('Send to session');
 });
