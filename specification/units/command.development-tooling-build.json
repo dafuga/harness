@@ -97,7 +97,6 @@
 			"src/commands/development-tooling/factory-command/factoryRunUsage.ts",
 			"src/commands/development-tooling/factory-command/factorySharedCatalog.ts",
 			"src/commands/development-tooling/factory-command/factorySharedInputs.ts",
-			"src/commands/development-tooling/factory-command/factoryUiPageDependencies.ts",
 			"src/commands/development-tooling/factory-command/factoryUiReminderApi.ts",
 			"src/commands/development-tooling/factory-command/factoryUiReviewedProps.ts",
 			"src/commands/development-tooling/factory-command/recordFactoryRun.ts",
@@ -453,7 +452,6 @@
 			"factorySharedInputs",
 			"withSharedInputs",
 			"sharedInputLines",
-			"verifiedPageDependency",
 			"reminderFacts",
 			"sameReminderApi",
 			"frame",
@@ -2501,26 +2499,6 @@
 			{
 				"name": "sharedInputLines.inputs",
 				"type": "string[]",
-				"required": true
-			},
-			{
-				"name": "verifiedPageDependency.files",
-				"type": "Map<string, string>",
-				"required": true
-			},
-			{
-				"name": "verifiedPageDependency.sha",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "verifiedPageDependency.part",
-				"type": "string",
-				"required": true
-			},
-			{
-				"name": "verifiedPageDependency.name",
-				"type": "string",
 				"required": true
 			},
 			{
@@ -8054,39 +8032,6 @@
 					{
 						"name": "sharedInputLines",
 						"type": "string[]"
-					}
-				],
-				"errors": [],
-				"errorStatus": "unknown"
-			},
-			{
-				"name": "verifiedPageDependency",
-				"inputs": [
-					{
-						"name": "verifiedPageDependency.files",
-						"type": "Map<string, string>",
-						"required": true
-					},
-					{
-						"name": "verifiedPageDependency.sha",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "verifiedPageDependency.part",
-						"type": "string",
-						"required": true
-					},
-					{
-						"name": "verifiedPageDependency.name",
-						"type": "string",
-						"required": true
-					}
-				],
-				"outputs": [
-					{
-						"name": "verifiedPageDependency",
-						"type": "unknown"
 					}
 				],
 				"errors": [],
