@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import {
 	aggregateHomeOverview,
 	type HomeAggregateSources
-} from '../../src/lib/factories/HomeFactory';
+} from '../../../reports/src/lib/projects-sessions/hub-home/HomeFactory';
 import type { DirectoryAgent } from '../../../reports/src/components/projects-sessions/hub-home/hubPersonalAgentsProjection';
 
 const now = Date.parse('2026-12-20T12:00:00.000Z');

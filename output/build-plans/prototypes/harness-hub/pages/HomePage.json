@@ -1,0 +1,126 @@
+{
+	"schemaVersion": 1,
+	"page": "HomePage",
+	"prototype": "1797915694-e122",
+	"parts": [
+		{
+			"kind": "page",
+			"name": "HomePage",
+			"action": "refine",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/HomePage.svelte",
+			"version": "1ad2dee785f0d94ab2d9d829a2654cf04ffa3d90ff66e8df590c5130dd35e28d"
+		},
+		{
+			"kind": "component",
+			"name": "DetailPanel",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/DetailPanel.svelte",
+			"version": "4f379b755417d6d109a290cd56dc6f928fe156682523d666fce1be032802b755"
+		},
+		{
+			"kind": "component",
+			"name": "ListRow",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/ListRow.svelte",
+			"version": "cbc29114cbf552a4b7fd85f2deff406cc7207a70505fe6f5a2b841f06f8feeba"
+		},
+		{
+			"kind": "component",
+			"name": "ListGroup",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/ListGroup.svelte",
+			"version": "a309550757d10e80eeed9236b63e978ee576442a30837ab492b060e65f11b0bb"
+		},
+		{
+			"kind": "component",
+			"name": "NumberTile",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/NumberTile.svelte",
+			"version": "2fd4d2eeb6aa1e91f4dc52232d16b6769376039470dafd195b3191f26e0474a7"
+		},
+		{
+			"kind": "component",
+			"name": "TaskCard",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/TaskCard.svelte",
+			"version": "9bbf8dcc41a1e0235f1e17756115d9edf8f1696f851a2e2bd2538bac3b058023"
+		},
+		{
+			"kind": "component",
+			"name": "StepList",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/StepList.svelte",
+			"version": "3c9c6e1f5783ab513f83d63d4cca06ea03de27b68955f2446857388456232898"
+		},
+		{
+			"kind": "component",
+			"name": "ChoiceList",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/ChoiceList.svelte",
+			"version": "c283db141c2fd620c1e33e6f7799b1b1956039754bbf5a6c4aa8d5d464995418"
+		},
+		{
+			"kind": "component",
+			"name": "DraftCard",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/DraftCard.svelte",
+			"version": "3a8d2d684313471cbcd9a11e7791c39e1844304a3a5e8a4350179109ee692ce7"
+		},
+		{
+			"kind": "component",
+			"name": "ImageCard",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/ImageCard.svelte",
+			"version": "f31f7885a6995592d9bbf34871f53a950e6f7d86e5e7199852b99e1289985ef5"
+		},
+		{
+			"kind": "component",
+			"name": "WayfinderMap",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/WayfinderMap.svelte",
+			"version": "7b12aa2c934afb42eb93ff33d11f835c7cca784d7db84ad456c27762990a9f6e"
+		},
+		{
+			"kind": "component",
+			"name": "MessageBubble",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/MessageBubble.svelte",
+			"version": "56d4c0b0e660261321d42ed58e60b0b3faaab7faf16f0def55407f4b2392155a"
+		},
+		{
+			"kind": "component",
+			"name": "MessageBox",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/MessageBox.svelte",
+			"version": "c5a1a67e6a9d88c2ec7a54eafb77abe1701305d2493787f09583f470a624979a"
+		},
+		{
+			"kind": "component",
+			"name": "NeedsReviewBox",
+			"action": "reuse",
+			"file": "packages/reports/src/components/projects-sessions/hub-home/NeedsReviewBox.svelte",
+			"version": "3c31a71979003bb939287eec6bc570228bac5b7146f1cee190fe7470e5ae601c"
+		},
+		{
+			"kind": "factory",
+			"name": "HomeFactory",
+			"action": "reuse",
+			"file": "packages/reports/src/lib/projects-sessions/hub-home/HomeFactory.ts",
+			"version": "b3066d5763186492b1343f910f387e60aeb41542f33015b50645b2d99ac0636e"
+		},
+		{
+			"kind": "factory",
+			"name": "AgentsFactory",
+			"action": "reuse",
+			"file": "packages/reports/src/lib/projects-sessions/hub-home/AgentsFactory.ts",
+			"version": "53a5007f19467f25ed12efc2fbccfc379cb5c14de4af1d294edc7014fef54bb0"
+		},
+		{
+			"kind": "module",
+			"name": "remember-on-device",
+			"action": "reuse",
+			"file": "packages/factory-runtime/src/workflows/factory-line/modules/rememberOnDevice.ts",
+			"version": "49e30c14ae026725ec0d0442de3d26cc6fe40443a59ef76f948fd651b5e8c1a8"
+		}
+	]
+}

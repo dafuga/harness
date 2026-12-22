@@ -7,7 +7,7 @@ import {
 	resolveChatHandoffs,
 	runAgentsFactory,
 	summarizeAgentCards
-} from '../../src/lib/factories/AgentsFactory';
+} from '../../../reports/src/lib/projects-sessions/hub-home/AgentsFactory';
 import type { DirectoryAgent } from '../../../reports/src/components/projects-sessions/hub-home/hubPersonalAgentsProjection';
 
 const LABELS = { needs: 'Needs you', working: 'Working', quiet: 'Idle' } as const;

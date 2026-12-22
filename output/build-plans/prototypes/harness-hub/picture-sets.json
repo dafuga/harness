@@ -1,0 +1,17 @@
+{
+	"AppShell-home": "output/build-plans/prototypes/harness-hub-final/home-settings",
+	"ChoiceList": "output/build-plans/prototypes/harness-hub-final/home-settings",
+	"DetailPanel": "output/build-plans/prototypes/harness-hub-final/home-settings",
+	"DraftCard": "output/build-plans/prototypes/harness-hub-final/home-settings",
+	"HomePage": "output/build-plans/prototypes/harness-hub-final/home-settings",
+	"ImageCard": "output/build-plans/prototypes/harness-hub-final/home-settings",
+	"ListGroup": "output/build-plans/prototypes/harness-hub-final/home-settings",
+	"ListRow": "output/build-plans/prototypes/harness-hub-final/home-settings",
+	"MessageBox": "output/build-plans/prototypes/harness-hub-final/home-settings",
+	"MessageBubble": "output/build-plans/prototypes/harness-hub-final/home-settings",
+	"NeedsReviewBox": "output/build-plans/prototypes/harness-hub-final/home-settings",
+	"NumberTile": "output/build-plans/prototypes/harness-hub-final/home-settings",
+	"StepList": "output/build-plans/prototypes/harness-hub-final/home-settings",
+	"TaskCard": "output/build-plans/prototypes/harness-hub-final/home-settings",
+	"WayfinderMap": "output/build-plans/prototypes/harness-hub-final/home-settings"
+}
