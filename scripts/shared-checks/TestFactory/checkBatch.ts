@@ -30,7 +30,7 @@ const lanes = [
 	{
 		name: 'pictures',
 		on: 'nuc',
-		run: 'bun src/cli/index.ts test units --units-file STATE/pictures.json'
+		run: 'bun TOOLS/src/cli/index.ts test units --units-file STATE/pictures.json'
 	}
 ] as const;
 
