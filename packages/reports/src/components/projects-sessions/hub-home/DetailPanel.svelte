@@ -9,12 +9,12 @@
 		resolveDetailPanelState
 	} from './DetailPanel';
 	import type { DetailPanelProps } from './DetailPanel.types';
+	import './DetailPanel.css';
 
 	let props: DetailPanelProps = $props();
 	const titleId = $props.id();
 	let panelElement = $state<HTMLElement>();
 	const focus = createPanelFocusController();
-
 	const open = $derived(props.open ?? true);
 	const view = $derived(
 		resolveDetailPanelState({
@@ -48,7 +48,6 @@
 		focus.cleanup(props.returnFocusTo);
 	});
 </script>
-
 <svelte:window onkeydown={onKeydown} />
 
 {#if open}
@@ -60,6 +59,7 @@
 		data-part="DetailPanel"
 		data-harness-component="detail-panel"
 		data-panel-kind={props.kind}
+		data-from={props.from}
 	>
 		<hx-header class="hx-detail-panel-head">
 			{#if view.showBackButton}

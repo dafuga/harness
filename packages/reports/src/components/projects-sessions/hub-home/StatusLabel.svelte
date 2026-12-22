@@ -2,9 +2,36 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import Pill from '../../explorer-ui/explorer-kit/Pill.svelte';
-	let { state, status, label }: { state?: string; status?: string; label?: string } = $props();
+	import type { Snippet } from 'svelte';
+
+	let {
+		state,
+		status,
+		label,
+		tone: toneOverride,
+		icon,
+		title,
+		ariaLabel,
+		onOpen,
+		children
+	}: {
+		state?: string;
+		status?: string;
+		label?: string;
+		/** Sets the colour when the status word does not decide it. */
+		tone?: 'warn' | 'info' | 'ok' | 'error' | 'neutral';
+		/** SVG path drawn before the word. */
+		icon?: string;
+		title?: string;
+		ariaLabel?: string;
+		/** Makes the label a button. */
+		onOpen?: (event: MouseEvent) => void;
+		/** Replaces the word, for a commit or a count beside it. */
+		children?: Snippet;
+	} = $props();
 	const key = $derived((state?.trim() || status?.trim() || '').toLowerCase());
 	const tone = $derived.by(() => {
+		if (toneOverride) return toneOverride;
 		if (
 			[
 				'needs-input',
@@ -26,6 +53,23 @@
 	});
 </script>
 
+{#snippet pill()}
+	<Pill variant="compact" {tone} state={key}
+		>{#if icon}<hx-svg
+				viewBox="0 0 24 24"
+				width="14"
+				height="14"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.8"
+				aria-hidden="true"><hx-svg-path d={icon} /></hx-svg
+			>{/if}{#if children}{@render children()}{:else}{label?.trim() ||
+				status?.trim() ||
+				state?.trim() ||
+				'Unavailable'}{/if}</Pill
+	>
+{/snippet}
+
 <hx-span
 	class="status-label"
 	data-part="StatusLabel"
@@ -33,14 +77,24 @@
 	data-harness-component="status-label"
 	data-status={key}
 	data-tone={tone}
-	><Pill variant="compact" {tone} state={key}
-		>{label?.trim() || status?.trim() || state?.trim() || 'Unavailable'}</Pill
-	></hx-span
+	{title}
+	>{#if onOpen}<hx-button type="button" class="status-open" aria-label={ariaLabel} onclick={onOpen}
+			>{@render pill()}</hx-button
+		>{:else}{@render pill()}{/if}</hx-span
 >
 
 <style>
 	.status-label {
 		display: inline-flex;
+	}
+	.status-open {
+		display: inline-flex;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
 	}
 	.status-label :global(.pill) {
 		display: inline-flex;
