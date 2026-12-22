@@ -1,8 +1,9 @@
 // @harness-uid u_7kti2rkrlq
 import { execFile, execFileSync } from 'node:child_process';
-import { rmSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { promisify } from 'node:util';
+import { commitWorkingFiles } from '@dafuga01/factory-runtime/modules/commitFiles';
+import { publishToGit } from '@dafuga01/factory-runtime/modules/publishToGit';
+import { fakeGitRemote } from '@dafuga01/factory-runtime/modules/publishToGit.fake';
 import { ExpectedCliError } from '../../../core/errors';
 import type {
 	FactoryPrCall,
@@ -12,6 +13,7 @@ import type {
 } from './openFactoryPr.types';
 
 const execFileAsync = promisify(execFile);
+const publish = publishToGit({ allow: ['topic'] });
 
 function git(root: string, args: string[], env?: Record<string, string | undefined>): string {
 	return execFileSync('git', args, {
@@ -45,48 +47,43 @@ export function createFakePrRunner(
 	options: { fail?: 'git' | 'gh' } = {}
 ): FactoryPrRunner {
 	const calls: FactoryPrCall[] = [];
+	const remote = fakeGitRemote(git);
 	return {
 		kind: 'fake',
 		calls,
-		async run(_root, call) {
+		async run(root, call) {
 			calls.push(call);
 			if (options.fail === call.command) throw new Error(`fake ${call.command} failure`);
-			return call.command === 'gh' && call.args[1] === 'create' ? url : '';
+			if (call.command === 'git') return remote(root, call.args);
+			return call.args[1] === 'create' ? url : '';
 		}
 	};
 }
 
-/**
- * Commit only `files` onto `branch` (from HEAD) through a private index, so the checkout,
- * its index and any other changes stay untouched. A rebuild also parents the pushed
- * branch tip, so the push fast-forwards the open PR without force.
- */
+/** Commit only `files` onto `branch`; a rebuild also parents the pushed tip, so no force. */
 function commitFilesToBranch(input: FactoryPrInput, pushedTip?: string): string {
-	const { root } = input;
-	const indexPath = resolve(
-		root,
-		git(root, ['rev-parse', '--git-path', 'harness-factory-pr.index'])
-	);
-	const env = { ...process.env, GIT_INDEX_FILE: indexPath };
-	try {
-		git(root, ['read-tree', 'HEAD'], env);
-		git(root, ['update-index', '--add', '--', ...input.files], env);
-		const tree = git(root, ['write-tree'], env);
-		const parents = ['-p', 'HEAD', ...(pushedTip ? ['-p', pushedTip] : [])];
-		const commit = git(root, ['commit-tree', tree, ...parents, '-m', input.title], env);
-		git(root, ['update-ref', `refs/heads/${input.branch}`, commit]);
-		return commit;
-	} finally {
-		rmSync(indexPath, { force: true });
-	}
+	const { root, files, title } = input;
+	const run = (args: string[], index?: string) =>
+		git(root, args, index ? { ...process.env, GIT_INDEX_FILE: index } : undefined);
+	const parents = ['HEAD', ...(pushedTip ? [pushedTip] : [])];
+	const commit = commitWorkingFiles(run, { files, message: title, parents });
+	git(root, ['update-ref', `refs/heads/${input.branch}`, commit]);
+	return commit;
 }
 
-async function runStep(input: FactoryPrInput, call: FactoryPrCall, error: string) {
+async function runStep<T = string>(
+	input: FactoryPrInput,
+	call: FactoryPrCall,
+	error: string,
+	run = () => input.runner.run(input.root, call) as Promise<T>
+) {
 	try {
-		return await input.runner.run(input.root, call);
+		return await run();
 	} catch (cause) {
 		const detail = cause instanceof Error ? cause.message : String(cause);
-		throw new ExpectedCliError(`${error}: ${call.command} ${call.args[0]} failed: ${detail}`);
+		// Git's push and fetch errors can carry the remote address, so they are never passed on.
+		const shown = error === 'push-failed' ? '' : `: ${detail}`;
+		throw new ExpectedCliError(`${error}: ${call.command} ${call.args[0]} failed${shown}`);
 	}
 }
 
@@ -135,7 +132,9 @@ export async function openFactoryPr(input: FactoryPrInput): Promise<FactoryPrRes
 	if (input.mock) return planned;
 	const remote = input.remote ?? 'origin';
 	const commit = commitFilesToBranch(input, await fetchPushedTip(input, remote));
-	await runStep(input, gitCall(['push', remote, branch]), 'push-failed');
+	const push = (args: string[]) => input.runner.run(input.root, gitCall(args));
+	const request = { ref: branch, remote, expectedCommit: commit };
+	await runStep(input, gitCall(['push']), 'push-failed', () => publish(push, request));
 	const url = await createOrEditPr(input);
 	return { ...planned, opened: true, commit, url };
 }
