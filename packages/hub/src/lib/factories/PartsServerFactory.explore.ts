@@ -1,3 +1,4 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { env } from '$env/dynamic/private';
 import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
 import { overviewSessions } from '../../routes/api/tracker-overview/trackerOverviewPolicy';
@@ -18,13 +19,17 @@ declare const __HUB_CATALOG__: {
 
 const headers = { 'cache-control': 'private, no-store', 'x-content-type-options': 'nosniff' };
 
+/** The Harness list itself is the owner's only, on any of their sessions. */
+const harnessList = checkAccess({ who: 'owner', allow: [{ kind: 'browser' }, { kind: 'native' }] });
+const nativeList = checkAccess({ who: 'owner', allow: [{ kind: 'native', resource: 'projects' }] });
+
 export async function explorerAllowed({ request, platform }: HubApiFactoryEvent) {
 	const config = hubEnvConfig({ ...env, ...platform?.env });
 	if (import.meta.env.DEV && !platform && !config.HARNESS_ENVIRONMENT) return true;
 	const owner = config.HARNESS_TRACKER_OVERVIEW_OWNER_ACTOR_ID;
 	if (!owner) return false;
 	const session = await overviewSessions(config)?.resolve(request);
-	return session?.actor.id === owner;
+	return harnessList(session, owner).allowed;
 }
 
 export function projectCatalog() {
@@ -89,12 +94,7 @@ export const catalogRoutes = [
 ];
 
 function nativeOwner(owner: string, session?: CatalogSession | null) {
-	return (
-		!!owner &&
-		session?.kind === 'native' &&
-		session.resource === 'projects' &&
-		session.actor.id === owner
-	);
+	return nativeList(session, owner).allowed;
 }
 function catalogRead(event: HubApiFactoryEvent, file?: string) {
 	const path = '/api/projects/harness/catalog' + (file ? '/' + file : '');
@@ -138,4 +138,4 @@ export {
 	serveExplorePartsBuilt,
 	serveExplorePartsCommit,
 	serveExplorePartsHistory
-} from './serveExploreData';
+} from './PartsServerFactory.exploreData';
