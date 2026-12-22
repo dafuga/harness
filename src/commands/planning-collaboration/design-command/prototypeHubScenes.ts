@@ -123,6 +123,9 @@ export async function openHubScene(
 ): Promise<void> {
 	await page.reload({ waitUntil: 'load' });
 	await page.addStyleTag({ content: comparisonCss });
+	// Left out of page comparisons as a design-only control, yet a listed component of its own.
+	if (scene.parts.includes('LabelOverlayToggle'))
+		await page.addStyleTag({ content: '[data-a="pvlbl"]{display:inline-flex!important}' });
 	await press(page, scene.setup);
 	for (const selector of scene.clickSelectors ?? []) {
 		const target = page.locator(selector).first();
