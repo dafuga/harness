@@ -16,7 +16,7 @@ const HUB_CONTRACTS_PATH = 'packages/reports/src/lib/projects-sessions/hub-home/
 const RE_EXPORT = /export\s+(?!type\b)(?:\*|\{[^}]*\})\s*from\s*['"]([^'"]+)['"]/g;
 
 /** @pure The factory's modules, its parts and the modules it re-exports as its public surface. */
-function factoryModules(sources: HubSources, factory: string): Set<string> {
+export function factoryModules(sources: HubSources, factory: string): Set<string> {
 	const wanted = factory.toLowerCase();
 	const own = [...sources.files.keys()].filter(
 		(path) => posix.basename(path).split('.')[0].toLowerCase() === wanted
