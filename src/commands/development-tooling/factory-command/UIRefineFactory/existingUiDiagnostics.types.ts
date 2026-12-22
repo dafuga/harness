@@ -14,33 +14,3 @@ export interface MeasuredBoxDelta {
 	dw: number;
 	dh: number;
 }
-
-export interface RefineMeasurementInput {
-	part: string;
-	state: string;
-	viewport: 'phone' | 'desktop';
-	match: number;
-	expected: number[];
-	actual: number[];
-	diffImage?: string;
-	referenceImage?: string;
-	actualImage?: string;
-	boxDeltas?: MeasuredBoxDelta[];
-}
-
-export interface WorstCropDiagnostic {
-	cropId: string;
-	part: string;
-	state: string;
-	viewport: 'phone' | 'desktop';
-	match: number;
-	diffSummary: string;
-	regions: string[];
-	boxDeltas: MeasuredBoxDelta[];
-	attachedImages: string[];
-}
-
-export interface RefineDiagnosticsResult {
-	worstCrops: WorstCropDiagnostic[];
-	images: string[];
-}
