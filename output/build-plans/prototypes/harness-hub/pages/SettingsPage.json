@@ -34,9 +34,9 @@
 		{
 			"kind": "module",
 			"name": "remember-on-device",
-			"action": "build",
-			"file": null,
-			"version": null
+			"action": "reuse",
+			"file": "packages/factory-runtime/src/workflows/factory-line/modules/rememberOnDevice.ts",
+			"version": "49e30c14ae026725ec0d0442de3d26cc6fe40443a59ef76f948fd651b5e8c1a8"
 		}
 	]
 }
