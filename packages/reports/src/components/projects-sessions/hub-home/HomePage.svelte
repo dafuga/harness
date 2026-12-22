@@ -136,9 +136,11 @@
 					project={formatProjectName(ask.agentName)}
 					status={[formatModelName(models.get(ask.itemId)), 'needs you'].filter(Boolean).join(' · ')}
 				map={maps.get(ask.itemId)}
+				context={ask.commentContext}
+				review={ask.review}
 					open={(event) => answer(event, ask.itemId)}
 					action={{
-						label: chat ? (ask.options.length ? 'Choose' : 'Answer') : 'Open board',
+						label: chat ? (ask.actionLabel ?? (ask.options.length ? 'Choose' : 'Answer')) : 'Open board',
 						run: (event) => answer(event, ask.itemId)
 					}}
 				/>

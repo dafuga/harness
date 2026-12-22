@@ -17,6 +17,18 @@ const needs = [
 	['marlinx', 'Marlin', 'Pick how the MRLN seasonal stock is held', 'Astra'],
 	['per27', 'Quilting', '2027 Fairview quilting fair dates are out', 'Gemini Neon']
 ] as const;
+/** The lines and button words the prototype's rows carry. */
+const rows: Record<string, object> = {
+	rv2417: { actionLabel: 'Review', review: '88% design match · target 90% · 3 rounds' },
+	rv2403: { actionLabel: 'Review', review: '87% design match · target 90% · 2 rounds' },
+	tk189: { commentContext: 'From your comment on Staging' },
+	chess: { actionLabel: 'Play' },
+	design: { actionLabel: 'Review' },
+	slack: { actionLabel: 'Read' },
+	draft: { actionLabel: 'Read' },
+	marlinx: { actionLabel: 'Choose' },
+	per27: { actionLabel: 'Read' }
+};
 const running = [
 	['proto', 'Harness', 'Prototype of every Hub page', 'Opus 5.5'],
 	['audit', 'Harness', 'Map every page to its factories and components', 'Astra'],
@@ -113,7 +125,8 @@ export function homeSnapshotState(snapshot: OwnerHomeSnapshot, mode: string) {
 				question: title,
 				options:
 					i === 2 ? [{ id: 'fix', label: 'Fix it now', effect: 'Starts the fix.' }] : [],
-				since: new Date(homeMorning - (needs.length - i) * 60_000).toISOString()
+				since: new Date(homeMorning - (needs.length - i) * 60_000).toISOString(),
+				...rows[itemId]
 			}))
 		: [];
 	snapshot.reminders = work

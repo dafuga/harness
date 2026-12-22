@@ -71,6 +71,12 @@ export interface HomeOpenAsk {
 	/** Specs and documents behind "View spec". */
 	attachments?: TrackerAttachment[];
 	since: string;
+	/** What the Home row's button says when it is not Choose or Answer. */
+	actionLabel?: 'Review' | 'Answer' | 'Play' | 'Choose' | 'Read';
+	/** Where the ask came from, such as a comment on a page. */
+	commentContext?: string;
+	/** A build that missed its design match: by how much, after how many rounds. */
+	review?: string;
 }
 
 /** One upcoming reminder or dated to-do of Daniel's, listed under Upcoming reminders. */
