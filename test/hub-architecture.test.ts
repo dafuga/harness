@@ -137,3 +137,21 @@ test('this repository has no Hub violations beyond its allow-list', () => {
 	expect(COMMAND_ENTRIES.filter((path) => !existsSync(join(root, path)))).toEqual([]);
 	expect(auditHubArchitecture(root)).toEqual([]);
 }, 30_000);
+
+test('a Worker is counted, and its files join the list only the first time', () => {
+	const entry = 'packages/relay/src/index.ts';
+	const planted = 'packages/relay/src/rooms.ts';
+	const app = 'packages/hub/src/utils/planted.ts';
+	const worker = sources({
+		[entry]: "import { join } from './rooms';\nexport default { fetch: join };",
+		[planted]: 'export const join = () => 1;',
+		[app]: 'export const planted = () => 1;',
+		[page]: uses('../../utils/planted')
+	});
+	expect(hubArchitectureReport(worker).logic).toEqual([app, entry, planted]);
+	const listed = { logic: [app, entry, planted], ui: [], workers: true };
+	const rules = (base: { logic: string[]; ui: string[]; workers?: boolean }) =>
+		checkHubArchitecture(worker, listed, base).findings.map((finding) => finding.path);
+	expect(rules({ logic: [], ui: [] })).toEqual([app]);
+	expect(rules({ logic: [app], ui: [], workers: true })).toEqual([entry, planted]);
+});
