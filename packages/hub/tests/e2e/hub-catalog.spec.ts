@@ -4,7 +4,7 @@ import { ada } from './hosted-fixture';
 import { catalogCapture, catalogDirectory } from './hub-home-capture';
 import { listProjectPlatforms } from '../../src/lib/factories/PlatformsServerFactory';
 import type { Capture } from './hub-catalog-fixture.types';
-import { fixture, account, publishHome } from './hub-catalog-fixture';
+import { fixture, account, publishHome, reminder } from './hub-catalog-fixture';
 import { enter, openPlatforms } from './hub-catalog-flow';
 const directory = catalogDirectory();
 const sizes = {
@@ -84,12 +84,21 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 			state.signedIn = slug !== 'signin';
 			const started = performance.now();
 			const marker = slug === 'platforms' ? await openPlatforms(page) : await enter(page, slug);
-			await expect(marker, slug).toBeVisible({ timeout: 15000 });
+			if (slug === 'prototype') {
+				const dialog = page.getByRole('dialog', { name: 'Home', exact: true });
+				await expect(dialog.getByRole('combobox', { name: 'Hub page' })).toHaveValue('home');
+				await expect(dialog.getByRole('region', { name: 'Next reminders' })).toContainText(
+					reminder.title
+				);
+			} else await expect(marker, slug).toBeVisible({ timeout: 15000 });
 			const renderMs = Math.round(performance.now() - started);
 			const heap = (await renderer.send('Runtime.getHeapUsage')).usedSize;
 			console.log(JSON.stringify({ slug, viewport, renderMs, rendererHeapBytes: heap }));
 			if (slug === 'prototype') {
-				await expect(marker).toHaveJSProperty('naturalWidth', size.width);
+				const sourceImage = page
+					.getByRole('img', { name: 'Picture of Home Page', includeHidden: true })
+					.first();
+				await expect(sourceImage).toHaveJSProperty('naturalWidth', size.width);
 				const picker = page.getByRole('combobox', { name: 'Screen size' });
 				if (captures.length === 1) await expect(picker).toHaveCount(0);
 				else {

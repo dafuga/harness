@@ -62,10 +62,13 @@
 	const source = hubHomeSource();
 	let selectedPage = $state<HubPageId | null>(null);
 	const activePage = $derived(selectedPage ?? initialPage);
+	let previewPage = $state<HubPageId | null>(null);
+	const dataPage = $derived(activePage === 'projects' && previewPage ? previewPage : activePage);
+	setContext('harness:preview-page', (page: HubPageId | null) => { previewPage = page; });
 	const personal = createHubPersonalClient(
 		untrack(() => session.actor?.id),
-		() => ['home', 'tasks', 'agents', 'reminders', 'scheduled'].includes(activePage)
-			? pageTransport(activePage) : null
+		() => ['home', 'tasks', 'agents', 'reminders', 'scheduled'].includes(dataPage)
+			? pageTransport(dataPage) : null
 	);
 	const projectFetch = pageTransport('projects');
 	setContext('harness:page-fetch', pageTransport);
@@ -74,7 +77,7 @@
 		selectedPage = name;
 	});
 	$effect.pre(() => {
-		source.selectPage?.(activePage);
+		source.selectPage?.(dataPage);
 	});
 	onMount(() => () => source.selectPage?.('home'));
 	const cosChat = homeCosChat()!;
@@ -145,6 +148,7 @@
 	});
 	provideHubSpecDocuments(source.readDocument);
 	function listProjects() {
+		if (dataPage !== activePage) return;
 		const actor = session.actor?.id;
 		const request = ++flight;
 		const page = activePage;
@@ -231,7 +235,7 @@
 	}
 	async function changeSession(id: string, add: boolean) {
 		const method = add ? 'POST' : 'DELETE';
-		const result = await pageApi(activePage).send<{ controlled: string[] }>(method, '/api/hub-home/agents', { id });
+		const result = await pageApi(dataPage).send<{ controlled: string[] }>(method, '/api/hub-home/agents', { id });
 		source.setControlled(result.controlled);
 		source.refresh();
 	}
@@ -287,7 +291,7 @@
 			};
 		else await loadComputers();
 	};
-	const computersActor = $derived(activePage==='computers' && home?.granted ? (session.actor?.id ?? null) : null);
+	const computersActor = $derived(dataPage === 'computers' && home?.granted ? (session.actor?.id ?? null) : null);
 	const shownComputers = $derived(
 		!computersActor
 			? []

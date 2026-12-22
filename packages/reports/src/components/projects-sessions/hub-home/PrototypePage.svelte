@@ -12,7 +12,7 @@
 	}
 </script>
 <script lang="ts">
-	import { onMount, untrack, type Snippet } from 'svelte';
+	import { onMount, untrack, getContext, type Snippet } from 'svelte';
 	import { comparisonAccess, usePreview, pageFetch } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import { attachImportSessionSender } from '$reports/lib/projects-sessions/hub-home/prototypeSessionComment';
 	import type { CompareLastUsedStore } from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
@@ -89,6 +89,12 @@
 			: (formatPartRevision(selection) ?? selection.version)
 	);
 	const liveSnippet = $derived(isHubPage && currentPageId ? livePages?.[currentPageId] : undefined);
+	const previewPage = getContext<((page: string | null) => void) | undefined>('harness:preview-page');
+	$effect.pre(() => {
+		if (!previewPage || !liveSnippet || !currentPageId || comparing) return;
+		previewPage(currentPageId);
+		return () => previewPage(null);
+	});
 	const pageMotion = $derived(isHubPage && currentPageId ? { page: currentPageId } : undefined);
 	function switchPage(next: string) {
 		if (viewer.sending || !hubPageOptions.some((option) => option.id === next)) return;
