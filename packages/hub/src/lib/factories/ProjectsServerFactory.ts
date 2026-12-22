@@ -90,14 +90,16 @@ export async function manageMembers(
 		{ parts, body } = input;
 	if (!signedIn(actor)) return sessionRequired();
 	if (body.projectId !== undefined && body.projectId !== projectId) return hubFail('invalid-input');
-	if (parts.length === 2 && request.method === 'DELETE' && parts[0] === 'members' && parts[1]) {
-		const memberId = parts[1].trim();
-		if (!memberId) return hubFail('invalid-input');
-		await api.removeMember(actor, { projectId, memberId });
-		return reply({ ok: true });
-	}
+	if (parts.length === 2 && request.method === 'DELETE' && parts[0] === 'members' && parts[1])
+		return removeMember(c, parts[1].trim());
 	if (request.method === 'POST' && parts[0] === 'invitations') return invitation(c, input);
 	return reply({ error: 'method-denied' }, 405);
+}
+
+async function removeMember({ api, actor, projectId }: Context, memberId: string) {
+	if (!memberId) return hubFail('invalid-input');
+	await api.removeMember(actor, { projectId, memberId });
+	return reply({ ok: true });
 }
 
 async function acceptInvitation(

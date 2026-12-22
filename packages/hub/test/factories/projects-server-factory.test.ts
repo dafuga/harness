@@ -47,7 +47,7 @@ test('a read answers privately and only for the project asked for', async () => 
 	expect(read.headers.get('cache-control')).toBe('private, no-store');
 	expect(read.headers.get('referrer-policy')).toBe('no-referrer');
 	const other = { ...context(), projectId: '00000000-0000-4000-8000-000000000000' };
-	other.api = { ...other.api, getProject: context().api.getProject };
+	other.api = { ...other.api, getProject: () => context().api.getProject(actor, project.id) };
 	const refused = await readProject(other, '');
 	expect(refused.status).toBe(503);
 	expect(await refused.json()).toEqual({ error: 'unavailable' });
