@@ -277,7 +277,6 @@
 	"TasksServerFactory/pull-tasks-and-changes",
 	"TestFactory/check-handoff-seams",
 	"TestFactory/diagnose-failures",
-	"TestFactory/gate-exit",
 	"TestFactory/load-target",
 	"TestFactory/prepare-env",
 	"TestFactory/render-result-sheet",
