@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { design, inventory } from '../packages/engine/src/design.ts';
-import { plans, detail } from './plansSpikeView.ts';
-import { compose } from '../packages/engine/src/index.ts';
+import { design, inventory } from '../packages/engine/src/design';
+import { plans, detail } from './plansSpikeView';
+import { compose } from '../packages/engine/src/index';
 const root = 'packages/reports/src/components';
 const all = inventory(root, { $reports: 'packages/reports/src', $shared: root });
 const resolved = design(all, [...plans, ...detail], '$shared/');

@@ -3,11 +3,11 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
-import { actionEditor, actionScript, actionStyles } from './eventSpikeView.ts';
+import { actionEditor, actionScript, actionStyles } from './eventSpikeView';
 import { buildSync } from 'esbuild';
 import { chromium } from 'playwright';
-import type { Candidate } from '../packages/engine/src/index.ts';
-import type { plansData } from './pageDataSpike.ts';
+import type { Candidate } from '../packages/engine/src/index';
+import type { plansData } from './pageDataSpike';
 
 const out = resolve('.cache/harness/rbscd6');
 const read = (name: string) => JSON.parse(readFileSync(out + '/' + name + '.json', 'utf8'));

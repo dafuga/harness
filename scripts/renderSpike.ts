@@ -2,7 +2,7 @@
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
-import type { Principal } from '../packages/engine/src/index.ts';
+import type { Principal } from '../packages/engine/src/index';
 
 export const serverEntry = `
 import {render} from 'svelte/server';

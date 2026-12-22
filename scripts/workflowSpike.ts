@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, realpathSync, existsSync, readdirSync } fr
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { ExpectedCliError } from '../src/core/errors';
-import { pageData, type Origin, type View } from '../packages/engine/src/index.ts';
+import { pageData, type Origin, type View } from '../packages/engine/src/index';
 import { defaultPlan, buildPlan, digest, layoutFor } from './buildSpike';
 import { outputFor } from './layoutSpike';
 import { mockData, publishPlan } from './renderSpike';
@@ -146,7 +146,7 @@ export async function composeWorkflow(
 			save(out + '/page-data.json', data);
 			const saved = defaultPlan();
 			save(file, saved);
-			execFileSync('node', ['scripts/designSpikeReview.ts', '--emit-only'], { stdio: 'pipe' });
+			execFileSync('bun', ['scripts/designSpikeReview.ts', '--emit-only'], { stdio: 'pipe' });
 			Object.assign(result, {
 				factory: saved.factory,
 				select: data.query.select,

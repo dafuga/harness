@@ -1,5 +1,5 @@
 // Trusted component catalog, data-only recipes. No arbitrary Svelte expressions in bindings.
-import type { Part, View } from './contracts.ts';
+import type { Part, View } from './contracts';
 
 export function identifier(name: string) {
 	if (!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(name) || ['constructor', 'prototype'].includes(name))

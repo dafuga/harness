@@ -1,5 +1,5 @@
-export { resource } from './store.ts';
-export { assemble } from './assemble.ts';
+export { resource } from './store';
+export { assemble } from './assemble';
 
 import { applyChangeOnce } from '@dafuga01/factory-runtime/modules/applyChangeOnce';
 

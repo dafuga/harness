@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { pageData, plansData, schema } from './pageDataSpike.ts';
-import { inventory, design } from '../packages/engine/src/design.ts';
-import { plans, detail } from './plansSpikeView.ts';
+import { pageData, plansData, schema } from './pageDataSpike';
+import { inventory, design } from '../packages/engine/src/design';
+import { plans, detail } from './plansSpikeView';
 const items = inventory('packages/reports/src/components');
 const data = plansData(
 	'PlansFactory',

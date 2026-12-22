@@ -13,7 +13,7 @@ export async function composeDesign(root: string, name: string, options: DesignO
 		throw new ExpectedCliError('Run this experiment in its Harness source checkout.');
 	const dir = outputFor(name);
 	try {
-		execFileSync('node', ['scripts/plansSpike.ts', '--design-only', '--composition'], {
+		execFileSync('bun', ['scripts/plansSpike.ts', '--design-only', '--composition'], {
 			cwd: source,
 			input: JSON.stringify({ name, options }),
 			stdio: ['pipe', 'pipe', 'pipe']

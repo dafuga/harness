@@ -1,20 +1,20 @@
-// Local, offline after the card spike's font setup. Run with node scripts/plansSpike.ts.
+// Local, offline after the card spike's font setup. Run with bun scripts/plansSpike.ts.
 import { strict as assert } from 'node:assert';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { parseExpressionAt } from 'acorn';
-import { compilePage } from '../packages/engine/src/compiler.ts';
+import { compilePage } from '../packages/engine/src/compiler';
 import { atomicComponents } from '../src/templates/development-tooling/atomicPreprocess.js';
 
-import { clientEntry, serverEntry, publishDemo } from './renderSpike.ts';
-import { compose } from '../packages/engine/src/index.ts';
-import { design, inventory } from '../packages/engine/src/design.ts';
-import { plans, detail } from './plansSpikeView.ts';
+import { clientEntry, serverEntry, publishDemo } from './renderSpike';
+import { compose } from '../packages/engine/src/index';
+import { design, inventory } from '../packages/engine/src/design';
+import { plans, detail } from './plansSpikeView';
 
-import { pageStyles } from './plansSpikeLayout.ts';
+import { pageStyles } from './plansSpikeLayout';
 
-import { prepareLayout, layoutEntry } from './layoutSpike.ts';
+import { prepareLayout, layoutEntry } from './layoutSpike';
 const request = process.argv.includes('--composition')
 	? JSON.parse(readFileSync(0, 'utf8'))
 	: { name: 'Plans', options: {} };

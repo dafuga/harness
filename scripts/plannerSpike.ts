@@ -1,8 +1,8 @@
 // Local advisory search only. Never run discovered code or authorize a capability from a text match.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
-import { listFactoryModules } from '../packages/factory-runtime/src/workflows/factory-line/modules/factoryModules.ts';
-import type { Brief, FactoryEntry } from '../packages/engine/src/index.ts';
+import { listFactoryModules } from '../packages/factory-runtime/src/workflows/factory-line/modules/factoryModules';
+import type { Brief, FactoryEntry } from '../packages/engine/src/index';
 
 // Apple's on-device English sentence model. Input travels on stdin, never in executable text.
 const embed = `
@@ -58,7 +58,7 @@ export function factories() {
 			};
 		});
 }
-import { searchCatalog } from '../packages/engine/src/index.ts';
+import { searchCatalog } from '../packages/engine/src/index';
 export function plan(brief: Brief, entries = factories(), loadModules = listFactoryModules) {
 	return searchCatalog(
 		brief,

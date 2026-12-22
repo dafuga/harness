@@ -1,12 +1,24 @@
 import { strict as assert } from 'node:assert';
+import { buildProgram } from '../src/cli/program';
 import { loadCliProgram } from '../src/cli/loadCliProgram';
 import { factoryCommandModel } from '../src/commands/development-tooling/factory-command/registerFactoryRun';
 import { factoryAiModelConfig } from '../src/configs/agents-providers/factoryAiModelConfig';
 assert.equal(factoryAiModelConfig.model, 'muse-ember-1.1');
 delete process.env.HARNESS_BUILD_MOCK;
+const full = buildProgram();
+assert.equal((await loadCliProgram([])).helpInformation(), full.helpInformation());
 for (const family of ['design', 'plan', 'build', 'test']) {
 	const root = await loadCliProgram([family]);
-	const commands = root.commands.find((c) => c.name() === family)!.commands;
+	const group = root.commands.find((c) => c.name() === family)!;
+	assert.equal(
+		group.helpInformation(),
+		full.commands.find((c) => c.name() === family)!.helpInformation()
+	);
+	const commands = group.commands;
+	assert.equal(
+		commands.some((c) => c.name() === 'compose'),
+		family !== 'test'
+	);
 	const names = commands
 		.filter((c) => c.options.some((o) => o.long === '--model'))
 		.map((c) => c.name());

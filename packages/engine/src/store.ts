@@ -2,7 +2,7 @@
 import { rememberOnDevice } from '@dafuga01/factory-runtime/modules/rememberOnDevice';
 import type { OpenDeviceStore } from '@dafuga01/factory-runtime/modules/rememberOnDevice.types';
 import { writable } from 'svelte/store';
-import type { Scope, Snapshot } from './contracts.ts';
+import type { Scope, Snapshot } from './contracts';
 
 const cache = rememberOnDevice({ format: 'json' });
 export function resource<T>(settings: {

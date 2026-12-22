@@ -2,8 +2,8 @@
 import { readdirSync, readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, relative, resolve } from 'node:path';
 import ts from 'typescript';
-import type { Candidate, Intent, Part, View } from './contracts.ts';
-import { checkPorts } from './compose.ts';
+import type { Candidate, Intent, Part, View } from './contracts';
+import { checkPorts } from './compose';
 
 function parse(path: string, source: string) {
 	return ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);

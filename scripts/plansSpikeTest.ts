@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
-import { comparePixels } from './shared-checks/checkUnitPixels.ts';
+import { comparePixels } from './shared-checks/checkUnitPixels';
 
 const out = resolve('.cache/harness/rbscd6');
 const source = resolve('output/build-plans/prototypes/harness-hub-final/plans');

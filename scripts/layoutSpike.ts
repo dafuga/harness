@@ -1,10 +1,10 @@
-import { resolveLayout } from '../packages/engine/src/design.ts';
+import { resolveLayout } from '../packages/engine/src/design';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
-import type { Intent } from '../packages/engine/src/index.ts';
-import type { DesignOptions } from './layoutSpike.types.ts';
+import type { Intent } from '../packages/engine/src/index';
+import type { DesignOptions } from './layoutSpike.types';
 
 const id = z.string().regex(/^[A-Za-z][A-Za-z0-9-]{0,60}$/);
 const item = z.strictObject({

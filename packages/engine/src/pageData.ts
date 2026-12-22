@@ -1,5 +1,5 @@
 // A planner accounts for every input, guard and repeat key in every resolved view.
-import type { View, FieldInfo, DataPage } from './contracts.ts';
+import type { View, FieldInfo, DataPage } from './contracts';
 
 export function pageData(
 	operation: string,

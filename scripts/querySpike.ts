@@ -2,9 +2,9 @@
 import { z } from 'zod';
 import { trialFactory } from './plansSpikeFixture';
 import { schema } from './pageDataSpike';
-import type { Principal } from '../packages/engine/src/index.ts';
+import type { Principal } from '../packages/engine/src/index';
 
-import { queryResolver } from '../packages/engine/src/index.ts';
+import { queryResolver } from '../packages/engine/src/index';
 const resolvePlans = queryResolver(
 	'plans',
 	schema,

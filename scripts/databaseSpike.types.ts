@@ -1,5 +1,5 @@
-import type { Journaled, Persistence } from '../packages/engine/src/runtime.ts';
-export type { RecordDatabase } from '../packages/engine/src/index.ts';
+import type { Journaled, Persistence } from '../packages/engine/src/runtime';
+export type { RecordDatabase } from '../packages/engine/src/index';
 interface Preferences {
 	user: Record<string, boolean>;
 	receipts: string[];

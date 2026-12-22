@@ -1,7 +1,7 @@
 // Bind a closed catalog of trusted operations. The recipe cannot supply code, URLs or capabilities.
 import { planWaves } from '@dafuga01/factory-runtime/modules/planWaves';
-import { checkPorts, identifier } from './compose.ts';
-import type { Operation, Step } from './contracts.ts';
+import { checkPorts, identifier } from './compose';
+import type { Operation, Step } from './contracts';
 
 export function assemble(catalog: Record<string, Operation>, steps: Step[], result: string) {
 	const graph = planWaves({ outside: 'refuse', maxItems: 64 })(

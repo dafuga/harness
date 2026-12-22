@@ -5,7 +5,7 @@ import { install, mockSession, wire } from './eventSpike';
 import { resolveQuery } from './querySpike';
 import { sqlite, withPostgres } from './databaseSpike';
 import { buildPlan, defaultPlan } from './buildSpike';
-import type { Principal } from '../packages/engine/src/index.ts';
+import type { Principal } from '../packages/engine/src/index';
 import type {
 	PreferencePersistence,
 	RecordDatabase,

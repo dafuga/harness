@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
-import { factories, plan, pageBrief, exampleBrief } from './plannerSpike.ts';
+import { factories, plan, pageBrief, exampleBrief } from './plannerSpike';
 const entries = factories();
 const never = (): never => {
 	throw Error('Unexpected module search');

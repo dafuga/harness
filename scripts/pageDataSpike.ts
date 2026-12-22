@@ -1,6 +1,6 @@
-import { pageData } from '../packages/engine/src/index.ts';
+import { pageData } from '../packages/engine/src/index';
 export { pageData };
-import type { View, FieldInfo, Origin } from '../packages/engine/src/index.ts';
+import type { View, FieldInfo, Origin } from '../packages/engine/src/index';
 const field = (key: string, label: string): FieldInfo => ({
 	key,
 	label,

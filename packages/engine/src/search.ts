@@ -1,4 +1,4 @@
-import type { Brief, SearchItem, FactoryEntry } from './contracts.ts';
+import type { Brief, SearchItem, FactoryEntry } from './contracts';
 type CatalogFactory = SearchItem &
 	Pick<FactoryEntry, 'permissions' | 'context'> & { hasSteps: boolean };
 type CatalogModule = Omit<SearchItem, 'summary'> & { job: string };

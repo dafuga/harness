@@ -1,10 +1,10 @@
 // A plan binds effects independently of callbacks. Only a trusted plan can install server callbacks.
 import { z } from 'zod';
 import type { PreferencePersistence } from './databaseSpike.types';
-import { revisionStore } from '../packages/engine/src/runtime.ts';
-import type { Principal } from '../packages/engine/src/index.ts';
+import { revisionStore } from '../packages/engine/src/runtime';
+import type { Principal } from '../packages/engine/src/index';
 
-import { wireActions, fieldPolicy, mutation, transport } from '../packages/engine/src/index.ts';
+import { wireActions, fieldPolicy, mutation, transport } from '../packages/engine/src/index';
 export { fieldPolicy };
 export const baseFields = ['waitingOnly', 'reverseOrder'].map((name) =>
 	fieldPolicy.parse({

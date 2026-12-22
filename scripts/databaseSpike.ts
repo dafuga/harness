@@ -1,4 +1,4 @@
-import { sqliteRecords, postgresRecords, table } from '../packages/engine/src/index.ts';
+import { sqliteRecords, postgresRecords, table } from '../packages/engine/src/index';
 import { Database } from 'bun:sqlite';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, statSync } from 'node:fs';

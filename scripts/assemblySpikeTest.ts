@@ -1,13 +1,13 @@
 import { seedRows } from './querySpike';
 import assert from 'node:assert/strict';
 import { compile } from 'svelte/compiler';
-import { compose } from '../packages/engine/src/index.ts';
-import { assemble } from '../packages/engine/src/runtime.ts';
-import { inventory, design } from '../packages/engine/src/design.ts';
+import { compose } from '../packages/engine/src/index';
+import { assemble } from '../packages/engine/src/runtime';
+import { inventory, design } from '../packages/engine/src/design';
 import { plans } from './plansSpikeView';
 const { catalog } = design(inventory('packages/reports/src/components'), plans, '$shared/');
 import { trialFactory, flow } from './plansSpikeFixture';
-import type { Operation, Step } from '../packages/engine/src/index.ts';
+import type { Operation, Step } from '../packages/engine/src/index';
 
 const foreign = {
 	Frame: { source: './Frame.svelte', props: [], slots: ['aside'] },

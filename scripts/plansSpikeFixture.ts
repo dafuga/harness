@@ -2,14 +2,14 @@
 import { checkAccess } from '../packages/factory-runtime/src/workflows/factory-line/modules/checkAccess';
 import { readHub } from '../packages/factory-runtime/src/workflows/factory-line/modules/readHub';
 import { planCards } from '../packages/reports/src/lib/projects-sessions/hub-home/PlansFactory';
-import { assemble } from '../packages/engine/src/runtime.ts';
-import type { Operation, Step } from '../packages/engine/src/index.ts';
+import { assemble } from '../packages/engine/src/runtime';
+import type { Operation, Step } from '../packages/engine/src/index';
 import type {
 	HomeAgent,
 	HomePlan
 } from '../packages/reports/src/lib/projects-sessions/hub-home/hubHome.types';
 import { z } from 'zod';
-import { resource } from '../packages/engine/src/runtime.ts';
+import { resource } from '../packages/engine/src/runtime';
 import type { OpenDeviceStore } from '../packages/factory-runtime/src/workflows/factory-line/modules/rememberOnDevice.types';
 
 const count = z.number().int().nonnegative();

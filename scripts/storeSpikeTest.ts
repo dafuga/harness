@@ -1,9 +1,9 @@
 import { seedRows } from './querySpike';
 import assert from 'node:assert/strict';
 import { get } from 'svelte/store';
-import { resource } from '../packages/engine/src/runtime.ts';
+import { resource } from '../packages/engine/src/runtime';
 import { plansStore, trialFactory } from './plansSpikeFixture';
-import type { Scope } from '../packages/engine/src/index.ts';
+import type { Scope } from '../packages/engine/src/index';
 const data = new Map<string, string>();
 const open = () => ({
 	getItem: (k: string) => data.get(k) ?? null,

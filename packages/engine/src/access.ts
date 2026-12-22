@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { FieldInfo, Principal } from './contracts.ts';
+import type { FieldInfo, Principal } from './contracts';
 
 export function queryResolver(
 	operation: string,
