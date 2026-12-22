@@ -31,7 +31,7 @@ const input = {
 	],
 	imports: new Map([[rowTest, [row]]]),
 	safety,
-	workspaces: ['root', 'hub', 'relay']
+	workspaces: ['root', 'hub', 'relay', 'factory-runtime']
 } as unknown as ScopeInput;
 
 it("part runs the named parts' own tests and pictures, and refuses an unknown name", () => {
@@ -56,7 +56,7 @@ it('changed runs what the change touches, the architecture check and its types',
 it('page runs everything once, without the old tests', () => {
 	const picked = pickScope('page', input, []);
 	expect(picked.units).toHaveLength(input.jobs.length - 1);
-	expect(picked.types).toEqual(['types:root', 'types:hub', 'types:relay']);
+	expect(picked.types).toEqual(['types:root', 'types:hub', 'types:relay', 'types:factory-runtime']);
 });
 
 it('a changed access file always brings its safety files', () => {
@@ -65,4 +65,17 @@ it('a changed access file always brings its safety files', () => {
 	// An area nobody knows brings the whole set.
 	const unknown = pickScope('changed', input, ['packages/new-thing/src/access.ts']).units;
 	expect(unknown).toEqual([architecture, ...safety]);
+});
+
+it('an area with no safety file of its own brings the whole set', () => {
+	const units = pickScope('changed', input, ['packages/factory-runtime/src/checkAccess.ts']).units;
+	expect(units).toEqual([architecture, ...safety]);
+});
+
+it('a change of settings only still runs checks: its area, or at the root everything', () => {
+	const changed = (file: string) => pickScope('changed', input, [file]).units;
+	expect(changed('packages/relay/wrangler.toml')).toEqual([architecture, safety[0], safety[1]]);
+	for (const file of ['harness.hub-architecture.json', 'package.json', 'bun.lock'])
+		expect(changed(file)).toEqual([architecture, ...safety]);
+	expect(changed('docs/notes.md')).toEqual([architecture]);
 });

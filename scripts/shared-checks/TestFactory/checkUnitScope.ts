@@ -24,16 +24,26 @@ export interface ScopeInput {
 	workspaces: readonly string[];
 }
 
-/** @pure The workspace a source file belongs to; documents and data belong to none. */
+const source = /\.(?:[cm]?[jt]sx?|svelte|sh|swift|rs|py|sql)$/;
+/** Settings change behaviour as much as code does: packages, the lockfile, Workers, the checks. */
+const settings =
+	/(^|\/)(package\.json|bun\.lockb?|wrangler\.\w+|tsconfig[\w.-]*\.json)$|^harness\.[\w.-]+\.json$/;
+
+/** @pure The workspace a source or settings file belongs to; documents and data belong to none. */
 function workspaceOf(file: string) {
-	if (!/\.(?:[cm]?[jt]sx?|svelte|sh|swift|rs|py|sql)$/.test(file)) return undefined;
+	if (!source.test(file) && !settings.test(file)) return undefined;
 	return /^packages\/([^/]+)\//.exec(file)?.[1] ?? 'root';
 }
 
-/** @pure Safety tests of the changed areas; an area nobody knows brings the whole set. */
+/**
+ * @pure Safety tests of the changed areas. An area with no safety file of its own brings the whole
+ * set, since the import graph does not follow package names into it; so do the root's settings.
+ */
 function safetyFor(input: ScopeInput, files: readonly string[]) {
 	const areas = new Set(files.map(workspaceOf).filter((area) => area !== undefined));
-	if ([...areas].some((area) => !input.workspaces.includes(area))) return new Set(input.safety);
+	const covered = new Set(input.safety.map(workspaceOf));
+	const rootSettings = files.some((file) => !file.startsWith('packages/') && settings.test(file));
+	if (rootSettings || [...areas].some((area) => !covered.has(area))) return new Set(input.safety);
 	const changed = new Set(files);
 	const reaches = (test: string) => input.imports.get(test)?.some((file) => changed.has(file));
 	return new Set(
@@ -125,12 +135,12 @@ export function pickScope(
 		touched = [...new Set([...partsTouched(input, files), ...parts])];
 		const safety = safetyFor(input, files);
 		const direct = new Set(ownJobs(light, new Set(touched), new Set(files)));
-		const code = files.some((file) => workspaceOf(file));
 		jobs = light.jobs.filter(
 			(job) =>
 				direct.has(job) ||
 				(job.testFile && safety.has(job.testFile)) ||
-				(code && job.testFile === architecture)
+				// Ten seconds, and it reads more than the import graph shows: it always runs.
+				job.testFile === architecture
 		);
 		const areas = new Set(files.map(workspaceOf));
 		types = input.workspaces.filter((name) => areas.has(name));
