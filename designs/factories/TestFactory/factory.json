@@ -310,6 +310,24 @@
       },
       "after": [],
       "outsideActions": []
+    },
+    {
+      "id": "compare-test-data",
+      "summary": "After a unit is drawn with its saved record, compare what it shows with the record: visible texts, pictures, icons, counts, chart values and states, in both directions. The same: the design score counts. Different, or no current record: the case has failed with 'test data differs' and the names of the differing fields; it has no design score, is never skipped or passed, and is never sent to the model.",
+      "kind": "code",
+      "inputs": [
+        "testDataCase"
+      ],
+      "outputs": [
+        "testDataVerdict"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "local-fake",
+        "refusePaidCalls": true
+      },
+      "after": [],
+      "outsideActions": []
     }
   ],
   "interface": {
@@ -353,6 +371,11 @@
         "name": "placementRequest",
         "type": "json",
         "description": "Optional in the public TestFactory interface but mandatory for the place-tests flow. Object with partKey (string), kind (module, page, factory or component), runtime (container, web-review, macos-vm or contract), and candidates in stable rendezvous order; each candidate has node, fits, status, freeSlots and allowed. Only daniel-primary-mbp, dcnuc3 and harbor-mbp-2 are valid nodes."
+      },
+      {
+        "name": "testDataCase",
+        "type": "json",
+        "description": "Only for compare-test-data: the crop's saved record, the crop's present hash and the content read from the drawn unit."
       }
     ],
     "outputs": [
@@ -390,6 +413,11 @@
         "name": "placementDecision",
         "type": "json",
         "description": "Object {host: string|null, partKey: string, usedFallback: boolean, reason: string} produced by select-test-host in the place-tests flow. host is the first eligible candidate in stable rendezvous order (allowed true, fits true, status ok, freeSlots a positive integer, valid node with runtime support) or null to defer when none fit; usedFallback is true when the selected host is not the first candidate and false for the first candidate or a null-host deferral; reason explains the selection, deferral or fail-closed rejection. Never a missing, busy, offline or unsupported node."
+      },
+      {
+        "name": "testDataVerdict",
+        "type": "json",
+        "description": "Whether the drawn unit shows the record's data, and the names of the fields that differ."
       }
     ],
     "errors": [
@@ -428,6 +456,10 @@
       {
         "code": "PLACEMENT_REQUEST_INVALID",
         "when": "In the place-tests flow placementRequest is missing or invalid (bad partKey, kind, runtime, candidates order, or a candidate node/fits/status/freeSlots/allowed), so select-test-host fails closed and selects no host."
+      },
+      {
+        "code": "TEST_DATA_CASE_INVALID",
+        "when": "testDataCase is missing or malformed."
       }
     ]
   },
@@ -573,6 +605,13 @@
         "select-test-host"
       ],
       "description": "Independent single-step place-tests flow using only the pure server code step select-test-host, with placementRequest mandatory for this flow. The harness test runner validates identity and CPU/RAM availability, uses this flow for all four target kinds (module, page, factory, component), executes the shared yrbfwx container or Mac VM or #2351 contract tester on the chosen worker, and owns all I/O, leases and cancellation; no secondary engine. select-test-host picks the first eligible host in stable rendezvous order or defers with placementDecision.host null."
+    },
+    {
+      "name": "compare-test-data",
+      "steps": [
+        "compare-test-data"
+      ],
+      "description": "Single-step flow for the unit render: give it the crop's record and what the page showed as testDataCase. It is pure; the unit engine owns the browser."
     }
   ],
   "failures": [
@@ -625,6 +664,16 @@
       "action": "select-test-host",
       "failure": "No candidate in stable rendezvous order is eligible for the requested runtime (allowed, fits, status ok, positive integer freeSlots, valid node with runtime support).",
       "handling": "Defer by emitting placementDecision with host null, partKey from the request, usedFallback false and a reason stating no eligible host; the harness test runner owns all I/O, leases, execution and cancellation."
+    },
+    {
+      "action": "compare-test-data",
+      "failure": "There is no record, its crop hash is old, or the drawn unit shows other data.",
+      "handling": "The case fails with 'test data differs' and the field names. No design score, and it is not sent to the model."
+    },
+    {
+      "action": "compare-test-data",
+      "failure": "testDataCase is missing or malformed.",
+      "handling": "Fail with TEST_DATA_CASE_INVALID; the case counts as failed."
     }
   ],
   "data": [
@@ -706,6 +755,16 @@
         "host",
         "partKey",
         "usedFallback",
+        "reason"
+      ],
+      "persistence": "memory"
+    },
+    {
+      "name": "testDataVerdict",
+      "owner": "compare-test-data",
+      "fields": [
+        "same",
+        "differing fields",
         "reason"
       ],
       "persistence": "memory"

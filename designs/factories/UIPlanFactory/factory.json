@@ -140,6 +140,26 @@
 				"maxPerDay": 2000,
 				"readOnly": false
 			}
+		},
+		{
+			"action": "crop-data:read",
+			"scope": "approved prototype, its crops and records, and component source in the client checkout",
+			"limits": {
+				"maxPerRun": 20,
+				"maxPerHour": 200,
+				"maxPerDay": 2000,
+				"readOnly": true
+			}
+		},
+		{
+			"action": "crop-data:write",
+			"scope": "the test data records beside the approved crops in the client checkout; never the crops, the plan or a component",
+			"limits": {
+				"maxPerRun": 20,
+				"maxPerHour": 200,
+				"maxPerDay": 2000,
+				"readOnly": false
+			}
 		}
 	],
 	"parallelGroups": [
@@ -147,7 +167,7 @@
 			"id": "review-crops",
 			"fanOut": "runtime",
 			"concurrencyLimit": 4,
-			"joinStep": "plan-change-fit"
+			"joinStep": "read-crop-content"
 		}
 	],
 	"steps": [
@@ -698,6 +718,148 @@
 			}
 		},
 		{
+			"id": "read-crop-content",
+			"summary": "Record what each prototype crop shows, once per crop. The crops are the ones just made, or the approved ones when the run makes none. It keeps every visible text in order, every picture, icon and count of repeated rows, every chart value and every visible state (checked, selected, disabled, open), with box, padding, width, viewport, state name and fixed time. List each part's prop types and the text its own source always shows. A record is only reused when the crop hash, the prop types and the component's fixed text are the same as when it was made.",
+			"inputs": [
+				"validated target name",
+				"vision-checked crops",
+				"DOM element inventory",
+				"plan-shared output"
+			],
+			"outputs": [
+				"crop contents",
+				"current test data"
+			],
+			"after": [
+				"review-crops"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"crop-data:read"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
+			"id": "fill-test-data",
+			"summary": "Fill the part's own typed props for each crop without a current record, from that crop's recorded content only. Mock data only. An action prop is left out: code gives it a recorder. Every value the crop cannot show (an id, a flag, a hidden value) is listed by field name as inferred. No open crop means no call.",
+			"inputs": [
+				"crop contents",
+				"current test data"
+			],
+			"outputs": [
+				"proposed test data"
+			],
+			"after": [
+				"read-crop-content"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"ai.call"
+			],
+			"retries": {
+				"maxAttempts": 2,
+				"backoffMs": 500
+			},
+			"fixLoop": {
+				"maxRounds": 2,
+				"exitCheck": "fill-test-data validationCheck passes"
+			},
+			"failurePolicy": "retry:1",
+			"mock": {
+				"mode": "scripted-replay",
+				"fixture": "mock/replies/fill-test-data",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "ai",
+			"ai": {
+				"model": "muse-ember-1.1",
+				"effort": "medium",
+				"modelRoute": "fixed",
+				"fallbackOrder": [
+					"muse-ember-1.1"
+				],
+				"modelLadder": [
+					{
+						"model": "muse-ember-1.1",
+						"effort": "medium"
+					}
+				],
+				"promptFile": "prompts/fill-test-data.md",
+				"tools": [],
+				"spendCap": {
+					"perRunUsd": 0.5,
+					"perMinuteUsd": 0.5
+				},
+				"timeoutMs": 120000,
+				"validationCheck": {
+					"name": "fill-test-data-schema",
+					"mode": "schema",
+					"schema": "schemas/fill-test-data.json"
+				}
+			}
+		},
+		{
+			"id": "check-test-data",
+			"summary": "Accept proposed data only when it matches the crop in both directions. Every visible text, picture, icon, count, chart value and state of the crop comes from the data or from the part's fixed text; every text, picture, count and state in the data is visible in the crop, or its field is listed as inferred. Every required prop is there, every prop is one the part accepts, and every type is right. Personal names, email addresses, links and secrets that are not in the crop are refused. If anything does not match, stop, name the part, the crop and the field, and write nothing. Otherwise write one record beside each crop with the crop's hash and the inferred fields by name. The approved plan and crops stay unchanged.",
+			"inputs": [
+				"validated target name",
+				"crop contents",
+				"current test data",
+				"proposed test data"
+			],
+			"outputs": [
+				"test data"
+			],
+			"after": [
+				"fill-test-data"
+			],
+			"placement": "client",
+			"placementDetails": {
+				"mode": "native",
+				"resourceLease": false,
+				"mockLocalFallback": true
+			},
+			"outsideActions": [
+				"crop-data:write"
+			],
+			"failurePolicy": "stop",
+			"mock": {
+				"mode": "local-fake",
+				"refusePaidCalls": true
+			},
+			"receipt": {
+				"recordCost": true,
+				"recordInputsHash": true,
+				"resumable": true
+			},
+			"kind": "code"
+		},
+		{
 			"id": "plan-change-fit",
 			"summary": "When the page already exists, compare against the earlier approved board and classify each part as keep, adapt, new, or replace (AI classification plus code comparison support).",
 			"inputs": [
@@ -711,7 +873,7 @@
 				"change-plan"
 			],
 			"after": [
-				"review-crops"
+				"check-test-data"
 			],
 			"placement": "client",
 			"placementDetails": {
@@ -923,7 +1085,7 @@
 		},
 		{
 			"id": "save-plan",
-			"summary": "Settle shared components and data modules against other plans and repo modules, then write plan.txt and plan.md under output/build-plans/<name>/run-*. plan.json also keeps the finished page bindings, so the next plan or build reuses them instead of choosing again.",
+			"summary": "Settle shared components and data modules against other plans and repo modules, then write plan.txt and plan.md under output/build-plans/<name>/run-*. plan.json also keeps the finished page bindings, so the next plan or build reuses them instead of choosing again. It also names the test data record of every crop.",
 			"inputs": [
 				"plan-sections output",
 				"plan-shared output",
@@ -931,7 +1093,8 @@
 				"shared library index",
 				"repo modules index",
 				"other build plans",
-				"page bindings"
+				"page bindings",
+				"test data"
 			],
 			"outputs": [
 				"plan.txt",
@@ -940,7 +1103,8 @@
 			],
 			"after": [
 				"plan-change-fit",
-				"check-wiring"
+				"check-wiring",
+				"check-test-data"
 			],
 			"placement": "client",
 			"placementDetails": {
@@ -1266,6 +1430,11 @@
 				"name": "ui-wiring.json",
 				"type": "string",
 				"description": "Control and field bindings of the page with the current hash of each step, for the commit being built."
+			},
+			{
+				"name": "test data",
+				"type": "object",
+				"description": "One record per crop: the props, the fields that are inferred, box, padding, width, viewport, state, fixed time and the hash of the crop it belongs to."
 			}
 		],
 		"errors": [
@@ -1312,6 +1481,10 @@
 			{
 				"code": "BINDING_NOT_GUESSED",
 				"when": "A control that sends, pays, deletes, approves, signs in, or opens Vault or the secure browser has no exact match."
+			},
+			{
+				"code": "TEST_DATA_MISMATCH",
+				"when": "The data Ember filled does not match the crop in both directions, or the part does not accept it; the field is named."
 			}
 		]
 	},
@@ -1358,6 +1531,10 @@
 			{
 				"id": "crops-reviewed",
 				"description": "Crop batches are vision-checked and multi-size responsive pictures are captured."
+			},
+			{
+				"id": "test-data-saved",
+				"description": "Every crop has a test data record that matches it in both directions."
 			},
 			{
 				"id": "change-fit-planned",
@@ -1506,12 +1683,17 @@
 				"on": "crop-selection-complete"
 			},
 			{
+				"from": "crops-reviewed",
+				"to": "test-data-saved",
+				"on": "test-data-matches"
+			},
+			{
 				"from": "crops-selected",
 				"to": "failed",
 				"on": "crop-selection-failed"
 			},
 			{
-				"from": "crops-reviewed",
+				"from": "test-data-saved",
 				"to": "change-fit-planned",
 				"on": "crop-review-complete"
 			},
@@ -1614,6 +1796,11 @@
 				"from": "shared-reposted",
 				"to": "failed",
 				"on": "review-repost-failed"
+			},
+			{
+				"from": "crops-reviewed",
+				"to": "failed",
+				"on": "test-data-does-not-match"
 			}
 		]
 	},
@@ -1630,6 +1817,9 @@
 				"plan-shared",
 				"select-and-crop",
 				"review-crops",
+				"read-crop-content",
+				"fill-test-data",
+				"check-test-data",
 				"plan-change-fit",
 				"wire-prototype",
 				"choose-open-bindings",
@@ -1653,6 +1843,9 @@
 				"plan-shared",
 				"select-and-crop",
 				"review-crops",
+				"read-crop-content",
+				"fill-test-data",
+				"check-test-data",
 				"plan-change-fit",
 				"wire-prototype",
 				"choose-open-bindings",
@@ -1681,6 +1874,17 @@
 				"check-wiring"
 			],
 			"description": "Refresh the wiring of an approved page for the commit being built. Bindings in the plan are reused, so normally no model is called."
+		},
+		{
+			"name": "save-test-data",
+			"steps": [
+				"check-inputs",
+				"load-and-capture",
+				"read-crop-content",
+				"fill-test-data",
+				"check-test-data"
+			],
+			"description": "Make the test data records for crops that are already approved, without a new plan."
 		}
 	],
 	"failures": [
@@ -1788,6 +1992,21 @@
 			"action": "factory-reference-check:invoke",
 			"failure": "The reference check fails or cannot run.",
 			"handling": "Stop and name the factory references that are wrong."
+		},
+		{
+			"action": "crop-data:read",
+			"failure": "A crop, its place in the prototype or a prop type cannot be read.",
+			"handling": "Stop and name the crop or the part."
+		},
+		{
+			"action": "check-test-data",
+			"failure": "The data and the crop do not match, a prop is missing or not accepted, or a type is wrong.",
+			"handling": "Stop with TEST_DATA_MISMATCH and name the part, the crop and the field. Nothing is written."
+		},
+		{
+			"action": "crop-data:write",
+			"failure": "A record cannot be written.",
+			"handling": "Stop; the unit render has no data for that crop and counts it as failed."
 		}
 	],
 	"data": [
@@ -1918,6 +2137,18 @@
 				"component and prop",
 				"factory, step and port",
 				"exact, link, reused or chosen by Ember"
+			],
+			"persistence": "git"
+		},
+		{
+			"name": "crop-test-data",
+			"owner": "UIPlanFactory",
+			"fields": [
+				"crop id and hash",
+				"props",
+				"inferred fields by name",
+				"box, padding, width and viewport",
+				"state and fixed time"
 			],
 			"persistence": "git"
 		}
