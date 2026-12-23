@@ -99,11 +99,11 @@ injected data can support verification of other release requirements.
 
 ## Validation
 
-Run `harness test units` on the committed branch to test changes since its last passing commit. Run `harness test units --full` for all units. Record the pinned result on the tracker item. Security tests use generated keys and synthetic provider/HTTP fixtures, without live credentials or invitations. Browser/native screenshots are external evidence and are not committed. Live provider registration and authorized hosted publication are separate acceptance layers.
+Build the batch from a clean commit using the [engine guide](../engine/README.md). From the repository root, run `harness test` or `harness test HubPages`. The Hub package commands `bun run --cwd packages/hub test` and `bun run --cwd packages/hub test:unit` request the same engine suite.
 
-Run `harness test HubPages` after building the batch to check the page plans, rendered states, permissions, server output, local D1 and embedded previews. Define state assertions in `designs/built-states.json` and browser interactions in `designs/hub-checks.json`. The [engine guide](../engine/README.md) lists the plan and build commands.
+The engine checks the page plans, permissions, server output, local D1, rendered states and embedded previews. Define state assertions in `designs/built-states.json` and browser interactions in `designs/hub-checks.json`. TestFactory checks the declared Hub module contracts and runs the factories linked to pages. The selected IDs and results are in `.cache/harness/rbscd6/workspace/hub-contracts.json`. A contract checks the module interface. A behavioral check also needs inputs and an expected result.
 
-The Hub package command `bun run --cwd packages/hub test:unit` uses the TestFactory registry. Append `--list` to inspect the selection, or pass exact paths relative to the package such as `test/routes/hub-home.test.ts`. Unregistered paths are rejected. Use a clean commit for verification.
+These commands do not select arbitrary test files. The repository-wide `harness test units` command and explicit browser suites have broader scopes. Use synthetic provider data and keep local captures out of Git. Live provider registration and deployment verification are separate steps.
 
 The browser suite (`bun run --cwd packages/hub test:e2e`) starts its own preview on a free loopback port and refuses a server that is already there; it never uses the development server on 5798. `HARNESS_HUB_TEST_PORT=<port>` names a specific port from 1024 to 65535.
 
