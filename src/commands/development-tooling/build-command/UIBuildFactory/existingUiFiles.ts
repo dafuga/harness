@@ -17,7 +17,7 @@ export function pinned(root: string, file: string) {
 }
 
 /** The given files and the styles and components they import directly. */
-export function imports(root: string, files: string[], read = pinned) {
+export function imports(root: string, files: string[], read: typeof pinned = pinned) {
 	const allowed = new Set<string>(files);
 	for (const file of files) {
 		const source = read(root, file);

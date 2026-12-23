@@ -30,7 +30,7 @@ const record = z.object({
 	ticketProgress: z.object({ total: count, done: count, working: count, blocked: count }).nullable()
 });
 const records = z.array(record);
-export const readRecords = (raw: unknown) => records.parse(raw);
+export const readRecords = (raw: z.input<typeof records> | undefined) => records.parse(raw);
 export function plansStore(open: OpenDeviceStore) {
 	return resource({
 		dataset: 'plans-spike',
@@ -40,7 +40,7 @@ export function plansStore(open: OpenDeviceStore) {
 		authorize: (scope) => plansCollection.permits(workspaceReader(scope.owner, 'mock-owner'))
 	});
 }
-export function project(raw: unknown) {
+export function project(raw: z.input<typeof records>) {
 	const data = records.parse(raw);
 	const plans: HomePlan[] = data.map((p) => ({
 		id: p.id,

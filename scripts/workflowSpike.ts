@@ -121,7 +121,7 @@ export async function composeWorkflow(
 	stage: string,
 	page: string,
 	options: { plan?: string; database?: string; json?: boolean },
-	root = process.cwd()
+	root: string = process.cwd()
 ) {
 	const source = realpathSync(fileURLToPath(new URL('../', import.meta.url)));
 	if (realpathSync(root) !== source || realpathSync('.') !== source)

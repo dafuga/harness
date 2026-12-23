@@ -9,7 +9,7 @@ import { deliverAccountNotice } from '../../routes/api/sync/syncAccount';
 export function hubRecords(
 	db: D1Database,
 	accounts: DurableObjectNamespace | null | undefined,
-	plan: unknown
+	plan: { version: number; fields: object[]; triggers: object[] }
 ) {
 	return d1Records(
 		db,
@@ -19,7 +19,7 @@ export function hubRecords(
 }
 
 // Pages handles requests. This companion Worker has no HTTP route.
-export function recordWorker(raw: unknown) {
+export function recordWorker(raw: Parameters<typeof hubRecords>[2]) {
 	const plan = databasePlan(raw);
 	return {
 		async scheduled(

@@ -63,7 +63,7 @@ export async function composeDesign(root: string, name: string, options: DesignO
 				await page.screenshot({ path, animations: 'disabled' });
 				pictures.push(path);
 			}
-			if (errors.length) throw new Error(errors.join('\n'));
+			if (errors.length) throw new ExpectedCliError(errors.join('\n'));
 		} finally {
 			await browser.close();
 		}

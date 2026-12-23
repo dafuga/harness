@@ -59,7 +59,11 @@ export function factories() {
 		});
 }
 import { searchCatalog } from '../packages/engine/src/index';
-export function plan(brief: Brief, entries = factories(), loadModules = listFactoryModules) {
+export function plan(
+	brief: Brief,
+	entries: ReturnType<typeof factories> = factories(),
+	loadModules: typeof listFactoryModules = listFactoryModules
+) {
 	return searchCatalog(
 		brief,
 		entries,

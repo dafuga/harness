@@ -41,7 +41,7 @@ export async function publishDemo({
 	custom
 }: {
 	out: string;
-	rows: unknown;
+	rows: object;
 	custom: boolean;
 	css: string;
 	js: string;
@@ -81,7 +81,10 @@ export function mockData(out: string) {
 	if (!data) throw Error('Missing design data');
 	return JSON.parse(data);
 }
-export async function publishPlan(out: string, request: unknown) {
+export async function publishPlan(
+	out: string,
+	request: ReturnType<typeof import('./pageDataSpike').plansData>['query']
+) {
 	const { serverPage } = createRequire(import.meta.url)(out + '/server.cjs');
 	const owner: Principal = {
 		actor: 'mock-owner',

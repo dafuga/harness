@@ -62,12 +62,12 @@ export const mockSession: Principal = {
 	workspace: 'plans',
 	grants: ['plans:act', 'preferences:read', 'preferences:write']
 };
-export function backend(definition: unknown) {
+export function backend(definition: z.input<typeof actionPlan>) {
 	return install({ [primary]: definition });
 }
 export function install(
-	definition: unknown,
-	fields = baseFields,
+	definition: Record<string, z.input<typeof actionPlan>>,
+	fields: typeof baseFields = baseFields,
 	storage?: PreferencePersistence,
 	effects?: Effects
 ) {
@@ -120,13 +120,16 @@ export function install(
 }
 
 // The downloadable mock uses a fresh server simulation for each plan, with no network or live identities.
-export function preview(definition: unknown, principal: Principal | null = mockSession) {
+export function preview(
+	definition: z.input<typeof actionPlan>,
+	principal: Principal | null = mockSession
+) {
 	return interactive({ [primary]: definition }, principal);
 }
 export function interactive(
-	definition: unknown,
+	definition: Record<string, z.input<typeof actionPlan>>,
 	principal: Principal | null = mockSession,
-	fields = baseFields,
+	fields: typeof baseFields = baseFields,
 	remote?: Record<string, boolean>,
 	effects?: Effects
 ) {
@@ -215,9 +218,9 @@ export const dependencies = {
 	PreferenceHistoryFactory: 'recordPreferenceChange'
 } as const;
 export function wire(
-	input: unknown,
-	modules = Object.keys(implementations),
-	fields: unknown = baseFields
+	input: Record<string, z.input<typeof actionPlan>>,
+	modules: string[] = Object.keys(implementations),
+	fields: typeof baseFields = baseFields
 ) {
 	const bindings = z.record(z.string(), actionPlan).parse(input);
 	return wireActions(bindings, fields, controls, dependencies, modules);

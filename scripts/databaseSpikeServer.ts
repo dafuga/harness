@@ -21,7 +21,10 @@ export const owner: Principal = {
 export const keys = { rows: 'plans/mock-owner/list', state: 'plans/mock-owner/preferences' };
 const asset = (file: string) => readFileSync(join(out, file), 'utf8');
 const json = (value: unknown) => JSON.stringify(value).replaceAll('<', '\\u003c');
-export function seedDatabase(db: RecordDatabase, plan = defaultPlan()) {
+export function seedDatabase(
+	db: RecordDatabase,
+	plan: ReturnType<typeof defaultPlan> = defaultPlan()
+) {
 	const data = asset('design.html').match(
 		/<script type="application\/json" id="initial">([\s\S]*?)<\/script>/
 	)?.[1];
@@ -38,7 +41,7 @@ export function seedDatabase(db: RecordDatabase, plan = defaultPlan()) {
 		journal: []
 	});
 }
-export function service(db: RecordDatabase, plan = defaultPlan()) {
+export function service(db: RecordDatabase, plan: ReturnType<typeof defaultPlan> = defaultPlan()) {
 	const { bindings, policies, gaps } = wire(
 		plan.actions.bindings,
 		undefined,
@@ -90,7 +93,12 @@ export function service(db: RecordDatabase, plan = defaultPlan()) {
 				throw error;
 			}
 		}
-		return resolveQuery(raw, actor, async () => db.read(keys.rows)?.payload);
+		return resolveQuery(
+			raw,
+			actor,
+			async () =>
+				db.read<ReturnType<typeof import('./plansSpikeFixture').readRecords>>(keys.rows)?.payload
+		);
 	}
 	async function render(actor: Principal | null) {
 		const result = await query(plan.data.query, actor);
@@ -118,7 +126,11 @@ export function service(db: RecordDatabase, plan = defaultPlan()) {
 	return { query, render };
 }
 
-export function listen(db: RecordDatabase, actor: Principal | null = owner, plan = defaultPlan()) {
+export function listen(
+	db: RecordDatabase,
+	actor: Principal | null = owner,
+	plan: ReturnType<typeof defaultPlan> = defaultPlan()
+) {
 	const app = service(db, plan);
 	const host = Bun.serve({
 		hostname: '127.0.0.1',

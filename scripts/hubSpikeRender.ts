@@ -104,7 +104,10 @@ const css = `
 #sample .pair{font:700 42px monospace;letter-spacing:3px}
 @media(max-width:700px){#sample .segments[data-kind=NumberTile]{grid-template-columns:repeat(2,1fr)} #sample .canvas .head h1{display:block}}
 `;
-export async function renderHub(out: string, rows: unknown) {
+export async function renderHub(
+	out: string,
+	rows: ReturnType<typeof import('./hubSpike').hubPlan>['rows']
+) {
 	const reports = resolve('packages/reports/src');
 	const settings = {
 		out,

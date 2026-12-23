@@ -5,9 +5,9 @@ import type { Principal } from '../packages/engine/src/index';
 import { readRecords } from './plansSpikeFixture';
 const resolvePlans = plansCollection.resolvePreview('mock-owner');
 export function resolveQuery(
-	request: unknown,
+	request: Parameters<typeof resolvePlans>[0],
 	principal: Principal | null,
-	read: () => Promise<unknown>
+	read: () => Promise<ReturnType<typeof readRecords> | undefined>
 ) {
 	return resolvePlans(request, principal, async () => readRecords(await read()));
 }
@@ -27,7 +27,7 @@ const seedRow = z.object({
 	shots: z.array(z.unknown()).optional(),
 	tl: z.string().optional()
 });
-export function seedRows(input: unknown) {
+export function seedRows(input: z.input<typeof seedRow>[]) {
 	return z
 		.array(seedRow)
 		.parse(input)

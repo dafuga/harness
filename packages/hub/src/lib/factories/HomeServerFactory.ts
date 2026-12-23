@@ -7,11 +7,8 @@ import type { HubApiFactoryEvent } from './hubApiFactoryDispatch.types';
 import { serveHubHome } from '../../routes/api/hub-home/homePolicy';
 
 /** HomeServerFactory handler for /api/hub-home and its design and doc reads. */
-export const handleHome = ({
-	request,
-	platform,
-	fetch: localFetch
-}: HubApiFactoryEvent): Promise<Response> => {
+export const handleHome = (event: HubApiFactoryEvent): Promise<Response> => {
+	const { request, platform, fetch: localFetch } = event;
 	const privateEnv: Record<string, unknown> = { ...env, ...platform?.env };
 	const config = hubEnvConfig(privateEnv);
 	return serveHubHome(request, {
