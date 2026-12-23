@@ -394,5 +394,493 @@
         "Due now"
       ]
     ]
+  },
+  "ScheduleCalendarCurrentDay": {
+    "component": "ScheduleCalendar",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [],
+        "runs": []
+      }
+    },
+    "contains": [
+      "December 2026",
+      "2026-12-20, 0 scheduled",
+      "aria-current=\"date\""
+    ],
+    "counts": {
+      "<button": 38
+    }
+  },
+  "ScheduleCalendarOverflow": {
+    "component": "ScheduleCalendar",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [
+          {
+            "itemId": "p1",
+            "title": "Personal note",
+            "at": "2026-12-20T12:00:00Z",
+            "updatedAt": "2026-12-20T12:00:00Z",
+            "group": "personal",
+            "repeats": null
+          },
+          {
+            "itemId": "w1",
+            "title": "Work reminder",
+            "at": "2026-12-20T12:00:00Z",
+            "updatedAt": "2026-12-20T12:00:00Z",
+            "group": "work",
+            "repeats": null
+          }
+        ],
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Paused sweep",
+            "at": "2026-12-20T12:00:00Z",
+            "agent": "harness",
+            "machine": null,
+            "source": "tracker",
+            "paused": true,
+            "recurring": true
+          }
+        ]
+      }
+    },
+    "contains": [
+      "2026-12-20, 3 scheduled",
+      "event p",
+      "data-kind=\"reminder\"",
+      "data-overflow=\"true\"",
+      "+1 more"
+    ]
+  },
+  "ScheduleCalendarJobChips": {
+    "component": "ScheduleCalendar",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "work",
+        "live": [],
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Paused sweep",
+            "at": "2026-12-20T12:00:00Z",
+            "agent": "harness",
+            "machine": null,
+            "source": "tracker",
+            "paused": true,
+            "recurring": true
+          },
+          {
+            "id": "j2",
+            "title": "Active report",
+            "at": "2026-12-20T12:00:00Z",
+            "agent": "harness",
+            "machine": null,
+            "source": "tracker",
+            "paused": false,
+            "recurring": true
+          }
+        ]
+      }
+    },
+    "contains": [
+      "data-kind=\"job\"",
+      "data-paused=\"true\"",
+      "title=\"Paused sweep (Paused)\"",
+      "title=\"Active report\""
+    ]
+  },
+  "SchedulesCalendarWithJobs": {
+    "component": "SchedulesCalendar",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [
+          {
+            "itemId": "w1",
+            "title": "Follow up on the access application",
+            "at": "2026-12-20T12:00:00Z",
+            "updatedAt": "2026-12-20T12:00:00Z",
+            "group": "work",
+            "repeats": null
+          }
+        ],
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Morning brief",
+            "at": "2026-12-20T12:00:00Z",
+            "agent": "Ember",
+            "machine": null,
+            "source": "tracker",
+            "paused": false,
+            "recurring": true,
+            "jobVersion": "2026-12-20T12:00:00Z",
+            "scheduleText": "Every day at 08:00"
+          }
+        ]
+      }
+    },
+    "contains": [
+      "data-part=\"SchedulesCalendar\"",
+      "December 2026",
+      "2026-12-20, 2 scheduled",
+      "Follow up on the access application",
+      "Morning brief",
+      "data-kind=\"job\"",
+      ">Run now</button>",
+      "role=\"switch\""
+    ],
+    "excludes": [
+      "Nothing on this day."
+    ]
+  },
+  "SchedulesCalendarEmpty": {
+    "component": "SchedulesCalendar",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [],
+        "runs": []
+      }
+    },
+    "contains": [
+      "December 2026",
+      "2026-12-20, 0 scheduled",
+      "Nothing on this day."
+    ]
+  },
+  "SchedulesCalendarLoading": {
+    "component": "SchedulesCalendar",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [
+          {
+            "itemId": "w1",
+            "title": "Follow up on the access application",
+            "at": "2026-12-20T12:00:00Z",
+            "updatedAt": "2026-12-20T12:00:00Z",
+            "group": "work",
+            "repeats": null
+          }
+        ],
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Morning brief",
+            "at": "2026-12-20T12:00:00Z",
+            "agent": "Ember",
+            "machine": null,
+            "source": "tracker",
+            "paused": false,
+            "recurring": true,
+            "jobVersion": "2026-12-20T12:00:00Z",
+            "scheduleText": "Every day at 08:00"
+          }
+        ],
+        "loading": true
+      }
+    },
+    "contains": [
+      "Loading…",
+      "role=\"status\""
+    ],
+    "excludes": [
+      "December 2026"
+    ]
+  },
+  "SchedulesCalendarOffline": {
+    "component": "SchedulesCalendar",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": null,
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Morning brief",
+            "at": "2026-12-20T12:00:00Z",
+            "agent": "Ember",
+            "machine": null,
+            "source": "tracker",
+            "paused": false,
+            "recurring": true,
+            "jobVersion": "2026-12-20T12:00:00Z",
+            "scheduleText": "Every day at 08:00"
+          }
+        ]
+      }
+    },
+    "contains": [
+      "Live reminders unavailable.",
+      "December 2026"
+    ]
+  },
+  "SchedulesCalendarInvalidZone": {
+    "component": "SchedulesCalendar",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Not/AZone",
+        "stored": [],
+        "scope": "both",
+        "live": [
+          {
+            "itemId": "w1",
+            "title": "Follow up on the access application",
+            "at": "2026-12-20T12:00:00Z",
+            "updatedAt": "2026-12-20T12:00:00Z",
+            "group": "work",
+            "repeats": null
+          }
+        ],
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Morning brief",
+            "at": "2026-12-20T12:00:00Z",
+            "agent": "Ember",
+            "machine": null,
+            "source": "tracker",
+            "paused": false,
+            "recurring": true,
+            "jobVersion": "2026-12-20T12:00:00Z",
+            "scheduleText": "Every day at 08:00"
+          }
+        ]
+      }
+    },
+    "contains": [
+      "Live reminders unavailable."
+    ],
+    "excludes": [
+      "December 2026"
+    ]
+  },
+  "SchedulesJobsInteractive": {
+    "component": "SchedulesJobs",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [],
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Morning brief",
+            "at": "2026-12-21T08:00:00Z",
+            "agent": "Ember",
+            "machine": "fixture-laptop",
+            "source": "tracker",
+            "paused": false,
+            "recurring": true,
+            "jobVersion": "2026-12-19T08:00:00Z",
+            "scheduleText": "Every day at 08:00",
+            "lastRunAt": "2026-12-20T09:00:00Z",
+            "lastRunResult": "sent"
+          },
+          {
+            "id": "j2",
+            "title": "Exam page watch",
+            "at": "2026-12-21T08:00:00Z",
+            "agent": "Ember",
+            "machine": "fixture-laptop",
+            "source": "tracker",
+            "paused": true,
+            "recurring": true,
+            "jobVersion": "2026-12-19T08:00:00Z",
+            "scheduleText": "Every day at 08:00",
+            "lastRunAt": "2026-12-20T09:00:00Z"
+          }
+        ]
+      },
+      "interactive": true
+    },
+    "contains": [
+      "data-part=\"SchedulesJobs\"",
+      "Morning brief",
+      "Ember · Every day at 08:00 · fixture-laptop",
+      "Next: Tomorrow 08:00 · Last: Today 09:00, sent",
+      "Paused · Last: Today 09:00",
+      "role=\"switch\"",
+      "aria-checked=\"true\"",
+      "aria-checked=\"false\"",
+      "aria-label=\"Exam page watch resume\""
+    ],
+    "counts": {
+      ">Run now<": 2
+    }
+  },
+  "SchedulesJobsReadOnly": {
+    "component": "SchedulesJobs",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [],
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Morning brief",
+            "at": "2026-12-21T08:00:00Z",
+            "agent": "Ember",
+            "machine": "fixture-laptop",
+            "source": "tracker",
+            "paused": false,
+            "recurring": true,
+            "jobVersion": "2026-12-19T08:00:00Z",
+            "scheduleText": "Every day at 08:00",
+            "lastRunAt": "2026-12-20T09:00:00Z",
+            "lastRunResult": "sent"
+          },
+          {
+            "id": "j2",
+            "title": "Exam page watch",
+            "at": "2026-12-21T08:00:00Z",
+            "agent": "Ember",
+            "machine": "fixture-laptop",
+            "source": "tracker",
+            "paused": true,
+            "recurring": true,
+            "jobVersion": "2026-12-19T08:00:00Z",
+            "scheduleText": "Every day at 08:00",
+            "lastRunAt": "2026-12-20T09:00:00Z"
+          }
+        ]
+      },
+      "interactive": false
+    },
+    "contains": [
+      "Morning brief"
+    ],
+    "excludes": [
+      "Run now",
+      "role=\"switch\""
+    ]
+  },
+  "SchedulesJobsEmpty": {
+    "component": "SchedulesJobs",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [],
+        "runs": []
+      },
+      "interactive": true
+    },
+    "contains": [
+      "No repeating jobs here."
+    ]
+  },
+  "SchedulesJobsLoading": {
+    "component": "SchedulesJobs",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [],
+        "runs": [
+          {
+            "id": "j1",
+            "title": "Morning brief",
+            "at": "2026-12-21T08:00:00Z",
+            "agent": "Ember",
+            "machine": "fixture-laptop",
+            "source": "tracker",
+            "paused": false,
+            "recurring": true,
+            "jobVersion": "2026-12-19T08:00:00Z",
+            "scheduleText": "Every day at 08:00",
+            "lastRunAt": "2026-12-20T09:00:00Z",
+            "lastRunResult": "sent"
+          },
+          {
+            "id": "j2",
+            "title": "Exam page watch",
+            "at": "2026-12-21T08:00:00Z",
+            "agent": "Ember",
+            "machine": "fixture-laptop",
+            "source": "tracker",
+            "paused": true,
+            "recurring": true,
+            "jobVersion": "2026-12-19T08:00:00Z",
+            "scheduleText": "Every day at 08:00",
+            "lastRunAt": "2026-12-20T09:00:00Z"
+          }
+        ],
+        "loading": true
+      },
+      "interactive": true
+    },
+    "contains": [
+      "Loading…",
+      "role=\"status\""
+    ]
+  },
+  "SchedulesJobsUnavailable": {
+    "component": "SchedulesJobs",
+    "fixture": "schedule",
+    "props": {
+      "input": {
+        "now": 1797768000000,
+        "timeZone": "Europe/Lisbon",
+        "stored": [],
+        "scope": "both",
+        "live": [],
+        "runs": null
+      },
+      "interactive": true
+    },
+    "contains": [
+      "Repeating jobs unavailable."
+    ]
   }
 }

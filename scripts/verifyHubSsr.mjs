@@ -40,6 +40,8 @@ async function checkBuiltStates() {
 	};
 	scan(root + '/src/built');
 	scan(root + '/src/components/shared-primitives');
+	for (const key of ['SchedulesCalendar', 'SchedulesJobs'])
+		modules.set(key, resolve(root, 'src/components/projects-sessions', key + '.svelte'));
 	modules.set(
 		'ListRow',
 		resolve('packages/reports/src/components/projects-sessions/hub-home/ListRow.svelte')
@@ -73,10 +75,36 @@ async function checkBuiltStates() {
 				actions: createRawSnippet(() => ({ render: () => '<button type="button">Done</button>' }))
 			}
 		};
+		const factory = root + '/src/lib/factories/SchedulesFactory';
+		const { projectSchedules } = await vite.ssrLoadModule(factory + '.ts');
+		const { projectSchedulesCalendar } = await vite.ssrLoadModule(factory + '.calendar.ts');
+		const { projectSchedulesJobs } = await vite.ssrLoadModule(factory + '.jobs.ts');
+		const navigation = { onDayPicked: () => {}, onMonthChanged: () => {} };
+		const schedule = {
+			ScheduleCalendar: ({ input }) => ({ ...navigation, model: projectSchedules(input) }),
+			SchedulesCalendar: ({ input }) => ({
+				...navigation,
+				view: projectSchedulesCalendar(input),
+				open: () => {},
+				done: () => {},
+				actionable: () => true,
+				interactiveJobs: true,
+				onJobChoose: () => {}
+			}),
+			SchedulesJobs: ({ input, interactive }) => ({
+				view: projectSchedulesJobs(input),
+				interactive,
+				onChoose: () => {}
+			})
+		};
 		const report = await testRenderedStates(states, async (key, props, fixture) => {
-			if (fixture) assert(Object.hasOwn(callbacks, fixture), 'Unregistered fixture');
 			assert(modules.has(key), 'Missing component: ' + key);
 			const mod = await vite.ssrLoadModule(modules.get(key));
+			if (fixture === 'schedule') {
+				assert(Object.hasOwn(schedule, key), 'Unregistered schedule view');
+				return render(mod.default, { props: schedule[key](props) }).body;
+			}
+			if (fixture) assert(Object.hasOwn(callbacks, fixture), 'Unregistered fixture');
 			return render(mod.default, { props: { ...(props ?? mod.example), ...callbacks[fixture] } })
 				.body;
 		});
