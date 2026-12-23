@@ -81,13 +81,19 @@ export async function databaseChecks(
 	await assert.rejects(db.remove('tasks/other/1', 0), /delivery pending/);
 	assert.equal(await db.read('tasks/other/1'), null);
 	fail = false;
+	const failed = events.at(-1)?.id;
+	assert.equal(await db.dispatch(), 0);
+	assert.equal(await db.create('tasks/another/2', { status: true }), true);
+	assert.equal(events.at(-1)?.record, 'tasks/another/2');
+	// Simulate expiration of the failed delivery lease without a real-time sleep.
+	await driver.query('UPDATE harness_record_events SET expires=0', []);
 	assert.equal(await db.dispatch(), 1);
-	assert.equal(events.at(-1)?.id, events.at(-2)?.id);
+	assert.equal(events.at(-1)?.id, failed);
 	assert.equal(events.at(-1)?.event, 'deleted');
 	assert.equal(events.at(-1)?.before, true);
 	await db.migrate();
 	assert.equal(await db.dispatch(), 0);
-	assert.equal(events.length, 6);
+	assert.equal(events.length, 7);
 	console.log(
 		driver.engine +
 			' passed CRUD, scoped triggers, rollback, direct SQL, retry, stale revision and deduplication'

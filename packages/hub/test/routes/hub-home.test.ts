@@ -409,3 +409,50 @@ test('the shared endpoint scopes D1 fields and fires the planned factory after a
 		await close();
 	}
 });
+
+test('the scheduled Hub worker retries rejected notices without blocking another account', async () => {
+	const { hubRecords, recordWorker } = await import('../../src/lib/factories/recordDelivery');
+	const { db, close } = await sheets('');
+	try {
+		const field = { collection: 'tasks', field: 'status' };
+		const plan = {
+			version: 1,
+			fields: [{ ...field, read: 'owner', write: 'owner' }],
+			triggers: [{ ...field, event: 'added', factory: 'HomeServerFactory' }]
+		};
+		const notices: string[] = [];
+		let offline = true;
+		const accounts = {
+			idFromName: (name: string) => name,
+			get: (name: string) => ({
+				async fetch(url: string, init: RequestInit) {
+					expect(url).toBe('https://sync.internal/changed');
+					expect(init.body).toBe(JSON.stringify({ topic: 'home' }));
+					notices.push(name);
+					return new Response(null, { status: offline && name === 'ada/user' ? 503 : 204 });
+				}
+			})
+		} as unknown as DurableObjectNamespace;
+		const records = hubRecords(db, accounts, plan);
+		const worker = recordWorker(plan);
+		const tick = () => worker.scheduled({}, { DB: db, ACCOUNT_SYNC: accounts });
+		await records.migrate();
+		await expect(records.create('tasks/ada%2Fuser/1', { status: 'ready' })).rejects.toThrow(
+			'delivery pending'
+		);
+		expect((await records.read('tasks/ada%2Fuser/1'))?.revision).toBe(0);
+		await db
+			.prepare('INSERT INTO spike_records (id,revision,payload) VALUES (?,0,?)')
+			.bind('tasks/bob/1', JSON.stringify({ status: 'ready' }))
+			.run();
+		await tick();
+		expect(notices).toEqual(['ada/user', 'bob']);
+		offline = false;
+		await db.prepare('UPDATE harness_record_events SET expires=0').run();
+		await tick();
+		await tick();
+		expect(notices).toEqual(['ada/user', 'bob', 'ada/user']);
+	} finally {
+		await close();
+	}
+});

@@ -151,7 +151,8 @@ export function asyncRecords(driver: RecordDriver, raw: unknown, factories: Data
 		if (!Number.isSafeInteger(limit) || limit < 1 || limit > 1000)
 			throw Error('Invalid delivery limit');
 		let delivered = 0;
-		for (; delivered < limit; delivered++) {
+		const failures: unknown[] = [];
+		for (let attempt = 0; attempt < limit; attempt++) {
 			const token = crypto.randomUUID();
 			const now = Date.now();
 			const [row] = await run(
@@ -180,15 +181,13 @@ export function asyncRecords(driver: RecordDriver, raw: unknown, factories: Data
 				};
 				await factories[rule.factory]!(event);
 				await run(`DELETE FROM ${queue} WHERE id=? AND lease=?`, event.id, token);
+				delivered++;
 			} catch (error) {
-				await run(
-					`UPDATE ${queue} SET lease=NULL,expires=0 WHERE id=? AND lease=?`,
-					String(row.id),
-					token
-				);
-				throw error;
+				// Keep the one-minute lease. A broken callback must not block other accounts.
+				failures.push(error);
 			}
 		}
+		if (failures.length) throw new AggregateError(failures, 'Record delivery failed');
 		return delivered;
 	}
 	// A failed callback cannot undo a committed record. The next drain retries the same event ID.

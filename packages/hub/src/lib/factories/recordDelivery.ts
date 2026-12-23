@@ -1,0 +1,32 @@
+import { d1Records, databasePlan } from '../../../../engine/src/recordEvents';
+import database from '../../../../../designs/database.json';
+import { recordFactories } from '../../routes/api/hub-home/recordFactories';
+import { deliverAccountNotice } from '../../routes/api/sync/syncAccount';
+
+export function hubRecords(
+	db: D1Database,
+	accounts: DurableObjectNamespace | null | undefined,
+	plan: unknown
+) {
+	return d1Records(
+		db,
+		plan,
+		recordFactories((account) => deliverAccountNotice(accounts, account, 'home'))
+	);
+}
+
+// Pages handles requests. This companion Worker has no HTTP route.
+export function recordWorker(raw: unknown) {
+	const plan = databasePlan(raw);
+	return {
+		async scheduled(
+			_event: unknown,
+			env: { DB: D1Database; ACCOUNT_SYNC: DurableObjectNamespace }
+		) {
+			if (!plan.triggers.length) return;
+			// Leave room for the lease, relay call and acknowledgement for each event.
+			await hubRecords(env.DB, env.ACCOUNT_SYNC, plan).dispatch(15);
+		}
+	};
+}
+export default recordWorker(database);

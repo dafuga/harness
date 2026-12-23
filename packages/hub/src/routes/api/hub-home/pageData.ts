@@ -13,10 +13,9 @@ import {
 import type { HomeDeps } from './homePolicy.types';
 import { readHomeSnapshot } from './homeStore';
 
-import { ringAccount } from '../sync/syncAccount';
-import { recordFactories } from './recordFactories';
+import { hubRecords } from '../../../lib/factories/recordDelivery';
 import database from '../../../../../../designs/database.json';
-import { d1Records, recordEndpoint, databasePlan } from '../../../../../engine/src/recordEvents';
+import { recordEndpoint, databasePlan } from '../../../../../engine/src/recordEvents';
 const snapshotFields = registry.sources.filter(
 	(key) => key !== 'projectList' && key !== 'projectSnapshot'
 );
@@ -116,14 +115,7 @@ export async function recordOperation(request: Request, deps: HomeDeps) {
 	const endpoint =
 		deps.records ??
 		(deps.db && database.fields.length
-			? recordEndpoint(
-					d1Records(
-						deps.db,
-						model,
-						recordFactories((account) => ringAccount(deps.accounts, account, 'home'))
-					),
-					access
-				)
+			? recordEndpoint(hubRecords(deps.db, deps.accounts, model), access)
 			: null);
 	return endpoint
 		? await endpoint(request, {
