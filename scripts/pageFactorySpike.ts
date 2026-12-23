@@ -144,9 +144,15 @@ async function batch(names: string[]) {
 if (import.meta.main && process.argv[2] === 'describe')
 	console.log(JSON.stringify(describe(process.argv[3]!)));
 
+// SvelteKit reads the Git revision separately for its server and browser bundles.
+function hubRevision() {
+	return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+}
+
 export async function workspacePage(stage: 'plan' | 'build', name: string) {
 	if (process.cwd() !== fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, ''))
 		throw new ExpectedCliError('Run the engine target from the Harness checkout.');
+	const revision = stage === 'build' ? hubRevision() : undefined;
 	pageOperations(registry.operations);
 	const db = databasePlan(read('designs/database.json'));
 	pageAccess(pageRules, registry.sources, registry.operations, db.fields);
@@ -193,6 +199,8 @@ export async function workspacePage(stage: 'plan' | 'build', name: string) {
 	}
 	writeFileSync(join(output, 'database-d1.sql'), databaseSchema(db, 'd1').join(';\n') + ';\n');
 	const log = join(output, 'hub-build.log');
+	const receiptPath = join(output, all ? 'batch-receipt.json' : 'receipt.json');
+	rmSync(receiptPath, { force: true });
 	try {
 		const result = execFileSync('bun', ['run', '--cwd', 'packages/hub', 'build'], {
 			encoding: 'utf8',
@@ -206,6 +214,10 @@ export async function workspacePage(stage: 'plan' | 'build', name: string) {
 		throw new ExpectedCliError('Hub build failed. See ' + log);
 	}
 
+	if (revision !== hubRevision())
+		throw new ExpectedCliError(
+			'Hub revision changed during compilation. Discard the output and build again from one commit.'
+		);
 	const pages = rows.map(({ name, file, plan }) => ({
 		name,
 		file,
@@ -216,15 +228,13 @@ export async function workspacePage(stage: 'plan' | 'build', name: string) {
 	}));
 	const receipt = {
 		stage,
+		revision,
 		...(all ? { name, pages } : pages[0]),
 		log,
 		output: 'packages/hub/.svelte-kit/cloudflare'
 	};
 	assert(existsSync(receipt.output + '/_worker.js'), 'Missing Hub worker');
-	writeFileSync(
-		join(output, all ? 'batch-receipt.json' : 'receipt.json'),
-		JSON.stringify(receipt, null, 2) + '\n'
-	);
+	writeFileSync(receiptPath, JSON.stringify(receipt, null, 2) + '\n');
 	return receipt;
 }
 type Options = {
