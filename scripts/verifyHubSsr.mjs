@@ -49,7 +49,7 @@ async function checkBuiltStates() {
 		configFile: false,
 		envFile: false,
 		logLevel: 'error',
-		plugins: [svelte({ configFile: false })],
+		plugins: [svelte({ configFile: resolve(root, 'svelte.config.js') })],
 		resolve: {
 			alias: {
 				$reports: resolve('packages/reports/src'),
