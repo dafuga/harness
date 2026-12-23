@@ -1,4 +1,4 @@
-import type { HubApiFactoryRouteBinding } from './hubApiFactoryDispatch.types';
+import type { HubApiFactoryRouteBinding } from './hubApiBindings.types';
 
 export const catalogRoutes = [
 	'/api/explore',
