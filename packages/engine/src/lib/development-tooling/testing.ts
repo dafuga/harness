@@ -177,15 +177,27 @@ export async function testRenderedStates(
 		.record(
 			z.string().regex(/^[A-Za-z]\w*$/),
 			z.strictObject({
+				component: z
+					.string()
+					.regex(/^[A-Za-z]\w*$/)
+					.optional(),
 				props: z.record(z.string(), z.json()).optional(),
-				contains: z.array(name).min(1)
+				contains: z.array(name).default([]),
+				excludes: z.array(name).default([])
 			})
 		)
 		.parse(raw);
 	const results = [];
 	for (const [component, state] of Object.entries(states)) {
-		const html = await render(component, state.props);
-		results.push({ component, passed: state.contains.every((value) => html.includes(value)) });
+		if (!state.contains.length && !state.excludes.length)
+			throw Error('Missing state expectations: ' + component);
+		const html = await render(state.component ?? component, state.props);
+		results.push({
+			state: component,
+			passed:
+				state.contains.every((value) => html.includes(value)) &&
+				state.excludes.every((value) => !html.includes(value))
+		});
 	}
 	if (!results.length) throw Error('No component states registered');
 	return { total: results.length, passed: results.every((r) => r.passed), results };

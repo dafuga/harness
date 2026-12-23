@@ -1,32 +1,267 @@
 {
-  "HubRemindersAttentionChips": {"contains":["Laptop overloaded","3 need you","2 reminders due","1 login needed"]},
-  "HubRemindersHelperText": {"contains":["Due first, then by time."]},
-  "HubRemindersPageTitle": {"contains":["Reminders"]},
-  "HubRemindersPersonalReminders": {"contains":["Personal"]},
-  "HubRemindersSummaryAndNewReminderAction": {"contains":["11 in the next 14 days","New reminder"]},
-  "HubRemindersWorkReminders": {"contains":["Work"]},
-  "AttentionChip": {"contains":["Laptop overloaded"]},
-  "CardFrame": {"contains":["Work","7 · 2 due now","Run the weekly approvals"]},
-  "IconAction": {"contains":["type=\"button\"","aria-label=\"Snooze reminder\""]},
-  "LoadMeter": {"contains":["data-metric=\"cpu\"","data-tone=\"normal\""]},
-  "NewReminderButton": {"contains":["type=\"button\"","New reminder"]},
-  "ReminderGroupCard": {"contains":["Work"]},
-  "ReminderList": {"contains":["Run the weekly approvals"]},
-  "ReminderMetaTag": {"contains":["Atlas · Weekly"]},
-  "ReminderRow": {"contains":["Run the weekly approvals","Due now","Atlas · Weekly"]},
-  "SectionHeading": {"contains":["Reminders"]},
-  "TaskOptionList": {"contains":["hh-choices"]},
-  "TaskStepsCard": {"contains":["Checked test suite","Build preview bundle","Capture screenshots"]},
-  "HubAgentsPage": {"contains":["Open chat"]},
-  "HubHomePage": {"contains":["Open inbox"]},
-  "HubSignInGatePage": {"contains":["Sign in with Google"]},
-  "HubExplorePartsPage": {"contains":["Components"]},
-  "HubProjectOverviewPage": {"contains":["Pages","Components"]},
-  "HubProjectFactoriesPage": {"contains":["Factories"]},
-  "HubTasksDuetPage": {"contains":["Tasks"]},
-  "HubComputersPage": {"contains":["3 online","1 offline","test slots in use"]},
+  "HubRemindersAttentionChips": {
+    "contains": [
+      "Laptop overloaded",
+      "3 need you",
+      "2 reminders due",
+      "1 login needed"
+    ]
+  },
+  "HubRemindersHelperText": {
+    "contains": [
+      "Due first, then by time."
+    ]
+  },
+  "HubRemindersPageTitle": {
+    "contains": [
+      "Reminders"
+    ]
+  },
+  "HubRemindersPersonalReminders": {
+    "contains": [
+      "Personal"
+    ]
+  },
+  "HubRemindersSummaryAndNewReminderAction": {
+    "contains": [
+      "11 in the next 14 days",
+      "New reminder"
+    ]
+  },
+  "HubRemindersWorkReminders": {
+    "contains": [
+      "Work"
+    ]
+  },
+  "AttentionChip": {
+    "contains": [
+      "Laptop overloaded"
+    ]
+  },
+  "CardFrame": {
+    "contains": [
+      "Work",
+      "7 · 2 due now",
+      "Run the weekly approvals"
+    ]
+  },
+  "IconAction": {
+    "contains": [
+      "type=\"button\"",
+      "aria-label=\"Snooze reminder\""
+    ]
+  },
+  "LoadMeter": {
+    "contains": [
+      "data-metric=\"cpu\"",
+      "data-tone=\"normal\""
+    ]
+  },
+  "NewReminderButton": {
+    "contains": [
+      "type=\"button\"",
+      "New reminder"
+    ]
+  },
+  "ReminderGroupCard": {
+    "contains": [
+      "Work"
+    ]
+  },
+  "ReminderList": {
+    "contains": [
+      "Run the weekly approvals"
+    ]
+  },
+  "ReminderMetaTag": {
+    "contains": [
+      "Atlas · Weekly"
+    ]
+  },
+  "ReminderRow": {
+    "contains": [
+      "Run the weekly approvals",
+      "Due now",
+      "Atlas · Weekly"
+    ]
+  },
+  "SectionHeading": {
+    "contains": [
+      "Reminders"
+    ]
+  },
+  "TaskOptionList": {
+    "props": {
+      "options": [
+        {
+          "id": "wait",
+          "label": "Wait",
+          "explanation": "Defer the change"
+        },
+        {
+          "id": "inspect",
+          "label": "Review",
+          "explanation": "Read https://example.org first",
+          "recommended": true
+        }
+      ]
+    },
+    "contains": [
+      "hh-choices",
+      "Wait",
+      "Recommended",
+      "Review",
+      "href=\"https://example.org"
+    ]
+  },
+  "TaskStepsCard": {
+    "contains": [
+      "Show 1 completed step",
+      "Build preview bundle",
+      "Capture screenshots"
+    ],
+    "excludes": [
+      "Checked test suite"
+    ]
+  },
+  "HubAgentsPage": {
+    "contains": [
+      "Open chat"
+    ]
+  },
+  "HubHomePage": {
+    "contains": [
+      "Open inbox"
+    ]
+  },
+  "HubSignInGatePage": {
+    "contains": [
+      "Sign in with Google"
+    ]
+  },
+  "HubExplorePartsPage": {
+    "contains": [
+      "Components"
+    ]
+  },
+  "HubProjectOverviewPage": {
+    "contains": [
+      "Pages",
+      "Components"
+    ]
+  },
+  "HubProjectFactoriesPage": {
+    "contains": [
+      "Factories"
+    ]
+  },
+  "HubTasksDuetPage": {
+    "contains": [
+      "Tasks"
+    ]
+  },
+  "HubComputersPage": {
+    "contains": [
+      "3 online",
+      "1 offline",
+      "test slots in use"
+    ]
+  },
   "HubRemindersPage": {
-    "props":{"desktopChips":[],"phoneChips":[],"summary":"1 due now","work":{"heading":"Work","count":"1","rows":[{"title":"Review release","dueLabel":"Today"}]},"personal":{"heading":"Personal","count":"0","rows":[]},"helperText":"Due first, then by time."},
-    "contains":["Reminders","1 due now","New reminder","Work","Review release","Today","Personal"]
+    "props": {
+      "desktopChips": [],
+      "phoneChips": [],
+      "summary": "1 due now",
+      "work": {
+        "heading": "Work",
+        "count": "1",
+        "rows": [
+          {
+            "title": "Review release",
+            "dueLabel": "Today"
+          }
+        ]
+      },
+      "personal": {
+        "heading": "Personal",
+        "count": "0",
+        "rows": []
+      },
+      "helperText": "Due first, then by time."
+    },
+    "contains": [
+      "Reminders",
+      "1 due now",
+      "New reminder",
+      "Work",
+      "Review release",
+      "Today",
+      "Personal"
+    ]
+  },
+  "EmptySteps": {
+    "component": "TaskStepsCard",
+    "props": {
+      "steps": []
+    },
+    "excludes": [
+      "Task steps"
+    ]
+  },
+  "PendingStep": {
+    "component": "TaskStepsCard",
+    "props": {
+      "steps": [
+        {
+          "id": "p",
+          "label": "Publish",
+          "status": "pending"
+        }
+      ]
+    },
+    "contains": [
+      "Publish"
+    ],
+    "excludes": [
+      "<button"
+    ]
+  },
+  "CompletedSteps": {
+    "component": "TaskStepsCard",
+    "props": {
+      "steps": [
+        {
+          "id": "Review",
+          "label": "Review",
+          "status": "done"
+        },
+        {
+          "id": "Build",
+          "label": "Build",
+          "status": "done"
+        }
+      ]
+    },
+    "contains": [
+      "aria-expanded=\"false\"",
+      "Show 2 completed steps"
+    ],
+    "excludes": [
+      "Review",
+      "Build"
+    ]
+  },
+  "NamedIconAction": {
+    "component": "IconAction",
+    "props": {
+      "label": "Open details"
+    },
+    "contains": [
+      "aria-label=\"Open details\"",
+      "aria-hidden=\"true\""
+    ],
+    "excludes": [
+      "Snooze reminder"
+    ]
   }
 }
