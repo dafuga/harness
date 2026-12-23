@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["scripts/recordEventsTest.ts"],
+		"source": ["scripts/TestFactory.recordEventsTest.ts"],
 		"symbols": ["databaseChecks"]
 	},
 	"contract": {
@@ -69,11 +69,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "scripts/recordEventsTest.ts",
+		"entry": "scripts/TestFactory.recordEventsTest.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "scripts/recordEventsTest.ts"
+				"entry": "scripts/TestFactory.recordEventsTest.ts"
 			}
 		]
 	},

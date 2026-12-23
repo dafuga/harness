@@ -3,7 +3,7 @@ export type {
 	HubNodeApiFactoryName,
 	HubApiFactoryName,
 	HubApiFactoryRouteBinding
-} from './hubApiBindings.types';
+} from './HubApiGatewayFactory.bindings.types';
 
 export type LegacyServerFactoryName =
 	| 'HubApiGatewayFactory'

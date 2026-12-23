@@ -6,7 +6,7 @@ import {
 	plansCollection,
 	workspaceReader,
 	visiblePlans
-} from '../../../src/lib/projects-sessions/hubPlansCollection';
+} from '../../../src/components/projects-sessions/HubPlansCollection.model';
 import type { HomePlan } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 
 test('the engine reads the current workspace and keeps page actions local', () => {

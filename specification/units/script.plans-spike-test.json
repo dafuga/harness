@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["scripts/plansSpikeTest.ts"],
+		"source": ["scripts/TestFactory.plansTest.ts"],
 		"symbols": []
 	},
 	"contract": {
@@ -29,11 +29,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "scripts/plansSpikeTest.ts",
+		"entry": "scripts/TestFactory.plansTest.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "scripts/plansSpikeTest.ts"
+				"entry": "scripts/TestFactory.plansTest.ts"
 			}
 		]
 	},

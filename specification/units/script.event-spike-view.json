@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["scripts/eventSpikeView.ts"],
+		"source": ["scripts/DesignFactory.eventView.ts"],
 		"symbols": ["actionStyles", "actionEditor", "actionScript"]
 	},
 	"contract": {
@@ -36,11 +36,11 @@
 	"dependencies": [],
 	"runtime": {
 		"kind": "module",
-		"entry": "scripts/eventSpikeView.ts",
+		"entry": "scripts/DesignFactory.eventView.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "scripts/eventSpikeView.ts"
+				"entry": "scripts/DesignFactory.eventView.ts"
 			}
 		]
 	},

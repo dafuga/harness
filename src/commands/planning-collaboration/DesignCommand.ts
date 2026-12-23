@@ -31,10 +31,10 @@ export class DesignCommand {
 			.option('--json', 'Include inputs, slots, implementation paths and known Svelte consumers.')
 			.addHelpText('after', guide)
 			.action(async (name: string | undefined, options) => {
-				const { componentCommand } = await import('../../../scripts/componentSpike');
+				const { componentCommand } = await import('../../../scripts/DesignFactory.component');
 				componentCommand(design.opts().root, undefined, options, name);
 			});
-		for (const operation of ['rename', 'merge'] as const) {
+		const edit = (operation: 'rename' | 'merge') => {
 			design
 				.command(operation + ' <from> <to>')
 				.description(
@@ -46,10 +46,12 @@ export class DesignCommand {
 				.option('--json', 'Print the change and affected designs as JSON.')
 				.addHelpText('after', guide)
 				.action(async (from: string, to: string, options) => {
-					const { componentCommand } = await import('../../../scripts/componentSpike');
+					const { componentCommand } = await import('../../../scripts/DesignFactory.component');
 					componentCommand(design.opts().root, { operation, from, to }, options);
 				});
-		}
+		};
+		edit('rename');
+		edit('merge');
 		design
 			.command('compose <page>')
 			.addHelpText('after', guide)
@@ -66,7 +68,7 @@ export class DesignCommand {
 			.option('--screenshots', 'Save desktop and phone previews.')
 			.option('--json', 'Print the output paths and reused components as JSON.')
 			.action(async (page: string, options: { screenshots?: boolean; json?: boolean }) => {
-				const { composeDesign } = await import('../../../scripts/designSpikeCommand');
+				const { composeDesign } = await import('../../../scripts/DesignFactory.designCommand');
 				await composeDesign(design.opts().root, page, options);
 			});
 		registerFactoryDesign(design);

@@ -83,7 +83,7 @@ export async function serveExploreScreenshot(event: HubApiFactoryEvent): Promise
 }
 
 type CatalogSession = { actor: { id: string }; kind: string; resource?: string };
-export { catalogRoutes } from './hubApiBindings';
+export { catalogRoutes } from './HubApiGatewayFactory.bindings';
 
 function nativeOwner(owner: string, session?: CatalogSession | null) {
 	return nativeList(session, owner).allowed;

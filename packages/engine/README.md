@@ -43,7 +43,7 @@ harness test ReleaseReviews
 
 Design saves a mock page. Plan selects data and wiring and writes JSON under `.cache/harness/rbscd6`. For Plans, open `review.html#plan`, configure a button, and export the JSON. Use `harness build compose Plans --plan <file>` with the export. The page references the layout by name and the catalog definition by repository path. The local factory search report is separate from the source factory definition. New list and grid examples stay on the client until their backend contracts are defined.
 
-Bare `harness test` runs affected units and then tests local built pages if the unit run succeeds. The explicit `harness test units` path remains available. The optional database checks exercise a fixed Plans contract and request modes using disposable test databases. Use `bun scripts/databaseSpikeServer.ts sqlite` to serve the selected Plans build on loopback with a mock owner.
+In this checkout, bare `harness test` and the Hub package test command select the same engine batch as `harness test HubPages`. Run plan and build first. The separate repository command `harness test units` can also select legacy test files. The optional database checks exercise a fixed Plans contract and request modes using disposable test databases. Use `bun scripts/DesignFactory.databaseServer.ts sqlite` to serve the selected Plans build on loopback with a mock owner.
 
 The local example uses trusted plans. The host must supply the authenticated principal and its grants. The mock owner, boolean preference rules and test database drivers are examples. Never install a browser-supplied plan or use these fixtures for live data.
 
@@ -117,7 +117,7 @@ A database trigger queues each event in the same transaction as its write. The a
 
 Run `harness test HubPages` after the batch build. The command verifies the consumer package and factory tester, checks the page and field policies in isolated files, and tests record events against local D1. The engine rejects a different revision, modified output or a stale plan. For a single page build, use `harness test PlansPage --target engine` to check the build and shared server behavior. Browser captures run on the complete batch.
 
-For a separate database driver check on a host with PostgreSQL installed, `bun scripts/recordEventsTest.ts` uses SQLite in memory and a temporary PostgreSQL cluster.
+For a separate database driver check on a host with PostgreSQL installed, `bun scripts/TestFactory.recordEventsTest.ts` uses SQLite in memory and a temporary PostgreSQL cluster.
 
 - `designs/built-states.json` supplies rendered examples, fixture names, required and forbidden text, counts and ordering. Callbacks and slot implementations stay in the trusted host.
 - `designs/page-access.json` and `designs/page-operations.json` generate signed-in and guest forwarding cases. The downstream transport is simulated. The separate server checks use the built SvelteKit server, local D1 and temporary accounts to exercise data isolation and browser hydration.

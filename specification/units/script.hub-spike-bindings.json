@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["scripts/hubSpikeBindings.ts"],
+		"source": ["scripts/DesignFactory.hubBindings.ts"],
 		"symbols": ["fixture"]
 	},
 	"contract": {
@@ -28,11 +28,11 @@
 	"dependencies": [],
 	"runtime": {
 		"kind": "module",
-		"entry": "scripts/hubSpikeBindings.ts",
+		"entry": "scripts/DesignFactory.hubBindings.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "scripts/hubSpikeBindings.ts"
+				"entry": "scripts/DesignFactory.hubBindings.ts"
 			}
 		]
 	},

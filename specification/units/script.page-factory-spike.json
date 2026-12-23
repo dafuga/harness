@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["scripts/pageFactorySpike.ts"],
+		"source": ["scripts/UIBuildFactory.workspace.ts"],
 		"symbols": ["workspaceSpec", "workspacePage", "configureDatabase", "configurePage"]
 	},
 	"contract": {
@@ -199,11 +199,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "scripts/pageFactorySpike.ts",
+		"entry": "scripts/UIBuildFactory.workspace.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "scripts/pageFactorySpike.ts"
+				"entry": "scripts/UIBuildFactory.workspace.ts"
 			}
 		]
 	},

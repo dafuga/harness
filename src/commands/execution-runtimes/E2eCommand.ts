@@ -1,6 +1,4 @@
-import { parseArgs } from 'node:util';
 import { ExpectedCliError } from '../../core/errors';
-import { existsSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { basename, resolve } from 'node:path';
 import type { Command } from 'commander';
@@ -105,30 +103,12 @@ export function registerSharedTests(test: Command) {
 		process.exitCode = await runUnits(args);
 	};
 	test
-		.argument('[page]', 'Test one locally built page. Omit to run affected units and built pages.')
+		.argument('[page]', 'Test the Hub engine by default, or one specified page.')
 		.option('--database <name>', 'Include sqlite, postgresql or both for Plans.')
 		.option('--target <target>', 'Use engine for a built Hub page or HubPages.')
 		.action(async (page: string | undefined, options: { database?: string; target?: string }) => {
-			if (options.target && options.target !== 'engine')
-				throw new ExpectedCliError('Unknown test target.');
-			const engine = options.target === 'engine' || page === 'HubPages';
-			if (engine && options.database)
-				throw new ExpectedCliError('The Hub engine uses an isolated D1 database.');
-			if (engine) {
-				const { workspacePage } = await import('../../../scripts/pageFactorySpike');
-				await workspacePage('test', page ?? 'HubPages');
-				return;
-			}
-			if (!page && !options.database) {
-				await units([]);
-				if (process.exitCode || !existsSync('.cache/harness/rbscd6')) return;
-				if (existsSync('.cache/harness/rbscd6/workspace/batch-receipt.json')) {
-					const { workspacePage } = await import('../../../scripts/pageFactorySpike');
-					await workspacePage('test', 'HubPages');
-				}
-			}
-			const { testBuiltPages } = await import('../../../scripts/workflowSpike');
-			await testBuiltPages(page, options.database);
+			const { testPage } = await import('../../../scripts/UIBuildFactory.workspace');
+			await testPage(page, options);
 		});
 	test
 		.command('units')
@@ -173,31 +153,6 @@ export function registerSharedTests(test: Command) {
 		});
 }
 
-// Resolve files through TestFactory so package scripts and the repository use the same registry.
-async function workspaceUnits(workspace: string, args: string[]) {
-	const { runSelection } = await import('../../../scripts/shared-checks/checkUnitRun');
-	const { unitJobs } = await import('../../../scripts/shared-checks/checkUnitJobs');
-	const { values, positionals } = parseArgs({
-		args,
-		options: { list: { type: 'boolean' }, against: { type: 'string' } },
-		allowPositionals: true
-	});
-	const root = process.cwd();
-	const prefix = 'packages/' + workspace + '/';
-	const jobs = unitJobs(root, undefined, true).filter((job) => job.testFile?.startsWith(prefix));
-	const units = jobs
-		.filter(
-			(job) => !positionals.length || positionals.includes(job.testFile!.slice(prefix.length))
-		)
-		.map((job) => job.id);
-	if (!units.length || (positionals.length && units.length !== new Set(positionals).size))
-		throw new ExpectedCliError('Expected registered test paths relative to packages/' + workspace);
-	if (values.list) return console.log(JSON.stringify(units));
-	const result = await runSelection(root, { units, against: values.against });
-	console.log(JSON.stringify(result));
-	process.exitCode = result.completed ? 0 : 1;
-}
-
 async function runWorkspace(name: string, args: string[]) {
 	const cwd = process.cwd();
 	const workspace = basename(cwd);
@@ -209,19 +164,17 @@ async function runWorkspace(name: string, args: string[]) {
 			'reports-entities',
 			'desktop-web',
 			'desktop-electron',
-			'hub-web',
-			'hub-units'
+			'hub-web'
 		].includes(name) ||
 		!name.startsWith(workspace + '-') ||
 		basename(resolve(cwd, '..')) !== 'packages'
 	)
 		throw new ExpectedCliError('Unknown workspace suite.');
 	const suite = workspace === 'reports' ? 'reports-web' : name;
-	if (workspace !== 'reports' && name !== 'hub-units') await verifyPreviewPort(workspace);
+	if (workspace !== 'reports') await verifyPreviewPort(workspace);
 	const { runTestFactoryE2e } = await import('../../../scripts/shared-checks/e2eContainerPlan');
 	try {
 		process.chdir(resolve(cwd, '../..'));
-		if (name === 'hub-units') return await workspaceUnits(workspace, args);
 		process.exitCode = await runTestFactoryE2e('module', { suite }, { workspace: { name, args } });
 	} finally {
 		process.chdir(cwd);

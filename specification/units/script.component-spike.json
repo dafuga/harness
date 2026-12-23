@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["scripts/componentSpike.ts"],
+		"source": ["scripts/DesignFactory.component.ts"],
 		"symbols": ["componentRules", "designCatalog", "componentCommand"]
 	},
 	"contract": {
@@ -155,11 +155,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "scripts/componentSpike.ts",
+		"entry": "scripts/DesignFactory.component.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "scripts/componentSpike.ts"
+				"entry": "scripts/DesignFactory.component.ts"
 			}
 		]
 	},

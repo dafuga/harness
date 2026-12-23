@@ -8,7 +8,7 @@
 	import { homeBoard } from '$reports/components/projects-sessions/hub-home/hubHomeMerge';
 	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import { onMount, tick, untrack, setContext } from 'svelte';
-	import { hubProjectReads } from './hubProjectReads.svelte';
+	import { hubProjectReads } from './HubHome.projectReads.svelte';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 	import { quotaForHome } from '$reports/lib/projects-sessions/hub-home/quotaView';
 	import {readProjectParts} from '$reports/lib/projects-sessions/hub-home/ProjectsFactory.read';
@@ -30,7 +30,7 @@
 	import { createHubPersonalClient } from './hubPersonalClient.svelte';
 	import { followNeedsLink } from './followNeedsLink.svelte';
 	import HubBuiltReminders from './HubBuiltReminders.svelte';
-	import { workspaceReader } from '../../lib/projects-sessions/hubPlansCollection';
+	import { workspaceReader } from './HubPlansCollection.model';
 	import HubPlansCollection from './HubPlansCollection.svelte';
 	import HubBuiltSettings from './HubBuiltSettings.svelte';
 	import HubBuiltTasksDuet from './HubBuiltTasksDuet.svelte';

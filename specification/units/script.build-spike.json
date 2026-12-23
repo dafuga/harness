@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["scripts/buildSpike.ts"],
+		"source": ["scripts/UIBuildFactory.build.ts"],
 		"symbols": ["digest", "layoutFor", "pageScenario", "defaultPlan", "buildPlan"]
 	},
 	"contract": {
@@ -171,11 +171,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "scripts/buildSpike.ts",
+		"entry": "scripts/UIBuildFactory.build.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "scripts/buildSpike.ts"
+				"entry": "scripts/UIBuildFactory.build.ts"
 			}
 		]
 	},

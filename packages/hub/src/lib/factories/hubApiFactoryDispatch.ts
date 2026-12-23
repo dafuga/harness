@@ -1,4 +1,4 @@
-export { HUB_API_FACTORY_BINDINGS } from './hubApiBindings';
+export { HUB_API_FACTORY_BINDINGS } from './HubApiGatewayFactory.bindings';
 import { createFactoryRouteHandler as mapRoute } from './PlansServerFactory.maps';
 import { handleComputers, handleComputerMode } from './ComputersServerFactory';
 import { serveTimelines } from './TimelinesServerFactory';

@@ -66,7 +66,7 @@ test('the shared endpoint scopes D1 fields and fires the planned factory after a
 
 test('the scheduled Hub worker retries rejected notices without blocking another account', async () => {
 	const { hubRecords, recordWorker } =
-		await import('../../src/lib/projects-sessions/recordDelivery');
+		await import('../../src/lib/projects-sessions/SyncServerFactory.recordDelivery');
 	const { db, close } = await sheets('');
 	try {
 		const field = { collection: 'tasks', field: 'status' };

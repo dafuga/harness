@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["scripts/componentSpikeTest.ts"],
+		"source": ["scripts/TestFactory.componentTest.ts"],
 		"symbols": []
 	},
 	"contract": {
@@ -29,11 +29,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "scripts/componentSpikeTest.ts",
+		"entry": "scripts/TestFactory.componentTest.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "scripts/componentSpikeTest.ts"
+				"entry": "scripts/TestFactory.componentTest.ts"
 			}
 		]
 	},

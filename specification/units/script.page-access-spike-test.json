@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["scripts/pageAccessSpikeTest.ts"],
+		"source": ["scripts/TestFactory.pageAccessTest.ts"],
 		"symbols": []
 	},
 	"contract": {
@@ -29,11 +29,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "scripts/pageAccessSpikeTest.ts",
+		"entry": "scripts/TestFactory.pageAccessTest.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "scripts/pageAccessSpikeTest.ts"
+				"entry": "scripts/TestFactory.pageAccessTest.ts"
 			}
 		]
 	},

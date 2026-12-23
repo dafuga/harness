@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["scripts/hubSpikeRun.ts"],
+		"source": ["scripts/DesignFactory.hubRun.ts"],
 		"symbols": []
 	},
 	"contract": {
@@ -34,11 +34,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "scripts/hubSpikeRun.ts",
+		"entry": "scripts/DesignFactory.hubRun.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "scripts/hubSpikeRun.ts"
+				"entry": "scripts/DesignFactory.hubRun.ts"
 			}
 		]
 	},

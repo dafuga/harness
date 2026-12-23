@@ -6,7 +6,7 @@
 		plansCollection,
 		visiblePlans,
 		type workspaceReader
-	} from '../../lib/projects-sessions/hubPlansCollection';
+	} from './HubPlansCollection.model';
 	import { linkedMaps, planCards } from '$reports/lib/projects-sessions/hub-home/plansView';
 	import type { HomePlan, HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { HomeLiveOverview } from '$reports/lib/projects-sessions/hub-home/homeLive.types';

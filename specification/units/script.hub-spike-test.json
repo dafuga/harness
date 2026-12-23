@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["scripts/hubSpikeTest.ts"],
+		"source": ["scripts/TestFactory.hubTest.ts"],
 		"symbols": ["testHub"]
 	},
 	"contract": {
@@ -74,11 +74,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "scripts/hubSpikeTest.ts",
+		"entry": "scripts/TestFactory.hubTest.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "scripts/hubSpikeTest.ts"
+				"entry": "scripts/TestFactory.hubTest.ts"
 			}
 		]
 	},

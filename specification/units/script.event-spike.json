@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["scripts/eventSpike.ts"],
+		"source": ["scripts/DesignFactory.event.ts"],
 		"symbols": [
 			"fieldPolicy",
 			"baseFields",
@@ -315,11 +315,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "scripts/eventSpike.ts",
+		"entry": "scripts/DesignFactory.event.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "scripts/eventSpike.ts"
+				"entry": "scripts/DesignFactory.event.ts"
 			}
 		]
 	},

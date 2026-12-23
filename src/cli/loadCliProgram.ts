@@ -67,7 +67,7 @@ export function configureWorkflow(selectedCommand: Command, model: string) {
 			.option('--apply', 'Write the reviewed changes. Omit to preview.')
 			.option('--json', 'Print the result as JSON.')
 			.action(async (page: string, opts) => {
-				const { configurePage } = await import('../../scripts/pageFactorySpike');
+				const { configurePage } = await import('../../scripts/UIBuildFactory.workspace');
 				const result = configurePage(selectedCommand.opts().root ?? process.cwd(), page, opts);
 				console.log(JSON.stringify(result, null, 2));
 			});
@@ -86,7 +86,7 @@ export function configureWorkflow(selectedCommand: Command, model: string) {
 			.option('--apply', 'Save the reviewed database plan')
 			.option('--json', 'Print the result as JSON')
 			.action(async (field: string | undefined, opts) => {
-				const { configureDatabase } = await import('../../scripts/pageFactorySpike');
+				const { configureDatabase } = await import('../../scripts/UIBuildFactory.workspace');
 				console.log(
 					JSON.stringify(
 						configureDatabase(selectedCommand.opts().root ?? process.cwd(), field, opts),
@@ -103,7 +103,7 @@ export function configureWorkflow(selectedCommand: Command, model: string) {
 			.option('--json', 'Print the result as JSON.');
 		if (family === 'build') compose.option('--plan <file>', 'Use a saved or exported plan.');
 		compose.action(async (page: string, options) => {
-			const { composeWorkflow } = await import('../../scripts/workflowSpike');
+			const { composeWorkflow } = await import('../../scripts/UIBuildFactory.workflow');
 			await composeWorkflow(family, page, options, selectedCommand.opts().root);
 		});
 	}

@@ -9,7 +9,7 @@ import {
 	testPageOperations
 } from '../packages/engine/src/lib/development-tooling/testing';
 import { pageOperations } from '../packages/engine/src/lib/development-tooling/pageAccess';
-import { pageOperation } from '../packages/hub/src/routes/api/hub-home/pageData';
+import { pageOperation } from '../packages/hub/src/routes/api/hub-home/HomeServerFactory.pageData';
 import registry from '../designs/page-operations.json';
 import rules from '../designs/page-access.json';
 import assert from 'node:assert/strict';

@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["packages/hub/src/lib/projects-sessions/hubPlansCollection.ts"],
+		"source": ["packages/hub/src/components/projects-sessions/HubPlansCollection.model.ts"],
 		"symbols": ["plansCollection", "workspaceReader", "visiblePlans"]
 	},
 	"contract": {
@@ -110,11 +110,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "packages/hub/src/lib/projects-sessions/hubPlansCollection.ts",
+		"entry": "packages/hub/src/components/projects-sessions/HubPlansCollection.model.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "packages/hub/src/lib/projects-sessions/hubPlansCollection.ts"
+				"entry": "packages/hub/src/components/projects-sessions/HubPlansCollection.model.ts"
 			}
 		]
 	},

@@ -21,7 +21,7 @@
 	const initial = untrack(() => data.initial);
 	const browser = provideBrowser();
 	const { session } = browser;
-	if (initial) session.status = initial.status;
+	session.status = initial ? initial.status : session.status;
 	const docked = $derived(hubDockPage(page.route.id));
 	const source = provideHubHomeSource(
 		browser,

@@ -111,7 +111,7 @@ export function runPage(mode: 'design' | 'plan' | 'build', name: string, options
 	if (options.target === 'engine' && mode !== 'design') {
 		if (options.mock || options.fixture || options.inputs || options.parts)
 			throw new ExpectedCliError('The engine target uses the complete workspace page.');
-		return import('../../../../../scripts/pageFactorySpike').then(({ workspacePage }) =>
+		return import('../../../../../scripts/UIBuildFactory.workspace').then(({ workspacePage }) =>
 			workspacePage(mode, name)
 		);
 	}

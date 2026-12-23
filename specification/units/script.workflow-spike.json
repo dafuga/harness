@@ -8,7 +8,7 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["scripts/workflowSpike.ts"],
+		"source": ["scripts/UIBuildFactory.workflow.ts"],
 		"symbols": ["composeWorkflow", "builtPages", "testBuiltPages"]
 	},
 	"contract": {
@@ -197,11 +197,11 @@
 	],
 	"runtime": {
 		"kind": "module",
-		"entry": "scripts/workflowSpike.ts",
+		"entry": "scripts/UIBuildFactory.workflow.ts",
 		"targets": [
 			{
 				"kind": "module",
-				"entry": "scripts/workflowSpike.ts"
+				"entry": "scripts/UIBuildFactory.workflow.ts"
 			}
 		]
 	},
