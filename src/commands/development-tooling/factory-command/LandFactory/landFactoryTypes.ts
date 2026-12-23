@@ -32,7 +32,7 @@ async function runTypes(root: string, id: string) {
 	const name = id.slice(typesPrefix.length);
 	const api = name === 'api';
 	const cwd = api || name === 'root' ? root : join(root, 'packages', name);
-	const command = api ? ['scripts/build-api.ts', '--types-only'] : ['run', 'typecheck'];
+	const command = api ? ['run', 'build:api', '--types-only'] : ['run', 'typecheck'];
 	const { ok, text } = await commandOutput('bun', command, cwd, limit);
 	return { ok, text: text.trim(), problems: ok ? [] : typeProblems(text) };
 }

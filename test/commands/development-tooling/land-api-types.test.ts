@@ -21,6 +21,10 @@ test('a landing that breaks the public API types is reported, with no type unit 
 	try {
 		git('init', '-q');
 		await mkdir(join(root, 'scripts'));
+		await writeFile(
+			join(root, 'package.json'),
+			JSON.stringify({ scripts: { 'build:api': 'bun scripts/build-api.ts' } })
+		);
 		const base = await commit('process.exit(0);\n');
 		const problem = "error TS2307: Cannot find module 'bun:ffi'.";
 		await commit(`console.log("src/a.ts(1,1): ${problem}");\nprocess.exit(1);\n`);
