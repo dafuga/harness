@@ -7,6 +7,7 @@ import { homeClock } from './hub-home-fixture-data';
 import { ada } from './hosted-fixture';
 import { catalogCapture, catalogDirectory } from './hub-home-capture';
 import { listProjectPlatforms } from '../../src/lib/factories/PlatformsServerFactory';
+import { explorerParts } from '../../../reports/src/lib/projects-sessions/hub-home/ProjectsFactory';
 import type { Capture } from './hub-catalog-fixture.types';
 import {
 	importedProject,
@@ -24,6 +25,50 @@ const sizes = {
 	phone: screenSizes.phone
 };
 const pages = checks.pages;
+
+// Check the catalog reader with the images just captured. Nothing gets published.
+async function checkCatalogReview(slug: string, pictures: Capture[]) {
+	const { name, entry } = registry.pages[slug as keyof typeof registry.pages];
+	const images = pictures.map(({ viewport, file, bytes, sha256 }) => ({
+		viewport,
+		bytes,
+		sha256,
+		state: 'default',
+		path: '/api/explore/screenshot/' + file
+	}));
+	expect(images.map((image) => image.viewport)).toEqual(Object.keys(sizes));
+	for (const image of images) {
+		expect(image.bytes).toBeGreaterThan(0);
+		expect(image.sha256).toMatch(/^[a-f0-9]{64}$/);
+	}
+	const screenshots = Object.fromEntries(images.map((i) => [i.viewport, i.path]));
+	const [part] = explorerParts({
+		project: 'Harness',
+		source: 'live',
+		counts: { pages: 1, components: 0, factories: 0, completeFactories: 0 },
+		components: [],
+		factories: [],
+		pages: [
+			{
+				name,
+				kind: 'page',
+				group: 'hub',
+				path: entry,
+				status: 'Built',
+				usedBy: [],
+				screenshots,
+				captures: [...images, { ...images[1]!, path: images[2]!.path }]
+			}
+		]
+	});
+	const review = part!.published!;
+	expect(review.images).toEqual(images);
+	expect(review.comment).toBeUndefined();
+	await expect(review.image({ ...review.images[0]!, sha256: '0'.repeat(64) })).rejects.toThrow(
+		'Unknown published image'
+	);
+}
+
 test.skip(!directory, 'Focus the Hub catalog spec or set HUB_CATALOG_CAPTURE_DIR');
 test.describe('Page pictures', () => {
 	test.use({
@@ -75,6 +120,7 @@ test.describe('Page pictures', () => {
 			projects: state.data.projects
 		});
 		const captures: Capture[] = [];
+		const reviews = new Map<string, Capture[]>(pages.map((slug) => [slug, []]));
 		const renderer = await page.context().newCDPSession(page);
 		const sources = new Set<string>();
 		const bypasses = new Set<string>();
@@ -137,6 +183,7 @@ test.describe('Page pictures', () => {
 				await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 				await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 				const image = await catalog.save(page, slug, viewport, size);
+				reviews.get(slug)!.push(image);
 				if (slug === 'platforms') {
 					await expect(page.locator('.proj-summary')).toHaveText('Harness runs on 5 platforms');
 					for (const name of [
@@ -166,6 +213,7 @@ test.describe('Page pictures', () => {
 		}
 		expect([...bypasses]).toEqual([]);
 		for (const source of checks.sources) expect(sources.has(source), source).toBe(true);
+		for (const [slug, pictures] of reviews) await checkCatalogReview(slug, pictures);
 		catalog.finish(
 			pages.flatMap((slug) => Object.keys(sizes).map((view) => slug + '-' + view + '.png')).sort()
 		);
