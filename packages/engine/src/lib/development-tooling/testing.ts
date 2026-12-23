@@ -171,7 +171,7 @@ export async function testPageOperations(
 // executable module paths from a design file.
 export async function testRenderedStates(
 	raw: unknown,
-	render: (name: string, props?: Record<string, unknown>) => Promise<string>
+	render: (name: string, props?: Record<string, unknown>, fixture?: string) => Promise<string>
 ) {
 	const states = z
 		.record(
@@ -182,6 +182,9 @@ export async function testRenderedStates(
 					.regex(/^[A-Za-z]\w*$/)
 					.optional(),
 				props: z.record(z.string(), z.json()).optional(),
+				fixture: name.optional(),
+				counts: z.record(name, z.number().int().nonnegative()).default({}),
+				before: z.array(z.tuple([name, name])).default([]),
 				contains: z.array(name).default([]),
 				excludes: z.array(name).default([])
 			})
@@ -189,12 +192,21 @@ export async function testRenderedStates(
 		.parse(raw);
 	const results = [];
 	for (const [component, state] of Object.entries(states)) {
-		if (!state.contains.length && !state.excludes.length)
+		if (
+			!state.contains.length &&
+			!state.excludes.length &&
+			!state.before.length &&
+			!Object.keys(state.counts).length
+		)
 			throw Error('Missing state expectations: ' + component);
-		const html = await render(state.component ?? component, state.props);
+		const html = await render(state.component ?? component, state.props, state.fixture);
 		results.push({
 			state: component,
 			passed:
+				Object.entries(state.counts).every(
+					([value, count]) => html.split(value).length - 1 === count
+				) &&
+				state.before.every(([a, b]) => html.includes(a) && html.indexOf(a) < html.indexOf(b)) &&
 				state.contains.every((value) => html.includes(value)) &&
 				state.excludes.every((value) => !html.includes(value))
 		});

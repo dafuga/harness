@@ -263,5 +263,136 @@
     "excludes": [
       "Snooze reminder"
     ]
+  },
+  "PageHeader": {
+    "props": {
+      "title": "Tasks",
+      "summary": "No tasks",
+      "placeholder": "Search",
+      "search": "match"
+    },
+    "contains": [
+      "Tasks",
+      "No tasks",
+      "aria-label=\"Search\"",
+      "value=\"match\""
+    ]
+  },
+  "ScopeSwitch": {
+    "props": {
+      "scope": "personal"
+    },
+    "contains": [
+      "aria-label=\"Work\"",
+      "aria-label=\"Personal\"",
+      "aria-label=\"All\"",
+      "aria-pressed=\"true\""
+    ]
+  },
+  "TaskCard": {
+    "props": {
+      "task": {
+        "id": "real-id",
+        "project": "Harness",
+        "scope": "work",
+        "title": "Read & review",
+        "summary": "Review",
+        "nextStep": "",
+        "timeLabel": "5m",
+        "updatedLabel": "5m",
+        "state": "ready",
+        "stateLabel": "Ready",
+        "section": "important"
+      }
+    },
+    "fixture": "taskActions",
+    "contains": [
+      "data-task-id=\"real-id\"",
+      "Read &amp; review",
+      "Harness",
+      "Done"
+    ]
+  },
+  "ListRow": {
+    "props": {
+      "title": "Read & review",
+      "quietLine": "Tomorrow",
+      "buttons": [
+        {
+          "label": "Snooze"
+        },
+        {
+          "label": "Done"
+        },
+        {
+          "label": "Third"
+        }
+      ]
+    },
+    "fixture": "rowActions",
+    "contains": [
+      "Read &amp; review",
+      "Tomorrow",
+      "Done"
+    ],
+    "counts": {
+      "<button": 3
+    },
+    "excludes": [
+      "Third"
+    ],
+    "before": [
+      [
+        "</button>",
+        "Snooze"
+      ]
+    ]
+  },
+  "InlineRow": {
+    "component": "ListRow",
+    "props": {
+      "inline": true,
+      "title": "",
+      "quietLine": "Offline",
+      "buttons": [
+        {
+          "label": "Connect"
+        }
+      ]
+    },
+    "fixture": "rowActions",
+    "contains": [
+      "<span class=\"li stackp\" data-harness-component=\"list-row\">",
+      "<strong data-field=\"title\">Unavailable</strong>",
+      "Offline"
+    ],
+    "excludes": [
+      "<button"
+    ]
+  },
+  "RowWithSlots": {
+    "component": "ListRow",
+    "fixture": "rowSlots",
+    "props": {
+      "title": "Book room",
+      "dotColor": "warn",
+      "openPopup": "dialog",
+      "openClass": "custom-title"
+    },
+    "contains": [
+      "data-field=\"dotColor\"",
+      "class=\"t custom-title\"",
+      "aria-haspopup=\"dialog\"",
+      "<span class=\"chip\">Due now</span>"
+    ],
+    "counts": {
+      "<button": 2
+    },
+    "before": [
+      [
+        "</button>",
+        "Due now"
+      ]
+    ]
   }
 }

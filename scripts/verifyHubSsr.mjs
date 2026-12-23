@@ -39,6 +39,11 @@ async function checkBuiltStates() {
 		}
 	};
 	scan(root + '/src/built');
+	scan(root + '/src/components/shared-primitives');
+	modules.set(
+		'ListRow',
+		resolve('packages/reports/src/components/projects-sessions/hub-home/ListRow.svelte')
+	);
 	const vite = await createServer({
 		root,
 		configFile: false,
@@ -58,10 +63,22 @@ async function checkBuiltStates() {
 	try {
 		// The compiled components and renderer must share one Svelte context.
 		const { render } = await vite.ssrLoadModule('svelte/server');
-		const report = await testRenderedStates(states, async (key, props) => {
+		const { createRawSnippet } = await vite.ssrLoadModule('svelte');
+		const callbacks = {
+			taskActions: { onOpen: () => {}, onDone: () => {} },
+			rowActions: { open: () => {}, buttonTapped: () => {} },
+			rowSlots: {
+				open: () => {},
+				meta: createRawSnippet(() => ({ render: () => '<span class="chip">Due now</span>' })),
+				actions: createRawSnippet(() => ({ render: () => '<button type="button">Done</button>' }))
+			}
+		};
+		const report = await testRenderedStates(states, async (key, props, fixture) => {
+			if (fixture) assert(Object.hasOwn(callbacks, fixture), 'Unregistered fixture');
 			assert(modules.has(key), 'Missing component: ' + key);
 			const mod = await vite.ssrLoadModule(modules.get(key));
-			return render(mod.default, { props: props ?? mod.example }).body;
+			return render(mod.default, { props: { ...(props ?? mod.example), ...callbacks[fixture] } })
+				.body;
 		});
 		assert.deepEqual(
 			report.results.filter((row) => !row.passed),
