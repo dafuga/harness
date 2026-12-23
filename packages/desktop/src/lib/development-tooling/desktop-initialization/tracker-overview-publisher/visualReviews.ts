@@ -26,10 +26,25 @@ export async function syncVisualReview(
 			const response = await send(JSON.stringify({ lookup }));
 			if (!current()) return;
 			if (response.ok) {
-				const { records } = await response.json();
+				const reply: unknown = await response.json();
+				if (
+					!reply ||
+					typeof reply !== 'object' ||
+					!('records' in reply) ||
+					!Array.isArray(reply.records)
+				)
+					return;
+				const records: unknown[] = reply.records;
 				for (const record of records ?? []) {
 					if (!current()) return;
-					if (!lookup.includes(record?.key)) continue;
+					if (
+						!record ||
+						typeof record !== 'object' ||
+						!('key' in record) ||
+						typeof record.key !== 'string' ||
+						!lookup.includes(record.key)
+					)
+						continue;
 					const input = await readCandidate(dir, record.key);
 					if (input) await accept(input, record, actor, current, dir);
 				}

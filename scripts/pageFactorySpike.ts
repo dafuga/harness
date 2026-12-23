@@ -83,8 +83,7 @@ function describe(name: string) {
 		name,
 		entry,
 		deps,
-		spec ? [spec.item, spec.feedback, 'StatusLabel', 'AppShell'] : [],
-		registry.compositions
+		spec ? [spec.item, spec.feedback, 'StatusLabel'] : []
 	);
 	const actions = [...policy.queries, ...policy.write].map((key) => ({
 		key,

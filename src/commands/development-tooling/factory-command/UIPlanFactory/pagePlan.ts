@@ -12,7 +12,11 @@ import {
 } from '../../../../../scripts/shared-checks/TestFactory/pictureSets';
 import { choosePictures } from './pagePictures';
 import { designPath } from '../../../../../packages/hub/src/lib/explorer/readPartContractAndMedia';
-import { imports, pinned } from '../../build-command/UIBuildFactory/existingUiFiles';
+import {
+	imports,
+	pinned,
+	workspaceParts
+} from '../../build-command/UIBuildFactory/existingUiFiles';
 import { doubleParts, neededParts, planPage, staleParts } from './pageParts';
 import type { LivePart, PagePartKind, PagePlan, PrototypeList } from './pageParts.types';
 
@@ -90,54 +94,15 @@ function sourcesOf(tracked: readonly string[], kind: PagePartKind, part: string)
 	return tracked.filter((path) => source.test(path));
 }
 
-function readPage(
-	root: string,
-	page: string,
-	binding?: {
-		entry: string;
-		dependencies: string[];
-		components: string[];
-		compositions: Record<string, string>;
-	}
-) {
+function readPage(root: string, page: string) {
 	const design = prototypeList(root);
 	if (!design) throw new ExpectedCliError('The final prototype list is missing: prototype.json.');
 	const { pages } = pagesSchema.parse(json(root, designPath));
 	const [route, entry] =
 		Object.entries(pages).find(([, row]) => toPascalCase(row.name) + 'Page' === page) ?? [];
-	// An engine collection reads its declared query directly. Prototype factory guesses apply only to legacy pages.
-	const factories = binding ? [] : (entry?.own.a ?? []);
+	const factories = entry?.own.a ?? [];
 	const tracked = checkGit(root, ['ls-files', '-z']).split('\0');
-	// A host can register specialized components with a separate contract. Include only
-	// directly imported implementations and pin them just like the shared catalog.
-	if (binding) {
-		const direct = imports(root, [binding.entry]);
-		for (const [component, description] of Object.entries(binding.compositions)) {
-			if (!name.safeParse(component).success || !description.trim())
-				throw new ExpectedCliError('Invalid component contract');
-			if (![...direct].some((path) => path.endsWith('/' + component + '.svelte'))) continue;
-			const paths = sourcesOf(tracked, 'component', component);
-			if (paths.length !== 1 || !direct.has(paths[0]!))
-				throw new ExpectedCliError('Expected one directly imported ' + component);
-			if (!design.components.some((c) => c.name === component))
-				design.components.push({ name: component, usedBy: [page] });
-		}
-	}
-	const needed = neededParts(design, page, factories);
-	for (const component of binding?.components ?? []) {
-		if (!design.components.some((c) => c.name === component))
-			throw new ExpectedCliError('Unknown component ' + component);
-		if (!needed.some((p) => p.kind === 'component' && p.name === component))
-			needed.push({ kind: 'component', name: component });
-	}
-	const live = needed.map((part): LivePart => {
-		if (part.kind === 'page' && binding) {
-			return {
-				...part,
-				files: [binding.entry],
-				version: versionOf(root, [binding.entry, ...binding.dependencies])
-			};
-		}
+	const live = neededParts(design, page, factories).map((part): LivePart => {
 		const files = sourcesOf(tracked, part.kind, part.name);
 		return { ...part, files, version: files.length ? versionOf(root, files) : null };
 	});
@@ -158,23 +123,23 @@ function savedPlan(root: string, page: string) {
 	return existsSync(path) ? planSchema.parse(json(root, planFile(page))) : undefined;
 }
 
-/** A registered workspace override has a different entry from the shared fallback page. */
+// Integrated pages already have a concrete entry. Resolve its imports rather
+// than substituting globally named prototypes for the host's components.
 export function engineParts(
 	root: string,
 	page: string,
 	entry: string,
 	dependencies: string[],
-	components: string[],
-	compositions: Record<string, string> = {}
+	components: string[]
 ) {
-	const { version, live, doubles } = readPage(root, page, {
-		entry,
-		dependencies,
-		components,
-		compositions
-	});
-	if (doubles.length) refuse(page, doubles, 'Use the current parts before building.');
-	return planPage(page, version, live).plan;
+	const design = prototypeList(root);
+	if (!design) throw new ExpectedCliError('The final prototype list is missing: prototype.json.');
+	const live = workspaceParts(root, page, entry, dependencies);
+	for (const required of components) {
+		if (!live.some((part) => part.kind === 'component' && part.name === required))
+			throw new ExpectedCliError('Missing component ' + required + ' for ' + page);
+	}
+	return planPage(page, design.version, live).plan;
 }
 
 /** The page and its components, as its plan names them. */
