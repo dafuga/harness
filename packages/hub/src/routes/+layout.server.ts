@@ -1,3 +1,4 @@
+// @harness-uid u_6bq2jpavns
 import type { LayoutServerLoad } from './$types';
 import { serverPage } from '../../../engine/src/lib/development-tooling/pageAccess';
 import registry from '../../../../designs/page-access.json';
