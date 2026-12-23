@@ -69,6 +69,53 @@ export function refreshAll(state: Readings, reading: Reading) {
 	for (const listener of reading.listeners) listener();
 }
 
+export function receiveHome(
+	state: Readings,
+	account: string,
+	page: string | undefined,
+	result: NonNullable<Readings['home']>
+) {
+	if (state.account !== account || state.page !== page) return;
+	const key = cacheKey(account, page);
+	if (page) {
+		state.live = null;
+		if (result.transient) {
+			// Only reuse this session's current page. A cold start needs a fresh grant.
+			if (!state.cached && state.fallback && state.home?.granted && state.home.actorId === account)
+				state.cached = {
+					account: key,
+					at: state.now,
+					snapshot: state.fallback,
+					controlled: state.home.controlled ?? []
+				};
+			state.home = result;
+			state.fallback = null;
+			state.fresh = false;
+			return;
+		}
+		state.fallback = null;
+		state.cached = null;
+		if (result.granted && result.actorId === account && !result.snapshot) {
+			const cached = homeSnapshotCache.read(key);
+			const fields = (result as { fields?: string[] }).fields;
+			if (cached && fields?.length)
+				state.cached = {
+					...cached,
+					controlled: fields.includes('agents') ? cached.controlled : [],
+					snapshot: selectSnapshot(cached.snapshot, fields)
+				};
+		}
+	}
+	state.home = result;
+	state.now = Date.now();
+	if (!result.granted && !result.transient) {
+		homeSnapshotCache.clear(key);
+		state.cached = null;
+		state.fallback = null;
+	}
+	if (!state.cached && !state.fallback) state.fallback = homeSnapshot(result);
+}
+
 /** Reads for one signed-in account until the returned stop is called. */
 export function readFor(
 	browser: HostedBrowser,
@@ -87,27 +134,7 @@ export function readFor(
 		api,
 		refresh: () => void refresh(state, reading),
 		actor: () => (session.actor?.id === account ? account : undefined),
-		home: (result) => {
-			if (page) {
-				state.live = null;
-				state.fallback = null;
-				state.cached = null;
-				if (result.granted && result.actorId === account && !result.snapshot) {
-					const cached = homeSnapshotCache.read(key);
-					const fields = (result as { fields?: string[] }).fields;
-					if (cached && fields?.length)
-						state.cached = { ...cached, snapshot: selectSnapshot(cached.snapshot, fields) };
-				}
-			}
-			state.home = result;
-			state.now = Date.now();
-			if (!result.granted && !result.transient) {
-				homeSnapshotCache.clear(key);
-				state.cached = null;
-				state.fallback = null;
-			}
-			if (!state.cached && !state.fallback) state.fallback = homeSnapshot(result);
-		},
+		home: (result) => receiveHome(state, account, page, result),
 		linked: (result) => {
 			state.live = result;
 			state.now = Date.now();

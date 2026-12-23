@@ -33,8 +33,10 @@ export async function readHome(api: BrowserApi, page?: string): Promise<PageResu
 			...result,
 			snapshot: result.snapshot ? selectSnapshot(result.snapshot, result.fields) : null
 		};
-	} catch {
-		return { granted: false, snapshot: null, transient: true };
+	} catch (error) {
+		// Only transport loss can keep an already visible projection on screen.
+		const offline = error instanceof Error && 'status' in error && error.status === 0;
+		return { granted: false, snapshot: null, ...(offline && { transient: true as const }) };
 	}
 }
 
