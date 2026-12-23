@@ -1,4 +1,7 @@
-import { d1Records, databasePlan } from '../../../../engine/src/lib/development-tooling/recordEvents';
+import {
+	d1Records,
+	databasePlan
+} from '../../../../engine/src/lib/development-tooling/recordEvents';
 import database from '../../../../../designs/database.json';
 import { recordFactories } from '../../routes/api/hub-home/recordFactories';
 import { deliverAccountNotice } from '../../routes/api/sync/syncAccount';

@@ -7,7 +7,10 @@ import type { ReadHomeResult } from '$reports/components/projects-sessions/hub-h
 
 import registry from '../../../../../designs/page-operations.json';
 import { browserApi } from '../../routes/browserApi';
-import { pageOperations, projectFields } from '../../../../engine/src/lib/development-tooling/pageAccess';
+import {
+	pageOperations,
+	projectFields
+} from '../../../../engine/src/lib/development-tooling/pageAccess';
 export function selectSnapshot(
 	data: OwnerHomeSnapshot,
 	fields: readonly string[]
@@ -21,7 +24,7 @@ export function selectSnapshot(
 		...projectFields(data, fields)
 	};
 }
-type PageResult = ReadHomeResult & { fields?: string[]; page?: string };
+import type { PageResult } from './hubHomeClient.types';
 /** The owner projection uses a successful response with a neutral body when unavailable. */
 export async function readHome(api: BrowserApi, page?: string): Promise<PageResult> {
 	try {

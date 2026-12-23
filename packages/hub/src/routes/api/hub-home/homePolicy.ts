@@ -2,13 +2,8 @@ import { readPage, readProjects, pageOperation, recordOperation } from './pageDa
 import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { visualReview } from './homeVisualReview';
-import { scheduleTarget } from '$reports/lib/projects-sessions/hub-home/homeChatInput';
-import type {
-	HomeAgent,
-	HomeChatInput,
-	HomeOpenAsk,
-	OwnerHomeSnapshot
-} from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import { matchesHome } from './homeRequests';
+import type { HomeChatInput } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 import type { Actor } from 'collaboration';
 import { ZodError } from 'zod';
 import { reviewScreenshotMax } from '../../../../../../src/utils/projects-sessions/trackerDeliveryReview';
@@ -43,21 +38,12 @@ export async function serveHubHome(request: Request, deps: HomeDeps): Promise<Re
 	const url = new URL(request.url);
 	const read = url.pathname === root && request.method === 'GET';
 	try {
-		if (url.pathname === root && url.searchParams.has('collection'))
-			return (await recordOperation(request, deps)) ?? refuse('hidden');
-		if (url.pathname === root && url.searchParams.has('operation')) {
-			return (await pageOperation(request, deps)) ?? refuse('hidden');
-		}
+		const operation = pageHandler(url);
+		if (operation) return (await operation(request, deps)) ?? refuse('hidden');
 		const projectRead = read && url.searchParams.has('resource');
 		const session =
 			projectRead || deps.ownerId?.trim() ? await deps.sessions?.resolve(request) : null;
-		if (projectRead) {
-			if (session?.kind !== 'browser' || !session.actor?.id) return refuse('hidden');
-			const response = await readProjects(request, session.actor, deps);
-			if (!response) return refuse('hidden');
-			response.headers.set('Cache-Control', 'private, no-store');
-			return response;
-		}
+		if (projectRead) return await serveProjectRead(request, deps, session);
 		const decision = access(session, deps.ownerId);
 		// A signed-in owner with the wrong kind of session is hidden even from the plain read.
 		if (!session || (!decision.allowed && decision.reason !== 'wrong-scope'))
@@ -203,36 +189,21 @@ async function postChat(request: Request, deps: HomeDeps, actor: string) {
 		receipt?.status === 'queued' ? 202 : 200
 	);
 }
-function matchesHome(message: HomeChatInput, snapshot: OwnerHomeSnapshot) {
-	return scheduleTarget(snapshot, message) ?? matchesCurrentItem(message, snapshot);
+
+function pageHandler(url: URL) {
+	if (url.pathname !== root) return;
+	if (url.searchParams.has('collection')) return recordOperation;
+	if (url.searchParams.has('operation')) return pageOperation;
 }
 
-function matchesCurrentItem(message: HomeChatInput, snapshot: OwnerHomeSnapshot) {
-	if (message.taskVersion || message.kind === 'task-create') return false; // Requires a direct, live Tracker connection.
-	const agent = snapshot.agents.find((entry) => entry.id === message.agentId);
-	if (message.kind === 'message') return matchesMessageTarget(message, agent);
-	if (message.kind === 'note') return agent?.itemId === message.itemId;
-	const ask = answerTarget(message, snapshot.openAsks, agent);
-	if (!ask || ask.question !== message.question) return false;
-	return message.option === undefined || matchesChosenOption(message, ask);
-}
-
-function answerTarget(message: HomeChatInput, asks?: HomeOpenAsk[], agent?: HomeAgent) {
-	if (asks)
-		return asks.find(
-			(entry) => entry.agentId === message.agentId && entry.itemId === message.itemId
-		);
-	return agent?.itemId === message.itemId ? agent : undefined;
-}
-
-/** Chief of Staff is always reachable; a session message names the live run it was shown. */
-function matchesMessageTarget(message: HomeChatInput, agent: HomeAgent | undefined) {
-	if (message.agentId === 'cos') return true;
-	return Boolean(agent?.runId) && agent?.itemId === message.itemId && agent.runId === message.runId;
-}
-
-function matchesChosenOption(message: HomeChatInput, ask: HomeAgent | HomeOpenAsk) {
-	const chosen = ask.options?.[(message.option ?? 0) - 1];
-	if (!chosen || message.text !== chosen.label) return false;
-	return !ask.confirm || message.confirmed === true;
+async function serveProjectRead(
+	request: Request,
+	deps: HomeDeps,
+	session: Awaited<ReturnType<NonNullable<HomeDeps['sessions']>['resolve']>> | null | undefined
+) {
+	if (session?.kind !== 'browser' || !session.actor?.id) return refuse('hidden');
+	const response = await readProjects(request, session.actor, deps);
+	if (!response) return refuse('hidden');
+	response.headers.set('Cache-Control', 'private, no-store');
+	return response;
 }

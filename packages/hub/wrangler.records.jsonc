@@ -1,6 +1,6 @@
 {
 	"name": "harness-hub-records-development",
-	"main": "src/lib/factories/recordDelivery.ts",
+	"main": "src/lib/projects-sessions/recordDelivery.ts",
 	"compatibility_date": "2026-10-12",
 	"workers_dev": false,
 	"preview_urls": false,

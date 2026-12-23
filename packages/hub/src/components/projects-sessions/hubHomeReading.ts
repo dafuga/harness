@@ -80,17 +80,7 @@ export function receiveHome(
 	if (page) {
 		state.live = null;
 		if (result.transient) {
-			// Only reuse this session's current page. A cold start needs a fresh grant.
-			if (!state.cached && state.fallback && state.home?.granted && state.home.actorId === account)
-				state.cached = {
-					account: key,
-					at: state.now,
-					snapshot: state.fallback,
-					controlled: state.home.controlled ?? []
-				};
-			state.home = result;
-			state.fallback = null;
-			state.fresh = false;
+			keepCurrentProjection(state, key, account);
 			return;
 		}
 		state.fallback = null;
@@ -162,4 +152,18 @@ export function readFor(
 		state.fresh = false;
 		state.updating = false;
 	};
+}
+
+function keepCurrentProjection(state: Readings, key: string, account: string) {
+	// Only reuse this session's current page. A cold start needs a fresh grant.
+	if (!state.cached && state.fallback && state.home?.granted && state.home.actorId === account)
+		state.cached = {
+			account: key,
+			at: state.now,
+			snapshot: state.fallback,
+			controlled: state.home.controlled ?? []
+		};
+	state.home = { granted: false, transient: true, snapshot: null };
+	state.fallback = null;
+	state.fresh = false;
 }

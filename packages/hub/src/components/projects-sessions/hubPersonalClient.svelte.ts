@@ -98,30 +98,17 @@ export function createHubPersonalClient(
 		snapshot = null;
 		messages = [];
 		if (!send) return;
-		try {
-			const res = await send('/api/hub-personal', { credentials: 'include' });
-			if (!res.ok) return;
-			const data = (await res.json()) as PersonalWorkspaceSnapshot;
-			if (id === turn) snapshot = { ...data, messages };
-		} catch {
-			// Live production or offline fallback: scope stays locally persisted without errors.
-		}
+		const data = await readPersonal(send);
+		if (data && id === turn) snapshot = { ...data, messages };
 	}
 
 	async function post(payload: Record<string, unknown>): Promise<void> {
-		if (!snapshot?.mock) {
-			if (payload.action === 'set-scope') return;
-			throw new Error('Personal workspace updates are unavailable.');
-		}
-		const send = channel(),
-			id = turn;
-		if (!send) throw Error('Workspace unavailable');
-		const next = await requestUpdate(payload, send);
+		if (!canUpdate(snapshot, payload)) return;
+		const id = turn;
+		const next = await sendPersonal(payload, channel());
 		if (id !== turn) throw Error('Workspace changed');
 		if (payload.action === 'set-scope') return;
-		if (next?.mock !== true || !Array.isArray(next.drafts))
-			throw new Error('Workspace update not confirmed.');
-		confirmDraft(payload, next);
+		validatePersonal(next, payload);
 		snapshot = { ...next, messages };
 	}
 
@@ -148,4 +135,30 @@ export function createHubPersonalClient(
 		load,
 		actions
 	};
+}
+
+async function readPersonal(send: typeof fetch) {
+	try {
+		const res = await send('/api/hub-personal', { credentials: 'include' });
+		if (!res.ok) return;
+		const data = (await res.json()) as PersonalWorkspaceSnapshot;
+		return data;
+	} catch {
+		// Live production or offline fallback: scope stays locally persisted without errors.
+	}
+}
+
+function canUpdate(snapshot: PersonalWorkspaceSnapshot | null, payload: Record<string, unknown>) {
+	if (snapshot?.mock) return true;
+	if (payload.action === 'set-scope') return false;
+	throw new Error('Personal workspace updates are unavailable.');
+}
+async function sendPersonal(payload: Record<string, unknown>, send: typeof fetch | null) {
+	if (!send) throw Error('Workspace unavailable');
+	return requestUpdate(payload, send);
+}
+function validatePersonal(next: PersonalWorkspaceSnapshot, payload: Record<string, unknown>) {
+	if (next?.mock !== true || !Array.isArray(next.drafts))
+		throw new Error('Workspace update not confirmed.');
+	confirmDraft(payload, next);
 }

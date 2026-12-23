@@ -6,11 +6,9 @@
 	import { page } from '$app/state';
 	import { workOverview } from '$reports/components/projects-sessions/hub-home/hubHomeStatusText';
 	import { homeBoard } from '$reports/components/projects-sessions/hub-home/hubHomeMerge';
-	import { SvelteMap } from 'svelte/reactivity';
-	import type { ProjectSummary } from 'collaboration';
-	import type { ProjectSnapshot } from '../../../../desktop/src/models/development-tooling/Desktop.types';
 	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import { onMount, tick, untrack, setContext } from 'svelte';
+	import { hubProjectReads } from './hubProjectReads.svelte';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 	import { quotaForHome } from '$reports/lib/projects-sessions/hub-home/quotaView';
 	import {readProjectParts} from '$reports/lib/projects-sessions/hub-home/ProjectsFactory.read';
@@ -84,10 +82,8 @@
 	let workspace: ReturnType<typeof HubPersonalWorkspace> | undefined = $state();
 	let selected = $state<HomeSection | null>(null);
 	let agentId = $state<string | undefined>();
-	let list = $state<ProjectSummary[] | null>(null);
-	let projectSnapshots = $state<Record<string, ProjectSnapshot>>({});
-	const projectFlights = new SvelteMap<string, Promise<ProjectSnapshot>>();
-	let projectError = $state(false);
+	const projects = hubProjectReads(() => activePage, () => dataPage);
+	const { readProject } = projects;
 	let computersState = $state<{
 		actor?: string;
 		rows: ComputerCard[];
@@ -97,7 +93,6 @@
 	}>({ rows: [], loading: false, error: null, fallback: false });
 	let computerPending = $state<{ id: string; action: ComputerModeAction } | null>(null);
 	let computersFlight = 0;
-	let flight = 0;
 	let opener: HTMLElement | null = null;
 	const home = $derived(source.home);
 	const live = $derived(source.live);
@@ -118,7 +113,7 @@
 		workOverview(snapshot?.overview ?? (settled ? unavailable : null), pastDue)
 	);
 	const linkedComputers = $derived(live?.linked ?? 0);
-	const projectsFailed = $derived(projectError && !list?.length);
+	const projectsFailed = $derived(projects.failed);
 	const view: Home.HomeView = $derived({
 		overview,
 		agents: snapshot?.agents ?? (settled ? [] : null),
@@ -129,11 +124,11 @@
 		schedule: board?.upcoming ?? (settled ? [] : null),
 		pastDue,
 		quota: quota ?? (settled ? [] : null),
-		projects: list,
+		projects: projects.list,
 		projectsFailed,
 		projectDirectory: snapshot?.projectDirectory ?? homeSnapshot(home)?.projectDirectory,
 		trackerProjects: projectsFailed && overview?.status === 'ready' ? overview : null,
-		projectSnapshots,
+		projectSnapshots: projects.snapshots,
 		work: presentation.soonestWork(overview),
 		owner: home?.granted ?? false,
 		needsMac: settled && !snapshot && !linkedComputers,
@@ -147,47 +142,12 @@
 		now
 	});
 	provideHubSpecDocuments(source.readDocument);
-	function listProjects() {
-		if (dataPage !== activePage) return;
-		const actor = session.actor?.id;
-		const request = ++flight;
-		const page = activePage;
-		if (!actor || (page !== 'home' && page !== 'projects')) return;
-		void api.get<ProjectSummary[]>('/api/hub-home', { page, resource: 'projectList' }).then(
-			(value) => {
-				if (request === flight && actor === session.actor?.id && page === activePage) {
-					list = value;
-					projectError = false;
-					for (const project of value.slice(0, 4)) void readProject(project.id).catch(() => {});
-				}
-			},
-			() => {
-				if (request !== flight || actor !== session.actor?.id || page !== activePage) return;
-				list = null;
-				projectFlights.clear();
-				projectSnapshots = {};
-				projectError = true;
-			}
-		);
-	}
-	$effect.pre(() => {
-		// Discard pending and cached project data when either part of the scope changes.
-		void session.actor?.id;
-		void activePage;
-		untrack(() => {
-			flight++;
-			list = null;
-			projectError = false;
-			projectSnapshots = {};
-			projectFlights.clear();
-		});
-	});
 	onMount(() => {
-		const stop = source.onRefresh(listProjects);
+		const stop = source.onRefresh(projects.listProjects);
 		// A return to Home reads again; on first load that read is already under way.
 		if (home) source.reread();
 		return () => {
-			flight++;
+			projects.close();
 			stop();
 		};
 	});
@@ -213,25 +173,6 @@
 		selected = null;
 		opener = null;
 		void tick().then(() => target?.focus());
-	}
-	function readProject(id: string) {
-		const active = projectFlights.get(id);
-		if (active) return active;
-		const actor = session.actor?.id;
-		const page = activePage;
-		const request: Promise<ProjectSnapshot> = api
-			.get<ProjectSnapshot>('/api/hub-home', { page, resource: 'projectSnapshot', projectId: id })
-			.then((snapshot) => {
-				if (actor !== session.actor?.id || page !== activePage || projectFlights.get(id) !== request)
-					throw Error('Project view closed');
-				projectSnapshots = { ...projectSnapshots, [id]: snapshot };
-				return snapshot;
-			})
-			.finally(() => {
-				if (projectFlights.get(id) === request) projectFlights.delete(id);
-			});
-		projectFlights.set(id, request);
-		return request;
 	}
 	async function changeSession(id: string, add: boolean) {
 		const method = add ? 'POST' : 'DELETE';

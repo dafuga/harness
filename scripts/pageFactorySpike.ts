@@ -28,7 +28,7 @@ const manifest = 'designs/engine-pages/plans.json';
 const inputs = [
 	'designs/database.json',
 	'packages/hub/src/routes/api/hub-home/recordFactories.ts',
-	'packages/hub/src/lib/factories/recordDelivery.ts',
+	'packages/hub/src/lib/projects-sessions/recordDelivery.ts',
 	'packages/hub/src/routes/api/sync/syncAccount.ts',
 	...[
 		'recordEvents',
@@ -54,8 +54,11 @@ const inputs = [
 	'packages/hub/src/routes/api/hub-home/pageData.ts',
 	'packages/hub/src/components/projects-sessions/hubHomeReading.ts',
 	'packages/hub/src/components/projects-sessions/hubHomeReads.ts',
+	'packages/hub/src/components/projects-sessions/hubReadChannel.ts',
+	'packages/hub/src/components/projects-sessions/hubProjectReads.svelte.ts',
 	'packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts',
 	'packages/hub/src/routes/api/hub-home/homePolicy.ts',
+	'packages/hub/src/routes/api/hub-home/homeRequests.ts',
 	'packages/hub/src/components/projects-sessions/hubHomeClient.ts'
 ];
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));

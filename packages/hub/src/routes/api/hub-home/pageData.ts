@@ -3,7 +3,11 @@ import { listProjects } from '../../../lib/factories/ProjectsServerFactory';
 import { readParts } from '../../../lib/factories/PartsServerFactory';
 import { hubQuery } from '../[...path]/hub-api-controller/hubHttp';
 import registry from '../../../../../../designs/page-operations.json';
-import { pageAccess, pageOperations, projectFields } from '../../../../../engine/src/lib/development-tooling/pageAccess';
+import {
+	pageAccess,
+	pageOperations,
+	projectFields
+} from '../../../../../engine/src/lib/development-tooling/pageAccess';
 import rules from '../../../../../../designs/page-access.json';
 import {
 	workspaceReader,
@@ -13,9 +17,12 @@ import {
 import type { HomeDeps } from './homePolicy.types';
 import { readHomeSnapshot } from './homeStore';
 
-import { hubRecords } from '../../../lib/factories/recordDelivery';
+import { hubRecords } from '../../../lib/projects-sessions/recordDelivery';
 import database from '../../../../../../designs/database.json';
-import { recordEndpoint, databasePlan } from '../../../../../engine/src/lib/development-tooling/recordEvents';
+import {
+	recordEndpoint,
+	databasePlan
+} from '../../../../../engine/src/lib/development-tooling/recordEvents';
 const snapshotFields = registry.sources.filter(
 	(key) => key !== 'projectList' && key !== 'projectSnapshot'
 );
@@ -44,10 +51,14 @@ export async function pageOperation(request: Request, deps: HomeDeps) {
 			request.headers.get('content-type')?.split(';')[0]?.trim() !== 'application/json')
 	)
 		return null;
-	const target = new URL(route.target, url.origin);
+	return forwardOperation(request, route.target, deps.localFetch);
+}
+async function forwardOperation(request: Request, address: string, localFetch: typeof fetch) {
+	const url = new URL(request.url);
+	const target = new URL(address, url.origin);
 	if (target.origin !== url.origin || target.pathname === '/api/hub-home') return null;
 	const inner = new Request(target, request);
-	const response = await deps.localFetch(inner, { redirect: 'manual' });
+	const response = await localFetch(inner, { redirect: 'manual' });
 	if (response.status >= 300 && response.status < 400) return null;
 	const headers = new Headers(response.headers);
 	headers.set('Cache-Control', 'private, no-store');

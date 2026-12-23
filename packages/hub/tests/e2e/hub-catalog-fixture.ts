@@ -43,33 +43,7 @@ export async function fixture(
 	});
 	await chooseTheme(page, 'dark');
 	const { state, snapshot } = await hubHomeFixture(page, mode);
-	await page.route(/\/api\/hub-home\?page=settings&operation=devices$/, (route) =>
-		route.fulfill({ json: account })
-	);
-	await page.route(/\/api\/hub-home\?page=computers&operation=computers$/, (route) =>
-		route.fulfill({
-			json: {
-				ok: true,
-				computers: [
-					{
-						id: 'work-mac',
-						project: 'harness',
-						status: 'online',
-						mode: 'active',
-						revision: 1,
-						online: true,
-						lastSeenAt: homeClock,
-						load: { cpu: 34, memory: 49, disk: 51 },
-						activeAgents: 1,
-						activeTests: 0,
-						testSlots: { used: 0, limit: 2 },
-						testParts: [],
-						timersOwned: []
-					}
-				]
-			}
-		})
-	);
+	await deviceFixtures(page);
 	await page.route(
 		/\/api\/hub-home\?page=(?:app|platforms|projects)&operation=apps&arg\.project=[\w-]+$/,
 		(route) =>
@@ -153,5 +127,35 @@ export async function publishHome(
 		.map((name) => source(name, 'factory'));
 	await page.route(/\/api\/hub-home\?page=projects&operation=explore$/, (route) =>
 		route.fulfill({ json: { pages, components, factories } })
+	);
+}
+
+async function deviceFixtures(page: Page) {
+	await page.route(/\/api\/hub-home\?page=settings&operation=devices$/, (route) =>
+		route.fulfill({ json: account })
+	);
+	await page.route(/\/api\/hub-home\?page=computers&operation=computers$/, (route) =>
+		route.fulfill({
+			json: {
+				ok: true,
+				computers: [
+					{
+						id: 'work-mac',
+						project: 'harness',
+						status: 'online',
+						mode: 'active',
+						revision: 1,
+						online: true,
+						lastSeenAt: homeClock,
+						load: { cpu: 34, memory: 49, disk: 51 },
+						activeAgents: 1,
+						activeTests: 0,
+						testSlots: { used: 0, limit: 2 },
+						testParts: [],
+						timersOwned: []
+					}
+				]
+			}
+		})
 	);
 }
