@@ -105,32 +105,8 @@
 		},
 		{
 			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
-			"specifier": "$reports/components/projects-sessions/hub-home/ItemCard.svelte",
-			"to": "packages/reports/src/components/projects-sessions/hub-home/ItemCard.svelte",
-			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
-		},
-		{
-			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
-			"specifier": "$reports/components/projects-sessions/hub-home/StatusLabel.svelte",
-			"to": "packages/reports/src/components/projects-sessions/hub-home/StatusLabel.svelte",
-			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
-		},
-		{
-			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
-			"specifier": "$reports/components/projects-sessions/hub-home/Meter.svelte",
-			"to": "packages/reports/src/components/projects-sessions/hub-home/Meter.svelte",
-			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
-		},
-		{
-			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
-			"specifier": "$reports/lib/projects-sessions/hub-home/modelDisplayName",
-			"to": "packages/reports/src/lib/projects-sessions/hub-home/modelDisplayName.ts",
-			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
-		},
-		{
-			"from": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
-			"specifier": "$reports/lib/projects-sessions/hub-home/projectDisplayName",
-			"to": "packages/reports/src/lib/projects-sessions/hub-home/projectDisplayName.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/PlanCard.svelte",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/PlanCard.svelte",
 			"reason": "The Hub Plans collection and its render check use the shared Reports components and workspace model."
 		},
 		{
