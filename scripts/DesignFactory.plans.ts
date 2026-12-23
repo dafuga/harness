@@ -7,9 +7,14 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { parseExpressionAt } from 'acorn';
 import { compilePage } from '../packages/engine/src/lib/development-tooling/compiler';
-import { atomicComponents } from '../src/templates/development-tooling/atomicPreprocess.js';
 
-import { clientEntry, serverEntry, publishDemo, interSheet } from './UIBuildFactory.render';
+import {
+	hubAtoms,
+	clientEntry,
+	serverEntry,
+	publishDemo,
+	interSheet
+} from './UIBuildFactory.render';
 import { compose } from '../packages/engine/src/index';
 import { design, componentSnapshot } from '../packages/engine/src/lib/development-tooling/design';
 import { designCatalog } from './DesignFactory.component';
@@ -277,7 +282,7 @@ const settings = {
 	parts,
 	out,
 	virtual,
-	preprocessors: atomicComponents(),
+	preprocessors: await hubAtoms(),
 	alias: {
 		'resource-store': resolve('packages/engine/src/lib/development-tooling/runtime.ts'),
 		'event-preview': resolve('scripts/DesignFactory.event.ts'),

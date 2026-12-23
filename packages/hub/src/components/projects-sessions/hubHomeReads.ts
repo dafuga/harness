@@ -2,7 +2,7 @@
 import { ChatFactory } from '../../lib/factories/chatFactory';
 import type { ChatDelivery, ChatDraft } from '../../lib/factories/chatFactory.types';
 import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-import { readChannel } from './HubHome.readChannel';
+import { readChannel } from './HomeFactory.readChannel';
 
 import type { DesignCanvasData } from '$reports/utils/planning-collaboration/designCanvas.types';
 import type { TrackerAttachmentDocument } from '../../../../../src/utils/projects-sessions/trackerAttachment.types';

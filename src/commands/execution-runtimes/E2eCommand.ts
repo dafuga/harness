@@ -98,9 +98,9 @@ export class E2eCommand {
 }
 
 export function registerSharedTests(test: Command) {
-	const units = async (args: string[]) => {
+	const units = async (_options: unknown, command: Command) => {
 		const { runUnits } = await import('../../../scripts/shared-checks/checkUnits');
-		process.exitCode = await runUnits(args);
+		process.exitCode = await runUnits(command.args);
 	};
 	test
 		.argument('[page]', 'Test the Hub engine by default, or one specified page.')
@@ -112,21 +112,15 @@ export function registerSharedTests(test: Command) {
 		});
 	test
 		.command('units')
+		.alias('checks')
 		.description('Run affected TestFactory units or manage the warm test pool.')
 		.allowUnknownOption()
 		.allowExcessArguments()
-		.action((_options, command: Command) => units(command.args));
+		.action(units);
 	test
 		.command('workspace <name> [args...]')
 		.description('Run an app workspace through TestFactory.')
 		.action(runWorkspace);
-	test
-		.command('checks')
-		.description('Alias for test units.')
-		.allowUnknownOption()
-		.allowExcessArguments()
-		.action((_options, command: Command) => units(command.args));
-
 	test
 		.command('e2e <kind>')
 		.description('Test a module, page, component or factory.')

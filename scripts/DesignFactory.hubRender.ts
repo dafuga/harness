@@ -2,9 +2,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { compilePage } from '../packages/engine/src/lib/development-tooling/compiler';
-import { atomicComponents } from '../src/templates/development-tooling/atomicPreprocess.js';
 import { pageStyles } from './DesignFactory.plansLayout';
-import { clientEntry, serverEntry, publishDemo } from './UIBuildFactory.render';
+import { hubAtoms, clientEntry, serverEntry, publishDemo } from './UIBuildFactory.render';
 import { fixture } from './DesignFactory.hubBindings';
 const entry = `
  import Fixture from './HubFixture.svelte';
@@ -114,7 +113,7 @@ export async function renderHub(
 		out,
 		parts: reports + '/components/projects-sessions/hub-home',
 		virtual: { 'HubFixture.svelte': fixture },
-		preprocessors: atomicComponents(),
+		preprocessors: await hubAtoms(),
 		alias: {
 			$reports: reports,
 			$shared: reports + '/components',

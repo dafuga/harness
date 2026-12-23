@@ -60,7 +60,7 @@ const inputs = [
 	'packages/hub/src/routes/api/hub-home/HomeServerFactory.pageData.ts',
 	'packages/hub/src/components/projects-sessions/hubHomeReading.ts',
 	'packages/hub/src/components/projects-sessions/hubHomeReads.ts',
-	'packages/hub/src/components/projects-sessions/HubHome.readChannel.ts',
+	'packages/hub/src/components/projects-sessions/HomeFactory.readChannel.ts',
 	'packages/hub/src/components/projects-sessions/HubHome.projectReads.svelte.ts',
 	'packages/hub/src/components/projects-sessions/hubHomeSource.svelte.ts',
 	'packages/hub/src/routes/api/hub-home/homePolicy.ts',

@@ -3,7 +3,19 @@
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { strict as assert } from 'node:assert';
+import type { PreprocessorGroup } from 'svelte/compiler';
 import type { Principal } from '../packages/engine/src/index';
+
+// Match the Hub's native atom settings. Vite's TypeScript preprocessing belongs to Vite only.
+export async function hubAtoms(): Promise<PreprocessorGroup> {
+	const { default: config } = await import(
+		new URL('../packages/hub/svelte.config.js', import.meta.url).href
+	);
+	const groups: PreprocessorGroup[] = [config.preprocess].flat();
+	const atoms = groups.find((group) => group?.name === 'harness-atomic-components');
+	if (!atoms?.markup) throw Error('Hub has no native atom preprocessor');
+	return atoms;
+}
 
 export const interSheet = '.cache/harness/219kpy/inter.css';
 

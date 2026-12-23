@@ -554,7 +554,7 @@
 			"reason": "Hub and the Mac app share the realtime reconnect, coalescing and read contracts through the Reports build alias."
 		},
 		{
-			"from": "packages/hub/src/components/projects-sessions/HubHome.readChannel.ts",
+			"from": "packages/hub/src/components/projects-sessions/HomeFactory.readChannel.ts",
 			"specifier": "$reports/lib/projects-sessions/realtime/coalesced",
 			"to": "packages/reports/src/lib/projects-sessions/realtime/coalesced.ts",
 			"reason": "Hub and the Mac app share the realtime reconnect, coalescing and read contracts through the Reports build alias."
