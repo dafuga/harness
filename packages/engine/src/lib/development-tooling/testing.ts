@@ -127,3 +127,66 @@ export function flowAdapter(
 		return values.get(result);
 	};
 }
+
+// Exercise every registered operation on every page, including operations a
+// page must never forward. The adapter reports the actual downstream request.
+export async function testPageOperations(
+	pages: Record<string, { queries: readonly string[]; write: readonly string[] }>,
+	operations: Record<string, { method: string; path: string }>,
+	fixtures: { public: Record<string, readonly string[]>; targets: Record<string, string> },
+	dispatch: FactoryAdapter
+) {
+	const results = [];
+	for (const [page, policy] of Object.entries(pages)) {
+		const tests = Object.entries(operations).flatMap(([operation, { method, path }]) => {
+			const target = fixtures.targets[operation] ?? path.replace(/:[a-zA-Z]+/g, 'sample');
+			const allowed = (method === 'GET' ? policy.queries : policy.write).includes(operation);
+			return ['session', 'guest'].map((actor) => {
+				const forward =
+					allowed && (actor === 'session' || fixtures.public[page]?.includes(operation) === true);
+				const body = method === 'GET' ? '' : JSON.stringify({ example: 1 });
+				return {
+					name: [page, operation, actor].join(' '),
+					as: actor,
+					input: { page, operation, method, target, body },
+					expect: {
+						output: forward ? 200 : null,
+						requests: forward ? [{ method, target, body, redirect: 'manual' }] : []
+					}
+				};
+			});
+		});
+		for (let i = 0; i < tests.length; i += 128) {
+			const run = await testFactories([{ name: 'dispatch', tests: tests.slice(i, i + 128) }], {
+				dispatch
+			});
+			results.push(...run.results);
+		}
+	}
+	if (!results.length) throw Error('No page operations to test');
+	return { passed: results.every((row) => row.passed), total: results.length, results };
+}
+
+// State names are resolved against the host's component registry, never as
+// executable module paths from a design file.
+export async function testRenderedStates(
+	raw: unknown,
+	render: (name: string, props?: Record<string, unknown>) => Promise<string>
+) {
+	const states = z
+		.record(
+			z.string().regex(/^[A-Za-z]\w*$/),
+			z.strictObject({
+				props: z.record(z.string(), z.json()).optional(),
+				contains: z.array(name).min(1)
+			})
+		)
+		.parse(raw);
+	const results = [];
+	for (const [component, state] of Object.entries(states)) {
+		const html = await render(component, state.props);
+		results.push({ component, passed: state.contains.every((value) => html.includes(value)) });
+	}
+	if (!results.length) throw Error('No component states registered');
+	return { total: results.length, passed: results.every((r) => r.passed), results };
+}

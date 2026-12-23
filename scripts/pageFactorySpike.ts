@@ -1,7 +1,10 @@
 // @harness-uid u_qitscem2a7
+import { HUB_API_FACTORY_BINDINGS } from '../packages/hub/src/lib/factories/hubApiBindings';
+import { factoryRoute } from '../packages/engine/src/lib/development-tooling/routeParameters';
+import { createHash } from 'node:crypto';
 import { registeredRecordFactories } from '../packages/hub/src/routes/api/hub-home/recordFactories';
 import { randomUUID } from 'node:crypto';
-import { realpathSync, renameSync, rmSync } from 'node:fs';
+import { readdirSync, realpathSync, renameSync, rmSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import {
 	databasePlan,
@@ -22,12 +25,13 @@ import { fileURLToPath } from 'node:url';
 import pageRules from '../designs/page-access.json';
 import { collection } from '../packages/engine/src/lib/development-tooling/collection';
 import { ExpectedCliError } from '../src/core/errors';
-import { engineParts } from '../src/commands/development-tooling/factory-command/UIPlanFactory/pagePlan';
+import { engineParts } from '../src/commands/development-tooling/factory-command/UIPlanFactory/pageParts';
 
 const manifest = 'designs/engine-pages/plans.json';
 
 const inputs = [
 	'designs/database.json',
+	'packages/hub/src/lib/factories/hubApiBindings.ts',
 	'packages/hub/src/routes/api/hub-home/recordFactories.ts',
 	'packages/hub/src/lib/projects-sessions/recordDelivery.ts',
 	'packages/hub/src/routes/api/sync/syncAccount.ts',
@@ -94,6 +98,35 @@ function describe(name: string) {
 			'packages/reports/src/components/projects-sessions/hub-home/PlatformsPage.svelte'
 		);
 	if (id === 'signin') deps.push('packages/hub/src/utils/accounts-access/browserAuth.ts');
+	const actions = [...policy.queries, ...policy.write].map((key) => {
+		const operation = registry.operations[key as keyof typeof registry.operations];
+		return { key, ...operation, ...factoryRoute(HUB_API_FACTORY_BINDINGS, operation) };
+	});
+	const endpoint = '/api/hub-home';
+	const serverFactory = factoryRoute(HUB_API_FACTORY_BINDINGS, {
+		path: endpoint,
+		method: 'GET'
+	}).factory;
+	const resources = policy.read.flatMap((field) =>
+		field === 'projectList' || field === 'projectSnapshot'
+			? [
+					{
+						field,
+						factory: field === 'projectList' ? 'ProjectsServerFactory' : 'PartsServerFactory'
+					}
+				]
+			: []
+	);
+	const records: string[] = (policy as { records?: string[] }).records ?? [];
+	const triggers = databasePlan(read('designs/database.json')).triggers.filter((t) =>
+		records.includes('write.' + t.collection + '.' + t.field)
+	);
+	const factories = [
+		...new Set([serverFactory, ...[...actions, ...resources, ...triggers].map((x) => x.factory)])
+	];
+	for (const route of new Set(actions.map((action) => action.route))) {
+		deps.push('packages/hub/src/routes' + route + '/+server.ts');
+	}
 	const parts = engineParts(
 		process.cwd(),
 		name,
@@ -101,24 +134,22 @@ function describe(name: string) {
 		deps,
 		spec ? [spec.item, spec.feedback, 'StatusLabel'] : []
 	);
-	const actions = [...policy.queries, ...policy.write].map((key) => ({
-		key,
-		...registry.operations[key as keyof typeof registry.operations]
-	}));
 	return {
 		...parts,
 		workspace: spec ?? { page: name, scope, design: file, entry },
-		factories: [],
+		factories,
 		source: {
-			endpoint: '/api/hub-home',
-			serverFactory: 'HomeServerFactory',
+			endpoint,
+			serverFactory,
+			resources,
+			triggers,
 			scope: spec?.permissions.read ?? scope,
 			select: spec?.query.select ?? policy.read,
 			query: { page: id },
 			read: policy.read,
 			queries: policy.queries,
 			writes: policy.write,
-			records: (policy as { records?: string[] }).records ?? [],
+			records,
 			actions,
 			userPolicy: 'designs/page-access.json'
 		}
@@ -149,10 +180,10 @@ function hubRevision() {
 	return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 }
 
-export async function workspacePage(stage: 'plan' | 'build', name: string) {
+export async function workspacePage(stage: 'plan' | 'build' | 'test', name: string) {
 	if (process.cwd() !== fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, ''))
 		throw new ExpectedCliError('Run the engine target from the Harness checkout.');
-	const revision = stage === 'build' ? hubRevision() : undefined;
+	const revision = stage === 'plan' ? undefined : hubRevision();
 	pageOperations(registry.operations);
 	const db = databasePlan(read('designs/database.json'));
 	pageAccess(pageRules, registry.sources, registry.operations, db.fields);
@@ -170,7 +201,7 @@ export async function workspacePage(stage: 'plan' | 'build', name: string) {
 		: [describe(name)];
 	const rows = plans.map((plan) => {
 		const file = join(output, plan.page + '.json');
-		if (stage === 'build') {
+		if (stage !== 'plan') {
 			if (!existsSync(file) || JSON.stringify(read(file)) !== JSON.stringify(plan))
 				throw new ExpectedCliError(
 					'Missing or stale workspace plan. Run harness plan page ' +
@@ -197,9 +228,65 @@ export async function workspacePage(stage: 'plan' | 'build', name: string) {
 				}
 			: rows[0];
 	}
+	const receiptPath = join(output, all ? 'batch-receipt.json' : 'receipt.json');
+	const worker = 'packages/hub/.svelte-kit/cloudflare/_worker.js';
+	const digest = () => {
+		const hash = createHash('sha256');
+		for (const folder of ['cloudflare', 'output/server', 'output/client', 'cloudflare-tmp']) {
+			const base = 'packages/hub/.svelte-kit/' + folder;
+			const files = readdirSync(base, { recursive: true, withFileTypes: true })
+				.filter((entry) => entry.isFile())
+				.map((entry) => join(entry.parentPath, entry.name))
+				.sort();
+			for (const file of files)
+				hash.update(file + '\0').update(createHash('sha256').update(readFileSync(file)).digest());
+		}
+		return hash.digest('hex');
+	};
+	if (stage === 'test') {
+		const saved = existsSync(receiptPath) ? read(receiptPath) : null;
+		if (
+			!saved ||
+			saved.name !== name ||
+			saved.revision !== revision ||
+			!existsSync(worker) ||
+			saved.workerHash !== digest()
+		)
+			throw new ExpectedCliError(
+				'Missing or stale Hub build. Run harness build page ' + name + ' --target engine.'
+			);
+		const bundle = join(output, 'verify-' + randomUUID() + '.mjs');
+		try {
+			execFileSync(
+				'node_modules/.bin/esbuild',
+				[
+					'scripts/verifyHubSsr.mjs',
+					'--bundle',
+					'--format=esm',
+					'--platform=node',
+					'--external:vite',
+					'--external:@sveltejs/vite-plugin-svelte',
+					'--external:svelte/server',
+					'--external:miniflare',
+					'--external:playwright',
+					'--external:jose',
+					'--external:cloudflare:*',
+					'--alias:$reports=./packages/reports/src',
+					'--alias:$desktop=./packages/desktop/src',
+					'--outfile=' + bundle
+				],
+				{ stdio: 'inherit' }
+			);
+			execFileSync('node', [bundle], { stdio: 'inherit' });
+			if (revision !== hubRevision() || saved.workerHash !== digest())
+				throw new ExpectedCliError('Hub build changed during tests.');
+			return { stage, name, revision };
+		} finally {
+			rmSync(bundle, { force: true });
+		}
+	}
 	writeFileSync(join(output, 'database-d1.sql'), databaseSchema(db, 'd1').join(';\n') + ';\n');
 	const log = join(output, 'hub-build.log');
-	const receiptPath = join(output, all ? 'batch-receipt.json' : 'receipt.json');
 	rmSync(receiptPath, { force: true });
 	try {
 		const result = execFileSync('bun', ['run', '--cwd', 'packages/hub', 'build'], {
@@ -228,6 +315,7 @@ export async function workspacePage(stage: 'plan' | 'build', name: string) {
 	}));
 	const receipt = {
 		stage,
+		workerHash: digest(),
 		revision,
 		...(all ? { name, pages } : pages[0]),
 		log,

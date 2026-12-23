@@ -51,3 +51,35 @@ export function requestEncoder(
 		throw Error('Unregistered page request');
 	};
 }
+
+// The host supplies the same route table used by its server. Match the path
+// before the method so a wrong verb never falls through to a generic gateway.
+export function factoryRoute(
+	bindings: readonly { factory: string; routes: readonly string[]; methods: readonly string[] }[],
+	{ path, method }: { path: string; method: string }
+) {
+	const parts = path.split('/');
+	const matches = bindings.flatMap(({ factory, routes, methods }) =>
+		routes.flatMap((route) => {
+			const pattern = route.split('/');
+			const rest = /^\[\.\.\.\w+\]$/.test(pattern.at(-1)!);
+			if (rest ? parts.length < pattern.length - 1 : parts.length !== pattern.length) return [];
+			let rank = '';
+			for (const [i, part] of pattern.entries()) {
+				if (rest && i === pattern.length - 1) rank += '0';
+				else if (/^\[\w+\]$/.test(part) && parts[i]) rank += '1';
+				else if (part === parts[i]) rank += '2';
+				else return [];
+			}
+			return [{ factory, route, methods, rank: rank + '3' }];
+		})
+	);
+	const best = matches
+		.map(({ rank }) => rank)
+		.sort()
+		.at(-1);
+	const selected = matches.filter(({ rank, methods }) => rank === best && methods.includes(method));
+	if (selected.length !== 1) throw Error('Expected one factory binding for ' + method + ' ' + path);
+	const { factory, route } = selected[0]!;
+	return { factory, route };
+}

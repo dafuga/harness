@@ -6,35 +6,14 @@ import { findFactoryModule } from '@dafuga01/factory-runtime/modules/factoryModu
 import { toPascalCase } from '../../../../core/case';
 import { ExpectedCliError } from '../../../../core/errors';
 import { checkGit } from '../../../../../scripts/shared-checks/checkGit';
-import {
-	pagePlanPath,
-	referencePath
-} from '../../../../../scripts/shared-checks/TestFactory/pictureSets';
+import { pagePlanPath } from '../../../../../scripts/shared-checks/TestFactory/pictureSets';
 import { choosePictures } from './pagePictures';
 import { designPath } from '../../../../../packages/hub/src/lib/explorer/readPartContractAndMedia';
-import {
-	imports,
-	pinned,
-	workspaceParts
-} from '../../build-command/UIBuildFactory/existingUiFiles';
-import { doubleParts, neededParts, planPage, staleParts } from './pageParts';
-import type { LivePart, PagePartKind, PagePlan, PrototypeList } from './pageParts.types';
+import { imports, pinned } from '../../build-command/UIBuildFactory/existingUiFiles';
+import { prototypeList, doubleParts, neededParts, planPage, staleParts } from './pageParts';
+import type { LivePart, PagePartKind, PagePlan } from './pageParts.types';
 
 const name = z.string().regex(/^[\w-]+$/);
-const prototypeSchema: z.ZodType<PrototypeList> = z.object({
-	version: z.string(),
-	components: z.array(
-		z.object({ name, usedBy: z.array(z.string()), onEveryPage: z.boolean().optional() })
-	),
-	factories: z.array(
-		z.object({
-			name,
-			line: z.array(z.object({ own: z.boolean(), name: name.optional(), module: name.optional() }))
-		})
-	),
-	modules: z.array(z.object({ name })),
-	renamed: z.array(z.tuple([z.string(), z.string(), z.string()]))
-});
 const partSchema = z.strictObject({
 	kind: z.enum(['page', 'component', 'factory', 'module']),
 	name,
@@ -58,11 +37,6 @@ const pagesSchema = z.object({
 const json = (root: string, path: string): unknown =>
 	JSON.parse(readFileSync(join(root, path), 'utf8'));
 const planFile = (page: string) => pagePlanPath(name.parse(page));
-
-function prototypeList(root: string) {
-	const path = join(referencePath, 'prototype.json');
-	return existsSync(join(root, path)) ? prototypeSchema.parse(json(root, path)) : undefined;
-}
 
 /** Pages the final prototype knows are planned from it, without a model call. */
 export function isPrototypePage(root: string, page: string) {
@@ -121,25 +95,6 @@ function refuse(page: string, reasons: readonly string[], next: string): never {
 function savedPlan(root: string, page: string) {
 	const path = join(root, planFile(page));
 	return existsSync(path) ? planSchema.parse(json(root, planFile(page))) : undefined;
-}
-
-// Integrated pages already have a concrete entry. Resolve its imports rather
-// than substituting globally named prototypes for the host's components.
-export function engineParts(
-	root: string,
-	page: string,
-	entry: string,
-	dependencies: string[],
-	components: string[]
-) {
-	const design = prototypeList(root);
-	if (!design) throw new ExpectedCliError('The final prototype list is missing: prototype.json.');
-	const live = workspaceParts(root, page, entry, dependencies);
-	for (const required of components) {
-		if (!live.some((part) => part.kind === 'component' && part.name === required))
-			throw new ExpectedCliError('Missing component ' + required + ' for ' + page);
-	}
-	return planPage(page, design.version, live).plan;
 }
 
 /** The page and its components, as its plan names them. */

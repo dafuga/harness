@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict';
-import { FactoryFailure, testFactories, flowAdapter, type FactoryAdapter } from '../src/lib/development-tooling/testing';
+import {
+	FactoryFailure,
+	testFactories,
+	flowAdapter,
+	type FactoryAdapter
+} from '../src/lib/development-tooling/testing';
 
 const test = {
 	name: 'Approve',
@@ -119,4 +124,19 @@ const extra = await testFactories(
 assert.deepEqual(extra.results[0]!.failed, ['error']);
 console.log(
 	'Verified isolation, ordered effects, denial, unexpected work, invalid contracts, redaction and step boundaries.'
+);
+
+const { factoryRoute } = await import('../src/lib/development-tooling/routeParameters');
+const bindings = [
+	{ factory: 'Gateway', routes: ['/api/[...path]'], methods: ['GET', 'POST'] },
+	{ factory: 'Detail', routes: ['/api/items/[id]'], methods: ['GET'] },
+	{ factory: 'Recent', routes: ['/api/items/recent'], methods: ['GET'] }
+];
+const route = (path: string, method = 'GET') => factoryRoute(bindings, { path, method }).factory;
+assert.equal(route('/api/items/recent'), 'Recent');
+assert.equal(route('/api/items/:item'), 'Detail');
+assert.equal(route('/api/other'), 'Gateway');
+assert.throws(() => route('/api/items/recent', 'POST'));
+assert.throws(() =>
+	factoryRoute([...bindings, ...bindings], { path: '/api/items/:item', method: 'GET' })
 );

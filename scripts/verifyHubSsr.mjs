@@ -1,5 +1,17 @@
 // @harness-uid u_bujokr5ezj
 import { generateWebPushKeys } from '../src/services/projects-sessions/tracker-web-push-service/webPushTokens';
+import states from '../designs/built-states.json';
+import { createServer } from 'vite';
+import { svelte } from '@sveltejs/vite-plugin-svelte';
+import { render } from 'svelte/server';
+import { readdirSync, statSync } from 'node:fs';
+import {
+	testRenderedStates,
+	testPageOperations
+} from '../packages/engine/src/lib/development-tooling/testing';
+import { pageOperations } from '../packages/engine/src/lib/development-tooling/pageAccess';
+import { pageOperation } from '../packages/hub/src/routes/api/hub-home/pageData';
+import registry from '../designs/page-operations.json';
 import rules from '../designs/page-access.json';
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
@@ -12,6 +24,53 @@ import { SessionRepository } from '../packages/hub/src/repositories/projects-ses
 import { authSecrets } from '../packages/hub/src/lib/verification-evidence/server/auth/authSecrets';
 import { storeHome } from '../packages/hub/src/routes/api/hub-home/homeStore';
 import { memoryBucket, OWNER, OTHER } from '../packages/hub/test/support/trackerOverviewFixture';
+async function checkBuiltStates() {
+	const root = resolve('packages/hub');
+	const modules = new Map();
+	const scan = (dir) => {
+		for (const file of readdirSync(dir)) {
+			const path = resolve(dir, file);
+			if (statSync(path).isDirectory()) scan(path);
+			else if (file.endsWith('.svelte')) {
+				const key = file.slice(0, -7);
+				assert(!modules.has(key), 'Duplicate component: ' + key);
+				modules.set(key, path);
+			}
+		}
+	};
+	scan(root + '/src/built');
+	const vite = await createServer({
+		root,
+		configFile: false,
+		envFile: false,
+		logLevel: 'error',
+		plugins: [svelte({ configFile: false })],
+		resolve: {
+			alias: {
+				$reports: resolve('packages/reports/src'),
+				$desktop: resolve('packages/desktop/src'),
+				$shared: resolve('packages/reports/src/components')
+			}
+		},
+		optimizeDeps: { noDiscovery: true },
+		server: { middlewareMode: true, hmr: false, watch: null }
+	});
+	try {
+		const report = await testRenderedStates(states, async (key, props) => {
+			assert(modules.has(key), 'Missing component: ' + key);
+			const mod = await vite.ssrLoadModule(modules.get(key));
+			return render(mod.default, { props: props ?? mod.example }).body;
+		});
+		assert.deepEqual(
+			report.results.filter((row) => !row.passed),
+			[]
+		);
+		console.log('Verified', report.total, 'built component and page states');
+	} finally {
+		await vite.close();
+	}
+}
+await checkBuiltStates();
 const root = resolve('packages/hub/.svelte-kit');
 const { Server } = await import(root + '/output/server/index.js');
 const { manifest } = await import(root + '/cloudflare-tmp/manifest.js');
@@ -113,6 +172,67 @@ try {
 			}),
 			{ platform: { env }, getClientAddress: () => '127.0.0.1' }
 		);
+	const routes = pageOperations(registry.operations);
+	const report = await testPageOperations(
+		rules.pages,
+		registry.operations,
+		{
+			public: { signin: ['sessionStatus'] },
+			targets: { linked: '/api/remote/hosts?linked=1' }
+		},
+		async ({ page, operation, method, target, body }, actor, effects) => {
+			const params = routes.encode(page, method, target);
+			assert.equal(params.get('operation'), operation);
+			const req = new Request(origin + '/api/hub-home?' + params, {
+				method,
+				headers: { origin, 'content-type': 'application/json' },
+				body: body || undefined
+			});
+			const response = await pageOperation(req, {
+				sessions: {
+					resolve: async () => (actor === 'session' ? { kind: 'browser', actor: OWNER } : null)
+				},
+				localFetch: async (inner, opts) => {
+					const url = new URL(inner.url);
+					assert.equal(url.origin, origin);
+					effects.request({
+						method: inner.method,
+						target: url.pathname + url.search,
+						body: await inner.text(),
+						redirect: opts.redirect
+					});
+					return Response.json({ ok: true });
+				}
+			});
+			return response?.status ?? null;
+		}
+	);
+	assert.deepEqual(
+		report.results.filter((row) => !row.passed),
+		[]
+	);
+	console.log(
+		'Verified',
+		report.total,
+		'page permission and forwarding cases with an isolated transport'
+	);
+	let renders = 0;
+	for (const [page, policy] of Object.entries(rules.pages)) {
+		for (const id of [one, two, null, 'expired']) {
+			const response = await request('/?page=' + page, id);
+			const body = await response.text();
+			assert.equal(response.status, 200, page);
+			assert.match(response.headers.get('cache-control'), /no-store/);
+			assert.equal(
+				body.match(/data-page="([^"]+)"/)?.[1],
+				id === one || id === two ? page : 'signin',
+				page
+			);
+			assert.equal(body.includes(title), id === one && policy.read.includes('plans'), page);
+			renders++;
+		}
+	}
+	console.log('Verified', renders, 'server renders with owner, member, guest and expired sessions');
 	const status = await request('/api/hub-home?page=signin&operation=sessionStatus', one);
 	assert.equal((await status.json()).actor?.id, OWNER.id);
 	const projection = await request('/api/hub-home?page=plans', one);

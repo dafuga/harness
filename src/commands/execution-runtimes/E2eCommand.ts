@@ -106,10 +106,25 @@ export function registerSharedTests(test: Command) {
 	test
 		.argument('[page]', 'Test one locally built page. Omit to run affected units and built pages.')
 		.option('--database <name>', 'Include sqlite, postgresql or both for Plans.')
-		.action(async (page: string | undefined, options: { database?: string }) => {
+		.option('--target <target>', 'Use engine for a built Hub page or HubPages.')
+		.action(async (page: string | undefined, options: { database?: string; target?: string }) => {
+			if (options.target && options.target !== 'engine')
+				throw new ExpectedCliError('Unknown test target.');
+			const engine = options.target === 'engine' || page === 'HubPages';
+			if (engine && options.database)
+				throw new ExpectedCliError('The Hub engine uses an isolated D1 database.');
+			if (engine) {
+				const { workspacePage } = await import('../../../scripts/pageFactorySpike');
+				await workspacePage('test', page ?? 'HubPages');
+				return;
+			}
 			if (!page && !options.database) {
 				await units([]);
 				if (process.exitCode || !existsSync('.cache/harness/rbscd6')) return;
+				if (existsSync('.cache/harness/rbscd6/workspace/batch-receipt.json')) {
+					const { workspacePage } = await import('../../../scripts/pageFactorySpike');
+					await workspacePage('test', 'HubPages');
+				}
 			}
 			const { testBuiltPages } = await import('../../../scripts/workflowSpike');
 			await testBuiltPages(page, options.database);
