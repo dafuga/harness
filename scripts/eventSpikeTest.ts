@@ -70,7 +70,7 @@ console.log(
 
 const config = {
 	[primary]: initial,
-	'ItemCard.onOpen': { ...initial, local: false, clientChange: 'none' }
+	'PlanCard.open': { ...initial, local: false, clientChange: 'none' }
 };
 const planned = wire(config);
 assert.deepEqual(planned.gaps, []);
@@ -80,7 +80,7 @@ assert.deepEqual(missing.gaps, [
 ]);
 assert.deepEqual(missing.bindings, planned.bindings);
 assert.throws(() => wire({ 'Unknown.foo': initial }), /Unknown control/);
-const userOnly = interactive(config).press('ItemCard.onOpen');
+const userOnly = interactive(config).press('PlanCard.open');
 assert(!userOnly.view.waitingOnly && userOnly.server.user.waitingOnly);
 console.log('Multi-control plan, server-only mutation and targeted missing-module report passed');
 

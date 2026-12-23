@@ -87,13 +87,13 @@ const view = compose(foreign, [
 assert.match(view, /tone=\{row1.style.color\}/);
 compile(view, { generate: 'client' });
 assert.throws(() => compose(catalog, [{ component: 'Unknown' }]), /Unknown component/);
-assert.throws(() => compose(catalog, [{ component: 'ItemCard' }]), /Missing input/);
+assert.throws(() => compose(catalog, [{ component: 'PlanCard' }]), /Missing input/);
 assert.throws(
-	() => compose(catalog, [{ component: 'StatusLabel', props: { typo: 'a' } }]),
+	() => compose(catalog, [{ component: 'ListRow', props: { typo: 'a' } }]),
 	/Unknown input/
 );
 assert.throws(
-	() => compose(catalog, [{ component: 'Meter', props: { label: 'x()' } }]),
+	() => compose(catalog, [{ component: 'ListRow', props: { title: 'x()' } }]),
 	/Invalid name/
 );
 assert.throws(

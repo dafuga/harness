@@ -10,10 +10,10 @@ const adapters: Record<string, string[]> = {
 	home: ['NumberTile', 'ListRow', 'TaskCard'],
 	tasks: ['TaskCard'],
 	reminders: ['ListRow'],
-	projects: ['Meter', 'ListRow', 'PartCard'],
-	platforms: ['Meter', 'ListRow', 'PlatformCard'],
+	projects: ['ListRow', 'PartCard'],
+	platforms: ['ListRow', 'PlatformCard'],
 	prototype: ['NumberTile', 'ListRow'],
-	app: ['Meter', 'ListRow'],
+	app: ['ListRow'],
 	vault: ['ListRow'],
 	signin: ['SignInPage']
 };

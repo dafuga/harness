@@ -23,9 +23,9 @@ try {
 	const page = await browser.newPage({ offline: true });
 	page.setDefaultTimeout(4000);
 	await page.goto(pathToFileURL(out + '/edited.html').href);
-	const cards = page.locator('[data-part=ItemCard],[data-part=PlanCard]');
+	const cards = page.locator('[data-part=PlanCard]');
 	const last = await cards.last().innerText();
-	await cards.nth(1).getByRole('button').click();
+	await cards.nth(1).click();
 	await page.getByRole('dialog').waitFor();
 	await page.keyboard.press('Escape');
 	assert.equal(await cards.first().innerText(), last);

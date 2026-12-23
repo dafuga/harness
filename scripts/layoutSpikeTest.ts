@@ -115,7 +115,7 @@ try {
 	] as const) {
 		await page.goto(pathToFileURL(result.file).href);
 		await page.getByRole('heading', { name: title, exact: true }).waitFor();
-		const cards = page.locator('[data-part=ItemCard]');
+		const cards = page.locator('[data-part=TaskCard]');
 		assert.equal(await cards.count(), result === first ? 6 : 3);
 		assert.equal(
 			(await cards.first().boundingBox())!.y === (await cards.nth(1).boundingBox())!.y,

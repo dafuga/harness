@@ -124,7 +124,7 @@ export function prepareLayout(name: string, options: DesignOptions) {
 		throw Error('Duplicate item ID');
 	const parts = new Set(sources.flatMap((s) => s.components));
 	const skeleton = parts.has('ProjectsPageSkeleton');
-	const progress = data.items.some((i) => i.progress !== undefined);
+
 	const views: Intent[] = [
 		{
 			role: config.shell,
@@ -147,7 +147,10 @@ export function prepareLayout(name: string, options: DesignOptions) {
 						props: { title: 'title', summary: 'summary' },
 						slots: {
 							children: [
-								{ role: 'StatusLabel', props: { label: 'filter', onOpen: 'toggle', tone: 'tone' } }
+								{
+									role: 'ListRow',
+									props: { title: 'filterTitle', buttons: 'filters', buttonTapped: 'toggle' }
+								}
 							]
 						}
 					},
@@ -160,23 +163,17 @@ export function prepareLayout(name: string, options: DesignOptions) {
 						props: { title: 'emptyTitle', text: 'emptyHint' }
 					},
 					{
-						role: 'ItemCard',
+						role: 'TaskCard',
 						each: { from: 'items', key: 'id' },
-						props: { title: 'title', onOpen: 'open', quiet: 'description' },
-						slots: {
-							head: [
-								{ role: 'StatusLabel', props: { label: 'category' } },
-								{ role: 'StatusLabel', props: { label: 'status', tone: 'tone' } }
-							],
-							labels: progress
-								? [
-										{
-											role: 'Meter',
-											when: 'measured',
-											props: { value: 'progress', label: 'title', display: 'percent' }
-										}
-									]
-								: []
+						props: {
+							id: 'id',
+							title: 'title',
+							open: 'open',
+							project: 'category',
+							summary: 'description',
+							status: 'status',
+							tone: 'tone',
+							time: 'percent'
 						}
 					}
 				]
@@ -190,7 +187,7 @@ export function prepareLayout(name: string, options: DesignOptions) {
 			slots: {
 				children: [
 					{ role: 'EmptyMessage', props: { text: 'description' } },
-					{ role: 'StatusLabel', props: { label: 'status', tone: 'tone' } }
+					{ role: 'StatusLabel', props: { label: 'status', state: 'status' } }
 				]
 			}
 		}
@@ -200,11 +197,8 @@ export function prepareLayout(name: string, options: DesignOptions) {
 		: `
  #sample .hs-shell .hs-content{display:grid;align-content:start;gap:${config.gap}px;
  grid-template-columns:${config.pattern === 'grid' ? 'repeat(auto-fit,minmax(min(100%,' + config.minCardWidth + 'px),1fr))' : 'minmax(0,1fr)'}}
- #sample .hs-content>:not(.item-card){grid-column:1/-1}
- #sample .item-card .item-card-row:last-child{margin-top:auto}
- #sample .item-card .item-card-quiet{font-size:14px;line-height:1.55;color:var(--ink2)}
- #sample .item-card:has(.item-card-title:hover){border-color:var(--gold)}
- #sample .meter{gap:0 10px}
+ #sample .hs-content>:not([data-part=TaskCard]){grid-column:1/-1}
+ #sample [data-part=TaskCard]{min-width:0;overflow-wrap:anywhere}
  #sample .head{flex-wrap:wrap;gap:10px}
  #sample .head h1{display:block;overflow-wrap:anywhere}
  #sample .hs-page-head .hs-phone-title,#sample .hs-page-head .hs-page-title{display:none}
@@ -238,12 +232,12 @@ function present(data){
  function update(loading=false){
   const items=visible.filter(r=>!filtered||r.progress!==100).map(r=>{
    const tone=r.progress===100?'ok':r.status.toLowerCase().includes('wait')?'warn':'info';
-   return {...r,tone,measured:r.progress!=null,percent:r.progress+'%',open:()=>show(r.title,r.description,r.status,tone)};
+   return {...r,tone,percent:r.progress==null?'':r.progress+'%',open:()=>show(r.title,r.description,r.status,tone)};
   });
   model.set({page:data.name,scope:'work',alerts:{needsYou:0,vaultPending:0,remindersDue:0,overloaded:0},mock:true,
     title:data.title,summary:data.summary,items:loading?[]:items,empty:!loading&&!items.length,loading,
     emptyTitle:'No items to show',emptyHint:'Clear the filter or add mock records.',
-    filter:filtered?'Show all':'Hide completed',tone:filtered?'ok':'accent',
+    filterTitle:'View',filters:[{label:filtered?'Show all':'Hide completed'}],
     toggle:()=>{filtered=!filtered;update()},navigate,account:{name:'Jordan Doe',open:navigate,meter:{now:0,quota:[]}}});
  }
  store.seed({owner:'designer',source:'design',workspace:data.name},data.items);

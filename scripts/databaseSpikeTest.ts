@@ -99,7 +99,7 @@ async function suite(open: () => RecordDatabase) {
 		const denied = { ...owner, grants: ['plans:read'] };
 		const command = {
 			operation: 'plans.preference',
-			control: 'StatusLabel.onOpen',
+			control: 'ListRow.buttonTapped',
 			id: 'denied',
 			revision: 0
 		};
@@ -128,7 +128,7 @@ async function suite(open: () => RecordDatabase) {
 			const response = await page.goto(url);
 			if (response?.status() !== 200) throw Error('SSR failed ' + response?.status());
 			await page.waitForSelector('body[data-ready=database]');
-			const cards = page.locator('[data-part=ItemCard],[data-part=PlanCard]');
+			const cards = page.locator('[data-part=PlanCard]');
 			assert.equal(await cards.count(), 8);
 			const sent = page.waitForResponse((r) => r.url().endsWith('/query'));
 			await page.getByRole('button', { name: /Waiting only · Off/ }).click();
@@ -143,7 +143,7 @@ async function suite(open: () => RecordDatabase) {
 			await page.screenshot({ path: out + '/' + engine + '.png' });
 			const noJS = await browser.newPage({ javaScriptEnabled: false });
 			await noJS.goto(url);
-			assert.equal(await noJS.locator('[data-part=ItemCard],[data-part=PlanCard]').count(), 3);
+			assert.equal(await noJS.locator('[data-part=PlanCard]').count(), 3);
 			await noJS.close();
 			assert.deepEqual(errors, []);
 		} finally {

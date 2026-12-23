@@ -23,7 +23,7 @@ const record = z.object({
 	steps: z.array(z.tuple([z.string(), z.number()])).optional(),
 	hasMap: z.boolean(),
 	prototypeReady: z.boolean(),
-	hasTimeline: z.boolean(),
+	hasTimeline: z.boolean().optional(),
 	reviewCount: count,
 	commentCount: count,
 	screenshotCount: count.max(100),
@@ -98,42 +98,25 @@ export function project(raw: unknown) {
 			])
 	);
 	const result = planCards(plans, agents, maps);
-	const cards = result.cards.map(
-		({ plan, progress, status, model, images, comments, prototypeReady }, i) => {
-			const p = data[i]!;
-			const info = [
-				p.hasMap && 'Wayfinder map',
-				images && images + ' screenshots',
-				prototypeReady && 'prototype ready',
-				p.hasTimeline && 'timeline',
-				comments && comments + (comments === 1 ? ' comment' : ' comments')
-			].filter(Boolean);
-			return {
-				id: plan.id,
-				title: plan.title,
-				project: plan.project,
-				description: p.description,
-				status,
-				owner: model + ' · ' + status,
-				card: result.cards[i]!,
-				isMap: Boolean(p.hasMap),
-				isSteps: !p.hasMap,
-				percent: progress.total ? (100 * (progress.done ?? 0)) / progress.total : 0,
-				progress: progress.text,
-				detail: info.join(' · '),
-				caption: 'Progress',
-				review: p.reviewCount
-					? p.reviewCount + (p.reviewCount === 1 ? ' build' : ' builds') + ' to review'
-					: '',
-				eye: 'M1 12Q12 -3 23 12Q12 27 1 12M15 12a3 3 0 1 1 -6 0a3 3 0 1 1 6 0',
-				warn: 'warn',
-				steps: p.steps?.map(([title, n], id) => ({
-					id,
-					title,
-					status: n === 1 ? 'Done' : n === 0 ? 'Next' : 'Planned'
-				}))
-			};
-		}
-	);
+	const cards = result.cards.map(({ plan, progress }, i) => {
+		const p = data[i]!;
+		return {
+			id: plan.id,
+			title: plan.title,
+			project: plan.project,
+			description: p.description,
+			card: result.cards[i]!,
+			plain: !p.reviewCount,
+			review: p.reviewCount
+				? p.reviewCount + (p.reviewCount === 1 ? ' build' : ' builds') + ' to review'
+				: '',
+			percent: progress.total ? (100 * (progress.done ?? 0)) / progress.total : 0,
+			steps: p.steps?.map(([title, n], id) => ({
+				id,
+				title,
+				status: n === 1 ? 'Done' : n === 0 ? 'Next' : 'Planned'
+			}))
+		};
+	});
 	return { rows: data, cards, waiting: result.waiting };
 }

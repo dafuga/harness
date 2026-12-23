@@ -43,7 +43,8 @@ function localPlan(out: string, recipe: Recipe) {
 				navigate: local,
 				title: local,
 				summary: field('summary'),
-				filter: local,
+				filterTitle: local,
+				filters: local,
 				toggle: local,
 				tone: local,
 				loading: local,
@@ -89,8 +90,8 @@ function localPlan(out: string, recipe: Recipe) {
 		source: 'client',
 		outbound: [],
 		actions: {
-			'StatusLabel.onOpen': 'toggle hideCompleted',
-			'ItemCard.onOpen': 'open detail',
+			'ListRow.buttonTapped': 'toggle hideCompleted',
+			'TaskCard.open': 'open detail',
 			'Modal.onClose': 'close detail'
 		}
 	};

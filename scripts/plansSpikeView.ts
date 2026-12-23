@@ -17,32 +17,16 @@ export const plans: Intent[] = [
 			children: [
 				{
 					role: 'plan card',
-					when: 'isMap',
+					when: 'plain',
 					each: { from: 'cards', key: 'id', group: 'cards' },
 					props: { card: 'card', open: 'open' }
 				},
 				{
-					role: 'item card',
-					when: 'isSteps',
+					role: 'list group',
+					when: 'review',
 					each: { from: 'cards', key: 'id', group: 'cards' },
-					props: { title: 'title', onOpen: 'open' },
-					slots: {
-						head: [
-							{ role: 'status label', props: { label: 'project' } },
-							{ role: 'status label', props: { label: 'owner', state: 'status' } },
-							{
-								role: 'status label',
-								when: 'review',
-								props: { label: 'review', tone: 'warn', icon: 'eye' }
-							}
-						],
-						labels: [
-							{
-								role: 'meter',
-								props: { display: 'progress', value: 'percent', label: 'caption', note: 'detail' }
-							}
-						]
-					}
+					props: { title: 'review' },
+					slots: { children: [{ role: 'plan card', props: { card: 'card', open: 'open' } }] }
 				},
 				{
 					role: 'page header',
@@ -51,9 +35,9 @@ export const plans: Intent[] = [
 					slots: {
 						children: [
 							{
-								role: 'status label',
+								role: 'list row',
 								when: 'editing',
-								props: { label: 'actionTitle', tone: 'actionTone', onOpen: 'preference' }
+								props: { title: 'filterTitle', buttons: 'filters', buttonTapped: 'preference' }
 							}
 						]
 					}

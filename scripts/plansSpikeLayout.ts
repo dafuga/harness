@@ -20,18 +20,14 @@ export function pageStyles(html: string) {
 		button: 'button',
 		'#sample .head': '.head',
 		'#sample .head .sub': '.mut',
-		'#sample .item-card, #sample .oh-group': '.card',
+		'#sample .oh-group, #sample [data-part=TaskCard]': '.card',
 		'#sample .oh-group .title': 'h2',
 		'#sample .oh-group .metadata': '.pill',
 		'#sample .oh-group .secondary, #sample .oh-group .meter': '.mut',
-		'#sample .item-card-title': 'h2',
 		'#sample .pill': '.pill',
 		'#sample .pill.warn': '.pill.warn',
 		'#sample .pill.info': '.pill.info',
 		'#sample .pill.ok': '.pill.ok',
-		'#sample .meter-track': '.bar',
-		'#sample .meter-fill': '.bar i',
-		'#sample .meter-note, #sample .meter-head strong': '.mut',
 		'#sample .proj-sk-grid': '.grid',
 		'#sample .proj-sk-card': '.sk'
 	};
@@ -46,8 +42,6 @@ export function pageStyles(html: string) {
  #sample .hs-main{min-height:0;overflow:auto}
  #sample .hs-content{display:flex;flex-direction:column;gap:18px;padding:24px 28px 100px;max-width:none}
  #sample .hs-content>*{flex-shrink:0}
- #sample .head .status-open .pill{border:1px solid var(--gold);padding:8px 15px;color:var(--gold)}
- #sample .head .status-open{min-height:42px}
  #sample .head h1{color:var(--ink);font-weight:700}
  #sample .head .sub{margin:3px 0 0;line-height:1.5}
  #sample .hs-brand{color:var(--ink)}
@@ -73,19 +67,35 @@ export function pageStyles(html: string) {
    #sample .head h1{display:none}
    #sample .head .sub{margin:0}
    #sample .hs-content .head{min-height:0}
-   #sample .hs-shell .item-card,#sample .hs-shell .oh-group{padding:14px}
+   #sample .hs-shell .oh-group{padding:14px}
  }
- #sample .item-card{gap:10px;color:var(--ink)}
- #sample .item-card:hover{border-color:var(--line2)}
- #sample .item-card-title{min-height:0}
- #sample .item-card-title:after{content:"";position:absolute;inset:0;border-radius:inherit}
  #sample .pill{line-height:1.5}
+ #sample .head [data-part=ListRow]{display:flex;gap:12px;align-items:center}
+ #sample .head [data-action=buttonTapped]{border:1px solid var(--gold);border-radius:18px;padding:8px 14px;color:var(--gold);font-weight:600;cursor:pointer}
+ #sample [data-part=ListGroup]:has(>[data-part=PlanCard]){display:grid;gap:8px}
+ #sample [data-part=ListGroup]:has(>[data-part=PlanCard])>.oh-group-head{display:flex}
+ @media(max-width:640px){
+   #sample [data-part=ListGroup]:has(>[data-part=PlanCard]){grid-template-columns:minmax(0,1fr);gap:10px}
+   #sample [data-part=ListGroup]:has(>[data-part=PlanCard])>.oh-group-head{grid-area:2/1;z-index:1;pointer-events:none;margin-top:-2px}
+   #sample [data-part=ListGroup]>[data-part=PlanCard]{grid-area:1/1/6/2;grid-template-rows:subgrid}
+   #sample [data-part=ListGroup]>[data-part=PlanCard] .title{grid-row:3}
+   #sample [data-part=ListGroup]>[data-part=PlanCard] .meter{grid-row:4}
+   #sample [data-part=ListGroup]>[data-part=PlanCard] .secondary{grid-row:5}
+ }
+ @media(min-width:641px){
+   #sample [data-part=ListGroup]:has(>[data-part=PlanCard])>.oh-group-head{grid-area:1/1;justify-self:end;align-self:start;z-index:1;pointer-events:none}
+   #sample [data-part=ListGroup]>[data-part=PlanCard]{grid-area:1/1}
+   #sample [data-part=ListGroup]>[data-part=PlanCard] .heading{padding-right:150px}
+ }
+ #sample [data-part=ListGroup]>.oh-group-head h2{display:inline-flex;border-radius:20px;padding:2px 10px;color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent);font-size:12px;line-height:18px;font-weight:600;margin:0}
+ #sample [data-part=ListGroup]>[data-part=PlanCard]{padding:0;border:none;background:none}
+ #sample [data-part=TaskCard]{text-align:left;display:flex;flex-direction:column;gap:10px;color:var(--ink);min-height:160px}
+ #sample [data-part=TaskCard] .top{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--ink3)}
+ #sample [data-part=TaskCard] .sp{flex:1}
+ #sample [data-part=TaskCard] .ttl{font-size:17px;font-weight:700;text-align:left;cursor:pointer}
+ #sample [data-part=TaskCard] .model{color:var(--gold);font-size:13px}
+ #sample [data-part=TaskCard] .mut{color:var(--ink3);font-size:14px;line-height:1.5}
  #sample .meter{width:100%;display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 8px}
- #sample .meter-head{grid-area:1/2}
- #sample .meter-head span{display:none}
- #sample .meter-head strong,#sample .meter-note{font-weight:400;font-variant-numeric:normal}
- #sample .meter-track{grid-area:1/1}
- #sample .meter-note{grid-column:1/-1}
  #sample .oh-group{--oh-ok:var(--ok);--oh-info:var(--info);--oh-warn:var(--warn);--oh-line:var(--raised);gap:10px;color:var(--ink)}
  #sample .oh-group .meter{display:flex;gap:8px;line-height:1.5}
  #sample .oh-group .metadata,#sample .oh-group .secondary{line-height:1.5}

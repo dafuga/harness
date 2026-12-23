@@ -6,7 +6,7 @@
 				"name": "Bound button sends only an event and saves the change",
 				"as": "owner",
 				"input": {
-					"control": "StatusLabel.onOpen"
+					"control": "ListRow.buttonTapped"
 				},
 				"expect": {
 					"output": {
@@ -41,7 +41,7 @@
 					],
 					"requests": [
 						{
-							"control": "StatusLabel.onOpen",
+							"control": "ListRow.buttonTapped",
 							"operation": "plans.preference",
 							"id": "1",
 							"revision": 0
@@ -53,7 +53,7 @@
 				"name": "Guest cannot save or trigger server work",
 				"as": "guest",
 				"input": {
-					"control": "StatusLabel.onOpen",
+					"control": "ListRow.buttonTapped",
 					"server": true
 				},
 				"expect": {
@@ -64,7 +64,7 @@
 				"name": "Client-only preference stays on device",
 				"as": "owner",
 				"input": {
-					"control": "StatusLabel.onOpen",
+					"control": "ListRow.buttonTapped",
 					"fixture": "device"
 				},
 				"expect": {
@@ -90,7 +90,7 @@
 				"name": "Only the approved boolean crosses the boundary",
 				"as": "owner",
 				"input": {
-					"control": "StatusLabel.onOpen",
+					"control": "ListRow.buttonTapped",
 					"fixture": "value"
 				},
 				"expect": {
@@ -126,7 +126,7 @@
 					],
 					"requests": [
 						{
-							"control": "StatusLabel.onOpen",
+							"control": "ListRow.buttonTapped",
 							"operation": "plans.preference",
 							"id": "1",
 							"revision": 0,

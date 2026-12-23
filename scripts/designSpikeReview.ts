@@ -13,7 +13,12 @@ const out = resolve('.cache/harness/rbscd6');
 const read = (name: string) => JSON.parse(readFileSync(out + '/' + name + '.json', 'utf8'));
 const data: ReturnType<typeof plansData> = read('page-data');
 const { items }: { items: Candidate[] } = read('inventory');
-const selected = Object.keys(read('recipe').catalog);
+const selected = new Set(
+	Object.values(read('recipe').catalog as Record<string, { source: string }>).map(
+		(part) => part.source
+	)
+);
+const included = (part: Candidate) => selected.has('$shared/' + part.source);
 const scores: Record<string, number> = existsSync(out + '/scores.json') ? read('scores') : {};
 const example = existsSync(out + '/modules.json') ? read('modules') : null;
 const escape = (v: string) =>
@@ -43,13 +48,9 @@ const local = uses
 	.join('');
 const components = items
 	.slice()
-	.sort(
-		(a, b) =>
-			Number(selected.includes(b.name)) - Number(selected.includes(a.name)) ||
-			b.usedBy.length - a.usedBy.length
-	)
+	.sort((a, b) => Number(included(b)) - Number(included(a)) || b.usedBy.length - a.usedBy.length)
 	.map((c) => {
-		const used = selected.includes(c.name);
+		const used = included(c);
 		const bindings = used ? uses.filter((u) => u.consumer.split(/[. ]/)[0] === c.name) : [];
 		return `<details data-used="${used}" data-name="${escape(c.name.toLowerCase())}">
  <summary>${escape(c.name)}<small>${used ? 'In page · ' : ''}${c.usedBy.length} importers</small></summary>
@@ -119,7 +120,7 @@ ${actionStyles}</style><header><b>Harness / Plans</b><span class="tag">Offline s
 <img alt="Selected page comparison"></div></section>
 <aside><nav><button aria-pressed="false" data-tab="actions">Actions</button><button aria-pressed="true" data-tab="values">Data</button>
 <button aria-pressed="false" data-tab="factories">Factories</button><button aria-pressed="false" data-tab="parts">Components</button></nav>
-${actionEditor}<div id="values"><span class="tag">${escape(data.query.operation)} · ${data.fields.length} fields</span>
+${actionEditor}<div id="values"><span class="tag">${escape(data.query.operation)} · ${data.query.select.length} selected of ${data.fields.length} fields</span>
 <h1>What the page reads</h1><p>The server requests the list and detail together. Select a view to trace which fields it uses.</p>
 <select id="filter" aria-label="View bindings"><option value="">All views</option>${data.views.map((v) => `<option>${escape(v.name)}</option>`).join('')}</select>
 <details><summary>Local and mock values</summary>${local}</details>
@@ -135,7 +136,7 @@ ${
 ${examples}<p><a href="modules.json">Inspect module candidates ↗</a></p>`
 		: ''
 }</div>
-<div id="parts" hidden><span class="tag">${selected.length} reused · ${items.length} discovered</span><h1>Component usage</h1>
+<div id="parts" hidden><span class="tag">${selected.size} reused · ${items.length} discovered</span><h1>Component usage</h1>
 <p>Expand a component for bindings and direct Svelte imports. Search the full catalog to find other parts.</p>
 <input type="search" aria-label="Component name" placeholder="Find a component" id="needle">
 <label><input id="only" type="checkbox" checked> Used on this page</label>${components}</div></aside></main>
@@ -183,7 +184,7 @@ if (!process.argv.includes('--emit-only')) {
 		const frame = tab.frameLocator('iframe');
 		await frame.getByRole('button', { name: /Waiting only/ }).click();
 		await tab.locator('#trace li').nth(5).waitFor();
-		assert.equal(await frame.locator('[data-part=ItemCard],[data-part=PlanCard]').count(), 3);
+		assert.equal(await frame.locator('[data-part=PlanCard]').count(), 3);
 		assert.match(await tab.locator('#savedValue').innerText(), /true/);
 		await tab.screenshot({ path: out + '/actions.png' });
 		await tab.selectOption('#route', 'value');
@@ -215,20 +216,20 @@ if (!process.argv.includes('--emit-only')) {
 		await tab.selectOption('#writeRule', 'never');
 		await tab.click('#createField');
 		assert(await tab.isDisabled('#save'));
-		await tab.selectOption('#control', 'ItemCard.onOpen');
+		await tab.selectOption('#control', 'PlanCard.open');
 		await tab.selectOption('#target', 'reverseOrder');
 		await tab.uncheck('#save');
 		await tab.selectOption('#serverClick', 'none');
 		await tab.click('#apply');
-		await frame.locator('[data-part=ItemCard]').first().getByRole('button').click();
+		await frame.locator('[data-part=PlanCard]').first().click();
 		await tab.getByText('view.reverseOrder = true', { exact: true }).waitFor();
 		assert.match(await tab.locator('#savedValue').innerText(), /false/);
 		const [download] = await Promise.all([tab.waitForEvent('download'), tab.click('#export')]);
 		const planFile = JSON.parse(readFileSync(await download.path(), 'utf8'));
 		writeFileSync(out + '/edited.plan.json', JSON.stringify(planFile, null, 2));
 		assert.equal(planFile.actions.policies.at(-1).write, 'never');
-		assert.equal(planFile.actions.bindings['ItemCard.onOpen'].save, false);
-		assert.equal(planFile.data.query.select.length, data.fields.length);
+		assert.equal(planFile.actions.bindings['PlanCard.open'].save, false);
+		assert.deepEqual(planFile.data.query.select, data.query.select);
 		assert.deepEqual(planFile.workspace, workspace);
 		await tab.click('[data-tab=values]');
 		await tab.selectOption('#filter', 'Detail');
@@ -239,7 +240,7 @@ if (!process.argv.includes('--emit-only')) {
 		assert.equal(await tab.locator('a[href="modules.json"]').isVisible(), Boolean(example));
 		if (example) assert(await tab.getByText('check-access', { exact: true }).isVisible());
 		await tab.getByText('Components', { exact: true }).click();
-		assert.equal(await tab.locator('[data-name]:visible').count(), 10);
+		assert.equal(await tab.locator('[data-name]:visible').count(), selected.size);
 		await tab.fill('#needle', 'StatusLabel');
 		await tab.locator('[data-name=statuslabel] summary').click();
 		assert.match(await tab.locator('[data-name=statuslabel]').innerText(), /PlanCard.svelte/);

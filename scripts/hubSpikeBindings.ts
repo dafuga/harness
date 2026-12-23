@@ -12,7 +12,6 @@ export const fixture = `<script>
  import PartCard from './PartCard.svelte';
  import PlatformCard from './PlatformCard.svelte';
  import {kinds} from '$reports/lib/projects-sessions/hub-home/platformsView';
- import Meter from './Meter.svelte';
  import LoadMeter from '$hub/built/components/shared-primitives/LoadMeter.svelte';
  import SignInPage from '$hub/components/accounts-access/SignInPage.svelte';
  import {provideHomeCosChat} from './hubHomeChatContext.svelte';
@@ -71,9 +70,7 @@ export const fixture = `<script>
  {@const id=item.title.toLowerCase()}
  {@const rows=item.value.split(' · ').flatMap(chunk=>Array.from({length:Math.min(200,numeric(chunk))},()=>({on:[id],kind:kinds.find(k=>chunk.toLowerCase().endsWith(k.toLowerCase()))})))}
  <PlatformCard p={{id,name:item.title,technology:item.detail,status:item.status,version:item.meta}} {rows} choose={open}/>
- {:else if kind==='Meter'}
- <ListGroup title={item.title} label="Details" {open} status={item.detail}><Meter label={item.title} display={item.value} value={numeric(item.value)} note={note(item.meta,item.status)}/>
- {#if buttons.length}<div class="controls">{#each buttons as button,i}<button onclick={()=>press(i)}>{button.label}</button>{/each}</div>{/if}</ListGroup>
+
  {:else if kind==='SignInPage'}
  <h2>{item.title}</h2><p>{item.detail}</p><strong class="pair">{item.value}</strong><p>{item.meta}</p><p>{item.status}</p>
  <div class="controls">{#each item.actions as label}<button onclick={()=>call(label)}>{label}</button>{/each}</div>

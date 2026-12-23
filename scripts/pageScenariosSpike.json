@@ -2,19 +2,19 @@
 	"Plans": {
 		"viewport": { "width": 1440, "height": 900 },
 		"steps": [
-			{ "do": "count", "components": ["ItemCard", "PlanCard"], "expect": 8 },
+			{ "do": "count", "components": ["PlanCard"], "expect": 8 },
 			{
 				"do": "picture",
-				"component": "StatusLabel",
+				"component": "ListRow",
 				"button": "Waiting only · Off",
 				"state": "all",
 				"mode": "capture"
 			},
 			{ "do": "click", "name": "Waiting only · Off" },
-			{ "do": "count", "components": ["ItemCard", "PlanCard"], "expect": 3 },
+			{ "do": "count", "components": ["PlanCard"], "expect": 3 },
 			{
 				"do": "picture",
-				"component": "StatusLabel",
+				"component": "ListRow",
 				"button": "Waiting only · On",
 				"state": "waiting",
 				"mode": "capture"
@@ -24,23 +24,23 @@
 	"list": {
 		"viewport": { "width": 1440, "height": 900 },
 		"steps": [
-			{ "do": "count", "components": ["ItemCard"], "expect": "all" },
-			{ "do": "openFirst", "component": "ItemCard", "requiresItems": true },
+			{ "do": "count", "components": ["TaskCard"], "expect": "all" },
+			{ "do": "openFirst", "component": "TaskCard", "requiresItems": true },
 			{ "do": "dialog", "visible": true, "requiresItems": true },
 			{ "do": "escape", "requiresItems": true },
 			{ "do": "dialog", "visible": false, "requiresItems": true },
 			{
 				"do": "picture",
-				"component": "StatusLabel",
+				"component": "ListRow",
 				"button": "Hide completed",
 				"state": "all",
 				"mode": "capture"
 			},
 			{ "do": "click", "name": "Hide completed" },
-			{ "do": "count", "components": ["ItemCard"], "expect": "unfinished" },
+			{ "do": "count", "components": ["TaskCard"], "expect": "unfinished" },
 			{
 				"do": "picture",
-				"component": "StatusLabel",
+				"component": "ListRow",
 				"button": "Show all",
 				"state": "unfinished",
 				"mode": "capture"

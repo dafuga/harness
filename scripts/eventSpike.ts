@@ -32,7 +32,7 @@ export const initial = actionPlan.parse({
 	serverClick: 'ButtonReceiptFactory',
 	serverChange: 'PreferenceHistoryFactory'
 });
-const { command, envelope, accept } = transport('plans.preference', 'StatusLabel.onOpen');
+const { command, envelope, accept } = transport('plans.preference', 'ListRow.buttonTapped');
 export { envelope };
 
 const change = (plan: typeof initial, old: boolean) =>
@@ -196,9 +196,8 @@ export function interactive(
 
 // These are the page's exposed interaction ports. Repeated cards use the same plan for each row.
 export const controls = {
-	'StatusLabel.onOpen': 'Change display preference',
-	'PlanCard.open': 'Open map plan',
-	'ItemCard.onOpen': 'Open step plan',
+	'ListRow.buttonTapped': 'Change display preference',
+	'PlanCard.open': 'Open plan',
 	'ListRow.open': 'Open checklist step',
 	'Modal.onClose': 'Close detail',
 	'EmptyMessage.retry': 'Retry loading',
@@ -207,7 +206,7 @@ export const controls = {
 	'AppShell.onScopeChange': 'Change scope',
 	'AppShell.onOpenVault': 'Open vault'
 };
-export const primary = 'StatusLabel.onOpen';
+export const primary = 'ListRow.buttonTapped';
 export const initialBindings = { [primary]: initial };
 export const dependencies = {
 	ClickCountFactory: 'countButtonClicks',

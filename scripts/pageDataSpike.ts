@@ -17,9 +17,10 @@ export function plansData(page: View[], panel: View[]) {
 			view: page,
 			bindings: {
 				editing: ui,
-				actionTitle: ui,
+				filterTitle: ui,
+				filters: ui,
 				preference: action,
-				actionTone: ui,
+
 				page: ui,
 				title: ui,
 				mock: ui,
@@ -39,9 +40,8 @@ export function plansData(page: View[], panel: View[]) {
 				cards: read('id'),
 				'cards[].id': read('id'),
 				'cards[].open': action,
-				'cards[].isMap': read('hasMap'),
-				'cards[].isSteps': read('hasMap'),
-				'cards[].title': read('title'),
+				'cards[].plain': read('reviewCount'),
+				'cards[].review': read('reviewCount'),
 				'cards[].card': read(
 					'id',
 					'project',
@@ -52,23 +52,8 @@ export function plansData(page: View[], panel: View[]) {
 					'screenshotCount',
 					'commentCount',
 					'prototypeReady',
+					'stepProgress',
 					'ticketProgress'
-				),
-				'cards[].project': read('project'),
-				'cards[].owner': read('model', 'state'),
-				'cards[].status': read('state'),
-				'cards[].review': read('reviewCount'),
-				'cards[].eye': ui,
-				'cards[].warn': ui,
-				'cards[].progress': read('stepProgress'),
-				'cards[].percent': read('stepProgress'),
-				'cards[].caption': ui,
-				'cards[].detail': read(
-					'hasMap',
-					'screenshotCount',
-					'prototypeReady',
-					'hasTimeline',
-					'commentCount'
 				)
 			}
 		},

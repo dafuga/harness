@@ -4,11 +4,17 @@ import { inventory, design } from '../packages/engine/src/design';
 import { plans, detail } from './plansSpikeView';
 const items = inventory('packages/reports/src/components');
 const data = plansData(design(items, plans, '').views!, design(items, detail, '').views!);
-assert.equal(data.query.select.length, schema.length);
+assert.deepEqual(
+	data.query.select.slice().sort(),
+	schema
+		.map((f) => f.key)
+		.filter((k) => k !== 'hasTimeline')
+		.sort()
+);
 assert(!data.views[0]!.select.includes('description'));
 assert.deepEqual(data.views[1]!.select, ['title', 'description', 'steps']);
 assert(
-	data.fields.find((f) => f.key === 'stepProgress')!.consumers.includes('Plans / Meter.value')
+	data.fields.find((f) => f.key === 'stepProgress')!.consumers.includes('Plans / PlanCard.card')
 );
 const view = [{ component: 'Label', props: { text: 'label' } }];
 const brief = { view, name: 'Example', bindings: {} };

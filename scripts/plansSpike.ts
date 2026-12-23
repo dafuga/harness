@@ -213,11 +213,11 @@ function update(snapshot){
    notice={kind:'error',title:'This page could not load',text:'The main Mac is not answering. Your tasks are safe.',retry:()=>{fire('EmptyMessage.retry');choose('default')}};
  if(data&&!data.length)notice={kind:'empty',title:'No plans yet',text:'Tell an agent what should be true at the end.'};
  const cards=result.cards.filter(c=>!planning||!view.waitingOnly||c.card.waiting).map(c=>({...c,open:()=>{
-   fire(c.isMap?'PlanCard.open':'ItemCard.onOpen');
+   fire('PlanCard.open');
    show(c.title,c.description,(c.steps??[]).map(step=>({...step,open:bindings['ListRow.open']?()=>fire('ListRow.open'):undefined})));
  }}));
  if(planning&&view.reverseOrder)cards.reverse();
- const vm={editing,actionTitle,preference:()=>fire(primary),actionTone:view[selected]?'ok':'accent',mock:true,title:'Plans',page:'plans',scope:'work',alerts:{needsYou:10,vaultPending:5,remindersDue:2,overloaded:0},
+ const vm={editing,filterTitle:'View',filters:[{label:actionTitle}],preference:()=>fire(primary),mock:true,title:'Plans',page:'plans',scope:'work',alerts:{needsYou:10,vaultPending:5,remindersDue:2,overloaded:0},
    account:{name:'Jordan Doe',open:()=>{fire('AppShell.account.open');switcher()},meter:{now:Date.parse('2026-12-21T10:30Z'),quota:[10,100].map((left,i)=>({
        provider:i?'codex':'claude',readAt:'2026-12-21T10:30Z',id:'example'+i,
        limits:[{id:'weekly',label:'Weekly',left,resetsAt:null}]}))}},

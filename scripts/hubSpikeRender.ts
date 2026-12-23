@@ -86,7 +86,6 @@ const css = `
 #sample .hs-content{gap:14px}
 #sample .segments{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr))}
 #sample .segments[data-kind=NumberTile]{grid-template-columns:repeat(4,1fr);gap:10px}
-#sample .segments[data-kind=Meter]{grid-template-columns:1fr}
 #sample .entry{min-width:0}
 #sample .entry>.oh-group{height:100%}
 #sample .entry+.entry>.li{border-top:1px solid var(--line)}
