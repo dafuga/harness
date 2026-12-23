@@ -1,3 +1,5 @@
+import { generateWebPushKeys } from '../src/services/projects-sessions/tracker-web-push-service/webPushTokens';
+import rules from '../designs/page-access.json';
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
@@ -56,6 +58,7 @@ try {
 	const cache = memoryBucket();
 	const env = {
 		DB: db,
+		HARNESS_PUSH_PUBLIC_KEY: generateWebPushKeys().publicKey,
 		CACHE: cache,
 		HARNESS_GOOGLE_CLIENT_ID: 'test.invalid',
 		HARNESS_SESSION_SECRET: secret,
@@ -98,9 +101,15 @@ try {
 		},
 		Date.now()
 	);
-	const request = (path, id) =>
+	const request = (path, id, value) =>
 		server.respond(
-			new Request(origin + path, { headers: id ? { cookie: SESSION_COOKIE + '=' + id } : {} }),
+			new Request(origin + path, {
+				headers: {
+					...(id && { cookie: SESSION_COOKIE + '=' + id }),
+					...(value && { origin, 'content-type': 'application/json' })
+				},
+				...(value && { method: 'POST', body: JSON.stringify(value) })
+			}),
 			{ platform: { env }, getClientAddress: () => '127.0.0.1' }
 		);
 	const status = await request('/api/hub-home?page=signin&operation=sessionStatus', one);
@@ -109,6 +118,48 @@ try {
 	const data = await projection.json();
 	assert.equal(data.granted, true);
 	assert.equal(data.snapshot?.plans?.length, 1);
+	for (const [name, policy] of Object.entries(rules.pages)) {
+		const path = '/api/hub-home?page=' + name;
+		const owner = await (await request(path, one)).json();
+		assert.equal(owner.granted, true, name);
+		assert.equal(owner.actorId, OWNER.id);
+		const fields = policy.read.filter(
+			(field) => !['projectSnapshot', 'projectList'].includes(field)
+		);
+		assert.deepEqual(owner.fields, fields, name);
+		for (const field of Object.keys(owner.snapshot ?? {}))
+			assert.ok(fields.includes(field), name + ' exposed ' + field);
+		for (const id of [two, null]) {
+			const other = await (await request(path, id)).json();
+			assert.equal(other.granted, false, name);
+			assert.equal(other.snapshot, null, name);
+		}
+	}
+	console.log('Verified all page snapshots against owner, second account and guest policies');
+	const settings = '/api/hub-home?page=settings&operation=';
+	const write = settings + 'changeNotifications';
+	const quiet = { enabled: false, start: '23:30', end: '07:15' };
+	const saved = await request(write, one, { quiet });
+	assert.equal(saved.status, 200, 'Settings write');
+	assert.match(saved.headers.get('cache-control'), /no-store/);
+	assert.deepEqual((await saved.json()).quiet, quiet);
+	for (const [path, id] of [
+		[write, two],
+		[write, null],
+		[write.replace('settings', 'plans'), one]
+	]) {
+		assert.equal((await request(path, id, { quiet: { ...quiet, enabled: true } })).status, 404);
+	}
+	assert.deepEqual((await (await request(settings + 'notifications', one)).json()).quiet, quiet);
+	const rows = await db
+		.prepare('SELECT actor_id,quiet_enabled,quiet_start,quiet_end FROM web_push_settings')
+		.all();
+	assert.deepEqual(rows.results, [
+		{ actor_id: OWNER.id, quiet_enabled: 0, quiet_start: quiet.start, quiet_end: quiet.end }
+	]);
+	console.log(
+		'Verified Settings read and write through the shared endpoint and D1, including wrong page and account'
+	);
 	browser = await chromium.launch({ headless: true });
 	const results = await Promise.all(
 		[one, two, null, 'expired'].map(async (id) => {
@@ -156,9 +207,14 @@ try {
 			if (u.origin !== origin) return route.abort();
 			if (u.pathname.startsWith('/_app/'))
 				return route.fulfill({ path: root + '/output/client' + u.pathname });
-			if (route.request().method() !== 'GET') return route.abort();
+			const post = route.request().method() === 'POST' && u.pathname + u.search === write;
+			if (route.request().method() !== 'GET' && !post) return route.abort();
 			if (u.searchParams.get('operation') === 'sessionStatus') checks++;
-			const response = await request(u.pathname + u.search, one);
+			const response = await request(
+				u.pathname + u.search,
+				one,
+				post ? route.request().postDataJSON() : undefined
+			);
 			return route.fulfill({
 				status: response.status,
 				contentType: response.headers.get('content-type') || 'text/plain',
@@ -170,6 +226,24 @@ try {
 		const next = page.locator('nav button[data-page="settings"]:visible').first();
 		await next.click({ timeout: 10000 });
 		await page.locator('.hs-shell[data-page="settings"]').waitFor({ timeout: 7000 });
+		const toggle = page.getByRole('switch', { name: 'Quiet hours', exact: true });
+		await toggle.waitFor({ timeout: 7000 });
+		assert.equal(await toggle.getAttribute('aria-checked'), 'false');
+		const [update] = await Promise.all([
+			page.waitForResponse((response) => response.url() === origin + write, { timeout: 7000 }),
+			toggle.click({ timeout: 7000 })
+		]);
+		assert.equal(update.status(), 200);
+		assert.equal(
+			await db
+				.prepare('SELECT quiet_enabled FROM web_push_settings WHERE actor_id=?')
+				.bind(OWNER.id)
+				.first('quiet_enabled'),
+			1
+		);
+		await page
+			.locator('[role="switch"][aria-label="Quiet hours"][aria-checked="true"]')
+			.waitFor({ timeout: 7000 });
 		assert.ok(checks > 0, 'Client did not resume its session');
 		assert.deepEqual(errors, []);
 		console.log('Hydration and interaction passed');
