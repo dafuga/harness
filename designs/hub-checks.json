@@ -1,0 +1,181 @@
+{
+  "pages": [
+    "home",
+    "tasks",
+    "reminders",
+    "agents",
+    "computers",
+    "projects",
+    "platforms",
+    "prototype",
+    "app",
+    "plans",
+    "vault",
+    "settings",
+    "signin"
+  ],
+  "sources": [
+    "signin/sessionStatus",
+    "home/snapshot",
+    "tasks/snapshot",
+    "agents/snapshot",
+    "reminders/snapshot",
+    "computers/computers",
+    "projects/projectList",
+    "projects/explore",
+    "platforms/platforms",
+    "platforms/apps",
+    "app/apps",
+    "prototype/imports",
+    "plans/snapshot",
+    "vault/snapshot",
+    "settings/devices"
+  ],
+  "preview": {
+    "name": "Embedded prototype keeps its state after a comment",
+    "comment": "More space",
+    "writes": 1,
+    "steps": [
+      {
+        "do": "visible",
+        "within": [],
+        "control": {
+          "role": "heading",
+          "name": "Home"
+        }
+      },
+      {
+        "do": "click",
+        "within": [
+          {
+            "role": "navigation"
+          }
+        ],
+        "control": {
+          "role": "button",
+          "name": "Projects",
+          "prefix": true
+        }
+      },
+      {
+        "do": "click",
+        "within": [
+          {
+            "role": "group",
+            "name": "Choose a project"
+          }
+        ],
+        "control": {
+          "role": "button",
+          "name": "Élan"
+        }
+      },
+      {
+        "do": "click",
+        "within": [
+          {
+            "role": "region",
+            "name": "Élan · Initial plan"
+          }
+        ],
+        "control": {
+          "role": "button",
+          "name": "Prototype"
+        }
+      },
+      {
+        "do": "click",
+        "within": [
+          {
+            "role": "dialog",
+            "name": "Élan"
+          }
+        ],
+        "control": {
+          "role": "button",
+          "name": "Play"
+        },
+        "frame": true
+      },
+      {
+        "do": "visible",
+        "within": [
+          {
+            "role": "dialog",
+            "name": "Élan"
+          }
+        ],
+        "control": {
+          "role": "button",
+          "name": "Playing"
+        },
+        "frame": true
+      },
+      {
+        "do": "click",
+        "within": [
+          {
+            "role": "dialog",
+            "name": "Élan"
+          }
+        ],
+        "control": {
+          "role": "button",
+          "name": "Comments,",
+          "prefix": true
+        }
+      },
+      {
+        "do": "fill",
+        "within": [
+          {
+            "role": "dialog",
+            "name": "Élan"
+          }
+        ],
+        "control": {
+          "role": "textbox",
+          "name": "Comment on this part"
+        },
+        "value": "More space"
+      },
+      {
+        "do": "click",
+        "within": [
+          {
+            "role": "dialog",
+            "name": "Élan"
+          }
+        ],
+        "control": {
+          "role": "button",
+          "name": "Send comment"
+        }
+      },
+      {
+        "do": "text",
+        "within": [
+          {
+            "role": "dialog",
+            "name": "Élan"
+          }
+        ],
+        "value": "More space"
+      },
+      {
+        "do": "visible",
+        "within": [
+          {
+            "role": "dialog",
+            "name": "Élan"
+          }
+        ],
+        "control": {
+          "role": "button",
+          "name": "Playing"
+        },
+        "frame": true
+      }
+    ]
+  }
+}

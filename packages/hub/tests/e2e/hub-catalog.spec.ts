@@ -1,21 +1,29 @@
+import { checkInteractions } from '../../../engine/src/lib/development-tooling/pictures';
+import { screenSizes } from '../../../../scripts/shared-checks/TestFactory/pictureSets';
+import checks from '../../../../designs/hub-checks.json' with { type: 'json' };
+import registry from '../../../../designs/page-operations.json' with { type: 'json' };
 import { test, expect } from '../../../../test/support/browserTest';
 import { homeClock } from './hub-home-fixture-data';
 import { ada } from './hosted-fixture';
 import { catalogCapture, catalogDirectory } from './hub-home-capture';
 import { listProjectPlatforms } from '../../src/lib/factories/PlatformsServerFactory';
 import type { Capture } from './hub-catalog-fixture.types';
-import { fixture, account, componentNames, publishHome, reminder } from './hub-catalog-fixture';
+import {
+	importedProject,
+	fixture,
+	account,
+	componentNames,
+	publishHome,
+	reminder
+} from './hub-catalog-fixture';
 import { enter, openPlatforms } from './hub-catalog-flow';
 const directory = catalogDirectory();
 const sizes = {
-	desktop: { width: 1440, height: 900 },
-	tablet: { width: 768, height: 1024 },
-	phone: { width: 390, height: 844 }
+	desktop: screenSizes.desktop,
+	tablet: screenSizes.tablet,
+	phone: screenSizes.phone
 };
-const pages =
-	'home tasks reminders agents computers projects platforms prototype app plans vault settings signin'.split(
-		' '
-	);
+const pages = checks.pages;
 test.use({
 	timezoneId: 'UTC',
 	locale: 'en-US',
@@ -29,6 +37,7 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 	baseURL
 }) => {
 	test.setTimeout(180000);
+	expect([...pages].sort()).toEqual(Object.keys(registry.pages).sort());
 	const first = await page.request.get('/?page=plans');
 	expect(first.status()).toBe(200);
 	expect(first.headers()['cache-control']).toContain('no-store');
@@ -155,25 +164,18 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 		}
 	}
 	expect([...bypasses]).toEqual([]);
-	for (const source of [
-		'signin/sessionStatus',
-		'home/snapshot',
-		'tasks/snapshot',
-		'agents/snapshot',
-		'reminders/snapshot',
-		'computers/computers',
-		'projects/projectList',
-		'projects/explore',
-		'platforms/platforms',
-		'platforms/apps',
-		'app/apps',
-		'prototype/imports',
-		'plans/snapshot',
-		'vault/snapshot',
-		'settings/devices'
-	])
-		expect(sources.has(source), source).toBe(true);
+	for (const source of checks.sources) expect(sources.has(source), source).toBe(true);
 	catalog.finish(
 		pages.flatMap((slug) => Object.keys(sizes).map((view) => slug + '-' + view + '.png')).sort()
 	);
 });
+
+for (const [device, viewport] of Object.entries(sizes)) {
+	test(checks.preview.name + ' on ' + device, async ({ page }) => {
+		await page.setViewportSize(viewport);
+		const messages = await importedProject(page, checks.preview.comment);
+		await page.goto('/');
+		await checkInteractions(page, checks.preview.steps);
+		expect(messages).toHaveLength(checks.preview.writes);
+	});
+}

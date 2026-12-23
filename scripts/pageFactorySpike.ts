@@ -266,7 +266,6 @@ export async function workspacePage(stage: 'plan' | 'build' | 'test', name: stri
 					'--platform=node',
 					'--external:vite',
 					'--external:@sveltejs/vite-plugin-svelte',
-					'--external:svelte/server',
 					'--external:miniflare',
 					'--external:playwright',
 					'--external:jose',
@@ -278,6 +277,30 @@ export async function workspacePage(stage: 'plan' | 'build' | 'test', name: stri
 				{ stdio: 'inherit' }
 			);
 			execFileSync('node', [bundle], { stdio: 'inherit' });
+			if (all) {
+				const directory = resolve(output, 'pictures', revision + '-' + randomUUID());
+				execFileSync(
+					'bun',
+					[
+						'x',
+						'--no-install',
+						'playwright',
+						'test',
+						'hub-catalog.spec.ts',
+						'--workers=1',
+						'--reporter=line'
+					],
+					{
+						cwd: resolve('packages/hub'),
+						stdio: 'inherit',
+						env: { ...process.env, HARNESS_VERIFY: '1', HUB_CATALOG_CAPTURE_DIR: directory }
+					}
+				);
+				const manifest = read(join(directory, 'manifest.json'));
+				if (manifest.revision !== revision || manifest.images.length !== plans.length * 3)
+					throw new ExpectedCliError('Incomplete Hub picture set or different revision.');
+				console.log('Hub state pictures:', directory);
+			}
 			if (revision !== hubRevision() || saved.workerHash !== digest())
 				throw new ExpectedCliError('Hub build changed during tests.');
 			return { stage, name, revision };

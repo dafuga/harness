@@ -129,3 +129,66 @@ async function capturePagePart(
 	});
 	pictures.set(file, recordPicture(file, action.mode, actual, options));
 }
+
+// A host supplies the browser context and fixture. The plan can only select
+// accessible controls and assert their state, never evaluate arbitrary code.
+const control = z.strictObject({
+	role: z.enum([
+		'button',
+		'heading',
+		'navigation',
+		'dialog',
+		'group',
+		'region',
+		'textbox',
+		'tab',
+		'switch'
+	]),
+	name: label.optional(),
+	prefix: z.boolean().optional()
+});
+const target = z.strictObject({
+	within: z.array(control).max(6).default([]),
+	frame: z.boolean().default(false),
+	control
+});
+const interactions = z
+	.array(
+		z.discriminatedUnion('do', [
+			target.extend({ do: z.literal('click') }),
+			target.extend({ do: z.literal('visible') }),
+			target.extend({ do: z.literal('fill'), value: label }),
+			z.strictObject({ do: z.literal('text'), within: z.array(control).max(6), value: label })
+		])
+	)
+	.min(1)
+	.max(128);
+
+export async function checkInteractions(page: Page, raw: unknown) {
+	const steps = interactions.parse(raw);
+	const byRole = (item: z.infer<typeof control>) => ({
+		name:
+			item.prefix && item.name
+				? new RegExp('^' + item.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+				: item.name,
+		exact: !item.prefix
+	});
+	for (const action of steps) {
+		const [first, ...more] = action.within;
+		let scope = first ? page.getByRole(first.role, byRole(first)) : page.locator('body');
+		for (const parent of more) scope = scope.getByRole(parent.role, byRole(parent));
+		if (action.do === 'text') {
+			await scope.getByText(action.value, { exact: true }).waitFor({ state: 'visible' });
+			continue;
+		}
+		const frame = scope.locator('iframe');
+		if (action.frame && (await frame.getAttribute('sandbox')) !== 'allow-scripts')
+			throw Error('Embedded preview must isolate the host origin');
+		const host = action.frame ? frame.contentFrame() : scope;
+		const element = host.getByRole(action.control.role, byRole(action.control));
+		if (action.do === 'click') await element.click();
+		else if (action.do === 'fill') await element.fill(action.value);
+		else await element.waitFor({ state: 'visible' });
+	}
+	return steps.length;
+}

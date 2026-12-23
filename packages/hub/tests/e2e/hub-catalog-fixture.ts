@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { expect } from '../../../../test/support/browserTest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
@@ -158,4 +160,47 @@ async function deviceFixtures(page: Page) {
 			}
 		})
 	);
+}
+
+const html = '<!doctype html><button onclick="this.textContent=\'Playing\'">Play</button>';
+const revision = createHash('sha256').update(html).digest('hex');
+const project = { project: 'elan', name: 'Élan', revision };
+export async function importedProject(page: Page, comment: string) {
+	await hubHomeFixture(page, 'default');
+	const messages: {
+		id: string;
+		threadId: string;
+		revision: string;
+		text: string;
+		at: string;
+	}[] = [];
+	await page.route(
+		/\/api\/hub-home\?page=prototype&operation=(?:imports|importComment)(?:&|$)/,
+		async (route) => {
+			const req = route.request();
+			if (req.method() === 'POST') {
+				const body = req.postDataJSON();
+				expect(body).toMatchObject({
+					action: 'comment',
+					project: 'elan',
+					revision,
+					text: comment
+				});
+				messages.push({
+					id: body.requestId,
+					threadId: body.requestId,
+					revision,
+					text: body.text,
+					at: new Date().toISOString()
+				});
+				return route.fulfill({ json: { ok: true } });
+			}
+			return route.fulfill({
+				json: new URL(req.url()).searchParams.has('q.project')
+					? { ...project, html, messages }
+					: { projects: [project] }
+			});
+		}
+	);
+	return messages;
 }
