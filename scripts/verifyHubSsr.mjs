@@ -3,8 +3,7 @@ import { generateWebPushKeys } from '../src/services/projects-sessions/tracker-w
 import states from '../designs/built-states.json';
 import { createServer } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { render } from 'svelte/server';
-import { readdirSync, statSync } from 'node:fs';
+import { readdirSync, lstatSync } from 'node:fs';
 import {
 	testRenderedStates,
 	testPageOperations
@@ -30,7 +29,8 @@ async function checkBuiltStates() {
 	const scan = (dir) => {
 		for (const file of readdirSync(dir)) {
 			const path = resolve(dir, file);
-			if (statSync(path).isDirectory()) scan(path);
+			if (lstatSync(path).isSymbolicLink()) continue;
+			if (lstatSync(path).isDirectory()) scan(path);
 			else if (file.endsWith('.svelte')) {
 				const key = file.slice(0, -7);
 				assert(!modules.has(key), 'Duplicate component: ' + key);
@@ -56,6 +56,8 @@ async function checkBuiltStates() {
 		server: { middlewareMode: true, hmr: false, watch: null }
 	});
 	try {
+		// The compiled components and renderer must share one Svelte context.
+		const { render } = await vite.ssrLoadModule('svelte/server');
 		const report = await testRenderedStates(states, async (key, props) => {
 			assert(modules.has(key), 'Missing component: ' + key);
 			const mod = await vite.ssrLoadModule(modules.get(key));
