@@ -4,7 +4,7 @@ import { ada } from './hosted-fixture';
 import { catalogCapture, catalogDirectory } from './hub-home-capture';
 import { listProjectPlatforms } from '../../src/lib/factories/PlatformsServerFactory';
 import type { Capture } from './hub-catalog-fixture.types';
-import { fixture, account, publishHome, reminder } from './hub-catalog-fixture';
+import { fixture, account, componentNames, publishHome, reminder } from './hub-catalog-fixture';
 import { enter, openPlatforms } from './hub-catalog-flow';
 const directory = catalogDirectory();
 const sizes = {
@@ -131,7 +131,7 @@ test('exports the dark Hub catalog with verified Home in Open prototype', async 
 				await expect(page.locator('.proj-summary')).toHaveText('Harness runs on 5 platforms');
 				for (const name of [
 					'13 pages on iOS',
-					'49 components on Web',
+					`${componentNames.length} components on Web`,
 					'20 app factories on Web',
 					'29 server factories on Cloudflare Worker'
 				]) {

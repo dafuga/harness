@@ -7,6 +7,9 @@ import { ada } from './hosted-fixture';
 import contracts from '../../../reports/src/lib/projects-sessions/hub-home/hubContracts.json' with { type: 'json' };
 import type { Page } from '@playwright/test';
 import type { Capture } from './hub-catalog-fixture.types';
+export const componentNames = Object.keys(contracts.contracts).filter(
+	(name) => !name.endsWith('Factory')
+);
 export const account = {
 	currentDeviceId: 'Phone',
 	devices: ['Phone', 'Laptop'].map((name) => ({
@@ -144,9 +147,7 @@ export async function publishHome(
 		name === 'Home' ? row : source(name.replace('Sign-in', 'SignIn') + 'Page', 'page')
 	);
 	const names = Object.keys(contracts.contracts);
-	const components = names
-		.filter((name) => !name.endsWith('Factory'))
-		.map((name) => source(name, 'component'));
+	const components = componentNames.map((name) => source(name, 'component'));
 	const factories = names
 		.filter((name) => name.endsWith('Factory'))
 		.map((name) => source(name, 'factory'));
