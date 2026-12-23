@@ -64,11 +64,12 @@ Plan and build the integrated example with `harness plan page PlansPage --target
 ```sh
 harness plan page HubPages --target engine --no-publish --json
 harness build page HubPages --target engine --no-publish --json
+harness test HubPages
 ```
 
-Planning runs up to three workers and records the selected component files, operation names and access policy. Build checks every input against the saved plans before running one Hub compilation. Register a distinct composition only after verifying its props and behavior. The planner requires a unique directly imported implementation. Standalone design previews retain their fixtures.
+Planning runs up to three workers and records the selected component files, operation names, route templates, server factories and access policy. Specific routes take priority over a gateway. If a method has no unambiguous handler, planning fails. Build checks every input against the saved plans before running one Hub compilation. Register a distinct composition only after verifying its props and behavior. The planner requires a unique directly imported implementation. Standalone design previews retain their fixtures.
 
-The hosted workspace uses its existing Svelte screens and service handlers. Its JSON governs page data and operations. Authentication exchanges, linked-device sessions, native Vault operations and static assets retain their specialized transports. This experiment leaves other clients and the original service routes available.
+The hosted workspace uses its existing Svelte screens and service handlers. Its JSON governs page data and operations. Authentication exchanges, linked-device sessions, native Vault operations and static assets retain their specialized transports. The migration keeps other clients and the original service routes available.
 
 ## Factory contracts
 
@@ -122,9 +123,10 @@ node .cache/harness/d1-check.mjs d1
 ```
 
 
-After the Hub build, verify the compiled SvelteKit server and hydration with temporary D1 sessions. These checks require no live user login.
+Run `harness test HubPages` after the batch build. The engine rejects a different revision, modified output or a stale plan. For a single page build, use `harness test PlansPage --target engine` to check the build and shared server behavior. Browser captures run on the complete batch.
 
-```sh
-node_modules/.bin/esbuild scripts/verifyHubSsr.mjs --bundle --format=esm --platform=node --external:miniflare --external:playwright --external:jose '--external:cloudflare:*' '--alias:$reports=./packages/reports/src' '--alias:$desktop=./packages/desktop/src' --outfile=.cache/harness/ssr-check.mjs
-node .cache/harness/ssr-check.mjs
-```
+- `designs/built-states.json` supplies rendered examples, fixture names, required and forbidden text, counts and ordering. Callbacks and slot implementations stay in the trusted host.
+- `designs/page-access.json` and `designs/page-operations.json` generate signed-in and guest forwarding cases. The downstream transport is simulated. The separate server checks use the built SvelteKit server, local D1 and temporary accounts to exercise data isolation and browser hydration.
+- `designs/hub-checks.json` declares the pages to capture, expected data sources and embedded project actions. The picture runner requires the page set to match the registry, which prevents a new page from silently missing coverage. It exercises the compiled Hub with local fixtures in one Chromium worker.
+
+The command prints the picture directory under `.cache/harness/rbscd6/workspace/pictures/`. The manifest records the commit and digest of each PNG. Captures are review candidates. A successful run verifies that the checks passed and the pictures were generated. It does not approve a visual change.
