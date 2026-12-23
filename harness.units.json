@@ -554,7 +554,7 @@
 			"reason": "Hub and the Mac app share the realtime reconnect, coalescing and read contracts through the Reports build alias."
 		},
 		{
-			"from": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+			"from": "packages/hub/src/components/projects-sessions/hubReadChannel.ts",
 			"specifier": "$reports/lib/projects-sessions/realtime/coalesced",
 			"to": "packages/reports/src/lib/projects-sessions/realtime/coalesced.ts",
 			"reason": "Hub and the Mac app share the realtime reconnect, coalescing and read contracts through the Reports build alias."
@@ -5340,6 +5340,36 @@
 			"specifier": "$reports/lib/projects-sessions/project-overview/trackerReadTargets",
 			"to": "packages/reports/src/lib/projects-sessions/project-overview/trackerReadTargets.ts",
 			"reason": "Linked Home reads use the Reports build alias for Tracker responses and card selection."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/HubHome.svelte",
+			"specifier": "$reports/lib/projects-sessions/hub-home/ProjectsFactory.read",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/ProjectsFactory.read.ts",
+			"reason": "The projects view reads the shared project parts through its page transport."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubHomeClient.types.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubHomeView.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubHomeView.types.ts",
+			"reason": "The client reads the shared Home view."
+		},
+		{
+			"from": "packages/hub/src/components/projects-sessions/hubProjectReads.svelte.ts",
+			"specifier": "$reports/components/projects-sessions/hub-home/hubPagesShell.types",
+			"to": "packages/reports/src/components/projects-sessions/hub-home/hubPagesShell.types.ts",
+			"reason": "Project requests follow the active shared page."
+		},
+		{
+			"from": "packages/hub/src/routes/api/hub-home/homeRequests.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/hubHome.types",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/hubHome.types.ts",
+			"reason": "Home validates requests against the published snapshot."
+		},
+		{
+			"from": "packages/hub/src/routes/api/hub-home/homeRequests.ts",
+			"specifier": "$reports/lib/projects-sessions/hub-home/homeChatInput",
+			"to": "packages/reports/src/lib/projects-sessions/hub-home/homeChatInput.ts",
+			"reason": "Home checks the schedule target before accepting chat input."
 		}
 	]
 }
