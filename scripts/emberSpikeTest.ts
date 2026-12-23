@@ -1,3 +1,4 @@
+// @harness-uid u_zn5zrf4qwq
 import { strict as assert } from 'node:assert';
 import { buildProgram } from '../src/cli/program';
 import { loadCliProgram } from '../src/cli/loadCliProgram';

@@ -1,0 +1,46 @@
+{
+	"schemaVersion": 1,
+	"id": "script.query-spike-test",
+	"uid": "u_ykmcto3753",
+	"kind": "script",
+	"title": "querySpikeTest",
+	"responsibility": "Checks that unauthorized or invalid fields are rejected before reading Plans data.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/querySpikeTest.ts"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.query-spike",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/querySpikeTest.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/querySpikeTest.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -25,6 +25,11 @@
 				"type": "() => string | undefined",
 				"required": true,
 				"description": "Reactive getter returning the signed-in account ID to read for, or undefined."
+			},
+			{
+				"name": "provideHubHomeSource.seed",
+				"type": "{ page: string; home: Readings['home'] } | null",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -56,6 +61,11 @@
 						"type": "() => string | undefined",
 						"required": true,
 						"description": "Reactive getter returning the signed-in account ID to read for, or undefined."
+					},
+					{
+						"name": "provideHubHomeSource.seed",
+						"type": "{ page: string; home: Readings['home'] } | null",
+						"required": false
 					}
 				],
 				"outputs": [

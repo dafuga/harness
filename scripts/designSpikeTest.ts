@@ -1,3 +1,4 @@
+// @harness-uid u_734hpuozyq
 import assert from 'node:assert/strict';
 import { design, inventory } from '../packages/engine/src/lib/development-tooling/design';
 import { plans, detail } from './plansSpikeView';

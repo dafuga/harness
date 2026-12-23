@@ -1,3 +1,4 @@
+// @harness-uid u_p6jf2hwtj4
 // Read-only report inputs. Show measured image agreement independently of the action checks.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { relative } from 'node:path';

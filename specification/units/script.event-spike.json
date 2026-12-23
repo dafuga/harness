@@ -1,0 +1,332 @@
+{
+	"schemaVersion": 1,
+	"id": "script.event-spike",
+	"uid": "u_vzfxecme2o",
+	"kind": "script",
+	"title": "eventSpike",
+	"responsibility": "Validates control bindings and connects local effects, approved writes and factory callbacks.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/eventSpike.ts"],
+		"symbols": [
+			"fieldPolicy",
+			"baseFields",
+			"actionPlan",
+			"initial",
+			"envelope",
+			"mockSession",
+			"backend",
+			"install",
+			"preview",
+			"interactive",
+			"controls",
+			"primary",
+			"initialBindings",
+			"dependencies",
+			"wire"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "backend.definition",
+				"type": "z.input<typeof actionPlan>",
+				"required": true
+			},
+			{
+				"name": "install.definition",
+				"type": "Record<string, z.input<typeof actionPlan>>",
+				"required": true
+			},
+			{
+				"name": "install.fields",
+				"type": "typeof baseFields",
+				"required": false
+			},
+			{
+				"name": "install.storage",
+				"type": "PreferencePersistence",
+				"required": false
+			},
+			{
+				"name": "install.effects",
+				"type": "Effects",
+				"required": false
+			},
+			{
+				"name": "preview.definition",
+				"type": "z.input<typeof actionPlan>",
+				"required": true
+			},
+			{
+				"name": "preview.principal",
+				"type": "Principal | null",
+				"required": false
+			},
+			{
+				"name": "interactive.definition",
+				"type": "Record<string, z.input<typeof actionPlan>>",
+				"required": true
+			},
+			{
+				"name": "interactive.principal",
+				"type": "Principal | null",
+				"required": false
+			},
+			{
+				"name": "interactive.fields",
+				"type": "typeof baseFields",
+				"required": false
+			},
+			{
+				"name": "interactive.remote",
+				"type": "Record<string, boolean>",
+				"required": false
+			},
+			{
+				"name": "interactive.effects",
+				"type": "Effects",
+				"required": false
+			},
+			{
+				"name": "wire.input",
+				"type": "Record<string, z.input<typeof actionPlan>>",
+				"required": true
+			},
+			{
+				"name": "wire.modules",
+				"type": "string[]",
+				"required": false
+			},
+			{
+				"name": "wire.fields",
+				"type": "typeof baseFields",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "baseFields",
+				"type": "unknown"
+			},
+			{
+				"name": "actionPlan",
+				"type": "unknown"
+			},
+			{
+				"name": "initial",
+				"type": "unknown"
+			},
+			{
+				"name": "mockSession",
+				"type": "Principal"
+			},
+			{
+				"name": "backend",
+				"type": "unknown"
+			},
+			{
+				"name": "install",
+				"type": "unknown"
+			},
+			{
+				"name": "preview",
+				"type": "unknown"
+			},
+			{
+				"name": "interactive",
+				"type": "unknown"
+			},
+			{
+				"name": "controls",
+				"type": "unknown"
+			},
+			{
+				"name": "primary",
+				"type": "unknown"
+			},
+			{
+				"name": "initialBindings",
+				"type": "unknown"
+			},
+			{
+				"name": "dependencies",
+				"type": "unknown"
+			},
+			{
+				"name": "wire",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "backend",
+				"inputs": [
+					{
+						"name": "backend.definition",
+						"type": "z.input<typeof actionPlan>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "backend",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "install",
+				"inputs": [
+					{
+						"name": "install.definition",
+						"type": "Record<string, z.input<typeof actionPlan>>",
+						"required": true
+					},
+					{
+						"name": "install.fields",
+						"type": "typeof baseFields",
+						"required": false
+					},
+					{
+						"name": "install.storage",
+						"type": "PreferencePersistence",
+						"required": false
+					},
+					{
+						"name": "install.effects",
+						"type": "Effects",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "install",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "preview",
+				"inputs": [
+					{
+						"name": "preview.definition",
+						"type": "z.input<typeof actionPlan>",
+						"required": true
+					},
+					{
+						"name": "preview.principal",
+						"type": "Principal | null",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "preview",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "interactive",
+				"inputs": [
+					{
+						"name": "interactive.definition",
+						"type": "Record<string, z.input<typeof actionPlan>>",
+						"required": true
+					},
+					{
+						"name": "interactive.principal",
+						"type": "Principal | null",
+						"required": false
+					},
+					{
+						"name": "interactive.fields",
+						"type": "typeof baseFields",
+						"required": false
+					},
+					{
+						"name": "interactive.remote",
+						"type": "Record<string, boolean>",
+						"required": false
+					},
+					{
+						"name": "interactive.effects",
+						"type": "Effects",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "interactive",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "wire",
+				"inputs": [
+					{
+						"name": "wire.input",
+						"type": "Record<string, z.input<typeof actionPlan>>",
+						"required": true
+					},
+					{
+						"name": "wire.modules",
+						"type": "string[]",
+						"required": false
+					},
+					{
+						"name": "wire.fields",
+						"type": "typeof baseFields",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "wire",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.database-spike",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/eventSpike.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/eventSpike.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

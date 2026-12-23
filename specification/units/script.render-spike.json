@@ -1,0 +1,209 @@
+{
+	"schemaVersion": 1,
+	"id": "script.render-spike",
+	"uid": "u_vo4gm3kydv",
+	"kind": "script",
+	"title": "renderSpike",
+	"responsibility": "Publishes local design and plan previews using the same compiled component tree.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/renderSpike.ts"],
+		"symbols": [
+			"interSheet",
+			"serverEntry",
+			"clientEntry",
+			"publishDemo",
+			"mockData",
+			"publishPlan"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "publishDemo.out",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "publishDemo.rows",
+				"type": "object",
+				"required": true
+			},
+			{
+				"name": "publishDemo.css",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "publishDemo.js",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "publishDemo.server",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "publishDemo.custom",
+				"type": "boolean",
+				"required": true
+			},
+			{
+				"name": "mockData.out",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "publishPlan.out",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "publishPlan.request",
+				"type": "ReturnType<typeof import('./pageDataSpike').plansData>['query']",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "interSheet",
+				"type": "unknown"
+			},
+			{
+				"name": "serverEntry",
+				"type": "unknown"
+			},
+			{
+				"name": "clientEntry",
+				"type": "unknown"
+			},
+			{
+				"name": "publishDemo",
+				"type": "unknown"
+			},
+			{
+				"name": "mockData",
+				"type": "unknown"
+			},
+			{
+				"name": "publishPlan",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "publishDemo",
+				"inputs": [
+					{
+						"name": "publishDemo.out",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "publishDemo.rows",
+						"type": "object",
+						"required": true
+					},
+					{
+						"name": "publishDemo.css",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "publishDemo.js",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "publishDemo.server",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "publishDemo.custom",
+						"type": "boolean",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishDemo",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "mockData",
+				"inputs": [
+					{
+						"name": "mockData.out",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "mockData",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "publishPlan",
+				"inputs": [
+					{
+						"name": "publishPlan.out",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "publishPlan.request",
+						"type": "ReturnType<typeof import('./pageDataSpike').plansData>['query']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "publishPlan",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.page-data-spike",
+			"via": "dynamic-import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/renderSpike.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/renderSpike.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

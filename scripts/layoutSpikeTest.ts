@@ -1,3 +1,4 @@
+// @harness-uid u_lamjmxu6uo
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';

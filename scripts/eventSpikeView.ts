@@ -1,3 +1,4 @@
+// @harness-uid u_4me2b75l74
 // The review shell runs only in the local spike. It sends data-only definitions to the mock frame.
 export const actionStyles = `
 #actions label,#actions label>span{display:block;color:#bebdb7;font-size:13px}

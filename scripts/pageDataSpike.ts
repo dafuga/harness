@@ -1,3 +1,4 @@
+// @harness-uid u_afal552rsk
 import { pageData } from '../packages/engine/src/index';
 export { pageData };
 import type { View, Origin } from '../packages/engine/src/index';

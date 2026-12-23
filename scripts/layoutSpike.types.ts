@@ -1,3 +1,4 @@
+// @harness-uid u_rcowxaxlbc
 export type DesignOptions = {
 	migrate?: boolean;
 	json?: boolean;

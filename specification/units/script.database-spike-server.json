@@ -1,0 +1,229 @@
+{
+	"schemaVersion": 1,
+	"id": "script.database-spike-server",
+	"uid": "u_g2wtin2uoe",
+	"kind": "script",
+	"title": "databaseSpikeServer",
+	"responsibility": "Serves a page locally using an injected account, database and planned actions.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/databaseSpikeServer.ts"],
+		"symbols": ["out", "owner", "keys", "seedDatabase", "service", "listen", "withSqlite"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "seedDatabase.db",
+				"type": "RecordDatabase",
+				"required": true
+			},
+			{
+				"name": "seedDatabase.plan",
+				"type": "ReturnType<typeof defaultPlan>",
+				"required": false
+			},
+			{
+				"name": "service.db",
+				"type": "RecordDatabase",
+				"required": true
+			},
+			{
+				"name": "service.plan",
+				"type": "ReturnType<typeof defaultPlan>",
+				"required": false
+			},
+			{
+				"name": "listen.db",
+				"type": "RecordDatabase",
+				"required": true
+			},
+			{
+				"name": "listen.actor",
+				"type": "Principal | null",
+				"required": false
+			},
+			{
+				"name": "listen.plan",
+				"type": "ReturnType<typeof defaultPlan>",
+				"required": false
+			},
+			{
+				"name": "withSqlite.run",
+				"type": "(open: () => RecordDatabase) => Promise<void>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "out",
+				"type": "unknown"
+			},
+			{
+				"name": "owner",
+				"type": "Principal"
+			},
+			{
+				"name": "keys",
+				"type": "unknown"
+			},
+			{
+				"name": "seedDatabase",
+				"type": "unknown"
+			},
+			{
+				"name": "service",
+				"type": "unknown"
+			},
+			{
+				"name": "listen",
+				"type": "unknown"
+			},
+			{
+				"name": "withSqlite",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "seedDatabase",
+				"inputs": [
+					{
+						"name": "seedDatabase.db",
+						"type": "RecordDatabase",
+						"required": true
+					},
+					{
+						"name": "seedDatabase.plan",
+						"type": "ReturnType<typeof defaultPlan>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "seedDatabase",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "service",
+				"inputs": [
+					{
+						"name": "service.db",
+						"type": "RecordDatabase",
+						"required": true
+					},
+					{
+						"name": "service.plan",
+						"type": "ReturnType<typeof defaultPlan>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "service",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "listen",
+				"inputs": [
+					{
+						"name": "listen.db",
+						"type": "RecordDatabase",
+						"required": true
+					},
+					{
+						"name": "listen.actor",
+						"type": "Principal | null",
+						"required": false
+					},
+					{
+						"name": "listen.plan",
+						"type": "ReturnType<typeof defaultPlan>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "listen",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "withSqlite",
+				"inputs": [
+					{
+						"name": "withSqlite.run",
+						"type": "(open: () => RecordDatabase) => Promise<void>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "withSqlite",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.build-spike",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.database-spike",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.event-spike",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.plans-spike-fixture",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.query-spike",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/databaseSpikeServer.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/databaseSpikeServer.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,3 +1,4 @@
+// @harness-uid u_pyhwbp2ort
 import { z } from 'zod';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';

@@ -1,3 +1,4 @@
+// @harness-uid u_3nyu2urmhi
 import {
 	existsSync,
 	lstatSync,

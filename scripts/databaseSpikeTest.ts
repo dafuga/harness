@@ -1,3 +1,4 @@
+// @harness-uid u_budpszec7i
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import { withPostgres, sqlite } from './databaseSpike';

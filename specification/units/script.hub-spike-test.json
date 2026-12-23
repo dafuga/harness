@@ -1,0 +1,91 @@
+{
+	"schemaVersion": 1,
+	"id": "script.hub-spike-test",
+	"uid": "u_iu7g5irp4z",
+	"kind": "script",
+	"title": "hubSpikeTest",
+	"responsibility": "Checks the example page in Chromium and compares captured states to the design.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/hubSpikeTest.ts"],
+		"symbols": ["testHub"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "testHub.out",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "testHub.plan",
+				"type": "ReturnType<typeof hubPlan>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "testHub",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "testHub",
+				"inputs": [
+					{
+						"name": "testHub.out",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "testHub.plan",
+						"type": "ReturnType<typeof hubPlan>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "testHub",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.hub-spike",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.shared-checks-check-unit-pixels",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/hubSpikeTest.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/hubSpikeTest.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

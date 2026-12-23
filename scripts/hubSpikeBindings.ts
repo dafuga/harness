@@ -1,3 +1,4 @@
+// @harness-uid u_5ebbwabehz
 // The model chooses components and values, never executable markup or import paths.
 export const fixture = `<script>
  import AppShell from './AppShell.svelte';

@@ -1,3 +1,4 @@
+// @harness-uid u_korxoejxrp
 // bun scripts/buildSpike.ts [path to a plan exported from the inspector]
 // Consume the reviewed graph without rerunning discovery or substituting a different operation.
 import { strict as assert } from 'node:assert';

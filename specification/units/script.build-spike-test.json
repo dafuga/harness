@@ -1,0 +1,46 @@
+{
+	"schemaVersion": 1,
+	"id": "script.build-spike-test",
+	"uid": "u_gnuls3gqbc",
+	"kind": "script",
+	"title": "buildSpikeTest",
+	"responsibility": "Exercises the page build checks for valid plans, changed designs and missing behavior.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/buildSpikeTest.ts"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.build-spike",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/buildSpikeTest.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/buildSpikeTest.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

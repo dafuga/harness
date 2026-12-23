@@ -1,3 +1,4 @@
+// @harness-uid u_c5tekwialp
 import { SvelteMap } from 'svelte/reactivity';
 import type { ProjectSummary } from 'collaboration';
 import type { ProjectSnapshot } from '../../../../desktop/src/models/development-tooling/Desktop.types';

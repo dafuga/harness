@@ -1,3 +1,4 @@
+// @harness-uid u_g2wtin2uoe
 // Loopback only. The test host injects the principal and installed plan, never the HTTP client.
 import { readFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';

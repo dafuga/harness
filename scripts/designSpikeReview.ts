@@ -1,3 +1,4 @@
+// @harness-uid u_ucmlcpz4s4
 // Offline review artifact. The comparison gallery is optional.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';

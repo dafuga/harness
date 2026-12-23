@@ -1,0 +1,49 @@
+{
+	"schemaVersion": 1,
+	"id": "script.plans-spike-view",
+	"uid": "u_cqipr7acwr",
+	"kind": "script",
+	"title": "plansSpikeView",
+	"responsibility": "Describes the Plans list and detail views using reusable components.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/plansSpikeView.ts"],
+		"symbols": ["plans", "detail"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [
+			{
+				"name": "plans",
+				"type": "Intent[]"
+			},
+			{
+				"name": "detail",
+				"type": "Intent[]"
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/plansSpikeView.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/plansSpikeView.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

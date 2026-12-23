@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/components/projects-sessions/hubHomeReading.ts"],
-		"symbols": ["refresh", "refreshAll", "readFor"]
+		"symbols": ["refresh", "refreshAll", "receiveHome", "readFor"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -46,6 +46,26 @@
 				"description": "In-flight reads and turn counter used to discard outdated completions."
 			},
 			{
+				"name": "receiveHome.state",
+				"type": "Readings",
+				"required": true
+			},
+			{
+				"name": "receiveHome.account",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "receiveHome.page",
+				"type": "string | undefined",
+				"required": true
+			},
+			{
+				"name": "receiveHome.result",
+				"type": "NonNullable<Readings['home']>",
+				"required": true
+			},
+			{
 				"name": "readFor.browser",
 				"type": "HostedBrowser",
 				"required": true,
@@ -68,6 +88,11 @@
 				"type": "string",
 				"required": true,
 				"description": "Signed-in account ID whose Home snapshot may be read and cached."
+			},
+			{
+				"name": "readFor.page",
+				"type": "string",
+				"required": false
 			}
 		],
 		"outputs": [
@@ -150,6 +175,39 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "receiveHome",
+				"inputs": [
+					{
+						"name": "receiveHome.state",
+						"type": "Readings",
+						"required": true
+					},
+					{
+						"name": "receiveHome.account",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "receiveHome.page",
+						"type": "string | undefined",
+						"required": true
+					},
+					{
+						"name": "receiveHome.result",
+						"type": "NonNullable<Readings['home']>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "receiveHome",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "readFor",
 				"inputs": [
 					{
@@ -175,6 +233,11 @@
 						"type": "string",
 						"required": true,
 						"description": "Signed-in account ID whose Home snapshot may be read and cached."
+					},
+					{
+						"name": "readFor.page",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [

@@ -1,3 +1,4 @@
+// @harness-uid u_qitscem2a7
 import { registeredRecordFactories } from '../packages/hub/src/routes/api/hub-home/recordFactories';
 import { randomUUID } from 'node:crypto';
 import { realpathSync, renameSync, rmSync } from 'node:fs';

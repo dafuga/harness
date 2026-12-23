@@ -1,3 +1,4 @@
+// @harness-uid u_hbcg2gmntl
 // Local advisory search only. Never run discovered code or authorize a capability from a text match.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';

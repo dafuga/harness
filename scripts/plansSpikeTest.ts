@@ -1,3 +1,4 @@
+// @harness-uid u_qob4bwtjf4
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';

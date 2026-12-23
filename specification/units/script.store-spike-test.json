@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"id": "script.store-spike-test",
+	"uid": "u_35arqga6iq",
+	"kind": "script",
+	"title": "storeSpikeTest",
+	"responsibility": "Checks offline reads, state changes and data isolation across workspace scopes.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/storeSpikeTest.ts"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.plans-spike-fixture",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.query-spike",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/storeSpikeTest.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/storeSpikeTest.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

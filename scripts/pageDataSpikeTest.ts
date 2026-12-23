@@ -1,3 +1,4 @@
+// @harness-uid u_gxulcfnx24
 import assert from 'node:assert/strict';
 import { pageData, plansData, schema } from './pageDataSpike';
 import { inventory, design } from '../packages/engine/src/lib/development-tooling/design';

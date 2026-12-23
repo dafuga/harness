@@ -1,3 +1,4 @@
+// @harness-uid u_cqipr7acwr
 import type { Intent } from '../packages/engine/src/index';
 // Describe the roles, data and regions. Discovery supplies the component imports and contracts.
 export const plans: Intent[] = [

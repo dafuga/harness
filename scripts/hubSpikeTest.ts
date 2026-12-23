@@ -1,3 +1,4 @@
+// @harness-uid u_iu7g5irp4z
 import { pathToFileURL } from 'node:url';
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync } from 'node:fs';

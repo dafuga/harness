@@ -1,0 +1,188 @@
+{
+	"schemaVersion": 1,
+	"id": "script.build-spike",
+	"uid": "u_korxoejxrp",
+	"kind": "script",
+	"title": "buildSpike",
+	"responsibility": "Checks the saved page plan, design inputs and available modules before compiling the page.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/buildSpike.ts"],
+		"symbols": ["digest", "layoutFor", "pageScenario", "defaultPlan", "buildPlan"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "digest.out",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "layoutFor.dir",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "pageScenario.items",
+				"type": "{ progress?: number }[]",
+				"required": false
+			},
+			{
+				"name": "buildPlan.plan",
+				"type": "ReturnType<typeof defaultPlan>",
+				"required": true
+			},
+			{
+				"name": "buildPlan.available",
+				"type": "string[]",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "digest",
+				"type": "unknown"
+			},
+			{
+				"name": "layoutFor",
+				"type": "unknown"
+			},
+			{
+				"name": "pageScenario",
+				"type": "unknown"
+			},
+			{
+				"name": "defaultPlan",
+				"type": "unknown"
+			},
+			{
+				"name": "buildPlan",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "digest",
+				"inputs": [
+					{
+						"name": "digest.out",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "digest",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "layoutFor",
+				"inputs": [
+					{
+						"name": "layoutFor.dir",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "layoutFor",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "pageScenario",
+				"inputs": [
+					{
+						"name": "pageScenario.items",
+						"type": "{ progress?: number }[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageScenario",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "defaultPlan",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "defaultPlan",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "buildPlan",
+				"inputs": [
+					{
+						"name": "buildPlan.plan",
+						"type": "ReturnType<typeof defaultPlan>",
+						"required": true
+					},
+					{
+						"name": "buildPlan.available",
+						"type": "string[]",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildPlan",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.event-spike",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.page-factory-spike",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/buildSpike.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/buildSpike.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

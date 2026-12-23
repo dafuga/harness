@@ -1,0 +1,91 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.function.projects-sessions-hub-read-channel",
+	"uid": "u_anoq5lf3b7",
+	"kind": "function",
+	"title": "hubReadChannel",
+	"responsibility": "Combines permitted Home fields from storage and linked computers for the current reader.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/components/projects-sessions/hubReadChannel.ts"],
+		"symbols": ["readChannel"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "readChannel.options",
+				"type": "HubHomeReadOptions",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "readChannel",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readChannel",
+				"inputs": [
+					{
+						"name": "readChannel.options",
+						"type": "HubHomeReadOptions",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readChannel",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.function.projects-sessions-hub-home-client",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.function.projects-sessions-hub-home-reads",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.service.networking-security-linked-home",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-realtime-coalesced",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/projects-sessions/hubReadChannel.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/projects-sessions/hubReadChannel.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

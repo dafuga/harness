@@ -1,3 +1,4 @@
+// @harness-uid u_vo4gm3kydv
 // Server and client compile the same Svelte tree and subscribe to the same view model.
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';

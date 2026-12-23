@@ -1,0 +1,61 @@
+{
+	"schemaVersion": 1,
+	"id": "script.ember-spike-test",
+	"uid": "u_zn5zrf4qwq",
+	"kind": "script",
+	"title": "emberSpikeTest",
+	"responsibility": "Checks the default model and explicit model selection in the command interfaces.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/emberSpikeTest.ts"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-build",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "config.agents-providers-factory-ai-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "entry.load-cli-program",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "entry.program",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/emberSpikeTest.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/emberSpikeTest.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

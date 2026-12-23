@@ -1,3 +1,4 @@
+// @harness-uid u_jmdpwwgvib
 // Offline by default. Optional one-time font setup: bun scripts/plansSpike.ts --prepare-fonts
 import { execFileSync } from 'node:child_process';
 import { strict as assert } from 'node:assert';

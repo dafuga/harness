@@ -1,3 +1,4 @@
+// @harness-uid u_vzfxecme2o
 // A plan binds effects independently of callbacks. Only a trusted plan can install server callbacks.
 import { z } from 'zod';
 import type { Effects } from '../packages/engine/src/lib/development-tooling/testing';

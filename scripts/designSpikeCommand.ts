@@ -1,3 +1,4 @@
+// @harness-uid u_wdxviez7fz
 // Source-checkout experiment. Provider access is opt-in through --migrate.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, realpathSync } from 'node:fs';

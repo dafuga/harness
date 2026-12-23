@@ -1,3 +1,4 @@
+// @harness-uid u_o72gd6qwwi
 import assert from 'node:assert/strict';
 import {
 	preview,

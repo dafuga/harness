@@ -1,0 +1,127 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.module.projects-sessions-hub-plans-collection",
+	"uid": "u_57zxel7l6q",
+	"kind": "module",
+	"title": "hubPlansCollection",
+	"responsibility": "Defines the Plans collection projection and checks whether the current reader can access it.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/hub/src/lib/projects-sessions/hubPlansCollection.ts"],
+		"symbols": ["plansCollection", "workspaceReader", "visiblePlans"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "workspaceReader.actor",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "workspaceReader.owner",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "visiblePlans.reader",
+				"type": "ReturnType<typeof workspaceReader>",
+				"required": true
+			},
+			{
+				"name": "visiblePlans.plans",
+				"type": "readonly HomePlan[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "plansCollection",
+				"type": "unknown"
+			},
+			{
+				"name": "workspaceReader",
+				"type": "unknown"
+			},
+			{
+				"name": "visiblePlans",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "workspaceReader",
+				"inputs": [
+					{
+						"name": "workspaceReader.actor",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "workspaceReader.owner",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "workspaceReader",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "visiblePlans",
+				"inputs": [
+					{
+						"name": "visiblePlans.reader",
+						"type": "ReturnType<typeof workspaceReader>",
+						"required": true
+					},
+					{
+						"name": "visiblePlans.plans",
+						"type": "readonly HomePlan[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "visiblePlans",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/lib/projects-sessions/hubPlansCollection.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/lib/projects-sessions/hubPlansCollection.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

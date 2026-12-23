@@ -1,0 +1,46 @@
+{
+	"schemaVersion": 1,
+	"id": "script.design-spike-test",
+	"uid": "u_734hpuozyq",
+	"kind": "script",
+	"title": "designSpikeTest",
+	"responsibility": "Checks how the design step selects and reuses registered components.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/designSpikeTest.ts"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.plans-spike-view",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/designSpikeTest.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/designSpikeTest.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

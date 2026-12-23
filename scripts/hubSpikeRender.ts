@@ -1,3 +1,4 @@
+// @harness-uid u_yurugnsmzm
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { compilePage } from '../packages/engine/src/lib/development-tooling/compiler';

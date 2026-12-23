@@ -1,3 +1,4 @@
+// @harness-uid u_7l5puelj6l
 // Local CLI adapter. Project policy and operations are supplied here, outside the engine.
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, realpathSync, existsSync, readdirSync } from 'node:fs';

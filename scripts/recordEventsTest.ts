@@ -1,3 +1,4 @@
+// @harness-uid u_ceism2zdqm
 import assert from 'node:assert/strict';
 import {
 	d1Driver,

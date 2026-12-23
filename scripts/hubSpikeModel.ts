@@ -1,3 +1,4 @@
+// @harness-uid u_4fqs5qcv4l
 import { mkdtempSync, rmSync, existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';

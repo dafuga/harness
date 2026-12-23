@@ -8,17 +8,43 @@
 	"responsibilityOrigin": "declared",
 	"status": "active",
 	"owns": {
-		"source": ["packages/hub/src/components/projects-sessions/hubHomeClient.ts"],
-		"symbols": ["readHome", "homeSnapshot", "homeOutgoing"]
+		"source": [
+			"packages/hub/src/components/projects-sessions/hubHomeClient.ts",
+			"packages/hub/src/components/projects-sessions/hubHomeClient.types.ts"
+		],
+		"symbols": [
+			"selectSnapshot",
+			"readHome",
+			"homeSnapshot",
+			"homeOutgoing",
+			"pageTransport",
+			"pageApi",
+			"PageResult"
+		]
 	},
 	"contract": {
 		"origin": "declared",
 		"inputs": [
 			{
+				"name": "selectSnapshot.data",
+				"type": "OwnerHomeSnapshot",
+				"required": true
+			},
+			{
+				"name": "selectSnapshot.fields",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
 				"name": "readHome.api",
 				"type": "BrowserApi",
 				"required": true,
 				"description": "Authenticated browser API client that reads the owner projection."
+			},
+			{
+				"name": "readHome.page",
+				"type": "string",
+				"required": false
 			},
 			{
 				"name": "homeSnapshot.result",
@@ -31,6 +57,21 @@
 				"type": "BrowserApi",
 				"required": true,
 				"description": "Authenticated browser API client used to read and submit outgoing drafts."
+			},
+			{
+				"name": "pageTransport.page",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "pageTransport.send",
+				"type": "typeof fetch",
+				"required": false
+			},
+			{
+				"name": "pageApi.page",
+				"type": "string",
+				"required": true
 			}
 		],
 		"outputs": [
@@ -49,6 +90,29 @@
 		"errorStatus": "unknown",
 		"operations": [
 			{
+				"name": "selectSnapshot",
+				"inputs": [
+					{
+						"name": "selectSnapshot.data",
+						"type": "OwnerHomeSnapshot",
+						"required": true
+					},
+					{
+						"name": "selectSnapshot.fields",
+						"type": "readonly string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "selectSnapshot",
+						"type": "OwnerHomeSnapshot"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "readHome",
 				"inputs": [
 					{
@@ -56,12 +120,17 @@
 						"type": "BrowserApi",
 						"required": true,
 						"description": "Authenticated browser API client that reads the owner projection."
+					},
+					{
+						"name": "readHome.page",
+						"type": "string",
+						"required": false
 					}
 				],
 				"outputs": [
 					{
 						"name": "readHome",
-						"type": "Promise<ReadHomeResult>",
+						"type": "Promise<PageResult>",
 						"description": "Resolves to the owner access result, falling back to unavailable on request failure."
 					}
 				],
@@ -107,6 +176,47 @@
 				],
 				"errors": [],
 				"errorStatus": "none-found"
+			},
+			{
+				"name": "pageTransport",
+				"inputs": [
+					{
+						"name": "pageTransport.page",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "pageTransport.send",
+						"type": "typeof fetch",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageTransport",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "pageApi",
+				"inputs": [
+					{
+						"name": "pageApi.page",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pageApi",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
 			}
 		],
 		"initialization": []

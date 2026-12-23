@@ -1,0 +1,46 @@
+{
+	"schemaVersion": 1,
+	"id": "script.planner-spike-test",
+	"uid": "u_z3msss6i6j",
+	"kind": "script",
+	"title": "plannerSpikeTest",
+	"responsibility": "Checks factory and module suggestions against a sample brief.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/plannerSpikeTest.ts"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.planner-spike",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/plannerSpikeTest.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/plannerSpikeTest.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

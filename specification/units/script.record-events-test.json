@@ -1,0 +1,86 @@
+{
+	"schemaVersion": 1,
+	"id": "script.record-events-test",
+	"uid": "u_ceism2zdqm",
+	"kind": "script",
+	"title": "recordEventsTest",
+	"responsibility": "Verifies database change dispatch, rollback and retries with the selected adapter.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/recordEventsTest.ts"],
+		"symbols": ["databaseChecks"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "databaseChecks.driver",
+				"type": "RecordDriver",
+				"required": true
+			},
+			{
+				"name": "databaseChecks.open",
+				"type": "(callback: (e: DatabaseEvent) => Promise<void>) => ReturnType<typeof asyncRecords>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "databaseChecks",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "databaseChecks",
+				"inputs": [
+					{
+						"name": "databaseChecks.driver",
+						"type": "RecordDriver",
+						"required": true
+					},
+					{
+						"name": "databaseChecks.open",
+						"type": "(callback: (e: DatabaseEvent) => Promise<void>) => ReturnType<typeof asyncRecords>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "databaseChecks",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.database-spike",
+			"via": "dynamic-import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/recordEventsTest.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/recordEventsTest.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

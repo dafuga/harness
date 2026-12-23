@@ -1,3 +1,4 @@
+// @harness-uid u_j2uf7fipkp
 import { seedRows } from './querySpike';
 import assert from 'node:assert/strict';
 import { compile } from 'svelte/compiler';

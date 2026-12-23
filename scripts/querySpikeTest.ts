@@ -1,3 +1,4 @@
+// @harness-uid u_ykmcto3753
 import assert from 'node:assert/strict';
 import { resolveQuery, seedRows } from './querySpike';
 const pageQuery = {

@@ -1,3 +1,4 @@
+// @harness-uid u_5ph7c7a4hi
 // Run under the shared heavy gate. Keep one subscription request or browser open at a time.
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';

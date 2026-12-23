@@ -1,3 +1,4 @@
+// @harness-uid u_vtxjzqgnss
 // A persisted query. Only the server supplies the session, scope and resolver.
 import { z } from 'zod';
 import { plansCollection } from '../packages/hub/src/lib/projects-sessions/hubPlansCollection';

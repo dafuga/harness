@@ -1,3 +1,4 @@
+// @harness-uid u_z3msss6i6j
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { factories, plan, exampleBrief } from './plannerSpike';

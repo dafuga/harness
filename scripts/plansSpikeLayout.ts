@@ -1,3 +1,4 @@
+// @harness-uid u_ih5avtq7as
 // Bind existing design styles to the catalog's selectors. Component internals need explicit adapters.
 import postcss from 'postcss';
 

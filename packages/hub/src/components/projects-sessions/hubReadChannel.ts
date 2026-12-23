@@ -1,3 +1,4 @@
+// @harness-uid u_anoq5lf3b7
 import { coalesced } from '$reports/lib/projects-sessions/realtime/coalesced';
 import { LinkedHomeService } from '../../services/networking-security/LinkedHomeService';
 import { readHome, selectSnapshot, pageApi } from './hubHomeClient';

@@ -1,0 +1,214 @@
+{
+	"schemaVersion": 1,
+	"id": "script.workflow-spike",
+	"uid": "u_7l5puelj6l",
+	"kind": "script",
+	"title": "workflowSpike",
+	"responsibility": "Runs page composition stages and tests saved page builds with the selected database.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/workflowSpike.ts"],
+		"symbols": ["composeWorkflow", "builtPages", "testBuiltPages"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "composeWorkflow.stage",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "composeWorkflow.page",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "composeWorkflow.options",
+				"type": "{ plan?: string; database?: string; json?: boolean }",
+				"required": true
+			},
+			{
+				"name": "composeWorkflow.root",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "testBuiltPages.page",
+				"type": "string",
+				"required": false
+			},
+			{
+				"name": "testBuiltPages.database",
+				"type": "string",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "composeWorkflow",
+				"type": "unknown"
+			},
+			{
+				"name": "builtPages",
+				"type": "unknown"
+			},
+			{
+				"name": "testBuiltPages",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "composeWorkflow",
+				"inputs": [
+					{
+						"name": "composeWorkflow.stage",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "composeWorkflow.page",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "composeWorkflow.options",
+						"type": "{ plan?: string; database?: string; json?: boolean }",
+						"required": true
+					},
+					{
+						"name": "composeWorkflow.root",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "composeWorkflow",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "builtPages",
+				"inputs": [],
+				"outputs": [
+					{
+						"name": "builtPages",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "testBuiltPages",
+				"inputs": [
+					{
+						"name": "testBuiltPages.page",
+						"type": "string",
+						"required": false
+					},
+					{
+						"name": "testBuiltPages.database",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "testBuiltPages",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.build-spike",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.component-spike",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.factory-contracts-spike",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.hub-spike",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.layout-spike",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.page-data-spike",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.planner-spike",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.render-spike",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.shared-checks-check-unit-pixels",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/workflowSpike.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/workflowSpike.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

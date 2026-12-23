@@ -1,3 +1,4 @@
+// @harness-uid u_4qiwdh6dah
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import policies from '../designs/page-access.json';

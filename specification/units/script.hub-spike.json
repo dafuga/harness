@@ -1,0 +1,165 @@
+{
+	"schemaVersion": 1,
+	"id": "script.hub-spike",
+	"uid": "u_pyhwbp2ort",
+	"kind": "script",
+	"title": "hubSpike",
+	"responsibility": "Creates a reference-based Hub example and applies its design, plan and build steps.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/hubSpike.ts"],
+		"symbols": ["hubPlan", "hubWorkflow", "preview"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "hubPlan.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hubWorkflow.stage",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "hubWorkflow.name",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "preview.name",
+				"type": "string",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "hubPlan",
+				"type": "unknown"
+			},
+			{
+				"name": "hubWorkflow",
+				"type": "unknown"
+			},
+			{
+				"name": "preview",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "hubPlan",
+				"inputs": [
+					{
+						"name": "hubPlan.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hubPlan",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "hubWorkflow",
+				"inputs": [
+					{
+						"name": "hubWorkflow.stage",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "hubWorkflow.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "hubWorkflow",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "preview",
+				"inputs": [
+					{
+						"name": "preview.name",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "preview",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.hub-spike-bindings",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.hub-spike-catalog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.hub-spike-model",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.hub-spike-render",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.hub-spike-test",
+			"via": "dynamic-import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.layout-spike",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/hubSpike.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/hubSpike.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}
