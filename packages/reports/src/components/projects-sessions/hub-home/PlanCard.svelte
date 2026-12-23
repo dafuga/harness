@@ -1,5 +1,6 @@
 <!-- @harness-tier molecule -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
+<!-- @harness-uid u_t34n3k25uz -->
 <script lang="ts">
 	import StatusLabel from './StatusLabel.svelte';
 	import { formatModelName } from '$reports/lib/projects-sessions/hub-home/modelDisplayName';

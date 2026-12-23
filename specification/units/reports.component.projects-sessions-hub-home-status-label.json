@@ -1,0 +1,87 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-status-label",
+	"uid": "u_z444qarygv",
+	"kind": "component",
+	"title": "StatusLabel",
+	"responsibility": "Displays a compact status pill with the appropriate tone and fallback label.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.shared-primitives-atoms-html-span"
+		]
+	},
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/StatusLabel.svelte"],
+		"symbols": ["StatusLabel"]
+	},
+	"contract": {
+		"origin": "declared",
+		"primitives": ["reports.component.explorer-ui-explorer-kit-pill"],
+		"inputs": [
+			{
+				"name": "StatusLabel.state",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Preferred state code for choosing the display tone."
+			},
+			{
+				"name": "StatusLabel.status",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Status used when a separate state or display label is absent."
+			},
+			{
+				"name": "StatusLabel.label",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Explicit caption to display in the pill."
+			}
+		],
+		"outputs": [
+			{
+				"name": "StatusLabel",
+				"type": "markup",
+				"description": "Status pill with a readable caption or an unavailable indication."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-pill",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/StatusLabel.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/StatusLabel.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

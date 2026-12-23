@@ -1,3 +1,4 @@
+// @harness-uid u_bl5xvb5dzw
 /**
  * Registered Hub backend API factory names matching designs/factories/<Name>/factory.json.
  * Every SvelteKit +server.ts route in packages/hub delegates to one of these factories.

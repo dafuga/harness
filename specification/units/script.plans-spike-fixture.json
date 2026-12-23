@@ -121,7 +121,7 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.module.projects-sessions-hub-home-plans-factory",
+			"unit": "reports.module.projects-sessions-hub-home-plans-view",
 			"via": "import",
 			"origin": "derived"
 		}

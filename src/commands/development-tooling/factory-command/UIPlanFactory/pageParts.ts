@@ -1,3 +1,4 @@
+// @harness-uid u_mxay2kte4f
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';

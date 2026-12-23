@@ -130,11 +130,6 @@
 			"origin": "derived"
 		},
 		{
-			"unit": "reports.module.projects-sessions-hub-home-plans-factory",
-			"via": "import",
-			"origin": "derived"
-		},
-		{
 			"unit": "reports.style.hub-home-opus-home",
 			"via": "import",
 			"origin": "derived"

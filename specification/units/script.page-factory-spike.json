@@ -16,7 +16,7 @@
 		"inputs": [
 			{
 				"name": "workspacePage.stage",
-				"type": "'plan' | 'build'",
+				"type": "'plan' | 'build' | 'test'",
 				"required": true
 			},
 			{
@@ -98,7 +98,7 @@
 				"inputs": [
 					{
 						"name": "workspacePage.stage",
-						"type": "'plan' | 'build'",
+						"type": "'plan' | 'build' | 'test'",
 						"required": true
 					},
 					{
@@ -182,12 +182,17 @@
 	},
 	"dependencies": [
 		{
-			"unit": "command.development-tooling-factory-command-uiplan-factory-page-plan",
+			"unit": "command.development-tooling-factory-command-uiplan-factory-page-parts",
 			"via": "import",
 			"origin": "derived"
 		},
 		{
 			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.factories-hub-api-bindings",
 			"via": "import",
 			"origin": "derived"
 		}

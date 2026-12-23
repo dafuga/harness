@@ -1,3 +1,4 @@
+// @harness-uid u_f3qmygbsx7
 import type { HomeLiveOverview, HomeWorkRow } from './homeLive.types';
 import type { HomeAgent, HomePlan } from './hubHome.types';
 

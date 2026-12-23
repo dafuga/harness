@@ -1,0 +1,89 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-plan-card",
+	"uid": "u_t34n3k25uz",
+	"kind": "component",
+	"title": "PlanCard",
+	"responsibility": "Displays a single plan, its owner, current status and progress and opens the selected plan.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "molecule",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-status-label",
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-span",
+			"reports.component.shared-primitives-atoms-html-strong"
+		]
+	},
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/PlanCard.svelte"],
+		"symbols": ["PlanCard"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "PlanCard.card",
+				"type": "ReturnType<typeof planCard>",
+				"required": true,
+				"description": "Plan and derived owner, progress and status values for this row."
+			},
+			{
+				"name": "PlanCard.open",
+				"type": "(id: string) => void",
+				"required": true,
+				"description": "Callback that opens the details for the selected plan identifier."
+			}
+		],
+		"outputs": [
+			{
+				"name": "PlanCard",
+				"type": "markup",
+				"description": "Interactive plan row with progress and status."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-status-label",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-span",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-strong",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/PlanCard.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/PlanCard.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

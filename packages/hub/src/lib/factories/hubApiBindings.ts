@@ -1,3 +1,4 @@
+// @harness-uid u_bl5xvb5dzw
 import type { HubApiFactoryRouteBinding } from './hubApiBindings.types';
 
 export const catalogRoutes = [

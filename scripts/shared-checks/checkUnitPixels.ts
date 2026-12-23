@@ -1,3 +1,4 @@
+// @harness-uid u_gdnvfil6vv
 import { PNG } from 'pngjs';
 
 function matches(a: PNG, b: PNG, pos: { x: number; y: number }, threshold: number) {

@@ -1,3 +1,4 @@
+// @harness-uid u_mwbdotgmsl
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, realpathSync } from 'node:fs';
