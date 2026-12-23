@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest';
-import { collection } from '../../../../engine/src/collection';
+import { collection } from '../../../../engine/src/lib/development-tooling/collection';
 import { render } from 'svelte/server';
 import HubPlansCollection from '../../../src/components/projects-sessions/HubPlansCollection.svelte';
 import {

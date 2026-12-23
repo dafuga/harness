@@ -1,3 +1,4 @@
+import type { ResourceSettings } from './store.types';
 // The same observable snapshot for design seeds, an authorized reader, and a validated local copy.
 import { rememberOnDevice } from '@dafuga01/factory-runtime/modules/rememberOnDevice';
 import type { OpenDeviceStore } from '@dafuga01/factory-runtime/modules/rememberOnDevice.types';
@@ -5,21 +6,14 @@ import { writable } from 'svelte/store';
 import type { Scope, Snapshot } from './contracts';
 
 const cache = rememberOnDevice({ format: 'json' });
-export function resource<T>(settings: {
-	dataset: string;
-	version: number;
-	open: OpenDeviceStore;
-	validate: (raw: unknown) => T;
-	authorize: (scope: Scope) => boolean;
-}) {
-	const state = writable<Snapshot<T>>({ status: 'loading', data: null });
+export function resource<T>(settings: ResourceSettings<T>) {
+	const state = writable<Snapshot<T>>(loading());
 	let generation = 0;
 	function clear() {
 		generation++;
-		state.set({ status: 'loading', data: null });
+		state.set(loading());
 	}
-	const cacheKey = ({ source, owner, workspace }: Scope) =>
-		JSON.stringify([settings.dataset, settings.version, source, owner, workspace]);
+	const cacheKey = scopeKey(settings.dataset, settings.version);
 	function seed(scope: Scope, value: unknown) {
 		generation++;
 		if (!settings.authorize(scope)) {
@@ -39,30 +33,15 @@ export function resource<T>(settings: {
 			return;
 		}
 		const key = cacheKey(scope);
-		function refuse() {
-			cache.write(settings.open, key, null);
-			state.set({ status: 'refused', data: null });
-		}
 		if (!read) {
-			// Only an explicit offline policy can read a stale snapshot.
-			const local = cache.read(settings.open, key);
-			if (local !== null) {
-				try {
-					const data = settings.validate(local);
-					state.set({ status: 'offline', data });
-					return;
-				} catch {
-					cache.write(settings.open, key, null);
-				}
-			}
-			state.set({ status: 'unavailable', data: null });
+			state.set(offlineSnapshot(settings.open, key, settings.validate));
 			return;
 		}
 		try {
 			const value = await read();
 			if (ticket !== generation) return;
 			if (!allowed()) {
-				refuse();
+				state.set(refused(settings.open, key));
 				return;
 			}
 			const data = settings.validate(value);
@@ -71,11 +50,41 @@ export function resource<T>(settings: {
 		} catch (error) {
 			if (ticket !== generation) return;
 			if (!allowed() || (error instanceof Error && error.message.startsWith('Refused:'))) {
-				refuse();
+				state.set(refused(settings.open, key));
 				return;
 			}
 			state.set({ status: 'unavailable', data: null });
 		}
 	}
 	return { subscribe: state.subscribe, seed, load, clear };
+}
+
+function offlineSnapshot<T>(
+	open: OpenDeviceStore,
+	key: string,
+	validate: (raw: unknown) => T
+): Snapshot<T> {
+	// Only an explicit offline policy can read a stale snapshot.
+	const local = cache.read(open, key);
+	if (local !== null) {
+		try {
+			const data = validate(local);
+			return { status: 'offline', data };
+		} catch {
+			cache.write(open, key, null);
+		}
+	}
+	return { status: 'unavailable', data: null };
+}
+function scopeKey(dataset: string, version: number) {
+	return ({ source, owner, workspace }: Scope) =>
+		JSON.stringify([dataset, version, source, owner, workspace]);
+}
+
+function loading(): Snapshot<never> {
+	return { status: 'loading', data: null };
+}
+function refused(open: OpenDeviceStore, key: string): Snapshot<never> {
+	cache.write(open, key, null);
+	return { status: 'refused', data: null };
 }

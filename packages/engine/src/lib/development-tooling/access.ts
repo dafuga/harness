@@ -1,3 +1,4 @@
+import type { Route } from './access.types';
 import { z } from 'zod';
 import type { FieldInfo, Principal } from './contracts';
 
@@ -54,7 +55,7 @@ export const mutation = z.strictObject({
 	save: z.boolean(),
 	sendValue: z.boolean().default(false)
 });
-type Route = z.infer<typeof mutation> & { serverClick: string; serverChange: string };
+
 export function checkRoute(plan: Route, field: z.infer<typeof fieldPolicy> | undefined) {
 	if (!field || field.name !== plan.target) throw Error('Missing field permissions');
 	if (

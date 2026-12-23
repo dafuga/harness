@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { compilePage } from '../packages/engine/src/compiler';
+import { compilePage } from '../packages/engine/src/lib/development-tooling/compiler';
 import { atomicComponents } from '../src/templates/development-tooling/atomicPreprocess.js';
 import { pageStyles } from './plansSpikeLayout';
 import { clientEntry, serverEntry, publishDemo } from './renderSpike';
@@ -115,7 +115,7 @@ export async function renderHub(out: string, rows: unknown) {
 			$reports: reports,
 			$shared: reports + '/components',
 			$hub: resolve('packages/hub/src'),
-			'resource-store': resolve('packages/engine/src/store.ts'),
+			'resource-store': resolve('packages/engine/src/lib/development-tooling/store.ts'),
 			query: resolve('scripts/querySpike.ts')
 		}
 	};

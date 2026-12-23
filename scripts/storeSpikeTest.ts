@@ -1,7 +1,7 @@
 import { seedRows } from './querySpike';
 import assert from 'node:assert/strict';
 import { get } from 'svelte/store';
-import { resource } from '../packages/engine/src/runtime';
+import { resource } from '../packages/engine/src/lib/development-tooling/runtime';
 import { plansStore, readRecords } from './plansSpikeFixture';
 import type { Scope } from '../packages/engine/src/index';
 const data = new Map<string, string>();

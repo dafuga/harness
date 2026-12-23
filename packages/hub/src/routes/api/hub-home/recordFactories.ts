@@ -1,4 +1,4 @@
-import type { DatabaseFactories } from '../../../../../engine/src/recordEvents';
+import type { DatabaseFactories } from '../../../../../engine/src/lib/development-tooling/recordEvents';
 
 export const registeredRecordFactories = ['HomeServerFactory'] as const;
 // Home's account refresh operation. A queued row may belong to

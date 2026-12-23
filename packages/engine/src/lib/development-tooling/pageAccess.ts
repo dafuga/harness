@@ -1,3 +1,6 @@
+import { routeTarget, requestEncoder } from './routeParameters';
+import type { PageIdentity } from './pageAccess.types';
+export type { PageIdentity } from './pageAccess.types';
 import { z } from 'zod';
 
 const key = z
@@ -27,7 +30,7 @@ const schema = z.strictObject({
 	)
 });
 const request = z.strictObject({ page: pageId });
-export type PageIdentity = { actor: string; owner: string };
+
 export function projectFields<T extends object>(source: T, fields: readonly string[]) {
 	return Object.fromEntries(
 		fields
@@ -123,7 +126,6 @@ export function pageOperations(raw: unknown) {
 			})
 		)
 		.parse(raw);
-	const valid = (s: string) => /^[a-zA-Z0-9_-][a-zA-Z0-9_.:-]{0,255}$/.test(s);
 	function decode(params: URLSearchParams, method: string) {
 		const page = params.get('page'),
 			operation = params.get('operation');
@@ -135,28 +137,9 @@ export function pageOperations(raw: unknown) {
 		if ([...rest.keys()].some((name) => rest.getAll(name).length !== 1)) return null;
 		rest.delete('page');
 		rest.delete('operation');
-		const path = [];
-		for (const part of route.path.split('/')) {
-			if (!part.startsWith(':')) {
-				path.push(part);
-				continue;
-			}
-			const name = 'arg.' + part.slice(1),
-				value = rest.get(name);
-			if (!value || !valid(value)) return null;
-			path.push(encodeURIComponent(value));
-			rest.delete(name);
-		}
-		const query = new URLSearchParams();
-		for (const name of route.query) {
-			const value = rest.get('q.' + name);
-			if (value === null) continue;
-			if (value.length > 2048) return null;
-			query.set(name, value);
-			rest.delete('q.' + name);
-		}
-		if (rest.size) return null;
-		const target = path.join('/');
+		const parsed = routeTarget(route, rest);
+		if (!parsed) return null;
+		const { target, query } = parsed;
 		// A literal path such as /imports must not be addressable via a less specific parameter.
 		if (
 			target !== route.path &&
@@ -165,29 +148,7 @@ export function pageOperations(raw: unknown) {
 			return null;
 		return { page, operation, target: target + (query.size ? '?' + query : '') };
 	}
-	function encode(page: string, method: string, address: string) {
-		if (!address.startsWith('/api/') || address.includes('#')) throw Error('Invalid page request');
-		const url = new URL(address, 'https://local.invalid');
-		const path = url.pathname.split('/');
-		for (const [operation, route] of Object.entries(routes)) {
-			if (route.method !== method) continue;
-			const template = route.path.split('/');
-			const params = new URLSearchParams({ page, operation });
-			if (
-				template.length !== path.length ||
-				!template.every((part, index) => {
-					if (!part.startsWith(':')) return part === path[index];
-					params.set('arg.' + part.slice(1), decodeURIComponent(path[index]!));
-					return true;
-				})
-			)
-				continue;
-			for (const [k, v] of url.searchParams) params.append('q.' + k, v);
-			if (decode(params, method)) return params;
-		}
-		throw Error('Unregistered page request');
-	}
-	return { decode, encode };
+	return { decode, encode: requestEncoder(routes, decode) };
 }
 
 // Resolve identity inside each request. Never hydrate a reply for another account or page.

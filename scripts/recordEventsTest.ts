@@ -7,7 +7,7 @@ import {
 	d1Records,
 	type RecordDriver,
 	type DatabaseEvent
-} from '../packages/engine/src/recordEvents';
+} from '../packages/engine/src/lib/development-tooling/recordEvents';
 const rules = {
 	version: 1,
 	fields: [

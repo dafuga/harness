@@ -7,7 +7,7 @@ import type { ReadHomeResult } from '$reports/components/projects-sessions/hub-h
 
 import registry from '../../../../../designs/page-operations.json';
 import { browserApi } from '../../routes/browserApi';
-import { pageOperations, projectFields } from '../../../../engine/src/pageAccess';
+import { pageOperations, projectFields } from '../../../../engine/src/lib/development-tooling/pageAccess';
 export function selectSnapshot(
 	data: OwnerHomeSnapshot,
 	fields: readonly string[]

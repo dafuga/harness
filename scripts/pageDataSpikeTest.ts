@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { pageData, plansData, schema } from './pageDataSpike';
-import { inventory, design } from '../packages/engine/src/design';
+import { inventory, design } from '../packages/engine/src/lib/development-tooling/design';
 import { plans, detail } from './plansSpikeView';
 const items = inventory('packages/reports/src/components');
 const data = plansData(design(items, plans, '').views!, design(items, detail, '').views!);

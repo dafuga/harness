@@ -6,17 +6,20 @@ import {
 	databasePlan,
 	databaseSchema,
 	type DatabasePlan
-} from '../packages/engine/src/recordEvents';
+} from '../packages/engine/src/lib/development-tooling/recordEvents';
 import assert from 'node:assert/strict';
 import { promisify } from 'node:util';
 import registry from '../designs/page-operations.json';
-import { pageAccess, pageOperations } from '../packages/engine/src/pageAccess';
+import {
+	pageAccess,
+	pageOperations
+} from '../packages/engine/src/lib/development-tooling/pageAccess';
 import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pageRules from '../designs/page-access.json';
-import { collection } from '../packages/engine/src/collection';
+import { collection } from '../packages/engine/src/lib/development-tooling/collection';
 import { ExpectedCliError } from '../src/core/errors';
 import { engineParts } from '../src/commands/development-tooling/factory-command/UIPlanFactory/pagePlan';
 
@@ -25,7 +28,18 @@ const manifest = 'designs/engine-pages/plans.json';
 const inputs = [
 	'designs/database.json',
 	'packages/hub/src/routes/api/hub-home/recordFactories.ts',
-	'packages/engine/src/recordEvents.ts',
+	'packages/hub/src/lib/factories/recordDelivery.ts',
+	'packages/hub/src/routes/api/sync/syncAccount.ts',
+	...[
+		'recordEvents',
+		'recordSchema',
+		'recordDrivers',
+		'recordDispatcher',
+		'accountRecords',
+		'access',
+		'pageAccess',
+		'routeParameters'
+	].map((name) => 'packages/engine/src/lib/development-tooling/' + name + '.ts'),
 	'packages/hub/src/routes/+layout.server.ts',
 	'packages/hub/src/routes/+layout.ts',
 	'packages/hub/src/routes/+layout.svelte',
@@ -36,8 +50,6 @@ const inputs = [
 	'packages/hub/src/routes/api/hub-home/+server.ts',
 	'packages/reports/src/components/projects-sessions/hub-home/HubPersonalWorkspace.svelte',
 	'packages/hub/src/components/projects-sessions/hubPersonalClient.svelte.ts',
-	'packages/engine/src/access.ts',
-	'packages/engine/src/pageAccess.ts',
 	'designs/page-access.json',
 	'packages/hub/src/routes/api/hub-home/pageData.ts',
 	'packages/hub/src/components/projects-sessions/hubHomeReading.ts',
@@ -67,7 +79,7 @@ function describe(name: string) {
 	if (spec)
 		deps.push(
 			'packages/hub/src/lib/projects-sessions/hubPlansCollection.ts',
-			'packages/engine/src/collection.ts'
+			'packages/engine/src/lib/development-tooling/collection.ts'
 		);
 	if (scope === 'project' || id === 'projects')
 		deps.push(

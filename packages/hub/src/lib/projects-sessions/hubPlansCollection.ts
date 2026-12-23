@@ -1,4 +1,4 @@
-import { collection } from '../../../../engine/src/collection';
+import { collection } from '../../../../engine/src/lib/development-tooling/collection';
 import spec from '../../../../../designs/engine-pages/plans.json';
 import type { HomePlan } from '../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
 

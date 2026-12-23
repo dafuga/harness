@@ -3,7 +3,7 @@ import { listProjects } from '../../../lib/factories/ProjectsServerFactory';
 import { readParts } from '../../../lib/factories/PartsServerFactory';
 import { hubQuery } from '../[...path]/hub-api-controller/hubHttp';
 import registry from '../../../../../../designs/page-operations.json';
-import { pageAccess, pageOperations, projectFields } from '../../../../../engine/src/pageAccess';
+import { pageAccess, pageOperations, projectFields } from '../../../../../engine/src/lib/development-tooling/pageAccess';
 import rules from '../../../../../../designs/page-access.json';
 import {
 	workspaceReader,
@@ -15,7 +15,7 @@ import { readHomeSnapshot } from './homeStore';
 
 import { hubRecords } from '../../../lib/factories/recordDelivery';
 import database from '../../../../../../designs/database.json';
-import { recordEndpoint, databasePlan } from '../../../../../engine/src/recordEvents';
+import { recordEndpoint, databasePlan } from '../../../../../engine/src/lib/development-tooling/recordEvents';
 const snapshotFields = registry.sources.filter(
 	(key) => key !== 'projectList' && key !== 'projectSnapshot'
 );

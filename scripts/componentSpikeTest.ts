@@ -4,8 +4,8 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { compile } from 'svelte/compiler';
-import { design, componentSnapshot } from '../packages/engine/src/design';
-import { compose } from '../packages/engine/src/compose';
+import { design, componentSnapshot } from '../packages/engine/src/lib/development-tooling/design';
+import { compose } from '../packages/engine/src/lib/development-tooling/compose';
 import { designCatalog } from './componentSpike';
 
 const root = mkdtempSync(join(tmpdir(), 'design-catalog-'));

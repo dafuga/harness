@@ -1,4 +1,4 @@
-import { resolveLayout } from '../packages/engine/src/design';
+import { resolveLayout } from '../packages/engine/src/lib/development-tooling/design';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';

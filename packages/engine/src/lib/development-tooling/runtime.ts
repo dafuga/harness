@@ -1,14 +1,9 @@
+import type { Entry, Persistence } from './runtime.types';
+export type { Journaled, Persistence } from './runtime.types';
 export { resource } from './store';
 export { assemble } from './assemble';
 
 import { applyChangeOnce } from '@dafuga01/factory-runtime/modules/applyChangeOnce';
-
-type Entry = { hash: string; answer: string[] };
-export type Journaled<S> = S & { journal: [string, Entry][] };
-export interface Persistence<S> {
-	read(): { revision: number; payload: Journaled<S> };
-	commit(expected: number, payload: Journaled<S>): boolean;
-}
 
 // Scope an instance to one account and dataset. Persist the receipt and state in the same write.
 export function revisionStore<S extends object>(

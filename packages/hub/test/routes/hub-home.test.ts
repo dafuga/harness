@@ -351,8 +351,8 @@ test('page operations use only registered routes for the browser session and pre
 });
 
 test('the shared endpoint scopes D1 fields and fires the planned factory after a committed change', async () => {
-	const { d1Records, recordEndpoint } = await import('../../../engine/src/recordEvents');
-	const { pageAccess } = await import('../../../engine/src/pageAccess');
+	const { d1Records, recordEndpoint } = await import('../../../engine/src/lib/development-tooling/recordEvents');
+	const { pageAccess } = await import('../../../engine/src/lib/development-tooling/pageAccess');
 	const fixture = overviewFixture();
 	const cookie = await fixture.browser();
 	const other = await fixture.browser(OTHER);

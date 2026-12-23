@@ -1,8 +1,6 @@
-import type { Brief, SearchItem, FactoryEntry } from './contracts';
-type CatalogFactory = SearchItem &
-	Pick<FactoryEntry, 'permissions' | 'context'> & { hasSteps: boolean };
-type CatalogModule = Omit<SearchItem, 'summary'> & { job: string };
-type Embed = (texts: string[]) => ReadonlyMap<string, number[]>;
+import type { CatalogFactory, CatalogModule, Embed } from './search.types';
+import type { Brief, SearchItem } from './contracts';
+
 function cosine(a: number[], b: number[]) {
 	const dot = a.reduce((sum, n, i) => sum + n * b[i]!, 0);
 	return dot / (Math.hypot(...a) * Math.hypot(...b));

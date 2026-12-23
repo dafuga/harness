@@ -4,7 +4,7 @@ import { recordExampleCases } from '../../../../test/support/recordExampleCases'
 import { createRawSnippet } from 'svelte';
 import { render } from 'svelte/server';
 import RootLayout from '../../src/routes/+layout.svelte';
-import { serverPage } from '../../../engine/src/pageAccess';
+import { serverPage } from '../../../engine/src/lib/development-tooling/pageAccess';
 import { ssr } from '../../src/routes/+layout';
 
 test('Isolates server rendering by request', async () => {

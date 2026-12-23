@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { FactoryFailure, testFactories, flowAdapter, type FactoryAdapter } from '../src/testing';
+import { FactoryFailure, testFactories, flowAdapter, type FactoryAdapter } from '../src/lib/development-tooling/testing';
 
 const test = {
 	name: 'Approve',

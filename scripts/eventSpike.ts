@@ -1,8 +1,8 @@
 // A plan binds effects independently of callbacks. Only a trusted plan can install server callbacks.
 import { z } from 'zod';
-import type { Effects } from '../packages/engine/src/testing';
+import type { Effects } from '../packages/engine/src/lib/development-tooling/testing';
 import type { PreferencePersistence } from './databaseSpike.types';
-import { revisionStore } from '../packages/engine/src/runtime';
+import { revisionStore } from '../packages/engine/src/lib/development-tooling/runtime';
 import type { Principal } from '../packages/engine/src/index';
 
 import { wireActions, fieldPolicy, mutation, transport } from '../packages/engine/src/index';

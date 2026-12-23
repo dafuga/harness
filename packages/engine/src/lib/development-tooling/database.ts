@@ -1,11 +1,6 @@
+import type { RecordDatabase } from './database.types';
+export type { RecordDatabase } from './database.types';
 /** A single record is the atomic unit, including its revision and processed command IDs. */
-export interface RecordDatabase {
-	readonly engine: string;
-	read<T>(id: string): { revision: number; payload: T } | null;
-	create(id: string, payload: object): void;
-	replace(id: string, expectedRevision: number, payload: object): boolean;
-	close(): void;
-}
 
 // Drivers are injected so the same package works in a host with its own connection lifecycle.
 export const table = 'spike_records';

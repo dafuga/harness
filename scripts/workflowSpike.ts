@@ -5,13 +5,13 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { ExpectedCliError } from '../src/core/errors';
 import { pageData, type Origin, type View } from '../packages/engine/src/index';
-import { checkPage } from '../packages/engine/src/pictures';
+import { checkPage } from '../packages/engine/src/lib/development-tooling/pictures';
 import { comparePixels } from './shared-checks/checkUnitPixels';
 import { defaultPlan, buildPlan, digest, layoutFor, pageScenario } from './buildSpike';
 import { outputFor } from './layoutSpike';
 import { mockData, publishPlan } from './renderSpike';
 import { plan } from './plannerSpike';
-import { componentSnapshot } from '../packages/engine/src/design';
+import { componentSnapshot } from '../packages/engine/src/lib/development-tooling/design';
 import { componentRules } from './componentSpike';
 import { plansData } from './pageDataSpike';
 

@@ -7,7 +7,7 @@ import type { HubApiRuntime } from '../../../utils/networking-security/hubRuntim
 
 export interface HomeDeps extends OverviewDeps {
 	localFetch?: typeof fetch;
-	records?: import('../../../../../engine/src/recordEvents').RecordEndpoint;
+	records?: import('../../../../../engine/src/lib/development-tooling/recordEvents').RecordEndpoint;
 	projects?: () => HubApiRuntime;
 	loadDocument?: (
 		actor: Actor,

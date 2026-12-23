@@ -4,8 +4,8 @@ import { strict as assert } from 'node:assert';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
-import { pageChecks } from '../packages/engine/src/pictures';
-import { contracts } from '../packages/engine/src/testing';
+import { pageChecks } from '../packages/engine/src/lib/development-tooling/pictures';
+import { contracts } from '../packages/engine/src/lib/development-tooling/testing';
 import { workspaceSpec } from './pageFactorySpike';
 import { wire, initialBindings, dependencies } from './eventSpike';
 

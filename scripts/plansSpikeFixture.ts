@@ -8,7 +8,7 @@ import type {
 	HomePlan
 } from '../packages/reports/src/lib/projects-sessions/hub-home/hubHome.types';
 import { z } from 'zod';
-import { resource } from '../packages/engine/src/runtime';
+import { resource } from '../packages/engine/src/lib/development-tooling/runtime';
 import type { OpenDeviceStore } from '../packages/factory-runtime/src/workflows/factory-line/modules/rememberOnDevice.types';
 
 const count = z.number().int().nonnegative();

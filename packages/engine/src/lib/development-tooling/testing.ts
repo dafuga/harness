@@ -1,3 +1,5 @@
+import type { Effects, FactoryAdapter } from './testing.types';
+export type { Effects, FactoryAdapter } from './testing.types';
 // The host registers trusted adapters. JSON supplies scenarios and expectations only.
 import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
@@ -40,17 +42,6 @@ export const contracts = z
 			ctx.addIssue({ code: 'custom', message: 'Duplicate factory or test name' });
 	});
 
-export interface Effects {
-	write(path: string, value: unknown): void;
-	trigger(factory: string): void;
-	module(id: string): void;
-	request(payload: unknown): void;
-}
-export type FactoryAdapter = (
-	input: Record<string, unknown>,
-	actor: string,
-	effects: Effects
-) => unknown;
 export class FactoryFailure extends Error {
 	constructor(readonly code: string) {
 		super(code);

@@ -1,3 +1,4 @@
+import type { Compare } from './pictures.types';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Page } from 'playwright-core';
@@ -29,11 +30,6 @@ export const pageChecks = z.strictObject({
 	viewport: z.strictObject({ width: size, height: size }),
 	steps: z.array(step).min(1).max(128)
 });
-type Compare = (
-	reference: Buffer,
-	actual: Buffer,
-	threshold: number
-) => { different: number; diff?: Buffer };
 
 // Candidates and approved references have different roots. A missing reference is never approved by a test.
 export function recordPicture(
@@ -98,30 +94,38 @@ export async function checkPage(
 			case 'escape':
 				await page.keyboard.press('Escape');
 				break;
-			case 'picture': {
-				const file =
-					[action.component, action.state, viewport.width + 'x' + viewport.height].join('-') +
-					'.png';
-				if (pictures.has(file)) throw Error('Duplicate component state ' + file);
-				let target = page.locator('[data-part="' + action.component + '"]');
-				if (action.button)
-					target = target.filter({
-						has: page.getByRole('button', { name: action.button, exact: true })
-					});
-				if (action.text) target = target.filter({ hasText: action.text });
-				await target.waitFor();
-				await page.evaluate(async () => {
-					await document.fonts.ready;
-				});
-				const actual = await target.screenshot({
-					animations: 'disabled',
-					caret: 'hide',
-					scale: 'css'
-				});
-				pictures.set(file, recordPicture(file, action.mode, actual, options));
+			case 'picture':
+				await capturePagePart(page, action, viewport, pictures, options);
 				break;
-			}
 		}
 	}
 	return [...pictures.values()];
+}
+
+async function capturePagePart(
+	page: Page,
+	action: Extract<z.infer<typeof pageChecks>['steps'][number], { do: 'picture' }>,
+	viewport: { width: number; height: number },
+	pictures: Map<string, ReturnType<typeof recordPicture>>,
+	options: Parameters<typeof recordPicture>[3]
+) {
+	const file =
+		[action.component, action.state, viewport.width + 'x' + viewport.height].join('-') + '.png';
+	if (pictures.has(file)) throw Error('Duplicate component state ' + file);
+	let target = page.locator('[data-part="' + action.component + '"]');
+	if (action.button)
+		target = target.filter({
+			has: page.getByRole('button', { name: action.button, exact: true })
+		});
+	if (action.text) target = target.filter({ hasText: action.text });
+	await target.waitFor();
+	await page.evaluate(async () => {
+		await document.fonts.ready;
+	});
+	const actual = await target.screenshot({
+		animations: 'disabled',
+		caret: 'hide',
+		scale: 'css'
+	});
+	pictures.set(file, recordPicture(file, action.mode, actual, options));
 }

@@ -5,12 +5,12 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { parseExpressionAt } from 'acorn';
-import { compilePage } from '../packages/engine/src/compiler';
+import { compilePage } from '../packages/engine/src/lib/development-tooling/compiler';
 import { atomicComponents } from '../src/templates/development-tooling/atomicPreprocess.js';
 
 import { clientEntry, serverEntry, publishDemo, interSheet } from './renderSpike';
 import { compose } from '../packages/engine/src/index';
-import { design, componentSnapshot } from '../packages/engine/src/design';
+import { design, componentSnapshot } from '../packages/engine/src/lib/development-tooling/design';
 import { designCatalog } from './componentSpike';
 import { plans, detail } from './plansSpikeView';
 
@@ -278,7 +278,7 @@ const settings = {
 	virtual,
 	preprocessors: atomicComponents(),
 	alias: {
-		'resource-store': resolve('packages/engine/src/runtime.ts'),
+		'resource-store': resolve('packages/engine/src/lib/development-tooling/runtime.ts'),
 		'event-preview': resolve('scripts/eventSpike.ts'),
 		query: resolve('scripts/querySpike.ts'),
 		$reports: reports,

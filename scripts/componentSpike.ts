@@ -10,7 +10,7 @@ import {
 	writeFileSync
 } from 'node:fs';
 import { join } from 'node:path';
-import { componentCatalog, inventory, type ComponentChange } from '../packages/engine/src/design';
+import { componentCatalog, inventory, type ComponentChange } from '../packages/engine/src/lib/development-tooling/design';
 import { ExpectedCliError } from '../src/core/errors';
 
 const file = 'designs/components.json';

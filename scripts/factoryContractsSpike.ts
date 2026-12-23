@@ -1,6 +1,6 @@
 // Trusted project bindings. The engine never imports a path or evaluates code from the test JSON.
 import { z } from 'zod';
-import { FactoryFailure, testFactories, type FactoryAdapter } from '../packages/engine/src/testing';
+import { FactoryFailure, testFactories, type FactoryAdapter } from '../packages/engine/src/lib/development-tooling/testing';
 import { initial, primary, mockSession, interactive, install, baseFields } from './eventSpike';
 import type { defaultPlan } from './buildSpike';
 

@@ -1,5 +1,5 @@
 import type { LayoutServerLoad } from './$types';
-import { serverPage } from '../../../engine/src/pageAccess';
+import { serverPage } from '../../../engine/src/lib/development-tooling/pageAccess';
 import registry from '../../../../designs/page-access.json';
 import { browserAuth } from '../utils/accounts-access/browserAuth';
 import { browserApi } from './browserApi';

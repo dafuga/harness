@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import policies from '../designs/page-access.json';
 import registry from '../designs/page-operations.json';
-import { pageOperations, pageAccess } from '../packages/engine/src/pageAccess';
+import { pageOperations, pageAccess } from '../packages/engine/src/lib/development-tooling/pageAccess';
 const sources = [...new Set(Object.values(policies.pages).flatMap((p) => p.read))];
 const endpoint = pageAccess(
 	{ ...policies, users: { alice: { plans: ['plans'], settings: ['providers'] } } },

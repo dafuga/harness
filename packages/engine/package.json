@@ -8,14 +8,14 @@
 	"private": true,
 	"exports": {
 		".": "./src/index.ts",
-		"./database": "./src/recordEvents.ts",
-		"./page-access": "./src/pageAccess.ts",
-		"./collection": "./src/collection.ts",
-		"./design": "./src/design.ts",
-		"./runtime": "./src/runtime.ts",
-		"./compiler": "./src/compiler.ts",
-		"./testing": "./src/testing.ts",
-		"./pictures": "./src/pictures.ts"
+		"./database": "./src/lib/development-tooling/recordEvents.ts",
+		"./page-access": "./src/lib/development-tooling/pageAccess.ts",
+		"./collection": "./src/lib/development-tooling/collection.ts",
+		"./design": "./src/lib/development-tooling/design.ts",
+		"./runtime": "./src/lib/development-tooling/runtime.ts",
+		"./compiler": "./src/lib/development-tooling/compiler.ts",
+		"./testing": "./src/lib/development-tooling/testing.ts",
+		"./pictures": "./src/lib/development-tooling/pictures.ts"
 	},
 	"dependencies": {
 		"zod": "^4.6.5"

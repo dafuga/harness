@@ -1,11 +1,17 @@
+import type { ComponentChange } from './components.types';
+export type { ComponentChange } from './components.types';
 // Design identities are independent of filenames. Replay against the current inventory, never compiled JS.
 import { z } from 'zod';
 import type { Candidate } from './contracts';
 
 const name = z.string().regex(/^[A-Z][A-Za-z0-9_]*$/);
-const change = z.strictObject({ operation: z.enum(['rename', 'merge']), from: name, to: name });
+export const change = z.strictObject({
+	operation: z.enum(['rename', 'merge']),
+	from: name,
+	to: name
+});
 const schema = z.strictObject({ version: z.literal(1), changes: z.array(change) });
-export type ComponentChange = z.infer<typeof change>;
+
 // Keep unrelated catalog edits from invalidating a page. Follow chains in reverse.
 export function componentSnapshot(raw: unknown, catalog: object) {
 	const { changes } = schema.parse(raw);
@@ -45,25 +51,34 @@ export function componentCatalog(items: Candidate[], raw: unknown, next?: Compon
 			return;
 		}
 		const target = find(to);
-		if (source.unsupported || target.unsupported || !source.types || !target.types)
-			throw Error('Review both component contracts before merging');
-		for (const kind of ['props', 'slots'] as const) {
-			for (const key of source[kind] ?? []) {
-				if (
-					!target[kind]?.includes(key) ||
-					!source.types[key] ||
-					target.types[key] !== source.types[key] ||
-					(!source.required?.includes(key) && target.required?.includes(key))
-				)
-					throw Error('Incompatible ' + kind + ' binding ' + key + ' on ' + to);
-			}
-		}
-		for (const key of target.required ?? [])
-			if (!source.required?.includes(key)) throw Error('New required input ' + key + ' on ' + to);
+		checkMerge(source, target);
 		target.aliases.push(from, ...source.aliases);
 		entries.splice(entries.indexOf(source), 1);
 	}
 	if (next) rules.changes.push(change.parse(next));
 	for (const rule of rules.changes) apply(rule);
 	return { items: entries, rules, find };
+}
+
+function checkMerge(source: Candidate, target: Candidate) {
+	const to = target.name;
+	if (source.unsupported || target.unsupported || !source.types || !target.types)
+		throw Error('Review both component contracts before merging');
+	checkBindings(source, target);
+	for (const key of target.required ?? [])
+		if (!source.required?.includes(key)) throw Error('New required input ' + key + ' on ' + to);
+}
+function checkBindings(source: Candidate, target: Candidate) {
+	const to = target.name;
+	for (const kind of ['props', 'slots'] as const) {
+		for (const key of source[kind] ?? []) {
+			if (
+				!target[kind]?.includes(key) ||
+				!source.types?.[key] ||
+				target.types?.[key] !== source.types?.[key] ||
+				(!source.required?.includes(key) && target.required?.includes(key))
+			)
+				throw Error('Incompatible ' + kind + ' binding ' + key + ' on ' + to);
+		}
+	}
 }
