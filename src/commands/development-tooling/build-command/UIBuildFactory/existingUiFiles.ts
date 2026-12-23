@@ -83,6 +83,7 @@ export function workspaceParts(root: string, page: string, entry: string, depend
 	const { read, files } = workspaceSnapshot(root, [entry, ...dependencies]);
 	const pending = new Set([entry]);
 	const names = new Map<string, string>();
+	const counts = new Map<string, number>();
 	const styles = new Map<string, string[]>();
 	function digest(inputs: string[]) {
 		const hash = createHash('sha256');
@@ -110,11 +111,8 @@ export function workspaceParts(root: string, page: string, entry: string, depend
 			.split('/')
 			.pop()!
 			.replace(/\.svelte$/, '');
-		if (names.has(name) && names.get(name) !== file)
-			throw Error(
-				'Ambiguous component ' + name + ' in ' + page + ': ' + names.get(name) + ', ' + file
-			);
-		names.set(name, file);
+		names.set(file, name);
+		counts.set(name, (counts.get(name) ?? 0) + 1);
 	}
 	const pageInputs = [...dependencies, ...styles.get(entry)!];
 	for (const dep of dependencies)
@@ -123,10 +121,13 @@ export function workspaceParts(root: string, page: string, entry: string, depend
 	return [
 		{ kind: 'page' as const, name: page, files: [entry], version: digest(pageInputs) },
 		...[...names]
-			.filter(([, file]) => file !== entry)
-			.map(([name, file]) => ({
+			.filter(([file]) => file !== entry)
+			.map(([file, name]) => ({
 				kind: 'component' as const,
-				name,
+				name:
+					counts.get(name) === 1
+						? name
+						: name + '_' + createHash('sha256').update(file).digest('hex').slice(0, 12),
 				files: [file],
 				version: digest(styles.get(file)!)
 			}))
