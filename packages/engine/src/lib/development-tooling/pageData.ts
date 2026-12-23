@@ -51,5 +51,5 @@ function visit(node: View, trace: (value: string, consumer: string) => void, sco
 	for (const [prop, path] of Object.entries(node.props ?? {}))
 		trace(scope + path, node.component + '.' + prop);
 	for (const children of Object.values(node.slots ?? {}))
-		for (const child of children) visit(child, trace);
+		for (const child of children) visit(child, trace, scope);
 }
