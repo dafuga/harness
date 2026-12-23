@@ -1,3 +1,4 @@
+import { parseArgs } from 'node:util';
 import { ExpectedCliError } from '../../core/errors';
 import { existsSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -172,6 +173,31 @@ export function registerSharedTests(test: Command) {
 		});
 }
 
+// Resolve files through TestFactory so package scripts and the repository use the same registry.
+async function workspaceUnits(workspace: string, args: string[]) {
+	const { runSelection } = await import('../../../scripts/shared-checks/checkUnitRun');
+	const { unitJobs } = await import('../../../scripts/shared-checks/checkUnitJobs');
+	const { values, positionals } = parseArgs({
+		args,
+		options: { list: { type: 'boolean' }, against: { type: 'string' } },
+		allowPositionals: true
+	});
+	const root = process.cwd();
+	const prefix = 'packages/' + workspace + '/';
+	const jobs = unitJobs(root, undefined, true).filter((job) => job.testFile?.startsWith(prefix));
+	const units = jobs
+		.filter(
+			(job) => !positionals.length || positionals.includes(job.testFile!.slice(prefix.length))
+		)
+		.map((job) => job.id);
+	if (!units.length || (positionals.length && units.length !== new Set(positionals).size))
+		throw new ExpectedCliError('Expected registered test paths relative to packages/' + workspace);
+	if (values.list) return console.log(JSON.stringify(units));
+	const result = await runSelection(root, { units, against: values.against });
+	console.log(JSON.stringify(result));
+	process.exitCode = result.completed ? 0 : 1;
+}
+
 async function runWorkspace(name: string, args: string[]) {
 	const cwd = process.cwd();
 	const workspace = basename(cwd);
@@ -183,17 +209,19 @@ async function runWorkspace(name: string, args: string[]) {
 			'reports-entities',
 			'desktop-web',
 			'desktop-electron',
-			'hub-web'
+			'hub-web',
+			'hub-units'
 		].includes(name) ||
 		!name.startsWith(workspace + '-') ||
 		basename(resolve(cwd, '..')) !== 'packages'
 	)
 		throw new ExpectedCliError('Unknown workspace suite.');
 	const suite = workspace === 'reports' ? 'reports-web' : name;
-	if (workspace !== 'reports') await verifyPreviewPort(workspace);
+	if (workspace !== 'reports' && name !== 'hub-units') await verifyPreviewPort(workspace);
 	const { runTestFactoryE2e } = await import('../../../scripts/shared-checks/e2eContainerPlan');
 	try {
 		process.chdir(resolve(cwd, '../..'));
+		if (name === 'hub-units') return await workspaceUnits(workspace, args);
 		process.exitCode = await runTestFactoryE2e('module', { suite }, { workspace: { name, args } });
 	} finally {
 		process.chdir(cwd);
