@@ -1,4 +1,4 @@
-// @harness-uid u_tquvzptjns
+// @harness-uid u_4473u3bx3r
 export interface ReadHubSettings {
 	/** 'no-store' for replies that must never come from the browser cache. */
 	cache: 'default' | 'no-store';

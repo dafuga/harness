@@ -1,0 +1,146 @@
+{
+  "model": "muse-ember-1.1",
+  "key": "63766a5706eb473c7c9f4faeb0b6fad4f47ac7818cba551b70f99ff9973e1d5e",
+  "references": [
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-VaultPage-default-desktop.png",
+      "sha256": "17c2325854cd4d6db526d94bf9f1a0c5c6b5718ede80ade9b3f2646bc63af575"
+    },
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-VaultPage-default-phone.png",
+      "sha256": "5ad503ba73aa63557734652a6082503db543185cddc3b9eea472c7ce09936c3e"
+    }
+  ],
+  "modelMs": 12157,
+  "design": {
+    "title": "Vault",
+    "summary": "5 requests waiting · agents never see a password, card or key",
+    "tabs": [],
+    "sections": [
+      {
+        "heading": "Waiting for you",
+        "component": "ListRow",
+        "items": [
+          {
+            "title": "GitHub sign-in for repository checks",
+            "detail": "",
+            "meta": "Architect · 6m ago",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Review"
+            ]
+          },
+          {
+            "title": "Read-only Gmail access",
+            "detail": "",
+            "meta": "Chief of Staff · 1h ago",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Review"
+            ]
+          },
+          {
+            "title": "Boating exam booking is blocked",
+            "detail": "",
+            "meta": "Boating Assistant · blocked, needs you · 12m ago",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Take over"
+            ]
+          },
+          {
+            "title": "Add a credit card for the test phone number",
+            "detail": "",
+            "meta": "Nudge Maintainer · needs a card · 25m ago",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Add card"
+            ]
+          },
+          {
+            "title": "Add your password for the marina site",
+            "detail": "",
+            "meta": "Boating Assistant · needs a password · 40m ago",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Add password"
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Saved logins and cards",
+        "component": "ListRow",
+        "items": [
+          {
+            "title": "GitHub",
+            "detail": "Agents can sign in, never see the password",
+            "meta": "Used today",
+            "status": "On",
+            "value": "",
+            "actions": []
+          },
+          {
+            "title": "Slack, Greymass workspace",
+            "detail": "Agents can sign in, never see the password",
+            "meta": "Used yesterday",
+            "status": "On",
+            "value": "",
+            "actions": []
+          },
+          {
+            "title": "Cloudflare",
+            "detail": "Used for approved releases only",
+            "meta": "Used Fri 18 Dec",
+            "status": "On",
+            "value": "",
+            "actions": []
+          },
+          {
+            "title": "NordVPN",
+            "detail": "Kept on this Mac",
+            "meta": "Not used this month",
+            "status": "Off",
+            "value": "",
+            "actions": []
+          }
+        ]
+      },
+      {
+        "heading": "Recent decisions",
+        "component": "ListRow",
+        "items": [
+          {
+            "title": "Slack sign-in",
+            "detail": "",
+            "meta": "Yesterday 16:20",
+            "status": "Approved",
+            "value": "",
+            "actions": []
+          },
+          {
+            "title": "Cloudflare release access",
+            "detail": "",
+            "meta": "Fri 18 Dec 09:04",
+            "status": "Approved",
+            "value": "",
+            "actions": []
+          },
+          {
+            "title": "Payment card",
+            "detail": "",
+            "meta": "Thu 17 Dec 13:10",
+            "status": "Denied",
+            "value": "",
+            "actions": []
+          }
+        ]
+      }
+    ]
+  }
+}

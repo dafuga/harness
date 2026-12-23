@@ -60,6 +60,7 @@ jobs:
           node-version: 24
       - run: npm install --global bun@1.2.18
       - run: bun install --frozen-lockfile
+      - run: rustup target add wasm32-unknown-unknown
       - run: node node_modules/@playwright/test/cli.js install --with-deps chromium
       - name: Restore the scores main had before this change
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
@@ -91,7 +92,9 @@ jobs:
               fi
             done
           fi
-          bun src/cli/index.ts test units --commit "$COMMIT" --json "${args[@]}" > "$RUNNER_TEMP/units.json"
+          # Dedicated runners can use the same bounded worker pool as a full sweep.
+          # The engine still caps this by available cores and two GiB per worker.
+          bun src/cli/index.ts test units --commit "$COMMIT" --json --workers 4 "${args[@]}" > "$RUNNER_TEMP/units.json"
       - name: Keep these scores for the next change
         if: ${{ !cancelled() && github.event_name == 'push' }}
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0

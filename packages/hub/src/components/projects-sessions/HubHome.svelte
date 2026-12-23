@@ -6,14 +6,13 @@
 	import { page } from '$app/state';
 	import { workOverview } from '$reports/components/projects-sessions/hub-home/hubHomeStatusText';
 	import { homeBoard } from '$reports/components/projects-sessions/hub-home/hubHomeMerge';
-	import { SvelteMap } from 'svelte/reactivity';
-	import type { ProjectSummary } from 'collaboration';
-	import type { ProjectSnapshot } from '../../../../desktop/src/models/development-tooling/Desktop.types';
 	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-	import { onMount, tick, untrack } from 'svelte';
+	import { onMount, tick, untrack, setContext } from 'svelte';
+	import { hubProjectReads } from './HubHome.projectReads.svelte';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 	import { quotaForHome } from '$reports/lib/projects-sessions/hub-home/quotaView';
-	import { homeSnapshot } from './hubHomeClient';
+	import {readProjectParts} from '$reports/lib/projects-sessions/hub-home/ProjectsFactory.read';
+ import {homeSnapshot,pageApi,pageTransport} from './hubHomeClient';
 	import { hubHomeSource } from './hubHomeSource.svelte';
 	import { provideHubSpecDocuments } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
 	import { homeCosChat } from '$reports/components/projects-sessions/hub-home/hubHomeChatContext.svelte';
@@ -31,6 +30,8 @@
 	import { createHubPersonalClient } from './hubPersonalClient.svelte';
 	import { followNeedsLink } from './followNeedsLink.svelte';
 	import HubBuiltReminders from './HubBuiltReminders.svelte';
+	import { workspaceReader } from './HubPlansCollection.model';
+	import HubPlansCollection from './HubPlansCollection.svelte';
 	import HubBuiltSettings from './HubBuiltSettings.svelte';
 	import HubBuiltTasksDuet from './HubBuiltTasksDuet.svelte';
 	import HubComputersPage from '../../built/pages/HubComputersPage.svelte';
@@ -51,20 +52,38 @@
 		taskPreferences,
 		openPersonalTasks
 	}: HubHomeServices & { defaultPage?: HubPageId } = $props();
-	const { api, session, projects } = browserContext();
+	const { api, session } = browserContext();
 	const initialPage = $derived(
 		(page.url.searchParams.get('page') as HubPageId | null) ?? defaultPage
 	);
-	const personal = createHubPersonalClient();
+
 	const source = hubHomeSource();
+	let selectedPage = $state<HubPageId | null>(null);
+	const activePage = $derived(selectedPage ?? initialPage);
+	let previewPage = $state<HubPageId | null>(null);
+	const dataPage = $derived(activePage === 'projects' && previewPage ? previewPage : activePage);
+	setContext('harness:preview-page', (page: HubPageId | null) => { previewPage = page; });
+	const personal = createHubPersonalClient(
+		untrack(() => session.actor?.id),
+		() => ['home', 'tasks', 'agents', 'reminders', 'scheduled'].includes(dataPage)
+			? pageTransport(dataPage) : null
+	);
+	const projectFetch = pageTransport('projects');
+	setContext('harness:page-fetch', pageTransport);
+	$effect.pre(() => { void personal.load(); });
+	setContext('harness:page-data', (name: HubPageId | null) => {
+		selectedPage = name;
+	});
+	$effect.pre(() => {
+		source.selectPage?.(dataPage);
+	});
+	onMount(() => () => source.selectPage?.('home'));
 	const cosChat = homeCosChat()!;
 	let workspace: ReturnType<typeof HubPersonalWorkspace> | undefined = $state();
 	let selected = $state<HomeSection | null>(null);
 	let agentId = $state<string | undefined>();
-	let list = $state<ProjectSummary[] | null>(null);
-	let projectSnapshots = $state<Record<string, ProjectSnapshot>>({});
-	const projectFlights = new SvelteMap<string, Promise<ProjectSnapshot>>();
-	let projectError = $state(false);
+	const projects = hubProjectReads(() => activePage, () => dataPage);
+	const { readProject } = projects;
 	let computersState = $state<{
 		actor?: string;
 		rows: ComputerCard[];
@@ -74,7 +93,6 @@
 	}>({ rows: [], loading: false, error: null, fallback: false });
 	let computerPending = $state<{ id: string; action: ComputerModeAction } | null>(null);
 	let computersFlight = 0;
-	let flight = 0;
 	let opener: HTMLElement | null = null;
 	const home = $derived(source.home);
 	const live = $derived(source.live);
@@ -95,7 +113,7 @@
 		workOverview(snapshot?.overview ?? (settled ? unavailable : null), pastDue)
 	);
 	const linkedComputers = $derived(live?.linked ?? 0);
-	const projectsFailed = $derived(projectError && !list?.length);
+	const projectsFailed = $derived(projects.failed);
 	const view: Home.HomeView = $derived({
 		overview,
 		agents: snapshot?.agents ?? (settled ? [] : null),
@@ -106,11 +124,11 @@
 		schedule: board?.upcoming ?? (settled ? [] : null),
 		pastDue,
 		quota: quota ?? (settled ? [] : null),
-		projects: list,
+		projects: projects.list,
 		projectsFailed,
 		projectDirectory: snapshot?.projectDirectory ?? homeSnapshot(home)?.projectDirectory,
 		trackerProjects: projectsFailed && overview?.status === 'ready' ? overview : null,
-		projectSnapshots,
+		projectSnapshots: projects.snapshots,
 		work: presentation.soonestWork(overview),
 		owner: home?.granted ?? false,
 		needsMac: settled && !snapshot && !linkedComputers,
@@ -124,29 +142,12 @@
 		now
 	});
 	provideHubSpecDocuments(source.readDocument);
-	function listProjects() {
-		const actor = session.actor?.id;
-		const request = ++flight;
-		void projects.list().then(
-			(value) => {
-				if (request === flight && actor === session.actor?.id) {
-					list = value;
-					projectError = false;
-					for (const project of value.slice(0, 4)) void readProject(project.id).catch(() => {});
-				}
-			},
-			() => {
-				if (request === flight && actor === session.actor?.id) projectError = true;
-			}
-		);
-	}
 	onMount(() => {
-		void personal.load();
-		const stop = source.onRefresh(listProjects);
+		const stop = source.onRefresh(projects.listProjects);
 		// A return to Home reads again; on first load that read is already under way.
 		if (home) source.reread();
 		return () => {
-			flight++;
+			projects.close();
 			stop();
 		};
 	});
@@ -173,23 +174,9 @@
 		opener = null;
 		void tick().then(() => target?.focus());
 	}
-	function readProject(id: string) {
-		const active = projectFlights.get(id);
-		if (active) return active;
-		const actor = session.actor?.id;
-		const request = api
-			.get<ProjectSnapshot>(`/api/projects/${encodeURIComponent(id)}/snapshot`)
-			.then((snapshot) => {
-				if (actor === session.actor?.id) projectSnapshots = { ...projectSnapshots, [id]: snapshot };
-				return snapshot;
-			})
-			.finally(() => projectFlights.delete(id));
-		projectFlights.set(id, request);
-		return request;
-	}
 	async function changeSession(id: string, add: boolean) {
 		const method = add ? 'POST' : 'DELETE';
-		const result = await api.send<{ controlled: string[] }>(method, '/api/hub-home/agents', { id });
+		const result = await pageApi(dataPage).send<{ controlled: string[] }>(method, '/api/hub-home/agents', { id });
 		source.setControlled(result.controlled);
 		source.refresh();
 	}
@@ -204,7 +191,7 @@
 		const turn = ++computersFlight,
 			keep = computersState.actor === actor && !computersState.fallback ? computersState.rows : [];
 		computersState = { actor, rows: keep, loading: true, error: null, fallback: false };
-		const res = await computers.fetchComputers();
+		const res = await computers.fetchComputers({fetcher:pageTransport('computers')});
 		if (turn !== computersFlight || actor !== session.actor?.id || !home?.granted) return;
 		if (res.ok)
 			return void (computersState = {
@@ -235,7 +222,7 @@
 			});
 		const turn = ++computersFlight;
 		computerPending = { id: card.id, action };
-		const res = await computers.sendComputerModeIntent(prep.intent);
+		const res = await computers.sendComputerModeIntent(prep.intent,{fetcher:pageTransport('computers')});
 		if (turn !== computersFlight || actor !== session.actor?.id || !home?.granted) return;
 		computerPending = null;
 		if (!res.ok)
@@ -245,7 +232,7 @@
 			};
 		else await loadComputers();
 	};
-	const computersActor = $derived(home?.granted ? (session.actor?.id ?? null) : null);
+	const computersActor = $derived(dataPage === 'computers' && home?.granted ? (session.actor?.id ?? null) : null);
 	const shownComputers = $derived(
 		!computersActor
 			? []
@@ -265,6 +252,10 @@
 </script>
 
 <!-- prettier-ignore -->
+{#snippet builtPlans()}
+ <HubPlansCollection reader={workspaceReader(session.actor?.id,home?.granted ? home.actorId : undefined)} plans={view.plans} agents={view.agents} overview={view.computers?.snapshot?.liveOverview} loading={!settled} refresh={source.refresh} openPlan={(id) => open('plans', id)} />
+{/snippet}
+
 {#snippet builtComputers()}<HubComputersPage computers={shownComputers} loading={Boolean(computersActor) && computersState.loading} errorMessage={computersActor && computersState.error ? computers.plainComputerError(computersState.error) : null} readOnly={computersState.fallback} pendingComputerId={computerPending?.id ?? null} pendingAction={computerPending?.action ?? null} onRefresh={() => void loadComputers()} onModeIntent={(card, action) => void changeComputerMode(card, action)} />{/snippet}
 <!-- prettier-ignore -->
 {#snippet builtReminders({ scope }: { scope: HubScope })}<HubBuiltReminders runs={snapshot ? [...snapshot.scheduled, ...(snapshot.overdue ?? []).filter(job=>job.recurring)] : null} loading={!settled} reminders={view.reminders} stored={personal.snapshot?.reminders ?? []} {scope} now={view.now} send={source.send} receipt={source.receipt} createReminder={personal.actions.createReminder} />{/snippet}
@@ -281,9 +272,9 @@
 			accountName={session.actor?.name}
 			bind:this={workspace}
 			{readProject}
-			{readExplorer}
+			readExplorer={api.transport ? ()=>readProjectParts(projectFetch) : readExplorer}
 			{taskPreferences}
-			commitBuildFetch={(input, init) => fetch(input, init)}
+			commitBuildFetch={projectFetch}
 			{view}
 			personal={personal.snapshot}
 			actions={personal.actions}
@@ -295,6 +286,7 @@
 			onRetryPlans={source.refresh}
 			pageHeaders={['tasks', 'reminders']}
 			pageOverrides={{
+				plans: builtPlans,
 				reminders: builtReminders,
 				tasks: builtTasks,
 				settings: builtSettings,

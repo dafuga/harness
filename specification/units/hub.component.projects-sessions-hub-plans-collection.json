@@ -1,0 +1,154 @@
+{
+	"schemaVersion": 1,
+	"id": "hub.component.projects-sessions-hub-plans-collection",
+	"uid": "u_kggjxuvm24",
+	"kind": "component",
+	"title": "HubPlansCollection",
+	"responsibility": "Renders the plans visible to the signed-in reader with shared plan cards, status and feedback.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-empty-message",
+			"reports.component.projects-sessions-hub-home-plan-card",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h2",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section"
+		]
+	},
+	"owns": {
+		"source": ["packages/hub/src/components/projects-sessions/HubPlansCollection.svelte"],
+		"symbols": ["HubPlansCollection"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "HubPlansCollection.reader",
+				"type": "ReturnType<typeof workspaceReader>",
+				"required": true,
+				"description": "Signed-in reader and owner scope checked before any card is rendered."
+			},
+			{
+				"name": "HubPlansCollection.plans",
+				"type": "HomePlan[] | null",
+				"required": true,
+				"description": "Plan records supplied by the page. A null value means the list has not been loaded."
+			},
+			{
+				"name": "HubPlansCollection.agents",
+				"type": "HomeAgent[] | null",
+				"required": true,
+				"description": "Agent records used to identify who is working on each plan."
+			},
+			{
+				"name": "HubPlansCollection.overview",
+				"type": "HomeLiveOverview | null",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Tracker overview used to resolve linked maps for visible cards."
+			},
+			{
+				"name": "HubPlansCollection.openPlan",
+				"type": "(id: string) => void",
+				"required": true,
+				"description": "Opens the detail view for the chosen plan identifier."
+			},
+			{
+				"name": "HubPlansCollection.refresh",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Requests a fresh list when the reader retries."
+			},
+			{
+				"name": "HubPlansCollection.loading",
+				"type": "boolean",
+				"required": false,
+				"default": false,
+				"description": "Keeps the collection in its waiting state during a read."
+			}
+		],
+		"outputs": [
+			{
+				"name": "HubPlansCollection",
+				"type": "markup",
+				"description": "Renders permitted plan cards and counts or the corresponding loading and feedback state."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.module.projects-sessions-hub-plans-collection",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-empty-message",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-plan-card",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h2",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-live-overview",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.style.hub-home-opus-home",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/hub/src/components/projects-sessions/HubPlansCollection.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

@@ -1,0 +1,259 @@
+{
+  "version": 1,
+  "default": "deny",
+  "pages": {
+    "home": {
+      "read": [
+        "overview",
+        "incomplete",
+        "agents",
+        "projectDirectory",
+        "openAsks",
+        "reminders",
+        "plans",
+        "scheduled",
+        "overdue",
+        "providers",
+        "providerPreference",
+        "quotaUsage",
+        "liveOverview",
+        "projectList",
+        "projectSnapshot"
+      ],
+      "write": [
+        "personalUpdate",
+        "chat",
+        "control",
+        "releaseControl"
+      ],
+      "queries": [
+        "personal",
+        "doc",
+        "design",
+        "chatReceipt",
+        "linked"
+      ]
+    },
+    "tasks": {
+      "read": [
+        "overview",
+        "incomplete",
+        "agents",
+        "openAsks",
+        "plans",
+        "reminders",
+        "scheduled",
+        "overdue",
+        "providers",
+        "liveOverview"
+      ],
+      "write": [
+        "personalUpdate",
+        "chat",
+        "control",
+        "releaseControl"
+      ],
+      "queries": [
+        "personal",
+        "doc",
+        "design",
+        "chatReceipt",
+        "linked"
+      ]
+    },
+    "agents": {
+      "read": [
+        "overview",
+        "incomplete",
+        "agents",
+        "openAsks",
+        "providers",
+        "liveOverview"
+      ],
+      "write": [
+        "personalUpdate",
+        "chat",
+        "control",
+        "releaseControl"
+      ],
+      "queries": [
+        "personal",
+        "doc",
+        "design",
+        "chatReceipt",
+        "linked"
+      ]
+    },
+    "plans": {
+      "read": [
+        "plans",
+        "agents",
+        "liveOverview"
+      ],
+      "write": [
+        "chat"
+      ],
+      "queries": [
+        "doc",
+        "design",
+        "chatReceipt",
+        "linked"
+      ]
+    },
+    "projects": {
+      "read": [
+        "projectDirectory",
+        "overview",
+        "agents",
+        "plans",
+        "liveOverview",
+        "projectList",
+        "projectSnapshot"
+      ],
+      "write": [
+        "chat",
+        "comment",
+        "reply"
+      ],
+      "queries": [
+        "doc",
+        "design",
+        "chatReceipt",
+        "explore",
+        "built",
+        "history",
+        "commit",
+        "linked",
+        "apps",
+        "comments"
+      ]
+    },
+    "reminders": {
+      "read": [
+        "reminders",
+        "scheduled",
+        "overdue",
+        "agents"
+      ],
+      "write": [
+        "personalUpdate",
+        "chat"
+      ],
+      "queries": [
+        "personal",
+        "chatReceipt",
+        "linked"
+      ]
+    },
+    "scheduled": {
+      "read": [
+        "scheduled",
+        "overdue",
+        "agents"
+      ],
+      "write": [
+        "personalUpdate",
+        "chat"
+      ],
+      "queries": [
+        "personal",
+        "chatReceipt",
+        "linked"
+      ]
+    },
+    "settings": {
+      "read": [
+        "providerPreference",
+        "providers",
+        "quotaUsage",
+        "agents"
+      ],
+      "write": [
+        "chat",
+        "changeDevices",
+        "changeNotifications",
+        "subscribe",
+        "unsubscribe"
+      ],
+      "queries": [
+        "chatReceipt",
+        "devices",
+        "notifications",
+        "linked"
+      ]
+    },
+    "computers": {
+      "read": [
+        "overview",
+        "liveOverview"
+      ],
+      "write": [
+        "chat",
+        "computerMode"
+      ],
+      "queries": [
+        "chatReceipt",
+        "computers",
+        "linked"
+      ]
+    },
+    "platforms": {
+      "read": [],
+      "write": [
+        "comment",
+        "reply"
+      ],
+      "queries": [
+        "platforms",
+        "apps",
+        "comments"
+      ]
+    },
+    "app": {
+      "read": [],
+      "write": [
+        "openBuild",
+        "comment",
+        "reply",
+        "resolve"
+      ],
+      "queries": [
+        "apps",
+        "builds",
+        "comments",
+        "imports"
+      ]
+    },
+    "prototype": {
+      "read": [],
+      "write": [
+        "openBuild",
+        "comment",
+        "reply",
+        "resolve",
+        "importComment",
+        "reviewComment"
+      ],
+      "queries": [
+        "apps",
+        "builds",
+        "comments",
+        "imports",
+        "review"
+      ]
+    },
+    "vault": {
+      "read": [],
+      "write": [],
+      "queries": []
+    },
+    "signin": {
+      "read": [],
+      "write": [],
+      "queries": [
+        "sessionStatus"
+      ]
+    }
+  },
+  "users": {}
+}
