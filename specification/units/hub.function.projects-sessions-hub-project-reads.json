@@ -12,23 +12,26 @@
 		"symbols": ["hubProjectReads"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "hubProjectReads.activePage",
 				"type": "() => HubPageId",
-				"required": true
+				"required": true,
+				"description": "Reads the selected page when a project request starts and when the reply arrives."
 			},
 			{
 				"name": "hubProjectReads.dataPage",
 				"type": "() => HubPageId",
-				"required": true
+				"required": true,
+				"description": "Reads the page shown inside a preview so requests cannot cross its data boundary."
 			}
 		],
 		"outputs": [
 			{
 				"name": "hubProjectReads",
-				"type": "unknown"
+				"type": "ReturnType<typeof hubProjectReads>",
+				"description": "Reactive project list, snapshots, read operations and cleanup for one view."
 			}
 		],
 		"errors": [],
@@ -40,18 +43,21 @@
 					{
 						"name": "hubProjectReads.activePage",
 						"type": "() => HubPageId",
-						"required": true
+						"required": true,
+						"description": "Reads the selected page when a project request starts and when the reply arrives."
 					},
 					{
 						"name": "hubProjectReads.dataPage",
 						"type": "() => HubPageId",
-						"required": true
+						"required": true,
+						"description": "Reads the page shown inside a preview so requests cannot cross its data boundary."
 					}
 				],
 				"outputs": [
 					{
 						"name": "hubProjectReads",
-						"type": "unknown"
+						"type": "ReturnType<typeof hubProjectReads>",
+						"description": "Reactive project list, snapshots, read operations and cleanup for one view."
 					}
 				],
 				"errors": [],

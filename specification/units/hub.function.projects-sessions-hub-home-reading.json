@@ -48,22 +48,26 @@
 			{
 				"name": "receiveHome.state",
 				"type": "Readings",
-				"required": true
+				"required": true,
+				"description": "Mutable readings and cached snapshots for the active view."
 			},
 			{
 				"name": "receiveHome.account",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Account for which the read started. Late results for another account are ignored."
 			},
 			{
 				"name": "receiveHome.page",
 				"type": "string | undefined",
-				"required": true
+				"required": true,
+				"description": "Page for which the read started, or undefined for the original Home read."
 			},
 			{
 				"name": "receiveHome.result",
 				"type": "NonNullable<Readings['home']>",
-				"required": true
+				"required": true,
+				"description": "Access decision, projected snapshot and availability information returned by the read."
 			},
 			{
 				"name": "readFor.browser",
@@ -92,7 +96,8 @@
 			{
 				"name": "readFor.page",
 				"type": "string",
-				"required": false
+				"required": false,
+				"description": "Scopes the request, cache and refresh cycle to one Hub page."
 			}
 		],
 		"outputs": [
@@ -180,28 +185,33 @@
 					{
 						"name": "receiveHome.state",
 						"type": "Readings",
-						"required": true
+						"required": true,
+						"description": "Mutable readings and cached snapshots for the active view."
 					},
 					{
 						"name": "receiveHome.account",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Account for which the read started. Late results for another account are ignored."
 					},
 					{
 						"name": "receiveHome.page",
 						"type": "string | undefined",
-						"required": true
+						"required": true,
+						"description": "Page for which the read started, or undefined for the original Home read."
 					},
 					{
 						"name": "receiveHome.result",
 						"type": "NonNullable<Readings['home']>",
-						"required": true
+						"required": true,
+						"description": "Access decision, projected snapshot and availability information returned by the read."
 					}
 				],
 				"outputs": [
 					{
 						"name": "receiveHome",
-						"type": "unknown"
+						"type": "void",
+						"description": "Updates current readings, clears refused snapshots and retains a permitted projection during a temporary outage."
 					}
 				],
 				"errors": [],
@@ -237,7 +247,8 @@
 					{
 						"name": "readFor.page",
 						"type": "string",
-						"required": false
+						"required": false,
+						"description": "Scopes the request, cache and refresh cycle to one Hub page."
 					}
 				],
 				"outputs": [

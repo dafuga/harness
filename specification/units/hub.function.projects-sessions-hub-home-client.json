@@ -28,12 +28,14 @@
 			{
 				"name": "selectSnapshot.data",
 				"type": "OwnerHomeSnapshot",
-				"required": true
+				"required": true,
+				"description": "Owner snapshot to project before displaying data on the selected page."
 			},
 			{
 				"name": "selectSnapshot.fields",
 				"type": "readonly string[]",
-				"required": true
+				"required": true,
+				"description": "Field names the server has granted for this account and page."
 			},
 			{
 				"name": "readHome.api",
@@ -44,7 +46,8 @@
 			{
 				"name": "readHome.page",
 				"type": "string",
-				"required": false
+				"required": false,
+				"description": "Page identifier used by the server when authorizing the snapshot."
 			},
 			{
 				"name": "homeSnapshot.result",
@@ -61,17 +64,20 @@
 			{
 				"name": "pageTransport.page",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Page that is requesting a registered query or action."
 			},
 			{
 				"name": "pageTransport.send",
 				"type": "typeof fetch",
-				"required": false
+				"required": false,
+				"description": "Fetch implementation for the browser or current server request."
 			},
 			{
 				"name": "pageApi.page",
 				"type": "string",
-				"required": true
+				"required": true,
+				"description": "Page whose network operations the returned API client represents."
 			}
 		],
 		"outputs": [
@@ -95,18 +101,21 @@
 					{
 						"name": "selectSnapshot.data",
 						"type": "OwnerHomeSnapshot",
-						"required": true
+						"required": true,
+						"description": "Owner snapshot to project before displaying data on the selected page."
 					},
 					{
 						"name": "selectSnapshot.fields",
 						"type": "readonly string[]",
-						"required": true
+						"required": true,
+						"description": "Field names the server has granted for this account and page."
 					}
 				],
 				"outputs": [
 					{
 						"name": "selectSnapshot",
-						"type": "OwnerHomeSnapshot"
+						"type": "OwnerHomeSnapshot",
+						"description": "A new view containing only the permitted snapshot data."
 					}
 				],
 				"errors": [],
@@ -124,7 +133,8 @@
 					{
 						"name": "readHome.page",
 						"type": "string",
-						"required": false
+						"required": false,
+						"description": "Page identifier used by the server when authorizing the snapshot."
 					}
 				],
 				"outputs": [
@@ -183,18 +193,21 @@
 					{
 						"name": "pageTransport.page",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Page that is requesting a registered query or action."
 					},
 					{
 						"name": "pageTransport.send",
 						"type": "typeof fetch",
-						"required": false
+						"required": false,
+						"description": "Fetch implementation for the browser or current server request."
 					}
 				],
 				"outputs": [
 					{
 						"name": "pageTransport",
-						"type": "unknown"
+						"type": "typeof fetch",
+						"description": "A fetch function that translates registered operations to same-origin Hub requests."
 					}
 				],
 				"errors": [],
@@ -206,13 +219,15 @@
 					{
 						"name": "pageApi.page",
 						"type": "string",
-						"required": true
+						"required": true,
+						"description": "Page whose network operations the returned API client represents."
 					}
 				],
 				"outputs": [
 					{
 						"name": "pageApi",
-						"type": "unknown"
+						"type": "ReturnType<typeof browserApi>",
+						"description": "Browser API client bound to the page transport."
 					}
 				],
 				"errors": [],

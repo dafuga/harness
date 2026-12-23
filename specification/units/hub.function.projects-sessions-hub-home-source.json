@@ -29,7 +29,8 @@
 			{
 				"name": "provideHubHomeSource.seed",
 				"type": "{ page: string; home: Readings['home'] } | null",
-				"required": false
+				"required": false,
+				"description": "Initial page and server-authorized snapshot used for hydration."
 			}
 		],
 		"outputs": [
@@ -65,7 +66,8 @@
 					{
 						"name": "provideHubHomeSource.seed",
 						"type": "{ page: string; home: Readings['home'] } | null",
-						"required": false
+						"required": false,
+						"description": "Initial page and server-authorized snapshot used for hydration."
 					}
 				],
 				"outputs": [

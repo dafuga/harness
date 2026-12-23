@@ -12,18 +12,20 @@
 		"symbols": ["readChannel"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "readChannel.options",
 				"type": "HubHomeReadOptions",
-				"required": true
+				"required": true,
+				"description": "Provides the current actor, page, transports and callbacks for stored and linked data."
 			}
 		],
 		"outputs": [
 			{
 				"name": "readChannel",
-				"type": "unknown"
+				"type": "ReturnType<typeof readChannel>",
+				"description": "Stored and linked read operations, scoped transport, current linked session and cleanup."
 			}
 		],
 		"errors": [],
@@ -35,13 +37,15 @@
 					{
 						"name": "readChannel.options",
 						"type": "HubHomeReadOptions",
-						"required": true
+						"required": true,
+						"description": "Provides the current actor, page, transports and callbacks for stored and linked data."
 					}
 				],
 				"outputs": [
 					{
 						"name": "readChannel",
-						"type": "unknown"
+						"type": "ReturnType<typeof readChannel>",
+						"description": "Stored and linked read operations, scoped transport, current linked session and cleanup."
 					}
 				],
 				"errors": [],

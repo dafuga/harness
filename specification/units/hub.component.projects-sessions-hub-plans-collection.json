@@ -23,51 +23,59 @@
 		"symbols": ["HubPlansCollection"]
 	},
 	"contract": {
-		"origin": "derived",
+		"origin": "declared",
 		"inputs": [
 			{
 				"name": "HubPlansCollection.reader",
 				"type": "ReturnType<typeof workspaceReader>",
-				"required": true
+				"required": true,
+				"description": "Signed-in reader and owner scope checked before any card is rendered."
 			},
 			{
 				"name": "HubPlansCollection.plans",
 				"type": "HomePlan[] | null",
-				"required": true
+				"required": true,
+				"description": "Plan records supplied by the page. A null value means the list has not been loaded."
 			},
 			{
 				"name": "HubPlansCollection.agents",
 				"type": "HomeAgent[] | null",
-				"required": true
+				"required": true,
+				"description": "Agent records used to identify who is working on each plan."
 			},
 			{
 				"name": "HubPlansCollection.overview",
 				"type": "HomeLiveOverview | null",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Tracker overview used to resolve linked maps for visible cards."
 			},
 			{
 				"name": "HubPlansCollection.openPlan",
 				"type": "(id: string) => void",
-				"required": true
+				"required": true,
+				"description": "Opens the detail view for the chosen plan identifier."
 			},
 			{
 				"name": "HubPlansCollection.refresh",
 				"type": "() => void",
 				"required": false,
-				"default": "undefined (omitted)"
+				"default": "undefined (omitted)",
+				"description": "Requests a fresh list when the reader retries."
 			},
 			{
 				"name": "HubPlansCollection.loading",
 				"type": "boolean",
 				"required": false,
-				"default": false
+				"default": false,
+				"description": "Keeps the collection in its waiting state during a read."
 			}
 		],
 		"outputs": [
 			{
 				"name": "HubPlansCollection",
-				"type": "markup"
+				"type": "markup",
+				"description": "Renders permitted plan cards and counts or the corresponding loading and feedback state."
 			}
 		],
 		"errors": [],
