@@ -24,152 +24,156 @@ const sizes = {
 	phone: screenSizes.phone
 };
 const pages = checks.pages;
-test.use({
-	timezoneId: 'UTC',
-	locale: 'en-US',
-	deviceScaleFactor: 1,
-	reducedMotion: 'reduce',
-	serviceWorkers: 'block'
-});
 test.skip(!directory, 'Focus the Hub catalog spec or set HUB_CATALOG_CAPTURE_DIR');
-test('exports the dark Hub catalog with verified Home in Open prototype', async ({
-	page,
-	baseURL
-}) => {
-	test.setTimeout(180000);
-	expect([...pages].sort()).toEqual(Object.keys(registry.pages).sort());
-	const first = await page.request.get('/?page=plans');
-	expect(first.status()).toBe(200);
-	expect(first.headers()['cache-control']).toContain('no-store');
-	expect((await first.text()).replace(/<script[\s\S]*?<\/script>/g, '')).toContain(
-		'Sign in to Harness'
-	);
-	const anonymous = await page.request.get('/api/hub-home?page=signin&operation=sessionStatus');
-	expect(anonymous.status()).toBe(200);
-	expect(await anonymous.json()).toMatchObject({ actor: null });
-	for (const query of [
-		'page=settings&operation=devices',
-		'page=signin&operation=devices',
-		'page=signin&operation=sessionStatus&owner=other'
-	]) {
-		const denied = await page.request.get('/api/hub-home?' + query);
-		expect(denied.status()).toBe(404);
-	}
-	const { state, snapshot } = await fixture(page, baseURL!);
-	await page.route(/\/api\/hub-home\?page=prototype&operation=imports$/, (route) =>
-		route.fulfill({ json: { projects: [] } })
-	);
-	const projection = listProjectPlatforms({ projectId: 'harness', revision: 'sample' });
-	if (!projection.ok) throw Error(projection.message);
-	await page.route(
-		/\/api\/hub-home\?page=platforms&operation=platforms&arg\.project=harness$/,
-		(route) => route.fulfill({ json: projection.data })
-	);
-	const catalog = catalogCapture(directory!, {
-		platforms: projection.data,
-		homeClock,
-		snapshot,
-		actor: ada,
-		account,
-		projects: state.data.projects
+test.describe('Page pictures', () => {
+	test.use({
+		timezoneId: 'UTC',
+		locale: 'en-US',
+		deviceScaleFactor: 1,
+		reducedMotion: 'reduce',
+		serviceWorkers: 'block'
 	});
-	const captures: Capture[] = [];
-	const renderer = await page.context().newCDPSession(page);
-	const sources = new Set<string>();
-	const bypasses = new Set<string>();
-	page.on('request', (request) => {
-		const url = new URL(request.url());
-		if (url.pathname === '/api/hub-home')
-			sources.add(
-				[
-					url.searchParams.get('page'),
-					url.searchParams.get('operation') ?? url.searchParams.get('resource') ?? 'snapshot'
-				].join('/')
-			);
-		if (
-			/^\/api\/(computers|hub-personal|prototypes\/imports|projects\/[^/]+\/(apps|platforms)|explore|auth\/status)$/.test(
-				url.pathname
-			)
-		)
-			bypasses.add(url.pathname);
-	});
-	for (const [viewport, size] of Object.entries(sizes)) {
-		await page.setViewportSize(size);
-		for (const slug of pages) {
-			state.signedIn = slug !== 'signin';
-			const started = performance.now();
-			const marker = slug === 'platforms' ? await openPlatforms(page) : await enter(page, slug);
-			if (slug === 'prototype') {
-				const dialog = page.getByRole('dialog', { name: 'Home', exact: true });
-				await expect(dialog.getByRole('combobox', { name: 'Hub page' })).toHaveValue('home');
-				await expect(dialog.getByRole('region', { name: 'Next reminders' })).toContainText(
-					reminder.title
-				);
-			} else await expect(marker, slug).toBeVisible({ timeout: 15000 });
-			const renderMs = Math.round(performance.now() - started);
-			const heap = (await renderer.send('Runtime.getHeapUsage')).usedSize;
-			console.log(JSON.stringify({ slug, viewport, renderMs, rendererHeapBytes: heap }));
-			if (slug === 'prototype') {
-				const sourceImage = page
-					.getByRole('img', { name: 'Picture of Home Page', includeHidden: true })
-					.first();
-				// The card keeps its desktop thumbnail. The live preview has a separate saved image per viewport.
-				await expect(sourceImage).toHaveJSProperty('naturalWidth', sizes.desktop.width);
-				const saved = await page.evaluate(async (file) => {
-					const image = new Image();
-					image.src = '/api/explore/screenshot/' + file;
-					await image.decode();
-					return { width: image.naturalWidth, height: image.naturalHeight };
-				}, captures.at(-1)!.file);
-				expect(saved).toEqual(size);
-				const picker = page.locator('.prototype .sizes select');
-				if (captures.length === 1) await expect(picker).toHaveCount(0);
-				else {
-					if (size.width <= 640) await expect(picker).toBeHidden();
-					else await expect(picker).toBeVisible();
-					await expect(picker.locator('option')).toHaveCount(captures.length);
-					await expect(picker.locator('option:checked')).toContainText(viewport);
-				}
-			}
-			await page.mouse.move(0, 0);
-			await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-			await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
-			await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-			const image = await catalog.save(page, slug, viewport, size);
-			if (slug === 'platforms') {
-				await expect(page.locator('.proj-summary')).toHaveText('Harness runs on 5 platforms');
-				for (const name of [
-					'13 pages on iOS',
-					`${componentNames.length} components on Web`,
-					'20 app factories on Web',
-					'29 server factories on Cloudflare Worker'
-				]) {
-					await expect(marker.getByRole('button', { name, exact: true })).toBeVisible();
-				}
-				await marker.getByRole('button', { name: '4 adapters on iOS' }).click();
-				await marker.getByRole('button', { name: 'Only here' }).click();
-				await marker.getByText('iPhone Vault', { exact: true }).click();
-				const sheet = page.getByRole('dialog', { name: 'iPhone Vault' });
-				const badges = sheet.locator('[data-part="PlatformBadges"]');
-				await expect(badges).toContainText('Only here');
-				await badges.getByRole('button', { name: 'iOS', exact: true }).click();
-				await expect(sheet).toHaveCount(0);
-				await page
-					.getByRole('group', { name: 'Project sections' })
-					.getByRole('button', { name: 'Pages', exact: true })
-					.click();
-				await expect(page.getByText('Home Page', { exact: true })).toBeVisible();
-			}
-			if (slug === 'home') await publishHome(page, image, captures, directory!);
+	test('exports the dark Hub catalog with verified Home in Open prototype', async ({
+		page,
+		baseURL
+	}) => {
+		test.setTimeout(180000);
+		expect([...pages].sort()).toEqual(Object.keys(registry.pages).sort());
+		const first = await page.request.get('/?page=plans');
+		expect(first.status()).toBe(200);
+		expect(first.headers()['cache-control']).toContain('no-store');
+		expect((await first.text()).replace(/<script[\s\S]*?<\/script>/g, '')).toContain(
+			'Sign in to Harness'
+		);
+		const anonymous = await page.request.get('/api/hub-home?page=signin&operation=sessionStatus');
+		expect(anonymous.status()).toBe(200);
+		expect(await anonymous.json()).toMatchObject({ actor: null });
+		for (const query of [
+			'page=settings&operation=devices',
+			'page=signin&operation=devices',
+			'page=signin&operation=sessionStatus&owner=other'
+		]) {
+			const denied = await page.request.get('/api/hub-home?' + query);
+			expect(denied.status()).toBe(404);
 		}
-	}
-	expect([...bypasses]).toEqual([]);
-	for (const source of checks.sources) expect(sources.has(source), source).toBe(true);
-	catalog.finish(
-		pages.flatMap((slug) => Object.keys(sizes).map((view) => slug + '-' + view + '.png')).sort()
-	);
+		const { state, snapshot } = await fixture(page, baseURL!);
+		await page.route(/\/api\/hub-home\?page=prototype&operation=imports$/, (route) =>
+			route.fulfill({ json: { projects: [] } })
+		);
+		const projection = listProjectPlatforms({ projectId: 'harness', revision: 'sample' });
+		if (!projection.ok) throw Error(projection.message);
+		await page.route(
+			/\/api\/hub-home\?page=platforms&operation=platforms&arg\.project=harness$/,
+			(route) => route.fulfill({ json: projection.data })
+		);
+		const catalog = catalogCapture(directory!, {
+			platforms: projection.data,
+			homeClock,
+			snapshot,
+			actor: ada,
+			account,
+			projects: state.data.projects
+		});
+		const captures: Capture[] = [];
+		const renderer = await page.context().newCDPSession(page);
+		const sources = new Set<string>();
+		const bypasses = new Set<string>();
+		page.on('request', (request) => {
+			const url = new URL(request.url());
+			if (url.pathname === '/api/hub-home')
+				sources.add(
+					[
+						url.searchParams.get('page'),
+						url.searchParams.get('operation') ?? url.searchParams.get('resource') ?? 'snapshot'
+					].join('/')
+				);
+			if (
+				/^\/api\/(computers|hub-personal|prototypes\/imports|projects\/[^/]+\/(apps|platforms)|explore|auth\/status)$/.test(
+					url.pathname
+				)
+			)
+				bypasses.add(url.pathname);
+		});
+		for (const [viewport, size] of Object.entries(sizes)) {
+			await page.setViewportSize(size);
+			for (const slug of pages) {
+				state.signedIn = slug !== 'signin';
+				const started = performance.now();
+				const marker = slug === 'platforms' ? await openPlatforms(page) : await enter(page, slug);
+				if (slug === 'prototype') {
+					const dialog = page.getByRole('dialog', { name: 'Home', exact: true });
+					await expect(dialog.getByRole('combobox', { name: 'Hub page' })).toHaveValue('home');
+					await expect(dialog.getByRole('region', { name: 'Next reminders' })).toContainText(
+						reminder.title
+					);
+				} else await expect(marker, slug).toBeVisible({ timeout: 15000 });
+				const renderMs = Math.round(performance.now() - started);
+				const heap = (await renderer.send('Runtime.getHeapUsage')).usedSize;
+				console.log(JSON.stringify({ slug, viewport, renderMs, rendererHeapBytes: heap }));
+				if (slug === 'prototype') {
+					const sourceImage = page
+						.getByRole('img', { name: 'Picture of Home Page', includeHidden: true })
+						.first();
+					// The card keeps its desktop thumbnail. The live preview has a separate saved image per viewport.
+					await expect(sourceImage).toHaveJSProperty('naturalWidth', sizes.desktop.width);
+					const saved = await page.evaluate(async (file) => {
+						const image = new Image();
+						image.src = '/api/explore/screenshot/' + file;
+						await image.decode();
+						return { width: image.naturalWidth, height: image.naturalHeight };
+					}, captures.at(-1)!.file);
+					expect(saved).toEqual(size);
+					const picker = page.locator('.prototype .sizes select');
+					if (captures.length === 1) await expect(picker).toHaveCount(0);
+					else {
+						if (size.width <= 640) await expect(picker).toBeHidden();
+						else await expect(picker).toBeVisible();
+						await expect(picker.locator('option')).toHaveCount(captures.length);
+						await expect(picker.locator('option:checked')).toContainText(viewport);
+					}
+				}
+				await page.mouse.move(0, 0);
+				await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+				await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+				await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+				const image = await catalog.save(page, slug, viewport, size);
+				if (slug === 'platforms') {
+					await expect(page.locator('.proj-summary')).toHaveText('Harness runs on 5 platforms');
+					for (const name of [
+						'13 pages on iOS',
+						`${componentNames.length} components on Web`,
+						'20 app factories on Web',
+						'29 server factories on Cloudflare Worker'
+					]) {
+						await expect(marker.getByRole('button', { name, exact: true })).toBeVisible();
+					}
+					await marker.getByRole('button', { name: '4 adapters on iOS' }).click();
+					await marker.getByRole('button', { name: 'Only here' }).click();
+					await marker.getByText('iPhone Vault', { exact: true }).click();
+					const sheet = page.getByRole('dialog', { name: 'iPhone Vault' });
+					const badges = sheet.locator('[data-part="PlatformBadges"]');
+					await expect(badges).toContainText('Only here');
+					await badges.getByRole('button', { name: 'iOS', exact: true }).click();
+					await expect(sheet).toHaveCount(0);
+					await page
+						.getByRole('group', { name: 'Project sections' })
+						.getByRole('button', { name: 'Pages', exact: true })
+						.click();
+					await expect(page.getByText('Home Page', { exact: true })).toBeVisible();
+				}
+				if (slug === 'home') await publishHome(page, image, captures, directory!);
+			}
+		}
+		expect([...bypasses]).toEqual([]);
+		for (const source of checks.sources) expect(sources.has(source), source).toBe(true);
+		catalog.finish(
+			pages.flatMap((slug) => Object.keys(sizes).map((view) => slug + '-' + view + '.png')).sort()
+		);
+	});
 });
 
+// Keep the default browser policy here. Playwright's service worker blocker
+// accesses navigator.serviceWorker in every frame, including opaque sandboxes.
 for (const [device, viewport] of Object.entries(sizes)) {
 	test(checks.preview.name + ' on ' + device, async ({ page }) => {
 		await page.setViewportSize(viewport);
