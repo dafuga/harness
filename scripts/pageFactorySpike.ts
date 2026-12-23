@@ -180,6 +180,32 @@ function hubRevision() {
 	return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 }
 
+function verifyBundle(entry: string, bundle: string, ...args: string[]) {
+	execFileSync(
+		'node_modules/.bin/esbuild',
+		[
+			entry,
+			'--bundle',
+			'--format=esm',
+			'--platform=node',
+			'--external:bun',
+			'--external:bun:sqlite',
+			'--external:./databaseSpike',
+			'--external:vite',
+			'--external:@sveltejs/vite-plugin-svelte',
+			'--external:miniflare',
+			'--external:playwright',
+			'--external:jose',
+			'--external:cloudflare:*',
+			'--alias:$reports=./packages/reports/src',
+			'--alias:$desktop=./packages/desktop/src',
+			'--outfile=' + bundle
+		],
+		{ stdio: 'inherit' }
+	);
+	execFileSync('node', [bundle, ...args], { stdio: 'inherit' });
+}
+
 export async function workspacePage(stage: 'plan' | 'build' | 'test', name: string) {
 	if (process.cwd() !== fileURLToPath(new URL('../', import.meta.url)).replace(/\/$/, ''))
 		throw new ExpectedCliError('Run the engine target from the Harness checkout.');
@@ -257,27 +283,15 @@ export async function workspacePage(stage: 'plan' | 'build' | 'test', name: stri
 			);
 		const bundle = join(output, 'verify-' + randomUUID() + '.mjs');
 		try {
-			execFileSync(
-				'node_modules/.bin/esbuild',
-				[
-					'scripts/verifyHubSsr.mjs',
-					'--bundle',
-					'--format=esm',
-					'--platform=node',
-					'--external:vite',
-					'--external:@sveltejs/vite-plugin-svelte',
-					'--external:miniflare',
-					'--external:playwright',
-					'--external:jose',
-					'--external:cloudflare:*',
-					'--alias:$reports=./packages/reports/src',
-					'--alias:$desktop=./packages/desktop/src',
-					'--outfile=' + bundle
-				],
-				{ stdio: 'inherit' }
-			);
-			execFileSync('node', [bundle], { stdio: 'inherit' });
+			verifyBundle('scripts/verifyHubSsr.mjs', bundle);
 			if (all) {
+				for (const check of [
+					'packages/engine/test/consumer.ts',
+					'packages/engine/test/testing.ts',
+					'scripts/pageAccessSpikeTest.ts'
+				])
+					execFileSync('bun', [check], { stdio: 'inherit' });
+				verifyBundle('scripts/recordEventsTest.ts', bundle, 'd1');
 				const directory = resolve(output, 'pictures', revision + '-' + randomUUID());
 				execFileSync(
 					'bun',

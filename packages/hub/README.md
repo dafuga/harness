@@ -101,6 +101,10 @@ injected data can support verification of other release requirements.
 
 Run `harness test units` on the committed branch to test changes since its last passing commit. Run `harness test units --full` for all units. Record the pinned result on the tracker item. Security tests use generated keys and synthetic provider/HTTP fixtures, without live credentials or invitations. Browser/native screenshots are external evidence and are not committed. Live provider registration and authorized hosted publication are separate acceptance layers.
 
+Run `harness test HubPages` after building the batch to check the page plans, rendered states, permissions, server output, local D1 and embedded previews. Define state assertions in `designs/built-states.json` and browser interactions in `designs/hub-checks.json`. The [engine guide](../engine/README.md) lists the plan and build commands.
+
+The Hub package command `bun run --cwd packages/hub test:unit` uses the TestFactory registry. Append `--list` to inspect the selection, or pass exact paths relative to the package such as `test/routes/hub-home.test.ts`. Unregistered paths are rejected. Use a clean commit for verification.
+
 The browser suite (`bun run --cwd packages/hub test:e2e`) starts its own preview on a free loopback port and refuses a server that is already there; it never uses the development server on 5798. `HARNESS_HUB_TEST_PORT=<port>` names a specific port from 1024 to 65535.
 
 ### Monitor live Home

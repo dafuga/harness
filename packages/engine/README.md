@@ -115,15 +115,9 @@ A database trigger queues each event in the same transaction as its write. The a
 
 ### Local verification
 
-Run `bun scripts/pageAccessSpikeTest.ts` for the policies and CLI configuration, and `bun scripts/recordEventsTest.ts` for SQLite and an isolated PostgreSQL cluster. The Hub route suite exercises the D1 endpoint using local Miniflare. Run the complete adapter checks on D1 with Node and the installed esbuild binary.
+Run `harness test HubPages` after the batch build. The command verifies the consumer package and factory tester, checks the page and field policies in isolated files, and tests record events against local D1. The engine rejects a different revision, modified output or a stale plan. For a single page build, use `harness test PlansPage --target engine` to check the build and shared server behavior. Browser captures run on the complete batch.
 
-```sh
-node_modules/.bin/esbuild scripts/recordEventsTest.ts --platform=node --format=esm --bundle --external:miniflare --external:bun --external:bun:sqlite --external:./databaseSpike --outfile=.cache/harness/d1-check.mjs
-node .cache/harness/d1-check.mjs d1
-```
-
-
-Run `harness test HubPages` after the batch build. The engine rejects a different revision, modified output or a stale plan. For a single page build, use `harness test PlansPage --target engine` to check the build and shared server behavior. Browser captures run on the complete batch.
+For a separate database driver check on a host with PostgreSQL installed, `bun scripts/recordEventsTest.ts` uses SQLite in memory and a temporary PostgreSQL cluster.
 
 - `designs/built-states.json` supplies rendered examples, fixture names, required and forbidden text, counts and ordering. Callbacks and slot implementations stay in the trusted host.
 - `designs/page-access.json` and `designs/page-operations.json` generate signed-in and guest forwarding cases. The downstream transport is simulated. The separate server checks use the built SvelteKit server, local D1 and temporary accounts to exercise data isolation and browser hydration.
