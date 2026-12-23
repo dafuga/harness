@@ -4,7 +4,7 @@
 	import StatusLabel from './StatusLabel.svelte';
 	import { formatModelName } from '$reports/lib/projects-sessions/hub-home/modelDisplayName';
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
-	import type { planCard } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
+	import type { planCard } from '$reports/lib/projects-sessions/hub-home/plansView';
 	let { card, open }: { card: ReturnType<typeof planCard>; open: (id: string) => void } = $props();
 	const plan = $derived(card.plan);
 	const project = $derived(formatProjectName(plan.project));
