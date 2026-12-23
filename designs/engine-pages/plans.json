@@ -42,7 +42,7 @@
       "steps"
     ]
   },
-  "item": "ItemCard",
+  "item": "PlanCard",
   "feedback": "EmptyMessage",
   "actions": {
     "open": "openPlan",

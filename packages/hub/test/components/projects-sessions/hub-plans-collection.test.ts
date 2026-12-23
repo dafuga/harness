@@ -55,7 +55,7 @@ test('the engine reads the current workspace and keeps page actions local', () =
 			spec.query.inputs
 		)
 	).toThrow();
-	expect(html).toContain('data-part="ItemCard"');
+	expect(html).toContain('data-part="PlanCard"');
 	expect(html).toContain('Live record');
 	expect(html).toContain('1 plan · 1 waiting for you');
 	expect(html).toContain('1 of 4 steps');
@@ -64,7 +64,7 @@ test('the engine reads the current workspace and keeps page actions local', () =
 	expect(page([record], true)).not.toContain('Live record');
 	expect(page(null, true)).toContain('Loading…');
 	const binding = plansCollection.bind({
-		items: { ItemCard: 1 },
+		items: { PlanCard: 1 },
 		messages: { EmptyMessage: 2 },
 		open: { openPlan },
 		retry: { refresh }

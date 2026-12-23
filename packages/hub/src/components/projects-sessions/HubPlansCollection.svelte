@@ -10,11 +10,7 @@
 	import { linkedMaps, planCards } from '$reports/lib/projects-sessions/hub-home/PlansFactory';
 	import type { HomePlan, HomeAgent } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
 	import type { HomeLiveOverview } from '$reports/lib/projects-sessions/hub-home/homeLive.types';
-	import ItemCard from '$reports/components/projects-sessions/hub-home/ItemCard.svelte';
-	import StatusLabel from '$reports/components/projects-sessions/hub-home/StatusLabel.svelte';
-	import Meter from '$reports/components/projects-sessions/hub-home/Meter.svelte';
-	import { formatModelName } from '$reports/lib/projects-sessions/hub-home/modelDisplayName';
-	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
+	import PlanCard from '$reports/components/projects-sessions/hub-home/PlanCard.svelte';
 	import EmptyMessage from '$reports/components/projects-sessions/hub-home/EmptyMessage.svelte';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	let {
@@ -37,7 +33,7 @@
 	const { spec } = plansCollection;
 	const parts = $derived(
 		plansCollection.bind({
-			items: { ItemCard },
+			items: { PlanCard },
 			messages: { EmptyMessage },
 			open: { openPlan },
 			retry: { refresh }
@@ -82,53 +78,7 @@
 	{:else}
 		<hx-div class="cards">
 			{#each result.cards as card (card.plan.id)}
-				{@const progress = card.progress}
-				{@const extra = [
-					card.map && 'Wayfinder map',
-					card.images > 0 && card.images + ' screenshot' + (card.images === 1 ? '' : 's'),
-					card.prototypeReady && 'prototype ready',
-					card.comments > 0 && card.comments + ' comment' + (card.comments === 1 ? '' : 's')
-				]
-					.filter(Boolean)
-					.join(' · ')}
-				<hx-div class="plan" data-harness-component="plan-card">
-					<parts.Item title={card.plan.title} onOpen={() => parts.open(card.plan.id)}>
-						{#snippet head()}
-							{#if card.plan.project}<StatusLabel
-									label={formatProjectName(card.plan.project)}
-								/>{/if}
-							<StatusLabel
-								state={card.status}
-								label={[formatModelName(card.model), card.status].filter(Boolean).join(' · ')}
-							/>
-						{/snippet}
-						{#snippet labels()}
-							{#if progress.kind === 'map'}
-								<hx-div class="tickets">
-									{#if progress.segments.length}
-										<hx-span
-											class="segments"
-											data-field="map-progress"
-											role="img"
-											aria-label={progress.text}
-										>
-											{#each progress.segments as state, i (i)}<hx-span data-segment={state}
-												></hx-span>{/each}
-										</hx-span>
-									{/if}
-									<hx-span>{progress.text}</hx-span></hx-div
-								>
-							{:else if card.plan.total > 0}
-								<Meter
-									label="Progress"
-									value={(100 * card.plan.done) / card.plan.total}
-									display={progress.text}
-								/>
-							{/if}
-							{#if extra}<hx-span class="secondary">{extra}</hx-span>{/if}
-						{/snippet}
-					</parts.Item>
-				</hx-div>
+				<parts.Item {card} open={parts.open} />
 			{/each}
 		</hx-div>
 	{/if}
@@ -144,94 +94,7 @@
 			overflow: hidden;
 			clip-path: inset(50%);
 		}
-		.plan :global(.item-card) {
-			padding: var(--hx-space-14);
-		}
 	}
-	.plan :global(.item-card-title) {
-		min-height: 0;
-	}
-	.plan :global(.meter) {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		align-items: center;
-		gap: var(--hx-space-8);
-		color: var(--oh-muted);
-		font-size: var(--hx-type-size-compact);
-	}
-	.plan :global(.meter-head) {
-		grid-column: 2;
-		grid-row: 1;
-	}
-	.plan :global(.meter-head span) {
-		display: none;
-	}
-	.plan :global(.meter-head strong) {
-		font-weight: 400;
-	}
-	.plan :global(.meter-track) {
-		grid-column: 1;
-		grid-row: 1;
-	}
-	.plan :global(.meter-fill) {
-		background: var(--hx-color-primary);
-	}
-
-	.plan {
-		position: relative;
-		isolation: isolate;
-	}
-	.plan :global(.item-card) {
-		background: var(--hx-color-surface-raised);
-		padding: var(--hx-space-16);
-	}
-	.plan :global(.item-card-title) {
-		text-align: left;
-		font-size: var(--hx-type-size-base);
-		line-height: var(--hx-style-leading-snug);
-	}
-	.plan :global(.item-card-title)::after {
-		position: absolute;
-		inset: 0;
-		content: '';
-	}
-	.plan :global(.meter),
-	.tickets {
-		width: 100%;
-	}
-	.tickets,
-	.secondary {
-		color: var(--oh-muted);
-		font-size: var(--hx-type-size-compact);
-	}
-	.tickets,
-	.segments {
-		display: flex;
-		align-items: center;
-		gap: var(--hx-space-8);
-	}
-	.segments {
-		gap: var(--hx-space-2);
-		flex: 1;
-		min-width: 0;
-	}
-	.segments span {
-		flex: 1;
-		height: var(--hx-space-8);
-		border-radius: var(--hx-radius-pill);
-		background: var(--oh-line);
-	}
-	.segments [data-segment='done'] {
-		background: var(--oh-ok);
-	}
-	.segments [data-segment='working'] {
-		background: var(--oh-info);
-	}
-	.segments [data-segment='you'],
-	.segments [data-segment='blocked'] {
-		background: var(--oh-warn);
-	}
-
 	section.oh-page .summary {
 		font-size: var(--hx-type-size-compact);
 		line-height: var(--hx-style-leading-snug);

@@ -1,0 +1,2 @@
+{"event":"loop.created","timestamp":"2026-12-23T06:51:05.351Z","name":"hub-engine-9yrb1r","goal":"Prove the independent Hub engine migration runs on current main with authenticated data, denied access and recoverable events","template":"feature","templateLineage":["feature"]}
+{"event":"step.completed","timestamp":"2026-12-23T06:51:32.348Z","loop":"hub-engine-9yrb1r","step":"spec","evidence":"Preserve a2a58f8ea7a separately. Move only 32 migration commits. Verify Hub, SSR, database permissions, event retries and tests against main."}
