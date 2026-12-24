@@ -394,7 +394,16 @@ try {
 				body: Buffer.from(await response.arrayBuffer())
 			});
 		});
-		await page.goto(origin + '/?page=plans');
+		// SSR has already painted the title. The layout resumes the session only after mount.
+		await Promise.all([
+			page.waitForResponse(
+				(response) =>
+					new URL(response.url()).searchParams.get('operation') === 'sessionStatus' &&
+					response.ok(),
+				{ timeout: 10000 }
+			),
+			page.goto(origin + '/?page=plans')
+		]);
 		await page.getByText(title, { exact: true }).first().waitFor({ timeout: 10000 });
 		const next = page.locator('nav button[data-page="settings"]:visible').first();
 		await next.click({ timeout: 10000 });

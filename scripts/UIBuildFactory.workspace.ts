@@ -415,6 +415,7 @@ export async function workspacePage(stage: 'plan' | 'build' | 'test', name: stri
 	if (stage === 'test') {
 		const saved = existsSync(receiptPath) ? read(receiptPath) : null;
 		if (
+			!revision ||
 			!saved ||
 			saved.name !== name ||
 			saved.revision !== revision ||

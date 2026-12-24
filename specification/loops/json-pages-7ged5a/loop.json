@@ -2,7 +2,7 @@
 	"name": "json-pages-7ged5a",
 	"goal": "A JSON page can reuse components, load authorized data on the server and bind client or database changes without new route handlers.",
 	"createdAt": "2026-12-24T09:00:44.487Z",
-	"updatedAt": "2026-12-24T09:07:46.443Z",
+	"updatedAt": "2026-12-24T09:17:16.639Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -26,7 +26,9 @@
 		{
 			"id": "test",
 			"title": "Add or update focused automated coverage.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-24T09:17:16.639Z",
+			"evidence": "The engine now checks server HTML and anonymous denials, exact browser requests, state after reload, record scope, revision conflicts, trigger effects and one picture for each viewport."
 		},
 		{
 			"id": "verify",
