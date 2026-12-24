@@ -49,6 +49,7 @@ RUN wget --quiet --timeout=30 --tries=3 --limit-rate="${DOWNLOAD_KBPS}k" -O /tmp
 COPY --chmod=0644 protected-chrome-policy.json /etc/opt/chrome/policies/managed/harness.json
 COPY --chmod=0644 protected-chrome-health.py /opt/browser/protected-chrome-health.py
 COPY --chmod=0644 protected-profile.py protected_profile_archive.py /opt/browser/
+COPY --chmod=0644 light-browser.py light_browser_input.py /opt/browser/
 ENV HOME=/tmp/protected/home XDG_CONFIG_HOME=/tmp/protected/home/.config XDG_CACHE_HOME=/tmp/cache DISPLAY=:99 \
     DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/harness-chrome-session/bus ACCESSIBILITY_ENABLED=1 \
     PROFILE_VERSION=${CHROME_VERSION}
