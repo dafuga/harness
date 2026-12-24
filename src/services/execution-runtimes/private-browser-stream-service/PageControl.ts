@@ -16,6 +16,9 @@ export class PageControl {
 	reopening = false;
 	/** Counts every time control was taken, so a picture from before is never shown after. */
 	turn = 0;
+	/** The last connection that had control. Only its device may still see what it left behind. */
+	owner?: Pick<PrivateBrowserHolder, 'holder' | 'deviceId'>;
+	ending = false;
 	private resized = false;
 	private typing: Promise<void> = Promise.resolve();
 
@@ -27,7 +30,8 @@ export class PageControl {
 	}
 
 	async take(at: PrivateBrowserHolder, size: RemoteBrowserSize): Promise<boolean> {
-		if (at.taking || this.has(at)) return false;
+		if (this.ending || at.taking || this.has(at)) return false;
+		at.blind = this.config.gate.status() !== 'ready' && !this.left(at);
 		at.taking = true;
 		this.turn += 1;
 		const receipt = await this.config.gate
@@ -35,10 +39,16 @@ export class PageControl {
 			.finally(() => (at.taking = false));
 		if (!receipt) return false;
 		Object.assign(at, { lease: receipt.requestId, sequence: 0, size });
+		this.owner = { holder: at.holder, deviceId: at.deviceId };
 		this.held = 'result';
 		// The connection ended while the agent was still stopping.
 		if (at.closed) await this.drop(at);
 		return this.has(at);
+	}
+
+	/** This device had control last. After a restart nobody is known to have had it. */
+	left(at: PrivateBrowserHolder): boolean {
+		return this.owner?.deviceId === at.deviceId;
 	}
 
 	async handBack(at: PrivateBrowserHolder): Promise<void> {
@@ -83,7 +93,7 @@ export class PageControl {
 	/** Harness decides how. The page comes back in the size this person had. */
 	async reopen(at: PrivateBrowserHolder): Promise<void> {
 		const { switcher, session } = this.config;
-		if (!at.lease || this.reopening) return;
+		if (!at.lease || this.reopening || this.ending) return;
 		this.reopening = true;
 		try {
 			const outcome = await switcher.person(at.lease, at.holder);

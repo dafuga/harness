@@ -140,7 +140,7 @@ class Box:
             time.sleep(0.05)
 
 
-def isolate(spec):
+def isolate(spec, prepare=None):
     def mount(*args):
         subprocess.run(['mount', *args], check=True)
     base = Path('/mnt')
@@ -154,6 +154,8 @@ def isolate(spec):
     mount('--rbind', '/dev', str(root / 'dev'))
     mount('-t', 'proc', 'proc', str(root / 'proc'))
     mount('-t', 'tmpfs', '-o', 'nosuid,nodev,size=1g,mode=1777', 'tmpfs', str(root / 'tmp'))
+    if prepare:
+        prepare(root)
     mount('-o', 'remount,ro', str(root))
     socket.sethostname(NAME)
     os.chroot(root)

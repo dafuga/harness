@@ -7,6 +7,7 @@ import type {
 import { PrivateBrowserGateService } from '../../src/services/execution-runtimes/PrivateBrowserGateService';
 import { PrivateBrowserStreamService } from '../../src/services/execution-runtimes/PrivateBrowserStreamService';
 import { PrivateBrowserSwitchService } from '../../src/services/execution-runtimes/PrivateBrowserSwitchService';
+import type { PrivateBrowserView } from '../../src/services/execution-runtimes/PrivateBrowserStreamService.types';
 import { releasedHold } from './releasedHold';
 
 export const phoneSize = { width: 390, height: 700 };
@@ -44,22 +45,33 @@ function syntheticPage(page: string[], state: { sequence: number }) {
 	return { open, view };
 }
 
+export interface StreamFixtureOptions {
+	reopens?: number;
+	silenceMs?: number;
+	held?: boolean;
+	/** A real page instead of the synthetic one. */
+	view?: PrivateBrowserView;
+}
+
 /** The real gate, switch and stream around a synthetic page that notes what reaches it. */
-export async function streamFixture(options: { reopens?: number; silenceMs?: number } = {}) {
+export async function streamFixture(options: StreamFixtureOptions = {}) {
 	let { reopens = 1 } = options;
 	const page: string[] = [];
 	const state = { phase: 'open' as 'approval' | 'open' | 'ended', need: false, sequence: 0 };
 	const approved = new Set(['phone-one', 'phone-two']);
 	const { open, view } = syntheticPage(page, state);
 	const verifyResult = vi.fn(async () => (page.push('checked'), true));
+	const hold = releasedHold();
+	if (options.held) hold.keep();
 	const gate: PrivateBrowserGateService = new PrivateBrowserGateService(
 		{ revokeInput: () => stream.release(), disposeForm: async () => undefined, verifyResult },
-		releasedHold()
+		hold
 	);
+	const reopen = vi.fn(async (): Promise<'full'> => (page.push('reopened'), 'full'));
 	const switcher = new PrivateBrowserSwitchService({
 		gate,
 		approval: { takeReopen: () => reopens-- > 0 },
-		reopen: async () => (page.push('reopened'), 'full' as const),
+		reopen,
 		record: () => undefined
 	});
 	const session = {
@@ -70,7 +82,7 @@ export async function streamFixture(options: { reopens?: number; silenceMs?: num
 	};
 	const stream: PrivateBrowserStreamService = new PrivateBrowserStreamService({
 		gate,
-		view,
+		view: options.view ?? view,
 		switcher,
 		session,
 		approved: (id) => approved.has(id),
@@ -83,5 +95,5 @@ export async function streamFixture(options: { reopens?: number; silenceMs?: num
 		const take = () => call('browserControl', { action: 'take', size: phoneSize });
 		return { ...link, call, take };
 	};
-	return { page, open, state, approved, view, verifyResult, gate, session, stream, viewer };
+	return { page, open, state, approved, view, verifyResult, gate, reopen, session, stream, viewer };
 }

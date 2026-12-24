@@ -44,6 +44,8 @@ export interface PrivateBrowserHolder {
 	readonly holder: string;
 	lease?: string;
 	taking: boolean;
+	/** Taking over a page that another device left. It is not shown before control is given. */
+	blind?: boolean;
 	closed: boolean;
 	/** The last accepted input batch, so a repeated or late one is refused. */
 	sequence: number;

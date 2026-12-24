@@ -50,11 +50,12 @@ COPY --chmod=0644 protected-chrome-policy.json /etc/opt/chrome/policies/managed/
 COPY --chmod=0644 protected-chrome-health.py /opt/browser/protected-chrome-health.py
 COPY --chmod=0644 protected-profile.py protected_profile_archive.py /opt/browser/
 COPY --chmod=0644 light-browser.py light_browser_input.py /opt/browser/
+COPY --chmod=0755 protected-entrypoint.sh /opt/browser/protected-entrypoint.sh
 ENV HOME=/tmp/protected/home XDG_CONFIG_HOME=/tmp/protected/home/.config XDG_CACHE_HOME=/tmp/cache DISPLAY=:99 \
     DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/harness-chrome-session/bus ACCESSIBILITY_ENABLED=1 \
     PROFILE_VERSION=${CHROME_VERSION}
 USER 10001:10001
-ENTRYPOINT ["/bin/bash", "/opt/browser/entrypoint.sh", "protected-chrome"]
+ENTRYPOINT ["/bin/bash", "/opt/browser/protected-entrypoint.sh"]
 
 # The X adapter uses the default target and its existing Chromium profile.
 FROM desktop AS chromium
