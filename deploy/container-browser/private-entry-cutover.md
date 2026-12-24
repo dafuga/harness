@@ -281,7 +281,11 @@ Off unless the driver sets `viewerRelay` (`{ origin, name }`). It needs `protect
 1. Once, as the executor: `harness credential viewer-key --state <dir>`. It writes the identity to
    `viewer-relay.json` in the state folder and prints the public half only: `hostId`, `hostKey` and
    `credentialHash`. Never copy the file itself.
-2. Register those three values for the owner's Hub account.
+2. Save what it printed in a file on the owner's Mac and run the installed app's own program once with
+   `--harness-register-browser=<file>`. No window opens and the running app is not touched. It uses
+   the app's Hub sign-in, sends only those three values and prints the relay's `origin` for
+   `viewerRelay`. It needs a Hub and a Mac app that know this step; an older Hub answers "not found"
+   and changes nothing.
 3. Start the executor with `viewerRelay` set. It refuses to start without the identity.
 
 The agent's `/status` then has `viewers`: `online`, `offline` (it keeps trying), or `unregistered`
