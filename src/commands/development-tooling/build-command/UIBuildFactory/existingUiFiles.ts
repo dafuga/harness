@@ -80,9 +80,16 @@ function workspaceSnapshot(root: string, paths: string[]) {
 	return { read, files };
 }
 
-export function workspaceParts(root: string, page: string, entry: string, dependencies: string[]) {
+export function workspaceParts(
+	root: string,
+	page: string,
+	entry: string,
+	dependencies: string[],
+	roots: string[] = [entry]
+) {
 	const { read, files } = workspaceSnapshot(root, [entry, ...dependencies]);
-	const pending = new Set([entry]);
+	// A generated page starts at its JSON component roots, independent of the host shell.
+	const pending = new Set(roots);
 	const names = new Map<string, string>();
 	const counts = new Map<string, number>();
 	const styles = new Map<string, string[]>();
@@ -115,7 +122,7 @@ export function workspaceParts(root: string, page: string, entry: string, depend
 		names.set(file, name);
 		counts.set(name, (counts.get(name) ?? 0) + 1);
 	}
-	const pageInputs = [...dependencies, ...styles.get(entry)!];
+	const pageInputs = [...dependencies, ...(styles.get(entry) ?? [entry])];
 	for (const dep of dependencies)
 		if (dep.endsWith('.svelte'))
 			for (const ref of imports(root, [dep], read)) if (ref.endsWith('.css')) pageInputs.push(ref);

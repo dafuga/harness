@@ -31,7 +31,7 @@ import { engineParts } from '../src/commands/development-tooling/factory-command
 const manifest = 'designs/engine-pages/plans.json';
 
 const viewFile = 'designs/page-views.json';
-const viewEntry = 'packages/hub/src/components/projects-sessions/HubRootPage.svelte';
+const viewEntry = viewFile;
 const inputs = [
 	viewFile,
 	'scripts/UIBuildFactory.views.ts',
@@ -149,7 +149,8 @@ function describe(name: string) {
 		name,
 		entry,
 		deps,
-		spec ? [spec.item, spec.feedback, 'StatusLabel'] : []
+		spec ? [spec.item, spec.feedback, 'StatusLabel'] : [],
+		generated?.components.map((part) => part.file)
 	);
 	return {
 		...parts,
@@ -163,7 +164,12 @@ function describe(name: string) {
 			resources,
 			triggers,
 			scope: spec?.permissions.read ?? scope,
-			select: spec?.query.select ?? policy.read,
+			select: generated
+				? [
+						...Object.values(generated.plan.queries).flatMap((q) => Object.values(q.select)),
+						...Object.values(generated.plan.records).flatMap((r) => Object.values(r.fields))
+					]
+				: (spec?.query.select ?? policy.read),
 			query: { page: id },
 			read: policy.read,
 			queries: policy.queries,
