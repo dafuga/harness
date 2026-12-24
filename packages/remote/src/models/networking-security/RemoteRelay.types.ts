@@ -107,6 +107,12 @@ export interface RemoteHostRegistration extends RelayRegistered {
 	origin: string;
 }
 
+/** Hub `POST /api/remote/browsers` body: the public half of the private browser's identity. */
+export type BrowserComputerInput = Pick<
+	RemoteHostRegisterInput,
+	'hostId' | 'hostKey' | 'credentialHash'
+>;
+
 /** Hub `POST /api/remote/hosts` body. */
 export interface RemoteHostRegisterInput {
 	accountLinked?: true;
