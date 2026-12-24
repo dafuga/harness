@@ -480,8 +480,8 @@ async function checkViews(page, origin, request, actor, denied, posts) {
 				body
 			}))
 		);
-		for (const width of [390, 768, 1440]) {
-			await page.setViewportSize({ width, height: 820 });
+		for (const [viewport, size] of Object.entries(JSON.parse(process.argv[3]))) {
+			await page.setViewportSize(size);
 			await page.evaluate(async () => {
 				await document.fonts.ready;
 				await Promise.all([...document.images].filter((i) => i.offsetWidth).map((i) => i.decode()));
@@ -489,7 +489,7 @@ async function checkViews(page, origin, request, actor, denied, posts) {
 			});
 			assert.equal(await view.evaluate((el) => el.scrollWidth <= el.clientWidth), true);
 			await page.screenshot({
-				path: resolve('.cache/harness/rbscd6/workspace', key + '-' + width + '.png'),
+				path: resolve(process.argv[2], key + '-' + viewport + '.png'),
 				animations: 'disabled'
 			});
 		}

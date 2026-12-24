@@ -1,4 +1,5 @@
 // @harness-uid u_qitscem2a7
+import { screenSizes } from './shared-checks/TestFactory/pictureSets';
 import { projectViews, generateViews } from './UIBuildFactory.views';
 import { HUB_API_FACTORY_BINDINGS } from '../packages/hub/src/lib/factories/HubApiGatewayFactory.bindings';
 import { factoryRoute } from '../packages/engine/src/lib/development-tooling/routeParameters';
@@ -31,7 +32,6 @@ import { engineParts } from '../src/commands/development-tooling/factory-command
 const manifest = 'designs/engine-pages/plans.json';
 
 const viewFile = 'designs/page-views.json';
-const viewEntry = viewFile;
 const inputs = [
 	viewFile,
 	'scripts/UIBuildFactory.views.ts',
@@ -53,6 +53,7 @@ const inputs = [
 		'accountRecords',
 		'access',
 		'pageAccess',
+		'compiler',
 		'routeParameters'
 	].map((name) => 'packages/engine/src/lib/development-tooling/' + name + '.ts'),
 	'packages/hub/src/routes/+layout.server.ts',
@@ -92,7 +93,7 @@ function describe(name: string) {
 	const generated = legacy ? undefined : generateViews(root).find((row) => row.plan.name === name);
 	const id = legacy?.[0] ?? generated?.id;
 	if (!id) throw new ExpectedCliError('Choose a registered Hub page or HubPages.');
-	const { entry, scope } = legacy?.[1] ?? { entry: viewEntry, scope: 'workspace' };
+	const { entry, scope } = legacy?.[1] ?? { entry: viewFile, scope: 'workspace' };
 	const policy = pageRules.pages[id as keyof typeof pageRules.pages];
 	const file = generated ? viewFile : 'designs/engine-pages/' + id + '.json';
 	const spec = id === 'plans' ? workspaceSpec() : null;
@@ -229,6 +230,61 @@ function verifyBundle(entry: string, bundle: string, ...args: string[]) {
 		{ stdio: 'inherit' }
 	);
 	execFileSync('node', [bundle, ...args], { stdio: 'inherit' });
+}
+
+// The browser catalog and server-rendered views use different fixtures. Keep the
+// catalog's original receipt and verify the combined set from this test run.
+function collectPictures(
+	directory: string,
+	revision: string,
+	pages: string[],
+	generated: string[]
+) {
+	const catalog = read(join(directory, 'manifest.json'));
+	if (catalog.revision !== revision) throw new ExpectedCliError('Different picture revision.');
+	const images = pages.flatMap((page) =>
+		Object.entries(screenSizes).map(([viewport, size]) => {
+			const file = page + '-' + viewport + '.png';
+			const fromView = generated.includes(page);
+			if (fromView) renameSync(join(directory + '-views', file), join(directory, file));
+			const png = readFileSync(join(directory, file));
+			if (
+				png.readUInt32BE(0) !== 0x89504e47 ||
+				png.readUInt32BE(16) !== size.width ||
+				png.readUInt32BE(20) !== size.height
+			)
+				throw new ExpectedCliError('Invalid Hub picture ' + file);
+			const sha256 = createHash('sha256').update(png).digest('hex');
+			if (
+				!fromView &&
+				!catalog.images.some(
+					(entry: { file: string; sha256: string }) =>
+						entry.file === file && entry.sha256 === sha256
+				)
+			)
+				throw new ExpectedCliError('Missing catalog picture ' + file);
+			return {
+				page,
+				viewport,
+				file,
+				...size,
+				sha256,
+				bytes: png.length,
+				fixture: fromView ? 'server' : 'catalog'
+			};
+		})
+	);
+	if (
+		catalog.images.length !== (pages.length - generated.length) * Object.keys(screenSizes).length ||
+		new Set(images.map((i) => i.sha256)).size !== images.length
+	)
+		throw new ExpectedCliError('Incomplete or duplicate Hub picture set.');
+	writeFileSync(
+		join(directory, 'verified-pages.json'),
+		JSON.stringify({ revision, tree: catalog.tree, images }, null, 2) + '\n',
+		{ flag: 'wx' }
+	);
+	console.log('Verified', images.length, 'pictures across', pages.length, 'pages');
 }
 
 // Use the same registry as test units, but never expand a Hub run to unrelated test files.
@@ -370,7 +426,13 @@ export async function workspacePage(stage: 'plan' | 'build' | 'test', name: stri
 			);
 		const bundle = join(output, 'verify-' + randomUUID() + '.mjs');
 		try {
-			verifyBundle('scripts/verifyHubSsr.mjs', bundle);
+			const directory = resolve(output, 'pictures', revision + '-' + randomUUID());
+			verifyBundle(
+				'scripts/verifyHubSsr.mjs',
+				bundle,
+				directory + '-views',
+				JSON.stringify(screenSizes)
+			);
 			if (all) {
 				for (const check of [
 					'packages/engine/test/consumer.ts',
@@ -379,7 +441,6 @@ export async function workspacePage(stage: 'plan' | 'build' | 'test', name: stri
 				])
 					execFileSync('bun', [check], { stdio: 'inherit' });
 				verifyBundle('scripts/TestFactory.recordEventsTest.ts', bundle, 'd1');
-				const directory = resolve(output, 'pictures', revision + '-' + randomUUID());
 				execFileSync(
 					'bun',
 					[
@@ -397,9 +458,12 @@ export async function workspacePage(stage: 'plan' | 'build' | 'test', name: stri
 						env: { ...process.env, HARNESS_VERIFY: '1', HUB_CATALOG_CAPTURE_DIR: directory }
 					}
 				);
-				const manifest = read(join(directory, 'manifest.json'));
-				if (manifest.revision !== revision || manifest.images.length !== plans.length * 3)
-					throw new ExpectedCliError('Incomplete Hub picture set or different revision.');
+				collectPictures(
+					directory,
+					revision,
+					plans.map((p) => p.source.query.page),
+					Object.keys(views.pages)
+				);
 				console.log('Hub state pictures:', directory);
 				await hubContracts(output, saved.revision);
 			}
@@ -706,7 +770,7 @@ export function configurePage(root: string, name: string, opts: Options) {
 	return {
 		...save([routes, policy], opts.apply),
 		page: id,
-		...(pages[id] ?? { name: extra[id].name, entry: viewEntry, scope: 'workspace' }),
+		...(pages[id] ?? { name: extra[id].name, entry: viewFile, scope: 'workspace' }),
 		grants: result,
 		available: { read: sources, operations, records: db.fields },
 		...(actor

@@ -1,5 +1,6 @@
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
+import { viewPlugin } from '../packages/engine/src/lib/development-tooling/compiler';
 import { compose } from '../packages/engine/src/lib/development-tooling/compose';
 import {
 	checkBindings,
@@ -14,6 +15,11 @@ export function projectViews(root: string) {
 	const catalog = viewCatalog.parse(read('page-views'));
 	const policies = read('page-access').pages;
 	const { pages, operations } = read('page-operations');
+	function operation(name: string, method: string) {
+		const op = operations[name];
+		if (!op || op.method !== method || op.path.includes(':'))
+			throw Error('Expected fixed ' + method + ' operation ' + name);
+	}
 	const names = new Set(Object.values<{ name: string }>(pages).map((p) => p.name));
 	for (const [id, plan] of [
 		...Object.entries(catalog.pages),
@@ -27,13 +33,9 @@ export function projectViews(root: string) {
 		)
 			throw Error('Invalid page registration ' + id);
 		checkBindings(plan, policies[id]);
-		for (const action of Object.values(plan.actions)) {
-			if ('operation' in action && operations[action.operation]?.method !== 'POST')
-				throw Error('Expected POST operation ' + action.operation);
-		}
-		for (const query of Object.values(plan.queries))
-			if (operations[query.operation]?.method !== 'GET')
-				throw Error('Expected GET operation ' + query.operation);
+		for (const action of Object.values(plan.actions))
+			if ('operation' in action) operation(action.operation, 'POST');
+		for (const query of Object.values(plan.queries)) operation(query.operation, 'GET');
 	}
 	for (const plan of Object.values(catalog.pages)) {
 		if (names.has(plan.name)) throw Error('Duplicate page name ' + plan.name);
@@ -63,33 +65,9 @@ export function generateViews(root: string) {
 	});
 }
 
-// Give Vite the same Svelte sources for both targets. No generated files in the checkout.
 export function pageViewsPlugin(root: string) {
-	const entry = 'virtual:harness-views';
-	const files = new Map<string, string>();
-	return {
-		name: 'harness-page-views',
-		enforce: 'pre' as const,
-		resolveId(id: string) {
-			if (id === entry) return '\0' + entry;
-			if (files.has(id)) return id;
-		},
-		load(this: { addWatchFile(file: string): void }, id: string) {
-			if (id !== '\0' + entry) return files.get(id);
-			for (const file of ['page-views', 'page-access', 'page-operations', 'components'])
-				this.addWatchFile(join(root, 'designs', file + '.json'));
-			const views = generateViews(root);
-			const imports = views.map(({ id, source }, i) => {
-				const path = join(root, 'packages/hub/src', 'HarnessView_' + id + '.svelte');
-				files.set(path, source);
-				return 'import View' + i + ' from ' + JSON.stringify(path) + ';';
-			});
-			return (
-				imports.join('\n') +
-				'\nexport default {' +
-				views.map(({ id }, i) => JSON.stringify(id) + ':View' + i).join(',') +
-				'};'
-			);
-		}
-	};
+	const inputs = ['page-views', 'page-access', 'page-operations', 'components'].map((file) =>
+		join(root, 'designs', file + '.json')
+	);
+	return viewPlugin(join(root, 'packages/hub/src'), inputs, () => generateViews(root));
 }

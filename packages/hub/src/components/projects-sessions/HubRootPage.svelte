@@ -35,7 +35,7 @@
 	const plan = $derived(Generated && views.pages[key]);
 	const seed = $derived(page.data.view);
 	let values = $derived(seed?.page === key && seed.actor === session.actor?.id ? seed.data : null);
-	let local = $derived({ ...plan?.local });
+	let local = $derived({ ...(seed?.actor === session.actor?.id ? plan?.local : {}) });
 	let failure = $state(false);
 	let pending = $state(false);
 	let ready = $state(false);
