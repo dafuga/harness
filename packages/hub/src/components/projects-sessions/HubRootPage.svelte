@@ -14,7 +14,7 @@
 	import { browser, version } from '$app/environment';
 	import { hostedPreviewKey } from '$reports/components/projects-sessions/hub-home/AppWindow';
 	import type { HostedPreview } from '$reports/components/projects-sessions/hub-home/AppWindow.types';
-	import { setContext, type Component } from 'svelte';
+	import { onMount, setContext, type Component } from 'svelte';
 	import {
 		homeTaskCounter,
 		type HomeTaskCounter
@@ -38,8 +38,12 @@
 	let local = $derived({ ...plan?.local });
 	let failure = $state(false);
 	let pending = $state(false);
+	let ready = $state(false);
+	onMount(() => {
+		ready = true;
+	});
 	const events = $derived.by(() => {
-		if (!plan || !values) return {};
+		if (!ready || pending || !plan || !values) return {};
 		const run = pageActions(key, plan, pageIO(api));
 		const current = seed;
 		return Object.fromEntries(
@@ -100,7 +104,7 @@
 <svelte:head><title>{session.actor ? 'Harness · Home' : 'Harness · Sign in'}</title></svelte:head>
 {#if session.actor}
 	{#if Generated && plan}
-		<hx-main class="oh-page settings generated-view" data-page={key} aria-busy={pending}>
+		<hx-main class="oh-page settings generated-view" data-page={key} aria-busy={!ready || pending}>
 			<hx-a href="/">Harness Hub</hx-a>
 			{#if values}
 				<Generated vm={{ copy: plan.copy, data: values, local, actions: events }} />

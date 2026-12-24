@@ -145,7 +145,8 @@ const control = z.strictObject({
 		'switch'
 	]),
 	name: label.optional(),
-	prefix: z.boolean().optional()
+	prefix: z.boolean().optional(),
+	checked: z.boolean().optional()
 });
 const target = z.strictObject({
 	within: z.array(control).max(6).default([]),
@@ -171,7 +172,8 @@ export async function checkInteractions(page: Page, raw: unknown) {
 			item.prefix && item.name
 				? new RegExp('^' + item.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
 				: item.name,
-		exact: !item.prefix
+		exact: !item.prefix,
+		...(item.checked === undefined ? {} : { checked: item.checked })
 	});
 	for (const action of steps) {
 		const [first, ...more] = action.within;

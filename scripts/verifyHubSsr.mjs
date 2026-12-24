@@ -1,6 +1,7 @@
 // @harness-uid u_bujokr5ezj
 import { generateWebPushKeys } from '../src/services/projects-sessions/tracker-web-push-service/webPushTokens';
 import checks from '../designs/hub-checks.json';
+import { checkInteractions } from '../packages/engine/src/lib/development-tooling/pictures';
 import definitions from '../designs/page-views.json';
 import states from '../designs/built-states.json';
 import { createServer } from 'vite';
@@ -437,37 +438,48 @@ async function checkViews(page, origin, request, actor, denied, posts) {
 		const html = await response.text();
 		assert.match(response.headers.get('cache-control'), /no-store/);
 		assert.ok(
-			html.replace(/<script[\s\S]*?<\/script>/g, '').includes(spec.serverToggle),
+			html.replace(/<script[\s\S]*?<\/script>/g, '').includes(spec.rendered),
 			'Missing SSR control'
 		);
 		for (const id of denied) {
 			const body = await (await request(path, id)).text();
 			assert.ok(
-				!body.includes(spec.serverToggle) && !body.includes(spec.reveals[0]),
+				!body.includes(spec.rendered) && spec.private.every((text) => !body.includes(text)),
 				'Denied page data'
 			);
 		}
 		await page.goto(origin + path);
 		const view = page.locator('main[data-page="' + key + '"]');
-		await view.getByRole('heading', { name: spec.title, exact: true }).waitFor({ timeout: 7000 });
-		const control = (name) => view.getByRole('switch', { name, exact: true });
+		const ready = () => view.and(page.locator('[aria-busy="false"]')).waitFor({ timeout: 7000 });
+		page.setDefaultTimeout(7000);
+		await ready();
 		const before = posts.length;
-		await control(spec.localToggle).click({ timeout: 7000 });
-		for (const text of spec.reveals)
-			await view.getByText(text, { exact: true }).waitFor({ timeout: 7000 });
-		assert.equal(posts.length, before);
-		const target = '/api/hub-home?page=' + key + '&operation=' + spec.operation;
-		const [reply] = await Promise.all([
-			page.waitForResponse((r) => r.url() === origin + target && r.request().method() === 'POST', {
-				timeout: 7000
-			}),
-			control(spec.serverToggle).click({ timeout: 7000 })
-		]);
-		assert.equal(reply.status(), 200);
-		assert.deepEqual(posts.slice(before), [{ target, body: spec.body }]);
-		await view
-			.locator('[aria-label="' + spec.serverToggle + '"][aria-checked="false"]')
-			.waitFor({ timeout: 7000 });
+		try {
+			await checkInteractions(page, spec.steps);
+			await ready();
+		} catch (cause) {
+			console.error(
+				'Generated page controls',
+				key,
+				await view
+					.getByRole('switch')
+					.evaluateAll((nodes) =>
+						nodes.map((node) => [
+							node.getAttribute('aria-label'),
+							node.getAttribute('aria-checked'),
+							node.disabled
+						])
+					)
+			);
+			throw cause;
+		}
+		assert.deepEqual(
+			posts.slice(before),
+			spec.requests.map(({ query, body }) => ({
+				target: '/api/hub-home?' + new URLSearchParams({ page: key, ...query }),
+				body
+			}))
+		);
 		for (const width of [390, 768, 1440]) {
 			await page.setViewportSize({ width, height: 820 });
 			await page.evaluate(async () => {
@@ -481,13 +493,9 @@ async function checkViews(page, origin, request, actor, denied, posts) {
 				animations: 'disabled'
 			});
 		}
-		const after = await (await request(path, actor)).text();
-		assert.ok(after.includes('aria-checked="false"'));
 		await page.reload();
-		await view
-			.locator('[aria-label="' + spec.serverToggle + '"][aria-checked="false"]')
-			.waitFor({ timeout: 7000 });
-		assert.equal(await control(spec.localToggle).getAttribute('aria-checked'), 'false');
+		await ready();
+		if (spec.afterReload) await checkInteractions(page, spec.afterReload);
 		console.log(
 			'Verified JSON page SSR, denial, local and persisted actions, reload and pictures',
 			key

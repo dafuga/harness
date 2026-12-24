@@ -1,12 +1,26 @@
 {
   "views": {
     "quiethours": {
-      "title": "Notifications",
-      "localToggle": "Show schedule",
-      "reveals": ["23:30", "07:15"],
-      "serverToggle": "Quiet hours",
-      "operation": "changeNotifications",
-      "body": { "quiet": { "enabled": false, "start": "23:30", "end": "07:15" } }
+      "rendered": "Quiet hours",
+      "private": ["23:30", "07:15"],
+      "steps": [
+        { "do": "visible", "control": { "role": "heading", "name": "Notifications" } },
+        { "do": "click", "control": { "role": "switch", "name": "Show schedule", "checked": false } },
+        { "do": "text", "within": [], "value": "23:30" },
+        { "do": "text", "within": [], "value": "07:15" },
+        { "do": "click", "control": { "role": "switch", "name": "Quiet hours", "checked": true } },
+        { "do": "visible", "control": { "role": "switch", "name": "Quiet hours", "checked": false } }
+      ],
+      "requests": [
+        {
+          "query": { "operation": "changeNotifications" },
+          "body": { "quiet": { "enabled": false, "start": "23:30", "end": "07:15" } }
+        }
+      ],
+      "afterReload": [
+        { "do": "visible", "control": { "role": "switch", "name": "Show schedule", "checked": false } },
+        { "do": "visible", "control": { "role": "switch", "name": "Quiet hours", "checked": false } }
+      ]
     }
   },
   "pages": [
