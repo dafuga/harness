@@ -12,12 +12,12 @@ import { remoteKeys, sharedSecret } from '../../src/utils/remoteKeys';
 
 const grant = { projects: [{ id: 'local-' + 'a'.repeat(64), name: 'Harness' }], agents: true };
 const pairingId = 'b'.repeat(32);
-async function setup(options: { coded?: true } = {}) {
+async function setup() {
 	const clock = { now: Date.parse('2026-10-12T10:00:00Z') },
 		keys = await remoteKeys(),
 		device = await remoteKeys(),
 		hostId = await remoteIdentity(keys.publicKey);
-	const host = new HostPairingService({ hostId, keys, now: () => clock.now, ...options });
+	const host = new HostPairingService({ hostId, keys, now: () => clock.now });
 	/** What the relay hands the host for a signed-in account: an account frame, an empty code. */
 	async function frame(id: string, overrides: Record<string, unknown> = {}, account = true) {
 		const ephemeral = await remoteKeys(),
@@ -188,17 +188,4 @@ test('expired account requests are pruned without dropping newer live ones', asy
 	expect(f.host.requests().map((item) => item.pairingId)).toEqual([secondId, thirdId]);
 	f.host.close();
 	expect(f.host.requests()).toEqual([]);
-});
-
-test('a computer that asks for a code finds one request by it, and none when two show the same', async () => {
-	const f = await setup({ coded: true });
-	const ask = async (id: string, code: string) =>
-		f.host.receive((await f.frame(id.repeat(32), { code })).frame);
-	for (const code of ['', '12345', '1234567', 'ABCDEF']) expect(await ask('a', code)).toBeNull();
-	expect(await ask('c', '123456')).not.toBeNull();
-	expect(f.host.showing('123456')).toMatchObject({ pairingId: 'c'.repeat(32) });
-	expect(f.host.showing('123457')).toBeNull();
-	await ask('d', '123456');
-	expect(f.host.showing('123456')).toBeNull();
-	expect(JSON.stringify(f.host.requests()), 'the code is not listed').not.toContain('123456');
 });

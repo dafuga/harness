@@ -1,6 +1,11 @@
-import type { browserKeys, browserMethods, browserStates } from './RemoteBrowserValues';
+import type {
+	browserKeys,
+	browserMethods,
+	browserPairMethod,
+	browserStates
+} from './RemoteBrowserValues';
 
-export type RemoteBrowserMethod = (typeof browserMethods)[number];
+export type RemoteBrowserMethod = (typeof browserMethods)[number] | typeof browserPairMethod;
 export type RemoteBrowserState = (typeof browserStates)[number];
 export type RemoteBrowserKey = (typeof browserKeys)[number];
 

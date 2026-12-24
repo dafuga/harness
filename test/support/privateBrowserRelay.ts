@@ -9,7 +9,8 @@ import {
 	DevicePairingService,
 	randomId,
 	type DeviceCredentials,
-	type PendingPairing
+	shownViewerCode,
+	type RemoteKeyPair
 } from '../../packages/remote/src/index';
 import { PrivateBrowserRelayRepository } from '../../src/repositories/execution-runtimes/PrivateBrowserRelayRepository';
 import { PrivateBrowserRelayService } from '../../src/services/execution-runtimes/PrivateBrowserRelayService';
@@ -53,29 +54,34 @@ export async function relayedBrowser(relay: RelayFixture) {
 		await expect.poll(() => host.online, settle).toBe(true);
 		return { ...run, host, kept };
 	};
-	/** A Hub page that shows this code and waits for the iPhone. */
-	const ask = async (code: string, { session = holder, expected = 200, shown = true } = {}) => {
+	/** A signed-in Hub page asks for a connection. It gets one that shows nothing yet. */
+	const ask = async ({ session = holder, expected = 200, keys = undefined as Keys } = {}) => {
 		const pairing = new DevicePairingService();
-		const input = { origin: relay.origin, hostId, pairingId: randomId(16), code };
-		const request = shown ? 'requestShown' : 'requestAccount';
-		const pending = await pairing[request](
+		const input = { origin: relay.origin, hostId, pairingId: randomId(16), code: '' };
+		const pending = await pairing.requestAccount(
 			{ ...input, deviceName: 'Synthetic tablet', platform: 'web' },
 			hostKey,
-			async (sealed) => {
+			async (request) => {
 				const { pairingId } = input;
 				const who = { owner, hostId, ...(session && { holder: session }) };
-				const sent = await relay.manage('pairing-request', { ...who, pairingId, request: sealed });
+				const sent = await relay.manage('pairing-request', { ...who, pairingId, request });
 				expect(sent.status).toBe(expected);
-			}
+			},
+			keys
 		);
 		return { pairing, pending };
 	};
-	return { path, hostId, carried, start, ask };
+	const connect = async (keys?: Keys) => {
+		const { pairing, pending } = await ask({ keys });
+		await expect.poll(() => pairing.poll(pending), settle).toBe('approved');
+		return pairing.exchange(pending);
+	};
+	return { path, hostId, carried, start, ask, connect };
 }
 
-export type Asked = { pairing: DevicePairingService; pending: PendingPairing };
+type Keys = RemoteKeyPair | undefined;
 
-/** An approved device's connection. */
+/** A device's connection: approved, or still showing its code. */
 export async function watch(credentials: DeviceCredentials) {
 	const client = { kind: 'web' as const, name: 'fixture' };
 	const connection = new DeviceConnectionService({ credentials, client, open });
@@ -85,5 +91,18 @@ export async function watch(credentials: DeviceCredentials) {
 	const call = (method: string, input = {}) =>
 		connection.wire.request<Answer>(method as never, input);
 	const take = () => call('browserControl', { action: 'take', size: phoneSize });
-	return { connection, states, attached, call, take };
+	const show = () => shownViewerCode(credentials, call);
+	return { connection, states, attached, call, take, show };
+}
+
+/** The whole way in: connect, show the code, and the person types it into the iPhone Vault. */
+export async function admit(
+	browser: { connect(): Promise<DeviceCredentials> },
+	host: PrivateBrowserRelayService
+): Promise<DeviceCredentials> {
+	const credentials = await browser.connect();
+	const viewer = await watch(credentials);
+	expect(await host.approve(await viewer.show())).toBe(true);
+	await expect.poll(() => viewer.states.at(-1), settle).toBe('offline');
+	return credentials;
 }
