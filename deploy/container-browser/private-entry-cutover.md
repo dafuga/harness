@@ -229,10 +229,24 @@ node /approved/install/harness.mjs credential --socket /executor/vault/broker.so
   --private-browser-agent-uid "$BROWSER_AGENT_UID"
 ```
 
-The state folder also keeps `private-browser-hold`: one word that says whether the agent must stay
-out. A missing or unreadable file counts as held, so after the first start on a new or updated
-executor the agent can read only once a person has finished one private entry and its check passed.
-Never write this file by hand.
+### First start: a person must check once
+
+**After the first start on a new or updated executor, the agent cannot read any page yet. That is
+expected, not a fault.** The agent's `/status` says `verification-required` and `/read` answers 409.
+
+One person does this once:
+
+1. If the browser is locked, open it and approve on the iPhone.
+2. Start one private entry with the agent's `POST /private-entry`.
+3. Finish that entry on the paired device and hand the page back.
+4. Harness checks the page. When the check passes, `/status` says `ready` and the agent can work.
+
+If the check fails, the agent stays out. Start another private entry and try again.
+
+The state folder keeps this in `private-browser-hold`, one word that says whether the agent must
+stay out. A missing or unreadable file counts as held. The same step is needed after a restart
+while a person had control, a dropped connection or a failed check. Other restarts do not need it.
+Never write this file by hand: that would let the agent in without a check.
 
 Pin the numeric UID in the launch definition. Provision the agent socket
 directory under the executor with group traversal for the agent and write
