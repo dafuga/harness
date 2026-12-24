@@ -34,6 +34,14 @@ class Profile:
         url = self.bench['site'].url(self.last, act)
         return Box(self.bench['keeper'], self.store, self.bench[browser], url, self.phone, **options)
 
+    def pair(self, first, second, **options):
+        """A session that signs in with one browser and can hand over to the other."""
+        self.next = f'{self.name}-{next(self.visits)}'
+        then = (self.bench[second], self.bench['site'].url(self.next, 'change'))
+        box = self.box(first, 'login', then=then, **options)
+        assert box.open() and 'done' in self.bench['site'].wait(self.last)
+        return box
+
     def run(self, browser, act):
         """Open, act, close and save. What the page saw on arrival, or why there is nothing to see."""
         box = self.box(browser, act)
@@ -137,6 +145,44 @@ def newer(bench, writer, reader):
     return expect(f'8. {reader} opens a profile from {writer}', marks(seen, 'login'), state('service worker'))
 
 
+def one_approval(bench, first, second):
+    p = Profile(bench, 'one-approval-' + first)
+    box = p.pair(first, second)
+    switched, seen = box.switch(), bench['site'].wait(p.next)
+    kept = state('service worker') if second == 'light' else state()
+    result = {**expect(f'9. {second} opens without the phone', switched, True),
+              **expect(f'9. login from {first} seen in {second}', marks(seen, 'login'), kept),
+              **expect('9. saved at the end', 'done' in seen and box.stop(), True)}
+    after = p.run(first, 'read')
+    return {**result, **expect(f'9. then {first} has both', [marks(after, 'login')['cookie'],
+                                                             marks(after, 'change')['cookie']], [True, True])}
+
+
+def refused_switch(bench, label, command, **options):
+    p = Profile(bench, 'refused-switch-' + label.replace(' ', '-'))
+    p.run('full', 'login')
+    good = p.digest()
+    box = p.pair('full', 'light', **options)
+    opened = box.switch(command)
+    box.kill()
+    return {**expect(f'10. switch {label}', opened, False), **expect('10. saved profile unchanged', p.digest() == good, True)}
+
+
+def after_switch(bench):
+    p = Profile(bench, 'after-switch')
+    box = p.pair('full', 'light')
+    assert box.switch() and 'done' in bench['site'].wait(p.next)
+    good, again = p.digest(), box.switch()
+    box.kill()
+    fresh = p.box('light', 'read')
+    waits = fresh.waits_for_approval()
+    fresh.kill()
+    return {**expect('11. a second switch', again, False),
+            **expect('11. the save made before the switch is kept', p.digest() == good, True),
+            **expect('11. a new container waits for a new approval', waits, True),
+            **expect('11. login still there', marks(p.run('full', 'read'), 'login')['cookie'], True)}
+
+
 def main(keeper, work, *browsers):
     subprocess.run(['ip', 'link', 'set', 'lo', 'up'], check=True)
     routes = subprocess.run(['ip', 'route'], capture_output=True, text=True, check=True).stdout
@@ -150,9 +196,13 @@ def main(keeper, work, *browsers):
              (crash, 'full', 'light', False), (crash, 'full', 'light', True), (crash, 'light', 'full', True),
              (refused, 'newer-full', 'light'), (refused, 'newer-light', 'full'), (refused, 'newer-full', 'full'),
              (newer, 'full', 'newer-light'),
-             (switch, 'newer-full-first', 'newer-full', 'newer-light')]
+             (switch, 'newer-full-first', 'newer-full', 'newer-light'),
+             (one_approval, 'full', 'light'), (one_approval, 'light', 'full'), (after_switch,)]
     with ThreadPoolExecutor(3) as pool:
         futures = [(case, pool.submit(case[0], bench, *case[1:])) for case in cases]
+        futures += [((refused_switch, label), pool.submit(refused_switch, bench, label, command, **options))
+                    for label, command, options in [('while the browser runs', 'early', {}),
+                                                    ('without the new approval text', 'switch', dict(reopen='0'))]]
     results = {}
     for case, future in futures:
         error = future.exception()

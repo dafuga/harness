@@ -15,7 +15,7 @@ test.skipIf(browsers.length !== 4)(
 			const args = ['-n', 'python3', '-I', script, keeper, work, ...browsers];
 			// The script checks every step itself and exits with an error when one differs.
 			const { stdout } = await promisify(execFile)('unshare', args);
-			expect(Object.keys(JSON.parse(stdout))).toHaveLength(14);
+			expect(Object.keys(JSON.parse(stdout))).toHaveLength(19);
 		});
 	}
 );

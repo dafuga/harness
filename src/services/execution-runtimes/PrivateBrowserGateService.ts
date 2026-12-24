@@ -1,13 +1,13 @@
 // @harness-uid u_uhsrsey7pi
 import {
+	admits,
 	authorizesInput,
-	dispose,
 	extendWindow,
 	leaseOf,
 	openWindow,
-	outcome,
 	runRead,
 	sealedInput,
+	settle,
 	stopBrowserOperations
 } from './private-browser-gate-service/privateWindow';
 import type {
@@ -62,17 +62,16 @@ export class PrivateBrowserGateService {
 		return this.status() === 'ready' ? result : undefined;
 	}
 
-	async request(deviceId: string, prepare?: PrivateBrowserPreparation) {
-		if (this.phase !== 'ready' || !deviceId) return undefined;
+	/** With `keepOut`, the agent waits for a checked result even when the window never opens. */
+	async request(deviceId: string, prepare?: PrivateBrowserPreparation, keepOut = false) {
+		if (this.phase !== 'ready' || !deviceId || (keepOut && !this.hold.keep())) return undefined;
 		this.phase = 'draining';
-		const work = { reads: this.reads.values(), held: this.hold.held, prepare };
+		const work = { reads: this.reads, held: this.hold.held, prepare };
 		const window = openWindow(deviceId, work, (id) => void this.cancel(id));
 		this.active = window;
-		for (const read of this.reads.keys()) read.abort();
 		const prepared = await window.drained;
 		if (this.phase !== 'draining' || this.active !== window) return undefined;
-		// Stored before the person gets control, so a restart cannot forget it.
-		if (!prepared || performance.now() >= window.expiresAt || !this.hold.keep()) {
+		if (!admits(window, prepared, this.hold)) {
 			await this.cancel(window.requestId);
 			return undefined;
 		}
@@ -84,7 +83,6 @@ export class PrivateBrowserGateService {
 		return this.phase === 'private' && authorizesInput(this.active, requestId, deviceId);
 	}
 
-	/** Time left for the device in control. */
 	lease(requestId: string, deviceId: string): PrivateBrowserLease | undefined {
 		return this.permitsInput(requestId, deviceId) ? leaseOf(this.active) : undefined;
 	}
@@ -95,13 +93,20 @@ export class PrivateBrowserGateService {
 		return permitted && extendWindow(this.active, () => void this.cancel(requestId));
 	}
 
-	/** Revokes live viewer input before the executor opens a sealed field. */
-	async nativeInput(requestId: string, deviceId: string, operation: PrivateBrowserPreparation) {
+	/** Work the person asked for. Their input stops meanwhile and their time keeps running. */
+	async interrupt(requestId: string, deviceId: string, operation: PrivateBrowserPreparation) {
 		const window = this.active;
 		if (!window || !this.permitsInput(requestId, deviceId)) return false;
 		const done = await sealedInput(window, () => this.cleanup.revokeInput(), operation);
-		if (this.active !== window) return false;
-		if (done && performance.now() < window.expiresAt) return this.drainAndDispose(window, true);
+		if (done) window.native = undefined;
+		return done;
+	}
+
+	/** Revokes live viewer input before the executor opens a sealed field. */
+	async nativeInput(requestId: string, deviceId: string, operation: PrivateBrowserPreparation) {
+		if (!this.permitsInput(requestId, deviceId)) return false;
+		const done = await this.interrupt(requestId, deviceId, operation);
+		if (done && this.permitsInput(requestId, deviceId)) return this.finish(requestId, deviceId);
 		await this.cancel(requestId);
 		return false;
 	}
@@ -129,13 +134,10 @@ export class PrivateBrowserGateService {
 	}
 
 	private async clean(drained: Promise<unknown>, end: PrivateBrowserEnd) {
-		const { verify, cancelled, requestId } = end;
 		await drained;
-		const result = await dispose(this.cleanup, verify);
-		const complete = result === 'disposed' || (cancelled && result === 'unverified');
-		if (verify && result === 'disposed') this.hold.release();
+		const { result, complete, receipt } = await settle(this.cleanup, this.hold, end);
 		this.disposing = undefined;
-		if (requestId) this.lastReceipt = { requestId, outcome: outcome(complete, !cancelled) };
+		this.lastReceipt = receipt ?? this.lastReceipt;
 		this.phase = result !== 'failed' && !this.stopped ? 'ready' : 'blocked';
 		return complete;
 	}

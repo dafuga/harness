@@ -22,9 +22,11 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.dont_write_bytecode = True
-from protected_profile_archive import LIMIT, Refused, admit, require, save  # noqa: E402
+from protected_profile_archive import LIMIT, Refused, admit, other_browser, require, require_closed, save  # noqa: E402
 
 BASE = '/v1/private-browser/'
+# The phone shows other words for v2: Harness may reopen the page once more during this session.
+RECIPE = 'unlock-profile/v2/' if os.environ.get('PROFILE_REOPEN') == '1' else 'unlock-profile/v1/'
 
 
 def now():
@@ -74,7 +76,7 @@ class Unlock:
         self.scope = dict(executor=name, tabId=name, origin='https://profile.harness.invalid',
                           field='profile-key', action='unlock-profile', requestId=str(uuid.uuid4()),
                           runnerFingerprint=sha256(public).hexdigest(), expiresAt=now() + 60000,
-                          recipeDigest=sha256(('unlock-profile/v1/' + name).encode()).hexdigest())
+                          recipeDigest=sha256((RECIPE + name).encode()).hexdigest())
         self.starts = set()
         self.pending = {}
 
@@ -153,6 +155,17 @@ def restore(archive, home, key, aad):
                 require(output.tell() == member.size)
 
 
+def reopen(archive, home, key, aad):
+    """Hand the profile to the other browser under the same approval: once, saved first, from the saved copy."""
+    require(RECIPE == 'unlock-profile/v2/')
+    require_closed()
+    save(archive, home, key, aad)
+    shutil.rmtree(home)
+    os.environ['PROFILE_BROWSER'] = other_browser()
+    restore(archive, home, key, aad)
+    admit(home)
+
+
 def session(store, work, name):
     archive = store / 'profile.enc'
     home = work / 'home'
@@ -182,8 +195,16 @@ def session(store, work, name):
     signal.alarm(0)
     address.unlink()
     print('ready', flush=True)
-    if sys.stdin.readline() == 'save\n':
+    command = sys.stdin.readline()
+    if command == 'switch\n':
+        reopen(archive, home, server.key, aad)
+        print('switched', flush=True)
+        command = sys.stdin.readline()
+    if command == 'save\n':
         save(archive, home, server.key, aad)
+        return
+    # Anything else, such as a second switch, ends the session with the last good save.
+    require(command == '')
 
 
 if __name__ == '__main__':

@@ -10,7 +10,7 @@ import type { ProtectedBrowserContainer } from '../../src/services/execution-run
  * The image's own encrypted profile keeper as a local process, without Chrome or Docker. `home`
  * is the decrypted profile while open, and `archive` is everything the saved volume holds.
  */
-export function protectedProfileContainer(root: string, broker: string, name: string) {
+export function protectedProfileContainer(root: string, broker: string, name: string, reopen = 0) {
 	const store = join(root, 'store');
 	mkdirSync(store, { recursive: true });
 	let child: ChildProcess | undefined;
@@ -23,7 +23,7 @@ export function protectedProfileContainer(root: string, broker: string, name: st
 		async start(approver: VaultDevice) {
 			work = join(root, String(starts++));
 			mkdirSync(work);
-			child = keeperProcess(approver, { store, work, name, broker });
+			child = keeperProcess(approver, { store, work, name, broker, reopen: String(reopen) });
 			child.stdin!.on('error', () => undefined);
 			for (let attempt = 0; attempt < 200; attempt++) {
 				if (existsSync(join(work, 'phone.sock'))) return;
@@ -67,7 +67,13 @@ export function protectedProfileContainer(root: string, broker: string, name: st
 
 function keeperProcess(
 	approver: VaultDevice,
-	{ store, work, name, broker }: Record<'store' | 'work' | 'name' | 'broker', string>
+	{
+		store,
+		work,
+		name,
+		broker,
+		reopen
+	}: Record<'store' | 'work' | 'name' | 'broker' | 'reopen', string>
 ): ChildProcess {
 	const script = 'test/support/protectedChromeProfile.py';
 	const keeper = 'deploy/container-browser/protected-profile.py';
@@ -75,6 +81,7 @@ function keeperProcess(
 		stdio: ['pipe', 'ignore', 'ignore'],
 		env: {
 			PATH: process.env.PATH,
+			PROFILE_REOPEN: reopen,
 			PROFILE_BROWSER: 'full',
 			PROFILE_VERSION: '158.0.8127.88',
 			PROFILE_DEVICE: approver.id,
