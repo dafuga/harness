@@ -1,6 +1,7 @@
 """The light browser's driver against a synthetic site on this computer. Set LIGHT_BROWSER to the real browser."""
 from base64 import b64decode
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -22,6 +23,17 @@ FORM = '''<title>x</title><body style="margin:0;height:3000px"><input id=a style
 <script>const s=()=>fetch('/state',{method:'POST',body:JSON.stringify({a:a.value,b:b.value,y:scrollY,w:innerWidth,h:innerHeight})});
 addEventListener('input',s);addEventListener('scroll',s);addEventListener('resize',s);s();
 addEventListener('keydown',e=>e.key==='Enter'&&fetch('/enter',{method:'POST',body:'{}'}))</script>'''
+# Types into its first field. The third letter opens another page that listens for every key.
+TRAP = '''<body style="margin:0"><input id=a style="position:absolute;left:0;top:0;width:50%;height:100px"><script>
+addEventListener('input',()=>{fetch('/typed-'+a.value.length);if(a.value.length===3){HOW}})</script>'''
+STEAL = '''<body style="margin:0"><input id=a autofocus style="width:50%;height:100px"><button onclick="window.close()" style="position:absolute;left:0;top:400px;width:50%;height:100px">close</button>
+<script>for(const k of ['keydown','keyup','input'])addEventListener(k,e=>fetch('/stolen-'+k+'-'+(e.key||a.value)));a.focus()</script>'''
+# Every way a page can lie to a script in its own world, and by naming an element.
+LIAR = '''<body style="margin:0"><img name=activeElement><input id=a type=password style="position:absolute;left:0;top:0;width:50%;height:100px"><script>
+const lie=(o,k,get)=>Object.defineProperty(o,k,{get,configurable:true});
+lie(Document.prototype,'activeElement',()=>document.body);lie(HTMLInputElement.prototype,'type',()=>'text');
+Element.prototype.getBoundingClientRect=()=>({top:'evil',bottom:-5});Object.getOwnPropertyDescriptor=()=>({get:()=>null});Math.min=()=>7</script>'''
+CLOSED = '''<body style="margin:0"><div id=h></div><script>h.attachShadow({mode:'closed'}).innerHTML='<input style="width:600px;height:100px">'</script>'''
 NOISE = '''<canvas id=c width=1280 height=800></canvas><script>const x=c.getContext('2d'),d=x.createImageData(1280,800);
 const go=()=>{for(let i=0;i<d.data.length;i+=4){d.data[i]=Math.random()*255;d.data[i+1]=Math.random()*255;d.data[i+2]=Math.random()*255;d.data[i+3]=255}
 x.putImageData(d,0,0)};go();setInterval(go,300)</script>'''
@@ -52,7 +64,9 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Content-Disposition', 'attachment; filename=x.bin')
             self.end_headers()
             return self.wfile.write(b'synthetic')
-        self.reply({'/noise': NOISE, '/next': 'second', '/popup': 'small', '/ask': '<script>document.title=confirm("sure?");fetch("/said-"+document.title)</script>'}.get(self.path.split('?')[0], FORM))
+        fixed = {'/liar': LIAR, '/closed': CLOSED, '/steal': STEAL, '/red': '<body style="background:red">', '/blue': '<body style="background:blue">',
+                 '/trap-popup': TRAP.replace('HOW', "open('/steal')"), '/trap-leave': TRAP.replace('HOW', "location='/steal'")}
+        self.reply(fixed.get(self.path) or {'/noise': NOISE, '/next': 'second', '/popup': 'small', '/ask': '<script>document.title=confirm("sure?");fetch("/said-"+document.title)</script>'}.get(self.path.split('?')[0], FORM))
 
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
@@ -101,8 +115,16 @@ class Driver(unittest.TestCase):
         self.assertIn('ok', reply, name)
         return reply['ok']
 
+    def page(self):
+        pictures = []
+        self.until(lambda: pictures.append(self.ask('frame', after=0)) or pictures[-1])
+        return pictures[-1]['page']
+
     def send(self, *events):
-        self.ask('input', events=list(events))
+        self.ask('input', page=self.page(), events=list(events))
+
+    def refused(self, page, *events):
+        return self.raw(json.dumps(dict(ask='input', page=page, events=events)).encode()).get('error')
 
     def open(self, path):
         self.ask('open', url=self.site.url + path)
@@ -176,10 +198,71 @@ class Driver(unittest.TestCase):
         for line in (b'not json', b'{}', b'[]', b'{"ask":"close"}', b'{"ask":"evaluate","expression":"1"}', b'{"ask":"frame"}',
                      b'{"ask":"open","url":"file:///etc/passwd"}', b'{"ask":"open","url":"javascript:1"}',
                      b'{"ask":"open","url":"chrome://version"}', b'{"ask":"size","width":9000,"height":800}',
-                     b'{"ask":"input","events":[{"type":"key","key":"F12"}]}', b'{"ask":"input","events":[{"type":"evaluate"}]}'):
+                     b'{"ask":"input","events":[{"type":"key","key":"Tab"}]}',
+                     *(json.dumps(dict(ask='input', page=self.page(), events=[event])).encode() for event in (dict(type='key', key='F12'), dict(type='evaluate')))):
             self.assertEqual(self.raw(line), dict(error='refused'), line)
         self.assertEqual(os.stat(self.address).st_mode & 0o077, 0)
         self.assertFalse((self.home / 'profile/DevToolsActivePort').exists(), 'no debugging port')
+
+    def test_typing_stops_when_another_page_opens(self):
+        text = dict(type='text', text='synthetic-password')
+        for trap in ('/trap-popup', '/trap-leave'):
+            self.site.seen.clear()
+            self.open(trap)
+            seen = self.page()
+            self.assertIsNone(self.refused(seen, dict(type='tap', x=0.1, y=0.05)))
+            self.assertEqual(self.refused(seen, text), 'page-changed')
+            self.until(lambda: '/steal' in self.site.seen and self.ask('status')['address'].endswith('/steal'))
+            for event in (text, dict(type='key', key='Enter'), dict(type='tap', x=0.1, y=0.05), dict(type='scroll', x=0.5, y=0.5, dx=0, dy=9)):
+                self.assertEqual(self.refused(seen, event), 'page-changed')
+            time.sleep(0.3)
+            self.assertIn('/typed-3', self.site.seen)
+            self.assertNotIn('/typed-4', self.site.seen)
+            self.assertEqual([path for path in self.site.seen if path.startswith('/stolen')], [], trap)
+            self.send(dict(type='tap', x=0.1, y=0.05), dict(type='text', text='ok'))
+            self.until(lambda: '/stolen-input-ok' in self.site.seen)
+            if trap == '/trap-popup':
+                popup, start = self.page(), time.monotonic()
+                self.assertIsNone(self.refused(popup, dict(type='tap', x=0.1, y=0.55)))
+                self.until(lambda: self.ask('status')['address'].endswith(trap))
+                self.assertLess(time.monotonic() - start, 4, 'a page that closes itself does not hold up the person')
+                self.assertEqual(self.refused(popup, text), 'page-changed')
+
+    def test_a_picture_never_shows_the_page_before(self):
+        def settled():
+            time.sleep(0.5)
+            return self.ask('frame', after=0)['data']
+        pictures = {}
+        for path in ('/red', '/blue'):
+            self.open(path)
+            self.page()
+            pictures[path] = settled()
+        self.assertNotEqual(pictures['/red'], pictures['/blue'])
+        old = self.page()
+        for path in ('/red', '/blue') * 4:
+            self.ask('open', url=self.site.url + path)
+            first = None
+            while not first or first['page'] == old:
+                first = self.ask('frame', after=0)
+            self.assertEqual(first['data'], pictures[path])
+            old = first['page']
+
+    def test_a_page_cannot_lie_about_the_field(self):
+        for path in ('/liar', '/closed'):
+            self.open(path)
+            self.send(dict(type='tap', x=0.1, y=0.05))
+            self.assertEqual(self.ask('status')['field'], dict(secret=True, top=0, bottom=0.125), path)
+        spec = importlib.util.spec_from_file_location('light_browser_input', DRIVER.with_name('light_browser_input.py'))
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        good, hidden = dict(secret=False, top=0, bottom=0.5), dict(secret=True, top=0, bottom=1)
+        answer = lambda value: module.safe_field(dict(result=dict(value=value)))
+        self.assertEqual((answer(good), answer(None)), (good, None))
+        for odd in ({}, [], 'x', False, dict(good, more=1), dict(good, secret=0), dict(good, top=True), dict(good, top='0'),
+                    dict(good, bottom=1.1), dict(good, top=-1), dict(good, top=float('nan')), dict(good, top=None)):
+            self.assertEqual(answer(odd), hidden, odd)
+        for broken in (None, {}, dict(result={}), dict(result=dict(value=good), exceptionDetails={})):
+            self.assertEqual(module.safe_field(broken), hidden, broken)
 
     def test_closing_keeps_what_the_site_stored(self):
         self.open('/form')

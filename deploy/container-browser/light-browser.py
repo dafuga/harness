@@ -5,6 +5,7 @@ There is no debugging port, and a caller can never send a browser command of its
 import json
 import os
 from pathlib import Path
+import secrets
 import signal
 from socketserver import StreamRequestHandler, ThreadingMixIn, UnixStreamServer
 import subprocess
@@ -15,7 +16,7 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.dont_write_bytecode = True
-from light_browser_input import FIELD, KEYS, key_events, tap_events  # noqa: E402
+from light_browser_input import FIELD, KEYS, key_events, safe_field, tap_events  # noqa: E402
 
 PAGE = (1280, 800)
 # One picture must fit in one sealed packet of 256 KB, base64 included.
@@ -27,6 +28,10 @@ WATCH_SECONDS = 5
 def require(condition):
     if not condition:
         raise ValueError('Refused')
+
+
+class PageChanged(Exception):
+    """The person saw another page than the one that is open now."""
 
 
 class Pipe:
@@ -86,6 +91,8 @@ class Browser:
         self.pages, self.address, self.failed = {}, {}, set()
         self.sequence, self.picture, self.quality = 0, None, 0
         self.size, self.watched, self.casting = PAGE, 0, None
+        # `page` names what is open now. `leaving` pages take no input, `ready` is when a page's own pictures start.
+        self.page, self.leaving, self.loader, self.ready = '', set(), {}, {}
         self.pipe = Pipe(command, self.event)
         self.pipe.call('Browser.setDownloadBehavior', dict(behavior='deny'))
         self.pipe.call('Target.setAutoAttach', dict(autoAttach=True, waitForDebuggerOnStart=False, flatten=True))
@@ -101,15 +108,24 @@ class Browser:
                 getattr(self, name)(params, session)
                 self.changed.notify_all()
 
+    def turn(self):
+        """Another page is open: pictures and input that belong to the one before are over."""
+        self.page = secrets.token_hex(8)
+        self.sequence, self.picture, self.casting = self.sequence + 1, None, None
+
     def on_Target_attachedToTarget(self, params, _):
         target, session = params['targetInfo'], params['sessionId']
-        if target['type'] != 'page':
+        # A page made ready in advance has a subtype. Nobody has opened it yet.
+        if target['type'] != 'page' or target.get('subtype'):
             return
         self.pages[target['targetId']] = session
         self.address[target['targetId']] = target['url']
         self.pipe.post('Page.enable', session=session)
+        self.pipe.post('Page.setLifecycleEventsEnabled', dict(enabled=True), session)
         self.pipe.post('Inspector.enable', session=session)
-        self.sequence, self.picture, self.casting = self.sequence + 1, None, None
+        # A pop-up its opener can still reach starts paused, whatever was asked above.
+        self.pipe.post('Runtime.runIfWaitingForDebugger', session=session)
+        self.turn()
 
     def on_Target_targetInfoChanged(self, params, _):
         target = params['targetInfo']
@@ -118,12 +134,31 @@ class Browser:
 
     def on_Target_targetDestroyed(self, params, _):
         if self.pages.pop(params['targetId'], None):
-            self.sequence, self.picture, self.casting = self.sequence + 1, None, None
+            self.turn()
+
+    def on_Page_frameStartedNavigating(self, params, session):
+        if self.pages.get(params['frameId']) == session and 'ameDocument' not in params['navigationType']:
+            self.leaving.add(session)
+
+    def on_Page_frameStoppedLoading(self, params, session):
+        if self.pages.get(params['frameId']) == session:
+            self.leaving.discard(session)
+
+    def on_Page_lifecycleEvent(self, params, session):
+        # The browser may show the old page a little longer. Those pictures must not pass for the new page.
+        wait = dict(firstPaint=0.1, load=1).get(params['name'])
+        if wait and params['loaderId'] == self.loader.get(session):
+            self.ready[session] = min(self.ready[session], time.time() + wait)
 
     def on_Page_frameNavigated(self, params, session):
         if 'parentId' not in params['frame']:
             (self.failed.add if params['frame'].get('unreachableUrl') else self.failed.discard)(session)
             self.quality = 0
+            self.leaving.discard(session)
+            self.loader[session] = params['frame']['loaderId']
+            # Without a sign of its first paint, the browser gives up the old picture after 4 seconds.
+            self.ready[session] = time.time() + (1 if params.get('type') == 'BackForwardCacheRestore' else 5)
+            self.turn()
 
     def on_Inspector_targetCrashed(self, _, session):
         self.failed.add(session)
@@ -136,16 +171,16 @@ class Browser:
         ack = threading.Timer(0.08, self.acknowledge, (params['sessionId'], session))
         ack.daemon = True
         ack.start()
-        if session != self.casting:
+        meta = params['metadata']
+        if session != self.casting or meta.get('timestamp', 0) < self.ready.get(session, 0):
             return
         if len(params['data']) * 3 // 4 > PICTURE_LIMIT:
             self.quality = min(self.quality + 1, len(QUALITIES) - 1)
             self.casting = None
             return
-        meta = params['metadata']
         # Replaced, never queued: a viewer that is slow or away misses pictures and gets the newest one.
         self.sequence += 1
-        self.picture = dict(width=round(meta['deviceWidth']), height=round(meta['deviceHeight']), data=params['data'])
+        self.picture = dict(page=self.page, width=round(meta['deviceWidth']), height=round(meta['deviceHeight']), data=params['data'])
 
     def acknowledge(self, number, session):
         try:
@@ -160,7 +195,7 @@ class Browser:
 
     def cast(self):
         session = self.current()[1]
-        if self.casting != session:
+        if self.casting != session and time.time() >= self.ready.get(session, 0):
             self.casting = session
             self.pipe.post('Page.stopScreencast', session=session)
             self.pipe.post('Page.startScreencast', dict(format='jpeg', quality=QUALITIES[self.quality]), session)
@@ -189,15 +224,17 @@ class Browser:
             url = urlsplit(self.address[target])
             failed = session in self.failed
         shown = url.hostname + (f':{url.port}' if url.port else '') + url.path if url.hostname else ''
-        return dict(address=shown, failed=failed, field=None if failed else self.field(session))
+        return dict(address=shown, failed=failed, field=None if failed else self.field(target, session))
 
-    def field(self, session):
+    def field(self, target, session):
         """Where the cursor is and whether to hide what is typed. Never what the field holds."""
         try:
-            value = self.pipe.call('Runtime.evaluate', dict(expression=FIELD, returnByValue=True), session, 2)
-            return value['result'].get('value')
+            # A world of its own: the page cannot change what this script sees or answers.
+            world = self.pipe.call('Page.createIsolatedWorld', dict(frameId=target, worldName='harness'), session, 2)
+            asked = dict(expression=FIELD, returnByValue=True, contextId=world['executionContextId'])
+            return safe_field(self.pipe.call('Runtime.evaluate', asked, session, 2))
         except ValueError:
-            return None
+            return safe_field(None)
 
     def ask_open(self, url):
         require(urlsplit(url).scheme in ('https', 'http') and urlsplit(url).hostname)
@@ -213,30 +250,59 @@ class Browser:
             self.pipe.call('Emulation.setDeviceMetricsOverride', metrics, session)
         self.size = width, height
 
-    def ask_input(self, events):
+    def ask_input(self, page, events):
         with self.typing:
             for event in events:
-                getattr(self, 'do_' + event['type'])(self.current()[1], event)
+                getattr(self, 'do_' + event['type'])(page, event)
 
-    def do_tap(self, session, event):
-        for params in tap_events(event['x'] * self.size[0], event['y'] * self.size[1]):
-            self.pipe.call('Input.dispatchMouseEvent', params, session)
+    def on(self, page, leaving=False):
+        """The page the person saw, or a refusal. Asked again before every step, so between letters too."""
+        with self.changed:
+            session = self.current()[1]
+            if page != self.page or (session in self.leaving and not leaving):
+                raise PageChanged
+            return session
 
-    def do_scroll(self, session, event):
+    def step(self, page, session, kind, params):
+        """One input event. When it opens or closes a page, the browser may never answer it."""
+        waiter, started = dict(done=threading.Event()), time.monotonic()
+        self.pipe.post(f'Input.dispatch{kind}Event', params, session, waiter)
+        while not waiter['done'].wait(0.05):
+            waited = time.monotonic() - started
+            if waited > 0.3 and page != self.page:
+                return
+            require(waited < 8)
+        require('result' in waiter or page != self.page)
+
+    def press(self, page, down, up):
+        self.step(page, self.on(page), 'Key', down)
+        try:
+            self.step(page, self.on(page), 'Key', up)
+        except PageChanged:
+            pass  # This key itself opened another page, which must not learn which key it was.
+
+    def do_tap(self, page, event):
+        move, down, up = tap_events(event['x'] * self.size[0], event['y'] * self.size[1])
+        self.step(page, self.on(page), 'Mouse', move)
+        session = self.on(page)
+        for params in (down, up):
+            self.step(page, session, 'Mouse', params)
+
+    def do_scroll(self, page, event):
         at = dict(x=event['x'] * self.size[0], y=event['y'] * self.size[1])
-        self.pipe.call('Input.dispatchMouseEvent', dict(type='mouseWheel', deltaX=event['dx'], deltaY=event['dy'], **at), session)
+        self.step(page, self.on(page), 'Mouse', dict(type='mouseWheel', deltaX=event['dx'], deltaY=event['dy'], **at))
 
-    def do_text(self, session, event):
+    def do_text(self, page, event):
         for letter in event['text']:
-            for params in (dict(type='keyDown', key=letter, text=letter), dict(type='keyUp', key=letter)):
-                self.pipe.call('Input.dispatchKeyEvent', params, session)
+            self.press(page, dict(type='keyDown', key=letter, text=letter), dict(type='keyUp', key=letter))
 
-    def do_key(self, session, event):
+    def do_key(self, page, event):
         require(event['key'] in KEYS)
-        for params in key_events(event['key']):
-            self.pipe.call('Input.dispatchKeyEvent', params, session)
+        self.press(page, *key_events(event['key']))
 
-    def do_page(self, session, event):
+    def do_page(self, page, event):
+        # Also while a page is still loading: this is how a person leaves one that hangs.
+        session = self.on(page, leaving=True)
         if event['to'] == 'reload':
             return self.pipe.call('Page.reload', session=session)
         history = self.pipe.call('Page.getNavigationHistory', session=session)
@@ -260,6 +326,8 @@ class Request(StreamRequestHandler):
                 request = json.loads(line)
                 ask = getattr(self.server.browser, 'ask_' + request.pop('ask'))
                 reply = dict(ok=ask(**request))
+            except PageChanged:
+                reply = dict(error='page-changed')
             except Exception:
                 reply = dict(error='refused')
             self.wfile.write(json.dumps(reply).encode() + b'\n')

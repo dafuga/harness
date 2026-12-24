@@ -9,6 +9,6 @@ test.skipIf(!process.env.LIGHT_BROWSER)(
 	async () => {
 		const script = 'test/support/test_light_browser.py';
 		const { stderr } = await promisify(execFile)('python3', [script]);
-		expect(stderr).toMatch(/Ran 6 tests[^]*\nOK\n$/u);
+		expect(stderr).toMatch(/Ran 9 tests[^]*\nOK\n$/u);
 	}
 );
