@@ -7,6 +7,8 @@ export interface HostPairingOptions {
 	hostId: string;
 	keys: RemoteKeyPair;
 	now?: () => number;
+	/** Every request must carry the six digits its device shows, for a person to confirm elsewhere. */
+	coded?: true;
 }
 
 export interface HostPairingFrame extends RelayPairingRequest {
@@ -29,6 +31,7 @@ export interface Requested extends RemotePairingRequest {
 	challenge: string;
 	deviceKey: string;
 	approvalKey: CryptoKey;
+	code: string;
 }
 
 export interface Offer {
