@@ -256,6 +256,24 @@ and recovers the gate before opening either socket. On SIGTERM it drains work,
 disposes the form, and closes both endpoints. After an unclean exit the same
 driver must recover and dispose restored private views before reads resume.
 
+### Two browsers, one profile
+
+`protected-entrypoint.sh` opens one of two browsers on the same encrypted profile. `PROFILE_BROWSER`
+names the first one: `full` (the default for now) or `light`. The reviewed sign-in check still reads
+full Chrome's screen, so keep `full` until that check works with the light browser too.
+
+On `USR1` the container closes the open browser, saves, and opens the page again in the other one.
+Only the executor sends it, and one approval covers it once. A second one ends the container, and
+the save made before the first switch stands.
+
+Neither browser is changed in what it tells a site. Full Chrome runs with no control channel at all,
+because one would tell every site that it is automated.
+
+**Known gap when typing in full Chrome.** The page a person saw is checked before every letter from
+outside the browser: the active window and its address. If a pop-up opens in the instant between
+that check and the key, that one letter can reach the pop-up. Every letter after it is refused. In
+the light browser a letter is addressed to its page, so a pop-up cannot get it.
+
 ### Paired viewer configuration
 
 Set the driver's `viewer` field for a reviewed form entered in stock Chrome.

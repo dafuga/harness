@@ -12,11 +12,8 @@ import type {
 	PrivateBrowserViewerLink
 } from './PrivateBrowserStreamService.types';
 import { PageControl } from './private-browser-stream-service/PageControl';
-import {
-	streamState,
-	streamStatus,
-	streamView
-} from './private-browser-stream-service/streamStatus';
+import { endSession } from './private-browser-stream-service/endSession';
+import { streamStatus, streamView } from './private-browser-stream-service/streamStatus';
 import { watchSilence } from './private-browser-stream-service/watchSilence';
 
 /**
@@ -110,11 +107,9 @@ export class PrivateBrowserStreamService {
 		return { accepted: accepted === true };
 	}
 
-	/** Not while someone else has control. */
 	private async finish(at: PrivateBrowserHolder): Promise<RemoteBrowserStatus> {
-		this.require(streamState(this.config, this.control, at) !== 'busy');
-		const saved = await this.config.session.end();
-		at.lease = undefined;
+		const saved = await endSession(this.config, this.control, at);
+		if (saved === undefined) throw new RemoteFailure('method-denied');
 		return { state: 'ended', address: '', saved };
 	}
 

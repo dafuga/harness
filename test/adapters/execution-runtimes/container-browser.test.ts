@@ -88,7 +88,7 @@ test('screen and DevTools are reached only through docker exec', () => {
 test('the protected Chrome image has a separate profile and disables remote debugging', async () => {
 	const image = new URL('../../../deploy/container-browser/', import.meta.url);
 	const dockerfile = await readFile(new URL('Dockerfile', image), 'utf8');
-	const entrypoint = await readFile(new URL('entrypoint.sh', image), 'utf8');
+	const start = await readFile(new URL('protected-entrypoint.sh', image), 'utf8');
 	expect(dockerfile).toContain('AS protected-chrome');
 	expect(dockerfile).toContain('/etc/opt/chrome/policies/managed');
 	expect(dockerfile.split('FROM desktop AS chromium')[0]).toContain(
@@ -105,13 +105,12 @@ test('the protected Chrome image has a separate profile and disables remote debu
 			{ url_pattern: '*', blocked_types: ['contact_info', 'payments', 'identity_docs'] }
 		]
 	});
-	const protectedMode = entrypoint.match(/\n\s*protected-chrome\)([\s\S]*?);;/u)?.[1];
-	expect(protectedMode).toContain('/tmp/protected/home/google-chrome');
-	expect(protectedMode).toContain('google-chrome-stable');
-	expect(protectedMode).toContain('PROFILE_BROWSER=full');
+	expect(dockerfile).toContain('"/opt/browser/protected-entrypoint.sh"');
+	expect(start).toContain('google-chrome-stable');
+	expect(start).toContain('PROFILE_BROWSER=${PROFILE_BROWSER:-full}');
 	expect(dockerfile.match(/--version \| grep -qwF "\$CHROME_VERSION"/gu)).toHaveLength(2);
-	expect(protectedMode).not.toMatch(
-		/--remote-debugging|--enable-automation|--headless|--no-sandbox/u
+	expect(start).not.toMatch(
+		/--remote-debugging|--enable-automation|--headless|--no-sandbox|--user-agent|--disable-blink/u
 	);
 });
 

@@ -5,6 +5,7 @@ There is no debugging port, and a caller can never send a browser command of its
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import signal
 from socketserver import StreamRequestHandler, ThreadingMixIn, UnixStreamServer
@@ -89,8 +90,11 @@ class Browser:
         self.changed = threading.Condition()
         self.typing = threading.Lock()
         self.pages, self.address, self.failed = {}, {}, set()
-        self.sequence, self.picture, self.quality = 0, None, 0
+        # Numbers go on from the clock, so a viewer's last number stays valid when the browser is opened again.
+        self.sequence, self.picture, self.quality = int(time.time() * 1000), None, 0
         self.size, self.watched, self.casting = PAGE, 0, None
+        # The page and size of the last picture. Positions are fractions of it, and a pop-up has a size of its own.
+        self.shown = ('', *PAGE)
         # `page` names what is open now. `leaving` pages take no input, `ready` is when a page's own pictures start.
         self.page, self.leaving, self.loader, self.ready = '', set(), {}, {}
         self.pipe = Pipe(command, self.event)
@@ -123,6 +127,8 @@ class Browser:
         self.pipe.post('Page.enable', session=session)
         self.pipe.post('Page.setLifecycleEventsEnabled', dict(enabled=True), session)
         self.pipe.post('Inspector.enable', session=session)
+        if self.size != PAGE:
+            self.pipe.post('Emulation.setDeviceMetricsOverride', self.metrics(), session)
         # A pop-up its opener can still reach starts paused, whatever was asked above.
         self.pipe.post('Runtime.runIfWaitingForDebugger', session=session)
         self.turn()
@@ -180,7 +186,8 @@ class Browser:
             return
         # Replaced, never queued: a viewer that is slow or away misses pictures and gets the newest one.
         self.sequence += 1
-        self.picture = dict(page=self.page, width=round(meta['deviceWidth']), height=round(meta['deviceHeight']), data=params['data'])
+        self.shown = self.page, round(meta['deviceWidth']), round(meta['deviceHeight'])
+        self.picture = dict(zip(('page', 'width', 'height'), self.shown), data=params['data'])
 
     def acknowledge(self, number, session):
         try:
@@ -242,13 +249,24 @@ class Browser:
 
     def ask_size(self, width, height):
         require(280 <= width <= 1600 and 200 <= height <= 1600)
-        session = self.current()[1]
-        if (width, height) == PAGE:
-            self.pipe.call('Emulation.clearDeviceMetricsOverride', session=session)
-        else:
-            metrics = dict(width=width, height=height, deviceScaleFactor=0, mobile=False)
-            self.pipe.call('Emulation.setDeviceMetricsOverride', metrics, session)
-        self.size = width, height
+        with self.changed:
+            # A page that opens from here on gets this size too.
+            self.size = width, height
+            sessions = list(self.pages.values())
+        for session in sessions:
+            if self.size == PAGE:
+                self.pipe.call('Emulation.clearDeviceMetricsOverride', session=session)
+            else:
+                self.pipe.call('Emulation.setDeviceMetricsOverride', self.metrics(), session)
+
+    def metrics(self):
+        return dict(width=self.size[0], height=self.size[1], deviceScaleFactor=0, mobile=False)
+
+    def point(self, page, event):
+        """Where the person pointed, in the picture they saw."""
+        shown, width, height = self.shown
+        width, height = (width, height) if shown == page else self.size
+        return dict(x=event['x'] * width, y=event['y'] * height)
 
     def ask_input(self, page, events):
         with self.typing:
@@ -282,14 +300,14 @@ class Browser:
             pass  # This key itself opened another page, which must not learn which key it was.
 
     def do_tap(self, page, event):
-        move, down, up = tap_events(event['x'] * self.size[0], event['y'] * self.size[1])
+        move, down, up = tap_events(**self.point(page, event))
         self.step(page, self.on(page), 'Mouse', move)
         session = self.on(page)
         for params in (down, up):
             self.step(page, session, 'Mouse', params)
 
     def do_scroll(self, page, event):
-        at = dict(x=event['x'] * self.size[0], y=event['y'] * self.size[1])
+        at = self.point(page, event)
         self.step(page, self.on(page), 'Mouse', dict(type='mouseWheel', deltaX=event['dx'], deltaY=event['dy'], **at))
 
     def do_text(self, page, event):
@@ -310,8 +328,13 @@ class Browser:
         if 0 <= index < len(history['entries']):
             self.pipe.call('Page.navigateToHistoryEntry', dict(entryId=history['entries'][index]['id']), session)
 
-    def close(self):
+    def close(self, last):
         """Close as a person would, so cookies and storage are written before the profile is saved."""
+        with self.changed:
+            url = self.address[self.current()[0]] if self.pages else ''
+        # Kept in memory next to the socket, for the browser that opens this page next.
+        if re.fullmatch(r'https?://[!-~]{1,8000}', url):
+            last.write_text(url)
         try:
             self.pipe.post('Browser.close')
             self.pipe.process.wait(15)
@@ -337,18 +360,18 @@ class Server(ThreadingMixIn, UnixStreamServer):
     daemon_threads = True
 
 
-def main(address, *command):
+def main(address, start, *command):
     os.umask(0o077)
     signal.pthread_sigmask(signal.SIG_BLOCK, (signal.SIGTERM, signal.SIGINT))
     size = '--window-size=%d,%d' % PAGE
-    browser = Browser([*command, '--remote-debugging-pipe', size, 'about:blank'])
+    browser = Browser([*command, '--remote-debugging-pipe', size, start])
     server = Server(address, Request)
     server.browser = browser
     threading.Thread(target=server.serve_forever, daemon=True).start()
     while browser.pipe.process.poll() is None:
         browser.tidy()
         if signal.sigtimedwait((signal.SIGTERM, signal.SIGINT), 1):
-            browser.close()
+            browser.close(Path(address).with_name('last-page'))
     os.unlink(address)
     sys.exit(browser.pipe.process.wait())
 

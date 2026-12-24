@@ -3,6 +3,7 @@ import type { Duplex } from 'node:stream';
 import { setTimeout as delay } from 'node:timers/promises';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import type { VaultDevice } from '../../repositories/accounts-access/VaultDeviceRepository.types';
+import type { PrivateBrowserKind } from '../../services/execution-runtimes/PrivateBrowserSwitchService.types';
 import type { ProtectedBrowserContainer } from '../../services/execution-runtimes/PrivateBrowserUnlockService.types';
 import type { ContainerBrowserHost } from './ContainerBrowserAdapter.types';
 import type { ProtectedBrowserConfig } from './ProtectedBrowserAdapter.types';
@@ -13,7 +14,11 @@ import {
 import { dockerHost } from './container-browser-adapter/dockerHost';
 
 const unlockSocket = '/tmp/protected/phone.sock';
+const viewSocket = '/tmp/protected/view.sock';
+/** Written by the container once a browser is open, and removed while it changes. */
+const openBrowser = '/tmp/protected/open';
 const readyAttempts = 60;
+const reopenAttempts = 180;
 
 /**
  * Chrome in a container whose volume only ever holds ciphertext. The decrypted profile lives in
@@ -47,6 +52,37 @@ export class ProtectedBrowserAdapter implements ProtectedBrowserContainer {
 	connect(): Duplex {
 		const target = `UNIX-CONNECT:${unlockSocket}`;
 		return this.host.stream(['exec', '-i', this.name, 'socat', '-T8', 'STDIO', target]);
+	}
+
+	/** One private connection to the light browser's driver. */
+	view(): Duplex {
+		return this.host.stream([
+			'exec',
+			'-i',
+			this.name,
+			'socat',
+			'STDIO',
+			`UNIX-CONNECT:${viewSocket}`
+		]);
+	}
+
+	/** Closes the open browser, saves, and opens the page in the other one, in the same container. */
+	async reopen(signal: AbortSignal): Promise<PrivateBrowserKind> {
+		const wanted = (await this.browser()) === 'light' ? 'full' : 'light';
+		signal.throwIfAborted();
+		await this.host.docker(['kill', '--signal=USR1', this.name]);
+		for (let attempt = 0; attempt < reopenAttempts; attempt++) {
+			if ((await this.browser().catch(() => undefined)) === wanted) return wanted;
+			if (!(await this.running())) break;
+			await delay(250);
+		}
+		throw new ExpectedCliError('The protected browser could not open the page another way.');
+	}
+
+	private async browser(): Promise<PrivateBrowserKind> {
+		const open = await this.inside('cat', openBrowser);
+		if (open === 'light' || open === 'full') return open;
+		throw new ExpectedCliError('The protected browser is not open.');
 	}
 
 	async running(): Promise<boolean> {
@@ -92,6 +128,7 @@ export class ProtectedBrowserAdapter implements ProtectedBrowserContainer {
 			`--env=PROFILE_BROKER=${config.broker}`,
 			`--env=PROFILE_APPROVER=${approver.signingKey}`,
 			...(approver.decisionKey ? [`--env=PROFILE_DECISION_KEY=${approver.decisionKey}`] : []),
+			...(config.browser ? [`--env=PROFILE_BROWSER=${config.browser}`] : []),
 			config.image
 		];
 	}

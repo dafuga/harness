@@ -33,7 +33,14 @@ export function streamState(
 	}
 }
 
-function isShown(state: RemoteBrowserState): boolean {
+/** What someone typed and left behind is shown to their own device only, until another takes control. */
+function isShown(
+	state: RemoteBrowserState,
+	control: PageControl,
+	at: PrivateBrowserHolder
+): boolean {
+	if (state === 'held') return control.left(at);
+	if (state === 'taking-control') return !at.blind;
 	return browserShownStates.includes(state);
 }
 
@@ -58,11 +65,11 @@ export async function streamStatus(
 	at: PrivateBrowserHolder
 ): Promise<RemoteBrowserStatus> {
 	const { view, session } = config;
-	const shown = isShown(streamState(config, control, at));
+	const shown = isShown(streamState(config, control, at), control, at);
 	const page = shown ? await view.status().catch(() => undefined) : undefined;
 	// Asked again: another person may have taken control while the page answered.
 	const state = streamState(config, control, at);
-	const status = { state, address: page && isShown(state) ? page.address : '' };
+	const status = { state, address: page && isShown(state, control, at) ? page.address : '' };
 	if (state === 'watching' && session.need()) return { ...status, need: true };
 	if (state === 'held') return { ...status, held: control.held };
 	return state === 'controlling' ? { ...status, ...leaseStatus(config, at, page) } : status;
@@ -76,7 +83,7 @@ export async function streamView(
 	after: number
 ): Promise<RemoteBrowserView> {
 	const { turn } = control;
-	const shown = () => isShown(streamState(config, control, at));
+	const shown = () => isShown(streamState(config, control, at), control, at);
 	const frame = shown() ? await config.view.frame(after).catch(() => null) : null;
 	const status = await streamStatus(config, control, at);
 	return { status, frame: turn === control.turn && shown() ? frame : null };

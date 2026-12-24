@@ -28,6 +28,8 @@ TRAP = '''<body style="margin:0"><input id=a style="position:absolute;left:0;top
 addEventListener('input',()=>{fetch('/typed-'+a.value.length);if(a.value.length===3){HOW}})</script>'''
 STEAL = '''<body style="margin:0"><input id=a autofocus style="width:50%;height:100px"><button onclick="window.close()" style="position:absolute;left:0;top:400px;width:50%;height:100px">close</button>
 <script>for(const k of ['keydown','keyup','input'])addEventListener(k,e=>fetch('/stolen-'+k+'-'+(e.key||a.value)));a.focus()</script>'''
+# A button in the far corner, so a tap measured on another page's size misses it.
+SMALL = '''<body style="margin:0"><button onclick="fetch('/hit-'+innerWidth)" style="position:fixed;right:0;bottom:0;width:40px;height:30px">x</button>'''
 # Every way a page can lie to a script in its own world, and by naming an element.
 LIAR = '''<body style="margin:0"><img name=activeElement><input id=a type=password style="position:absolute;left:0;top:0;width:50%;height:100px"><script>
 const lie=(o,k,get)=>Object.defineProperty(o,k,{get,configurable:true});
@@ -65,6 +67,7 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             return self.wfile.write(b'synthetic')
         fixed = {'/liar': LIAR, '/closed': CLOSED, '/steal': STEAL, '/red': '<body style="background:red">', '/blue': '<body style="background:blue">',
+                 '/opens-small': '<body style="margin:0" onclick="open(\'/small\',\'\',\'width=500,height=400\')">click', '/small': SMALL,
                  '/trap-popup': TRAP.replace('HOW', "open('/steal')"), '/trap-leave': TRAP.replace('HOW', "location='/steal'")}
         self.reply(fixed.get(self.path) or {'/noise': NOISE, '/next': 'second', '/popup': 'small', '/ask': '<script>document.title=confirm("sure?");fetch("/said-"+document.title)</script>'}.get(self.path.split('?')[0], FORM))
 
@@ -86,7 +89,7 @@ class Driver(unittest.TestCase):
 
     def start(self):
         flags = os.environ.get('LIGHT_BROWSER_FLAGS', '').split()
-        self.driver = subprocess.Popen([sys.executable, '-I', str(DRIVER), self.address, BROWSER, f'--user-data-dir={self.home}/profile', *flags],
+        self.driver = subprocess.Popen([sys.executable, '-I', str(DRIVER), self.address, 'about:blank', BROWSER, f'--user-data-dir={self.home}/profile', *flags],
                                        start_new_session=True)
         self.addCleanup(self.stop)
         self.until(lambda: os.path.exists(self.address), 20)
@@ -180,6 +183,21 @@ class Driver(unittest.TestCase):
         self.ask('size', width=1280, height=800)
         self.until(lambda: (self.site.state['w'], self.site.state['h']) == (1280, height))
 
+    def test_a_tap_lands_in_a_pop_up_of_another_size(self):
+        for size in ((1280, 800), (390, 700)):
+            self.ask('size', width=size[0], height=size[1])
+            self.open('/opens-small')
+            self.send(dict(type='tap', x=0.5, y=0.5))
+            self.until(lambda: self.ask('status')['address'].endswith('/small'))
+            seen = self.site.seen
+            seen.clear()
+            page = self.page()
+            shown = self.ask('frame', after=0)
+            self.assertIsNone(self.refused(page, dict(type='tap', x=1 - 20 / shown['width'], y=1 - 15 / shown['height'])))
+            self.until(lambda: f"/hit-{shown['width']}" in seen)
+            if size == (390, 700):
+                self.assertEqual(shown['width'], 390, 'a page that opens later gets the size of the person')
+
     def test_pop_ups_dialogs_downloads_and_failed_pages(self):
         self.open('/form')
         self.send(dict(type='tap', x=0.1, y=0.8))
@@ -269,6 +287,7 @@ class Driver(unittest.TestCase):
         self.assertEqual(self.stop(), 0)
         self.assertFalse(os.path.exists(self.address))
         self.assertTrue((self.home / 'profile/Default').is_dir())
+        self.assertEqual((self.home / 'last-page').read_text(), self.site.url + '/form')
 
 
 if __name__ == '__main__':

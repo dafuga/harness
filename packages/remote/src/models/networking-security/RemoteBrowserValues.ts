@@ -37,7 +37,7 @@ export const browserStates = [
 	'ended'
 ] as const;
 
-/** The page is sent to a viewer in these states only. */
+/** The page is sent in these states only. `held` shows it only to the device that left it. */
 export const browserShownStates: readonly RemoteBrowserState[] = [
 	'watching',
 	'taking-control',
