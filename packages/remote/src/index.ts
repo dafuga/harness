@@ -42,6 +42,7 @@ export {
 } from './services/networking-security/secure-channel-service/sealPacket';
 export * from './utils/networking-security/pairingEnvelope';
 export * from './utils/networking-security/relayOrigin';
+export * from './utils/networking-security/viewerCode';
 export { type WireDispatchContext } from './utils/networking-security/wireDispatch';
 export { wireDispatch } from './services/networking-security/wire-session-service/wireDispatch';
 export { WireMessageValidator } from './validators/networking-security/WireMessageValidator';

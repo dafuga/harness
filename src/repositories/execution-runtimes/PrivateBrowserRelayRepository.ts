@@ -40,7 +40,8 @@ const schema = z.strictObject({
 				approvedAt: z.string()
 			})
 		)
-		.max(maxDevices)
+		.max(maxDevices),
+	revoked: z.array(z.string().regex(remotePatterns.deviceId))
 });
 
 /**
@@ -74,7 +75,8 @@ export class PrivateBrowserRelayRepository {
 				hostId: await remoteIdentity(pair.publicKey),
 				keys: await exportRemoteKeys(pair),
 				credential: randomCredential(),
-				devices: []
+				devices: [],
+				revoked: []
 			};
 			writePrivateFile(path, JSON.stringify(state));
 		}
@@ -100,26 +102,42 @@ export class PrivateBrowserRelayRepository {
 	keep(device: PrivateBrowserRelayDevice): boolean {
 		const others = this.others(device.deviceId);
 		if (others.length >= maxDevices) return false;
-		this.save([...others, device]);
+		const revoked = this.state.revoked.filter((id) => id !== device.deviceId);
+		this.save({ devices: [...others, device], revoked });
 		return true;
 	}
 
 	/** It is forgotten here first, so a failed write cannot leave it approved until a restart. */
 	forget(deviceId: string): void {
-		if (this.device(deviceId)) this.save(this.others(deviceId));
+		if (this.device(deviceId)) this.save({ devices: this.others(deviceId) });
+	}
+
+	/** Forgets a device and keeps in mind that the relay must hear of it, also after a restart. */
+	revoke(deviceId: string): void {
+		const revoked = [...new Set([...this.state.revoked, deviceId])];
+		this.save({ devices: this.others(deviceId), revoked });
+	}
+
+	/** What the relay was not told yet. */
+	owed(): readonly string[] {
+		return this.state.revoked;
+	}
+
+	settle(deviceId: string): void {
+		this.save({ revoked: this.state.revoked.filter((id) => id !== deviceId) });
 	}
 
 	private others(deviceId: string): PrivateBrowserRelayDevice[] {
 		return this.state.devices.filter((device) => device.deviceId !== deviceId);
 	}
 
-	private save(devices: PrivateBrowserRelayDevice[]): void {
+	private save(change: Partial<Pick<PrivateBrowserRelayState, 'devices' | 'revoked'>>): void {
 		const before = this.state;
-		this.state = { ...before, devices };
+		this.state = { ...before, ...change };
 		try {
 			writePrivateFile(this.path, JSON.stringify(this.state));
 		} catch (error) {
-			if (devices.length > before.devices.length) this.state = before;
+			if (this.state.devices.length > before.devices.length) this.state = before;
 			throw error;
 		}
 	}

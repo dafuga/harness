@@ -23,7 +23,6 @@ import { remotePatterns } from '../../../../../../remote/src/utils/remoteIdentit
 import { sharedSecret } from '../../../../../../remote/src/utils/remoteKeys';
 
 const platforms = ['ios', 'web', 'test'];
-const shownCode = /^\d{6}$/;
 
 function secretOf(value: unknown): PairingSecret | null {
 	const item = (value ?? {}) as Partial<PairingSecret>,
@@ -51,8 +50,9 @@ async function openRequest(
 	const context = { hostId, pairingId: offer.pairingId, ephemeralKey, hostKey: keys.publicKey };
 	const envelope = await pairingEnvelope({ ...context, secret });
 	const sealed = secretOf(await openPairing(envelope.request, 'request', frame.sealed));
-	const proven = sealed !== null && safeEqual(sealed.challenge, frame.challenge);
-	if (!proven || !(options.coded ? shownCode.test(sealed.code) : sealed.code === '')) return null;
+	const proven =
+		sealed !== null && sealed.code === '' && safeEqual(sealed.challenge, frame.challenge);
+	if (!proven) return null;
 	await sharedSecret(keys.privateKey, fromBase64Url(sealed.deviceKey));
 	return {
 		pairingId: offer.pairingId,
@@ -63,8 +63,7 @@ async function openRequest(
 		expiresAt: offer.expiresAt,
 		challenge: sealed.challenge,
 		deviceKey: sealed.deviceKey,
-		approvalKey: envelope.approval,
-		code: sealed.code
+		approvalKey: envelope.approval
 	};
 }
 
@@ -82,15 +81,7 @@ export class HostPairingService {
 		}
 		return waiting;
 	}
-	/** The one waiting request whose device shows this code. Two with the same code match none. */
-	showing(code: string): RemotePairingRequest | null {
-		if (!this.options.coded || !shownCode.test(code)) return null;
-		const waiting = this.requests().filter(
-			({ pairingId }) => this.accounts.get(pairingId)?.request?.code === code
-		);
-		return waiting.length === 1 ? waiting[0] : null;
-	}
-	/** A relay-authenticated account request, sealed to this computer's key. Its code is empty unless this host asks for one. */
+	/** A relay-authenticated account request uses an empty code, sealed to this Mac's key. */
 	async receive(frame: HostPairingFrame): Promise<RemotePairingRequest | null> {
 		const offer = frame.account === true ? this.accountOffer(frame) : null;
 		if (!offer || offer.pairingId !== frame.pairingId || offer.request) return null;

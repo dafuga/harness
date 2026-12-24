@@ -10,7 +10,10 @@ export interface PrivateBrowserRelayConfig extends Pick<
 	identity: { hostId: string; credential: string; keys: RemoteKeyPair };
 	/** What a viewer calls this computer. */
 	name: string;
-	devices: Pick<PrivateBrowserRelayRepository, 'device' | 'keep' | 'forget'>;
+	devices: Pick<
+		PrivateBrowserRelayRepository,
+		'device' | 'keep' | 'forget' | 'revoke' | 'owed' | 'settle'
+	>;
 	stream: PrivateBrowserStreamService;
 	/** How long a shown code may be typed. Two minutes unless set. */
 	codeMs?: number;

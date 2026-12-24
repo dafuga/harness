@@ -15,6 +15,8 @@ export interface PrivateBrowserRelayState {
 	keys: StoredRemoteKeys;
 	credential: string;
 	devices: PrivateBrowserRelayDevice[];
+	/** Taken back here, and not yet confirmed by the relay. */
+	revoked: string[];
 }
 
 /** What a signed-in person hands to the Hub. None of it is secret. */

@@ -274,6 +274,34 @@ outside the browser: the active window and its address. If a pop-up opens in the
 that check and the key, that one letter can reach the pop-up. Every letter after it is refused. In
 the light browser a letter is addressed to its page, so a pop-up cannot get it.
 
+### Who is trusted when a device watches through the Hub
+
+A device reaches the browser's computer through the Hub and the relay. The Hub
+names the computer's key, and the iPhone's approval passes through the Hub too.
+So neither is taken at its word:
+
+- The six digits are not chosen by anyone. The device and the computer each work
+  them out from both keys and one random number of each side, and the device is
+  held to its number before it learns the computer's. If the Hub hands out its
+  own key, the two codes differ and the approval is refused.
+- One guess in a million fits by chance. A wrong code ends the wait, and at most
+  ten new devices may try in ten minutes.
+- A device that waits for its code can work out that code and nothing else.
+
+This protects a viewer whose own program is not from the Hub, such as an
+installed app, and it protects against the relay and against a stolen Hub
+session.
+
+**It does not protect a web viewer from the Hub itself.** The Hub serves the
+page that shows the code, the picture and the keyboard. A Hub that was taken
+over can serve a page that shows any code, reads the picture and sends its own
+input. For a web viewer we therefore trust the Hub's published page, and who may
+publish it. Enter the most sensitive details in the iPhone Vault, which seals
+them to the browser's computer.
+
+Revoking a device also ends the Hub session it was added from, with every other
+device of that session.
+
 ### Paired viewer configuration
 
 Set the driver's `viewer` field for a reviewed form entered in stock Chrome.

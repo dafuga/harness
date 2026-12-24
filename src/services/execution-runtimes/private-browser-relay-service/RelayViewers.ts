@@ -7,11 +7,12 @@ import {
 import type { RemoteDeviceAddress } from '../../../../packages/remote/src/models/networking-security/RemoteRelay.types';
 import type { PrivateBrowserRelayDevice } from '../../../repositories/execution-runtimes/PrivateBrowserRelayRepository.types';
 import { viewerSession } from '../private-browser-stream-service/viewerSession';
+import { waitingSession } from './waitingSession';
 import type { RelayViewer, RelayViewersConfig } from './RelayViewers.types';
 
 /**
- * The one live connection of each approved device. A connection reaches the stream only after its
- * packets opened with the key the iPhone approved.
+ * The one live connection of each device. It reaches the stream only when its packets open with a key
+ * the iPhone Vault let in. The device that waits for its code can only work out that code.
  */
 export class RelayViewers {
 	private readonly open = new Map<string, RelayViewer>();
@@ -41,6 +42,15 @@ export class RelayViewers {
 		await viewer?.link?.ended;
 	}
 
+	/** Closes its connection here and at the relay. The code tells the device why. */
+	async leave(deviceId: string, code: number): Promise<void> {
+		const viewer = this.open.get(deviceId);
+		await this.end(deviceId);
+		if (!viewer) return;
+		const { connectionId } = viewer;
+		this.config.drop({ deviceId, connectionId }, code);
+	}
+
 	/** The relay closed this connection. A newer one of the same device stays. */
 	async closed(at: RemoteDeviceAddress): Promise<void> {
 		if (this.current(at)) await this.end(at.deviceId);
@@ -51,7 +61,8 @@ export class RelayViewers {
 	}
 
 	private async hello(at: RemoteDeviceAddress, packet: SecurePacket): Promise<void> {
-		const device = this.config.devices.device(at.deviceId);
+		const { devices, waiting } = this.config;
+		const device = devices.device(at.deviceId) ?? waiting.device(at.deviceId);
 		if (!device) {
 			this.config.send(at, { type: 'reject', reason: 'unknown-device' });
 			this.config.drop(at, relayCloseCodes.unauthorized);
@@ -85,17 +96,17 @@ export class RelayViewers {
 		{ deviceId, name }: PrivateBrowserRelayDevice,
 		channel: SecureChannelService
 	) {
-		const { identity, name: hostName, stream, send } = this.config;
+		const { identity, name: hostName, stream, send, devices, waiting } = this.config;
 		const host = { id: identity.hostId, name: hostName, platform: process.platform };
 		const forward = (sealed: SecurePacket) => {
 			if (this.current(at)) send(at, sealed);
 		};
-		return viewerSession(
-			stream,
-			{ host, device: { id: deviceId, name } },
-			(text) => void channel.seal(text, forward).catch(() => undefined),
-			() => void this.violation(at)
-		);
+		const names = { host, device: { id: deviceId, name } };
+		const reply = (text: string) => void channel.seal(text, forward).catch(() => undefined);
+		const violation = () => void this.violation(at);
+		return devices.device(deviceId)
+			? viewerSession(stream, names, reply, violation)
+			: waitingSession((input) => waiting.pair(deviceId, input), names, reply, violation);
 	}
 
 	private current(at: RemoteDeviceAddress): RelayViewer | undefined {

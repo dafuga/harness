@@ -15,10 +15,13 @@ import type {
 	WireRequest,
 	WireResponse
 } from '../../models/networking-security/Remote.types';
-import { browserMethods } from '../../models/networking-security/RemoteBrowserValues';
+import {
+	browserMethods,
+	browserPairMethod
+} from '../../models/networking-security/RemoteBrowserValues';
 import { remoteBytes } from '../../utils/networking-security/remoteBytes';
 import { remotePatterns } from '../../utils/networking-security/remoteIdentity';
-const methods: readonly string[] = [...remoteMethods, ...browserMethods];
+const methods: readonly string[] = [...remoteMethods, ...browserMethods, browserPairMethod];
 const channels: readonly string[] = ['run', 'cache', 'connection', 'tracker'];
 
 function fields(value: unknown): Fields | null {
