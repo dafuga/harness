@@ -12,7 +12,7 @@ import type {
  */
 export function createProfileUnlock(
 	options: Pick<PrivateBrowserExecutorOptions, 'container' | 'agent'>,
-	trust: Omit<PrivateBrowserTrust, 'trusted'>,
+	trust: Pick<PrivateBrowserTrust, 'devices' | 'signOffer'>,
 	entry: PrivateBrowserPhoneRoutes
 ): { profile?: PrivateBrowserUnlockService; delivery: PrivateBrowserPhoneRoutes } {
 	const { container, agent } = options;

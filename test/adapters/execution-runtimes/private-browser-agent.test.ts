@@ -9,6 +9,7 @@ import { VaultDeviceRepository } from '../../../src/repositories/accounts-access
 import { PrivateBrowserPhoneService } from '../../../src/services/execution-runtimes/PrivateBrowserPhoneService';
 import type { PrivateBrowserFieldScope } from '../../../src/services/execution-runtimes/PrivateBrowserPhoneService.types';
 import { FakePhone } from '../../support/credential-vault/phone';
+import { releasedHold } from '../../support/releasedHold';
 import { PrivateBrowserGateService } from '../../../src/services/execution-runtimes/PrivateBrowserGateService';
 import { createTempDirectory } from '../../support/temporary';
 
@@ -53,11 +54,14 @@ function deviceDelivery(gate: PrivateBrowserGateService) {
 async function fixture() {
 	const directory = await createTempDirectory('harness-private-agent-', '/tmp');
 	const socketPath = join(directory, 'agent.sock');
-	const gate = new PrivateBrowserGateService({
-		revokeInput: async () => undefined,
-		disposeForm: async () => undefined,
-		verifyResult: async () => true
-	});
+	const gate = new PrivateBrowserGateService(
+		{
+			revokeInput: async () => undefined,
+			disposeForm: async () => undefined,
+			verifyResult: async () => true
+		},
+		releasedHold()
+	);
 	await gate.recover();
 	const peerUid = vi.fn<() => number | null>(() => agentUid);
 	const reviewedRead = vi.fn(async () => ({ state: 'reviewed' }));

@@ -4,6 +4,8 @@ export interface ExecutorIngress extends Pick<
 	PrivateBrowserExecutorOptions,
 	'phonePort' | 'container'
 > {
+	/** Starts on the stored hold instead of a checked page. */
+	keepHold?: boolean;
 	origin: string;
 	reviewedRead?: PrivateBrowserExecutorOptions['agent']['reviewedRead'];
 	cardDriver?: Pick<PrivateBrowserExecutorOptions, 'reviewedField' | 'submitField' | 'cleanup'>;

@@ -12,6 +12,7 @@ import {
 } from './private-browser-gate-service/privateWindow';
 import type {
 	PrivateBrowserCleanup,
+	PrivateBrowserHold,
 	PrivateBrowserEnd,
 	PrivateBrowserLease,
 	PrivateBrowserPhase,
@@ -23,18 +24,19 @@ import type {
 /** Executor-only admission for one protected browser. The caller supplies authenticated device identities. */
 export class PrivateBrowserGateService {
 	private phase: PrivateBrowserPhase = 'blocked';
-	/** Set while a person has control. Only a checked result clears it, however that control ends. */
-	private holdReads = false;
 	private readonly reads = new Map<AbortController, Promise<unknown>>();
 	private active?: PrivateBrowserRequest;
 	private lastReceipt?: PrivateBrowserReceipt;
 	private disposing?: Promise<boolean>;
 	private stopped?: Promise<boolean>;
 
-	constructor(private readonly cleanup: PrivateBrowserCleanup) {}
+	constructor(
+		private readonly cleanup: PrivateBrowserCleanup,
+		private readonly hold: PrivateBrowserHold
+	) {}
 
 	status(): PrivateBrowserPhase {
-		return this.phase === 'ready' && this.holdReads ? 'verification-required' : this.phase;
+		return this.phase === 'ready' && this.hold.held ? 'verification-required' : this.phase;
 	}
 
 	receipt(): PrivateBrowserReceipt | undefined {
@@ -63,18 +65,18 @@ export class PrivateBrowserGateService {
 	async request(deviceId: string, prepare?: PrivateBrowserPreparation) {
 		if (this.phase !== 'ready' || !deviceId) return undefined;
 		this.phase = 'draining';
-		const work = { reads: this.reads.values(), held: this.holdReads, prepare };
+		const work = { reads: this.reads.values(), held: this.hold.held, prepare };
 		const window = openWindow(deviceId, work, (id) => void this.cancel(id));
 		this.active = window;
 		for (const read of this.reads.keys()) read.abort();
 		const prepared = await window.drained;
 		if (this.phase !== 'draining' || this.active !== window) return undefined;
-		if (!prepared || performance.now() >= window.expiresAt) {
+		// Stored before the person gets control, so a restart cannot forget it.
+		if (!prepared || performance.now() >= window.expiresAt || !this.hold.keep()) {
 			await this.cancel(window.requestId);
 			return undefined;
 		}
 		this.phase = 'private';
-		this.holdReads = true;
 		return { requestId: window.requestId };
 	}
 
@@ -131,7 +133,7 @@ export class PrivateBrowserGateService {
 		await drained;
 		const result = await dispose(this.cleanup, verify);
 		const complete = result === 'disposed' || (cancelled && result === 'unverified');
-		if (verify) this.holdReads = result !== 'disposed';
+		if (verify && result === 'disposed') this.hold.release();
 		this.disposing = undefined;
 		if (requestId) this.lastReceipt = { requestId, outcome: outcome(complete, !cancelled) };
 		this.phase = result !== 'failed' && !this.stopped ? 'ready' : 'blocked';

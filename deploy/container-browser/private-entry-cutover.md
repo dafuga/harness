@@ -229,6 +229,11 @@ node /approved/install/harness.mjs credential --socket /executor/vault/broker.so
   --private-browser-agent-uid "$BROWSER_AGENT_UID"
 ```
 
+The state folder also keeps `private-browser-hold`: one word that says whether the agent must stay
+out. A missing or unreadable file counts as held, so after the first start on a new or updated
+executor the agent can read only once a person has finished one private entry and its check passed.
+Never write this file by hand.
+
 Pin the numeric UID in the launch definition. Provision the agent socket
 directory under the executor with group traversal for the agent and write
 access only for the executor. Keep the Vault socket in a separate, owner-only
