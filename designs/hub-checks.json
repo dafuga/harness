@@ -1,4 +1,14 @@
 {
+  "views": {
+    "quiethours": {
+      "title": "Notifications",
+      "localToggle": "Show schedule",
+      "reveals": ["23:30", "07:15"],
+      "serverToggle": "Quiet hours",
+      "operation": "changeNotifications",
+      "body": { "quiet": { "enabled": false, "start": "23:30", "end": "07:15" } }
+    }
+  },
   "pages": [
     "home",
     "tasks",

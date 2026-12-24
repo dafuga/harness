@@ -161,6 +161,11 @@
         "linked"
       ]
     },
+    "quiethours": {
+      "read": [],
+      "queries": ["notifications"],
+      "write": ["changeNotifications"]
+    },
     "settings": {
       "read": [
         "providerPreference",

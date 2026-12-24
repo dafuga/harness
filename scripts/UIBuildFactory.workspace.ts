@@ -1,4 +1,5 @@
 // @harness-uid u_qitscem2a7
+import { projectViews, generateViews } from './UIBuildFactory.views';
 import { HUB_API_FACTORY_BINDINGS } from '../packages/hub/src/lib/factories/HubApiGatewayFactory.bindings';
 import { factoryRoute } from '../packages/engine/src/lib/development-tooling/routeParameters';
 import { createHash } from 'node:crypto';
@@ -29,7 +30,16 @@ import { engineParts } from '../src/commands/development-tooling/factory-command
 
 const manifest = 'designs/engine-pages/plans.json';
 
+const viewFile = 'designs/page-views.json';
+const viewEntry = 'packages/hub/src/components/projects-sessions/HubRootPage.svelte';
 const inputs = [
+	viewFile,
+	'scripts/UIBuildFactory.views.ts',
+	'packages/hub/vite.config.ts',
+	'packages/hub/src/components/projects-sessions/HubRootPage.views.ts',
+	'packages/engine/src/lib/development-tooling/pageViews.ts',
+	'packages/engine/src/lib/development-tooling/pageActions.ts',
+	'packages/engine/src/lib/development-tooling/compose.ts',
 	'designs/database.json',
 	'packages/hub/src/lib/factories/HubApiGatewayFactory.bindings.ts',
 	'packages/hub/src/routes/api/hub-home/SyncServerFactory.recordFactories.ts',
@@ -76,15 +86,21 @@ export function workspaceSpec() {
 }
 
 function describe(name: string) {
-	const id = (Object.keys(registry.pages) as (keyof typeof registry.pages)[]).find(
-		(k) => registry.pages[k].name === name
-	);
+	const root = process.cwd();
+	const views = projectViews(root);
+	const legacy = Object.entries(registry.pages).find(([, p]) => p.name === name);
+	const generated = legacy ? undefined : generateViews(root).find((row) => row.plan.name === name);
+	const id = legacy?.[0] ?? generated?.id;
 	if (!id) throw new ExpectedCliError('Choose a registered Hub page or HubPages.');
-	const { entry, scope } = registry.pages[id];
-	const policy = pageRules.pages[id];
-	const file = 'designs/engine-pages/' + id + '.json';
+	const { entry, scope } = legacy?.[1] ?? { entry: viewEntry, scope: 'workspace' };
+	const policy = pageRules.pages[id as keyof typeof pageRules.pages];
+	const file = generated ? viewFile : 'designs/engine-pages/' + id + '.json';
 	const spec = id === 'plans' ? workspaceSpec() : null;
 	const deps = [...inputs, file];
+	if (generated) {
+		deps.push(...generated.components.map((p) => p.file));
+		if (existsSync('designs/components.json')) deps.push('designs/components.json');
+	}
 	if (spec)
 		deps.push(
 			'packages/hub/src/components/projects-sessions/HubPlansCollection.model.ts',
@@ -137,6 +153,8 @@ function describe(name: string) {
 	);
 	return {
 		...parts,
+		...(generated && { view: generated.plan, components: generated.components }),
+		...(Object.hasOwn(views.bindings, id) && { bindings: views.bindings[id] }),
 		workspace: spec ?? { page: name, scope, design: file, entry },
 		factories,
 		source: {
@@ -282,8 +300,11 @@ export async function workspacePage(stage: 'plan' | 'build' | 'test', name: stri
 			'Missing registered database factories: ' + [...new Set(missingFactories)].join(', ')
 		);
 	const all = name === 'HubPages';
+	const views = projectViews(process.cwd());
 	const plans = all
-		? await batch(Object.values(registry.pages).map((page) => page.name))
+		? await batch(
+				[...Object.values(registry.pages), ...Object.values(views.pages)].map((page) => page.name)
+			)
 		: [describe(name)];
 	const rows = plans.map((plan) => {
 		const file = join(output, plan.page + '.json');
@@ -572,7 +593,11 @@ export function configurePage(root: string, name: string, opts: Options) {
 	const routes = configFile(root, 'page-operations');
 	const policy = configFile(root, 'page-access');
 	const { pages, operations, sources } = routes.data;
-	let id = Object.keys(pages).find((k) => pages[k].name === name || k === name);
+	const viewPath = join(root, viewFile);
+	const extra = existsSync(viewPath) ? read(viewPath).pages : {};
+	let id = Object.keys({ ...pages, ...extra }).find(
+		(k) => (pages[k] ?? extra[k]).name === name || k === name
+	);
 	const kinds = ['read', 'queries', 'write', 'records'] as const;
 	if (!id) {
 		check(
@@ -675,7 +700,7 @@ export function configurePage(root: string, name: string, opts: Options) {
 	return {
 		...save([routes, policy], opts.apply),
 		page: id,
-		...pages[id],
+		...(pages[id] ?? { name: extra[id].name, entry: viewEntry, scope: 'workspace' }),
 		grants: result,
 		available: { read: sources, operations, records: db.fields },
 		...(actor

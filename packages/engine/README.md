@@ -124,3 +124,34 @@ For a separate database driver check on a host with PostgreSQL installed, `bun s
 - `designs/hub-checks.json` declares the pages to capture, expected data sources and embedded project actions. The picture runner requires the page set to match the registry, which prevents a new page from silently missing coverage. It exercises the compiled Hub with local fixtures in one Chromium worker.
 
 The command prints the picture directory under `.cache/harness/rbscd6/workspace/pictures/`. The manifest records the commit and digest of each PNG. Captures are review candidates. A successful run verifies that the checks passed and the pictures were generated. It does not approve a visual change.
+
+## Pages assembled from JSON
+
+See `designs/page-views.json` for QuietHoursPage. At `/?page=quiethours` the Hub resolves
+the signed-in owner, reads the permitted operation, and hands only the selected values to
+the generated Svelte view. The same template hydrates in the browser. A local switch shows
+the schedule. The other switch sends three scalar values through the shared endpoint and
+reloads the saved schedule. The existing Settings screen uses the same engine for its write.
+
+1. Add a unique page key and name under `pages` in that file. Bind an existing component's
+   props and slots to `copy`, `local`, `data` and `actions`. The layout is a tree of existing
+   components. The planner resolves the component inventory, including renames and merges.
+2. Grant the page explicit `read`, `queries` and `write` lists in `designs/page-access.json`.
+   User overrides can narrow them. A query names a registered GET operation and maps
+   local output names to response paths. A POST action maps body paths to scalar event
+   fields or selected data. Local state cannot be named as an outbound source.
+3. For account records declare permissions and triggers in `designs/database.json` and
+   grant `read.collection.field` and `write.collection.field` on the page. A source such as
+   `"records":{"task":{"collection":"tasks","id":"one","fields":{"done":"done"}}}`
+   accepts an action such as `"check":{"record":"task","changes":{"done":"event"}}`.
+   The engine reads the revision, rejects stale writes, runs registered database triggers
+   and reloads the permitted fields. Apply the generated schema before using new fields.
+4. Declare browser expectations in `designs/hub-checks.json`. Commit the inputs, then run
+   `harness plan page HubPages --target engine --no-publish`,
+   `harness build page HubPages --target engine --no-publish` and `harness test`.
+
+Other hosts can import `@harness/engine/page-views` to parse the catalog, check bindings,
+load data and run actions with their own transport. Keep user policy and identity on the
+server. Only issued queries and explicitly selected fields belong in a rendered view.
+Existing custom pages can adopt individual actions under `bindings`. Host-specific
+components, custom services and new factory modules still require implementations.

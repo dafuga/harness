@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import policies from '../designs/page-access.json';
 import registry from '../designs/page-operations.json';
-import { pageOperations, pageAccess } from '../packages/engine/src/lib/development-tooling/pageAccess';
+import {
+	pageOperations,
+	pageAccess
+} from '../packages/engine/src/lib/development-tooling/pageAccess';
 const sources = [...new Set(Object.values(policies.pages).flatMap((p) => p.read))];
 const endpoint = pageAccess(
 	{ ...policies, users: { alice: { plans: ['plans'], settings: ['providers'] } } },
@@ -147,3 +150,123 @@ try {
 } finally {
 	rmSync(copy, { recursive: true, force: true });
 }
+
+import {
+	viewCatalog,
+	loadView,
+	pageActions,
+	checkBindings,
+	viewComponents
+} from '../packages/engine/src/lib/development-tooling/pageActions';
+import {
+	recordEndpoint,
+	asyncRecords,
+	sqliteDriver
+} from '../packages/engine/src/lib/development-tooling/recordEvents';
+import { Database } from 'bun:sqlite';
+import definitions from '../designs/page-views.json';
+const views = viewCatalog.parse(definitions);
+const sample = views.pages.quiethours!;
+assert.throws(() => checkBindings(sample, { queries: ['notifications'], write: [] }), /grant/);
+assert.throws(
+	() =>
+		viewComponents({
+			...sample,
+			layout: [{ component: 'SettingRow', props: { value: 'data.push.unknown' } }]
+		}),
+	/Unknown/
+);
+assert.throws(
+	() =>
+		checkBindings(
+			{
+				...sample,
+				actions: { leak: { operation: 'changeNotifications', body: { digest: 'local.expanded' } } }
+			},
+			policies.pages.quiethours
+		),
+	/Invalid binding/
+);
+const sent: unknown[] = [];
+const run = pageActions('settings', views.bindings.settings!, async (query, body) => {
+	sent.push({ query, body });
+});
+const quiet = { enabled: true, start: '21:30', end: '06:00' };
+await run('notificationChange', { quiet, digest: true, owner: 'wrong' }, {});
+assert.deepEqual(sent, [
+	{ query: { page: 'settings', operation: 'changeNotifications' }, body: { quiet } }
+]);
+await assert.rejects(run('notificationChange', { quiet: { enabled: { unexpected: true } } }, {}));
+await assert.rejects(run('other', {}, {}));
+assert.equal(sent.length, 1);
+
+// Exercise a different project with no application handlers. The server derives the actor.
+const sql = new Database(':memory:');
+try {
+	const triggered: unknown[] = [];
+	const fields = [{ collection: 'tasks', field: 'done', read: 'owner', write: 'owner' }];
+	const db = asyncRecords(
+		sqliteDriver(sql),
+		{
+			version: 1,
+			fields,
+			triggers: [{ collection: 'tasks', field: 'done', event: 'added', factory: 'Notify' }]
+		},
+		{
+			Notify: (e) => {
+				triggered.push(e.after);
+			}
+		}
+	);
+	await db.migrate();
+	const records = ['read.tasks.done', 'write.tasks.done'];
+	const grants = { read: [], queries: [], write: [], records };
+	const rights = pageAccess(
+		{
+			version: 1,
+			default: 'deny',
+			pages: { desk: grants },
+			users: { viewer: { desk: ['read.tasks.done'] } }
+		},
+		[],
+		{},
+		fields
+	);
+	const endpoint = recordEndpoint(db, rights);
+	const desk = viewCatalog.parse({
+		version: 1,
+		pages: {},
+		bindings: {
+			desk: {
+				records: { task: { collection: 'tasks', id: 'one', fields: { checked: 'done' } } },
+				actions: { check: { record: 'task', changes: { done: 'event' } } }
+			}
+		}
+	}).bindings.desk!;
+	checkBindings(desk, grants);
+	const origin = 'https://example.test';
+	const io = (actor: string) => async (query: Record<string, string>, body?: object) => {
+		const response = await endpoint(
+			new Request(origin + '/data?' + new URLSearchParams(query), {
+				method: body ? 'POST' : 'GET',
+				headers: { origin, 'content-type': 'application/json' },
+				body: JSON.stringify(body)
+			}),
+			{ actor, owner: actor }
+		);
+		if (!response?.ok) throw Error(response?.status === 409 ? 'conflict' : 'denied');
+		return response.json();
+	};
+	const empty = await loadView('desk', desk, io('owner'));
+	const change = pageActions('desk', desk, io('owner'));
+	assert.equal((await change('check', true, empty)).data?.task?.checked, true);
+	await assert.rejects(change('check', false, empty), /conflict/);
+	assert.deepEqual(await loadView('desk', desk, io('viewer')), empty);
+	await assert.rejects(pageActions('desk', desk, io('viewer'))('check', true, empty), /denied/);
+	assert.deepEqual(triggered, [true]);
+} finally {
+	sql.close();
+}
+console.log(
+	'JSON actions, local isolation, role restrictions, record creation, conflict and trigger passed'
+);

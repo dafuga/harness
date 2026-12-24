@@ -1,5 +1,7 @@
 // @harness-uid u_bujokr5ezj
 import { generateWebPushKeys } from '../src/services/projects-sessions/tracker-web-push-service/webPushTokens';
+import checks from '../designs/hub-checks.json';
+import definitions from '../designs/page-views.json';
 import states from '../designs/built-states.json';
 import { createServer } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
@@ -370,12 +372,14 @@ try {
 			if (/hydration_mismatch|hydration failed/i.test(msg.text())) errors.push('Hydration warning');
 		});
 		let checks = 0;
+		const posts = [];
 		await page.route('**/*', async (route) => {
 			const u = new URL(route.request().url());
 			if (u.origin !== origin) return route.abort();
 			if (u.pathname.startsWith('/_app/'))
 				return route.fulfill({ path: root + '/output/client' + u.pathname });
-			const post = route.request().method() === 'POST' && u.pathname + u.search === write;
+			const post = route.request().method() === 'POST' && u.pathname === '/api/hub-home';
+			if (post) posts.push({ target: u.pathname + u.search, body: route.request().postDataJSON() });
 			if (route.request().method() !== 'GET' && !post) return route.abort();
 			if (u.searchParams.get('operation') === 'sessionStatus') checks++;
 			const response = await request(
@@ -413,6 +417,8 @@ try {
 			.locator('[role="switch"][aria-label="Quiet hours"][aria-checked="true"]')
 			.waitFor({ timeout: 7000 });
 		assert.ok(checks > 0, 'Client did not resume its session');
+		assert.deepEqual(posts, [{ target: write, body: { quiet: { ...quiet, enabled: true } } }]);
+		await checkViews(page, origin, request, one, [two, null, 'expired'], posts);
 		assert.deepEqual(errors, []);
 		console.log('Hydration and interaction passed');
 	} finally {
@@ -421,4 +427,70 @@ try {
 } finally {
 	await browser?.close();
 	await worker.dispose();
+}
+
+async function checkViews(page, origin, request, actor, denied, posts) {
+	assert.deepEqual(Object.keys(checks.views).sort(), Object.keys(definitions.pages).sort());
+	for (const [key, spec] of Object.entries(checks.views)) {
+		const path = '/?page=' + key;
+		const response = await request(path, actor);
+		const html = await response.text();
+		assert.match(response.headers.get('cache-control'), /no-store/);
+		assert.ok(
+			html.replace(/<script[\s\S]*?<\/script>/g, '').includes(spec.serverToggle),
+			'Missing SSR control'
+		);
+		for (const id of denied) {
+			const body = await (await request(path, id)).text();
+			assert.ok(
+				!body.includes(spec.serverToggle) && !body.includes(spec.reveals[0]),
+				'Denied page data'
+			);
+		}
+		await page.goto(origin + path);
+		const view = page.locator('main[data-page="' + key + '"]');
+		await view.getByRole('heading', { name: spec.title, exact: true }).waitFor({ timeout: 7000 });
+		const control = (name) => view.getByRole('switch', { name, exact: true });
+		const before = posts.length;
+		await control(spec.localToggle).click({ timeout: 7000 });
+		for (const text of spec.reveals)
+			await view.getByText(text, { exact: true }).waitFor({ timeout: 7000 });
+		assert.equal(posts.length, before);
+		const target = '/api/hub-home?page=' + key + '&operation=' + spec.operation;
+		const [reply] = await Promise.all([
+			page.waitForResponse((r) => r.url() === origin + target && r.request().method() === 'POST', {
+				timeout: 7000
+			}),
+			control(spec.serverToggle).click({ timeout: 7000 })
+		]);
+		assert.equal(reply.status(), 200);
+		assert.deepEqual(posts.slice(before), [{ target, body: spec.body }]);
+		await view
+			.locator('[aria-label="' + spec.serverToggle + '"][aria-checked="false"]')
+			.waitFor({ timeout: 7000 });
+		for (const width of [390, 768, 1440]) {
+			await page.setViewportSize({ width, height: 820 });
+			await page.evaluate(async () => {
+				await document.fonts.ready;
+				await Promise.all([...document.images].filter((i) => i.offsetWidth).map((i) => i.decode()));
+				await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+			});
+			assert.equal(await view.evaluate((el) => el.scrollWidth <= el.clientWidth), true);
+			await page.screenshot({
+				path: resolve('.cache/harness/rbscd6/workspace', key + '-' + width + '.png'),
+				animations: 'disabled'
+			});
+		}
+		const after = await (await request(path, actor)).text();
+		assert.ok(after.includes('aria-checked="false"'));
+		await page.reload();
+		await view
+			.locator('[aria-label="' + spec.serverToggle + '"][aria-checked="false"]')
+			.waitFor({ timeout: 7000 });
+		assert.equal(await control(spec.localToggle).getAttribute('aria-checked'), 'false');
+		console.log(
+			'Verified JSON page SSR, denial, local and persisted actions, reload and pictures',
+			key
+		);
+	}
 }
