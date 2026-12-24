@@ -2,7 +2,7 @@
 	"name": "json-pages-7ged5a",
 	"goal": "A JSON page can reuse components, load authorized data on the server and bind client or database changes without new route handlers.",
 	"createdAt": "2026-12-24T09:00:44.487Z",
-	"updatedAt": "2026-12-24T09:17:16.639Z",
+	"updatedAt": "2026-12-24T09:21:25.496Z",
 	"template": "feature",
 	"templateLineage": [
 		"feature"
@@ -33,7 +33,9 @@
 		{
 			"id": "verify",
 			"title": "Run the relevant project verification commands.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-24T09:21:25.496Z",
+			"evidence": "40cf03e8081 passed HubPages plan, build, harness test and root typecheck. 42 pictures, 14 pages, 50 rendered states, 1020 permission cases, 60 SSR checks, 13 modules, 48 page factories uncached, SQLite and D1. Hub and API type checks passed on matching sources. Engine-only test scope. The architecture audit reports 12 shared engine logic paths, including pageActions and pageViews."
 		}
 	],
 	"evaluators": [
