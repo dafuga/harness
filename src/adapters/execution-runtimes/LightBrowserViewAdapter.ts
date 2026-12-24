@@ -30,7 +30,7 @@ const reply = z.union([
 	z.strictObject({ error: z.enum(['refused', 'page-changed']) })
 ]);
 
-/** The light browser's page, reached over its driver's private socket. It keeps no picture. */
+/** The open page, reached over the private socket that both browsers answer on. It keeps no picture. */
 export class LightBrowserViewAdapter implements PrivateBrowserView {
 	private readonly free: LineChannel[] = [];
 	private readonly open = new Set<LineChannel>();

@@ -8,7 +8,6 @@ from pathlib import Path
 import re
 import secrets
 import signal
-from socketserver import StreamRequestHandler, ThreadingMixIn, UnixStreamServer
 import subprocess
 import sys
 import threading
@@ -17,22 +16,10 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.dont_write_bytecode = True
+from browser_view_server import PICTURE_LIMIT, QUALITIES, WATCH_SECONDS, PageChanged, Request, Server, require  # noqa: E402
 from light_browser_input import FIELD, KEYS, key_events, safe_field, tap_events  # noqa: E402
 
 PAGE = (1280, 800)
-# One picture must fit in one sealed packet of 256 KB, base64 included.
-PICTURE_LIMIT = 170_000
-QUALITIES = (70, 45, 25, 10)
-WATCH_SECONDS = 5
-
-
-def require(condition):
-    if not condition:
-        raise ValueError('Refused')
-
-
-class PageChanged(Exception):
-    """The person saw another page than the one that is open now."""
 
 
 class Pipe:
@@ -340,24 +327,6 @@ class Browser:
             self.pipe.process.wait(15)
         except (OSError, subprocess.TimeoutExpired):
             self.pipe.process.terminate()
-
-
-class Request(StreamRequestHandler):
-    def handle(self):
-        while line := self.rfile.readline(65536):
-            try:
-                request = json.loads(line)
-                ask = getattr(self.server.browser, 'ask_' + request.pop('ask'))
-                reply = dict(ok=ask(**request))
-            except PageChanged:
-                reply = dict(error='page-changed')
-            except Exception:
-                reply = dict(error='refused')
-            self.wfile.write(json.dumps(reply).encode() + b'\n')
-
-
-class Server(ThreadingMixIn, UnixStreamServer):
-    daemon_threads = True
 
 
 def main(address, start, *command):

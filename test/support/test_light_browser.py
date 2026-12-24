@@ -20,7 +20,7 @@ FORM = '''<title>x</title><body style="margin:0;height:3000px"><input id=a style
 <input id=b type=password style="position:absolute;left:0;top:200px;width:50%;height:100px">
 <a href="/next" style="position:absolute;left:0;top:400px;width:50%;height:100px">next</a>
 <a href="/popup" target=_blank style="position:absolute;left:0;top:600px;width:50%;height:100px">popup</a>
-<script>const s=()=>fetch('/state',{method:'POST',body:JSON.stringify({a:a.value,b:b.value,y:scrollY,w:innerWidth,h:innerHeight})});
+<script>let n=0;const s=()=>fetch('/state',{method:'POST',body:JSON.stringify({n:n++,at:performance.timeOrigin,a:a.value,b:b.value,y:scrollY,w:innerWidth,h:innerHeight})});
 addEventListener('input',s);addEventListener('scroll',s);addEventListener('resize',s);s();
 addEventListener('keydown',e=>e.key==='Enter'&&fetch('/enter',{method:'POST',body:'{}'}))</script>'''
 # Types into its first field. The third letter opens another page that listens for every key.
@@ -44,6 +44,7 @@ x.putImageData(d,0,0)};go();setInterval(go,300)</script>'''
 class Site(ThreadingHTTPServer):
     def __init__(self):
         self.state, self.seen = {}, []
+        self.order = threading.Lock()
         super().__init__(('127.0.0.1', 0), Handler)
         self.url = f'http://127.0.0.1:{self.server_port}'
         threading.Thread(target=self.serve_forever, daemon=True).start()
@@ -74,12 +75,18 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
         if self.path == '/state':
-            self.server.state = body
+            # Requests can overtake each other. Only the newest one says what the page holds now.
+            with self.server.order:
+                last = self.server.state
+                if (body['at'], body['n']) > (last.get('at', 0), last.get('n', -1)):
+                    self.server.state = body
         self.reply('')
 
 
 @unittest.skipUnless(BROWSER, 'LIGHT_BROWSER is not set')
 class Driver(unittest.TestCase):
+    SCROLLED = 300
+
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -147,7 +154,7 @@ class Driver(unittest.TestCase):
         self.send(dict(type='key', key='Enter'))
         self.until(lambda: '/enter' in self.site.seen)
         self.send(dict(type='scroll', x=0.5, y=0.5, dx=0, dy=300))
-        self.until(lambda: self.site.state.get('y') == 300)
+        self.until(lambda: self.site.state.get('y') == self.SCROLLED)
         self.open('/form')
         self.send(dict(type='tap', x=0.1, y=0.55))
         self.until(lambda: self.ask('status')['address'].endswith('/next'))

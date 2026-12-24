@@ -269,10 +269,21 @@ the save made before the first switch stands.
 Neither browser is changed in what it tells a site. Full Chrome runs with no control channel at all,
 because one would tell every site that it is automated.
 
+**How full Chrome is shown.** `full-browser-view.py` answers the same private socket as the light
+browser's driver. It reads the picture from the virtual display and sends keys and taps there. It asks
+accessibility for the page's address, its place on the screen and the field with the cursor. Only the
+page is shown, without Chrome's own bars. While the reviewed sign-in check has its window open, nothing
+is shown and nothing is typed. The page is never narrower than 500, the least Chrome allows, so a phone
+gets the same shape in a smaller scale.
+
 **Known gap when typing in full Chrome.** The page a person saw is checked before every letter from
-outside the browser: the active window and its address. If a pop-up opens in the instant between
-that check and the key, that one letter can reach the pop-up. Every letter after it is refused. In
-the light browser a letter is addressed to its page, so a pop-up cannot get it.
+outside the browser: the active window, its page and its address. If a pop-up or another page opens in
+the instant between that check and the key, that one letter can reach it. Every letter after it is
+refused. In the light browser a letter is addressed to its page, so another page cannot get it.
+
+**Fields to hide in full Chrome.** Password fields are always recognized. A field for a one-time code
+or a card is only recognized by its name, label or hint, because Chrome does not say more from outside.
+What it cannot name as an ordinary field is hidden.
 
 ### Paired viewer configuration
 

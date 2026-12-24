@@ -54,7 +54,7 @@ export class ProtectedBrowserAdapter implements ProtectedBrowserContainer {
 		return this.host.stream(['exec', '-i', this.name, 'socat', '-T8', 'STDIO', target]);
 	}
 
-	/** One private connection to the light browser's driver. */
+	/** One private connection to the open browser's view. Both browsers answer the same requests. */
 	view(): Duplex {
 		return this.host.stream([
 			'exec',
