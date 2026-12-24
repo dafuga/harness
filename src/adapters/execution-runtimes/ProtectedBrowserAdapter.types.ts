@@ -14,7 +14,7 @@ export interface ProtectedBrowserConfig {
 	seccomp: string;
 	/** The broker origin the phone is enrolled with. */
 	broker: string;
-	/** Which browser opens first. The image decides when this is absent. */
+	/** Which browser opens first. Without it the image opens the light one. */
 	browser?: PrivateBrowserKind;
 	/** Tests run with no network at all. */
 	network?: 'none';

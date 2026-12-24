@@ -52,6 +52,8 @@ export default {
 		image,
 		socket,
 		dockerConfig,
+		// This viewer shows a display, which only full Chrome has. Remove with the viewer.
+		browser: 'full',
 		seccomp: root + '/seccomp.json',
 		broker: 'https://pb-mac.novaylo.com'
 	},

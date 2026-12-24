@@ -7,7 +7,7 @@ ulimit -c 0
 work=/tmp/protected
 profile=$work/home/google-chrome
 export HOME=$work/home XDG_CONFIG_HOME=$work/home/.config XDG_CACHE_HOME=/tmp/cache DISPLAY=:99
-export PROFILE_BROWSER=${PROFILE_BROWSER:-full}
+export PROFILE_BROWSER=${PROFILE_BROWSER:-light}
 size=${BROWSER_SCREEN:-600x1100}
 [[ "$size" =~ ^[0-9]{3,4}x[0-9]{3,4}$ ]] || { echo 'BROWSER_SCREEN must be WIDTHxHEIGHT.' >&2; exit 1; }
 [[ "$PROFILE_BROWSER" =~ ^(full|light)$ ]] || { echo 'Unrecognized browser.' >&2; exit 1; }
@@ -52,6 +52,7 @@ open_light() {
 }
 
 open_browser() {
+  # Only the light browser leaves its page here. Full Chrome cannot be asked, so after it the light one opens empty.
   local page=about:blank
   if [[ -f $work/last-page ]]; then
     page=$(<$work/last-page)

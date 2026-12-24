@@ -259,10 +259,13 @@ driver must recover and dispose restored private views before reads resume.
 ### Two browsers, one profile
 
 `protected-entrypoint.sh` opens one of two browsers on the same encrypted profile. `PROFILE_BROWSER`
-names the first one: `full` (the default for now) or `light`. The reviewed sign-in check still reads
-full Chrome's screen, so keep `full` until that check works with the light browser too.
+names the first one: `light` (the default) or `full`. The reviewed sign-in check works in both and
+gives the same three answers. The installed Linux driver asks for `full`, because its viewer shows a
+display and the light browser has none. Remove that line together with the old viewer.
 
-On `USR1` the container closes the open browser, saves, and opens the page again in the other one.
+On `USR1` the container closes the open browser, saves, and opens the other one. From light to full
+the same page opens again. **From full to light an empty page opens**, because nothing may ask full
+Chrome for its page: the person or the agent has to go there again. The sign-in is kept both ways.
 Only the executor sends it, and one approval covers it once. A second one ends the container, and
 the save made before the first switch stands.
 
