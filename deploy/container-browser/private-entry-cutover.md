@@ -274,6 +274,28 @@ outside the browser: the active window and its address. If a pop-up opens in the
 that check and the key, that one letter can reach the pop-up. Every letter after it is refused. In
 the light browser a letter is addressed to its page, so a pop-up cannot get it.
 
+### Letting devices watch through the relay
+
+Off unless the driver sets `viewerRelay` (`{ origin, name }`). It needs `protectedBrowser` too.
+
+1. Once, as the executor: `harness credential viewer-key --state <dir>`. It writes the identity to
+   `viewer-relay.json` in the state folder and prints the public half only: `hostId`, `hostKey` and
+   `credentialHash`. Never copy the file itself.
+2. Register those three values for the owner's Hub account.
+3. Start the executor with `viewerRelay` set. It refuses to start without the identity.
+
+The agent's `/status` then has `viewers`: `online`, `offline` (it keeps trying), or `unregistered`
+(the relay refused this computer, so repeat step 2). With `POST /person` the agent tells the
+viewers that it cannot go on alone.
+
+After each agent read Harness looks at the light browser. At a Google sign-in or a failed page it
+opens the page in full Chrome, once in a session, if the iPhone approval covered that. If not, the
+viewers see that a person is needed. Every switch, also a refused one, is a line in
+`private-browser-switches.jsonl` in the state folder: when, who started it, why, and how it ended.
+
+A person who ends the session locks the profile. The executor stays up and the agent can ask for a
+new session, which needs a new iPhone approval.
+
 ### Who is trusted when a device watches through the Hub
 
 A device reaches the browser's computer through the Hub and the relay. The Hub

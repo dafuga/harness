@@ -25,7 +25,7 @@ export interface PrivateBrowserPhoneOffer extends PrivateBrowserFieldScope {
 export interface PrivateBrowserPhoneConfig {
 	gate: PrivateBrowserGateService;
 	devices: VaultDeviceRepository;
-	viewerGrant?: { deviceId: string; approve(code: string): boolean };
+	viewerGrant?: { deviceId: string; approve(code: string): boolean | Promise<boolean> };
 	now?: () => number;
 	/** Signs an offer with the executor's installed key, which the phone app pins. */
 	signOffer(deviceId: string, offer: PrivateBrowserPhoneOffer): string;
@@ -48,7 +48,7 @@ export interface PrivateBrowserPhoneRoutes {
 	challenge(proof: VaultProof): object | Promise<object>;
 	signedOffer(proof: VaultProof): object | Promise<object>;
 	submit(proof: VaultProof): Promise<PrivateBrowserDelivery>;
-	grantViewer(proof: VaultProof): boolean;
+	grantViewer(proof: VaultProof): Promise<boolean>;
 }
 
 export interface PendingPhoneOffer {

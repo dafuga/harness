@@ -4,7 +4,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import type { VaultDevice } from '../../repositories/accounts-access/VaultDeviceRepository.types';
 import type { PrivateBrowserKind } from '../../services/execution-runtimes/PrivateBrowserSwitchService.types';
-import type { ProtectedBrowserContainer } from '../../services/execution-runtimes/PrivateBrowserUnlockService.types';
+import type { ViewableBrowserContainer } from '../../services/execution-runtimes/PrivateBrowserUnlockService.types';
 import type { ContainerBrowserHost } from './ContainerBrowserAdapter.types';
 import type { ProtectedBrowserConfig } from './ProtectedBrowserAdapter.types';
 import {
@@ -24,7 +24,7 @@ const reopenAttempts = 180;
  * Chrome in a container whose volume only ever holds ciphertext. The decrypted profile lives in
  * the container's memory, so stopping the container is what locks it.
  */
-export class ProtectedBrowserAdapter implements ProtectedBrowserContainer {
+export class ProtectedBrowserAdapter implements ViewableBrowserContainer {
 	readonly name: string;
 	private readonly host: ContainerBrowserHost;
 
@@ -36,8 +36,8 @@ export class ProtectedBrowserAdapter implements ProtectedBrowserContainer {
 		this.host = host ?? dockerHost({ socket: config.socket, config: config.dockerConfig });
 	}
 
-	async start(approver: VaultDevice): Promise<void> {
-		await this.host.docker(this.runArgs(approver));
+	async start(approver: VaultDevice, browser = this.config.browser): Promise<void> {
+		await this.host.docker(this.runArgs(approver, browser));
 		for (let attempt = 0; attempt < readyAttempts; attempt++) {
 			const waiting = await this.inside('test', '-S', unlockSocket).then(
 				() => true,
@@ -79,7 +79,7 @@ export class ProtectedBrowserAdapter implements ProtectedBrowserContainer {
 		throw new ExpectedCliError('The protected browser could not open the page another way.');
 	}
 
-	private async browser(): Promise<PrivateBrowserKind> {
+	async browser(): Promise<PrivateBrowserKind> {
 		const open = await this.inside('cat', openBrowser);
 		if (open === 'light' || open === 'full') return open;
 		throw new ExpectedCliError('The protected browser is not open.');
@@ -113,7 +113,7 @@ export class ProtectedBrowserAdapter implements ProtectedBrowserContainer {
 		return this.host.docker(['exec', this.name, ...command], 5_000);
 	}
 
-	private runArgs(approver: VaultDevice): string[] {
+	private runArgs(approver: VaultDevice, browser?: PrivateBrowserKind): string[] {
 		const { config } = this;
 		const confined = containerBrowserArgs({ profile: config.profile }, config.seccomp)
 			.slice(0, -1)
@@ -128,7 +128,7 @@ export class ProtectedBrowserAdapter implements ProtectedBrowserContainer {
 			`--env=PROFILE_BROKER=${config.broker}`,
 			`--env=PROFILE_APPROVER=${approver.signingKey}`,
 			...(approver.decisionKey ? [`--env=PROFILE_DECISION_KEY=${approver.decisionKey}`] : []),
-			...(config.browser ? [`--env=PROFILE_BROWSER=${config.browser}`] : []),
+			...(browser ? [`--env=PROFILE_BROWSER=${browser}`] : []),
 			config.image
 		];
 	}

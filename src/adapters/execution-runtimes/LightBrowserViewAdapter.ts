@@ -42,8 +42,8 @@ export class LightBrowserViewAdapter implements PrivateBrowserView {
 	}
 
 	async status(): ReturnType<PrivateBrowserView['status']> {
-		const { address, field } = statusReply.parse(await this.done('status'));
-		return field ? { address, field } : { address };
+		const { address, field, failed } = statusReply.parse(await this.done('status'));
+		return { address, ...(field && { field }), ...(failed && { failed }) };
 	}
 
 	async size({ width, height }: RemoteBrowserSize): Promise<void> {

@@ -48,6 +48,11 @@ export class PrivateBrowserStreamService {
 		return this.control.release();
 	}
 
+	/** The iPhone opened a new session. */
+	opened(): void {
+		this.control.fresh();
+	}
+
 	async close(): Promise<void> {
 		this.unwatch();
 		await Promise.all([...this.open].map((at) => this.end(at)));

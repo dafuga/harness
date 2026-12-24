@@ -42,6 +42,8 @@ export interface PrivateBrowserEnd {
 	verify: boolean;
 	cancelled: boolean;
 	requestId?: string;
+	/** Runs last, while everyone is still kept out. */
+	step?(): Promise<unknown>;
 }
 
 export interface PrivateBrowserLease {

@@ -165,6 +165,7 @@ export async function privateBrowserExecutorFixture(
 		privateBrowserExecutor: {
 			phonePort: ingress.phonePort,
 			container: ingress.container,
+			viewers: ingress.viewers,
 			cleanup: {
 				revokeInput: async () => undefined,
 				disposeForm: async () => {

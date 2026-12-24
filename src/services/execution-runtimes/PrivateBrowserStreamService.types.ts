@@ -11,7 +11,7 @@ import type { PrivateBrowserSwitchService } from './PrivateBrowserSwitchService'
 export interface PrivateBrowserView {
 	/** The newest picture after this number, or null when there is none yet. */
 	frame(after: number): Promise<RemoteBrowserFrame | null>;
-	status(): Promise<{ address: string; field?: RemoteBrowserField }>;
+	status(): Promise<{ address: string; field?: RemoteBrowserField; failed?: boolean }>;
 	size(size: RemoteBrowserSize): Promise<void>;
 	/** False when `page` is no longer the open page. Checked again before every letter. */
 	input(page: string, event: RemoteBrowserInput): Promise<boolean>;

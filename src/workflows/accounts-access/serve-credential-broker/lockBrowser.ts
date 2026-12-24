@@ -1,10 +1,15 @@
 import type { PrivateBrowserRuntime } from '../serveCredentialBroker.types';
 
 /** Once the browser's work has drained, encrypt its state and lock it, whatever cleanup said. */
-export async function lockBrowser({ gate, profile }: PrivateBrowserRuntime): Promise<boolean> {
+export async function lockBrowser(runtime: PrivateBrowserRuntime): Promise<boolean> {
+	const { gate, profile, stream } = runtime;
 	try {
-		return await gate.close();
+		// The gate stops everyone first, so ending the viewers cannot be what fails the lock.
+		const closed = await gate.close();
+		await stream?.close();
+		return closed;
 	} finally {
 		await profile?.close();
+		stream?.disconnect();
 	}
 }
