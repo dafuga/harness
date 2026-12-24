@@ -53,6 +53,17 @@ export class DevicePairingService {
 		return this.sealRequest(input, hostKey, submit, keys);
 	}
 
+	/** Like an account request, with the six digits this device shows. Only the computer can read them. */
+	requestShown(
+		input: DevicePairingInput,
+		hostKey: string,
+		submit: (body: RelayPairingRequest) => Promise<void>,
+		keys?: RemoteKeyPair
+	): Promise<PendingPairing> {
+		if (!/^\d{6}$/.test(input.code)) throw new DevicePairingError('The connection needs a code.');
+		return this.sealRequest(input, hostKey, submit, keys);
+	}
+
 	private async sealRequest(
 		input: DevicePairingInput,
 		publicKey: string,

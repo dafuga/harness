@@ -49,6 +49,8 @@ export interface StreamFixtureOptions {
 	reopens?: number;
 	silenceMs?: number;
 	held?: boolean;
+	/** Who may watch, instead of the two synthetic phones. */
+	approved?: (deviceId: string) => boolean;
 	/** A real page instead of the synthetic one. */
 	view?: PrivateBrowserView;
 }
@@ -85,7 +87,7 @@ export async function streamFixture(options: StreamFixtureOptions = {}) {
 		view: options.view ?? view,
 		switcher,
 		session,
-		approved: (id) => approved.has(id),
+		approved: options.approved ?? ((id) => approved.has(id)),
 		silenceMs: options.silenceMs
 	});
 	await gate.recover();
