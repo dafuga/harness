@@ -75,6 +75,8 @@ function keeperProcess(
 		stdio: ['pipe', 'ignore', 'ignore'],
 		env: {
 			PATH: process.env.PATH,
+			PROFILE_BROWSER: 'full',
+			PROFILE_VERSION: '158.0.8127.88',
 			PROFILE_DEVICE: approver.id,
 			PROFILE_BROKER: broker,
 			PROFILE_APPROVER: approver.signingKey,
