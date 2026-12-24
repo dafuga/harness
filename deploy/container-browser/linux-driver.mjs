@@ -9,7 +9,7 @@ const file = '/etc/harness-browser/operator.json';
 const perms = lstatSync(file);
 if (!perms.isFile() || perms.uid !== 0 || perms.mode & 0o027)
 	throw new Error('Unsafe operator configuration');
-const { subject, host, team, audience, email, item } = JSON.parse(readFileSync(file, 'utf8'));
+const { subject, host, team, audience, email, item, relay } = JSON.parse(readFileSync(file, 'utf8'));
 if (
 	![host, team, audience, email, item].every((v) => typeof v === 'string' && v.trim()) ||
 	!(
@@ -55,6 +55,8 @@ export default {
 		seccomp: root + '/seccomp.json',
 		broker: 'https://pb-mac.novaylo.com'
 	},
+	// Without a relay in the operator's file nobody can watch from outside, as before.
+	viewerRelay: relay && { origin: relay, name: 'Private browser' },
 	reviewedRead: health,
 	reviewedField: () => undefined,
 	submitField: async () => false,

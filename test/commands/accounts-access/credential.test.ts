@@ -130,6 +130,14 @@ test('an action with an unready API token is blocked and never becomes a browser
 	expect(result).toEqual({ status: 'blocked', reason: 'The api-token method is not ready.' });
 });
 
+test('the relay identity is made once and only its public half is printed', async () => {
+	const { directory } = files();
+	const make = () => run(['viewer-key', '--state', join(directory, 'state')]);
+	const made = (await make()) as Record<string, string>;
+	expect(Object.keys(made).sort()).toEqual(['credentialHash', 'hostId', 'hostKey']);
+	expect(await make()).toEqual(made);
+});
+
 test('a browser action is filed with the broker for phone approval', async () => {
 	const paths = files();
 	const phone = new FakePhone();

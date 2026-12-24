@@ -140,7 +140,10 @@ export async function sealedInput(
 	});
 	window.native = { controller, drained };
 	return drained.then(
-		() => true,
+		() => {
+			window.native = undefined;
+			return true;
+		},
 		() => false
 	);
 }
@@ -166,10 +169,12 @@ export async function settle(
 	hold: PrivateBrowserHold,
 	end: PrivateBrowserEnd
 ) {
-	const { verify, cancelled, requestId } = end;
+	const { verify, cancelled, requestId, step } = end;
 	const result = await dispose(cleanup, verify);
 	if (verify && result === 'disposed') hold.release();
 	const complete = result === 'disposed' || (cancelled && result === 'unverified');
+	// Its own failure must not leave the gate waiting for ever.
+	await step?.().catch(() => undefined);
 	const receipt = requestId ? { requestId, outcome: outcome(complete, !cancelled) } : undefined;
 	return { result, complete, receipt };
 }

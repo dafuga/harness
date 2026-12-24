@@ -26,6 +26,14 @@ export interface PrivateBrowserAgentAdapterConfig {
 	};
 	/** Present when the browser's profile is encrypted. Nothing is read while it is locked. */
 	profile?: Pick<PrivateBrowserUnlockService, 'open' | 'close' | 'status' | 'unlocked'>;
+	/** Present when approved devices can watch through the relay. */
+	viewers?: {
+		/** Shows them that a person is needed. False while the agent is not at work. */
+		ask(): boolean;
+		/** Runs after every reviewed read. */
+		afterRead(): void;
+		state(): 'online' | 'offline' | 'unregistered';
+	};
 	/** One reviewed operation returning only approved output. It must drain its browser work. */
 	reviewedRead(signal: AbortSignal): Promise<unknown>;
 }

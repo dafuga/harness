@@ -13,7 +13,8 @@ import type {
 export function createProfileUnlock(
 	options: Pick<PrivateBrowserExecutorOptions, 'container' | 'agent'>,
 	trust: Pick<PrivateBrowserTrust, 'devices' | 'signOffer'>,
-	entry: PrivateBrowserPhoneRoutes
+	entry: PrivateBrowserPhoneRoutes,
+	opened: () => Promise<void>
 ): { profile?: PrivateBrowserUnlockService; delivery: PrivateBrowserPhoneRoutes } {
 	const { container, agent } = options;
 	if (!container) return { delivery: entry };
@@ -22,7 +23,11 @@ export function createProfileUnlock(
 	const delivery: PrivateBrowserPhoneRoutes = {
 		challenge: async (proof) => (await profile.challenge(proof)) ?? entry.challenge(proof),
 		signedOffer: async (proof) => (await profile.offer(proof)) ?? entry.signedOffer(proof),
-		submit: async (proof) => (await profile.submit(proof)) ?? entry.submit(proof),
+		submit: async (proof) => {
+			const answer = await profile.submit(proof);
+			if (answer === 'completed') await opened();
+			return answer ?? entry.submit(proof);
+		},
 		grantViewer: (proof) => entry.grantViewer(proof)
 	};
 	return { profile, delivery };

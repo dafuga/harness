@@ -13,6 +13,7 @@ import {
 	type RemoteKeyPair
 } from '../../packages/remote/src/index';
 import { PrivateBrowserRelayRepository } from '../../src/repositories/execution-runtimes/PrivateBrowserRelayRepository';
+import { viewerRelayFile } from '../../src/repositories/execution-runtimes/PrivateBrowserRelayRepository.types';
 import { PrivateBrowserRelayService } from '../../src/services/execution-runtimes/PrivateBrowserRelayService';
 import { type Answer, phoneSize, streamFixture } from './privateBrowserStream';
 
@@ -22,9 +23,11 @@ const holder = 'c'.repeat(64);
 const sockets = new RelaySocketAdapter();
 const open = (url: string, headers: Record<string, string>) => sockets.open(url, headers);
 
+const newFolder = () => mkdtempSync(join(tmpdir(), 'browser-relay-'));
+
 /** The browser's computer at a real relay, with everything its socket carries written down. */
-export async function relayedBrowser(relay: RelayFixture) {
-	const path = join(mkdtempSync(join(tmpdir(), 'browser-relay-')), 'viewer-relay.json');
+export async function relayedBrowser(relay: RelayFixture, folder = newFolder()) {
+	const path = join(folder, viewerRelayFile);
 	const devices = await PrivateBrowserRelayRepository.create(path);
 	const registration = await devices.registration();
 	const { hostId, hostKey } = registration;
