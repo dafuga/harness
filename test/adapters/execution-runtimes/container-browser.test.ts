@@ -108,6 +108,8 @@ test('the protected Chrome image has a separate profile and disables remote debu
 	const protectedMode = entrypoint.match(/\n\s*protected-chrome\)([\s\S]*?);;/u)?.[1];
 	expect(protectedMode).toContain('/tmp/protected/home/google-chrome');
 	expect(protectedMode).toContain('google-chrome-stable');
+	expect(protectedMode).toContain('PROFILE_BROWSER=full');
+	expect(dockerfile.match(/--version \| grep -qwF "\$CHROME_VERSION"/gu)).toHaveLength(2);
 	expect(protectedMode).not.toMatch(
 		/--remote-debugging|--enable-automation|--headless|--no-sandbox/u
 	);
@@ -136,6 +138,11 @@ test('docker runs against the dedicated socket with a config holding no credenti
 		expect(written).toContain('cliPluginsExtraDirs');
 		expect(written).not.toMatch(/credsStore|auths/u);
 	});
+});
+
+test('the profile keeps site data, clears stale workers and refuses a newer browser', async () => {
+	const child = spawn('python3', ['test/support/test_protected_profile_archive.py']);
+	expect((await once(child, 'exit'))[0]).toBe(0);
 });
 
 test(

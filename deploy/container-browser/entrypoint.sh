@@ -21,7 +21,7 @@ case "${1-chromium}" in
     ;;
   protected-chrome)
     ulimit -c 0
-    export HOME=/tmp/protected/home XDG_CONFIG_HOME=/tmp/protected/home/.config
+    export HOME=/tmp/protected/home XDG_CONFIG_HOME=/tmp/protected/home/.config PROFILE_BROWSER=full
     profile=/tmp/protected/home/google-chrome
     coproc VAULT { exec python3 -I /opt/browser/protected-profile.py; }
     keeper=$VAULT_PID
