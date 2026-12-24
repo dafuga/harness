@@ -115,7 +115,7 @@ export function recordEndpoint(
 		const reply = (body: unknown, status = 200) =>
 			Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } });
 		if (request.method === 'GET') {
-			const result = await account.read(collection, id);
+			const result = await account.read(collection, id, true);
 			return result ? reply(result) : null;
 		}
 		if (

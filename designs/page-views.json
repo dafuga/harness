@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "pages": {
+    "quiethours": {
+      "name": "QuietHoursPage",
+      "copy": {
+        "title": "Notifications",
+        "label": "Quiet hours",
+        "help": "Pause notifications during your saved quiet hours.",
+        "schedule": "Show schedule",
+        "hint": "Display the saved times on this page.",
+        "start": "Starts",
+        "end": "Ends",
+        "blank": ""
+      },
+      "local": { "expanded": false },
+      "queries": {
+        "push": {
+          "operation": "notifications",
+          "select": { "enabled": "quiet.enabled", "start": "quiet.start", "end": "quiet.end" }
+        }
+      },
+      "actions": {
+        "expand": { "local": "expanded" },
+        "toggle": {
+          "operation": "changeNotifications",
+          "body": { "quiet.enabled": "event", "quiet.start": "data.push.start", "quiet.end": "data.push.end" },
+          "refresh": "push"
+        }
+      },
+      "layout": [
+        {
+          "component": "ListGroup",
+          "props": { "title": "copy.title" },
+          "slots": {
+            "children": [
+              {
+                "component": "SettingRow",
+                "props": {
+                  "name": "copy.label",
+                  "help": "copy.help",
+                  "value": "data.push.enabled",
+                  "changed": "actions.toggle"
+                }
+              },
+              {
+                "component": "SettingRow",
+                "props": { "name": "copy.schedule", "help": "copy.hint", "value": "local.expanded", "changed": "actions.expand" }
+              },
+              {
+                "component": "SettingRow",
+                "when": "local.expanded",
+                "props": { "name": "copy.start", "help": "copy.blank", "value": "data.push.start" }
+              },
+              {
+                "component": "SettingRow",
+                "when": "local.expanded",
+                "props": { "name": "copy.end", "help": "copy.blank", "value": "data.push.end" }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "bindings": {
+    "settings": {
+      "actions": {
+        "notificationChange": {
+          "operation": "changeNotifications",
+          "body": {
+            "quiet.enabled": "event.quiet.enabled",
+            "quiet.start": "event.quiet.start",
+            "quiet.end": "event.quiet.end"
+          }
+        }
+      }
+    }
+  }
+}

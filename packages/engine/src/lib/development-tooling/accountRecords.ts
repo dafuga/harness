@@ -26,14 +26,14 @@ export function accountRecords(
 		return [collection, owner, id].map(encodeURIComponent).join('/');
 	};
 	return {
-		async read(collection: string, id: string) {
+		async read(collection: string, id: string, includeEmpty = false) {
 			const permitted = plan.fields.filter(
 				(f) =>
 					f.collection === collection && granted('read', collection, f.field) && allowed(f.read)
 			);
 			if (!permitted.length) return null;
 			const row = await db.read<Record<string, unknown>>(key(collection, id));
-			if (!row) return null;
+			if (!row) return includeEmpty ? { revision: null, data: {} } : null;
 			const data: Record<string, unknown> = {};
 			for (const f of permitted) {
 				let value: unknown = row.payload;

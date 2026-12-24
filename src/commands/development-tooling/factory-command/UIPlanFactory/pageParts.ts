@@ -135,11 +135,12 @@ export function engineParts(
 	page: string,
 	entry: string,
 	dependencies: string[],
-	components: string[]
+	components: string[],
+	roots?: string[]
 ) {
 	const design = prototypeList(root);
 	if (!design) throw new ExpectedCliError('The final prototype list is missing: prototype.json.');
-	const live = workspaceParts(root, page, entry, dependencies);
+	const live = workspaceParts(root, page, entry, dependencies, roots);
 	for (const required of components) {
 		if (!live.some((part) => part.kind === 'component' && part.name === required))
 			throw new ExpectedCliError('Missing component ' + required + ' for ' + page);

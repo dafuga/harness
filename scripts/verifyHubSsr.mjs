@@ -1,5 +1,8 @@
 // @harness-uid u_bujokr5ezj
 import { generateWebPushKeys } from '../src/services/projects-sessions/tracker-web-push-service/webPushTokens';
+import checks from '../designs/hub-checks.json';
+import { checkInteractions } from '../packages/engine/src/lib/development-tooling/pictures';
+import definitions from '../designs/page-views.json';
 import states from '../designs/built-states.json';
 import { createServer } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
@@ -370,12 +373,14 @@ try {
 			if (/hydration_mismatch|hydration failed/i.test(msg.text())) errors.push('Hydration warning');
 		});
 		let checks = 0;
+		const posts = [];
 		await page.route('**/*', async (route) => {
 			const u = new URL(route.request().url());
 			if (u.origin !== origin) return route.abort();
 			if (u.pathname.startsWith('/_app/'))
 				return route.fulfill({ path: root + '/output/client' + u.pathname });
-			const post = route.request().method() === 'POST' && u.pathname + u.search === write;
+			const post = route.request().method() === 'POST' && u.pathname === '/api/hub-home';
+			if (post) posts.push({ target: u.pathname + u.search, body: route.request().postDataJSON() });
 			if (route.request().method() !== 'GET' && !post) return route.abort();
 			if (u.searchParams.get('operation') === 'sessionStatus') checks++;
 			const response = await request(
@@ -389,7 +394,16 @@ try {
 				body: Buffer.from(await response.arrayBuffer())
 			});
 		});
-		await page.goto(origin + '/?page=plans');
+		// SSR has already painted the title. The layout resumes the session only after mount.
+		await Promise.all([
+			page.waitForResponse(
+				(response) =>
+					new URL(response.url()).searchParams.get('operation') === 'sessionStatus' &&
+					response.ok(),
+				{ timeout: 10000 }
+			),
+			page.goto(origin + '/?page=plans')
+		]);
 		await page.getByText(title, { exact: true }).first().waitFor({ timeout: 10000 });
 		const next = page.locator('nav button[data-page="settings"]:visible').first();
 		await next.click({ timeout: 10000 });
@@ -413,6 +427,8 @@ try {
 			.locator('[role="switch"][aria-label="Quiet hours"][aria-checked="true"]')
 			.waitFor({ timeout: 7000 });
 		assert.ok(checks > 0, 'Client did not resume its session');
+		assert.deepEqual(posts, [{ target: write, body: { quiet: { ...quiet, enabled: true } } }]);
+		await checkViews(page, origin, request, one, [two, null, 'expired'], posts);
 		assert.deepEqual(errors, []);
 		console.log('Hydration and interaction passed');
 	} finally {
@@ -421,4 +437,77 @@ try {
 } finally {
 	await browser?.close();
 	await worker.dispose();
+}
+
+async function checkViews(page, origin, request, actor, denied, posts) {
+	assert.deepEqual(Object.keys(checks.views).sort(), Object.keys(definitions.pages).sort());
+	for (const [key, spec] of Object.entries(checks.views)) {
+		const path = '/?page=' + key;
+		const response = await request(path, actor);
+		const html = await response.text();
+		assert.match(response.headers.get('cache-control'), /no-store/);
+		assert.ok(
+			html.replace(/<script[\s\S]*?<\/script>/g, '').includes(spec.rendered),
+			'Missing SSR control'
+		);
+		for (const id of denied) {
+			const body = await (await request(path, id)).text();
+			assert.ok(
+				!body.includes(spec.rendered) && spec.private.every((text) => !body.includes(text)),
+				'Denied page data'
+			);
+		}
+		await page.goto(origin + path);
+		const view = page.locator('main[data-page="' + key + '"]');
+		const ready = () => view.and(page.locator('[aria-busy="false"]')).waitFor({ timeout: 7000 });
+		page.setDefaultTimeout(7000);
+		await ready();
+		const before = posts.length;
+		try {
+			await checkInteractions(page, spec.steps);
+			await ready();
+		} catch (cause) {
+			console.error(
+				'Generated page controls',
+				key,
+				await view
+					.getByRole('switch')
+					.evaluateAll((nodes) =>
+						nodes.map((node) => [
+							node.getAttribute('aria-label'),
+							node.getAttribute('aria-checked'),
+							node.disabled
+						])
+					)
+			);
+			throw cause;
+		}
+		assert.deepEqual(
+			posts.slice(before),
+			spec.requests.map(({ query, body }) => ({
+				target: '/api/hub-home?' + new URLSearchParams({ page: key, ...query }),
+				body
+			}))
+		);
+		for (const [viewport, size] of Object.entries(JSON.parse(process.argv[3]))) {
+			await page.setViewportSize(size);
+			await page.evaluate(async () => {
+				await document.fonts.ready;
+				await Promise.all([...document.images].filter((i) => i.offsetWidth).map((i) => i.decode()));
+				await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+			});
+			assert.equal(await view.evaluate((el) => el.scrollWidth <= el.clientWidth), true);
+			await page.screenshot({
+				path: resolve(process.argv[2], key + '-' + viewport + '.png'),
+				animations: 'disabled'
+			});
+		}
+		await page.reload();
+		await ready();
+		if (spec.afterReload) await checkInteractions(page, spec.afterReload);
+		console.log(
+			'Verified JSON page SSR, denial, local and persisted actions, reload and pictures',
+			key
+		);
+	}
 }

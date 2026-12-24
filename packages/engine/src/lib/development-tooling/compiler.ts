@@ -1,6 +1,6 @@
 import { build, transform } from 'esbuild';
 import { readFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { basename, join } from 'node:path';
 import { compile, compileModule, preprocess, type PreprocessorGroup } from 'svelte/compiler';
 export async function compilePage(
 	generate: 'client' | 'server',
@@ -56,5 +56,39 @@ export async function compilePage(
 	return {
 		js: asset('.js'),
 		css: result.outputFiles.find((f) => f.path.endsWith('.css'))?.text ?? ''
+	};
+}
+
+// Give Vite the same Svelte sources for both targets. No generated files in the checkout.
+export function viewPlugin(
+	directory: string,
+	inputs: string[],
+	generate: () => { id: string; source: string }[]
+) {
+	const entry = 'virtual:harness-views';
+	const files = new Map<string, string>();
+	return {
+		name: 'harness-page-views',
+		enforce: 'pre' as const,
+		resolveId(id: string) {
+			if (id === entry) return '\0' + entry;
+			if (files.has(id)) return id;
+		},
+		load(this: { addWatchFile(file: string): void }, id: string) {
+			if (id !== '\0' + entry) return files.get(id);
+			for (const file of inputs) this.addWatchFile(file);
+			const views = generate();
+			const imports = views.map(({ id, source }, i) => {
+				const path = join(directory, 'HarnessView_' + id + '.svelte');
+				files.set(path, source);
+				return 'import View' + i + ' from ' + JSON.stringify(path) + ';';
+			});
+			return (
+				imports.join('\n') +
+				'\nexport default {' +
+				views.map(({ id }, i) => JSON.stringify(id) + ':View' + i).join(',') +
+				'};'
+			);
+		}
 	};
 }
