@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import select
 import signal
 import socket
 import subprocess
@@ -69,28 +70,45 @@ class Box:
     """Start a session, approve it from the phone, then stop it cleanly or kill it."""
     displays = iter(range(700, 999))
 
-    def __init__(self, keeper, store, browser, url, phone, stall=False):
+    def __init__(self, keeper, store, browser, url, phone, stall=False, then=(None, None), reopen='1'):
         self.phone = phone
         version = subprocess.run([str(browser), '--version'], capture_output=True, text=True, check=True).stdout
         spec = dict(keeper=str(keeper), store=str(store), browser=str(browser), url=url,
                     version=re.search(r'[0-9.]{8,}', version)[0],
-                    display=next(self.displays), stall=stall, pins=phone.pins)
+                    display=next(self.displays), stall=stall, pins=phone.pins,
+                    other=str(then[0]), next=then[1], reopen=reopen)
         self.process = subprocess.Popen(
             ['unshare', '-m', '-u', '-p', '-f', '--propagation', 'private',
              sys.executable, '-I', __file__, json.dumps(spec)],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
 
-    def open(self):
-        """True once the browser runs. False when the keeper refused the profile."""
-        address = None
+    def address(self):
+        """Where the phone can approve, once the keeper asks for it. None when the session ended."""
         while self.process.poll() is None:
             children = Path(f'/proc/{self.process.pid}/task/{self.process.pid}/children').read_text().split()
             address = children and f'/proc/{children[0]}/root/tmp/protected/phone.sock'
             if address and os.path.exists(address):
-                self.phone.approve(address)
-                return self.process.stdout.readline() == 'open\n'
+                return address
             time.sleep(0.05)
-        return False
+        return None
+
+    def waits_for_approval(self):
+        """True when the session asked the phone and opened nothing by itself."""
+        return bool(self.address()) and not select.select([self.process.stdout], [], [], 2)[0]
+
+    def switch(self, command='switch'):
+        """True once the other browser runs, without the phone. False when the keeper refused."""
+        self.process.stdin.write(command + '\n')
+        self.process.stdin.flush()
+        return self.process.stdout.readline() == 'open\n'
+
+    def open(self):
+        """True once the browser runs. False when the keeper refused the profile."""
+        address = self.address()
+        if not address:
+            return False
+        self.phone.approve(address)
+        return self.process.stdout.readline() == 'open\n'
 
     def stop(self):
         """True when the browser closed and the keeper saved."""
@@ -182,30 +200,26 @@ def keeper_command(spec):
     return [sys.executable, '-I', '-c', code, spec['keeper']]
 
 
-def session(spec):
-    """The entrypoint's order: unlock, display, browser, close the browser, then save."""
-    home = '/tmp/protected/home'
-    light = ['--remote-debugging-port=0'] if 'headless-shell' in spec['browser'] else []
-    env = dict(PATH='/usr/bin:/bin', HOME=home, XDG_CONFIG_HOME=home + '/.config', XDG_CACHE_HOME='/tmp/cache',
-               DISPLAY=f':{spec["display"]}', PROFILE_BROWSER='light' if light else 'full', PROFILE_VERSION=spec['version'], **spec['pins'])
-    keeper = subprocess.Popen(keeper_command(spec), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
-    if keeper.stdout.readline() != 'ready\n':
-        sys.exit(3)
-    quiet = dict(env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    display = subprocess.Popen(['Xvfb', env['DISPLAY'], '-screen', '0', '600x1100x24', '-nolisten', 'tcp'], **quiet)
-    time.sleep(1)
+def is_light(browser):
+    return 'headless-shell' in browser
+
+
+def launch(browser, url, home, quiet):
     profile = home + '/google-chrome'
     os.makedirs(profile, exist_ok=True)
     for name in ('Lock', 'Cookie', 'Socket'):
         Path(profile, 'Singleton' + name).unlink(missing_ok=True)
+    light = ['--remote-debugging-port=0'] if is_light(browser) else []
     # The test host forbids the user namespaces Chrome's sandbox needs. The product keeps its sandbox.
-    browser = subprocess.Popen([spec['browser'], '--user-data-dir=' + profile, '--no-sandbox', '--no-first-run',
-                                '--no-default-browser-check', '--disable-gpu', '--disable-sync',
-                                '--window-size=600,1100', *light, spec['url']], start_new_session=True, **quiet)
-    print('open', flush=True)
-    sys.stdin.readline()
+    return subprocess.Popen([browser, '--user-data-dir=' + profile, '--no-sandbox', '--no-first-run',
+                             '--no-default-browser-check', '--disable-gpu', '--disable-sync',
+                             '--window-size=600,1100', *light, url], start_new_session=True, **quiet)
+
+
+def shut(browser, display, light):
+    """Close the browser and wait until its whole process group is gone."""
     for _ in range(20):
-        close(browser, env['DISPLAY'], light)
+        close(browser, display, light)
         try:
             browser.wait(0.5)
             break
@@ -223,10 +237,38 @@ def session(spec):
         try:
             os.killpg(browser.pid, 0)
         except ProcessLookupError:
-            break
+            return
         time.sleep(0.1)
-    else:
-        sys.exit(4)
+    sys.exit(4)
+
+
+def session(spec):
+    """The entrypoint's order: unlock, display, browser, close the browser, then save."""
+    home, name = '/tmp/protected/home', spec['browser']
+    env = dict(PATH='/usr/bin:/bin', HOME=home, XDG_CONFIG_HOME=home + '/.config', XDG_CACHE_HOME='/tmp/cache',
+               DISPLAY=f':{spec["display"]}', PROFILE_BROWSER='light' if is_light(name) else 'full',
+               PROFILE_VERSION=spec['version'], PROFILE_REOPEN=spec['reopen'], **spec['pins'])
+    keeper = subprocess.Popen(keeper_command(spec), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    if keeper.stdout.readline() != 'ready\n':
+        sys.exit(3)
+    quiet = dict(env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    display = subprocess.Popen(['Xvfb', env['DISPLAY'], '-screen', '0', '600x1100x24', '-nolisten', 'tcp'], **quiet)
+    time.sleep(1)
+    browser = launch(name, spec['url'], home, quiet)
+    print('open', flush=True)
+    for command in iter(sys.stdin.readline, ''):
+        if command == 'stop\n':
+            break
+        if command == 'switch\n':
+            shut(browser, env['DISPLAY'], is_light(name))
+        keeper.stdin.write('switch\n')
+        keeper.stdin.flush()
+        if keeper.stdout.readline() != 'switched\n':
+            sys.exit(3)
+        name = spec['other']
+        browser = launch(name, spec['next'], home, quiet)
+        print('open', flush=True)
+    shut(browser, env['DISPLAY'], is_light(name))
     display.terminate()
     keeper.stdin.write('save\n')
     keeper.stdin.flush()

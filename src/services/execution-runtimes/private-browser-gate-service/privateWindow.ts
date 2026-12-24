@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import type {
 	PrivateBrowserCleanup,
+	PrivateBrowserEnd,
+	PrivateBrowserHold,
 	PrivateBrowserLease,
 	PrivateBrowserPreparation,
 	PrivateBrowserReceipt,
@@ -23,6 +25,11 @@ export function authorizesInput(
 	);
 }
 
+/** The hold is stored before the person gets control, so a restart cannot forget it. */
+export function admits(window: PrivateBrowserRequest, prepared: boolean, hold: PrivateBrowserHold) {
+	return prepared && performance.now() < window.expiresAt && hold.keep();
+}
+
 export function stopBrowserOperations(
 	reads: ReadonlyMap<AbortController, Promise<unknown>>,
 	window: PrivateBrowserRequest | undefined
@@ -39,13 +46,14 @@ export function stopBrowserOperations(
 export function openWindow(
 	deviceId: string,
 	work: {
-		reads: Iterable<Promise<unknown>>;
+		reads: ReadonlyMap<AbortController, Promise<unknown>>;
 		held: boolean;
 		prepare?: PrivateBrowserPreparation;
 	},
 	expire: (requestId: string) => void
 ): PrivateBrowserRequest {
 	const requestId = randomUUID();
+	for (const read of work.reads.keys()) read.abort();
 	const preparation = new AbortController();
 	return {
 		requestId,
@@ -55,7 +63,7 @@ export function openWindow(
 		extended: false,
 		held: work.held,
 		preparation,
-		drained: prepareWindow(work.reads, preparation.signal, work.prepare)
+		drained: prepareWindow(work.reads.values(), preparation.signal, work.prepare)
 	};
 }
 
@@ -80,7 +88,7 @@ async function prepareWindow(
 	}
 }
 
-export async function dispose(
+async function dispose(
 	cleanup: PrivateBrowserCleanup,
 	verify: boolean
 ): Promise<'disposed' | 'unverified' | 'failed'> {
@@ -93,11 +101,12 @@ export async function dispose(
 	}
 }
 
-export function outcome(ready: boolean, verified: boolean): PrivateBrowserReceipt['outcome'] {
+function outcome(ready: boolean, verified: boolean): PrivateBrowserReceipt['outcome'] {
 	if (!ready) return 'blocked';
 	return verified ? 'completed' : 'aborted';
 }
 
+/** Time left for the device in control. */
 export function leaseOf(window?: PrivateBrowserRequest): PrivateBrowserLease | undefined {
 	if (!window) return undefined;
 	const endsInMs = window.expiresAt - performance.now();
@@ -149,4 +158,18 @@ export async function runRead<T>(
 	const result = await pending;
 	reads.delete(control);
 	return control.signal.aborted ? undefined : result;
+}
+
+/** Cleans up after a window and says how it ended. */
+export async function settle(
+	cleanup: PrivateBrowserCleanup,
+	hold: PrivateBrowserHold,
+	end: PrivateBrowserEnd
+) {
+	const { verify, cancelled, requestId } = end;
+	const result = await dispose(cleanup, verify);
+	if (verify && result === 'disposed') hold.release();
+	const complete = result === 'disposed' || (cancelled && result === 'unverified');
+	const receipt = requestId ? { requestId, outcome: outcome(complete, !cancelled) } : undefined;
+	return { result, complete, receipt };
 }

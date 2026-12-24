@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import tarfile
+from pathlib import Path
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -33,6 +34,20 @@ def running():
     browser = os.environ['PROFILE_BROWSER']
     require(browser in ('full', 'light'))
     return browser, version(os.environ['PROFILE_VERSION'])
+
+
+def other_browser():
+    return 'light' if running()[0] == 'full' else 'full'
+
+
+def require_closed():
+    """No process of either browser may be left. It could still write the profile."""
+    for stat in Path('/proc').glob('[0-9]*/stat'):
+        try:
+            name, _, rest = stat.read_text().partition('(')[2].rpartition(')')
+        except (FileNotFoundError, ProcessLookupError):
+            continue
+        require(not name.startswith('chrome') or rest.split()[0] in 'ZX')
 
 
 def last_used(home):

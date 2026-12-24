@@ -13,7 +13,7 @@ import type {
 } from './PrivateBrowserUnlockService.types';
 import { UnlockRequests } from './private-browser-unlock-service/UnlockRequests';
 import { exchange } from './private-browser-unlock-service/exchange';
-import { profileOffer } from './private-browser-unlock-service/profileOffer';
+import { allowsReopen, profileOffer } from './private-browser-unlock-service/profileOffer';
 
 const unlockWindowMs = 60_000;
 const challengeReply = z.strictObject({ nonce: z.string(), expiresAt: z.number().int() });
@@ -31,6 +31,8 @@ export class PrivateBrowserUnlockService {
 	private expiresAt = 0;
 	private expiry?: ReturnType<typeof setTimeout>;
 	private requests?: UnlockRequests;
+	/** The one reopening this session's approval covers. True once at most. */
+	readonly takeReopen = () => this.unlocked() && this.requests?.takeReopen() === true;
 
 	constructor(private readonly config: PrivateBrowserUnlockConfig) {
 		this.now = config.now ?? Date.now;
@@ -46,10 +48,7 @@ export class PrivateBrowserUnlockService {
 		if (this.unlocked() && !(await container.running().catch(() => false))) {
 			if (this.unlocked()) await this.lock('stopped');
 		}
-		const { phase, reason, expiresAt } = this;
-		const status = { profile: container.name, phase };
-		if (phase === 'waiting') return { ...status, expiresAt };
-		return phase === 'locked' && reason ? { ...status, reason } : status;
+		return describe(container.name, this.phase, this.expiresAt, this.reason);
 	}
 
 	/** Locks a browser that outlived an earlier executor, so nothing stays open unwatched. */
@@ -100,7 +99,7 @@ export class PrivateBrowserUnlockService {
 		const reply = await this.ask(paths.offer, proof);
 		const offer = profileOffer(this.config.container.name, reply, this.now());
 		if (!offer) return this.fail();
-		this.waiting()?.offered(offer.requestId);
+		this.waiting()?.offered(offer.requestId, allowsReopen(this.config.container.name, offer));
 		return { offer, signature: this.config.signOffer(proof.deviceId, offer) };
 	}
 
@@ -143,6 +142,16 @@ export class PrivateBrowserUnlockService {
 		this.reason = reason === 'saved' && !saved ? 'unsaved' : reason;
 		this.phase = 'locked';
 	}
+}
+
+function describe(
+	profile: string,
+	phase: PrivateBrowserProfilePhase,
+	expiresAt: number,
+	reason?: PrivateBrowserLockReason
+): PrivateBrowserProfileStatus {
+	if (phase === 'waiting') return { profile, phase, expiresAt };
+	return phase === 'locked' && reason ? { profile, phase, reason } : { profile, phase };
 }
 
 export type { ProtectedBrowserContainer } from './PrivateBrowserUnlockService.types';
