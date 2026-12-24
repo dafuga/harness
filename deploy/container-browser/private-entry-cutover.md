@@ -207,7 +207,7 @@ and content logging disabled along the entire private route.
 ## Installed broker startup
 
 Build the Node-target CLI bundle from the approved Harness revision with
-`bun build src/cli/index.ts --target=node --format=esm --outfile /approved/install/harness.mjs`.
+`bun build src/cli/index.ts --target=node --format=esm --external playwright-core --outfile /approved/install/harness.mjs`.
 Build `deploy/vault/build-peer.sh /approved/install/peer.node` against the
 installed Node runtime's headers. The protected executor needs Node so the
 broker can obtain the accepted Unix connection's file descriptor and check its
