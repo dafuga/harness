@@ -14,6 +14,7 @@ import {
 import { FakePhone } from '../../support/credential-vault/phone';
 import { reviewed, syntheticRecipe } from '../../support/credential-vault/recipe';
 import { createTempDirectory } from '../../support/temporary';
+import { releaseHoldIn } from '../../support/releasedHold';
 
 const root = await createTempDirectory('vault-cli-', '/tmp');
 let fixtures = 0;
@@ -202,6 +203,7 @@ test('protected broker startup shares one recovered browser with its agent socke
 		trustFile(cli.directory, phone)
 	);
 	const { origin } = options;
+	releaseHoldIn(options.state);
 	const served = await serveCredentialBroker(options);
 	closers.push(served.close);
 	expect(disposeForm).toHaveBeenCalledTimes(1);

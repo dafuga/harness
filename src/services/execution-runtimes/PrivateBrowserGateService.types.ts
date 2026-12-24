@@ -16,6 +16,14 @@ export interface PrivateBrowserCleanup {
 	verifyResult(): Promise<boolean>;
 }
 
+/** Keeps the agent out from the moment a person has control until a check passes, across restarts. */
+export interface PrivateBrowserHold {
+	readonly held: boolean;
+	/** False when it could not be stored. Then nobody may get control. */
+	keep(): boolean;
+	release(): void;
+}
+
 export interface PrivateBrowserRequest {
 	requestId: string;
 	deviceId: string;

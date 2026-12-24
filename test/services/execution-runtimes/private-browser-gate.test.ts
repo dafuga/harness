@@ -1,12 +1,16 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { measureWorkload } from '../../support/measureWorkload';
+import { releasedHold } from '../../support/releasedHold';
 import { PrivateBrowserGateService } from '../../../src/services/execution-runtimes/PrivateBrowserGateService';
 
 const fixture = () => {
 	const revokeInput = vi.fn(async () => undefined);
 	const disposeForm = vi.fn<() => Promise<void>>(async () => undefined);
 	const verifyResult = vi.fn(async () => true);
-	const gate = new PrivateBrowserGateService({ revokeInput, disposeForm, verifyResult });
+	const gate = new PrivateBrowserGateService(
+		{ revokeInput, disposeForm, verifyResult },
+		releasedHold()
+	);
 	return { gate, revokeInput, disposeForm, verifyResult };
 };
 

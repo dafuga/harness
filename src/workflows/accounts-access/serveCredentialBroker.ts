@@ -10,11 +10,12 @@ import { VaultDeviceRepository } from '../../repositories/accounts-access/VaultD
 import type { VaultDevice } from '../../repositories/accounts-access/VaultDeviceRepository.types';
 import { VaultBrokerService } from '../../services/accounts-access/VaultBrokerService';
 import { VaultLeaseKeeperService } from '../../services/accounts-access/VaultLeaseKeeperService';
-import { PrivateBrowserGateService } from '../../services/execution-runtimes/PrivateBrowserGateService';
 import { PrivateBrowserPhoneService } from '../../services/execution-runtimes/PrivateBrowserPhoneService';
 import { createOfferSigner } from './serve-credential-broker/createOfferSigner';
 import { createPhoneSignIn } from './serve-credential-broker/createPhoneSignIn';
+import { createPrivateGate } from './serve-credential-broker/createPrivateGate';
 import { createPrivateViewer } from './serve-credential-broker/createPrivateViewer';
+import { lockBrowser } from './serve-credential-broker/lockBrowser';
 import { createProfileUnlock } from './serve-credential-broker/createProfileUnlock';
 import type {
 	CredentialBrokerOptions,
@@ -51,7 +52,8 @@ export async function serveCredentialBroker(options: CredentialBrokerOptions) {
 		? await preparePrivateBrowser(executor, {
 				devices,
 				trusted,
-				signOffer: createOfferSigner(options.state, options.origin)
+				signOffer: createOfferSigner(options.state, options.origin),
+				state: options.state
 			})
 		: undefined;
 	const server = new VaultBrokerServerAdapter({
@@ -87,7 +89,7 @@ function fileTrust(devices: VaultDevice[], executor?: PrivateBrowserExecutorOpti
 
 async function preparePrivateBrowser(
 	options: PrivateBrowserExecutorOptions,
-	{ devices, trusted, signOffer }: PrivateBrowserTrust
+	{ devices, trusted, signOffer, state }: PrivateBrowserTrust
 ): Promise<PrivateBrowserRuntime> {
 	const pinned = trusted.some(
 		({ id, role }) => id === options.agent.deviceId && role === 'approver'
@@ -95,13 +97,7 @@ async function preparePrivateBrowser(
 	if (!options.phoneSignIn && !pinned) {
 		throw new ExpectedCliError('The private browser executor requires an enrolled approver.');
 	}
-	const gate: PrivateBrowserGateService = new PrivateBrowserGateService({
-		...options.cleanup,
-		revokeInput: async () => {
-			await viewer?.service.revoke();
-			await options.cleanup.revokeInput();
-		}
-	});
+	const gate = createPrivateGate(options.cleanup, state, () => viewer?.service.revoke());
 	const viewer =
 		options.viewer && createPrivateViewer(options.viewer, gate, options.agent.deviceId);
 	if (!(await gate.recover())) {
@@ -162,15 +158,6 @@ async function close(server: VaultBrokerServerAdapter, runtime?: PrivateBrowserR
 	if (agent.status === 'rejected') throw agent.reason;
 	if (vault.status === 'rejected') throw vault.reason;
 	if (viewer.status === 'rejected') throw viewer.reason;
-}
-
-/** Once the browser's work has drained, encrypt its state and lock it, whatever cleanup said. */
-async function lockBrowser({ gate, profile }: PrivateBrowserRuntime): Promise<boolean> {
-	try {
-		return await gate.close();
-	} finally {
-		await profile?.close();
-	}
 }
 
 export type { CredentialBrokerOptions } from './serveCredentialBroker.types';

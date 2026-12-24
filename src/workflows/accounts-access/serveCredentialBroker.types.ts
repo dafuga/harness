@@ -60,6 +60,8 @@ export interface PrivateBrowserTrust {
 	devices: VaultDeviceRepository;
 	trusted: VaultDevice[];
 	signOffer: PrivateBrowserPhoneConfig['signOffer'];
+	/** The executor's private state folder. */
+	state: string;
 }
 
 export interface PhoneSignInHandler {
