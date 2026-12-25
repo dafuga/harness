@@ -252,11 +252,14 @@
 	});
 </script>
 
-<!-- prettier-ignore -->
 {#snippet builtBrowsers()}
-	<HubGeneratedView id="browsers" granted={dataPage === 'browsers' ? home?.granted ?? null : false} />
+	<HubGeneratedView
+		id="browsers"
+		access={dataPage !== 'browsers' ? false : home?.transient ? 'offline' : home?.granted ?? null}
+	/>
 {/snippet}
 
+<!-- prettier-ignore -->
 {#snippet builtPlans()}
  <HubPlansCollection reader={workspaceReader(session.actor?.id,home?.granted ? home.actorId : undefined)} plans={view.plans} agents={view.agents} overview={view.computers?.snapshot?.liveOverview} loading={!settled} refresh={source.refresh} openPlan={(id) => open('plans', id)} />
 {/snippet}

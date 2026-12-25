@@ -470,6 +470,32 @@ try {
 	await worker.dispose();
 }
 
+// Exercise the same session refresh as returning to the tab, without waiting for the poll timer.
+async function checkDialogAccess(page, origin, key, spec) {
+	await checkInteractions(page, spec.openDialog);
+	const dialog = await page.getByRole('dialog').elementHandle();
+	const url = origin + '/api/hub-home?page=' + key;
+	for (const access of spec.dialogAccess) {
+		if (access === 'offline') await page.route(url, (route) => route.abort(), { times: 1 });
+		if (access === 'denied')
+			await page.route(url, (route) => route.fulfill({ json: { granted: false } }), { times: 1 });
+		await page.clock.setFixedTime((await page.evaluate(() => Date.now())) + 60000);
+		await Promise.all([
+			page.waitForEvent(access === 'offline' ? 'requestfailed' : 'requestfinished', {
+				predicate: (request) => request.url() === url
+			}),
+			page.evaluate(() => window.dispatchEvent(new Event('focus')))
+		]);
+		if (access === 'denied') await page.getByRole('dialog').waitFor({ state: 'hidden' });
+		else {
+			await page.evaluate(
+				() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+			);
+			assert.equal(await dialog.evaluate((node) => node.isConnected && node.open), true);
+		}
+	}
+}
+
 async function checkViews(page, origin, request, actor, denied, posts) {
 	assert.deepEqual(Object.keys(checks.views).sort(), Object.keys(definitions.pages).sort());
 	for (const [key, spec] of Object.entries(checks.views)) {
@@ -563,6 +589,7 @@ async function checkViews(page, origin, request, actor, denied, posts) {
 		await page.reload();
 		await ready();
 		if (spec.afterReload) await checkInteractions(page, spec.afterReload);
+		if (spec.dialogAccess) await checkDialogAccess(page, origin, key, spec);
 		console.log(
 			'Verified JSON page SSR, denial, local and persisted actions, reload and pictures',
 			key
