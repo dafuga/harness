@@ -36,6 +36,7 @@
 	import PrototypeCanvas, { createImageSelector } from './PrototypeCanvas.svelte';
 	import PrototypeHistory from './PrototypeHistory.svelte';
 	import { platformEffectiveScreenSize } from './previewPlatform';
+	import { loadPreviewBuilt, type PreviewBuiltSummary } from './previewBuiltRead';
 	import type { PreviewHeaderProps } from './previewHeader.types';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	import './PrototypePage.css';
@@ -52,7 +53,7 @@
 
 	let {
 		selection, read, close, prototypeSlug, nativeRequest, allowedHosts,
-		platforms, selectedPlatformId, partPlacements, inspectedPart, commit, commitState, build, buildProgress,
+		platforms, selectedPlatformId, partPlacements, inspectedPart, commit, commitState, build, buildProgress, test,
 		pageName, pageFactory, urlHost, endpoints, commitLine, buildLine,
 		onPlatformChange, onPartTap, onCloseInspector, onOpenPartHistory, onGoToPartPage, onComparePage,
 		livePages
@@ -64,8 +65,16 @@
 
 	const bridges = usePreview();
 	/** Revision history for an imported prototype; PrototypeHistory takes the reader as a prop. */
-	const browserRead=pageFetch('prototype');
- const prototypes = new PrototypesFactory(browserRead);
+	const browserRead = pageFetch('prototype');
+	const prototypes = new PrototypesFactory(browserRead);
+	let loadedBuilt = $state<PreviewBuiltSummary | null>(null);
+	$effect(() => {
+		if ((commit && buildProgress && test) || !browserRead) return;
+		const slug = prototypeSlug ?? selection.projectId.toLowerCase();
+		let active = true;
+		void loadPreviewBuilt(slug, pageName || selection.part, browserRead).then((summary) => { if (active) loadedBuilt = summary; });
+		return () => { active = false; };
+	});
 	const viewer = new PrototypePageReview(async () =>
 		attachImportSessionSender(await read(selection), {
 			slug: prototypeSlug,
@@ -160,7 +169,7 @@
 		{/snippet}
 		<hx-section class="oh-page" data-part="PrototypePage" data-harness-component="prototype-page">
 			{#if viewer.review}
-				<PreviewMetaStrip subject={isHubPage ? displayTitle : pageName || selection.part} platformName={activePlatform?.name ?? null} {commit} {commitState} {build} {buildProgress} {commitLine} {buildLine} showCompare={!comparing} {onComparePage} />
+				<PreviewMetaStrip subject={isHubPage ? displayTitle : pageName || selection.part} platformName={activePlatform?.name ?? null} commit={commit ?? loadedBuilt?.commit} commitState={commitState ?? loadedBuilt?.commitState} build={build ?? loadedBuilt?.build} buildProgress={buildProgress ?? loadedBuilt?.buildProgress} test={test ?? loadedBuilt?.test} {commitLine} {buildLine} showCompare={!comparing} {onComparePage} />
 			{/if}
 			{#if viewer.notice}<hx-p role="status">{viewer.notice}</hx-p>{/if}
 			{#if viewer.error}
