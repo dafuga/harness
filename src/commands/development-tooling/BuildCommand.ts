@@ -43,11 +43,11 @@ export class BuildCommand {
 		registerFactoryBuild(build);
 		registerAppBuild(build, hostMemory);
 		this.registerActions(build);
-		this.registerTest(build);
+		this.registerTest(build, false);
 	}
 
-	registerTest(program: Command) {
-		registerOfflineTests(program, (result) => this.print(result));
+	registerTest(program: Command, allowPage = true) {
+		registerOfflineTests(program, (result) => this.print(result), allowPage);
 	}
 	private registerActions(build: Command) {
 		registerFactoryRun(build);
@@ -137,9 +137,9 @@ async function testUiBundle(
 	return { ...receipt, kind, targetPath };
 }
 
-function registerOfflineTests(program: Command, print: (result: object) => void) {
+function registerOfflineTests(program: Command, print: (result: object) => void, allowPage = true) {
 	const test = program.command('test').description('Shared E2E and offline tests.');
-	registerSharedTests(test);
+	registerSharedTests(test, allowPage);
 	for (const kind of ['page', 'component', 'factory'] as const) {
 		const target = test
 			.command(kind + (kind === 'factory' ? ' <name>' : ' <path>'))

@@ -97,19 +97,25 @@ export class E2eCommand {
 	}
 }
 
-export function registerSharedTests(test: Command) {
+export function registerSharedTests(test: Command, allowPage = true) {
 	const units = async (_options: unknown, command: Command) => {
 		const { runUnits } = await import('../../../scripts/shared-checks/checkUnits');
 		process.exitCode = await runUnits(command.args);
 	};
-	test
-		.argument('[page]', 'Test the Hub engine by default, or one specified page.')
-		.option('--database <name>', 'Include sqlite, postgresql or both for Plans.')
-		.option('--target <target>', 'Use engine for a built Hub page or HubPages.')
-		.action(async (page: string | undefined, options: { database?: string; target?: string }) => {
-			const { testPage } = await import('../../../scripts/UIBuildFactory.workspace');
-			await testPage(page, options);
+	if (allowPage) {
+		test
+			.argument('[page]', 'Test the Hub engine by default, or one specified page.')
+			.option('--database <name>', 'Include sqlite, postgresql or both for Plans.')
+			.option('--target <target>', 'Use engine for a built Hub page or HubPages.')
+			.action(async (page: string | undefined, options: { database?: string; target?: string }) => {
+				const { testPage } = await import('../../../scripts/UIBuildFactory.workspace');
+				await testPage(page, options);
+			});
+	} else {
+		test.allowUnknownOption().action((_options, command: Command) => {
+			if (command.args.length) command.error(`error: unknown command '${command.args[0]}'`);
 		});
+	}
 	test
 		.command('units')
 		.alias('checks')
