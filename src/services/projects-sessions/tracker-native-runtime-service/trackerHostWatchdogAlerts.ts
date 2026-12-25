@@ -1,5 +1,8 @@
 // @harness-uid u_bl6xl2h4a3
-import { describeTrackerScheduleHold } from '../../../utils/projects-sessions/trackerScheduleHold';
+import {
+	describeTrackerScheduleHold,
+	trackerScheduleHold
+} from '../../../utils/projects-sessions/trackerScheduleHold';
 import { attemptKey } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { TrackerRunReceipt } from '../../agents-providers/TrackerDispatcherService.types';
 import { TrackerRunReadRepository } from '../../../repositories/projects-sessions/TrackerRunReadRepository';
@@ -129,22 +132,32 @@ export function contextAlert(
 /** Time Chief of Staff has to acknowledge a live-overdue alert before one escalation. */
 export const overdueRecheckMs = 30 * 60_000;
 
+/** One overdue notice per run: repeats coalesce onto the first deadline, and a pause stays silent. */
 export function recordOverdueAlert(
 	store: TrackerPersistenceService,
 	run: TrackerRunReceipt,
 	{ reason, at }: { reason: string; at: number }
 ) {
+	const identity = attemptKey(run);
+	const known = Object.values(readWatchdogAlerts(store)).some(
+		(a) => a.kind === 'overdue' && a.identity === identity
+	);
+	if (known || scheduleHeld(store, run.item_id, at)) return;
 	const stop = `tracker stop ${run.item_id.slice(0, 6)}`;
 	const deadline = new Date(at + overdueRecheckMs).toISOString();
-	const message = `Run #${run.id} ${reason}. Owner: Chief of Staff. Recheck deadline: ${deadline}. No retry is queued. Check the session, or end it with \`${stop}\`.`;
-	const alert = {
-		itemId: run.item_id,
-		kind: 'overdue',
-		reason: message,
-		identity: attemptKey(run),
-		session: run.tmux
-	};
-	recordWatchdogAlert(store, alert, at);
+	const message = `Run #${run.id} ${reason}. Owner: Chief of Staff. Recheck deadline: ${deadline}. No retry is queued. Check the session, or end it with \`${stop}\`. Record a checkpoint (pending PRs, queue/approval dependency, next check) for a planned wait, or record a disposition (disposition: productive, disposition: expected wait, disposition: stop and recover) if the run is unexplained.`;
+	recordWatchdogAlert(
+		store,
+		{ itemId: run.item_id, kind: 'overdue', reason: message, identity, session: run.tmux },
+		at
+	);
+}
+
+function scheduleHeld(store: TrackerPersistenceService, itemId: string, at: number): boolean {
+	const row = store.database.prepare('SELECT * FROM items WHERE id = ?').get(itemId) as
+		| (Parameters<typeof trackerScheduleHold>[0] & { clocks?: string | null })
+		| undefined;
+	return Boolean(row && trackerScheduleHold({ ...row, clocks: row.clocks ?? '{}' }, at));
 }
 
 export function blockMissingItem(
