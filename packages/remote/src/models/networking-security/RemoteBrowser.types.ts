@@ -37,6 +37,8 @@ export interface RemoteBrowserStatus {
 	lease?: { id: string; endsInMs: number; extendable: boolean; field?: RemoteBrowserField };
 	/** After the end: false when the last save failed and the one before it was kept. */
 	saved?: boolean;
+	/** After the end: the iPhone never opened it. */
+	unopened?: 'refused' | 'other';
 }
 
 export interface RemoteBrowserFrame extends RemoteBrowserSize {
