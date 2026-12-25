@@ -20,7 +20,7 @@
         { "do": "visible", "control": { "role": "heading", "name": "Open now" } },
         { "do": "text", "within": [], "value": "4 open · agents work in them, you can watch or take a step yourself" }
       ],
-      "dialogAccess": ["offline", "granted", "denied"],
+      "dialogAccess": [429, 503, "granted", 0, 500, "denied"],
       "dialogInsets": { "phone": 0, "tablet": 14, "desktop": 14 },
       "openDialog": [
         { "do": "click", "control": { "role": "button", "name": "Private browser Chief of Staff is working in it", "prefix": true } },

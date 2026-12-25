@@ -66,7 +66,7 @@
 <svelte:head><title>{session.actor ? 'Harness · Home' : 'Harness · Sign in'}</title></svelte:head>
 {#if session.actor}
 	{#if Object.hasOwn(views.pages, key) && !views.pages[key]?.shell}
-		{#key [key, session.actor.id].join(":")}<HubGeneratedView id={key} />{/key}
+		{#key [key, session.actor.id].join(':')}<HubGeneratedView id={key} />{/key}
 	{:else}
 		{#key session.actor.id}<HubHome {defaultPage} {...services} />{/key}
 	{/if}

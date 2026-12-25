@@ -472,26 +472,51 @@ try {
 
 // Exercise the same session refresh as returning to the tab, without waiting for the poll timer.
 async function checkDialogAccess(page, origin, key, spec) {
+	const { role, name } = spec.openDialog[0].control;
+	const row = await page.getByRole(role, { name }).elementHandle();
+	const label = await row.textContent();
 	await checkInteractions(page, spec.openDialog);
 	const dialog = await page.getByRole('dialog').elementHandle();
+	const viewer = await page
+		.getByRole('dialog')
+		.locator('[data-part="PrivateBrowserViewer"]')
+		.elementHandle();
 	const url = origin + '/api/hub-home?page=' + key;
 	for (const access of spec.dialogAccess) {
-		if (access === 'offline') await page.route(url, (route) => route.abort(), { times: 1 });
-		if (access === 'denied')
+		if (access === 0) await page.route(url, (route) => route.abort(), { times: 1 });
+		else if (typeof access === 'number')
+			await page.route(url, (route) => route.fulfill({ status: access }), { times: 1 });
+		else if (access === 'denied')
 			await page.route(url, (route) => route.fulfill({ json: { granted: false } }), { times: 1 });
+		else assert.equal(access, 'granted');
 		await page.clock.setFixedTime((await page.evaluate(() => Date.now())) + 60000);
-		await Promise.all([
-			page.waitForEvent(access === 'offline' ? 'requestfailed' : 'requestfinished', {
+		const [request] = await Promise.all([
+			page.waitForEvent(access === 0 ? 'requestfailed' : 'requestfinished', {
 				predicate: (request) => request.url() === url
 			}),
 			page.evaluate(() => window.dispatchEvent(new Event('focus')))
 		]);
-		if (access === 'denied') await page.getByRole('dialog').waitFor({ state: 'hidden' });
-		else {
+		assert.equal(
+			(await request.response())?.status() ?? 0,
+			typeof access === 'number' ? access : 200
+		);
+		if (access === 'denied') {
+			await page.getByRole('dialog').waitFor({ state: 'detached' });
+			assert.equal(await viewer.evaluate((node) => node.isConnected), false);
+			assert.equal(await row.evaluate((node) => node.isConnected), false);
+		} else {
 			await page.evaluate(
 				() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
 			);
-			assert.equal(await dialog.evaluate((node) => node.isConnected && node.open), true);
+			assert.equal(
+				await dialog.evaluate(
+					(node, child) => node.isConnected && node.open && node.contains(child),
+					viewer
+				),
+				true
+			);
+			assert.equal(await row.evaluate((node) => node.isConnected && node.textContent), label);
+			await checkInteractions(page, spec.openDialog.slice(1));
 		}
 	}
 }

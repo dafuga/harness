@@ -255,7 +255,7 @@
 {#snippet builtBrowsers()}
 	<HubGeneratedView
 		id="browsers"
-		access={dataPage !== 'browsers' ? false : home?.transient ? 'offline' : home?.granted ?? null}
+		access={dataPage !== 'browsers' ? false : home?.transient ? 'offline' : (home?.granted ?? null)}
 	/>
 {/snippet}
 
