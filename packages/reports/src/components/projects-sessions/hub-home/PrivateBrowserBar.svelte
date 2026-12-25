@@ -21,8 +21,8 @@
 	} = $props();
 
 	const steps = [
-		['back', 'arrow-left', 'Back'],
-		['forward', 'arrow-right', 'Forward'],
+		['back', 'chevron-left', 'Back'],
+		['forward', 'chevron-right', 'Forward'],
 		['reload', 'refresh', 'Reload']
 	] as const;
 </script>
@@ -36,7 +36,7 @@
 		{/each}
 	{/if}
 	<hx-span class="pb-address"
-		><HarnessIcon name="shield" size={16} /><hx-span>{address || 'No page shown'}</hx-span></hx-span
+		><HarnessIcon name="lock" size={16} /><hx-span>{address || 'No page shown'}</hx-span></hx-span
 	>
 </hx-div>
 {#if lease && left <= 60_000}

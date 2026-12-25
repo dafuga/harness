@@ -39,10 +39,8 @@
 	<hx-div class="pb-say">
 		<hx-h2>{words.title}</hx-h2>
 		<hx-p
-			>{words.text}{#if words.fits}<hx-span class="pb-small">
-					The page fits your screen while you have control.</hx-span
-				>{/if}{#if controlling}<hx-span class="pb-desk">
-					Click the page and type. Click outside it to stop typing there.</hx-span
+			>{words.text}{#if words.fits}<hx-span class="pb-small">{' '}The page fits your screen while you have control.</hx-span
+				>{/if}{#if controlling}<hx-span class="pb-desk">{' '}Click the page and type. Click outside it to stop typing there.</hx-span
 				>{/if}</hx-p
 		>
 		{#if controlling}

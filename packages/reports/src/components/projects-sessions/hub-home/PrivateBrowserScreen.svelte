@@ -37,8 +37,11 @@
 	}
 	function tap(event: MouseEvent) {
 		if (!active || !picture || touch?.moved) return;
-		picture.focus({ preventScroll: true });
-		send(pointInput(event, picture.getBoundingClientRect()));
+		// Measured first: a keyboard that closes moves everything on the screen.
+		const input = pointInput(event, picture.getBoundingClientRect());
+		if (!touch) picture.focus({ preventScroll: true });
+		touch = undefined;
+		send(input);
 	}
 	function press(event: KeyboardEvent) {
 		// Shift and Escape together leave the page, so a keyboard is never trapped in it.
@@ -107,6 +110,10 @@
 			tabindex={active ? 0 : undefined}
 			style:aspect-ratio={`${frame.width} / ${frame.height}`}
 			style:--pb-shape={frame.width / frame.height}
+			onmousedown={(event: MouseEvent) => {
+				// A finger leaves the text row its cursor, so the keyboard stays open.
+				if (touch) event.preventDefault();
+			}}
 			onclick={tap}
 			onkeydown={press}
 			onpaste={paste}
