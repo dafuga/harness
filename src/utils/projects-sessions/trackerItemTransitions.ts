@@ -22,6 +22,7 @@ import {
 	trackerBlockedWaitFields,
 	trackerBlockedWaitReason
 } from './trackerBlockedWait';
+import { withCosReviewWait } from './trackerCosReviewHandoff';
 import { trackerOpenDecision } from './trackerOpenDecision';
 import {
 	duplicateOverride,
@@ -72,10 +73,11 @@ function blockItem(
 	body: TrackerItemInput,
 	context: TrackerItemMutationContext
 ): TrackerItemChange {
-	const wait = trackerBlockedWaitFields(body, context.now);
+	const given = trackerBlockedWaitFields(body, context.now);
 	const reason =
-		String(trackerItemValueOr(body.reason, '')).trim() || trackerBlockedWaitReason(wait);
+		String(trackerItemValueOr(body.reason, '')).trim() || trackerBlockedWaitReason(given);
 	if (!reason) throw trackerItemError('block reason required');
+	const wait = withCosReviewWait(given, reason, context.now);
 	return {
 		fields: { status: 'blocked', blocked_reason: reason, ...wait },
 		appendNote: `blocked: ${reason}`

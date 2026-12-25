@@ -39,6 +39,16 @@ export function hasLiveHandTmuxSession(
 	now: number
 ): boolean {
 	if (item.status === 'blocked' && liveTmuxOwnerSession(item.blocked_reason)) return true;
+	const short = item.id.slice(0, 6).toLowerCase();
+	return isLiveTmuxSession(store, [`cos-${short}`, `cos-${item.id.toLowerCase()}`], now);
+}
+
+/** True when the host watchdog saw one of these tmux sessions within the last five minutes. */
+export function isLiveTmuxSession(
+	store: Pick<TrackerPersistenceService, 'getMeta'>,
+	names: readonly string[],
+	now: number
+): boolean {
 	const raw = store.getMeta(liveTmuxSessionsKey);
 	if (!raw) return false;
 	try {
@@ -49,11 +59,8 @@ export function hasLiveHandTmuxSession(
 			!Array.isArray(parsed.sessions)
 		)
 			return false;
-		const short = item.id.slice(0, 6).toLowerCase();
-		const full = item.id.toLowerCase();
-		return parsed.sessions.some(
-			(name) => typeof name === 'string' && (name === `cos-${short}` || name === `cos-${full}`)
-		);
+		const wanted = new Set(names.map((name) => name.toLowerCase()));
+		return parsed.sessions.some((name) => typeof name === 'string' && wanted.has(name));
 	} catch {
 		return false;
 	}
