@@ -119,7 +119,7 @@
 	const settled = $derived(!framed && request !== 'reading' && !asking);
 </script>
 
-<SignInPage title={card[0]} lede={card[1]} footnote="">
+<SignInPage standalone title={card[0]} lede={card[1]} footnote="">
 	{#if asking}
 		{#if device}<hx-p class="note">The device gave itself this name.</hx-p>{/if}
 		<hx-form
