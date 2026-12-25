@@ -80,7 +80,15 @@ test('the browser registers through the Mac app and stays off every list of comp
 		.poll(() => list('/browsers'), { timeout: 10_000 })
 		.toEqual({ browsers: [row(values.hostId, true)] });
 	expect(await list('/hosts?linked=1'), 'also while it is online').toEqual({ computers: [] });
+	const facts = { taskTitle: 'Check a date', agentName: 'Architect', state: 'needs' as const };
+	await link.command({ type: 'host-facts', facts });
+	expect(await list('/browsers')).toEqual({
+		browsers: [{ ...row(values.hostId, true), ...facts }]
+	});
 	link.stop();
+	await expect
+		.poll(() => list('/browsers'), { timeout: 10_000 })
+		.toEqual({ browsers: [row(values.hostId, false)] });
 }, 30_000);
 
 test('only the signed-in Mac app registers it, and only the hub gives its name', async () => {

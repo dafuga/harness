@@ -61,8 +61,8 @@ async function executor(reopen = 0, registered = true) {
 		(await broker.agent('/status', 'GET'))[1] as Record<string, unknown> & {
 			profile: { phase: string; reason?: string };
 		};
-	const open = async () => {
-		expect((await broker.agent('/open'))[0]).toBe(202);
+	const open = async (task?: object) => {
+		expect((await broker.agent('/open', 'POST', task))[0]).toBe(202);
 		const approve = await phone.decision(() => connect(broker.phonePort!, '127.0.0.1'));
 		expect(await approve()).toEqual({ status: 'completed' });
 	};
@@ -79,7 +79,7 @@ async function executor(reopen = 0, registered = true) {
 		await broker.close();
 		rmSync(state, { recursive: true, force: true });
 	};
-	return { ...broker, browser, page, grant, status, open, viewer, records, switches, close };
+	return { ...broker, hub, browser, page, grant, status, open, viewer, records, switches, close };
 }
 
 test('an approved device watches, takes over, hands back and ends, and a new session works', async () => {
@@ -112,6 +112,41 @@ test('an approved device watches, takes over, hands back and ends, and a new ses
 		await run.open();
 		expect(await viewer.call('browserStatus')).toMatchObject({ state: 'watching' });
 		expect(await agent('/read')).toEqual([200, { result: 'ordinary result' }]);
+		viewer.connection.close();
+	} finally {
+		await close();
+	}
+}, 60_000);
+
+test('the list says the task and the state, and nothing once the session is over', async () => {
+	const run = await executor();
+	const { agent, close } = run;
+	const says = (facts: object) => expect.poll(run.hub!.listed, settle).toEqual(facts);
+	const task = { taskTitle: 'Check a date', agentName: 'Architect' };
+	try {
+		for (const wrong of [{ state: 'live' }, { taskTitle: 'a\nb' }, { address: 'shop.example' }])
+			expect(await agent('/open', 'POST', wrong)).toEqual([400, { error: 'Body not allowed' }]);
+		expect((await agent('/read', 'POST', task))[0]).toBe(400);
+		expect((await run.status()).profile.phase).toBe('locked');
+		await says({});
+		await agent('/open', 'POST', task);
+		await says({ ...task, state: 'needs' });
+		expect((await agent('/open', 'POST', { taskTitle: 'Another' }))[0]).toBe(409);
+		await agent('/close');
+		await says({});
+		await run.open(task);
+		await says({ ...task, state: 'live' });
+		await agent('/person');
+		await says({ ...task, state: 'needs' });
+		const viewer = await run.viewer();
+		const { lease } = await viewer.take();
+		await says({ ...task, state: 'paused' });
+		await viewer.call('browserControl', { action: 'handBack', lease: lease.id });
+		await says({ ...task, state: 'live' });
+		await viewer.call('browserEnd');
+		await says({});
+		await run.open();
+		await says({ state: 'live' });
 		viewer.connection.close();
 	} finally {
 		await close();

@@ -289,7 +289,17 @@ Off unless the driver sets `viewerRelay` (`{ origin, name }`). It needs `protect
 3. Start the executor with `viewerRelay` set. It refuses to start without the identity.
 
 The agent's `/status` then has `viewers`: `online`, `offline` (it keeps trying), or `unregistered`
-(the relay refused this computer, so repeat step 2). With `POST /person` the agent tells the
+(the relay refused this computer, so repeat step 2).
+
+**The owner's list of browsers.** With `POST /open` the agent may send a small JSON body with
+`taskTitle` and `agentName`, each one line of at most 80 characters. While the computer is connected
+the list shows them with a state: `live`, `needs` (it waits for a person or the iPhone) or `paused`
+(a person is at work, or their result is being checked). The Hub and the relay can read these three,
+so never put a website, a name of a customer or a secret in a title. They are kept with the
+connection only and are gone when it ends. The computer sends them only to a relay that says it knows
+them, so the relay has to be deployed before the list shows more than online or offline.
+
+With `POST /person` the agent tells the
 viewers that it cannot go on alone.
 
 After each agent read Harness looks at the light browser. At a Google sign-in or a failed page it

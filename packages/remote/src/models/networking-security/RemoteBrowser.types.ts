@@ -85,3 +85,19 @@ export {
 	browserShownStates,
 	browserStates
 } from './RemoteBrowserValues';
+
+export const browserListStates = ['live', 'needs', 'paused'] as const;
+
+/** What an agent says it opened the browser for. */
+export interface BrowserTask {
+	taskTitle?: string;
+	agentName?: string;
+}
+
+/**
+ * What the owner's list of browsers may say. The relay and the Hub can read it, so it never holds
+ * the website or its address. No `state` means that no browser is open.
+ */
+export interface BrowserFacts extends BrowserTask {
+	state?: (typeof browserListStates)[number];
+}

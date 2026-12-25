@@ -47,6 +47,7 @@ export { type WireDispatchContext } from './utils/networking-security/wireDispat
 export { wireDispatch } from './services/networking-security/wire-session-service/wireDispatch';
 export { WireMessageValidator } from './validators/networking-security/WireMessageValidator';
 export { SecurePacketValidator } from './validators/networking-security/SecurePacketValidator';
+export { browserFacts } from './validators/networking-security/browserFacts';
 export { RemoteBrowserValidator } from './validators/networking-security/RemoteBrowserValidator';
 export { RemoteInputValidator } from './validators/networking-security/RemoteInputValidator';
 export {
