@@ -1,0 +1,278 @@
+.pb {
+	container: private-browser / inline-size;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+	background: var(--hx-color-surface);
+	color: var(--hx-color-text);
+}
+.pb :is(h2, h3, p, dl, dd) {
+	margin: 0;
+}
+.pb p,
+.pb dt {
+	color: var(--hx-color-text-muted);
+	font-size: var(--hx-type-size-sm);
+}
+.pb h2 {
+	font-size: var(--hx-type-size-base);
+}
+.pb button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 0 var(--hx-space-16);
+	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-surface-raised);
+	color: inherit;
+	font: inherit;
+	font-size: var(--hx-type-size-sm);
+	font-weight: var(--hx-style-weight-semibold);
+	cursor: pointer;
+}
+.pb button:disabled {
+	opacity: var(--hx-opacity-dim);
+	cursor: default;
+}
+.pb :is(button, input, .pb-picture):focus-visible {
+	outline: var(--hx-border-thick) solid var(--hx-color-primary);
+	outline-offset: var(--hx-space-2);
+}
+.pb .pb-main {
+	border-color: transparent;
+	background: var(--hx-color-primary);
+	color: var(--hx-color-primary-contrast);
+}
+.pb .pb-end,
+.pb .pb-failed {
+	color: var(--hx-color-error-ink);
+}
+.pb .pb-icon {
+	flex: none;
+	width: 44px;
+	padding: 0;
+	border-color: transparent;
+	background: transparent;
+}
+.pb-head,
+.pb-bar,
+.pb-row,
+.pb-type,
+.pb-soon {
+	display: flex;
+	align-items: center;
+	gap: var(--hx-space-8);
+	min-width: 0;
+}
+.pb-head {
+	padding: var(--hx-space-8) var(--hx-space-12);
+	border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+}
+.pb-title {
+	flex: 1;
+	min-width: 0;
+}
+.pb-title > *,
+.pb-address > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.pb-body {
+	display: grid;
+	flex: 1;
+	grid-template-columns: minmax(0, 1fr) 300px;
+	min-height: 0;
+}
+.pb-body.pb-alone {
+	grid-template-columns: minmax(0, 1fr);
+}
+.pb-view {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hx-space-8);
+	min-width: 0;
+	min-height: 0;
+	padding: var(--hx-space-10) var(--hx-space-12) var(--hx-space-12);
+	background: var(--hx-color-background);
+}
+.pb-address {
+	display: flex;
+	align-items: center;
+	gap: var(--hx-space-8);
+	flex: 1;
+	min-width: 0;
+	padding: var(--hx-space-8) var(--hx-space-16);
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-pill);
+	font-size: var(--hx-type-size-sm);
+}
+.pb-soon {
+	justify-content: space-between;
+	padding: var(--hx-space-6) var(--hx-space-6) var(--hx-space-6) var(--hx-space-16);
+	border-radius: var(--hx-radius-large);
+	background: color-mix(in srgb, var(--hx-color-warning) 15%, transparent);
+	font-size: var(--hx-type-size-sm);
+}
+.pb-soon button {
+	flex: none;
+}
+.pb-type {
+	display: none;
+}
+.pb-type input {
+	flex: 1;
+	min-width: 0;
+	min-height: 44px;
+	padding: 0 var(--hx-space-16);
+	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-pill);
+	background: var(--hx-color-surface);
+	color: inherit;
+	/* Below 16px, an iPhone zooms the page in when the field gets the cursor. */
+	font: 16px var(--hx-font-family-body, sans-serif);
+}
+.pb-panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--hx-space-20);
+	min-height: 0;
+	padding: var(--hx-space-20) var(--hx-space-16);
+	overflow-y: auto;
+	border-left: var(--hx-border-thin) solid var(--hx-color-border);
+}
+.pb-say,
+.pb-other {
+	display: grid;
+	gap: var(--hx-space-10);
+	justify-items: start;
+}
+.pb-other {
+	margin-top: auto;
+}
+.pb-row {
+	flex-wrap: wrap;
+}
+.pb-left {
+	display: flex;
+	justify-content: space-between;
+	justify-self: stretch;
+	font-variant-numeric: var(--hx-style-numeric-tabular);
+}
+.pb .pb-small {
+	display: none;
+}
+.pb [data-status='controlling'] {
+	color: var(--hx-color-primary);
+}
+.pb-left strong {
+	color: var(--hx-color-text);
+}
+.pb-facts {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--hx-space-8) var(--hx-space-12);
+	font-size: var(--hx-type-size-sm);
+}
+.pb-ask {
+	width: min(420px, calc(100vw - 32px));
+	padding: var(--hx-space-20);
+	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	border-radius: var(--hx-radius-sheet);
+	background: var(--hx-color-surface);
+	color: inherit;
+}
+.pb-ask[open] {
+	display: grid;
+	gap: var(--hx-space-12);
+	margin: auto;
+}
+@media (pointer: coarse) {
+	/* A wide tablet has no keyboard of its own. */
+	.pb-type {
+		display: flex;
+	}
+}
+.pb-ask::backdrop {
+	background: rgb(0 0 0 / 60%);
+}
+@container private-browser (max-width: 960px) {
+	.pb-body,
+	.pb-body.pb-alone {
+		display: flex;
+		flex-direction: column;
+	}
+	.pb-view {
+		flex: 1;
+	}
+	.pb-type {
+		display: flex;
+	}
+	.pb-panel {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: center;
+		flex: none;
+		gap: var(--hx-space-10);
+		padding: var(--hx-space-12) var(--hx-space-16);
+		border-top: var(--hx-border-thin) solid var(--hx-color-border);
+		border-left: 0;
+	}
+	.pb .pb-desk,
+	.pb-facts {
+		display: none;
+	}
+	.pb .pb-small {
+		display: inline;
+	}
+	.pb-say {
+		grid-column: 1 / -1;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: var(--hx-space-2) var(--hx-space-16);
+		align-items: center;
+	}
+	.pb-say > * {
+		grid-column: 1;
+	}
+	.pb-say > .pb-row {
+		grid-column: 2;
+		grid-row: 1 / span 3;
+	}
+	.pb-left {
+		justify-content: flex-start;
+		gap: var(--hx-space-8);
+	}
+	.pb-other {
+		grid-auto-flow: column;
+		grid-column: 2;
+		margin: 0;
+	}
+}
+@container private-browser (max-width: 640px) {
+	.pb-panel,
+	.pb-say {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.pb-say > .pb-row {
+		grid-column: 1;
+		grid-row: auto;
+		justify-self: stretch;
+		margin-top: var(--hx-space-6);
+	}
+	.pb-other {
+		grid-auto-flow: row;
+		grid-column: 1;
+		justify-items: stretch;
+		gap: var(--hx-space-8);
+	}
+	.pb-row > button {
+		flex: 1;
+	}
+	/* The keyboard is open: the page and the field being typed in keep the room. */
+	.pb:has(.pb-type input:focus) .pb-panel {
+		display: none;
+	}
+}

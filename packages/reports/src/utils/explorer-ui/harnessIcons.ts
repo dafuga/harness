@@ -86,6 +86,8 @@ export const harnessIcons = {
 	// Controls.
 	'arrow-right': 'M4 12h16M14 6l6 6-6 6',
 	'arrow-left': 'M20 12H4M10 6l-6 6 6 6',
+	refresh: 'M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 9M19.5 4.5V9H15',
+	person: 'M12 11.5a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM4.5 20.5a7.5 7.5 0 0 1 15 0',
 	'chevron-right': 'M9 5l7 7-7 7',
 	'chevron-down': 'M5 9l7 7 7-7',
 	search: 'M10.5 17a6.5 6.5 0 1 0 0-13a6.5 6.5 0 0 0 0 13zM15.5 15.5L21 21',

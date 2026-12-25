@@ -75,10 +75,19 @@ async function computers(call: Call): Promise<Response> {
 	return hubHttp({ computers: all.filter(({ name }) => name !== browserComputerName) });
 }
 
+/**
+ * One row of the Browsers page. A computer runs one private browser, so its id names the session.
+ * The Hub cannot know the task, the agent or the state: they stay on the sealed connection.
+ */
+function privateBrowser({ hostId, online }: { hostId: string; online: boolean }) {
+	const names = { title: 'Private browser', computerName: 'Browser computer' };
+	return { hostId, sessionId: hostId, ...names, online };
+}
+
 async function browsers(call: Call): Promise<Response> {
 	const all = await call.remote.relay.computers(call.owner, true);
 	const found = all.filter(({ name }) => name === browserComputerName);
-	return hubHttp({ browsers: found.map(({ hostId, online }) => ({ hostId, online })) });
+	return hubHttp({ browsers: found.map(privateBrowser) });
 }
 
 async function pairingKey(call: Call): Promise<Response> {

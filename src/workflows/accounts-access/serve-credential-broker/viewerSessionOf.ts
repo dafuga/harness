@@ -13,6 +13,7 @@ export function viewerSessionOf({ gate, profile, browser }: ViewerSessionParts) 
 			if (profile.unlocked()) return 'open';
 			return profile.opening() ? 'approval' : 'ended';
 		},
+		closed: () => profile.lockedBy(),
 		need: () => asked !== undefined && asked.after === gate.receipt()?.requestId,
 		async renew() {
 			// When the browser is gone already, the full one is the safer choice.

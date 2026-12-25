@@ -1,3 +1,4 @@
+import type { PrivateBrowserLockReason } from '../../src/services/execution-runtimes/PrivateBrowserUnlockService.types';
 import { vi } from 'vitest';
 import type {
 	RemoteBrowserFrame,
@@ -59,7 +60,12 @@ export interface StreamFixtureOptions {
 export async function streamFixture(options: StreamFixtureOptions = {}) {
 	let { reopens = 1 } = options;
 	const page: string[] = [];
-	const state = { phase: 'open' as 'approval' | 'open' | 'ended', need: false, sequence: 0 };
+	const state = {
+		phase: 'open' as 'approval' | 'open' | 'ended',
+		closed: undefined as PrivateBrowserLockReason | undefined,
+		need: false,
+		sequence: 0
+	};
 	const approved = new Set(['phone-one', 'phone-two']);
 	const { open, view } = syntheticPage(page, state);
 	const verifyResult = vi.fn(async () => (page.push('checked'), true));
@@ -79,6 +85,7 @@ export async function streamFixture(options: StreamFixtureOptions = {}) {
 	const session = {
 		phase: () => state.phase,
 		need: () => state.need,
+		closed: () => state.closed,
 		renew: vi.fn(async () => void (state.phase = 'approval')),
 		end: vi.fn(async () => ((state.phase = 'ended'), gate.close()))
 	};

@@ -35,6 +35,8 @@ export class PrivateBrowserUnlockService {
 	readonly unlocked = () => this.phase === 'unlocked';
 	/** The iPhone has been asked, or is about to be. */
 	readonly opening = () => this.phase === 'starting' || this.phase === 'waiting';
+	/** Why it is locked now, when that is known. */
+	readonly lockedBy = () => (this.phase === 'locked' ? this.reason : undefined);
 	/** The one reopening this session's approval covers. True once at most. */
 	readonly takeReopen = () => this.unlocked() && this.requests?.takeReopen() === true;
 

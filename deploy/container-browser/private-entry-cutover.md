@@ -313,6 +313,8 @@ So neither is taken at its word:
 - One guess in a million fits by chance. A wrong code ends the wait, and at most
   ten new devices may try in ten minutes.
 - A device that waits for its code can work out that code and nothing else.
+- The Hub's viewer refuses a computer that opens without ever having shown it a
+  code, and one whose key does not match its id.
 
 This protects a viewer whose own program is not from the Hub, such as an
 installed app, and it protects against the relay and against a stolen Hub
