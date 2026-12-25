@@ -60,7 +60,7 @@ test('a paired iPhone opens Home and the Vault while its Mac is away, and stays 
 	await expect(home(page)).toHaveCount(0);
 });
 
-test('Home opens the saved copy while the Mac is away, and no answer leaves it', async ({
+test('Home opens the saved copy while the Mac is away, and answers wait for the Mac', async ({
 	page
 }, info) => {
 	await appBoard(page, 'phone');
@@ -83,4 +83,11 @@ test('Home opens the saved copy while the Mac is away, and no answer leaves it',
 	expect(await sent(page)).toEqual([]);
 	const asked = (await made(page, 'native.request')).map((call) => call.method);
 	expect(asked).not.toContain('homeChat');
+	/** Back online, the question is read again and the same answer goes out once. */
+	await announce(page, 'online');
+	await choice.click();
+	await expect.poll(async () => (await sent(page)).length).toBe(1);
+	const methods = (await made(page, 'native.request')).map((call) => call.method);
+	expect(methods.indexOf('homeSnapshot')).toBeGreaterThanOrEqual(0);
+	expect(methods.indexOf('homeSnapshot')).toBeLessThan(methods.indexOf('homeChat'));
 });
