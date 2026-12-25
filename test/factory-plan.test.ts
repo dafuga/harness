@@ -89,8 +89,8 @@ it('refuses a plan with any uncovered design row', () => {
 it('reads factory.json only while approved.json pins it (not-approved, changed-since-approval)', async () => {
 	const unapproved = repos.make('factory-plan-unapproved-');
 	approveDoorLockDesign(unapproved);
-	const approval = join(unapproved, 'designs/factories/DoorLock/approved.json');
-	rmSync(approval);
+	git(unapproved, 'rm', '--quiet', 'designs/factories/DoorLock/approved.json');
+	git(unapproved, 'commit', '--quiet', '-m', 'chore: drop approval');
 	await expect(mockPlan(unapproved)).rejects.toThrow(/not-approved/);
 
 	const edited = approvedRepo('factory-plan-edited-');

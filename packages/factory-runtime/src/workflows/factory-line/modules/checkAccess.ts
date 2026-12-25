@@ -10,21 +10,24 @@ const pair = z
 	})
 	.refine((value) => value.kind !== undefined || value.resource !== undefined);
 
-const schema = z.strictObject({
-	who: z.enum(['owner', 'signed-in']),
-	allow: z.array(pair).min(1)
-});
+const schema = z.discriminatedUnion('who', [
+	z.strictObject({ who: z.enum(['owner', 'signed-in']), allow: z.array(pair).min(1) }),
+	z.strictObject({ who: z.literal('public'), why: z.string().trim().min(1) })
+]);
 
 const refuse = (reason: Extract<AccessDecision, { allowed: false }>['reason']) =>
 	({ allowed: false, reason }) as const;
 
 /** Who may act. It never picks a status: the factory's replies map the reason. */
 export function checkAccess(settings: AccessSettings) {
-	const { who, allow } = moduleSettings('check-access', schema, settings);
+	const parsed = moduleSettings('check-access', schema, settings);
 	return (session: AccessSession | null | undefined, ownerId?: string): AccessDecision => {
+		if (parsed.who === 'public') return { allowed: true, actorId: '' };
+		const { who, allow } = parsed;
 		if (who === 'owner' && !ownerId?.trim()) return refuse('not-configured');
 		if (!session) return refuse('no-session');
-		const { id } = session.actor;
+		// A session without a usable id is refused like a blank one, never thrown on.
+		const id = typeof session.actor?.id === 'string' ? session.actor.id : '';
 		if (who === 'owner' ? id !== ownerId : !id.trim()) return refuse('not-owner');
 		const scoped = allow.some(
 			(rule) =>

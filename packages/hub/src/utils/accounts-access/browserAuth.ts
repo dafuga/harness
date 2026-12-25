@@ -6,7 +6,8 @@ import type { BrowserApi } from '../browserApi';
 /** Sign-in as the page sees it. The server alone decides who is signed in. */
 export function browserAuth(api: BrowserApi) {
 	return {
-		status: () => api.get<AuthStatus>('/api/auth/status'),
+		status: () =>
+			api.get<AuthStatus>('/api/hub-home', { page: 'signin', operation: 'sessionStatus' }),
 		challenge: () => api.send<LoginChallenge>('POST', '/api/auth/challenge'),
 		google: (credential: string, csrf: string) =>
 			api.send<SignInResult>('POST', '/api/auth/google', { credential, csrf }),

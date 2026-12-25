@@ -17,7 +17,15 @@ export async function stageTrackerBundle(output: string): Promise<void> {
 	await mkdir(dirname(helper), { recursive: true });
 	execFileSync(
 		process.versions.bun ? process.execPath : 'bun',
-		['build', '--compile', join(root, 'src/cli/index.ts'), '--outfile', helper],
+		// Playwright is loaded only when used, and it asks for packages that are not installed.
+		[
+			'build',
+			'--compile',
+			'--external=playwright-core',
+			join(root, 'src/cli/index.ts'),
+			'--outfile',
+			helper
+		],
 		{ cwd: root, stdio: ['ignore', 'ignore', 'inherit'] }
 	);
 	const shim = join(output, trackerShim);

@@ -74,9 +74,9 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		gap: 16px;
+		gap: var(--hx-space-16);
 		flex-wrap: wrap;
-		padding-block: 13px;
+		padding-block: var(--hx-space-13);
 	}
 	.copy {
 		flex: 1 1 160px;
@@ -87,14 +87,14 @@
 		border-top: var(--hx-border-thin) solid var(--hx-color-border);
 	}
 	strong {
-		font-size: 14px;
+		font-size: var(--hx-type-size-sm);
 		font-weight: var(--hx-style-weight-semibold);
 		color: var(--hx-color-text);
 	}
 	p {
-		margin: 3px 0 0;
+		margin: var(--hx-space-3) 0 0;
 		color: var(--hx-color-text-muted);
-		font-size: 13px;
+		font-size: var(--hx-type-size-compact);
 		line-height: 1.55;
 	}
 	.status {

@@ -135,6 +135,11 @@
 		"timeoutMs": 600000
 	},
 	{
+		"id": "packages/reports/tests/e2e/explorer-shell-prototype-live.spec.ts",
+		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
+		"timeoutMs": 600000
+	},
+	{
 		"id": "packages/reports/tests/e2e/explorer-shell-component-catalog.spec.ts",
 		"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}",
 		"timeoutMs": 600000

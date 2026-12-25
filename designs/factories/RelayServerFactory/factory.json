@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "name": "RelayServerFactory",
+  "summary": "Keeps the live connection between a person's devices and computers and passes on sealed messages it cannot read.",
+  "context": {
+    "app": "Harness Hub",
+    "environment": "live",
+    "actsFor": "owner",
+    "readableData": [
+      "connection headers",
+      "pairing code",
+      "sealed message envelope"
+    ]
+  },
+  "budget": {
+    "maxRunUsd": 1,
+    "reserveBeforeCallUsd": 0
+  },
+  "permissions": [],
+  "steps": [
+    {
+      "id": "reserve-limit",
+      "summary": "Count pairing calls and failed connections per computer in a fixed time; a device with a valid key is never refused because of other people's failures.",
+      "kind": "code",
+      "inputs": [
+        "request"
+      ],
+      "outputs": [
+        "counted request or refusal"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      }
+    },
+    {
+      "id": "check-device-or-computer-proof",
+      "summary": "Require the secret key of that computer or device over a secure connection from an allowed address; refuse a removed device.",
+      "kind": "code",
+      "inputs": [
+        "counted request or refusal"
+      ],
+      "outputs": [
+        "proven caller"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "reserve-limit"
+      ]
+    },
+    {
+      "id": "pair-device",
+      "summary": "Pair a device with a computer: a pairing expires, is used once, and the computer approves exactly that request.",
+      "kind": "code",
+      "inputs": [
+        "proven caller"
+      ],
+      "outputs": [
+        "paired device"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "check-device-or-computer-proof"
+      ]
+    },
+    {
+      "id": "pass-sealed-messages",
+      "summary": "Pass sealed messages only between one computer and its own devices, within a size limit, without reading them.",
+      "kind": "code",
+      "inputs": [
+        "paired device"
+      ],
+      "outputs": [
+        "message passed on"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "pair-device"
+      ]
+    },
+    {
+      "id": "respond",
+      "summary": "Answer private JSON that is never cached.",
+      "kind": "code",
+      "inputs": [
+        "message passed on"
+      ],
+      "outputs": [
+        "response"
+      ],
+      "placement": "server",
+      "mock": {
+        "mode": "noop"
+      },
+      "after": [
+        "pass-sealed-messages"
+      ]
+    }
+  ],
+  "interface": {
+    "inputs": [
+      {
+        "name": "request",
+        "type": "Request",
+        "description": "A connect or pairing call, with its headers and bounded body."
+      },
+      {
+        "name": "sealedMessage",
+        "type": "bytes",
+        "description": "A message between a computer and its device, which the relay cannot read."
+      }
+    ],
+    "outputs": [
+      {
+        "name": "response",
+        "type": "Response",
+        "description": "Private JSON that is never cached, or an open connection."
+      }
+    ],
+    "errors": [
+      {
+        "code": "rate-limited",
+        "when": "Pairing calls or failed connections reached the limit of the time window."
+      },
+      {
+        "code": "credential-invalid",
+        "when": "The key of the computer or device is missing or wrong."
+      },
+      {
+        "code": "origin-denied",
+        "when": "A browser came from an address that is not allowed."
+      },
+      {
+        "code": "tls-required",
+        "when": "A deployed relay was reached without a secure connection."
+      },
+      {
+        "code": "pairing-invalid",
+        "when": "The pairing is wrong, used or expired."
+      }
+    ]
+  },
+  "states": {
+    "initial": "received",
+    "terminal": [
+      "answered"
+    ],
+    "nodes": [
+      {
+        "id": "received",
+        "description": "A request arrived."
+      },
+      {
+        "id": "counted",
+        "description": "It is within the limit."
+      },
+      {
+        "id": "proven",
+        "description": "The caller proved which computer or device it is."
+      },
+      {
+        "id": "paired",
+        "description": "The device is paired."
+      },
+      {
+        "id": "passed",
+        "description": "The sealed message was passed on."
+      },
+      {
+        "id": "answered",
+        "description": "The response was returned."
+      }
+    ],
+    "transitions": [
+      {
+        "from": "received",
+        "to": "counted",
+        "on": "reserve-limit"
+      },
+      {
+        "from": "counted",
+        "to": "proven",
+        "on": "check-device-or-computer-proof"
+      },
+      {
+        "from": "proven",
+        "to": "paired",
+        "on": "pair-device"
+      },
+      {
+        "from": "paired",
+        "to": "passed",
+        "on": "pass-sealed-messages"
+      },
+      {
+        "from": "passed",
+        "to": "answered",
+        "on": "respond"
+      }
+    ]
+  },
+  "flows": [
+    {
+      "name": "relay-request",
+      "steps": [
+        "reserve-limit",
+        "check-device-or-computer-proof",
+        "pair-device",
+        "pass-sealed-messages",
+        "respond"
+      ],
+      "description": "Count, prove, pair, pass on and answer."
+    }
+  ],
+  "failures": [
+    {
+      "action": "reserve-limit",
+      "failure": "Too many tries",
+      "handling": "Say to wait; the refused try is not stored."
+    },
+    {
+      "action": "check-device-or-computer-proof",
+      "failure": "Removed device",
+      "handling": "Disconnect at once, with every open pairing of the same sign-in."
+    }
+  ],
+  "data": [
+    {
+      "name": "Paired devices and open pairings",
+      "owner": "Harness relay",
+      "fields": [
+        "key fingerprint",
+        "device",
+        "pairing expiry"
+      ],
+      "persistence": "durable"
+    }
+  ]
+}

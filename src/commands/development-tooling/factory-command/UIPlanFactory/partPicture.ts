@@ -73,6 +73,12 @@ async function cleanShot(part: Locator, meta: PartCase) {
 	throw refusal(meta, ['something keeps being drawn over it']);
 }
 
+/** Captures hide design-only things. A part a scene asks for by name is shown, even so. */
+export const showWantedPart = (page: Page, part: string) =>
+	page
+		.locator(`[data-m~="${part}"][data-design-only]`)
+		.evaluateAll((found) => found.forEach((el) => el.setAttribute('data-design-only', 'false')));
+
 /**
  * The picture of one part alone. Floating controls and messages drawn over it are hidden for the
  * shot; anything else over it, or anything cutting it off, refuses the picture.

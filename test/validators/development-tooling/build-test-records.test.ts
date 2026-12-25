@@ -43,6 +43,14 @@ test('each part gets its own rows, and only what was measured', () => {
 	});
 });
 
+test('a state outside the prototype is neither ok nor a failure', () => {
+	const gap = { kind: 'not-in-prototype' as const, reason: 'The picture is a copy of default' };
+	writeTestRuns(root, 'c'.repeat(40), jobs, [{ id: 'shot-a', elapsedMs: 1, gap }]);
+	expect(read('ExamplePage').rows).toEqual([
+		expect.objectContaining({ result: 'not-in-prototype', gapReason: gap.reason, failure: null })
+	]);
+});
+
 test('a later commit replaces the rows of an earlier one', () => {
 	writeTestRuns(root, 'b'.repeat(40), jobs, [{ id: 'factory-a', elapsedMs: 1 }]);
 	expect(read('ExampleFactory')).toMatchObject({ commitSha: 'b'.repeat(40) });

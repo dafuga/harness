@@ -93,7 +93,7 @@ test('reads only declared timelines and preserves earlier versions', async () =>
 	const { req, v1, v2 } = await createFixture();
 	const res = await req(v2);
 	expect(res.status).toBe(200);
-	expect(res.headers.get('cache-control')).toBe('no-store');
+	expect(res.headers.get('cache-control')).toBe('private, no-store');
 	expect(res.headers.get('referrer-policy')).toBe('no-referrer');
 	expect(res.headers.get('x-content-type-options')).toBe('nosniff');
 	const body = await res.json();
@@ -223,6 +223,6 @@ test('route handlers require a session and forbid caching', async () => {
 	] as const) {
 		const res = await handler(event(suffix));
 		expect(res.status).toBe(401);
-		expect(res.headers.get('cache-control')).toBe('no-store');
+		expect(res.headers.get('cache-control')).toBe('private, no-store');
 	}
 });

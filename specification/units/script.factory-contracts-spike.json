@@ -1,0 +1,86 @@
+{
+	"schemaVersion": 1,
+	"id": "script.factory-contracts-spike",
+	"uid": "u_kqvmfcicra",
+	"kind": "script",
+	"title": "factoryContractsSpike",
+	"responsibility": "Runs the declared factory behavior examples for a planned page.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/DesignFactory.factoryContracts.ts"],
+		"symbols": ["checkPageFactories"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "checkPageFactories.page",
+				"type": "Pick<Page, 'factoryTests' | 'actions'>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "checkPageFactories",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "FactoryFailure",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "checkPageFactories",
+				"inputs": [
+					{
+						"name": "checkPageFactories.page",
+						"type": "Pick<Page, 'factoryTests' | 'actions'>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "checkPageFactories",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.build-spike",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.event-spike",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/DesignFactory.factoryContracts.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/DesignFactory.factoryContracts.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

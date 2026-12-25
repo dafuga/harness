@@ -1,18 +1,16 @@
 // @harness-uid u_r7qgepnoax
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import {
 	landingDecision,
 	replayRequest
 } from '../../../services/projects-sessions/tracker-hub-sync/trackerLandingQueue';
-import { parseArgs } from 'node:util';
 import type { TrackerNodeConfig } from '../../../services/projects-sessions/tracker-node-service/trackerNodeConfig.types';
 import { fetchNativeTracker } from './fetchNativeTracker';
 import { trackerLandingRepository } from './trackerLandingGit';
-import { LandCommand } from '../LandCommand';
-import { createLandGitAdapter } from '../../../workflows/projects-sessions/land-pull-request/landGitAdapter';
-import { createLandTrackerReporter } from '../../../workflows/projects-sessions/land-pull-request/landTrackerReporter';
-import { createLandUnitAdapter } from '../../../workflows/projects-sessions/land-pull-request/landUnitRunner';
 
 export function isTrackerCoordinationCommand(verb: string) {
 	return verb === 'land' || verb === 'claim' || verb === 'replay';
@@ -35,7 +33,7 @@ export async function runTrackerCoordination(args: string[], config: TrackerNode
 			console.log(reply.reason);
 			return reply.allowed ? 0 : 1;
 		}
-		return await land(config, id, words);
+		return await land(id, words);
 	} catch (error) {
 		console.error(error instanceof Error ? error.message : 'Tracker coordination failed');
 		return 1;
@@ -122,41 +120,15 @@ async function replay(config: TrackerNodeConfig, action: string, words: string[]
 
 const replayUsage = 'Usage: tracker replay freeze ITEM SHA | tracker replay thaw ITEM SHA TICKET';
 
-async function land(config: TrackerNodeConfig, id: string, words: string[]) {
-	const { values, positionals } = parseArgs({
-		args: words,
-		allowPositionals: true,
-		options: {
-			'skip-tests': { type: 'boolean' },
-			'accept-tolerances': { type: 'boolean' },
-			by: { type: 'string' },
-			full: { type: 'boolean' },
-			share: { type: 'string' },
-			repo: { type: 'string' },
-			json: { type: 'boolean' }
-		}
-	});
-	if (positionals.length !== 1) {
-		throw new ExpectedCliError(
-			'Usage: tracker land ITEM PR [--skip-tests] [--accept-tolerances] [--by WHO] [--full]'
-		);
-	}
-	return new LandCommand().run(
-		positionals[0],
-		{
-			item: id,
-			skipTests: Boolean(values['skip-tests']),
-			acceptTolerances: Boolean(values['accept-tolerances']),
-			by: values.by,
-			full: Boolean(values.full),
-			share: values.share,
-			repo: values.repo,
-			json: Boolean(values.json)
-		},
-		{
-			git: createLandGitAdapter(process.cwd()),
-			units: createLandUnitAdapter(),
-			tracker: createLandTrackerReporter(config)
-		}
-	);
+/** The checkout's own Harness lands it: the tracker program does not carry the factory steps. */
+async function land(id: string, words: string[]) {
+	if (!words.length)
+		throw new ExpectedCliError('Usage: tracker land ITEM PR [any harness land option]');
+	const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+	if (!existsSync(join(root, 'src/cli/index.ts')))
+		throw new ExpectedCliError('Run tracker land from a Harness checkout.');
+	const args = ['src/cli/index.ts', 'land', ...words, '--item', id];
+	const path = `${process.env.PATH ?? ''}:${dirname(process.execPath)}`;
+	const env = { ...process.env, PATH: path };
+	return spawnSync('bun', args, { cwd: root, env, stdio: 'inherit' }).status ?? 1;
 }

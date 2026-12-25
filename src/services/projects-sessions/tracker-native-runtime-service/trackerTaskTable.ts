@@ -1,5 +1,6 @@
 // @harness-uid u_bl6xl2h4a3
 import { readFileSync } from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { parseTrackerModelStatus } from '../../../utils/agents-providers/parseTrackerModelStatus';
 import type { TrackerTaskTable } from '../../../utils/agents-providers/parseTrackerModelStatus.types';
@@ -22,6 +23,15 @@ const stored = z.object({
 		deploy: model
 	}),
 	set_at: z.number()
+});
+
+const published = z.object({
+	task_table: z.object({
+		table: z.json(),
+		version: z.int().positive(),
+		hash: z.string().min(1),
+		operation: z.string().min(1)
+	})
 });
 
 function readStored(store: Pick<TrackerPersistenceService, 'getMeta'>) {
@@ -77,4 +87,21 @@ export function observeTrackerTaskTable(
 	const next = incoming.data.task_table;
 	if (next.set_at <= (readStored(store)?.set_at ?? -1)) return;
 	store.writeMeta({ [metaKey]: JSON.stringify(next) });
+}
+
+/**
+ * What this computer did with the published table, once it was observed. "applied" means the
+ * table in force here is exactly that one. A hub that names no version gets no receipt.
+ */
+export function trackerTaskTableReceipt(
+	store: Pick<TrackerPersistenceService, 'getMeta'>,
+	policy: TrackerWireValue
+) {
+	const parsed = published.safeParse(policy);
+	if (!parsed.success) return undefined;
+	const { table, version, hash, operation } = parsed.data.task_table;
+	const readable = z.object({ task_table: stored }).safeParse(policy).success;
+	if (!readable) return { version, hash, operation, status: 'rejected' };
+	const held = isDeepStrictEqual(readStored(store)?.table, table);
+	return { version, hash, operation, status: held ? 'applied' : 'unconfirmed' };
 }

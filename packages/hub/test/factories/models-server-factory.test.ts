@@ -1,7 +1,10 @@
 import { expect, test } from 'vitest';
-import type { TrackerSyncAuth } from '../../../tracker-hub/src/lib/projects-sessions/auth/trackerSyncAuth';
+import {
+	secretFingerprint,
+	TrackerSyncAuth
+} from '../../../tracker-hub/src/lib/projects-sessions/auth/trackerSyncAuth';
 import type { ModelPolicyReceipt } from '../../src/lib/factories/ModelsServerFactory';
-import { ADMIN, makeFixture, NOW } from './models-server-factory.fixture';
+import { ADMIN, makeFixture, NOW, KEY, OTHER_KEY } from './models-server-factory.fixture';
 
 async function signPolicyReceipt(
 	auth: TrackerSyncAuth,
@@ -113,6 +116,9 @@ test('verifies signed policy delivery receipts and rejects tampered or stale rec
 		verified: true
 	});
 	expect((await factory.verifyPolicyReceipt(null, expected)).status).toBe(400);
+	// Signature before fields: a wrong one is 401 even when the fields are wrong too.
+	const forged = { ...valid, authorization: 'TrackerHMAC ts=0,sig=00', hash: 'fnv1a-deadbeef' };
+	expect((await factory.verifyPolicyReceipt(forged, expected)).status).toBe(401);
 	const badHash = await signPolicyReceipt(auth, {
 		...expected,
 		hash: 'fnv1a-deadbeef',
@@ -126,6 +132,23 @@ test('verifies signed policy delivery receipts and rejects tampered or stale rec
 	expect(
 		(await factory.verifyPolicyReceipt({ ...valid, status: 'rejected' }, expected)).status
 	).toBe(401);
+});
+
+test("only an applied receipt signed with a computer's own key counts as delivered", async () => {
+	const { factory, auth } = makeFixture();
+	const expected = { version: 1, hash: 'h', operation: 'o', node: 'harbor-mbp-2' };
+	for (const status of ['rejected', 'unconfirmed'] as const) {
+		const receipt = await signPolicyReceipt(auth, { ...expected, status });
+		expect(await factory.verifyPolicyReceipt(receipt, expected)).toMatchObject({
+			ok: false,
+			state: status,
+			verified: true
+		});
+	}
+	const unkeyed = { ...expected, node: 'unkeyed' };
+	const shared = new TrackerSyncAuth('synthetic-shared-sync-secret-32b!');
+	const receipt = await signPolicyReceipt(shared, { ...unkeyed, status: 'applied' });
+	expect((await factory.verifyPolicyReceipt(receipt, unkeyed)).status).toBe(401);
 });
 
 test('allows admin owner switch only with valid token after active lease expires', async () => {
@@ -143,4 +166,44 @@ test('allows admin owner switch only with valid token after active lease expires
 	advance(31_000);
 	expect((await call('POST', '/admin/job-owner', 'dcnuc3', { payload, authHdr })).status).toBe(200);
 	expect(factory.fenceState().owner).toBe('off');
+});
+
+const status = ['GET', '/sync/model-status'] as const;
+
+test('a cancelled computer key or admin token is refused on every route', async () => {
+	const { factory, call, revoked } = makeFixture();
+	revoked.add(await secretFingerprint(KEY));
+	revoked.add(await secretFingerprint(ADMIN));
+	for (const [method, path] of [
+		status,
+		['POST', '/sync/model-status'],
+		['POST', '/sync/model-status/route'],
+		['POST', '/sync/job-fence']
+	] as const)
+		expect((await call(method, path, 'dcnuc3', { payload: {} })).status).toBe(401);
+	const admin = { authHdr: `Bearer ${ADMIN}`, payload: {} };
+	expect((await call('POST', '/admin/job-owner', 'dcnuc3', admin)).status).toBe(401);
+	const sign = new TrackerSyncAuth(OTHER_KEY);
+	const authHdr = await sign.authorizationHeader(
+		{ method: 'GET', pathAndQuery: status[1], body: '' },
+		NOW
+	);
+	expect((await call(...status, 'second-computer', { authHdr })).status).not.toBe(401);
+	const stale = { version: 1, hash: 'h', operation: 'o', node: 'dcnuc3' };
+	const signed = await signPolicyReceipt(new TrackerSyncAuth(KEY), {
+		...stale,
+		status: 'applied'
+	});
+	expect((await factory.verifyPolicyReceipt(signed, stale)).status).toBe(401);
+});
+
+test('one computer cannot use another name, and the shared key is refused', async () => {
+	const { call } = makeFixture();
+	expect((await call(...status, 'second-computer')).status).toBe(401);
+	const shared = new TrackerSyncAuth('synthetic-shared-sync-secret-32b!');
+	const authHdr = await shared.authorizationHeader(
+		{ method: 'GET', pathAndQuery: status[1], body: '' },
+		NOW
+	);
+	expect((await call(...status, 'unkeyed', { authHdr })).status).toBe(401);
 });

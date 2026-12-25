@@ -1,3 +1,4 @@
+import { rememberOnDevice } from '@dafuga01/factory-runtime/modules/rememberOnDevice';
 import { webPushContract } from '../../../../../../src/utils/projects-sessions/webPushContract';
 import type { PushQuietHours } from '../../../../../../src/utils/projects-sessions/webPushContract.types';
 import type { HubScopeStore } from './hubScope.types';
@@ -25,23 +26,15 @@ function defaultQuietHours(): PushQuietHours {
 	return { ...webPushContract.defaultQuietHours };
 }
 
+const device = rememberOnDevice({ format: 'json' });
+
 function readJson(key: string, store?: HubScopeStore): Record<string, unknown> | null {
-	try {
-		const raw = (store ?? localStorage).getItem(key);
-		const parsed: unknown = raw ? JSON.parse(raw) : null;
-		return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null;
-	} catch {
-		return null;
-	}
+	const parsed = device.read(() => store ?? localStorage, key);
+	return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null;
 }
 
 function writeJson(key: string, payload: unknown, store?: HubScopeStore): boolean {
-	try {
-		(store ?? localStorage).setItem(key, JSON.stringify(payload));
-		return true;
-	} catch {
-		return false;
-	}
+	return device.write(() => store ?? localStorage, key, payload);
 }
 
 const validTime = (value: unknown, fallback: string) =>

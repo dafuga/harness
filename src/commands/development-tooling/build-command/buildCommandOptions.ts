@@ -1,7 +1,7 @@
-import { buildTiming, timingDirectory } from '../../../utils/development-tooling/buildTiming';
 import { Option, type Command } from 'commander';
 import { collect } from '../factory-command/registerFactoryRun';
 import { runUiCommand } from '../factory-command/uiCommandFactory';
+import { runPage } from '../factory-command/UIRefineFactory/refineExisting';
 import { previewBuild } from './previewBuild';
 import type { BuildOptions } from './buildStages.types';
 
@@ -44,7 +44,7 @@ export function createUiTarget(command: Command, kind: string, mode: string) {
 		.option('--target <target>', 'Build target.')
 		.option(
 			'--mode <mode>',
-			'Build mode. Use refine with pinned page measurements for local style repairs.'
+			'Build mode. Use refine to bring an existing page closer to its prototype.'
 		);
 }
 
@@ -58,13 +58,6 @@ function printLegacyUiAliasHint(
 	);
 }
 
-async function refinePage(name: string, targetKind: string, options: BuildOptions) {
-	if (targetKind !== 'page' || options.plan || options.design)
-		throw new Error('Refine is a page build.');
-	const { refineExistingPage } = await import('./buildExistingUi');
-	return refineExistingPage(name, options);
-}
-
 export async function executeUiModeAction(
 	mode: 'design' | 'plan' | 'build',
 	kind: 'ui' | 'component' | 'page' | 'feature',
@@ -73,17 +66,8 @@ export async function executeUiModeAction(
 ) {
 	if (kind !== 'ui') printLegacyUiAliasHint(mode, kind);
 	const targetKind = kind === 'ui' ? (options.kind ?? 'page') : kind;
-	if (mode === 'build' && targetKind === 'page' && (options.mode === 'refine' || !options.dryRun)) {
-		const out = timingDirectory(options.out);
-		return buildTiming(
-			name,
-			async () =>
-				options.mode === 'refine'
-					? refinePage(name, targetKind, options)
-					: runUiCommand(targetKind, name, options),
-			out
-		);
-	}
+	const page = targetKind === 'page' ? runPage(mode, name, options) : undefined;
+	if (page) return page;
 	const flags = mode === 'build' ? options : { ...options, [mode]: true };
 	return flags.dryRun
 		? previewBuild(targetKind, name, flags)
