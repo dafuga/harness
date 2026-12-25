@@ -11,6 +11,7 @@
 	import { formatProjectName } from '$reports/lib/projects-sessions/hub-home/projectDisplayName';
 	import { resolveAppViewerCommit } from '$reports/lib/projects-sessions/hub-home/projectCommitBuildLoader';
 	import * as PO from '$reports/lib/projects-sessions/hub-home/projectOverviewData';
+	import { snapshotCodeItems } from '$reports/lib/projects-sessions/hub-home/projectCodeData';
 	import { PrototypesFactory } from '$reports/lib/projects-sessions/hub-home/PrototypesFactory';
 	import * as reviews from '$reports/lib/projects-sessions/hub-home/prototypeReview';
 	import type { Selection, PrototypeImportSummary } from '$reports/lib/projects-sessions/hub-home/prototypeReview.types';
@@ -24,6 +25,8 @@
 	import PartCard from './PartCard.svelte';
 	import PartDetailSheet from './PartDetailSheet.svelte';
 	import PlatformsPage from './PlatformsPage.svelte';
+	import ProjectCodeTab from './ProjectCodeTab.svelte';
+	import ProjectModulesTab from './ProjectModulesTab.svelte';
 	import ProjectOverviewTab from './ProjectOverviewTab.svelte';
 	import ProjectPartsToolbar from './ProjectPartsToolbar.svelte';
 	import ProjectsPageSkeleton from './ProjectsPageSkeleton.svelte';
@@ -75,7 +78,8 @@
 		return tracker ? null : explorer;
 	});
 	const activeTab = $derived<PF.ProjectTab>(!parts?.length && (tracker || plan) && tab !== 'Platforms' ? 'Overview' : tab);
-	const category = $derived<PF.ProjectPart['category']>(activeTab === 'Overview' || activeTab === 'Platforms' ? 'Pages' : activeTab);
+	const category = $derived<PF.ProjectPart['category']>(activeTab === 'Components' || activeTab === 'Factories' ? activeTab : 'Pages');
+	const codeItems = $derived(snapshotCodeItems(snapshot));
 	const isCatalog = $derived(current?.key === 'catalog');
 	const appId = $derived(selected?.id ?? (isCatalog && view.owner ? 'harness' : undefined));
 	const work = $derived(isCatalog && view.owner && view.trackerConnected ? PF.projectPartWork(view.projectDirectory) : undefined);
@@ -182,9 +186,13 @@
 	</hx-div>
 	{#if activeCommitBuild?.projectProgress}<BuildProgress data={activeCommitBuild.projectProgress} variant="card" />{/if}
 	{#if activeCommitBuild?.branches?.length}<OpenBranches branches={activeCommitBuild.branches} onOpen={(b) => { if (b.prNumber != null) activeCommitBuild?.onOpenPr?.(b.prNumber); }} />{/if}
-	{#if parts?.length || projectId}<ProjectPartsToolbar {activeTab} {filter} workCount={work ? count : undefined} {onlyWork} bind:query onTab={(next) => (tab = next)} onClearFilter={() => (filter = undefined)} onToggleWork={() => (onlyWork = !onlyWork)} />{/if}
+	{#if parts?.length || projectId}<ProjectPartsToolbar {activeTab} {filter} workCount={work ? count : undefined} {onlyWork} showExtendedTabs={isCatalog} bind:query onTab={(next) => (tab = next)} onClearFilter={() => (filter = undefined)} onToggleWork={() => (onlyWork = !onlyWork)} />{/if}
 	{#if activeTab === 'Platforms'}
 		<PlatformsPage {projectId} commitBuild={activeCommitBuild} allowedHosts={projectId ? trustedAppHosts?.[projectId] : undefined} platforms={info?.list ?? []} rows={info?.rows ?? []} loading={!info && !unavailable && !!projectId} error={unavailable || !projectId ? 'Platforms unavailable.' : null} onRetry={() => platformsRetry++} bind:selected={platform} onOpen={showPart} />
+	{:else if activeTab === 'Modules'}
+		<ProjectModulesTab {query} />
+	{:else if activeTab === 'Code'}
+		<ProjectCodeTab items={codeItems} {query} />
 	{:else if plan || activeTab === 'Overview'}
 		<ProjectOverviewTab {projectName} overview={projectOverview} initial={plan} onPrototype={() => { if (plan) selection = PF.importSelection(current.key, plan.prototype); }} />
 	{:else}

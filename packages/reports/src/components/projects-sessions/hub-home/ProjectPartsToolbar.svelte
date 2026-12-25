@@ -2,13 +2,17 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import type { PageFilter } from '$reports/lib/projects-sessions/hub-home/pageContracts';
-	import { projectTabs } from '$reports/lib/projects-sessions/hub-home/projectsView';
+	import {
+		harnessProjectTabs,
+		projectTabs
+	} from '$reports/lib/projects-sessions/hub-home/projectsView';
 	import type { ProjectTab } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 	let {
 		activeTab,
 		filter,
 		workCount,
 		onlyWork,
+		showExtendedTabs = false,
 		query = $bindable(''),
 		onTab,
 		onClearFilter,
@@ -18,30 +22,39 @@
 		filter?: PageFilter;
 		workCount?: number;
 		onlyWork: boolean;
+		showExtendedTabs?: boolean;
 		query: string;
 		onTab: (next: ProjectTab) => void;
 		onClearFilter: () => void;
 		onToggleWork: () => void;
 	} = $props();
+
+	const tabs = $derived(showExtendedTabs ? harnessProjectTabs : projectTabs);
+	const isCatalogTab = $derived(
+		activeTab === 'Pages' || activeTab === 'Components' || activeTab === 'Factories'
+	);
+	const searchLabel = $derived(
+		activeTab === 'Modules' ? 'Find a module' : activeTab === 'Code' ? 'Find code' : 'Find a part'
+	);
 </script>
 
 <hx-div class="filters">
 	<hx-div class="strip tabs" role="group" aria-label="Project sections">
-		{#each projectTabs as item}
+		{#each tabs as item}
 			<hx-button type="button" aria-pressed={activeTab === item} onclick={() => onTab(item)}
 				>{item}</hx-button
 			>
 		{/each}
 	</hx-div>
 	{#if activeTab !== 'Overview' && activeTab !== 'Platforms'}
-		{#if filter && activeTab !== 'Pages'}
+		{#if isCatalogTab && filter && activeTab !== 'Pages'}
 			<hx-button
 				type="button"
 				aria-label={'Show all, not only ' + filter.title}
 				onclick={onClearFilter}>On {filter.title} ×</hx-button
 			>
 		{/if}
-		{#if workCount !== undefined}
+		{#if isCatalogTab && workCount !== undefined}
 			<hx-button type="button" aria-pressed={onlyWork} onclick={onToggleWork}
 				>Has work: {workCount}</hx-button
 			>
@@ -63,8 +76,8 @@
 			<hx-input
 				type="search"
 				class="proj-find"
-				placeholder="Find a part"
-				aria-label="Find a part"
+				placeholder={searchLabel}
+				aria-label={searchLabel}
 				bind:value={query}
 			/>
 		</hx-span>

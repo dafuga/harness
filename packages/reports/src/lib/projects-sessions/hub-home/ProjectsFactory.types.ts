@@ -3,7 +3,7 @@ import type { Review } from './prototypeReview.types';
 import type { ExplorerPartContract } from '../../../../../hub/src/lib/explorer/readLiveProjectParts.types';
 
 export type ProjectCategory = 'Pages' | 'Components' | 'Factories';
-export type ProjectTab = ProjectCategory | 'Platforms' | 'Overview';
+export type ProjectTab = ProjectCategory | 'Modules' | 'Code' | 'Platforms' | 'Overview';
 
 export type PageMeasurements = PageSpeedData;
 
