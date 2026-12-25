@@ -3,7 +3,7 @@
 	display: flex;
 	align-items: center;
 	gap: var(--hx-space-8);
-	padding: calc(env(safe-area-inset-top) + var(--hx-space-8)) var(--hx-space-12) var(--hx-space-8);
+	padding: calc(env(safe-area-inset-top) + var(--hx-space-6)) var(--hx-space-12) var(--hx-space-6);
 	background: var(--hx-color-surface);
 	border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
 	min-width: 0;
@@ -100,7 +100,7 @@
 	padding: 0 var(--hx-space-14);
 	border-radius: var(--hx-radius-pill);
 	border: var(--hx-border-thin) solid var(--hx-color-border);
-	background: var(--hx-color-surface);
+	background: var(--hx-color-surface-raised);
 	color: var(--hx-color-text);
 	font: inherit;
 	font-size: var(--hx-type-size-compact);

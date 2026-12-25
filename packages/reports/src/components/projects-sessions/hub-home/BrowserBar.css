@@ -2,7 +2,7 @@
 	display: flex;
 	align-items: center;
 	gap: var(--hx-space-8);
-	padding: 0 var(--hx-space-12) var(--hx-space-8);
+	padding: var(--hx-space-4) var(--hx-space-12) var(--hx-space-8);
 	min-width: 0;
 }
 .bb-seg {
@@ -11,7 +11,7 @@
 	gap: var(--hx-space-2);
 	padding: var(--hx-space-2);
 	border-radius: var(--hx-radius-pill);
-	background: var(--hx-color-background);
+	background: var(--hx-color-surface-raised);
 	border: var(--hx-border-thin) solid var(--hx-color-border);
 	flex: none;
 }
