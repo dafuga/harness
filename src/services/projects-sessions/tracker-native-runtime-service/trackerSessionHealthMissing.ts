@@ -1,4 +1,4 @@
-// @harness-uid u_p9missing1
+// @harness-uid u_bl6xl2h4a3
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
 import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
@@ -16,17 +16,23 @@ export const recoveryPollInterval = 60_000;
 export function missingIssue(
 	{ host, now, scheduleAt }: TrackerSessionHealthSnapshot,
 	item: TrackerItem,
-	history: readonly TrackerListedRun[],
-	liveness: ManualLiveness
+	{
+		history,
+		liveness,
+		computer
+	}: { history: readonly TrackerListedRun[]; liveness: ManualLiveness; computer: string }
 ): TrackerSessionHealthIssue | undefined {
 	const activeRun = localActiveRun(history, host);
 	if (withinStartGrace(activeRun, now)) return undefined;
 	const latest = activeRun ?? history.at(-1);
-	const changedAt = missingChangedAt(activeRun, liveness, scheduleAt(item.id));
+	const changedAt = missingChangedAt(activeRun, liveness, {
+		now,
+		scheduledAt: scheduleAt(item.id)
+	});
 	if (liveness.state === 'unknown')
 		return isTrackerAwaitingAnswer(item) || now - changedAt < sessionHealthInterval
 			? undefined
-			: unknownIssue(host, item, liveness.signalAt);
+			: unknownIssue(item, liveness.signalAt, { host, computer, now });
 	const hasBrief = hasRecoveryBrief(item, latest);
 	const hold = recoveryHold(item, latest, { changedAt, now });
 	const aged = eligibleRecoveryAge(item, latest, now - changedAt);
@@ -44,10 +50,11 @@ export function missingIssue(
 function missingChangedAt(
 	activeRun: TrackerListedRun | undefined,
 	liveness: ManualLiveness,
-	scheduledAt: number
+	{ now, scheduledAt }: { now: number; scheduledAt: number }
 ): number {
 	if (liveness.state === 'stopped') return Math.max(liveness.stoppedAt, scheduledAt);
-	if (liveness.state === 'unknown') return liveness.signalAt ?? scheduledAt;
+	if (liveness.state === 'unknown')
+		return liveness.signalAt > now ? scheduledAt : liveness.signalAt;
 	return activeRun?.started_at ?? scheduledAt;
 }
 
@@ -81,14 +88,15 @@ function missingDisposition({
 }
 
 function unknownIssue(
-	host: string,
 	item: TrackerItem,
-	signalAt: number | null
+	signalAt: number,
+	{ host, computer, now }: { host: string; computer: string; now: number }
 ): TrackerSessionHealthIssue {
-	const evidence =
-		signalAt === null
-			? 'no start or heartbeat is recorded'
-			: `last start or heartbeat ${new Date(signalAt).toISOString()}, expired after ${manualLivenessMs / 60_000} minutes`;
+	const age =
+		signalAt > now
+			? "dated ahead of this computer's clock"
+			: `expired after ${manualLivenessMs / 60_000} minutes`;
+	const evidence = `last start or heartbeat ${new Date(signalAt).toISOString()}, ${age}`;
 	const note = `tracker note ${item.id}`;
 	return {
 		item_id: item.id,
@@ -96,10 +104,10 @@ function unknownIssue(
 		kind: 'manual-liveness-unknown',
 		session: null,
 		recover: false,
-		identity: `manual:${signalAt ?? 'unsignalled'}`,
+		identity: `manual:${signalAt}`,
 		reason:
 			`Manual session liveness unknown (launch mode: manual desktop; ${evidence}). Nothing was relaunched or blocked. ` +
-			`Chief of Staff: check the session on ${host}. If it is working, record \`${note} "session heartbeat: <doing>"\`; ` +
+			`Chief of Staff: check the session on ${computer || host}. If it is working, record \`${note} "session heartbeat: <doing>"\`; ` +
 			`if it ended, record \`${note} "stopped: <resume brief>"\` to allow recovery.`
 	};
 }

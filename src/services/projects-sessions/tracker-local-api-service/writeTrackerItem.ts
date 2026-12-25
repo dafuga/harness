@@ -1,5 +1,5 @@
 // @harness-uid u_g7kdpz7bel
-import { guardTrackerStartAction, recordTrackerHandStart } from './trackerItemStart';
+import { guardTrackerStartAction, handStartFields } from './trackerItemStart';
 import { cancelQueuedDispatchRuns } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl';
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.types';
@@ -93,8 +93,17 @@ function applyItemWrite(
 		typeof body.question === 'string' &&
 		!plan.fields?.needs_daniel;
 	if (!cosOnly && plan.fields)
-		store.appendLocal({ itemId: plan.itemId, fields: plan.fields, actor }, persist);
-	recordTrackerHandStart(store, action, { itemId: plan.itemId, actor, body });
+		store.appendLocal(
+			{
+				itemId: plan.itemId,
+				fields: {
+					...plan.fields,
+					...handStartFields(store, action, { itemId: plan.itemId, body })
+				},
+				actor
+			},
+			persist
+		);
 	const dependencyWarning = recordBlockFollowUp(store, { action, plan, body, actor });
 	recordCosFlag(store, { itemId: plan.itemId, action, question: body.question }, context.now);
 	if (action === 'done') {

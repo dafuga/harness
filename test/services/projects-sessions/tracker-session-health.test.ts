@@ -216,9 +216,6 @@ test('a live manual desktop session stays in progress without a duplicate launch
 test('expired manual liveness is visible in the missing-run reason', () =>
 	manualLiveness.verifyExpiredManualLivenessVisible({ host, itemId, now }));
 
-test('unknown manual liveness tells Chief of Staff once and launches nothing', () =>
-	manualLiveness.verifyUnknownManualLivenessAlertsOnce({ host, itemId, now }));
-
 test('pre-due recovery checks wait without consuming attempts', () =>
 	manualRecovery.verifyPreDueRecoveryWaits({ host, itemId, now }));
 

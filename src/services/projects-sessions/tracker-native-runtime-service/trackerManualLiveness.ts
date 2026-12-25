@@ -1,4 +1,4 @@
-// @harness-uid u_p9manual01
+// @harness-uid u_bl6xl2h4a3
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
 
@@ -9,14 +9,16 @@ export const manualLivenessMs = 30 * 60_000;
 export const handStartNote = 'Session started by hand on';
 
 const signalNote = /^\s*(?:session heartbeat:|session started by hand on\b)/i;
-const launchNote = /\b(?:hand|manually)[ -]launched\b/i;
+// A launch record opens with the launch; a note that only mentions one is ordinary.
+const launchNote =
+	/^\s*(?:(?:cos|chief of staff|daniel)[:,]?\s+){0,2}(?:session\s+)?(?:hand|manually)[ -]launched\b/i;
 const stopNote = /^\s*stopped:/i;
 const watchdogNote = /^\s*(?:watchdog\b|tracker recovery\b)/i;
 
 export type ManualLiveness =
 	| { state: 'none' }
 	| { state: 'live'; signalAt: number }
-	| { state: 'unknown'; signalAt: number | null }
+	| { state: 'unknown'; signalAt: number }
 	| { state: 'stopped'; stoppedAt: number };
 
 /**
@@ -31,11 +33,10 @@ export function manualSessionLiveness(
 ): ManualLiveness {
 	const { signalAt, stoppedAt } = sessionSignals(item, lastRunAt(history));
 	if (stoppedAt !== null) return { state: 'stopped', stoppedAt };
-	if (signalAt !== null)
-		return { state: now - signalAt < manualLivenessMs ? 'live' : 'unknown', signalAt };
-	// An item marked as manual that no run ever served cannot be proved dead either.
-	const unserved = item.launch_source === 'manual' && !history.length;
-	return unserved ? { state: 'unknown', signalAt: null } : { state: 'none' };
+	if (signalAt === null) return { state: 'none' };
+	// A signal far ahead of this clock proves nothing, so it is neither live nor ended.
+	const current = Math.abs(now - signalAt) < manualLivenessMs;
+	return { state: current ? 'live' : 'unknown', signalAt };
 }
 
 function sessionSignals(item: TrackerItem, after: number) {
@@ -56,5 +57,6 @@ function sessionSignals(item: TrackerItem, after: number) {
 }
 
 function lastRunAt(history: readonly TrackerListedRun[]): number {
-	return Math.max(0, ...history.map((run) => Math.max(run.queued_at ?? 0, run.started_at ?? 0)));
+	const times = history.flatMap((run) => [run.queued_at, run.started_at, run.ended_at]);
+	return Math.max(0, ...times.map((time) => time ?? 0));
 }

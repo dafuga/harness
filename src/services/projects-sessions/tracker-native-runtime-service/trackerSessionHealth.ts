@@ -10,7 +10,7 @@ import type {
 	TrackerSessionHealthSnapshot
 } from './trackerSessionHealth.types';
 
-import { handLaunchNode } from './trackerHandLaunchSelection';
+import { handSessionNode } from './trackerHandLaunchSelection';
 import { manualSessionLiveness, type ManualLiveness } from './trackerManualLiveness';
 import { handOwnedItems, paneItems, unownedPane } from './trackerSessionHealthPanes';
 import {
@@ -63,7 +63,7 @@ function itemHealth(
 	if (pending?.run || ordinaryOpenItem(item))
 		return pending && overdueLaunch(snapshot, item, pending);
 	if (pending && waitingForPriorRequest(item, snapshot.now - pending.at)) return undefined;
-	const issue = missingIssue(snapshot, item, history, liveness);
+	const issue = missingIssue(snapshot, item, { history, liveness, computer: target });
 	return issue && assignTarget(issue, target, snapshot.host);
 }
 
@@ -149,7 +149,7 @@ function owner(item: TrackerItem, history: readonly TrackerListedRun[], pending:
 	const choices = pending
 		? [item.launch_target, item.computer, latest?.node, item.created_by]
 		: [
-				handLaunchNode(item, latest?.started_at ?? 0),
+				handSessionNode(item, latest?.started_at ?? 0),
 				latest?.node,
 				item.launch_target,
 				item.computer,

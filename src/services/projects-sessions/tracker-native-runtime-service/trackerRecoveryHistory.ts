@@ -79,10 +79,18 @@ export function continuesStartedWork(history: readonly TrackerListedRun[], node:
 export function unreadableDate(item: TrackerItem, continuing: boolean): string | null {
 	const dates = [
 		['start', item.start],
+		['parked until', item.parked_until],
 		['due', continuing ? null : item.due]
 	] as const;
-	const bad = dates.find(([, value]) => value && !Number.isFinite(Date.parse(value)));
+	const bad = dates.find(([, value]) => value && !readableDate(value));
 	return bad ? `The ${bad[0]} date "${bad[1]}" cannot be read. Set a valid date.` : null;
+}
+
+/** Date.parse rolls a day such as 30 February into the next month, so compare the day back. */
+function readableDate(value: string): boolean {
+	if (!Number.isFinite(Date.parse(value))) return false;
+	const day = /^\d{4}-\d{2}-\d{2}/.exec(value)?.[0];
+	return !day || new Date(Date.parse(day) || 0).toISOString().startsWith(day);
 }
 
 function resetBudget(
