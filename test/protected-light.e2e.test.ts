@@ -34,7 +34,7 @@ async function ask({ container }: Box, question: object) {
 
 const memory = ({ docker, name }: Box) =>
 	docker(['stats', '--no-stream', '--format', '{{.MemUsage}}', name]);
-const programs = async ({ docker, name }: Box) => docker(['top', name, '-eo', 'args']);
+const programs = async ({ docker, name }: Box) => docker(['top', name, '-eo', 'pid,args']);
 
 /** Signs in by hand through the stream. Returns how long one picture took, in milliseconds. */
 async function signInByHand(box: Box, seen: () => Promise<string[]>) {
