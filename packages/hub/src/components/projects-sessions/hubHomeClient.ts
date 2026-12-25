@@ -37,13 +37,10 @@ export async function readHome(api: BrowserApi, page?: string): Promise<PageResu
 			snapshot: result.snapshot ? selectSnapshot(result.snapshot, result.fields) : null
 		};
 	} catch (error) {
-		// A busy or unavailable server gives no new access decision for an open viewer.
-		const status = error instanceof Error && 'status' in error ? error.status : undefined;
-		const transient =
-			status === 0 ||
-			(page === 'browsers' &&
-				(status === 429 || (typeof status === 'number' && status >= 500 && status < 600)));
-		return { granted: false, snapshot: null, ...(transient && { transient: true as const }) };
+		// Only a lost network or a server that cannot answer keeps an already visible projection on screen.
+		const status = error instanceof Error && 'status' in error ? Number(error.status) : NaN;
+		const offline = status === 0 || status === 429 || status >= 500;
+		return { granted: false, snapshot: null, ...(offline && { transient: true as const }) };
 	}
 }
 
