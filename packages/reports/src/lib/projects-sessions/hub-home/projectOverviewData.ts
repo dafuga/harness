@@ -83,6 +83,24 @@ function planRows(plans: HomePlan[] | null, projectName: string): ProjectOvervie
 		}));
 }
 
+export interface PlanBeingBuilt {
+	id: string;
+	title: string;
+	quietLine: string;
+}
+
+/** @pure The project's plans in progress, with the share of their steps that is done. */
+export function plansBeingBuilt(plans: HomePlan[] | null, projectName: string): PlanBeingBuilt[] {
+	return (plans ?? [])
+		.filter((plan) => plan.state === 'in-progress' && matchesProject(plan.project, projectName))
+		.map(({ id, title, done, total }) => ({
+			id,
+			title,
+			quietLine:
+				total > 0 ? `${Math.round((done / total) * 100)}% of the work done` : 'No steps listed yet'
+		}));
+}
+
 function resolveNeedsYou(
 	view: HomeView,
 	projectName: string,
