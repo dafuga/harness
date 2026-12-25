@@ -17,7 +17,7 @@ browser='' display='' bus='' view='' stop='' swap=''
 
 wait_for() {
   for _ in $(seq 1 200); do
-    [[ -S "$1" ]] && return 0
+    [[ -e "$1" ]] && return 0
     sleep 0.05
   done
   echo "$2 did not start." >&2
@@ -27,7 +27,7 @@ wait_for() {
 open_full() {
   if [[ -z "$display" ]]; then
     install -d -m 700 /tmp/harness-chrome-session
-    rm -f /tmp/harness-chrome-session/bus
+    rm -f /tmp/harness-chrome-session/{bus,windows-ready}
     dbus-daemon --session --address="$DBUS_SESSION_BUS_ADDRESS" --nofork >/dev/null 2>&1 &
     bus=$!
     wait_for /tmp/harness-chrome-session/bus 'The Chrome session bus'
@@ -36,7 +36,9 @@ open_full() {
       -AlwaysShared -nolisten tcp >/dev/null 2>&1 &
     display=$!
     wait_for /tmp/.X11-unix/X99 'The virtual display'
-    openbox >/dev/null 2>&1 &
+    # A window that opens while the window manager is still starting can stay hidden for good.
+    openbox --startup 'touch /tmp/harness-chrome-session/windows-ready' >/dev/null 2>&1 &
+    wait_for /tmp/harness-chrome-session/windows-ready 'The window manager'
   fi
   # Stock Chrome with nothing that lets a program control it.
   setsid /usr/bin/google-chrome-stable --force-renderer-accessibility "${common[@]}" --hide-crash-restore-bubble \
