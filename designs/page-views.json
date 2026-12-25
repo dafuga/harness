@@ -1,6 +1,53 @@
 {
   "version": 1,
   "pages": {
+    "browsers": {
+      "name": "BrowsersPage",
+      "shell": "workspace",
+      "copy": {
+        "title": "Browsers",
+        "group": "Open now",
+        "summary": "open · agents work in them, you can watch or take a step yourself",
+        "none": "None open",
+        "empty": "No browser is open. One appears here when an agent needs a website."
+      },
+      "queries": {
+        "sessions": { "operation": "browserSessions", "select": { "items": "browsers" } }
+      },
+      "refresh": { "seconds": 20, "pauseWhile": "selected" },
+      "local": { "selected": "", "state": "", "saved": null },
+      "actions": {
+        "open": { "local": "selected" },
+        "close": { "local": "selected" },
+        "stateChanged": { "local": "state" },
+        "ended": { "local": "saved" }
+      },
+      "layout": [
+        {
+          "component": "BrowserSessionList",
+          "props": {
+            "title": "copy.title",
+            "group": "copy.group",
+            "summary": "copy.summary",
+            "none": "copy.none",
+            "empty": "copy.empty",
+            "sessions": "data.sessions.items",
+            "select": "actions.open"
+          }
+        },
+        {
+          "component": "BrowserSessionWindow",
+          "when": "local.selected",
+          "props": {
+            "sessions": "data.sessions.items",
+            "selected": "local.selected",
+            "closed": "actions.close",
+            "statechanged": "actions.stateChanged",
+            "ended": "actions.ended"
+          }
+        }
+      ]
+    },
     "quiethours": {
       "name": "QuietHoursPage",
       "copy": {

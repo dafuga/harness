@@ -126,6 +126,33 @@ const { Server } = await import(root + '/output/server/index.js');
 const { manifest } = await import(root + '/cloudflare-tmp/manifest.js');
 const server = new Server(manifest);
 await server.init({ env: {} });
+// Only list metadata is available to the Hub. The test never opens a real relay connection.
+function browserDirectory(sessions) {
+	const hosts = new Map(sessions.map((facts, i) => [(i + 1).toString(16).padStart(40, '0'), facts]));
+	return {
+		idFromName: (id) => id,
+		get: (id) => ({
+			async fetch(path, init) {
+				const { owner, hostId } = JSON.parse(init.body);
+				if (owner.id !== OWNER.id) return Response.json([]);
+				if (path.endsWith('/directory-list')) return Response.json([...hosts.keys()]);
+				if (!path.endsWith('/summary') || id !== hostId || !hosts.has(id))
+					return Response.json({ error: 'not-found' }, { status: 404 });
+				return Response.json({
+					hostId,
+					name: 'harness-private-browser',
+					online: true,
+					accountLinked: true,
+					generation: 1,
+					registeredAt: '2026-12-25T00:00:00Z',
+					devices: [],
+					facts: hosts.get(id)
+				});
+			}
+		})
+	};
+}
+
 const worker = new Miniflare({
 	cf: false,
 	host: '127.0.0.1',
@@ -168,6 +195,8 @@ try {
 	const cache = memoryBucket();
 	const env = {
 		DB: db,
+		HARNESS_RELAY_ORIGIN: 'https://relay.invalid',
+		REMOTE_HOSTS: browserDirectory(checks.views.browsers.sessions),
 		HARNESS_PUSH_PUBLIC_KEY: generateWebPushKeys().publicKey,
 		CACHE: cache,
 		HARNESS_GOOGLE_CLIENT_ID: 'test.invalid',

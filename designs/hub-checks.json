@@ -1,5 +1,28 @@
 {
   "views": {
+    "browsers": {
+      "rendered": "Download the November invoice",
+      "private": ["Check three delivery dates", "Pay the monthly fee", "Read the shared test calendar"],
+      "sessions": [
+        { "state": "needs", "taskTitle": "Download the November invoice", "agentName": "Architect" },
+        { "state": "live", "taskTitle": "Check three delivery dates", "agentName": "Chief of Staff" },
+        { "state": "needs", "taskTitle": "Pay the monthly fee", "agentName": "Pingo Maintainer" },
+        { "state": "needs", "taskTitle": "Read the shared test calendar", "agentName": "Chief of Staff" },
+        {}
+      ],
+      "steps": [
+        { "do": "visible", "control": { "role": "heading", "name": "Open now" } },
+        { "do": "text", "within": [], "value": "4 open · agents work in them, you can watch or take a step yourself" },
+        { "do": "click", "control": { "role": "button", "name": "Private browser Chief of Staff is working in it", "prefix": true } },
+        { "do": "visible", "control": { "role": "dialog", "name": "Private browser" } },
+        { "do": "text", "within": [{ "role": "dialog" }], "value": "Check three delivery dates" },
+        { "do": "click", "within": [{ "role": "dialog" }], "control": { "role": "button", "name": "Close" } }
+      ],
+      "requests": [],
+      "afterReload": [
+        { "do": "visible", "control": { "role": "heading", "name": "Open now" } }
+      ]
+    },
     "quiethours": {
       "rendered": "Quiet hours",
       "private": ["23:30", "07:15"],
