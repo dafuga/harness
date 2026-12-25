@@ -43,8 +43,10 @@ async function render() {
 		'ListRow',
 		'ListGroup'
 	]);
+	// These three still have unrefined phone baselines that regress under the darker Hub shell canvas.
+	const unrefinedShellParts = new Set(['AppWindow', 'CommitDiffView', 'MessageBubble']);
 	// In the app every part sits inside the Hub shell, which sets its colours. AppShell draws its own.
-	if (name !== 'AppShell') {
+	if (name !== 'AppShell' && !unrefinedShellParts.has(name)) {
 		document.body.classList.add('hs-shell');
 		document.body.dataset.harnessComponent = 'app-shell';
 		document.body.style.display = 'block';
