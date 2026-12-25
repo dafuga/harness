@@ -91,11 +91,10 @@ describe('BrowserBar', () => {
 		expect(html).toContain('Preview');
 		expect(html).toContain('v2.4.0');
 		expect(html).toContain('5 open comments');
-		expect(html).toContain('Healthy');
-		expect(html).toContain('Asleep');
-		expect(html).toContain('https://staging.example.test/app');
+		expect(html).toContain('staging.example.test/app');
 		expect(html).not.toContain('token=hidden');
-		expect(html).toContain('Load again');
+		expect(html).toContain('aria-label="Load again"');
+		expect(html).toContain('bb-env-chip');
 	});
 
 	test('never leaks embedded credentials in DOM output', () => {

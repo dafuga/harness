@@ -2,37 +2,31 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import { previewFetcher, usePreview, pageFetch } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
-	import Modal from '$reports/components/Modal.svelte';
-	import {
-		readProjectAppComments,
-		readProjectApps,
-		submitProjectAppComment
-	} from '$reports/lib/projects-sessions/hub-home/appViewerAdapter';
-	import type {
-		AppCommentsReader,
-		AppCommentWriter,
-		AppViewerReader
-	} from '$reports/lib/projects-sessions/hub-home/appViewerAdapter.types';
+	import { readProjectAppComments, readProjectApps, submitProjectAppComment } from '$reports/lib/projects-sessions/hub-home/appViewerAdapter';
+	import type { AppCommentsReader, AppCommentWriter, AppViewerReader } from '$reports/lib/projects-sessions/hub-home/appViewerAdapter.types';
 	import AppPage from './AppPage.svelte';
 	import type { AppCommentSubmission, AppEnvironmentComments } from './AppPage.types';
 	import type { AppEnvironmentItem } from './BrowserBar.types';
 	import type { BuildBadgeData, BuildProgressData, CommitStateInfo, CommitSummary } from './commitBuild.types';
+	import type { PreviewPlatformOption } from './previewHeader.types';
 
 	let {
 		projectId, projectName, allowedHosts,
 		readApps = readProjectApps, readComments = readProjectAppComments, submitComment = submitProjectAppComment,
-		initialOpen = false, onClose, commit, commitState, build, buildProgress, pageName
+		initialOpen = false, onClose, commit, commitState, build, buildProgress, pageName, platforms
 	}: {
 		projectId: string; projectName: string; allowedHosts?: readonly string[];
 		readApps?: AppViewerReader; readComments?: AppCommentsReader; submitComment?: AppCommentWriter;
 		initialOpen?: boolean; onClose?: () => void;
 		commit?: CommitSummary | null; commitState?: CommitStateInfo | null;
 		build?: BuildBadgeData | null; buildProgress?: BuildProgressData | null; pageName?: string;
+		platforms?: readonly PreviewPlatformOption[];
 	} = $props();
 
+	let dialogEl = $state<HTMLDialogElement>();
 	const bridges = usePreview();
-	const browserRead=pageFetch('app');
- const fetcher = $derived(previewFetcher(bridges(), projectId) ?? browserRead);
+	const browserRead = pageFetch('app');
+	const fetcher = $derived(previewFetcher(bridges(), projectId) ?? browserRead);
 	let openOverride = $state<boolean | null>(null);
 	const isOpen = $derived(openOverride ?? initialOpen);
 	let loaded = $state(false);
@@ -49,12 +43,7 @@
 
 	async function loadComments(env: AppEnvironmentItem, appRevision: string | null) {
 		const cid = ++commentSeq;
-		const res = await readComments({ fetcher,
-			projectId,
-			environment: env,
-			revision: env.revision ?? appRevision,
-			allowedHosts
-		});
+		const res = await readComments({ fetcher, projectId, environment: env, revision: env.revision ?? appRevision, allowedHosts });
 		if (cid !== commentSeq) return;
 		commentsByEnvironment = { [env.id]: res.comments };
 		commentsAuthorized = res.ok && res.comments.canComment === true;
@@ -72,54 +61,28 @@
 		loading = false;
 		loaded = true;
 		if (!res.ok) {
-			environments = [];
-			selectedEnvId = null;
-			revision = null;
-			openInSecureBrowser = false;
-			error = res.message;
+			environments = []; selectedEnvId = null; revision = null; openInSecureBrowser = false; error = res.message;
 			return;
 		}
 		environments = res.environments;
 		selectedEnvId = res.selectedEnvironmentId;
 		revision = res.revision;
 		openInSecureBrowser = res.openInSecureBrowser;
-		const active =
-			res.environments.find((e) => e.id === res.selectedEnvironmentId) ??
-			res.environments[0] ??
-			null;
+		const active = res.environments.find((e) => e.id === res.selectedEnvironmentId) ?? res.environments[0] ?? null;
 		if (active) await loadComments(active, res.revision);
 	}
 
 	async function handleSubmitComment(submission: AppCommentSubmission): Promise<'shared'> {
 		const active = environments.find((e) => e.id === submission.environmentId) ?? null;
-		if (
-			!commentsAuthorized ||
-			!active ||
-			submission.projectId !== projectId ||
-			active.version !== submission.version
-		) {
+		if (!commentsAuthorized || !active || submission.projectId !== projectId || active.version !== submission.version) {
 			throw new Error('Comments are read-only for this environment.');
 		}
 		const opProject = projectId;
 		const opEnvId = active.id;
 		const opSeq = commentSeq;
-		const receipt = await submitComment({ fetcher,
-			submission,
-			environment: active,
-			revision: active.revision ?? revision,
-			allowedHosts
-		});
-		const readback = await readComments({ fetcher,
-			projectId: opProject,
-			environment: active,
-			revision: receipt.revision,
-			allowedHosts
-		});
-		const confirmed =
-			readback.ok &&
-			readback.comments.messages.some(
-				(msg) => msg.id === receipt.commentId && msg.threadId === receipt.threadId
-			);
+		const receipt = await submitComment({ fetcher, submission, environment: active, revision: active.revision ?? revision, allowedHosts });
+		const readback = await readComments({ fetcher, projectId: opProject, environment: active, revision: receipt.revision, allowedHosts });
+		const confirmed = readback.ok && readback.comments.messages.some((msg) => msg.id === receipt.commentId && msg.threadId === receipt.threadId);
 		if (!confirmed) throw new Error('Comment receipt could not be verified.');
 		if (projectId === opProject && selectedEnvId === opEnvId && commentSeq === opSeq) {
 			commentsByEnvironment = { [active.id]: readback.comments };
@@ -129,67 +92,29 @@
 	}
 
 	function close() {
-		seq++;
-		commentSeq++;
-		openOverride = false;
-		loaded = false;
-		loading = false;
-		error = null;
-		environments = [];
-		selectedEnvId = null;
-		revision = null;
-		commentsByEnvironment = {};
-		commentsAuthorized = false;
-		openInSecureBrowser = false;
+		seq++; commentSeq++;
+		openOverride = false; loaded = false; loading = false; error = null;
+		environments = []; selectedEnvId = null; revision = null;
+		commentsByEnvironment = {}; commentsAuthorized = false; openInSecureBrowser = false;
 		onClose?.();
 	}
 
+	$effect(() => { if (isOpen && dialogEl && !dialogEl.open) dialogEl.showModal(); });
 	$effect(() => {
-		void projectId;
-		void allowedHosts;
+		void projectId; void allowedHosts;
 		if (!isOpen) return;
 		void load();
-		return () => {
-			seq++;
-			commentSeq++;
-		};
+		return () => { seq++; commentSeq++; };
 	});
 </script>
 
-<hx-button
-	type="button"
-	class="po-action hh-primary"
-	data-action="open-app"
-	onclick={() => (openOverride = true)}
-	><hx-svg
-		width="18"
-		height="18"
-		viewBox="0 0 24 24"
-		fill="none"
-		stroke="currentColor"
-		stroke-width="1.8"
-		aria-hidden="true"
-		><hx-svg-path
-			d="M5 4.5H19Q21 4.5 21 6.5V14.5Q21 16.5 19 16.5H5Q3 16.5 3 14.5V6.5Q3 4.5 5 4.5M9 20h6M12 16.5V20"
-		/></hx-svg
-	>Open app</hx-button
->
+<hx-button type="button" class="po-action hh-primary" data-action="open-app" onclick={() => (openOverride = true)}>
+	<hx-svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+		<hx-svg-path d="M5 4.5H19Q21 4.5 21 6.5V14.5Q21 16.5 19 16.5H5Q3 16.5 3 14.5V6.5Q3 4.5 5 4.5M9 20h6M12 16.5V20" />
+	</hx-svg>Open app
+</hx-button>
 {#if isOpen}
-	<Modal
-		isOpen
-		title={projectName}
-		summary="App viewer"
-		variant="section"
-		clampTitle
-		onClose={close}
-	>
-		<AppPage
-			{projectId} {projectName} {environments} initialEnvironmentId={selectedEnvId}
-			{allowedHosts} {commentsByEnvironment} loading={loading || !loaded} {error} {openInSecureBrowser}
-			{commit} {commitState} {build} {buildProgress} {pageName}
-			onPickEnvironment={(envId) => void load(envId)}
-			onReload={(envId) => void load(envId)}
-			onSubmitComment={commentsAuthorized ? handleSubmitComment : undefined}
-		/>
-	</Modal>
+	<hx-dialog class="app-viewer-dialog" bind:this={dialogEl} aria-label={projectName} onclose={close}>
+		<AppPage {projectId} {projectName} {environments} initialEnvironmentId={selectedEnvId} {allowedHosts} {commentsByEnvironment} loading={loading || !loaded} {error} {openInSecureBrowser} {commit} {commitState} {build} {buildProgress} {pageName} {platforms} onBack={() => (dialogEl?.open ? dialogEl.close() : close())} onPickEnvironment={(envId) => void load(envId)} onReload={(envId) => void load(envId)} onSubmitComment={commentsAuthorized ? handleSubmitComment : undefined} />
+	</hx-dialog>
 {/if}

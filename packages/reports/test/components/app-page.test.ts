@@ -59,6 +59,7 @@ describe('AppPage empty and isolation', () => {
 				projectId: 'proj-a',
 				environments: ENVS,
 				initialEnvironmentId: 'staging',
+				initialCommentsOpen: true,
 				commentsByEnvironment: COMMENTS,
 				onSubmitComment: async () => 'shared' as const
 			}
@@ -71,6 +72,7 @@ describe('AppPage empty and isolation', () => {
 				projectId: 'proj-a',
 				environments: ENVS,
 				initialEnvironmentId: 'production',
+				initialCommentsOpen: true,
 				commentsByEnvironment: COMMENTS
 			}
 		}).body;
@@ -83,6 +85,7 @@ describe('AppPage empty and isolation', () => {
 				projectId: 'proj-a',
 				environments: [{ ...ENVS[0], version: 'v2.5.0' }],
 				initialEnvironmentId: 'staging',
+				initialCommentsOpen: true,
 				commentsByEnvironment: COMMENTS
 			}
 		}).body;
@@ -98,6 +101,7 @@ describe('AppPage secure browser', () => {
 				projectId: 'proj-a',
 				environments: ENVS,
 				initialEnvironmentId: 'staging',
+				initialCommentsOpen: true,
 				commentsByEnvironment: COMMENTS,
 				openInSecureBrowser: true,
 				onOpenSecureBrowser: () => {}
@@ -161,5 +165,29 @@ describe('AppPage preview header controls', () => {
 		]) {
 			expect(html).toContain(token);
 		}
+	});
+
+	test('renders shared PreviewTopBar, compact controls, and closed comments by default', () => {
+		const html = render(AppPage, {
+			props: {
+				...HEADER_PROPS,
+				onBack: () => {},
+				pages: [
+					{ id: 'downloads', label: 'Downloads' },
+					{ id: 'checklist', label: 'QA checklist' }
+				]
+			}
+		}).body;
+		for (const token of [
+			'data-part="PreviewTopBar"',
+			'aria-label="Back to the Hub"',
+			'aria-label="Page: Downloads. Show all pages"',
+			'aria-label="Screen size: This screen"',
+			'aria-label="Comments, 0 open"',
+			'aria-expanded="false"'
+		]) {
+			expect(html).toContain(token);
+		}
+		expect(html).not.toContain('aria-label="Environment comments"');
 	});
 });
