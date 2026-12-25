@@ -45,7 +45,11 @@
 	}
 	function press(event: KeyboardEvent) {
 		// Shift and Escape together leave the page, so a keyboard is never trapped in it.
-		if (event.key === 'Escape' && event.shiftKey) return picture?.blur();
+		if (event.key === 'Escape' && event.shiftKey) {
+			// Not handled here, it would also close the dialog around the viewer, and with it give control back.
+			event.preventDefault();
+			return picture?.blur();
+		}
 		const input = active ? keyInput(event) : null;
 		if (!input) return;
 		event.preventDefault();

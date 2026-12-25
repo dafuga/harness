@@ -161,6 +161,11 @@
         "linked"
       ]
     },
+    "browsers": {
+      "read": [],
+      "queries": ["browserSessions"],
+      "write": []
+    },
     "quiethours": {
       "read": [],
       "queries": ["notifications"],

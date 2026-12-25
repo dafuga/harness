@@ -62,8 +62,8 @@ test('a Tracker hub change runs its package check instead of blocking', async ()
 	expect(result).toMatchObject({ mode: 'focused', importsChecked: true });
 	expect(result.checks).toContainEqual(
 		expect.objectContaining({
-			id: 'check:tracker-hub',
-			command: ['bun', 'run', 'check:tracker-hub']
+			id: 'test:tracker-hub',
+			command: ['bun', 'run', 'test:tracker-hub']
 		})
 	);
 	expect(result.checks.filter(({ id }) => id.startsWith('static:'))).toEqual([]);
@@ -72,7 +72,7 @@ test('a Tracker hub change runs its package check instead of blocking', async ()
 test('removing a Tracker hub file alone still runs its package check', async () => {
 	const { mode, checks } = await plan(commit({ 'packages/tracker-hub/src/old.ts': null }));
 	expect(mode).toBe('focused');
-	expect(checks.map(({ id }) => id)).toContain('check:tracker-hub');
+	expect(checks.map(({ id }) => id)).toContain('test:tracker-hub');
 });
 
 test('a package without its own check still blocks, also beside a Tracker hub change', async () => {

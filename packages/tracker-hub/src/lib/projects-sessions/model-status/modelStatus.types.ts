@@ -1,4 +1,5 @@
 import type { modelStatusEfforts, modelStatusTaskTypes } from './modelStatusConstants';
+import type { ModelPolicyReceiptStore } from './ModelPolicyReceiptStore';
 import type { ModelStatusSqlStore } from './ModelStatusSqlStore';
 
 export type ModelStatusEffort = (typeof modelStatusEfforts)[number];
@@ -158,6 +159,8 @@ export interface ModelStatusRouteDeps {
 	macNode?: string;
 	ingestNodes?: readonly string[];
 	onPublished?: () => void;
+	/** Where receipts are reported. Without it the receipt route does not exist. */
+	receipts?: ModelPolicyReceiptStore;
 }
 
 export interface ModelStatusCaller {
