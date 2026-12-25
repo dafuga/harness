@@ -1,6 +1,6 @@
-import type { HomeRun } from '../../../../reports/src/lib/projects-sessions/hub-home/hubHome.types';
-import type { ProjectOverviewTask } from '../../../../reports/src/lib/projects-sessions/hub-home/ProjectsFactory';
-import { matchesProject } from '../../../../reports/src/lib/projects-sessions/hub-home/ProjectsFactory.nameMatch';
+import type { HomeRun } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
+import type { ProjectOverviewTask } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
+import { matchesProject } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory.nameMatch';
 
 /** @pure A project's repeating jobs as overview rows, each once. */
 export function jobOverviewRows(runs: HomeRun[], projectName: string): ProjectOverviewTask[] {
