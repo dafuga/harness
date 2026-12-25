@@ -11,6 +11,7 @@ import { observeTrackerDuePolicy } from './nativeTrackerDuePolicy';
 import { observeTrackerClaudePause } from './trackerProviderHolds';
 import { observeTrackerProviderPreference } from './trackerProviderPreference';
 import { observeTrackerTaskTable } from './trackerTaskTable';
+import { trackerTaskTableReceipts } from './trackerTaskTableReceipts';
 import { trackerMachineSample } from './trackerFleetSampleSchema';
 
 export { trackerMachineSample, trackerRunnerSample } from './trackerFleetSampleSchema';
@@ -19,23 +20,23 @@ export function composeTrackerLinks(
 	store: TrackerPersistenceService,
 	options: TrackerNativeRuntimeOptions
 ) {
-	return (options.links ?? []).map(
-		(link) =>
-			new TrackerSpokeLoopService({
-				now: options.now,
-				...link,
-				store,
-				onDuePolicy(value) {
-					if ((link.link ?? 'hub') === 'hub') {
-						observeTrackerDuePolicy(store, value);
-						observeTrackerProviderPreference(store, value);
-						observeTrackerClaudePause(store, value);
-						observeTrackerTaskTable(store, value);
-					}
-					link.onDuePolicy?.(value);
+	return (options.links ?? []).map((link) => {
+		const loop = { now: options.now, ...link, store };
+		const reportTable = trackerTaskTableReceipts(loop);
+		return new TrackerSpokeLoopService({
+			...loop,
+			onDuePolicy(value, signal) {
+				if ((link.link ?? 'hub') === 'hub') {
+					observeTrackerDuePolicy(store, value);
+					observeTrackerProviderPreference(store, value);
+					observeTrackerClaudePause(store, value);
+					observeTrackerTaskTable(store, value);
+					void reportTable(value, signal);
 				}
-			})
-	);
+				link.onDuePolicy?.(value, signal);
+			}
+		});
+	});
 }
 
 /** Spokes see the hub only if its machine list carries the hub's own current report too. */

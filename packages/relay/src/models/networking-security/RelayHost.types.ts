@@ -1,5 +1,5 @@
 // @harness-uid u_uypudg5llb
-import type { RelayPairingState } from '../../../../remote/src/index';
+import type { BrowserFacts, RelayPairingState } from '../../../../remote/src/index';
 
 /** Bindings and variables of the relay Worker (`wrangler.jsonc`). */
 export interface RelayEnv {
@@ -64,7 +64,7 @@ export interface ConnectClaims {
 }
 /** Kept on the socket itself, so that it survives hibernation. */
 export type SocketAttachment =
-	| { role: 'host'; closed: boolean }
+	| { role: 'host'; closed: boolean; facts?: BrowserFacts }
 	| { role: 'device'; deviceId: string; connectionId: string; closed: boolean };
 export type DeviceAttachment = Extract<SocketAttachment, { role: 'device' }>;
 

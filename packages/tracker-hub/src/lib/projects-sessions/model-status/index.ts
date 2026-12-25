@@ -2,6 +2,19 @@ export { ModelStatusConflictError } from './ModelStatusConflictError';
 export { ModelStatusFenceStore } from './modelStatusFenceAdapter';
 export { ModelStatusSqlStore } from './ModelStatusSqlStore';
 export {
+	compareModelPolicyReceipt,
+	isModelPolicyReceipt,
+	modelPolicyReceiptBody,
+	modelPolicyReceiptPath,
+	refuseModelPolicyReceipt
+} from './modelPolicyReceipt';
+export type {
+	ExpectedModelPolicyDelivery,
+	ModelPolicyReceiptCheck,
+	ModelPolicyReceiptFields,
+	ModelPolicyReceiptStatus
+} from './modelPolicyReceipt.types';
+export {
 	modelStatusEfforts,
 	modelStatusJobName,
 	modelStatusTaskTypes

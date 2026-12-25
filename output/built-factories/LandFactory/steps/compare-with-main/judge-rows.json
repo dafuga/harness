@@ -1,0 +1,370 @@
+[
+	{
+		"id": "compare-with-main:clear",
+		"lane": "call",
+		"description": "All rows pass; status clear.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:known-failure",
+		"lane": "call",
+		"description": "A code unit fails on both commits: known, status clear.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:new-failure",
+		"lane": "call",
+		"description": "A code unit passes on the base and fails now: blocked.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:score-drop",
+		"lane": "call",
+		"description": "A page drops from 95 to 94.4: blocked. A second page drops from 95 to 94.5: not blocked.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:target-below",
+		"lane": "call",
+		"description": "A targeted part is below its design target although the base scored the same: blocked.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:cancelled",
+		"lane": "call",
+		"description": "A cancelled code unit blocks although the base failed too.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:target-tolerance",
+		"lane": "call",
+		"description": "acceptTolerances is true but the targeted part below its target still blocks.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:target-unmeasured",
+		"lane": "call",
+		"description": "Tests were skipped while a part is targeted: blocked.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:missing-result",
+		"lane": "call",
+		"description": "A selected unit without a row blocks.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:receipt-failed",
+		"lane": "call",
+		"description": "A failed unit receipt gives status blocked and does not throw.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:reference-deleted",
+		"lane": "call",
+		"description": "The prototype reference was deleted but the base was measured: blocked.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:new-error-same-score",
+		"lane": "call",
+		"description": "The score and design check hold but a new error appears: blocked.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:other-host",
+		"lane": "call",
+		"description": "The base was only measured on another host: blocked.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:unreadable-row",
+		"lane": "call",
+		"description": "A null entry in rows: blocked.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:unreadable-missing",
+		"lane": "call",
+		"description": "A null entry in missing: blocked.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:named-gap",
+		"lane": "call",
+		"description": "A state the plan names as missing is listed, does not block and is not known.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:copied-gap",
+		"lane": "call",
+		"description": "A copied picture is listed even though the base was still scored.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:not-applicable",
+		"lane": "call",
+		"description": "A state that does not apply is listed on its own.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:unnamed-missing",
+		"lane": "call",
+		"description": "A missing picture nobody named blocks.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:lost-picture",
+		"lane": "call",
+		"description": "A real picture was deleted and the plan names the state: the engine sends an error, so it blocks.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:receipt-no-rows",
+		"lane": "call",
+		"description": "A finished receipt without rows cannot be read and blocks.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:receipt-odd-status",
+		"lane": "call",
+		"description": "A receipt with an unknown status blocks.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	},
+	{
+		"id": "compare-with-main:receipt-empty",
+		"lane": "call",
+		"description": "An empty receipt blocks.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"unit-receipt",
+			"change",
+			"selected-units"
+		],
+		"expectedOutputFields": [
+			"comparison"
+		]
+	}
+]

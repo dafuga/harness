@@ -1,5 +1,6 @@
 // @harness-uid u_b5x7mlx577
 import type { TrackerLadderConfig, TrackerModelRung } from './parseTrackerModelSpec.types';
+import { claudePinnedRungs } from '../../configs/agents-providers/claudePinnedRungs';
 
 export const solEfforts = ['low', 'medium', 'high', 'xhigh'];
 const geminiEfforts = [...solEfforts, 'max'];
@@ -40,13 +41,7 @@ export const trackerEmberModel = 'muse-ember-1.1';
 
 const pinnedModels: readonly TrackerModelRung[] = [
 	{ id: 'luna', cli: 'codex', model: 'gpt-6-luna', effort: 'medium', price: null },
-	{
-		id: 'fable',
-		cli: 'claude',
-		model: 'claude-fable-5-2',
-		effort: 'high',
-		price: { input: 8, output: 40, cacheRead: 0.2, cacheWrite: 16 }
-	}
+	...claudePinnedRungs
 ];
 
 const configurableRungs = new Set(['haiku', 'terra', 'sol']);

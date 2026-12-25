@@ -59,6 +59,60 @@
 	--hx-color-personal-primary-text: #fff;
 	--hx-color-personal-sheet-scrim: rgba(0, 0, 0, 0.35);
 	--hx-color-agent-note: rgba(128, 128, 128, 0.06);
+	/* Colours of the approved Hub page and chat designs, named by purpose. The light theme
+	   reassigns the ones that change; the chat window stays dark in both. */
+	--hx-color-hub-background: #191919;
+	--hx-color-hub-surface: #212121;
+	--hx-color-hub-raised: #30302e;
+	--hx-color-hub-bubble: #2a2a28;
+	--hx-color-hub-inset: #262624;
+	--hx-color-hub-column: #1d1d1b;
+	--hx-color-hub-text: #f5f4f1;
+	--hx-color-hub-text-supporting: #cfcdc7;
+	--hx-color-hub-text-quiet: #a3a19a;
+	--hx-color-hub-line: #31312e;
+	--hx-color-hub-line-strong: #5c5b55;
+	--hx-color-hub-gold: #f3c33b;
+	--hx-color-hub-on-gold: #191919;
+	--hx-color-hub-accent: #f3c33b;
+	--hx-color-hub-me: #4d3d0f;
+	--hx-color-hub-info: #73b7ff;
+	--hx-color-hub-warning: #f3ad41;
+	--hx-color-hub-board-warning: #f3ad41;
+	--hx-color-hub-ok: #34d399;
+	--hx-color-hub-error: #ff7a80;
+	--hx-color-hub-gold-soft: color-mix(
+		in srgb,
+		var(--hx-color-hub-gold) calc(100% * 36 / 255),
+		transparent
+	);
+	--hx-color-hub-hover: color-mix(
+		in srgb,
+		var(--hx-color-personal-primary-text) calc(100% * 10 / 255),
+		transparent
+	);
+	--hx-color-hub-scrim: color-mix(
+		in srgb,
+		var(--hx-color-shade) calc(100% * 166 / 255),
+		transparent
+	);
+	--hx-color-hub-float: color-mix(
+		in srgb,
+		var(--hx-color-shade) calc(100% * 128 / 255),
+		transparent
+	);
+	--hx-color-chat-surface: #212121;
+	--hx-color-chat-raised: #292929;
+	--hx-color-chat-line: #31312e;
+	--hx-color-chat-line-strong: #42423e;
+	--hx-color-chat-text: #f5f4f1;
+	--hx-color-chat-text-muted: #b0aea8;
+	--hx-color-chat-background: #2d2d2b;
+	--hx-color-chat-me: #4f3d0f;
+	--hx-color-chat-accent: #f7c436;
+	--hx-color-chat-on-primary: #191919;
+	--hx-color-shade: #000000;
+	--hx-color-design-grey: #808080;
 	/* Typography and spacing: the choices to read, then the scale each one is drawn from. */
 	--hx-font-family-body:
 		Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -114,6 +168,7 @@
 	--hx-style-leading-title: 1.35;
 	--hx-style-leading-copy: 1.45;
 	--hx-style-leading-label: 16px;
+	--hx-style-leading-compact-copy: 19.5px;
 	--hx-style-leading-tab: 20px;
 	--hx-style-leading-badge: 21px;
 	--hx-style-tracking-tight: -0.02em;

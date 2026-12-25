@@ -34,7 +34,15 @@ async function runHubStep(cwd: string, args: string[], label: string): Promise<v
 	if (await worker.exited) throw Error(label + ' failed');
 }
 
+// The preview reads the generated config before the parallel Hub build can write it.
+export async function ensureHubConfig(root: string): Promise<void> {
+	const cwd = resolve(root, 'packages/hub');
+	if (!existsSync(resolve(cwd, '.svelte-kit/tsconfig.json')))
+		await runHubStep(cwd, ['x', '--no-install', 'svelte-kit', 'sync'], 'Hub svelte-kit sync');
+}
+
 export async function syncSharedHub(root: string): Promise<void> {
+	await ensureHubConfig(root);
 	await runHubStep(resolve(root, 'packages/hub'), ['run', 'sync:shared'], 'Hub sync:shared');
 }
 

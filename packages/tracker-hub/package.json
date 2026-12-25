@@ -18,6 +18,9 @@
 		"test": "bun run test:unit",
 		"test:unit": "bun ../../src/cli/index.ts resources run --priority ${HARNESS_RESOURCE_PRIORITY:-agent-test} --cpus ${HARNESS_RESOURCE_CPUS:-1} --memory-mib ${HARNESS_RESOURCE_MEMORY_MIB:-2048} -- sh -c 'vitest run \"$@\"' --"
 	},
+	"dependencies": {
+		"@dafuga01/factory-runtime": "workspace:*"
+	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "4.20260702.1",
 		"@eslint/js": "^9.25.1",

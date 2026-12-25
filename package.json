@@ -120,6 +120,7 @@
 		"check:remote": "bun scripts/shared-checks.ts",
 		"check:relay": "bun scripts/shared-checks.ts",
 		"check:tracker-hub": "bun scripts/shared-checks.ts",
+		"test:tracker-hub": "bun scripts/with-resources.ts agent-test -- sh -c 'HARNESS_CLI_PATH=../../src/index.ts bun run --cwd packages/tracker-hub check \"$@\"' --",
 		"check:factory-runtime": "bun scripts/shared-checks.ts",
 		"check:e2e-gate": "bun scripts/shared-checks.ts",
 		"check:ios": "bun scripts/shared-checks.ts",

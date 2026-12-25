@@ -1,10 +1,10 @@
 import { expect, test, vi } from 'vitest';
 import type { AppsProjectRecord } from '../../src/lib/factories/AppsServerFactory.types';
-import { createAppsBucketStore } from '../../src/routes/api/projects/[project]/apps/appsStore';
+import { createAppsBucketStore } from '../../src/lib/factories/AppsServerFactory.store';
 import {
 	handleAppsOperation,
 	serveAppsServer
-} from '../../src/routes/api/projects/[project]/apps/serveApps';
+} from '../../src/lib/factories/AppsServerFactory.serve';
 import { overviewKey } from '../../src/routes/api/tracker-overview/trackerOverviewCache';
 import type { OverviewBucket } from '../../src/routes/api/tracker-overview/trackerOverviewCache.types';
 import { OTHER, OWNER, overviewFixture } from '../support/trackerOverviewFixture';
@@ -141,6 +141,7 @@ test('owner bucket store isolates non-members and returns real environments for 
 		JSON.stringify(projectFor(OWNER.id))
 	);
 	const deps = {
+		ownerId: OWNER.id,
 		sessions: f.homeDeps().sessions,
 		store: createAppsBucketStore(bucket, OWNER.id, f.homeDeps().now)
 	};
@@ -191,7 +192,7 @@ test('release fails closed without server receipt and records only authoritative
 	await put('projects', projectFor(OWNER.id), 'proj-atlas');
 	await put('approvals', seedApproval(now), 'proj-atlas', 'production', '2.1.0');
 	const store = createAppsBucketStore(f.bucket as unknown as OverviewBucket, OWNER.id, now);
-	const deps = { sessions: f.homeDeps().sessions, store };
+	const deps = { ownerId: OWNER.id, sessions: f.homeDeps().sessions, store };
 	const ownerAuth = { authorization: `Bearer ${await f.native(OWNER)}` };
 	const body = { versionToRelease: '2.1.0', expectedRevision: 'rev-5', idempotencyKey: 'live-001' };
 	const call = () =>

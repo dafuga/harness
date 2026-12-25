@@ -12,8 +12,8 @@
 	}
 </script>
 <script lang="ts">
-	import { onMount, untrack, type Snippet } from 'svelte';
-	import { comparisonAccess, usePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
+	import { onMount, untrack, getContext, type Snippet } from 'svelte';
+	import { comparisonAccess, usePreview, pageFetch } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import { attachImportSessionSender } from '$reports/lib/projects-sessions/hub-home/prototypeSessionComment';
 	import type { CompareLastUsedStore } from '$reports/lib/projects-sessions/hub-home/CompareFactory.types';
 	import { readLastComparison, recordLastComparison } from '$reports/lib/projects-sessions/hub-home/CompareFactory';
@@ -64,11 +64,12 @@
 
 	const bridges = usePreview();
 	/** Revision history for an imported prototype; PrototypeHistory takes the reader as a prop. */
-	const prototypes = new PrototypesFactory();
+	const browserRead=pageFetch('prototype');
+ const prototypes = new PrototypesFactory(browserRead);
 	const viewer = new PrototypePageReview(async () =>
 		attachImportSessionSender(await read(selection), {
 			slug: prototypeSlug,
-			access: () => comparisonAccess(bridges(), prototypeSlug!, prototypeSlug, nativeRequest),
+			access: () => bridges() || nativeRequest ? comparisonAccess(bridges(), prototypeSlug!, prototypeSlug, nativeRequest) : {fetcher:browserRead,nativeRequest:undefined},
 			host: allowedHosts?.[0]
 		})
 	);
@@ -88,6 +89,12 @@
 			: (formatPartRevision(selection) ?? selection.version)
 	);
 	const liveSnippet = $derived(isHubPage && currentPageId ? livePages?.[currentPageId] : undefined);
+	const previewPage = getContext<((page: string | null) => void) | undefined>('harness:preview-page');
+	$effect.pre(() => {
+		if (!previewPage || !liveSnippet || !currentPageId || comparing) return;
+		previewPage(currentPageId);
+		return () => previewPage(null);
+	});
 	const pageMotion = $derived(isHubPage && currentPageId ? { page: currentPageId } : undefined);
 	function switchPage(next: string) {
 		if (viewer.sending || !hubPageOptions.some((option) => option.id === next)) return;

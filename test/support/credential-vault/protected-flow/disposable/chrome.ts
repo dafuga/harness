@@ -19,6 +19,8 @@ export function chrome(root: string) {
 			image: 'harness-protected-chrome:pf-4657',
 			broker: 'https://pb-mac.novaylo.com',
 			network: 'none',
+			// The flow under test draws on a display.
+			browser: 'full',
 			socket,
 			dockerConfig,
 			seccomp: resolve('deploy/vault/seccomp.json')

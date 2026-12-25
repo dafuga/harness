@@ -5,8 +5,12 @@ import type {
 	HubSources
 } from '../../../audit/development-tooling/hubArchitecture.types';
 
-const SHELL_ENTRY =
+export const APP_ENTRY =
 	/^packages\/(hub|desktop)\/src\/(routes\/(.*\/)?\+[^/]+\.(ts|svelte)|hooks[^/]*\.ts|initializers\/initialize(Desktop|Preload)\.ts)$/;
+
+/** The Cloudflare Workers' entry points, the `main` of each wrangler.jsonc. */
+export const WORKER_ENTRY =
+	/^packages\/(relay\/src\/index|tracker-hub\/src\/lib\/projects-sessions\/protocol\/productionWorker)\.ts$/;
 
 /** @pure Script text of a source file; Svelte markup is left out. */
 export function scriptText(path: string, contents: string): string {
@@ -84,10 +88,10 @@ export function resolveImport(
 	);
 }
 
-/** @pure Files the Hub web, Mac and iPhone apps load at run time. */
-export function reachableFiles(sources: HubSources): Set<string> {
+/** @pure Files loaded at run time from `entries`: the Hub web, Mac and iPhone apps by default. */
+export function reachableFiles(sources: HubSources, entries = [APP_ENTRY]): Set<string> {
 	const seen = new Set<string>();
-	const queue = [...sources.files.keys()].filter((path) => SHELL_ENTRY.test(path));
+	const queue = [...sources.files.keys()].filter((path) => entries.some((e) => e.test(path)));
 	while (queue.length) {
 		const path = queue.pop() as string;
 		if (seen.has(path)) continue;

@@ -1,11 +1,8 @@
 // @harness-uid u_ibdt5vhrup
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import type { RelayErrorCode } from '../../../../remote/src/index';
 
-const jsonHeaders = {
-	'Content-Type': 'application/json',
-	'Cache-Control': 'no-store',
-	'X-Content-Type-Options': 'nosniff'
-};
+const replies = respond({ refusals: {} });
 
 /** Every answer of the relay that has a body: JSON that is never cached and never sniffed. */
 export function relayResponse(
@@ -13,7 +10,9 @@ export function relayResponse(
 	body: unknown,
 	headers: Record<string, string> = {}
 ): Response {
-	return new Response(JSON.stringify(body), { status, headers: { ...jsonHeaders, ...headers } });
+	const response = replies.json(body, status);
+	for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
+	return response;
 }
 
 /** A failure is its code and nothing else. */

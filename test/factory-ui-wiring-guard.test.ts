@@ -75,7 +75,7 @@ const shellNavDom = [
 function seedHazardFactories(root: string) {
 	writeFactory(
 		root,
-		'PlanFactory',
+		'UIPlanFactory',
 		{ id: 'save-plan', inputs: ['plans'], outputs: ['plan'] },
 		'executeSavePlan'
 	);

@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import type { TestBreakdownData } from '../../../components/projects-sessions/hub-home/testBreakdown.types';
 import type { TestStatusData } from '../../../components/projects-sessions/hub-home/testRun.types';
+import { shortCommit } from '../../../helpers/strings/shortCommit';
+import { toTestStatusData } from './testStatusView';
 
 const testRowSchema = z.object({
 	id: z.string().min(1),
@@ -62,4 +64,37 @@ export function toTestBreakdown(
 		cases: rows.filter((row) => row.kind === 'screenshot').map(screenshotRow),
 		units: rows.filter((row) => row.kind === 'unit').map(unitRow)
 	};
+}
+
+/**
+ * @pure The test card and breakdown of one part from its run record, against the version shown.
+ * Null when there is no record or no version to compare it with.
+ */
+export function toPartTests(
+	name: string,
+	record: unknown,
+	currentSha: string | null,
+	visual: boolean
+): { test: TestStatusData; testBreakdown: TestBreakdownData } | null {
+	const parsed = testRunRowsSchema.safeParse(record);
+	if (!parsed.success || !currentSha) return null;
+	const { commitSha, runId, rows } = parsed.data;
+	const current = commitSha.startsWith(currentSha) || currentSha.startsWith(commitSha);
+	const failing = rows.filter((row) => row.result === 'fail');
+	const test = toTestStatusData({
+		visual,
+		currentSha: shortCommit(currentSha),
+		running: current && rows.some((row) => row.result === 'run'),
+		run: current
+			? {
+					id: runId ?? null,
+					passed: rows.filter((row) => row.result === 'ok').length,
+					total: rows.length,
+					failingNames: failing.map((row) => row.name)
+				}
+			: null,
+		lastTestedSha: current ? null : shortCommit(commitSha)
+	});
+	const testBreakdown = toTestBreakdown(name, test, record);
+	return testBreakdown ? { test, testBreakdown } : null;
 }

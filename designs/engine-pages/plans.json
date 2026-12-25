@@ -1,0 +1,173 @@
+{
+  "version": 1,
+  "page": "Plans",
+  "layout": "collection",
+  "source": "workspace",
+  "query": {
+    "operation": "plans",
+    "inputs": [
+      "plans",
+      "agents",
+      "maps"
+    ],
+    "select": [
+      "id",
+      "title",
+      "project",
+      "state",
+      "stage",
+      "planning",
+      "prototypeReady",
+      "commentCount",
+      "updatedAt",
+      "total",
+      "done",
+      "steps"
+    ],
+    "preview": [
+      "id",
+      "project",
+      "title",
+      "state",
+      "model",
+      "hasMap",
+      "commentCount",
+      "screenshotCount",
+      "prototypeReady",
+      "hasTimeline",
+      "reviewCount",
+      "ticketProgress",
+      "stepProgress",
+      "description",
+      "steps"
+    ]
+  },
+  "item": "PlanCard",
+  "feedback": "EmptyMessage",
+  "actions": {
+    "open": "openPlan",
+    "retry": "refresh"
+  },
+  "states": {
+    "loading": {
+      "text": "Loading\u2026",
+      "count": 6
+    },
+    "empty": {
+      "title": "No plans yet",
+      "text": "Tell an agent what should be true at the end."
+    },
+    "error": {
+      "title": "This page could not load",
+      "text": "The main Mac is not answering. Your tasks are safe."
+    }
+  },
+  "permissions": {
+    "read": "owner",
+    "grant": "plans:read",
+    "fields": {
+      "id": {
+        "label": "Plan ID",
+        "grant": "plans:read",
+        "write": "never"
+      },
+      "project": {
+        "label": "Project",
+        "grant": "plans:read",
+        "write": "never"
+      },
+      "title": {
+        "label": "Title",
+        "grant": "plans:read",
+        "write": "never"
+      },
+      "state": {
+        "label": "State",
+        "grant": "plans:read",
+        "write": "never"
+      },
+      "model": {
+        "label": "Model",
+        "grant": "plans:read",
+        "write": "never"
+      },
+      "hasMap": {
+        "label": "Linked map",
+        "grant": "plans:read",
+        "write": "never"
+      },
+      "commentCount": {
+        "label": "Comment count",
+        "grant": "plans:read",
+        "write": "never"
+      },
+      "screenshotCount": {
+        "label": "Screenshot count",
+        "grant": "plans:read",
+        "write": "never"
+      },
+      "prototypeReady": {
+        "label": "Prototype available",
+        "grant": "plans:read",
+        "write": "never"
+      },
+      "hasTimeline": {
+        "label": "Timeline available",
+        "grant": "plans:read",
+        "write": "never"
+      },
+      "reviewCount": {
+        "label": "Builds to review",
+        "grant": "plans:read",
+        "write": "never"
+      },
+      "ticketProgress": {
+        "label": "Ticket counts",
+        "grant": "plans:read",
+        "write": "never"
+      },
+      "stepProgress": {
+        "label": "Step counts",
+        "grant": "plans:read",
+        "write": "never"
+      },
+      "description": {
+        "label": "Description",
+        "grant": "plans:detail",
+        "write": "never"
+      },
+      "steps": {
+        "label": "Step titles and status",
+        "grant": "plans:detail",
+        "write": "never"
+      },
+      "updatedAt": {
+        "label": "Last update",
+        "grant": "plans:read",
+        "write": "never"
+      },
+      "stage": {
+        "label": "Stage",
+        "grant": "plans:read",
+        "write": "never"
+      },
+      "planning": {
+        "label": "Plan artifacts",
+        "grant": "plans:detail",
+        "write": "never"
+      },
+      "done": {
+        "label": "Completed steps",
+        "grant": "plans:read",
+        "write": "never"
+      },
+      "total": {
+        "label": "Total steps",
+        "grant": "plans:read",
+        "write": "never"
+      }
+    },
+    "write": [],
+    "outbound": []
+  }
+}

@@ -1,0 +1,104 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-empty-message",
+	"uid": "u_73m4ukifbz",
+	"kind": "component",
+	"title": "EmptyMessage",
+	"responsibility": "Displays the current empty, loading, offline or failed state with an optional retry action.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.shared-primitives-atoms-html-button",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h3",
+			"reports.component.shared-primitives-atoms-html-p"
+		]
+	},
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/EmptyMessage.svelte"],
+		"symbols": ["EmptyMessage"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "EmptyMessage.kind",
+				"type": "'empty' | 'loading' | 'error' | 'failed' | 'offline'",
+				"required": false,
+				"default": "empty",
+				"description": "State that selects the message style and alert role. Defaults to empty."
+			},
+			{
+				"name": "EmptyMessage.title",
+				"type": "string",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Optional heading above the explanation."
+			},
+			{
+				"name": "EmptyMessage.text",
+				"type": "string",
+				"required": true,
+				"description": "Explanation of the current state."
+			},
+			{
+				"name": "EmptyMessage.retry",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Action offered by the Try again button when present."
+			}
+		],
+		"outputs": [
+			{
+				"name": "EmptyMessage",
+				"type": "markup",
+				"description": "Status message or alert, including the supplied retry control."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-button",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h3",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/EmptyMessage.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/EmptyMessage.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

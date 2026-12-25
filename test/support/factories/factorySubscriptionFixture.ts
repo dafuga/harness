@@ -67,6 +67,7 @@ echo "$@" >> "$HOME/calls"
 		'reply',
 		'{"type":"system","subtype":"init"}\n' +
 			JSON.stringify({
+				duration_api_ms: 1,
 				type: 'result',
 				subtype: 'success',
 				is_error: false,

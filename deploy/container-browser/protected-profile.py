@@ -20,17 +20,18 @@ from cryptography.hazmat.primitives.asymmetric import ec, utils, x25519
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM, ChaCha20Poly1305
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
+sys.path.insert(0, str(Path(__file__).parent))
+sys.dont_write_bytecode = True
+from protected_profile_archive import (  # noqa: E402
+    LIMIT, Refused, admit, hand_over_page, other_browser, require, require_closed, save)
+
 BASE = '/v1/private-browser/'
-LIMIT = 256 * 1024 * 1024
+# The phone shows other words for v2: Harness may reopen the page once more during this session.
+RECIPE = 'unlock-profile/v2/' if os.environ.get('PROFILE_REOPEN') == '1' else 'unlock-profile/v1/'
 
 
 def now():
     return int(time.time() * 1000)
-
-
-def require(condition):
-    if not condition:
-        raise ValueError('Locked')
 
 
 def encode(data):
@@ -76,7 +77,7 @@ class Unlock:
         self.scope = dict(executor=name, tabId=name, origin='https://profile.harness.invalid',
                           field='profile-key', action='unlock-profile', requestId=str(uuid.uuid4()),
                           runnerFingerprint=sha256(public).hexdigest(), expiresAt=now() + 60000,
-                          recipeDigest=sha256(('unlock-profile/v1/' + name).encode()).hexdigest())
+                          recipeDigest=sha256((RECIPE + name).encode()).hexdigest())
         self.starts = set()
         self.pending = {}
 
@@ -122,9 +123,9 @@ class Request(BaseHTTPRequestHandler):
             self.send_header('Content-Type', 'application/json')
             self.end_headers()
             self.wfile.write(json.dumps(reply).encode())
-        except Exception:
+        except Exception as error:
             server.finished = True
-            server.failed = True
+            server.failed = error
             self.send_response(403)
             self.end_headers()
 
@@ -155,27 +156,15 @@ def restore(archive, home, key, aad):
                 require(output.tell() == member.size)
 
 
-def save(archive, home, key, aad):
-    buffer = io.BytesIO()
-    with tarfile.open(fileobj=buffer, mode='w', dereference=False) as tar:
-        for path in home.rglob('*'):
-            if not path.is_symlink() and (path.is_dir() or path.is_file()):
-                require(buffer.tell() + path.stat().st_size <= LIMIT)
-                tar.add(path, arcname=str(path.relative_to(home)), recursive=False,
-                        filter=lambda item: item if item.isfile() or item.isdir() else None)
-    require(buffer.tell() <= LIMIT)
-    nonce = os.urandom(12)
-    pending = archive.with_suffix('.pending')
-    with pending.open('wb') as out:
-        out.write(nonce + AESGCM(key).encrypt(nonce, buffer.getvalue(), aad))
-        out.flush()
-        os.fsync(out.fileno())
-    pending.replace(archive)
-    directory = os.open(archive.parent, os.O_RDONLY)
-    try:
-        os.fsync(directory)
-    finally:
-        os.close(directory)
+def reopen(archive, home, key, aad):
+    """Hand the profile to the other browser under the same approval: once, saved first, from the saved copy."""
+    require(RECIPE == 'unlock-profile/v2/')
+    require_closed()
+    save(archive, home, key, aad)
+    shutil.rmtree(home)
+    os.environ['PROFILE_BROWSER'] = other_browser()
+    restore(archive, home, key, aad)
+    admit(home)
 
 
 def session(store, work, name):
@@ -189,9 +178,12 @@ def session(store, work, name):
     signal.alarm(60)
     with UnixStreamServer(str(pending), Request) as server:
         server.unlock = Unlock(name)
-        server.failed = server.finished = False
+        server.failed = None
+        server.finished = False
         def load(key):
             restore(archive, home, key, aad)
+            admit(home)
+            hand_over_page(home)
             server.key = key
         server.restore = load
         # The executor treats phone.sock as readiness. Publish only after listen, without replacing a peer.
@@ -199,13 +191,22 @@ def session(store, work, name):
         pending.unlink()
         while not server.finished:
             server.handle_request()
-        require(not server.failed)
+        if server.failed:
+            raise server.failed
         del server.unlock
     signal.alarm(0)
     address.unlink()
     print('ready', flush=True)
-    if sys.stdin.readline() == 'save\n':
+    command = sys.stdin.readline()
+    if command == 'switch\n':
+        reopen(archive, home, server.key, aad)
+        print('switched', flush=True)
+        command = sys.stdin.readline()
+    if command == 'save\n':
         save(archive, home, server.key, aad)
+        return
+    # Anything else, such as a second switch, ends the session with the last good save.
+    require(command == '')
 
 
 if __name__ == '__main__':
@@ -219,5 +220,7 @@ if __name__ == '__main__':
         work = Path('/tmp/protected')
         work.mkdir(mode=0o700)
         session(store, work, os.uname().nodename)
+    except Refused as refusal:
+        sys.exit(str(refusal))
     except Exception:
         sys.exit('Protected profile locked or save failed.')

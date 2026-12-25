@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 const project = fileURLToPath(new URL('../ios/App/App.xcodeproj/project.pbxproj', import.meta.url));
 const plistBuddy = '/usr/libexec/PlistBuddy';
+const needsMac = process.platform !== 'darwin' || !existsSync('/usr/bin/plutil');
+const macReason = 'needs a Mac: requires /usr/bin/plutil';
 let directory: string;
 let source: string;
 let plist: string;
@@ -70,19 +72,22 @@ afterEach(() => {
 	rmSync(source, { recursive: true, force: true });
 });
 
-test.runIf(process.platform === 'darwin')('a Debug build does not stamp the bundle', () => {
+test('a Debug build does not stamp the bundle (needs a Mac)', (ctx) => {
+	if (needsMac) ctx.skip(macReason);
 	expect(stamp('Debug').status).toBe(0);
 	expect(revisionOf()).toBeNull();
 });
 
-test.runIf(process.platform === 'darwin')('a Release build stamps the exact commit', () => {
+test('a Release build stamps the exact commit (needs a Mac)', (ctx) => {
+	if (needsMac) ctx.skip(macReason);
 	const result = stamp('Release');
 	expect(result.stderr).toBe('');
 	expect(result.status).toBe(0);
 	expect(revisionOf()).toBe(git('rev-parse', 'HEAD'));
 });
 
-test.runIf(process.platform === 'darwin')('a Release build refuses a modified tracked file', () => {
+test('a Release build refuses a modified tracked file (needs a Mac)', (ctx) => {
+	if (needsMac) ctx.skip(macReason);
 	writeFileSync(join(source, 'tracked.txt'), 'two\n');
 	const result = stamp('Release');
 	expect(result.status).not.toBe(0);
@@ -90,7 +95,8 @@ test.runIf(process.platform === 'darwin')('a Release build refuses a modified tr
 	expect(revisionOf()).toBeNull();
 });
 
-test('every Xcode object has one identity and build phases reference build files', () => {
+test('every Xcode object has one identity and build phases reference build files (needs a Mac)', (ctx) => {
+	if (needsMac) ctx.skip(macReason);
 	const raw = readFileSync(project, 'utf8');
 	// plutil silently drops collisions. Check the raw keys before decoding.
 	const keys = [...raw.matchAll(/^\t\t([\dA-F]{24}) (?:\/\*.*?\*\/ )?= \{/gim)].map(

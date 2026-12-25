@@ -1,3 +1,4 @@
+import { readHub } from '@dafuga01/factory-runtime/modules/readHub';
 import {
 	projectBuiltResponseSchema,
 	type BuildBadgeData,
@@ -9,6 +10,7 @@ import {
 	type ProjectBuiltWireResponse,
 	type ProjectBuildView
 } from './BuildStatusFactory.types';
+import { toPartTests } from './TestFactory.breakdown';
 import { toDesignMatchData } from './UIBuildFactory.designMatch';
 import { mapLocation, mapMissingParts } from './UIBuildFactory.location';
 
@@ -16,6 +18,7 @@ export type * from './BuildStatusFactory.types';
 
 const SAFE_PROJECT_RE = /^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}$/;
 const MATCH_THRESHOLD = 90;
+const read = readHub({ cache: 'default' });
 
 const isBuiltKind = (status: BuildStatusKind) =>
 	status === 'built-match' || status === 'built-differs' || status === 'not-compared';
@@ -76,6 +79,13 @@ export function toProjectBuildView(raw: ProjectBuiltWireResponse): ProjectBuildV
 		branch: raw.branch,
 		progress: toBuildProgressData(raw),
 		parts: raw.parts.map((entry) => toBuildBadgeData(entry, raw.parts)),
+		partTests: Object.fromEntries(
+			raw.parts.flatMap((entry) => {
+				const visual = entry.kind !== 'factory';
+				const tests = toPartTests(entry.id, entry.testRun, raw.commit, visual);
+				return tests ? [[entry.id, tests]] : [];
+			})
+		),
 		connectedParts: raw.connectedParts,
 		notConnectedParts: raw.notConnectedParts
 	};
@@ -87,13 +97,9 @@ export async function fetchProjectBuiltStatus(
 	send: typeof fetch = fetch
 ): Promise<ProjectBuildView> {
 	if (!SAFE_PROJECT_RE.test(project)) throw new Error('Invalid project identifier');
-	const res = await send(`/api/explore/built/${encodeURIComponent(project)}`, {
-		method: 'GET',
-		credentials: 'same-origin',
-		redirect: 'error'
-	});
+	const res = await read(`/api/explore/built/${encodeURIComponent(project)}`, { send });
 	if (!res.ok) throw new Error(`Built status unavailable (${res.status})`);
-	return toProjectBuildView(projectBuiltResponseSchema.parse(await res.json()));
+	return toProjectBuildView(projectBuiltResponseSchema.parse(res.data));
 }
 
 function resolveInputStatus(
