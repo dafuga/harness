@@ -47,7 +47,7 @@ RUN wget --quiet --timeout=30 --tries=3 --limit-rate="${DOWNLOAD_KBPS}k" -O /tmp
  && google-chrome-stable --version | grep -qwF "$CHROME_VERSION" \
  && /opt/light-browser/chrome-headless-shell --version | grep -qwF "$CHROME_VERSION"
 COPY --chmod=0644 protected-chrome-policy.json /etc/opt/chrome/policies/managed/harness.json
-COPY --chmod=0644 protected-chrome-health.py /opt/browser/protected-chrome-health.py
+COPY --chmod=0644 protected-chrome-health.py protected_sign_in.py /opt/browser/
 COPY --chmod=0644 protected-profile.py protected_profile_archive.py /opt/browser/
 COPY --chmod=0644 light-browser.py light_browser_input.py /opt/browser/
 COPY --chmod=0755 protected-entrypoint.sh /opt/browser/protected-entrypoint.sh
