@@ -1,11 +1,14 @@
 import { execFile } from 'node:child_process';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { appendFile, mkdtemp, mkdir, rm, utimes, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { promisify } from 'node:util';
 import { quotaTranscriptFiles } from '../../../src/adapters/projects-sessions/tracker-quota-usage/quotaTranscriptFiles';
 import { expect, test, vi } from 'vitest';
-import { readQuotaTranscriptUsage } from '../../../src/adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage';
+import {
+	createQuotaTranscriptCache,
+	readQuotaTranscriptUsage
+} from '../../../src/adapters/projects-sessions/tracker-quota-usage/readQuotaTranscriptUsage';
 import { trackerQuotaUsage } from '../../../src/utils/projects-sessions/trackerQuotaUsage';
 import { trackerQuotaUsageSchema } from '../../../src/utils/projects-sessions/trackerQuotaUsageSchema';
 
@@ -184,6 +187,78 @@ test('a lost lease stops quota discovery before entering any child directory', a
 		expect(spy).toHaveBeenCalledTimes(1);
 	} finally {
 		spy.mockRestore();
+		await rm(root, { recursive: true, force: true });
+	}
+});
+
+test('incremental quota cache reads only new bytes, skips unchanged files, and prunes past date dirs', async () => {
+	const root = await mkdtemp(join(tmpdir(), 'quota-incremental-'));
+	const fs = await import('node:fs/promises');
+	const claudeFile = join(root, 'claude', 'proj', 'session.jsonl');
+	const codexFile = join(root, 'codex', '2026', '11', '29', 'rollout.jsonl');
+	const oldCodexDir = join(root, 'codex', '2026', '11', '20');
+	const oldCodexFile = join(oldCodexDir, 'old.jsonl');
+	try {
+		await fixture(claudeFile, [claude(1, 10)]);
+		await fixture(codexFile, [codex('gpt-6.2-sol', 1), codexTokens(100, 10, 1)]);
+		await fixture(oldCodexFile, [codex('gpt-6.2-sol', 48), codexTokens(50, 5, 48)]);
+		const oldTime = new Date(now - 9 * 24 * hour);
+		await utimes(oldCodexFile, oldTime, oldTime);
+
+		const roots = { claude: [join(root, 'claude')], codex: [join(root, 'codex')], gemini: [] };
+		const cache = createQuotaTranscriptCache();
+
+		// Spy on open() and readdir() to prove bounded reads deterministically (no clock).
+		const opened: string[] = [];
+		const readOffsets: Array<{ path: string; position: number | null | undefined }> = [];
+		const realOpen = fs.open;
+		const openSpy = vi.spyOn(fs, 'open').mockImplementation(async (path, flags, mode) => {
+			const handle = await realOpen(path, flags, mode);
+			opened.push(String(path));
+			const realRead = handle.read.bind(handle);
+			handle.read = (async (buf: any, offset?: any, length?: any, position?: any) => {
+				readOffsets.push({ path: String(path), position });
+				return realRead(buf, offset, length, position);
+			}) as typeof handle.read;
+			return handle;
+		});
+		const dirsRead: string[] = [];
+		const realReaddir = fs.readdir;
+		const readdirSpy = vi.spyOn(fs, 'readdir').mockImplementation(async (path, options) => {
+			dirsRead.push(String(path));
+			return realReaddir(path, options as any);
+		});
+
+		try {
+			// Scan 1: reads active Claude & Codex files, skips past date dir 2026/11/20.
+			const first = await readQuotaTranscriptUsage(roots, new Map(), now, undefined, cache);
+			expect(first.day.models.find((m) => m.model === 'Claude Opus')?.tokens).toBe(25);
+			expect(first.day.models.find((m) => m.model === 'Codex Sol')?.tokens).toBe(110);
+			expect(dirsRead).not.toContain(oldCodexDir);
+			expect(opened).not.toContain(oldCodexFile);
+
+			// Scan 2: unchanged files -> zero open() calls and identical counts.
+			opened.length = 0;
+			readOffsets.length = 0;
+			const second = await readQuotaTranscriptUsage(roots, new Map(), now, undefined, cache);
+			expect(opened).toEqual([]);
+			expect(second).toEqual(first);
+
+			// Scan 3: append 1 line to each -> opens only appended files and reads from prior offset > 0.
+			await appendFile(claudeFile, `\n${JSON.stringify(claude(2, 30))}`);
+			await appendFile(codexFile, `\n${JSON.stringify(codexTokens(140, 20, 0.5))}`);
+			const third = await readQuotaTranscriptUsage(roots, new Map(), now, undefined, cache);
+			expect(opened.sort()).toEqual([claudeFile, codexFile].sort());
+			expect(
+				readOffsets.every((entry) => typeof entry.position === 'number' && entry.position > 0)
+			).toBe(true);
+			expect(third.day.models.find((m) => m.model === 'Claude Opus')?.tokens).toBe(70);
+			expect(third.day.models.find((m) => m.model === 'Codex Sol')?.tokens).toBe(160);
+		} finally {
+			openSpy.mockRestore();
+			readdirSpy.mockRestore();
+		}
+	} finally {
 		await rm(root, { recursive: true, force: true });
 	}
 });
