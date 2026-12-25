@@ -25,3 +25,13 @@ export interface ModelPolicyReceiptCheck {
 	/** True when the receipt matches, whatever the computer did with the table. */
 	verified: boolean;
 }
+
+/** The latest receipt of one computer, as the status reply lists it. */
+export interface ModelPolicyReceiptReport {
+	node: string;
+	version: number;
+	state: ModelPolicyReceiptStatus;
+	would_accept: boolean;
+	reason: string | null;
+	received_at: number;
+}
