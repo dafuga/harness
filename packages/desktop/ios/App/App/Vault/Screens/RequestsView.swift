@@ -137,7 +137,13 @@ struct PrivateBrowserReviewView: View {
                 }
                 .disabled(model.workInProgress || submission != nil)
             } footer: {
-                Text("Unlock this browser for one session. Each fill needs separate approval.")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Unlock this browser for one session. Each fill needs separate approval.")
+                    if offer.mayReopen {
+                        Text("Harness may reopen the page once more during this session.")
+                            .accessibilityIdentifier("profile-may-reopen")
+                    }
+                }
             }
         } else {
             Text("This browser unlock request is unavailable.")
