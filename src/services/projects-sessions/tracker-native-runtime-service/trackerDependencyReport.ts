@@ -95,6 +95,32 @@ export function alertUnresolvedDependencyWait(
 	);
 }
 
+/** Route a multi-dependency block without per-dependency structured waits to its owner, once per reason. */
+export function alertBatchDependencyWait(
+	store: TrackerPersistenceService,
+	item: TrackerDependencyWaitItem,
+	now: number
+): void {
+	const owner =
+		[item.blocked_owner?.trim(), item.owner?.trim(), 'Chief of Staff'].find(Boolean) ??
+		'Chief of Staff';
+	const short = item.id.slice(0, 6);
+	recordWatchdogAlert(
+		store,
+		{
+			itemId: item.id,
+			kind: dependencyWaitAlertKind,
+			key: `${item.id}:${dependencyWaitAlertKind}`,
+			reason:
+				`Blocked batch names several dependencies without a structured owner and recheck per dependency: ${item.blocked_reason}. ` +
+				`Owner: ${owner}. Give each dependency its own structured wait with tracker block ${short} --on <item> --owner <name> --recheck <ISO>, ` +
+				`so one cleared dependency releases its work while the others stay blocked; item ${short} stays blocked until then.`,
+			identity: `batch:${item.blocked_reason}`
+		},
+		now
+	);
+}
+
 const seenRunKey = (itemId: string) => `dependency_wait_seen:${itemId}`;
 
 /** Surface exactly one actionable watchdog alert for a missed, stale, failed or pending wait. */

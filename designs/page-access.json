@@ -232,7 +232,8 @@
         "builds",
         "built",
         "comments",
-        "imports"
+        "imports",
+        "platforms"
       ]
     },
     "prototype": {
@@ -251,6 +252,7 @@
         "built",
         "comments",
         "imports",
+        "platforms",
         "review"
       ]
     },

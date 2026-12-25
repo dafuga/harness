@@ -68,15 +68,15 @@ test.each(['primary', 'dry', 'publish', 'busy', 'wrong', 'trust', 'conflict', 'e
 
 test('admits installed scenarios and rejects shell changes and native spot tests', async () => {
 	const { nucSelection } = await import('../scripts/shared-checks/checkScheduling');
-	const name = 'adapter.projects-sessions-tracker-tmux-adapter-tracker-managed-usage';
+	const name = 'adapter.handler-runtime';
 	const portable = {
 		id: 'examples-' + name + ':examples',
-		cwd: '.',
+		cwd: 'packages/reports',
 		timeoutMs: 180000,
 		command: [
 			'/bin/sh',
 			'-c',
-			'bun test/verification-output.ts vitest test/examples/' + name + '.test.ts'
+			'bun ../../test/verification-output.ts vitest test/examples/' + name + '.test.ts'
 		]
 	};
 	const mac = {

@@ -1,9 +1,9 @@
 import type {
 	HomeWorkProject,
 	HomeWorkState
-} from '../../../../reports/src/lib/projects-sessions/hub-home/homeLive.types';
-import type { OverviewCard } from '../../../../reports/src/lib/projects-sessions/project-overview/projectOverview.types';
-import type { ProjectOverviewTask } from '../../../../reports/src/lib/projects-sessions/hub-home/ProjectsFactory';
+} from '$reports/lib/projects-sessions/hub-home/homeLive.types';
+import type { OverviewCard } from '$reports/lib/projects-sessions/project-overview/projectOverview.types';
+import type { ProjectOverviewTask } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
 
 const WORK_DOT: Partial<Record<HomeWorkState, ProjectOverviewTask['dotColor']>> = {
 	running: 'info',
