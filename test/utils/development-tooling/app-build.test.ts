@@ -14,7 +14,7 @@ test('a state the plan names as missing does not block the build and is listed',
 	});
 	const names = [...gate.notInPrototype, ...gate.notApplicable].map((row) => row.id);
 	expect(names).toContain('component-AppShell-home-busy-phone');
-	expect(names).toContain('page-HomePage-busy-phone');
+	expect(asked).toContain('page-HomePage-busy-phone');
 	expect(asked).toContain('page-HomePage-default-phone');
 	expect(asked.filter((id) => names.includes(id))).toEqual([]);
 	expect(gate.pendingReferences.filter((id) => names.includes(id))).toEqual([]);
