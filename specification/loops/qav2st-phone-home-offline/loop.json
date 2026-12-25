@@ -2,7 +2,7 @@
 	"name": "qav2st-phone-home-offline",
 	"goal": "A paired iPhone opens Home and the Vault while its Mac is away, and no answer is sent from the saved copy.",
 	"createdAt": "2026-12-25T06:23:55.109Z",
-	"updatedAt": "2026-12-25T06:23:55.109Z",
+	"updatedAt": "2026-12-25T06:38:10.261Z",
 	"template": "bug-fix",
 	"templateLineage": [
 		"bug-fix"
@@ -13,12 +13,16 @@
 		{
 			"id": "spec",
 			"title": "Identify the failing behavior, expected behavior, and reproduction.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-25T06:37:32.170Z",
+			"evidence": "DesktopRootRouteView shows only a retry page while a paired iPhone cannot reach its Mac, so Home and the Vault button inside it never open."
 		},
 		{
 			"id": "coverage",
 			"title": "Explain why existing standardized tests missed the bug; name the scenario, fixture, lifecycle or assertion gap and reusable test change.",
-			"status": "pending"
+			"status": "complete",
+			"completedAt": "2026-12-25T06:38:10.261Z",
+			"evidence": "ui-remote-phone.spec.ts asserted the retry page as the wanted state and never covered a computer reached before, a saved copy or the Vault while away."
 		},
 		{
 			"id": "red",
