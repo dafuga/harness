@@ -9,19 +9,23 @@
 		lede,
 		footnote = 'Use the same account on every device.',
 		standalone = false,
+		logo = 60,
 		children
 	}: {
 		title?: string;
 		lede?: string;
 		footnote?: string;
 		standalone?: boolean;
+		logo?: 44 | 60;
 		children: Snippet;
 	} = $props();
 </script>
 
 <hx-main data-part="SignInPage" class="gate" class:standalone aria-label="Sign in to Harness">
 	<hx-div class="card">
-		<hx-span class="logo"><BrandMark size={36} label="Harness" /></hx-span>
+		<hx-span class="logo" class:compact-logo={logo === 44}
+			><BrandMark size={logo === 44 ? 26 : 36} label="Harness" /></hx-span
+		>
 		<hx-h1 class="title">{title}</hx-h1>
 		{#if lede}<hx-p class="lede">{lede}</hx-p>
 		{:else}<hx-p class="hint"
@@ -82,6 +86,10 @@
 		color: var(--hx-color-primary);
 		background: var(--hx-color-background);
 		border-radius: var(--hx-radius-large);
+	}
+	.logo.compact-logo {
+		width: var(--hx-space-44);
+		height: var(--hx-space-44);
 	}
 	.title {
 		margin: 0;
