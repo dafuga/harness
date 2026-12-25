@@ -26,7 +26,9 @@ import type {
 } from './trackerSessionHealth.types';
 import { trackerWatchdogWindows } from './trackerWatchdogPort';
 
-const healthKinds = new Set(['missing', 'launch-stuck', 'orphan', 'finished']);
+const healthKinds = new Set(
+	'missing manual-liveness-unknown launch-stuck orphan finished'.split(' ')
+);
 
 export function readTrackerSessionHealth(
 	store: TrackerPersistenceService,
