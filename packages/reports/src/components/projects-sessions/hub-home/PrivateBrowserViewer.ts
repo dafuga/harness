@@ -4,6 +4,9 @@ import type {
 	PrivateBrowserViewerView
 } from './PrivateBrowserViewer.types';
 
+/** Svelte context key supplied by the host app (Hub) so Reports never imports Hub. */
+export const privateBrowserConnectKey = Symbol('private-browser-connect');
+
 /** The words of the approved design. No screen says which browser runs or how a page was opened. */
 const labels: Record<PrivateBrowserViewerState, [string, string]> = {
 	connecting: ['Connecting', 'working'],
