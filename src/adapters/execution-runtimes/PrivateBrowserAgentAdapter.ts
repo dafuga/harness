@@ -100,7 +100,11 @@ export class PrivateBrowserAgentAdapter {
 
 	private async requestPrivateEntry(): Promise<{ requestId: string } | undefined> {
 		const { gate, deviceId, nativeEntry, viewerEntry } = this.config;
-		const receipt = await gate.request(deviceId, viewerEntry?.prepare);
+		// Without a reviewed field nobody gets control, so there is no page to check afterwards.
+		const reviewed = async () => {
+			if (!nativeEntry.reviewedField()) throw new Error('No reviewed field.');
+		};
+		const receipt = await gate.request(deviceId, viewerEntry?.prepare ?? reviewed);
 		if (!receipt) return undefined;
 		try {
 			if (viewerEntry) {
