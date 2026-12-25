@@ -7,7 +7,7 @@
 	"AppShell-computers": "output/build-plans/prototypes/harness-hub-final/computers",
 	"AppShell-default": "output/build-plans/prototypes/harness-hub-final/app-shell",
 	"AppShell-empty": "output/build-plans/prototypes/harness-hub-final/app-shell",
-	"AppShell-home": "output/build-plans/prototypes/harness-hub-final/home-settings",
+	"AppShell-home": "output/build-plans/prototypes/harness-hub-final/browsers-home-shell",
 	"AppShell-loading": "output/build-plans/prototypes/harness-hub-final/app-shell",
 	"AppShell-plans": "output/build-plans/prototypes/harness-hub-final/plans",
 	"AppShell-platforms": "output/build-plans/prototypes/harness-hub-final/platforms",
