@@ -2,13 +2,15 @@ import { scanApprovalWaits } from './approvalWaits';
 import type { ChiefAlertKind, EnqueueEntry, ScanContext, StoredOpRow } from './chiefAlerts.types';
 import { readChiefMeta, writeChiefMeta } from './chiefAlertsSchema';
 import { nextScheduledDigest } from './chiefDigest';
+import { pruneChiefInbox } from './chiefInboxPrune';
 
 const waitingOnCosPattern = /\bwaiting on (?:the )?chief of staff\b|\bwaiting on cos\b/i;
 const cloudMessage = /^Hub message ([a-z0-9]{10}-[a-f0-9]{8}) to Chief of Staff: (.+)$/;
 const cosNotePattern = /^\[hub-message:cos:([^\]]+)\]\s*(.+)$/s;
 
-/** Scan new journal ops and scheduled digest slots, enqueueing deduplicated CoS alerts/digests. */
+/** Prune old acknowledged rows, then enqueue deduplicated CoS alerts and due digests. */
 export function scanChiefWork(ctx: ScanContext): number {
+	pruneChiefInbox(ctx.sql, ctx.now);
 	let enqueued = scanOpsForAlerts(ctx);
 	for (const entry of scanApprovalWaits(ctx)) {
 		if (persistChiefEntry(ctx, entry)) enqueued++;
