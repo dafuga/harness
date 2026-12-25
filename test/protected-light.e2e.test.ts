@@ -12,6 +12,7 @@ import { withTempDir } from './support/temporary';
 const socket = process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET ?? '';
 const shop = 'http://127.0.0.1:18766';
 const password = { type: 'text', text: 'synthetic-password' };
+const check = '/opt/browser/protected-chrome-health.py';
 
 type Box = Awaited<ReturnType<typeof protectedContainer>>;
 
@@ -72,7 +73,8 @@ test.skipIf(!socket)(
 			const box = await protectedContainer(socket, config, {
 				profile,
 				reopen: true,
-				reviewedRead: () => box.inside('python3', '/opt/browser/protected-chrome-health.py')
+				// As long as the real driver allows: without a network the check takes a while to give up.
+				reviewedRead: () => box.docker(['exec', box.name, 'python3', check], 45_000)
 			});
 			const { broker, container, docker, inside, lock, name, open } = box;
 			const measured: Record<string, unknown> = {};
