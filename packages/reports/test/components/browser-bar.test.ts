@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
 import BrowserBar from '../../src/components/projects-sessions/hub-home/BrowserBar.svelte';
@@ -111,5 +112,60 @@ describe('BrowserBar', () => {
 		expect(html).not.toContain('deploy-user');
 		expect(html).not.toContain('super-secret-pass');
 		expect(environmentBadge(secretEnv).label).toBe('Ready');
+	});
+});
+
+describe('BrowserBar environment dot state', () => {
+	test('maps environment dot state truthfully for asleep, awake, and unknown', () => {
+		const asleepEnv: AppEnvironmentItem = {
+			id: 'staging',
+			name: 'Staging',
+			version: 'v1.0',
+			address: 'https://staging.example.test',
+			state: 'asleep',
+			canBeOpened: 'asleep'
+		};
+		const awakeEnv: AppEnvironmentItem = {
+			id: 'prod',
+			name: 'Production',
+			version: 'v1.0',
+			address: 'https://prod.example.test',
+			state: 'ready',
+			health: 'healthy',
+			canBeOpened: 'yes'
+		};
+		const unknownEnv = {
+			id: 'dev',
+			name: 'Dev',
+			version: 'v1.0',
+			address: 'https://dev.example.test',
+			state: 'mystery' as AppEnvironmentItem['state'],
+			canBeOpened: 'yes' as const
+		};
+
+		expect(environmentBadge(asleepEnv).state).toBe('paused');
+		expect(environmentBadge(awakeEnv).state).toBe('ready');
+		expect(environmentBadge(unknownEnv).state).toBe('unknown');
+
+		const asleepHtml = render(BrowserBar, {
+			props: { environments: [asleepEnv], selectedEnvironmentId: 'staging' }
+		}).body;
+		const awakeHtml = render(BrowserBar, {
+			props: { environments: [awakeEnv], selectedEnvironmentId: 'prod' }
+		}).body;
+		const unknownHtml = render(BrowserBar, {
+			props: { environments: [unknownEnv], selectedEnvironmentId: 'dev' }
+		}).body;
+		expect(asleepHtml).toContain('class="bb-dot" data-state="paused"');
+		expect(awakeHtml).toContain('class="bb-dot" data-state="ready"');
+		expect(unknownHtml).toContain('class="bb-dot" data-state="unknown"');
+
+		const css = readFileSync(
+			new URL('../../src/components/projects-sessions/hub-home/BrowserBar.css', import.meta.url),
+			'utf8'
+		);
+		expect(css).not.toMatch(/\.bb-dot\s*\{[^}]*--hx-color-success/);
+		expect(css).toMatch(/\.bb-dot\[data-state='ready'\]\s*\{[^}]*--hx-color-success/);
+		expect(css).toMatch(/\.bb-dot\[data-state='paused'\][^}]*--hx-color-warning/);
 	});
 });

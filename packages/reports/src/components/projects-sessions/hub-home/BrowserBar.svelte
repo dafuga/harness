@@ -93,7 +93,7 @@
 					disabled={!onPickEnvironment || loading}
 					onclick={() => (envMenuOpen = !envMenuOpen)}
 				>
-					<hx-span class="bb-dot" data-state={activeBadge?.state ?? 'ready'} aria-hidden="true"
+					<hx-span class="bb-dot" data-state={activeBadge?.state ?? 'unknown'} aria-hidden="true"
 					></hx-span>
 					<hx-span>{activeEnv.name.trim() || activeEnv.id}</hx-span>
 					<HarnessIcon name="chevron-down" size={14} />

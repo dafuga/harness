@@ -20,7 +20,7 @@
 	import PreviewTopBar from './PreviewTopBar.svelte';
 	import StatusLabel from './StatusLabel.svelte';
 	import UndoMessage from './UndoMessage.svelte';
-	import { platformEffectiveScreenSize } from './previewPlatform';
+	import { platformEffectiveScreenSize, screenSizeForWidth } from './previewPlatform';
 	import { AppPageControls } from './appPageControls.svelte';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	import './AppPage.css';
@@ -36,6 +36,7 @@
 	let platformMenuOpen = $state(false);
 	let localPlatformId = $state<string | null>(null);
 	let selectedSize = $state<PreviewPlatformScreenSize | undefined>(undefined);
+	let viewportWidth = $state(typeof window !== 'undefined' ? window.innerWidth : 1440);
 	let replying = $state<string>();
 	let selectedPart = $state<AppPartSelection | null>(null);
 	let currentPage = $state('');
@@ -46,11 +47,12 @@
 	const context = $derived(replying ? '' : (comparison?.note ?? ''));
 	$effect(() => {
 		if (controls.reset(p.projectId)) {
-			selectedPart = null; replying = undefined; currentPage = notice = ''; comparison = undefined; comparing = false;
+			selectedSize = undefined; selectedPart = null; replying = undefined; currentPage = notice = ''; comparison = undefined; comparing = false;
 		}
 	});
 	const barScreenSize = $derived<PreviewPlatformScreenSize>(selectedSize ?? p.initialScreenSize ?? 'auto');
-	const screenSize = $derived<AppScreenSize>(platformEffectiveScreenSize(barScreenSize === 'auto' ? 'desktop' : barScreenSize, activePlatform?.id) as AppScreenSize);
+	const resolvedBarSize = $derived(barScreenSize === 'auto' ? screenSizeForWidth(viewportWidth) : barScreenSize);
+	const screenSize = $derived<AppScreenSize>(platformEffectiveScreenSize(resolvedBarSize, activePlatform?.id) as AppScreenSize);
 	const activeEnv = $derived(controls.active(p));
 	const scopeKey = $derived(activeEnv ? `${p.projectId}::${activeEnv.id}::${activeEnv.version}` : '');
 	const openCounts = $derived(computeOpenCommentCounts(p.environments, p.commentsByEnvironment ?? {}));
@@ -59,7 +61,8 @@
 	const reload = $derived(p.onReload ? () => void p.onReload?.(activeEnv?.id) : undefined);
 	const projectLabel = $derived(p.projectName?.trim() || 'App');
 	const activePageOption = $derived(p.pages?.find((item) => item.id === currentPage || item.label === (currentPage || p.pageName)) ?? p.pages?.[0]);
-	const headerTitle = $derived(activePageOption?.label ?? p.pageName?.trim() ?? projectLabel);
+	const activePageName = $derived(activePageOption?.label?.trim() || currentPage.trim() || p.pageName?.trim() || '');
+	const headerTitle = $derived(activePageName || projectLabel);
 	const headerSubtitle = $derived(headerTitle === projectLabel ? null : projectLabel);
 
 	function pickEnv(nextId: string) {
@@ -75,9 +78,11 @@
 	}
 </script>
 
+<svelte:window bind:innerWidth={viewportWidth} />
+
 <hx-section class="ap-shell" data-part="AppPage" data-harness-component="app-page" data-project-id={p.projectId} aria-label="App environment viewer">
 	<hx-div class="ap-chrome">
-		<PreviewTopBar partName="AppPage" title={headerTitle} subtitle={headerSubtitle} projectName={projectLabel} backLabel="Back to the Hub" onBack={p.onBack} pages={p.pages} currentPageId={activePageOption?.id} pageMenuLabel="App pages" onSelectPage={(nextId) => { const found = p.pages?.find((item) => item.id === nextId); currentPage = found?.id ?? nextId; p.onSelectPage?.(nextId); }} platforms={p.platforms} selectedPlatformId={activePlatform?.id ?? null} screenSize={barScreenSize} {platformMenuOpen} {labelsOn} onTogglePlatformMenu={(next) => (platformMenuOpen = next)} onSelectPlatform={(next) => { localPlatformId = next; p.onPlatformChange?.(next); }} onSelectScreenSize={(next) => { selectedSize = next; controls.size = next === 'auto' ? 'desktop' : next; }} onToggleLabels={(next) => { labelsOn = next; if (next) commentMode = false; }} showCompare={Boolean(activeEnv)} {comparing} onToggleCompare={() => { comparing = !comparing; comparison = undefined; commentMode = false; }} showComments={Boolean(review)} {commentsOpen} commentCount={review?.messages.length ?? 0} onToggleComments={() => { commentsOpen = !commentsOpen; commentMode = commentsOpen && !labelsOn; }} />
+		<PreviewTopBar partName="AppPage" title={headerTitle} subtitle={headerSubtitle} projectName={projectLabel} backLabel="Back to the Hub" onBack={p.onBack} pages={p.pages} currentPageId={activePageOption?.id} pageMenuLabel="App pages" onSelectPage={(nextId) => { const found = p.pages?.find((item) => item.id === nextId); currentPage = found?.id ?? nextId; p.onSelectPage?.(nextId); }} platforms={p.platforms} selectedPlatformId={activePlatform?.id ?? null} screenSize={barScreenSize} {platformMenuOpen} {labelsOn} onTogglePlatformMenu={(next) => (platformMenuOpen = next)} onSelectPlatform={(next) => { localPlatformId = next; p.onPlatformChange?.(next); }} onSelectScreenSize={(next) => { selectedSize = next; controls.size = next === 'auto' ? null : next; }} onToggleLabels={(next) => { labelsOn = next; if (next) commentMode = false; }} showCompare={Boolean(activeEnv)} {comparing} onToggleCompare={() => { comparing = !comparing; comparison = undefined; commentMode = false; }} showComments={Boolean(review)} {commentsOpen} commentCount={review?.messages.length ?? 0} onToggleComments={() => { commentsOpen = !commentsOpen; commentMode = commentsOpen && !labelsOn; }} />
 		<PreviewMetaStrip subject={p.pageName || p.projectName || 'App'} platformName={activePlatform?.name ?? null} commit={p.commit} commitState={p.commitState} build={p.build} buildProgress={p.buildProgress} commitLine={p.commitLine} buildLine={p.buildLine} showCompare={!comparing} onComparePage={p.onComparePage} />
 		{#if !p.error && p.environments.length > 0}<BrowserBar environments={p.environments} selectedEnvironmentId={activeEnv?.id} openCommentsByEnvironment={openCounts} allowedHosts={p.allowedHosts} loading={p.loading} onPickEnvironment={pickEnv} onReload={reload} />{/if}
 	</hx-div>

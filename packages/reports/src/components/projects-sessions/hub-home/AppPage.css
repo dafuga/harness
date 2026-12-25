@@ -1,7 +1,9 @@
 .ap-shell {
 	display: flex;
 	flex-direction: column;
-	min-height: 100%;
+	flex: 1 1 auto;
+	height: 100%;
+	min-height: 0;
 	min-width: 0;
 	background: var(--hx-color-background);
 	color: var(--hx-color-text);
@@ -19,10 +21,15 @@
 }
 .ap-body {
 	flex: 1 1 auto;
+	display: flex;
+	flex-direction: column;
 	min-height: 0;
 	min-width: 0;
-	padding: var(--hx-space-12);
+	padding: 0;
 	overflow: auto;
+}
+.ap-body > [data-harness-component='empty-message'] {
+	margin: auto;
 }
 .ap-head {
 	display: flex;
@@ -43,11 +50,28 @@
 	font-size: var(--hx-type-size-compact);
 }
 .ap-layout {
+	flex: 1 1 auto;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	gap: var(--hx-space-16);
-	align-items: start;
+	grid-template-rows: minmax(0, 1fr);
+	gap: 0;
+	align-items: stretch;
+	min-height: 100%;
 	min-width: 0;
+}
+.ap-layout > .aw-shell {
+	flex: 1 1 auto;
+	min-height: 100%;
+	border: 0;
+	border-radius: 0;
+}
+.ap-with-comments {
+	padding: var(--hx-space-12);
+	gap: var(--hx-space-16);
+}
+.ap-with-comments > .aw-shell {
+	border: var(--hx-border-thin) solid var(--hx-color-border);
+	border-radius: var(--hx-radius-xlarge);
 }
 @media (min-width: 980px) {
 	.ap-with-comments {

@@ -111,10 +111,15 @@
 	width: 8px;
 	height: 8px;
 	border-radius: var(--hx-radius-pill);
-	background: var(--hx-color-success);
+	background: var(--hx-color-text-muted);
 	flex: none;
 }
+.bb-dot[data-state='ready'] {
+	background: var(--hx-color-success);
+}
 .bb-dot[data-state='asleep'],
+.bb-dot[data-state='paused'],
+.bb-dot[data-state='waiting'],
 .bb-dot[data-state='warning'] {
 	background: var(--hx-color-warning);
 }

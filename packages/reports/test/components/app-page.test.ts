@@ -1,5 +1,5 @@
 import { render } from 'svelte/server';
-import { describe, expect, test } from 'vitest';
+import { describe, expect, test, vi } from 'vitest';
 import AppPage from '../../src/components/projects-sessions/hub-home/AppPage.svelte';
 import type { AppEnvironmentComments } from '../../src/components/projects-sessions/hub-home/AppPage.types';
 import type { AppEnvironmentItem } from '../../src/components/projects-sessions/hub-home/BrowserBar.types';
@@ -189,5 +189,45 @@ describe('AppPage preview header controls', () => {
 			expect(html).toContain(token);
 		}
 		expect(html).not.toContain('aria-label="Environment comments"');
+	});
+});
+
+describe('AppPage responsive screen size and title fallback', () => {
+	test('uses real phone screen width when screen size is auto (This screen)', () => {
+		vi.stubGlobal('window', { innerWidth: 390 });
+		try {
+			const html = render(AppPage, {
+				props: {
+					projectId: 'proj-a',
+					projectName: 'Alpha',
+					environments: ENVS,
+					initialEnvironmentId: 'staging'
+				}
+			}).body;
+			expect(html).toContain('aria-label="Screen size: This screen"');
+			expect(html).toContain('data-screen-size="phone"');
+			expect(html).not.toContain('data-screen-size="desktop"');
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
+	test('shows page name when present and falls back to app name when blank', () => {
+		const withPage = render(AppPage, {
+			props: {
+				projectId: 'proj-a',
+				projectName: 'Alpha',
+				pageName: 'Downloads',
+				environments: ENVS
+			}
+		}).body;
+		expect(withPage).toMatch(/<h2[^>]*class="pvb-title"[^>]*>Downloads<\/h2>/);
+		expect(withPage).toMatch(/<span[^>]*class="pvb-sub"[^>]*>Alpha<\/span>/);
+
+		const blankPage = render(AppPage, {
+			props: { projectId: 'proj-a', projectName: 'Alpha', pageName: '   ', environments: ENVS }
+		}).body;
+		expect(blankPage).toMatch(/<h2[^>]*class="pvb-title"[^>]*>Alpha<\/h2>/);
+		expect(blankPage).not.toContain('class="pvb-sub"');
 	});
 });

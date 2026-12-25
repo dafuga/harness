@@ -115,6 +115,6 @@
 </hx-button>
 {#if isOpen}
 	<hx-dialog class="app-viewer-dialog" bind:this={dialogEl} aria-label={projectName} onclose={close}>
-		<AppPage {projectId} {projectName} {environments} initialEnvironmentId={selectedEnvId} {allowedHosts} {commentsByEnvironment} loading={loading || !loaded} {error} {openInSecureBrowser} {commit} {commitState} {build} {buildProgress} {pageName} {platforms} onBack={() => (dialogEl?.open ? dialogEl.close() : close())} onPickEnvironment={(envId) => void load(envId)} onReload={(envId) => void load(envId)} onSubmitComment={commentsAuthorized ? handleSubmitComment : undefined} />
+		<AppPage {projectId} {projectName} {environments} initialEnvironmentId={selectedEnvId} {allowedHosts} {commentsByEnvironment} loading={loading || !loaded} {error} {openInSecureBrowser} {commit} {commitState} {build} {buildProgress} pageName={projectId === 'harness' || pageName !== 'Projects' ? pageName : undefined} {platforms} onBack={() => (dialogEl?.open ? dialogEl.close() : close())} onPickEnvironment={(envId) => void load(envId)} onReload={(envId) => void load(envId)} onSubmitComment={commentsAuthorized ? handleSubmitComment : undefined} />
 	</hx-dialog>
 {/if}

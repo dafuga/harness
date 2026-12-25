@@ -34,12 +34,13 @@
 	import PreviewTopBar from './PreviewTopBar.svelte';
 	import PrototypeCanvas, { createImageSelector } from './PrototypeCanvas.svelte';
 	import PrototypeHistory from './PrototypeHistory.svelte';
-	import { platformEffectiveScreenSize } from './previewPlatform';
+	import { platformEffectiveScreenSize, screenSizeForWidth } from './previewPlatform';
 	import type { PreviewHeaderProps, PreviewPlatformScreenSize } from './previewHeader.types';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	import './PrototypePage.css';
 
 	let size = $state<PreviewPlatformScreenSize>('auto');
+	let viewportWidth = $state(typeof window !== 'undefined' ? window.innerWidth : 1440);
 	let labelsOn = $state(false);
 	let platformMenuOpen = $state(false);
 	let localPlatformId = $state<string | null>(null);
@@ -73,7 +74,7 @@
 	);
 	const activePlatformId = $derived(selectedPlatformId !== undefined ? selectedPlatformId : localPlatformId);
 	const activePlatform = $derived(platforms?.find((item) => item.id === activePlatformId && !item.disabled) ?? null);
-	const effectiveSize = $derived<'desktop' | 'tablet' | 'phone'>(platformEffectiveScreenSize(size === 'auto' ? 'desktop' : size, activePlatform?.id) as 'desktop' | 'tablet' | 'phone');
+	const effectiveSize = $derived<'desktop' | 'tablet' | 'phone'>(platformEffectiveScreenSize(size === 'auto' ? screenSizeForWidth(viewportWidth) : size, activePlatform?.id) as 'desktop' | 'tablet' | 'phone');
 	const initialPageId = untrack(() => hubPageIdFor(pageName || selection.part));
 	let currentPageId = $state<string | undefined>(initialPageId);
 	const isHubPage = initialPageId !== undefined;
@@ -111,6 +112,8 @@
 	}
 	onMount(() => { dialog.showModal(); void viewer.refresh(); });
 </script>
+
+<svelte:window bind:innerWidth={viewportWidth} />
 
 <hx-dialog class="prototype" bind:this={dialog} aria-label={displayTitle} onclose={close}>
 	<hx-div class="proto-shell" data-part="PrototypePage" data-harness-component="prototype-page">
