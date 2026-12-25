@@ -1,6 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
+	import '$reports/lib/styles/hub-home/opus-home.css';
 	import type { BrowserFacts } from '../../../../../remote/src/models/networking-security/RemoteBrowser.types';
 	import type { PrivateBrowserListItem } from './PrivateBrowserViewer.types';
 	import PageHeader from './PageHeader.svelte';
