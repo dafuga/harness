@@ -11,7 +11,7 @@ export function trackerEligibilityAt(
 	timezone: string = trackerTimeZone
 ): number | null {
 	const future = [
-		gates.start ? Date.parse(gates.start) : NaN,
+		gates.start ? dueEligibleAt(gates.start, timezone) : NaN,
 		gates.parkedUntil ?? NaN,
 		gates.due ? dueEligibleAt(gates.due, timezone) : NaN
 	].filter((at) => Number.isFinite(at) && at > now);
@@ -21,6 +21,7 @@ export function trackerEligibilityAt(
 function dueEligibleAt(due: string, timezone: string): number {
 	if (due.length !== 10) return Date.parse(due);
 	const desired = Date.parse(`${due}T00:00:00.000Z`);
+	if (!Number.isFinite(desired)) return NaN;
 	let at = desired;
 	for (let attempt = 0; attempt < 2; attempt++) at = desired - (zonedWallAt(at, timezone) - at);
 	return at;

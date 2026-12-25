@@ -16,6 +16,7 @@ import { recoveryPollInterval, sessionHealthInterval } from './trackerSessionHea
 import type { TrackerWatchdogLaunch } from './trackerSessionHealth.types';
 import type { TrackerRecoveryState } from './trackerSessionRecovery.types';
 import {
+	continuesStartedWork,
 	dueWait,
 	emptyRecoveryState,
 	hostWait,
@@ -23,7 +24,8 @@ import {
 	recoveryBudget,
 	recoveryEligibleAt,
 	recoveryRung,
-	relaunchModel
+	relaunchModel,
+	unreadableDate
 } from './trackerRecoveryHistory';
 
 export async function recoverTrackerSession(
@@ -39,13 +41,14 @@ export async function recoverTrackerSession(
 	const held = waitForRecoveryProvider(store, latest, state, { item, key, now });
 	if (held) return held;
 	if (state.token) return checkRecovery(store, { item, key, state, latest }, now);
+	const continuing = continuesStartedWork(history, store.node);
+	const unreadable = unreadableDate(item, continuing);
+	if (unreadable) return flagRecovery(store, { item, key, state }, now, unreadable);
+	// A future eligibility time is a scheduled wait, not a failed attempt. It is never stored,
+	// so a changed date takes effect on the next pass.
+	const eligibleAt = recoveryEligibleAt(item, now, continuing);
+	if (eligibleAt !== null) return waitingProgress(eligibleAt);
 	if (now < state.retryAt) return null;
-	// A future eligibility time is a scheduled wait, not a failed attempt.
-	const eligibleAt = recoveryEligibleAt(item, now);
-	if (eligibleAt !== null) {
-		saveRecovery(store, key, { ...state, token: null, retryAt: eligibleAt });
-		return waitingProgress(eligibleAt);
-	}
 	const rung = recoveryRung(latest, item, store.node, state.failures.length === 0);
 	if (latest && latest.cli !== 'none' && !rung)
 		return flagRecovery(
@@ -111,9 +114,10 @@ function rejectRecoverySubmission(
 		return null;
 	}
 	if (dueWait(reason)) {
-		const retryAt = recoveryEligibleAt(item, now) ?? now + recoveryPollInterval;
+		const eligibleAt = recoveryEligibleAt(item, now);
+		const retryAt = eligibleAt === null ? now + recoveryPollInterval : state.retryAt;
 		saveRecovery(store, key, { ...state, token: null, retryAt });
-		return waitingProgress(retryAt);
+		return waitingProgress(eligibleAt ?? retryAt);
 	}
 	if (hostWait(reason)) {
 		saveRecovery(store, key, state);

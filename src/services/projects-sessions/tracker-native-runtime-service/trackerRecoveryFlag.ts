@@ -40,8 +40,11 @@ export function flagRecovery(
 			))
 	)
 		return null;
+	const history = new TrackerRunReadRepository(store.database, store.node).list({
+		itemId: item.id
+	});
 	const observed = observedRecoveryOutcome(store, item.id);
-	const liveness = manualSessionLiveness(current, now);
+	const liveness = manualSessionLiveness(current, history, now);
 	const mode = launchModeText(store, current, liveness);
 	const next = nextCheckText(current, state, now);
 	const reason = `Tracker recovery: ${detail}. Launch mode: ${mode}. Evidence: ${observed}; manual liveness ${livenessText(liveness)}. Next eligible check: ${next}.`;
@@ -84,10 +87,10 @@ function nextCheckText(current: TrackerItem, state: TrackerRecoveryState, now: n
 
 function livenessText(liveness: ManualLiveness): string {
 	if (liveness.state === 'live')
-		return `live (last activity ${new Date(liveness.lastActivityAt).toISOString()})`;
-	if (liveness.state === 'expired')
-		return `expired (last activity ${new Date(liveness.lastActivityAt).toISOString()})`;
-	if (liveness.state === 'unknown') return 'unknown (no recorded manual session activity)';
+		return `live (last signal ${new Date(liveness.signalAt).toISOString()})`;
+	if (liveness.state === 'stopped')
+		return `stopped (at ${new Date(liveness.stoppedAt).toISOString()})`;
+	if (liveness.state === 'unknown') return 'unknown (no current start or heartbeat)';
 	return 'not recorded';
 }
 

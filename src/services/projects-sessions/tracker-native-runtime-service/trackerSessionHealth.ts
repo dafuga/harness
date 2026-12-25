@@ -11,7 +11,7 @@ import type {
 } from './trackerSessionHealth.types';
 
 import { handLaunchNode } from './trackerHandLaunchSelection';
-import { manualSessionLiveness } from './trackerManualLiveness';
+import { manualSessionLiveness, type ManualLiveness } from './trackerManualLiveness';
 import { handOwnedItems, paneItems, unownedPane } from './trackerSessionHealthPanes';
 import {
 	missingIssue,
@@ -35,8 +35,8 @@ export function trackerSessionHealth(snapshot: TrackerSessionHealthSnapshot) {
 		if (issue && !(issue.kind === 'finished' && snapshot.judgedByRun?.has(pane.key)))
 			issues.push(issue);
 	}
-	for (const item of items.filter(healthItem)) {
-		const issue = itemHealth(snapshot, item, liveItems.has(item.id));
+	for (const item of items.filter((item) => healthItem(item) && !liveItems.has(item.id))) {
+		const issue = itemHealth(snapshot, item);
 		if (issue) issues.push(issue);
 	}
 	return issues;
@@ -52,14 +52,14 @@ function healthItem(item: TrackerItem): boolean {
 
 function itemHealth(
 	snapshot: TrackerSessionHealthSnapshot,
-	item: TrackerItem,
-	live: boolean
+	item: TrackerItem
 ): TrackerSessionHealthIssue | undefined {
 	const history = snapshot.runs(item.id);
 	const pending = pendingLaunch(snapshot, item, history);
 	const target = owner(item, history, Boolean(pending));
-	if (liveSessionSuppresses({ snapshot, item, target, history, live })) return undefined;
-	const liveness = manualSessionLiveness(item, snapshot.now, snapshot.sessionBoundItems);
+	if (!canInspectItem(snapshot, target, history)) return undefined;
+	const liveness = handLiveness(snapshot, { item, history, pending: Boolean(pending) });
+	if (liveness.state === 'live') return undefined;
 	if (pending?.run || ordinaryOpenItem(item))
 		return pending && overdueLaunch(snapshot, item, pending);
 	if (pending && waitingForPriorRequest(item, snapshot.now - pending.at)) return undefined;
@@ -67,27 +67,21 @@ function itemHealth(
 	return issue && assignTarget(issue, target, snapshot.host);
 }
 
-function liveSessionSuppresses({
-	snapshot,
-	item,
-	target,
-	history,
-	live
-}: {
-	snapshot: TrackerSessionHealthSnapshot;
-	item: TrackerItem;
-	target: string;
-	history: readonly TrackerListedRun[];
-	live: boolean;
-}): boolean {
-	if (!canInspectItem(snapshot, target, history) || live) return true;
-	// A manual desktop session with fresh recorded activity is live even though no pane or
-	// managed run can prove it; unknown liveness holds recovery instead of guessing dead.
-	return manualSessionLiveness(item, snapshot.now, snapshot.sessionBoundItems).state === 'live';
+/** A requested or unsettled managed run is judged by the run rules, not as a hand session. */
+function handLiveness(
+	{ now }: TrackerSessionHealthSnapshot,
+	{
+		item,
+		history,
+		pending
+	}: { item: TrackerItem; history: readonly TrackerListedRun[]; pending: boolean }
+): ManualLiveness {
+	const managed = pending || history.some(({ state }) => state !== 'finished');
+	return managed ? { state: 'none' } : manualSessionLiveness(item, history, now);
 }
 
 function assignTarget(issue: TrackerSessionHealthIssue, target: string, host: string) {
-	return target === host
+	return target === host || issue.kind === 'manual-liveness-unknown'
 		? issue
 		: {
 				...issue,

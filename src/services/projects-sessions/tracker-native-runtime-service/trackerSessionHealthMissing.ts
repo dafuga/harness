@@ -1,8 +1,9 @@
 // @harness-uid u_p9missing1
 import type { TrackerItem } from '../../../repositories/projects-sessions/TrackerItemReadRepository.types';
 import type { TrackerListedRun } from '../../../repositories/projects-sessions/TrackerRunReadRepository.types';
+import { isTrackerAwaitingAnswer } from '../../../utils/projects-sessions/isTrackerAwaitingAnswer';
 import { recoveryGrace } from '../watchdog-recovery-service/watchdogRecoverySessions';
-import { hasRecoveryBrief, recoveryHold } from './trackerRecoveryHistory';
+import { dueWait, hasRecoveryBrief, recoveryHold } from './trackerRecoveryHistory';
 import { manualLivenessMs, type ManualLiveness } from './trackerManualLiveness';
 import type {
 	TrackerSessionHealthIssue,
@@ -22,6 +23,10 @@ export function missingIssue(
 	if (withinStartGrace(activeRun, now)) return undefined;
 	const latest = activeRun ?? history.at(-1);
 	const changedAt = missingChangedAt(activeRun, liveness, scheduleAt(item.id));
+	if (liveness.state === 'unknown')
+		return isTrackerAwaitingAnswer(item) || now - changedAt < sessionHealthInterval
+			? undefined
+			: unknownIssue(host, item, liveness.signalAt);
 	const hasBrief = hasRecoveryBrief(item, latest);
 	const hold = recoveryHold(item, latest, { changedAt, now });
 	const aged = eligibleRecoveryAge(item, latest, now - changedAt);
@@ -30,15 +35,9 @@ export function missingIssue(
 		host,
 		kind: 'missing',
 		session: latest?.tmux ?? null,
-		reason: missingReason({ activeRun, hasBrief, hold, liveness }),
+		reason: missingReason({ activeRun, hasBrief, hold }),
 		identity: `${latest?.id ?? 'no-run'}:${changedAt}`,
-		...missingDisposition({
-			localActive: Boolean(activeRun),
-			aged,
-			hasBrief,
-			hold,
-			liveness: liveness.state
-		})
+		...missingDisposition({ localActive: Boolean(activeRun), aged, hasBrief, hold })
 	};
 }
 
@@ -47,7 +46,8 @@ function missingChangedAt(
 	liveness: ManualLiveness,
 	scheduledAt: number
 ): number {
-	if (!activeRun && liveness.state === 'expired') return liveness.lastActivityAt;
+	if (liveness.state === 'stopped') return Math.max(liveness.stoppedAt, scheduledAt);
+	if (liveness.state === 'unknown') return liveness.signalAt ?? scheduledAt;
 	return activeRun?.started_at ?? scheduledAt;
 }
 
@@ -65,32 +65,43 @@ function missingDisposition({
 	localActive,
 	aged,
 	hasBrief,
-	hold,
-	liveness
+	hold
 }: {
 	localActive: boolean;
 	aged: boolean;
 	hasBrief: boolean;
 	hold: string | null;
-	liveness: ManualLiveness['state'];
 }): { recover: boolean; blockReason?: string; unbound?: boolean } {
-	// Unknown manual liveness is never treated as a dead session.
-	if (liveness === 'unknown') return { recover: false };
 	if (localActive || !aged) return { recover: false };
-	if (hold) return { recover: false, blockReason: hold };
+	// A future start or parked time is a wait that recovery reports, not a reason to block.
+	if (hold && !dueWait(hold)) return { recover: false, blockReason: hold };
 	if (!hasBrief)
 		return { recover: false, blockReason: 'No launch brief is available', unbound: true };
 	return { recover: true };
 }
 
-function livenessReason(liveness: ManualLiveness): string {
-	if (liveness.state === 'expired')
-		return ` Manual session liveness expired: last activity ${new Date(liveness.lastActivityAt).toISOString()} (no recorded activity for over ${manualLivenessMs / 60_000} minutes).`;
-	if (liveness.state === 'unknown')
-		return ` Manual session liveness unknown: manual launch evidence ${
-			liveness.evidenceAt ? `at ${new Date(liveness.evidenceAt).toISOString()} ` : 'recorded '
-		}but no manual session activity timestamp is recorded; recovery held until liveness is known.`;
-	return '';
+function unknownIssue(
+	host: string,
+	item: TrackerItem,
+	signalAt: number | null
+): TrackerSessionHealthIssue {
+	const evidence =
+		signalAt === null
+			? 'no start or heartbeat is recorded'
+			: `last start or heartbeat ${new Date(signalAt).toISOString()}, expired after ${manualLivenessMs / 60_000} minutes`;
+	const note = `tracker note ${item.id}`;
+	return {
+		item_id: item.id,
+		host,
+		kind: 'manual-liveness-unknown',
+		session: null,
+		recover: false,
+		identity: `manual:${signalAt ?? 'unsignalled'}`,
+		reason:
+			`Manual session liveness unknown (launch mode: manual desktop; ${evidence}). Nothing was relaunched or blocked. ` +
+			`Chief of Staff: check the session on ${host}. If it is working, record \`${note} "session heartbeat: <doing>"\`; ` +
+			`if it ended, record \`${note} "stopped: <resume brief>"\` to allow recovery.`
+	};
 }
 
 function eligibleRecoveryAge(item: TrackerItem, latest: TrackerListedRun | undefined, age: number) {
@@ -104,19 +115,16 @@ function eligibleRecoveryAge(item: TrackerItem, latest: TrackerListedRun | undef
 function missingReason({
 	activeRun,
 	hasBrief,
-	hold,
-	liveness
+	hold
 }: {
 	activeRun?: TrackerListedRun;
 	hasBrief: boolean;
 	hold: string | null;
-	liveness: ManualLiveness;
 }) {
-	const suffix = livenessReason(liveness);
 	if (activeRun)
-		return `Tracker run #${activeRun.id} has no live tmux session. The launcher has not settled the run.${suffix}`;
+		return `Tracker run #${activeRun.id} has no live tmux session. The launcher has not settled the run.`;
 	const reason = 'In-progress item has no live run or session.';
-	if (hold) return reason + ` Recovery held: ${hold}.${suffix}`;
-	if (!hasBrief) return reason + ` No launch brief is available.${suffix}`;
-	return reason + suffix;
+	if (hold) return reason + ` Recovery held: ${hold}.`;
+	if (!hasBrief) return reason + ' No launch brief is available.';
+	return reason;
 }

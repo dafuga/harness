@@ -55,15 +55,34 @@ export function dueWait(reason: string) {
 }
 
 /** Next instant automatic recovery may submit, or null when the item is already eligible. */
-export function recoveryEligibleAt(item: TrackerItem, now: number): number | null {
+export function recoveryEligibleAt(
+	item: TrackerItem,
+	now: number,
+	continuing = false
+): number | null {
 	return trackerEligibilityAt(
 		{
-			due: item.due,
+			due: continuing ? null : item.due,
 			start: item.start,
 			parkedUntil: Date.parse(item.parked_until ?? '') || null
 		},
 		now
 	);
+}
+
+/** A started run on this computer may continue before its due time, as the dispatcher allows. */
+export function continuesStartedWork(history: readonly TrackerListedRun[], node: string) {
+	return history.some((run) => run.node === node && run.started_at != null);
+}
+
+/** A stored date the dispatcher can never reach, so waiting for it would never end. */
+export function unreadableDate(item: TrackerItem, continuing: boolean): string | null {
+	const dates = [
+		['start', item.start],
+		['due', continuing ? null : item.due]
+	] as const;
+	const bad = dates.find(([, value]) => value && !Number.isFinite(Date.parse(value)));
+	return bad ? `The ${bad[0]} date "${bad[1]}" cannot be read. Set a valid date.` : null;
 }
 
 function resetBudget(

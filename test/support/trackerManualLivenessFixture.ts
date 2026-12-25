@@ -47,7 +47,7 @@ export function manualSessionFixture(
 		at = seed.activityAt;
 		store.appendLocal({
 			itemId: fields.itemId,
-			fields: { 'note+': 'Progress recorded by the manual session.' }
+			fields: { 'note+': 'session heartbeat: working' }
 		});
 	}
 	const tick = (launch?: TrackerWatchdogLaunch) => {
@@ -92,9 +92,9 @@ export async function verifyLiveManualSession(fields: ManualFields) {
 
 export function verifyExpiredManualLivenessVisible(fields: ManualFields) {
 	const t0 = fields.now - 120 * minuteMs;
-	const lastActivity = t0 + 5 * minuteMs;
+	const lastSignal = t0 + 5 * minuteMs;
 	const fixture = manualSessionFixture(fields, {
-		activityAt: lastActivity,
+		activityAt: lastSignal,
 		due: new Date(t0 - 60 * minuteMs).toISOString()
 	});
 	try {
@@ -102,10 +102,10 @@ export function verifyExpiredManualLivenessVisible(fields: ManualFields) {
 		expect(fixture.issues()).toContainEqual(
 			expect.objectContaining({
 				item_id: fields.itemId,
-				kind: 'missing',
-				recover: true,
+				kind: 'manual-liveness-unknown',
+				recover: false,
 				reason: expect.stringContaining(
-					`Manual session liveness expired: last activity ${new Date(lastActivity).toISOString()}`
+					`last start or heartbeat ${new Date(lastSignal).toISOString()}, expired after 30 minutes`
 				)
 			})
 		);
@@ -114,28 +114,31 @@ export function verifyExpiredManualLivenessVisible(fields: ManualFields) {
 	}
 }
 
-export async function verifyUnknownManualLivenessHeld(fields: ManualFields) {
+export async function verifyUnknownManualLivenessAlertsOnce(fields: ManualFields) {
 	const fixture = manualSessionFixture(fields, {
 		due: new Date(fields.now - 180 * minuteMs).toISOString()
 	});
 	try {
 		fixture.database.prepare('DELETE FROM item_notes WHERE item_id = ?').run(fields.itemId);
-		fixture.setAt(fields.now - 60 * minuteMs);
-		expect(fixture.issues()).toContainEqual(
-			expect.objectContaining({
-				item_id: fields.itemId,
-				kind: 'missing',
-				recover: false,
-				reason: expect.stringContaining('Manual session liveness unknown')
-			})
-		);
 		const launch = vi.fn(async () => ({
 			status: 'requested' as const,
 			intent: { token: 'fixture-token', source: 'recovery' as const, target: null }
 		}));
-		await fixture.tick(launch);
+		for (const minutes of [-60, -59, -30, 0]) {
+			fixture.setAt(fields.now + minutes * minuteMs);
+			await fixture.tick(launch);
+		}
 		expect(launch).not.toHaveBeenCalled();
-		expect(fixture.items.getStored(fields.itemId).status).toBe('in_progress');
+		const item = fixture.items.getStored(fields.itemId);
+		expect(item.status).toBe('in_progress');
+		const told = item.notes_log.filter(({ text }) =>
+			text.startsWith('watchdog manual-liveness-unknown:')
+		);
+		expect(told).toHaveLength(1);
+		expect(told[0].text).toContain('session heartbeat:');
+		expect(Object.keys(JSON.parse(fixture.store.getMeta('watchdog_alerts') ?? '{}'))).toEqual([
+			`${fields.itemId}:manual-liveness-unknown`
+		]);
 	} finally {
 		fixture.database.close();
 	}

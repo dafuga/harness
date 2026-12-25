@@ -216,16 +216,16 @@ test('a live manual desktop session stays in progress without a duplicate launch
 test('expired manual liveness is visible in the missing-run reason', () =>
 	manualLiveness.verifyExpiredManualLivenessVisible({ host, itemId, now }));
 
-test('unknown manual liveness holds recovery without blocking the item', () =>
-	manualLiveness.verifyUnknownManualLivenessHeld({ host, itemId, now }));
+test('unknown manual liveness tells Chief of Staff once and launches nothing', () =>
+	manualLiveness.verifyUnknownManualLivenessAlertsOnce({ host, itemId, now }));
 
 test('pre-due recovery checks wait without consuming attempts', () =>
 	manualRecovery.verifyPreDueRecoveryWaits({ host, itemId, now }));
 
-test('a dead eligible manual session recovers', () =>
+test('a stopped eligible manual session recovers', () =>
 	manualRecovery.verifyDeadManualSessionRecovers({ host, itemId, now }));
 
-test('Never auto-launch remains held for an expired manual session', () =>
+test('Never auto-launch remains held for a stopped manual session', () =>
 	manualRecovery.verifyNeverAutoLaunchHeldForManual({ host, itemId, now }));
 
 test('the first recovery-failed notice names launch mode, evidence and next eligible check', () =>

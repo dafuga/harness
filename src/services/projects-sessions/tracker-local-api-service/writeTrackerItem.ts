@@ -1,18 +1,15 @@
 // @harness-uid u_g7kdpz7bel
+import { guardTrackerStartAction, recordTrackerHandStart } from './trackerItemStart';
 import { cancelQueuedDispatchRuns } from '../../../repositories/projects-sessions/tracker-dispatch-repository/dispatchLaunchControl';
 import { planTrackerItemMutation } from '../../../utils/projects-sessions/planTrackerItemMutation';
 import type { TrackerLocalApiDependencies } from '../TrackerLocalApiService.types';
-import type {
-	TrackerItemFields,
-	TrackerItemInput
-} from '../../../utils/projects-sessions/normalizeTrackerItemFields.types';
+import type { TrackerItemFields } from '../../../utils/projects-sessions/normalizeTrackerItemFields.types';
 import { notifyBlockedWaitersOnDone } from './notifyBlockedWaitersOnDone';
 import { trackerBlockDependencyWarning } from './trackerBlockDependency';
 import { recordCosFlag } from './recordCosFlag';
 import { writeChiefReview } from './trackerChiefReview';
 import { readActor } from './trackerLocalActor';
 import {
-	guardTrackerItemStart,
 	itemAction,
 	itemMutation,
 	itemMutationContext,
@@ -83,7 +80,7 @@ function applyItemWrite(
 	const plan = action
 		? planTrackerItemMutation(itemMutation(action, id, body, items), context)
 		: manualPlan(ports, route, body, context);
-	guardTrackerStartAction(ports, action, plan.itemId, body);
+	guardTrackerStartAction(ports, action, { itemId: plan.itemId, body });
 	const persist = () => {
 		if (action === 'start') recordTrackerSessionItem(store.database, plan.itemId, body.session_run);
 		if (route.manual && isTrackerLaunchCancellation(verb))
@@ -97,6 +94,7 @@ function applyItemWrite(
 		!plan.fields?.needs_daniel;
 	if (!cosOnly && plan.fields)
 		store.appendLocal({ itemId: plan.itemId, fields: plan.fields, actor }, persist);
+	recordTrackerHandStart(store, action, { itemId: plan.itemId, actor, body });
 	const dependencyWarning = recordBlockFollowUp(store, { action, plan, body, actor });
 	recordCosFlag(store, { itemId: plan.itemId, action, question: body.question }, context.now);
 	if (action === 'done') {
@@ -218,15 +216,4 @@ async function writeSchedule(
 		fields: { ...fields, 'note+': 'Hub schedule ' + verb.slice(4) }
 	});
 	return trackerResponse(200, { id, updated_at: items.getStored(id).updated_at });
-}
-
-function guardTrackerStartAction(
-	ports: TrackerLocalApiDependencies,
-	action: TrackerItemRoute['action'],
-	itemId: string,
-	body: TrackerItemInput
-) {
-	if (action !== 'start') return;
-	const item = ports.items.getStored(itemId);
-	guardTrackerItemStart({ database: ports.store.database, item, sessionRun: body.session_run });
 }

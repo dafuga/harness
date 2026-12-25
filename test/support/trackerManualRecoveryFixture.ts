@@ -12,6 +12,18 @@ import { manualSessionFixture, type ManualFields } from './trackerManualLiveness
 const minuteMs = 60_000;
 const signal = new AbortController().signal;
 
+function recordStop(
+	fixture: ReturnType<typeof manualSessionFixture>,
+	fields: ManualFields,
+	at: number
+) {
+	fixture.setAt(at);
+	fixture.store.appendLocal({
+		itemId: fields.itemId,
+		fields: { 'note+': 'stopped: session closed; resume from: the branch' }
+	});
+}
+
 export async function verifyPreDueRecoveryWaits(fields: ManualFields) {
 	const database = new DatabaseSync(':memory:');
 	let at = fields.now - 20 * minuteMs;
@@ -50,8 +62,10 @@ export async function verifyPreDueRecoveryWaits(fields: ManualFields) {
 		const state = JSON.parse(
 			store.getMeta(`tracker_session_recovery:${fields.itemId}`) ?? '{}'
 		) as { failures: string[]; retryAt: number };
-		expect(state.failures).toEqual([]);
-		expect(state.retryAt).toBe(dueAt);
+		expect(state.failures ?? []).toEqual([]);
+		expect(items.getStored(fields.itemId).notes_log.map(({ text }) => text)).toContainEqual(
+			expect.stringContaining(`waiting until ${new Date(dueAt).toISOString()}`)
+		);
 		expect(items.getStored(fields.itemId).status).toBe('in_progress');
 		expect(store.getMeta('watchdog_alerts')).toBeNull();
 	} finally {
@@ -66,6 +80,7 @@ export async function verifyDeadManualSessionRecovers(fields: ManualFields) {
 		due: new Date(t0 - 60 * minuteMs).toISOString()
 	});
 	try {
+		recordStop(fixture, fields, t0 + 10 * minuteMs);
 		fixture.setAt(t0 + 60 * minuteMs);
 		const launch = vi.fn(async () => ({
 			status: 'requested' as const,
@@ -86,6 +101,7 @@ export async function verifyNeverAutoLaunchHeldForManual(fields: ManualFields) {
 	const t0 = fields.now - 120 * minuteMs;
 	const fixture = manualSessionFixture(fields, { activityAt: t0 + 5 * minuteMs, never: true });
 	try {
+		recordStop(fixture, fields, t0 + 10 * minuteMs);
 		fixture.setAt(t0 + 60 * minuteMs);
 		expect(fixture.issues()).toContainEqual(
 			expect.objectContaining({
@@ -113,6 +129,7 @@ export async function verifyManualRecoveryNotice(fields: ManualFields) {
 		due: new Date(t0 - 60 * minuteMs).toISOString()
 	});
 	try {
+		recordStop(fixture, fields, t0 + 10 * minuteMs);
 		fixture.setAt(t0 + 60 * minuteMs);
 		const launch = vi.fn(async () => ({
 			status: 'held' as const,
