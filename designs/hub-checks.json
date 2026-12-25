@@ -18,10 +18,15 @@
       ],
       "steps": [
         { "do": "visible", "control": { "role": "heading", "name": "Open now" } },
-        { "do": "text", "within": [], "value": "4 open · agents work in them, you can watch or take a step yourself" },
+        { "do": "text", "within": [], "value": "4 open · agents work in them, you can watch or take a step yourself" }
+      ],
+      "dialogInsets": { "phone": 0, "tablet": 14, "desktop": 14 },
+      "openDialog": [
         { "do": "click", "control": { "role": "button", "name": "Private browser Chief of Staff is working in it", "prefix": true } },
         { "do": "visible", "control": { "role": "dialog", "name": "Private browser" } },
-        { "do": "text", "within": [{ "role": "dialog" }], "value": "Check three delivery dates" },
+        { "do": "text", "within": [{ "role": "dialog" }], "value": "Check three delivery dates" }
+      ],
+      "closeDialog": [
         { "do": "click", "within": [{ "role": "dialog" }], "control": { "role": "button", "name": "Close" } }
       ],
       "requests": [],

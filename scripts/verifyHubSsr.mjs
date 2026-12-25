@@ -128,7 +128,9 @@ const server = new Server(manifest);
 await server.init({ env: {} });
 // Only list metadata is available to the Hub. The test never opens a real relay connection.
 function browserDirectory(sessions) {
-	const hosts = new Map(sessions.map((facts, i) => [(i + 1).toString(16).padStart(40, '0'), facts]));
+	const hosts = new Map(
+		sessions.map((facts, i) => [(i + 1).toString(16).padStart(40, '0'), facts])
+	);
 	return {
 		idFromName: (id) => id,
 		get: (id) => ({
@@ -519,7 +521,15 @@ async function checkViews(page, origin, request, actor, denied, posts) {
 			}))
 		);
 		for (const [viewport, size] of Object.entries(JSON.parse(process.argv[3]))) {
-			await page.setViewportSize(spec.viewports?.[viewport] ?? size);
+			const screen = spec.viewports?.[viewport] ?? size;
+			await page.setViewportSize(screen);
+			if (spec.fromHome) {
+				await page.goto(origin);
+				const tabs = page.getByRole('navigation', { name: 'Main tabs' });
+				if (await tabs.isVisible()) await tabs.getByText('More', { exact: true }).click();
+				await checkInteractions(page, spec.fromHome);
+				await ready();
+			}
 			await page.evaluate(async () => {
 				await document.fonts.ready;
 				await Promise.all([...document.images].filter((i) => i.offsetWidth).map((i) => i.decode()));
@@ -530,14 +540,29 @@ async function checkViews(page, origin, request, actor, denied, posts) {
 				path: resolve(process.argv[2], key + '-' + viewport + '.png'),
 				animations: 'disabled'
 			});
+			if (spec.openDialog) {
+				await checkInteractions(page, spec.openDialog);
+				const dialog = page.getByRole('dialog');
+				const inset = spec.dialogInsets[viewport];
+				assert.deepEqual(await dialog.boundingBox(), {
+					x: inset,
+					y: inset,
+					width: screen.width - 2 * inset,
+					height: screen.height - 2 * inset
+				});
+				await page.screenshot({
+					path: resolve(process.argv[2], key + '-dialog-' + viewport + '.png'),
+					animations: 'disabled'
+				});
+				await checkInteractions(page, spec.closeDialog);
+				await dialog.waitFor({ state: 'hidden' });
+				assert.equal(posts.length, before);
+			}
 		}
+		if (spec.fromHome) await page.goto(origin + path);
 		await page.reload();
 		await ready();
 		if (spec.afterReload) await checkInteractions(page, spec.afterReload);
-		if (spec.fromHome) {
-			await page.goto(origin);
-			await checkInteractions(page, spec.fromHome);
-		}
 		console.log(
 			'Verified JSON page SSR, denial, local and persisted actions, reload and pictures',
 			key

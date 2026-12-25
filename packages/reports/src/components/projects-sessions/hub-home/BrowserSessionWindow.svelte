@@ -49,13 +49,26 @@
 
 <style>
 	dialog {
-		width: 100%;
-		height: 100dvh;
+		--inset: var(--hx-space-14);
+		width: calc(100% - 2 * var(--inset));
+		height: calc(100dvh - 2 * var(--inset));
 		max-width: none;
 		max-height: none;
 		border: 0;
 		padding: 0;
-		margin: 0;
+		margin: auto;
+		overflow: hidden;
+		border-radius: var(--hx-radius-dialog);
+		box-shadow: var(--hx-shadow-dialog);
 		background: var(--hx-color-surface-raised);
+	}
+	dialog::backdrop {
+		background: var(--hx-color-hub-scrim);
+	}
+	@media (max-width: 640px) {
+		dialog {
+			--inset: 0px;
+			border-radius: 0;
+		}
 	}
 </style>
