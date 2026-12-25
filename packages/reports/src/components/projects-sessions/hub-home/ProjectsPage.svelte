@@ -3,7 +3,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { readNativeCatalog } from '$reports/lib/projects-sessions/hub-home/nativeProjectCatalog';
-	import { providePreview, previewFetcher } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
+	import { providePreview, previewFetcher, pageFetch } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import * as platforms from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
 	import * as contracts from '$reports/lib/projects-sessions/hub-home/pageContracts';
 	import * as PF from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
@@ -41,7 +41,8 @@
 		prototypeLivePages
 	}: ProjectsPageProps = $props();
 	providePreview(() => view.native);
-	const proto = new PrototypesFactory();
+	const proto = new PrototypesFactory(pageFetch('prototype'));
+ const platformFetch = pageFetch('platforms');
 	const liveBuild = new ProjectsCommitBuildController();
 	let imported = $state.raw<PrototypeImportSummary[]>([]);
 	const nativeRequest = $derived(view.native?.prototypeRequest);
@@ -59,7 +60,7 @@
 	let retry = $state(0);
 	let onlyWork = $state(false);
 	let filter = $state<contracts.PageFilter>();
-	const reader = $derived(view.native ? view.native.review : reviews.readPrototype);
+	const reader = $derived(view.native ? view.native.review : (target: Selection)=>reviews.readPrototype(target,proto));
 	const nativeCatalog = $derived(view.native?.projectPreviewRequest);
 	const initialPlans = $derived(initialProjectPlans(imported));
 	const choices = $derived(PF.projectChoices(view, !!(readExplorer || nativeCatalog), initialPlans));
@@ -94,7 +95,7 @@
 		info = undefined;
 		unavailable = false;
 		if (!id || !needPlatforms) return;
-		platforms.readPlatforms(id, previewFetcher(view.native, id)).then(async ({ platforms: list }) => {
+		platforms.readPlatforms(id, previewFetcher(view.native, id) ?? platformFetch).then(async ({ platforms: list }) => {
 			const rows = await platforms.projectPlatforms(list, data);
 			if (active && attempt === platformsRetry) info = { list, rows };
 		}).catch(() => { if (active && attempt === platformsRetry) unavailable = true; });

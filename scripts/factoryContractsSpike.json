@@ -1,0 +1,140 @@
+[
+	{
+		"name": "PreferenceFactory",
+		"tests": [
+			{
+				"name": "Bound button sends only an event and saves the change",
+				"as": "owner",
+				"input": {
+					"control": "ListRow.buttonTapped"
+				},
+				"expect": {
+					"output": {
+						"local": true,
+						"stored": true,
+						"revision": 1,
+						"clicks": 1,
+						"receipts": ["1"],
+						"history": ["user.waitingOnly = true"]
+					},
+					"writes": [
+						{
+							"path": "view.waitingOnly",
+							"value": true
+						},
+						{
+							"path": "user.waitingOnly",
+							"value": true
+						}
+					],
+					"triggers": [
+						"ClickCountFactory",
+						"ViewHistoryFactory",
+						"ButtonReceiptFactory",
+						"PreferenceHistoryFactory"
+					],
+					"modules": [
+						"countButtonClicks",
+						"recordViewChange",
+						"acceptButtonEvent",
+						"recordPreferenceChange"
+					],
+					"requests": [
+						{
+							"control": "ListRow.buttonTapped",
+							"operation": "plans.preference",
+							"id": "1",
+							"revision": 0
+						}
+					]
+				}
+			},
+			{
+				"name": "Guest cannot save or trigger server work",
+				"as": "guest",
+				"input": {
+					"control": "ListRow.buttonTapped",
+					"server": true
+				},
+				"expect": {
+					"error": "PermissionDenied"
+				}
+			},
+			{
+				"name": "Client-only preference stays on device",
+				"as": "owner",
+				"input": {
+					"control": "ListRow.buttonTapped",
+					"fixture": "device"
+				},
+				"expect": {
+					"output": {
+						"local": true,
+						"stored": null,
+						"revision": 0,
+						"clicks": 1,
+						"receipts": [],
+						"history": []
+					},
+					"writes": [
+						{
+							"path": "view.waitingOnly",
+							"value": true
+						}
+					],
+					"triggers": ["ClickCountFactory", "ViewHistoryFactory"],
+					"modules": ["countButtonClicks", "recordViewChange"]
+				}
+			},
+			{
+				"name": "Only the approved boolean crosses the boundary",
+				"as": "owner",
+				"input": {
+					"control": "ListRow.buttonTapped",
+					"fixture": "value"
+				},
+				"expect": {
+					"output": {
+						"local": true,
+						"stored": true,
+						"revision": 1,
+						"clicks": 1,
+						"receipts": ["1"],
+						"history": ["user.waitingOnly = true"]
+					},
+					"writes": [
+						{
+							"path": "view.waitingOnly",
+							"value": true
+						},
+						{
+							"path": "user.waitingOnly",
+							"value": true
+						}
+					],
+					"triggers": [
+						"ClickCountFactory",
+						"ViewHistoryFactory",
+						"ButtonReceiptFactory",
+						"PreferenceHistoryFactory"
+					],
+					"modules": [
+						"countButtonClicks",
+						"recordViewChange",
+						"acceptButtonEvent",
+						"recordPreferenceChange"
+					],
+					"requests": [
+						{
+							"control": "ListRow.buttonTapped",
+							"operation": "plans.preference",
+							"id": "1",
+							"revision": 0,
+							"value": true
+						}
+					]
+				}
+			}
+		]
+	}
+]

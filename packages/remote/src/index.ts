@@ -4,6 +4,7 @@ export * from './models/networking-security/RemoteSecure.types';
 export * from './models/networking-security/RemoteRelay.types';
 export * from './models/networking-security/RemoteControl.types';
 export * from './models/networking-security/RemoteLocal.types';
+export * from './models/networking-security/RemoteBrowser.types';
 export {
 	type CryptoSource,
 	cryptoSource,
@@ -41,10 +42,13 @@ export {
 } from './services/networking-security/secure-channel-service/sealPacket';
 export * from './utils/networking-security/pairingEnvelope';
 export * from './utils/networking-security/relayOrigin';
+export * from './utils/networking-security/viewerCode';
 export { type WireDispatchContext } from './utils/networking-security/wireDispatch';
 export { wireDispatch } from './services/networking-security/wire-session-service/wireDispatch';
 export { WireMessageValidator } from './validators/networking-security/WireMessageValidator';
 export { SecurePacketValidator } from './validators/networking-security/SecurePacketValidator';
+export { browserFacts } from './validators/networking-security/browserFacts';
+export { RemoteBrowserValidator } from './validators/networking-security/RemoteBrowserValidator';
 export { RemoteInputValidator } from './validators/networking-security/RemoteInputValidator';
 export {
 	type SecureChannelOptions,

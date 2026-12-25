@@ -1,4 +1,5 @@
 // @harness-uid u_2ufdy5twoi
+import type { RemoteBrowserMethod } from './RemoteBrowser.types';
 import type { RemoteGrant } from './RemoteControl.types';
 import type {
 	remoteLimits,
@@ -9,7 +10,7 @@ import type {
 
 export type RemoteLimits = { readonly [K in keyof typeof remoteLimits]: number };
 
-export type RemoteMethod = (typeof remoteMethods)[number];
+export type RemoteMethod = (typeof remoteMethods)[number] | RemoteBrowserMethod;
 
 export type RemoteErrorCode = keyof typeof remoteErrorMessages;
 

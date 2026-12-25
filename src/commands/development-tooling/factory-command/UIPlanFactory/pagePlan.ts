@@ -6,31 +6,14 @@ import { findFactoryModule } from '@dafuga01/factory-runtime/modules/factoryModu
 import { toPascalCase } from '../../../../core/case';
 import { ExpectedCliError } from '../../../../core/errors';
 import { checkGit } from '../../../../../scripts/shared-checks/checkGit';
-import {
-	pagePlanPath,
-	referencePath
-} from '../../../../../scripts/shared-checks/TestFactory/pictureSets';
+import { pagePlanPath } from '../../../../../scripts/shared-checks/TestFactory/pictureSets';
 import { choosePictures } from './pagePictures';
 import { designPath } from '../../../../../packages/hub/src/lib/explorer/readPartContractAndMedia';
 import { imports, pinned } from '../../build-command/UIBuildFactory/existingUiFiles';
-import { doubleParts, neededParts, planPage, staleParts } from './pageParts';
-import type { LivePart, PagePartKind, PagePlan, PrototypeList } from './pageParts.types';
+import { prototypeList, doubleParts, neededParts, planPage, staleParts } from './pageParts';
+import type { LivePart, PagePartKind, PagePlan } from './pageParts.types';
 
 const name = z.string().regex(/^[\w-]+$/);
-const prototypeSchema: z.ZodType<PrototypeList> = z.object({
-	version: z.string(),
-	components: z.array(
-		z.object({ name, usedBy: z.array(z.string()), onEveryPage: z.boolean().optional() })
-	),
-	factories: z.array(
-		z.object({
-			name,
-			line: z.array(z.object({ own: z.boolean(), name: name.optional(), module: name.optional() }))
-		})
-	),
-	modules: z.array(z.object({ name })),
-	renamed: z.array(z.tuple([z.string(), z.string(), z.string()]))
-});
 const partSchema = z.strictObject({
 	kind: z.enum(['page', 'component', 'factory', 'module']),
 	name,
@@ -54,11 +37,6 @@ const pagesSchema = z.object({
 const json = (root: string, path: string): unknown =>
 	JSON.parse(readFileSync(join(root, path), 'utf8'));
 const planFile = (page: string) => pagePlanPath(name.parse(page));
-
-function prototypeList(root: string) {
-	const path = join(referencePath, 'prototype.json');
-	return existsSync(join(root, path)) ? prototypeSchema.parse(json(root, path)) : undefined;
-}
 
 /** Pages the final prototype knows are planned from it, without a model call. */
 export function isPrototypePage(root: string, page: string) {

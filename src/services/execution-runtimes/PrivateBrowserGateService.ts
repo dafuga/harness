@@ -1,29 +1,42 @@
 // @harness-uid u_uhsrsey7pi
-import { randomUUID } from 'node:crypto';
+import {
+	admits,
+	authorizesInput,
+	extendWindow,
+	leaseOf,
+	openWindow,
+	runRead,
+	sealedInput,
+	settle,
+	stopBrowserOperations
+} from './private-browser-gate-service/privateWindow';
 import type {
 	PrivateBrowserCleanup,
+	PrivateBrowserHold,
+	PrivateBrowserEnd,
+	PrivateBrowserLease,
 	PrivateBrowserPhase,
 	PrivateBrowserPreparation,
 	PrivateBrowserReceipt,
 	PrivateBrowserRequest
 } from './PrivateBrowserGateService.types';
 
-const privateWindowMs = 5 * 60_000;
-
 /** Executor-only admission for one protected browser. The caller supplies authenticated device identities. */
 export class PrivateBrowserGateService {
 	private phase: PrivateBrowserPhase = 'blocked';
-	private holdReads = false;
 	private readonly reads = new Map<AbortController, Promise<unknown>>();
 	private active?: PrivateBrowserRequest;
 	private lastReceipt?: PrivateBrowserReceipt;
 	private disposing?: Promise<boolean>;
 	private stopped?: Promise<boolean>;
 
-	constructor(private readonly cleanup: PrivateBrowserCleanup) {}
+	constructor(
+		private readonly cleanup: PrivateBrowserCleanup,
+		private readonly hold: PrivateBrowserHold
+	) {}
 
 	status(): PrivateBrowserPhase {
-		return this.phase === 'ready' && this.holdReads ? 'verification-required' : this.phase;
+		return this.phase === 'ready' && this.hold.held ? 'verification-required' : this.phase;
 	}
 
 	receipt(): PrivateBrowserReceipt | undefined {
@@ -32,181 +45,100 @@ export class PrivateBrowserGateService {
 
 	/** Start closed on boot and after failed cleanup, including when Chrome survived the executor. */
 	async recover(): Promise<boolean> {
-		if (this.phase !== 'blocked' || this.stopped) return false;
-		return this.drainAndDispose(undefined, false);
+		return this.phase === 'blocked' && !this.stopped && this.drainAndDispose();
 	}
 
 	/** Stop all admission and drain browser work before the executor exits. */
 	close(): Promise<boolean> {
-		this.stopped ??= this.disposing ?? this.drainAndDispose(this.active, false);
-		return this.stopped;
+		return (this.stopped ??= this.disposing ?? this.drainAndDispose());
+	}
+
+	/** Ends browser work and runs one step, such as locking the profile, while everyone is kept out. */
+	async pause(step?: () => Promise<unknown>): Promise<void> {
+		await this.disposing;
+		await this.drainAndDispose(false, { step });
 	}
 
 	/** The executor invokes reviewed reads here and owns their connections and teardown. */
 	async read<T>(operation: (signal: AbortSignal) => Promise<T>): Promise<T | undefined> {
 		if (this.status() !== 'ready' || this.reads.size !== 0) return undefined;
-		const control = new AbortController();
-		const pending = Promise.resolve()
-			.then(() => (control.signal.aborted ? undefined : operation(control.signal)))
-			.catch(() => undefined);
-		this.reads.set(control, pending);
-		const result = await pending;
-		this.reads.delete(control);
-		return this.status() === 'ready' && !control.signal.aborted ? result : undefined;
+		const result = await runRead(this.reads, operation);
+		return this.status() === 'ready' ? result : undefined;
 	}
 
-	async request(deviceId: string, prepare?: PrivateBrowserPreparation) {
-		if (this.phase !== 'ready' || !deviceId) return undefined;
+	/** With `keepOut`, the agent waits for a checked result even when the window never opens. */
+	async request(deviceId: string, prepare?: PrivateBrowserPreparation, keepOut = false) {
+		if (this.phase !== 'ready' || !deviceId || (keepOut && !this.hold.keep())) return undefined;
 		this.phase = 'draining';
-		const window = openWindow(deviceId, this.reads.values(), (id) => void this.cancel(id), prepare);
-		const { requestId } = window;
-		this.active = window;
-		for (const read of this.reads.keys()) read.abort();
+		const work = { reads: this.reads, held: this.hold.held, prepare };
+		const window = (this.active = openWindow(deviceId, work, (id) => void this.cancel(id)));
 		const prepared = await window.drained;
 		if (this.phase !== 'draining' || this.active !== window) return undefined;
-		if (!prepared || performance.now() >= window.expiresAt) {
-			await this.cancel(requestId);
-			return undefined;
-		}
+		if (!admits(window, prepared, this.hold)) return void (await this.cancel(window.requestId));
 		this.phase = 'private';
-		return { requestId };
+		return { requestId: window.requestId };
 	}
 
 	permitsInput(requestId: string, deviceId: string): boolean {
 		return this.phase === 'private' && authorizesInput(this.active, requestId, deviceId);
 	}
 
-	/** Revokes live viewer input before the executor opens a sealed field. */
-	async nativeInput(
-		requestId: string,
-		deviceId: string,
-		operation: (signal: AbortSignal) => Promise<void>
-	): Promise<boolean> {
+	lease(requestId: string, deviceId: string): PrivateBrowserLease | undefined {
+		return this.permitsInput(requestId, deviceId) ? leaseOf(this.active) : undefined;
+	}
+
+	/** Five more minutes, once, and only in the last minute. */
+	extend(requestId: string, deviceId: string): boolean {
+		if (!this.permitsInput(requestId, deviceId)) return false;
+		return extendWindow(this.active, () => void this.cancel(requestId));
+	}
+
+	/** Work the person asked for. Their input stops meanwhile and their time keeps running. */
+	async interrupt(requestId: string, deviceId: string, operation: PrivateBrowserPreparation) {
 		const window = this.active;
 		if (!window || !this.permitsInput(requestId, deviceId)) return false;
-		const controller = new AbortController();
-		const drained = Promise.resolve().then(async () => {
-			await this.cleanup.revokeInput();
-			controller.signal.throwIfAborted();
-			await operation(controller.signal);
-		});
-		window.native = { controller, drained };
-		try {
-			await drained;
-		} catch {
-			await this.cancel(requestId);
-			return false;
-		}
-		if (this.active !== window) return false;
-		if (performance.now() < window.expiresAt) return this.drainAndDispose(window, true);
+		return sealedInput(window, () => this.cleanup.revokeInput(), operation);
+	}
+
+	/** Revokes live viewer input before the executor opens a sealed field. */
+	async nativeInput(requestId: string, deviceId: string, operation: PrivateBrowserPreparation) {
+		if (!this.permitsInput(requestId, deviceId)) return false;
+		const done = await this.interrupt(requestId, deviceId, operation);
+		if (done && this.permitsInput(requestId, deviceId)) return this.finish(requestId, deviceId);
 		await this.cancel(requestId);
 		return false;
 	}
 
 	async finish(requestId: string, deviceId: string): Promise<boolean> {
-		if (!this.permitsInput(requestId, deviceId) || !this.active) return false;
-		return this.drainAndDispose(this.active, true);
+		return this.permitsInput(requestId, deviceId) && this.drainAndDispose(true);
 	}
 
 	async cancel(requestId: string): Promise<boolean> {
 		if (this.active?.requestId !== requestId) return false;
-		return this.drainAndDispose(this.active, false);
+		const verify = this.phase === 'private' && !this.active.held;
+		return this.drainAndDispose(verify, { cancelled: true });
 	}
 
-	private drainAndDispose(window: PrivateBrowserRequest | undefined, verify: boolean) {
+	/** The connection of the device in control is gone. The agent stays held until a person returns. */
+	async drop(requestId: string, deviceId: string): Promise<boolean> {
+		if (this.active?.requestId !== requestId || this.active.deviceId !== deviceId) return false;
+		return this.drainAndDispose();
+	}
+
+	private drainAndDispose(verify = false, end: Partial<PrivateBrowserEnd> = {}) {
+		const window = this.active;
 		this.phase = 'disposing';
 		this.active = undefined;
-		const drained = stopBrowserOperations(this.reads, window);
-		return (this.disposing = this.clean(drained, verify, window?.requestId));
+		const how = { verify, cancelled: !verify, requestId: window?.requestId, ...end };
+		return (this.disposing = this.clean(stopBrowserOperations(this.reads, window), how));
 	}
 
-	private async clean(drained: Promise<unknown>, verify: boolean, requestId?: string) {
+	private async clean(drained: Promise<unknown>, end: PrivateBrowserEnd) {
 		await drained;
-		const result = await dispose(this.cleanup, verify);
-		const complete = result === 'disposed';
-		if (verify) this.holdReads = !complete;
+		const { result, complete, receipt } = await settle(this.cleanup, this.hold, end);
 		this.disposing = undefined;
-		if (requestId) this.lastReceipt = { requestId, outcome: outcome(complete, verify) };
+		this.lastReceipt = receipt ?? this.lastReceipt;
 		this.phase = result !== 'failed' && !this.stopped ? 'ready' : 'blocked';
 		return complete;
 	}
-}
-
-function authorizesInput(
-	window: PrivateBrowserRequest | undefined,
-	requestId: string,
-	deviceId: string
-): boolean {
-	return (
-		window?.requestId === requestId &&
-		window.deviceId === deviceId &&
-		!window.native &&
-		performance.now() < window.expiresAt
-	);
-}
-
-function stopBrowserOperations(
-	reads: ReadonlyMap<AbortController, Promise<unknown>>,
-	window: PrivateBrowserRequest | undefined
-) {
-	if (window) {
-		clearTimeout(window.expiry);
-		window.preparation.abort();
-	}
-	for (const read of reads.keys()) read.abort();
-	window?.native?.controller.abort();
-	return Promise.allSettled([...reads.values(), window?.drained, window?.native?.drained]);
-}
-
-function openWindow(
-	deviceId: string,
-	reads: Iterable<Promise<unknown>>,
-	expire: (requestId: string) => void,
-	prepare?: PrivateBrowserPreparation
-): PrivateBrowserRequest {
-	const requestId = randomUUID();
-	const expiry = setTimeout(() => expire(requestId), privateWindowMs);
-	const preparation = new AbortController();
-	expiry.unref();
-	return {
-		requestId,
-		deviceId,
-		expiresAt: performance.now() + privateWindowMs,
-		expiry,
-		preparation,
-		drained: prepareWindow(reads, preparation.signal, prepare)
-	};
-}
-
-async function prepareWindow(
-	reads: Iterable<Promise<unknown>>,
-	signal: AbortSignal,
-	prepare?: PrivateBrowserPreparation
-): Promise<boolean> {
-	await Promise.allSettled(reads);
-	try {
-		signal.throwIfAborted();
-		await prepare?.(signal);
-		return !signal.aborted;
-	} catch {
-		return false;
-	}
-}
-
-async function dispose(
-	cleanup: PrivateBrowserCleanup,
-	verify: boolean
-): Promise<'disposed' | 'unverified' | 'failed'> {
-	try {
-		await cleanup.revokeInput();
-		await cleanup.disposeForm();
-		return !verify || (await cleanup.verifyResult()) ? 'disposed' : 'unverified';
-	} catch {
-		return 'failed';
-	}
-}
-
-function outcome(ready: boolean, verified: boolean): PrivateBrowserReceipt['outcome'] {
-	if (!ready) return 'blocked';
-	return verified ? 'completed' : 'aborted';
 }

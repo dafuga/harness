@@ -1,0 +1,49 @@
+{
+	"name": "hub-engine-9yrb1r",
+	"goal": "Prove the independent Hub engine migration runs on current main with authenticated data, denied access and recoverable events",
+	"createdAt": "2026-12-23T06:51:05.351Z",
+	"updatedAt": "2026-12-23T07:21:07.713Z",
+	"template": "feature",
+	"templateLineage": [
+		"feature"
+	],
+	"enforceOrder": false,
+	"steps": [
+		{
+			"id": "spec",
+			"title": "Confirm scope, success criteria, constraints, and proof.",
+			"status": "complete",
+			"completedAt": "2026-12-23T06:51:32.348Z",
+			"evidence": "Preserve a2a58f8ea7a separately. Move only 32 migration commits. Verify Hub, SSR, database permissions, event retries and tests against main."
+		},
+		{
+			"id": "implement",
+			"title": "Implement the smallest complete feature slice.",
+			"status": "complete",
+			"completedAt": "2026-12-23T07:20:55.173Z",
+			"evidence": "Rebased the isolated engine onto main, built all 13 Hub pages, and connected the shared endpoint to account-scoped Settings, page snapshots and durable D1 callback delivery."
+		},
+		{
+			"id": "test",
+			"title": "Add or update focused automated coverage.",
+			"status": "complete",
+			"completedAt": "2026-12-23T07:20:55.513Z",
+			"evidence": "Added request and browser coverage for all snapshot policies, Settings D1 mutation, same-account offline access and scheduled retries after unsuccessful relay delivery."
+		},
+		{
+			"id": "verify",
+			"title": "Run the relevant project verification commands.",
+			"status": "complete",
+			"completedAt": "2026-12-23T07:21:07.713Z",
+			"evidence": "Local checks only. 13 pages planned and built, 39 fixture captures, 3 embedded views, 12 Plans comparisons, focused harness test units at 0966d586829 and 788eb429806, SSR and local D1 Settings, SQLite and PostgreSQL passed. Hub types 0 errors 7 warnings. Full PR checks and live workflows remain separate."
+		}
+	],
+	"evaluators": [
+		{
+			"id": "check",
+			"title": "Run the project check script.",
+			"command": "bun run check",
+			"step": "verify"
+		}
+	]
+}

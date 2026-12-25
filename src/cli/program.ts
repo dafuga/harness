@@ -30,6 +30,8 @@ import { HarborInspectionCommand } from '../commands/projects-sessions/HarborIns
 import { registerReportCommand } from './program/ReportCommand';
 import { registerResourcesCommand } from './program/ResourcesCommand';
 import { Command } from 'commander';
+import { configureWorkflow } from './loadCliProgram';
+import { factoryAiModelConfig } from '../configs/agents-providers/factoryAiModelConfig';
 import { JobsCommand } from '../commands/execution-runtimes/JobsCommand';
 import { registerResponseCheckCommand } from './program/ResponseCheckCommand';
 import { registerAuditCommand } from './program/audit';
@@ -58,6 +60,10 @@ export function buildProgram(): Command {
 
 	registerCoreCommands(program);
 	registerOperationalCommands(program);
+	for (const command of program.commands) {
+		if (['design', 'plan', 'build', 'test'].includes(command.name()))
+			configureWorkflow(command, factoryAiModelConfig.model);
+	}
 
 	return program;
 }

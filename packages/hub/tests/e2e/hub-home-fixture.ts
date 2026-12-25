@@ -1,73 +1,15 @@
+import { projectFixture } from './hub-page-fixture';
+import accessRules from '../../../../designs/page-access.json' with { type: 'json' };
 import { needCards, planArtifacts, showColumn } from './hub-home-click-through';
 import type { Page } from '@playwright/test';
 import { expect } from '../../../../test/support/browserTest';
-import {
-	hostedFixture,
-	ada,
-	atlas,
-	hostedData,
-	disableCollaboration,
-	waitForHubStatus
-} from './hosted-fixture';
+import { hostedFixture, ada, disableCollaboration, waitForHubStatus } from './hosted-fixture';
 import { homeClock, homeData, mockup } from './hub-home-fixture-data';
-import type { FixtureProject, HomeFixtureState } from './hub-home-fixture.types';
+import type { HomeFixtureState } from './hub-home-fixture.types';
 import { chooseTheme } from '../../../../test/support/chooseTheme';
 import { fit, liveWorkspaceFixture, openTasks, workspacePage } from './hub-workspace-fixture';
 
 export { fit };
-
-function projectId(index: number) {
-	return index === 0 ? atlas : `70000000-0000-4000-8000-${String(index).padStart(12, '0')}`;
-}
-
-async function projectFixture(page: Page, projects: FixtureProject[], held?: Promise<void>) {
-	const source = hostedData().projects[0];
-	await page.route('**/api/projects', async (route) => {
-		await held;
-		return route.fulfill({
-			json: projects.map((project, index) => ({
-				...source,
-				id: projectId(index),
-				name: project.name,
-				sourceRepository: {
-					...source.sourceRepository,
-					name: project.name.toLowerCase().replaceAll(' ', '-')
-				}
-			}))
-		});
-	});
-	await page.route('**/api/projects/*/snapshot', (route) => {
-		const project = projects.find((_, index) => route.request().url().includes(projectId(index)));
-		if (!project) return route.fulfill({ json: { commits: [], entities: [] } });
-		const entities = [
-			...Array.from({ length: project.pages }, (_, index) => ({
-				id: `${index % project.apps === 0 ? 'hub' : `app-${index % project.apps}`}.page.${index}`,
-				category: 'pages',
-				title: ['Home', 'Projects', 'Project overview'][index] ?? `Page ${index + 1}`
-			})),
-			...Array.from({ length: project.components }, (_, index) => ({
-				id: `${index % project.apps === 0 ? 'hub' : `app-${index % project.apps}`}.component.${index}`,
-				category: 'components',
-				title: ['AgentCard', 'PlanCard', 'QuotaBar'][index] ?? `Component ${index + 1}`
-			}))
-		];
-		const commits = [
-			{
-				hash: project.hash.padEnd(40, '0'),
-				subject: project.change,
-				authoredAt: new Date(homeClock - 3600000).toISOString()
-			}
-		];
-		return route.fulfill({
-			json: {
-				project: { name: project.name },
-				revision: { branch: 'main', commit: 'a'.repeat(40) },
-				entities,
-				commits
-			}
-		});
-	});
-}
 
 export async function hubHomeFixture(
 	page: Page,
@@ -76,11 +18,13 @@ export async function hubHomeFixture(
 ) {
 	const state = await hostedFixture(page, { actor: { ...ada, name: 'Daniel' } });
 	await liveWorkspaceFixture(page);
-	await page.route('**/api/account/devices', (route) =>
-		route.fulfill({ json: { currentDeviceId: null, devices: [] } })
+	await page.route(
+		/\/api\/(?:account\/devices|hub-home\?page=settings&operation=devices)$/,
+		(route) => route.fulfill({ json: { currentDeviceId: null, devices: [] } })
 	);
-	await page.route(/\/api\/remote\/hosts\?linked=1$/, (route) =>
-		route.fulfill({ json: { computers: [] } })
+	await page.route(
+		/\/api\/(?:remote\/hosts\?linked=1|hub-home\?page=\w+&operation=linked&q.linked=1)$/,
+		(route) => route.fulfill({ json: { computers: [] } })
 	);
 	await page.route('**/downloads/Harness-mac-arm64.zip', (route) =>
 		route.fulfill({ status: 200, contentType: 'text/html', body: '' })
@@ -102,20 +46,27 @@ export async function hubHomeFixture(
 	});
 	const sent: unknown[] = [];
 	const controlled = new Set<string>();
-	await page.route('**/api/hub-home/agents', async (route) => {
-		const { id } = route.request().postDataJSON() as { id: string };
-		if (route.request().method() === 'POST') controlled.add(id);
-		else controlled.delete(id);
-		await route.fulfill({ json: { controlled: [...controlled] } });
-	});
+	await page.route(
+		/\/api\/hub-home(?:\/agents|\?page=\w+&operation=(?:control|releaseControl))$/,
+		async (route) => {
+			const { id } = route.request().postDataJSON() as { id: string };
+			if (route.request().method() === 'POST') controlled.add(id);
+			else controlled.delete(id);
+			await route.fulfill({ json: { controlled: [...controlled] } });
+		}
+	);
 	await projectFixture(page, data.projects, mode === 'loading' ? pending : undefined);
-	await page.route('**/api/hub-home', async (route) => {
+	await page.route(/\/api\/hub-home(?:\?|$)/, async (route) => {
+		const params = new URL(route.request().url()).searchParams;
+		if (params.has('resource') || params.has('operation')) return route.fallback();
+		const pageId = params.get('page') ?? 'home';
+		const fields = accessRules.pages[pageId as keyof typeof accessRules.pages]?.read ?? [];
 		if (mode === 'loading') await pending;
 		const granted = state.signedIn && state.actor.id === ada.id;
 		await route.fulfill({
 			json: {
 				granted,
-				...(granted && { actorId: state.actor.id }),
+				...(granted && { actorId: state.actor.id, page: pageId, fields }),
 				snapshot: granted && (mode !== 'unavailable' || released) ? snapshot : null,
 				controlled: [...controlled],
 				live,
@@ -123,15 +74,19 @@ export async function hubHomeFixture(
 			}
 		});
 	});
-	await page.route(/\/api\/hub-home\/chat(?:\?|$)/, async (route) => {
-		if (route.request().method() === 'POST') {
-			const message = route.request().postDataJSON();
-			sent.push(message);
-			return route.fulfill({ status: 202, json: { id: message.id, status: 'queued' } });
+	await page.route(
+		/\/api\/hub-home(?:\/chat(?:\?|$)|\?page=\w+&operation=chat(?:Receipt)?(?:&|$))/,
+		async (route) => {
+			if (route.request().method() === 'POST') {
+				const message = route.request().postDataJSON();
+				sent.push(message);
+				return route.fulfill({ status: 202, json: { id: message.id, status: 'queued' } });
+			}
+			const params = new URL(route.request().url()).searchParams;
+			const id = params.get('q.id') ?? params.get('id');
+			return route.fulfill({ json: { id, status: 'sent' } });
 		}
-		const id = new URL(route.request().url()).searchParams.get('id');
-		return route.fulfill({ json: { id, status: 'sent' } });
-	});
+	);
 	return { release, sent, state, snapshot, controlled };
 }
 
@@ -148,9 +103,20 @@ export async function unavailableHome(
 	fixture: Awaited<ReturnType<typeof hubHomeFixture>>,
 	capture: (screen: string) => Promise<void>
 ) {
-	await disableCollaboration(page, browserErrors, baseURL!);
+	const disabled = /\/api\/hub-home\?page=(?:home|projects)&resource=projectList$/;
+	for (const name of ['home', 'projects'])
+		browserErrors.expectError({
+			type: 'console',
+			message:
+				'Failed to load resource: the server responded with a status of 503 (Service Unavailable)',
+			source: new URL('/api/hub-home?page=' + name + '&resource=projectList', baseURL!).href,
+			reason: 'Shared collaboration is intentionally disabled in this setup state.'
+		});
+	await page.route(disabled, (route) =>
+		route.fulfill({ status: 503, json: { error: 'collaboration-disabled' } })
+	);
 	await Promise.all([
-		waitForHubStatus(page, '/api/projects', 503),
+		waitForHubStatus(page, '/api/hub-home', 503),
 		waitForHubStatus(page, '/api/hub-home', 200),
 		page.goto('/')
 	]);
@@ -169,8 +135,11 @@ export async function unavailableHome(
 	await expect(projects.getByText('Shared projects unavailable.')).toBeVisible();
 	await capture('projects');
 	fixture.release();
-	await disableCollaboration(page, browserErrors, baseURL!);
-	await Promise.all([waitForHubStatus(page, '/api/projects', 200), page.goto('/projects')]);
+	await page.unroute(disabled);
+	await Promise.all([
+		page.waitForResponse((response) => disabled.test(response.url()) && response.status() === 200),
+		page.goto('/projects')
+	]);
 	await expect(projects.getByText('Shared projects unavailable.')).toHaveCount(0);
 	await expect(projects.getByRole('group', { name: 'Choose a project' })).toBeVisible();
 	await capture('projects-recovered');

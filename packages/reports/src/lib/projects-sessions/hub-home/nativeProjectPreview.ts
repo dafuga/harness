@@ -102,3 +102,8 @@ export function comparisonAccess(
 	const grants = nativeRequest ? { ...native, prototypeRequest: nativeRequest } : native;
 	return { nativeRequest, fetcher: previewFetcher(grants, project, slug) };
 }
+
+/** The browser host supplies its page transport. Other hosts keep their own bridges. */
+export function pageFetch(page: string) {
+	return getContext<((name: string) => typeof fetch) | undefined>('harness:page-fetch')?.(page);
+}

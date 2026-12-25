@@ -86,7 +86,7 @@ export class PrivateBrowserPhoneService {
 	}
 
 	/** Grants the pending viewer only after a fresh decision-key signature from the assigned approver. */
-	grantViewer(proof: VaultProof): boolean {
+	async grantViewer(proof: VaultProof): Promise<boolean> {
 		const { approve } = viewerGranter(this.config, proof.deviceId);
 		const route = privateBrowserPhonePaths.viewerGrant;
 		this.config.devices.authenticateDecisionRoute(route, proof, 'required');

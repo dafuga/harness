@@ -1,9 +1,9 @@
 import { expect, test } from 'vitest';
 import type { AppsProjectRecord } from '../../src/lib/factories/AppsServerFactory.types';
-import { createAppsBucketStore } from '../../src/routes/api/projects/[project]/apps/appsStore';
+import { createAppsBucketStore } from '../../src/lib/factories/AppsServerFactory.store';
 import { GET as buildsGet } from '../../src/routes/api/projects/[project]/apps/builds/+server';
 import { POST as buildOpenPost } from '../../src/routes/api/projects/[project]/apps/builds/[version]/open/+server';
-import { serveAppsServer } from '../../src/routes/api/projects/[project]/apps/serveApps';
+import { serveAppsServer } from '../../src/lib/factories/AppsServerFactory.serve';
 import { overviewKey } from '../../src/routes/api/tracker-overview/trackerOverviewCache';
 import type { OverviewBucket } from '../../src/routes/api/tracker-overview/trackerOverviewCache.types';
 import { ORIGIN } from '../support/authFixture';

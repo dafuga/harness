@@ -9,6 +9,10 @@ import type {
 } from '../../src/utils/accounts-access/browserAuth.types';
 import type { Call, Api } from './hub.function.browser-auth.test.types';
 
+const statusRead = {
+	path: '/api/hub-home',
+	query: { page: 'signin', operation: 'sessionStatus' }
+};
 const status = { actor: null, configured: true, clientId: 'fixture-client-id' };
 const challenge: LoginChallenge = { nonce: 'fixture-nonce-7', csrf: 'fixture-csrf-7' };
 const signedIn = { actor: { id: 'fixture-user-1' } };
@@ -24,16 +28,17 @@ const meta = (symbol: string, state: string) => ({
 /** A fake BrowserApi that records each request and answers from `replies`; an Error reply rejects. */
 function fakeApi(replies: Record<string, unknown>) {
 	const calls: Call[] = [];
-	const answer = (method: string, path: string, body?: unknown): Promise<unknown> => {
-		calls.push({ method, path, body });
-		const reply = replies[path];
+	const answer = (call: Call): Promise<unknown> => {
+		calls.push(call);
+		const reply = replies[call.path];
 		return reply instanceof Error ? Promise.reject(reply) : Promise.resolve(reply);
 	};
 	const api = {
 		media: () => Promise.reject(new Error('media is not used by sign-in')),
 		bytes: () => Promise.reject(new Error('bytes is not used by sign-in')),
-		get: (path: string) => answer('GET', path),
-		send: (method: 'POST' | 'DELETE', path: string, body?: unknown) => answer(method, path, body)
+		get: (path: string, query?: Call['query']) => answer({ method: 'GET', path, query }),
+		send: (method: 'POST' | 'DELETE', path: string, body?: unknown) =>
+			answer({ method, path, body })
 	} as unknown as Api;
 	const auth: BrowserAuth = browserAuth(api);
 	return { auth, calls };
@@ -41,7 +46,7 @@ function fakeApi(replies: Record<string, unknown>) {
 
 test('Status and challenge calls read the auth endpoints', async () => {
 	const { auth, calls } = fakeApi({
-		'/api/auth/status': status,
+		[statusRead.path]: status,
 		'/api/auth/challenge': challenge
 	});
 	const statusResult = await auth.status();
@@ -49,13 +54,13 @@ test('Status and challenge calls read the auth endpoints', async () => {
 	expect(statusResult).toEqual(status);
 	expect(challengeResult).toEqual(challenge);
 	expect(calls).toEqual([
-		{ method: 'GET', path: '/api/auth/status' },
+		{ method: 'GET', ...statusRead },
 		{ method: 'POST', path: '/api/auth/challenge' }
 	]);
 	recordExampleCases(meta('browserAuth', 'status-and-challenge-calls-read-the-auth-endpoints'), [
 		{
 			name: 'page reads the configured signed-out status',
-			input: { path: '/api/auth/status' },
+			input: statusRead,
 			output: statusResult
 		},
 		{
@@ -144,12 +149,12 @@ test('Native handoff poll and approve send the handoff fields', async () => {
 
 test('Client failures reach the caller without translation', async () => {
 	const failure = new Error('fixture client unavailable');
-	const { auth } = fakeApi({ '/api/auth/status': failure });
+	const { auth } = fakeApi({ [statusRead.path]: failure });
 	await expect(auth.status()).rejects.toBe(failure);
 	recordExampleCases(meta('browserAuth', 'client-failures-reach-the-caller-without-translation'), [
 		{
 			name: 'client rejects the status read and the error is passed through',
-			input: { path: '/api/auth/status' },
+			input: statusRead,
 			error: 'fixture client unavailable'
 		}
 	]);

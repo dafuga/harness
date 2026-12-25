@@ -1,0 +1,36 @@
+{
+	"version": "0.1.0",
+	"type": "module",
+	"harness": {
+		"kind": "lib"
+	},
+	"name": "@harness/engine",
+	"private": true,
+	"exports": {
+		".": "./src/index.ts",
+		"./database": "./src/lib/development-tooling/recordEvents.ts",
+		"./page-views": "./src/lib/development-tooling/pageActions.ts",
+		"./page-access": "./src/lib/development-tooling/pageAccess.ts",
+		"./collection": "./src/lib/development-tooling/collection.ts",
+		"./design": "./src/lib/development-tooling/design.ts",
+		"./runtime": "./src/lib/development-tooling/runtime.ts",
+		"./compiler": "./src/lib/development-tooling/compiler.ts",
+		"./testing": "./src/lib/development-tooling/testing.ts",
+		"./pictures": "./src/lib/development-tooling/pictures.ts"
+	},
+	"dependencies": {
+		"zod": "^4.6.5"
+	},
+	"peerDependencies": {
+		"svelte": "^5.0.0",
+		"@dafuga01/factory-runtime": "^0.1.0",
+		"typescript": "^5.8.3",
+		"esbuild": "0.28.2",
+		"playwright-core": "^1.63.0"
+	},
+	"peerDependenciesMeta": {
+		"playwright-core": {
+			"optional": true
+		}
+	}
+}
