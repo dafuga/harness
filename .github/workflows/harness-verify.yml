@@ -14,9 +14,11 @@ permissions:
   contents: read
   actions: read
 
+# PRs: newest push cancels the outdated run. Main: one group, a queued run is replaced, a running one finishes.
+# Release: per commit, never cancelled. Other manual runs: own group.
 concurrency:
-  group: harness-verify-${{ github.event.pull_request.head.sha || github.sha }}-${{ inputs.release == true && 'release' || 'focused' }}
-  cancel-in-progress: true
+  group: harness-verify-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || github.event_name == 'push' && 'main' || inputs.release == true && format('release-{0}', github.sha) || format('dispatch-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
