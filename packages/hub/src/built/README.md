@@ -6,8 +6,16 @@ from the hand-written Hub code. No old file was replaced or deleted; only `HubHo
 
 - `pages/` holds each built page as a component (not a SvelteKit route).
 - `components/<category>/` holds the parts those pages are made of.
-- Tests mirror this under `packages/hub/test/built/`; unit contracts keep their ids in
-  `specification/units/` (for example `hub.page.built-reminders`).
+- The engine renders component examples and states from `designs/built-states.json`.
+  Each state uses its component's exported example or supplies explicit props. Use
+  `contains` and `excludes` to check rendered markup. Keep state pictures separate.
+  Unit contracts retain their ids in `specification/units/`.
+
+From the repository root, run `harness plan page HubPages --target engine --no-publish`,
+then `harness build page HubPages --target engine --no-publish` and `harness test HubPages`.
+The test command checks the build revision and files before testing rendered states,
+operation forwarding with an isolated transport, and real SSR and browser reads and
+writes against temporary D1. It contacts no deployed Hub database.
 
 ## Reminders
 

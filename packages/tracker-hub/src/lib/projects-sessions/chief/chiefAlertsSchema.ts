@@ -26,6 +26,10 @@ CREATE TABLE IF NOT EXISTS chief_inbox(
 	acked_at INTEGER,
 	acked_by TEXT
 );
+CREATE TABLE IF NOT EXISTS chief_ack_keys(
+	id TEXT PRIMARY KEY,
+	own_key INTEGER NOT NULL
+);
 CREATE INDEX IF NOT EXISTS chief_inbox_created ON chief_inbox(created_at, id);
 `;
 

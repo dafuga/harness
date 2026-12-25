@@ -6973,6 +6973,50 @@
 			"commit": "66a32ed5e8b2ed42bb220d89e82f87a2663c4747",
 			"reason": "Ask the planner to estimate real test cost and include the mock-mode checklist in costly app proposals.",
 			"definition": "8bd18d770bb636dbf1ed28c5a0bbe1471d261c8c9e870acf9e22ed74de3a01d3"
+		},
+		{
+			"unit": "hub.function.browser-api",
+			"name": "browserApi",
+			"commit": "116fb8f9684e4e371b5fff3d37adf494f562eb63",
+			"reason": "Later committed behaviour: feat: use scoped Hub chat delivery and preserve drafts per run (#2346); fix: finish Phase 4 unit and Explorer verification",
+			"definition": "046af3ba87c6ed8ce32303581aed861f434a28a6e53d818db156646d919fe28c"
+		},
+		{
+			"unit": "hub.function.google-button",
+			"name": "googleButton",
+			"commit": "5343a4c8f9d831de8cc9b2b701e356bd37c46891",
+			"reason": "Later committed behaviour: fix: match the Opus sign-in layout at three screen sizes (#2485)",
+			"definition": "5cd899defda0f3761dedc2fddcb7f6e5bb5f98089528468963b3cd011c5895f9"
+		},
+		{
+			"unit": "hub.function.hub-rate-limit",
+			"name": "hubRateLimit",
+			"commit": "37458f07a94a4f8053602a8c70bf1c9300fb854d",
+			"reason": "Later committed behaviour: feat: connect Gateway, Sync, and Downloads server factories (zxkva4) (#2646)",
+			"definition": "ee4782570caca870af5992b9104adebc3b8c2db1366623aee5f939ddd3afab07"
+		},
+		{
+			"unit": "hub.function.hub-snapshot",
+			"name": "hubSnapshot",
+			"commit": "d3bafa1faaed555a2cf76bb9f9b7b64a3513f719",
+			"reason": "Later committed behaviour: feat: connect Hub plans, shared controls, device storage and verified project evidence (#2683); cleanup: name deferred operation return types (#448)",
+			"definition": "150fe77187c58bbd20938cd61028ca9490833841df62caf6d8573c740408e45d"
+		},
+		{
+			"unit": "reports.function.trackpad-zoom",
+			"name": "imageAnchor",
+			"commit": "2d5c92d6f6011258cd07d2082b412f25d0523606",
+			"reason": "Scanner counts it as part of ImageZoom under this name; definition unchanged.",
+			"definition": "19ee7ec1cbcec229281046327dc254613ae9c8f17cbe0fe116c792b1d79708a3",
+			"to": "packages/reports/src/components/shared-primitives/image-zoom/ImageZoom.anchor.ts"
+		},
+		{
+			"unit": "reports.function.trackpad-zoom",
+			"name": "keepPointerInPlace",
+			"commit": "2d5c92d6f6011258cd07d2082b412f25d0523606",
+			"reason": "Scanner counts it as part of ImageZoom under this name; definition unchanged.",
+			"definition": "87f64a711d685ad18f57b0b4257f9a911f7e9e937db15666cee26b9663402bbb",
+			"to": "packages/reports/src/components/shared-primitives/image-zoom/ImageZoom.anchor.ts"
 		}
 	],
 	"retiredOwners": [

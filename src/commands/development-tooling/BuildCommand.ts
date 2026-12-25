@@ -162,8 +162,7 @@ function registerOfflineTests(program: Command, print: (result: object) => void)
 					kind,
 					mode: 'mock',
 					paidCalls: 0,
-					costUsd: 0,
-					status: result.passed ? 'passed' : 'failed'
+					costUsd: 0
 				});
 			} else print(await testUiBundle(kind, name, readJsonFile(options.inputs), options.out));
 		});

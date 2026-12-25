@@ -208,8 +208,23 @@ test.each(['page', 'component'])('offline test checks the actual %s bundle', asy
 	})
 );
 
-test('offline factory test replays built judge rows', async () => {
-	const result = await route(['build', 'test', 'factory', 'DesignFactory']);
-	expect(result).toMatchObject({ name: 'DesignFactory', kind: 'factory', passed: true });
-	expect(result.parts.length).toBeGreaterThan(0);
+test('offline factory test replays built judge rows and names each step without values', async () => {
+	const before = process.exitCode;
+	try {
+		const result = await route(['build', 'test', 'factory', 'DesignFactory']);
+		const names = result.parts.map((part: { stepId: string }) => part.stepId);
+		expect(names.length).toBeGreaterThan(0);
+		// Only commit-design has judge cases: every other step runs, but may not count as passed.
+		expect(result).toMatchObject({
+			name: 'DesignFactory',
+			kind: 'factory',
+			status: 'no-expected-values',
+			passed: false,
+			counts: { passed: 1, failed: 0, noExpectedValues: names.length - 1 }
+		});
+		expect(result.unvaluedSteps).toEqual(names.filter((id: string) => id !== 'commit-design'));
+		expect(process.exitCode).toBe(1);
+	} finally {
+		process.exitCode = before;
+	}
 }, 30000);

@@ -1,6 +1,8 @@
 // @harness-uid u_kw7hf3onif
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { basename, join, relative } from 'node:path';
+import { isDir, safeRead, walkFiles } from './FactoryReferenceCheckFactory.files';
+import { collectHostUse, commandBuiltFactories } from './FactoryReferenceCheckFactory.hosts';
 import type { RepoSnapshotPayload } from './factoryReferenceSnapshot.types';
 
 const SOURCE_FACTORY_DIRS = [
@@ -24,28 +26,6 @@ const NON_TEST_FILE_RE = /\.(ts|svelte)$/;
 const TEST_FILE_RE = /(?:\.test\.|\.spec\.|\/test\/|\/tests\/|\.types\.ts$)/;
 /** The public marketing site is not a Hub page; its HomePage must not count as Hub home. */
 const NON_HUB_PAGE_RE = /\/public-site\//;
-
-function isDir(path: string): boolean {
-	return existsSync(path) && statSync(path).isDirectory();
-}
-
-function safeRead(path: string): string | undefined {
-	try {
-		return existsSync(path) && statSync(path).isFile() ? readFileSync(path, 'utf8') : undefined;
-	} catch {
-		return undefined;
-	}
-}
-
-function walkFiles(dir: string, exts: RegExp, out: string[] = []): string[] {
-	if (!isDir(dir)) return out;
-	for (const entry of readdirSync(dir, { withFileTypes: true })) {
-		const full = join(dir, entry.name);
-		if (entry.isDirectory()) walkFiles(full, exts, out);
-		else if (exts.test(entry.name)) out.push(full);
-	}
-	return out;
-}
 
 function collectSourceFactoryNames(root: string): string[] {
 	const names = new Set<string>();
@@ -136,7 +116,7 @@ export function collectRepoSnapshot(root: string): RepoSnapshotPayload {
 	);
 	return {
 		factoryJsons,
-		builtFactories,
+		builtFactories: builtFactories.concat(commandBuiltFactories(root)),
 		sourceFactories: collectSourceFactoryNames(root),
 		dispatchText: safeRead(join(root, 'packages/hub/src/lib/factories/hubApiFactoryDispatch.ts')),
 		trackerText: safeRead(join(root, 'packages/hub/src/lib/explorer/trackerFactoryConsumers.ts')),
@@ -144,6 +124,7 @@ export function collectRepoSnapshot(root: string): RepoSnapshotPayload {
 		adapterPaths,
 		pageFiles: collectPageFiles(root),
 		componentFiles: collectSvelteFiles(root, COMPONENT_DIRS, /\.svelte$/, /Page\.svelte$/),
-		nonTestSources: collectNonTestServerImports(root)
+		nonTestSources: collectNonTestServerImports(root),
+		hostUse: collectHostUse(root)
 	};
 }

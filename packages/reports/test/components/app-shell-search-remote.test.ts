@@ -15,7 +15,8 @@ test('createHubSearchRemote queries GET /api/search and fails closed without sam
 	expect(okFetch).toHaveBeenCalledWith('/api/search?q=alpha&kind=tasks&limit=10', {
 		method: 'GET',
 		headers: { accept: 'application/json' },
-		credentials: 'same-origin'
+		credentials: 'same-origin',
+		redirect: 'error'
 	});
 
 	const deniedFetch = vi.fn(async () => new Response('not found', { status: 404 }));

@@ -4,7 +4,9 @@ import { chmodSync, rmSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { isAbsolute } from 'node:path';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
+import type { BrowserTask } from '../../../packages/remote/src/models/networking-security/RemoteBrowser.types';
 import type { PrivateBrowserAgentAdapterConfig } from './PrivateBrowserAgentAdapter.types';
+import { openTask } from './private-browser-agent-adapter/openTask';
 import { sessionReply } from './private-browser-agent-adapter/sessionReply';
 
 /** Executor-owned Unix API for reviewed agent operations. It never exposes a browser stream. */
@@ -52,25 +54,23 @@ export class PrivateBrowserAgentAdapter {
 		const { agentUid, peerUid } = this.config;
 		try {
 			if (peerUid(request.socket) !== agentUid) return send(response, 403, { error: 'Forbidden' });
-			const { headers, method, url } = request;
-			if (headers['transfer-encoding'] || (headers['content-length'] ?? '0') !== '0') {
-				return send(response, 400, { error: 'Body not allowed' });
-			}
-			return await this.route(method, url, response);
+			const task = await openTask(request);
+			if (!task) return send(response, 400, { error: 'Body not allowed' });
+			return await this.route(request, response, task);
 		} catch {
 			return send(response, 500, { error: 'Private browser error' });
 		}
 	}
 
 	private async route(
-		method: string | undefined,
-		url: string | undefined,
-		response: ServerResponse
+		{ method, url }: IncomingMessage,
+		response: ServerResponse,
+		task: BrowserTask
 	): Promise<void> {
 		if (method === 'GET' && url === '/status') {
 			return send(response, 200, await this.status());
 		}
-		const session = await sessionReply(this.config, method, url);
+		const session = await sessionReply(this.config, { method, url, task });
 		if (session) return send(response, ...session);
 		if (method === 'POST' && url === '/private-entry') {
 			const receipt = await this.requestPrivateEntry();
@@ -84,21 +84,27 @@ export class PrivateBrowserAgentAdapter {
 	}
 
 	private async read(response: ServerResponse): Promise<void> {
-		const { gate, reviewedRead } = this.config;
+		const { gate, reviewedRead, viewers } = this.config;
 		const result = await gate.read(reviewedRead);
+		viewers?.afterRead();
 		if (result !== undefined && gate.status() === 'ready') return send(response, 200, { result });
 		return send(response, 409, { error: 'Read unavailable' });
 	}
 
 	private async status(): Promise<object> {
-		const { gate, profile } = this.config;
-		const report = { phase: gate.status(), receipt: gate.receipt() };
+		const { gate, profile, viewers } = this.config;
+		const seen = viewers && { viewers: viewers.state() };
+		const report = { phase: gate.status(), receipt: gate.receipt(), ...seen };
 		return profile ? { ...report, profile: await profile.status() } : report;
 	}
 
 	private async requestPrivateEntry(): Promise<{ requestId: string } | undefined> {
 		const { gate, deviceId, nativeEntry, viewerEntry } = this.config;
-		const receipt = await gate.request(deviceId, viewerEntry?.prepare);
+		// Without a reviewed field nobody gets control, so there is no page to check afterwards.
+		const reviewed = async () => {
+			if (!nativeEntry.reviewedField()) throw new Error('No reviewed field.');
+		};
+		const receipt = await gate.request(deviceId, viewerEntry?.prepare ?? reviewed);
 		if (!receipt) return undefined;
 		try {
 			if (viewerEntry) {

@@ -20,6 +20,12 @@
 				"required": false,
 				"default": "owner",
 				"description": "Account identifier used to key locally stored scope preferences. Defaults to 'owner'."
+			},
+			{
+				"name": "createHubPersonalClient.channel",
+				"type": "() => typeof fetch | null",
+				"required": false,
+				"description": "Provides a fetch function for the current page or returns null when personal actions are unavailable."
 			}
 		],
 		"outputs": [
@@ -41,6 +47,12 @@
 						"required": false,
 						"default": "owner",
 						"description": "Account identifier used to key locally stored scope preferences. Defaults to 'owner'."
+					},
+					{
+						"name": "createHubPersonalClient.channel",
+						"type": "() => typeof fetch | null",
+						"required": false,
+						"description": "Provides a fetch function for the current page or returns null when personal actions are unavailable."
 					}
 				],
 				"outputs": [
@@ -57,11 +69,6 @@
 		"initialization": []
 	},
 	"dependencies": [
-		{
-			"unit": "hub.endpoint.api-hub-personal",
-			"via": "http",
-			"origin": "derived"
-		},
 		{
 			"unit": "reports.function.projects-sessions-hub-home-hub-personal-workspace",
 			"via": "import",

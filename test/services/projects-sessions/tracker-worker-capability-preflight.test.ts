@@ -9,8 +9,12 @@ import { trackerHostLaunch } from '../../../src/services/projects-sessions/track
 import {
 	danielPrimarySnapshotWriterCapability as snapshotWriter,
 	qaRoundsReadonlyExportCapability as readonlyExport,
+	preflightTrackerCapabilities,
+	requiredWorkerCapabilities,
 	type TrackerWorkerCapabilityProfile
 } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerWorkerCapabilities';
+import { recoverTrackerSession } from '../../../src/services/projects-sessions/tracker-native-runtime-service/trackerSessionRecovery';
+import { TrackerItemReadRepository } from '../../../src/repositories/projects-sessions/TrackerItemReadRepository';
 import { primary, sampleId, sampleToken, started } from '../../support/trackerDispatcherFixture';
 import {
 	failEmberWith402,
@@ -154,4 +158,39 @@ test('blocks queued fallback at prepare and wires capabilities via trackerHostLa
 				rung: { id: 'neon', cli: 'gemini', model: 'gemini-4-neon' }
 			})?.missing
 		).toEqual([readonlyExport]);
+	}));
+
+test('an intake author never demands a capability; a real refusal names its trigger', () => {
+	const filed = {
+		id: sampleId,
+		title: 'Takeoff ID stays the same after importing a layer',
+		kind: 'task',
+		status: 'open' as const,
+		notes: 'Read the issue.\nAuthor: @buildflexity-qa-bot[bot]\nLabels: (none)',
+		brief: 'Keep reports filed by app/buildflexity-qa-bot open.'
+	};
+	expect(requiredWorkerCapabilities(filed)).toEqual([]);
+	expect(requiredWorkerCapabilities({ ...filed, notes: 'Author: @qa-snapshot' })).toEqual([]);
+	const failure = preflightTrackerCapabilities(
+		{ ...filed, notes: `${filed.notes}\nRead buildflexity-qa first.` },
+		{ node: primary, rung: null }
+	);
+	expect(failure?.missing).toEqual([readonlyExport, snapshotWriter]);
+	expect(failure?.alertReason).toContain('Triggered by "buildflexity-qa"');
+	expect(failure?.alertReason).toContain(`tracker unblock ${sampleId}`);
+});
+
+test('a preflight refusal spends no relaunch attempt', () =>
+	withTempDir('tracker-preflight-no-retry-', async (root) => {
+		const { store } = qaSnapshotDispatch(root);
+		store.appendLocal({ itemId: sampleId, fields: { status: 'in_progress' } });
+		const item = new TrackerItemReadRepository(store.database).getStored(sampleId);
+		const launch = async () => ({
+			status: 'held' as const,
+			reason: 'preflight missing capability on this computer'
+		});
+		const note = await recoverTrackerSession(store, { item, launch, now: 1780000000000 });
+		expect(note).toBeNull();
+		const saved = JSON.parse(store.getMeta(`tracker_session_recovery:${sampleId}`) ?? '{}');
+		expect(saved).toMatchObject({ token: null, failures: [] });
 	}));

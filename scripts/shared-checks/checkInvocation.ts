@@ -26,9 +26,9 @@ import {
 	isPlaywrightBatchCheck,
 	isRootUnitCheck,
 	isVitestBatchCheck,
-	preferredUnitWorkers,
 	unitWorkerArguments
 } from './checkUnitWorkers';
+import { preferredUnitWorkers } from '../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/worker-gate';
 import type { SharedCheck } from './sharedCheck.types';
 
 export async function runCheck(snapshot: CheckSnapshot, check: SharedCheck): Promise<CheckAttempt> {

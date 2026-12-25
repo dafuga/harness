@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { rm, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { runHarness } from './support/cli';
@@ -134,6 +134,22 @@ test(
 			const env = { HARNESS_LEGACY_COMMANDS: '1' };
 			const samples = { 'check:call-ready': { late: false }, 'check:call-expired': { late: true } };
 			await writeFile(join(dir, 'samples.json'), JSON.stringify(samples));
+			const value = (id: string, late: boolean, scenario: string) => ({
+				id,
+				lane: 'call',
+				scenario,
+				description: id,
+				input: { late },
+				expect: { output: { ready: !late, expired: late } }
+			});
+			const held = { ...value('check:held', false, 'success'), heldOut: true };
+			const cases = [
+				value('check:call-ready', false, 'success'),
+				value('check:call-expired', true, 'failure'),
+				{ ...held, input: { late: false, note: 'held' } }
+			];
+			const valuesFile = join(dir, 'judge-cases.json');
+			await writeFile(valuesFile, JSON.stringify(cases));
 			await writeFile(
 				file,
 				'export async function executeCheck({late}){return {ready:!late,expired:late}}'
@@ -144,6 +160,16 @@ test(
 				passed: true,
 				parts: [{ stepId: 'check', passed: true }]
 			});
+			// The same working code with no expected values has proved nothing.
+			await rm(valuesFile);
+			const unvalued = await runHarness(args, root, false, env);
+			expect(unvalued.exitCode).toBe(1);
+			expect(JSON.parse(unvalued.stdout)).toMatchObject({
+				passed: false,
+				status: 'no-expected-values',
+				unvaluedSteps: ['check']
+			});
+			await writeFile(valuesFile, JSON.stringify(cases));
 			await writeFile(file, 'export function (');
 			const failed = await runHarness(args, root, false, env);
 			expect(failed.exitCode).toBe(1);

@@ -148,6 +148,10 @@ test('rejects absent, scoped and foreign sessions, mismatched plan and repo over
 		mocks.resolve.mockResolvedValueOnce(session);
 		expect((await GET(event())).status).toBe(404);
 	}
+	for (const kind of ['browser', 'native']) {
+		mocks.resolve.mockResolvedValueOnce({ actor: { id: 'owner' }, resource: 'reviews', kind });
+		expect(await (await GET(event())).json()).toEqual({ error: 'not-found' });
+	}
 	expect((await GET(event('?repo=evil'))).status).toBe(404);
 	binding.project = 'another';
 	expect((await GET(event())).status).toBe(404);

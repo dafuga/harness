@@ -7,6 +7,7 @@ import {
 	partContractReply,
 	runFactoryPlan
 } from '../src/commands/development-tooling/factory-command/factoryPlanRunner';
+import { isRetryableSchemaError } from '../src/commands/development-tooling/factory-command/factoryPlanNormalize';
 import { synthesizeFactoryParts } from '../src/commands/development-tooling/factory-command/factoryPlanSynthesis';
 import { createFakeAskNotifier } from '../src/services/planning-collaboration/factory-review-service/commitAndAsk';
 import { loadDoorLockFixture } from './support/factories/doorLockFixture';
@@ -62,7 +63,7 @@ it('shows allowed enum values in the contract prompt', async () => {
 	await runFactoryPlan('DoorLock', {
 		root,
 		skipPngRender: true,
-		item: 'it-1542',
+		item: 'it1542',
 		maxModel: 'muse-ember-1.1',
 		notifier: createFakeAskNotifier(),
 		modelCaller: async (req) => {
@@ -87,7 +88,7 @@ it('strips unknown keys on testRow (e.g. expectedError) and maps near-miss enum 
 	const receipt = await runFactoryPlan('DoorLock', {
 		root,
 		skipPngRender: true,
-		item: 'it-1542',
+		item: 'it1542',
 		maxModel: 'muse-ember-1.1',
 		notifier: createFakeAskNotifier(),
 		modelCaller: quirkyPlanCaller(parts)
@@ -112,7 +113,7 @@ it('retries Ember up to 2 times on schema failure feeding back exact validation 
 	const receipt = await runFactoryPlan('DoorLock', {
 		root,
 		skipPngRender: true,
-		item: 'it-1542',
+		item: 'it1542',
 		maxModel: 'muse-ember-1.1',
 		notifier: createFakeAskNotifier(),
 		modelCaller: async (req) => {
@@ -156,7 +157,7 @@ it('stops after 2 Ember retries on persistent schema failure without falling bac
 		runFactoryPlan('DoorLock', {
 			root,
 			skipPngRender: true,
-			item: 'it-1542',
+			item: 'it1542',
 			maxModel: 'muse-ember-1.1',
 			notifier: createFakeAskNotifier(),
 			modelCaller: async (req) => {
@@ -178,4 +179,14 @@ it('stops after 2 Ember retries on persistent schema failure without falling bac
 
 	expect(targetAttempts).toBe(3);
 	expect(seenModels.every((m) => m === 'muse-ember-1.1')).toBe(true);
+});
+
+it('retries a bad answer of any model by its error code, and nothing else', () => {
+	const coded = (code: string) => Object.assign(new Error('Invalid response.'), { code });
+	expect(isRetryableSchemaError(coded('E_MODEL_OUTPUT'))).toBe(true);
+	expect(isRetryableSchemaError(coded('E_MUSE_BAD_OUTPUT'))).toBe(true);
+	expect(isRetryableSchemaError('E_MODEL_OUTPUT: Invalid response.')).toBe(true);
+	expect(isRetryableSchemaError(coded('E_BUDGET_CAP'))).toBe(false);
+	expect(isRetryableSchemaError(new Error('E_MODEL_OUTPUT is only mentioned'))).toBe(false);
+	expect(isRetryableSchemaError(null)).toBe(false);
 });

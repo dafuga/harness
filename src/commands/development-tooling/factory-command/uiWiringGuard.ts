@@ -10,7 +10,6 @@ export const SVELTE_PATH_RE = /^(?:packages\/[\w-]+\/)?src\/(?:[\w-]+\/)*[A-Za-z
 
 export const HARNESS_META_FACTORIES = new Set([
 	'BuildFactory',
-	'PlanFactory',
 	'DesignFactory',
 	'TestFactory',
 	'UIDesignFactory',

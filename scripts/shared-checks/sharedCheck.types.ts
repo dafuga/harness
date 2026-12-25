@@ -3,25 +3,8 @@ import type { CheckExecutionContextKind } from '../../src/utils/projects-session
 import type { SharedCheckCache } from './checkCache';
 import type { CheckQueue } from './checkQueue';
 
-export type CheckPriority = 'urgent' | 'normal' | 'low';
-
-export interface CheckRequest {
-	id: string;
-	repo: string;
-	commit: string;
-	base?: string;
-	item?: string;
-	pr?: number;
-	owner?: string;
-	release: boolean;
-	/** Run only these release shards, so two computers can share one release. */
-	parts?: string[];
-	/** One ID per release shared by several computers. Each claims parts as it has room. */
-	share?: string;
-	exact?: boolean;
-	priority: CheckPriority;
-	explicitPriority?: boolean;
-}
+import type { CandidateTree, CheckRequest } from './checkGit.types';
+export type { CandidateTree, CheckPriority, CheckRequest } from './checkGit.types';
 
 export interface DefaultBranchCheckFailure {
 	checkId: string;
@@ -29,15 +12,6 @@ export interface DefaultBranchCheckFailure {
 	baseTree: string;
 	log?: string;
 	confirmedAt: number;
-}
-
-export interface CandidateTree {
-	parts?: string[];
-	share?: string;
-	repo: string;
-	base: string;
-	commit: string;
-	tree: string;
 }
 
 export interface SharedCheckE2eContainer {

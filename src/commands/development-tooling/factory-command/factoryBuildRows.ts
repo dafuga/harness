@@ -3,7 +3,6 @@ import type {
 	FactoryJudgeOptions,
 	FactoryRowOutcome as Outcome,
 	FactoryStepFn as StepFn,
-	FactoryJudgeRowVerdict,
 	FactoryStepJudgement
 } from './factoryBuild.types';
 import { directProviderCall, hostAccess, loadStepExport } from './factoryBuildCode';
@@ -20,6 +19,9 @@ import {
 	rowInput,
 	splitScripts
 } from './factoryBuildRowSamples';
+import { evaluateRows } from './FactoryBuildFactory.rows';
+import { recordRequests, requestVerdict } from './FactoryBuildFactory.requests';
+import { aiValueVerdict, valueVerdict } from './FactoryBuildFactory.values';
 import { factoryStepExportName, isAiPart, outsideActionFamilies } from './factoryBuildJudge';
 import { judgeUpstreamSeam, settleStepCall as settle } from './factoryBuildSeam';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
@@ -46,10 +48,13 @@ async function judgeCodeRow(
 		isAiPart(part) || families.length > 0
 			? scriptedFactoryDeps({ fields: part.contract.outputs, families, model: script, actions })
 			: undefined;
-	const outcome = await settle(() => fn(input, scripted?.deps));
+	const { step, calls } = recordRequests(fn);
+	const outcome = await settle(() => step(input, scripted?.deps));
 	const missing = scripted && unscriptedActionReason(scripted.record, actions);
+	const checked =
+		valueVerdict(row, outcome, missing) ?? codeRowVerdict(part, row, outcome, { failure, missing });
 	const judged = {
-		...codeRowVerdict(part, row, outcome, { failure, missing }),
+		...requestVerdict(row, checked, calls),
 		sample: keptSample(input, script, actions)
 	};
 	return { verdict: judged, output: passingOutput(judged.passed, failure, outcome.value) };
@@ -86,14 +91,16 @@ async function judgeAiRow(
 	const { input, script, actions } = splitScripts(
 		rowInput(row, part.contract.inputs, options.samples)
 	);
-	const replayed = await replayAiRow(part, row, fn, {
+	const { step, calls } = recordRequests(fn);
+	const replayed = await replayAiRow(part, row, step, {
 		input,
 		model: script,
 		actions,
 		wording,
 		outsideActions: options.outsideActions
 	});
-	const passedSuccess = replayed.verdict.passed && row.scenario === 'success';
+	const replayVerdict = requestVerdict(row, aiValueVerdict(row, replayed), calls);
+	const passedSuccess = replayVerdict.passed && row.scenario === 'success';
 	const kept = script ?? (passedSuccess ? { reply: replayed.reply } : undefined);
 	const copied = copiedDocShape(script?.reply);
 	const judged = copied
@@ -102,7 +109,7 @@ async function judgeAiRow(
 				false,
 				`The $model sample copies the ${copied} shape example; write a reply for this row's inputs.`
 			)
-		: replayed.verdict;
+		: replayVerdict;
 	const output =
 		passedSuccess && !copied && isRecord(replayed.output) ? replayed.output : undefined;
 	return { verdict: { ...judged, sample: keptSample(input, kept, actions) }, output };
@@ -120,27 +127,6 @@ async function judgeRow(
 		: judgeCodeRow(part, row, fn, options);
 }
 
-const isPassingSuccessSample = (row: FactoryJudgeRow, v: FactoryJudgeRowVerdict) =>
-	v.passed && row.lane !== 'failure' && row.scenario !== 'failure' && Boolean(v.sample);
-
-async function evaluateRows(
-	part: FactoryPlannedPart,
-	fn: StepFn | string,
-	options: FactoryJudgeOptions
-) {
-	const verdicts: FactoryJudgeRowVerdict[] = [];
-	let sampleOutputs: Record<string, unknown> | undefined;
-	let firstSuccessSample: Record<string, unknown> | undefined;
-	for (const row of part.judgeRows) {
-		const res = await judgeRow(part, row, fn, options);
-		verdicts.push(res.verdict);
-		sampleOutputs ??= res.output;
-		if (!firstSuccessSample && isPassingSuccessSample(row, res.verdict))
-			firstSuccessSample = res.verdict.sample;
-	}
-	return { verdicts, sampleOutputs, firstSuccessSample };
-}
-
 /** Run the written code on every test row of a part and measure the workload. */
 export async function judgeFactoryStep(
 	part: FactoryPlannedPart,
@@ -153,7 +139,11 @@ export async function judgeFactoryStep(
 		directProviderCall(code) ??
 		hostAccess(code) ??
 		(await loadStepExport(code, factoryStepExportName(part)));
-	const { verdicts, firstSuccessSample, ...rest } = await evaluateRows(part, fn, options);
+	const { verdicts, firstSuccessSample, ...rest } = await evaluateRows(
+		part,
+		options,
+		(judged, row) => judgeRow(judged, row, fn, options)
+	);
 	let sampleOutputs = rest.sampleOutputs;
 	if (typeof fn !== 'string' && firstSuccessSample && verdicts.every((v) => v.passed)) {
 		const seam = await judgeUpstreamSeam(part, fn, firstSuccessSample, options);

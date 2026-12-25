@@ -80,7 +80,35 @@ def verify_startup(snapshot):
     assert snapshot(SimpleNamespace(get_desktop=poll), 42) == (app, {'original'})
 
 
+def verify_closing(windows):
+    from subprocess import CalledProcessError
+
+    def ask(*args):
+        if args[0] == '-root':
+            return f'_NET_CLIENT_LIST(WINDOW): window id # {", ".join(lists.pop(0) if len(lists) > 1 else lists[0])}'
+        if args[1] == '0x2':
+            raise CalledProcessError(1, 'xprop')
+        return '_NET_WM_PID(CARDINAL) = 42'
+
+    space, real = windows.__globals__, windows.__globals__['xprop']
+    space['xprop'] = ask
+    try:
+        # The second window closes after it was listed, and the window manager notices a little later.
+        lists = [['0x1', '0x2'], ['0x1', '0x2'], ['0x1']]
+        assert windows(42) == {'0x1'}
+        # A window that stays but does not answer is never taken for a closed one.
+        lists = [['0x1', '0x2']]
+        try:
+            windows(42)
+        except CalledProcessError:
+            return
+        raise AssertionError('A silent window was ignored')
+    finally:
+        space['xprop'] = real
+
+
 verify_startup(health['browser_snapshot'])
+verify_closing(health['chrome_windows'])
 classify_google = health['classify_google']
 assert classify_google('https://myaccount.google.com/u/0/security') == 'ready'
 assert classify_google('https://myaccount.google.com/intro/security') == 'reauth-required'

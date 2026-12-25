@@ -19,14 +19,7 @@
 					"MessageBubble",
 					"MessageBox"
 				],
-				"a": [
-					"HomeFactory",
-					"TasksFactory",
-					"PlansFactory",
-					"SchedulesFactory",
-					"AgentsFactory",
-					"VaultFactory"
-				],
+				"a": ["HomeFactory", "AgentsFactory"],
 				"s": [
 					"HomeServerFactory",
 					"TasksServerFactory",
@@ -90,7 +83,7 @@
 					"MessageBubble",
 					"MessageBox"
 				],
-				"a": ["TasksFactory", "PlansFactory"],
+				"a": ["TasksFactory"],
 				"s": [
 					"TasksServerFactory",
 					"AgentsServerFactory",
@@ -153,7 +146,7 @@
 					"MessageBubble",
 					"MessageBox"
 				],
-				"a": ["SchedulesFactory", "TasksFactory", "PlansFactory"],
+				"a": ["SchedulesFactory"],
 				"s": [
 					"SchedulesServerFactory",
 					"AgentsServerFactory",
@@ -219,7 +212,7 @@
 					"MessageBubble",
 					"MessageBox"
 				],
-				"a": ["AgentsFactory", "TasksFactory", "PlansFactory"],
+				"a": ["AgentsFactory", "PlansFactory"],
 				"s": [
 					"AgentsServerFactory",
 					"ModelsServerFactory",
@@ -280,7 +273,7 @@
 					"MessageBubble",
 					"MessageBox"
 				],
-				"a": ["ComputersFactory", "AgentsFactory", "TasksFactory", "PlansFactory"],
+				"a": ["ComputersFactory"],
 				"s": [
 					"ComputersServerFactory",
 					"AgentsServerFactory",
@@ -352,18 +345,7 @@
 					"MessageBubble",
 					"MessageBox"
 				],
-				"a": [
-					"ProjectsFactory",
-					"AppsFactory",
-					"PlatformsFactory",
-					"CommentsFactory",
-					"TasksFactory",
-					"PlansFactory",
-					"TimelinesFactory",
-					"AgentsFactory",
-					"SchedulesFactory",
-					"PrototypesFactory"
-				],
+				"a": ["ProjectsFactory", "PlatformsFactory", "PlansFactory", "PrototypesFactory"],
 				"s": [
 					"ProjectsServerFactory",
 					"PartsServerFactory",
@@ -409,7 +391,14 @@
 			},
 			"via": {
 				"c": ["TimelinePlayer", "VaultRequest", "SecretForm", "SecureBrowser"],
-				"a": ["VaultFactory"],
+				"a": [
+					"VaultFactory",
+					"AppsFactory",
+					"CommentsFactory",
+					"TasksFactory",
+					"AgentsFactory",
+					"SchedulesFactory"
+				],
 				"s": []
 			}
 		},
@@ -431,7 +420,7 @@
 					"MessageBubble",
 					"MessageBox"
 				],
-				"a": ["PlansFactory", "TasksFactory", "TimelinesFactory"],
+				"a": ["PlansFactory"],
 				"s": [
 					"PlansServerFactory",
 					"AgentsServerFactory",
@@ -494,7 +483,7 @@
 					"EmptyMessage",
 					"UndoMessage"
 				],
-				"a": ["PrototypesFactory", "CompareFactory", "CommentsFactory", "TimelinesFactory"],
+				"a": ["PrototypesFactory", "CompareFactory"],
 				"s": [
 					"PrototypesServerFactory",
 					"CommentsServerFactory",
@@ -513,7 +502,7 @@
 			},
 			"via": {
 				"c": [],
-				"a": [],
+				"a": ["CommentsFactory"],
 				"s": []
 			}
 		},
@@ -538,7 +527,7 @@
 					"EmptyMessage",
 					"UndoMessage"
 				],
-				"a": ["AppsFactory", "CompareFactory", "CommentsFactory", "TasksFactory"],
+				"a": ["CompareFactory"],
 				"s": [
 					"AppsServerFactory",
 					"CommentsServerFactory",
@@ -558,7 +547,7 @@
 			},
 			"via": {
 				"c": [],
-				"a": [],
+				"a": ["AppsFactory", "CommentsFactory"],
 				"s": []
 			}
 		},
@@ -625,7 +614,7 @@
 			"name": "Settings",
 			"own": {
 				"c": ["ListGroup", "ListRow", "SettingRow"],
-				"a": ["SettingsFactory", "SignInFactory", "FeedbackFactory"],
+				"a": ["SettingsFactory"],
 				"s": [
 					"NotificationsServerFactory",
 					"ModelsServerFactory",
@@ -693,7 +682,7 @@
 			"name": "Sign-in",
 			"own": {
 				"c": ["EmptyMessage"],
-				"a": ["SignInFactory"],
+				"a": [],
 				"s": ["GatewayServerFactory", "SignInServerFactory", "DownloadsServerFactory"]
 			},
 			"all": {
@@ -703,7 +692,7 @@
 			},
 			"via": {
 				"c": [],
-				"a": [],
+				"a": ["SignInFactory"],
 				"s": []
 			}
 		},
@@ -732,7 +721,7 @@
 					"MessageBubble",
 					"MessageBox"
 				],
-				"a": ["PlatformsFactory", "ProjectsFactory", "CommentsFactory", "TasksFactory"],
+				"a": ["PlatformsFactory"],
 				"s": [
 					"PlatformsServerFactory",
 					"PartsServerFactory",
@@ -772,7 +761,13 @@
 			},
 			"via": {
 				"c": ["TimelineCard", "TimelinePlayer", "VaultRequest", "SecretForm", "SecureBrowser"],
-				"a": ["PlansFactory", "TimelinesFactory", "VaultFactory"],
+				"a": [
+					"PlansFactory",
+					"TimelinesFactory",
+					"VaultFactory",
+					"ProjectsFactory",
+					"CommentsFactory"
+				],
 				"s": ["PlansServerFactory", "TimelinesServerFactory", "SecureBrowserServerFactory"]
 			}
 		}
@@ -1649,19 +1644,6 @@
 				]
 			}
 		},
-		"FeedbackFactory": {
-			"id": "FeedbackFactory",
-			"name": "Feedback",
-			"description": "Opens your agent with the Hub as the subject, and checks the text before sending.",
-			"contract": {
-				"inputs": ["text", "what it is about"],
-				"outputs": ["feedback to send"],
-				"reads": [],
-				"saves": [],
-				"states": [],
-				"errors": ["Sending fails — Keeps the text and offers Try again."]
-			}
-		},
 		"GatewayServerFactory": {
 			"id": "GatewayServerFactory",
 			"name": "Front door",
@@ -2096,19 +2078,6 @@
 				]
 			}
 		},
-		"BackupServerFactory": {
-			"id": "BackupServerFactory",
-			"name": "Backups",
-			"description": "Copies the tracker database on a timer, checks the copy opens, and can load one into a new server.",
-			"contract": {
-				"inputs": ["clock"],
-				"outputs": ["backup", "checked or failed"],
-				"reads": ["whole tracker database"],
-				"saves": ["backups"],
-				"states": [],
-				"errors": ["A copy does not open — Keeps the last good one and alerts."]
-			}
-		},
 		"DesignFactory": {
 			"id": "DesignFactory",
 			"name": "Design a part",
@@ -2122,12 +2091,12 @@
 				"errors": ["The result is not approved — Stops before the next step."]
 			}
 		},
-		"PlanFactory": {
-			"id": "PlanFactory",
-			"name": "Plan a part",
+		"FactoryPlanFactory": {
+			"id": "FactoryPlanFactory",
+			"name": "Plan a factory",
 			"description": "Splits an approved design into small steps.",
 			"contract": {
-				"inputs": ["name and kind: page, component or factory"],
+				"inputs": ["the name of a factory"],
 				"outputs": ["result to review"],
 				"reads": ["code and designs in git"],
 				"saves": ["files on a branch, never live"],
@@ -2135,17 +2104,82 @@
 				"errors": ["The result is not approved — Stops before the next step."]
 			}
 		},
-		"BuildFactory": {
-			"id": "BuildFactory",
-			"name": "Build a part",
+		"FactoryBuildFactory": {
+			"id": "FactoryBuildFactory",
+			"name": "Build a factory",
 			"description": "Builds an approved plan and takes screenshots.",
 			"contract": {
-				"inputs": ["name and kind: page, component or factory"],
+				"inputs": ["the name of a factory"],
 				"outputs": ["result to review"],
 				"reads": ["code and designs in git"],
 				"saves": ["files on a branch, never live"],
 				"states": [],
 				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
+		"UIPlanFactory": {
+			"id": "UIPlanFactory",
+			"name": "Plan a page or component",
+			"description": "Splits an approved page or component design into parts.",
+			"contract": {
+				"inputs": ["the name of a page or component"],
+				"outputs": ["result to review"],
+				"reads": ["code and designs in git"],
+				"saves": ["files on a branch, never live"],
+				"states": [],
+				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
+		"UIBuildFactory": {
+			"id": "UIBuildFactory",
+			"name": "Build a page or component",
+			"description": "Builds an approved page or component and checks its match.",
+			"contract": {
+				"inputs": ["the name of a page or component"],
+				"outputs": ["result to review"],
+				"reads": ["code and designs in git"],
+				"saves": ["files on a branch, never live"],
+				"states": [],
+				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
+		"UIDesignFactory": {
+			"id": "UIDesignFactory",
+			"name": "Design a page or component",
+			"description": "Draws a page or component and asks for review.",
+			"contract": {
+				"inputs": ["the name of a page or component"],
+				"outputs": ["result to review"],
+				"reads": ["code and designs in git"],
+				"saves": ["files on a branch, never live"],
+				"states": [],
+				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
+		"PrototypeFactory": {
+			"id": "PrototypeFactory",
+			"name": "Prototype a page",
+			"description": "Makes a clickable prototype of a page with made-up data.",
+			"contract": {
+				"inputs": ["the name of a page"],
+				"outputs": ["result to review"],
+				"reads": ["code and designs in git"],
+				"saves": ["files on a branch, never live"],
+				"states": [],
+				"errors": ["The result is not approved — Stops before the next step."]
+			}
+		},
+		"FactoryReferenceCheckFactory": {
+			"id": "FactoryReferenceCheckFactory",
+			"name": "Check factory wiring",
+			"description": "Checks that designs, factories and pages agree.",
+			"contract": {
+				"inputs": ["the repository"],
+				"outputs": ["errors and warnings"],
+				"reads": ["code and designs in git"],
+				"saves": [],
+				"states": [],
+				"errors": ["Wiring disagrees — The check fails."]
 			}
 		},
 		"TestFactory": {
@@ -2338,5 +2372,21 @@
 				]
 			}
 		}
+	},
+	"hosts": {
+		"AgentsFactory": "packages/reports/src/lib/projects-sessions/hub-home/projectOverviewData.ts",
+		"AppsFactory": "packages/reports/src/lib/projects-sessions/hub-home/appViewerAdapter.ts",
+		"ChatFactory": "packages/hub/src/components/projects-sessions/hubHomeReads.ts",
+		"CommentsFactory": "packages/reports/src/lib/projects-sessions/hub-home/appViewerComments.ts",
+		"NotificationsFactory": "packages/reports/src/components/projects-sessions/hub-home/NotificationList.svelte",
+		"PlansFactory": "packages/reports/src/components/projects-sessions/hub-home/PlansPage.svelte",
+		"ProjectsFactory": "packages/reports/src/lib/projects-sessions/hub-home/nativeProjectCatalog.ts",
+		"QuotaFactory": "packages/hub/src/components/projects-sessions/HubHome.svelte",
+		"SchedulesFactory": "packages/reports/src/lib/projects-sessions/hub-home/projectOverviewData.ts",
+		"SearchFactory": "packages/reports/src/components/projects-sessions/hub-home/SearchWindow.state.svelte.ts",
+		"SignInFactory": "packages/hub/src/components/accounts-access/login-panel/LoginPanel.svelte",
+		"TasksFactory": "packages/hub/src/components/projects-sessions/TasksPage.svelte",
+		"TimelinesFactory": "packages/reports/src/lib/projects-sessions/hub-home/planTimeline.ts",
+		"VaultFactory": "packages/reports/src/components/projects-sessions/hub-home/VaultPage.svelte"
 	}
 }

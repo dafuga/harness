@@ -1,8 +1,8 @@
 import type { FactoryOutsideAdapter } from './factoryRun.types';
 const files = ['plan.txt', 'plan.md', 'check.json', 'run.json'];
 
-// The generated writer uses run-relative paths but the publisher passes four bare names.
-// Only join a complete, unambiguous set. The host still verifies each byte against its write log.
+// The generated writer uses run-relative paths but the publisher passes bare names.
+// Only join an unambiguous set. The host still verifies each byte against its write log.
 function planFiles() {
 	const written = new Set<string>();
 	const directories = new Set<string>();
@@ -16,11 +16,10 @@ function planFiles() {
 		},
 		resolve(request: Record<string, unknown>) {
 			const paths = request.paths;
-			if (!Array.isArray(paths) || paths.length !== files.length || directories.size !== 1)
-				return request;
+			if (!Array.isArray(paths) || !paths.length || directories.size !== 1) return request;
 			const [dir] = directories;
-			if (!files.every((file) => paths.includes(file) && written.has(dir + file))) return request;
-			return { ...request, paths: files.map((file) => dir + file) };
+			if (!paths.every((file) => files.includes(file) && written.has(dir + file))) return request;
+			return { ...request, paths: paths.map((file) => dir + file) };
 		}
 	};
 }

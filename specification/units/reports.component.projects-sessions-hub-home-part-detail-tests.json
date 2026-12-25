@@ -1,0 +1,144 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.component.projects-sessions-hub-home-part-detail-tests",
+	"kind": "component",
+	"title": "PartDetailTests",
+	"responsibility": "Shows a part's test card and run list, and opens every test of the shown version.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.projects-sessions-hub-home-design-match-view",
+			"reports.component.projects-sessions-hub-home-test-breakdown-sheet",
+			"reports.component.projects-sessions-hub-home-test-run-list",
+			"reports.component.projects-sessions-hub-home-test-status-badge",
+			"reports.component.shared-primitives-atoms-html-dialog"
+		]
+	},
+	"owns": {
+		"source": ["packages/reports/src/components/projects-sessions/hub-home/PartDetailTests.svelte"],
+		"symbols": ["PartDetailTests"]
+	},
+	"contract": {
+		"origin": "declared",
+		"inputs": [
+			{
+				"name": "PartDetailTests.test",
+				"type": "TestStatusData | null",
+				"required": false,
+				"description": "Test data to show."
+			},
+			{
+				"name": "PartDetailTests.testRuns",
+				"type": "readonly TestRunRow[]",
+				"required": false,
+				"description": "Recorded runs; omitted hides the list."
+			},
+			{
+				"name": "PartDetailTests.testBreakdown",
+				"type": "TestBreakdownData | null",
+				"required": false,
+				"default": null,
+				"description": "Adds the Every test link and its sheet."
+			},
+			{
+				"name": "PartDetailTests.designMatch",
+				"type": "DesignMatchViewData | null",
+				"required": false,
+				"default": null,
+				"description": "Comparison with the prototype; omitted or null hides it."
+			},
+			{
+				"name": "PartDetailTests.currentSha",
+				"type": "string | null",
+				"required": false,
+				"default": null,
+				"description": "Shown version when the status names none."
+			},
+			{
+				"name": "PartDetailTests.onRunTests",
+				"type": "() => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Adds Run tests now."
+			},
+			{
+				"name": "PartDetailTests.onOpenRun",
+				"type": "(sha: string) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Called with a run's commit."
+			}
+		],
+		"outputs": [
+			{
+				"name": "PartDetailTests",
+				"type": "markup",
+				"description": "The test card, run list and, after Every test, a dialog with the breakdown."
+			}
+		],
+		"errors": [],
+		"errorStatus": "declared",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.projects-sessions-hub-home-design-match-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-test-breakdown-sheet",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-test-run-list",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-test-status-badge",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-dialog",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-design-match-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-test-breakdown-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-test-run-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/PartDetailTests.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/PartDetailTests.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

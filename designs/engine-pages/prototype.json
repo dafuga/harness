@@ -1,0 +1,135 @@
+{
+  "model": "muse-ember-1.1",
+  "key": "6cc06e71473116c19e049ec6a4a5a693fcae41593c7f3c3d82e341b304542d0a",
+  "references": [
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-PrototypePage-default-desktop.png",
+      "sha256": "230e0544c5124fe8384ead24979d450766d43afa7c2deaa457b350dcf7f7bad1"
+    },
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-PrototypePage-default-phone.png",
+      "sha256": "65e3820f78d8756f8bb6d6990cc3bbb74a81862d8a5582a4140ce3f6965cdb7c"
+    }
+  ],
+  "modelMs": 12617,
+  "design": {
+    "title": "Good morning, Daniel",
+    "summary": "8 tasks need you · 2 reminders due · 4 running",
+    "tabs": [],
+    "sections": [
+      {
+        "heading": "",
+        "component": "NumberTile",
+        "items": [
+          {
+            "title": "Tasks",
+            "detail": "8 need you",
+            "meta": "",
+            "status": "",
+            "value": "23",
+            "actions": []
+          },
+          {
+            "title": "Reminders",
+            "detail": "2 due now",
+            "meta": "",
+            "status": "",
+            "value": "8",
+            "actions": []
+          },
+          {
+            "title": "Agents",
+            "detail": "4 running",
+            "meta": "",
+            "status": "",
+            "value": "8",
+            "actions": []
+          },
+          {
+            "title": "Vault",
+            "detail": "waiting for approval",
+            "meta": "",
+            "status": "1",
+            "value": "5",
+            "actions": []
+          }
+        ]
+      },
+      {
+        "heading": "Needs you",
+        "component": "ListRow",
+        "items": [
+          {
+            "title": "Offline download stuck at 0 of 189 on iPhone",
+            "detail": "BuildFlexity · Opus 5.5 · needs you · From your comment on Staging",
+            "meta": "BuildFlexity",
+            "status": "needs you",
+            "value": "",
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "title": "Your turn: chess with your uncle",
+            "detail": "Personal · Gemini Neon · needs you",
+            "meta": "Personal",
+            "status": "needs you",
+            "value": "",
+            "actions": [
+              "Play"
+            ]
+          },
+          {
+            "title": "Design ready: calendar for reminders and jobs",
+            "detail": "Harness · Opus 5.5 · needs you",
+            "meta": "Harness",
+            "status": "needs you",
+            "value": "",
+            "actions": [
+              "Review"
+            ]
+          },
+          {
+            "title": "Agree the shared parts for every Hub page",
+            "detail": "Harness · Opus 5.5 · needs you · Map: 4 of 9 · 2 agents working",
+            "meta": "Harness",
+            "status": "needs you",
+            "value": "4 of 9",
+            "actions": [
+              "Answer"
+            ]
+          },
+          {
+            "title": "Reply to Andriy on Slack",
+            "detail": "BuildFlexity · Ember · needs you",
+            "meta": "BuildFlexity",
+            "status": "needs you",
+            "value": "",
+            "actions": [
+              "Read"
+            ]
+          },
+          {
+            "title": "Show the draft message with a Copy button",
+            "detail": "Harness · Ember · needs you",
+            "meta": "Harness",
+            "status": "needs you",
+            "value": "",
+            "actions": [
+              "Read"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "frame": {
+    "title": "Home",
+    "project": "Every Hub page",
+    "revision": "a862e79",
+    "status": "Latest on main",
+    "review": "Tested",
+    "caption": "Built, differs · Home · 61% built · 75% match",
+    "comments": 2
+  }
+}

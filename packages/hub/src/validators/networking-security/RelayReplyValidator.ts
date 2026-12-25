@@ -4,6 +4,7 @@ import type {
 	RelayRegistered,
 	RemoteHostSummary
 } from '../../../../remote/src/models/networking-security/RemoteRelay.types';
+import { browserFacts } from '../../../../remote/src/validators/networking-security/browserFacts';
 import { hubFail } from '../../utils/development-tooling/hubJson';
 
 function unavailable(): never {
@@ -52,6 +53,7 @@ export class RelayReplyValidator {
 	summary(value: unknown, hostId: string): RemoteHostSummary {
 		const reply = fields(value);
 		if (reply.hostId !== hostId || !Array.isArray(reply.devices)) return unavailable();
+		const facts = browserFacts(reply.facts);
 		return {
 			hostId,
 			name: text(reply.name),
@@ -59,6 +61,7 @@ export class RelayReplyValidator {
 			generation: count(reply.generation),
 			registeredAt: text(reply.registeredAt),
 			devices: reply.devices.map(device),
+			...(facts && { facts }),
 			...(reply.accountLinked === true && { accountLinked: true })
 		};
 	}

@@ -3,7 +3,7 @@ import type { ResourceSnapshot } from '../../../../../core/execution-runtimes/re
 
 export type Memory = Pick<
 	ResourceSnapshot,
-	'memoryTotalBytes' | 'memoryAvailableBytes' | 'memoryPressure'
+	'memoryTotalBytes' | 'memoryAvailableBytes' | 'memoryPressure' | 'heavyBrake'
 >;
 
 export { HostMemoryReadError } from './HostMemoryReadError';

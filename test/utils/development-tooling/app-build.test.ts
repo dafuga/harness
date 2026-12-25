@@ -6,6 +6,19 @@ test('an absent layout reference blocks a live run before model or landing', () 
 	});
 	expect(blockers.some((s) => s.includes('AppShell-plans-default-phone'))).toBe(true);
 });
+test('a state the plan names as missing does not block the build and is listed', () => {
+	const asked: string[] = [];
+	const gate = appGate(process.cwd(), ['HomePage'], (_root, shot) => {
+		asked.push(shot.id);
+		return {} as never;
+	});
+	const names = [...gate.notInPrototype, ...gate.notApplicable].map((row) => row.id);
+	expect(names).toContain('component-AppShell-home-busy-phone');
+	expect(asked).toContain('page-HomePage-busy-phone');
+	expect(asked).toContain('page-HomePage-default-phone');
+	expect(asked.filter((id) => names.includes(id))).toEqual([]);
+	expect(gate.pendingReferences.filter((id) => names.includes(id))).toEqual([]);
+});
 test('pages without an approved build reference build against the prototype crops', () => {
 	const gate = appGate(
 		process.cwd(),
@@ -107,6 +120,7 @@ import { Command } from 'commander';
 import { registerAppBuild } from '../../../src/utils/development-tooling/appBuild';
 import * as pool from '../../../scripts/shared-checks/checkUnitClient';
 import * as history from '../../../scripts/shared-checks/checkUnitHistory';
+import * as testRuns from '../../../scripts/shared-checks/TestFactory.testRuns';
 
 test('one page uses the warm pool capacity and only its page and layout screenshots', async () => {
 	const out = mkdtempSync(join(tmpdir(), 'verify-page-'));
@@ -116,7 +130,11 @@ test('one page uses the warm pool capacity and only its page and layout screensh
 			memoryAvailableBytes: 24 * 2 ** 30,
 			memoryTotalBytes: 32 * 2 ** 30
 		});
+		// Mocked results stay here: no earlier ones are read and none reach the checkout.
+		const state = history.branchState(process.cwd());
+		vi.spyOn(history, 'branchState').mockReturnValue({ ...state, home: join(out, 'results') });
 		vi.spyOn(history, 'recordSelection').mockImplementation(() => {});
+		vi.spyOn(testRuns, 'recordRun').mockImplementation(() => {});
 		vi.spyOn(pool, 'poolCall').mockImplementation(async (_, pin) =>
 			JSON.stringify({ pin, trial: false, ready: 4, slots: 4 })
 		);

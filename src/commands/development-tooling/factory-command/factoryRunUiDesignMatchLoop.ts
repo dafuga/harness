@@ -23,9 +23,9 @@ import type {
 import {
 	defaultTrackerNoteWriter,
 	formatDesignMatchFinalNote,
-	persistDesignMatchReports,
 	summarizeDesignMatchRound
 } from './factoryRunUiDesignMatchStore';
+import { saveBuildDesignReports } from './UIBuildFactory.designReports';
 import {
 	partitionDesignMatchPhases,
 	runDesignMatchPhaseBatch
@@ -179,7 +179,7 @@ export async function runBuildDesignMatchLoop(
 		delete params.bag.designMatchFeedback;
 		await env.fallbackBrowser.close();
 	}
-	syncPhase('report', () => persistDesignMatchReports(params.root, params.outDir, reports));
+	syncPhase('report', () => saveBuildDesignReports(params, planDir, reports));
 	params.bag['design-match-report'] = reports;
 	return reports;
 }

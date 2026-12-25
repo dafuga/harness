@@ -14,10 +14,14 @@ export default defineConfig({
 			enforce: 'pre',
 			transform(code, id) {
 				if (id !== resolve(here, 'component.ts')) return;
+				const chosen = process.env.HUB_PREVIEW_PARTS?.split(',');
 				const names = Object.keys({ ...contracts.contracts, ...prototypeParts }).filter(
-					(name) => !name.endsWith('Factory')
+					(name) => !name.endsWith('Factory') && (!chosen || chosen.includes(name))
 				);
-				return code.replaceAll('/*.svelte', '/{' + names.join(',') + '}.svelte');
+				return code.replaceAll(
+					'/*.svelte',
+					names.length > 1 ? '/{' + names.join(',') + '}.svelte' : '/' + names[0] + '.svelte'
+				);
 			}
 		}
 	],

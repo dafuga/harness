@@ -1,14 +1,8 @@
 // @harness-uid u_kw7hf3onif
 import { isAbsolute, relative } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
-import type {
-	FactoryBuildOptions,
-	FactoryBuiltStepResult,
-	FactoryWaveBase,
-	FactoryStepBuildOutcome
-} from './factoryBuild.types';
+import type { FactoryBuildOptions, FactoryBuiltStepResult } from './factoryBuild.types';
 import type { FactoryPlannedPart } from './factoryPlan.types';
-import { buildSingleStep } from './factoryBuildStep';
 import {
 	createFakePrRunner,
 	createShellPrRunner,
@@ -24,39 +18,6 @@ export function limitWaves(waves: FactoryPlannedPart[][], limit?: number) {
 		return slice;
 	});
 	return kept.filter((wave) => wave.length > 0);
-}
-
-/** Build wave by wave, chaining passing upstream outputs into downstream waves; a twice-failed part stops the build. */
-export async function runWaves(
-	waves: FactoryPlannedPart[][],
-	base: FactoryWaveBase,
-	outsideByStep: Map<string, string[] | undefined>
-) {
-	const outcomes: FactoryStepBuildOutcome[] = [];
-	const upstreamOutputs: Record<string, unknown> = {};
-	for (let w = 0; w < waves.length; w += 1) {
-		const waveUpstream = { ...upstreamOutputs };
-		const wave = await Promise.all(
-			waves[w].map((part) =>
-				buildSingleStep({
-					...base,
-					part,
-					wave: w,
-					upstreamOutputs: waveUpstream,
-					outsideActions: outsideByStep.get(part.stepId)
-				})
-			)
-		);
-		outcomes.push(...wave);
-		if (wave.some((outcome) => outcome.step.status === 'failed')) break;
-		for (const outcome of wave) {
-			if (outcome.sampleOutputs) Object.assign(upstreamOutputs, outcome.sampleOutputs);
-		}
-	}
-	return {
-		steps: outcomes.map((outcome) => outcome.step),
-		modelCalls: outcomes.flatMap((outcome) => outcome.modelCalls)
-	};
 }
 
 /** Part 6: the factory's code and test rows only, on factory/<Name>. */

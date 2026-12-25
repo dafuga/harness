@@ -5,6 +5,7 @@ import { VaultBrokerError } from '../../validators/accounts-access/VaultBrokerEr
 import type { VaultProof } from '../../validators/accounts-access/VaultWireValidator.types';
 import { privateBrowserPhonePaths as paths } from './PrivateBrowserPhoneService';
 import type { PrivateBrowserDelivery } from './PrivateBrowserPhoneService.types';
+import type { PrivateBrowserKind } from './PrivateBrowserSwitchService.types';
 import type {
 	PrivateBrowserLockReason,
 	PrivateBrowserProfilePhase,
@@ -13,7 +14,7 @@ import type {
 } from './PrivateBrowserUnlockService.types';
 import { UnlockRequests } from './private-browser-unlock-service/UnlockRequests';
 import { exchange } from './private-browser-unlock-service/exchange';
-import { profileOffer } from './private-browser-unlock-service/profileOffer';
+import { allowsReopen, profileOffer } from './private-browser-unlock-service/profileOffer';
 
 const unlockWindowMs = 60_000;
 const challengeReply = z.strictObject({ nonce: z.string(), expiresAt: z.number().int() });
@@ -31,13 +32,16 @@ export class PrivateBrowserUnlockService {
 	private expiresAt = 0;
 	private expiry?: ReturnType<typeof setTimeout>;
 	private requests?: UnlockRequests;
+	readonly unlocked = () => this.phase === 'unlocked';
+	/** The iPhone has been asked, or is about to be. */
+	readonly opening = () => this.phase === 'starting' || this.phase === 'waiting';
+	/** Why it is locked now, when that is known. */
+	readonly lockedBy = () => (this.phase === 'locked' ? this.reason : undefined);
+	/** The one reopening this session's approval covers. True once at most. */
+	readonly takeReopen = () => this.unlocked() && this.requests?.takeReopen() === true;
 
 	constructor(private readonly config: PrivateBrowserUnlockConfig) {
 		this.now = config.now ?? Date.now;
-	}
-
-	unlocked(): boolean {
-		return this.phase === 'unlocked';
 	}
 
 	/** The current phase, after checking that an open browser is still there. */
@@ -46,10 +50,7 @@ export class PrivateBrowserUnlockService {
 		if (this.unlocked() && !(await container.running().catch(() => false))) {
 			if (this.unlocked()) await this.lock('stopped');
 		}
-		const { phase, reason, expiresAt } = this;
-		const status = { profile: container.name, phase };
-		if (phase === 'waiting') return { ...status, expiresAt };
-		return phase === 'locked' && reason ? { ...status, reason } : status;
+		return describe(container.name, this.phase, this.expiresAt, this.reason);
 	}
 
 	/** Locks a browser that outlived an earlier executor, so nothing stays open unwatched. */
@@ -58,14 +59,14 @@ export class PrivateBrowserUnlockService {
 	}
 
 	/** Starts the locked container and waits for the phone. Every call needs a new approval. */
-	async open(): Promise<boolean> {
+	async open(browser?: PrivateBrowserKind): Promise<boolean> {
 		if (this.phase !== 'locked') return false;
 		this.phase = 'starting';
 		const { container, devices, deviceId, windowMs = unlockWindowMs } = this.config;
 		try {
 			// A container left by an earlier executor is never adopted.
 			await container.stop();
-			await container.start(devices.approverDevice(deviceId));
+			await container.start(devices.approverDevice(deviceId), browser);
 		} catch {
 			await this.lock('failed');
 			return false;
@@ -100,7 +101,7 @@ export class PrivateBrowserUnlockService {
 		const reply = await this.ask(paths.offer, proof);
 		const offer = profileOffer(this.config.container.name, reply, this.now());
 		if (!offer) return this.fail();
-		this.waiting()?.offered(offer.requestId);
+		this.waiting()?.offered(offer.requestId, allowsReopen(this.config.container.name, offer));
 		return { offer, signature: this.config.signOffer(proof.deviceId, offer) };
 	}
 
@@ -143,6 +144,16 @@ export class PrivateBrowserUnlockService {
 		this.reason = reason === 'saved' && !saved ? 'unsaved' : reason;
 		this.phase = 'locked';
 	}
+}
+
+function describe(
+	profile: string,
+	phase: PrivateBrowserProfilePhase,
+	expiresAt: number,
+	reason?: PrivateBrowserLockReason
+): PrivateBrowserProfileStatus {
+	if (phase === 'waiting') return { profile, phase, expiresAt };
+	return phase === 'locked' && reason ? { profile, phase, reason } : { profile, phase };
 }
 
 export type { ProtectedBrowserContainer } from './PrivateBrowserUnlockService.types';

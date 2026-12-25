@@ -63,6 +63,9 @@ const publicErrors: Record<string, number> = {
 	'email-delivery-failed': 502,
 	'session-required': 401,
 	'handoff-invalid': 400,
+	'code-wrong-2': 400,
+	'code-wrong-1': 400,
+	'code-cancelled': 400,
 	'github-not-connected': 403,
 	'token-scope-denied': 403,
 	'method-not-allowed': 405

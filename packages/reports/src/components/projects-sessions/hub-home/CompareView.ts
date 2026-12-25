@@ -154,6 +154,14 @@ export async function saveReference(row: VisualReview, action: 'approve' | 'reje
 		body: JSON.stringify({ key, candidate, action })
 	});
 	if (!response.ok) return false;
-	const result = await response.json();
-	return result?.key === key && result.action === action && result.scope === 'build-reference';
+	const result: unknown = await response.json();
+	if (
+		!result ||
+		typeof result !== 'object' ||
+		!('key' in result) ||
+		!('action' in result) ||
+		!('scope' in result)
+	)
+		return false;
+	return result.key === key && result.action === action && result.scope === 'build-reference';
 }

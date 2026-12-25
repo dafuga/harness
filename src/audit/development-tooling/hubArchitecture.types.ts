@@ -16,6 +16,9 @@ export interface HubPackage {
 export interface HubAllowList {
 	logic: LineLimits;
 	ui: LineLimits;
+	/** The lists count the Cloudflare Workers, so they may no longer grow for Worker files. */
+	workers?: boolean;
+	/** Command code outside factories: path to the most lines it may have. */
 	commands?: LineLimits;
 }
 

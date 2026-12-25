@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { ExpectedCliError } from '../../../core/errors';
-import { judgeFactoryStep } from './factoryBuildRows';
+import { replayStep, replayTotals } from './FactoryBuildFactory.replay';
 import type { FactoryPlanReceipt, FactoryPlannedPart } from './factoryPlan.types';
 import type { FactoryRowSamples } from './factoryBuild.types';
 
@@ -49,6 +49,8 @@ function readStep(outDir: string, file: string) {
 	return readFileSync(path, 'utf8');
 }
 
+export type { ReplayStepStatus } from './FactoryBuildFactory.replay';
+
 async function replay(outDir: string, part: FactoryPlannedPart, actions?: string[]) {
 	const { stepId, unitId } = part;
 	const dir = join(outDir, 'steps', stepId);
@@ -58,20 +60,8 @@ async function replay(outDir: string, part: FactoryPlannedPart, actions?: string
 	const samples = existsSync(samplePath)
 		? (JSON.parse(readStep(outDir, samplePath)) as FactoryRowSamples)
 		: undefined;
-	const judged = await judgeFactoryStep(part, code, { samples, outsideActions: actions });
-	const verdicts = judged.verdicts.map(({ rowId, lane, passed, reason }) => ({
-		rowId,
-		lane,
-		passed,
-		reason
-	}));
-	return {
-		stepId,
-		unitId,
-		codePath,
-		passed: verdicts.length > 0 && verdicts.every((row) => row.passed),
-		verdicts
-	};
+	const judged = await replayStep(part, code, { samples, outDir, outsideActions: actions });
+	return { stepId, unitId, codePath, ...judged };
 }
 
 /** Judge existing local steps with saved samples, without a build, model, or publication. */
@@ -92,7 +82,7 @@ export async function replayJudgeBuiltFactory(
 	);
 	const planned = readPlan(name, planPath);
 	const actions = outsideActions(designPath, options.designPath !== undefined);
-	const parts = [];
+	const parts: Awaited<ReturnType<typeof replay>>[] = [];
 	for (const part of planned) parts.push(await replay(outDir, part, actions.get(part.stepId)));
-	return { name, outDir, planPath, passed: parts.every((part) => part.passed), parts };
+	return { name, outDir, planPath, ...replayTotals(parts), parts };
 }

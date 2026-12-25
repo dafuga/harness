@@ -6,7 +6,7 @@
 		readProjectAppComments,
 		submitProjectAppComment
 	} from '$reports/lib/projects-sessions/hub-home/appViewerAdapter';
-	import { previewFetcher, usePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
+	import { previewFetcher, usePreview, pageFetch } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import type { AppCommentsLoadOptions } from '$reports/lib/projects-sessions/hub-home/appViewerAdapter.types';
 	import type { AppEnvironmentComments } from './AppPage.types';
 	import CommentList from './CommentList.svelte';
@@ -27,6 +27,7 @@
 		allowedHosts?: readonly string[];
 	} = $props();
 	const native = usePreview();
+ const browserRead=pageFetch('projects');
 	let picking = $state(untrack(() => initial));
 	let target = $state('');
 	let draft = $state('');
@@ -49,7 +50,7 @@
 	let previous = '',
 		key = '';
 	$effect(() => {
-		const fetcher = previewFetcher(native(), projectId);
+		const fetcher = previewFetcher(native(), projectId) ?? browserRead;
 		const req = { projectId, allowedHosts, fetcher };
 		const part = partId;
 		let active = true;
