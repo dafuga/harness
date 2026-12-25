@@ -102,17 +102,12 @@ function rejectRecoverySubmission(
 	now: number,
 	result?: TrackerDispatchResult
 ) {
-	if (recoveryRequestChanged(result)) {
+	if (leavesBudgetUnchanged(result)) {
 		saveRecovery(store, key, state);
 		return null;
 	}
 	const reason =
 		result && 'reason' in result ? result.reason : 'Tracker could not submit the launch request.';
-	// The preflight already blocked the item and alerted; retrying cannot change its answer.
-	if (reason.startsWith(capabilityPreflightReasonPrefix)) {
-		saveRecovery(store, key, state);
-		return null;
-	}
 	if (dueWait(reason)) {
 		const eligibleAt = recoveryEligibleAt(item, now);
 		const retryAt = eligibleAt === null ? now + recoveryPollInterval : state.retryAt;
@@ -134,10 +129,13 @@ function rejectRecoverySubmission(
 	return recordFailure(store, { item, key, state: { ...state, requestedAt: now } }, now, reason);
 }
 
-function recoveryRequestChanged(result?: TrackerDispatchResult) {
+/** Nothing to record: the request is out of date, or the preflight already blocked and alerted. */
+function leavesBudgetUnchanged(result?: TrackerDispatchResult) {
 	if (result?.status === 'conflict' || result?.status === 'ignored') return true;
+	if (!result || !('reason' in result)) return false;
+	if (result.reason.startsWith(capabilityPreflightReasonPrefix)) return true;
 	return (
-		result?.status === 'held' && result.reason === 'item or session state changed during recovery'
+		result.status === 'held' && result.reason === 'item or session state changed during recovery'
 	);
 }
 
