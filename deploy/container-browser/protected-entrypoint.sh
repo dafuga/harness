@@ -56,7 +56,7 @@ open_light() {
 }
 
 open_browser() {
-  # Only the light browser leaves its page here. Full Chrome cannot be asked, so after it the light one opens empty.
+  # Left in memory by the browser that closed, or by the keeper from the saved profile.
   local page=about:blank
   if [[ -f $work/last-page ]]; then
     page=$(<$work/last-page)
@@ -71,9 +71,9 @@ open_browser() {
   printf '%s' "$kind" >$work/open
 }
 
-browser_gone() {
-  for _ in $(seq 1 "$1"); do
-    kill -0 -- "-$browser" 2>/dev/null || return 0
+group_gone() {
+  for _ in $(seq 1 "$2"); do
+    kill -0 -- "-$1" 2>/dev/null || return 0
     sleep 0.1
   done
   return 1
@@ -83,7 +83,10 @@ browser_gone() {
 close_browser() {
   rm -f $work/open
   if [[ "$kind" == full ]]; then
-    kill -KILL -- "-$view" 2>/dev/null || true
+    # The view leaves the address of the open page, which it reads from the screen's accessibility. It gets
+    # 1.5 seconds, taken from the wait for Chrome: Docker ends everything 30 seconds after a stop.
+    kill -TERM -- "-$view" 2>/dev/null || true
+    group_gone "$view" 15 || kill -KILL -- "-$view" 2>/dev/null || true
     rm -f $work/view.sock
     local window
     for window in $(xprop -root _NET_CLIENT_LIST | grep -oE '0x[0-9a-f]+'); do
@@ -91,14 +94,14 @@ close_browser() {
         wmctrl -ic "$window" >/dev/null 2>&1 || true
       fi
     done
-    browser_gone 100 && return 0
+    group_gone "$browser" 85 && return 0
     kill -TERM -- "-$browser" 2>/dev/null || true
   else
     # The driver closes its browser as a person would. A signal to the browser itself would not save.
     kill -TERM "$browser" 2>/dev/null || true
   fi
   # Never save the profile of an active process group.
-  browser_gone 170 || exit 1
+  group_gone "$browser" 170 || exit 1
 }
 
 save() {
