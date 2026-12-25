@@ -23,7 +23,7 @@ STUBS = {
     'usr/bin/google-chrome-stable': 'echo $$ >/tmp/full-pid; exec {full} --no-sandbox "$@"',
     'opt/light-browser/chrome-headless-shell': 'exec {light} --no-sandbox "$@"',
     'usr/bin/Xvnc': 'exec Xvfb :99 -screen 0 600x1100x24 -nolisten tcp',
-    'usr/bin/openbox': 'exec sleep 600',
+    'usr/bin/openbox': '[ "$1" = --startup ] && $2; exec sleep 600',
     'usr/bin/xprop': '[ "$1" = -root ] && echo 0x1 || echo "_NET_WM_PID(CARDINAL) = $(cat /tmp/full-pid)"',
     'usr/bin/wmctrl': 'exec python3 -I {here} --close',
 }

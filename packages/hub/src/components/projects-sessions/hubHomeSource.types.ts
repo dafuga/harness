@@ -13,6 +13,7 @@ import type { HubHomeReads } from './hubHomeReads.types';
 import type * as Computers from '../../lib/factories/ComputersFactory';
 import type { HubSettingsStorage } from './hubSettingsHost.types';
 import type { HubBuiltTasksDuetProps } from './builtTasksDuetView.types';
+import type { ReadHubRequest } from '@dafuga01/factory-runtime/modules/readHub.types';
 import type {
 	PersonalWorkspaceProps,
 	TaskPreferenceStore
@@ -81,7 +82,9 @@ export type HomeComputersApi = Pick<
 /** Factory-backed work the root page wires into Home and its built pages. */
 export interface HubHomeServices {
 	computers: HomeComputersApi;
-	readExplorer: NonNullable<PersonalWorkspaceProps['readExplorer']>;
+	readExplorer: (
+		send?: ReadHubRequest['send']
+	) => ReturnType<NonNullable<PersonalWorkspaceProps['readExplorer']>>;
 	settingsStorage: HubSettingsStorage;
 	taskPreferences: TaskPreferenceStore;
 	openPersonalTasks: NonNullable<HubBuiltTasksDuetProps['openPersonalTasks']>;

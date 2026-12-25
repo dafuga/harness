@@ -67,8 +67,8 @@ export class ProtectedBrowserAdapter implements ViewableBrowserContainer {
 	}
 
 	/**
-	 * Closes the open browser, saves, and opens the other one in the same container. Full Chrome
-	 * opens the same page. The light browser opens an empty one, as full Chrome's page is not known.
+	 * Closes the open browser, saves, and opens the same page in the other one, in the same container.
+	 * The page is empty when the browser that closed could not say which one was open.
 	 */
 	async reopen(signal: AbortSignal): Promise<PrivateBrowserKind> {
 		const wanted = (await this.browser()) === 'light' ? 'full' : 'light';

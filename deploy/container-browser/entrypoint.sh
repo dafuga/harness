@@ -22,7 +22,14 @@ for _ in $(seq 1 100); do
   sleep 0.1
 done
 [ -S /tmp/.X11-unix/X99 ] || { echo 'The virtual display did not start.' >&2; exit 1; }
-openbox >/dev/null 2>&1 &
+# A window that opens while the window manager is still starting can stay hidden for good.
+rm -f /tmp/windows-ready
+openbox --startup 'touch /tmp/windows-ready' >/dev/null 2>&1 &
+for _ in $(seq 1 100); do
+  [ -e /tmp/windows-ready ] && break
+  sleep 0.1
+done
+[ -e /tmp/windows-ready ] || { echo 'The window manager did not start.' >&2; exit 1; }
 
 chromium --remote-debugging-address=127.0.0.1 --remote-debugging-port=9222 --password-store=basic \
   --user-data-dir="$profile" --no-first-run --no-default-browser-check \
