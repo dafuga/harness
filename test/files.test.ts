@@ -21,7 +21,7 @@ test('writes planned files and renders statuses', () =>
 		expect(await readFile(join(root, 'src/index.ts'), 'utf8')).toBe(files[0].contents);
 		expect(renderFileList(writes)).toBe('  create src/index.ts');
 		await rm(root, { recursive: true, force: true });
-		assertColdEntries(
+		await assertColdEntries(
 			[
 				'src/core/development-tooling/files.ts',
 				'src/adapters/development-tooling/planned-files/writePlannedFiles.ts'
