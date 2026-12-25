@@ -35,7 +35,7 @@
 	min-height: 0;
 	min-width: 0;
 	overflow: auto;
-	padding: var(--hx-space-10);
+	padding: 0;
 }
 .prototype .toggle {
 	display: inline-flex;

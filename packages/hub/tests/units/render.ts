@@ -31,6 +31,13 @@ export async function prepare(
 	await page.route('**/api/projects/harness/platforms', (route) =>
 		route.fulfill({ json: projection.data })
 	);
+	await page.route(
+		/\/api\/hub-home\?page=(?:app|prototype|platforms)&operation=platforms&arg\.project=[\w-]+$/,
+		(route) => {
+			const projectId = new URL(route.request().url()).searchParams.get('arg.project') ?? 'harness';
+			return route.fulfill({ json: { ...projection.data, projectId } });
+		}
+	);
 	const directory = resolve(import.meta.dirname, '../../../../design-snapshots/2026-12-18-built');
 	// The sample Home picture exists for phone and desktop only.
 	const file = 'home-' + (viewport === 'phone' ? 'phone' : 'desktop') + '.png';
