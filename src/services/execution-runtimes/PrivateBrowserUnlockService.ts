@@ -5,6 +5,7 @@ import { VaultBrokerError } from '../../validators/accounts-access/VaultBrokerEr
 import type { VaultProof } from '../../validators/accounts-access/VaultWireValidator.types';
 import { privateBrowserPhonePaths as paths } from './PrivateBrowserPhoneService';
 import type { PrivateBrowserDelivery } from './PrivateBrowserPhoneService.types';
+import type { PrivateBrowserKind } from './PrivateBrowserSwitchService.types';
 import type {
 	PrivateBrowserLockReason,
 	PrivateBrowserProfilePhase,
@@ -31,15 +32,14 @@ export class PrivateBrowserUnlockService {
 	private expiresAt = 0;
 	private expiry?: ReturnType<typeof setTimeout>;
 	private requests?: UnlockRequests;
+	readonly unlocked = () => this.phase === 'unlocked';
+	/** The iPhone has been asked, or is about to be. */
+	readonly opening = () => this.phase === 'starting' || this.phase === 'waiting';
 	/** The one reopening this session's approval covers. True once at most. */
 	readonly takeReopen = () => this.unlocked() && this.requests?.takeReopen() === true;
 
 	constructor(private readonly config: PrivateBrowserUnlockConfig) {
 		this.now = config.now ?? Date.now;
-	}
-
-	unlocked(): boolean {
-		return this.phase === 'unlocked';
 	}
 
 	/** The current phase, after checking that an open browser is still there. */
@@ -57,14 +57,14 @@ export class PrivateBrowserUnlockService {
 	}
 
 	/** Starts the locked container and waits for the phone. Every call needs a new approval. */
-	async open(): Promise<boolean> {
+	async open(browser?: PrivateBrowserKind): Promise<boolean> {
 		if (this.phase !== 'locked') return false;
 		this.phase = 'starting';
 		const { container, devices, deviceId, windowMs = unlockWindowMs } = this.config;
 		try {
 			// A container left by an earlier executor is never adopted.
 			await container.stop();
-			await container.start(devices.approverDevice(deviceId));
+			await container.start(devices.approverDevice(deviceId), browser);
 		} catch {
 			await this.lock('failed');
 			return false;

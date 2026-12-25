@@ -116,6 +116,14 @@ export class PageControl {
 		this.resized = false;
 	}
 
+	/** A new session, in the browser's own size. Only a person who asked to reload is still known. */
+	fresh(): void {
+		this.resized = false;
+		if (this.held === 'reload') return;
+		this.held = 'start';
+		this.owner = undefined;
+	}
+
 	private async resize(size: RemoteBrowserSize): Promise<void> {
 		this.resized = true;
 		await this.config.view.size(size);

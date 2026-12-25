@@ -18,7 +18,8 @@ import { watchSilence } from './private-browser-stream-service/watchSilence';
 
 /**
  * Shows the private browser to approved devices and lets one of them take control. It checks every
- * call itself, trusts neither the Hub nor the relay, and keeps no picture and no input.
+ * call itself, takes neither the Hub's nor the relay's word for a device, and keeps no picture and no
+ * input. The page of a web viewer still comes from the Hub: see the runbook for what that means.
  */
 export class PrivateBrowserStreamService {
 	private readonly check = new RemoteBrowserValidator();
@@ -45,6 +46,11 @@ export class PrivateBrowserStreamService {
 	/** Part of the gate's cleanup. */
 	release(): Promise<void> {
 		return this.control.release();
+	}
+
+	/** The iPhone opened a new session. */
+	opened(): void {
+		this.control.fresh();
 	}
 
 	async close(): Promise<void> {

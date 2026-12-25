@@ -84,15 +84,17 @@ export class PrivateBrowserAgentAdapter {
 	}
 
 	private async read(response: ServerResponse): Promise<void> {
-		const { gate, reviewedRead } = this.config;
+		const { gate, reviewedRead, viewers } = this.config;
 		const result = await gate.read(reviewedRead);
+		viewers?.afterRead();
 		if (result !== undefined && gate.status() === 'ready') return send(response, 200, { result });
 		return send(response, 409, { error: 'Read unavailable' });
 	}
 
 	private async status(): Promise<object> {
-		const { gate, profile } = this.config;
-		const report = { phase: gate.status(), receipt: gate.receipt() };
+		const { gate, profile, viewers } = this.config;
+		const seen = viewers && { viewers: viewers.state() };
+		const report = { phase: gate.status(), receipt: gate.receipt(), ...seen };
 		return profile ? { ...report, profile: await profile.status() } : report;
 	}
 

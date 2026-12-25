@@ -7,7 +7,7 @@ import type { PrivateBrowserCleanup } from '../../../services/execution-runtimes
 export function createPrivateGate(
 	cleanup: PrivateBrowserCleanup,
 	state: string,
-	revokeViewer: () => Promise<void> | undefined
+	revokeViewer: () => Promise<void>
 ): PrivateBrowserGateService {
 	const revokeInput = async () => {
 		await revokeViewer();

@@ -58,7 +58,7 @@ test('every request is one of the listed ones, and one connection is used again'
 	expect(streams[0].destroyed).toBe(true);
 	replies.status = { address: '', failed: true, field: null };
 	replies.frame = null;
-	expect(await view.status()).toEqual({ address: '' });
+	expect(await view.status()).toEqual({ address: '', failed: true });
 	expect(await view.frame(5)).toBeNull();
 });
 

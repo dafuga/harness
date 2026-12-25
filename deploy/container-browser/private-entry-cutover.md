@@ -285,6 +285,60 @@ refused. In the light browser a letter is addressed to its page, so another page
 or a card is only recognized by its name, label or hint, because Chrome does not say more from outside.
 What it cannot name as an ordinary field is hidden.
 
+### Letting devices watch through the relay
+
+Off unless the driver sets `viewerRelay` (`{ origin, name }`). It needs `protectedBrowser` too.
+
+1. Once, as the executor: `harness credential viewer-key --state <dir>`. It writes the identity to
+   `viewer-relay.json` in the state folder and prints the public half only: `hostId`, `hostKey` and
+   `credentialHash`. Never copy the file itself.
+2. Save what it printed in a file on the owner's Mac and run the installed app's own program once with
+   `--harness-register-browser=<file>`. No window opens and the running app is not touched. It uses
+   the app's Hub sign-in, sends only those three values and prints the relay's `origin` for
+   `viewerRelay`. It needs a Hub and a Mac app that know this step; an older Hub answers "not found"
+   and changes nothing.
+3. Start the executor with `viewerRelay` set. It refuses to start without the identity.
+
+The agent's `/status` then has `viewers`: `online`, `offline` (it keeps trying), or `unregistered`
+(the relay refused this computer, so repeat step 2). With `POST /person` the agent tells the
+viewers that it cannot go on alone.
+
+After each agent read Harness looks at the light browser. At a Google sign-in or a failed page it
+opens the page in full Chrome, once in a session, if the iPhone approval covered that. If not, the
+viewers see that a person is needed. Every switch, also a refused one, is a line in
+`private-browser-switches.jsonl` in the state folder: when, who started it, why, and how it ended.
+
+A person who ends the session locks the profile. The executor stays up and the agent can ask for a
+new session, which needs a new iPhone approval.
+
+### Who is trusted when a device watches through the Hub
+
+A device reaches the browser's computer through the Hub and the relay. The Hub
+names the computer's key, and the iPhone's approval passes through the Hub too.
+So neither is taken at its word:
+
+- The six digits are not chosen by anyone. The device and the computer each work
+  them out from both keys and one random number of each side, and the device is
+  held to its number before it learns the computer's. If the Hub hands out its
+  own key, the two codes differ and the approval is refused.
+- One guess in a million fits by chance. A wrong code ends the wait, and at most
+  ten new devices may try in ten minutes.
+- A device that waits for its code can work out that code and nothing else.
+
+This protects a viewer whose own program is not from the Hub, such as an
+installed app, and it protects against the relay and against a stolen Hub
+session.
+
+**It does not protect a web viewer from the Hub itself.** The Hub serves the
+page that shows the code, the picture and the keyboard. A Hub that was taken
+over can serve a page that shows any code, reads the picture and sends its own
+input. For a web viewer we therefore trust the Hub's published page, and who may
+publish it. Enter the most sensitive details in the iPhone Vault, which seals
+them to the browser's computer.
+
+Revoking a device also ends the Hub session it was added from, with every other
+device of that session.
+
 ### Paired viewer configuration
 
 Set the driver's `viewer` field for a reviewed form entered in stock Chrome.

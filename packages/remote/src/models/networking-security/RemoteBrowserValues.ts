@@ -13,6 +13,9 @@ export const browserMethods = [
 	'browserEnd'
 ] as const;
 
+/** All a device may call before the iPhone Vault confirmed the code it shows. */
+export const browserPairMethod = 'browserPair';
+
 /** The size an agent always works in. Viewers show it smaller; only a person in control changes it. */
 export const browserPage = { width: 1280, height: 800 } as const;
 
