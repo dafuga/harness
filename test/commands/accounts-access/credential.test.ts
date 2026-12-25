@@ -201,7 +201,8 @@ function protectedBrowserFixture() {
 	};
 }
 
-test('protected broker startup shares one recovered browser with its agent socket', async () => {
+test('protected broker startup shares one recovered browser with its agent socket', async (context) => {
+	context.skip(process.getuid?.() === 0, 'The executor refuses to run as root.');
 	const { phone, agentSocket, disposeForm, options } = protectedBrowserFixture();
 	const cli = files();
 	await assertInstalledBroker(
