@@ -10,7 +10,7 @@ export const handStartNote = 'Session started by hand on';
 
 const signalNote = /^\s*(?:session heartbeat:|session started by hand on\b)/i;
 // A launch record opens with the launch; a note that only mentions one is ordinary.
-const launchNote =
+export const launchNote =
 	/^\s*(?:(?:cos|chief of staff|daniel)[:,]?\s+){0,2}(?:session\s+)?(?:hand|manually)[ -]launched\b/i;
 const stopNote = /^\s*stopped:/i;
 const watchdogNote = /^\s*(?:watchdog\b|tracker recovery\b)/i;

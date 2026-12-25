@@ -41,6 +41,7 @@ function unfinishedRun(store: TrackerPersistenceService, itemId: string): boolea
 		(run) =>
 			run.state !== 'finished' &&
 			// Another computer's run that was never settled here stops counting after its limit.
-			(run.node === store.node || (run.started_at ?? run.queued_at ?? 0) >= recent)
+			(run.node === store.node ||
+				(run.resumed_at ?? run.started_at ?? run.queued_at ?? 0) >= recent)
 	);
 }

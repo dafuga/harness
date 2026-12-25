@@ -108,12 +108,7 @@ function rejectRecoverySubmission(
 	}
 	const reason =
 		result && 'reason' in result ? result.reason : 'Tracker could not submit the launch request.';
-	if (dueWait(reason)) {
-		const eligibleAt = recoveryEligibleAt(item, now);
-		const retryAt = eligibleAt === null ? now + recoveryPollInterval : state.retryAt;
-		saveRecovery(store, key, { ...state, token: null, retryAt });
-		return waitingProgress(eligibleAt ?? retryAt);
-	}
+	if (dueWait(reason)) return waitForSchedule(store, { item, key, state }, now);
 	if (hostWait(reason)) {
 		saveRecovery(store, key, state);
 		return reason === trackerHostCapacityHold
@@ -127,6 +122,22 @@ function rejectRecoverySubmission(
 	)
 		return flagRecovery(store, { item, key, state }, now, reason);
 	return recordFailure(store, { item, key, state: { ...state, requestedAt: now } }, now, reason);
+}
+
+/** The refusal is a wait. The text stays the same between passes, so it is noted once. */
+function waitForSchedule(
+	store: TrackerPersistenceService,
+	{ item, key, state }: { item: TrackerItem; key: string; state: TrackerRecoveryState },
+	now: number
+) {
+	const history = new TrackerRunReadRepository(store.database, store.node).list({
+		itemId: item.id
+	});
+	const eligibleAt = recoveryEligibleAt(item, now, continuesStartedWork(history, store.node));
+	const retryAt = eligibleAt === null ? now + recoveryPollInterval : state.retryAt;
+	saveRecovery(store, key, { ...state, token: null, retryAt });
+	if (eligibleAt !== null) return waitingProgress(eligibleAt);
+	return 'Tracker relaunch is waiting for the dispatcher to accept the item schedule; next check on the next watchdog pass.';
 }
 
 /** Nothing to record: the request is out of date, or the preflight already blocked and alerted. */

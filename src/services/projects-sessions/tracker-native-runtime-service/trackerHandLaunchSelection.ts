@@ -9,7 +9,7 @@ import {
 	trackerFleetNodes
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
-import { handStartNote } from './trackerManualLiveness';
+import { handStartNote, launchNote } from './trackerManualLiveness';
 
 const launchMention = /\b(?:hand|manually)[ -]launched\b/i;
 const explicitModel =
@@ -46,8 +46,7 @@ export function handLaunchNode(item: TrackerItem, after = 0): string | undefined
 export function handSessionNode(item: TrackerItem, after = 0): string | undefined {
 	const signals = item.notes_log.filter(
 		(note) =>
-			(note.text.startsWith(handStartNote) || launchMention.test(note.text)) &&
-			noteNode(note, after)
+			(note.text.startsWith(handStartNote) || launchNote.test(note.text)) && noteNode(note, after)
 	);
 	return noteNode(signals.at(-1), after);
 }

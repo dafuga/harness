@@ -89,7 +89,7 @@ export function unreadableDate(item: TrackerItem, continuing: boolean): string |
 /** Date.parse rolls a day such as 30 February into the next month, so compare the day back. */
 function readableDate(value: string): boolean {
 	if (!Number.isFinite(Date.parse(value))) return false;
-	const day = /^\d{4}-\d{2}-\d{2}/.exec(value)?.[0];
+	const day = /^\s*(\d{4}-\d{2}-\d{2})/.exec(value)?.[1];
 	return !day || new Date(Date.parse(day) || 0).toISOString().startsWith(day);
 }
 

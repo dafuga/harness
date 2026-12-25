@@ -98,6 +98,9 @@ function unknownIssue(
 			: `expired after ${manualLivenessMs / 60_000} minutes`;
 	const evidence = `last start or heartbeat ${new Date(signalAt).toISOString()}, ${age}`;
 	const note = `tracker note ${item.id}`;
+	const check = computer
+		? `check the session on ${computer}`
+		: 'its computer is not recorded, so find where the session runs and check it';
 	return {
 		item_id: item.id,
 		host,
@@ -107,7 +110,7 @@ function unknownIssue(
 		identity: `manual:${signalAt}`,
 		reason:
 			`Manual session liveness unknown (launch mode: manual desktop; ${evidence}). Nothing was relaunched or blocked. ` +
-			`Chief of Staff: check the session on ${computer || host}. If it is working, record \`${note} "session heartbeat: <doing>"\`; ` +
+			`Chief of Staff: ${check}. If it is working, record \`${note} "session heartbeat: <doing>"\`; ` +
 			`if it ended, record \`${note} "stopped: <resume brief>"\` to allow recovery.`
 	};
 }
