@@ -2,7 +2,9 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
 	import { page } from '$app/state';
-	import { onMount, untrack } from 'svelte';
+	import { onMount, setContext, untrack } from 'svelte';
+	import { privateBrowserConnectKey } from '$reports/components/projects-sessions/hub-home/PrivateBrowserViewer';
+	import type { PrivateBrowserConnect } from '$reports/components/projects-sessions/hub-home/PrivateBrowserViewer.types';
 	import generated from 'virtual:harness-views';
 	import { views, pageIO } from './HubRootPage.views';
 	import {
@@ -13,6 +15,10 @@
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 
 	let { id, access = true }: { id: string; access?: boolean | null | 'offline' } = $props();
+	setContext<PrivateBrowserConnect>(privateBrowserConnectKey, async (target, hooks) => {
+		const hub = await import('../../services/networking-security/connectPrivateBrowser');
+		return hub.connectPrivateBrowser(target, hooks);
+	});
 	const { api, session } = browserContext();
 	const actor = $derived(session.actor?.id);
 	// Transport loss is not a revocation. Retain only an already-open interaction

@@ -15,7 +15,7 @@ import unittest
 import test_light_browser as light
 
 BROWSER = os.environ.get('FULL_BROWSER')
-VIEW = light.DRIVER.with_name('full-browser-view.py')
+VIEW = light.SOURCE / 'full-browser-view.py'
 PROBE = Path('/tmp/harness-chrome-session')
 PLAIN = '''<body style="margin:0"><input id=FIELD style="position:absolute;left:0;top:0;width:50%;height:100px">'''
 
@@ -156,10 +156,12 @@ class View(light.Driver):
         self.assertFalse((self.home / 'profile/DevToolsActivePort').exists())
 
     def test_closing_keeps_what_the_site_stored(self):
+        self.open('/form')
         self.driver.send_signal(signal.SIGTERM)
         self.assertEqual(self.driver.wait(10), 0)
         self.assertFalse(os.path.exists(self.address))
         self.assertIsNone(self.browser.poll(), 'Chrome stays open')
+        self.assertEqual((self.home / 'last-page').read_text(), self.site.url + '/form')
 
 
 if __name__ == '__main__':

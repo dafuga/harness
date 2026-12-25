@@ -203,25 +203,3 @@ public enum DecisionKeyRoute {
         }
     }
 }
-
-struct UnsentCancellation: Error {}
-
-extension DecisionKeyRoute {
-    @MainActor
-    static func attempt<T>(onRejected: () -> Void, send: @MainActor () async throws -> T) async throws -> T {
-        do {
-            return try await send()
-        } catch {
-            // Re-arm only when the broker could not have consumed the claim.
-            switch error {
-            case is UnsentCancellation:
-                onRejected()
-                throw CancellationError()
-            case BrokerError.http(401), BrokerError.routeProtected:
-                onRejected()
-            default: break
-            }
-            throw error
-        }
-    }
-}
