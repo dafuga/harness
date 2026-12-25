@@ -1,0 +1,90 @@
+{
+	"schemaVersion": 1,
+	"id": "script.page-data-spike",
+	"uid": "u_afal552rsk",
+	"kind": "script",
+	"title": "pageDataSpike",
+	"responsibility": "Derives the Plans list and detail query fields from the selected views.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/UIPlanFactory.pageData.ts"],
+		"symbols": ["pageData", "schema", "plansData"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "plansData.page",
+				"type": "View[]",
+				"required": true
+			},
+			{
+				"name": "plansData.panel",
+				"type": "View[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "schema",
+				"type": "unknown"
+			},
+			{
+				"name": "plansData",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "plansData",
+				"inputs": [
+					{
+						"name": "plansData.page",
+						"type": "View[]",
+						"required": true
+					},
+					{
+						"name": "plansData.panel",
+						"type": "View[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "plansData",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "hub.module.projects-sessions-hub-plans-collection",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/UIPlanFactory.pageData.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/UIPlanFactory.pageData.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

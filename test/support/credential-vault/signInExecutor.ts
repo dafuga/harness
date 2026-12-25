@@ -5,6 +5,7 @@ import { VaultSealAdapter } from '../../../src/adapters/accounts-access/VaultSea
 import { serveCredentialBroker } from '../../../src/workflows/accounts-access/serveCredentialBroker';
 import { phoneSignature, type GooglePhone } from './googlePhone';
 import type { PhoneProofRequest, SignInExecutorSetup } from './signInExecutor.types';
+import { releaseHoldIn } from '../releasedHold';
 
 /** A loopback protected-browser broker whose phone is trusted through a synthetic Google. */
 export function signInExecutor(setup: SignInExecutorSetup) {
@@ -12,6 +13,7 @@ export function signInExecutor(setup: SignInExecutorSetup) {
 	const trust = join(state, 'trust.json');
 	writeFileSync(trust, JSON.stringify({ devices: setup.trusted ?? [] }));
 	const agentUid = process.getuid?.() === 65534 ? 65533 : 65534;
+	releaseHoldIn(state);
 	return serveCredentialBroker({
 		socket: join(state, 'broker', 'broker.sock'),
 		state,

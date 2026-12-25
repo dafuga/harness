@@ -26,6 +26,9 @@ import { vaultSetupIpc } from '../../vault-setup/vaultSetupIpc';
 import { remoteControl } from './remoteControl';
 import { rendererAssets } from './rendererAssets';
 import { trustedSender } from './trustedSender';
+import { NativeSessionAdapter } from '../../../../adapters/networking-security/NativeSessionAdapter';
+import { RemoteRegistrationAdapter } from '../RemoteRegistrationAdapter';
+import { browserSwitch, registerBrowserComputer } from './registerBrowserComputer';
 import { prepareDesktopStorage, preserveMacProfile } from './macSafeStorage';
 import { guardDesktopNavigation } from './guardDesktopNavigation';
 import { followAppTheme } from './followAppTheme';
@@ -42,6 +45,7 @@ const windows: { current: { window: BrowserWindow; client: LocalClientService } 
 
 export async function initializeDesktop(): Promise<BrowserWindow | null> {
 	preserveMacProfile(app);
+	if (app.commandLine.hasSwitch(browserSwitch)) return registerOnly();
 	if (!app.requestSingleInstanceLock()) {
 		app.quit();
 		return null;
@@ -71,6 +75,26 @@ export async function initializeDesktop(): Promise<BrowserWindow | null> {
 	appLifecycle(backend);
 
 	return openWindow(backend);
+}
+
+/** Runs beside the open app: it reads the stored sign-in once and changes nothing here. */
+async function registerOnly(): Promise<null> {
+	app.setActivationPolicy('prohibited');
+	await app.whenReady();
+	const hosted = new NativeSessionAdapter(
+		resolve(app.getPath('userData'), 'session.enc'),
+		safeStorage
+	);
+	const registration = new RemoteRegistrationAdapter({
+		origin: process.env.HARNESS_HUB_ORIGIN,
+		credentials: () => hosted.read()
+	});
+	const done = await registerBrowserComputer(app.commandLine.getSwitchValue(browserSwitch), {
+		registration,
+		print: (line) => void process.stdout.write(line + '\n')
+	});
+	app.exit(done ? 0 : 1);
+	return null;
 }
 
 /** A ticket for the loopback socket: for the trusted top frame of the open window, nobody else. */

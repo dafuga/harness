@@ -70,6 +70,10 @@ export interface ChiefAlertStatus {
 	pending_outbox: number;
 	sent_outbox: number;
 	pending_inbox: number;
+	/** Sent by webhook and not acknowledged yet. */
+	sent_unacked: number;
+	own_key_acks: number;
+	shared_key_acks: number;
 }
 
 export interface ChiefTickResult {

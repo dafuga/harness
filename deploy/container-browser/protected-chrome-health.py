@@ -1,46 +1,52 @@
-"""Executor-only website session check for the running stock Chrome profile."""
+"""Executor-only website session check for the open browser, full or light."""
 
 from contextlib import contextmanager
 import fcntl
+import json
 import os
 from pathlib import Path
 import re
-from subprocess import DEVNULL, PIPE, SubprocessError, run
+import socket
+from subprocess import DEVNULL, PIPE, CalledProcessError, SubprocessError, run
+import sys
 from time import monotonic, sleep
-from urllib.parse import urlsplit
 
 import gi
 
 gi.require_version('Atspi', '2.0')
 from gi.repository import Atspi, GLib
 
+sys.path.insert(0, '/opt/browser')
+sys.dont_write_bytecode = True
+from protected_sign_in import GOOGLE_ACCOUNT_PAGE, classify_google  # noqa: E402
+
 PROFILE = Path('/tmp/protected/home/google-chrome')
-GOOGLE_ACCOUNT_PAGE = 'https://myaccount.google.com/security'
+WORK = Path('/tmp/protected')
 PROBE_LOCK = Path('/tmp/harness-chrome-session/probe.lock')
-
-
-def classify_google(url):
-    location = urlsplit(url)
-    if location.scheme != 'https':
-        return 'unknown'
-    if location.netloc == 'myaccount.google.com':
-        if re.fullmatch(r'/(?:u/\d+/)?security/?', location.path):
-            return 'ready'
-        if location.path.rstrip('/') == '/intro/security':
-            return 'reauth-required'
-    if location.netloc == 'accounts.google.com':
-        if location.path.startswith(('/v3/signin/', '/signin/')) or location.path == '/ServiceLogin':
-            return 'reauth-required'
-    return 'unknown'
 
 
 def xprop(*args):
     return run(['xprop', *args], stdout=PIPE, stderr=DEVNULL, text=True, timeout=2, check=True).stdout
 
 
+def listed_windows():
+    return re.findall(r'\b0x[0-9a-f]+\b', xprop('-root', '_NET_CLIENT_LIST'))
+
+
+def owned_by(window, pid):
+    """A window can close between the list and this question. One that is still listed has to answer."""
+    try:
+        return xprop('-id', window, '_NET_WM_PID').strip().endswith(f'= {pid}')
+    except CalledProcessError:
+        for _ in range(10):
+            if window not in listed_windows():
+                return False
+            sleep(0.05)
+        raise
+
+
 def chrome_windows(pid):
-    windows = re.findall(r'\b0x[0-9a-f]+\b', xprop('-root', '_NET_CLIENT_LIST'))
-    return {window for window in windows if xprop('-id', window, '_NET_WM_PID').strip().endswith(f'= {pid}')}
+    return {window for window in listed_windows() if owned_by(window, pid)}
 
 
 def children(node):
@@ -128,5 +134,26 @@ def probe(url, classify, timeout=12):
         return 'unknown'
 
 
+def ask_light():
+    """The light browser has no window to read. Its driver looks at the same page and gives the same three answers."""
+    try:
+        with socket.socket(socket.AF_UNIX) as pipe:
+            pipe.settimeout(30)
+            pipe.connect(str(WORK / 'view.sock'))
+            pipe.sendall(b'{"ask":"sign_in"}\n')
+            status = json.loads(pipe.makefile().readline(4096)).get('ok')
+        return status if status in ('ready', 'reauth-required') else 'unknown'
+    except (AttributeError, OSError, ValueError):
+        return 'unknown'
+
+
+def check():
+    try:
+        kind = (WORK / 'open').read_text()
+    except OSError:
+        return 'unknown'
+    return ask_light() if kind == 'light' else probe(GOOGLE_ACCOUNT_PAGE, classify_google)
+
+
 if __name__ == '__main__':
-    print(probe(GOOGLE_ACCOUNT_PAGE, classify_google))
+    print(check())

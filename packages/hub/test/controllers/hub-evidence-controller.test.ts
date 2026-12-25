@@ -196,7 +196,7 @@ test('snapshot reads Web navigation only for the authorized project, exact page 
 	async function pages(fields: object) {
 		const response = await f.controller.handle(get('snapshot', fields));
 		expect(response.status).toBe(200);
-		expect(response.headers.get('Cache-Control')).toBe('no-store');
+		expect(response.headers.get('Cache-Control')).toBe('private, no-store');
 		const { entities } = (await response.json()) as {
 			entities: { id: string; pageSpeed?: unknown }[];
 		};

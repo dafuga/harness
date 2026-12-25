@@ -1,3 +1,4 @@
+// @harness-uid u_mxay2kte4f
 export type PagePartKind = 'page' | 'component' | 'factory' | 'module';
 
 /** What the final prototype says: the only names that may be planned or built. */

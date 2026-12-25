@@ -12,7 +12,8 @@ const sink = 'https://tracker-sink.invalid';
 const agentBindings = {
 	TRACKER_AGENT_OWNER_NODE: { type: 'text', value: 'primary' },
 	TRACKER_AGENT_OWNER_ID: { type: 'text', value: 'owner' },
-	TRACKER_NODE_SECRET_OTHER: { type: 'text', value: 'mock-scoped-other' }
+	TRACKER_NODE_SECRET_OTHER: { type: 'text', value: 'mock-scoped-other' },
+	TRACKER_SYNC_SECRET: { type: 'text', value: 'mock-shared-secret' }
 } as const;
 async function createWorker(environment: string, delivery?: Delivery) {
 	const { receipts, handler, result } = await bundle(delivery);

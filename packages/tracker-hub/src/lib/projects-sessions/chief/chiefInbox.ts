@@ -36,7 +36,7 @@ export function readChiefInbox(
 export function ackChiefInbox(
 	storage: DurableObjectStorage,
 	ids: readonly string[],
-	peer: string,
+	by: { peer: string; ownKey: boolean },
 	now: number
 ): number {
 	return storage.transactionSync(() => {
@@ -49,8 +49,13 @@ export function ackChiefInbox(
 			storage.sql.exec(
 				'UPDATE chief_inbox SET acked_at = ?, acked_by = ? WHERE id = ? AND acked_at IS NULL',
 				now,
-				peer,
+				by.peer,
 				id
+			);
+			storage.sql.exec(
+				'INSERT OR REPLACE INTO chief_ack_keys(id, own_key) VALUES (?, ?)',
+				id,
+				by.ownKey ? 1 : 0
 			);
 			updated++;
 		}
@@ -73,7 +78,14 @@ export function readChiefStatus(sql: SqlStorage, fence: ChiefFenceState): ChiefA
 			"SELECT count(*) AS n FROM chief_outbox WHERE status = 'pending'"
 		),
 		sent_outbox: countRows(sql, "SELECT count(*) AS n FROM chief_outbox WHERE status = 'sent'"),
-		pending_inbox: countRows(sql, 'SELECT count(*) AS n FROM chief_inbox WHERE acked_at IS NULL')
+		pending_inbox: countRows(sql, 'SELECT count(*) AS n FROM chief_inbox WHERE acked_at IS NULL'),
+		sent_unacked: countRows(
+			sql,
+			`SELECT count(*) AS n FROM chief_outbox o JOIN chief_inbox i ON i.id = o.id
+			 WHERE o.status = 'sent' AND i.acked_at IS NULL`
+		),
+		own_key_acks: countRows(sql, 'SELECT count(*) AS n FROM chief_ack_keys WHERE own_key = 1'),
+		shared_key_acks: countRows(sql, 'SELECT count(*) AS n FROM chief_ack_keys WHERE own_key = 0')
 	};
 }
 

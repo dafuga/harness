@@ -84,3 +84,46 @@ test.each([
 		expect(host.calls.flat()).not.toContain('volume');
 	}
 );
+
+test('the driver socket is reached only through docker exec, and the first browser is named', async () => {
+	const host = engine();
+	const browser = new ProtectedBrowserAdapter({ ...config, browser: 'light' }, host);
+	browser.view().destroy();
+	expect(host.streams.map((args) => args.join(' '))).toEqual([
+		`exec -i ${name} socat STDIO UNIX-CONNECT:/tmp/protected/view.sock`
+	]);
+	await browser.start(approver);
+	expect(host.calls.find(([command]) => command === 'run')).toContain(
+		'--env=PROFILE_BROWSER=light'
+	);
+});
+
+test.each([
+	['light', 'full'],
+	['full', 'light']
+])('a page open in %s is reopened in %s inside the same container', async (first, second) => {
+	const host = engine();
+	const answers = [first, first, '', second];
+	const docker = async (args: readonly string[]) =>
+		args.includes('cat') ? (host.calls.push([...args]), answers.shift()!) : host.docker(args);
+	const browser = new ProtectedBrowserAdapter(config, { ...host, docker });
+	await browser.start(approver);
+	host.calls.length = 0;
+	expect(await browser.reopen(new AbortController().signal)).toBe(second);
+	expect(host.calls).toContainEqual(['kill', '--signal=USR1', name]);
+	expect(host.calls.flat()).not.toContain('run');
+	expect(host.calls.flat()).not.toContain('stop');
+});
+
+test('a container that ends while it changes browser is a failure, and a cancelled one is not asked', async () => {
+	const host = engine();
+	const docker = async (args: readonly string[]) => {
+		if (args[0] === 'kill') await host.docker(['stop']);
+		return args.includes('cat') ? 'light' : host.docker(args);
+	};
+	const browser = new ProtectedBrowserAdapter(config, { ...host, docker });
+	await browser.start(approver);
+	await expect(browser.reopen(AbortSignal.abort())).rejects.toThrow();
+	expect(await browser.running()).toBe(true);
+	await expect(browser.reopen(new AbortController().signal)).rejects.toThrow('another way');
+});
