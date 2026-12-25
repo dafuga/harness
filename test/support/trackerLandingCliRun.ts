@@ -16,7 +16,8 @@ export function runLanding(
 		isDraft: boolean;
 		base: string;
 	},
-	extra: string[] = []
+	extra: string[] = [],
+	exitCode = 0
 ) {
 	const env = trackerFixtureEnv(spoke);
 	return spawnSync(env.HARNESS_EXECUTABLE, ['tracker', 'land', id, '7', ...extra], {
@@ -26,7 +27,8 @@ export function runLanding(
 			PATH: checkout.bin + ':' + env.PATH,
 			FIXTURE_REPO: root,
 			FIXTURE_BASE: base,
-			FIXTURE_DRAFT: String(isDraft)
+			FIXTURE_DRAFT: String(isDraft),
+			FIXTURE_EXIT: String(exitCode)
 		},
 		encoding: 'utf8',
 		timeout: 30000,
