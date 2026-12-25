@@ -85,9 +85,9 @@
 	.session-icon {
 		display: grid;
 		place-items: center;
-		flex: 0 0 34px;
-		height: 34px;
-		border-radius: var(--hx-radius-control);
+		flex: 0 0 var(--hx-space-34);
+		height: var(--hx-space-34);
+		border-radius: var(--hx-radius-large);
 		background: var(--hx-color-hub-inset);
 		color: var(--hx-color-text-muted);
 	}
@@ -106,7 +106,7 @@
 		margin: var(--hx-space-2) 0 0;
 	}
 	.browser-sessions :global(.oh-group-head) {
-		margin-bottom: var(--hx-space-10);
+		margin-bottom: var(--hx-space-12);
 	}
 	.browser-sessions :global(.li) {
 		position: relative;
@@ -122,7 +122,17 @@
 		font-size: var(--hx-type-size-sm);
 		line-height: var(--hx-style-leading-normal);
 	}
+	.browser-sessions :global(.li .status-label) {
+		flex-shrink: 0;
+		white-space: nowrap;
+	}
 	@media (max-width: 640px) {
+		.browser-sessions {
+			gap: var(--hx-space-16);
+		}
+		.browser-sessions :global(.head .sub) {
+			margin: 0;
+		}
 		.browser-sessions :global(.head h1) {
 			display: none;
 		}
