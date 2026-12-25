@@ -10,13 +10,21 @@ config=$(mktemp -d)
 trap 'rm -rf "$config"' EXIT
 export DOCKER_CONFIG=$config
 unset DOCKER_CONTEXT DOCKER_HOST
+# The image needs BuildKit. The empty config has no credentials, and no plugins either: link the builder.
+mkdir "$config/cli-plugins"
+for plugins in /opt/homebrew/lib /usr/local/lib /usr/lib /usr/libexec; do
+  [[ -x "$plugins/docker/cli-plugins/docker-buildx" ]] || continue
+  ln -s "$plugins/docker/cli-plugins/docker-buildx" "$config/cli-plugins/docker-buildx"
+  break
+done
 engine() { docker --host "unix://$socket" "$@"; }
 [[ "$(engine info --format '{{.Architecture}}')" =~ ^(aarch64|arm64)$ ]] || { echo 'Not an ARM engine.' >&2; exit 1; }
 
 SECONDS=0
 # Only what is committed goes into the image. The Dockerfile limits its own downloads.
 git archive HEAD:deploy/container-browser |
-  engine build --target protected-chrome -t harness-protected-chrome:test - 2>&1 | tail -5
+  DOCKER_BUILDKIT=1 engine build --progress plain --target protected-chrome \
+    -t harness-protected-chrome:test - 2>&1 | tail -25
 echo "BUILT $(git rev-parse --short HEAD) $(engine image inspect --format '{{.Id}} {{.Size}}' harness-protected-chrome:test) in ${SECONDS}s"
 
 SECONDS=0
