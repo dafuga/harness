@@ -36,7 +36,7 @@
 	<HubFrame>
 		<hx-div class="gate">
 			<hx-h1>Connect a Harness device</hx-h1>
-			{#if session.actor && browserReturn}
+			{#if session.actor}
 				<hx-section class="hub-card gate-card">
 					<hx-p class="muted">Sign in to the Harness app as {session.actor.email}.</hx-p>
 					<hx-div class="return-actions">
@@ -63,36 +63,31 @@
 			{/if}
 		</hx-div>
 	</HubFrame>
-
-	<style>
-		.gate {
-			display: grid;
-			gap: var(--hx-space-18);
-			text-align: center;
-		}
-		.gate :global(.gate-card) {
-			justify-self: center;
-			width: min(100%, 480px);
-			text-align: left;
-		}
-		.gate :global(.gate-card > :first-child) {
-			margin-top: 0;
-		}
-		.gate :global(.code-field),
-		.gate :global(.code-field input) {
-			min-height: 44px;
-			font-family: var(--hx-font-family-code);
-		}
-		.gate :global(.gate-card button) {
-			min-height: 44px;
-		}
-		.return-actions {
-			display: flex;
-			flex-wrap: wrap;
-			gap: var(--hx-space-12);
-		}
-		.return-actions > :global(button) {
-			flex: 1 1 auto;
-		}
-	</style>
 {/if}
+
+<style>
+	.gate {
+		display: grid;
+		gap: var(--hx-space-18);
+		text-align: center;
+	}
+	.gate :global(.gate-card) {
+		justify-self: center;
+		width: min(100%, 480px);
+		text-align: left;
+	}
+	.gate :global(.gate-card > :first-child) {
+		margin-top: 0;
+	}
+	.gate :global(.gate-card button) {
+		min-height: 44px;
+	}
+	.return-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--hx-space-12);
+	}
+	.return-actions > :global(button) {
+		flex: 1 1 auto;
+	}
+</style>

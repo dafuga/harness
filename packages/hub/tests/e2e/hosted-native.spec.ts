@@ -36,7 +36,7 @@ test('the approval page names what is asked, and takes the typed code in a body,
 	expect(approvals()).toEqual([]);
 	await page.getByRole('textbox', field).fill('wxyz-2222');
 	await page.getByRole('button', approve).click();
-	await expect(page.getByRole('alert')).toContainText(/wrong, expired or already used/);
+	await expect(page.getByRole('alert')).toContainText(/does not match\. 2 tries left/);
 	await page.getByRole('textbox', field).fill(` ${userCode.toLowerCase()} `);
 	await page.getByRole('button', approve).click();
 	await expect(page.getByRole('heading', { name: 'Connected' })).toBeVisible();
@@ -103,4 +103,82 @@ test('an open request shows its warnings, the name as plain text, and nothing in
 	await expect(framed.getByText('Open this page in its own browser tab')).toBeVisible();
 	await expect(framed.getByRole('button', approve)).toHaveCount(0);
 	await expect(framed.getByRole('button', { name: 'Refuse', exact: true })).toHaveCount(0);
+});
+
+test('Refuse asks the server once, and leaves nothing to approve', async ({ page }) => {
+	const state = await hostedFixture(page, { deviceName: 'Ada’s phone' });
+	await page.goto(`/native/${handoff}`);
+	await page.getByRole('button', { name: 'Refuse', exact: true }).click();
+	await expect(page.getByRole('heading', { name: 'Not connected', exact: true })).toBeVisible();
+	await expect(page.getByRole('textbox')).toHaveCount(0);
+	await expect(page.getByRole('button')).toHaveCount(0);
+	await expect(page.getByRole('link', { name: 'Open Harness Hub' })).toHaveAttribute('href', '/');
+	const sent = state.calls.filter((call) => /native\/(approve|refuse)$/.test(call.path));
+	expect(sent.map(({ path, body }) => [path, body])).toEqual([
+		['/api/auth/native/refuse', { handoffId: handoff }]
+	]);
+});
+
+test('three wrong codes close the request', async ({ page, browserErrors, baseURL }) => {
+	for (let attempt = 1; attempt <= 3; attempt += 1)
+		browserErrors.expectError({
+			type: 'console',
+			message: 'Failed to load resource: the server responded with a status of 400 (Bad Request)',
+			source: new URL(`/api/auth/native/approve`, baseURL).href,
+			reason: 'Three wrong device codes in a row.'
+		});
+	await hostedFixture(page);
+	await page.goto(`/native/${handoff}`);
+	for (const left of [/2 tries left/, /1 try left/]) {
+		await page.getByRole('textbox', field).fill('WXYZ-2222');
+		await page.getByRole('button', approve).click();
+		await expect(page.getByRole('alert')).toContainText(left);
+	}
+	await page.getByRole('button', approve).click();
+	await expect(page.getByRole('heading', { name: 'Wrong three times', exact: true })).toBeVisible();
+	await expect(page.getByRole('textbox')).toHaveCount(0);
+	await expect(page.getByRole('button')).toHaveCount(0);
+});
+
+test('one approved project is not called all of your tasks', async ({ page }) => {
+	await hostedFixture(page, { native: { status: 'pending', resource: `project:${atlas}` } });
+	await page.goto(`/native/${handoff}`);
+	await page.getByRole('textbox', field).fill(userCode);
+	await page.getByRole('button', approve).click();
+	await expect(page.getByRole('heading', { name: 'Connected', exact: true })).toBeVisible();
+	await expect(page.getByText('can now open the project “Atlas” only.')).toBeVisible();
+	await expect(page.getByText('your tasks')).toHaveCount(0);
+});
+
+test('a long device name stays inside the card on a phone', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await hostedFixture(page, { deviceName: 'W'.repeat(80) });
+	await page.goto(`/native/${handoff}`);
+	const title = page.getByRole('heading', { name: /^Connect W+\?$/ });
+	await expect(title).toBeVisible();
+	const over = await title.evaluate((node) => {
+		const card = node.parentElement!;
+		return [node.scrollWidth - node.clientWidth, card.scrollWidth - card.clientWidth];
+	});
+	expect(over).toEqual([0, 0]);
+	const extra = await page.evaluate(
+		() => document.documentElement.scrollWidth - document.documentElement.clientWidth
+	);
+	expect(extra).toBe(0);
+});
+
+test('the sign-in step and the return step keep their narrow centred card', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	const state = await hostedFixture(page, { signedIn: false });
+	const gate = page.locator('.gate');
+	await page.goto(`/native/${handoff}`);
+	await expect(page.getByRole('button', { name: 'Sign in with Google' })).toBeVisible();
+	await expect(gate).toHaveCSS('display', 'grid');
+	await expect(gate).toHaveCSS('text-align', 'center');
+	state.signedIn = true;
+	await page.goto(`/native/${handoff}?return=1`);
+	await expect(page.getByRole('button', { name: 'Continue to Harness' })).toBeVisible();
+	const card = (await page.locator('.gate-card').boundingBox())!;
+	expect(card.width).toBeLessThanOrEqual(480);
+	expect(Math.abs(card.x + card.width / 2 - 720)).toBeLessThanOrEqual(1);
 });
