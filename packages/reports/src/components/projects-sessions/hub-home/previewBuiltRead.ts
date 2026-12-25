@@ -60,7 +60,7 @@ export async function loadPreviewBuilt(
 		const view = await fetchProjectBuiltStatus(projectId, send);
 		const build = findMatchedPart(view.parts, partHint);
 		const commit = buildCommitSummary(view.commit, view.branch);
-		const test = build ? (view.partTests?.[build.partId]?.badge ?? null) : null;
+		const test = build ? (view.partTests?.[build.partId]?.test ?? null) : null;
 		return {
 			commit,
 			commitState: commitStateFor(commit, view.branch),
