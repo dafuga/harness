@@ -1,3 +1,5 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
+import { respond } from '@dafuga01/factory-runtime/modules/respond';
 import { env } from '$env/dynamic/private';
 import { quotaSummary } from '$reports/lib/projects-sessions/hub-home/QuotaFactory';
 import { hubEnvConfig } from '../../configs/development-tooling/hubEnvConfig';
@@ -6,16 +8,13 @@ import { overviewSessions } from '../../routes/api/tracker-overview/trackerOverv
 import type { OverviewDeps } from '../../routes/api/tracker-overview/trackerOverviewPolicy.types';
 import type { HubApiFactoryEvent } from './hubApiFactoryDispatch.types';
 
-const headers = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
-const denied = () => Response.json({ error: 'not-found' }, { status: 404, headers });
-
-async function isQuotaOwner(request: Request, deps: OverviewDeps) {
-	const session = await deps.sessions?.resolve(request);
-	if (!session || session.actor.id !== deps.ownerId) return false;
-	return (
-		session.kind === 'browser' || (session.kind === 'native' && session.resource === 'projects')
-	);
-}
+const access = checkAccess({
+	who: 'owner',
+	allow: [{ kind: 'browser' }, { kind: 'native', resource: 'projects' }]
+});
+const replies = respond({
+	refusals: { denied: [404, 'not-found'], unavailable: [503, 'unavailable'] }
+});
 
 function partitionQuota(summary: ReturnType<typeof quotaSummary>) {
 	const available = summary.rows.filter((row) => row.status === 'available');
@@ -36,17 +35,17 @@ function partitionQuota(summary: ReturnType<typeof quotaSummary>) {
 }
 
 export async function serveQuota(request: Request, deps: OverviewDeps) {
-	if (request.method !== 'GET' || new URL(request.url).pathname !== '/api/quota' || !deps.ownerId)
-		return denied();
+	const { ownerId, bucket, now } = deps;
+	if (request.method !== 'GET' || new URL(request.url).pathname !== '/api/quota' || !ownerId)
+		return replies.refuse('denied');
 	try {
-		if (!(await isQuotaOwner(request, deps))) return denied();
-		const snapshot = deps.bucket
-			? await readPublishedHome(deps.bucket, deps.ownerId, deps.now)
-			: null;
-		const summary = quotaSummary(snapshot?.providers.quota ?? null, deps.now);
-		return Response.json(partitionQuota(summary), { headers });
+		const session = await deps.sessions?.resolve(request);
+		if (!access(session, ownerId).allowed) return replies.refuse('denied');
+		const snapshot = bucket ? await readPublishedHome(bucket, ownerId, now) : null;
+		const summary = quotaSummary(snapshot?.providers.quota ?? null, now);
+		return replies.json(partitionQuota(summary));
 	} catch {
-		return Response.json({ error: 'unavailable' }, { status: 503, headers });
+		return replies.refuse('unavailable');
 	}
 }
 

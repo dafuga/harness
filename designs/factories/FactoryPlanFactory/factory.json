@@ -188,7 +188,7 @@
 		},
 		{
 			"id": "commit-request-approval",
-			"summary": "Commit outputs and request approval on the tracker item.",
+			"summary": "Commit outputs and request approval on the tracker item. Commit only when the item is a tracker id (^[a-z0-9]{6,10}$), the plan's coverage report says complete and factory.json is still the approved design; else stop before the commit. Approval as checked today: harness plan factory <Name> --approve <commit> records plan.json's bytes and row hash at that commit and does not check who runs it; with --approver coordinator the run approves its own commit.",
 			"inputs": [
 				"planJson",
 				"reviewSheets",

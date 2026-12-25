@@ -1,0 +1,126 @@
+{
+  "model": "muse-ember-1.1",
+  "key": "2c0a58862120971edcf9cfcf031915adca3aab0ff774ea6fbe2a65fc7064b677",
+  "references": [
+    {
+      "file": "output/build-plans/prototypes/harness-hub-final/home-settings/reference-crops/page-HomePage-default-desktop.png",
+      "sha256": "5b145f93966422d1d5ba9ac7f53a41a295e9aa59e1d0a50e4b83cd73b4900e02"
+    },
+    {
+      "file": "output/build-plans/prototypes/harness-hub-final/home-settings/reference-crops/page-HomePage-default-phone.png",
+      "sha256": "33b915c679b6b7c70dc101425b33e17eb855fdf2953e9c1fc1eb6b5e25f1548c"
+    }
+  ],
+  "modelMs": 11074,
+  "design": {
+    "title": "Good morning, Jordan",
+    "summary": "10 tasks need you · 2 reminders due · 4 running",
+    "tabs": [],
+    "sections": [
+      {
+        "heading": "",
+        "component": "NumberTile",
+        "items": [
+          {
+            "title": "Tasks",
+            "detail": "10 need you",
+            "meta": "",
+            "status": "",
+            "value": "25",
+            "actions": []
+          },
+          {
+            "title": "Reminders",
+            "detail": "2 due now",
+            "meta": "",
+            "status": "",
+            "value": "8",
+            "actions": []
+          },
+          {
+            "title": "Agents",
+            "detail": "4 running",
+            "meta": "",
+            "status": "",
+            "value": "8",
+            "actions": []
+          },
+          {
+            "title": "Vault",
+            "detail": "waiting for approval",
+            "meta": "",
+            "status": "",
+            "value": "5",
+            "actions": []
+          }
+        ]
+      },
+      {
+        "heading": "Needs you",
+        "component": "ListRow",
+        "items": [
+          {
+            "title": "Task card build missed the design target",
+            "detail": "88% design match · target 90% · 3 rounds",
+            "meta": "Harness · Gemini Neon · needs you",
+            "status": "Needs review",
+            "value": "",
+            "actions": [
+              "Review"
+            ]
+          },
+          {
+            "title": "Home page build missed the design target",
+            "detail": "87% design match · target 90% · 2 rounds",
+            "meta": "Harness · Astra · needs you",
+            "status": "Needs review",
+            "value": "",
+            "actions": [
+              "Review"
+            ]
+          },
+          {
+            "title": "Offline download stuck at 0 of 189 on iPhone",
+            "detail": "From your comment on Staging",
+            "meta": "TrellisPilot · Opus 5.5 · needs you",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "title": "Your turn: chess with your coach",
+            "detail": "",
+            "meta": "Personal · Gemini Neon · needs you",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Play"
+            ]
+          },
+          {
+            "title": "Design ready: calendar for reminders and jobs",
+            "detail": "",
+            "meta": "Harness · Opus 5.5 · needs you",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Review"
+            ]
+          },
+          {
+            "title": "Agree the shared parts for every Hub page",
+            "detail": "Map: 4 of 9 · 2 agents working",
+            "meta": "Harness · Opus 5.5 · needs you",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Answer"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

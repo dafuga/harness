@@ -1,0 +1,172 @@
+{
+	"schemaVersion": 1,
+	"id": "script.component-spike",
+	"uid": "u_3nyu2urmhi",
+	"kind": "script",
+	"title": "componentSpike",
+	"responsibility": "Discovers reusable components and manages rename and merge operations on component references.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/DesignFactory.component.ts"],
+		"symbols": ["componentRules", "designCatalog", "componentCommand"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "componentRules.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "designCatalog.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "componentCommand.path",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "componentCommand.change",
+				"type": "ComponentChange",
+				"required": false
+			},
+			{
+				"name": "componentCommand.options",
+				"type": "{ apply?: boolean; json?: boolean }",
+				"required": false,
+				"default": {}
+			},
+			{
+				"name": "componentCommand.filter",
+				"type": "string",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "componentRules",
+				"type": "unknown"
+			},
+			{
+				"name": "designCatalog",
+				"type": "unknown"
+			},
+			{
+				"name": "componentCommand",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "componentRules",
+				"inputs": [
+					{
+						"name": "componentRules.root",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "componentRules",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "designCatalog",
+				"inputs": [
+					{
+						"name": "designCatalog.root",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "designCatalog",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "componentCommand",
+				"inputs": [
+					{
+						"name": "componentCommand.path",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "componentCommand.change",
+						"type": "ComponentChange",
+						"required": false
+					},
+					{
+						"name": "componentCommand.options",
+						"type": "{ apply?: boolean; json?: boolean }",
+						"required": false,
+						"default": {}
+					},
+					{
+						"name": "componentCommand.filter",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "componentCommand",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/DesignFactory.component.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/DesignFactory.component.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

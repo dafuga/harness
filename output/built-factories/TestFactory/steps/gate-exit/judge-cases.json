@@ -1,0 +1,270 @@
+[
+	{
+		"id": "gate-exit:call",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Everything passed: exit 0.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "s1",
+					"status": "passed"
+				},
+				{
+					"stepId": "s2",
+					"status": "passed"
+				}
+			],
+			"seamChecks": [],
+			"seamFailures": [],
+			"baselinePassed": true,
+			"stepSummary": {
+				"total": 2,
+				"passed": 2
+			}
+		},
+		"expect": {
+			"output": {
+				"exitCode": 0,
+				"gateResult": "passed"
+			}
+		}
+	},
+	{
+		"id": "gate-exit:failure",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A failed step returns exit 1 (returned, not thrown).",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "s1",
+					"status": "passed"
+				},
+				{
+					"stepId": "s2",
+					"status": "failed"
+				}
+			],
+			"seamChecks": [],
+			"seamFailures": [],
+			"baselinePassed": true,
+			"stepSummary": {
+				"total": 2,
+				"passed": 1
+			}
+		},
+		"expect": {
+			"output": {
+				"exitCode": 1,
+				"gateResult": "failed"
+			}
+		}
+	},
+	{
+		"id": "gate-exit:transition",
+		"lane": "transition",
+		"scenario": "transition",
+		"description": "A seam failure moves the run to failed.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "s1",
+					"status": "passed"
+				}
+			],
+			"seamChecks": [],
+			"seamFailures": [
+				{
+					"fromStep": "s1",
+					"toStep": "s2",
+					"field": "id",
+					"kind": "missing-field",
+					"expected": "present",
+					"actual": "missing"
+				}
+			],
+			"baselinePassed": true,
+			"stepSummary": {
+				"total": 1,
+				"passed": 1
+			}
+		},
+		"expect": {
+			"output": {
+				"exitCode": 1,
+				"gateResult": "failed"
+			}
+		}
+	},
+	{
+		"id": "gate-exit:flow-replay",
+		"lane": "flow-replay",
+		"scenario": "success",
+		"description": "End of a clean three-step flow.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "s1",
+					"status": "passed"
+				},
+				{
+					"stepId": "s2",
+					"status": "passed"
+				},
+				{
+					"stepId": "s3",
+					"status": "passed"
+				}
+			],
+			"seamChecks": [],
+			"seamFailures": [],
+			"baselinePassed": true,
+			"stepSummary": {
+				"total": 3,
+				"passed": 3
+			}
+		},
+		"expect": {
+			"output": {
+				"exitCode": 0,
+				"gateResult": "passed"
+			}
+		}
+	},
+	{
+		"id": "gate-exit:baseline-failed",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A failed baseline comparison fails the gate.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "s1",
+					"status": "passed"
+				}
+			],
+			"seamChecks": [],
+			"seamFailures": [],
+			"baselinePassed": false,
+			"stepSummary": {
+				"total": 1,
+				"passed": 1
+			}
+		},
+		"expect": {
+			"output": {
+				"exitCode": 1,
+				"gateResult": "failed"
+			}
+		}
+	},
+	{
+		"id": "gate-exit:empty",
+		"lane": "call",
+		"scenario": "success",
+		"description": "No step results is a failure.",
+		"input": {
+			"stepResults": [],
+			"seamChecks": [],
+			"seamFailures": [],
+			"baselinePassed": true,
+			"stepSummary": {
+				"total": 0,
+				"passed": 0
+			}
+		},
+		"expect": {
+			"output": {
+				"exitCode": 1,
+				"gateResult": "failed"
+			}
+		}
+	},
+	{
+		"id": "gate-exit:summary-short",
+		"lane": "call",
+		"scenario": "success",
+		"description": "stepSummary.passed below total fails the gate.",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "s1",
+					"status": "passed"
+				}
+			],
+			"seamChecks": [],
+			"seamFailures": [],
+			"baselinePassed": true,
+			"stepSummary": {
+				"total": 2,
+				"passed": 1
+			}
+		},
+		"expect": {
+			"output": {
+				"exitCode": 1,
+				"gateResult": "failed"
+			}
+		}
+	},
+	{
+		"id": "gate-exit:no-step-results",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The required stepResults input is not an array.",
+		"input": {
+			"stepResults": null,
+			"seamChecks": [],
+			"seamFailures": [],
+			"baselinePassed": true,
+			"stepSummary": {
+				"total": 0,
+				"passed": 0
+			}
+		},
+		"expect": {
+			"error": "CONTRACT_VALIDATION_FAILED"
+		}
+	},
+	{
+		"id": "gate-exit:held-several",
+		"lane": "call",
+		"scenario": "success",
+		"description": "held out",
+		"input": {
+			"stepResults": [
+				{
+					"stepId": "s1",
+					"status": "failed"
+				},
+				{
+					"stepId": "s2",
+					"status": "passed"
+				},
+				{
+					"stepId": "s3",
+					"status": "passed"
+				},
+				{
+					"stepId": "s4",
+					"status": "passed"
+				}
+			],
+			"seamChecks": [],
+			"seamFailures": [],
+			"baselinePassed": false,
+			"stepSummary": {
+				"total": 4,
+				"passed": 3
+			}
+		},
+		"expect": {
+			"output": {
+				"exitCode": 1,
+				"gateResult": "failed"
+			}
+		},
+		"heldOut": true
+	}
+]

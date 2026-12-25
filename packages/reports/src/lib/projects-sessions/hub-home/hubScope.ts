@@ -1,4 +1,5 @@
 // @harness-uid u_3vc2pbfrwx
+import { rememberOnDevice } from '@dafuga01/factory-runtime/modules/rememberOnDevice';
 import type { HubArea, HubScope, HubScopeCounts, HubScopeStore } from './hubScope.types';
 
 export const HUB_SCOPES: readonly HubScope[] = ['work', 'personal', 'both'];
@@ -58,24 +59,18 @@ export function hubScopeStorageKey(userId: string): string {
 	return `harness.hub.scope.${userId}`;
 }
 
+const device = rememberOnDevice({ format: 'text' });
+
 /** Reads the saved scope for one person. Blocked or missing storage means the safe "both" view. */
 export function readStoredScope(store: HubScopeStore | null, userId: string): HubScope {
-	try {
-		return parseHubScope(store?.getItem(hubScopeStorageKey(userId)));
-	} catch {
-		return 'both';
-	}
+	return parseHubScope(device.read(() => store, hubScopeStorageKey(userId)));
 }
 
-/** Saves the scope for one person. Storage can be blocked, so a failed write is ignored. */
+/** Saves the scope for one person. The choice still applies for this visit if it is not stored. */
 export function writeStoredScope(
 	store: HubScopeStore | null,
 	userId: string,
 	scope: HubScope
 ): void {
-	try {
-		store?.setItem(hubScopeStorageKey(userId), scope);
-	} catch {
-		// The choice still applies for this visit; it just is not remembered.
-	}
+	device.write(() => store, hubScopeStorageKey(userId), scope);
 }

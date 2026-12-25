@@ -1,4 +1,7 @@
 import { z } from 'zod';
+import { readHub } from '@dafuga01/factory-runtime/modules/readHub';
+import { rememberOnDevice } from '@dafuga01/factory-runtime/modules/rememberOnDevice';
+import type { HubScopeStore } from './hubScope.types';
 import { executeClassifyParts } from '../../../../../../output/built-factories/PlatformsFactory/steps/classify-parts/classify-parts';
 import type { ProjectPart } from './ProjectsFactory';
 import type { AppViewerFetcher } from './appViewerAdapter.types';
@@ -25,18 +28,44 @@ const response = z.object({
 export type Platform = z.infer<typeof platform>;
 export type Scope = 'all' | 'shared' | 'only';
 export type Placement = { part: ProjectPart; kind: Kind; on: string[] };
-const tools = new Set(['DesignFactory', 'BuildFactory', 'PlanFactory', 'TestFactory']);
+const tools = new Set([
+	'DesignFactory',
+	'BuildFactory',
+	'PlanFactory',
+	'TestFactory',
+	'FactoryPlanFactory',
+	'FactoryBuildFactory',
+	'UIPlanFactory',
+	'UIBuildFactory',
+	'UIDesignFactory',
+	'PrototypeFactory',
+	'FactoryReferenceCheckFactory'
+]);
 const distributed = new Set(['AgentsServerFactory', 'AppsServerFactory']);
+
+const read = readHub({ cache: 'default' });
+const device = rememberOnDevice({ format: 'text' });
+const lastKey = (project: string) => 'harness.hub.lastPlatform.' + encodeURIComponent(project);
+
+/** The platform this person opened last in a project, or null. */
+export function readLastPlatform(project: string, store?: HubScopeStore): string | null {
+	const saved = id.safeParse(device.read(() => store ?? localStorage, lastKey(project)));
+	return saved.success ? saved.data : null;
+}
+
+export function saveLastPlatform(
+	project: string,
+	platform: string,
+	store?: HubScopeStore
+): boolean {
+	return device.write(() => store ?? localStorage, lastKey(project), platform);
+}
 
 export async function readPlatforms(project: string, send: AppViewerFetcher = fetch) {
 	const key = id.parse(project);
-	const res = await send('/api/projects/' + encodeURIComponent(key) + '/platforms', {
-		method: 'GET',
-		credentials: 'same-origin',
-		redirect: 'error'
-	});
-	if (!res.ok) throw Error('Platforms unavailable');
-	const payload = response.parse(await res.json());
+	const reply = await read('/api/projects/' + encodeURIComponent(key) + '/platforms', { send });
+	if (!reply.ok) throw Error('Platforms unavailable');
+	const payload = response.parse(reply.data);
 	if (
 		payload.projectId !== project ||
 		new Set(payload.platforms.map((p) => p.id)).size !== payload.platforms.length

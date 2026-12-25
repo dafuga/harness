@@ -1,0 +1,565 @@
+{
+  "schemaVersion": 1,
+  "name": "harness-hub-computers",
+  "prototype": {
+    "artifact": "Mkdmryjnj1QL6DHTYBZ91L",
+    "version": "1797919839-2e0c",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "sourcePath": "index.html",
+    "markerContract": "data-part-or-data-m"
+  },
+  "approval": {
+    "status": "approved",
+    "approvedBy": "Chief of Staff (order to capture page by page; BUILD GO 22 Dec)",
+    "approvedAt": "2026-12-22T06:33:52.001Z",
+    "trackerItem": "70hn3j",
+    "proofSha256": "e765a9dd9b7efdc5d4c7d63eb89d038961010378eee764f875b34385ddb242ae"
+  },
+  "mockFixture": {
+    "source": "prototype-inline-seed",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "fixedTime": "2026-12-21T10:30:00Z",
+    "timezoneId": "UTC",
+    "locale": "en-US",
+    "theme": "dark",
+    "designOnlyHidden": true
+  },
+  "snapshotPath": "prototype-snapshot.html",
+  "snapshotSha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+  "referenceCropsPath": "reference-crops.json",
+  "referenceCropsSha256": "4efa60e9eef823091cdd3de5c821b5ee107f817d85278955fd8ce13d2f108369",
+  "parts": [
+    "AppShell",
+    "ComputersPage"
+  ],
+  "sections": [
+    {
+      "id": "ComputersPage",
+      "componentName": "ComputersPage",
+      "layout": "AppShell",
+      "content": "Approved prototype page ComputersPage from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "page-ComputersPage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-ComputersPage-default-desktop.png",
+          "sha256": "90175dc0401914003230cf8e416fccea3b85835b315b7ca3da34d01e0442d04b",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ComputersPage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-ComputersPage-default-phone.png",
+          "sha256": "eca3b5d22632cd992172a1b7b00cda8088bd7649b4bb31ec4ccbe7c189a95860",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ComputersPage-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/page-ComputersPage-default-tablet.png",
+          "sha256": "f1ded6c64d2e5d00b45097413957aa56c22a3873d0069a5066c4d0183dae3648",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ComputersPage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-ComputersPage-empty-desktop.png",
+          "sha256": "7916a483d5d5d4bffb769a49d0ab40f1d8ff8fc14f7980589348b423a609c03b",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ComputersPage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-ComputersPage-empty-phone.png",
+          "sha256": "bbd36d8ad7eeb7332bc844006bebc81767c97e63f15e2c6121a75281d9dc7c54",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ComputersPage-empty-tablet",
+          "state": "empty",
+          "viewport": "tablet",
+          "file": "reference-crops/page-ComputersPage-empty-tablet.png",
+          "sha256": "7ce9fa021cf07c571e4565d542ec79c88b9edd34b0ea90adaa7028b9b6bc2edc",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ComputersPage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-ComputersPage-loading-desktop.png",
+          "sha256": "b4cf32e09a10fd44b429e5dc9c6313ebf4f620c59af6cf0f14fd7902f8ff0271",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ComputersPage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-ComputersPage-loading-phone.png",
+          "sha256": "79a6a7568a861515607595ef5d9ff48ebb0d2fd1609819bfd762f37cc67f9caa",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ComputersPage-loading-tablet",
+          "state": "loading",
+          "viewport": "tablet",
+          "file": "reference-crops/page-ComputersPage-loading-tablet.png",
+          "sha256": "6f661dc6351cbba7a9d38c096221348684cd4e51139ff109d80b7c9df4bc9503",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ComputersPage-pool-status-desktop",
+          "state": "pool-status",
+          "viewport": "desktop",
+          "file": "reference-crops/page-ComputersPage-pool-status-desktop.png",
+          "sha256": "6207b4b02c0cf142c42e8c4cf3647d390daac62e0fa960065c807dafce4001d0",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ComputersPage-pool-status-phone",
+          "state": "pool-status",
+          "viewport": "phone",
+          "file": "reference-crops/page-ComputersPage-pool-status-phone.png",
+          "sha256": "6c4b986173e80c23960c661f33df98d4033c257eae529f67daf26c68877e5d28",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ComputersPage-pool-status-tablet",
+          "state": "pool-status",
+          "viewport": "tablet",
+          "file": "reference-crops/page-ComputersPage-pool-status-tablet.png",
+          "sha256": "b4d3fdc6e9fa2011f9df132015120fca9c6f56c19dc39bdadfff5911b1e5648c",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ComputersPage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-ComputersPage-unavailable-desktop.png",
+          "sha256": "ed23df9f4b519ed0dbd248de7ace17ff6b12bb7dd46b1a3a8a8b2f0a252eeb88",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ComputersPage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-ComputersPage-unavailable-phone.png",
+          "sha256": "6afae3b9b4dc4f82aa6f0a5bc3713f7b427553ee61fef15416be1b9a248cb133",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-ComputersPage-unavailable-tablet",
+          "state": "unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/page-ComputersPage-unavailable-tablet.png",
+          "sha256": "ccf9cec434238fce6f533a1781a75ba22ddb261d8b8a97041b9f817ae653b8a6",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "path": "packages/reports/src/components/projects-sessions/hub-home/AppShell.svelte",
+      "name": "AppShell",
+      "componentName": "AppShell",
+      "content": "Layout (AppShell) · shared header, navigation, notifications, chat, page padding and safe areas",
+      "referenceCrops": [
+        {
+          "id": "component-AppShell-computers-default-desktop",
+          "state": "computers-default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-computers-default-desktop.png",
+          "sha256": "69f490933b3c85b2039cd47d278bb2d6df6724cfe67ebfa15874e7e00a16ead0",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-computers-default-phone",
+          "state": "computers-default",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-computers-default-phone.png",
+          "sha256": "b75c93161b993a9d472505123611c2d77f61e60dedc24bc92078e3256080f347",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-computers-default-tablet",
+          "state": "computers-default",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-computers-default-tablet.png",
+          "sha256": "09b675df2b8e244f7a22b01cbbf3fa4f9f2bcdb101489d46b05dc3bd201d7e33",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-computers-empty-desktop",
+          "state": "computers-empty",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-computers-empty-desktop.png",
+          "sha256": "2fd5756e77e322b40ffa90295acf303b579252034d634dc99c553609436b82c5",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-computers-empty-phone",
+          "state": "computers-empty",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-computers-empty-phone.png",
+          "sha256": "77588d9a51ef9545bc0c730cc87d3f247f620de1b4c4b36f57ed48b5e9a83fbb",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-computers-empty-tablet",
+          "state": "computers-empty",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-computers-empty-tablet.png",
+          "sha256": "146682e8db7daeefa0e6f7b1b9c2476baab0695c58d0d7f9b272c16c1ebb2d07",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-computers-loading-desktop",
+          "state": "computers-loading",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-computers-loading-desktop.png",
+          "sha256": "492753a17e76c70884775f55afa4069d3709aa09b51d4bf2af0920b0ce752463",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-computers-loading-phone",
+          "state": "computers-loading",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-computers-loading-phone.png",
+          "sha256": "3c23e5de8cf30216f0d31933c80d803c09f4e59191e8130ee980175693ede52e",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-computers-loading-tablet",
+          "state": "computers-loading",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-computers-loading-tablet.png",
+          "sha256": "8283637ff16050ff6e6d0d5d66e3db3bbcfbbdcac0bc32b579f8e80e8603879c",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-computers-pool-status-desktop",
+          "state": "computers-pool-status",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-computers-pool-status-desktop.png",
+          "sha256": "69f490933b3c85b2039cd47d278bb2d6df6724cfe67ebfa15874e7e00a16ead0",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-computers-pool-status-phone",
+          "state": "computers-pool-status",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-computers-pool-status-phone.png",
+          "sha256": "c49a0057d01a04596a3c95ccad8f4b6ae198ae7384929e2ed09b5c3f2cbea559",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-computers-pool-status-tablet",
+          "state": "computers-pool-status",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-computers-pool-status-tablet.png",
+          "sha256": "8595599a682f3c91ab1ee2ffb1ce9fbc03bd46e9de84890a9f4445fbed08b323",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-computers-unavailable-desktop",
+          "state": "computers-unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-computers-unavailable-desktop.png",
+          "sha256": "de7137ccc1fc632bba1c1bde5225228159bb24e083544a8f7062ae863abac8d7",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-computers-unavailable-phone",
+          "state": "computers-unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-computers-unavailable-phone.png",
+          "sha256": "77588d9a51ef9545bc0c730cc87d3f247f620de1b4c4b36f57ed48b5e9a83fbb",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-computers-unavailable-tablet",
+          "state": "computers-unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-computers-unavailable-tablet.png",
+          "sha256": "146682e8db7daeefa0e6f7b1b9c2476baab0695c58d0d7f9b272c16c1ebb2d07",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        }
+      ]
+    }
+  ]
+}

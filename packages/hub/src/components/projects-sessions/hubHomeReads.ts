@@ -2,11 +2,11 @@
 import { ChatFactory } from '../../lib/factories/chatFactory';
 import type { ChatDelivery, ChatDraft } from '../../lib/factories/chatFactory.types';
 import type { HomeChatReceipt } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
-import { coalesced } from '$reports/lib/projects-sessions/realtime/coalesced';
-import { LinkedHomeService } from '../../services/networking-security/LinkedHomeService';
+import { readChannel } from './HomeFactory.readChannel';
+
 import type { DesignCanvasData } from '$reports/utils/planning-collaboration/designCanvas.types';
 import type { TrackerAttachmentDocument } from '../../../../../src/utils/projects-sessions/trackerAttachment.types';
-import { readHome } from './hubHomeClient';
+
 import type { HubHomeReadOptions, HubHomeReads, LinkedHomeSession } from './hubHomeReads.types';
 export type { HubHomeReadOptions, HubHomeReads } from './hubHomeReads.types';
 
@@ -130,54 +130,39 @@ function homeSender(
  * flight at a time, so a burst of notices cannot discard every answer before it lands.
  */
 export function hubHomeReads(options: HubHomeReadOptions): HubHomeReads {
-	const { api, actor } = options;
-	let linkedHome: LinkedHomeSession | undefined;
+	const { actor } = options;
+	const channel = readChannel(options);
+	const { stored, linked, scoped } = channel;
 	let closed = false;
-	const stored = coalesced(async () => {
-		const reader = actor();
-		if (!reader || closed) return;
-		const answer = await readHome(api);
-		const result =
-			answer.actorId && reader !== answer.actorId ? { granted: false, snapshot: null } : answer;
-		if (!closed && reader === actor()) options.home(result);
-	});
-	const linked = coalesced(async () => {
-		const reader = actor();
-		if (!reader || closed) return;
-		if (linkedHome?.actor !== reader) {
-			linkedHome?.service.close();
-			linkedHome = { actor: reader, service: new LinkedHomeService(api, reader) };
-		}
-		const result = await linkedHome.service.read();
-		if (!closed && reader === actor()) options.linked(result);
-	});
-	const queue = chatQueue(options, () => closed);
+	const queue = chatQueue(scoped, () => closed);
 	const follower = freshFollower(() => closed, options.refresh);
 	return {
 		async read() {
-			await Promise.all([stored(), linked()]);
+			if (options.page) {
+				await stored();
+				if (!closed) await linked();
+			} else await Promise.all([stored(), linked()]);
 		},
 		receipt: queue.receipt,
 		async personalTasks(input) {
-			const session = linkedHome;
+			const session = channel.session;
 			const unavailable = { version: 1, status: 'unavailable' };
-			const current = () => !closed && session === linkedHome && session?.actor === actor();
+			const current = () => !closed && session === channel.session && session?.actor === actor();
 			if (!session || !current()) return unavailable;
 			const result = await session.service.personalTasks(input);
 			return current() ? result : unavailable;
 		},
-		send: homeSender(queue, () => linkedHome, follower),
+		send: homeSender(queue, () => channel.session, follower),
 		readDocument: homeDocumentReader(
-			options,
-			() => linkedHome,
+			scoped,
+			() => channel.session,
 			() => closed
 		),
 		computers: linked,
 		close() {
 			closed = true;
 			follower.stop();
-			linkedHome?.service.close();
-			linkedHome = undefined;
+			channel.close();
 		}
 	};
 }

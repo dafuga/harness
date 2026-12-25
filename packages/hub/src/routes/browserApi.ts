@@ -34,25 +34,10 @@ export function browserApi(
 	fetcher: typeof fetch = fetch,
 	failed: (failure: ApiFailure) => void = () => {}
 ): BrowserApi {
-	async function call(
-		method: string,
-		url: string,
-		body?: unknown,
-		chat?: string
-	): Promise<Response> {
-		const write = method !== 'GET';
+	/** Every request of this client: time limit, one error for no answer, one for a refusal. */
+	async function transport(url: string, init: RequestInit): Promise<Response> {
 		const response = await fetcher(url, {
-			method,
-			credentials: 'same-origin',
-			cache: 'no-store',
-			headers: write
-				? {
-						Accept: 'application/json',
-						'Content-Type': 'application/json',
-						...(chat && { 'x-hub-chat': chat })
-					}
-				: { Accept: 'application/json' },
-			body: write ? JSON.stringify(body ?? {}) : undefined,
+			...init,
 			signal: AbortSignal.timeout(patience)
 		}).catch(() => {
 			throw Object.assign(new BrowserApiRequestError(browserError('', 0)), {
@@ -65,7 +50,25 @@ export function browserApi(
 		failed(refused);
 		throw refused;
 	}
+	function call(method: string, url: string, body?: unknown, chat?: string): Promise<Response> {
+		const write = method !== 'GET';
+		return transport(url, {
+			method,
+			credentials: 'same-origin',
+			cache: 'no-store',
+			headers: write
+				? {
+						Accept: 'application/json',
+						'Content-Type': 'application/json',
+						...(chat && { 'x-hub-chat': chat })
+					}
+				: { Accept: 'application/json' },
+			body: write ? JSON.stringify(body ?? {}) : undefined
+		});
+	}
 	return {
+		transport: (path, init) =>
+			transport(address(path), { ...init, headers: { Accept: 'application/json' } }),
 		scopedChat: async <T>(mode: 'scoped' | 'receipt', body: unknown) =>
 			(await (await call('POST', address('/api/hub-home/chat'), body, mode)).json()) as T,
 		get: async <T>(path: string, query?: Query) =>

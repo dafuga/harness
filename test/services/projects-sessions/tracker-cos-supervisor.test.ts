@@ -174,7 +174,7 @@ test('a crash loop backs off, stops resuming a bad conversation and alerts once'
 
 test('only the real cos session is ever told to act as Chief of Staff', () => {
 	expect(cosSupervisorDefaults({}, '/Users/x', () => false)).toMatchObject({
-		model: 'claude-opus-5-5',
+		model: 'claude-opus-5-6',
 		effort: 'medium'
 	});
 	const prompts = (input: Parameters<typeof cosSupervisorDefaults>[0]) =>

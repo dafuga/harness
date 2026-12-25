@@ -25,8 +25,8 @@ export async function executeLandWave(input: Record<string, unknown>, deps: { gi
  if (parts.length === 0) { throw fail('INVALID_BUILD_REQUEST', 'no UI parts found in part-review-result'); }
  if (!deps || typeof deps.git !== 'function' || typeof deps.registry !== 'function') { throw fail('INVALID_BUILD_REQUEST', 'git and registry deps are required'); }
  const initial = input['initial-receipt'] as Record<string, unknown> | undefined;
- const branch = typeof initial?.branch === 'string' ? initial.branch : target;
- if (!branch) throw fail('INVALID_BUILD_REQUEST', 'missing build branch');
+ const branch = initial?.branch;
+ if (typeof branch !== 'string' || !/^build\/[A-Za-z0-9][A-Za-z0-9._/-]*$/.test(branch) || branch.includes('..')) throw fail('INVALID_BUILD_REQUEST', 'only a build/ branch may be pushed');
  const remote = 'origin';
  let gitResult: Record<string, unknown>;
  try { gitResult = await deps.git('push-branch', { branch: branch, remote: remote }); } catch (error) { throw normalize(error, 'BUILD_CANCELLED'); }

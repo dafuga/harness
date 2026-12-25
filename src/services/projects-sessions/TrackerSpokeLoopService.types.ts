@@ -15,7 +15,8 @@ export interface TrackerSpokeLoopOptions extends Omit<
 	endpoint?: URL;
 	now?: () => number;
 	onError?(direction: 'push' | 'pull', error: unknown): void;
-	onDuePolicy?(policy: TrackerWireValue): void;
+	/** `signal` ends with the link, for work that outlives the call. */
+	onDuePolicy?(policy: TrackerWireValue, signal: AbortSignal): void;
 }
 
 export interface TrackerSpokeStatus {

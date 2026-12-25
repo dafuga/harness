@@ -36,3 +36,32 @@ export interface BuildDesignMatchData {
 	readonly planTitle?: string | null;
 	readonly prNumber?: number | null;
 }
+
+export interface DesignMatchDifference {
+	readonly id: string;
+	readonly what: string;
+	readonly part: string;
+	/** Share of the part's pixels that differ. */
+	readonly areaPercent: number;
+	/** Left, top, width and height of the mark, as percentages of the picture. */
+	readonly box: readonly [number, number, number, number];
+	readonly state: 'open' | 'approved' | 'rejected';
+	/** Who approved it, when and until when; shown on approved differences. */
+	readonly approval?: string | null;
+}
+
+export interface DesignMatchViewData {
+	readonly commit: string;
+	/** Share of pixels that match before any approval. */
+	readonly pixelPercent: number;
+	/** Match counting approved differences. */
+	readonly matchPercent: number;
+	readonly prototypeImage?: string | null;
+	readonly appImage?: string | null;
+	readonly differences: readonly DesignMatchDifference[];
+	/** A page's parts, layout first; omitted for a single component. */
+	readonly parts?: readonly (Omit<BuildDesignMatchPart, 'matchPercent'> & {
+		/** The page's shared layout, the only row with a Matches or Check tag. */
+		readonly layout?: boolean;
+	})[];
+}

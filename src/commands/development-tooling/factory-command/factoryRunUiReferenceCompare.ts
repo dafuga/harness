@@ -114,7 +114,7 @@ export function collectCapturedCropPngs(
 		return map;
 	}
 	for (const crop of referenceCrops ?? []) {
-		const expectedWidth = crop.viewport === 'phone' ? 390 : 1440;
+		const expectedWidth = { phone: 390, tablet: 834, desktop: 1440 }[crop.viewport];
 		const matched = shots.find((s) => s.width === expectedWidth);
 		if (matched) map.set(crop.id, matched.bytes);
 	}

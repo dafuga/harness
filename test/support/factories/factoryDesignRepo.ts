@@ -29,7 +29,8 @@ export function factoryRepos() {
 		make(prefix = 'factory-design-'): string {
 			const dir = mkdtempSync(join(tmpdir(), prefix));
 			dirs.push(dir);
-			git(dir, 'init', '--quiet');
+			// Approving commits, which is refused on main and master.
+			git(dir, 'init', '--quiet', '--initial-branch=work');
 			git(dir, 'config', 'user.name', 'Test');
 			git(dir, 'config', 'user.email', 'test@example.test');
 			git(dir, 'config', 'commit.gpgsign', 'false');

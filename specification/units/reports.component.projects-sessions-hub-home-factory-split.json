@@ -1,0 +1,182 @@
+{
+	"schemaVersion": 1,
+	"uid": "u_ikss72cmix",
+	"id": "reports.component.projects-sessions-hub-home-factory-split",
+	"kind": "component",
+	"title": "FactorySplit",
+	"responsibility": "Lists the client and server factories a part uses, grouped by where they run.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"composition": {
+		"level": "organism",
+		"uses": [
+			"reports.component.explorer-ui-explorer-kit-pill",
+			"reports.component.projects-sessions-hub-home-list-row",
+			"reports.component.projects-sessions-hub-home-status-label",
+			"reports.component.shared-primitives-atoms-html-div",
+			"reports.component.shared-primitives-atoms-html-h3",
+			"reports.component.shared-primitives-atoms-html-h4",
+			"reports.component.shared-primitives-atoms-html-p",
+			"reports.component.shared-primitives-atoms-html-section",
+			"reports.component.shared-primitives-atoms-html-strong",
+			"reports.component.shared-primitives-atoms-svg-path",
+			"reports.component.shared-primitives-atoms-svg-svg"
+		]
+	},
+	"owns": {
+		"source": [
+			"packages/reports/src/components/projects-sessions/hub-home/FactorySplit.css",
+			"packages/reports/src/components/projects-sessions/hub-home/FactorySplit.svelte"
+		],
+		"symbols": [
+			"FactorySplit",
+			"FactorySplit.icon"
+		]
+	},
+	"contract": {
+		"origin": "declared",
+		"primitives": [
+			"reports.component.explorer-ui-explorer-kit-pill"
+		],
+		"inputs": [
+			{
+				"name": "FactorySplit.client",
+				"type": "FactorySplitSide",
+				"required": true,
+				"description": "Factories that run in the app, with the platforms they run on."
+			},
+			{
+				"name": "FactorySplit.server",
+				"type": "FactorySplitSide",
+				"required": true,
+				"description": "Factories that run on the server, under the server name."
+			},
+			{
+				"name": "FactorySplit.onOpen",
+				"type": "(factoryId: string) => void",
+				"required": false,
+				"default": "undefined (omitted)",
+				"description": "Opens a factory; rows are plain text without it."
+			}
+		],
+		"outputs": [
+			{
+				"name": "FactorySplit",
+				"type": "markup",
+				"description": "The factories used section."
+			}
+		],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": [],
+		"snippets": [
+			{
+				"name": "FactorySplit.icon",
+				"inputs": [
+					{
+						"name": "FactorySplit.icon.d",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "FactorySplit.icon.className",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "FactorySplit.icon.label",
+						"type": "string",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "FactorySplit.icon",
+						"type": "markup"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			}
+		]
+	},
+	"dependencies": [
+		{
+			"unit": "reports.component.explorer-ui-explorer-kit-pill",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-list-row",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.projects-sessions-hub-home-status-label",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-div",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h3",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-h4",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-p",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-section",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-html-strong",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-path",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.component.shared-primitives-atoms-svg-svg",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.function.projects-sessions-hub-home-factory-split-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/components/projects-sessions/hub-home/FactorySplit.svelte",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/components/projects-sessions/hub-home/FactorySplit.svelte"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

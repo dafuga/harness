@@ -6,8 +6,8 @@ export const commandHelp = [
 	plainHelp('harbor', 'Use Harbor capabilities from its installed CLI and SDK.'),
 	plainHelp('plan', 'Plan a page, component, feature or factory from its approved designs.'),
 	plainHelp('build', 'Design, review and build a page, component or feature.'),
+	plainHelp('test', 'Shared E2E and offline tests.', 'test [options] [page]'),
 	plainHelp('serve', 'Keep the local Harness test pool and built Hub preview ready.'),
-	plainHelp('test', 'Shared E2E and offline tests.'),
 	plainHelp('benchmark', 'Compare subagents against fixed component contracts.'),
 	plainHelp('resources', 'Shared CPU and memory admission for managed work.'),
 	plainHelp('jobs', 'Record job durations and estimate queued work.'),
@@ -107,9 +107,9 @@ export const commandHelp = [
 	},
 	{
 		name: 'land',
-		signature: 'land <pr>',
-		description: 'Test affected Harness units, squash-merge a PR, and record the result.',
-		term: 'land [options] <pr>',
+		signature: 'land [pr]',
+		description: 'Test what a pull request changes, merge it if nothing got worse, and record it.',
+		term: 'land [options] [pr]',
 		aliases: []
 	},
 	{

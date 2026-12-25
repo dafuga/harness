@@ -29,6 +29,7 @@ export class HostCommandService {
 		if (!command) return this.link.drop(socket, relayCloseCodes.protocol);
 		if (command.type === 'packet') return this.deliver(command, command.packet);
 		if (command.type === 'device-drop') return this.disconnect(command, command.code);
+		if (command.type === 'host-facts') this.sockets.saveFacts(socket, command.facts);
 		const error = await this.run(command);
 		const result = error ? { ok: false, error } : { ok: true };
 		this.sockets.send(socket, { type: 'ack', ref: command.ref, ...result });
@@ -50,6 +51,8 @@ export class HostCommandService {
 				return this.offers.deny(command.pairingId);
 			case 'device-revoke':
 				this.revocation.revoke(command.deviceId);
+				return undefined;
+			case 'host-facts':
 				return undefined;
 		}
 	}

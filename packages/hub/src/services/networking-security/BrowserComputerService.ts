@@ -3,42 +3,14 @@ import type { HomeTasksPage } from '$reports/lib/projects-sessions/hub-home/home
 import {
 	DeviceConnectionService,
 	RemoteFailure,
-	remoteLimits,
 	remotePatterns,
 	type RemoteGrant,
 	type RemoteKeyPair,
-	type RemoteMethod,
-	type RemoteSocket
+	type RemoteMethod
 } from '../../../../remote/src/index';
 import type { BrowserApi } from '../../utils/browserApi';
+import { browserSocket } from './browserSocket';
 import { browserClient, pairBrowserComputer } from './pairBrowserComputer';
-
-function browserSocket(path: string): RemoteSocket {
-	const url = new URL(path, location.href);
-	url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-	const socket = new WebSocket(url);
-	const opened = new Promise<void>((resolve, reject) => {
-		socket.addEventListener('open', () => resolve(), { once: true });
-		const fail = () =>
-			reject(new RemoteFailure('failed', 'Could not open the computer connection.'));
-		socket.addEventListener('error', fail, { once: true });
-		socket.addEventListener('close', fail, { once: true });
-	});
-	const ping = setInterval(() => {
-		if (socket.readyState === WebSocket.OPEN) socket.send('ping');
-	}, remoteLimits.pingMs);
-	socket.addEventListener('close', () => clearInterval(ping), { once: true });
-	return {
-		opened,
-		send: (text) => socket.send(text),
-		close: (code) => socket.close(code),
-		onMessage: (listener) =>
-			socket.addEventListener('message', (event) => {
-				if (typeof event.data === 'string') listener(event.data);
-			}),
-		onClose: (listener) => socket.addEventListener('close', (event) => listener(event.code))
-	};
-}
 
 /** A browser connection to one Mac. The Hub cookie stays out of the wire client and URLs. */
 export class BrowserComputerService {

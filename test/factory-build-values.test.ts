@@ -26,12 +26,8 @@ const plan = JSON.parse(
 const planned = plan.parts.find((part) => part.stepId === 'validate-request')!;
 // Kept out of the build folder until the step is rebuilt, so landing it is not blocked meanwhile.
 const cases = readJudgeCases(join(root, 'test/fixtures/merges-judge'), 'validate-request');
-// The design and the live code settle these two plan rows; the others are with the lead.
-const settled = { ...planned, judgeRows: planned.judgeRows.filter(isSettled) };
-
-function isSettled(row: { id: string }) {
-	return cases.some((entry) => entry.id === row.id);
-}
+// The live code settles every row of this step.
+const settled = planned;
 
 const correct = `export async function executeValidateRequest(input) {
 	const fail = () => { throw Object.assign(new Error('refused'), { code: 'INVALID_REQUEST' }); };
@@ -66,7 +62,8 @@ test('the built MergesServerFactory step fails on values and a correct one passe
 	expect((await failed(built)).map((row) => row.rowId)).toContain('validate-request:call');
 	expect(await failed(correct)).toEqual([]);
 	expect(missingValues(settled, cases)).toBeUndefined();
-	expect(missingValues(planned, cases)).toContain('validate-request:wrong-peer');
+	const open = cases.filter((row) => row.id !== 'validate-request:wrong-peer');
+	expect(missingValues(planned, open)).toContain('validate-request:wrong-peer');
 });
 
 test('code that echoes its visible cases fails, without saying what was held out', async () => {

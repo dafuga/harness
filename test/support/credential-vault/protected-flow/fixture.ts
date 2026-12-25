@@ -18,6 +18,7 @@ import { VaultExecutorKeyRepository } from '../../../../src/repositories/account
 import { serveCredentialBroker } from '../../../../src/workflows/accounts-access/serveCredentialBroker';
 import { protectedProfileContainer } from '../../protectedProfileContainer';
 import { agentRequest } from './disposable/agent';
+import { releaseHoldIn } from '../../releasedHold';
 
 const origin = 'https://pb-mac.novaylo.com';
 const worker = 'https://harness-tracker-hub-duet-test.danielfugere28.workers.dev';
@@ -65,6 +66,7 @@ export async function brokerAt(state: string, publicKey: string, live?: Protecte
 	const prior = process.env.HARNESS_BROWSER_ASSERTION_PUBLIC_KEY;
 	process.env.HARNESS_BROWSER_ASSERTION_PUBLIC_KEY = publicKey;
 	try {
+		releaseHoldIn(state);
 		const broker = await serveCredentialBroker({
 			socket: join(state, 'broker', 'broker.sock'),
 			state,

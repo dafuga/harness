@@ -1,8 +1,8 @@
 // @harness-uid u_hrx55rezfw
 import { DurableObject } from 'cloudflare:workers';
-import { PublicRelayController } from './lib/networking-security/relay/PublicRelayController';
+import { RelayServerFactory } from './lib/networking-security/relay/RelayServerFactory';
 import type { RelayEnv } from './models/networking-security/RelayHost.types';
-import { hostRuntime, type HostRuntime } from './lib/execution-runtimes/host-runtime/hostRuntime';
+import type { HostRuntime } from './lib/execution-runtimes/host-runtime/hostRuntime';
 
 /** The fan-out of the sealed account sync; the Hub reaches it through a namespace binding only. */
 export { AccountSyncObject } from './lib/networking-security/sync/AccountSyncObject';
@@ -17,7 +17,7 @@ export class RemoteHostObject extends DurableObject<RelayEnv> {
 
 	constructor(state: DurableObjectState, env: RelayEnv) {
 		super(state, env);
-		this.#runtime = hostRuntime(state, env);
+		this.#runtime = RelayServerFactory.host(state, env);
 		state.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong'));
 	}
 
@@ -45,6 +45,6 @@ export class RemoteHostObject extends DurableObject<RelayEnv> {
 /** The public Worker: contract §5.1 and nothing else. */
 export default {
 	fetch(request: Request, env: RelayEnv): Promise<Response> {
-		return new PublicRelayController(env).handle(request);
+		return RelayServerFactory.serve(request, env);
 	}
 } satisfies ExportedHandler<RelayEnv>;

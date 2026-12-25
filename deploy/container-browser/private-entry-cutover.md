@@ -207,7 +207,7 @@ and content logging disabled along the entire private route.
 ## Installed broker startup
 
 Build the Node-target CLI bundle from the approved Harness revision with
-`bun build src/cli/index.ts --target=node --format=esm --outfile /approved/install/harness.mjs`.
+`bun build src/cli/index.ts --target=node --format=esm --external playwright-core --outfile /approved/install/harness.mjs`.
 Build `deploy/vault/build-peer.sh /approved/install/peer.node` against the
 installed Node runtime's headers. The protected executor needs Node so the
 broker can obtain the accepted Unix connection's file descriptor and check its
@@ -229,6 +229,25 @@ node /approved/install/harness.mjs credential --socket /executor/vault/broker.so
   --private-browser-agent-uid "$BROWSER_AGENT_UID"
 ```
 
+### First start: a person must check once
+
+**After the first start on a new or updated executor, the agent cannot read any page yet. That is
+expected, not a fault.** The agent's `/status` says `verification-required` and `/read` answers 409.
+
+One person does this once:
+
+1. If the browser is locked, open it and approve on the iPhone.
+2. Start one private entry with the agent's `POST /private-entry`.
+3. Finish that entry on the paired device and hand the page back.
+4. Harness checks the page. When the check passes, `/status` says `ready` and the agent can work.
+
+If the check fails, the agent stays out. Start another private entry and try again.
+
+The state folder keeps this in `private-browser-hold`, one word that says whether the agent must
+stay out. A missing or unreadable file counts as held. The same step is needed after a restart
+while a person had control, a dropped connection or a failed check. Other restarts do not need it.
+Never write this file by hand: that would let the agent in without a check.
+
 Pin the numeric UID in the launch definition. Provision the agent socket
 directory under the executor with group traversal for the agent and write
 access only for the executor. Keep the Vault socket in a separate, owner-only
@@ -236,6 +255,112 @@ directory. The executor holds a local lock for its agent socket until shutdown
 and recovers the gate before opening either socket. On SIGTERM it drains work,
 disposes the form, and closes both endpoints. After an unclean exit the same
 driver must recover and dispose restored private views before reads resume.
+
+### Two browsers, one profile
+
+`protected-entrypoint.sh` opens one of two browsers on the same encrypted profile. `PROFILE_BROWSER`
+names the first one: `light` (the default) or `full`. The reviewed sign-in check works in both and
+gives the same three answers. The installed Linux driver asks for `full`, because its viewer shows a
+display and the light browser has none. Remove that line together with the old viewer.
+
+On `USR1` the container closes the open browser, saves, and opens the same page in the other one. The
+sign-in is kept both ways. Full Chrome itself is never asked for its page: the program that shows it
+reads the address through accessibility, as it does while showing it. When it cannot, an empty page opens.
+Only the executor sends it, and one approval covers it once. A second one ends the container, and
+the save made before the first switch stands.
+
+Neither browser is changed in what it tells a site. Full Chrome runs with no control channel at all,
+because one would tell every site that it is automated.
+
+**The last page.** The next approved opening starts at the page that was open when the browser closed. Its
+address is saved only inside the encrypted profile, and every save replaces or removes it. Saved are only
+`https` addresses, always without the query, the fragment and any name before the host. When the address
+looks like a sign-in or a one-time link, only the site's start page is saved. It is never logged. Inside
+the container the address is on the browser's command line, which only the executor can read.
+
+**How full Chrome is shown.** `full-browser-view.py` answers the same private socket as the light
+browser's driver. It reads the picture from the virtual display and sends keys and taps there. It asks
+accessibility for the page's address, its place on the screen and the field with the cursor. Only the
+page is shown, without Chrome's own bars. While the reviewed sign-in check has its window open, nothing
+is shown and nothing is typed. The page is never narrower than 500, the least Chrome allows, so a phone
+gets the same shape in a smaller scale.
+
+**Known gap when typing in full Chrome.** The page a person saw is checked before every letter from
+outside the browser: the active window, its page and its address. If a pop-up or another page opens in
+the instant between that check and the key, that one letter can reach it. Every letter after it is
+refused. In the light browser a letter is addressed to its page, so another page cannot get it.
+
+**Fields to hide in full Chrome.** Password fields are always recognized. A field for a one-time code
+or a card is only recognized by its name, label or hint, because Chrome does not say more from outside.
+What it cannot name as an ordinary field is hidden.
+
+### Letting devices watch through the relay
+
+Off unless the driver sets `viewerRelay` (`{ origin, name }`). It needs `protectedBrowser` too.
+
+1. Once, as the executor: `harness credential viewer-key --state <dir>`. It writes the identity to
+   `viewer-relay.json` in the state folder and prints the public half only: `hostId`, `hostKey` and
+   `credentialHash`. Never copy the file itself.
+2. Save what it printed in a file on the owner's Mac and run the installed app's own program once:
+   `/Applications/Harness.app/Contents/MacOS/Harness --harness-register-browser=<file>`. Start it
+   directly and not with `open`, which hands over no arguments when the app already runs. The packaged
+   app has the Hub's address built in; a development build takes it from `HARNESS_HUB_ORIGIN`. No window opens and the running app is not touched. It uses
+   the app's Hub sign-in, sends only those three values and prints the relay's `origin` for
+   `viewerRelay`. It needs a Hub and a Mac app that know this step; an older Hub answers "not found"
+   and changes nothing.
+3. Start the executor with `viewerRelay` set. It refuses to start without the identity.
+
+The agent's `/status` then has `viewers`: `online`, `offline` (it keeps trying), or `unregistered`
+(the relay refused this computer, so repeat step 2).
+
+**The owner's list of browsers.** With `POST /open` the agent may send a small JSON body with
+`taskTitle` and `agentName`, each one line of at most 80 characters. While the computer is connected
+the list shows them with a state: `live`, `needs` (it waits for a person or the iPhone) or `paused`
+(a person is at work, or their result is being checked). The Hub and the relay can read these three,
+so never put a website, a name of a customer or a secret in a title. They are kept with the
+connection only and are gone when it ends. The computer sends them only to a relay that says it knows
+them, so the relay has to be deployed before the list shows more than online or offline.
+
+With `POST /person` the agent tells the
+viewers that it cannot go on alone.
+
+After each agent read Harness looks at the light browser. At a Google sign-in or a failed page it
+opens the page in full Chrome, once in a session, if the iPhone approval covered that. If not, the
+viewers see that a person is needed. Every switch, also a refused one, is a line in
+`private-browser-switches.jsonl` in the state folder: when, who started it, why, and how it ended.
+
+A person who ends the session locks the profile. The executor stays up and the agent can ask for a
+new session, which needs a new iPhone approval.
+
+### Who is trusted when a device watches through the Hub
+
+A device reaches the browser's computer through the Hub and the relay. The Hub
+names the computer's key, and the iPhone's approval passes through the Hub too.
+So neither is taken at its word:
+
+- The six digits are not chosen by anyone. The device and the computer each work
+  them out from both keys and one random number of each side, and the device is
+  held to its number before it learns the computer's. If the Hub hands out its
+  own key, the two codes differ and the approval is refused.
+- One guess in a million fits by chance. A wrong code ends the wait, and at most
+  ten new devices may try in ten minutes.
+- A device that waits for its code can work out that code and nothing else.
+- The Hub's viewer refuses a computer that opens without ever having shown it a
+  code, and one whose key does not match its id.
+
+This protects a viewer whose own program is not from the Hub, such as an
+installed app, and it protects against the relay and against a stolen Hub
+session.
+
+**It does not protect a web viewer from the Hub itself.** The Hub serves the
+page that shows the code, the picture and the keyboard. A Hub that was taken
+over can serve a page that shows any code, reads the picture and sends its own
+input. For a web viewer we therefore trust the Hub's published page, and who may
+publish it. Enter the most sensitive details in the iPhone Vault, which seals
+them to the browser's computer.
+
+Revoking a device also ends the Hub session it was added from, with every other
+device of that session.
 
 ### Paired viewer configuration
 

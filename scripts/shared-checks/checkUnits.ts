@@ -7,6 +7,9 @@ import { servePool } from './checkUnitBroker';
 import { poolCall, runJobs } from './checkUnitClient';
 import { branchState, allPassed } from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
+import { chosenUnits } from './TestFactory/checkUnitSelection';
+import { unitFlags } from './TestFactory/checkUnitFlags';
+import type { UnitFlags } from './TestFactory/checkUnitSelection.types';
 
 async function printUnitStatus(root: string, state: ReturnType<typeof branchState>) {
 	const pool = await poolCall(root, state.head, 'status').catch(() => null);
@@ -24,23 +27,7 @@ async function printUnitStatus(root: string, state: ReturnType<typeof branchStat
 
 function handleSpecialUnitFlag(
 	root: string,
-	values: {
-		bridge?: boolean;
-		status?: boolean;
-		serve?: boolean;
-		dev?: boolean;
-		trial?: boolean;
-		contexts?: string;
-		screenshots?: boolean;
-		list?: boolean;
-		design?: boolean;
-		commit?: string;
-		base?: string;
-		share?: string;
-		full?: boolean;
-		only?: string;
-		changed?: string[];
-	},
+	values: UnitFlags,
 	state: ReturnType<typeof branchState>
 ) {
 	if (values.bridge)
@@ -63,31 +50,13 @@ function handleSpecialUnitFlag(
 export async function runUnits(args: string[], root = process.cwd()) {
 	const { values } = parseArgs({
 		args,
-		options: {
-			design: { type: 'boolean' },
-			commit: { type: 'string' },
-			base: { type: 'string' },
-			against: { type: 'string' },
-			target: { type: 'string', multiple: true },
-			json: { type: 'boolean' },
-			serve: { type: 'boolean' },
-			dev: { type: 'boolean' },
-			contexts: { type: 'string' },
-			screenshots: { type: 'boolean' },
-			bridge: { type: 'boolean' },
-			share: { type: 'string' },
-			status: { type: 'boolean' },
-			list: { type: 'boolean' },
-			full: { type: 'boolean' },
-			trial: { type: 'boolean' },
-			only: { type: 'string' },
-			changed: { type: 'string', multiple: true }
-		}
+		options: unitFlags
 	});
 	const state = branchState(root);
 	const special = handleSpecialUnitFlag(root, values, state);
 	if (special) return special;
-	const result = await runSelection(root, values);
+	const units = chosenUnits(values['units-file']);
+	const result = await runSelection(root, { ...values, units });
 	console.log(JSON.stringify(result));
 	return result.completed ? 0 : 1;
 }
@@ -100,7 +69,7 @@ async function startPool(root: string, trial: boolean, slots: number, liveDev = 
 	try {
 		if (liveDev) {
 			await syncSharedHub(root);
-			await buildPreview(root);
+			if (!process.argv.includes('--later-preview')) await buildPreview(root);
 		} else {
 			await buildHub(root);
 		}

@@ -1,0 +1,145 @@
+{
+	"schemaVersion": 1,
+	"id": "script.plans-spike-fixture",
+	"uid": "u_tpwcpxics4",
+	"kind": "script",
+	"title": "plansSpikeFixture",
+	"responsibility": "Validates stored rows and projects them into the shared Plans view model.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/DesignFactory.plansFixture.ts"],
+		"symbols": ["readRecords", "plansStore", "project"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "readRecords.raw",
+				"type": "z.input<typeof records> | undefined",
+				"required": true
+			},
+			{
+				"name": "plansStore.open",
+				"type": "OpenDeviceStore",
+				"required": true
+			},
+			{
+				"name": "project.raw",
+				"type": "z.input<typeof records>",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "readRecords",
+				"type": "unknown"
+			},
+			{
+				"name": "plansStore",
+				"type": "unknown"
+			},
+			{
+				"name": "project",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "readRecords",
+				"inputs": [
+					{
+						"name": "readRecords.raw",
+						"type": "z.input<typeof records> | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "readRecords",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "plansStore",
+				"inputs": [
+					{
+						"name": "plansStore.open",
+						"type": "OpenDeviceStore",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "plansStore",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "project",
+				"inputs": [
+					{
+						"name": "project.raw",
+						"type": "z.input<typeof records>",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "project",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-line-modules-remember-on-device",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "hub.module.projects-sessions-hub-plans-collection",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-plans-view",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/DesignFactory.plansFixture.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/DesignFactory.plansFixture.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

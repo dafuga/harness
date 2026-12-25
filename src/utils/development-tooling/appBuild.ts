@@ -1,6 +1,5 @@
 // @harness-uid u_g3e6irgwh7
 import type { Command } from 'commander';
-
 import {
 	appSlots,
 	pageJobs,
@@ -11,15 +10,15 @@ import {
 } from './appBuildWorker';
 import { buildTiming, phase, syncPhase, timingDirectory } from './buildTiming';
 import { approvedBuild } from '../../../scripts/shared-checks/checkUnitBuildReference';
+import { drawnJobs } from '../../../scripts/shared-checks/TestFactory/prototypeStates';
 import { readReference } from '../../../scripts/shared-checks/checkUnitReferences';
 import { runSelection } from '../../../scripts/shared-checks/checkUnitRun';
 import { checkGit } from '../../../scripts/shared-checks/checkGit';
 import { runUiCommand } from '../../commands/development-tooling/factory-command/uiCommandFactory';
 
 /**
- * Missing prototype crops block a build. A job with no approved build reference is not a blocker:
- * it builds against its prototype crop, and its first capture at or above the design target
- * proposes the build reference for the batch review in Hub Compare.
+ * A missing prototype crop blocks a build unless the approved plan names that state. A job without
+ * an approved build reference builds against its crop; its first good capture proposes one.
  */
 export function appGate(
 	root: string,
@@ -29,7 +28,8 @@ export function appGate(
 ) {
 	const blockers: string[] = [];
 	const pendingReferences: string[] = [];
-	for (const job of pageJobs(root, pages)) {
+	const { drawn, ...undrawn } = drawnJobs(root, pageJobs(root, pages));
+	for (const job of drawn) {
 		try {
 			reference(root, job.shot!);
 			if (!build(job.id)) pendingReferences.push(job.id);
@@ -37,7 +37,7 @@ export function appGate(
 			blockers.push(job.id + ' ' + String(error));
 		}
 	}
-	return { blockers, pendingReferences };
+	return { blockers, pendingReferences, ...undrawn };
 }
 
 interface Options {
@@ -92,8 +92,8 @@ async function dispatch(name: string, options: Options, out: string, hostMemory:
 		pages = options.pages;
 	const commit = checkGit(root, ['rev-parse', 'HEAD']);
 	const slots = await availableSlots(hostMemory, pages.length);
-	const { blockers, pendingReferences } = syncPhase('prototype', () => appGate(root, pages));
-	const info = { commit, pages, slots, blockers, pendingReferences };
+	const gate = syncPhase('prototype', () => appGate(root, pages));
+	const info = { commit, pages, slots, ...gate };
 	if (options.dryRun) return { ...info, status: 'preview' };
 	if (!slots) return { ...info, status: 'blocked', reason: 'Insufficient free RAM' };
 	const review = appReview(root, pages, out);
@@ -102,7 +102,7 @@ async function dispatch(name: string, options: Options, out: string, hostMemory:
 			...info,
 			...(await activeAppReview.run(review, () => verifyPages(review, commit, options)))
 		};
-	if (blockers.length)
+	if (gate.blockers.length)
 		return { ...info, status: 'blocked', reason: 'Missing prototype references' };
 	if (!options.item || !options.inputs) throw Error('Build requires --item and --inputs');
 	const receipt = await activeAppReview.run(review, () =>

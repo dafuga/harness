@@ -1,0 +1,701 @@
+[
+	{
+		"id": "finish-build:call",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Verify finish-build returns declared outputs [receipt, build-sheet] for valid inputs.",
+		"input": {
+			"test-factory-result": {
+				"ok": true,
+				"passed": true
+			},
+			"landed-parts": {
+				"branch": "build/UI-1",
+				"remote": "origin",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"updated": 2
+			},
+			"initial-receipt": {
+				"item": "UI-1",
+				"branch": "build/UI-1",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"trackerItem": "UI-1: web build"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"receipt": {
+					"item": "UI-1",
+					"trackerItem": "UI-1: web build",
+					"branch": "build/UI-1",
+					"requestedBranch": "build/UI-1",
+					"name": "ui-build-factory",
+					"file": "build.json",
+					"from": "main",
+					"target": "production-web",
+					"parts": [
+						"shell",
+						"dashboard"
+					],
+					"mode": "resume",
+					"mock": false,
+					"updated": 2,
+					"status": "completed",
+					"state": "completed",
+					"outcome": "completed",
+					"testFactoryPassed": true,
+					"pushed": true,
+					"pushedBranch": "build/UI-1",
+					"receiptStatus": "completed",
+					"resumable": false
+				},
+				"build-sheet": {
+					"item": "UI-1",
+					"trackerItem": "UI-1: web build",
+					"branch": "build/UI-1",
+					"requestedBranch": "build/UI-1",
+					"name": "ui-build-factory",
+					"file": "build.json",
+					"from": "main",
+					"target": "production-web",
+					"parts": [
+						"shell",
+						"dashboard"
+					],
+					"mode": "resume",
+					"mock": false,
+					"updated": 2,
+					"status": "completed",
+					"state": "completed",
+					"outcome": "completed",
+					"testFactoryPassed": true,
+					"remote": "origin",
+					"buildBranch": "build/UI-1",
+					"passed": true,
+					"pushed": true,
+					"pushedBranch": "build/UI-1",
+					"test-results": {
+						"factory": {
+							"ok": true,
+							"passed": true
+						}
+					}
+				}
+			},
+			"requests": [
+				{
+					"action": "git:push-branch",
+					"input": {
+						"branch": "build/UI-1",
+						"remote": "origin"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "finish-build:failure",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Verify finish-build honors failurePolicy (stop) on error.",
+		"input": {
+			"test-factory-result": {
+				"ok": false,
+				"passed": false
+			},
+			"landed-parts": {
+				"branch": "build/UI-1",
+				"remote": "origin",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"updated": 2
+			},
+			"initial-receipt": {
+				"item": "UI-1",
+				"branch": "build/UI-1",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"trackerItem": "UI-1: web build"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "TEST_FACTORY_FAILED",
+			"requests": []
+		}
+	},
+	{
+		"id": "finish-build:transition",
+		"lane": "transition",
+		"scenario": "transition",
+		"description": "Verify state machine transitions reach terminal states [completed, failed, cancelled].",
+		"input": {
+			"test-factory-result": {
+				"ok": true,
+				"passed": true
+			},
+			"landed-parts": {
+				"branch": "build/UI-2",
+				"remote": "origin",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"updated": 2
+			},
+			"initial-receipt": {
+				"item": "UI-2",
+				"branch": "build/UI-2",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"trackerItem": "UI-2: web build"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"receipt": {
+					"item": "UI-2",
+					"trackerItem": "UI-2: web build",
+					"branch": "build/UI-2",
+					"requestedBranch": "build/UI-2",
+					"name": "ui-build-factory",
+					"file": "build.json",
+					"from": "main",
+					"target": "production-web",
+					"parts": [
+						"shell",
+						"dashboard"
+					],
+					"mode": "resume",
+					"mock": false,
+					"updated": 2,
+					"status": "completed",
+					"state": "completed",
+					"outcome": "completed",
+					"testFactoryPassed": true,
+					"pushed": true,
+					"pushedBranch": "build/UI-2",
+					"receiptStatus": "completed",
+					"resumable": false
+				},
+				"build-sheet": {
+					"item": "UI-2",
+					"trackerItem": "UI-2: web build",
+					"branch": "build/UI-2",
+					"requestedBranch": "build/UI-2",
+					"name": "ui-build-factory",
+					"file": "build.json",
+					"from": "main",
+					"target": "production-web",
+					"parts": [
+						"shell",
+						"dashboard"
+					],
+					"mode": "resume",
+					"mock": false,
+					"updated": 2,
+					"status": "completed",
+					"state": "completed",
+					"outcome": "completed",
+					"testFactoryPassed": true,
+					"remote": "origin",
+					"buildBranch": "build/UI-2",
+					"passed": true,
+					"pushed": true,
+					"pushedBranch": "build/UI-2",
+					"test-results": {
+						"factory": {
+							"ok": true,
+							"passed": true
+						}
+					}
+				}
+			},
+			"requests": [
+				{
+					"action": "git:push-branch",
+					"input": {
+						"branch": "build/UI-2",
+						"remote": "origin"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "finish-build:flow-replay",
+		"lane": "flow-replay",
+		"scenario": "success",
+		"description": "Replay declared factory flows end-to-end against UIBuildFactory.",
+		"input": {
+			"test-factory-result": {
+				"ok": true,
+				"passed": true
+			},
+			"landed-parts": {
+				"branch": "build/UI-3",
+				"remote": "origin",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"updated": 2
+			},
+			"initial-receipt": {
+				"item": "UI-3",
+				"branch": "build/UI-3",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"trackerItem": "UI-3: web build"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"receipt": {
+					"item": "UI-3",
+					"trackerItem": "UI-3: web build",
+					"branch": "build/UI-3",
+					"requestedBranch": "build/UI-3",
+					"name": "ui-build-factory",
+					"file": "build.json",
+					"from": "main",
+					"target": "production-web",
+					"parts": [
+						"shell",
+						"dashboard"
+					],
+					"mode": "resume",
+					"mock": false,
+					"updated": 2,
+					"status": "completed",
+					"state": "completed",
+					"outcome": "completed",
+					"testFactoryPassed": true,
+					"pushed": true,
+					"pushedBranch": "build/UI-3",
+					"receiptStatus": "completed",
+					"resumable": false
+				},
+				"build-sheet": {
+					"item": "UI-3",
+					"trackerItem": "UI-3: web build",
+					"branch": "build/UI-3",
+					"requestedBranch": "build/UI-3",
+					"name": "ui-build-factory",
+					"file": "build.json",
+					"from": "main",
+					"target": "production-web",
+					"parts": [
+						"shell",
+						"dashboard"
+					],
+					"mode": "resume",
+					"mock": false,
+					"updated": 2,
+					"status": "completed",
+					"state": "completed",
+					"outcome": "completed",
+					"testFactoryPassed": true,
+					"remote": "origin",
+					"buildBranch": "build/UI-3",
+					"passed": true,
+					"pushed": true,
+					"pushedBranch": "build/UI-3",
+					"test-results": {
+						"factory": {
+							"ok": true,
+							"passed": true
+						}
+					}
+				}
+			},
+			"requests": [
+				{
+					"action": "git:push-branch",
+					"input": {
+						"branch": "build/UI-3",
+						"remote": "origin"
+					}
+				}
+			]
+		}
+	},
+	{
+		"id": "finish-build:main",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for main",
+		"input": {
+			"test-factory-result": {
+				"ok": true,
+				"passed": true
+			},
+			"landed-parts": {
+				"branch": "main",
+				"remote": "origin",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"updated": 2
+			},
+			"initial-receipt": {
+				"item": "UI-1",
+				"branch": "main",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"trackerItem": "UI-1: web build"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		}
+	},
+	{
+		"id": "finish-build:production-web",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for production-web",
+		"input": {
+			"test-factory-result": {
+				"ok": true,
+				"passed": true
+			},
+			"landed-parts": {
+				"branch": "production-web",
+				"remote": "origin",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"updated": 2
+			},
+			"initial-receipt": {
+				"item": "UI-1",
+				"branch": "production-web",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"trackerItem": "UI-1: web build"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "finish-build:refspec",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for refspec",
+		"input": {
+			"test-factory-result": {
+				"ok": true,
+				"passed": true
+			},
+			"landed-parts": {
+				"branch": "build/x:production-web",
+				"remote": "origin",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"updated": 2
+			},
+			"initial-receipt": {
+				"item": "x:production-web",
+				"branch": "build/x:production-web",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"trackerItem": "x:production-web: web build"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "finish-build:dots",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for dots",
+		"input": {
+			"test-factory-result": {
+				"ok": true,
+				"passed": true
+			},
+			"landed-parts": {
+				"branch": "build/a/../../main",
+				"remote": "origin",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"updated": 2
+			},
+			"initial-receipt": {
+				"item": "a/../../main",
+				"branch": "build/a/../../main",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"trackerItem": "a/../../main: web build"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "finish-build:bare",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "No push at all for bare",
+		"input": {
+			"test-factory-result": {
+				"ok": true,
+				"passed": true
+			},
+			"landed-parts": {
+				"branch": "build//",
+				"remote": "origin",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"updated": 2
+			},
+			"initial-receipt": {
+				"item": "/",
+				"branch": "build//",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"trackerItem": "/: web build"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"error": "INVALID_BUILD_REQUEST",
+			"requests": []
+		},
+		"heldOut": true
+	},
+	{
+		"id": "finish-build:held-nested",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A nested item is pushed.",
+		"input": {
+			"test-factory-result": {
+				"ok": true,
+				"passed": true
+			},
+			"landed-parts": {
+				"branch": "build/team/UI-9",
+				"remote": "origin",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"updated": 2
+			},
+			"initial-receipt": {
+				"item": "team/UI-9",
+				"branch": "build/team/UI-9",
+				"target": "production-web",
+				"parts": [
+					"shell",
+					"dashboard"
+				],
+				"trackerItem": "team/UI-9: web build"
+			},
+			"$actions": {
+				"git:push-branch": {
+					"reply": {
+						"ok": true
+					}
+				}
+			}
+		},
+		"expect": {
+			"output": {
+				"receipt": {
+					"item": "team/UI-9",
+					"trackerItem": "team/UI-9: web build",
+					"branch": "build/team/UI-9",
+					"requestedBranch": "build/team/UI-9",
+					"name": "ui-build-factory",
+					"file": "build.json",
+					"from": "main",
+					"target": "production-web",
+					"parts": [
+						"shell",
+						"dashboard"
+					],
+					"mode": "resume",
+					"mock": false,
+					"updated": 2,
+					"status": "completed",
+					"state": "completed",
+					"outcome": "completed",
+					"testFactoryPassed": true,
+					"pushed": true,
+					"pushedBranch": "build/team/UI-9",
+					"receiptStatus": "completed",
+					"resumable": false
+				},
+				"build-sheet": {
+					"item": "team/UI-9",
+					"trackerItem": "team/UI-9: web build",
+					"branch": "build/team/UI-9",
+					"requestedBranch": "build/team/UI-9",
+					"name": "ui-build-factory",
+					"file": "build.json",
+					"from": "main",
+					"target": "production-web",
+					"parts": [
+						"shell",
+						"dashboard"
+					],
+					"mode": "resume",
+					"mock": false,
+					"updated": 2,
+					"status": "completed",
+					"state": "completed",
+					"outcome": "completed",
+					"testFactoryPassed": true,
+					"remote": "origin",
+					"buildBranch": "build/team/UI-9",
+					"passed": true,
+					"pushed": true,
+					"pushedBranch": "build/team/UI-9",
+					"test-results": {
+						"factory": {
+							"ok": true,
+							"passed": true
+						}
+					}
+				}
+			},
+			"requests": [
+				{
+					"action": "git:push-branch",
+					"input": {
+						"branch": "build/team/UI-9",
+						"remote": "origin"
+					}
+				}
+			]
+		},
+		"heldOut": true
+	}
+]

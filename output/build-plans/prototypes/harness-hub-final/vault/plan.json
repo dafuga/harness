@@ -1,0 +1,1158 @@
+{
+  "schemaVersion": 1,
+  "name": "harness-hub-vault",
+  "prototype": {
+    "artifact": "Mkdmryjnj1QL6DHTYBZ91L",
+    "version": "1797919839-2e0c",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "sourcePath": "index.html",
+    "markerContract": "data-part-or-data-m"
+  },
+  "approval": {
+    "status": "approved",
+    "approvedBy": "Chief of Staff (order to capture page by page; BUILD GO 22 Dec)",
+    "approvedAt": "2026-12-22T06:27:54.644Z",
+    "trackerItem": "70hn3j",
+    "proofSha256": "cf0fbcd0b82f86fd1d479d532cc250f892f78cc9a68595c7e6dca41cb8540a6a"
+  },
+  "mockFixture": {
+    "source": "prototype-inline-seed",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "fixedTime": "2026-12-21T10:30:00Z",
+    "timezoneId": "UTC",
+    "locale": "en-US",
+    "theme": "dark",
+    "designOnlyHidden": true
+  },
+  "snapshotPath": "prototype-snapshot.html",
+  "snapshotSha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+  "referenceCropsPath": "reference-crops.json",
+  "referenceCropsSha256": "b3ad407c99eb0d46a7bd8ead698055bbf2990b4d882d5edb06a4f9422325012d",
+  "parts": [
+    "AppShell",
+    "BrowserBar",
+    "SecretForm",
+    "SecureBrowser",
+    "VaultPage",
+    "VaultRequest"
+  ],
+  "sections": [
+    {
+      "id": "VaultPage",
+      "componentName": "VaultPage",
+      "layout": "AppShell",
+      "content": "Approved prototype page VaultPage from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "page-VaultPage-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/page-VaultPage-default-desktop.png",
+          "sha256": "49b0e57cb4b6cb918e615f79637e1dbf13a26398d646e06dd68dbb1226bce147",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/page-VaultPage-default-phone.png",
+          "sha256": "965b8620eb36f04e93f33a5bd943a60da6ea9d97d5c50b4b967aff989b1ec8f7",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/page-VaultPage-default-tablet.png",
+          "sha256": "e74ebb02e866bf0810cd9e0d9d2984f3b17b3d110ba8f19b64f584f90a6cdc4e",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/page-VaultPage-empty-desktop.png",
+          "sha256": "7086c38131271fb9db5743a8a37e34549f07863d438189d7f80a27bc57c4c122",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/page-VaultPage-empty-phone.png",
+          "sha256": "2161e9f0402487433c4b4b029de4438a2d8749122ff865cd1a46d016b6b49948",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-empty-tablet",
+          "state": "empty",
+          "viewport": "tablet",
+          "file": "reference-crops/page-VaultPage-empty-tablet.png",
+          "sha256": "70eb15b33c8e1d76b000fa6e7a3a73d92e59de7ddadacb0a440eb7e753e1e8c5",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/page-VaultPage-loading-desktop.png",
+          "sha256": "b823fa996c63ad78cc4907538cec244f5b6aa2afd739bdde2947ba52928b4843",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/page-VaultPage-loading-phone.png",
+          "sha256": "dc368bfa5930d47f20aca3a539ea0f539984ac20abb48162d6bd6aeb2da7a7c9",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-loading-tablet",
+          "state": "loading",
+          "viewport": "tablet",
+          "file": "reference-crops/page-VaultPage-loading-tablet.png",
+          "sha256": "8eb0a9d0cbd4ee085de024561636bc353e014fffcff3941812cbceb6952f64ba",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/page-VaultPage-unavailable-desktop.png",
+          "sha256": "6f078ff651ad34555b77af53111a9a5282dd1b925246026dc368fbb753d11a7f",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/page-VaultPage-unavailable-phone.png",
+          "sha256": "2b083d955f87c4098cfbcc0195b2969740cb46c53774bff6443eb59b453cc040",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        },
+        {
+          "id": "page-VaultPage-unavailable-tablet",
+          "state": "unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/page-VaultPage-unavailable-tablet.png",
+          "sha256": "b81ef96069d21e519481baa27306a1a4e4080bf7086dbe872898ce0ae8462b3c",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "viewport",
+            "method": "viewport"
+          }
+        }
+      ]
+    }
+  ],
+  "shared": [
+    {
+      "path": "packages/reports/src/components/projects-sessions/hub-home/AppShell.svelte",
+      "name": "AppShell",
+      "componentName": "AppShell",
+      "content": "Layout (AppShell) · shared header, navigation, notifications, chat, page padding and safe areas",
+      "referenceCrops": [
+        {
+          "id": "component-AppShell-vault-default-desktop",
+          "state": "vault-default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-vault-default-desktop.png",
+          "sha256": "7ceb63a64ab8803abff81c833e50803e888da6b9146dd38d16f9d225b8210fd0",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-vault-default-phone",
+          "state": "vault-default",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-vault-default-phone.png",
+          "sha256": "83286ebe7ed6b00f312baa595c2d397ca5e8b0adbb160cb9d1115a9b723cc3f8",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-vault-default-tablet",
+          "state": "vault-default",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-vault-default-tablet.png",
+          "sha256": "f60b49f1311c8000c21e2ec6add558ed57d3d8c2d7f2a4c6c670c12ec68ddbba",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-vault-empty-desktop",
+          "state": "vault-empty",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-vault-empty-desktop.png",
+          "sha256": "f3524480a75a4a2f21a6b89755e6f83f7abb2f27a42f70663f13d1372c581659",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-vault-empty-phone",
+          "state": "vault-empty",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-vault-empty-phone.png",
+          "sha256": "d899b75fb1f87a1aafdfeb63a25353f4c8aa99315fe62172aee664c222d403a4",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-vault-empty-tablet",
+          "state": "vault-empty",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-vault-empty-tablet.png",
+          "sha256": "4d084945beac5b58667cb4c9d2565da36be62031ecf635860834daa9ef424de8",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-vault-loading-desktop",
+          "state": "vault-loading",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-vault-loading-desktop.png",
+          "sha256": "3c746031cf8f73971be1cd563e63de354686d5f79dfad83acc3ae8fe512fbbab",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-vault-loading-phone",
+          "state": "vault-loading",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-vault-loading-phone.png",
+          "sha256": "d6420a8bfdbf16c76a991769142060a79ac0765b0becb1adfb7bc61d27e6fbe6",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-vault-loading-tablet",
+          "state": "vault-loading",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-vault-loading-tablet.png",
+          "sha256": "a1f099f2f5d83b75b4e9fcb1a8b54af5ecf5bef2b1a35a841240dce6e5cbc2e1",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-vault-unavailable-desktop",
+          "state": "vault-unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/component-AppShell-vault-unavailable-desktop.png",
+          "sha256": "3cb7a2223dda2900985056c18ba4678e43403362eb28d6321cb2d41c0498078f",
+          "width": 1440,
+          "height": 900,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 1440,
+            "height": 900,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-vault-unavailable-phone",
+          "state": "vault-unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/component-AppShell-vault-unavailable-phone.png",
+          "sha256": "577169c6db86fe2d173d34440eb27bc71002dfe3f64de82a96a815f98de0d271",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        },
+        {
+          "id": "component-AppShell-vault-unavailable-tablet",
+          "state": "vault-unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/component-AppShell-vault-unavailable-tablet.png",
+          "sha256": "4d084945beac5b58667cb4c9d2565da36be62031ecf635860834daa9ef424de8",
+          "width": 834,
+          "height": 1194,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 834,
+            "height": 1194,
+            "selector": "AppShell",
+            "method": "bbox"
+          }
+        }
+      ]
+    },
+    {
+      "name": "BrowserBar",
+      "componentName": "BrowserBar",
+      "content": "Approved prototype component BrowserBar from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "component-BrowserBar-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-BrowserBar-default-desktop.png",
+          "sha256": "e63d71364e0fa573066a33ea4d1df461075de37b84bbf393ad0105bf0e7cde3c",
+          "width": 1440,
+          "height": 47,
+          "crop": {
+            "x": 0,
+            "y": 123,
+            "width": 1440,
+            "height": 47,
+            "selector": "[data-m~=\"BrowserBar\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-BrowserBar-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-BrowserBar-default-phone.png",
+          "sha256": "73a13ea664a75a782dfb36f911ea677819cfb4b62fb6f00e1b7764fc68612857",
+          "width": 390,
+          "height": 54,
+          "crop": {
+            "x": 0,
+            "y": 122,
+            "width": 390,
+            "height": 53,
+            "selector": "[data-m~=\"BrowserBar\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-BrowserBar-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/component-BrowserBar-default-tablet.png",
+          "sha256": "9e7d51120e400a222007cb9ffb17128f51bff36edcda38fd2aac503a9c367c75",
+          "width": 834,
+          "height": 47,
+          "crop": {
+            "x": 0,
+            "y": 123,
+            "width": 834,
+            "height": 47,
+            "selector": "[data-m~=\"BrowserBar\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-BrowserBar-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/component-BrowserBar-loading-desktop.png",
+          "sha256": "479836c64f6f517a6f544507a783e97b69f6a7786af103426f0f35c90de094f0",
+          "width": 1440,
+          "height": 23,
+          "crop": {
+            "x": 0,
+            "y": 123,
+            "width": 1440,
+            "height": 23,
+            "selector": "[data-m~=\"BrowserBar\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-BrowserBar-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/component-BrowserBar-loading-phone.png",
+          "sha256": "bc736c30973df6b05ecc62f714d1adb361a673b73f22d7df7ff6970c34203871",
+          "width": 390,
+          "height": 24,
+          "crop": {
+            "x": 0,
+            "y": 122,
+            "width": 390,
+            "height": 23,
+            "selector": "[data-m~=\"BrowserBar\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-BrowserBar-loading-tablet",
+          "state": "loading",
+          "viewport": "tablet",
+          "file": "reference-crops/component-BrowserBar-loading-tablet.png",
+          "sha256": "e33c74c2cdfb985a7fe7ad9eff9e7093c417d56fd6534f9360ab5c10c08958ad",
+          "width": 834,
+          "height": 23,
+          "crop": {
+            "x": 0,
+            "y": 123,
+            "width": 834,
+            "height": 23,
+            "selector": "[data-m~=\"BrowserBar\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-BrowserBar-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/component-BrowserBar-unavailable-desktop.png",
+          "sha256": "05eabfee0458dd1414ee2610d2500f6f0b8ee6ba05d0cde3973eee43d38d6629",
+          "width": 1440,
+          "height": 32,
+          "crop": {
+            "x": 0,
+            "y": 123,
+            "width": 1440,
+            "height": 32,
+            "selector": "[data-m~=\"BrowserBar\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-BrowserBar-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/component-BrowserBar-unavailable-phone.png",
+          "sha256": "1187bd9415356f1ea93096ef661c9b21386fb0a80c6fbcbf206c3cd946927647",
+          "width": 390,
+          "height": 32,
+          "crop": {
+            "x": 0,
+            "y": 122,
+            "width": 390,
+            "height": 32,
+            "selector": "[data-m~=\"BrowserBar\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-BrowserBar-unavailable-tablet",
+          "state": "unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/component-BrowserBar-unavailable-tablet.png",
+          "sha256": "b4b17e3327c15c26e82f00610e802792eb62c44608a6d608c226770af17170a2",
+          "width": 834,
+          "height": 32,
+          "crop": {
+            "x": 0,
+            "y": 123,
+            "width": 834,
+            "height": 32,
+            "selector": "[data-m~=\"BrowserBar\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SecretForm",
+      "componentName": "SecretForm",
+      "content": "Approved prototype component SecretForm from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "component-SecretForm-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-SecretForm-default-desktop.png",
+          "sha256": "28f77afd963988dae3b201ea580760532a1e8b6428f9836dfe3bcc4bf96f4b90",
+          "width": 500,
+          "height": 454,
+          "crop": {
+            "x": 470,
+            "y": 223,
+            "width": 500,
+            "height": 454,
+            "selector": "[data-m~=\"SecretForm\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecretForm-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-SecretForm-default-phone.png",
+          "sha256": "7f29cd6a4874359db838d42a6d4e6db171da16ce9a3c4a74ec19a3b3aedb6d91",
+          "width": 358,
+          "height": 468,
+          "crop": {
+            "x": 16,
+            "y": 361,
+            "width": 358,
+            "height": 467,
+            "selector": "[data-m~=\"SecretForm\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecretForm-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/component-SecretForm-default-tablet.png",
+          "sha256": "5093124daa985ad4b1096d43e6cd8f3887996bffbbcd90b8c39375841b2fccf1",
+          "width": 500,
+          "height": 454,
+          "crop": {
+            "x": 167,
+            "y": 370,
+            "width": 500,
+            "height": 454,
+            "selector": "[data-m~=\"SecretForm\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecretForm-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/component-SecretForm-loading-desktop.png",
+          "sha256": "1a6f1a9eb03ee122469f981eae2fa3a3381bc3d11e021eb60d9acfcb9a296068",
+          "width": 500,
+          "height": 92,
+          "crop": {
+            "x": 470,
+            "y": 404,
+            "width": 500,
+            "height": 92,
+            "selector": "[data-m~=\"SecretForm\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecretForm-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/component-SecretForm-loading-phone.png",
+          "sha256": "4b67c7369731d5f2d8853a583a67598cea287069f3f45ff2e217a520e43ccc2e",
+          "width": 358,
+          "height": 92,
+          "crop": {
+            "x": 16,
+            "y": 736,
+            "width": 358,
+            "height": 92,
+            "selector": "[data-m~=\"SecretForm\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecretForm-loading-tablet",
+          "state": "loading",
+          "viewport": "tablet",
+          "file": "reference-crops/component-SecretForm-loading-tablet.png",
+          "sha256": "dc1b052bd117418ff8232e7df5aa2b040a8a20bb3003760b44195077a7e75a0a",
+          "width": 500,
+          "height": 92,
+          "crop": {
+            "x": 167,
+            "y": 551,
+            "width": 500,
+            "height": 92,
+            "selector": "[data-m~=\"SecretForm\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecretForm-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/component-SecretForm-unavailable-desktop.png",
+          "sha256": "f9f4db28fedaa35c1fe7553a2897d0377f517f585960832ea4667a35df13a547",
+          "width": 500,
+          "height": 178,
+          "crop": {
+            "x": 470,
+            "y": 362,
+            "width": 500,
+            "height": 177,
+            "selector": "[data-m~=\"SecretForm\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecretForm-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/component-SecretForm-unavailable-phone.png",
+          "sha256": "7a7468dd82e3b9710e53ad61893caee33f6c9029d3eb4aa5f821e50efa886304",
+          "width": 358,
+          "height": 185,
+          "crop": {
+            "x": 16,
+            "y": 643,
+            "width": 358,
+            "height": 185,
+            "selector": "[data-m~=\"SecretForm\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecretForm-unavailable-tablet",
+          "state": "unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/component-SecretForm-unavailable-tablet.png",
+          "sha256": "8949ac57fdafdf568c04053e7aff6856164d6718b6230ab05e82cc0ceee86cd6",
+          "width": 500,
+          "height": 178,
+          "crop": {
+            "x": 167,
+            "y": 509,
+            "width": 500,
+            "height": 177,
+            "selector": "[data-m~=\"SecretForm\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SecureBrowser",
+      "componentName": "SecureBrowser",
+      "content": "Approved prototype component SecureBrowser from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "component-SecureBrowser-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-SecureBrowser-default-desktop.png",
+          "sha256": "dda8333f875980a2e513bf024f0d2e49699c1488802d62bb1d9e84c18c180e04",
+          "width": 1412,
+          "height": 872,
+          "crop": {
+            "x": 14,
+            "y": 14,
+            "width": 1412,
+            "height": 872,
+            "selector": "[data-m~=\"SecureBrowser\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecureBrowser-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-SecureBrowser-default-phone.png",
+          "sha256": "1a5de43bb6af1103bd273f87c926a69434d9a52bd6dcc687fc8372098160666a",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "[data-m~=\"SecureBrowser\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecureBrowser-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/component-SecureBrowser-default-tablet.png",
+          "sha256": "230fc4c13269ee15a868a57666c48795cbd446fc418f898e3ac74236aed4c903",
+          "width": 806,
+          "height": 1166,
+          "crop": {
+            "x": 14,
+            "y": 14,
+            "width": 806,
+            "height": 1166,
+            "selector": "[data-m~=\"SecureBrowser\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecureBrowser-empty-desktop",
+          "state": "empty",
+          "viewport": "desktop",
+          "file": "reference-crops/component-SecureBrowser-empty-desktop.png",
+          "sha256": "3b43fe7d0bcdc86d7fafd2ca273b1abd5b73529cd107c641ef1684af8f204409",
+          "width": 1412,
+          "height": 872,
+          "crop": {
+            "x": 14,
+            "y": 14,
+            "width": 1412,
+            "height": 872,
+            "selector": "[data-m~=\"SecureBrowser\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecureBrowser-empty-phone",
+          "state": "empty",
+          "viewport": "phone",
+          "file": "reference-crops/component-SecureBrowser-empty-phone.png",
+          "sha256": "775eb171304a19b425a1791e0e108a44e8933210acad0e773c937ddd4b92b240",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "[data-m~=\"SecureBrowser\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecureBrowser-empty-tablet",
+          "state": "empty",
+          "viewport": "tablet",
+          "file": "reference-crops/component-SecureBrowser-empty-tablet.png",
+          "sha256": "fae05b55a8e2ad445e05e1ea6e9d56f49e76bd7f956b9a844aa233f090178807",
+          "width": 806,
+          "height": 1166,
+          "crop": {
+            "x": 14,
+            "y": 14,
+            "width": 806,
+            "height": 1166,
+            "selector": "[data-m~=\"SecureBrowser\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecureBrowser-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/component-SecureBrowser-loading-desktop.png",
+          "sha256": "6a370af3aeb544db234665150cfc129d6e8b4abdbbe3c1b0efe21422a717428f",
+          "width": 1412,
+          "height": 872,
+          "crop": {
+            "x": 14,
+            "y": 14,
+            "width": 1412,
+            "height": 872,
+            "selector": "[data-m~=\"SecureBrowser\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecureBrowser-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/component-SecureBrowser-loading-phone.png",
+          "sha256": "43ec3b937d4e7adba6497d2b150e0bfc55ae930cf3c423a2291eef2e886c40e1",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "[data-m~=\"SecureBrowser\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecureBrowser-loading-tablet",
+          "state": "loading",
+          "viewport": "tablet",
+          "file": "reference-crops/component-SecureBrowser-loading-tablet.png",
+          "sha256": "c9b5200e2ee8a94e9ceda97957a576c613d71cf360f62a9b07cf4c43f458d327",
+          "width": 806,
+          "height": 1166,
+          "crop": {
+            "x": 14,
+            "y": 14,
+            "width": 806,
+            "height": 1166,
+            "selector": "[data-m~=\"SecureBrowser\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecureBrowser-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/component-SecureBrowser-unavailable-desktop.png",
+          "sha256": "a9ff3e199ecc25e0185d8764ba58e3861e29899b06200697235f5d04b03bf5ca",
+          "width": 1412,
+          "height": 872,
+          "crop": {
+            "x": 14,
+            "y": 14,
+            "width": 1412,
+            "height": 872,
+            "selector": "[data-m~=\"SecureBrowser\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecureBrowser-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/component-SecureBrowser-unavailable-phone.png",
+          "sha256": "386aef6f28d36f259dddc3b4a58b70f3741a228131f874e0880bf51e4f762897",
+          "width": 390,
+          "height": 844,
+          "crop": {
+            "x": 0,
+            "y": 0,
+            "width": 390,
+            "height": 844,
+            "selector": "[data-m~=\"SecureBrowser\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-SecureBrowser-unavailable-tablet",
+          "state": "unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/component-SecureBrowser-unavailable-tablet.png",
+          "sha256": "87abcf665bdfd86f9c3de2ccb2e3ec18315afd77bb8c16e91f3f77a267ad7cf8",
+          "width": 806,
+          "height": 1166,
+          "crop": {
+            "x": 14,
+            "y": 14,
+            "width": 806,
+            "height": 1166,
+            "selector": "[data-m~=\"SecureBrowser\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    },
+    {
+      "name": "VaultRequest",
+      "componentName": "VaultRequest",
+      "content": "Approved prototype component VaultRequest from Mkdmryjnj1QL6DHTYBZ91L@1797919839-2e0c",
+      "referenceCrops": [
+        {
+          "id": "component-VaultRequest-default-desktop",
+          "state": "default",
+          "viewport": "desktop",
+          "file": "reference-crops/component-VaultRequest-default-desktop.png",
+          "sha256": "55be722d3225fbe451f283dde086136845d641ba6dfdf70e7308aecf1d94796c",
+          "width": 399,
+          "height": 55,
+          "crop": {
+            "x": 1021,
+            "y": 75,
+            "width": 399,
+            "height": 55,
+            "selector": "[data-m~=\"VaultRequest\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-VaultRequest-default-phone",
+          "state": "default",
+          "viewport": "phone",
+          "file": "reference-crops/component-VaultRequest-default-phone.png",
+          "sha256": "40f9a542298071f14b60e430867b83c64317b3cb905e63dacd278728b2b0c194",
+          "width": 350,
+          "height": 55,
+          "crop": {
+            "x": 20,
+            "y": 83,
+            "width": 350,
+            "height": 55,
+            "selector": "[data-m~=\"VaultRequest\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-VaultRequest-default-tablet",
+          "state": "default",
+          "viewport": "tablet",
+          "file": "reference-crops/component-VaultRequest-default-tablet.png",
+          "sha256": "55be722d3225fbe451f283dde086136845d641ba6dfdf70e7308aecf1d94796c",
+          "width": 399,
+          "height": 55,
+          "crop": {
+            "x": 415,
+            "y": 75,
+            "width": 399,
+            "height": 55,
+            "selector": "[data-m~=\"VaultRequest\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-VaultRequest-loading-desktop",
+          "state": "loading",
+          "viewport": "desktop",
+          "file": "reference-crops/component-VaultRequest-loading-desktop.png",
+          "sha256": "9104579de61745e7509a52c88a54128ac32c310df94e4724a87627beaa513f79",
+          "width": 399,
+          "height": 14,
+          "crop": {
+            "x": 1021,
+            "y": 75,
+            "width": 399,
+            "height": 14,
+            "selector": "[data-m~=\"VaultRequest\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-VaultRequest-loading-phone",
+          "state": "loading",
+          "viewport": "phone",
+          "file": "reference-crops/component-VaultRequest-loading-phone.png",
+          "sha256": "b1054cf43f5bb84094a50824b9473f3485df268d60843acb3215c8c464544b70",
+          "width": 350,
+          "height": 14,
+          "crop": {
+            "x": 20,
+            "y": 83,
+            "width": 350,
+            "height": 14,
+            "selector": "[data-m~=\"VaultRequest\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-VaultRequest-loading-tablet",
+          "state": "loading",
+          "viewport": "tablet",
+          "file": "reference-crops/component-VaultRequest-loading-tablet.png",
+          "sha256": "e9b998248ed387e2d246b502ca7803056ac7b3bba47b93a1b908ccbddb68bdf0",
+          "width": 399,
+          "height": 14,
+          "crop": {
+            "x": 415,
+            "y": 75,
+            "width": 399,
+            "height": 14,
+            "selector": "[data-m~=\"VaultRequest\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-VaultRequest-unavailable-desktop",
+          "state": "unavailable",
+          "viewport": "desktop",
+          "file": "reference-crops/component-VaultRequest-unavailable-desktop.png",
+          "sha256": "866a4490ab89735508245dc6c84b9b2cd492e4552e53a5dae36e9b454440905b",
+          "width": 399,
+          "height": 23,
+          "crop": {
+            "x": 1021,
+            "y": 75,
+            "width": 399,
+            "height": 23,
+            "selector": "[data-m~=\"VaultRequest\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-VaultRequest-unavailable-phone",
+          "state": "unavailable",
+          "viewport": "phone",
+          "file": "reference-crops/component-VaultRequest-unavailable-phone.png",
+          "sha256": "5ba644ebfb2eefcd5156bf47dcb1ca9b9ba078bd5f8965a9147636de285c9326",
+          "width": 350,
+          "height": 23,
+          "crop": {
+            "x": 20,
+            "y": 83,
+            "width": 350,
+            "height": 23,
+            "selector": "[data-m~=\"VaultRequest\"]",
+            "method": "data-m"
+          }
+        },
+        {
+          "id": "component-VaultRequest-unavailable-tablet",
+          "state": "unavailable",
+          "viewport": "tablet",
+          "file": "reference-crops/component-VaultRequest-unavailable-tablet.png",
+          "sha256": "866a4490ab89735508245dc6c84b9b2cd492e4552e53a5dae36e9b454440905b",
+          "width": 399,
+          "height": 23,
+          "crop": {
+            "x": 415,
+            "y": 75,
+            "width": 399,
+            "height": 23,
+            "selector": "[data-m~=\"VaultRequest\"]",
+            "method": "data-m"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+[
+	{
+		"id": "select-units:affected",
+		"lane": "call",
+		"description": "mode land selects every affected unit.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"change"
+		],
+		"expectedOutputFields": [
+			"selected-units"
+		]
+	},
+	{
+		"id": "select-units:direct",
+		"lane": "call",
+		"description": "mode direct asks for scope direct only.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"change"
+		],
+		"expectedOutputFields": [
+			"selected-units"
+		]
+	},
+	{
+		"id": "select-units:skipped",
+		"lane": "call",
+		"description": "skipTests makes no outside call and returns skipped true with the name in reason.",
+		"scenario": "success",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"change"
+		],
+		"expectedOutputFields": [
+			"selected-units"
+		]
+	},
+	{
+		"id": "select-units:graph-failed",
+		"lane": "failure",
+		"description": "The dependency graph read throws, so UNITS_NOT_SELECTED is thrown.",
+		"scenario": "failure",
+		"checkMode": "contract",
+		"inputs": [
+			"validated-request",
+			"change"
+		]
+	}
+]

@@ -18,7 +18,7 @@ async function answer(response: Response): Promise<[number, unknown]> {
 
 test('health answers the protocol, never cached and never sniffed', async () => {
 	const response = await relay.fetch('/v1/health');
-	expect(response.headers.get('Cache-Control')).toBe('no-store');
+	expect(response.headers.get('Cache-Control')).toBe('private, no-store');
 	expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
 	expect(response.headers.get('Content-Type')).toBe('application/json');
 	expect(await answer(response)).toEqual([200, { ok: true, protocol: 1 }]);
@@ -35,7 +35,7 @@ test('the public Worker serves no management call, whatever the verb', async () 
 				404,
 				{ error: 'not-found' }
 			]);
-			expect(response.headers.get('Cache-Control')).toBe('no-store');
+			expect(response.headers.get('Cache-Control')).toBe('private, no-store');
 		}
 	}
 	const summary = await relay.manage('summary', ownerOf(host));

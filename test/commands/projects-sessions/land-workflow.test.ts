@@ -1,198 +1,128 @@
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { afterEach, expect, test, vi } from 'vitest';
-import { LandCommand } from '../../../src/commands/projects-sessions/LandCommand';
-import { createLandGitAdapter } from '../../../src/workflows/projects-sessions/land-pull-request/landGitAdapter';
-import {
-	createLandUnitAdapter,
-	readBranchLastTested
-} from '../../../src/workflows/projects-sessions/land-pull-request/landUnitRunner';
+import { expect, test } from 'vitest';
+import { git, repository } from '../../support/landRepository';
 
-const createdDirs: string[] = [];
+const unit = 'vitest:test/list.test.ts';
 
-afterEach(() => {
-	vi.restoreAllMocks();
-	vi.unstubAllEnvs();
-	while (createdDirs.length) rmSync(createdDirs.pop()!, { recursive: true, force: true });
-});
+test('land: a worse unit stays out, and a clean one is rebased, checked and merged', async () => {
+	const repo = repository();
+	const main = repo.tip('main');
+	writeFileSync(join(repo.root, 'fail'), '');
+	const request = { mode: 'land' as const, pr: '7', item: 'demo7' };
+	const blocked = await repo.land(request);
+	expect(blocked).toMatchObject({ status: 'blocked', mergeCommit: null });
+	expect(repo.tip('main')).toBe(main);
+	expect(repo.notes()).toContain('expected 2');
+	expect(repo.notes()).toContain('#7');
 
-function git(cwd: string, ...args: string[]): string {
-	return execFileSync('/usr/bin/git', ['-C', cwd, ...args], {
-		encoding: 'utf8',
-		stdio: ['ignore', 'pipe', 'pipe']
-	}).trim();
-}
+	rmSync(join(repo.root, 'fail'));
+	const merged = await repo.land(request);
+	expect(merged).toMatchObject({ status: 'merged', mergeCommit: repo.tip('main'), attempts: 1 });
+	const run = repo.runs().at(-1)!;
+	expect(run).toEqual({ head: repo.tip('topic/main'), against: main, units: [unit] });
+	expect(repo.show('main:src/list.ts')).toContain('list = 2');
+	expect(repo.show('main:docs/main.md')).toBe('main moved');
+	expect(git(repo.author, 'worktree', 'list').split('\n')).toHaveLength(1);
+}, 60000);
 
-function setupRepoFixture() {
-	const root = mkdtempSync(join(tmpdir(), 'harness-land-e2e-'));
-	createdDirs.push(root);
-	const bare = join(root, 'origin.git');
-	const author = join(root, 'author');
-	const publisher = join(root, 'publisher');
-	const bin = join(root, 'bin');
-	for (const dir of [author, publisher, bin]) mkdirSync(dir, { recursive: true });
-	git(root, 'init', '-q', '--bare', '--initial-branch=main', bare);
-	for (const dir of [author, publisher]) {
-		git(dir, 'init', '-q', '--initial-branch=main');
-		git(dir, 'config', 'user.name', 'Fixture Author');
-		git(dir, 'config', 'user.email', 'fixture@example.invalid');
-		git(dir, 'remote', 'add', 'origin', bare);
-	}
-	mkdirSync(join(author, 'src/cli'), { recursive: true });
-	writeFileSync(join(author, 'src/cli/index.ts'), fakeUnitEngineScript());
-	writeFileSync(join(author, 'base.txt'), 'initial\n');
-	git(author, 'add', '.');
-	git(author, 'commit', '-qm', 'initial');
-	git(author, 'push', '-u', 'origin', 'main');
-	git(publisher, 'pull', 'origin', 'main');
+test('land: a branch that already merged main keeps its merge and lands', async () => {
+	const repo = repository();
+	const { author } = repo;
+	const save = (path: string, text: string, message: string) => {
+		writeFileSync(join(author, path), text);
+		git(author, 'add', '.');
+		git(author, 'commit', '-qm', message);
+	};
+	const push = (branch: string) => git(author, 'push', '-q', 'origin', 'HEAD:refs/heads/' + branch);
+	// The first part of the topic landed squashed, so replaying its commits conflicts with main.
+	git(author, 'checkout', '-q', '--detach', repo.tip('topic/main'));
+	save('src/list.ts', 'export const list = 4;\n', 'feat: change the list again');
+	const topic = git(author, 'rev-parse', 'HEAD');
+	git(author, 'checkout', '-q', '--detach', repo.tip('main'));
+	save('src/list.ts', 'export const list = 4;\n', 'feat: land the first part');
+	const first = git(author, 'rev-parse', 'HEAD');
+	save('docs/later.md', 'main moved again\n', 'docs: move main again');
+	push('main');
+	git(author, 'checkout', '-q', '--detach', topic);
+	git(author, 'merge', '-q', '--no-edit', first);
+	save('src/list.ts', 'export const list = 5;\n', 'feat: finish the list');
+	push('topic/main');
+	const [main, head] = [repo.tip('main'), repo.tip('topic/main')];
 
-	// PR #7 branch with a real change while main moves ahead.
-	git(author, 'switch', '-qc', 'feat/small-pr');
-	writeFileSync(join(author, 'feature.txt'), 'from pr 7\n');
-	git(author, 'add', '.');
-	git(author, 'commit', '-qm', 'feat: small pr 7');
-	git(author, 'push', '-u', 'origin', 'feat/small-pr');
-	git(author, 'switch', '-q', 'main');
+	const merged = await repo.land({ mode: 'land', pr: '7', item: 'demo7' });
+	expect(merged).toMatchObject({ status: 'merged', mergeCommit: repo.tip('main') });
+	expect(repo.runs().at(-1)).toMatchObject({ head: repo.tip('topic/main'), against: main });
+	expect(repo.show('topic/main --no-patch --format=%P').split(' ')).toEqual([head, main]);
+	expect(repo.show('main:src/list.ts')).toContain('list = 5');
+	expect(repo.show('main:docs/later.md')).toBe('main moved again');
+}, 60000);
 
-	// Advance main so harness land must rebase PR #7 cleanly from a separate checkout.
-	writeFileSync(join(publisher, 'main-advance.txt'), 'main moved\n');
-	git(publisher, 'add', '.');
-	git(publisher, 'commit', '-qm', 'chore: advance main');
-	git(publisher, 'push', 'origin', 'main');
+test('land: skipped tests need a name and a reason, and both reach the note', async () => {
+	const repo = repository();
+	const main = repo.tip('main');
+	const request = { mode: 'land' as const, pr: '7', item: 'demo7', skipTests: true, by: 'Lead' };
+	expect(await repo.land(request)).toMatchObject({ status: 'refused' });
+	expect(repo.tip('main')).toBe(main);
+	const merged = await repo.land({ ...request, skipReason: 'The engine is down' });
+	expect(merged.status).toBe('merged');
+	expect(repo.runs()).toEqual([]);
+	expect(repo.notes()).toContain('Tests skipped by Lead: The engine is down');
+}, 60000);
 
-	// PR #8 branch for --skip-tests proof.
-	git(author, 'pull', 'origin', 'main');
-	git(author, 'switch', '-qc', 'feat/skip-pr');
-	writeFileSync(join(author, 'skip.txt'), 'from pr 8\n');
-	git(author, 'add', '.');
-	git(author, 'commit', '-qm', 'feat: skip pr 8');
-	git(author, 'push', '-u', 'origin', 'feat/skip-pr');
-	git(author, 'switch', '-q', 'main');
+test('direct then sweep: the batch gets the change, and main gets it with a merge commit', async () => {
+	const repo = repository();
+	const batch = repo.tip('hub-finish-batch');
+	const direct = await repo.land({ mode: 'direct', pr: '9', item: 'demo9' });
+	expect(direct).toMatchObject({ status: 'merged', mergeCommit: repo.tip('hub-finish-batch') });
+	expect(repo.runs().at(-1)).toMatchObject({ against: batch, units: [unit] });
 
-	writeFileSync(
-		join(bin, 'git'),
-		'#!/bin/sh\nif test "$1" = remote && test "$2" = get-url; then echo https://github.com/fixture/harness; else exec /usr/bin/git "$@"; fi\n',
-		{ mode: 0o700 }
-	);
-	writeFileSync(join(bin, 'gh'), fakeGhScript(), { mode: 0o700 });
-	return { root, author, publisher, bin };
-}
+	const main = repo.tip('main');
+	const early = await repo.land({ mode: 'sweep' });
+	expect(early).toMatchObject({ status: 'refused' });
+	expect(repo.tip('main')).toBe(main);
 
-function fakeUnitEngineScript(): string {
-	return `import { execFileSync } from 'node:child_process';
-import { existsSync, appendFileSync } from 'node:fs';
-const args = process.argv.slice(2);
-if (args[0] !== 'test' || args[1] !== 'units') process.exit(2);
-const head = execFileSync('/usr/bin/git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-const tree = execFileSync('/usr/bin/git', ['rev-parse', 'HEAD^{tree}'], { encoding: 'utf8' }).trim();
-const baseIdx = args.indexOf('--base');
-const base = baseIdx >= 0 ? args[baseIdx + 1] : undefined;
-if (args.includes('--list')) {
-  console.log(JSON.stringify(['unit.fixture']));
-  process.exit(0);
-}
-appendFileSync(process.env.FIXTURE_ROOT + '/unit-runs.log', JSON.stringify({ head, base }) + '\\n');
-const failing = existsSync(process.env.FIXTURE_ROOT + '/fail-units');
-const rows = failing
-  ? [{ id: 'unit.fixture', elapsedMs: 12, error: 'synthetic unit failure' }]
-  : [{ id: 'unit.fixture', elapsedMs: 12 }];
-console.log(JSON.stringify({ head, tree, base, passed: !failing, completed: !failing, total: 1, cached: 0, elapsedMs: 15, rows }));
-process.exit(failing ? 1 : 0);
-`;
-}
+	git(repo.author, 'fetch', '-q', 'origin');
+	git(repo.author, 'checkout', '-q', '--detach', 'origin/hub-finish-batch');
+	git(repo.author, 'merge', '-q', '--no-edit', 'origin/main');
+	git(repo.author, 'push', '-q', 'origin', 'HEAD:refs/heads/hub-finish-batch');
+	const swept = await repo.land({ mode: 'sweep', item: 'demo9' });
+	expect(swept).toMatchObject({ status: 'merged', mergeCommit: repo.tip('main') });
+	const parents = repo.show('main --no-patch --format=%P').split(' ');
+	expect(parents).toEqual([main, repo.tip('hub-finish-batch')]);
+	expect(repo.show('main:src/list.ts')).toContain('list = 3');
+	const run = repo.runs().at(-1)!;
+	expect(run.against).toBe(main);
+	expect(run.units).toContain(unit);
+}, 90000);
 
-function fakeGhScript(): string {
-	return `#!/bin/sh
-set -eu
-test "$1" = pr
-cmd="$2"
-num="$3"
-branch="feat/small-pr"
-if test "$num" = "8"; then branch="feat/skip-pr"; fi
-case "$cmd" in
-  view)
-    head=$(git -C "$FIXTURE_ROOT/origin.git" rev-parse "refs/heads/$branch")
-    state="OPEN"
-    merge="null"
-    if test -f "$FIXTURE_ROOT/merged-$num"; then
-      state="MERGED"
-      merge=$(printf '{"oid":"%s"}' "$(cat "$FIXTURE_ROOT/merged-$num")")
-    fi
-    printf '{"number":%s,"title":"PR %s","state":"%s","isDraft":false,"baseRefName":"main","headRefName":"%s","headRefOid":"%s","isCrossRepository":false,"mergeCommit":%s}' "$num" "$num" "$state" "$branch" "$head" "$merge"
-    ;;
-  merge)
-    expected="$8"
-    actual=$(git -C "$FIXTURE_ROOT/origin.git" rev-parse "refs/heads/$branch")
-    test "$expected" = "$actual"
-    git -C "$FIXTURE_ROOT/publisher" fetch origin >/dev/null
-    git -C "$FIXTURE_ROOT/publisher" merge --squash "origin/$branch" >/dev/null
-    git -C "$FIXTURE_ROOT/publisher" commit -qm "squash PR $num"
-    git -C "$FIXTURE_ROOT/publisher" push origin main >/dev/null
-    git -C "$FIXTURE_ROOT/publisher" rev-parse HEAD > "$FIXTURE_ROOT/merged-$num"
-    ;;
-  *) exit 2 ;;
-esac
-`;
-}
+test('direct: type errors the batch already has are reported, and new ones block', async () => {
+	const repo = repository();
+	const { author } = repo;
+	const old = "src/old.ts(71,3): error TS2741: Property 'title' is missing.\n";
+	const save = (branch: string, text: string) => {
+		writeFileSync(join(author, 'types.txt'), text);
+		git(author, 'add', '.');
+		git(author, 'commit', '-qm', 'chore: change what the type check prints');
+		git(author, 'push', '-qf', 'origin', 'HEAD:refs/heads/' + branch);
+	};
+	const start = (branch: string) => {
+		git(author, 'fetch', '-q', 'origin');
+		git(author, 'checkout', '-q', '--detach', 'origin/' + branch);
+	};
+	start('hub-finish-batch');
+	save('hub-finish-batch', old);
+	const batch = repo.tip('hub-finish-batch');
+	start('topic/batch');
+	git(author, 'rebase', '-q', 'origin/hub-finish-batch');
+	save('topic/batch', old.replace('71,3', '80,3') + 'src/list.ts(1,1): error TS2322: New.\n');
+	const request = { mode: 'direct' as const, pr: '9', item: 'demo9' };
+	expect(await repo.land(request)).toMatchObject({ status: 'blocked' });
+	expect(repo.tip('hub-finish-batch')).toBe(batch);
+	expect(repo.notes()).toContain('src/list.ts: error TS2322: New.');
+	expect(repo.notes()).not.toContain('TS2741');
 
-test('harness land rebases in an isolated worktree, tests affected units, merges PR #7, and skips tests for PR #8', async () => {
-	const fixture = setupRepoFixture();
-	vi.stubEnv('PATH', `${fixture.bin}:${process.env.PATH ?? ''}`);
-	vi.stubEnv('FIXTURE_ROOT', fixture.root);
-	const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-	const err = vi.spyOn(console, 'error').mockImplementation(() => {});
-	const notes: Array<{ item: string; text: string }> = [];
-	const deps = () => ({
-		git: createLandGitAdapter(fixture.author),
-		units: createLandUnitAdapter(),
-		tracker: {
-			postNote: async (item: string, text: string) => {
-				notes.push({ item, text });
-				return true;
-			}
-		}
-	});
-
-	// 1. Failing units block merge and post failing unit + diff to tracker.
-	writeFileSync(join(fixture.root, 'fail-units'), '');
-	expect(await new LandCommand().run('7', { item: 'item7' }, deps())).toBe(1);
-	expect(existsSync(join(fixture.root, 'merged-7'))).toBe(false);
-	expect(notes.at(-1)?.text).toContain('synthetic unit failure');
-	expect(notes.at(-1)?.text).toContain('feature.txt');
-	rmSync(join(fixture.root, 'fail-units'));
-
-	// 2. Green units rebase PR #7, squash-merge, advance main's last tested commit, and post tracker note.
-	expect(await new LandCommand().run('7', { item: 'item7', json: true }, deps())).toBe(0);
-	const merged7 = readFileSync(join(fixture.root, 'merged-7'), 'utf8').trim();
-	const gitCommon = join(fixture.author, '.git');
-	expect(readBranchLastTested(gitCommon, 'main')).toBe(merged7);
-	expect(notes.at(-1)?.text).toContain(merged7.slice(0, 7));
-	expect(JSON.parse(String(log.mock.calls.at(-1)?.[0]))).toMatchObject({
-		status: 'merged',
-		pr: 7,
-		rebased: true,
-		mergeSha: merged7,
-		historyUpdated: true
-	});
-
-	// 3. --skip-tests merges PR #8 without running units and leaves main's last tested commit at merged7.
-	const runsBefore = readFileSync(join(fixture.root, 'unit-runs.log'), 'utf8')
-		.trim()
-		.split('\n').length;
-	expect(
-		await new LandCommand().run(
-			'8',
-			{ item: 'item8', skipTests: true, by: 'Neon', json: true },
-			deps()
-		)
-	).toBe(0);
-	const runsAfter = readFileSync(join(fixture.root, 'unit-runs.log'), 'utf8')
-		.trim()
-		.split('\n').length;
-	expect(runsAfter).toBe(runsBefore);
-	expect(readBranchLastTested(gitCommon, 'main')).toBe(merged7);
-	expect(notes.at(-1)?.text).toContain('tests skipped by Neon');
-	expect(err.mock.calls.length).toBeGreaterThanOrEqual(1);
-});
+	save('topic/batch', old.replace('71,3', '80,3'));
+	expect(await repo.land(request)).toMatchObject({ status: 'merged' });
+	expect(repo.tip('hub-finish-batch')).not.toBe(batch);
+}, 90000);

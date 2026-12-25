@@ -1,0 +1,386 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-factory-command-uiplan-factory-page-parts",
+	"uid": "u_mxay2kte4f",
+	"kind": "command",
+	"title": "pageParts",
+	"responsibility": "Resolves prototype components, detects duplicate or stale parts and pins plans to the actual page inputs.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": [
+			"src/commands/development-tooling/factory-command/UIPlanFactory/pageParts.ts",
+			"src/commands/development-tooling/factory-command/UIPlanFactory/pageParts.types.ts"
+		],
+		"symbols": [
+			"referencePath",
+			"neededParts",
+			"doubleParts",
+			"planPage",
+			"staleParts",
+			"prototypeList",
+			"engineParts",
+			"PagePartKind",
+			"PrototypeList",
+			"LivePart",
+			"PlannedPart",
+			"PagePlan"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "neededParts.design",
+				"type": "PrototypeList",
+				"required": true
+			},
+			{
+				"name": "neededParts.page",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "neededParts.factoryNames",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "doubleParts.design",
+				"type": "PrototypeList",
+				"required": true
+			},
+			{
+				"name": "doubleParts.used",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "doubleParts.live",
+				"type": "readonly LivePart[]",
+				"required": true
+			},
+			{
+				"name": "doubleParts.factoryNames",
+				"type": "readonly string[]",
+				"required": true
+			},
+			{
+				"name": "planPage.page",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planPage.prototype",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "planPage.live",
+				"type": "readonly LivePart[]",
+				"required": true
+			},
+			{
+				"name": "planPage.earlier",
+				"type": "PagePlan",
+				"required": false
+			},
+			{
+				"name": "staleParts.plan",
+				"type": "PagePlan",
+				"required": true
+			},
+			{
+				"name": "staleParts.prototype",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "staleParts.live",
+				"type": "readonly LivePart[]",
+				"required": true
+			},
+			{
+				"name": "prototypeList.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "engineParts.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "engineParts.page",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "engineParts.entry",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "engineParts.dependencies",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "engineParts.components",
+				"type": "string[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "referencePath",
+				"type": "unknown"
+			},
+			{
+				"name": "neededParts",
+				"type": "unknown"
+			},
+			{
+				"name": "doubleParts",
+				"type": "unknown"
+			},
+			{
+				"name": "planPage",
+				"type": "unknown"
+			},
+			{
+				"name": "staleParts",
+				"type": "unknown"
+			},
+			{
+				"name": "prototypeList",
+				"type": "unknown"
+			},
+			{
+				"name": "engineParts",
+				"type": "unknown"
+			}
+		],
+		"errors": [
+			{
+				"name": "ExpectedCliError",
+				"type": "thrown"
+			}
+		],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "neededParts",
+				"inputs": [
+					{
+						"name": "neededParts.design",
+						"type": "PrototypeList",
+						"required": true
+					},
+					{
+						"name": "neededParts.page",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "neededParts.factoryNames",
+						"type": "readonly string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "neededParts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "doubleParts",
+				"inputs": [
+					{
+						"name": "doubleParts.design",
+						"type": "PrototypeList",
+						"required": true
+					},
+					{
+						"name": "doubleParts.used",
+						"type": "readonly string[]",
+						"required": true
+					},
+					{
+						"name": "doubleParts.live",
+						"type": "readonly LivePart[]",
+						"required": true
+					},
+					{
+						"name": "doubleParts.factoryNames",
+						"type": "readonly string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "doubleParts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planPage",
+				"inputs": [
+					{
+						"name": "planPage.page",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "planPage.prototype",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "planPage.live",
+						"type": "readonly LivePart[]",
+						"required": true
+					},
+					{
+						"name": "planPage.earlier",
+						"type": "PagePlan",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "planPage",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "staleParts",
+				"inputs": [
+					{
+						"name": "staleParts.plan",
+						"type": "PagePlan",
+						"required": true
+					},
+					{
+						"name": "staleParts.prototype",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "staleParts.live",
+						"type": "readonly LivePart[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "staleParts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "prototypeList",
+				"inputs": [
+					{
+						"name": "prototypeList.root",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "prototypeList",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "engineParts",
+				"inputs": [
+					{
+						"name": "engineParts.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "engineParts.page",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "engineParts.entry",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "engineParts.dependencies",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "engineParts.components",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "engineParts",
+						"type": "unknown"
+					}
+				],
+				"errors": [
+					{
+						"name": "ExpectedCliError",
+						"type": "thrown"
+					}
+				],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "command.development-tooling-build-command-uibuild-factory-existing-ui-files",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "function.errors",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/factory-command/UIPlanFactory/pageParts.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/factory-command/UIPlanFactory/pageParts.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

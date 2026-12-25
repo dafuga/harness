@@ -8,6 +8,7 @@ import type { BuildOptions } from '../build-command/buildStages.types';
 import { builtinFactoryRoot } from './factoryRunLoad';
 import { runFactory } from './factoryRunRunner';
 import { collectDesignSourcesSnapshot, collectRepoSnapshot } from './factoryReferenceSnapshot';
+import { emptyResult, withModuleLines } from './FactoryReferenceCheckFactory.moduleLines';
 
 export interface FactoryRefFinding {
 	code: string;
@@ -48,21 +49,6 @@ export interface CheckFactoriesCliOptions {
 	json?: boolean;
 }
 
-function emptyResult(phase: FactoryReferenceCheckResult['phase']): FactoryReferenceCheckResult {
-	const summary = `Factory reference check (${phase}): PASSED — 0 error(s), 0 warning(s)`;
-	return {
-		valid: true,
-		phase,
-		checkedSources: [],
-		checkedPages: [],
-		checkedFactories: [],
-		errors: [],
-		warnings: [],
-		findings: [],
-		summary
-	};
-}
-
 function toCheckResult(
 	bag: Record<string, unknown>,
 	phase: FactoryReferenceCheckResult['phase'],
@@ -97,7 +83,7 @@ export async function runFactoryReferenceCheck(
 	const phase = options.phase ?? 'cli';
 	const designSources = collectDesignSourcesSnapshot(options);
 	const checkedSources = sourceNames(designSources);
-	if (!checkedSources.length) return emptyResult(phase);
+	if (!checkedSources.length) return withModuleLines(options.root, emptyResult(phase));
 	const repoSnapshot = collectRepoSnapshot(options.root);
 	const outDir = mkdtempSync(join(tmpdir(), 'harness-factory-ref-check-'));
 	const bag: Record<string, unknown> = {};
@@ -123,7 +109,7 @@ export async function runFactoryReferenceCheck(
 				`FactoryReferenceCheckFactory failed at ${receipt.stoppedAt ?? 'unknown'}.`
 			);
 		}
-		return toCheckResult(bag, phase, checkedSources);
+		return withModuleLines(options.root, toCheckResult(bag, phase, checkedSources));
 	} finally {
 		rmSync(outDir, { recursive: true, force: true });
 	}

@@ -11,16 +11,21 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerHostCapacityHold } from './trackerHostAdmission';
 import { trackerHandoffHold } from './trackerHandoffHold';
 import { flagRecovery, saveRecovery } from './trackerRecoveryFlag';
+import { capabilityPreflightReasonPrefix } from './trackerWorkerCapabilities';
 import { recoveryPollInterval, sessionHealthInterval } from './trackerSessionHealth';
 import type { TrackerWatchdogLaunch } from './trackerSessionHealth.types';
 import type { TrackerRecoveryState } from './trackerSessionRecovery.types';
 import {
+	continuesStartedWork,
+	dueWait,
 	emptyRecoveryState,
 	hostWait,
 	maxRecoveryAttempts,
 	recoveryBudget,
+	recoveryEligibleAt,
 	recoveryRung,
-	relaunchModel
+	relaunchModel,
+	unreadableDate
 } from './trackerRecoveryHistory';
 
 export async function recoverTrackerSession(
@@ -36,6 +41,13 @@ export async function recoverTrackerSession(
 	const held = waitForRecoveryProvider(store, latest, state, { item, key, now });
 	if (held) return held;
 	if (state.token) return checkRecovery(store, { item, key, state, latest }, now);
+	const continuing = continuesStartedWork(history, store.node);
+	const unreadable = unreadableDate(item, continuing);
+	if (unreadable) return flagRecovery(store, { item, key, state }, now, unreadable);
+	// A future eligibility time is a scheduled wait, not a failed attempt. It is never stored,
+	// so a changed date takes effect on the next pass.
+	const eligibleAt = recoveryEligibleAt(item, now, continuing);
+	if (eligibleAt !== null) return waitingProgress(eligibleAt);
 	if (now < state.retryAt) return null;
 	const rung = recoveryRung(latest, item, store.node, state.failures.length === 0);
 	if (latest && latest.cli !== 'none' && !rung)
@@ -80,18 +92,23 @@ async function submitRecovery(
 	return rejectRecoverySubmission(store, { item, key, state }, now, result);
 }
 
+function waitingProgress(eligibleAt: number): string {
+	return `Tracker relaunch waiting until ${new Date(eligibleAt).toISOString()}; next check at that time.`;
+}
+
 function rejectRecoverySubmission(
 	store: TrackerPersistenceService,
 	{ item, key, state }: { item: TrackerItem; key: string; state: TrackerRecoveryState },
 	now: number,
 	result?: TrackerDispatchResult
 ) {
-	if (recoveryRequestChanged(result)) {
+	if (leavesBudgetUnchanged(result)) {
 		saveRecovery(store, key, state);
 		return null;
 	}
 	const reason =
 		result && 'reason' in result ? result.reason : 'Tracker could not submit the launch request.';
+	if (dueWait(reason)) return waitForSchedule(store, { item, key, state }, now);
 	if (hostWait(reason)) {
 		saveRecovery(store, key, state);
 		return reason === trackerHostCapacityHold
@@ -107,10 +124,29 @@ function rejectRecoverySubmission(
 	return recordFailure(store, { item, key, state: { ...state, requestedAt: now } }, now, reason);
 }
 
-function recoveryRequestChanged(result?: TrackerDispatchResult) {
+/** The refusal is a wait. The text stays the same between passes, so it is noted once. */
+function waitForSchedule(
+	store: TrackerPersistenceService,
+	{ item, key, state }: { item: TrackerItem; key: string; state: TrackerRecoveryState },
+	now: number
+) {
+	const history = new TrackerRunReadRepository(store.database, store.node).list({
+		itemId: item.id
+	});
+	const eligibleAt = recoveryEligibleAt(item, now, continuesStartedWork(history, store.node));
+	const retryAt = eligibleAt === null ? now + recoveryPollInterval : state.retryAt;
+	saveRecovery(store, key, { ...state, token: null, retryAt });
+	if (eligibleAt !== null) return waitingProgress(eligibleAt);
+	return 'Tracker relaunch is waiting for the dispatcher to accept the item schedule; next check on the next watchdog pass.';
+}
+
+/** Nothing to record: the request is out of date, or the preflight already blocked and alerted. */
+function leavesBudgetUnchanged(result?: TrackerDispatchResult) {
 	if (result?.status === 'conflict' || result?.status === 'ignored') return true;
+	if (!result || !('reason' in result)) return false;
+	if (result.reason.startsWith(capabilityPreflightReasonPrefix)) return true;
 	return (
-		result?.status === 'held' && result.reason === 'item or session state changed during recovery'
+		result.status === 'held' && result.reason === 'item or session state changed during recovery'
 	);
 }
 

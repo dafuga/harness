@@ -1,3 +1,4 @@
+import type { TestBreakdownData } from './testBreakdown.types';
 import type {
 	BuildBadgeData,
 	BuildProgressData,
@@ -25,6 +26,7 @@ export interface PartCommitBuildData {
 	readonly build?: BuildBadgeData | null;
 	readonly test?: TestStatusData | null;
 	readonly testRuns?: readonly TestRunRow[] | null;
+	readonly testBreakdown?: TestBreakdownData | null;
 	readonly history?: PartHistoryData | null;
 	readonly historyCount?: number | null;
 }

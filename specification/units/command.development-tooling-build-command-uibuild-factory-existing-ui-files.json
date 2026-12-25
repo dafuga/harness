@@ -1,0 +1,184 @@
+{
+	"schemaVersion": 1,
+	"id": "command.development-tooling-build-command-uibuild-factory-existing-ui-files",
+	"uid": "u_mwbdotgmsl",
+	"kind": "command",
+	"title": "existingUiFiles",
+	"responsibility": "Checks committed source files and hashes the components, styles and dependencies used by a page.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["src/commands/development-tooling/build-command/UIBuildFactory/existingUiFiles.ts"],
+		"symbols": ["pinned", "imports", "workspaceParts"]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "pinned.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "pinned.file",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "imports.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "imports.files",
+				"type": "string[]",
+				"required": true
+			},
+			{
+				"name": "imports.read",
+				"type": "typeof pinned",
+				"required": false
+			},
+			{
+				"name": "workspaceParts.root",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "workspaceParts.page",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "workspaceParts.entry",
+				"type": "string",
+				"required": true
+			},
+			{
+				"name": "workspaceParts.dependencies",
+				"type": "string[]",
+				"required": true
+			}
+		],
+		"outputs": [
+			{
+				"name": "pinned",
+				"type": "unknown"
+			},
+			{
+				"name": "imports",
+				"type": "unknown"
+			},
+			{
+				"name": "workspaceParts",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "pinned",
+				"inputs": [
+					{
+						"name": "pinned.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "pinned.file",
+						"type": "string",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "pinned",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "imports",
+				"inputs": [
+					{
+						"name": "imports.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "imports.files",
+						"type": "string[]",
+						"required": true
+					},
+					{
+						"name": "imports.read",
+						"type": "typeof pinned",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "imports",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "workspaceParts",
+				"inputs": [
+					{
+						"name": "workspaceParts.root",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "workspaceParts.page",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "workspaceParts.entry",
+						"type": "string",
+						"required": true
+					},
+					{
+						"name": "workspaceParts.dependencies",
+						"type": "string[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "workspaceParts",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [],
+	"runtime": {
+		"kind": "module",
+		"entry": "src/commands/development-tooling/build-command/UIBuildFactory/existingUiFiles.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "src/commands/development-tooling/build-command/UIBuildFactory/existingUiFiles.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

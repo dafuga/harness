@@ -1,3 +1,4 @@
+import { readHub } from '@dafuga01/factory-runtime/modules/readHub';
 import {
 	mapCommitDetailToDiffData,
 	parseUnifiedDiffFiles,
@@ -24,6 +25,7 @@ export { parseUnifiedDiffFiles, summarizePartForInspector, toMeasureDeltas };
 
 const SAFE_PART_RE = /^[A-Za-z][A-Za-z0-9_.-]{0,127}$/;
 const SAFE_SHA_RE = /^[a-f0-9]{7,40}$/i;
+const read = readHub({ cache: 'default' });
 const GIT_UNAVAILABLE_TEXT = 'History is only on a computer with the code';
 
 function prUrlOf(pr: number | null | undefined, base?: string | null): string | null {
@@ -140,13 +142,9 @@ export async function fetchPartHistory(
 	if (options.commit) params.set('commit', options.commit);
 	if (options.limit) params.set('limit', String(options.limit));
 	const query = params.size ? `?${params.toString()}` : '';
-	const res = await send(`/api/explore/history/${encodeURIComponent(part)}${query}`, {
-		method: 'GET',
-		credentials: 'same-origin',
-		redirect: 'error'
-	});
-	if (!res.ok) await throwIfUnavailable(res, 'Part history');
-	const wire = partHistoryResponseSchema.parse(await res.json());
+	const res = await read(`/api/explore/history/${encodeURIComponent(part)}${query}`, { send });
+	if (!res.ok) return throwIfUnavailable(res.response, 'Part history');
+	const wire = partHistoryResponseSchema.parse(res.data);
 	return toPartsHistoryView(wire, { prUrlBase: options.prUrlBase });
 }
 
@@ -168,12 +166,8 @@ export async function fetchCommitDetail(
 	if (options.to) params.set('to', options.to);
 	if (options.part) params.set('part', options.part);
 	const query = params.size ? `?${params.toString()}` : '';
-	const res = await send(`/api/explore/commit/${encodeURIComponent(sha)}${query}`, {
-		method: 'GET',
-		credentials: 'same-origin',
-		redirect: 'error'
-	});
-	if (!res.ok) await throwIfUnavailable(res, 'Commit detail');
-	const wire = commitDetailResponseSchema.parse(await res.json());
+	const res = await read(`/api/explore/commit/${encodeURIComponent(sha)}${query}`, { send });
+	if (!res.ok) return throwIfUnavailable(res.response, 'Commit detail');
+	const wire = commitDetailResponseSchema.parse(res.data);
 	return toCommitDiffData(wire, { visual: options.visual, prUrlBase: options.prUrlBase });
 }

@@ -93,6 +93,8 @@ export function hubPersonalWorkspaceNavigation(
 		homeReplyId: null as string | null
 	});
 	const actions = bindNavActions(state, browserStorage, user, setScope);
+	const onPage = getContext<((name: HubPageId | null) => void) | undefined>('harness:page-data');
+	if (onPage) $effect.pre(() => onPage(state.chosenPage));
 	let previous = user();
 	$effect(() => {
 		const id = user();

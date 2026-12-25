@@ -9,11 +9,14 @@ import type {
 	FactoryRowOutcome,
 	FactoryStepBuildContext
 } from './factoryBuild.types';
-import { computeDependencyWaves, buildFactoryTaskPrompt } from './factoryBuildJudge';
+import { buildFactoryTaskPrompt } from './factoryBuildJudge';
+import { planStepWaves } from './FactoryBuildFactory.waves';
 import { verdict } from './factoryBuildRowSamples';
 import type { FactoryJudgeRow, FactoryPlannedPart } from './factoryPlan.types';
 
 const record = z.record(z.string(), z.unknown());
+
+const requests = z.array(z.strictObject({ action: z.string().min(1), input: record })).optional();
 
 const casesSchema = z.array(
 	z
@@ -24,8 +27,8 @@ const casesSchema = z.array(
 			description: z.string(),
 			input: record,
 			expect: z.union([
-				z.strictObject({ output: record }),
-				z.strictObject({ error: z.string().min(1) })
+				z.strictObject({ output: record, requests }),
+				z.strictObject({ error: z.string().min(1), requests })
 			]),
 			expectedTools: z.array(z.string()).optional(),
 			heldOut: z.boolean().optional()
@@ -107,7 +110,8 @@ export function hideHeldOut(
 ): FactoryJudgeRowVerdict {
 	if (!row.heldOut) return verdict;
 	const reason = verdict.passed ? 'held-out case passed' : 'held-out case failed';
-	return { rowId: 'held-out', lane: verdict.lane, passed: verdict.passed, reason };
+	const { lane, passed, requestsUnchecked } = verdict;
+	return { rowId: 'held-out', lane, passed, reason, requestsUnchecked };
 }
 
 /** A real build refuses to start while any step cannot be judged on values. */
@@ -152,5 +156,5 @@ export function aiValueVerdict(
 /** A real build stops here while a step has no values; an injected caller is a test seam. */
 export function buildWaves(parts: FactoryPlannedPart[], outDir: string, live: boolean) {
 	if (live) requireExpectedValues(outDir, parts);
-	return computeDependencyWaves(parts);
+	return planStepWaves(parts);
 }
