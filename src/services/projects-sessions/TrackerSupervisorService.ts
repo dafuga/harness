@@ -17,6 +17,7 @@ import { trackerSupervisorStatus } from './tracker-supervisor-service/trackerSup
 import { assertTrackerLegacyRollbackSafe } from './tracker-supervisor-service/assertTrackerLegacyRollbackSafe';
 import { trackerHubChiefDelivery } from './tracker-native-runtime-service/trackerHubChiefMessages';
 import { publishApprovedReviews } from './tracker-native-runtime-service/trackerChiefReviewQueue';
+import { electronGuard } from './tracker-native-runtime-service/electronGuard';
 
 /** Owns one node's workers and drains in-flight work before returning database ownership. */
 export class TrackerSupervisorService {
@@ -99,7 +100,7 @@ export class TrackerSupervisorService {
 			...(telemetry && { telemetry }),
 			...(backups.service && { backup: () => backups.service!.tick() }),
 			...webPushWorker(this.runtime),
-			...(watchdog && { watchdog: watchdog.tick }),
+			...(watchdog && { watchdog: watchdog.tick, electron: electronGuard() }),
 			...(scheduler && { dispatch: (signal: AbortSignal) => scheduler.tick(signal) }),
 			...(recurring && { recurring: (signal: AbortSignal) => recurring.tick(signal) }),
 			...((scheduler ?? notifications) && {

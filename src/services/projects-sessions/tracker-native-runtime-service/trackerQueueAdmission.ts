@@ -25,9 +25,24 @@ import {
 	automaticRequestHold,
 	canonicalNode,
 	continuesStartedRun,
-	isDueNow
+	isDueNow,
+	schedulingHold,
+	startable
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import { retryStart } from '../../agents-providers/tracker-dispatcher-service/providerRedirect';
+
+export function retryNeedsSlot(
+	current: TrackerDispatchItem | null,
+	run: TrackerRunReceipt,
+	now: number
+) {
+	return Boolean(
+		current?.launch?.token === run.auto_token &&
+		startable(current) &&
+		!manualMapFallback(run) &&
+		!schedulingHold(current, now)
+	);
+}
 
 export function automaticQueueHold(
 	item: TrackerDispatchItem | null,

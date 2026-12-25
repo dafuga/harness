@@ -26,7 +26,7 @@ export async function verifyLaunchWatchdogBoundary(
 		auto: 'fixture-request',
 		'note+': 'auto-launch requested on harbor-mbp-2'
 	});
-	advance(60_000 - 1);
+	advance(5 * 60_000 - 1);
 	await runtime.watchdog!.tick(signal);
 	expect(runtime.watchdog!.alerts()).toEqual([]);
 	advance(1);

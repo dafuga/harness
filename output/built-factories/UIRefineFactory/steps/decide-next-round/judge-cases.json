@@ -1,0 +1,2491 @@
+[
+	{
+		"id": "decide-next-round:land",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Every case reaches its target.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": null,
+				"reason": null
+			},
+			"round-result": {
+				"kept": true,
+				"best": {
+					"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"cases": [
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				]
+			}
+		},
+		"expect": {
+			"output": {
+				"decision": {
+					"action": "land",
+					"reason": "Every case reaches its target"
+				}
+			}
+		}
+	},
+	{
+		"id": "decide-next-round:again",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Two cases are below target.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": null,
+				"reason": null
+			},
+			"round-result": {
+				"kept": true,
+				"best": {
+					"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				]
+			}
+		},
+		"expect": {
+			"output": {
+				"decision": {
+					"action": "again",
+					"reason": "2 cases are below target"
+				}
+			}
+		}
+	},
+	{
+		"id": "decide-next-round:other-data",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Only a case with other test data is left.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": null,
+				"reason": null
+			},
+			"round-result": {
+				"kept": true,
+				"best": {
+					"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"cases": [
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": true,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				]
+			}
+		},
+		"expect": {
+			"output": {
+				"decision": {
+					"action": "review",
+					"reason": "Test data differs in page-phone"
+				}
+			}
+		}
+	},
+	{
+		"id": "decide-next-round:rounds",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The rounds are used up.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 5,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": null,
+				"reason": null
+			},
+			"round-result": {
+				"kept": true,
+				"best": {
+					"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				]
+			}
+		},
+		"expect": {
+			"output": {
+				"decision": {
+					"action": "review",
+					"reason": "All 5 rounds are used"
+				}
+			}
+		}
+	},
+	{
+		"id": "decide-next-round:money",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The money is used up.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 0,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": null,
+				"reason": null
+			},
+			"round-result": {
+				"kept": true,
+				"best": {
+					"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				]
+			}
+		},
+		"expect": {
+			"output": {
+				"decision": {
+					"action": "review",
+					"reason": "The page's money is used up"
+				}
+			}
+		}
+	},
+	{
+		"id": "decide-next-round:time",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The time is used up.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 0,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": null,
+				"reason": null
+			},
+			"round-result": {
+				"kept": true,
+				"best": {
+					"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				]
+			}
+		},
+		"expect": {
+			"output": {
+				"decision": {
+					"action": "review",
+					"reason": "The page's time is used up"
+				}
+			}
+		}
+	},
+	{
+		"id": "decide-next-round:stalled",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Style and markup both stopped helping.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": null,
+				"reason": null
+			},
+			"round-result": {
+				"kept": true,
+				"best": {
+					"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					},
+					{
+						"round": 1,
+						"kind": "style",
+						"kept": false,
+						"gain": -2,
+						"average": 80,
+						"shortfall": 20,
+						"parts": [
+							"DemoCard"
+						],
+						"edits": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px",
+								"after": "5px"
+							}
+						]
+					},
+					{
+						"round": 2,
+						"kind": "style",
+						"kept": true,
+						"gain": 0.4,
+						"average": 80,
+						"shortfall": 20,
+						"parts": [
+							"DemoCard"
+						],
+						"edits": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px",
+								"after": "6px"
+							}
+						]
+					},
+					{
+						"round": 3,
+						"kind": "markup",
+						"kept": false,
+						"gain": 0,
+						"average": 80,
+						"shortfall": 20,
+						"parts": [
+							"DemoPage"
+						],
+						"edits": []
+					},
+					{
+						"round": 4,
+						"kind": "markup",
+						"kept": true,
+						"gain": 0.49,
+						"average": 80,
+						"shortfall": 20,
+						"parts": [
+							"DemoPage"
+						],
+						"edits": []
+					}
+				]
+			}
+		},
+		"expect": {
+			"output": {
+				"decision": {
+					"action": "review",
+					"reason": "Two rounds of style and of markup edits did not help"
+				}
+			}
+		}
+	},
+	{
+		"id": "decide-next-round:held-land-first",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A page that passes lands even in its last round.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 5,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 0,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": null,
+				"reason": null
+			},
+			"round-result": {
+				"kept": true,
+				"best": {
+					"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"cases": [
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				]
+			}
+		},
+		"expect": {
+			"output": {
+				"decision": {
+					"action": "land",
+					"reason": "Every case reaches its target"
+				}
+			}
+		},
+		"heldOut": true
+	},
+	{
+		"id": "decide-next-round:held-errors",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Only errors are left.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": null,
+				"reason": null
+			},
+			"round-result": {
+				"kept": true,
+				"best": {
+					"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"cases": [
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": "Browser error: x",
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": null,
+							"passed": false,
+							"needsApproval": false,
+							"error": "Not measured",
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				]
+			}
+		},
+		"expect": {
+			"output": {
+				"decision": {
+					"action": "review",
+					"reason": "Errors in page-desktop, page-phone"
+				}
+			}
+		},
+		"heldOut": true
+	},
+	{
+		"id": "decide-next-round:held-style-stall",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Two style rounds without help still allow markup.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": null,
+				"reason": null
+			},
+			"round-result": {
+				"kept": true,
+				"best": {
+					"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					},
+					{
+						"round": 1,
+						"kind": "style",
+						"kept": false,
+						"gain": -2,
+						"average": 80,
+						"shortfall": 20,
+						"parts": [
+							"DemoCard"
+						],
+						"edits": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px",
+								"after": "5px"
+							}
+						]
+					},
+					{
+						"round": 2,
+						"kind": "style",
+						"kept": true,
+						"gain": 0.4,
+						"average": 80,
+						"shortfall": 20,
+						"parts": [
+							"DemoCard"
+						],
+						"edits": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px",
+								"after": "6px"
+							}
+						]
+					}
+				]
+			}
+		},
+		"expect": {
+			"output": {
+				"decision": {
+					"action": "again",
+					"reason": "2 cases are below target"
+				}
+			}
+		},
+		"heldOut": true
+	},
+	{
+		"id": "decide-next-round:held-markup-helped",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A markup round that helped keeps going.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": null,
+				"reason": null
+			},
+			"round-result": {
+				"kept": true,
+				"best": {
+					"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					},
+					{
+						"round": 1,
+						"kind": "style",
+						"kept": false,
+						"gain": -2,
+						"average": 80,
+						"shortfall": 20,
+						"parts": [
+							"DemoCard"
+						],
+						"edits": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px",
+								"after": "5px"
+							}
+						]
+					},
+					{
+						"round": 2,
+						"kind": "style",
+						"kept": true,
+						"gain": 0.4,
+						"average": 80,
+						"shortfall": 20,
+						"parts": [
+							"DemoCard"
+						],
+						"edits": [
+							{
+								"file": "src/DemoCard.svelte",
+								"selector": ".box",
+								"property": "gap",
+								"before": "4px",
+								"after": "6px"
+							}
+						]
+					},
+					{
+						"round": 3,
+						"kind": "markup",
+						"kept": false,
+						"gain": 0,
+						"average": 80,
+						"shortfall": 20,
+						"parts": [
+							"DemoPage"
+						],
+						"edits": []
+					},
+					{
+						"round": 4,
+						"kind": "markup",
+						"kept": true,
+						"gain": 0.5,
+						"average": 80,
+						"shortfall": 20,
+						"parts": [
+							"DemoPage"
+						],
+						"edits": []
+					}
+				]
+			}
+		},
+		"expect": {
+			"output": {
+				"decision": {
+					"action": "again",
+					"reason": "2 cases are below target"
+				}
+			}
+		},
+		"heldOut": true
+	},
+	{
+		"id": "decide-next-round:held-mixed",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Open cases go on although another has other data.",
+		"input": {
+			"validated-request": {
+				"page": "DemoPage",
+				"parts": [
+					"DemoCard",
+					"DemoPage"
+				],
+				"item": "a1",
+				"worktree": "/checkout",
+				"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+				"round": 1,
+				"maxRounds": 5,
+				"maxUsd": 2,
+				"maxMinutes": 10,
+				"remainingUsd": 1.5,
+				"remainingMs": 480000,
+				"best": {
+					"commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "card-desktop",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 95,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-desktop.png",
+							"difference": "/shots/card-desktop.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-desktop",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "desktop",
+							"target": 90,
+							"match": 92,
+							"passed": true,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/page-desktop.png",
+							"difference": "/shots/page-desktop.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				],
+				"decision": null,
+				"reason": null
+			},
+			"round-result": {
+				"kept": true,
+				"best": {
+					"commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+					"cases": [
+						{
+							"id": "card-phone",
+							"part": "DemoCard",
+							"kind": "component",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 80,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": false,
+							"picture": "/shots/card-phone.png",
+							"difference": "/shots/card-phone.diff.png",
+							"boxes": []
+						},
+						{
+							"id": "page-phone",
+							"part": "DemoPage",
+							"kind": "page",
+							"state": "default",
+							"viewport": "phone",
+							"target": 90,
+							"match": 70,
+							"passed": false,
+							"needsApproval": false,
+							"error": null,
+							"dataDiffers": true,
+							"picture": "/shots/page-phone.png",
+							"difference": "/shots/page-phone.diff.png",
+							"boxes": []
+						}
+					]
+				},
+				"history": [
+					{
+						"round": 0,
+						"kind": "measure",
+						"kept": true,
+						"gain": 0,
+						"average": 84.25,
+						"shortfall": 30,
+						"parts": [
+							"DemoCard",
+							"DemoPage"
+						],
+						"edits": []
+					}
+				]
+			}
+		},
+		"expect": {
+			"output": {
+				"decision": {
+					"action": "again",
+					"reason": "1 cases are below target"
+				}
+			}
+		},
+		"heldOut": true
+	}
+]

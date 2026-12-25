@@ -1,0 +1,69 @@
+{
+  "model": "muse-ember-1.1",
+  "key": "f1fa5618066e45fa7b30b2361672053d69f8d13bdc50e02ee09149c12bdc1685",
+  "references": [
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-HubComputersPage-default-desktop.png",
+      "sha256": "21a912dcaba32b01eb4c8dc79c49ecdd13b1381f699a6bd80584e6580146052f"
+    },
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-HubComputersPage-default-phone.png",
+      "sha256": "8d879f4868a797d6e2423017c207659ba89c56015d97cc8292fa1bf17a9bfdc0"
+    }
+  ],
+  "modelMs": 9215,
+  "design": {
+    "title": "Computers",
+    "summary": "3 online · 1 offline · 6 of 12 test slots in use",
+    "tabs": [],
+    "sections": [
+      {
+        "heading": "",
+        "component": "LoadMeter",
+        "items": [
+          {
+            "title": "daniel-primary-mbp",
+            "detail": "Main Mac, runs the Hub itself · Seen just now",
+            "meta": "2 of 4 test slots in use",
+            "status": "Online",
+            "value": "58%, 64%, 69%",
+            "actions": [
+              "Drain",
+              "Pause"
+            ]
+          },
+          {
+            "title": "harbor-mbp-2",
+            "detail": "Second Mac, runs heavy checks · Seen just now",
+            "meta": "4 of 6 test slots in use",
+            "status": "Online",
+            "value": "91%, 81%, 63%",
+            "actions": [
+              "Drain",
+              "Pause"
+            ]
+          },
+          {
+            "title": "greymass-nuc",
+            "detail": "Small server, runs background work · Seen 20 seconds ago",
+            "meta": "0 of 2 test slots in use",
+            "status": "Online",
+            "value": "12%, 28%, 44%",
+            "actions": [
+              "Drain",
+              "Pause"
+            ]
+          },
+          {
+            "title": "spare-mac-mini",
+            "detail": "Spare Mac, for iPhone builds · Last seen yesterday 22:14",
+            "meta": "",
+            "status": "Offline",
+            "value": "",
+            "actions": []
+          }
+        ]
+      }
+    ]
+  }
+}

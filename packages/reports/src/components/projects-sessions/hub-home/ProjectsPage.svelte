@@ -3,7 +3,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { readNativeCatalog } from '$reports/lib/projects-sessions/hub-home/nativeProjectCatalog';
-	import { providePreview, previewFetcher } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
+	import { providePreview, previewFetcher, pageFetch } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import * as platforms from '$reports/lib/projects-sessions/hub-home/PlatformsFactory';
 	import * as contracts from '$reports/lib/projects-sessions/hub-home/pageContracts';
 	import * as PF from '$reports/lib/projects-sessions/hub-home/ProjectsFactory';
@@ -41,7 +41,8 @@
 		prototypeLivePages
 	}: ProjectsPageProps = $props();
 	providePreview(() => view.native);
-	const proto = new PrototypesFactory();
+	const proto = new PrototypesFactory(pageFetch('prototype'));
+ const platformFetch = pageFetch('platforms');
 	const liveBuild = new ProjectsCommitBuildController();
 	let imported = $state.raw<PrototypeImportSummary[]>([]);
 	const nativeRequest = $derived(view.native?.prototypeRequest);
@@ -59,7 +60,7 @@
 	let retry = $state(0);
 	let onlyWork = $state(false);
 	let filter = $state<contracts.PageFilter>();
-	const reader = $derived(view.native ? view.native.review : reviews.readPrototype);
+	const reader = $derived(view.native ? view.native.review : (target: Selection)=>reviews.readPrototype(target,proto));
 	const nativeCatalog = $derived(view.native?.projectPreviewRequest);
 	const initialPlans = $derived(initialProjectPlans(imported));
 	const choices = $derived(PF.projectChoices(view, !!(readExplorer || nativeCatalog), initialPlans));
@@ -94,7 +95,7 @@
 		info = undefined;
 		unavailable = false;
 		if (!id || !needPlatforms) return;
-		platforms.readPlatforms(id, previewFetcher(view.native, id)).then(async ({ platforms: list }) => {
+		platforms.readPlatforms(id, previewFetcher(view.native, id) ?? platformFetch).then(async ({ platforms: list }) => {
 			const rows = await platforms.projectPlatforms(list, data);
 			if (active && attempt === platformsRetry) info = { list, rows };
 		}).catch(() => { if (active && attempt === platformsRetry) unavailable = true; });
@@ -198,7 +199,7 @@
 	{/if}
 </hx-section>
 {#each detailPart ? [detailPart] : [] as part (part.id)}
-	<PartDetailSheet {part} showGroups={isCatalog} {projectId} {startingComment} allowedHosts={projectId ? trustedAppHosts?.[projectId] : undefined} platforms={info?.list.filter((p) => info?.rows.some((r) => r.part.id === part.id && r.on.includes(p.id))) ?? []} commit={detailMeta?.commit} build={detailMeta?.build} history={detailMeta?.history} historyCount={detailMeta?.historyCount} loadPartHistory={activeCommitBuild?.loadPartHistory} loadPartDiff={activeCommitBuild?.loadPartDiff} onOpenCompare={activeCommitBuild?.onOpenCompare} onOpenPr={activeCommitBuild?.onOpenPr} onOpenNearestMain={activeCommitBuild?.onOpenNearestMain} onPlatform={(id) => { detailPart = undefined; tab = 'Platforms'; platform = id; }} returnFocusTo={detailOrigin} onClose={() => { detailPart = undefined; startingComment = false; }} onBrowse={isCatalog ? browse : undefined} onOpenPart={openPartById} onReview={reviewPart(part)} />
+	<PartDetailSheet {part} showGroups={isCatalog} {projectId} {startingComment} allowedHosts={projectId ? trustedAppHosts?.[projectId] : undefined} platforms={info?.list.filter((p) => info?.rows.some((r) => r.part.id === part.id && r.on.includes(p.id))) ?? []} commit={detailMeta?.commit} build={detailMeta?.build} test={detailMeta?.test} testBreakdown={detailMeta?.testBreakdown} history={detailMeta?.history} historyCount={detailMeta?.historyCount} loadPartHistory={activeCommitBuild?.loadPartHistory} loadPartDiff={activeCommitBuild?.loadPartDiff} onOpenCompare={activeCommitBuild?.onOpenCompare} onOpenPr={activeCommitBuild?.onOpenPr} onOpenNearestMain={activeCommitBuild?.onOpenNearestMain} onPlatform={(id) => { detailPart = undefined; tab = 'Platforms'; platform = id; }} returnFocusTo={detailOrigin} onClose={() => { detailPart = undefined; startingComment = false; }} onBrowse={isCatalog ? browse : undefined} onOpenPart={openPartById} onReview={reviewPart(part)} />
 {/each}
 {#if plan && selection && selection.projectId === current.key && selection.commit === plan.prototype.revision}
 	<PrototypePage {selection} livePages={prototypeLivePages} prototypeSlug={plan.prototype.project} allowedHosts={view.native?.projectPreviewHost ? [view.native.projectPreviewHost] : undefined} {nativeRequest} read={() => proto.readImport(plan.prototype.project, nativeRequest)} close={() => (selection = undefined)} commit={protoMeta?.commit?.commit} commitState={protoMeta?.commit?.stateInfo} build={protoMeta?.build} buildProgress={activeCommitBuild?.projectProgress} />

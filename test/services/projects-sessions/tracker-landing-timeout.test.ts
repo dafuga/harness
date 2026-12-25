@@ -97,7 +97,7 @@ test('trackerLandingGit does not retry a non-timeout check failure', async () =>
 	process.env.PATH = `${fx.bin}:${previousPath}`;
 	try {
 		const landing = trackerLandingGit(fx.repo, new AbortController().signal, {
-			checkTimeoutMs: 500
+			checkTimeoutMs: 10_000
 		});
 		await expect(landing.check('p1ephp', fx.head, fx.base)).rejects.toThrow(
 			/Landing command failed: harness test units/

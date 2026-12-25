@@ -6,9 +6,10 @@ import { dirname, join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { declaredContract } from '../../src/workflows/development-tooling/load-units/unit-index-service/deriveContract';
 import { scanExports } from '../../src/utils/development-tooling/scanExports';
-import { replayJudgeBuiltFactory } from '../../src/commands/development-tooling/factory-command/factoryBuildReplayJudge';
+import { judgeUnitFactory } from '../../src/commands/development-tooling/factory-command/FactoryBuildFactory.unvalued';
 import { hubUnits } from './checkHubUnits';
 import { checkGit } from './checkGit';
+import { pictureJobs } from './TestFactory/pictureSets';
 import type { UnitJob, Shot } from './checkUnitProtocol.types';
 import type { HubUnit } from './checkUnits.types';
 import home from '../../specification/scenarios/hub-home.json' with { type: 'json' };
@@ -16,8 +17,7 @@ import design from '../../packages/reports/src/lib/projects-sessions/hub-home/hu
 
 export function screenshots(unit: HubUnit): Shot[] {
 	const { id, kind, name, pages } = unit;
-	if (name === 'AppShell') return [];
-	if (kind === 'factory' || name === 'LabelOverlayToggle') return [];
+	if (kind === 'factory' || ['AppShell', 'LabelOverlayToggle'].includes(name)) return [];
 	const info = Object.values(design.contracts).find((item) => item.id === name);
 	const states = new Set<string>([
 		'default',
@@ -83,7 +83,7 @@ export function unitJobs(root: string, changed?: string[], includeTests = false)
 		}
 		if (unit.kind === 'factory') {
 			jobs.push({ id: unit.id, files, factory: unit.name });
-		} else for (const shot of screenshots(unit)) jobs.push({ id: shot.id, shot, files });
+		} else jobs.push(...pictureJobs(root, unit.name, screenshots(unit), files));
 	}
 	addModules(root, jobs);
 	if (new Set(jobs.map((job) => job.id)).size !== jobs.length) throw Error('Duplicate test unit');
@@ -144,8 +144,7 @@ export async function runContract(root: string, job: UnitJob) {
 	if (job.module) return verifyContract(root, job.module);
 	if (!job.factory) throw Error('Expected factory or module');
 	if (!hasBuiltFactoryReplay(root, job.factory)) return runSourceFixture(job.factory);
-	const replay = await replayJudgeBuiltFactory(job.factory, { root });
-	if (!replay.passed) throw Error('Mock replay failed ' + job.factory);
+	await judgeUnitFactory(root, job.factory);
 }
 
 function addModules(root: string, jobs: UnitJob[]) {

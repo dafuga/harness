@@ -7,7 +7,7 @@ import type { FactoryPlanReceipt } from '../src/commands/development-tooling/fac
 import type { ApprovalRecord } from './factory-four-tool-audit.types';
 
 const ROOT = process.cwd();
-const FOUR_FACTORIES = ['DesignFactory', 'PlanFactory', 'BuildFactory', 'TestFactory'] as const;
+const FACTORIES = ['DesignFactory', 'BuildFactory', 'TestFactory'] as const;
 
 function readJson<T>(relPath: string): T {
 	return JSON.parse(readFileSync(join(ROOT, relPath), 'utf8')) as T;
@@ -19,7 +19,7 @@ function sha256(relPath: string): string {
 		.digest('hex');
 }
 
-test.each(FOUR_FACTORIES)(
+test.each(FACTORIES)(
 	'%s has a valid spec, 1:1 plan parts, and built step files with judge rows',
 	(name) => {
 		const specPath = `designs/factories/${name}/factory.json`;
@@ -43,7 +43,7 @@ test.each(FOUR_FACTORIES)(
 	}
 );
 
-test.each(['DesignFactory', 'PlanFactory', 'BuildFactory'] as const)(
+test.each(['DesignFactory', 'BuildFactory'] as const)(
 	'%s design and plan approved.json hashes match the committed files',
 	(name) => {
 		const designApproval = readJson<ApprovalRecord>(`designs/factories/${name}/approved.json`);
@@ -73,6 +73,7 @@ test('CLI command factories stay valid and distinct from the built UI/feature fa
 	expect(factoryPlan.valid, factoryPlan.errors.join('; ')).toBe(true);
 	expect(factoryBuild.valid, factoryBuild.errors.join('; ')).toBe(true);
 	expect(factoryPlan.spec!.steps.map((s) => s.id)).toEqual([
+		'check-factory-references',
 		'read-approved-design',
 		'synthesize-parts',
 		'write-contracts-judge-rows',
@@ -81,16 +82,16 @@ test('CLI command factories stay valid and distinct from the built UI/feature fa
 		'commit-request-approval'
 	]);
 	expect(factoryBuild.spec!.steps.map((s) => s.id)).toEqual([
+		'check-factory-references-start',
 		'check-approvals',
 		'prepare-waves',
 		'build-and-judge',
+		'check-factory-references-before-land',
 		'record-and-review'
 	]);
 
-	const planFactory = readJson<FactorySpec>('designs/factories/PlanFactory/factory.json');
 	const buildFactory = readJson<FactorySpec>('designs/factories/BuildFactory/factory.json');
-	expect(planFactory.steps).toHaveLength(15);
-	expect(buildFactory.steps).toHaveLength(17);
+	expect(buildFactory.steps).toHaveLength(19);
 });
 
 test('DesignFactory approve flow covers record-approval and package.json ships DesignFactory and TestFactory', () => {

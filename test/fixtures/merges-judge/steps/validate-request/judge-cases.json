@@ -1,0 +1,131 @@
+[
+	{
+		"id": "validate-request:call",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A claim request is read for the authenticated peer.",
+		"input": {
+			"peer": "spoke-7",
+			"path": "/sync/area-claim",
+			"body": "{\"repo\":\"Example/Repo\",\"id\":\"item-1\",\"token\":\"manual:one\",\"areas\":[\"src/a.ts\"]}"
+		},
+		"expect": {
+			"output": {
+				"validated-request": {
+					"repo": "example/repo",
+					"id": "item-1",
+					"token": "manual:one",
+					"node": "spoke-7",
+					"attempt": 1,
+					"areas": ["src/a.ts"],
+					"inferred": []
+				}
+			}
+		}
+	},
+	{
+		"id": "validate-request:invalid-request",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "An area that climbs out of the repository is refused.",
+		"input": {
+			"peer": "spoke-7",
+			"path": "/sync/area-claim",
+			"body": "{\"repo\":\"Example/Repo\",\"id\":\"item-1\",\"token\":\"manual:one\",\"areas\":[\"../x\"]}"
+		},
+		"expect": {
+			"error": "INVALID_REQUEST"
+		}
+	},
+	{
+		"id": "validate-request:wrong-peer",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The live code takes the node from the authenticated peer, so a body naming one is invalid.",
+		"input": {
+			"peer": "spoke-7",
+			"path": "/sync/area-claim",
+			"body": "{\"repo\":\"Example/Repo\",\"id\":\"item-1\",\"token\":\"manual:one\",\"areas\":[\"src/a.ts\"],\"node\":\"box-9\"}"
+		},
+		"expect": {
+			"error": "INVALID_REQUEST"
+		}
+	},
+	{
+		"id": "validate-request:stale-generation",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "The live code sets the generation itself, so a body carrying one is invalid.",
+		"input": {
+			"peer": "spoke-7",
+			"path": "/sync/area-claim",
+			"body": "{\"repo\":\"Example/Repo\",\"id\":\"item-1\",\"token\":\"manual:one\",\"areas\":[\"src/a.ts\"],\"generation\":2}"
+		},
+		"expect": {
+			"error": "INVALID_REQUEST"
+		}
+	},
+	{
+		"id": "validate-request:overlapping-claim",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "Reading does not judge overlap; the claim is read normally.",
+		"input": {
+			"peer": "spoke-7",
+			"path": "/sync/area-claim",
+			"body": "{\"repo\":\"Example/Repo\",\"id\":\"item-1\",\"token\":\"manual:one\",\"areas\":[\"src\"]}"
+		},
+		"expect": {
+			"output": {
+				"validated-request": {
+					"repo": "example/repo",
+					"id": "item-1",
+					"token": "manual:one",
+					"node": "spoke-7",
+					"attempt": 1,
+					"areas": ["src"],
+					"inferred": []
+				}
+			}
+		}
+	},
+	{
+		"id": "validate-request:held-landing",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A landing request is read for the authenticated peer.",
+		"heldOut": true,
+		"input": {
+			"peer": "box-2",
+			"path": "/sync/landing",
+			"body": "{\"repo\":\"Sample/Other\",\"ticket\":\"0f8fad5b-d9cb-469f-a165-70867728950e\",\"id\":\"abc123\",\"pr\":42,\"action\":\"wait\"}"
+		},
+		"expect": {
+			"output": {
+				"validated-request": {
+					"repo": "sample/other",
+					"ticket": "0f8fad5b-d9cb-469f-a165-70867728950e",
+					"node": "box-2",
+					"id": "abc123",
+					"pr": 42,
+					"action": "wait"
+				}
+			}
+		}
+	},
+	{
+		"id": "validate-request:held-extra-key",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A body that names its own node is refused.",
+		"heldOut": true,
+		"input": {
+			"peer": "box-2",
+			"path": "/sync/area-claim",
+			"body": "{\"repo\":\"Sample/Other\",\"id\":\"item-9\",\"token\":\"manual:two\",\"areas\":[\"docs\"],\"node\":\"spoke-7\"}"
+		},
+		"expect": {
+			"error": "INVALID_REQUEST"
+		}
+	}
+]

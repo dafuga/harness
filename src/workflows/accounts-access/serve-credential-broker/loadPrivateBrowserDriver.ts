@@ -2,13 +2,15 @@
 import { lstatSync, realpathSync, rmSync } from 'node:fs';
 import { dirname, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { relayOrigin } from '../../../../packages/remote/src/utils/networking-security/relayOrigin';
 import { VaultPeerAdapter } from '../../../adapters/accounts-access/VaultPeerAdapter';
 import { ProtectedBrowserAdapter } from '../../../adapters/execution-runtimes/ProtectedBrowserAdapter';
 import { openSqlite } from '../../../adapters/development-tooling/openSqlite';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import type {
 	PrivateBrowserDriver,
-	PrivateBrowserExecutorOptions
+	PrivateBrowserExecutorOptions,
+	PrivateBrowserViewers
 } from '../serveCredentialBroker.types';
 
 /** Load operator-pinned browser callbacks, keeping peer checks and the process lock in Harness. */
@@ -25,6 +27,8 @@ export async function loadPrivateBrowserDriver(
 	const { agentSocket, deviceId, reviewedRead, cleanup, reviewedField, submitField, viewer } =
 		driver;
 	validateAgentSocket(agentSocket, brokerSocket, executorUid);
+	const container = driver.protectedBrowser && new ProtectedBrowserAdapter(driver.protectedBrowser);
+	const viewers = viewersOf(driver.viewerRelay, container);
 	const release = lockExecutor(agentSocket);
 	try {
 		removeStaleSocket(agentSocket, executorUid);
@@ -43,7 +47,8 @@ export async function loadPrivateBrowserDriver(
 				viewer,
 				phonePort: driver.phonePort,
 				phoneSignIn: driver.phoneSignIn && { subject: driver.phoneSignIn.subject },
-				container: driver.protectedBrowser && new ProtectedBrowserAdapter(driver.protectedBrowser)
+				container,
+				viewers
 			},
 			release
 		};
@@ -51,6 +56,19 @@ export async function loadPrivateBrowserDriver(
 		release();
 		throw error;
 	}
+}
+
+function viewersOf(
+	relay: PrivateBrowserDriver['viewerRelay'],
+	browser?: ProtectedBrowserAdapter
+): PrivateBrowserViewers | undefined {
+	if (!relay) return undefined;
+	const { origin, name } = relay;
+	const named = typeof name === 'string' && name.length > 0 && name.length <= 80;
+	if (!browser || !named || relayOrigin(origin) !== origin) {
+		throw new ExpectedCliError('Viewers need the encrypted browser, a name and a relay origin.');
+	}
+	return { origin, name, browser };
 }
 
 function executorRoles(uid: string | undefined) {

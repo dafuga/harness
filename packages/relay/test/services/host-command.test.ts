@@ -2,9 +2,11 @@ import type { Phone, Address } from './host-command.test.types';
 import { afterAll, beforeAll, expect, test } from 'vitest';
 import { randomId } from '../../../remote/src/index';
 import {
+	command,
 	connectDevice,
 	connectHost,
 	openDevice,
+	ownerOf,
 	pairDevice,
 	registerHost,
 	type TestHost
@@ -151,4 +153,27 @@ test('packets of a device are dropped and answered host-offline while the host i
 	]);
 	waiting.close();
 	back.close();
+});
+
+test('what a host says for the list of its owner ends with its connection', async () => {
+	const lister = await registerHost(relay);
+	const facts = async () => {
+		const reply = await relay.manage('summary', ownerOf(lister));
+		return ((await reply.json()) as { facts?: object }).facts;
+	};
+	const first = await connectHost(relay, lister);
+	expect(await facts()).toBeUndefined();
+	const said = { taskTitle: 'Check a date', agentName: 'Architect', state: 'live' };
+	expect(await command(first, { type: 'host-facts', facts: said })).toMatchObject({ ok: true });
+	expect(await facts()).toEqual(said);
+	expect(await command(first, { type: 'host-facts', facts: {} })).toMatchObject({ ok: true });
+	expect(await facts(), 'replaced, not added to').toEqual({});
+	await command(first, { type: 'host-facts', facts: said });
+	first.close();
+	await first.closed;
+	expect(await facts()).toBeUndefined();
+	const next = await connectHost(relay, lister);
+	expect(await facts(), 'nothing was kept').toBeUndefined();
+	next.send({ type: 'host-facts', ref: 'r-1', facts: { address: 'shop.example' } });
+	expect((await next.closed).code).toBe(4400);
 });

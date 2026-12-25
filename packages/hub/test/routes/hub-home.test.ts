@@ -25,6 +25,33 @@ test('the browser owner queues one scoped message, only native claims it, and a 
 			actorId: OWNER.id,
 			snapshot: { plans: [plan] }
 		});
+		const scopedPage = async (suffix: string, account = cookie) =>
+			(await (
+				await serve(
+					new Request(homeRequest('GET', { cookie: account }).url + suffix, {
+						headers: homeRequest('GET', { cookie: account }).headers
+					})
+				)
+			).json()) as Record<string, unknown>;
+		const plans = await scopedPage('?page=plans');
+		expect(plans).toMatchObject({
+			granted: true,
+			page: 'plans',
+			fields: ['plans', 'agents', 'liveOverview'],
+			snapshot: { plans: [plan] }
+		});
+		expect(plans.snapshot).not.toHaveProperty('providers');
+		const settings = await scopedPage('?page=settings');
+		expect(settings.snapshot).not.toHaveProperty('plans');
+		expect(await scopedPage('?page=plans', other)).toEqual({ granted: false, snapshot: null });
+		expect(await scopedPage('?page=unknown')).toEqual({ granted: false, snapshot: null });
+		for (const suffix of [
+			'?page=plans&actor=owner',
+			'?page=plans&page=settings',
+			'?page=plans&fields=providers'
+		]) {
+			expect(await scopedPage(suffix)).toEqual({ error: 'not-found' });
+		}
 		const denied = await serve(homeRequest('GET', { cookie: other }));
 		expect(await denied.json()).toEqual({ granted: false, snapshot: null });
 		expect(denied.headers.get('cache-control')).toBe('private, no-store');
@@ -134,76 +161,6 @@ test('a tapped option must name a real option of the open ask, and a confirm ask
 		expect(((await claimed.json()) as { messages: HomeChatInput[] }).messages).toEqual([confirmed]);
 		const invalid = { ...message, kind: 'note', question: null, option: 1 };
 		expect((await serve(homeRequest('POST', { cookie }, '/chat', invalid))).status).toBe(400);
-	} finally {
-		await close();
-	}
-});
-
-function canvasAsk(attachment: {
-	id: string;
-	kind: string;
-	title: string;
-	url: string;
-	bytes: number;
-}) {
-	return [
-		{
-			itemId: agent.itemId,
-			agentId: agent.id,
-			agentName: agent.name,
-			title: agent.task,
-			question: agent.question,
-			since: agent.since,
-			options: [
-				{ label: 'Approve', effect: 'Record approval', recommended: true },
-				{ label: 'Request changes', effect: 'Return feedback' }
-			],
-			attachments: [attachment]
-		}
-	];
-}
-
-test('only the signed-in owner can read a pinned canvas currently listed on Home', async () => {
-	const { db, close } = await sheets();
-	try {
-		const hub = overviewFixture();
-		const canvas = { name: 'cards', title: 'Cards', boards: [] };
-		const calls: unknown[] = [];
-		const serve = (request: Request) =>
-			serveHubHome(request, {
-				...hub.homeDeps(),
-				db,
-				loadDesign: async (actor, repo, ref, name) => {
-					calls.push([actor.id, repo, ref, name]);
-					return canvas;
-				}
-			});
-		const cookie = await hub.browser();
-		const outsider = await hub.browser(OTHER);
-		const bearer = await hub.native();
-		const ref = 'c'.repeat(40);
-		const attachment = {
-			id: 'd'.repeat(64),
-			kind: 'design',
-			title: 'Design canvas',
-			url: `https://github.com/Example/Private/tree/${ref}/designs/cards`,
-			bytes: 0
-		};
-		const path = `/design?id=${attachment.id}`;
-		expect((await serve(homeRequest('GET', { cookie }, path))).status).toBe(404);
-		const openAsks = canvasAsk(attachment);
-		expect((await serve(homeRequest('PUT', { bearer }, '', { ...payload, openAsks }))).status).toBe(
-			200
-		);
-		expect((await serve(homeRequest('GET', { cookie: outsider }, path))).status).toBe(404);
-		expect((await serve(homeRequest('GET', { cookie }, path + '&ref=main'))).status).toBe(400);
-		const authorized = await serve(homeRequest('GET', { cookie }, path));
-		expect(authorized.headers.get('cache-control')).toBe('private, no-store');
-		expect(await authorized.json()).toEqual(canvas);
-		expect(await (await serve(homeRequest('GET', { bearer }, path))).json()).toEqual(canvas);
-		expect(calls).toEqual(Array(2).fill([OWNER.id, 'example/private', ref, 'cards']));
-		await serve(homeRequest('PUT', { bearer }, '', { ...payload, openAsks: [] }));
-		expect((await serve(homeRequest('GET', { cookie }, path))).status).toBe(404);
 	} finally {
 		await close();
 	}

@@ -12,7 +12,15 @@ export interface TrackerSessionHealthIssue {
 	item_id: string;
 	host: string;
 	session: string | null;
-	kind: 'missing' | 'launch-stuck' | 'orphan' | 'finished' | 'finished-run-pane' | 'idle-run';
+	/** `manual-liveness-unknown`: a silent hand session; Chief of Staff is told once. */
+	kind:
+		| 'missing'
+		| 'manual-liveness-unknown'
+		| 'launch-stuck'
+		| 'orphan'
+		| 'finished'
+		| 'finished-run-pane'
+		| 'idle-run';
 	reason: string;
 	identity: string;
 	recover?: boolean;

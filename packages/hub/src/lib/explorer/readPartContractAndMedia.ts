@@ -17,10 +17,7 @@ const PAGE_SCREENSHOT_SLUGS: Record<string, string> = {
 	HubProjectOverviewPage: 'projects',
 	HubProjectFactoriesPage: 'factories',
 	HubExplorePartsPage: 'explore',
-	HubAgentsPage: 'agents',
-	HubPlansPage: 'plans',
-	HubSettingsPage: 'settings',
-	HubVaultPage: 'vault'
+	HubAgentsPage: 'agents'
 };
 
 const STATE_PROP_NAMES = new Set([

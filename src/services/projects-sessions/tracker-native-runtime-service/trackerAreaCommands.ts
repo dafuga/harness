@@ -61,6 +61,37 @@ const unchecked =
 function unrecorded(reason: string, warnings: string[] = []): AreaDecision {
 	return { allowed: true, recorded: false, reason, warnings };
 }
+function missingCheckoutError(error: unknown): boolean {
+	const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined;
+	return (
+		code === 'ENOENT' ||
+		(error instanceof TrackerHostProcessError && error.message === 'Checkout is unavailable')
+	);
+}
+
+function areaFallback(
+	options: TrackerNativeRuntimeOptions,
+	found: readonly string[],
+	error?: unknown
+): AreaDecision {
+	const warnings = [...found, unchecked];
+	if (missingCheckoutError(error))
+		return {
+			allowed: false,
+			recorded: false,
+			reason: 'Tracker repository checkout is unavailable on this computer',
+			warnings
+		};
+	if (options.ownsJob && !options.ownsJob('claims'))
+		return {
+			allowed: false,
+			recorded: false,
+			reason: 'Waiting for the Tracker hub area check',
+			warnings
+		};
+	return unrecorded('Area overlap was not fully checked', warnings);
+}
+
 /** A fenced launch cannot substitute its local journal for the remote claim owner. */
 function claimInspector(
 	options: TrackerNativeRuntimeOptions,
@@ -68,7 +99,6 @@ function claimInspector(
 	history: (id: string) => string
 ) {
 	const routes = Object.entries(options.hostEffects?.launch?.repositories ?? {});
-
 	return async (
 		item: Item,
 		attempt: Attempt,
@@ -100,15 +130,8 @@ function claimInspector(
 			};
 			const decision = await claim(request);
 			return { ...decision, warnings: [...found, ...decision.warnings] };
-		} catch {
-			if (options.ownsJob && !options.ownsJob('claims'))
-				return {
-					allowed: false,
-					recorded: false,
-					reason: 'Waiting for the Tracker hub area check',
-					warnings: [...found, unchecked]
-				};
-			return unrecorded('Area overlap was not fully checked', [...found, unchecked]);
+		} catch (error) {
+			return areaFallback(options, found, error);
 		}
 	};
 }

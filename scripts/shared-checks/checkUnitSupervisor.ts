@@ -122,11 +122,6 @@ if (import.meta.main) {
 	if (!/^(https:\/\/github.com\/|git@github.com:)dafuga\/harness(?:\.git)?$/i.test(remote))
 		process.exit(1);
 	mkdirSync(home, { recursive: true, mode: 0o700 });
-	if (acquire(lock)) {
-		try {
-			await watch();
-		} finally {
-			unlinkSync(lock);
-		}
-	}
+	// No top-level await here: bundled into the CLI it deadlocks every command before it starts.
+	if (acquire(lock)) void watch().finally(() => unlinkSync(lock));
 }

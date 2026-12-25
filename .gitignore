@@ -18,6 +18,7 @@ target/
 
 # harness design render
 output/designs/
+output/built-factories/*/progress.json
 
 # Ephemeral runner reports from the desktop preview integration units
 /.harness/e2e-artifacts/harness-e2e-*/

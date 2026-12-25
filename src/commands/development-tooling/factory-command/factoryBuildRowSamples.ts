@@ -16,7 +16,7 @@ function sampleInput(names: string[]): Record<string, unknown> {
 
 /** The build model's sample for the row when it wrote one; otherwise name placeholders. */
 export function rowInput(row: FactoryJudgeRow, names: string[], samples?: FactoryRowSamples) {
-	const written = samples?.[row.id];
+	const written = row.input ?? samples?.[row.id];
 	const sample = withSharedInputs(row, isRecord(written) ? written : sampleInput(names));
 	if (!row.actionReplies || row.lane === 'failure' || row.scenario !== 'success') return sample;
 	const scripts = isRecord(sample.$actions) ? sample.$actions : {};

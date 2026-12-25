@@ -1,0 +1,172 @@
+{
+  "model": "muse-ember-1.1",
+  "key": "d4edc1a3e7a512c3caada762c071597c2a223a8569d8929b87196c3e4fb07d6c",
+  "references": [
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-TasksPage-default-desktop.png",
+      "sha256": "39b59634932af090fe2445dbd78e6830152c82272344e842a3532beeee334a01"
+    },
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-TasksPage-default-phone.png",
+      "sha256": "b95cebe54de1d7701e2dfb9267f9f68d1c74e1ac2e767a5861c1d8c10917de36"
+    }
+  ],
+  "modelMs": 12829,
+  "design": {
+    "title": "Tasks",
+    "summary": "23 open across 8 projects",
+    "tabs": [
+      "All",
+      "BuildFlexity",
+      "Personal",
+      "Harness",
+      "Harbor",
+      "Boating",
+      "Email Router",
+      "Nudge",
+      "RNG"
+    ],
+    "sections": [
+      {
+        "heading": "Needs you 8",
+        "component": "TaskCard",
+        "items": [
+          {
+            "title": "Offline download stuck at 0 of 189 on iPhone",
+            "detail": "From your comment on Staging",
+            "meta": "BuildFlexity",
+            "status": "Opus 5.5 · needs you",
+            "value": "18m",
+            "actions": [
+              "Choose"
+            ]
+          },
+          {
+            "title": "Your turn: chess with your uncle",
+            "detail": "",
+            "meta": "Personal",
+            "status": "Gemini Neon · needs you",
+            "value": "9m",
+            "actions": [
+              "Play"
+            ]
+          },
+          {
+            "title": "Design ready: calendar for reminders and jobs",
+            "detail": "",
+            "meta": "Harness",
+            "status": "Opus 5.5 · needs you",
+            "value": "14m",
+            "actions": [
+              "Review"
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "To do 7",
+        "component": "TaskCard",
+        "items": [
+          {
+            "title": "Make the Hub work offline on every device",
+            "detail": "Big task, needs a map",
+            "meta": "Harness",
+            "status": "Opus 5.5 · queued",
+            "value": "25m",
+            "actions": []
+          },
+          {
+            "title": "Remove old email routes 19 to 22",
+            "detail": "",
+            "meta": "Email Router",
+            "status": "Ember · queued",
+            "value": "3h",
+            "actions": []
+          }
+        ]
+      },
+      {
+        "heading": "In progress 4",
+        "component": "TaskCard",
+        "items": [
+          {
+            "title": "Prototype of every Hub page",
+            "detail": "",
+            "meta": "Harness",
+            "status": "Opus 5.5 · running",
+            "value": "now",
+            "actions": []
+          },
+          {
+            "title": "Map every page to its factories and components",
+            "detail": "",
+            "meta": "Harness",
+            "status": "Astra · running",
+            "value": "26m",
+            "actions": []
+          }
+        ]
+      },
+      {
+        "heading": "Waiting 3",
+        "component": "TaskCard",
+        "items": [
+          {
+            "title": "Set up read-only Gmail access",
+            "detail": "Waiting for the second Mac",
+            "meta": "Harness",
+            "status": "Astra · waiting",
+            "value": "1h",
+            "actions": []
+          },
+          {
+            "title": "Alert rule for the live player check",
+            "detail": "Waiting for the next live alert",
+            "meta": "RNG",
+            "status": "Gemini Neon · waiting",
+            "value": "4h",
+            "actions": []
+          }
+        ]
+      },
+      {
+        "heading": "Paused 1",
+        "component": "TaskCard",
+        "items": [
+          {
+            "title": "Shorter sign-up text message",
+            "detail": "",
+            "meta": "Nudge",
+            "status": "Ember · paused",
+            "value": "2d",
+            "actions": [
+              "Done"
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Done 3",
+        "component": "TaskCard",
+        "items": [
+          {
+            "title": "Done button only on tasks that need you",
+            "detail": "",
+            "meta": "Harness",
+            "status": "Ember · done",
+            "value": "Today",
+            "actions": []
+          },
+          {
+            "title": "Every Hub request goes through a factory",
+            "detail": "",
+            "meta": "Harness",
+            "status": "Astra · done",
+            "value": "Yesterday",
+            "actions": []
+          }
+        ]
+      }
+    ]
+  }
+}

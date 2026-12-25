@@ -103,7 +103,7 @@ function trackerAutolaunchStatus(
 			return reason ? { ...item, reason } : item;
 		}),
 		active_runs: runs.active,
-		...trackerRequestWaits(runtime, allRequests),
+		...trackerRequestWaits(runtime, allRequests, scheduler),
 		computers: trackerFleetHealth(runtime, runs.started, { now, samples, scheduler })
 	};
 }

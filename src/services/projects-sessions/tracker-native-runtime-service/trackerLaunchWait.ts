@@ -60,21 +60,26 @@ function currentTaskTable({ store, ladderConfig, now }: TrackerNativeRuntimeServ
 }
 
 /** Why a requested launch has not started, from stored state and each launcher's latest report. */
-export function trackerLaunchWait(runtime: TrackerNativeRuntimeService, item: LaunchWaitItem) {
+export function trackerLaunchWait(
+	runtime: TrackerNativeRuntimeService,
+	item: LaunchWaitItem,
+	scheduler = runtime.scheduler
+) {
 	const node = canonicalNode(runtime.store.node, {});
 	const target = item.launch_target ?? item.computer;
 	const computer = target && target !== 'auto' ? canonicalNode(target, {}) : node;
 	const reason =
 		itemWait(item) ??
 		parityGateWait(runtime, item) ??
-		(computer === node ? localWait(runtime, item) : peerWait(runtime, item, computer));
+		(computer === node ? localWait(scheduler, item) : peerWait(runtime, item, computer));
 	return { computer, reason };
 }
 
 /** Every request without a started run, split into launchable and held ones. */
 export function trackerRequestWaits(
 	runtime: TrackerNativeRuntimeService,
-	pending = runtime.scheduler?.status(0).stuck ?? []
+	pending = runtime.scheduler?.status(0).stuck ?? [],
+	scheduler = runtime.scheduler
 ) {
 	const rows = readLaunchWaitItems(
 		runtime.store.database,
@@ -82,7 +87,7 @@ export function trackerRequestWaits(
 	);
 	const requests = pending.flatMap(({ id, title }) => {
 		const item = rows.get(id);
-		return item ? [{ id, title, ...trackerLaunchWait(runtime, item) }] : [];
+		return item ? [{ id, title, ...trackerLaunchWait(runtime, item, scheduler) }] : [];
 	});
 	return {
 		ready: requests.filter(({ reason }) => reason === 'ready'),
@@ -152,7 +157,7 @@ function itemWait(item: LaunchWaitItem): string | undefined {
 	return isTrackerAwaitingAnswer(item) ? 'waiting on Daniel' : undefined;
 }
 
-function localWait({ scheduler }: TrackerNativeRuntimeService, item: LaunchWaitItem) {
+function localWait(scheduler: TrackerNativeRuntimeService['scheduler'], item: LaunchWaitItem) {
 	const runner = scheduler?.runnerStatus(Number.MAX_SAFE_INTEGER);
 	if (!runner?.enabled) return 'launcher disabled on this computer';
 	return reportedWait(runner, item) ?? 'ready';

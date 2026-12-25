@@ -1,4 +1,5 @@
 // @harness-uid u_cbbdjfnu6i
+import type { BrowserFacts } from './RemoteBrowser.types';
 import type { SecurePacket } from './RemoteSecure.types';
 
 export type RelayErrorCode =
@@ -46,7 +47,13 @@ export interface RelayNotice {
 
 /** Relay to host. */
 export type RelayHostFrame =
-	| { type: 'ready'; hostId: string; devices: { deviceId: string; online: boolean }[] }
+	/** `facts` says that this relay knows `host-facts`. An older one hangs up on it. */
+	| {
+			type: 'ready';
+			hostId: string;
+			devices: { deviceId: string; online: boolean }[];
+			facts?: true;
+	  }
 	| { type: 'device-open'; deviceId: string; connectionId: string }
 	| { type: 'device-close'; deviceId: string; connectionId: string }
 	| { type: 'packet'; deviceId: string; connectionId: string; packet: SecurePacket }
@@ -74,6 +81,8 @@ export type RelayHostCommand =
 	  }
 	| { type: 'pairing-deny'; ref: string; pairingId: string }
 	| { type: 'device-revoke'; ref: string; deviceId: string }
+	/** For the owner's list. Kept with this connection only, and gone when it ends. */
+	| { type: 'host-facts'; ref: string; facts: BrowserFacts }
 	| { type: 'device-drop'; deviceId: string; connectionId: string; code: number };
 
 /** Management reaches a host object through a namespace binding only, never the public Worker. */
@@ -107,6 +116,12 @@ export interface RemoteHostRegistration extends RelayRegistered {
 	origin: string;
 }
 
+/** Hub `POST /api/remote/browsers` body: the public half of the private browser's identity. */
+export type BrowserComputerInput = Pick<
+	RemoteHostRegisterInput,
+	'hostId' | 'hostKey' | 'credentialHash'
+>;
+
 /** Hub `POST /api/remote/hosts` body. */
 export interface RemoteHostRegisterInput {
 	accountLinked?: true;
@@ -123,6 +138,8 @@ export interface RemoteHostSummary {
 	online: boolean;
 	generation: number;
 	registeredAt: string;
+	/** Only while it is online. */
+	facts?: BrowserFacts;
 	devices: { deviceId: string; online: boolean; createdAt: string; lastSeenAt: string | null }[];
 }
 export { relayCloseCodes, relayHeaders } from './RemoteRelayValues';

@@ -9,7 +9,7 @@
 	"status": "active",
 	"owns": {
 		"source": ["packages/hub/src/components/projects-sessions/hubHomeReading.ts"],
-		"symbols": ["refresh", "refreshAll", "readFor"]
+		"symbols": ["refresh", "refreshAll", "receiveHome", "readFor"]
 	},
 	"contract": {
 		"origin": "declared",
@@ -46,6 +46,30 @@
 				"description": "In-flight reads and turn counter used to discard outdated completions."
 			},
 			{
+				"name": "receiveHome.state",
+				"type": "Readings",
+				"required": true,
+				"description": "Mutable readings and cached snapshots for the active view."
+			},
+			{
+				"name": "receiveHome.account",
+				"type": "string",
+				"required": true,
+				"description": "Account for which the read started. Late results for another account are ignored."
+			},
+			{
+				"name": "receiveHome.page",
+				"type": "string | undefined",
+				"required": true,
+				"description": "Page for which the read started, or undefined for the original Home read."
+			},
+			{
+				"name": "receiveHome.result",
+				"type": "NonNullable<Readings['home']>",
+				"required": true,
+				"description": "Access decision, projected snapshot and availability information returned by the read."
+			},
+			{
 				"name": "readFor.browser",
 				"type": "HostedBrowser",
 				"required": true,
@@ -68,6 +92,12 @@
 				"type": "string",
 				"required": true,
 				"description": "Signed-in account ID whose Home snapshot may be read and cached."
+			},
+			{
+				"name": "readFor.page",
+				"type": "string",
+				"required": false,
+				"description": "Scopes the request, cache and refresh cycle to one Hub page."
 			}
 		],
 		"outputs": [
@@ -150,6 +180,44 @@
 				"errorStatus": "unknown"
 			},
 			{
+				"name": "receiveHome",
+				"inputs": [
+					{
+						"name": "receiveHome.state",
+						"type": "Readings",
+						"required": true,
+						"description": "Mutable readings and cached snapshots for the active view."
+					},
+					{
+						"name": "receiveHome.account",
+						"type": "string",
+						"required": true,
+						"description": "Account for which the read started. Late results for another account are ignored."
+					},
+					{
+						"name": "receiveHome.page",
+						"type": "string | undefined",
+						"required": true,
+						"description": "Page for which the read started, or undefined for the original Home read."
+					},
+					{
+						"name": "receiveHome.result",
+						"type": "NonNullable<Readings['home']>",
+						"required": true,
+						"description": "Access decision, projected snapshot and availability information returned by the read."
+					}
+				],
+				"outputs": [
+					{
+						"name": "receiveHome",
+						"type": "void",
+						"description": "Updates current readings, clears refused snapshots and retains a permitted projection during a temporary outage."
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
 				"name": "readFor",
 				"inputs": [
 					{
@@ -175,6 +243,12 @@
 						"type": "string",
 						"required": true,
 						"description": "Signed-in account ID whose Home snapshot may be read and cached."
+					},
+					{
+						"name": "readFor.page",
+						"type": "string",
+						"required": false,
+						"description": "Scopes the request, cache and refresh cycle to one Hub page."
 					}
 				],
 				"outputs": [

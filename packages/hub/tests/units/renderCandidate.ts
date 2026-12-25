@@ -9,6 +9,7 @@ import type {
 const CANDIDATE_ORIGIN = 'https://candidate.invalid';
 const VIEWPORTS = {
 	phone: { width: 390, height: 844 },
+	tablet: { width: 834, height: 1194 },
 	desktop: { width: 1440, height: 900 }
 } as const;
 

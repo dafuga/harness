@@ -1,0 +1,218 @@
+[
+	{
+		"id": "validate-refine-request:round",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A new round within its caps.",
+		"checkMode": "contract",
+		"inputs": [
+			"page",
+			"parts",
+			"item",
+			"worktree",
+			"commit",
+			"round",
+			"max-rounds",
+			"max-usd",
+			"max-minutes",
+			"spent-usd",
+			"elapsed-ms",
+			"best",
+			"history",
+			"decision"
+		],
+		"expectedOutputFields": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "validate-refine-request:first",
+		"lane": "call",
+		"scenario": "success",
+		"description": "The first measurement fills every default.",
+		"checkMode": "contract",
+		"inputs": [
+			"page",
+			"parts",
+			"item",
+			"worktree",
+			"commit",
+			"round",
+			"max-rounds",
+			"max-usd",
+			"max-minutes",
+			"spent-usd",
+			"elapsed-ms",
+			"best",
+			"history",
+			"decision"
+		],
+		"expectedOutputFields": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "validate-refine-request:settle",
+		"lane": "call",
+		"scenario": "success",
+		"description": "Settling keeps the decision and its reason, even with the caps used up.",
+		"checkMode": "contract",
+		"inputs": [
+			"page",
+			"parts",
+			"item",
+			"worktree",
+			"commit",
+			"round",
+			"max-rounds",
+			"max-usd",
+			"max-minutes",
+			"spent-usd",
+			"elapsed-ms",
+			"best",
+			"history",
+			"decision"
+		],
+		"expectedOutputFields": [
+			"validated-request"
+		]
+	},
+	{
+		"id": "validate-refine-request:no-best",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A round without a best result.",
+		"checkMode": "contract",
+		"inputs": [
+			"page",
+			"parts",
+			"item",
+			"worktree",
+			"commit",
+			"round",
+			"max-rounds",
+			"max-usd",
+			"max-minutes",
+			"spent-usd",
+			"elapsed-ms",
+			"best",
+			"history",
+			"decision"
+		]
+	},
+	{
+		"id": "validate-refine-request:rounds-range",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "More than 20 rounds.",
+		"checkMode": "contract",
+		"inputs": [
+			"page",
+			"parts",
+			"item",
+			"worktree",
+			"commit",
+			"round",
+			"max-rounds",
+			"max-usd",
+			"max-minutes",
+			"spent-usd",
+			"elapsed-ms",
+			"best",
+			"history",
+			"decision"
+		]
+	},
+	{
+		"id": "validate-refine-request:usd-range",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A money cap above 5 dollars.",
+		"checkMode": "contract",
+		"inputs": [
+			"page",
+			"parts",
+			"item",
+			"worktree",
+			"commit",
+			"round",
+			"max-rounds",
+			"max-usd",
+			"max-minutes",
+			"spent-usd",
+			"elapsed-ms",
+			"best",
+			"history",
+			"decision"
+		]
+	},
+	{
+		"id": "validate-refine-request:minutes-range",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A time cap above 30 minutes.",
+		"checkMode": "contract",
+		"inputs": [
+			"page",
+			"parts",
+			"item",
+			"worktree",
+			"commit",
+			"round",
+			"max-rounds",
+			"max-usd",
+			"max-minutes",
+			"spent-usd",
+			"elapsed-ms",
+			"best",
+			"history",
+			"decision"
+		]
+	},
+	{
+		"id": "validate-refine-request:money-used",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A new round with the money used up.",
+		"checkMode": "contract",
+		"inputs": [
+			"page",
+			"parts",
+			"item",
+			"worktree",
+			"commit",
+			"round",
+			"max-rounds",
+			"max-usd",
+			"max-minutes",
+			"spent-usd",
+			"elapsed-ms",
+			"best",
+			"history",
+			"decision"
+		]
+	},
+	{
+		"id": "validate-refine-request:time-used",
+		"lane": "failure",
+		"scenario": "failure",
+		"description": "A new round with the time used up.",
+		"checkMode": "contract",
+		"inputs": [
+			"page",
+			"parts",
+			"item",
+			"worktree",
+			"commit",
+			"round",
+			"max-rounds",
+			"max-usd",
+			"max-minutes",
+			"spent-usd",
+			"elapsed-ms",
+			"best",
+			"history",
+			"decision"
+		]
+	}
+]

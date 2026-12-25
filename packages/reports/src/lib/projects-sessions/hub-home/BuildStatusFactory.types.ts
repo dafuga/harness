@@ -1,3 +1,4 @@
+import type { toPartTests } from './TestFactory.breakdown';
 import { z } from 'zod';
 import type {
 	BuildBadgeData,
@@ -49,6 +50,10 @@ export const partDesignMatchSummarySchema = z.object({
 	needsReview: z.boolean().optional(),
 	reviewSummary: z.string().nullable().optional(),
 	manualLandCommand: z.string().nullable().optional(),
+	/** Shared by the parts of one build; differences counts those nobody has approved. */
+	buildId: z.string().optional(),
+	planTitle: z.string().nullable().optional(),
+	differences: z.number().int().nonnegative().optional(),
 	rounds: z.array(partDesignMatchRoundSchema)
 });
 export const partBuiltEntrySchema = z.object({
@@ -63,6 +68,8 @@ export const partBuiltEntrySchema = z.object({
 	comparisonStatus: comparisonStatusSchema,
 	comparisonNote: z.string().nullable(),
 	designMatch: partDesignMatchSummarySchema.nullable().optional(),
+	/** The part's latest run record, shaped by toPartTests; absent when none was recorded. */
+	testRun: z.unknown().optional(),
 	percentBuilt: z.number().min(0).max(100).nullable(),
 	builtParts: z.number().int().nonnegative().nullable(),
 	totalParts: z.number().int().nonnegative().nullable(),
@@ -97,6 +104,8 @@ export interface BuildStatusInputPart {
 }
 
 export interface ProjectBuildView {
+	/** Test card and breakdown per part id, for parts with a run record. */
+	readonly partTests?: Readonly<Record<string, ReturnType<typeof toPartTests>>>;
 	readonly project: string;
 	readonly commit: string | null;
 	readonly branch: string | null;

@@ -5,6 +5,7 @@ import type { Receipt, UnitJob, UnitSelection } from './checkUnitProtocol.types'
 import { recordScores, toScore } from './checkUnitScores';
 import { runVitestFiles } from './checkUnitThread';
 import { checkGit } from './checkGit';
+import { readGaps, withGaps } from './TestFactory/prototypeStates';
 
 async function runLocally(root: string, pin: string, jobs: UnitJob[]): Promise<Receipt[]> {
 	const files = jobs.filter((job) => job.testFile);
@@ -39,17 +40,13 @@ export async function gateRows(
 	const targets = new Set(options.target ?? []);
 	const rerun = async (ids: ReadonlySet<string>) => {
 		if (!ids.size) return;
-		const local = await withPool(
-			root,
-			head,
-			jobs.filter((j) => ids.has(j.id) && !j.testFile),
-			{ tree },
-			Infinity
-		);
-		const files = jobs.filter((j) => ids.has(j.id) && j.testFile);
+		const asked = jobs.filter((job) => ids.has(job.id));
+		const shots = asked.filter((job) => !job.testFile);
+		const local = await withPool(root, head, shots, { tree }, Infinity);
+		const files = asked.filter((job) => job.testFile);
 		const result = [...local, ...(files.length ? await runVitestFiles(root, files) : [])];
 		recordScores(home, tree, result.map(toScore));
-		replaceRows(rows, result);
+		replaceRows(rows, withGaps(result, jobs, readGaps(root, base)));
 	};
 	const byId = new Map(jobs.map((job) => [job.id, job]));
 	// Code failures from the other computer run here before they are compared.
@@ -65,10 +62,7 @@ export async function gateRows(
 		measured = await judge();
 	}
 	const ran = new Set([...pending, ...known].map((unit) => unit.id));
-	return regressionGate(
-		jobs.filter((job) => ran.has(job.id)),
-		[...known, ...rows],
-		measured.scores,
-		targets
-	);
+	const judged = jobs.filter((job) => ran.has(job.id));
+	const gate = regressionGate(judged, [...known, ...rows], measured.scores, targets);
+	return { ...gate, baseline: measured.scores.rows().filter((row) => ran.has(row.id)) };
 }

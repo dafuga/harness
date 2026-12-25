@@ -1,0 +1,126 @@
+{
+  "model": "muse-ember-1.1",
+  "key": "2d8f8c5a4a6542ce06998727f489ee4680795fded02c1b92a40dbf874e8fa3da",
+  "references": [
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-SchedulesPage-default-desktop.png",
+      "sha256": "911b3fa147f2eeee9af06ffddd0b1857620f0cef9d6ae9664dea99254c4a62de"
+    },
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-SchedulesPage-default-phone.png",
+      "sha256": "13da132ed28839c4b747b3ed034444a909b045bb48e6abe57c89a9b3e16d0aa4"
+    }
+  ],
+  "modelMs": 13502,
+  "design": {
+    "title": "Schedules",
+    "summary": "2 due now · 6 coming up",
+    "tabs": [
+      "Reminders",
+      "Repeating jobs",
+      "Calendar"
+    ],
+    "sections": [
+      {
+        "heading": "Work",
+        "component": "ListRow",
+        "items": [
+          {
+            "title": "Follow up on the access application",
+            "detail": "Due now",
+            "meta": "Greymass",
+            "status": "Due now",
+            "value": "",
+            "actions": [
+              "Snooze",
+              "Done"
+            ]
+          },
+          {
+            "title": "Check the Harbor staging certificate",
+            "detail": "Mon 21 Dec 10:00",
+            "meta": "Harbor",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Snooze",
+              "Done"
+            ]
+          },
+          {
+            "title": "Call Andriy about the QA checklist",
+            "detail": "Tue 22 Dec 14:00",
+            "meta": "BuildFlexity",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Snooze",
+              "Done"
+            ]
+          },
+          {
+            "title": "Approve the Friday Harness release",
+            "detail": "Fri 25 Dec 09:00",
+            "meta": "Harness · Every week",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Snooze",
+              "Done"
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Personal",
+        "component": "ListRow",
+        "items": [
+          {
+            "title": "Check the Valencia exam dates",
+            "detail": "Due now",
+            "meta": "Boating · Boating Assistant can do this",
+            "status": "Due now",
+            "value": "",
+            "actions": [
+              "Snooze",
+              "Start session"
+            ]
+          },
+          {
+            "title": "Residency appointment check",
+            "detail": "Tomorrow 11:00",
+            "meta": "Personal",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Snooze",
+              "Done"
+            ]
+          },
+          {
+            "title": "Book the boat for the weekend",
+            "detail": "Mon 28 Dec 12:00",
+            "meta": "Boating",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Snooze",
+              "Done"
+            ]
+          },
+          {
+            "title": "Renew the domain names",
+            "detail": "Tue, 5 Jan 2027 09:00",
+            "meta": "Personal · Every year",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Snooze",
+              "Done"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

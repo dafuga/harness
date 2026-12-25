@@ -101,3 +101,12 @@ test('only UI page builds narrow a failed reference check', () => {
 		refCheckFailure({ valid: true }, { name: 'FactoryBuildFactory', bag: {} })
 	).toBeUndefined();
 });
+
+test('only an explicit valid verdict passes', () => {
+	const parts = ['HomePage'];
+	for (const bag of [{}, { valid: 'true' }, { errors: [] }])
+		for (const name of ['UIBuildFactory', 'FactoryBuildFactory'])
+			expect(refCheckFailure(bag, { name, bag: { parts } })).toBe(
+				'Factory reference check failed.'
+			);
+});

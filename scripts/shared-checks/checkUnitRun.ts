@@ -1,142 +1,61 @@
 import { syncPhase } from '../../src/utils/development-tooling/buildTiming';
 import { pageJobs } from '../../src/utils/development-tooling/appBuildWorker';
-import { scheduleNative } from './checkUnitCapacity';
-import { runVitestFiles, nativeWorkerLimit } from './checkUnitThread';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { checkGit } from './checkGit';
-import { withPool } from './checkUnitPoolRun';
 import { gateRows } from './checkUnitGateRun';
-import { carryScores, readScores, recordScores, scoreHost, toScore } from './checkUnitScores';
+import { recordRun } from './TestFactory.testRuns';
 import { allPassed, branchState, recordSelection, resultKeys } from './checkUnitHistory';
 import { unitJobs } from './checkUnitJobs';
-import type { Receipt, UnitRunOptions, UnitSelection, UnitJob } from './checkUnitProtocol.types';
+import { startSweep, type SweepOptions } from './TestFactory/checkUnitSweep';
+import { changedFiles, chosenJobs, isPartial } from './TestFactory/checkUnitSelection';
+import type { UnitRunOptions, UnitSelection } from './checkUnitProtocol.types';
+import { finishRows, knownRows, reusedRows, runPending } from './TestFactory/checkUnitPending';
+import { prototypeReport, readGaps, withGaps } from './TestFactory/prototypeStates';
+export { runLanes } from './TestFactory/checkUnitPending';
 
 export function pinError(root: string, head: string) {
 	if (checkGit(root, ['status', '--porcelain']) || checkGit(root, ['rev-parse', 'HEAD']) !== head)
 		return 'Unit tests require a clean checkout pinned to ' + head;
 }
 
-function resolveChangedFiles(
-	root: string,
-	options: UnitSelection,
-	state: ReturnType<typeof branchState>,
-	base: string | undefined
-) {
-	if (options.base === undefined) return options.changed ?? (base ? state.changed : undefined);
-	if (!/^[a-f0-9]{40}$/.test(options.base)) throw Error('Expected a full base SHA');
-	checkGit(root, ['merge-base', '--is-ancestor', options.base, state.head]);
-	return checkGit(root, ['diff', '--no-renames', '--name-only', '-z', options.base, state.head])
-		.split('\0')
-		.filter(Boolean);
-}
-
 export function selectUnits(root: string, options: UnitSelection) {
 	const state = branchState(root);
 	if (options.commit !== undefined && options.commit !== state.head)
 		throw Error('Unit commit mismatch');
-	const partial =
-		!!options.pages ||
-		options.only !== undefined ||
-		!!options.changed ||
-		options.base !== undefined;
-	if (options.changed?.length === 0 || options.only === '') throw Error('Empty unit filter');
-	if (options.share !== undefined && options.share !== 'all') throw Error('Expected --share all');
-	if (options.full && partial) throw Error('Full runs cannot be filtered');
+	const partial = isPartial(options);
 	const base =
 		options.full || options.pages || options.design || options.only || options.changed
 			? undefined
 			: (options.base ?? state.last);
-	const changed = resolveChangedFiles(root, options, state, base);
+	const changed = changedFiles(root, options, state, base);
 	const catalog = changed?.length === 0 ? [] : unitJobs(root, changed, !options.design);
 	const layoutRoutes = new Set(
 		catalog.flatMap((j) =>
 			j.shot?.kind === 'page' && j.shot.part === options.only ? [j.shot.route] : []
 		)
 	);
-	const jobs = options.pages
-		? pageJobs(root, options.pages, catalog)
-		: catalog.filter(
-				(j) =>
-					!options.only ||
-					j.id === options.only ||
-					j.shot?.part === options.only ||
-					(j.shot?.part === 'AppShell' && layoutRoutes.has(j.shot.route))
-			);
+	const jobs = options.units
+		? chosenJobs(root, options.units)
+		: options.pages
+			? pageJobs(root, options.pages, catalog)
+			: catalog.filter(
+					(j) =>
+						!options.only ||
+						j.id === options.only ||
+						j.shot?.part === options.only ||
+						(j.shot?.part === 'AppShell' && layoutRoutes.has(j.shot.route))
+				);
 	if (!jobs.length && changed?.length !== 0) throw Error('No matching unit');
 	return { state, jobs, base: changed ? base : undefined, partial };
 }
 
-// Give Playwright a third of the slots and reserve one for contract replay.
-export async function runLanes<T>(
-	slots: number,
-	native: (cap: () => number) => Promise<T[]>,
-	pool: (contexts: number) => Promise<T[]>
-) {
-	if (slots < 3) return [...(await native(() => Infinity)), ...(await pool(slots))];
-	const contexts = Math.floor(slots / 3);
-	let busy = true;
-	const [tests, shots] = await Promise.allSettled([
-		native(() => (busy ? slots - contexts - 1 : Infinity)),
-		pool(contexts).finally(() => {
-			busy = false;
-		})
-	]);
-	if (tests.status === 'rejected') throw tests.reason;
-	if (shots.status === 'rejected') throw shots.reason;
-	return [...tests.value, ...shots.value];
-}
-
-/** Results already measured on this exact tree. A failed code unit always runs again. */
-function knownRows(home: string, tree: string, jobs: UnitJob[], options: UnitSelection) {
-	if (options.trial || options.full) return [];
-	const scores = readScores(home, tree);
-	return jobs.flatMap((job): Receipt[] => {
-		const score = scores.get(job.id, scoreHost({}));
-		if (!score || (score.error && score.match === undefined)) return [];
-		const usable = options.against || options.design || !score.error;
-		if (!usable || (options.design && score.designPassed === false)) return [];
-		const { match, designPassed, error } = score;
-		return [{ id: job.id, match, designPassed, error, elapsedMs: 0 }];
-	});
-}
-
-async function runPending(
-	root: string,
-	head: string,
-	pending: UnitJob[],
-	options: UnitSelection & { tree?: string }
-) {
-	const trial = !!options.trial;
-	const filesToRun = pending.filter((job) => job.testFile);
-	const pooled = pending.filter((job) => !job.testFile);
-	const runNative = (cap = () => Infinity) =>
-		scheduleNative(
-			filesToRun,
-			cap,
-			() => nativeWorkerLimit(filesToRun.length),
-			(batch, limit) =>
-				runVitestFiles(root, batch, limit, options.share === 'all' && !trial ? head : undefined)
-		);
-	const runPool = (contexts = Infinity) => withPool(root, head, pooled, options, contexts);
-	return filesToRun.length && pooled.length
-		? runLanes(await nativeWorkerLimit(pending.length + 1), runNative, runPool)
-		: [...(await runNative()), ...(await runPool())];
-}
-
-function finishRows(jobs: UnitJob[], rows: Receipt[], design: boolean) {
-	if (design)
-		for (const row of rows)
-			if (row.designPassed === false) row.error = row.designError ?? 'Prototype target not reached';
-	const order = new Map(jobs.map((job, i) => [job.id, i]));
-	return rows.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
-}
-
-export async function runSelection(root: string, options: UnitSelection) {
+export async function runSelection(root: string, options: SweepOptions) {
 	const started = performance.now();
 	const { state, jobs, partial, base } = syncPhase('selection', () => selectUnits(root, options));
 	const { branch, head, home } = state;
 	const trial = !!options.trial;
+	const selectionMs = performance.now() - started;
 	const initialError = !trial && pinError(root, head);
 	if (initialError) throw Error(initialError);
 	const tree = checkGit(root, ['rev-parse', head + '^{tree}']);
@@ -144,25 +63,32 @@ export async function runSelection(root: string, options: UnitSelection) {
 	const keys = cacheable.length ? resultKeys(root, cacheable) : [];
 	const cache = join(home, 'passed');
 	const files = new Map(cacheable.map((job, i) => [job.id, join(cache, keys[i]!)]));
-	const known = knownRows(home, tree, jobs, options);
+	const find = readGaps(root, options.against);
+	const known = withGaps(knownRows(home, tree, jobs, options), jobs, find);
 	const seen = new Set(known.map((row) => row.id));
 	const pending = jobs.filter((job) => {
 		if (trial || options.full) return true;
 		return !seen.has(job.id) && (job.shot || !existsSync(files.get(job.id)!));
 	});
-	const rows = finishRows(
-		jobs,
-		await runPending(root, head, pending, { ...options, tree }),
-		!!options.design
-	);
+	const run = startSweep({ root, home, tree, jobs, options });
+	const resumed = run.resumed(pending);
+	const done = new Set(resumed.map((row) => row.id));
+	const left = pending.filter((job) => !done.has(job.id));
+	const spent = { codeMs: 0, picturesMs: 0 };
+	const ran = await run.run(() => runPending(root, head, left, { ...options, tree }, spent));
+	const rows = finishRows(jobs, withGaps([...resumed, ...ran], jobs, find), !!options.design);
 	// Preserve failed diagnostics without authorizing cache or branch advancement.
 	const error = trial ? undefined : pinError(root, head);
-	if (!trial && !error) recordScoresFor(root, state, { tree, base, jobs, rows, options });
+	if (!trial && !error) recordRun(root, state, { tree, base, jobs, rows, options });
+	const comparing = performance.now();
+	const earlyCompareMs = await run.settled();
 	const gate =
 		options.against && !trial && !error
 			? await gateRows(root, { home, jobs, pending, rows, known, options })
 			: undefined;
+	const compareMs = performance.now() - comparing;
 	const passed = !error && (gate ? gate.passed : allPassed(pending, rows));
+	run.finish(!error);
 	const elapsedMs = performance.now() - started;
 	if (!trial && !error) recordSelection(state, { cache, files, rows, passed, partial, elapsedMs });
 	return {
@@ -176,29 +102,13 @@ export async function runSelection(root: string, options: UnitSelection) {
 		completed: passed,
 		total: jobs.length,
 		elapsedMs,
+		stages: { selectionMs, ...spent, compareMs, earlyCompareMs },
+		resumed: resumed.length,
 		cached: jobs.length - pending.length,
-		...(gate ? { gate } : {}),
+		...((gate || options.design) && { gate, reused: reusedRows(jobs, pending, known) }),
+		...prototypeReport(root, jobs, [...known, ...rows], find),
 		rows
 	};
-}
-
-function recordScoresFor(
-	root: string,
-	state: ReturnType<typeof branchState>,
-	run: {
-		tree: string;
-		base?: string;
-		jobs: UnitJob[];
-		rows: Receipt[];
-		options: UnitSelection;
-	}
-) {
-	const { tree, base, jobs, rows, options } = run;
-	recordScores(state.home, tree, rows.map(toScore));
-	// A filtered run says nothing about the units it left out.
-	if (!base || options.pages || options.only || options.changed) return;
-	const baseTree = checkGit(root, ['rev-parse', base + '^{tree}']);
-	carryScores(state.home, { base: baseTree, head: tree }, new Set(jobs.map((job) => job.id)));
 }
 
 /** Landing API. Only complete, non-trial selections can advance local history. */

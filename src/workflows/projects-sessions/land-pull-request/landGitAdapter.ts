@@ -1,18 +1,15 @@
 import { execFile } from 'node:child_process';
-import { resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { z } from 'zod';
 import { ExpectedCliError } from '../../../core/development-tooling/errors';
 import { describeCommandFailure } from '../../../commands/projects-sessions/tracker-command/trackerLandingFailure';
 import { repositoryName } from '../../../commands/projects-sessions/tracker-command/trackerLandingRemoteCheck';
 import {
-	buildDiffSummary,
 	checkAncestor,
 	closeLandWorktree,
 	openLandWorktree,
 	pushRebasedHead,
-	rebaseIfNeeded,
-	resolveDefaultActor
+	rebaseIfNeeded
 } from './landGitWorktree';
 import type { GitExec, LandGitAdapter, PullRequestInfo } from './landPullRequest.types';
 
@@ -52,14 +49,9 @@ export function createLandGitAdapter(cwd: string, signal?: AbortSignal): LandGit
 		removeWorktree: (worktree) => closeLandWorktree(git, worktree),
 		isAncestor: (ancestor, descendant, dir) => checkAncestor(git, ancestor, descendant, dir),
 		rebase: (worktree, base) => rebaseIfNeeded(git, worktree, base),
-		treeSha: async (worktree, commit) =>
-			shaSchema.parse(await git(['rev-parse', `${commit}^{tree}`], worktree)),
 		pushBranch: (worktree, headRefName, expectedOid) =>
 			pushRebasedHead(git, worktree, headRefName, expectedOid),
-		mergePull: (repo, pr, head) => squashMergePull(run, repo, pr, head),
-		diffSummary: (worktree, base, head) => buildDiffSummary(git, worktree, base, head),
-		gitCommonDir: async () => resolve(cwd, await git(['rev-parse', '--git-common-dir'])),
-		defaultActor: () => resolveDefaultActor(git)
+		mergePull: (repo, pr, head) => squashMergePull(run, repo, pr, head)
 	};
 }
 

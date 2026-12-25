@@ -1,33 +1,9 @@
-/**
- * Registered Hub backend API factory names matching designs/factories/<Name>/factory.json.
- * Every SvelteKit +server.ts route in packages/hub delegates to one of these factories.
- */
-export type HubWorkerApiFactoryName =
-	| 'TimelinesServerFactory'
-	| 'PrototypesServerFactory'
-	| 'SchedulesServerFactory'
-	| 'QuotaServerFactory'
-	| 'PlansServerFactory'
-	| 'SearchServerFactory'
-	| 'GatewayServerFactory'
-	| 'HomeServerFactory'
-	| 'ChatServerFactory'
-	| 'AgentsServerFactory'
-	| 'TasksServerFactory'
-	| 'PersonalApiFactory'
-	| 'PushNotificationsFactory'
-	| 'SpeechServerFactory'
-	| 'TrackerOverviewFactory'
-	| 'MessagesServerFactory'
-	| 'VaultServerFactory'
-	| 'DownloadsServerFactory'
-	| 'SyncServerFactory'
-	| 'SecureBrowserServerFactory'
-	| 'FeedbackServerFactory'
-	| 'ComputersServerFactory'
-	| 'AppsServerFactory'
-	| 'CommentsServerFactory'
-	| 'PlatformsServerFactory';
+export type {
+	HubWorkerApiFactoryName,
+	HubNodeApiFactoryName,
+	HubApiFactoryName,
+	HubApiFactoryRouteBinding
+} from './HubApiGatewayFactory.bindings.types';
 
 export type LegacyServerFactoryName =
 	| 'HubApiGatewayFactory'
@@ -36,11 +12,8 @@ export type LegacyServerFactoryName =
 	| 'CloudGrantsFactory'
 	| 'OutgoingDraftsFactory'
 	| 'ProtectedBrowserFactory'
-	| 'SpeechTranscriptionFactory';
-
-export type HubNodeApiFactoryName = 'ExplorerFactory';
-
-export type HubApiFactoryName = HubWorkerApiFactoryName | HubNodeApiFactoryName;
+	| 'SpeechTranscriptionFactory'
+	| 'PushNotificationsFactory';
 
 export type HubApiFactoryOperation =
 	| 'default'
@@ -70,6 +43,7 @@ export type HubApiFactoryOperation =
 
 /** Minimal SvelteKit RequestEvent shape accepted by Hub backend factory handlers and tests. */
 export interface HubApiFactoryEvent {
+	fetch?: typeof fetch;
 	request: Request;
 	platform?: App.Platform;
 	url?: URL;
@@ -77,9 +51,3 @@ export interface HubApiFactoryEvent {
 }
 
 export type HubApiFactoryHandler = (event: HubApiFactoryEvent) => Promise<Response>;
-
-export interface HubApiFactoryRouteBinding {
-	factory: HubApiFactoryName;
-	routes: readonly string[];
-	methods: readonly string[];
-}

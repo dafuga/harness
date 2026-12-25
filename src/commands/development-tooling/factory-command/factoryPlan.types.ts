@@ -64,6 +64,14 @@ export interface FactoryJudgeRow {
 	expectedTools?: string[];
 	expectedOutputFields?: string[];
 	fixture?: string;
+	/** The exact input the row runs with, in place of the builder's sample. */
+	input?: Record<string, unknown>;
+	/** The exact outputs or error code the run must give. */
+	expect?: ({ output: Record<string, unknown> } | { error: string }) & {
+		requests?: FactoryRequest[];
+	};
+	/** Never shown to the builder. */
+	heldOut?: boolean;
 }
 
 export interface FactoryPlannedPart {
@@ -177,3 +185,6 @@ export interface FactoryPlanOptions {
 	/** `coordinator`: approve plan.json after the self-check and note it on the item instead of asking. */
 	approver?: FactoryPlanApprover;
 }
+
+/** One outside call a step makes: `family:action`, `tools:name` or `callFactory`, and what it sends. */
+export type FactoryRequest = { action: string; input: Record<string, unknown> };

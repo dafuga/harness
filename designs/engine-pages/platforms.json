@@ -1,0 +1,114 @@
+{
+  "model": "muse-ember-1.1",
+  "key": "8cb75fae13996fe013a5dd13d700d4c91aab4a4c53d8c59b8af3566477e6088d",
+  "references": [
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-PlatformsPage-default-desktop.png",
+      "sha256": "06ffb4ee901427efd8d4b345b71384df6e7770d2a3714669f55b6b20f4a98160"
+    },
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-PlatformsPage-default-phone.png",
+      "sha256": "a4f798b6b58314d65b30e63cbc3e138b1720389c039838802848be89c4e3d43e"
+    }
+  ],
+  "modelMs": 15687,
+  "design": {
+    "title": "Projects",
+    "summary": "Harness runs on 5 platforms",
+    "tabs": [
+      "Harness",
+      "BuildFlexity",
+      "Harbor",
+      "Nudge",
+      "RNG",
+      "Boating",
+      "Email Router"
+    ],
+    "sections": [
+      {
+        "heading": "Harness Hub: 46% built",
+        "component": "Meter",
+        "items": [
+          {
+            "title": "Harness Hub",
+            "detail": "58 of 126 pages, components and factories are built and connected in the real app.",
+            "meta": "Looks 76% like the prototype",
+            "status": "",
+            "value": "46%",
+            "actions": []
+          }
+        ]
+      },
+      {
+        "heading": "Open branches · 18 open · 12 with parts not tested on the head",
+        "component": "ListRow",
+        "items": [
+          {
+            "title": "hub/parts-history",
+            "detail": "9 parts changed · last tested 6ed8e66",
+            "meta": "Testing now",
+            "status": "",
+            "value": "",
+            "actions": []
+          },
+          {
+            "title": "hub/prototype-page",
+            "detail": "1 part changed · last tested b4846b2",
+            "meta": "1 not tested on the head, 1 commit behind",
+            "status": "",
+            "value": "",
+            "actions": []
+          },
+          {
+            "title": "hub/task-card-computer",
+            "detail": "1 part changed · last tested fcdcdcb",
+            "meta": "1 not tested on the head, 2 commits behind",
+            "status": "",
+            "value": "",
+            "actions": []
+          },
+          {
+            "title": "hub/prototype-canvas",
+            "detail": "1 part changed · last tested 540c73c",
+            "meta": "1 not tested on the head, 2 commits behind",
+            "status": "",
+            "value": "",
+            "actions": [
+              "Show all 18"
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Platforms",
+        "component": "PlatformCard",
+        "items": [
+          {
+            "title": "iOS",
+            "detail": "Capacitor",
+            "meta": "4.31.2 · Build 431, TestFlight · Fri 18 Dec",
+            "status": "Update ready",
+            "value": "13 pages · 61 components · 23 app factories · 4 adapters · 1 comment",
+            "actions": []
+          },
+          {
+            "title": "macOS",
+            "detail": "Electron",
+            "meta": "4.32.0 · Build 432, signed · today",
+            "status": "Up to date",
+            "value": "13 pages · 61 components · 23 app factories · 6 adapters",
+            "actions": []
+          },
+          {
+            "title": "Web",
+            "detail": "SvelteKit on Cloudflare Pages",
+            "meta": "4.31.2 · Commit 07c9a3d · Fri 18 Dec",
+            "status": "Live",
+            "value": "13 pages · 61 components · 23 app factories · 3 adapters",
+            "actions": []
+          }
+        ]
+      }
+    ]
+  }
+}

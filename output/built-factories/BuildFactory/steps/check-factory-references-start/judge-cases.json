@@ -1,0 +1,21 @@
+[
+	{
+		"id": "check-factory-references-start:named-target",
+		"lane": "call",
+		"scenario": "success",
+		"description": "A named target is echoed back.",
+		"input": {
+			"name": "ExampleFactory"
+		},
+		"expect": {
+			"output": {
+				"factory-check-start": {
+					"phase": "build-start",
+					"checked": true,
+					"target": "ExampleFactory"
+				}
+			}
+		},
+		"heldOut": true
+	}
+]
