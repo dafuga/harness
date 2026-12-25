@@ -36,23 +36,31 @@ const memory = ({ docker, name }: Box) =>
 	docker(['stats', '--no-stream', '--format', '{{.MemUsage}}', name]);
 const programs = async ({ docker, name }: Box) => docker(['top', name, '-eo', 'args']);
 
-/** Signs in by hand through the stream. Returns how long one picture took, in milliseconds. */
-async function signInByHand(box: Box, seen: () => Promise<string[]>) {
+/** A person takes control through the stream, types on the page and hands back. Then the pictures are timed. */
+async function byHand(
+	box: Box,
+	use: { width: number; events: object[]; done: () => Promise<void> }
+) {
 	const view = new LightBrowserViewAdapter({ connect: () => box.container.view() });
 	try {
 		const { gate, stream, viewer } = await streamFixture({ view });
 		const phone = viewer();
 		const look = (after = 0) => phone.call('browserFrame', { after });
+		const wide = (width: number) =>
+			vi.waitFor(async () => expect((await look()).frame?.width).toBe(width), 20_000);
 		const { lease } = await phone.take();
-		await vi.waitFor(async () => expect((await look()).frame.width).toBe(390), 15_000);
+		await wide(use.width);
 		const { page } = (await look()).frame;
-		const events = [{ type: 'tap', x: 0.5, y: 0.2 }, password, { type: 'key', key: 'Enter' }];
-		const typed = { lease: lease.id, page, sequence: 1, events };
+		const typed = { lease: lease.id, page, sequence: 1, events: use.events };
 		expect(await phone.call('browserInput', typed)).toEqual({ accepted: true });
-		await vi.waitFor(async () => expect(await seen()).toContain('home signed in'), 10_000);
+		await vi.waitFor(use.done, 10_000);
+		// What was meant for the page before never reaches the new one.
+		await vi.waitFor(async () => expect((await look()).frame?.page).not.toBe(page), 10_000);
+		const late = await phone.call('browserInput', { ...typed, sequence: 2 });
+		expect(late).toMatchObject({ accepted: false });
 		await phone.call('browserControl', { action: 'handBack', lease: lease.id });
 		expect(gate.status()).toBe('ready');
-		await vi.waitFor(async () => expect((await look()).frame.width).toBe(1280), 15_000);
+		await wide(1280);
 		const started = Date.now();
 		for (let count = 0, after = 0; count < 30; count++)
 			after = (await look(after)).frame?.sequence ?? after;
@@ -62,6 +70,25 @@ async function signInByHand(box: Box, seen: () => Promise<string[]>) {
 		view.close();
 	}
 }
+
+const signIn = (box: Box, seen: () => Promise<string[]>) =>
+	byHand(box, {
+		width: 390,
+		events: [{ type: 'tap', x: 0.5, y: 0.2 }, password, { type: 'key', key: 'Enter' }],
+		done: async () => expect(await seen()).toContain('home signed in')
+	});
+
+/** Full Chrome's window is never narrower than 500, so the page keeps the phone's shape but is larger. */
+const writeNote = (box: Box, seen: () => Promise<string[]>) =>
+	byHand(box, {
+		width: 500,
+		events: [
+			{ type: 'tap', x: 0.5, y: 0.7 },
+			{ type: 'text', text: 'Synthetic-note' },
+			{ type: 'key', key: 'Enter' }
+		],
+		done: async () => expect(await seen()).toContain('note=Synthetic-note')
+	});
 
 test.skipIf(!socket)(
 	'MOCK shop: the real container opens the light browser, a person signs in, and full Chrome continues',
@@ -83,7 +110,7 @@ test.skipIf(!socket)(
 				expect(await programs(box)).not.toMatch(/Xvnc|dbus-daemon|--remote-debugging-port/u);
 				const seen = await shopIn(box);
 				expect(await ask(box, { ask: 'open', url: `${shop}/home` })).toEqual({ ok: null });
-				measured.pictureMs = await signInByHand(box, seen);
+				measured.pictureMs = await signIn(box, seen);
 				measured.lightMemory = await memory(box);
 				// No network: the account page cannot load, which must never read as signed in.
 				expect(await broker.agent('/read')).toEqual([200, { result: 'unknown' }]);
@@ -95,6 +122,8 @@ test.skipIf(!socket)(
 				expect((await seen()).filter((entry) => entry === 'home signed in')).toHaveLength(2);
 				expect(await programs(box)).not.toMatch(/--remote-debugging|--headless|light-browser/u);
 				measured.fullMemory = await memory(box);
+				measured.fullPictureMs = await writeNote(box, seen);
+				measured.fullWatchedMemory = await memory(box);
 				expect(await lock()).toMatchObject({ saved: true });
 				expect(await open()).toEqual({ status: 'completed' });
 				await vi.waitFor(() => inside('grep', '-qx', 'light', '/tmp/protected/open'), 30_000);
