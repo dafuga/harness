@@ -52,7 +52,7 @@ export function flagRecovery(
 	const mode = launchModeText(store, current, liveness);
 	const continuing = continuesStartedWork(history, store.node);
 	const next = nextCheckText(current, { state, continuing }, now);
-	const reason = `Tracker recovery: ${detail}. Launch mode: ${mode}. Evidence: ${observed}; manual liveness ${livenessText(liveness)}. Next eligible check: ${next}.`;
+	const reason = `Tracker recovery: ${detail}. Launch mode: ${mode}. Evidence: ${observed}; manual liveness ${livenessText(liveness)}. Next eligible check: ${next}. On ${store.node}, Chief of Staff should inspect the launcher and unblock the item when retry is safe.`;
 	recordWatchdogAlert(
 		store,
 		{
@@ -63,7 +63,7 @@ export function flagRecovery(
 			persist: () => saveRecovery(store, key, { ...state, token: null })
 		},
 		now,
-		`${reason} On ${store.node}, Chief of Staff should inspect the launcher and unblock the item when retry is safe.`
+		reason
 	);
 	return null;
 }
