@@ -1,0 +1,1 @@
+{"event":"loop.created","timestamp":"2026-12-25T06:23:55.109Z","name":"qav2st-phone-home-offline","goal":"A paired iPhone opens Home and the Vault while its Mac is away, and no answer is sent from the saved copy.","template":"bug-fix","templateLineage":["bug-fix"]}

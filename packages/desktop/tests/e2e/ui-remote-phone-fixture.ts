@@ -189,14 +189,18 @@ function installPhoneAccount() {
 }
 
 /** A phone in the given state; its computer granted it the two local projects, with agents. */
-export async function remotePhoneFixture(page: Page, state = 'unpaired') {
+export async function remotePhoneFixture(
+	page: Page,
+	state = 'unpaired',
+	lastSeenAt: string | null = seenAt
+) {
 	const outbox = await projectFixture(page);
 	const options: PhoneOptions = {
 		state,
 		origin: relayOrigin,
 		host: { id: pairing.hostId, name: hostName },
 		device: { id: phone.deviceId, name: deviceName },
-		seenAt,
+		seenAt: lastSeenAt,
 		granted: [
 			{ id: alpha, name: 'Alpha' },
 			{ id: beta, name: 'Beta' }
