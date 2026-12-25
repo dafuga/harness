@@ -95,7 +95,9 @@ public struct PrivateBrowserOffer: Decodable, Equatable, Sendable {
               BrokerProtocol.fingerprint(key) == runnerFingerprint else { throw BrokerError.invalidRequest }
         return try Curve25519.KeyAgreement.PublicKey(rawRepresentation: key)
     }
+}
 
+extension PrivateBrowserOffer {
     /// The caller pins the reviewed destination and recipe before requesting biometric access.
     func sealCard(
         _ record: Data, now: Int64, agreement: (P256.KeyAgreement.PublicKey) throws -> SharedSecret
