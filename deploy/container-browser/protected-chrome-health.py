@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import re
 import socket
-from subprocess import DEVNULL, PIPE, SubprocessError, run
+from subprocess import DEVNULL, PIPE, CalledProcessError, SubprocessError, run
 import sys
 from time import monotonic, sleep
 
@@ -29,9 +29,24 @@ def xprop(*args):
     return run(['xprop', *args], stdout=PIPE, stderr=DEVNULL, text=True, timeout=2, check=True).stdout
 
 
+def listed_windows():
+    return re.findall(r'\b0x[0-9a-f]+\b', xprop('-root', '_NET_CLIENT_LIST'))
+
+
+def owned_by(window, pid):
+    """A window can close between the list and this question. One that is still listed has to answer."""
+    try:
+        return xprop('-id', window, '_NET_WM_PID').strip().endswith(f'= {pid}')
+    except CalledProcessError:
+        for _ in range(10):
+            if window not in listed_windows():
+                return False
+            sleep(0.05)
+        raise
+
+
 def chrome_windows(pid):
-    windows = re.findall(r'\b0x[0-9a-f]+\b', xprop('-root', '_NET_CLIENT_LIST'))
-    return {window for window in windows if xprop('-id', window, '_NET_WM_PID').strip().endswith(f'= {pid}')}
+    return {window for window in listed_windows() if owned_by(window, pid)}
 
 
 def children(node):
