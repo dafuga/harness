@@ -29,11 +29,7 @@ function findMatchedPart(
 ): BuildBadgeData | null {
 	const needle = partHint?.trim().toLowerCase() ?? '';
 	if (!needle) return null;
-	return (
-		parts.find((part) => part.partId.toLowerCase() === needle) ??
-		parts.find((part) => part.partId.toLowerCase().includes(needle)) ??
-		null
-	);
+	return parts.find((part) => part.partId.toLowerCase() === needle) ?? null;
 }
 
 function buildCommitSummary(
@@ -42,8 +38,15 @@ function buildCommitSummary(
 ): CommitSummary | null {
 	const sha = shaRaw?.trim() ?? '';
 	if (!sha) return null;
-	const branch = branchRaw?.trim() || 'main';
+	const branch = branchRaw?.trim() ?? '';
 	return { sha, message: branch, author: '', time: '', branch };
+}
+
+function commitStateFor(
+	commit: CommitSummary | null,
+	branchRaw?: string | null
+): CommitStateInfo | null {
+	return commit && branchRaw?.trim() === 'main' ? { state: 'main' } : null;
 }
 
 /** Read project built/commit/test summary through the page engine transport; never fabricates numbers. */
@@ -60,7 +63,7 @@ export async function loadPreviewBuilt(
 		const test = build ? (view.partTests?.[build.partId]?.badge ?? null) : null;
 		return {
 			commit,
-			commitState: commit ? { state: 'main' } : null,
+			commitState: commitStateFor(commit, view.branch),
 			build,
 			buildProgress: view.progress,
 			test
