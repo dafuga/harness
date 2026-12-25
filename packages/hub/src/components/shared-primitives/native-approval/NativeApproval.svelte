@@ -17,6 +17,8 @@
 		'reading' | 'pending' | 'approved' | 'refused' | 'expired' | 'cancelled' | 'unavailable'
 	>('reading');
 	let scope = $state('');
+	/** An approval for one project is never described as all of the person's work. */
+	let oneProject = $state(false);
 	let device = $state('');
 	let code = $state('');
 	let error = $state('');
@@ -28,6 +30,7 @@
 	onMount(async () => {
 		try {
 			const asked = await auth.nativeRequest(handoffId);
+			oneProject = asked.resource !== 'projects';
 			scope = await nativeScope(asked.resource, projects);
 			// Without a name the page still asks; the name is only a label.
 			if (asked.status === 'pending')
@@ -81,7 +84,7 @@
 		if (done)
 			return [
 				'Connected',
-				`${device || 'Your device'} can now open your tasks. Signing out here also disconnects it.`
+				`${device || 'Your device'} can now open ${oneProject ? scope : 'your tasks'}. Signing out here also disconnects it.`
 			];
 		switch (request) {
 			case 'reading':
@@ -165,20 +168,21 @@
 		margin: var(--hx-space-3) 0 0;
 		display: grid;
 		justify-items: center;
-		gap: var(--hx-space-13);
+		gap: var(--hx-space-14);
 		width: 100%;
 	}
 	.approve :global(label) {
 		display: grid;
 		justify-items: center;
-		gap: var(--hx-space-8);
+		gap: var(--hx-space-6);
 		width: 100%;
-		font-size: var(--hx-type-size-compact);
+		font-size: var(--hx-type-size-compact-plus);
+		color: var(--hx-color-hub-text-supporting);
 		font-weight: var(--hx-style-weight-semibold);
 	}
 	.code {
 		box-sizing: border-box;
-		width: min(100%, 22.125rem);
+		width: min(100%, 360px);
 		min-height: calc(var(--hx-space-44) + var(--hx-space-14));
 		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
 		border-radius: var(--hx-radius-large);
@@ -187,14 +191,14 @@
 		text-align: center;
 		text-transform: uppercase;
 		font-family: var(--hx-font-family-code);
-		font-size: var(--hx-type-size-2xl);
+		font-size: var(--hx-type-size-page-title);
 		letter-spacing: var(--hx-style-tracking-caps);
 	}
 	.note {
 		margin: 0;
 		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-sm);
-		line-height: var(--hx-style-leading-tab);
+		font-size: var(--hx-type-size-compact-plus);
+		line-height: var(--hx-style-leading-normal);
 	}
 	:global([data-part='SignInPage'] summary) {
 		margin-bottom: var(--hx-space-3);
@@ -215,21 +219,21 @@
 		align-items: center;
 		justify-content: center;
 		min-height: var(--hx-space-36);
-		padding: 0 var(--hx-space-16);
+		padding: 0 var(--hx-space-15);
 		border: var(--hx-border-thin) solid var(--hx-color-border);
 		border-radius: var(--hx-radius-pill);
-		background: var(--hx-color-surface);
+		background: var(--hx-color-hub-bubble);
 		color: var(--hx-color-text);
 		font: inherit;
-		font-size: var(--hx-type-size-sm);
+		font-size: var(--hx-type-size-compact-plus);
 		font-weight: var(--hx-style-weight-semibold);
 		text-decoration: none;
 		cursor: pointer;
 	}
 	.go {
-		border-color: var(--hx-color-primary);
-		background: var(--hx-color-primary);
-		color: var(--hx-color-primary-contrast);
+		border-color: var(--hx-color-hub-gold);
+		background: var(--hx-color-hub-gold);
+		color: var(--hx-color-hub-on-gold);
 	}
 	.go:disabled {
 		opacity: var(--hx-opacity-disabled);

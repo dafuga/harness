@@ -23,6 +23,8 @@ export interface HostedState {
 	native: { status: string; resource: string | null };
 	/** The name the asking device gave itself; null when it gave none. */
 	deviceName?: string;
+	/** Wrong device codes typed so far. */
+	wrongCodes?: number;
 	data: HostedData;
 	calls: HostedCall[];
 	/** Requests that left the page for Google's own script. */

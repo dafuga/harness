@@ -61,8 +61,8 @@
 		text-align: center;
 		background: var(--hx-color-surface-raised);
 		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
-		border-radius: var(--hx-radius-xlarge);
-		box-shadow: var(--hx-shadow-float);
+		border-radius: var(--hx-radius-dialog);
+		box-shadow: 0 var(--hx-space-8) var(--hx-space-28) var(--hx-color-hub-float);
 	}
 	.logo {
 		display: block;
@@ -74,17 +74,19 @@
 		font-size: var(--hx-type-size-page-title);
 		font-weight: var(--hx-style-weight-bold);
 		line-height: var(--hx-style-leading-tight);
-		letter-spacing: var(--hx-style-tracking-normal);
+		letter-spacing: var(--hx-style-tracking-tight);
+		overflow-wrap: anywhere;
 	}
 	.lede {
 		margin: 0;
 		font-size: var(--hx-type-size-md);
-		line-height: var(--hx-style-leading-copy);
+		line-height: var(--hx-style-leading-normal);
+		overflow-wrap: anywhere;
 	}
 	.hint {
 		margin: 0;
 		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-sm);
+		font-size: var(--hx-type-size-compact-plus);
 		line-height: var(--hx-style-leading-normal);
 	}
 	.card :global(.google-button iframe) {
