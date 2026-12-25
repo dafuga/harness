@@ -21,7 +21,9 @@
 	outline: var(--hx-border-thin) solid var(--hx-color-border-strong);
 	outline-offset: calc(-1 * var(--hx-border-thin));
 }
-.pb-mine .pb-picture {
+/* The same frame while the person types straight into the page. */
+.pb-mine .pb-picture,
+.pb-mine .pb-picture:focus-visible {
 	outline: 3px solid var(--hx-color-primary);
 	outline-offset: -3px;
 }
