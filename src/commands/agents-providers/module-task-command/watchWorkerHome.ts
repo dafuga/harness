@@ -1,4 +1,5 @@
 import { existsSync } from 'node:fs';
+import { clearInterval, setInterval } from 'node:timers';
 
 interface WorkerHome {
 	parent?: number;
@@ -11,7 +12,7 @@ function alive(pid: number): boolean {
 		process.kill(pid, 0);
 		return true;
 	} catch (error) {
-		return (error as NodeJS.ErrnoException).code === 'EPERM';
+		return (error as { code?: string }).code === 'EPERM';
 	}
 }
 
