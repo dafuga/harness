@@ -5,11 +5,14 @@
 	import { onMount, untrack } from 'svelte';
 	import generated from 'virtual:harness-views';
 	import { views, pageIO } from './HubRootPage.views';
-	import { loadView, pageActions } from '../../../../engine/src/lib/development-tooling/pageActions';
+	import {
+		loadView,
+		pageActions
+	} from '../../../../engine/src/lib/development-tooling/pageActions';
 	import EmptyMessage from '$reports/components/projects-sessions/hub-home/EmptyMessage.svelte';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 
-	let { id, granted = true }: { id: string; granted?: boolean } = $props();
+	let { id, granted = true }: { id: string; granted?: boolean | null } = $props();
 	const { api, session } = browserContext();
 	const actor = $derived(session.actor?.id);
 	const Generated = $derived(generated[id]);
@@ -17,20 +20,26 @@
 	const seed = $derived(page.data.view);
 	let values = $derived(granted && seed?.page === id && seed.actor === actor ? seed.data : null);
 	let local = $derived({ ...(granted && actor ? plan.local : {}) });
+	let readFailed = $state(false);
+	const loading = $derived(granted === null || (granted && plan.shell && !values && !readFailed));
 	let failure = $state(false);
 	let pending = $state(false);
 	let ready = $state(false);
-	onMount(() => { ready = true; });
+	onMount(() => {
+		ready = true;
+	});
 
 	// A tab opened inside the shell has no server seed. Keep its reads local to this mount.
 	$effect(() => {
 		const refresh = plan.refresh;
-		if (!ready || !actor || !granted || !plan.shell || (refresh && local[refresh.pauseWhile])) return;
+		if (!ready || !actor || !granted || !plan.shell || (refresh && local[refresh.pauseWhile]))
+			return;
 		let stopped = false;
 		let timer: ReturnType<typeof setTimeout>;
 		const read = async () => {
 			const data = await loadView(id, plan, pageIO(api)).catch(() => null);
 			if (stopped) return;
+			readFailed = !data;
 			values = data;
 			if (refresh) timer = setTimeout(read, refresh.seconds * 1000);
 		};
@@ -69,11 +78,20 @@
 	});
 </script>
 
-<hx-main class={plan.shell ? 'oh-page' : 'oh-page settings generated-view'} data-page={id} aria-busy={!ready || pending}>
+<hx-main
+	class={plan.shell ? 'oh-page' : 'oh-page settings generated-view'}
+	data-page={id}
+	aria-busy={!ready || pending || !!loading}
+>
 	{#if !plan.shell}<hx-a href="/">Harness Hub</hx-a>{/if}
 	{#if Generated && granted && values}
 		<Generated vm={{ copy: plan.copy, data: values, local, actions: events }} />
-		{#if failure}<EmptyMessage kind="error" text="Could not confirm this change. Reload to check." />{/if}
+		{#if failure}<EmptyMessage
+				kind="error"
+				text="Could not confirm this change. Reload to check."
+			/>{/if}
+	{:else if loading}
+		<EmptyMessage kind="loading" text="Loading…" />
 	{:else}
 		<EmptyMessage kind="error" text="This page is unavailable." />
 	{/if}

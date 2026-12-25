@@ -3,6 +3,7 @@
   "pages": {
     "browsers": {
       "name": "BrowsersPage",
+      "prototype": "1798134768-e547",
       "shell": "workspace",
       "copy": {
         "title": "Browsers",

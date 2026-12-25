@@ -2,10 +2,19 @@
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
 	import type { BrowserFacts } from '../../../../../remote/src/models/networking-security/RemoteBrowser.types';
-	import type { PrivateBrowserListItem, PrivateBrowserViewerState } from './PrivateBrowserViewer.types';
+	import type {
+		PrivateBrowserListItem,
+		PrivateBrowserViewerState
+	} from './PrivateBrowserViewer.types';
 	import PrivateBrowserViewer from './PrivateBrowserViewer.svelte';
 
-	let { sessions, selected, closed, statechanged, ended }: {
+	let {
+		sessions,
+		selected,
+		closed,
+		statechanged,
+		ended
+	}: {
 		sessions: (PrivateBrowserListItem & BrowserFacts)[];
 		selected: string;
 		closed: (value: '') => void;
@@ -13,7 +22,9 @@
 		ended: (saved: boolean) => void;
 	} = $props();
 
-	const item = $derived(sessions.find((row) => row.sessionId === selected && row.online && row.state));
+	const item = $derived(
+		sessions.find((row) => row.sessionId === selected && row.online && row.state)
+	);
 	let dialog = $state<HTMLDialogElement>();
 	$effect(() => {
 		if (dialog && !dialog.open) dialog.showModal();

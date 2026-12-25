@@ -38,6 +38,7 @@ const binding = z.strictObject({
 	actions: z.record(identifier, action)
 });
 const view = binding.extend({
+	prototype: z.string().regex(/^\d+-[a-f0-9]+$/).optional(),
 	shell: z.literal('workspace').optional(),
 	refresh: z.strictObject({ seconds: z.number().int().min(10), pauseWhile: identifier }).optional(),
 	name: z.string().regex(/^[A-Z][a-zA-Z0-9]+Page$/),

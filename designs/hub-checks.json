@@ -3,6 +3,12 @@
     "browsers": {
       "rendered": "Download the November invoice",
       "private": ["Check three delivery dates", "Pay the monthly fee", "Read the shared test calendar"],
+      "viewports": { "tablet": { "width": 820, "height": 1180 } },
+      "fromHome": [
+        { "do": "click", "control": { "role": "button", "name": "Browsers" } },
+        { "do": "visible", "control": { "role": "heading", "name": "Open now" } },
+        { "do": "text", "within": [], "value": "4 open · agents work in them, you can watch or take a step yourself" }
+      ],
       "sessions": [
         { "state": "needs", "taskTitle": "Download the November invoice", "agentName": "Architect" },
         { "state": "live", "taskTitle": "Check three delivery dates", "agentName": "Chief of Staff" },

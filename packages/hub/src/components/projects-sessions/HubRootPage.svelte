@@ -27,7 +27,7 @@
 	import HubHome from './HubHome.svelte';
 
 	let { defaultPage = 'home' }: { defaultPage?: HubPageId } = $props();
-	const { session } = browserContext();
+	const { api, session } = browserContext();
 	const key = $derived(page.url.searchParams.get('page') ?? '');
 	const services: HubHomeServices = {
 		computers,

@@ -254,7 +254,7 @@
 
 <!-- prettier-ignore -->
 {#snippet builtBrowsers()}
-	<HubGeneratedView id="browsers" granted={dataPage === 'browsers' && home?.granted === true} />
+	<HubGeneratedView id="browsers" granted={dataPage === 'browsers' ? home?.granted ?? null : false} />
 {/snippet}
 
 {#snippet builtPlans()}

@@ -519,7 +519,7 @@ async function checkViews(page, origin, request, actor, denied, posts) {
 			}))
 		);
 		for (const [viewport, size] of Object.entries(JSON.parse(process.argv[3]))) {
-			await page.setViewportSize(size);
+			await page.setViewportSize(spec.viewports?.[viewport] ?? size);
 			await page.evaluate(async () => {
 				await document.fonts.ready;
 				await Promise.all([...document.images].filter((i) => i.offsetWidth).map((i) => i.decode()));
@@ -534,6 +534,10 @@ async function checkViews(page, origin, request, actor, denied, posts) {
 		await page.reload();
 		await ready();
 		if (spec.afterReload) await checkInteractions(page, spec.afterReload);
+		if (spec.fromHome) {
+			await page.goto(origin);
+			await checkInteractions(page, spec.fromHome);
+		}
 		console.log(
 			'Verified JSON page SSR, denial, local and persisted actions, reload and pictures',
 			key
