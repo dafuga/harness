@@ -12,7 +12,6 @@
 	import { hubProjectReads } from './HubHome.projectReads.svelte';
 	import { browserContext } from '../../utils/development-tooling/browserContext';
 	import { quotaForHome } from '$reports/lib/projects-sessions/hub-home/quotaView';
-	import {readProjectParts} from '$reports/lib/projects-sessions/hub-home/ProjectsFactory.read';
  import {homeSnapshot,pageApi,pageTransport} from './hubHomeClient';
 	import { hubHomeSource } from './hubHomeSource.svelte';
 	import { provideHubSpecDocuments } from '$reports/components/projects-sessions/hub-home/hubSpecDocument';
@@ -280,7 +279,7 @@
 			accountName={session.actor?.name}
 			bind:this={workspace}
 			{readProject}
-			readExplorer={api.transport ? ()=>readProjectParts(projectFetch) : readExplorer}
+			readExplorer={api.transport ? () => readExplorer(projectFetch) : () => readExplorer()}
 			{taskPreferences}
 			commitBuildFetch={projectFetch}
 			{view}
