@@ -191,6 +191,8 @@ export function finalReportHold(
 		: null;
 }
 
+export { trackerEligibilityAt } from './trackerEligibility';
+
 export function isDueNow(due: string | null | undefined, timezone: string, now: number): boolean {
 	if (!due) return false;
 	if (due.length !== 10) return Date.parse(due) <= now;
