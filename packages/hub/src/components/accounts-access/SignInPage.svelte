@@ -1,19 +1,27 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
+	import BrandMark from '$shared/shared-primitives/BrandMark.svelte';
 	import type { Snippet } from 'svelte';
 	/** The one card of signing in: the front door, and approving a device with its own words. */
 	let {
 		title = 'Harness Hub',
 		lede,
 		footnote = 'Use the same account on every device.',
+		standalone = false,
 		children
-	}: { title?: string; lede?: string; footnote?: string; children: Snippet } = $props();
+	}: {
+		title?: string;
+		lede?: string;
+		footnote?: string;
+		standalone?: boolean;
+		children: Snippet;
+	} = $props();
 </script>
 
-<hx-main data-part="SignInPage" class="gate" aria-label="Sign in to Harness">
+<hx-main data-part="SignInPage" class="gate" class:standalone aria-label="Sign in to Harness">
 	<hx-div class="card">
-		<hx-img class="logo" src="/favicon.svg" alt="Harness" width="44" height="44" />
+		<hx-span class="logo"><BrandMark size={36} label="Harness" /></hx-span>
 		<hx-h1 class="title">{title}</hx-h1>
 		{#if lede}<hx-p class="lede">{lede}</hx-p>
 		{:else}<hx-p class="hint"
@@ -25,8 +33,8 @@
 </hx-main>
 
 <style>
-	/* The Hub shell's own palette: this card is outside the shell. */
-	.gate {
+	/* The Hub shell's own palette when this card sits outside AppShell (e.g. device approval). */
+	.gate.standalone {
 		--hx-color-surface: var(--hx-color-hub-surface);
 		--hx-color-surface-raised: var(--hx-color-hub-surface);
 		--hx-color-background: var(--hx-color-hub-background);
@@ -34,6 +42,8 @@
 		--hx-color-text-muted: var(--hx-color-hub-text-quiet);
 		--hx-color-border: var(--hx-color-hub-line);
 		--hx-color-border-strong: var(--hx-color-hub-line-strong);
+	}
+	.gate {
 		box-sizing: border-box;
 		min-height: 100dvh;
 		display: grid;
@@ -61,17 +71,21 @@
 		text-align: center;
 		background: var(--hx-color-surface-raised);
 		border: var(--hx-border-thin) solid var(--hx-color-border-strong);
-		border-radius: var(--hx-radius-dialog);
-		box-shadow: 0 var(--hx-space-8) var(--hx-space-28) var(--hx-color-hub-float);
+		border-radius: var(--hx-radius-xlarge);
+		box-shadow: var(--hx-shadow-float);
 	}
 	.logo {
-		display: block;
-		width: var(--hx-space-44);
-		height: var(--hx-space-44);
+		display: grid;
+		place-items: center;
+		width: 60px;
+		height: 60px;
+		color: var(--hx-color-primary);
+		background: var(--hx-color-background);
+		border-radius: var(--hx-radius-large);
 	}
 	.title {
 		margin: 0;
-		font-size: var(--hx-type-size-page-title);
+		font-size: var(--hx-type-size-2xl);
 		font-weight: var(--hx-style-weight-bold);
 		line-height: var(--hx-style-leading-tight);
 		letter-spacing: var(--hx-style-tracking-tight);
@@ -86,7 +100,7 @@
 	.hint {
 		margin: 0;
 		color: var(--hx-color-text-muted);
-		font-size: var(--hx-type-size-compact-plus);
+		font-size: var(--hx-type-size-sm);
 		line-height: var(--hx-style-leading-normal);
 	}
 	.card :global(.google-button iframe) {
