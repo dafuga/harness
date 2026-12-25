@@ -120,7 +120,12 @@ export async function waitForChrome(
 		if (version) return version;
 		await new Promise((done) => setTimeout(done, 500));
 	}
-	throw new Error('Stock Chrome did not start on the virtual display.');
+	// Tells a container that ended from a window that is missing. Names of programs only, no addresses.
+	const look =
+		'echo "open: $(cat /tmp/protected/open 2>&1)"; readlink /tmp/protected/home/google-chrome/SingletonLock; ' +
+		'timeout 2 xprop -root _NET_CLIENT_LIST 2>&1; ps -eo pid,ppid,stat,etimes,comm';
+	const state = await inside('bash', '-c', look).catch(String);
+	throw new Error(`Stock Chrome did not start on the virtual display.\n${state}`);
 }
 
 export async function requireEmptyEngine(
