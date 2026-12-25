@@ -579,7 +579,8 @@ async function checkViews(page, origin, request, actor, denied, posts) {
 			const screen = spec.viewports?.[viewport] ?? size;
 			await page.setViewportSize(screen);
 			if (spec.fromHome) {
-				await page.goto(origin);
+				// A click before the page's scripts run is lost.
+				await page.goto(origin, { waitUntil: 'networkidle' });
 				const tabs = page.getByRole('navigation', { name: 'Main tabs' });
 				if (await tabs.isVisible()) await tabs.getByText('More', { exact: true }).click();
 				await checkInteractions(page, spec.fromHome);
