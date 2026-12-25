@@ -53,7 +53,9 @@ export function trackerAlertDisposition(store: TrackerPersistenceService, now: n
 	};
 }
 
-function alertLifetime({ kind, reason }: TrackerWatchdogAlert, priority?: string | null) {
+function alertLifetime({ kind, reason, identity }: TrackerWatchdogAlert, priority?: string | null) {
+	// A missed-recheck fallback case is retained until an explicit disposition, not a TTL.
+	if (identity.endsWith(':recheck-missed')) return Infinity;
 	if (
 		(trackerCosInboxKinds.has(kind) && !chiefReviewEmergency(kind, reason)) ||
 		kind === 'answer-delivery'
@@ -80,7 +82,9 @@ function conditionChanged(
 		? currentReviewRequest(row?.chief_review, identity)
 		: reason;
 	if (request === undefined) return 'review-changed';
-	if (now >= scheduledAlertDeadline(request, at)) return 'time-window-passed';
+	// The missed deadline is the escalation's evidence, not its expiry: only a disposition ends it.
+	if (!identity.endsWith(':recheck-missed') && now >= scheduledAlertDeadline(request, at))
+		return 'time-window-passed';
 	if (!row) return undefined;
 	return itemChange(alert, row) ?? supersedingActivity(store, alert);
 }

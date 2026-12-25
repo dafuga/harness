@@ -13,13 +13,31 @@ const signalNote = /^\s*(?:session heartbeat:|session started by hand on\b)/i;
 export const launchNote =
 	/^\s*(?:(?:cos|chief of staff|daniel)[:,]?\s+){0,2}(?:session\s+)?(?:hand|manually)[ -]launched\b/i;
 const stopNote = /^\s*stopped:/i;
-const watchdogNote = /^\s*(?:watchdog\b|tracker recovery\b)/i;
+export const watchdogNote = /^\s*(?:watchdog\b|tracker recovery\b)/i;
 
 export type ManualLiveness =
 	| { state: 'none' }
 	| { state: 'live'; signalAt: number }
 	| { state: 'unknown'; signalAt: number }
 	| { state: 'stopped'; stoppedAt: number };
+
+/**
+ * The same liveness reading over plain timestamped notes, for callers that hold only stored
+ * rows. Notes must be oldest first; the final signal decides, exactly as for a full item.
+ */
+export function manualLivenessFromNotes(
+	notes: readonly { at: number; text: string }[],
+	now: number
+): ManualLiveness {
+	const { signalAt, stoppedAt } = sessionSignals(
+		notes.map(({ at, text }) => ({ at: new Date(at).toISOString(), text })),
+		0
+	);
+	if (stoppedAt !== null) return { state: 'stopped', stoppedAt };
+	if (signalAt === null) return { state: 'none' };
+	const current = Math.abs(now - signalAt) < manualLivenessMs;
+	return { state: current ? 'live' : 'unknown', signalAt };
+}
 
 /**
  * Liveness of a hand-started session with no managed run since it began. Only its start, its
@@ -31,7 +49,7 @@ export function manualSessionLiveness(
 	history: readonly TrackerListedRun[],
 	now: number
 ): ManualLiveness {
-	const { signalAt, stoppedAt } = sessionSignals(item, lastRunAt(history));
+	const { signalAt, stoppedAt } = sessionSignals(item.notes_log, lastRunAt(history));
 	if (stoppedAt !== null) return { state: 'stopped', stoppedAt };
 	if (signalAt === null) return { state: 'none' };
 	// A signal far ahead of this clock proves nothing, so it is neither live nor ended.
@@ -39,10 +57,10 @@ export function manualSessionLiveness(
 	return { state: current ? 'live' : 'unknown', signalAt };
 }
 
-function sessionSignals(item: TrackerItem, after: number) {
+function sessionSignals(notes: readonly { at: string; text: string }[], after: number) {
 	let signalAt: number | null = null;
 	let stoppedAt: number | null = null;
-	for (const { at, text } of item.notes_log) {
+	for (const { at, text } of notes) {
 		const time = Date.parse(at);
 		if (!(time > after) || watchdogNote.test(text)) continue;
 		if (stopNote.test(text)) {
