@@ -30,9 +30,10 @@ class Shop(BaseHTTPRequestHandler):
         if self.path == '/seen':
             return self.reply(200, json.dumps(self.seen))
         signed_in = 'shop=synthetic' in self.headers.get('Cookie', '')
-        if self.path == '/home':
+        path = self.path.partition('?')[0]
+        if path == '/home':
             self.seen.append('home signed in' if signed_in else 'home signed out')
-        self.reply(200, HOME if self.path == '/home' and signed_in else FORM, Content_Type='text/html')
+        self.reply(200, HOME if path == '/home' and signed_in else FORM, Content_Type='text/html')
 
     def do_POST(self):
         typed = self.rfile.read(int(self.headers['Content-Length'])).decode()

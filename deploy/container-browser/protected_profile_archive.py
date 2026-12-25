@@ -6,11 +6,18 @@ import re
 import shutil
 import tarfile
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 LIMIT = 256 * 1024 * 1024
 RECORD = 'last-browser.json'
+# In memory next to the opened profile: the page a browser had open when it closed, for the one that opens next.
+LAST_PAGE = 'last-page'
+# Words in the address of a page that signs someone in or acts on a one-time link. Too many matches do no harm.
+ONE_TIME = re.compile(
+    r'log[-_.]?[io]n|sign[-_.]?(in|on|up|out)|log[-_.]?out|auth(?!or(?!i))|passw|passcode|verif|confirm|recover|reset'
+    r'|token|invit|activat|magic|saml|openid|oidc|callback|consent|(?<![a-z])(sso|otp|2fa|mfa|session)(?![a-z])')
 # Only what a browser rebuilds by itself. Cache Storage is site data and lives in the Service Worker folder.
 PROFILE_CACHES = {'Cache', 'Code Cache', 'GPUCache', 'DawnGraphiteCache', 'DawnWebGPUCache'}
 SHARED_CACHES = {'GPUPersistentCache', 'ShaderCache', 'GrShaderCache', 'GraphiteDawnCache'}
@@ -75,6 +82,32 @@ def admit(home):
         clear_registrations(home)
 
 
+def kept_page(url):
+    """What may be saved of an address, or None. Https only, and never a query, a fragment or a name before the host."""
+    if not isinstance(url, str) or not re.fullmatch(r'https://[!-~]{1,8000}', url):
+        return None
+    try:
+        parts = urlsplit(url)
+        host = parts.netloc.rpartition('@')[2]
+        if not parts.hostname or not re.fullmatch(r'[A-Za-z0-9.\-]+(:\d{1,5})?|\[[0-9a-fA-F:.]+\](:\d{1,5})?', host):
+            return None
+    except ValueError:
+        return None
+    # Some sites put a session after a semicolon in the path.
+    path = re.sub(r';[^/]*', '', parts.path)
+    if parts.hostname.startswith(('account.', 'accounts.', 'id.')) or ONE_TIME.search(unquote(host + path).lower()):
+        path = '/'
+    return f'https://{host}{path or "/"}'
+
+
+def hand_over_page(home):
+    """After the phone approved: leave the saved address where the start script looks for the page to open."""
+    record = home / RECORD
+    page = kept_page(json.loads(record.read_text()).get('page')) if record.exists() else None
+    if page:
+        (home.parent / LAST_PAGE).write_text(page)
+
+
 def clear_registrations(home):
     """The light browser cannot start workers that full Chrome registered. Sites register again at the next visit."""
     for workers in (home / 'google-chrome').glob('*/Service Worker'):
@@ -105,7 +138,10 @@ def snapshot(home):
 
 def save(archive, home, key, aad):
     browser, current = running()
-    (home / RECORD).write_text(json.dumps(dict(browser=browser, version='.'.join(map(str, current)))))
+    record, left = dict(browser=browser, version='.'.join(map(str, current))), home.parent / LAST_PAGE
+    page = kept_page(left.read_text()) if left.exists() else None
+    # Written anew each time, so without a page the one from before is gone too.
+    (home / RECORD).write_text(json.dumps(dict(record, page=page) if page else record))
     nonce = os.urandom(12)
     pending = archive.with_suffix('.pending')
     with pending.open('wb') as out:

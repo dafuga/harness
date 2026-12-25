@@ -11,6 +11,7 @@ import { withTempDir } from './support/temporary';
 
 const socket = process.env.HARNESS_TEST_PROTECTED_CHROME_SOCKET ?? '';
 const shop = 'http://127.0.0.1:18766';
+const secure = 'https://127.0.0.1:18766';
 const password = { type: 'text', text: 'synthetic-password' };
 const check = '/opt/browser/protected-chrome-health.py';
 
@@ -132,9 +133,47 @@ test.skipIf(!socket)(
 				const again = await shopIn(box);
 				await ask(box, { ask: 'open', url: `${shop}/home` });
 				await vi.waitFor(async () => expect(await again()).toEqual(['home signed in']), 10_000);
+				// The shop has no certificate, so this page fails to load. It is still the page that is open.
+				await ask(box, { ask: 'open', url: `${secure}/orders?card=synthetic#part` });
+				expect(await lock()).toMatchObject({ saved: true });
+				expect(await open()).toEqual({ status: 'completed' });
+				await vi.waitFor(() => inside('grep', '-qx', 'light', '/tmp/protected/open'), 30_000);
+				expect(await programs(box)).toContain(`${secure}/orders `);
+				expect(await programs(box)).not.toContain('synthetic#part');
+				expect(await docker(['logs', name])).not.toContain('orders');
 				expect(await lock()).toMatchObject({ saved: true });
 			} finally {
 				process.stdout.write(`MEASURED ${JSON.stringify(measured)}\n`);
+				await broker.close();
+				await docker(['rm', '-f', name]).catch(() => '');
+				await docker(['volume', 'rm', `${name}-profile`]).catch(() => '');
+			}
+		});
+	}
+);
+
+test.skipIf(!socket)(
+	'MOCK shop: the page open in full Chrome opens again in the light browser',
+	{ timeout: 120_000 },
+	async () => {
+		await withTempDir('protected-full-', async (config) => {
+			const box = await protectedContainer(socket, config, { browser: 'full', reopen: true });
+			const { broker, container, docker, inside, lock, name, open } = box;
+			try {
+				expect(await open()).toEqual({ status: 'completed' });
+				expect(await waitForChrome(inside)).toBe('RFB 003.008');
+				const seen = await shopIn(box);
+				const profile = '--user-data-dir=/tmp/protected/home/google-chrome';
+				await inside('google-chrome-stable', profile, `${shop}/home?from=full`);
+				const address = async () => (await ask(box, { ask: 'status' })) as { ok?: object };
+				const shown = { address: '127.0.0.1:18766/home' };
+				await vi.waitFor(async () => expect((await address()).ok).toMatchObject(shown), 20_000);
+				const before = (await seen()).length;
+				expect(await container.reopen(new AbortController().signal)).toBe('light');
+				await vi.waitFor(async () => expect((await seen()).length).toBe(before + 1), 15_000);
+				expect((await address()).ok).toMatchObject(shown);
+				expect(await lock()).toMatchObject({ saved: true });
+			} finally {
 				await broker.close();
 				await docker(['rm', '-f', name]).catch(() => '');
 				await docker(['volume', 'rm', `${name}-profile`]).catch(() => '');

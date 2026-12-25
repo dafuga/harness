@@ -5,7 +5,6 @@ There is no debugging port, and a caller can never send a browser command of its
 import json
 import os
 from pathlib import Path
-import re
 import secrets
 import signal
 import subprocess
@@ -16,7 +15,8 @@ from urllib.parse import urlsplit
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.dont_write_bytecode = True
-from browser_view_server import PICTURE_LIMIT, QUALITIES, WATCH_SECONDS, PageChanged, Request, Server, require  # noqa: E402
+from browser_view_server import (  # noqa: E402
+    PICTURE_LIMIT, QUALITIES, WATCH_SECONDS, PageChanged, Request, Server, leave_page, require)
 from light_browser_input import FIELD, KEYS, key_events, safe_field, tap_events  # noqa: E402
 from protected_sign_in import GOOGLE_ACCOUNT_PAGE, classify_google  # noqa: E402
 
@@ -366,9 +366,7 @@ class Browser:
         """Close as a person would, so cookies and storage are written before the profile is saved."""
         with self.changed:
             url = self.address[self.current()[0]] if self.pages else ''
-        # Kept in memory next to the socket, for the browser that opens this page next.
-        if re.fullmatch(r'https?://[!-~]{1,8000}', url):
-            last.write_text(url)
+        leave_page(last, url)
         try:
             self.pipe.post('Browser.close')
             self.pipe.process.wait(15)

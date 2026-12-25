@@ -25,7 +25,8 @@ from PIL import Image  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).parent))
 sys.dont_write_bytecode = True
-from browser_view_server import PICTURE_LIMIT, QUALITIES, WATCH_SECONDS, PageChanged, Request, Server, require  # noqa: E402
+from browser_view_server import (  # noqa: E402
+    PICTURE_LIMIT, QUALITIES, WATCH_SECONDS, PageChanged, Request, Server, leave_page, require)
 from full_browser_screen import ALT, KEYSYMS, SHIFT, Desk, Screen, keysym  # noqa: E402
 
 PROBE_LOCK = Path('/tmp/harness-chrome-session/probe.lock')
@@ -392,6 +393,9 @@ def main(address, profile, port='5900'):
     while not signal.sigtimedwait((signal.SIGTERM, signal.SIGINT), 1):
         server.browser.tidy()
     os.unlink(address)
+    look = view.page.look()
+    if look and not being_checked():
+        leave_page(Path(address).with_name('last-page'), look.url)
 
 
 if __name__ == '__main__':
