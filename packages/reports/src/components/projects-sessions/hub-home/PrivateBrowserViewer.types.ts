@@ -1,15 +1,25 @@
 import type {
-	PrivateBrowserHooks,
-	PrivateBrowserPeer
-} from '../../../../../hub/src/services/networking-security/admitPrivateBrowser.types';
-import type {
 	RemoteBrowserFrame,
+	RemoteBrowserMethod,
 	RemoteBrowserState,
 	RemoteBrowserStatus,
 	RemoteBrowserView
 } from '../../../../../remote/src/index';
 
-export type { PrivateBrowserHooks, PrivateBrowserPeer };
+/** One sealed connection to the computer that runs the browser. */
+export interface PrivateBrowserPeer {
+	request(method: RemoteBrowserMethod, input: Record<string, unknown>): Promise<unknown>;
+	close(): void;
+}
+
+export interface PrivateBrowserHooks {
+	/** The connection ended. Called once at most, and never after `signal` was aborted. */
+	lost(): void;
+	/** The six digits to type into the iPhone Vault, or undefined once they are no longer needed. */
+	code(value?: string): void;
+	/** Gives up the way in. A peer that was already returned ends with its own `close`. */
+	signal: AbortSignal;
+}
 
 export interface PrivateBrowserTarget {
 	hostId: string;

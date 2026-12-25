@@ -1,7 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import { onMount, untrack } from 'svelte';
+	import { getContext, onMount, untrack } from 'svelte';
 	import { browserShownStates } from '../../../../../remote/src/index';
 	import HarnessIcon from '../../explorer-ui/HarnessIcon.svelte';
 	import PrivateBrowserAsk from './PrivateBrowserAsk.svelte';
@@ -13,7 +13,7 @@
 	import { PrivateBrowserSession } from './PrivateBrowserSession';
 	import { controlSize } from './PrivateBrowserScreen';
 	import StatusLabel from './StatusLabel.svelte';
-	import { statusLabel } from './PrivateBrowserViewer';
+	import { privateBrowserConnectKey, statusLabel } from './PrivateBrowserViewer';
 	import type {
 		PrivateBrowserAskKind,
 		PrivateBrowserConnect,
@@ -43,10 +43,12 @@
 	const lease = $derived(controlling ? view.status?.lease : undefined);
 	const left = $derived(Math.max(0, endsAt - now));
 
-	/** Loaded only in a page that is open: the server draws "Connecting" and opens nothing. */
-	const viaHub: PrivateBrowserConnect = async (target, hooks) => {
-		const hub = await import('../../../../../hub/src/services/networking-security/connectPrivateBrowser');
-		return hub.connectPrivateBrowser(target, hooks);
+	/** Loaded only by the host app (Hub) on open: the server draws "Connecting" and opens nothing. */
+	const hostConnect = getContext<PrivateBrowserConnect | undefined>(privateBrowserConnectKey);
+	const connect: PrivateBrowserConnect = (target, hooks) => {
+		const fn = p.connect ?? hostConnect;
+		if (!fn) return Promise.reject(new Error('Private browser connector is unavailable.'));
+		return fn(target, hooks);
 	};
 	function show(next: PrivateBrowserViewerView) {
 		const { state } = view;
@@ -64,7 +66,7 @@
 		const { hostId, sessionId } = p;
 		if (!mounted) return;
 		return untrack(() => {
-			const mine = new PrivateBrowserSession({ hostId, sessionId }, p.connect ?? viaHub, show);
+			const mine = new PrivateBrowserSession({ hostId, sessionId }, connect, show);
 			session = mine;
 			view = { state: 'connecting' };
 			ask = null;
