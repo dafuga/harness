@@ -59,20 +59,43 @@ function leaseStatus(
 	return { reloadable: true, lease: { id, ...lease, ...(field && { field }) } };
 }
 
+/** Says "saved" only when it was, and "nothing was opened" only when that is so. */
+function endStatus(
+	reason: ReturnType<PrivateBrowserStreamConfig['session']['closed']>
+): Partial<RemoteBrowserStatus> {
+	if (reason === undefined) return {};
+	if (reason === 'saved') return { saved: true };
+	if (reason === 'unsaved' || reason === 'stopped') return { saved: false };
+	return { unopened: reason === 'refused' ? 'refused' : 'other' };
+}
+
+type Details = (
+	config: PrivateBrowserStreamConfig,
+	control: PageControl,
+	viewer: { at: PrivateBrowserHolder; page?: Page }
+) => Partial<RemoteBrowserStatus>;
+
+/** What else a viewer may know in each state. */
+const details: Partial<Record<RemoteBrowserState, Details>> = {
+	watching: ({ session }) => (session.need() ? { need: true } : {}),
+	held: (_config, { held }) => ({ held }),
+	approval: (_config, { held }) => (held === 'reload' ? { continues: true } : {}),
+	ended: ({ session }) => endStatus(session.closed()),
+	controlling: (config, _control, { at, page }) => leaseStatus(config, at, page)
+};
+
 export async function streamStatus(
 	config: PrivateBrowserStreamConfig,
 	control: PageControl,
 	at: PrivateBrowserHolder
 ): Promise<RemoteBrowserStatus> {
-	const { view, session } = config;
+	const { view } = config;
 	const shown = isShown(streamState(config, control, at), control, at);
 	const page = shown ? await view.status().catch(() => undefined) : undefined;
 	// Asked again: another person may have taken control while the page answered.
 	const state = streamState(config, control, at);
 	const status = { state, address: page && isShown(state, control, at) ? page.address : '' };
-	if (state === 'watching' && session.need()) return { ...status, need: true };
-	if (state === 'held') return { ...status, held: control.held };
-	return state === 'controlling' ? { ...status, ...leaseStatus(config, at, page) } : status;
+	return { ...status, ...details[state]?.(config, control, { at, page }) };
 }
 
 /** The newest picture, unless someone took control since it was asked for. */

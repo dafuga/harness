@@ -99,7 +99,10 @@ function describe(name: string) {
 	const spec = id === 'plans' ? workspaceSpec() : null;
 	const deps = [...inputs, file];
 	if (generated) {
-		deps.push(...generated.components.map((p) => p.file));
+		deps.push(
+			'packages/hub/src/components/projects-sessions/HubGeneratedView.svelte',
+			...generated.components.map((p) => p.file)
+		);
 		if (existsSync('designs/components.json')) deps.push('designs/components.json');
 	}
 	if (spec)
@@ -155,6 +158,7 @@ function describe(name: string) {
 	);
 	return {
 		...parts,
+		...(generated?.plan.prototype && { prototype: generated.plan.prototype }),
 		...(generated && { view: generated.plan, components: generated.components }),
 		...(Object.hasOwn(views.bindings, id) && { bindings: views.bindings[id] }),
 		workspace: spec ?? { page: name, scope, design: file, entry },

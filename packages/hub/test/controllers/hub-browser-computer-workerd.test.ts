@@ -16,6 +16,13 @@ afterAll(() => run?.stop());
 
 const origin = 'https://hub.example';
 const owner = { id: 'google:fixture-owner', email: 'o@gmail.com', name: 'O', emailVerified: true };
+const row = (hostId: string, online: boolean) => ({
+	hostId,
+	sessionId: hostId,
+	title: 'Private browser',
+	computerName: 'Browser computer',
+	online
+});
 const list = async (path: string, session = 'session-owner') =>
 	(await run.hub(session, 'GET', path)).json();
 
@@ -57,7 +64,7 @@ test('the browser registers through the Mac app and stays off every list of comp
 	expect(app.printed()).toMatchObject({ hostId: values.hostId, origin: RELAY_ORIGIN });
 	expect(await list('/hosts')).toEqual({ computers: [] });
 	expect(await list('/hosts?linked=1')).toEqual({ computers: [] });
-	expect(await list('/browsers')).toEqual({ browsers: [{ hostId: values.hostId, online: false }] });
+	expect(await list('/browsers')).toEqual({ browsers: [row(values.hostId, false)] });
 	expect(await list('/browsers', 'session-other')).toEqual({ browsers: [] });
 
 	const sockets = new RelaySocketAdapter();
@@ -71,9 +78,17 @@ test('the browser registers through the Mac app and stays off every list of comp
 	link.start();
 	await expect
 		.poll(() => list('/browsers'), { timeout: 10_000 })
-		.toEqual({ browsers: [{ hostId: values.hostId, online: true }] });
+		.toEqual({ browsers: [row(values.hostId, true)] });
 	expect(await list('/hosts?linked=1'), 'also while it is online').toEqual({ computers: [] });
+	const facts = { taskTitle: 'Check a date', agentName: 'Architect', state: 'needs' as const };
+	await link.command({ type: 'host-facts', facts });
+	expect(await list('/browsers')).toEqual({
+		browsers: [{ ...row(values.hostId, true), ...facts }]
+	});
 	link.stop();
+	await expect
+		.poll(() => list('/browsers'), { timeout: 10_000 })
+		.toEqual({ browsers: [row(values.hostId, false)] });
 }, 30_000);
 
 test('only the signed-in Mac app registers it, and only the hub gives its name', async () => {

@@ -15,11 +15,11 @@ const browser = process.env.LIGHT_BROWSER ?? '';
 
 test.skipIf(!browser)(
 	'the light browser answers its fixed list of requests and nothing else',
-	{ timeout: 60_000 },
+	{ timeout: 90_000 },
 	async () => {
 		const script = 'test/support/test_light_browser.py';
 		const { stderr } = await promisify(execFile)('python3', [script]);
-		expect(stderr).toMatch(/Ran 10 tests[^]*\nOK\n$/u);
+		expect(stderr).toMatch(/Ran 11 tests[^]*\nOK\n$/u);
 	}
 );
 

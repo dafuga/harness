@@ -2,6 +2,7 @@ import { RelayLinkService } from '../../../packages/desktop/src/services/network
 import { relayCloseCodes, type RelayHostFrame } from '../../../packages/remote/src/index';
 import type { PrivateBrowserRelayConfig } from './PrivateBrowserRelayService.types';
 import type { RemoteDeviceAddress } from '../../../packages/remote/src/models/networking-security/RemoteRelay.types';
+import { ListFacts } from './private-browser-relay-service/ListFacts';
 import { RelayViewers } from './private-browser-relay-service/RelayViewers';
 import { WaitingViewer } from './private-browser-relay-service/WaitingViewer';
 
@@ -13,6 +14,7 @@ export class PrivateBrowserRelayService {
 	private readonly waiting: WaitingViewer;
 	private readonly link: RelayLinkService;
 	private readonly viewers: RelayViewers;
+	private readonly list: ListFacts;
 
 	constructor(private readonly config: PrivateBrowserRelayConfig) {
 		const { identity, origin, open, retryMs } = config;
@@ -28,6 +30,7 @@ export class PrivateBrowserRelayService {
 			send: (at, packet) => void this.link.send({ type: 'packet', ...address(at), packet }),
 			drop: (at, code) => void this.link.send({ type: 'device-drop', ...address(at), code })
 		});
+		this.list = new ListFacts(config.facts, (input) => this.link.command(input));
 		this.link = new RelayLinkService({
 			open,
 			origin,
@@ -52,6 +55,7 @@ export class PrivateBrowserRelayService {
 
 	async close(): Promise<void> {
 		this.waiting.close();
+		this.list.close();
 		const open = this.viewers.endAll();
 		this.link.stop();
 		await open;
@@ -79,6 +83,7 @@ export class PrivateBrowserRelayService {
 	private async frame(frame: RelayHostFrame): Promise<void> {
 		switch (frame.type) {
 			case 'ready':
+				this.list.connected(frame.facts === true);
 				await this.tell();
 				break;
 			case 'pairing-request':

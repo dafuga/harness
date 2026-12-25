@@ -83,16 +83,19 @@ function isValidWebhook(url: string | undefined): boolean {
 	}
 }
 
-function receiptIdentityError(
+/** Compare a receipt whose signature already passed. Only a "sent" receipt is a delivery. */
+function compareDecisionReceipt(
 	receipt: DecisionDeliveryReceipt,
 	expected: ExpectedDecisionDelivery
-): DecisionReceiptCheck | undefined {
+): DecisionReceiptCheck {
 	if (!isValidWebhook(receipt.webhookUrl)) return failReceipt(400, 'invalid webhook URL');
 	if (receipt.idempotencyKey !== expected.rowId || receipt.node !== expected.node) {
 		return failReceipt(409, 'receipt identity mismatch');
 	}
 	if (receipt.generation !== expected.generation) return failReceipt(409, 'stale fence generation');
-	return undefined;
+	const { rowId, generation } = expected;
+	const state = receipt.status;
+	return { ok: state === 'sent', state, status: 200, rowId, generation, verified: true };
 }
 
 function receiptCanonicalBody(r: DecisionDeliveryReceipt): string {
@@ -183,12 +186,9 @@ export class DecisionsServerFactory {
 		// The signature comes before every field: an unsigned receipt learns nothing.
 		const req = { method: 'POST', pathAndQuery: RECEIPT_PATH, body: receiptCanonicalBody(receipt) };
 		const { authorization, node } = receipt;
-		if (!(await signedComputer(this.#deps, node, req, authorization, this.#now()))) {
-			return failReceipt(401, 'invalid receipt signature');
-		}
-		const err = receiptIdentityError(receipt, expected);
-		if (err) return err;
-		const { rowId, generation } = expected;
-		return { ok: true, state: receipt.status, status: 200, rowId, generation, verified: true };
+		const computer = await signedComputer(this.#deps, node, req, authorization, this.#now());
+		// The shared key does not say which computer signed, so only a computer's own key counts.
+		if (!computer?.scoped) return failReceipt(401, 'invalid receipt signature');
+		return compareDecisionReceipt(receipt, expected);
 	}
 }

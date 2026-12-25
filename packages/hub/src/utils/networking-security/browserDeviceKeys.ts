@@ -40,3 +40,37 @@ export async function browserDeviceKeys(actor: string, hostId: string): Promise<
 		return remoteKeys();
 	}
 }
+
+const shownHere = new Set<string>();
+const shownName = (actor: string, hostId: string) => `${actor}|${hostId}|code`;
+
+/** This device showed the computer's code to a person. Kept beside the keys and lost with them. */
+export async function keepShownCode(actor: string, hostId: string): Promise<void> {
+	const name = shownName(actor, hostId);
+	shownHere.add(name);
+	try {
+		const db = await open();
+		try {
+			await request(db.transaction(store, 'readwrite').objectStore(store).put(true, name));
+		} finally {
+			db.close();
+		}
+	} catch {
+		// Without storage the keys are new next time too, so a new code is asked for anyway.
+	}
+}
+
+export async function knowsShownCode(actor: string, hostId: string): Promise<boolean> {
+	const name = shownName(actor, hostId);
+	if (shownHere.has(name)) return true;
+	try {
+		const db = await open();
+		try {
+			return (await request(db.transaction(store).objectStore(store).get(name))) === true;
+		} finally {
+			db.close();
+		}
+	} catch {
+		return false;
+	}
+}

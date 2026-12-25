@@ -153,8 +153,8 @@ export class RelayManageAdapter {
 
 	private async discover(owner: RelayManageOwner['owner'], hostId: string, accountOnly: boolean) {
 		try {
-			const { name, online, accountLinked } = await this.summary({ owner, hostId });
-			return accountOnly && !accountLinked ? null : { hostId, name, online };
+			const { name, online, accountLinked, facts } = await this.summary({ owner, hostId });
+			return accountOnly && !accountLinked ? null : { hostId, name, online, facts };
 		} catch (error) {
 			const code = (error as { code?: string }).code;
 			if (code === 'not-found' || code === 'forbidden') return null;

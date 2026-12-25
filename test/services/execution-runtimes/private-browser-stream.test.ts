@@ -163,7 +163,11 @@ test('loading a page another way keeps control, and a second time asks the iPhon
 	await phone.take();
 	expect((await phone.call('browserReload')).state).toBe('controlling');
 	expect(done).toEqual(['390x700', '1280x800', 'reopened', '390x700']);
-	expect(await phone.call('browserReload')).toEqual({ state: 'approval', address: '' });
+	expect(await phone.call('browserReload')).toEqual({
+		state: 'approval',
+		address: '',
+		continues: true
+	});
 	expect(session.renew).toHaveBeenCalledOnce();
 	state.phase = 'open';
 	expect(await phone.call('browserStatus')).toMatchObject({ state: 'held', held: 'reload' });
@@ -175,6 +179,13 @@ test('closing the browser says whether it was saved, and nothing is shown afterw
 	state.sequence = 1;
 	expect(await phone.call('browserEnd')).toEqual({ state: 'ended', address: '', saved: true });
 	expect((await phone.call('browserFrame', { after: 0 })).frame).toBeNull();
+	const ends = { saved: { saved: true }, unsaved: { saved: false }, stopped: { saved: false } };
+	const never = { refused: { unopened: 'refused' }, expired: { unopened: 'other' } };
+	for (const [reason, said] of Object.entries({ ...ends, ...never })) {
+		state.closed = reason as typeof state.closed;
+		const status = await phone.call('browserStatus');
+		expect(status, reason).toEqual({ state: 'ended', address: '', ...said });
+	}
 });
 
 test('typing stops when another page opens, and the person has to look first', async () => {

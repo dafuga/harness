@@ -6,6 +6,7 @@ import type {
 } from '../../../packages/remote/src/models/networking-security/RemoteBrowser.types';
 import type { PrivateBrowserGateService } from './PrivateBrowserGateService';
 import type { PrivateBrowserSwitchService } from './PrivateBrowserSwitchService';
+import type { PrivateBrowserLockReason } from './PrivateBrowserUnlockService.types';
 
 /** The open page, whichever browser shows it. */
 export interface PrivateBrowserView {
@@ -19,6 +20,8 @@ export interface PrivateBrowserView {
 
 export interface PrivateBrowserStreamSession {
 	phase(): 'approval' | 'open' | 'ended';
+	/** Why it is closed, when that is known. */
+	closed(): PrivateBrowserLockReason | undefined;
 	/** The agent stopped and asked for a person. */
 	need(): boolean;
 	/** Saves, then opens the page another way after a new iPhone approval. */

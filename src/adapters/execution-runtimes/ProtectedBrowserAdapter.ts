@@ -54,7 +54,7 @@ export class ProtectedBrowserAdapter implements ViewableBrowserContainer {
 		return this.host.stream(['exec', '-i', this.name, 'socat', '-T8', 'STDIO', target]);
 	}
 
-	/** One private connection to the light browser's driver. */
+	/** One private connection to the open browser's view. Both browsers answer the same requests. */
 	view(): Duplex {
 		return this.host.stream([
 			'exec',
@@ -66,7 +66,10 @@ export class ProtectedBrowserAdapter implements ViewableBrowserContainer {
 		]);
 	}
 
-	/** Closes the open browser, saves, and opens the page in the other one, in the same container. */
+	/**
+	 * Closes the open browser, saves, and opens the other one in the same container. Full Chrome
+	 * opens the same page. The light browser opens an empty one, as full Chrome's page is not known.
+	 */
 	async reopen(signal: AbortSignal): Promise<PrivateBrowserKind> {
 		const wanted = (await this.browser()) === 'light' ? 'full' : 'light';
 		signal.throwIfAborted();

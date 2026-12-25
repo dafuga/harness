@@ -37,6 +37,8 @@ export interface RemoteBrowserStatus {
 	lease?: { id: string; endsInMs: number; extendable: boolean; field?: RemoteBrowserField };
 	/** After the end: false when the last save failed and the one before it was kept. */
 	saved?: boolean;
+	/** After the end: the iPhone never opened it. */
+	unopened?: 'refused' | 'other';
 }
 
 export interface RemoteBrowserFrame extends RemoteBrowserSize {
@@ -83,3 +85,19 @@ export {
 	browserShownStates,
 	browserStates
 } from './RemoteBrowserValues';
+
+export const browserListStates = ['live', 'needs', 'paused'] as const;
+
+/** What an agent says it opened the browser for. */
+export interface BrowserTask {
+	taskTitle?: string;
+	agentName?: string;
+}
+
+/**
+ * What the owner's list of browsers may say. The relay and the Hub can read it, so it never holds
+ * the website or its address. No `state` means that no browser is open.
+ */
+export interface BrowserFacts extends BrowserTask {
+	state?: (typeof browserListStates)[number];
+}
