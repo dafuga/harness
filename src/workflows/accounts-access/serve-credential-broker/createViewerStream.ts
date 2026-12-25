@@ -24,7 +24,7 @@ export async function createViewerStream(
 	const identity = await devices.identity();
 	const page = new LightBrowserViewAdapter({ connect: () => browser.view() });
 	const view = watchedView(page, () => void profile.status());
-	const { session, ask, opened } = viewerSessionOf({ gate, profile, browser });
+	const { session, ask, opened, begin, facts } = viewerSessionOf({ gate, profile, browser });
 	const { switcher, fallback } = switching({ gate, profile, state }, { browser, view, ask });
 	const approved = (deviceId: string) => devices.device(deviceId) !== undefined;
 	const stream = new PrivateBrowserStreamService({ gate, view, switcher, session, approved });
@@ -36,6 +36,7 @@ export async function createViewerStream(
 		origin,
 		devices,
 		stream,
+		facts,
 		open: (url, headers) => sockets.open(url, headers),
 		unlinked: () => (registered = false)
 	});
@@ -50,6 +51,7 @@ export async function createViewerStream(
 			fallback.reset();
 		},
 		agent: {
+			begin,
 			ask,
 			afterRead: () => void fallback.check(),
 			state: () => (registered ? connection() : 'unregistered')

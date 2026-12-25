@@ -2,6 +2,7 @@
 import type { SessionRecord } from '../../../../models/accounts-access/HubAuthStore.types';
 import type { Route, Call } from './HubRemoteController.types';
 import type { Actor } from 'collaboration';
+import type { BrowserFacts } from '../../../../../../remote/src/models/networking-security/RemoteBrowser.types';
 import type {
 	RemoteHostRegisterInput,
 	RemoteHostRegistration
@@ -15,6 +16,12 @@ import {
 } from '../../../../validators/networking-security/RemoteHostValidator';
 
 const validator = new RemoteHostValidator();
+
+interface BrowserComputer {
+	hostId: string;
+	online: boolean;
+	facts?: BrowserFacts;
+}
 
 /** `/api/remote/browsers` or `/api/remote/hosts[/{hostId}[/devices/{deviceId}]]`, read literally: nothing decoded or skipped. */
 function routeOf(path: string): Route | null {
@@ -72,16 +79,19 @@ async function computers(call: Call): Promise<Response> {
 	const accountOnly = new URL(call.request.url).searchParams.get('linked') === '1';
 	const all = await call.remote.relay.computers(call.owner, accountOnly);
 	// It answers no computer's requests, so a page that asks every computer must not meet it.
-	return hubHttp({ computers: all.filter(({ name }) => name !== browserComputerName) });
+	const shown = all
+		.filter(({ name }) => name !== browserComputerName)
+		.map(({ hostId, name, online }) => ({ hostId, name, online }));
+	return hubHttp({ computers: shown });
 }
 
 /**
  * One row of the Browsers page. A computer runs one private browser, so its id names the session.
- * The Hub cannot know the task, the agent or the state: they stay on the sealed connection.
+ * The computer says the task, the agent and the state while it is online. It never says the website.
  */
-function privateBrowser({ hostId, online }: { hostId: string; online: boolean }) {
+function privateBrowser({ hostId, online, facts }: BrowserComputer) {
 	const names = { title: 'Private browser', computerName: 'Browser computer' };
-	return { hostId, sessionId: hostId, ...names, online };
+	return { hostId, sessionId: hostId, ...names, online, ...facts };
 }
 
 async function browsers(call: Call): Promise<Response> {

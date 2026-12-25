@@ -192,7 +192,8 @@ export async function privateBrowserExecutorFixture(
 		close: broker.close,
 		phonePort: broker.phonePort,
 		disposed: () => disposed,
-		agent: (path: string, method = 'POST') => agentRequest(agentSocket, path, method)
+		agent: (path: string, method = 'POST', body?: object) =>
+			agentRequest(agentSocket, path, method, body)
 	};
 }
 

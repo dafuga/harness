@@ -4,7 +4,9 @@ import { chmodSync, rmSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { isAbsolute } from 'node:path';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
+import type { BrowserTask } from '../../../packages/remote/src/models/networking-security/RemoteBrowser.types';
 import type { PrivateBrowserAgentAdapterConfig } from './PrivateBrowserAgentAdapter.types';
+import { openTask } from './private-browser-agent-adapter/openTask';
 import { sessionReply } from './private-browser-agent-adapter/sessionReply';
 
 /** Executor-owned Unix API for reviewed agent operations. It never exposes a browser stream. */
@@ -52,25 +54,23 @@ export class PrivateBrowserAgentAdapter {
 		const { agentUid, peerUid } = this.config;
 		try {
 			if (peerUid(request.socket) !== agentUid) return send(response, 403, { error: 'Forbidden' });
-			const { headers, method, url } = request;
-			if (headers['transfer-encoding'] || (headers['content-length'] ?? '0') !== '0') {
-				return send(response, 400, { error: 'Body not allowed' });
-			}
-			return await this.route(method, url, response);
+			const task = await openTask(request);
+			if (!task) return send(response, 400, { error: 'Body not allowed' });
+			return await this.route(request, response, task);
 		} catch {
 			return send(response, 500, { error: 'Private browser error' });
 		}
 	}
 
 	private async route(
-		method: string | undefined,
-		url: string | undefined,
-		response: ServerResponse
+		{ method, url }: IncomingMessage,
+		response: ServerResponse,
+		task: BrowserTask
 	): Promise<void> {
 		if (method === 'GET' && url === '/status') {
 			return send(response, 200, await this.status());
 		}
-		const session = await sessionReply(this.config, method, url);
+		const session = await sessionReply(this.config, { method, url, task });
 		if (session) return send(response, ...session);
 		if (method === 'POST' && url === '/private-entry') {
 			const receipt = await this.requestPrivateEntry();

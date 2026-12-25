@@ -51,6 +51,7 @@ export async function relayedBrowser(relay: RelayFixture, folder = newFolder()) 
 			codeMs,
 			devices: kept,
 			stream: run.stream,
+			facts: () => ({}),
 			open: listen
 		});
 		host.start();
@@ -79,7 +80,13 @@ export async function relayedBrowser(relay: RelayFixture, folder = newFolder()) 
 		await expect.poll(() => pairing.poll(pending), settle).toBe('approved');
 		return pairing.exchange(pending);
 	};
-	return { path, hostId, carried, start, ask, connect };
+	return { path, hostId, carried, start, ask, connect, listed: () => listed(relay, hostId) };
+}
+
+/** What the owner's list may say about it. */
+async function listed(relay: RelayFixture, hostId: string) {
+	const reply = await relay.manage('summary', { owner, hostId });
+	return ((await reply.json()) as { facts?: object }).facts;
 }
 
 type Keys = RemoteKeyPair | undefined;
