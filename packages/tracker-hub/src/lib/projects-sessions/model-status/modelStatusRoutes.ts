@@ -1,3 +1,4 @@
+import { modelPolicyReceiptPath } from './modelPolicyReceipt';
 import type { ModelStatusSqlStore } from './ModelStatusSqlStore';
 import type { ModelStatusCaller, ModelStatusRouteDeps } from './modelStatus.types';
 import {
@@ -43,6 +44,8 @@ export function routeModelStatus(
 			return new ModelsServerFactory(deps).status();
 		case 'POST /sync/model-status':
 			return new ModelsServerFactory(deps).publish(request.body, request.caller);
+		case `POST ${modelPolicyReceiptPath}`:
+			return new ModelsServerFactory(deps).receipt(request.body, request.caller);
 		case 'POST /sync/model-status/route':
 			return new ModelsServerFactory(deps).route(request.body);
 		case 'POST /sync/job-fence':

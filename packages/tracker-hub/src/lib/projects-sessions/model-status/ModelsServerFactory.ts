@@ -1,5 +1,6 @@
 import { parseBody } from '../protocol/hubRoutes';
 import { ModelStatusConflictError } from './ModelStatusConflictError';
+import { judgeModelPolicyReceipt } from './modelPolicyReceipt';
 import { modelStatusJobName } from './modelStatusConstants';
 import type { ModelStatusCaller, ModelStatusRouteDeps } from './modelStatus.types';
 import { enforcePublishFence, modelStatusJson } from './modelStatusFenceEnforcement';
@@ -11,6 +12,14 @@ function canPublish(deps: ModelStatusRouteDeps, caller: ModelStatusCaller): bool
 	return deps.ingestNodes.includes(caller.peer);
 }
 
+function readReceipt(body: string): unknown {
+	try {
+		return JSON.parse(body);
+	} catch {
+		return undefined;
+	}
+}
+
 /** Signed Hub operations. Only authorized publishers can change the routing snapshot. */
 export class ModelsServerFactory {
 	constructor(private readonly deps: ModelStatusRouteDeps) {}
@@ -19,7 +28,8 @@ export class ModelsServerFactory {
 		return modelStatusJson(200, {
 			ok: true,
 			record: this.deps.store.current() ?? null,
-			fence: this.deps.fence.stateOf(modelStatusJobName)
+			fence: this.deps.fence.stateOf(modelStatusJobName),
+			...(this.deps.receipts ? { receipts: this.deps.receipts.list() } : {})
 		});
 	}
 
@@ -41,6 +51,16 @@ export class ModelsServerFactory {
 			}
 			throw error;
 		}
+	}
+
+	/** Report only: store the answer this receipt would get and refuse nothing. */
+	receipt(body: string, caller: ModelStatusCaller): Response | undefined {
+		const { receipts, store, now } = this.deps;
+		if (!receipts) return undefined;
+		const current = store.current();
+		const check = judgeModelPolicyReceipt(readReceipt(body), current, caller.peer);
+		receipts.record(caller.peer, current?.version ?? 0, check, now());
+		return modelStatusJson(200, { ok: true, report_only: true, would_accept: check.verified });
 	}
 
 	route(body: string): Response {

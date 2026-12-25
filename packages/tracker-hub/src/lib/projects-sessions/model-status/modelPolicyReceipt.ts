@@ -39,6 +39,19 @@ export function modelPolicyReceiptBody(receipt: ModelPolicyReceiptFields): strin
 	return JSON.stringify({ version, hash, operation, node, ...fence, status });
 }
 
+/** Judge a receipt from an authenticated computer against the table now published. */
+export function judgeModelPolicyReceipt(
+	receipt: unknown,
+	current: { version: number; hash: string; operation: string } | undefined,
+	node: string
+): ModelPolicyReceiptCheck {
+	if (!isModelPolicyReceipt(receipt))
+		return refuseModelPolicyReceipt(400, 'missing or malformed policy delivery receipt');
+	if (!current) return refuseModelPolicyReceipt(409, 'no table published');
+	const { version, hash, operation } = current;
+	return compareModelPolicyReceipt(receipt, { version, hash, operation, node });
+}
+
 /** Compare a receipt whose signature already passed. Only "applied" counts as delivered. */
 export function compareModelPolicyReceipt(
 	receipt: ModelPolicyReceiptFields,
