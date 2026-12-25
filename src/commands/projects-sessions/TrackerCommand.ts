@@ -4,13 +4,6 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { constants, homedir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
-import { TrackerCosSupervisorCommand } from './TrackerCosSupervisorCommand';
-import { TrackerCutoverCommand } from './TrackerCutoverCommand';
-import { TrackerHealthCommand } from './TrackerHealthCommand';
-import { TrackerRehearsalCommand } from './TrackerRehearsalCommand';
-import { TrackerServeCommand } from './TrackerServeCommand';
-import { TrackerServiceCommand } from './TrackerServiceCommand';
-import { TrackerSuperviseCommand } from './TrackerSuperviseCommand';
 import { runNativeTracker, selectedTrackerConfig } from './tracker-command/runNativeTracker';
 
 export class TrackerCommand {
@@ -25,22 +18,52 @@ export class TrackerCommand {
 	}
 
 	run(args: string[]): number | Promise<number> {
-		if (args[0] === 'verify-cutover') return new TrackerCutoverCommand().run(args.slice(1));
-		if (args[0] === 'cos-supervise') return new TrackerCosSupervisorCommand().run(args.slice(1));
-		if (args[0] === 'modules')
-			return import('./ModulesStatusCommand').then(({ ModulesStatusCommand }) =>
-				new ModulesStatusCommand().run(args.slice(1))
-			);
-		if (args[0] === 'serve') return new TrackerServeCommand().run(args.slice(1));
-		if (args[0] === 'rehearse') return new TrackerRehearsalCommand().run(args.slice(1));
-		if (args[0] === 'health') return new TrackerHealthCommand().run(args.slice(1));
-		if (args[0] === 'supervise') return new TrackerSuperviseCommand().run(args.slice(1));
-		if (args[0] === 'service') return new TrackerServiceCommand().run(args.slice(1));
+		const [subcommand, ...rest] = args;
+		const handler = lazySubcommands.get(subcommand);
+		if (handler) return handler(rest);
 		const native = selectedTrackerConfig();
 		if (native !== undefined) return runNativeTracker(args, native);
 		return runLegacyTracker(args);
 	}
 }
+
+const lazySubcommands = new Map<string, (args: string[]) => Promise<number>>([
+	[
+		'verify-cutover',
+		async (args) => new (await import('./TrackerCutoverCommand')).TrackerCutoverCommand().run(args)
+	],
+	[
+		'cos-supervise',
+		async (args) =>
+			new (await import('./TrackerCosSupervisorCommand')).TrackerCosSupervisorCommand().run(args)
+	],
+	[
+		'modules',
+		async (args) => new (await import('./ModulesStatusCommand')).ModulesStatusCommand().run(args)
+	],
+	[
+		'serve',
+		async (args) => new (await import('./TrackerServeCommand')).TrackerServeCommand().run(args)
+	],
+	[
+		'rehearse',
+		async (args) =>
+			new (await import('./TrackerRehearsalCommand')).TrackerRehearsalCommand().run(args)
+	],
+	[
+		'health',
+		async (args) => new (await import('./TrackerHealthCommand')).TrackerHealthCommand().run(args)
+	],
+	[
+		'supervise',
+		async (args) =>
+			new (await import('./TrackerSuperviseCommand')).TrackerSuperviseCommand().run(args)
+	],
+	[
+		'service',
+		async (args) => new (await import('./TrackerServiceCommand')).TrackerServiceCommand().run(args)
+	]
+]);
 
 function runLegacyTracker(args: string[]): number {
 	if (process.env.HARNESS_TRACKER_FORWARD_PARENT === String(process.ppid)) {

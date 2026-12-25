@@ -2,7 +2,7 @@ import { proveDuplicateIntake } from './trackerDuplicateIntakeFixture';
 import { verifyReviewedFlag } from './trackerNodeReview';
 import { verifyDraftAndTrackerWire } from './trackerOutgoingDraftAssertions';
 import { qualifyPlanningStages } from './trackerPlanningAssertions';
-import { verifyLaunchCliOptions } from './trackerLaunchCliAssertions';
+import { verifyLaunchCliOptions, withLaunchCliTimeout } from './trackerLaunchCliAssertions';
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { once } from 'node:events';
@@ -54,10 +54,7 @@ export async function proveForegroundSync(
 			});
 			await verifySpokePublication(hub);
 			await verifyDraftAndTrackerWire(hub, spoke, { id, syncPort });
-			const reverse = await fixtureTrackerJson(hub, ['add', 'Reverse fixture item']);
-			await verifyIgnoreExpiry(spoke, reverse.id);
-			await verifyTrackerNotificationFlow(hub, spoke, id, sink.receipts);
-			await verifyProjectFollowUp(hub, spoke);
+			await verifyNotificationsWithTimeout(hub, spoke, id, sink.receipts);
 			expect(await fixtureTrackerJson(spoke, ['status'])).toMatchObject({
 				role: 'spoke',
 				sync: { connected: true, pending_push: 0 },
@@ -70,6 +67,20 @@ export async function proveForegroundSync(
 		expect((await hubOwner.stop()).code).toBe(0);
 	}
 	expect((await trackerProcess(spoke, ['ensure']).exited).code).toBe(3);
+}
+async function verifyNotificationsWithTimeout(
+	hub: TrackerNodeFixture,
+	spoke: TrackerNodeFixture,
+	id: string,
+	receipts: TrackerFixtureReceipts
+) {
+	// Overlap after verifyDefaultPickup so digest.queued still sees only its single fixture item.
+	await withLaunchCliTimeout(hub, spoke, async () => {
+		const reverse = await fixtureTrackerJson(spoke, ['add', 'Reverse fixture item']);
+		await verifyIgnoreExpiry(spoke, reverse.id);
+		await verifyTrackerNotificationFlow(hub, spoke, id, receipts);
+		await verifyProjectFollowUp(hub, spoke);
+	});
 }
 async function verifySpokePublication(hub: TrackerNodeFixture) {
 	await expect
@@ -89,22 +100,13 @@ async function verifySpokePublication(hub: TrackerNodeFixture) {
 async function qualifyItemCommands(spoke: TrackerNodeFixture, id: string) {
 	const short = id.slice(0, 6);
 	await proveDuplicateIntake(spoke, id, short);
-	expect(
-		await fixtureTrackerJson(spoke, [
-			'chase',
-			short,
-			'--note',
-			'Daniel asked for status',
-			'--by',
-			'Chief of Staff'
-		])
-	).toMatchObject({
+	const chase = ['chase', short, '--note', 'Daniel asked for status', '--by', 'Chief of Staff'];
+	expect(await fixtureTrackerJson(spoke, chase)).toMatchObject({
 		id,
 		chased_count: 1,
 		chased_by: 'Chief of Staff',
 		chased_reason: 'Daniel asked for status'
 	});
-
 	await verifyLaunchCliOptions(spoke, id);
 	await fixtureTrackerJson(spoke, ['update', id, '--context-limit', '200000']);
 }
@@ -112,7 +114,7 @@ async function verifyTrackerNotificationFlow(
 	hub: TrackerNodeFixture,
 	spoke: TrackerNodeFixture,
 	id: string,
-	receipts: Awaited<ReturnType<typeof notificationSink>>['receipts']
+	receipts: TrackerFixtureReceipts
 ) {
 	const choices = ['--option', 'Ready=Continues.', '--option', 'Wait=Holds.', '--recommend', 'A'];
 	const processQuestion = 'Which command should I use to close this already approved cleanup?';
@@ -161,10 +163,7 @@ async function verifyTrackerNotificationFlow(
 		});
 }
 
-async function verifyCompletionCallback(
-	receipts: Awaited<ReturnType<typeof notificationSink>>['receipts'],
-	id: string
-) {
+async function verifyCompletionCallback(receipts: TrackerFixtureReceipts, id: string) {
 	await expect
 		.poll(
 			() =>
