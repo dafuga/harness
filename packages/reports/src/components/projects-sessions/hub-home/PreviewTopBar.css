@@ -188,16 +188,6 @@
 	color: var(--hx-color-text-muted);
 	white-space: nowrap;
 }
-@media (min-width: 1024px) {
-	.pvb-ib {
-		min-width: 36px;
-		min-height: 36px;
-	}
-	.pvb-pill {
-		min-height: 32px;
-		padding: 0 var(--hx-space-12);
-	}
-}
 @media (max-width: 640px) {
 	.pvb-bar {
 		gap: var(--hx-space-4);

@@ -105,12 +105,6 @@
 	color: var(--hx-color-text-muted);
 	white-space: nowrap;
 }
-@media (min-width: 1024px) {
-	.plf-k {
-		min-height: 32px;
-		padding: 0 var(--hx-space-12);
-	}
-}
 @media (max-width: 640px) {
 	.plf-k {
 		min-width: var(--hx-space-44);
