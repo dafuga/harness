@@ -9,6 +9,7 @@
 	import type { AppEnvironmentItem } from './BrowserBar.types';
 	import type { BuildBadgeData, BuildProgressData, CommitStateInfo, CommitSummary } from './commitBuild.types';
 	import type { PreviewPlatformOption } from './previewHeader.types';
+	import { loadPreviewPlatforms } from './previewPageReads';
 
 	let {
 		projectId, projectName, allowedHosts,
@@ -38,6 +39,8 @@
 	let commentsByEnvironment = $state<Readonly<Record<string, AppEnvironmentComments>>>({});
 	let commentsAuthorized = $state(false);
 	let openInSecureBrowser = $state(false);
+	let loadedPlatforms = $state<readonly PreviewPlatformOption[]>([]);
+	const effectivePlatforms = $derived(platforms?.length ? platforms : loadedPlatforms);
 	let seq = 0;
 	let commentSeq = 0;
 
@@ -96,6 +99,7 @@
 		openOverride = false; loaded = false; loading = false; error = null;
 		environments = []; selectedEnvId = null; revision = null;
 		commentsByEnvironment = {}; commentsAuthorized = false; openInSecureBrowser = false;
+		loadedPlatforms = [];
 		onClose?.();
 	}
 
@@ -104,7 +108,13 @@
 		void projectId; void allowedHosts;
 		if (!isOpen) return;
 		void load();
-		return () => { seq++; commentSeq++; };
+		let active = true;
+		if (!platforms?.length && fetcher) {
+			void loadPreviewPlatforms(projectId, fetcher).then((items) => {
+				if (active) loadedPlatforms = items;
+			});
+		}
+		return () => { active = false; seq++; commentSeq++; };
 	});
 </script>
 
@@ -115,6 +125,6 @@
 </hx-button>
 {#if isOpen}
 	<hx-dialog class="app-viewer-dialog" bind:this={dialogEl} aria-label={projectName} onclose={close}>
-		<AppPage {projectId} {projectName} {environments} initialEnvironmentId={selectedEnvId} {allowedHosts} {commentsByEnvironment} loading={loading || !loaded} {error} {openInSecureBrowser} {commit} {commitState} {build} {buildProgress} pageName={projectId === 'harness' || pageName !== 'Projects' ? pageName : undefined} {platforms} onBack={() => (dialogEl?.open ? dialogEl.close() : close())} onPickEnvironment={(envId) => void load(envId)} onReload={(envId) => void load(envId)} onSubmitComment={commentsAuthorized ? handleSubmitComment : undefined} />
+		<AppPage {projectId} {projectName} {environments} initialEnvironmentId={selectedEnvId} {allowedHosts} {commentsByEnvironment} loading={loading || !loaded} {error} {openInSecureBrowser} {commit} {commitState} {build} {buildProgress} pageName={projectId === 'harness' || pageName !== 'Projects' ? pageName : undefined} platforms={effectivePlatforms} onBack={() => (dialogEl?.open ? dialogEl.close() : close())} onPickEnvironment={(envId) => void load(envId)} onReload={(envId) => void load(envId)} onSubmitComment={commentsAuthorized ? handleSubmitComment : undefined} />
 	</hx-dialog>
 {/if}

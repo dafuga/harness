@@ -35,7 +35,8 @@
 	import PrototypeCanvas, { createImageSelector } from './PrototypeCanvas.svelte';
 	import PrototypeHistory from './PrototypeHistory.svelte';
 	import { platformEffectiveScreenSize, screenSizeForWidth } from './previewPlatform';
-	import type { PreviewHeaderProps, PreviewPlatformScreenSize } from './previewHeader.types';
+	import { loadPreviewPlatforms } from './previewPageReads';
+	import type { PreviewHeaderProps, PreviewPlatformOption, PreviewPlatformScreenSize } from './previewHeader.types';
 	import '$reports/lib/styles/hub-home/opus-home.css';
 	import './PrototypePage.css';
 
@@ -65,6 +66,17 @@
 	const bridges = usePreview();
 	const browserRead = pageFetch('prototype');
 	const prototypes = new PrototypesFactory(browserRead);
+	let loadedPlatforms = $state<readonly PreviewPlatformOption[]>([]);
+	const resolvedPlatforms = $derived(platforms?.length ? platforms : loadedPlatforms);
+	$effect(() => {
+		if (platforms?.length) return;
+		const slug = prototypeSlug ?? selection.projectId.toLowerCase();
+		const access = bridges() ? comparisonAccess(bridges(), slug, slug, nativeRequest) : { fetcher: browserRead };
+		if (!access.fetcher) return;
+		let active = true;
+		void loadPreviewPlatforms(slug, access.fetcher).then((items) => { if (active) loadedPlatforms = items; });
+		return () => { active = false; };
+	});
 	const viewer = new PrototypePageReview(async () =>
 		attachImportSessionSender(await read(selection), {
 			slug: prototypeSlug,
@@ -73,7 +85,7 @@
 		})
 	);
 	const activePlatformId = $derived(selectedPlatformId !== undefined ? selectedPlatformId : localPlatformId);
-	const activePlatform = $derived(platforms?.find((item) => item.id === activePlatformId && !item.disabled) ?? null);
+	const activePlatform = $derived(resolvedPlatforms.find((item) => item.id === activePlatformId && !item.disabled) ?? null);
 	const effectiveSize = $derived<'desktop' | 'tablet' | 'phone'>(platformEffectiveScreenSize(size === 'auto' ? screenSizeForWidth(viewportWidth) : size, activePlatform?.id) as 'desktop' | 'tablet' | 'phone');
 	const initialPageId = untrack(() => hubPageIdFor(pageName || selection.part));
 	let currentPageId = $state<string | undefined>(initialPageId);
@@ -118,7 +130,7 @@
 <hx-dialog class="prototype" bind:this={dialog} aria-label={displayTitle} onclose={close}>
 	<hx-div class="proto-shell" data-part="PrototypePage" data-harness-component="prototype-page">
 		<hx-div class="proto-chrome">
-			<PreviewTopBar partName="PrototypePage" title={displayTitle} {subtitle} projectName={selection.part} backLabel="Back" onBack={() => dialog.close()} pages={isHubPage ? hubPageOptions : []} currentPageId={currentPage?.id} pageMenuLabel="Hub page" pageSwitchDisabled={viewer.sending} onSelectPage={switchPage} showControls={Boolean(viewer.review)} {platforms} selectedPlatformId={activePlatform?.id ?? null} screenSize={size} {platformMenuOpen} {labelsOn} onTogglePlatformMenu={(next) => (platformMenuOpen = next)} onSelectPlatform={(next) => { localPlatformId = next; onPlatformChange?.(next); }} onSelectScreenSize={(next) => (size = next)} onToggleLabels={(next) => (labelsOn = next)} showCompare={Boolean(viewer.review)} {comparing} onToggleCompare={() => { comparing = !comparing; viewer.clearComparison(); }} showComments={Boolean(viewer.review)} commentsOpen={comments} commentCount={viewer.review?.messages.length ?? 0} onToggleComments={() => (comments = !comments)}>
+			<PreviewTopBar partName="PrototypePage" title={displayTitle} {subtitle} projectName={selection.part} backLabel="Back" onBack={() => dialog.close()} pages={isHubPage ? hubPageOptions : []} currentPageId={currentPage?.id} pageMenuLabel="Hub page" pageSwitchDisabled={viewer.sending} onSelectPage={switchPage} showControls={Boolean(viewer.review)} platforms={resolvedPlatforms} selectedPlatformId={activePlatform?.id ?? null} screenSize={size} {platformMenuOpen} {labelsOn} onTogglePlatformMenu={(next) => (platformMenuOpen = next)} onSelectPlatform={(next) => { localPlatformId = next; onPlatformChange?.(next); }} onSelectScreenSize={(next) => (size = next)} onToggleLabels={(next) => (labelsOn = next)} showCompare={Boolean(viewer.review)} {comparing} onToggleCompare={() => { comparing = !comparing; viewer.clearComparison(); }} showComments={Boolean(viewer.review)} commentsOpen={comments} commentCount={viewer.review?.messages.length ?? 0} onToggleComments={() => (comments = !comments)}>
 				{#snippet extraActions()}
 					{#if images.length > 1}
 						<hx-span class="toggle sizes">

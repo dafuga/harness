@@ -9,7 +9,7 @@ export async function assertIdentityEntries(): Promise<void> {
 	await measureWorkload(
 		'function.classify-path',
 		'classify-source-paths-through-supported-entries',
-		() => {
+		async () => {
 			const source = 'src/services/BillingService.ts';
 			const cases = [
 				'src/utils/classifyPath.ts',
@@ -17,7 +17,7 @@ export async function assertIdentityEntries(): Promise<void> {
 				'src/utils/accounts-access/classify-path/classifyPath.ts',
 				'src/utils/development-tooling/classify-path/classifyPath.ts'
 			];
-			assertColdEntries(
+			await assertColdEntries(
 				cases.map((entry) => ({
 					entry,
 					code: `console.log(JSON.stringify(m.classifyPath(${JSON.stringify(source)}, ${JSON.stringify(defaultUnitsConfig)})));`
@@ -35,10 +35,9 @@ export async function assertIdentityEntries(): Promise<void> {
 	const entries = [
 		'src/utils/unitIdentity.ts',
 		'src/utils/accounts-access/unitIdentity.ts',
-		'src/utils/development-tooling/classify-path/unitIdentity.ts',
 		'src/utils/development-tooling/classify-path/unitIdentity.ts'
 	];
-	assertColdEntries(
+	await assertColdEntries(
 		entries.map((entry) => ({
 			entry,
 			code: `console.log(JSON.stringify(m.unitIdentity('src/services/BillingService.ts', 'desktop')));`

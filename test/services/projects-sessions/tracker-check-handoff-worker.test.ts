@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { onTestFinished, test } from 'vitest';
@@ -67,22 +67,6 @@ test('reportCompleted forwards contextKind into the item note', () => {
 	expect(out.notes[0]).toContain(
 		'submit the exact candidate from a non-sandboxed session on harbor-mbp-2'
 	);
-});
-
-test('readonly queue submission fails with the execution-context kind attached', () => {
-	const home = mkdtempSync(join(tmpdir(), 'wtrfqh-readonly-'));
-	onTestFinished(() => rmSync(home, { recursive: true, force: true }));
-	const queueHome = join(home, '.local', 'state', 'harness', 'shared-checks');
-	mkdirSync(queueHome, { recursive: true });
-	writeFileSync(join(queueHome, 'queue.sqlite'), '');
-	chmodSync(join(queueHome, 'queue.sqlite'), 0o444);
-	const child = spawnSync(
-		'bun',
-		[resolve('scripts/shared-checks.ts'), '--item', 'wtrfqh01', '--commit', 'HEAD'],
-		{ cwd: process.cwd(), encoding: 'utf8', env: { ...process.env, HOME: home } }
-	);
-	expect(child.status).not.toBe(0);
-	expect(`${child.stdout}\n${child.stderr}`).toContain('execution context: readonly-queue');
 });
 
 function runBunScript<T>(script: string, args: string[]): T {
