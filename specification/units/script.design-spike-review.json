@@ -1,0 +1,51 @@
+{
+	"schemaVersion": 1,
+	"id": "script.design-spike-review",
+	"uid": "u_ucmlcpz4s4",
+	"kind": "script",
+	"title": "designSpikeReview",
+	"responsibility": "Generates the offline design review with editable behavior and data settings.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/DesignFactory.designReview.ts"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "script.event-spike-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.page-data-spike",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/DesignFactory.designReview.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/DesignFactory.designReview.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

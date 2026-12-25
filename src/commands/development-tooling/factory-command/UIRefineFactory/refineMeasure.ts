@@ -35,6 +35,14 @@ type EngineRow = z.infer<typeof rowSchema>;
 const failure = (text: string) =>
 	/^error: .+/im.exec(text)?.[0].slice(0, 300) ?? text.trim().slice(-300);
 
+/** Idle while the model writes, so another run may neither share this pool nor stop it. */
+const ownPool = {
+	HARNESS_UNIT_POOL_EPHEMERAL: 'private',
+	HARNESS_UNIT_POOL_IDLE_MS: '300000',
+	// Two runs share the capture host.
+	HARNESS_UNIT_POOL_CONTEXTS: '3'
+};
+
 /** The engine keeps its own warm pool, so a round never opens a second browser pool. */
 export async function runDesignUnits(root: string, commit: string, ids: string[], timeout: number) {
 	const folder = mkdtempSync(join(tmpdir(), 'harness-refine-units-'));
@@ -43,7 +51,7 @@ export async function runDesignUnits(root: string, commit: string, ids: string[]
 		writeFileSync(file, JSON.stringify(ids));
 		const args = ['src/cli/index.ts', 'test', 'units', '--json', '--design'];
 		const pins = ['--commit', commit, '--units-file', file];
-		const { text } = await commandOutput('bun', [...args, ...pins], root, timeout);
+		const { text } = await commandOutput('bun', [...args, ...pins], root, timeout, ownPool);
 		const last = text
 			.split('\n')
 			.reverse()

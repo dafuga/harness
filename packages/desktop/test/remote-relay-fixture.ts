@@ -115,8 +115,10 @@ export class MemoryRelay {
 		const command = JSON.parse(text) as RelayHostCommand;
 		this.commands.push(command);
 		if (command.type === 'packet' || command.type === 'device-drop') return this.toDevice(command);
-		const revoking = command.type === 'device-revoke',
-			ok = revoking ? this.revoke(command.deviceId) : this.desk.apply(command);
+		// A real relay keeps the facts for the owner's list. No list is read here.
+		const kept = command.type === 'host-facts',
+			revoking = command.type === 'device-revoke',
+			ok = kept || (revoking ? this.revoke(command.deviceId) : this.desk.apply(command));
 		this.toHost({ type: 'ack', ref: command.ref, ok });
 	}
 	/** Only the connection a command names is written to or closed: late packets go nowhere. */

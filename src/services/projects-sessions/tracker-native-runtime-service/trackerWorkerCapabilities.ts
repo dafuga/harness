@@ -10,6 +10,7 @@ import type {
 	TrackerWorkerCapabilityProfile,
 	TrackerWorkerCapabilityRequirement
 } from './trackerWorkerCapabilities.types';
+import { dockerProofTrigger, qaSnapshotTrigger } from './trackerCapabilityTriggers';
 import type { DockerDaemonProbeResult } from './trackerDockerDaemonProbe';
 
 export type {
@@ -22,26 +23,20 @@ export const qaRoundsReadonlyExportCapability = 'qa-rounds-readonly-export';
 export const danielPrimarySnapshotWriterCapability = 'daniel-primary-mbp-snapshot-writer';
 export const dockerDaemonCapability = 'docker-daemon';
 export const dockerDaemonCapabilityLabel = 'Docker daemon access for the worker account';
+export const capabilityPreflightReasonPrefix = 'preflight missing capability';
 
 const snapshotWriterHost = 'daniel-primary-mbp';
 
-const qaSnapshotDirectPattern =
-	/\b(?:qa:snapshot(?::(?:save|refresh))?|qa-snapshot|qa-rounds\.json|buildflexity-qa)\b/i;
-const qaWordPattern = /\bqa\b/i;
-const roundsWordPattern = /\brounds?\b/i;
-const snapshotOrExportPattern = /\b(?:snapshot|export)\b/i;
 const requiredCapabilitiesLine =
 	/^\s*(?:[-*]\s+)?(?:\*\*)?(?:Required-capabilities|Requires-capability)(?:\*\*)?:\s*(.+)$/gim;
 const requiredHostLine = /^\s*(?:[-*]\s+)?(?:\*\*)?Requires-host(?:\*\*)?:\s*([a-z0-9._-]+)\s*$/gim;
-const dockerDirectPattern =
-	/\b(?:container\s+proof|docker\s+proof|docker[-\s]daemon|docker\s+group\s+access)\b/i;
-const dockerNearProofPattern = /\bdocker\b[^.\n]{0,80}\bproof\b/i;
-const proofNearContainerPattern = /\bproof\b[^.\n]{0,80}\b(?:docker|container)\b/i;
-
+/** GitHub intake writes this line; who filed an item never creates a demand. */
+const intakeAuthorLine = /^Author: @\S+$/gm;
 /** Identify worker capabilities a Tracker item requires before any dispatch or fallback. */
 export function requiredWorkerCapabilities(
-	item: TrackerCapabilityTaskLike
+	source: TrackerCapabilityTaskLike
 ): TrackerWorkerCapabilityRequirement[] {
+	const item = { ...source, notes: source.notes?.replace(intakeAuthorLine, '') };
 	const requirements: TrackerWorkerCapabilityRequirement[] = [];
 	const seen = new Set<string>();
 	const add = (requirement: TrackerWorkerCapabilityRequirement) => {
@@ -49,24 +44,29 @@ export function requiredWorkerCapabilities(
 		seen.add(requirement.id);
 		requirements.push(requirement);
 	};
-	if (isQaSnapshotTask(item)) {
+	const qaTrigger = qaSnapshotTrigger(item);
+	if (qaTrigger) {
 		add({
 			id: qaRoundsReadonlyExportCapability,
 			label: 'supported read-only rounds/results export',
-			kind: 'readonly-input'
+			kind: 'readonly-input',
+			matched: qaTrigger
 		});
 		add({
 			id: danielPrimarySnapshotWriterCapability,
 			label: 'daniel-primary-mbp snapshot writer',
 			kind: 'host',
-			requiredHost: snapshotWriterHost
+			requiredHost: snapshotWriterHost,
+			matched: qaTrigger
 		});
 	}
-	if (isDockerProofTask(item)) {
+	const dockerTrigger = dockerProofTrigger(item);
+	if (dockerTrigger) {
 		add({
 			id: dockerDaemonCapability,
 			label: dockerDaemonCapabilityLabel,
-			kind: 'host'
+			kind: 'host',
+			matched: dockerTrigger
 		});
 	}
 	for (const declared of declaredCapabilities(item)) add(declared);
@@ -101,15 +101,17 @@ export function preflightTrackerCapabilities(
 	const owner = trimmedOwner?.length ? trimmedOwner : 'Chief of Staff';
 	const missingLabels = missing.map(({ label }) => label);
 	const missingIds = missing.map(({ id }) => id);
-	const reason = `preflight missing capability on ${node} (${profileLabel}): ${missingLabels.join('; ')}`;
+	const reason = `${capabilityPreflightReasonPrefix} on ${node} (${profileLabel}): ${missingLabels.join('; ')}`;
 	const dockerProbe = missing.some(({ id }) => id === dockerDaemonCapability)
 		? profile.dockerDaemonProbe
 		: undefined;
+	const guidance = clearingGuidance(item.id, missing);
 	const alertReason = dockerProbe
-		? dockerAlertReason(owner, node, profileLabel, dockerProbe)
+		? `${dockerAlertReason(owner, node, profileLabel, dockerProbe)} ${guidance}`
 		: `Preflight blocked dispatch on ${node} (${profileLabel}) due to missing capability: ` +
 			`${missingLabels.join('; ')}. Handing off to ${owner} once to verify the required read-only ` +
-			`input and host capability without publishing an artifact or broadening account access.`;
+			`input and host capability without publishing an artifact or broadening account access. ` +
+			guidance;
 	return {
 		missing: missingIds,
 		reason,
@@ -142,27 +144,21 @@ function dockerAlertReason(
 	);
 }
 
-function isDockerProofTask(item: TrackerCapabilityTaskLike): boolean {
-	const primary = [item.title, item.submittedTitle, item.brief].filter(Boolean).join('\n');
-	if (
-		dockerDirectPattern.test(primary) ||
-		dockerNearProofPattern.test(primary) ||
-		proofNearContainerPattern.test(primary)
-	)
-		return true;
-	return Boolean(item.notes && dockerDirectPattern.test(item.notes));
-}
-
-function isQaSnapshotTask(item: TrackerCapabilityTaskLike): boolean {
-	const primary = [item.title, item.submittedTitle, item.brief].filter(Boolean).join('\n');
-	if (qaSnapshotDirectPattern.test(primary)) return true;
-	if (
-		qaWordPattern.test(primary) &&
-		roundsWordPattern.test(primary) &&
-		snapshotOrExportPattern.test(primary)
-	)
-		return true;
-	return Boolean(item.notes && qaSnapshotDirectPattern.test(item.notes));
+/** @pure Name the item text behind each demand and how a person clears it. */
+function clearingGuidance(
+	itemId: string,
+	missing: readonly TrackerWorkerCapabilityRequirement[]
+): string {
+	const triggers = new Set(
+		missing.flatMap(({ matched }) =>
+			matched ? [JSON.stringify(matched.replace(/\s+/g, ' ').slice(0, 80))] : []
+		)
+	);
+	return (
+		`Triggered by ${[...triggers].join(', ')} in the item title, brief or notes. ` +
+		`To clear it: reword that text if the task does not need this, or provide the capability ` +
+		`on the target computer; then run tracker unblock ${itemId}.`
+	);
 }
 
 function declaredCapabilities(
@@ -175,10 +171,11 @@ function declaredCapabilities(
 		for (const raw of match[1].split(',')) {
 			const id = raw.trim().toLowerCase();
 			if (!id) continue;
+			const matched = match[0].trim();
 			items.push(
 				id === dockerDaemonCapability
-					? { id, label: dockerDaemonCapabilityLabel, kind: 'host' }
-					: { id, label: id, kind: 'readonly-input' }
+					? { id, label: dockerDaemonCapabilityLabel, kind: 'host', matched }
+					: { id, label: id, kind: 'readonly-input', matched }
 			);
 		}
 	}
@@ -188,7 +185,8 @@ function declaredCapabilities(
 			id: `host:${requiredHost}`,
 			label: `host ${requiredHost}`,
 			kind: 'host',
-			requiredHost
+			requiredHost,
+			matched: match[0].trim()
 		});
 	}
 	return items;

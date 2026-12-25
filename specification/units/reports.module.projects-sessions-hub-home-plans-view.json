@@ -1,0 +1,403 @@
+{
+	"schemaVersion": 1,
+	"id": "reports.module.projects-sessions-hub-home-plans-view",
+	"uid": "u_f3qmygbsx7",
+	"kind": "module",
+	"title": "plansView",
+	"responsibility": "Derives plan card details, linked maps, progress, owner and picture links for the workspace.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["packages/reports/src/lib/projects-sessions/hub-home/plansView.ts"],
+		"symbols": [
+			"planPictures",
+			"planOwner",
+			"MapSegmentState",
+			"ValidMapProgress",
+			"isValidMapProgress",
+			"buildMapSegments",
+			"formatMapReadAt",
+			"planProgress",
+			"planCard",
+			"planCards",
+			"MapSummary",
+			"collectMaps",
+			"linkedMaps"
+		]
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [
+			{
+				"name": "planPictures.plan",
+				"type": "HomePlan",
+				"required": true
+			},
+			{
+				"name": "planOwner.plan",
+				"type": "HomePlan",
+				"required": true
+			},
+			{
+				"name": "planOwner.agents",
+				"type": "readonly HomeAgent[]",
+				"required": true
+			},
+			{
+				"name": "isValidMapProgress.progress",
+				"type": "HomeWorkRow['mapProgress']",
+				"required": true
+			},
+			{
+				"name": "buildMapSegments.counts",
+				"type": "{ total: number; done: number; working?: number | null; you?: number | null; blocked?: number | null; }",
+				"required": true
+			},
+			{
+				"name": "formatMapReadAt.value",
+				"type": "string | null | undefined",
+				"required": true
+			},
+			{
+				"name": "planProgress.plan",
+				"type": "HomePlan",
+				"required": true
+			},
+			{
+				"name": "planProgress.map",
+				"type": "MapSummary",
+				"required": false
+			},
+			{
+				"name": "planCard.plan",
+				"type": "HomePlan",
+				"required": true
+			},
+			{
+				"name": "planCard.agents",
+				"type": "readonly HomeAgent[]",
+				"required": true
+			},
+			{
+				"name": "planCard.map",
+				"type": "MapSummary",
+				"required": false
+			},
+			{
+				"name": "planCards.plans",
+				"type": "readonly HomePlan[]",
+				"required": true
+			},
+			{
+				"name": "planCards.agents",
+				"type": "readonly HomeAgent[]",
+				"required": true
+			},
+			{
+				"name": "planCards.maps",
+				"type": "ReadonlyMap<string, MapSummary>",
+				"required": false
+			},
+			{
+				"name": "collectMaps.rows",
+				"type": "readonly MapRow[]",
+				"required": true
+			},
+			{
+				"name": "linkedMaps.overview",
+				"type": "HomeLiveOverview",
+				"required": false
+			}
+		],
+		"outputs": [
+			{
+				"name": "planPictures",
+				"type": "unknown"
+			},
+			{
+				"name": "planOwner",
+				"type": "unknown"
+			},
+			{
+				"name": "isValidMapProgress",
+				"type": "progress is ValidMapProgress"
+			},
+			{
+				"name": "buildMapSegments",
+				"type": "MapSegmentState[]"
+			},
+			{
+				"name": "formatMapReadAt",
+				"type": "string | null"
+			},
+			{
+				"name": "planProgress",
+				"type": "unknown"
+			},
+			{
+				"name": "planCard",
+				"type": "unknown"
+			},
+			{
+				"name": "planCards",
+				"type": "unknown"
+			},
+			{
+				"name": "collectMaps",
+				"type": "unknown"
+			},
+			{
+				"name": "linkedMaps",
+				"type": "unknown"
+			}
+		],
+		"errors": [],
+		"errorStatus": "unknown",
+		"operations": [
+			{
+				"name": "planPictures",
+				"inputs": [
+					{
+						"name": "planPictures.plan",
+						"type": "HomePlan",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planPictures",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planOwner",
+				"inputs": [
+					{
+						"name": "planOwner.plan",
+						"type": "HomePlan",
+						"required": true
+					},
+					{
+						"name": "planOwner.agents",
+						"type": "readonly HomeAgent[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "planOwner",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "isValidMapProgress",
+				"inputs": [
+					{
+						"name": "isValidMapProgress.progress",
+						"type": "HomeWorkRow['mapProgress']",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "isValidMapProgress",
+						"type": "progress is ValidMapProgress"
+					}
+				],
+				"errors": [],
+				"errorStatus": "none-found"
+			},
+			{
+				"name": "buildMapSegments",
+				"inputs": [
+					{
+						"name": "buildMapSegments.counts",
+						"type": "{ total: number; done: number; working?: number | null; you?: number | null; blocked?: number | null; }",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "buildMapSegments",
+						"type": "MapSegmentState[]"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "formatMapReadAt",
+				"inputs": [
+					{
+						"name": "formatMapReadAt.value",
+						"type": "string | null | undefined",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "formatMapReadAt",
+						"type": "string | null"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planProgress",
+				"inputs": [
+					{
+						"name": "planProgress.plan",
+						"type": "HomePlan",
+						"required": true
+					},
+					{
+						"name": "planProgress.map",
+						"type": "MapSummary",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "planProgress",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planCard",
+				"inputs": [
+					{
+						"name": "planCard.plan",
+						"type": "HomePlan",
+						"required": true
+					},
+					{
+						"name": "planCard.agents",
+						"type": "readonly HomeAgent[]",
+						"required": true
+					},
+					{
+						"name": "planCard.map",
+						"type": "MapSummary",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "planCard",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "planCards",
+				"inputs": [
+					{
+						"name": "planCards.plans",
+						"type": "readonly HomePlan[]",
+						"required": true
+					},
+					{
+						"name": "planCards.agents",
+						"type": "readonly HomeAgent[]",
+						"required": true
+					},
+					{
+						"name": "planCards.maps",
+						"type": "ReadonlyMap<string, MapSummary>",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "planCards",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "collectMaps",
+				"inputs": [
+					{
+						"name": "collectMaps.rows",
+						"type": "readonly MapRow[]",
+						"required": true
+					}
+				],
+				"outputs": [
+					{
+						"name": "collectMaps",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			},
+			{
+				"name": "linkedMaps",
+				"inputs": [
+					{
+						"name": "linkedMaps.overview",
+						"type": "HomeLiveOverview",
+						"required": false
+					}
+				],
+				"outputs": [
+					{
+						"name": "linkedMaps",
+						"type": "unknown"
+					}
+				],
+				"errors": [],
+				"errorStatus": "unknown"
+			}
+		],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "function.projects-sessions-tracker-planning",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-home-live-overview",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "reports.module.projects-sessions-hub-home-hub-home-types",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "packages/reports/src/lib/projects-sessions/hub-home/plansView.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "packages/reports/src/lib/projects-sessions/hub-home/plansView.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

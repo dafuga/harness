@@ -68,8 +68,8 @@ function confirmStatus(action: string, draft: PersonalWorkspaceDraft, body: unkn
 		throw new Error('Edit not confirmed.');
 }
 
-async function requestUpdate(payload: Record<string, unknown>) {
-	const res = await fetch('/api/hub-personal', {
+async function requestUpdate(payload: Record<string, unknown>, send: typeof fetch) {
+	const res = await send('/api/hub-personal', {
 		method: 'POST',
 		credentials: 'include',
 		headers: { 'Content-Type': 'application/json' },
@@ -83,32 +83,32 @@ async function requestUpdate(payload: Record<string, unknown>) {
 }
 
 /** Reactive client store for /api/hub-personal (mock mode in dev/test, local scope in live). */
-export function createHubPersonalClient(userId = 'owner') {
+export function createHubPersonalClient(
+	userId = 'owner',
+	channel: () => typeof fetch | null = () => fetch
+) {
 	const storage = typeof localStorage !== 'undefined' ? localStorage : null;
 	let snapshot = $state<PersonalWorkspaceSnapshot | null>(null);
 	let messages = $state<PersonalChatMessage[]>([]);
 
+	let turn = 0;
 	async function load(): Promise<void> {
-		try {
-			const res = await fetch('/api/hub-personal', { credentials: 'include' });
-			if (!res.ok) return;
-			const data = (await res.json()) as PersonalWorkspaceSnapshot;
-			snapshot = { ...data, messages };
-		} catch {
-			// Live production or offline fallback: scope stays locally persisted without errors.
-		}
+		const id = ++turn,
+			send = channel();
+		snapshot = null;
+		messages = [];
+		if (!send) return;
+		const data = await readPersonal(send);
+		if (data && id === turn) snapshot = { ...data, messages };
 	}
 
 	async function post(payload: Record<string, unknown>): Promise<void> {
-		if (!snapshot?.mock) {
-			if (payload.action === 'set-scope') return;
-			throw new Error('Personal workspace updates are unavailable.');
-		}
-		const next = await requestUpdate(payload);
+		if (!canUpdate(snapshot, payload)) return;
+		const id = turn;
+		const next = await sendPersonal(payload, channel());
+		if (id !== turn) throw Error('Workspace changed');
 		if (payload.action === 'set-scope') return;
-		if (next?.mock !== true || !Array.isArray(next.drafts))
-			throw new Error('Workspace update not confirmed.');
-		confirmDraft(payload, next);
+		validatePersonal(next, payload);
 		snapshot = { ...next, messages };
 	}
 
@@ -135,4 +135,30 @@ export function createHubPersonalClient(userId = 'owner') {
 		load,
 		actions
 	};
+}
+
+async function readPersonal(send: typeof fetch) {
+	try {
+		const res = await send('/api/hub-personal', { credentials: 'include' });
+		if (!res.ok) return;
+		const data = (await res.json()) as PersonalWorkspaceSnapshot;
+		return data;
+	} catch {
+		// Live production or offline fallback: scope stays locally persisted without errors.
+	}
+}
+
+function canUpdate(snapshot: PersonalWorkspaceSnapshot | null, payload: Record<string, unknown>) {
+	if (snapshot?.mock) return true;
+	if (payload.action === 'set-scope') return false;
+	throw new Error('Personal workspace updates are unavailable.');
+}
+async function sendPersonal(payload: Record<string, unknown>, send: typeof fetch | null) {
+	if (!send) throw Error('Workspace unavailable');
+	return requestUpdate(payload, send);
+}
+function validatePersonal(next: PersonalWorkspaceSnapshot, payload: Record<string, unknown>) {
+	if (next?.mock !== true || !Array.isArray(next.drafts))
+		throw new Error('Workspace update not confirmed.');
+	confirmDraft(payload, next);
 }

@@ -9,6 +9,7 @@ import { VaultDeviceRepository } from '../../../src/repositories/accounts-access
 import { PrivateBrowserPhoneService } from '../../../src/services/execution-runtimes/PrivateBrowserPhoneService';
 import type { PrivateBrowserFieldScope } from '../../../src/services/execution-runtimes/PrivateBrowserPhoneService.types';
 import { FakePhone } from '../../support/credential-vault/phone';
+import { releasedHold } from '../../support/releasedHold';
 import { PrivateBrowserGateService } from '../../../src/services/execution-runtimes/PrivateBrowserGateService';
 import { createTempDirectory } from '../../support/temporary';
 
@@ -50,14 +51,17 @@ function deviceDelivery(gate: PrivateBrowserGateService) {
 	return { deviceId: phone.deviceId, nativeEntry: { delivery, reviewedField }, activeOffer };
 }
 
-async function fixture() {
+async function fixture(verified = true) {
 	const directory = await createTempDirectory('harness-private-agent-', '/tmp');
 	const socketPath = join(directory, 'agent.sock');
-	const gate = new PrivateBrowserGateService({
-		revokeInput: async () => undefined,
-		disposeForm: async () => undefined,
-		verifyResult: async () => true
-	});
+	const gate = new PrivateBrowserGateService(
+		{
+			revokeInput: async () => undefined,
+			disposeForm: async () => undefined,
+			verifyResult: async () => verified
+		},
+		releasedHold()
+	);
 	await gate.recover();
 	const peerUid = vi.fn<() => number | null>(() => agentUid);
 	const reviewedRead = vi.fn(async () => ({ state: 'reviewed' }));
@@ -190,7 +194,7 @@ test('close preserves a socket whose bind failed because another service owns th
 });
 
 test('an unavailable native offer cancels admission without exposing a private request', async () => {
-	const { adapter, socketPath, close, nativeEntry, activeOffer, gate } = await fixture();
+	const { adapter, socketPath, close, nativeEntry, activeOffer, gate } = await fixture(false);
 	try {
 		await adapter.listen();
 		nativeEntry.reviewedField.mockReturnValueOnce(undefined);
@@ -200,7 +204,7 @@ test('an unavailable native offer cancels admission without exposing a private r
 		});
 		expect(activeOffer()).toBeUndefined();
 		expect(gate.receipt()?.outcome).toBe('aborted');
-		expect((await call(socketPath, '/read')).status).toBe(200);
+		expect((await call(socketPath, '/read')).status, 'nobody had control').toBe(200);
 	} finally {
 		await close();
 	}

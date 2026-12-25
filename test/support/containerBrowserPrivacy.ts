@@ -4,6 +4,7 @@ import { ContainerBrowserAdapter } from '../../src/adapters/execution-runtimes/C
 import { ContainerCdpAdapter } from '../../src/adapters/execution-runtimes/ContainerCdpAdapter';
 import type { ContainerPageTarget } from '../../src/adapters/execution-runtimes/ContainerCdpAdapter.types';
 import { dockerHost } from '../../src/adapters/execution-runtimes/container-browser-adapter/dockerHost';
+import { releasedHold } from './releasedHold';
 import { PrivateBrowserGateService } from '../../src/services/execution-runtimes/PrivateBrowserGateService';
 import { containerBrowserSources } from '../../src/workflows/execution-runtimes/run-container-browser/containerBrowserPaths';
 import { confirmFixtureBrowserEngine, fixtureBrowserSocket } from './containerBrowserFixtureEngine';
@@ -67,14 +68,18 @@ async function exercisePrivacy(ordinary: ContainerPageTarget) {
 	const device = 'paired-fixture';
 	const ordinaryPage = await cdp.attach(ordinary);
 	let formId: string | undefined;
-	const gate = new PrivateBrowserGateService({
-		revokeInput: async () => undefined,
-		disposeForm: async () => {
-			if (!formId) return;
-			await cdp.closePage(formId);
+	const gate = new PrivateBrowserGateService(
+		{
+			revokeInput: async () => undefined,
+			disposeForm: async () => {
+				if (!formId) return;
+				await cdp.closePage(formId);
+			},
+			verifyResult: async () =>
+				(await ordinaryPage.evaluate('document.body.dataset.result')) === 'ok'
 		},
-		verifyResult: async () => (await ordinaryPage.evaluate('document.body.dataset.result')) === 'ok'
-	});
+		releasedHold()
+	);
 	try {
 		await gate.recover();
 		const before = await gate.read(() => ordinaryPage.evaluate('document.title'));

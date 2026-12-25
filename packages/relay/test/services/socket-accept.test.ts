@@ -44,7 +44,12 @@ test('a host that proves its credential is told its devices', async () => {
 	const expected = [device, other]
 		.map((item) => ({ deviceId: item.deviceId, online: false }))
 		.sort((left, right) => left.deviceId.localeCompare(right.deviceId));
-	expect({ ...ready, devices }).toEqual({ type: 'ready', hostId: host.hostId, devices: expected });
+	expect({ ...ready, devices }).toEqual({
+		type: 'ready',
+		hostId: host.hostId,
+		devices: expected,
+		facts: true
+	});
 	socket.close();
 	await socket.closed;
 });

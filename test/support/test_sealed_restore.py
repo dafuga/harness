@@ -7,6 +7,7 @@ from pathlib import Path
 from runpy import run_path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from cryptography.exceptions import InvalidTag
 
 ROOT = Path(__file__).resolve().parents[2] / 'deploy/container-browser'
@@ -27,7 +28,8 @@ class Recovery(unittest.TestCase):
         self.key = os.urandom(32)
         self.aad = b'protected-profile/v1/harness-browser-test'
         archive = self.base / 'profile.enc'
-        keeper['save'](archive, home, self.key, self.aad)
+        with patch.dict(os.environ, PROFILE_BROWSER='full', PROFILE_VERSION='158.0.8127.88'):
+            keeper['save'](archive, home, self.key, self.aad)
         self.data = archive.read_bytes()
         self.digest = sha256(self.data).hexdigest()
 
@@ -48,7 +50,6 @@ class Recovery(unittest.TestCase):
             with self.assertRaises(ValueError):
                 restore(self.store, BytesIO(data), digest)
             self.assertEqual(list(self.store.iterdir()), [])
-        from unittest.mock import patch
         with patch.dict(restore.__globals__, LIMIT=1), self.assertRaises(ValueError):
             restore(self.store, BytesIO(self.data), self.digest)
         self.assertEqual(list(self.store.iterdir()), [])

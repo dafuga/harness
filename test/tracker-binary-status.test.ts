@@ -12,7 +12,8 @@ let server: Server;
 
 beforeAll(async () => {
 	root = mkdtempSync(join(tmpdir(), 'tracker-binary-'));
-	execFileSync('bun', ['build', '--compile', 'src/cli/index.ts', '--outfile', join(root, 'cli')], {
+	const options = ['--compile', '--external=playwright-core', '--outfile', join(root, 'cli')];
+	execFileSync('bun', ['build', 'src/cli/index.ts', ...options], {
 		cwd: repo,
 		stdio: 'ignore'
 	});

@@ -7,6 +7,8 @@ import type {
 } from '../../../models/projects-sessions/TrackerHub.types';
 import type { JobStore } from '../store/jobFence.types';
 import { routeAdminBackup } from '../backup/backupRoutes';
+import { modelPolicyReceiptPath } from '../model-status/modelPolicyReceipt';
+import { ModelPolicyReceiptStore } from '../model-status/ModelPolicyReceiptStore';
 import { ModelStatusSqlStore } from '../model-status/ModelStatusSqlStore';
 import { routeModelStatus, modelStatusPullPolicy } from '../model-status/modelStatusRoutes';
 import { TasksServerFactory } from './TrackerHubRouter';
@@ -27,10 +29,16 @@ import {
 import { workerAdapters } from './workerAdapters';
 import { backupDeps, jobsEnabled } from './workerSchedule';
 
+const modelStatusPaths = new Set([
+	'/sync/model-status',
+	'/sync/model-status/route',
+	modelPolicyReceiptPath
+]);
+
 function jobFor(path: string) {
 	if (path.startsWith(controlRoot)) return 'starts';
 	if (path.startsWith('/admin/backup/')) return 'backup';
-	if (path === '/sync/model-status' || path === '/sync/model-status/route') return 'model-status';
+	if (modelStatusPaths.has(path)) return 'model-status';
 	if (path === '/phone-replica/v1' || path === '/phone-replica/v1/write') return 'phone-replica';
 	if (
 		path === OUTGOING_DRAFT_OWNER_PATH ||
@@ -115,6 +123,7 @@ async function dispatch(
 		return routeModelStatus(
 			{
 				store: new ModelStatusSqlStore(storage),
+				receipts: new ModelPolicyReceiptStore(storage),
 				fence: adapters.models,
 				onPublished: adapters.models.published,
 				dbId: store.dbId,

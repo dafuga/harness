@@ -1,0 +1,66 @@
+{
+	"schemaVersion": 1,
+	"id": "script.assembly-spike-test",
+	"uid": "u_j2uf7fipkp",
+	"kind": "script",
+	"title": "assemblySpikeTest",
+	"responsibility": "Checks component assembly, slot rendering and factory access rules with local sample data.",
+	"responsibilityOrigin": "declared",
+	"status": "active",
+	"owns": {
+		"source": ["scripts/TestFactory.assemblyTest.ts"],
+		"symbols": []
+	},
+	"contract": {
+		"origin": "derived",
+		"inputs": [],
+		"outputs": [],
+		"errors": [],
+		"errorStatus": "none-found",
+		"operations": [],
+		"initialization": []
+	},
+	"dependencies": [
+		{
+			"unit": "factory-runtime.workflow.factory-line-modules-check-access",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "factory-runtime.workflow.factory-line-modules-read-hub",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.plans-spike-fixture",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.plans-spike-view",
+			"via": "import",
+			"origin": "derived"
+		},
+		{
+			"unit": "script.query-spike",
+			"via": "import",
+			"origin": "derived"
+		}
+	],
+	"runtime": {
+		"kind": "module",
+		"entry": "scripts/TestFactory.assemblyTest.ts",
+		"targets": [
+			{
+				"kind": "module",
+				"entry": "scripts/TestFactory.assemblyTest.ts"
+			}
+		]
+	},
+	"scenarios": [],
+	"budgets": {
+		"size": "frozen",
+		"complexity": "frozen",
+		"performance": []
+	}
+}

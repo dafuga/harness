@@ -1,4 +1,5 @@
 // @harness-uid u_jnxt3bwfam
+import type { BrowserFacts } from '../../../../../remote/src/index';
 import type { SocketAttachment } from '../../../models/networking-security/RelayHost.types';
 
 /** `WebSocket.OPEN`: the only state in which a socket still counts. */
@@ -28,6 +29,19 @@ export class HostSocketsAdapter {
 	/** The open socket of the host, if any. */
 	host(): WebSocket | undefined {
 		return this.live('host')[0];
+	}
+
+	/** What the open host says for its owner's list. */
+	facts(): BrowserFacts | undefined {
+		const socket = this.host();
+		const attachment = socket && this.attachment(socket);
+		return attachment?.role === 'host' ? attachment.facts : undefined;
+	}
+
+	/** Kept on the socket and nowhere else, so it ends with the connection. */
+	saveFacts(socket: WebSocket, facts: BrowserFacts): void {
+		const attachment = this.attachment(socket);
+		if (attachment?.role === 'host') socket.serializeAttachment({ ...attachment, facts });
 	}
 
 	/** Every open socket of every device. */

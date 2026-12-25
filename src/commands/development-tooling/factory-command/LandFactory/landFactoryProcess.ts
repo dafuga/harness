@@ -4,8 +4,15 @@ import { promisify } from 'node:util';
 const exec = promisify(execFile);
 
 /** What a command printed, also when it fails. Running out of time is an error. */
-export async function commandOutput(bin: string, args: string[], cwd: string, timeout: number) {
-	const options = { cwd, timeout, maxBuffer: 64 * 1024 * 1024 };
+export async function commandOutput(
+	bin: string,
+	args: string[],
+	cwd: string,
+	timeout: number,
+	extra: Record<string, string> = {}
+) {
+	const env = { ...process.env, ...extra };
+	const options = { cwd, timeout, env, maxBuffer: 64 * 1024 * 1024 };
 	try {
 		return { ok: true, text: (await exec(bin, args, options)).stdout };
 	} catch (error) {

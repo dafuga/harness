@@ -72,7 +72,8 @@ export function publishToGit(settings: PublishToGitSettings) {
 		if (expectedCommit !== undefined && expectedCommit !== sha)
 			refuse('E_GIT_PUSH_FAILED', 'Build branch changed before push');
 		const remote = await checkRemote(git, request.remote);
-		const flags = ['--porcelain', '--no-follow-tags', '--recurse-submodules=no'];
+		// A thin pack takes 15 s or more to prepare here; a whole one takes 1 to 2 s.
+		const flags = ['--porcelain', '--no-thin', '--no-follow-tags', '--recurse-submodules=no'];
 		const result = await git('push', ...flags, '--', remote, sha + ':' + dest);
 		const updated = /^[ *]\t/m.test(result); // New ref or fast-forward, never '=' (no-op).
 		if (!updated || (await git('ls-remote', '--refs', '--', remote, dest)) !== sha + '\t' + dest)

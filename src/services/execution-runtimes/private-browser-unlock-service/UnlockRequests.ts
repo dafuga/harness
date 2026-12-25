@@ -13,6 +13,7 @@ export class UnlockRequests {
 	private readonly starts = new Set<string>();
 	private readonly nonces = new Map<string, string>();
 	private requestId?: string;
+	private reopens = false;
 
 	constructor(
 		private readonly devices: Pick<VaultDeviceRepository, 'isSigned'>,
@@ -48,8 +49,16 @@ export class UnlockRequests {
 		return this.nonces.delete(proof.nonce);
 	}
 
-	offered(requestId: string): void {
+	offered(requestId: string, reopens: boolean): void {
 		this.requestId = requestId;
+		this.reopens = reopens;
+	}
+
+	/** Spends the one reopening the approved offer allowed. */
+	takeReopen(): boolean {
+		const allowed = this.reopens;
+		this.reopens = false;
+		return allowed;
 	}
 
 	/** True when a claimed answer refuses this attempt's offer. */

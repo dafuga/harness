@@ -5,12 +5,42 @@ import type { HomeOutgoingSource } from '$reports/components/projects-sessions/h
 import type { BrowserApi } from '../../utils/browserApi';
 import type { ReadHomeResult } from '$reports/components/projects-sessions/hub-home/hubHomeView.types';
 
+import registry from '../../../../../designs/page-operations.json';
+import { browserApi } from '../../routes/browserApi';
+import {
+	pageOperations,
+	projectFields
+} from '../../../../engine/src/lib/development-tooling/pageAccess';
+export function selectSnapshot(
+	data: OwnerHomeSnapshot,
+	fields: readonly string[]
+): OwnerHomeSnapshot {
+	return {
+		overview: { status: 'unavailable' },
+		agents: [],
+		plans: [],
+		scheduled: [],
+		providers: { routines: null, quota: null },
+		...projectFields(data, fields)
+	};
+}
+import type { PageResult } from './hubHomeClient.types';
 /** The owner projection uses a successful response with a neutral body when unavailable. */
-export async function readHome(api: BrowserApi): Promise<ReadHomeResult> {
+export async function readHome(api: BrowserApi, page?: string): Promise<PageResult> {
 	try {
-		return await api.get<ReadHomeResult>('/api/hub-home');
-	} catch {
-		return { granted: false, snapshot: null, transient: true };
+		if (!page) return await api.get<ReadHomeResult>('/api/hub-home');
+		const result = await api.get<PageResult>('/api/hub-home', { page });
+		if (!result.granted || !result.actorId || result.page !== page || !Array.isArray(result.fields))
+			return { granted: false, snapshot: null };
+		return {
+			...result,
+			snapshot: result.snapshot ? selectSnapshot(result.snapshot, result.fields) : null
+		};
+	} catch (error) {
+		// Only a lost network or a server that cannot answer keeps an already visible projection on screen.
+		const status = error instanceof Error && 'status' in error ? Number(error.status) : NaN;
+		const offline = status === 0 || status === 429 || status >= 500;
+		return { granted: false, snapshot: null, ...(offline && { transient: true as const }) };
 	}
 }
 
@@ -24,4 +54,21 @@ export function homeOutgoing(api: BrowserApi): HomeOutgoingSource {
 		read: () => api.get(homeOutgoingPath),
 		write: (action) => api.send('POST', homeOutgoingPath, action)
 	};
+}
+
+const operations = pageOperations(registry.operations);
+export function pageTransport(page: string, send: typeof fetch = fetch) {
+	return (async (input: string | URL | Request, init?: RequestInit) => {
+		if (typeof input !== 'string') throw Error('Page requests must name a registered resource');
+		const params = operations.encode(page, init?.method ?? 'GET', input);
+		return send('/api/hub-home?' + params, {
+			...init,
+			credentials: 'same-origin',
+			redirect: 'error',
+			cache: 'no-store'
+		});
+	}) as typeof fetch;
+}
+export function pageApi(page: string) {
+	return browserApi(pageTransport(page));
 }
