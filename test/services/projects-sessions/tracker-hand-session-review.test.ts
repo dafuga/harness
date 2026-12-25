@@ -150,3 +150,19 @@ test('unknown liveness tells Chief of Staff once and launches nothing', async ()
 	expect(told[0].text).toContain('session heartbeat:');
 	expect(alerts(fixture)).toEqual([`${itemId}:manual-liveness-unknown`]);
 });
+
+test('a recovery notice for started work does not defer its next check to the due date', async () => {
+	const due = new Date(start + 6000 * minute).toISOString();
+	const fixture = fixtureFor({ due });
+	fixture.database
+		.prepare(
+			`INSERT INTO runs (item_id, tmux, cli, rung, model, effort, state, outcome, queued_at, started_at, ended_at, auto_token, attempt)
+			VALUES (?, 'auto-abc123-r1', 'claude', 'sonnet', 'unknown', 'medium', 'finished', 'failed', ?, ?, ?, 'old', 1)`
+		)
+		.run(itemId, start, start, start + minute);
+	fixture.at(60);
+	await fixture.tick();
+	const stored = fixture.store.getMeta('watchdog_alerts') ?? '';
+	expect(stored).toContain('no verified model');
+	expect(stored).toContain('Next eligible check: on the next watchdog pass');
+});

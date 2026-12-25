@@ -8,7 +8,11 @@ import { trackerFlagBlocksRecovery } from '../../agents-providers/tracker-dispat
 import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { recordWatchdogAlert } from './trackerHostWatchdogAlerts';
 import { manualSessionLiveness, type ManualLiveness } from './trackerManualLiveness';
-import { maxRecoveryAttempts, recoveryEligibleAt } from './trackerRecoveryHistory';
+import {
+	continuesStartedWork,
+	maxRecoveryAttempts,
+	recoveryEligibleAt
+} from './trackerRecoveryHistory';
 import type { TrackerRecoveryState } from './trackerSessionRecovery.types';
 
 function observedRecoveryOutcome(store: TrackerPersistenceService, itemId: string): string {
@@ -46,7 +50,8 @@ export function flagRecovery(
 	const observed = observedRecoveryOutcome(store, item.id);
 	const liveness = manualSessionLiveness(current, history, now);
 	const mode = launchModeText(store, current, liveness);
-	const next = nextCheckText(current, state, now);
+	const continuing = continuesStartedWork(history, store.node);
+	const next = nextCheckText(current, { state, continuing }, now);
 	const reason = `Tracker recovery: ${detail}. Launch mode: ${mode}. Evidence: ${observed}; manual liveness ${livenessText(liveness)}. Next eligible check: ${next}.`;
 	recordWatchdogAlert(
 		store,
@@ -77,8 +82,12 @@ function launchModeText(
 	return current.launch_source ?? 'unknown';
 }
 
-function nextCheckText(current: TrackerItem, state: TrackerRecoveryState, now: number): string {
-	const eligibleAt = recoveryEligibleAt(current, now);
+function nextCheckText(
+	current: TrackerItem,
+	{ state, continuing }: { state: TrackerRecoveryState; continuing: boolean },
+	now: number
+): string {
+	const eligibleAt = recoveryEligibleAt(current, now, continuing);
 	if (eligibleAt !== null) return new Date(eligibleAt).toISOString();
 	if (state.failures.length >= maxRecoveryAttempts) return 'when Chief of Staff unblocks the item';
 	if (state.retryAt > now) return new Date(state.retryAt).toISOString();
