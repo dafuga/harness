@@ -38,6 +38,9 @@ const binding = z.strictObject({
 	actions: z.record(identifier, action)
 });
 const view = binding.extend({
+	prototype: z.string().regex(/^\d+-[a-f0-9]+$/).optional(),
+	shell: z.literal('workspace').optional(),
+	refresh: z.strictObject({ seconds: z.number().int().min(10), pauseWhile: identifier }).optional(),
 	name: z.string().regex(/^[A-Z][a-zA-Z0-9]+Page$/),
 	copy: z.record(identifier, z.json()).default({}),
 	layout: z.array(node).min(1)
@@ -112,6 +115,7 @@ export function checkBindings(
 }
 
 export function viewComponents(plan: PageView) {
+	if (plan.refresh) requireKey(plan.local, plan.refresh.pauseWhile);
 	const names = new Set<string>();
 	function visit(nodes: View[], row = false) {
 		for (const n of nodes) {

@@ -344,6 +344,7 @@
 {/snippet}
 
 <AppShell
+	browsers={Boolean(pageOverrides?.browsers)}
 	{accountId}
 	pageScope={pageHeaders.includes(activePage) && Boolean(pageOverrides?.[activePage])}
 	{activePage}

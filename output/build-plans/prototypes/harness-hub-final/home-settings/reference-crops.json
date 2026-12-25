@@ -92,8 +92,8 @@
       "state": "home-default",
       "viewport": "desktop",
       "file": "reference-crops/component-AppShell-home-default-desktop.png",
-      "sha256": "b220b29b69cde23961b44aaaf2833fa95a208b5d9918f97e0d10207c1444954f",
-      "bytes": 47925,
+      "sha256": "bb870ccf52c846242d67deb3e9b7a7b6ffbdf622df19aeea5027611d25827204",
+      "bytes": 51620,
       "width": 1440,
       "height": 900,
       "crop": {
@@ -5083,5 +5083,5 @@
       }
     }
   },
-  "manifestSha256": "0c2c75d8ba49fd362647aebcf0439631c361cecfb0c6c133a2af5d3c8d340328"
+  "manifestSha256": "2ee7269b9d37af8a5523c2fbfb3484af2a261bc1119868de454a2727c07206bc"
 }

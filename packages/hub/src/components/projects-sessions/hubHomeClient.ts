@@ -37,8 +37,9 @@ export async function readHome(api: BrowserApi, page?: string): Promise<PageResu
 			snapshot: result.snapshot ? selectSnapshot(result.snapshot, result.fields) : null
 		};
 	} catch (error) {
-		// Only transport loss can keep an already visible projection on screen.
-		const offline = error instanceof Error && 'status' in error && error.status === 0;
+		// Only a lost network or a server that cannot answer keeps an already visible projection on screen.
+		const status = error instanceof Error && 'status' in error ? Number(error.status) : NaN;
+		const offline = status === 0 || status === 429 || status >= 500;
 		return { granted: false, snapshot: null, ...(offline && { transient: true as const }) };
 	}
 }
