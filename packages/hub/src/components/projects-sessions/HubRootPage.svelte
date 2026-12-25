@@ -31,9 +31,9 @@
 	const key = $derived(page.url.searchParams.get('page') ?? '');
 	const services: HubHomeServices = {
 		computers,
-		readExplorer: async () =>
+		readExplorer: async (send) =>
 			api.transport
-				? readProjectParts(api.transport)
+				? readProjectParts(send ?? api.transport)
 				: explorerParts(await api.get('/api/explore')),
 		settingsStorage: settings,
 		taskPreferences: { read: settings.readTaskPreferences, save: settings.saveTaskPreferences },
