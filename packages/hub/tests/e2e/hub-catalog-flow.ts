@@ -44,6 +44,8 @@ export async function enter(page: Page, slug: string) {
 		return page.locator('[data-part="AppPage"]');
 	}
 	if (slug === 'prototype') {
+		const group = page.getByRole('button', { name: /Home and navigation/ });
+		if ((await group.getAttribute('aria-expanded')) === 'false') await group.click();
 		await page.getByText('Home Page', { exact: true }).click();
 		await page
 			.getByRole('dialog', { name: 'Home Page' })
@@ -80,7 +82,7 @@ async function contentMarker(page: Page, slug: string) {
 	await expect(shell).toBeVisible({ timeout: 30000 });
 	const content = shell.locator('.hs-content');
 	if (slug === 'computers') return content.getByText('work-mac', { exact: true }).first();
-	if (slug === 'projects') return content.getByRole('img', { name: 'Picture of Home Page' });
+	if (slug === 'projects') return content.getByRole('button', { name: /Home and navigation/ });
 	if (slug === 'reminders') return content.getByText(reminder.title, { exact: true });
 	if (slug === 'home')
 		return content

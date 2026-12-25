@@ -206,7 +206,7 @@ test.describe('Page pictures', () => {
 						.getByRole('group', { name: 'Project sections' })
 						.getByRole('button', { name: 'Pages', exact: true })
 						.click();
-					await expect(page.getByText('Home Page', { exact: true })).toBeVisible();
+					await expect(page.getByRole('button', { name: /Home and navigation/ })).toBeVisible();
 				}
 				if (slug === 'home') await publishHome(page, image, captures, directory!);
 			}
