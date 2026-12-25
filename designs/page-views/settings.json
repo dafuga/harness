@@ -1,0 +1,462 @@
+{
+  "version": 1,
+  "host": "workspace",
+  "name": "SettingsPage",
+  "styles": ["hub-home/opus-home.css", "hub-home/settings-page.css"],
+  "copy": {
+    "tasks": "Tasks",
+    "split": "Split work and personal",
+    "splitHelp": "Show the work and personal icons beside search.",
+    "layout": "Layout",
+    "layoutHelp": "How the Tasks page is drawn.",
+    "layouts": [
+      { "label": "Board", "value": "board" },
+      { "label": "List", "value": "list" }
+    ],
+    "resets": "This choice will reset when the app closes.",
+    "appearance": "Appearance",
+    "colours": "Colours",
+    "coloursHelp": "Used on every device.",
+    "themes": [
+      { "label": "Dark", "value": "dark" },
+      { "label": "Light", "value": "light" }
+    ],
+    "themeResets": "Not saved; this choice resets when the page reloads.",
+    "notifications": "Notifications",
+    "notificationsHelp": "On this Mac and your iPhone.",
+    "blocked": "Blocked",
+    "install": "Install app",
+    "unavailable": "Unavailable",
+    "quiet": "Quiet hours",
+    "digest": "30-minute digest",
+    "digestHelp": "Group quiet updates into one message.",
+    "agents": "Agents",
+    "agent": "Default agent",
+    "agentHelp": "Opens when you tap Ask for changes or the chat button.",
+    "model": "Model for new tasks",
+    "modelHelp": "You can change it on each task.",
+    "devices": "Signed-in devices",
+    "devicesFailed": "Signed-in devices could not be loaded.",
+    "noDevices": "No signed-in devices",
+    "noDevicesHelp": "Sign in on another device to see it here.",
+    "thisDevice": "This device",
+    "thisBrowser": "This browser",
+    "remove": "Remove",
+    "computers": "Your computers",
+    "computersFailed": "Computer status could not be loaded.",
+    "logout": "Log out"
+  },
+  "modules": ["session", "workspace", "preferences", "appearance", "push"],
+  "queries": {
+    "devices": {
+      "operation": "devices",
+      "select": {
+        "current": { "from": "currentDeviceId", "optional": true },
+        "rows": {
+          "from": "devices",
+          "rows": { "id": "id", "name": "name", "lastSeenAt": "lastSeenAt" }
+        }
+      }
+    },
+    "computers": {
+      "operation": "linked",
+      "args": { "linked": "1" },
+      "select": { "rows": { "from": "computers", "rows": { "online": "online" } } },
+      "fallback": { "remote-disabled": { "rows": [] } }
+    }
+  },
+  "values": {
+    "deviceCount": { "count": "data.devices.rows" },
+    "deviceText": {
+      "first": [
+        {
+          "when": { "is": ["values.deviceCount", { "literal": 1 }] },
+          "then": { "literal": "1 device" }
+        }
+      ],
+      "otherwise": { "text": "{values.deviceCount} devices" }
+    },
+    "subtitle": {
+      "first": [
+        {
+          "when": { "all": ["modules.session.name", "data.devices"] },
+          "then": { "text": "{modules.session.name} · signed in on {values.deviceText}" }
+        },
+        { "when": "data.devices", "then": { "text": "Signed in on {values.deviceText}" } }
+      ],
+      "otherwise": "modules.session.name"
+    },
+    "pushOn": {
+      "first": [
+        {
+          "when": { "is": ["modules.push.device", { "literal": "on" }] },
+          "then": { "literal": true }
+        },
+        {
+          "when": { "is": ["modules.push.device", { "literal": "off" }] },
+          "then": { "literal": false }
+        }
+      ],
+      "otherwise": { "literal": null }
+    },
+    "pushStatus": {
+      "first": [
+        {
+          "when": { "is": ["modules.push.device", { "literal": "blocked" }] },
+          "then": "copy.blocked"
+        },
+        {
+          "when": { "is": ["modules.push.device", { "literal": "install" }] },
+          "then": "copy.install"
+        }
+      ],
+      "otherwise": "copy.unavailable"
+    },
+    "quietOn": {
+      "first": [{ "when": "modules.push.quiet", "then": "modules.push.quiet.enabled" }],
+      "otherwise": { "literal": null }
+    },
+    "digestOn": {
+      "first": [{ "when": "modules.push.quiet", "then": "modules.preferences.digest" }],
+      "otherwise": { "literal": null }
+    },
+    "agentOptions": {
+      "list": "modules.workspace.agents",
+      "as": { "value": "id", "label": "name" },
+      "unique": "value"
+    },
+    "modelOptions": {
+      "list": "modules.workspace.agents",
+      "as": { "value": "model", "label": "model" },
+      "unique": "value"
+    },
+    "agent": {
+      "choose": "modules.preferences.agents.defaultAgentId",
+      "from": "values.agentOptions"
+    },
+    "model": { "choose": "modules.preferences.agents.defaultModel", "from": "values.modelOptions" },
+    "computerCount": { "count": "data.computers.rows" },
+    "computersOnline": { "count": "data.computers.rows", "where": { "online": true } },
+    "computersOffline": { "count": "data.computers.rows", "where": { "online": false } },
+    "computerTitle": {
+      "first": [
+        {
+          "when": { "is": ["values.computerCount", { "literal": 1 }] },
+          "then": { "literal": "1 computer" }
+        }
+      ],
+      "otherwise": { "text": "{values.computerCount} computers" }
+    }
+  },
+  "actions": {
+    "split": {
+      "call": "preferences.saveTasks",
+      "with": { "split": "event", "layout": "modules.preferences.tasks.layout" }
+    },
+    "layout": {
+      "call": "preferences.saveTasks",
+      "with": { "split": "modules.preferences.tasks.split", "layout": "event" }
+    },
+    "theme": { "call": "appearance.choose", "with": { "theme": "event" } },
+    "pushOn": {
+      "call": "push.turnOn",
+      "when": { "is": ["modules.push.device", { "literal": "off" }] },
+      "failure": "Notifications could not be turned on. Try again."
+    },
+    "pushOff": {
+      "call": "push.turnOff",
+      "when": { "is": ["modules.push.device", { "literal": "on" }] },
+      "failure": "Notifications could not be turned off. Try again."
+    },
+    "quiet": {
+      "operation": "changeNotifications",
+      "when": "modules.push.quiet",
+      "body": {
+        "quiet.enabled": "event",
+        "quiet.start": "modules.push.quiet.start",
+        "quiet.end": "modules.push.quiet.end"
+      },
+      "reply": "push.adopt",
+      "failure": "Quiet hours were not saved. Try again."
+    },
+    "digest": {
+      "call": "preferences.saveDigest",
+      "when": "modules.push.quiet",
+      "with": { "digest": "event", "quiet": "modules.push.quiet" }
+    },
+    "agent": {
+      "call": "preferences.saveAgents",
+      "with": { "agent": "event", "model": "values.model" }
+    },
+    "model": {
+      "call": "preferences.saveAgents",
+      "with": { "agent": "values.agent", "model": "event" }
+    },
+    "remove": {
+      "operation": "changeDevices",
+      "body": { "id": "args.id" },
+      "refresh": ["devices"],
+      "failure": "Could not remove this device. Try again."
+    },
+    "openComputers": { "navigate": "computers" },
+    "logout": { "call": "push.forget", "when": "modules.session.signedIn", "then": ["signOut"] },
+    "signOut": { "call": "session.signOut" }
+  },
+  "layout": [
+    {
+      "component": "PageNote",
+      "when": "page.failure",
+      "props": { "text": "page.failure", "look": { "literal": "failure" } }
+    },
+    {
+      "component": "PageFrame",
+      "props": {
+        "part": { "literal": "SettingsPage" },
+        "component": { "literal": "settings-page" },
+        "look": { "literal": "settings" }
+      },
+      "slots": {
+        "children": [
+          {
+            "component": "PageNote",
+            "when": "values.subtitle",
+            "props": { "text": "values.subtitle" }
+          },
+          {
+            "component": "ListGroup",
+            "props": { "title": "copy.tasks" },
+            "slots": {
+              "children": [
+                {
+                  "component": "SettingRow",
+                  "props": {
+                    "name": "copy.split",
+                    "help": "copy.splitHelp",
+                    "value": "modules.preferences.tasks.split",
+                    "changed": "actions.split"
+                  }
+                },
+                {
+                  "component": "SettingRow",
+                  "props": {
+                    "name": "copy.layout",
+                    "help": "copy.layoutHelp",
+                    "value": "modules.preferences.tasks.layout",
+                    "options": "copy.layouts",
+                    "changed": "actions.layout"
+                  }
+                },
+                {
+                  "component": "PageNote",
+                  "when": { "not": "modules.preferences.saved.tasks" },
+                  "props": { "text": "copy.resets", "look": { "literal": "alert" } }
+                }
+              ]
+            }
+          },
+          {
+            "component": "ListGroup",
+            "props": { "title": "copy.appearance" },
+            "slots": {
+              "children": [
+                {
+                  "component": "SettingRow",
+                  "props": {
+                    "name": "copy.colours",
+                    "help": "copy.coloursHelp",
+                    "value": "modules.appearance.theme",
+                    "options": "copy.themes",
+                    "changed": "actions.theme"
+                  }
+                },
+                {
+                  "component": "PageNote",
+                  "when": { "not": "modules.appearance.saved" },
+                  "props": { "text": "copy.themeResets", "look": { "literal": "alert" } }
+                }
+              ]
+            }
+          },
+          {
+            "component": "ListGroup",
+            "props": { "title": "copy.notifications" },
+            "slots": {
+              "children": [
+                {
+                  "component": "SettingRow",
+                  "props": {
+                    "name": "copy.notifications",
+                    "help": "copy.notificationsHelp",
+                    "value": "values.pushOn",
+                    "status": "values.pushStatus",
+                    "changed": {
+                      "first": [{ "when": "values.pushOn", "then": "actions.pushOff" }],
+                      "otherwise": "actions.pushOn"
+                    }
+                  }
+                },
+                {
+                  "component": "SettingRow",
+                  "props": {
+                    "name": "copy.quiet",
+                    "help": {
+                      "text": "Hold everything that can wait, {modules.push.hours.start} to {modules.push.hours.end} Lisbon."
+                    },
+                    "value": "values.quietOn",
+                    "changed": "actions.quiet"
+                  }
+                },
+                {
+                  "component": "SettingRow",
+                  "props": {
+                    "name": "copy.digest",
+                    "help": "copy.digestHelp",
+                    "value": "values.digestOn",
+                    "changed": "actions.digest"
+                  }
+                },
+                {
+                  "component": "PageNote",
+                  "when": { "not": "modules.preferences.saved.digest" },
+                  "props": { "text": "copy.resets", "look": { "literal": "alert" } }
+                }
+              ]
+            }
+          },
+          {
+            "component": "ListGroup",
+            "props": { "title": "copy.agents" },
+            "slots": {
+              "children": [
+                {
+                  "component": "SettingRow",
+                  "props": {
+                    "name": "copy.agent",
+                    "help": "copy.agentHelp",
+                    "value": "values.agent",
+                    "options": "values.agentOptions",
+                    "control": { "literal": "select" },
+                    "selectId": { "literal": "set-agent" },
+                    "changed": "actions.agent"
+                  }
+                },
+                {
+                  "component": "SettingRow",
+                  "props": {
+                    "name": "copy.model",
+                    "help": "copy.modelHelp",
+                    "value": "values.model",
+                    "options": "values.modelOptions",
+                    "control": { "literal": "select" },
+                    "selectId": { "literal": "set-model" },
+                    "changed": "actions.model"
+                  }
+                },
+                {
+                  "component": "PageNote",
+                  "when": { "not": "modules.preferences.saved.agents" },
+                  "props": { "text": "copy.resets", "look": { "literal": "alert" } }
+                }
+              ]
+            }
+          },
+          {
+            "component": "ListGroup",
+            "props": { "title": "copy.devices" },
+            "slots": {
+              "children": [
+                {
+                  "component": "ListRow",
+                  "when": { "not": "data.devices" },
+                  "props": { "title": "copy.unavailable", "quietLine": "copy.devicesFailed" }
+                },
+                {
+                  "component": "ListRow",
+                  "when": { "all": ["data.devices", { "empty": "data.devices.rows" }] },
+                  "props": { "title": "copy.noDevices", "quietLine": "copy.noDevicesHelp" }
+                },
+                {
+                  "component": "ListRow",
+                  "each": { "from": "data.devices.rows", "key": "id", "as": "device" },
+                  "props": {
+                    "title": "device.name",
+                    "dotColor": { "literal": "ok" },
+                    "quietLine": {
+                      "first": [
+                        {
+                          "when": { "is": ["device.id", "data.devices.current"] },
+                          "then": "copy.thisBrowser"
+                        }
+                      ],
+                      "otherwise": { "text": "Last seen {device.lastSeenAt|dayTime}" }
+                    }
+                  },
+                  "slots": {
+                    "actions": [
+                      {
+                        "component": "PageNote",
+                        "when": { "is": ["device.id", "data.devices.current"] },
+                        "props": { "text": "copy.thisDevice", "look": { "literal": "pill" } }
+                      },
+                      {
+                        "component": "PageButton",
+                        "when": { "not": { "is": ["device.id", "data.devices.current"] } },
+                        "props": {
+                          "label": "copy.remove",
+                          "name": { "text": "Remove {device.name}" },
+                          "press": { "action": "remove", "with": { "id": "device.id" } }
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "component": "ListGroup",
+            "props": { "title": "copy.computers" },
+            "slots": {
+              "children": [
+                {
+                  "component": "ListRow",
+                  "when": "data.computers",
+                  "props": {
+                    "title": "values.computerTitle",
+                    "quietLine": {
+                      "text": "{values.computersOnline} online · {values.computersOffline} offline"
+                    },
+                    "open": "actions.openComputers"
+                  },
+                  "slots": {
+                    "actions": [
+                      {
+                        "component": "PageNote",
+                        "when": "actions.openComputers",
+                        "props": { "text": { "literal": "›" }, "look": { "literal": "chevron" } }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "component": "ListRow",
+                  "when": { "not": "data.computers" },
+                  "props": { "title": "copy.unavailable", "quietLine": "copy.computersFailed" }
+                }
+              ]
+            }
+          },
+          {
+            "component": "PageButton",
+            "when": "actions.logout",
+            "props": {
+              "label": "copy.logout",
+              "look": { "literal": "logout" },
+              "press": "actions.logout"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

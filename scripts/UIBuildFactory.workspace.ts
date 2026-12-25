@@ -1,6 +1,6 @@
 // @harness-uid u_qitscem2a7
 import { screenSizes } from './shared-checks/TestFactory/pictureSets';
-import { projectViews, generateViews } from './UIBuildFactory.views';
+import { projectViews, generateViews, readViews, viewPaths } from './UIBuildFactory.views';
 import { HUB_API_FACTORY_BINDINGS } from '../packages/hub/src/lib/factories/HubApiGatewayFactory.bindings';
 import { factoryRoute } from '../packages/engine/src/lib/development-tooling/routeParameters';
 import { createHash } from 'node:crypto';
@@ -31,9 +31,12 @@ import { engineParts } from '../src/commands/development-tooling/factory-command
 
 const manifest = 'designs/engine-pages/plans.json';
 
-const viewFile = 'designs/page-views.json';
+const engine = (name: string) => 'packages/engine/src/lib/development-tooling/' + name + '.ts';
 const inputs = [
-	viewFile,
+	...viewPaths('.'),
+	'designs/page-modules.json',
+	'packages/hub/src/components/projects-sessions/HubPageView.svelte',
+	...['workspaceViews', 'checkWorkspaceView', 'pageRunner', 'pageValues'].map(engine),
 	'scripts/UIBuildFactory.views.ts',
 	'packages/hub/vite.config.ts',
 	'packages/hub/src/components/projects-sessions/HubRootPage.views.ts',
@@ -86,16 +89,32 @@ export function workspaceSpec() {
 	return spec;
 }
 
+type GeneratedPlan = ReturnType<typeof generateViews>[number]['plan'];
+function selectedFields(plan: GeneratedPlan) {
+	const queries = Object.values(plan.queries).flatMap((query) =>
+		Object.values<string | { from: string; rows?: Record<string, string> }>(query.select).flatMap(
+			(field) => {
+				if (typeof field === 'string') return [field];
+				if (!field.rows) return [field.from];
+				return Object.values(field.rows).map((name) => field.from + '.' + name);
+			}
+		)
+	);
+	if (!('records' in plan)) return queries;
+	return [...queries, ...Object.values(plan.records).flatMap((r) => Object.values(r.fields))];
+}
+
 function describe(name: string) {
 	const root = process.cwd();
 	const views = projectViews(root);
 	const legacy = Object.entries(registry.pages).find(([, p]) => p.name === name);
-	const generated = legacy ? undefined : generateViews(root).find((row) => row.plan.name === name);
+	const generated = generateViews(root).find((row) => row.plan.name === name);
 	const id = legacy?.[0] ?? generated?.id;
 	if (!id) throw new ExpectedCliError('Choose a registered Hub page or HubPages.');
+	const viewFile = 'designs/page-views/' + id + '.json';
 	const { entry, scope } = legacy?.[1] ?? { entry: viewFile, scope: 'workspace' };
 	const policy = pageRules.pages[id as keyof typeof pageRules.pages];
-	const file = generated ? viewFile : 'designs/engine-pages/' + id + '.json';
+	const file = legacy ? 'designs/engine-pages/' + id + '.json' : viewFile;
 	const spec = id === 'plans' ? workspaceSpec() : null;
 	const deps = [...inputs, file];
 	if (generated) {
@@ -165,12 +184,7 @@ function describe(name: string) {
 			resources,
 			triggers,
 			scope: spec?.permissions.read ?? scope,
-			select: generated
-				? [
-						...Object.values(generated.plan.queries).flatMap((q) => Object.values(q.select)),
-						...Object.values(generated.plan.records).flatMap((r) => Object.values(r.fields))
-					]
-				: (spec?.query.select ?? policy.read),
+			select: generated ? selectedFields(generated.plan) : (spec?.query.select ?? policy.read),
 			query: { page: id },
 			read: policy.read,
 			queries: policy.queries,
@@ -432,7 +446,8 @@ export async function workspacePage(stage: 'plan' | 'build' | 'test', name: stri
 				'scripts/verifyHubSsr.mjs',
 				bundle,
 				directory + '-views',
-				JSON.stringify(screenSizes)
+				JSON.stringify(screenSizes),
+				JSON.stringify(Object.keys(views.pages))
 			);
 			if (all) {
 				for (const check of [
@@ -664,10 +679,9 @@ export function configurePage(root: string, name: string, opts: Options) {
 	const routes = configFile(root, 'page-operations');
 	const policy = configFile(root, 'page-access');
 	const { pages, operations, sources } = routes.data;
-	const viewPath = join(root, viewFile);
-	const extra = existsSync(viewPath) ? read(viewPath).pages : {};
+	const extra = existsSync(join(root, 'designs/page-views')) ? readViews(root).pages : {};
 	let id = Object.keys({ ...pages, ...extra }).find(
-		(k) => (pages[k] ?? extra[k]).name === name || k === name
+		(k) => (pages[k] ?? extra[k]!).name === name || k === name
 	);
 	const kinds = ['read', 'queries', 'write', 'records'] as const;
 	if (!id) {
@@ -771,7 +785,11 @@ export function configurePage(root: string, name: string, opts: Options) {
 	return {
 		...save([routes, policy], opts.apply),
 		page: id,
-		...(pages[id] ?? { name: extra[id].name, entry: viewFile, scope: 'workspace' }),
+		...(pages[id] ?? {
+			name: extra[id]!.name,
+			entry: 'designs/page-views/' + id + '.json',
+			scope: 'workspace'
+		}),
 		grants: result,
 		available: { read: sources, operations, records: db.fields },
 		...(actor

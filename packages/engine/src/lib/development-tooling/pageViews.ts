@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { identifier, path } from './recordSchema';
 import type { View } from './contracts';
+import { workspaceView } from './workspaceViews';
 
 const scalar = z.union([z.string(), z.number(), z.boolean(), z.null()]);
 const fields = z.record(path, path);
@@ -45,8 +46,25 @@ const view = binding.extend({
 export const viewCatalog = z.strictObject({
 	version: z.literal(1),
 	pages: z.record(identifier, view),
+	workspace: z.record(identifier, workspaceView).default({}),
 	bindings: z.record(identifier, binding).default({})
 });
+// One file per page, named by its page id. A file without a layout only lends actions to a
+// hand-written page.
+export function viewFiles(files: Record<string, unknown>) {
+	const pages: Record<string, unknown> = {},
+		workspace: Record<string, unknown> = {},
+		bindings: Record<string, unknown> = {};
+	for (const [id, file] of Object.entries(files)) {
+		if ((file as { host?: unknown } | null)?.host === 'workspace') workspace[id] = file;
+		else {
+			const { version, ...plan } = file as Record<string, unknown>;
+			if (version !== 1) throw Error('Unknown page file version ' + id);
+			(Object.hasOwn(plan, 'layout') ? pages : bindings)[id] = plan;
+		}
+	}
+	return viewCatalog.parse({ version: 1, pages, workspace, bindings });
+}
 export type PageBindings = z.infer<typeof binding>;
 export type PageView = z.infer<typeof view>;
 export type ViewState = Record<string, Record<string, unknown>>;

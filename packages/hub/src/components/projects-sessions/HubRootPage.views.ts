@@ -1,11 +1,15 @@
-import definitions from '../../../../../designs/page-views.json';
-import {
-	viewCatalog,
-	type PageIO
-} from '../../../../engine/src/lib/development-tooling/pageActions';
+import { viewFiles, type PageIO } from '../../../../engine/src/lib/development-tooling/pageActions';
 import type { BrowserApi } from '../../utils/browserApi';
 
-export const views = viewCatalog.parse(definitions);
+const files = import.meta.glob<unknown>('../../../../../designs/page-views/*.json', {
+	eager: true,
+	import: 'default'
+});
+export const views = viewFiles(
+	Object.fromEntries(
+		Object.entries(files).map(([file, plan]) => [file.split('/').at(-1)!.slice(0, -5), plan])
+	)
+);
 export function pageIO(api: BrowserApi): PageIO {
 	return (query, body) => {
 		const endpoint = '/api/hub-home?' + new URLSearchParams(query);

@@ -2,7 +2,6 @@
 import { generateWebPushKeys } from '../src/services/projects-sessions/tracker-web-push-service/webPushTokens';
 import checks from '../designs/hub-checks.json';
 import { checkInteractions } from '../packages/engine/src/lib/development-tooling/pictures';
-import definitions from '../designs/page-views.json';
 import states from '../designs/built-states.json';
 import { createServer } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
@@ -440,7 +439,7 @@ try {
 }
 
 async function checkViews(page, origin, request, actor, denied, posts) {
-	assert.deepEqual(Object.keys(checks.views).sort(), Object.keys(definitions.pages).sort());
+	assert.deepEqual(Object.keys(checks.views).sort(), JSON.parse(process.argv[4]).sort());
 	for (const [key, spec] of Object.entries(checks.views)) {
 		const path = '/?page=' + key;
 		const response = await request(path, actor);

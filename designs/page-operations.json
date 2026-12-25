@@ -37,7 +37,7 @@
     },
     "settings": {
       "name": "SettingsPage",
-      "entry": "packages/hub/src/components/projects-sessions/HubBuiltSettings.svelte",
+      "entry": "designs/page-views/settings.json",
       "scope": "workspace"
     },
     "vault": {

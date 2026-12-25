@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "modules": {
+    "session": {
+      "about": "The signed-in person and signing out.",
+      "reads": ["name", "signedIn"],
+      "calls": ["signOut"],
+      "needs": []
+    },
+    "workspace": {
+      "about": "Live rows the workspace has already loaded for this page.",
+      "reads": ["agents"],
+      "calls": [],
+      "needs": ["agents"]
+    },
+    "preferences": {
+      "about": "Choices kept on this device for this account.",
+      "reads": ["tasks", "agents", "digest", "saved"],
+      "calls": ["saveTasks", "saveAgents", "saveDigest"],
+      "needs": []
+    },
+    "appearance": {
+      "about": "Dark or light colours on this device.",
+      "reads": ["theme", "saved"],
+      "calls": ["choose"],
+      "needs": []
+    },
+    "push": {
+      "about": "Notification permission and subscription of this browser, and the saved quiet hours.",
+      "reads": ["device", "quiet", "hours"],
+      "calls": ["turnOn", "turnOff", "adopt", "forget"],
+      "needs": ["notifications", "subscribe", "unsubscribe"]
+    }
+  }
+}
