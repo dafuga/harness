@@ -4,6 +4,7 @@
 <!-- @harness-view overview -->
 <script lang="ts">
 	import { page } from '$app/state';
+	import HubGeneratedView from './HubGeneratedView.svelte';
 	import { workOverview } from '$reports/components/projects-sessions/hub-home/hubHomeStatusText';
 	import { homeBoard } from '$reports/components/projects-sessions/hub-home/hubHomeMerge';
 	import type { HomeSection } from '$reports/lib/projects-sessions/hub-home/hubHome.types';
@@ -251,6 +252,13 @@
 	});
 </script>
 
+{#snippet builtBrowsers()}
+	<HubGeneratedView
+		id="browsers"
+		access={dataPage !== 'browsers' ? false : home?.transient ? 'offline' : (home?.granted ?? null)}
+	/>
+{/snippet}
+
 <!-- prettier-ignore -->
 {#snippet builtPlans()}
  <HubPlansCollection reader={workspaceReader(session.actor?.id,home?.granted ? home.actorId : undefined)} plans={view.plans} agents={view.agents} overview={view.computers?.snapshot?.liveOverview} loading={!settled} refresh={source.refresh} openPlan={(id) => open('plans', id)} />
@@ -284,12 +292,13 @@
 			{initialPage}
 			plansLoading={!settled}
 			onRetryPlans={source.refresh}
-			pageHeaders={['tasks', 'reminders']}
+			pageHeaders={['tasks', 'reminders', 'browsers']}
 			pageOverrides={{
 				plans: builtPlans,
 				reminders: builtReminders,
 				tasks: builtTasks,
 				settings: builtSettings,
+				browsers: builtBrowsers,
 				computers: builtComputers
 			}}
 		>

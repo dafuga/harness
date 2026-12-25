@@ -140,6 +140,11 @@
       "path": "/api/account/devices",
       "query": []
     },
+    "browserSessions": {
+      "method": "GET",
+      "path": "/api/remote/browsers",
+      "query": []
+    },
     "notifications": {
       "method": "GET",
       "path": "/api/push",

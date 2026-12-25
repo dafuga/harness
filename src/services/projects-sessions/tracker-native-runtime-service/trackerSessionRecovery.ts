@@ -11,6 +11,7 @@ import type { TrackerPersistenceService } from '../TrackerPersistenceService';
 import { trackerHostCapacityHold } from './trackerHostAdmission';
 import { trackerHandoffHold } from './trackerHandoffHold';
 import { flagRecovery, saveRecovery } from './trackerRecoveryFlag';
+import { capabilityPreflightReasonPrefix } from './trackerWorkerCapabilities';
 import { recoveryPollInterval, sessionHealthInterval } from './trackerSessionHealth';
 import type { TrackerWatchdogLaunch } from './trackerSessionHealth.types';
 import type { TrackerRecoveryState } from './trackerSessionRecovery.types';
@@ -92,6 +93,11 @@ function rejectRecoverySubmission(
 	}
 	const reason =
 		result && 'reason' in result ? result.reason : 'Tracker could not submit the launch request.';
+	// The preflight already blocked the item and alerted; retrying cannot change its answer.
+	if (reason.startsWith(capabilityPreflightReasonPrefix)) {
+		saveRecovery(store, key, state);
+		return null;
+	}
 	if (hostWait(reason)) {
 		saveRecovery(store, key, state);
 		return reason === trackerHostCapacityHold

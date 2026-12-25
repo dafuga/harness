@@ -10,13 +10,15 @@ export async function routeChiefSync(options: {
 	query: URLSearchParams;
 	body: string;
 	peer: string;
+	/** Whether the caller signed with its own key rather than the shared one. */
+	ownKey?: boolean;
 }): Promise<Response | undefined> {
-	const { chief, method, path, query, body, peer } = options;
+	const { chief, method, path, query, body, peer, ownKey = false } = options;
 	switch (`${method} ${path}`) {
 		case 'GET /sync/chief/pickup':
 			return handlePickup(chief, query);
 		case 'POST /sync/chief/ack':
-			return handleAck(chief, body, peer);
+			return handleAck(chief, body, { peer, ownKey });
 		case 'GET /sync/chief/status':
 			return jsonResponse(200, chief.status());
 		case 'POST /sync/chief/pause':
@@ -38,12 +40,16 @@ function handlePickup(chief: ChiefAlertsService, query: URLSearchParams): Respon
 	return jsonResponse(200, { ok: true, items: chief.pickup({ since, limit, includeAcked }) });
 }
 
-function handleAck(chief: ChiefAlertsService, body: string, peer: string): Response {
+function handleAck(
+	chief: ChiefAlertsService,
+	body: string,
+	by: { peer: string; ownKey: boolean }
+): Response {
 	const { ids } = parseBody(body);
 	if (!Array.isArray(ids) || !ids.every((id): id is string => typeof id === 'string')) {
 		throw new TrackerHubInputError(400, 'expected ids string array');
 	}
-	return jsonResponse(200, { ok: true, acked: chief.ack(ids, peer) });
+	return jsonResponse(200, { ok: true, acked: chief.ack(ids, by) });
 }
 
 async function handleTick(chief: ChiefAlertsService, body: string): Promise<Response> {

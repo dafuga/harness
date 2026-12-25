@@ -12,6 +12,7 @@
 		openPopup,
 		openClass,
 		inline = false,
+		lead,
 		meta,
 		actions,
 		buttonTapped
@@ -24,6 +25,7 @@
 		openPopup?: 'dialog' | 'menu' | 'listbox' | 'tree' | 'grid';
 		openClass?: string;
 		inline?: boolean;
+		lead?: Snippet;
 		meta?: Snippet;
 		actions?: Snippet;
 		buttonTapped?: (index: number, event: MouseEvent) => void;
@@ -37,6 +39,7 @@
 	</hx-span>
 {/snippet}
 {#snippet body()}
+	{@render lead?.()}
 	{#if dotColor}<hx-span class={'dot ' + dotColor} data-field="dotColor" aria-hidden="true"
 		></hx-span>{/if}
 	{#if meta}
