@@ -7,13 +7,13 @@ ulimit -c 0
 work=/tmp/protected
 profile=$work/home/google-chrome
 export HOME=$work/home XDG_CONFIG_HOME=$work/home/.config XDG_CACHE_HOME=/tmp/cache DISPLAY=:99
-export PROFILE_BROWSER=${PROFILE_BROWSER:-full}
+export PROFILE_BROWSER=${PROFILE_BROWSER:-light}
 size=${BROWSER_SCREEN:-600x1100}
 [[ "$size" =~ ^[0-9]{3,4}x[0-9]{3,4}$ ]] || { echo 'BROWSER_SCREEN must be WIDTHxHEIGHT.' >&2; exit 1; }
 [[ "$PROFILE_BROWSER" =~ ^(full|light)$ ]] || { echo 'Unrecognized browser.' >&2; exit 1; }
 kind=$PROFILE_BROWSER
 common=(--user-data-dir="$profile" --no-first-run --no-default-browser-check --disable-gpu --disable-sync)
-browser='' display='' bus='' stop='' swap=''
+browser='' display='' bus='' view='' stop='' swap=''
 
 wait_for() {
   for _ in $(seq 1 200); do
@@ -42,6 +42,10 @@ open_full() {
   setsid /usr/bin/google-chrome-stable --force-renderer-accessibility "${common[@]}" --hide-crash-restore-bubble \
     --window-position=0,0 --window-size="${size/x/,}" --start-maximized "$1" >/dev/null 2>&1 &
   browser=$!
+  # Shows the page from outside Chrome. It holds nothing, so it may start again at any time.
+  setsid bash -c 'while true; do python3 -I "$@"; sleep 2; done' view \
+    /opt/browser/full-browser-view.py $work/view.sock "$profile" >/dev/null 2>&1 &
+  view=$!
 }
 
 open_light() {
@@ -52,6 +56,7 @@ open_light() {
 }
 
 open_browser() {
+  # Only the light browser leaves its page here. Full Chrome cannot be asked, so after it the light one opens empty.
   local page=about:blank
   if [[ -f $work/last-page ]]; then
     page=$(<$work/last-page)
@@ -78,6 +83,8 @@ browser_gone() {
 close_browser() {
   rm -f $work/open
   if [[ "$kind" == full ]]; then
+    kill -KILL -- "-$view" 2>/dev/null || true
+    rm -f $work/view.sock
     local window
     for window in $(xprop -root _NET_CLIENT_LIST | grep -oE '0x[0-9a-f]+'); do
       if xprop -id "$window" _NET_WM_PID 2>/dev/null | grep -qE "= ${browser}$"; then

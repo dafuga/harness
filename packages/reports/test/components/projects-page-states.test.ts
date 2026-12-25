@@ -48,7 +48,7 @@ test('ProjectsPageSkeleton renders busy skeleton cards with accessible status', 
 
 test('ProjectsPage shows skeleton cards when loading parts', () => {
 	const html = render(ProjectsPage, {
-		props: { view, readExplorer: () => new Promise(() => {}) }
+		props: { view, readExplorer: () => new Promise<never>(() => {}) }
 	}).body;
 	expect(html).toContain('data-part="ProjectsPageSkeleton"');
 	expect(html).toContain('data-kind="loading"');

@@ -29,7 +29,7 @@ RUN test "$(dpkg --print-architecture)" = arm64 \
  && apt-get -o Acquire::Retries=3 -o Acquire::http::Dl-Limit="$DOWNLOAD_KBPS" update \
  && apt-get -o Acquire::Retries=3 -o Acquire::http::Dl-Limit="$DOWNLOAD_KBPS" \
       install --yes --no-install-recommends \
-      at-spi2-core dbus gir1.2-atspi-2.0 python3-gi python3-cryptography wget wmctrl x11-utils \
+      at-spi2-core dbus gir1.2-atspi-2.0 python3-gi python3-cryptography python3-pil wget wmctrl x11-utils \
  && wget --quiet --timeout=30 --tries=3 --limit-rate="${DOWNLOAD_KBPS}k" -O /tmp/google-chrome.deb \
       https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_${CHROME_VERSION}-1_arm64.deb \
  && printf '%s  %s\n' '6c7439981240ba7fb05c3534b4aa3ea3104ce388f300c2bbdf66884f8c554098' /tmp/google-chrome.deb | sha256sum --check \
@@ -47,9 +47,10 @@ RUN wget --quiet --timeout=30 --tries=3 --limit-rate="${DOWNLOAD_KBPS}k" -O /tmp
  && google-chrome-stable --version | grep -qwF "$CHROME_VERSION" \
  && /opt/light-browser/chrome-headless-shell --version | grep -qwF "$CHROME_VERSION"
 COPY --chmod=0644 protected-chrome-policy.json /etc/opt/chrome/policies/managed/harness.json
-COPY --chmod=0644 protected-chrome-health.py /opt/browser/protected-chrome-health.py
+COPY --chmod=0644 protected-chrome-health.py protected_sign_in.py /opt/browser/
 COPY --chmod=0644 protected-profile.py protected_profile_archive.py /opt/browser/
 COPY --chmod=0644 light-browser.py light_browser_input.py /opt/browser/
+COPY --chmod=0644 browser_view_server.py full-browser-view.py full_browser_screen.py /opt/browser/
 COPY --chmod=0755 protected-entrypoint.sh /opt/browser/protected-entrypoint.sh
 ENV HOME=/tmp/protected/home XDG_CONFIG_HOME=/tmp/protected/home/.config XDG_CACHE_HOME=/tmp/cache DISPLAY=:99 \
     DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/harness-chrome-session/bus ACCESSIBILITY_ENABLED=1 \

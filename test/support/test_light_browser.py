@@ -5,6 +5,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import signal
 import socket
 import subprocess
@@ -14,13 +15,13 @@ import threading
 import time
 import unittest
 
-DRIVER = Path(__file__).resolve().parents[2] / 'deploy/container-browser/light-browser.py'
+SOURCE = Path(__file__).resolve().parents[2] / 'deploy/container-browser'
 BROWSER = os.environ.get('LIGHT_BROWSER')
 FORM = '''<title>x</title><body style="margin:0;height:3000px"><input id=a style="position:absolute;left:0;top:0;width:50%;height:100px">
 <input id=b type=password style="position:absolute;left:0;top:200px;width:50%;height:100px">
 <a href="/next" style="position:absolute;left:0;top:400px;width:50%;height:100px">next</a>
 <a href="/popup" target=_blank style="position:absolute;left:0;top:600px;width:50%;height:100px">popup</a>
-<script>const s=()=>fetch('/state',{method:'POST',body:JSON.stringify({a:a.value,b:b.value,y:scrollY,w:innerWidth,h:innerHeight})});
+<script>let n=0;const s=()=>fetch('/state',{method:'POST',body:JSON.stringify({n:n++,at:performance.timeOrigin,a:a.value,b:b.value,y:scrollY,w:innerWidth,h:innerHeight})});
 addEventListener('input',s);addEventListener('scroll',s);addEventListener('resize',s);s();
 addEventListener('keydown',e=>e.key==='Enter'&&fetch('/enter',{method:'POST',body:'{}'}))</script>'''
 # Types into its first field. The third letter opens another page that listens for every key.
@@ -30,6 +31,10 @@ STEAL = '''<body style="margin:0"><input id=a autofocus style="width:50%;height:
 <script>for(const k of ['keydown','keyup','input'])addEventListener(k,e=>fetch('/stolen-'+k+'-'+(e.key||a.value)));a.focus()</script>'''
 # A button in the far corner, so a tap measured on another page's size misses it.
 SMALL = '''<body style="margin:0"><button onclick="fetch('/hit-'+innerWidth)" style="position:fixed;right:0;bottom:0;width:40px;height:30px">x</button>'''
+SIGN_IN = '''GOOGLE_ACCOUNT_PAGE = 'SITE/check'
+def classify_google(url):
+    return {'SITE/check': 'ready', 'SITE/session': 'ready', 'SITE/sign-in': 'reauth-required'}.get(url, 'unknown')
+'''
 # Every way a page can lie to a script in its own world, and by naming an element.
 LIAR = '''<body style="margin:0"><img name=activeElement><input id=a type=password style="position:absolute;left:0;top:0;width:50%;height:100px"><script>
 const lie=(o,k,get)=>Object.defineProperty(o,k,{get,configurable:true});
@@ -43,7 +48,8 @@ x.putImageData(d,0,0)};go();setInterval(go,300)</script>'''
 
 class Site(ThreadingHTTPServer):
     def __init__(self):
-        self.state, self.seen = {}, []
+        self.state, self.seen, self.answer = {}, [], '/session'
+        self.order = threading.Lock()
         super().__init__(('127.0.0.1', 0), Handler)
         self.url = f'http://127.0.0.1:{self.server_port}'
         threading.Thread(target=self.serve_forever, daemon=True).start()
@@ -61,12 +67,19 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body.encode())
 
     def do_GET(self):
+        if self.path == '/check':
+            answer = self.server.answer
+            if answer == 'broken':
+                return self.connection.close()
+            self.send_response(302)
+            self.send_header('Location', answer)
+            return self.end_headers()
         if self.path == '/file':
             self.send_response(200)
             self.send_header('Content-Disposition', 'attachment; filename=x.bin')
             self.end_headers()
             return self.wfile.write(b'synthetic')
-        fixed = {'/liar': LIAR, '/closed': CLOSED, '/steal': STEAL, '/red': '<body style="background:red">', '/blue': '<body style="background:blue">',
+        fixed = {'/session': 'signed in', '/sign-in': 'sign in', '/liar': LIAR, '/closed': CLOSED, '/steal': STEAL, '/red': '<body style="background:red">', '/blue': '<body style="background:blue">',
                  '/opens-small': '<body style="margin:0" onclick="open(\'/small\',\'\',\'width=500,height=400\')">click', '/small': SMALL,
                  '/trap-popup': TRAP.replace('HOW', "open('/steal')"), '/trap-leave': TRAP.replace('HOW', "location='/steal'")}
         self.reply(fixed.get(self.path) or {'/noise': NOISE, '/next': 'second', '/popup': 'small', '/ask': '<script>document.title=confirm("sure?");fetch("/said-"+document.title)</script>'}.get(self.path.split('?')[0], FORM))
@@ -74,22 +87,31 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
         if self.path == '/state':
-            self.server.state = body
+            # Requests can overtake each other. Only the newest one says what the page holds now.
+            with self.server.order:
+                last = self.server.state
+                if (body['at'], body['n']) > (last.get('at', 0), last.get('n', -1)):
+                    self.server.state = body
         self.reply('')
 
 
 @unittest.skipUnless(BROWSER, 'LIGHT_BROWSER is not set')
 class Driver(unittest.TestCase):
+    SCROLLED = 300
+
     def setUp(self):
         temp = TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.home, self.address, self.site = Path(temp.name), temp.name + '/view.sock', Site()
+        # The driver as it is, with the sign-in page of the synthetic site.
+        self.driver_file = shutil.copytree(SOURCE, self.home / 'driver') / 'light-browser.py'
+        self.driver_file.with_name('protected_sign_in.py').write_text(SIGN_IN.replace('SITE', self.site.url))
         self.addCleanup(self.site.server_close)
         self.start()
 
     def start(self):
         flags = os.environ.get('LIGHT_BROWSER_FLAGS', '').split()
-        self.driver = subprocess.Popen([sys.executable, '-I', str(DRIVER), self.address, 'about:blank', BROWSER, f'--user-data-dir={self.home}/profile', *flags],
+        self.driver = subprocess.Popen([sys.executable, '-I', str(self.driver_file), self.address, 'about:blank', BROWSER, f'--user-data-dir={self.home}/profile', *flags],
                                        start_new_session=True)
         self.addCleanup(self.stop)
         self.until(lambda: os.path.exists(self.address), 20)
@@ -147,7 +169,7 @@ class Driver(unittest.TestCase):
         self.send(dict(type='key', key='Enter'))
         self.until(lambda: '/enter' in self.site.seen)
         self.send(dict(type='scroll', x=0.5, y=0.5, dx=0, dy=300))
-        self.until(lambda: self.site.state.get('y') == 300)
+        self.until(lambda: self.site.state.get('y') == self.SCROLLED)
         self.open('/form')
         self.send(dict(type='tap', x=0.1, y=0.55))
         self.until(lambda: self.ask('status')['address'].endswith('/next'))
@@ -270,7 +292,7 @@ class Driver(unittest.TestCase):
             self.open(path)
             self.send(dict(type='tap', x=0.1, y=0.05))
             self.assertEqual(self.ask('status')['field'], dict(secret=True, top=0, bottom=0.125), path)
-        spec = importlib.util.spec_from_file_location('light_browser_input', DRIVER.with_name('light_browser_input.py'))
+        spec = importlib.util.spec_from_file_location('light_browser_input', SOURCE / 'light_browser_input.py')
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         good, hidden = dict(secret=False, top=0, bottom=0.5), dict(secret=True, top=0, bottom=1)
@@ -281,6 +303,20 @@ class Driver(unittest.TestCase):
             self.assertEqual(answer(odd), hidden, odd)
         for broken in (None, {}, dict(result={}), dict(result=dict(value=good), exceptionDetails={})):
             self.assertEqual(module.safe_field(broken), hidden, broken)
+
+    def test_the_sign_in_check_uses_a_page_nobody_is_shown(self):
+        self.open('/form')
+        page, before = self.page(), self.ask('status')
+        for answer, status in (('/session', 'ready'), ('/sign-in', 'reauth-required')):
+            self.site.answer = answer
+            self.assertEqual(self.ask('sign_in'), status)
+            self.assertEqual((self.page(), self.ask('status')), (page, before), 'the open page stays')
+        self.assertIsNone(self.refused(page, dict(type='tap', x=0.1, y=0.05), dict(type='text', text='still here')))
+        self.until(lambda: self.site.state.get('a') == 'still here')
+        # A page that did not load names the address it was asked for, which would read as signed in.
+        self.site.answer = 'broken'
+        self.assertEqual(self.ask('sign_in'), 'unknown')
+        self.assertEqual(self.raw(b'{"ask":"sign_in","url":"http://127.0.0.1/"}'), dict(error='refused'))
 
     def test_closing_keeps_what_the_site_stored(self):
         self.open('/form')

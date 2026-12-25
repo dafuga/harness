@@ -92,7 +92,7 @@ test('the protected Chrome image has a separate profile and disables remote debu
 	expect(dockerfile).toContain('AS protected-chrome');
 	expect(dockerfile).toContain('/etc/opt/chrome/policies/managed');
 	expect(dockerfile.split('FROM desktop AS chromium')[0]).toContain(
-		'protected-chrome-health.py /opt/browser/protected-chrome-health.py'
+		'protected-chrome-health.py protected_sign_in.py /opt/browser/'
 	);
 	expect(dockerfile.split('FROM desktop AS chromium')[1]).not.toContain('protected-chrome-health');
 	const policy = JSON.parse(await readFile(new URL('protected-chrome-policy.json', image), 'utf8'));
@@ -107,7 +107,7 @@ test('the protected Chrome image has a separate profile and disables remote debu
 	});
 	expect(dockerfile).toContain('"/opt/browser/protected-entrypoint.sh"');
 	expect(start).toContain('google-chrome-stable');
-	expect(start).toContain('PROFILE_BROWSER=${PROFILE_BROWSER:-full}');
+	expect(start).toContain('PROFILE_BROWSER=${PROFILE_BROWSER:-light}');
 	expect(dockerfile.match(/--version \| grep -qwF "\$CHROME_VERSION"/gu)).toHaveLength(2);
 	expect(start).not.toMatch(
 		/--remote-debugging|--enable-automation|--headless|--no-sandbox|--user-agent|--disable-blink/u
