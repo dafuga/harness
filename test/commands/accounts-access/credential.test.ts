@@ -14,6 +14,7 @@ import {
 import { FakePhone } from '../../support/credential-vault/phone';
 import { reviewed, syntheticRecipe } from '../../support/credential-vault/recipe';
 import { createTempDirectory } from '../../support/temporary';
+import { releaseHoldIn } from '../../support/releasedHold';
 
 const root = await createTempDirectory('vault-cli-', '/tmp');
 let fixtures = 0;
@@ -129,6 +130,14 @@ test('an action with an unready API token is blocked and never becomes a browser
 	expect(result).toEqual({ status: 'blocked', reason: 'The api-token method is not ready.' });
 });
 
+test('the relay identity is made once and only its public half is printed', async () => {
+	const { directory } = files();
+	const make = () => run(['viewer-key', '--state', join(directory, 'state')]);
+	const made = (await make()) as Record<string, string>;
+	expect(Object.keys(made).sort()).toEqual(['credentialHash', 'hostId', 'hostKey']);
+	expect(await make()).toEqual(made);
+});
+
 test('a browser action is filed with the broker for phone approval', async () => {
 	const paths = files();
 	const phone = new FakePhone();
@@ -192,7 +201,8 @@ function protectedBrowserFixture() {
 	};
 }
 
-test('protected broker startup shares one recovered browser with its agent socket', async () => {
+test('protected broker startup shares one recovered browser with its agent socket', async (context) => {
+	context.skip(process.getuid?.() === 0, 'The executor refuses to run as root.');
 	const { phone, agentSocket, disposeForm, options } = protectedBrowserFixture();
 	const cli = files();
 	await assertInstalledBroker(
@@ -202,6 +212,7 @@ test('protected broker startup shares one recovered browser with its agent socke
 		trustFile(cli.directory, phone)
 	);
 	const { origin } = options;
+	releaseHoldIn(options.state);
 	const served = await serveCredentialBroker(options);
 	closers.push(served.close);
 	expect(disposeForm).toHaveBeenCalledTimes(1);

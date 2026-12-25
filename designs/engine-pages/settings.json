@@ -1,0 +1,110 @@
+{
+  "model": "muse-ember-1.1",
+  "key": "e501edad541524eb667ce09db2ddf3818eff9daa11dc516b3395b82613b486b6",
+  "references": [
+    {
+      "file": "output/build-plans/prototypes/harness-hub-final/home-settings/reference-crops/page-SettingsPage-default-desktop.png",
+      "sha256": "fdbac6c7021ef61a534a18f98da9bb0192bdf6c9b5bfa69c53b714d8b57106f5"
+    },
+    {
+      "file": "output/build-plans/prototypes/harness-hub-final/home-settings/reference-crops/page-SettingsPage-default-phone.png",
+      "sha256": "55b5c5f1ffd856ef0e5960c696ed35b0865455e35c8d5d9d8a614c18d091a6fc"
+    }
+  ],
+  "modelMs": 9110,
+  "design": {
+    "title": "Settings",
+    "summary": "Jordan · signed in on 4 devices",
+    "tabs": [],
+    "sections": [
+      {
+        "heading": "Tasks",
+        "component": "ListRow",
+        "items": [
+          {
+            "title": "Split work and personal",
+            "detail": "Show the work and personal icons beside search.",
+            "meta": "",
+            "status": "",
+            "value": "On",
+            "actions": []
+          },
+          {
+            "title": "Layout",
+            "detail": "How the Tasks page is drawn.",
+            "meta": "",
+            "status": "",
+            "value": "Board",
+            "actions": []
+          }
+        ]
+      },
+      {
+        "heading": "Appearance",
+        "component": "ListRow",
+        "items": [
+          {
+            "title": "Colours",
+            "detail": "Used on every device.",
+            "meta": "",
+            "status": "",
+            "value": "Dark",
+            "actions": []
+          }
+        ]
+      },
+      {
+        "heading": "Notifications",
+        "component": "ListRow",
+        "items": [
+          {
+            "title": "Notifications",
+            "detail": "On this Mac and your iPhone.",
+            "meta": "",
+            "status": "",
+            "value": "On",
+            "actions": []
+          },
+          {
+            "title": "Quiet hours",
+            "detail": "Hold everything that can wait, 22:00 to 08:00 London.",
+            "meta": "",
+            "status": "",
+            "value": "On",
+            "actions": []
+          },
+          {
+            "title": "30-minute digest",
+            "detail": "Group quiet updates into one message.",
+            "meta": "",
+            "status": "",
+            "value": "Off",
+            "actions": []
+          }
+        ]
+      },
+      {
+        "heading": "Agents",
+        "component": "ListRow",
+        "items": [
+          {
+            "title": "Default agent",
+            "detail": "Opens when you tap Ask in chat or the chat button.",
+            "meta": "",
+            "status": "",
+            "value": "Chief of Staff",
+            "actions": []
+          },
+          {
+            "title": "Model for new tasks",
+            "detail": "",
+            "meta": "",
+            "status": "",
+            "value": "",
+            "actions": []
+          }
+        ]
+      }
+    ]
+  }
+}

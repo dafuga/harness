@@ -1,8 +1,13 @@
 import { timingSafeEqual } from 'node:crypto';
 import {
+	compareModelPolicyReceipt,
+	isModelPolicyReceipt,
+	modelPolicyReceiptBody,
+	modelPolicyReceiptPath,
 	modelStatusEfforts,
 	modelStatusJobName,
 	modelStatusPullPolicy,
+	refuseModelPolicyReceipt,
 	resolveModelRoute,
 	routeModelStatus,
 	validateRouteQuery,
@@ -34,7 +39,6 @@ export type {
 } from './ModelsServerFactory.types';
 
 const HEADERS = { 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff' };
-const RECEIPT_PATH = '/sync/model-status/receipt';
 const EFFORTS = new Set<string>(modelStatusEfforts);
 const ROUTES = new Set([
 	'GET /sync/model-status',
@@ -49,57 +53,9 @@ const excludedModels = (a: readonly string[], b?: readonly string[]) =>
 	new Set([...a, ...(b ?? [])].map((m) => m.trim().toLowerCase()).filter(Boolean));
 const routeTaskType = (q: { task_type?: ModelStatusTaskType; live_deploy?: boolean }) =>
 	q.task_type ?? (q.live_deploy ? 'deploy' : 'default');
-const nonEmpty = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
-const validGen = (v: unknown) =>
-	v === undefined || (typeof v === 'number' && Number.isSafeInteger(v) && v >= 0);
-const failReceipt = (status: 400 | 401 | 409, error: string): ModelPolicyReceiptCheck => ({
-	ok: false,
-	state: 'unconfirmed',
-	status,
-	error,
-	verified: false
-});
+const isSigned = (v: unknown) => typeof v === 'string' && v.trim().length > 0;
 const secureEqual = (a: string, b: string) =>
 	Buffer.byteLength(a) === Buffer.byteLength(b) && timingSafeEqual(Buffer.from(a), Buffer.from(b));
-
-function isReceiptShape(r: ModelPolicyReceipt): boolean {
-	const okStatus = r.status === 'applied' || r.status === 'rejected' || r.status === 'unconfirmed';
-	return (
-		Number.isSafeInteger(r.version) &&
-		r.version > 0 &&
-		nonEmpty(r.hash) &&
-		nonEmpty(r.operation) &&
-		nonEmpty(r.node) &&
-		nonEmpty(r.authorization) &&
-		validGen(r.generation) &&
-		okStatus
-	);
-}
-
-function receiptIdentityErr(r: ModelPolicyReceipt, exp: ExpectedModelPolicyDelivery) {
-	if (
-		r.version !== exp.version ||
-		r.hash !== exp.hash ||
-		r.operation !== exp.operation ||
-		r.node !== exp.node
-	) {
-		return failReceipt(409, 'policy receipt identity mismatch');
-	}
-	if (exp.generation !== undefined && r.generation !== exp.generation) {
-		return failReceipt(409, 'stale fence generation');
-	}
-	return undefined;
-}
-
-const receiptBody = (r: ModelPolicyReceipt) =>
-	JSON.stringify({
-		version: r.version,
-		hash: r.hash,
-		operation: r.operation,
-		node: r.node,
-		...(r.generation !== undefined ? { generation: r.generation } : {}),
-		status: r.status
-	});
 
 function parseSpec(spec: string): { model: string; effort: ModelRouteDecision['effort'] } {
 	const colon = spec.lastIndexOf(':');
@@ -210,16 +166,16 @@ export class ModelsServerFactory {
 		receipt: ModelPolicyReceipt | null | undefined,
 		expected: ExpectedModelPolicyDelivery
 	): Promise<ModelPolicyReceiptCheck> {
-		if (!receipt || !isReceiptShape(receipt)) {
-			return failReceipt(400, 'missing or malformed policy delivery receipt');
+		if (!isModelPolicyReceipt(receipt) || !isSigned(receipt.authorization)) {
+			return refuseModelPolicyReceipt(400, 'missing or malformed policy delivery receipt');
 		}
-		const req = { method: 'POST', pathAndQuery: RECEIPT_PATH, body: receiptBody(receipt) };
+		const body = modelPolicyReceiptBody(receipt);
+		const req = { method: 'POST', pathAndQuery: modelPolicyReceiptPath, body };
 		const { authorization, node } = receipt;
 		const computer = await signedComputer(this.deps, node, req, authorization, this.deps.now());
-		if (!computer?.scoped) return failReceipt(401, 'invalid policy receipt signature');
-		const err = receiptIdentityErr(receipt, expected);
-		if (err) return err;
-		const { version, hash } = expected;
-		return { ok: true, state: receipt.status, status: 200, version, hash, verified: true };
+		if (!computer?.scoped) {
+			return refuseModelPolicyReceipt(401, 'invalid policy receipt signature');
+		}
+		return compareModelPolicyReceipt(receipt, expected);
 	}
 }

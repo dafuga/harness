@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { checkGit } from '../checkGit';
 
 const running = new Map<string, Promise<void>>();
@@ -32,14 +32,14 @@ const builtKey = (root: string) =>
 	checkGit(root, ['status', '--porcelain']) ? '' : checkGit(root, ['rev-parse', 'HEAD']);
 
 async function prepare(root: string, run: typeof build) {
-	const marker = join(root, 'node_modules/.harness-built');
+	// Landings share node_modules with the source checkout, but build outputs are worktree-local.
+	const marker = resolve(root, checkGit(root, ['rev-parse', '--git-path', 'harness-built']));
 	const key = builtKey(root);
 	if (key && existsSync(marker) && readFileSync(marker, 'utf8') === key) return;
 	console.error(`Building ${root} before its tests`);
 	const result = await run(root);
 	if (result.status !== 0)
 		throw Error(`bun run build failed in ${root}; no code test ran there:\n${result.output}`);
-	mkdirSync(join(root, 'node_modules'), { recursive: true });
 	writeFileSync(marker, key);
 }
 

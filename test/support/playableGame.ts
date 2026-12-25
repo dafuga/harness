@@ -117,7 +117,14 @@ export function gameCli(root: string, entry: string): string {
 	if (entry === 'bundled')
 		execFileSync(
 			'bun',
-			['build', resolve('src/cli/index.ts'), '--target', 'bun', '--outfile', cli],
+			[
+				'build',
+				resolve('src/cli/index.ts'),
+				'--target=bun',
+				'--external=playwright-core',
+				'--outfile',
+				cli
+			],
 			{
 				stdio: 'pipe'
 			}

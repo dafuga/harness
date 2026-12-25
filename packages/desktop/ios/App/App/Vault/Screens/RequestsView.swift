@@ -137,7 +137,13 @@ struct PrivateBrowserReviewView: View {
                 }
                 .disabled(model.workInProgress || submission != nil)
             } footer: {
-                Text("Unlock this browser for one session. Each fill needs separate approval.")
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Unlock this browser for one session. Each fill needs separate approval.")
+                    if offer.mayReopen {
+                        Text("Harness may reopen the page once more during this session.")
+                            .accessibilityIdentifier("profile-may-reopen")
+                    }
+                }
             }
         } else {
             Text("This browser unlock request is unavailable.")
@@ -161,7 +167,10 @@ struct PrivateBrowserReviewView: View {
             Text("No saved card is available for this request.")
         }
     }
+}
 
+@available(iOS 17.0, *)
+extension PrivateBrowserReviewView {
     private var entry: some View {
         Section("Secure input") {
             ForEach(offer.fieldNames, id: \.self) { name in

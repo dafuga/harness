@@ -9,7 +9,9 @@ import {
 	trackerFleetNodes
 } from '../../agents-providers/tracker-dispatcher-service/launchEligibility';
 import type { WatchdogPane } from '../WatchdogPaneService.types';
+import { handStartNote, launchNote } from './trackerManualLiveness';
 
+const launchMention = /\b(?:hand|manually)[ -]launched\b/i;
 const explicitModel =
 	/\b((?:gpt|claude)-[a-z0-9][a-z0-9._-]{0,72})(?:[: ](low|medium|high|xhigh|max|ultra))?\b/i;
 
@@ -37,7 +39,19 @@ function modelSpec(model: string, effort?: string) {
 }
 
 export function handLaunchNode(item: TrackerItem, after = 0): string | undefined {
-	const launch = lastHandLaunch(item);
+	return noteNode(lastHandLaunch(item), after);
+}
+
+/** The computer named by the latest hand launch or hand start. */
+export function handSessionNode(item: TrackerItem, after = 0): string | undefined {
+	const signals = item.notes_log.filter(
+		(note) =>
+			(note.text.startsWith(handStartNote) || launchNote.test(note.text)) && noteNode(note, after)
+	);
+	return noteNode(signals.at(-1), after);
+}
+
+function noteNode(launch: TrackerItem['notes_log'][number] | undefined, after: number) {
 	const host =
 		launch &&
 		Date.parse(launch.at) >= after &&
@@ -52,7 +66,7 @@ function lastHandLaunch(item: TrackerItem, pane?: WatchdogPane) {
 	return item.notes_log
 		.filter(
 			({ text, at }) =>
-				/\b(?:hand|manually)[ -]launched\b/i.test(text) &&
+				launchMention.test(text) &&
 				(!pane || (text.includes(pane.name) && Date.parse(at) >= pane.createdAt - 60_000))
 		)
 		.at(-1);

@@ -99,9 +99,20 @@ function recordPackedAssertions(
 test('public API type build retains configured entry paths across owned workspaces', async () => {
 	const root = await mkdtemp(join(tmpdir(), 'harness-api-types-'));
 	try {
-		for (const path of ['src', 'scripts', 'packages/reports/src'])
+		for (const path of [
+			'src',
+			'scripts',
+			'packages/reports/src',
+			'packages/engine/src',
+			'output/built-factories/TestFactory/steps/prepare-env/electron-guard'
+		])
 			await cp(resolve(path), join(root, path), { recursive: true });
-		for (const path of ['package.json', 'tsconfig.json', 'tsconfig.api.json'])
+		for (const path of [
+			'package.json',
+			'packages/engine/package.json',
+			'tsconfig.json',
+			'tsconfig.api.json'
+		])
 			await copyFile(resolve(path), join(root, path));
 		await symlink(resolve('node_modules'), join(root, 'node_modules'), 'dir');
 		const built = await measureProcess(

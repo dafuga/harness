@@ -32,6 +32,25 @@ A crash discards an unsaved marker. Expiring the site session, saving and
 restoring again must leave the site signed out. Check the engine for leftover
 test containers and volumes after the run. Never remove another job's resources.
 
+## Switch one profile between full Chrome and the light browser
+
+Required after any change to the keeper, the image or either browser version.
+Use a disposable Linux host as root, with both browsers in the pinned version
+and in a newer one. The site, key and phone are synthetic and the test runs
+without an outside network. The host may forbid Chrome's sandbox, so the test
+turns it off there. The product keeps it on.
+
+```sh
+export HARNESS_TEST_PROFILE_BROWSERS="$FULL:$LIGHT:$NEWER_FULL:$NEWER_LIGHT"
+bun x vitest run test/protected-profile-switch.e2e.test.ts
+```
+
+Logins, site storage and a sign-out must follow the profile both ways. Only one
+browser may hold it. A crash keeps the last good save. An older browser refuses
+a newer profile and leaves it unchanged. Two losses are expected: session cookies
+end with every session, and service workers that full Chrome registered are
+cleared on the way into the light browser until the site adds them again.
+
 ## Repeat across two engines
 
 Provision a fresh ARM64 VM without host directory mounts or published

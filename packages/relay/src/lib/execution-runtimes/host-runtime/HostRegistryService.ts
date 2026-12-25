@@ -72,6 +72,7 @@ export class HostRegistryService {
 			lastSeenAt
 		}));
 		const online = this.sockets.host() !== undefined;
+		const facts = this.sockets.facts();
 		return {
 			hostId,
 			name,
@@ -79,6 +80,7 @@ export class HostRegistryService {
 			generation,
 			registeredAt,
 			devices,
+			...(facts && { facts }),
 			...(accountLinked && { accountLinked })
 		};
 	}

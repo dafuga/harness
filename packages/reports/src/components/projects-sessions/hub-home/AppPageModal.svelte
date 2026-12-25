@@ -1,7 +1,7 @@
 <!-- @harness-tier organism -->
 <!-- @harness-atoms ../../shared-primitives/atoms -->
 <script lang="ts">
-	import { previewFetcher, usePreview } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
+	import { previewFetcher, usePreview, pageFetch } from '$reports/lib/projects-sessions/hub-home/nativeProjectPreview';
 	import Modal from '$reports/components/Modal.svelte';
 	import {
 		readProjectAppComments,
@@ -31,7 +31,8 @@
 	} = $props();
 
 	const bridges = usePreview();
-	const fetcher = $derived(previewFetcher(bridges(), projectId));
+	const browserRead=pageFetch('app');
+ const fetcher = $derived(previewFetcher(bridges(), projectId) ?? browserRead);
 	let openOverride = $state<boolean | null>(null);
 	const isOpen = $derived(openOverride ?? initialOpen);
 	let loaded = $state(false);

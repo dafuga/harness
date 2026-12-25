@@ -18,6 +18,9 @@ const state = vi.hoisted(() => {
 		lock: vi.fn(() => true),
 		setPath: vi.fn(),
 		quit: vi.fn(),
+		exit: vi.fn(),
+		policy: vi.fn(),
+		hasSwitch: vi.fn((_name: string) => false),
 		on: vi.fn(app.on),
 		ready: vi.fn(() => new Promise<void>(() => undefined)),
 		choose: vi.fn(() => 0),
@@ -40,7 +43,9 @@ function browserWindow() {
 vi.mock('electron', () => ({
 	app: {
 		isPackaged: false,
-		commandLine: { hasSwitch: vi.fn(() => false) },
+		commandLine: { hasSwitch: state.hasSwitch, getSwitchValue: () => '/nonexistent/public.json' },
+		setActivationPolicy: state.policy,
+		exit: state.exit,
 		requestSingleInstanceLock: state.lock,
 		quit: state.quit,
 		on: state.on,
@@ -88,6 +93,7 @@ beforeEach(() => {
 	state.app.map.clear();
 	state.windows.length = 0;
 	state.lock.mockReturnValue(true);
+	state.hasSwitch.mockImplementation(() => false);
 	state.ready.mockImplementation(() => new Promise<void>(() => undefined));
 });
 /** The app once its window is open, as a person meets it. */
@@ -140,6 +146,20 @@ test('a second app instance quits before readiness or any backend can start', as
 	await import('../src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop');
 	expect(state.quit).toHaveBeenCalledOnce();
 	expect(state.ready).not.toHaveBeenCalled();
+});
+
+test('registering the private browser opens no window, takes no lock and starts no backend', async () => {
+	const print = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+	state.ready.mockImplementation(async () => undefined);
+	state.hasSwitch.mockImplementation((name) => name === 'harness-register-browser');
+	await import('../src/lib/development-tooling/desktop-initialization/initialize-desktop/initializeDesktop');
+	await vi.waitFor(() => expect(state.exit).toHaveBeenCalledWith(1));
+	expect(print.mock.calls.flat().join('')).toContain('viewer-key printed');
+	print.mockRestore();
+	expect(state.policy).toHaveBeenCalledWith('prohibited');
+	expect(state.lock).not.toHaveBeenCalled();
+	expect(state.on).not.toHaveBeenCalled();
+	expect(state.windows).toHaveLength(0);
 });
 
 test('a page that refuses to unload asks natively: Stay keeps it, Discard lets it go', async () => {

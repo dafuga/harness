@@ -1,0 +1,108 @@
+{
+  "model": "muse-ember-1.1",
+  "key": "3011ce972799131a51e2c41cf70eced70ea01226df47f0866c5e67919aeade18",
+  "references": [
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-AgentsPage-default-desktop.png",
+      "sha256": "e8fa2f550fc4c289df3fdafda5475767e3879facaa574ddca6dd39b2e0eda557"
+    },
+    {
+      "file": "output/build-plans/prototypes/harness-hub/reference-crops/page-AgentsPage-default-phone.png",
+      "sha256": "501c0828bcec3866338e3dffdd15e498d7e0d7cac72ebd3ad4396827495277c9"
+    }
+  ],
+  "modelMs": 11264,
+  "design": {
+    "title": "Agents",
+    "summary": "4 running · 3 ready · 1 offline",
+    "tabs": [],
+    "sections": [
+      {
+        "heading": "",
+        "component": "AgentCard",
+        "items": [
+          {
+            "title": "Chief of Staff",
+            "detail": "Sorting 4 decisions for you",
+            "meta": "Opus 5.5",
+            "status": "ready",
+            "value": "daniel-primary-mbp",
+            "actions": [
+              "Open chat"
+            ]
+          },
+          {
+            "title": "Hub Designer",
+            "detail": "Prototype of every Hub page",
+            "meta": "Opus 5.5",
+            "status": "running",
+            "value": "daniel-primary-mbp",
+            "actions": [
+              "Open chat"
+            ]
+          },
+          {
+            "title": "Architect",
+            "detail": "Mapping pages to factories",
+            "meta": "Astra",
+            "status": "running",
+            "value": "daniel-primary-mbp",
+            "actions": [
+              "Open chat"
+            ]
+          },
+          {
+            "title": "Nudge Maintainer",
+            "detail": "Fixing the remaining security findings",
+            "meta": "Opus 5.5",
+            "status": "running",
+            "value": "harbor-mbp-2",
+            "actions": [
+              "Open chat"
+            ]
+          },
+          {
+            "title": "BuildFlexity QA",
+            "detail": "Reading the QA checklist results",
+            "meta": "Ember",
+            "status": "running",
+            "value": "harbor-mbp-2",
+            "actions": [
+              "Open chat"
+            ]
+          },
+          {
+            "title": "Harbor Coordinator",
+            "detail": "Waiting for your genesis choice",
+            "meta": "Astra",
+            "status": "ready",
+            "value": "greymass-nuc",
+            "actions": [
+              "Open chat"
+            ]
+          },
+          {
+            "title": "Boating Assistant",
+            "detail": "Exam dates found, waiting for you",
+            "meta": "Gemini Neon",
+            "status": "ready",
+            "value": "daniel-primary-mbp",
+            "actions": [
+              "Open chat"
+            ]
+          },
+          {
+            "title": "RNG Monitor",
+            "detail": "Offline. Starts again with the next alert",
+            "meta": "Gemini Neon",
+            "status": "offline",
+            "value": "greymass-nuc",
+            "actions": [
+              "Open chat"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

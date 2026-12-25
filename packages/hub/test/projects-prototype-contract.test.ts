@@ -210,7 +210,8 @@ test('live /api/explore payload parses through explorerParts', async () => {
 		payload.pages.length + payload.components.length + payload.factories.length
 	);
 	for (const part of parts) {
-		if (part.image) expect(part.image).toMatch(/^\/api\/explore\/screenshot\/[a-z0-9-]+\.png$/);
+		if (!part.image) expect(part.published).toBeUndefined();
+		else expect(part.image).toMatch(/^\/api\/explore\/screenshot\/[a-z0-9-]+\.png$/);
 	}
 });
 

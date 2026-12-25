@@ -6,6 +6,8 @@ import { VaultBrokerClientAdapter } from '../../adapters/accounts-access/VaultBr
 import { VaultSealAdapter } from '../../adapters/accounts-access/VaultSealAdapter';
 import { ExpectedCliError } from '../../core/development-tooling/errors';
 import { VaultExecutorKeyRepository } from '../../repositories/accounts-access/VaultExecutorKeyRepository';
+import { PrivateBrowserRelayRepository } from '../../repositories/execution-runtimes/PrivateBrowserRelayRepository';
+import { viewerRelayFile } from '../../repositories/execution-runtimes/PrivateBrowserRelayRepository.types';
 import { vaultPasswordAction } from '../../validators/accounts-access/VaultWireValidator';
 import { runCredentialRequest } from '../../workflows/accounts-access/runCredentialRequest';
 import { loadPrivateBrowserDriver } from '../../workflows/accounts-access/serve-credential-broker/loadPrivateBrowserDriver';
@@ -53,6 +55,26 @@ const calls = {
 } as const;
 const fields = ['item', 'session', 'project', 'environment', 'host', 'reason'] as const;
 
+/** Each makes its key once, on the executor, and prints only the public half. */
+function registerKeys(credential: Command): void {
+	credential
+		.command('executor-key')
+		.description('Make the protected browser executor key once and print its public half.')
+		.requiredOption('--state <dir>', 'The executor private state directory.')
+		.action((options: Options) => {
+			const repository = new VaultExecutorKeyRepository(resolve(options.state ?? ''));
+			print({ publicKey: repository.create() });
+		});
+	credential
+		.command('viewer-key')
+		.description('Make the protected browser relay identity once and print its public half.')
+		.requiredOption('--state <dir>', 'The executor private state directory.')
+		.action(async (options: Options) => {
+			const path = resolve(options.state ?? '', viewerRelayFile);
+			print(await (await PrivateBrowserRelayRepository.create(path)).registration());
+		});
+}
+
 /** `harness credential`: the Credential Vault broker, requests and CDP leases. */
 export class CredentialCommand {
 	private readonly recipes = new CredentialRecipeCommand();
@@ -74,14 +96,7 @@ export class CredentialCommand {
 			.option('--private-browser-agent-uid <uid>', 'Kernel UID of the dedicated browser agent.')
 			.option('--password-config <file>', 'Operator configuration for private password execution.')
 			.action(async (options: Options) => this.serve(options));
-		credential
-			.command('executor-key')
-			.description('Make the protected browser executor key once and print its public half.')
-			.requiredOption('--state <dir>', 'The executor private state directory.')
-			.action((options: Options) => {
-				const repository = new VaultExecutorKeyRepository(resolve(options.state ?? ''));
-				print({ publicKey: repository.create() });
-			});
+		registerKeys(credential);
 		this.registerRequest(credential);
 		for (const [name, description] of Object.entries(calls)) {
 			const command = credential.command(name + ' <id>').description(description);

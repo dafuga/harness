@@ -1,4 +1,4 @@
-// @harness-uid u_fkymtyjdnr
+// @harness-uid u_zagiz2bcfz
 export interface RememberSettings {
 	format: 'json' | 'text';
 }

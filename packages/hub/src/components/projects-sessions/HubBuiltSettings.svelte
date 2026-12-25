@@ -14,7 +14,6 @@
 	import {
 		forgetHubPush,
 		readHubPush,
-		saveQuietHours,
 		turnOffHubPush,
 		turnOnHubPush
 	} from '../../lib/networking-security/hubPush';
@@ -29,7 +28,13 @@
 	import type { HubBuiltSettingsProps } from './hubSettingsHost.types';
 
 	let { agents, preferences, onPreferencesChange, storage }: HubBuiltSettingsProps = $props();
-	const { api, session } = browserContext();
+	import { pageActions } from '../../../../engine/src/lib/development-tooling/pageActions';
+	import { views, pageIO } from './HubRootPage.views';
+	import type { HubPushSettings } from '../../lib/networking-security/hubPush.types';
+	import { pageApi } from './hubHomeClient';
+	const { session, api: transport } = browserContext();
+	const run = pageActions('settings', views.bindings.settings!, pageIO(transport));
+	const api = pageApi('settings');
 	const accountId = $derived(session.actor?.id);
 
 	let taskPrefs = $state<TaskPreferences>(
@@ -123,7 +128,7 @@
 		const current = push;
 		void runPush('Quiet hours were not saved. Try again.', async () => ({
 			...current,
-			settings: await saveQuietHours(api, next.quiet)
+			settings: (await run('notificationChange', next, {})).reply as HubPushSettings
 		}));
 	}
 
