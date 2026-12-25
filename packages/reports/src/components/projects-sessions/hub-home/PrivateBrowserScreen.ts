@@ -53,7 +53,7 @@ export function keyInput(
 /** What the typing row and the longer panel take from the page once a person has control. */
 function taken(width: number): number {
 	if (width > 960) return 0;
-	return width > 640 ? 84 : 150;
+	return width > 640 ? 56 : 130;
 }
 
 /** The size the page gets while this person has control, so it fills the space it is shown in. */

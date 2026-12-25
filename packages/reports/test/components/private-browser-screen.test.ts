@@ -8,7 +8,7 @@ import {
 
 test('the page gets the size of the space it is shown in', () => {
 	const space = { clientWidth: 370, clientHeight: 500 };
-	expect(controlSize(390, space)).toEqual({ width: 370, height: 350 });
+	expect(controlSize(390, space)).toEqual({ width: 370, height: 370 });
 	expect(controlSize(1440, { clientWidth: 5000, clientHeight: 90 })).toEqual({
 		width: 1600,
 		height: 200

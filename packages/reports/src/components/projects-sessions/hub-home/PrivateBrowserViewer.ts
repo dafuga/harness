@@ -29,7 +29,7 @@ export function statusLabel({ state, status }: PrivateBrowserViewerView) {
 const again = 'Some sites will ask you to sign in again.';
 
 export interface CoverWords {
-	icon: 'wait' | 'phone' | 'person' | 'desktop' | 'check';
+	icon: 'wait' | 'phone' | 'person' | 'laptop' | 'done';
 	title: string;
 	text: string;
 }
@@ -51,7 +51,7 @@ function approvalWords({ code, status }: PrivateBrowserViewerView): CoverWords {
 }
 
 function endedWords({ status }: PrivateBrowserViewerView): CoverWords {
-	const icon = 'check';
+	const icon = 'done';
 	if (status?.unopened) {
 		const said = status.unopened === 'refused' ? 'You said no on your iPhone. ' : '';
 		return { icon, title: 'Nothing was opened', text: `${said}The saved browser stays locked.` };
@@ -90,7 +90,7 @@ export function coverWords(view: PrivateBrowserViewerView, computer: string): Co
 			};
 		case 'offline':
 			return {
-				icon: 'desktop',
+				icon: 'laptop',
 				title: `${computer} is not answering`,
 				text: view.lost
 					? 'You had control when the connection dropped, so the agent is stopped.'

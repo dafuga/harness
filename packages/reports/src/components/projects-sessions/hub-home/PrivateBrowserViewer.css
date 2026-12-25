@@ -4,8 +4,12 @@
 	flex-direction: column;
 	height: 100%;
 	min-height: 0;
-	background: var(--hx-color-surface);
+	background: var(--hx-color-surface-raised);
 	color: var(--hx-color-text);
+}
+.pb,
+.pb * {
+	box-sizing: border-box;
 }
 .pb :is(h2, h3, p, dl, dd) {
 	margin: 0;
@@ -14,6 +18,7 @@
 .pb dt {
 	color: var(--hx-color-text-muted);
 	font-size: var(--hx-type-size-sm);
+	line-height: 1.5;
 }
 .pb h2 {
 	font-size: var(--hx-type-size-base);
@@ -24,9 +29,9 @@
 	justify-content: center;
 	min-height: 44px;
 	padding: 0 var(--hx-space-16);
-	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
+	border: 0;
 	border-radius: var(--hx-radius-pill);
-	background: var(--hx-color-surface-raised);
+	background: var(--hx-color-selected);
 	color: inherit;
 	font: inherit;
 	font-size: var(--hx-type-size-sm);
@@ -42,7 +47,6 @@
 	outline-offset: var(--hx-space-2);
 }
 .pb .pb-main {
-	border-color: transparent;
 	background: var(--hx-color-primary);
 	color: var(--hx-color-primary-contrast);
 }
@@ -54,7 +58,6 @@
 	flex: none;
 	width: 44px;
 	padding: 0;
-	border-color: transparent;
 	background: transparent;
 }
 .pb-head,
@@ -70,6 +73,14 @@
 .pb-head {
 	padding: var(--hx-space-8) var(--hx-space-12);
 	border-bottom: var(--hx-border-thin) solid var(--hx-color-border);
+}
+.pb-bar {
+	/* The same with and without buttons, so the page keeps its place when control starts. */
+	min-height: 44px;
+}
+.pb-address svg {
+	flex: none;
+	color: var(--hx-color-success);
 }
 .pb-title {
 	flex: 1;
@@ -182,7 +193,7 @@
 	padding: var(--hx-space-20);
 	border: var(--hx-border-thin) solid var(--hx-color-border-strong);
 	border-radius: var(--hx-radius-sheet);
-	background: var(--hx-color-surface);
+	background: var(--hx-color-surface-raised);
 	color: inherit;
 }
 .pb-ask[open] {
@@ -270,6 +281,8 @@
 	}
 	.pb-row > button {
 		flex: 1;
+		padding: 0 var(--hx-space-8);
+		white-space: nowrap;
 	}
 	/* The keyboard is open: the page and the field being typed in keep the room. */
 	.pb:has(.pb-type input:focus) .pb-panel {
