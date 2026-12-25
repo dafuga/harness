@@ -1,0 +1,72 @@
+# Hub pictures
+
+Commit 858b38e2b09dd2d5cb5c053c4de6a71fc328a544. Mock data only. 132 pictures.
+
+| Page | State | Mock data | Desktop 1440 | Phone 390 |
+|---|---|---|---|---|
+| about | default | default | [about-1440.png](about-1440.png) | [about-390.png](about-390.png) |
+| agents | chat | default | [agents-chat-1440.png](agents-chat-1440.png) | [agents-chat-390.png](agents-chat-390.png) |
+| agents | default | default | [agents-1440.png](agents-1440.png) | [agents-390.png](agents-390.png) |
+| agents | detail | default | [agents-detail-1440.png](agents-detail-1440.png) | [agents-detail-390.png](agents-detail-390.png) |
+| agents | empty | empty | [agents-empty-1440.png](agents-empty-1440.png) | [agents-empty-390.png](agents-empty-390.png) |
+| app | default | default | [app-1440.png](app-1440.png) | [app-390.png](app-390.png) |
+| computers | default | default | [computers-1440.png](computers-1440.png) | [computers-390.png](computers-390.png) |
+| computers | detail | default | [computers-detail-1440.png](computers-detail-1440.png) | [computers-detail-390.png](computers-detail-390.png) |
+| computers | empty | default | [computers-empty-1440.png](computers-empty-1440.png) | [computers-empty-390.png](computers-empty-390.png) |
+| computers | error | default | [computers-error-1440.png](computers-error-1440.png) | [computers-error-390.png](computers-error-390.png) |
+| home | answer | default | [home-answer-1440.png](home-answer-1440.png) | [home-answer-390.png](home-answer-390.png) |
+| home | board | board | [home-board-1440.png](home-board-1440.png) | [home-board-390.png](home-board-390.png) |
+| home | default | default | [home-1440.png](home-1440.png) | [home-390.png](home-390.png) |
+| home | empty | empty | [home-empty-1440.png](home-empty-1440.png) | [home-empty-390.png](home-empty-390.png) |
+| home | loading | loading | [home-loading-1440.png](home-loading-1440.png) | [home-loading-390.png](home-loading-390.png) |
+| home | unavailable | unavailable | [home-unavailable-1440.png](home-unavailable-1440.png) | [home-unavailable-390.png](home-unavailable-390.png) |
+| native | default | default | [native-1440.png](native-1440.png) | [native-390.png](native-390.png) |
+| native | expired | default | [native-expired-1440.png](native-expired-1440.png) | [native-expired-390.png](native-expired-390.png) |
+| native | help | default | [native-help-1440.png](native-help-1440.png) | [native-help-390.png](native-help-390.png) |
+| native | signed-out | default | [native-signed-out-1440.png](native-signed-out-1440.png) | [native-signed-out-390.png](native-signed-out-390.png) |
+| plans | default | default | [plans-1440.png](plans-1440.png) | [plans-390.png](plans-390.png) |
+| plans | detail | default | [plans-detail-1440.png](plans-detail-1440.png) | [plans-detail-390.png](plans-detail-390.png) |
+| plans | empty | empty | [plans-empty-1440.png](plans-empty-1440.png) | [plans-empty-390.png](plans-empty-390.png) |
+| plans | loading | loading | [plans-loading-1440.png](plans-loading-1440.png) | [plans-loading-390.png](plans-loading-390.png) |
+| plans | unavailable | unavailable | [plans-unavailable-1440.png](plans-unavailable-1440.png) | [plans-unavailable-390.png](plans-unavailable-390.png) |
+| platforms | default | default | [platforms-1440.png](platforms-1440.png) | [platforms-390.png](platforms-390.png) |
+| platforms | ios | default | [platforms-ios-1440.png](platforms-ios-1440.png) | [platforms-ios-390.png](platforms-ios-390.png) |
+| projects | components | default | [projects-components-1440.png](projects-components-1440.png) | [projects-components-390.png](projects-components-390.png) |
+| projects | default | default | [projects-1440.png](projects-1440.png) | [projects-390.png](projects-390.png) |
+| projects | factories | default | [projects-factories-1440.png](projects-factories-1440.png) | [projects-factories-390.png](projects-factories-390.png) |
+| projects | harness | default | [projects-harness-1440.png](projects-harness-1440.png) | [projects-harness-390.png](projects-harness-390.png) |
+| projects | no-match | default | [projects-no-match-1440.png](projects-no-match-1440.png) | [projects-no-match-390.png](projects-no-match-390.png) |
+| projects | overview | default | [projects-overview-1440.png](projects-overview-1440.png) | [projects-overview-390.png](projects-overview-390.png) |
+| projects | part | default | [projects-part-1440.png](projects-part-1440.png) | [projects-part-390.png](projects-part-390.png) |
+| prototype | default | default | [prototype-1440.png](prototype-1440.png) | [prototype-390.png](prototype-390.png) |
+| prototype | imported | default | [prototype-imported-1440.png](prototype-imported-1440.png) | [prototype-imported-390.png](prototype-imported-390.png) |
+| quiethours | default | default | [quiethours-1440.png](quiethours-1440.png) | [quiethours-390.png](quiethours-390.png) |
+| quiethours | schedule | default | [quiethours-schedule-1440.png](quiethours-schedule-1440.png) | [quiethours-schedule-390.png](quiethours-schedule-390.png) |
+| reminders | calendar | default | [reminders-calendar-1440.png](reminders-calendar-1440.png) | [reminders-calendar-390.png](reminders-calendar-390.png) |
+| reminders | default | default | [reminders-1440.png](reminders-1440.png) | [reminders-390.png](reminders-390.png) |
+| reminders | detail | default | [reminders-detail-1440.png](reminders-detail-1440.png) | [reminders-detail-390.png](reminders-detail-390.png) |
+| reminders | empty | default | [reminders-empty-1440.png](reminders-empty-1440.png) | [reminders-empty-390.png](reminders-empty-390.png) |
+| reminders | jobs | default | [reminders-jobs-1440.png](reminders-jobs-1440.png) | [reminders-jobs-390.png](reminders-jobs-390.png) |
+| reminders | loading | loading | [reminders-loading-1440.png](reminders-loading-1440.png) | [reminders-loading-390.png](reminders-loading-390.png) |
+| reminders | personal | default | [reminders-personal-1440.png](reminders-personal-1440.png) | [reminders-personal-390.png](reminders-personal-390.png) |
+| reminders | unavailable | empty | [reminders-unavailable-1440.png](reminders-unavailable-1440.png) | [reminders-unavailable-390.png](reminders-unavailable-390.png) |
+| scheduled | default | default | [scheduled-1440.png](scheduled-1440.png) | [scheduled-390.png](scheduled-390.png) |
+| settings | default | default | [settings-1440.png](settings-1440.png) | [settings-390.png](settings-390.png) |
+| settings | light | default | [settings-light-1440.png](settings-light-1440.png) | [settings-light-390.png](settings-light-390.png) |
+| shell | chat | default | [shell-chat-1440.png](shell-chat-1440.png) | [shell-chat-390.png](shell-chat-390.png) |
+| shell | more | default | [shell-more-1440.png](shell-more-1440.png) | [shell-more-390.png](shell-more-390.png) |
+| shell | notifications | default | [shell-notifications-1440.png](shell-notifications-1440.png) | [shell-notifications-390.png](shell-notifications-390.png) |
+| shell | profile | default | [shell-profile-1440.png](shell-profile-1440.png) | [shell-profile-390.png](shell-profile-390.png) |
+| shell | quota | default | [shell-quota-1440.png](shell-quota-1440.png) | [shell-quota-390.png](shell-quota-390.png) |
+| shell | search | default | [shell-search-1440.png](shell-search-1440.png) | [shell-search-390.png](shell-search-390.png) |
+| signin | default | default | [signin-1440.png](signin-1440.png) | [signin-390.png](signin-390.png) |
+| tasks | ask-panel | board | [tasks-ask-panel-1440.png](tasks-ask-panel-1440.png) | [tasks-ask-panel-390.png](tasks-ask-panel-390.png) |
+| tasks | board | board | [tasks-board-1440.png](tasks-board-1440.png) | [tasks-board-390.png](tasks-board-390.png) |
+| tasks | default | default | [tasks-1440.png](tasks-1440.png) | [tasks-390.png](tasks-390.png) |
+| tasks | empty | empty | [tasks-empty-1440.png](tasks-empty-1440.png) | [tasks-empty-390.png](tasks-empty-390.png) |
+| tasks | list | board | [tasks-list-1440.png](tasks-list-1440.png) | [tasks-list-390.png](tasks-list-390.png) |
+| tasks | loading | loading | [tasks-loading-1440.png](tasks-loading-1440.png) | [tasks-loading-390.png](tasks-loading-390.png) |
+| tasks | personal | board | [tasks-personal-1440.png](tasks-personal-1440.png) | [tasks-personal-390.png](tasks-personal-390.png) |
+| tasks | search | board | [tasks-search-1440.png](tasks-search-1440.png) | [tasks-search-390.png](tasks-search-390.png) |
+| tasks | unavailable | unavailable | [tasks-unavailable-1440.png](tasks-unavailable-1440.png) | [tasks-unavailable-390.png](tasks-unavailable-390.png) |
+| vault | default | default | [vault-1440.png](vault-1440.png) | [vault-390.png](vault-390.png) |
