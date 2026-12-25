@@ -214,3 +214,21 @@ test('live /api/explore payload parses through explorerParts', async () => {
 		else expect(part.image).toMatch(/^\/api\/explore\/screenshot\/[a-z0-9-]+\.png$/);
 	}
 });
+
+test('the published Harness catalog exposes a versioned read-only review for both captures', async () => {
+	const payload = (await serveExploreParts().json()) as LiveProjectPartsSnapshot;
+	const tasks = explorerParts(payload).find((part) => part.id === 'TasksPage');
+	expect(Boolean(tasks?.published)).toBe(true);
+	const review = tasks!.published!;
+	expect(review.images.map((image) => image.viewport)).toEqual(['desktop', 'phone']);
+	expect(
+		review.images.every((image) => /^[a-f0-9]{64}$/.test(image.sha256) && image.bytes > 0)
+	).toBe(true);
+	expect(review.comment).toBeUndefined();
+	await expect(review.image({ ...review.images[0], sha256: '0'.repeat(64) })).rejects.toThrow();
+	expect(
+		explorerParts(payload)
+			.filter((p) => !p.image)
+			.every((p) => !p.published)
+	).toBe(true);
+});

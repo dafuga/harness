@@ -3,46 +3,46 @@ import { serveHubHome } from '../../src/routes/api/hub-home/homePolicy';
 import { OTHER, overviewFixture } from '../support/trackerOverviewFixture';
 import { homeRequest, sheets } from '../support/hubHomeFixture';
 
-test('the shared endpoint scopes D1 fields and fires the planned factory after a committed change', async () => {
+async function createRecordsEndpoint(db: D1Database, seen: string[]) {
 	const { d1Records, recordEndpoint } =
 		await import('../../../engine/src/lib/development-tooling/recordEvents');
 	const { pageAccess } = await import('../../../engine/src/lib/development-tooling/pageAccess');
+	const fields = [{ collection: 'tasks', field: 'status', read: 'owner', write: 'owner' }];
+	const triggers = ['added', 'changed', 'deleted'].map((event) => ({
+		collection: 'tasks',
+		field: 'status',
+		event,
+		factory: 'TaskStatusFactory'
+	}));
+	const database = d1Records(
+		db,
+		{ version: 1, fields, triggers },
+		{ TaskStatusFactory: (event) => void seen.push(event.event) }
+	);
+	await database.migrate();
+	const grants = ['read.tasks.status', 'write.tasks.status'];
+	const policy = pageAccess(
+		{
+			version: 1,
+			default: 'deny',
+			pages: { tasks: { read: [], write: [], records: grants } },
+			users: { [OTHER.id]: { tasks: [grants[0]] } }
+		},
+		[],
+		{},
+		fields
+	);
+	return recordEndpoint(database, policy);
+}
+
+test('the shared endpoint scopes D1 fields and fires the planned factory after a committed change', async () => {
 	const fixture = overviewFixture();
 	const cookie = await fixture.browser();
 	const other = await fixture.browser(OTHER);
 	const { db, close } = await sheets('');
 	try {
-		const fields = [{ collection: 'tasks', field: 'status', read: 'owner', write: 'owner' }];
-		const triggers = ['added', 'changed', 'deleted'].map((event) => ({
-			collection: 'tasks',
-			field: 'status',
-			event,
-			factory: 'TaskStatusFactory'
-		}));
 		const seen: string[] = [];
-		const database = d1Records(
-			db,
-			{ version: 1, fields, triggers },
-			{
-				TaskStatusFactory(event) {
-					seen.push(event.event);
-				}
-			}
-		);
-		await database.migrate();
-		const grants = ['read.tasks.status', 'write.tasks.status'];
-		const policy = pageAccess(
-			{
-				version: 1,
-				default: 'deny',
-				pages: { tasks: { read: [], write: [], records: grants } },
-				users: { [OTHER.id]: { tasks: [grants[0]] } }
-			},
-			[],
-			{},
-			fields
-		);
-		const deps = { ...fixture.homeDeps(), db, records: recordEndpoint(database, policy) };
+		const deps = { ...fixture.homeDeps(), db, records: await createRecordsEndpoint(db, seen) };
 		const query = '?page=tasks&collection=tasks&id=demo';
 		const post = (body: unknown, who = cookie, path = query) =>
 			serveHubHome(homeRequest('POST', { cookie: who }, path, body), deps);
@@ -55,7 +55,10 @@ test('the shared endpoint scopes D1 fields and fires the planned factory after a
 		expect((await post(add)).status).toBe(200);
 		expect((await post(add)).status).toBe(409);
 		expect(await (await get(cookie)).json()).toEqual({ revision: 0, data: { status: 'ready' } });
-		expect((await get(other)).status).toBe(404);
+		const otherRead = await get(other);
+		expect(otherRead.status).toBe(200);
+		expect(await otherRead.json()).toEqual({ revision: null, data: {} });
+		expect(await (await get(cookie)).json()).toEqual({ revision: 0, data: { status: 'ready' } });
 		expect((await post({ revision: 0, changes: { status: 'done' } })).status).toBe(200);
 		expect((await post({ revision: 1, changes: {}, unset: ['status'] })).status).toBe(200);
 		expect(seen).toEqual(['added', 'changed', 'deleted']);

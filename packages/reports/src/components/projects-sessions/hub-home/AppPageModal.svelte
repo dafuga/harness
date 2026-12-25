@@ -17,17 +17,20 @@
 	import type { AppCommentSubmission, AppEnvironmentComments } from './AppPage.types';
 	import type { AppEnvironmentItem } from './BrowserBar.types';
 	import type { BuildBadgeData, BuildProgressData, CommitStateInfo, CommitSummary } from './commitBuild.types';
+	import type { PreviewPlatformOption } from './previewHeader.types';
+	import { loadPreviewPlatforms } from './previewPageReads';
 
 	let {
 		projectId, projectName, allowedHosts,
 		readApps = readProjectApps, readComments = readProjectAppComments, submitComment = submitProjectAppComment,
-		initialOpen = false, onClose, commit, commitState, build, buildProgress, pageName
+		initialOpen = false, onClose, commit, commitState, build, buildProgress, pageName, platforms
 	}: {
 		projectId: string; projectName: string; allowedHosts?: readonly string[];
 		readApps?: AppViewerReader; readComments?: AppCommentsReader; submitComment?: AppCommentWriter;
 		initialOpen?: boolean; onClose?: () => void;
 		commit?: CommitSummary | null; commitState?: CommitStateInfo | null;
 		build?: BuildBadgeData | null; buildProgress?: BuildProgressData | null; pageName?: string;
+		platforms?: readonly PreviewPlatformOption[];
 	} = $props();
 
 	const bridges = usePreview();
@@ -44,6 +47,8 @@
 	let commentsByEnvironment = $state<Readonly<Record<string, AppEnvironmentComments>>>({});
 	let commentsAuthorized = $state(false);
 	let openInSecureBrowser = $state(false);
+	let loadedPlatforms = $state<readonly PreviewPlatformOption[]>([]);
+	const effectivePlatforms = $derived(platforms?.length ? platforms : loadedPlatforms);
 	let seq = 0;
 	let commentSeq = 0;
 
@@ -141,6 +146,7 @@
 		commentsByEnvironment = {};
 		commentsAuthorized = false;
 		openInSecureBrowser = false;
+		loadedPlatforms = [];
 		onClose?.();
 	}
 
@@ -149,7 +155,14 @@
 		void allowedHosts;
 		if (!isOpen) return;
 		void load();
+		let active = true;
+		if (!platforms?.length && fetcher) {
+			void loadPreviewPlatforms(projectId, fetcher).then((items) => {
+				if (active) loadedPlatforms = items;
+			});
+		}
 		return () => {
+			active = false;
 			seq++;
 			commentSeq++;
 		};
@@ -186,7 +199,7 @@
 		<AppPage
 			{projectId} {projectName} {environments} initialEnvironmentId={selectedEnvId}
 			{allowedHosts} {commentsByEnvironment} loading={loading || !loaded} {error} {openInSecureBrowser}
-			{commit} {commitState} {build} {buildProgress} {pageName}
+			{commit} {commitState} {build} {buildProgress} {pageName} platforms={effectivePlatforms}
 			onPickEnvironment={(envId) => void load(envId)}
 			onReload={(envId) => void load(envId)}
 			onSubmitComment={commentsAuthorized ? handleSubmitComment : undefined}
