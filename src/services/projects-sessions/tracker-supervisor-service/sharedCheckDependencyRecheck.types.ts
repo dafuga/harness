@@ -101,7 +101,7 @@ export interface SharedCheckBlockedItemRow extends TrackerScheduleFields {
 	blocked_reason: string | null;
 	kind: string | null;
 	every: string | null;
-	parked_until: number | null;
+	parked_until: string | number | null;
 	needs_daniel: number;
 	resolved: number;
 	question: string | null;

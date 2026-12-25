@@ -51,7 +51,9 @@ export function eligibleParent(
 }
 
 function isQuietHold(item: TrackerItem, reason: string, now: number): boolean {
-	return hasActiveLiveTmuxOwner(item) || isPlannedHold(item, reason, now);
+	return (
+		hasActiveLiveTmuxOwner(item) || Boolean(item.schedule_hold) || isPlannedHold(item, reason, now)
+	);
 }
 
 /** True when a block is a planned hold (future recheck date or explicit CoS/Daniel pause). */
@@ -60,9 +62,8 @@ export function isPlannedHold(item: TrackerItem, reason: string | undefined, now
 		const recheck = Date.parse(item.blocked_recheck_at);
 		if (Number.isFinite(recheck) && recheck > now) return true;
 	}
-	const fallback = item.status === 'blocked' ? item.blocked_reason : undefined;
-	const text = (reason?.trim() ? reason : fallback)?.trim() ?? '';
-	return plannedHoldReasonPattern.test(text);
+	const candidates = [reason, item.status === 'blocked' ? item.blocked_reason : undefined];
+	return candidates.some((text) => Boolean(text && plannedHoldReasonPattern.test(text.trim())));
 }
 
 export function matchingRetro(retros: readonly TrackerItem[], cause: string, now: number) {
