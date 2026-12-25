@@ -1721,6 +1721,7 @@
 		"src/services/projects-sessions/tracker-local-api-service/trackerLocalResponse.ts": 25,
 		"src/services/projects-sessions/tracker-native-runtime-service/readCodexRateLimits.ts": 197,
 		"src/services/projects-sessions/tracker-native-runtime-service/trackerApprovalWaits.ts": 99,
+		"src/services/projects-sessions/tracker-native-runtime-service/trackerAskOptionsRule.ts": 13,
 		"src/services/projects-sessions/tracker-native-runtime-service/trackerClaudePause.ts": 41,
 		"src/services/projects-sessions/tracker-native-runtime-service/trackerCodexRateLimits.ts": 129,
 		"src/services/projects-sessions/tracker-native-runtime-service/trackerComputerHygieneRule.ts": 6,
