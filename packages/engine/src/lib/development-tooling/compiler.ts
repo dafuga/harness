@@ -1,5 +1,5 @@
 import { build, transform } from 'esbuild';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { compile, compileModule, preprocess, type PreprocessorGroup } from 'svelte/compiler';
 export async function compilePage(
@@ -76,7 +76,8 @@ export function viewPlugin(
 		},
 		load(this: { addWatchFile(file: string): void }, id: string) {
 			if (id !== '\0' + entry) return files.get(id);
-			for (const file of inputs) this.addWatchFile(file);
+			// Vite resolves watched files as client imports. Optional design rules may be absent.
+			for (const file of inputs) if (existsSync(file)) this.addWatchFile(file);
 			const views = generate();
 			const imports = views.map(({ id, source }, i) => {
 				const path = join(directory, 'HarnessView_' + id + '.svelte');

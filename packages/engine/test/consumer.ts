@@ -41,10 +41,19 @@ try {
  import {compose,queryResolver,transport} from '@harness/engine';
  import {design,inventory} from '@harness/engine/design';
  import {assemble,resource} from '@harness/engine/runtime';
- import {compilePage} from '@harness/engine/compiler';
+ import {compilePage,viewPlugin} from '@harness/engine/compiler';
  import assert from 'node:assert/strict';
  const recipe=design(inventory('components').filter(c=>c.source==='Book.svelte'),[{role:'Book',props:{title:'label'}}],'./components/');
  const code=compose(recipe.catalog,recipe.views);
+ const plugin=viewPlugin(process.cwd(),['package.json','components.json'],()=>[{id:'books',source:code}]);
+ const watches=()=>{
+  const files=[];
+  plugin.load.call({addWatchFile:file=>files.push(file)},plugin.resolveId('virtual:harness-views'));
+  return files;
+ };
+ assert.deepEqual(watches(),['package.json']);
+ await Bun.write('components.json',JSON.stringify({version:1,changes:[]}));
+ assert.deepEqual(watches(),['package.json','components.json']);
  const read=queryResolver('books',[{key:'label',label:'Book',grant:'read',write:'never'}],p=>p.actor===p.owner);
  const data=await read({operation:'books',select:['label']},{owner:'a',actor:'a',workspace:'desk',grants:['read']},async()=>[{label:'Dune',secret:42}]);
  assert.deepEqual(data.data,[{label:'Dune'}]);
