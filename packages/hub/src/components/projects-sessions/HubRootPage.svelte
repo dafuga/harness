@@ -2,7 +2,6 @@
 <!-- @harness-atoms ../../../../reports/src/components/shared-primitives/atoms -->
 <script lang="ts">
 	import { page } from '$app/state';
-	import generated from 'virtual:harness-views';
 	import { views, pageIO } from './HubRootPage.views';
 	import { pageActions } from '../../../../engine/src/lib/development-tooling/pageActions';
 	import EmptyMessage from '$reports/components/projects-sessions/hub-home/EmptyMessage.svelte';
@@ -27,6 +26,8 @@
 	import { readProjectParts } from '$reports/lib/projects-sessions/hub-home/ProjectsFactory.read';
 	import type { HubHomeServices } from './hubHomeSource.types';
 	import HubHome from './HubHome.svelte';
+	// Last, so page styles keep their place after the shell's: some rules differ only by order.
+	import generated from 'virtual:harness-views';
 
 	let { defaultPage = 'home' }: { defaultPage?: HubPageId } = $props();
 	const { api, session } = browserContext();

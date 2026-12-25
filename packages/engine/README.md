@@ -16,7 +16,7 @@ A Bun project can link the package with a local file dependency. Link the existi
 | Import                     | Responsibility                                                                                                    |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | `@harness/engine`          | Component composition, field selection, permission checks, request payloads, factory selection, database adapters |
-| `@harness/engine/database` | Record access, D1, SQLite and PostgreSQL drivers, schema generation and post-commit factory dispatch |
+| `@harness/engine/database` | Record access, D1, SQLite and PostgreSQL drivers, schema generation and post-commit factory dispatch              |
 | `@harness/engine/design`   | Find typed Svelte props and slots, resolve layouts, report missing and ambiguous contracts                        |
 | `@harness/engine/compiler` | Compile a virtual Svelte tree for browsers or SSR                                                                 |
 | `@harness/engine/runtime`  | Observable store, operation graph, revision checks and replay journal                                             |
@@ -127,13 +127,13 @@ The command prints the picture directory under `.cache/harness/rbscd6/workspace/
 
 ## Pages assembled from JSON
 
-See `designs/page-views.json` for QuietHoursPage. At `/?page=quiethours` the Hub resolves
+See `designs/page-views/quiethours.json` for QuietHoursPage. At `/?page=quiethours` the Hub resolves
 the signed-in owner, reads the permitted operation, and hands only the selected values to
 the generated Svelte view. The same template hydrates in the browser. A local switch shows
 the schedule. The other switch sends three scalar values through the shared endpoint and
 reloads the saved schedule. The existing Settings screen uses the same engine for its write.
 
-1. Add a unique page key and name under `pages` in that file. Bind an existing component's
+1. Add `designs/page-views/<page key>.json` with a unique name. Bind an existing component's
    props and slots to `copy`, `local`, `data` and `actions`. The layout is a tree of existing
    components. The planner resolves the component inventory, including renames and merges.
 2. Grant the page explicit `read`, `queries` and `write` lists in `designs/page-access.json`.
@@ -153,5 +153,50 @@ reloads the saved schedule. The existing Settings screen uses the same engine fo
 Other hosts can import `@harness/engine/page-views` to parse the catalog, check bindings,
 load data and run actions with their own transport. Keep user policy and identity on the
 server. Only issued queries and explicitly selected fields belong in a rendered view.
-Existing custom pages can adopt individual actions under `bindings`. Host-specific
+A file without a layout lends its actions to an existing custom page. Host-specific
 components, custom services and new factory modules still require implementations.
+
+### Pages inside the workspace
+
+`designs/page-views/<page>.json` holds one page. A file with `"host": "workspace"` is shown inside the signed-in Hub, in place of the hand-written page with the same id. `settings.json` is the complete example. Its Svelte host, `HubBuiltSettings.svelte`, only connects code modules.
+
+| Field     | What it holds                                                                             |
+| --------- | ----------------------------------------------------------------------------------------- |
+| `styles`  | Stylesheets under `packages/reports/src/lib/styles`                                       |
+| `copy`    | Every word on the page, and fixed choices                                                 |
+| `local`   | View state such as an open dialog. It never leaves the browser                            |
+| `forms`   | What a person types. Only named fields of a form can be sent                              |
+| `modules` | Registered code this page uses, from `designs/page-modules.json`                          |
+| `queries` | Granted GET operations, fixed `args`, the fields to keep, and a `fallback` per error code |
+| `values`  | Computed values. One may read only the values above it                                    |
+| `actions` | Everything the page can do                                                                |
+| `layout`  | A tree of catalog components                                                              |
+
+A property takes a source path or one rule. Sources are `copy.x`, `local.x`, `form.f.x`, `data.query.field`, `status.query` (`loading`, `ready` or `failed`), `modules.m.x`, `values.x`, `actions.x`, `page.busy`, `page.failure` and the names of the enclosing rows.
+
+| Rule                                                        | Result                                                          |
+| ----------------------------------------------------------- | --------------------------------------------------------------- |
+| `{ "literal": … }`                                          | A fixed technical value. Words belong in `copy`                 |
+| `{ "text": "Last seen {device.at\|dayTime}" }`              | Text with sources filled in. An unreadable date leaves it blank |
+| `{ "first": [{ "when": …, "then": … }], "otherwise": … }`   | The first rule that holds                                       |
+| `{ "if": condition }`                                       | True or false                                                   |
+| `{ "count": "data.q.rows", "where": { "online": true } }`   | How many rows match                                             |
+| `{ "list": …, "as": { "value": "id" }, "unique": "value" }` | Rows reshaped for a picker                                      |
+| `{ "choose": saved, "from": options }`                      | The saved option, or the first when it is gone                  |
+| `{ "action": "remove", "with": { "id": "device.id" } }`     | An action with arguments                                        |
+
+A condition is a source, or `not`, `all`, `any`, `empty` or `is`. Use one in `when` on a layout node or an action. An action whose `when` does not hold is absent, so a component shows its own disabled state.
+
+| Action                                                                       | Effect                                                                |
+| ---------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `{ "local": "open", "to": { "literal": true } }`                             | Sets view state. Without `to` it takes the event                      |
+| `{ "form": "note.title" }`, `{ "reset": "note" }`                            | Fills or clears a form                                                |
+| `{ "operation": …, "body": …, "refresh": ["notes"], "reply": "push.adopt" }` | Sends named scalars, reads queries again, hands the reply to a module |
+| `{ "call": "push.turnOn", "with": … }`                                       | Calls a module, straight from the tap                                 |
+| `{ "navigate": "computers" }`                                                | Opens another page                                                    |
+
+Every action also takes `failure`, the sentence shown in `page.failure`, and `then`, the actions that follow when it worked. Requests and calls with a `failure` take turns. A repeated row names itself: `"each": { "from": "data.devices.rows", "key": "id", "as": "device" }`. A dialog is a `PageDialog` with a `when`.
+
+Planning refuses unknown names, missing arguments, missing grants, later values, and local state or copy in a request. No rule is ever emitted as code. The server still checks the session and the grant on every request.
+
+A module is trusted code for what JSON must not do: browser permissions, storage on the device, signing out, live streams, services. Register what it `reads`, what it `calls`, and the grants it `needs`. Reuse one before adding one. If the format lacks something a page needs, extend `pageValues.ts` or `workspaceViews.ts` with a test in `packages/hub/test/components/page-format.test.ts`.
