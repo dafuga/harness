@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import type { PartCommitTestResult } from './readPartHistory.types';
 
-const MAX_BATCH_BRANCHES = 25;
-const MAX_BATCH_BUFFER = 8 * 1024 * 1024;
+const MAX_NAMED_BRANCHES = 25;
+const MAX_BATCH_BUFFER = 64 * 1024 * 1024;
 
 function execGit(root: string, args: string[], input?: string): Buffer | null {
 	try {
@@ -119,27 +119,37 @@ export function loadMainAncestors(root: string, mainRef: string | null): Set<str
 	);
 }
 
-function mapBranchesByRevList(
+/** Each wanted commit gets the first branch, in the order given, that contains it. */
+function mapBranches(
 	root: string,
 	mainRef: string | null,
-	branches: string[],
+	tips: string[][],
 	wanted: Set<string>
 ): Map<string, string> {
 	const map = new Map<string, string>();
-	for (const branch of branches) {
-		const args = mainRef ? ['rev-list', branch, `^${mainRef}`] : ['rev-list', branch];
-		const buf = execGit(root, args);
-		if (!buf) continue;
-		for (const sha of buf.toString('utf8').split('\n')) {
-			const trimmed = sha.trim();
-			if (wanted.has(trimmed) && !map.has(trimmed)) map.set(trimmed, branch);
+	const range = [...tips.map(([tip]) => tip), ...(mainRef ? [`^${mainRef}`] : [])];
+	const buf = execGit(root, ['rev-list', '--parents', '--stdin'], `${range.join('\n')}\n`);
+	const parents = new Map(
+		(buf?.toString('utf8').split('\n') ?? []).map((line) => {
+			const [sha = '', ...up] = line.split(' ');
+			return [sha, up] as const;
+		})
+	);
+	// A commit leaves the graph once a branch reaches it, so later branches stop there.
+	for (const [tip, branch] of tips) {
+		const stack = [tip!];
+		for (let sha = stack.pop(); sha && map.size < wanted.size; sha = stack.pop()) {
+			const up = parents.get(sha);
+			if (!up) continue;
+			parents.delete(sha);
+			if (wanted.has(sha)) map.set(sha, branch!);
+			stack.push(...up);
 		}
-		if (map.size === wanted.size) break;
 	}
 	return map;
 }
 
-/** Map non-main commit SHAs to a containing local branch without per-commit spawning when small. */
+/** Map non-main commit SHAs to a containing local branch with two git calls. */
 export function loadNonMainBranchMap(
 	root: string,
 	mainRef: string | null,
@@ -147,26 +157,15 @@ export function loadNonMainBranchMap(
 ): Map<string, string> {
 	const wanted = new Set(nonMainShas);
 	if (wanted.size === 0) return new Map();
-	const refsBuf = execGit(root, ['for-each-ref', '--format=%(refname:short)', 'refs/heads']);
-	const branches = refsBuf
-		? refsBuf
-				.toString('utf8')
-				.split('\n')
-				.map((s) => s.trim())
-				.filter((s) => s.length > 0 && s !== 'main')
-		: [];
-	if (branches.length > 0 && branches.length <= MAX_BATCH_BRANCHES) {
-		return mapBranchesByRevList(root, mainRef, branches, wanted);
-	}
-	const map = new Map<string, string>();
-	for (const sha of wanted) {
-		const buf = execGit(root, ['branch', '--format=%(refname:short)', '--contains', sha]);
-		const first = buf
-			?.toString('utf8')
-			.split('\n')
-			.map((s) => s.trim())
-			.find((s) => s.length > 0 && !s.startsWith('('));
-		if (first) map.set(sha, first);
-	}
-	return map;
+	const refsBuf = execGit(root, [
+		'for-each-ref',
+		'--format=%(objectname) %(refname:short)',
+		'refs/heads'
+	]);
+	const tips = (refsBuf?.toString('utf8').split('\n') ?? [])
+		.filter(Boolean)
+		.map((line) => line.split(' '));
+	const others = tips.filter(([, branch]) => branch !== 'main');
+	// With few branches `main` is never named; with many it may be, as `branch --contains` did.
+	return mapBranches(root, mainRef, others.length > MAX_NAMED_BRANCHES ? tips : others, wanted);
 }

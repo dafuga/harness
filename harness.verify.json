@@ -257,6 +257,10 @@
 			"command": "bun x playwright test --config src/configs/development-tooling/shellPlaywrightConfig.ts {target}"
 		},
 		{
+			"path": "packages/reports/tests/e2e/explorer-shell-prototype-live.spec.ts",
+			"profile": "reports-shell-playwright"
+		},
+		{
 			"path": "packages/reports/tests/e2e/explorer-shell-component-catalog.spec.ts",
 			"profile": "reports-shell-playwright"
 		},

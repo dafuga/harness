@@ -26,7 +26,7 @@ it('runs harness plan factory DoorLock --mock end-to-end and renders the review 
 	const root = repos.make('plan-factory-e2e-');
 	approveDoorLockDesign(root);
 
-	const receipt = await runFactoryPlan('DoorLock', { root, mock: true, item: 'it-980' });
+	const receipt = await runFactoryPlan('DoorLock', { root, mock: true, item: 'it0980' });
 	expect(receipt.mode).toBe('MOCK');
 	expect(receipt.costUsd).toBe(0);
 	expect(receipt.paidCalls).toBe(0);
@@ -58,7 +58,7 @@ it('draws the plan sheet as one desktop page of square tiles that fits one scree
 	const root = repos.make('plan-factory-sheet-');
 	approveDoorLockDesign(root);
 
-	const receipt = await runFactoryPlan('DoorLock', { root, mock: true, item: 'it-980' });
+	const receipt = await runFactoryPlan('DoorLock', { root, mock: true, item: 'it0980' });
 	const html = readFileSync(receipt.tableHtmlPath, 'utf8');
 	expect(html).not.toMatch(/<table|<th|<td|<ul|<li/);
 	for (const label of ['In', 'Out', 'Errors', 'Tests', 'Covers', 'Uses', 'Used by']) {
@@ -89,7 +89,7 @@ it('groups shared module tiles by exists, move to shared and new, tagged with th
 	const root = repos.make('plan-factory-shared-');
 	approveDoorLockDesign(root);
 
-	const receipt = await runFactoryPlan('DoorLock', { root, mock: true, item: 'it-980' });
+	const receipt = await runFactoryPlan('DoorLock', { root, mock: true, item: 'it0980' });
 	const html = readFileSync(receipt.tableHtmlPath, 'utf8');
 	const line = html.indexOf('data-area="line"');
 	const groups = ['exists', 'move', 'new'].map((group) => html.indexOf(`data-group="${group}"`));

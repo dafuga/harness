@@ -1,0 +1,992 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-22T06:33:21.980Z",
+  "prototype": {
+    "artifact": "Mkdmryjnj1QL6DHTYBZ91L",
+    "version": "1797919839-2e0c",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "sourcePath": "index.html",
+    "markerContract": "data-part-or-data-m"
+  },
+  "approval": {
+    "status": "approved",
+    "approvedBy": "Chief of Staff (order to capture page by page; BUILD GO 22 Dec)",
+    "approvedAt": "2026-12-22T06:33:05.383Z",
+    "trackerItem": "70hn3j",
+    "proofSha256": "7bf1f5bed6a00bc2dde6cef99f44c13ad2f658e9b0821ae7a1130a7fbb04ef37"
+  },
+  "mockFixture": {
+    "source": "prototype-inline-seed",
+    "sha256": "f7725e1f27971e53a82fa666d667faec3414ef662c6f055076b3f6a27e6fd467",
+    "fixedTime": "2026-12-21T10:30:00Z",
+    "timezoneId": "UTC",
+    "locale": "en-US",
+    "theme": "dark",
+    "designOnlyHidden": true
+  },
+  "viewports": {
+    "phone": {
+      "width": 390,
+      "height": 844,
+      "deviceScaleFactor": 1
+    },
+    "tablet": {
+      "width": 834,
+      "height": 1194,
+      "deviceScaleFactor": 1
+    },
+    "desktop": {
+      "width": 1440,
+      "height": 900,
+      "deviceScaleFactor": 1
+    }
+  },
+  "crops": {
+    "component-AppShell-tasks-default-tablet": {
+      "id": "component-AppShell-tasks-default-tablet",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "tasks",
+      "state": "tasks-default",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppShell-tasks-default-tablet.png",
+      "sha256": "cfd1c6c397145571d47521892e012a499c2af7fbb4f3c254b6bbf8944e59dd77",
+      "bytes": 30632,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-tasks-default-phone": {
+      "id": "component-AppShell-tasks-default-phone",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "tasks",
+      "state": "tasks-default",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppShell-tasks-default-phone.png",
+      "sha256": "c85f00083fbd0681beb9a844f234980f53c5a131af4f73a79a3a98c28d0b1a40",
+      "bytes": 19261,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-tasks-default-desktop": {
+      "id": "component-AppShell-tasks-default-desktop",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "tasks",
+      "state": "tasks-default",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppShell-tasks-default-desktop.png",
+      "sha256": "903f29c529aaf83e3fc2b0067b369c84e5ee972fca1fca0b1c10492fa98171ad",
+      "bytes": 48343,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-TasksPage-default-phone": {
+      "id": "page-TasksPage-default-phone",
+      "kind": "page",
+      "part": "TasksPage",
+      "page": "tasks",
+      "state": "default",
+      "viewport": "phone",
+      "file": "reference-crops/page-TasksPage-default-phone.png",
+      "sha256": "8ad519e63d8fd98218d813a12cddfc5ec03b159d855a553c72cd803d5deb1526",
+      "bytes": 78214,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-TasksPage-default-tablet": {
+      "id": "page-TasksPage-default-tablet",
+      "kind": "page",
+      "part": "TasksPage",
+      "page": "tasks",
+      "state": "default",
+      "viewport": "tablet",
+      "file": "reference-crops/page-TasksPage-default-tablet.png",
+      "sha256": "b18ba2afe58907db4548da5d34a1e5d76c2869d2ecaeaf2336067ba6bbdcfaae",
+      "bytes": 211398,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-TasksPage-default-desktop": {
+      "id": "page-TasksPage-default-desktop",
+      "kind": "page",
+      "part": "TasksPage",
+      "page": "tasks",
+      "state": "default",
+      "viewport": "desktop",
+      "file": "reference-crops/page-TasksPage-default-desktop.png",
+      "sha256": "c3951035aabaaf912ce98254534181568368d3db6c037afa3c936126b0dfa873",
+      "bytes": 228995,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "component-AppShell-tasks-empty-phone": {
+      "id": "component-AppShell-tasks-empty-phone",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "tasks",
+      "state": "tasks-empty",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppShell-tasks-empty-phone.png",
+      "sha256": "450bb0c561bfce0be0f47d85f44a93e9e19f25160790169cb43ece08abd37dab",
+      "bytes": 19093,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-tasks-empty-desktop": {
+      "id": "component-AppShell-tasks-empty-desktop",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "tasks",
+      "state": "tasks-empty",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppShell-tasks-empty-desktop.png",
+      "sha256": "fc2791f5418491026ccd94747a722ef36616d5575395deaea744ebaf944dbd1b",
+      "bytes": 38781,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-tasks-empty-tablet": {
+      "id": "component-AppShell-tasks-empty-tablet",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "tasks",
+      "state": "tasks-empty",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppShell-tasks-empty-tablet.png",
+      "sha256": "5b14b48da4b34f05152beb1cf1078448ef59e74af43a1a686af385002abe722a",
+      "bytes": 21615,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-TasksPage-empty-phone": {
+      "id": "page-TasksPage-empty-phone",
+      "kind": "page",
+      "part": "TasksPage",
+      "page": "tasks",
+      "state": "empty",
+      "viewport": "phone",
+      "file": "reference-crops/page-TasksPage-empty-phone.png",
+      "sha256": "77e19b08a38cfedaff844cfddc8a6d88d48c00700c9290eb27792f2aac4fea74",
+      "bytes": 26946,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-TasksPage-empty-desktop": {
+      "id": "page-TasksPage-empty-desktop",
+      "kind": "page",
+      "part": "TasksPage",
+      "page": "tasks",
+      "state": "empty",
+      "viewport": "desktop",
+      "file": "reference-crops/page-TasksPage-empty-desktop.png",
+      "sha256": "fc330e0a4c5cfb774e2a8d642dc58a1f64e04261c512e152b873ed50f8e72dcb",
+      "bytes": 45376,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-TasksPage-empty-tablet": {
+      "id": "page-TasksPage-empty-tablet",
+      "kind": "page",
+      "part": "TasksPage",
+      "page": "tasks",
+      "state": "empty",
+      "viewport": "tablet",
+      "file": "reference-crops/page-TasksPage-empty-tablet.png",
+      "sha256": "9a1b5a11b0a654908354bbaf9c0185eff8b424d054ee7cf123b84b9d64864822",
+      "bytes": 29885,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "component-AppShell-tasks-loading-phone": {
+      "id": "component-AppShell-tasks-loading-phone",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "tasks",
+      "state": "tasks-loading",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppShell-tasks-loading-phone.png",
+      "sha256": "a4608593af97ecf1518d2a1b7e2ac83aab00c0531b4f4dc46eade05aa8e665c3",
+      "bytes": 19532,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-tasks-loading-desktop": {
+      "id": "component-AppShell-tasks-loading-desktop",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "tasks",
+      "state": "tasks-loading",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppShell-tasks-loading-desktop.png",
+      "sha256": "40fb5eba20cc9bd58a95e2a31705a39638c771fa544a4432a6a5cef70b15ddff",
+      "bytes": 39918,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-tasks-loading-tablet": {
+      "id": "component-AppShell-tasks-loading-tablet",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "tasks",
+      "state": "tasks-loading",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppShell-tasks-loading-tablet.png",
+      "sha256": "9b1a0b4ee937786a67fae2a2001179c5dd54d5000c314abd7ac0fb8cfd4dd0dd",
+      "bytes": 22676,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-TasksPage-loading-phone": {
+      "id": "page-TasksPage-loading-phone",
+      "kind": "page",
+      "part": "TasksPage",
+      "page": "tasks",
+      "state": "loading",
+      "viewport": "phone",
+      "file": "reference-crops/page-TasksPage-loading-phone.png",
+      "sha256": "454f63d12e155ccb6ad478940833e58321ed9e25a17a66869949a07365646b08",
+      "bytes": 23495,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-TasksPage-loading-tablet": {
+      "id": "page-TasksPage-loading-tablet",
+      "kind": "page",
+      "part": "TasksPage",
+      "page": "tasks",
+      "state": "loading",
+      "viewport": "tablet",
+      "file": "reference-crops/page-TasksPage-loading-tablet.png",
+      "sha256": "a4e760fd6b6182e4c0429eef7e720e4fd58b88b85699fb709e0b98e1bcae4a9d",
+      "bytes": 24104,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-TasksPage-loading-desktop": {
+      "id": "page-TasksPage-loading-desktop",
+      "kind": "page",
+      "part": "TasksPage",
+      "page": "tasks",
+      "state": "loading",
+      "viewport": "desktop",
+      "file": "reference-crops/page-TasksPage-loading-desktop.png",
+      "sha256": "27c671c87c9badea8e02fb8ad4ba7d8afe04b74de2daa08c40feb79021340b7f",
+      "bytes": 39714,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "component-AppShell-tasks-unavailable-phone": {
+      "id": "component-AppShell-tasks-unavailable-phone",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "tasks",
+      "state": "tasks-unavailable",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppShell-tasks-unavailable-phone.png",
+      "sha256": "450bb0c561bfce0be0f47d85f44a93e9e19f25160790169cb43ece08abd37dab",
+      "bytes": 19093,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-tasks-unavailable-desktop": {
+      "id": "component-AppShell-tasks-unavailable-desktop",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "tasks",
+      "state": "tasks-unavailable",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppShell-tasks-unavailable-desktop.png",
+      "sha256": "406d9ff7ac8b3cd21b5d0105d35d05ff161cd7b1eaba3a7525485909733daf96",
+      "bytes": 38803,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-TasksPage-unavailable-phone": {
+      "id": "page-TasksPage-unavailable-phone",
+      "kind": "page",
+      "part": "TasksPage",
+      "page": "tasks",
+      "state": "unavailable",
+      "viewport": "phone",
+      "file": "reference-crops/page-TasksPage-unavailable-phone.png",
+      "sha256": "7aed73f54195441259966e462866c8f6eb05dfee2c2f0e1de64e21d5c04bddc6",
+      "bytes": 29601,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "component-AppShell-tasks-unavailable-tablet": {
+      "id": "component-AppShell-tasks-unavailable-tablet",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "tasks",
+      "state": "tasks-unavailable",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppShell-tasks-unavailable-tablet.png",
+      "sha256": "5dc597900cb38400dd887106e0b453b2ecc7876284776f3bf09a7559c91d1997",
+      "bytes": 21615,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-TasksPage-unavailable-desktop": {
+      "id": "page-TasksPage-unavailable-desktop",
+      "kind": "page",
+      "part": "TasksPage",
+      "page": "tasks",
+      "state": "unavailable",
+      "viewport": "desktop",
+      "file": "reference-crops/page-TasksPage-unavailable-desktop.png",
+      "sha256": "56ad69c2ecf59c51e2638f51fa421a131800ebee652ce55d03d94b24e510d29b",
+      "bytes": 46900,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-TasksPage-unavailable-tablet": {
+      "id": "page-TasksPage-unavailable-tablet",
+      "kind": "page",
+      "part": "TasksPage",
+      "page": "tasks",
+      "state": "unavailable",
+      "viewport": "tablet",
+      "file": "reference-crops/page-TasksPage-unavailable-tablet.png",
+      "sha256": "c9b9486f7dd57831b059caf7fa7f308512ba89724261f39820f8e96f025e530f",
+      "bytes": 31714,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "component-AppShell-tasks-busy-phone": {
+      "id": "component-AppShell-tasks-busy-phone",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "tasks",
+      "state": "tasks-busy",
+      "viewport": "phone",
+      "file": "reference-crops/component-AppShell-tasks-busy-phone.png",
+      "sha256": "c85f00083fbd0681beb9a844f234980f53c5a131af4f73a79a3a98c28d0b1a40",
+      "bytes": 19261,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-tasks-busy-desktop": {
+      "id": "component-AppShell-tasks-busy-desktop",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "tasks",
+      "state": "tasks-busy",
+      "viewport": "desktop",
+      "file": "reference-crops/component-AppShell-tasks-busy-desktop.png",
+      "sha256": "92e20b98d1fe36e90577ab9ff96c3fc6aee98e2ad33f5adfa2fadd1fb9221c27",
+      "bytes": 48347,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "component-AppShell-tasks-busy-tablet": {
+      "id": "component-AppShell-tasks-busy-tablet",
+      "kind": "component",
+      "part": "AppShell",
+      "page": "tasks",
+      "state": "tasks-busy",
+      "viewport": "tablet",
+      "file": "reference-crops/component-AppShell-tasks-busy-tablet.png",
+      "sha256": "256191d36e13c9e4cb79b0ea87139be2431df792ac81dfe87517f839f41167e7",
+      "bytes": 30633,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "AppShell",
+        "method": "bbox"
+      }
+    },
+    "page-TasksPage-busy-phone": {
+      "id": "page-TasksPage-busy-phone",
+      "kind": "page",
+      "part": "TasksPage",
+      "page": "tasks",
+      "state": "busy",
+      "viewport": "phone",
+      "file": "reference-crops/page-TasksPage-busy-phone.png",
+      "sha256": "a53e5a1a204eb9b406633a9fa5461f72ff6b2f49611d49ab85a8d56caf49e070",
+      "bytes": 78353,
+      "width": 390,
+      "height": 844,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-TasksPage-busy-desktop": {
+      "id": "page-TasksPage-busy-desktop",
+      "kind": "page",
+      "part": "TasksPage",
+      "page": "tasks",
+      "state": "busy",
+      "viewport": "desktop",
+      "file": "reference-crops/page-TasksPage-busy-desktop.png",
+      "sha256": "e71aa74c2736ec3626fe44b24b5039503d52bc5898baf3c80789e48023b07666",
+      "bytes": 229192,
+      "width": 1440,
+      "height": 900,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "page-TasksPage-busy-tablet": {
+      "id": "page-TasksPage-busy-tablet",
+      "kind": "page",
+      "part": "TasksPage",
+      "page": "tasks",
+      "state": "busy",
+      "viewport": "tablet",
+      "file": "reference-crops/page-TasksPage-busy-tablet.png",
+      "sha256": "4efa8a72bb8cb58f7b916993973577dd93066b424e2a662ed8f03304ca5ae4f2",
+      "bytes": 211608,
+      "width": 834,
+      "height": 1194,
+      "crop": {
+        "x": 0,
+        "y": 0,
+        "width": 834,
+        "height": 1194,
+        "selector": "viewport",
+        "method": "viewport"
+      }
+    },
+    "component-ScopeSwitch-default-phone": {
+      "id": "component-ScopeSwitch-default-phone",
+      "kind": "component",
+      "part": "ScopeSwitch",
+      "page": "tasks",
+      "state": "default",
+      "viewport": "phone",
+      "file": "reference-crops/component-ScopeSwitch-default-phone.png",
+      "sha256": "c34159fd3d04b18cdfd0b50f79a0bcea04d45b4c6650f4dbbc71429c563ee7e2",
+      "bytes": 2627,
+      "width": 144,
+      "height": 51,
+      "crop": {
+        "x": 230,
+        "y": 98,
+        "width": 144,
+        "height": 50,
+        "selector": "[data-m~=\"ScopeSwitch\"]",
+        "method": "data-m"
+      }
+    },
+    "component-ScopeSwitch-default-desktop": {
+      "id": "component-ScopeSwitch-default-desktop",
+      "kind": "component",
+      "part": "ScopeSwitch",
+      "page": "tasks",
+      "state": "default",
+      "viewport": "desktop",
+      "file": "reference-crops/component-ScopeSwitch-default-desktop.png",
+      "sha256": "20b4fd5c13a256072c4df5b4c70cf9dd0322c0ea1de317e0b84cef0a4822a022",
+      "bytes": 2249,
+      "width": 132,
+      "height": 37,
+      "crop": {
+        "x": 1280,
+        "y": 33,
+        "width": 132,
+        "height": 36,
+        "selector": "[data-m~=\"ScopeSwitch\"]",
+        "method": "data-m"
+      }
+    },
+    "component-ScopeSwitch-default-tablet": {
+      "id": "component-ScopeSwitch-default-tablet",
+      "kind": "component",
+      "part": "ScopeSwitch",
+      "page": "tasks",
+      "state": "default",
+      "viewport": "tablet",
+      "file": "reference-crops/component-ScopeSwitch-default-tablet.png",
+      "sha256": "61accdecd91e8682fc371e31cdbcd6bd4088f983cda869465caced8f4fc95f43",
+      "bytes": 2256,
+      "width": 132,
+      "height": 37,
+      "crop": {
+        "x": 682,
+        "y": 33,
+        "width": 132,
+        "height": 36,
+        "selector": "[data-m~=\"ScopeSwitch\"]",
+        "method": "data-m"
+      }
+    },
+    "component-TaskBoard-default-phone": {
+      "id": "component-TaskBoard-default-phone",
+      "kind": "component",
+      "part": "TaskBoard",
+      "page": "tasks",
+      "state": "default",
+      "viewport": "phone",
+      "file": "reference-crops/component-TaskBoard-default-phone.png",
+      "sha256": "4f04ae8a47428a12f4ffc6cf0a71c74b2bca6169a7226d55cf62c4558cee6385",
+      "bytes": 118964,
+      "width": 358,
+      "height": 1721,
+      "crop": {
+        "x": 16,
+        "y": 58,
+        "width": 358,
+        "height": 1720,
+        "selector": "[data-m~=\"TaskBoard\"]",
+        "method": "data-m"
+      }
+    },
+    "component-TaskBoard-default-desktop": {
+      "id": "component-TaskBoard-default-desktop",
+      "kind": "component",
+      "part": "TaskBoard",
+      "page": "tasks",
+      "state": "default",
+      "viewport": "desktop",
+      "file": "reference-crops/component-TaskBoard-default-desktop.png",
+      "sha256": "b6d488ef6128aed8f7c3ee51484fa186bac2a4d7c04bd78a05bf07d71988582a",
+      "bytes": 179070,
+      "width": 1168,
+      "height": 730,
+      "crop": {
+        "x": 244,
+        "y": 151,
+        "width": 1168,
+        "height": 729,
+        "selector": "[data-m~=\"TaskBoard\"]",
+        "method": "data-m"
+      }
+    },
+    "component-TaskBoard-loading-phone": {
+      "id": "component-TaskBoard-loading-phone",
+      "kind": "component",
+      "part": "TaskBoard",
+      "page": "tasks",
+      "state": "loading",
+      "viewport": "phone",
+      "file": "reference-crops/component-TaskBoard-loading-phone.png",
+      "sha256": "11c9986f95763e8b84a762963bb427f746834c4a2c015be369fd60baa9db3a21",
+      "bytes": 788,
+      "width": 358,
+      "height": 47,
+      "crop": {
+        "x": 16,
+        "y": 282,
+        "width": 358,
+        "height": 46,
+        "selector": "[data-m~=\"TaskBoard\"]",
+        "method": "data-m"
+      }
+    },
+    "component-TaskBoard-default-tablet": {
+      "id": "component-TaskBoard-default-tablet",
+      "kind": "component",
+      "part": "TaskBoard",
+      "page": "tasks",
+      "state": "default",
+      "viewport": "tablet",
+      "file": "reference-crops/component-TaskBoard-default-tablet.png",
+      "sha256": "ba74fdc85dc9815ed91ca14f50b6284666e2ab5b58bf47057b09024d5c86eb0f",
+      "bytes": 177265,
+      "width": 728,
+      "height": 1024,
+      "crop": {
+        "x": 86,
+        "y": 151,
+        "width": 728,
+        "height": 1023,
+        "selector": "[data-m~=\"TaskBoard\"]",
+        "method": "data-m"
+      }
+    },
+    "component-TaskBoard-empty-phone": {
+      "id": "component-TaskBoard-empty-phone",
+      "kind": "component",
+      "part": "TaskBoard",
+      "page": "tasks",
+      "state": "empty",
+      "viewport": "phone",
+      "file": "reference-crops/component-TaskBoard-empty-phone.png",
+      "sha256": "353b74d34b01871b41f5f9eb53056f76bc97b972d121b0adda62e95eef45f2ec",
+      "bytes": 3461,
+      "width": 358,
+      "height": 76,
+      "crop": {
+        "x": 16,
+        "y": 282,
+        "width": 358,
+        "height": 75,
+        "selector": "[data-m~=\"TaskBoard\"]",
+        "method": "data-m"
+      }
+    },
+    "component-TaskBoard-unavailable-phone": {
+      "id": "component-TaskBoard-unavailable-phone",
+      "kind": "component",
+      "part": "TaskBoard",
+      "page": "tasks",
+      "state": "unavailable",
+      "viewport": "phone",
+      "file": "reference-crops/component-TaskBoard-unavailable-phone.png",
+      "sha256": "3f2c047925d89449e107452e461a85c2480ebec835e21d52b7ab41ea50deac3f",
+      "bytes": 8300,
+      "width": 358,
+      "height": 136,
+      "crop": {
+        "x": 16,
+        "y": 282,
+        "width": 358,
+        "height": 135,
+        "selector": "[data-m~=\"TaskBoard\"]",
+        "method": "data-m"
+      }
+    },
+    "component-TaskBoard-loading-desktop": {
+      "id": "component-TaskBoard-loading-desktop",
+      "kind": "component",
+      "part": "TaskBoard",
+      "page": "tasks",
+      "state": "loading",
+      "viewport": "desktop",
+      "file": "reference-crops/component-TaskBoard-loading-desktop.png",
+      "sha256": "e0c0af85023e832b9ec10a24f63f2cd11fe5ba053980b7c4e3600e00501b6646",
+      "bytes": 5006,
+      "width": 1168,
+      "height": 730,
+      "crop": {
+        "x": 244,
+        "y": 151,
+        "width": 1168,
+        "height": 729,
+        "selector": "[data-m~=\"TaskBoard\"]",
+        "method": "data-m"
+      }
+    },
+    "component-TaskBoard-loading-tablet": {
+      "id": "component-TaskBoard-loading-tablet",
+      "kind": "component",
+      "part": "TaskBoard",
+      "page": "tasks",
+      "state": "loading",
+      "viewport": "tablet",
+      "file": "reference-crops/component-TaskBoard-loading-tablet.png",
+      "sha256": "dd02a910ab1d438eecfe2856118a4aab855542f37bdbe659ead280dcb55248da",
+      "bytes": 5123,
+      "width": 728,
+      "height": 1024,
+      "crop": {
+        "x": 86,
+        "y": 151,
+        "width": 728,
+        "height": 1023,
+        "selector": "[data-m~=\"TaskBoard\"]",
+        "method": "data-m"
+      }
+    },
+    "component-TaskBoard-empty-desktop": {
+      "id": "component-TaskBoard-empty-desktop",
+      "kind": "component",
+      "part": "TaskBoard",
+      "page": "tasks",
+      "state": "empty",
+      "viewport": "desktop",
+      "file": "reference-crops/component-TaskBoard-empty-desktop.png",
+      "sha256": "306427dae78b9a8cf63db9161728486c01c44c216f7a751d34379731e6ff66c2",
+      "bytes": 9114,
+      "width": 1168,
+      "height": 730,
+      "crop": {
+        "x": 244,
+        "y": 151,
+        "width": 1168,
+        "height": 729,
+        "selector": "[data-m~=\"TaskBoard\"]",
+        "method": "data-m"
+      }
+    },
+    "component-TaskBoard-empty-tablet": {
+      "id": "component-TaskBoard-empty-tablet",
+      "kind": "component",
+      "part": "TaskBoard",
+      "page": "tasks",
+      "state": "empty",
+      "viewport": "tablet",
+      "file": "reference-crops/component-TaskBoard-empty-tablet.png",
+      "sha256": "ba8c3c6778201c81df0b8b874e3dd81085831b5e81f6236204ac555a4bdc7622",
+      "bytes": 10037,
+      "width": 728,
+      "height": 1024,
+      "crop": {
+        "x": 86,
+        "y": 151,
+        "width": 728,
+        "height": 1023,
+        "selector": "[data-m~=\"TaskBoard\"]",
+        "method": "data-m"
+      }
+    },
+    "component-TaskBoard-unavailable-desktop": {
+      "id": "component-TaskBoard-unavailable-desktop",
+      "kind": "component",
+      "part": "TaskBoard",
+      "page": "tasks",
+      "state": "unavailable",
+      "viewport": "desktop",
+      "file": "reference-crops/component-TaskBoard-unavailable-desktop.png",
+      "sha256": "135bd76ee306c5994eeadc224f7d2d4d2741b7b91e96e1f1be8a43c6b1a8e7e2",
+      "bytes": 14489,
+      "width": 1168,
+      "height": 730,
+      "crop": {
+        "x": 244,
+        "y": 151,
+        "width": 1168,
+        "height": 729,
+        "selector": "[data-m~=\"TaskBoard\"]",
+        "method": "data-m"
+      }
+    },
+    "component-TaskBoard-unavailable-tablet": {
+      "id": "component-TaskBoard-unavailable-tablet",
+      "kind": "component",
+      "part": "TaskBoard",
+      "page": "tasks",
+      "state": "unavailable",
+      "viewport": "tablet",
+      "file": "reference-crops/component-TaskBoard-unavailable-tablet.png",
+      "sha256": "49bfd3ae078f5296e7af015e038fe9e9407004ba09cd7505df033f04bdfc47c3",
+      "bytes": 15518,
+      "width": 728,
+      "height": 1024,
+      "crop": {
+        "x": 86,
+        "y": 151,
+        "width": 728,
+        "height": 1023,
+        "selector": "[data-m~=\"TaskBoard\"]",
+        "method": "data-m"
+      }
+    }
+  },
+  "manifestSha256": "c65d8682fc0af770b11d4cd13cc716b6a580c4f02d401ee4483c5fe47c630e7b"
+}

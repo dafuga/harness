@@ -1,4 +1,6 @@
 // @harness-uid u_xpkmgz5o54
+import type { PrivateBrowserKind } from '../../services/execution-runtimes/PrivateBrowserSwitchService.types';
+
 export interface ProtectedBrowserConfig {
 	/** The saved profile this browser opens, for example `google-slack`. */
 	profile: string;
@@ -12,6 +14,8 @@ export interface ProtectedBrowserConfig {
 	seccomp: string;
 	/** The broker origin the phone is enrolled with. */
 	broker: string;
+	/** Which browser opens first. Without it the image opens the light one. */
+	browser?: PrivateBrowserKind;
 	/** Tests run with no network at all. */
 	network?: 'none';
 }

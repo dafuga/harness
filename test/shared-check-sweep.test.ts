@@ -20,6 +20,7 @@ import { earlyCompare } from '../scripts/shared-checks/TestFactory/checkUnitEarl
 import { sweep } from '../scripts/shared-checks/TestFactory/checkUnitEvents';
 import { runSliced } from '../scripts/shared-checks/TestFactory/checkUnitSlices';
 import { nativeBatches } from '../scripts/shared-checks/TestFactory/checkUnitBatches';
+import { runVitestFiles } from '../scripts/shared-checks/TestFactory/checkUnitFiles';
 import { prepareCheckout } from '../scripts/shared-checks/TestFactory/checkUnitPrepare';
 import { fixedWorkers } from '../scripts/shared-checks/TestFactory/checkUnitSweep';
 import { unitProgress } from '../scripts/shared-checks/TestFactory/checkUnitProgress';
@@ -163,7 +164,7 @@ test('a checkout is built once per commit, and a failed build stops the run', as
 	temporary();
 	const git = (...args: string[]) => execFileSync('git', args, { cwd: root });
 	git('init', '-q');
-	writeFileSync(join(root, '.gitignore'), 'node_modules\n');
+	writeFileSync(join(root, '.gitignore'), 'node_modules\ncandidate/\n');
 	writeFileSync(join(root, 'package.json'), '{"scripts":{"build":"x"}}');
 	const commit = () => {
 		git('add', '-A');
@@ -180,6 +181,16 @@ test('a checkout is built once per commit, and a failed build stops the run', as
 	commit();
 	await prepareCheckout(root, run);
 	expect(run).toHaveBeenCalledTimes(2);
+	// A landing worktree borrows dependencies, but has no compiled outputs of its own.
+	const landing = join(root, 'candidate');
+	mkdirSync(join(root, 'node_modules'), { recursive: true });
+	git('worktree', 'add', '--quiet', '--detach', landing, 'HEAD');
+	symlinkSync(join(root, 'node_modules'), join(landing, 'node_modules'), 'dir');
+	await prepareCheckout(landing, run);
+	await prepareCheckout(landing, run);
+	await prepareCheckout(root, run);
+	expect(run).toHaveBeenCalledTimes(3);
+	expect(run).toHaveBeenLastCalledWith(landing);
 });
 
 test('main is scored for a red code file while the run goes on, once each', async () => {
@@ -268,4 +279,14 @@ test('a computer that drops out leaves its pictures to this one', async () => {
 	await shareQueue('pin', false, queue, [], rows);
 	expect(rows).toEqual([]);
 	expect(queue.map((j) => j.id).sort()).toEqual(['one', 'two']);
+});
+
+test('a run with no code test files does not build the checkout', async () => {
+	const root = mkdtempSync(join(tmpdir(), 'units-nothing-'));
+	try {
+		writeFileSync(join(root, 'package.json'), '{"scripts":{"build":"exit 1"}}');
+		await expect(runVitestFiles(root, [])).resolves.toEqual([]);
+	} finally {
+		rmSync(root, { recursive: true, force: true });
+	}
 });

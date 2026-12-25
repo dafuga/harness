@@ -1,6 +1,6 @@
 import type { PrototypeBundle } from './prototypeSchema';
 
-export type CropViewport = 'phone' | 'desktop';
+export type CropViewport = 'phone' | 'tablet' | 'desktop';
 export type CropKind = 'page' | 'component';
 export type CropMethod = 'data-part' | 'data-m' | 'bbox' | 'viewport';
 
@@ -71,6 +71,7 @@ export interface ReferenceCropsManifest {
 	mockFixture: MockFixtureMeta;
 	viewports: {
 		phone: { width: 390; height: 844; deviceScaleFactor: 1 };
+		tablet?: { width: 834; height: 1194; deviceScaleFactor: 1 };
 		desktop: { width: 1440; height: 900; deviceScaleFactor: 1 };
 	};
 	crops: Record<string, ReferenceCropEntry>;
@@ -148,6 +149,8 @@ export interface HubComponentScene {
 	page: string;
 	setup: string[];
 	clickSelectors?: string[];
+	/** Actions pressed after the clicks. */
+	then?: string[];
 	parts: string[];
 	state?: string;
 }

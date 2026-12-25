@@ -51,7 +51,12 @@ function authAnswer(state: HostedState, call: HostedCall): Answer | null {
 
 async function answer(route: Route, state: HostedState) {
 	const request = route.request();
-	const url = new URL(request.url());
+	const original = new URL(request.url());
+	const url =
+		original.pathname === '/api/hub-home' &&
+		original.searchParams.get('operation') === 'sessionStatus'
+			? new URL('/api/auth/status', original)
+			: original;
 	const call: HostedCall = {
 		method: request.method(),
 		path: url.pathname,
@@ -124,12 +129,15 @@ export async function switchOnOvertakenFocus(
 ) {
 	let asked = 0;
 	let answered = false;
-	await page.route('**/api/auth/status', async (route) => {
-		const late = ++asked === 2;
-		if (late) await new Promise((resolve) => setTimeout(resolve, 1_000));
-		await route.fallback();
-		answered ||= late;
-	});
+	await page.route(
+		/\/api\/(?:auth\/status|hub-home\?page=signin&operation=sessionStatus)$/,
+		async (route) => {
+			const late = ++asked === 2;
+			if (late) await new Promise((resolve) => setTimeout(resolve, 1_000));
+			await route.fallback();
+			answered ||= late;
+		}
+	);
 	state.actor = actor;
 	await page.evaluate(() => window.dispatchEvent(new Event('focus')));
 	await expect.poll(() => answered).toBe(true);

@@ -1,6 +1,7 @@
 // @harness-uid u_waj3b3a3ii
 /** UI design patterns every Harness worker and designer follows; the Harness home is the example. */
 export const uiDesignPatternRules = [
+	'For harness design compose, run harness design components <name> --json before creating a component. Reuse it if the interaction matches. Preview harness design rename <old> <new> for a clearer name or harness design merge <duplicate> <survivor> for equivalent roles. Check affected designs, props, slots, states, actions and accessibility before repeating with --apply. This updates discovery in designs/components.json and leaves existing Svelte imports intact. Recompose affected pages with their original inputs, then plan, build and test them.',
 	'One main piece per screen. A screen has one main UI piece (a list, a board, a form or a canvas). Everything else is a primary action above it or quiet status below it. Two main pieces need two screens, tabs or a dialog.',
 	'Forms never sit inline on an overview. Create, edit, connect and settings forms open from a button in a dialog (the shared Modal) or on their own page. Mark overview screens with <!-- @harness-view overview -->; harness audit reports overview-inline-form for a form control or form component outside a dialog there. A search field inside a role="search" landmark only narrows the main piece and is allowed.',
 	'List cards never contain forms. Show one-line option chips with a small Recommended badge, and put explanations, text fields, selectors and confirmation steps in the item’s detail panel, sheet or dialog.',

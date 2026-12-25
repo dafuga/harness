@@ -19,6 +19,7 @@ import type {
 import { serveCredentialBroker } from '../../../src/workflows/accounts-access/serveCredentialBroker';
 import { createTempDirectory } from '../temporary';
 import { FakePhone } from './phone';
+import { releaseHoldIn } from '../releasedHold';
 
 // Keep the full lease socket address within the Unix sockaddr path limit on macOS.
 const root = await createTempDirectory('harness-vault-', '/tmp');
@@ -155,6 +156,7 @@ export async function privateBrowserExecutorFixture(
 	let validField = false;
 	let disposed = 0;
 	new VaultExecutorKeyRepository(state).create();
+	if (!ingress.keepHold) releaseHoldIn(state);
 	const broker = await serveCredentialBroker({
 		socket: socketPath,
 		state,
@@ -163,6 +165,7 @@ export async function privateBrowserExecutorFixture(
 		privateBrowserExecutor: {
 			phonePort: ingress.phonePort,
 			container: ingress.container,
+			viewers: ingress.viewers,
 			cleanup: {
 				revokeInput: async () => undefined,
 				disposeForm: async () => {
@@ -189,7 +192,8 @@ export async function privateBrowserExecutorFixture(
 		close: broker.close,
 		phonePort: broker.phonePort,
 		disposed: () => disposed,
-		agent: (path: string, method = 'POST') => agentRequest(agentSocket, path, method)
+		agent: (path: string, method = 'POST', body?: object) =>
+			agentRequest(agentSocket, path, method, body)
 	};
 }
 

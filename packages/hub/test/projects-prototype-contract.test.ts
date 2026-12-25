@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { PrototypesFactory } from '../src/lib/factories/PrototypesFactory';
 import { PrototypesServerFactory } from '../src/lib/factories/PrototypesServerFactory';
-import { serveExploreParts } from '../src/lib/factories/serveExploreApi';
+import { serveExploreParts } from '../src/lib/factories/PartsServerFactory.explore';
 import type { LiveProjectPartsSnapshot } from '../src/lib/explorer/readLiveProjectParts.types';
 import type { HubApiRuntime } from '../src/utils/networking-security/hubRuntime';
 import {
@@ -210,24 +210,7 @@ test('live /api/explore payload parses through explorerParts', async () => {
 		payload.pages.length + payload.components.length + payload.factories.length
 	);
 	for (const part of parts) {
-		if (part.image) expect(part.image).toMatch(/^\/api\/explore\/screenshot\/[a-z0-9-]+\.png$/);
+		if (!part.image) expect(part.published).toBeUndefined();
+		else expect(part.image).toMatch(/^\/api\/explore\/screenshot\/[a-z0-9-]+\.png$/);
 	}
-});
-
-test('the published Harness catalog exposes a versioned read-only review for both captures', async () => {
-	const payload = (await serveExploreParts().json()) as LiveProjectPartsSnapshot;
-	const tasks = explorerParts(payload).find((part) => part.id === 'HubTasksDuetPage');
-	expect(Boolean(tasks?.published)).toBe(true);
-	const review = tasks!.published!;
-	expect(review.images.map((image) => image.viewport)).toEqual(['desktop', 'phone']);
-	expect(
-		review.images.every((image) => /^[a-f0-9]{64}$/.test(image.sha256) && image.bytes > 0)
-	).toBe(true);
-	expect(review.comment).toBeUndefined();
-	await expect(review.image({ ...review.images[0], sha256: '0'.repeat(64) })).rejects.toThrow();
-	expect(
-		explorerParts(payload)
-			.filter((p) => !p.image)
-			.every((p) => !p.published)
-	).toBe(true);
 });

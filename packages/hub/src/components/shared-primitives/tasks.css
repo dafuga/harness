@@ -1,56 +1,35 @@
 .opus-tasks {
 	color-scheme: dark;
-	--bg: #191919;
-	--surface: #212121;
-	--raised: #30302e;
-	--bubble: #2a2a28;
-	--inset: #262624;
-	--col: #1d1d1b;
-	--hover: #ffffff0a;
-	--ink: #f5f4f1;
-	--ink2: #cfcdc7;
-	--ink3: #a3a19a;
-	--line: #31312e;
-	--line2: #5c5b55;
-	--gold: #f3c33b;
-	--on-gold: #191919;
-	--gold-soft: #f3c33b24;
-	--accent: #f3c33b;
-	--me: #4d3d0f;
+	--bg: var(--hx-color-hub-background);
+	--surface: var(--hx-color-hub-surface);
+	--raised: var(--hx-color-hub-raised);
+	--bubble: var(--hx-color-hub-bubble);
+	--inset: var(--hx-color-hub-inset);
+	--col: var(--hx-color-hub-column);
+	--hover: var(--hx-color-hub-hover);
+	--ink: var(--hx-color-hub-text);
+	--ink2: var(--hx-color-hub-text-supporting);
+	--ink3: var(--hx-color-hub-text-quiet);
+	--line: var(--hx-color-hub-line);
+	--line2: var(--hx-color-hub-line-strong);
+	--gold: var(--hx-color-hub-gold);
+	--on-gold: var(--hx-color-hub-on-gold);
+	--gold-soft: var(--hx-color-hub-gold-soft);
+	--accent: var(--hx-color-hub-accent);
+	--me: var(--hx-color-hub-me);
 	--me-ink: var(--hx-color-direct-text);
-	--info: #73b7ff;
-	--warn: #f3ad41;
-	--ok: #34d399;
-	--err: #ff7a80;
-	--inv: #f5f4f1;
+	--info: var(--hx-color-hub-info);
+	--warn: var(--hx-color-hub-warning);
+	--ok: var(--hx-color-hub-ok);
+	--err: var(--hx-color-hub-error);
+	--inv: var(--hx-color-hub-text);
 	--inv-ink: var(--hx-color-inverse-text);
-	--scrim: #000000a6;
-	--float: 0 8px 28px #00000080;
+	--scrim: var(--hx-color-hub-scrim);
+	--float: 0 var(--hx-space-8) var(--hx-space-28) var(--hx-color-hub-float);
 }
 [data-theme='light'] .opus-tasks {
 	color-scheme: light;
-	--bg: #fbfaf8;
-	--surface: #f1f0ed;
-	--raised: #e1e0db;
-	--bubble: #e9e8e4;
-	--inset: #fff;
-	--col: #f6f5f2;
-	--hover: #1919190a;
-	--ink: #191919;
-	--ink2: #45443f;
-	--ink3: #65645e;
-	--line: #dedcd6;
-	--line2: #8d8b84;
-	--gold-soft: #f3c33b38;
-	--accent: #6e5510;
-	--me: #f3e3ae;
-	--info: #22609e;
-	--warn: #865300;
-	--ok: #1c6b54;
-	--err: #ad434b;
-	--inv: #191919;
-	--scrim: #19191966;
-	--float: 0 4px 20px #1919191f;
+	--float: 0 var(--hx-space-4) var(--hx-space-20) var(--hx-color-hub-float);
 }
 .opus-tasks {
 	container: app / inline-size;
@@ -274,7 +253,7 @@
 	}
 	.chip.on {
 		background: var(--gold-soft);
-		border-color: #f3c33b66;
+		border-color: color-mix(in srgb, var(--hx-color-hub-gold) 40%, transparent);
 		color: var(--accent);
 		font-weight: var(--hx-style-weight-demibold);
 	}
@@ -552,7 +531,7 @@
 		font-weight: var(--hx-style-weight-demibold);
 	}
 	.task-panel .duet-options .hh-choice[data-recommended] {
-		border-color: #f3c33b77;
+		border-color: color-mix(in srgb, var(--hx-color-hub-gold) calc(100% * 119 / 255), transparent);
 	}
 	.task-panel .duet-options .hh-choice:hover {
 		border-color: var(--gold);
@@ -699,12 +678,12 @@
 }
 
 .duet-confirm-bar::backdrop {
-	background: #0009;
+	background: color-mix(in srgb, var(--hx-color-shade) 60%, transparent);
 }
 .duet-confirm-bar[open] {
 	width: min(500px, calc(100% - 32px));
 	margin: auto;
-	border: var(--hx-border-thin) solid #5c5b55;
+	border: var(--hx-border-thin) solid var(--hx-color-hub-line-strong);
 	overflow-wrap: anywhere;
 	display: flex;
 	flex-wrap: wrap;
@@ -713,35 +692,26 @@
 	gap: var(--hx-space-12);
 	padding: var(--hx-space-22);
 	border-radius: var(--hx-radius-dialog);
-	background: #212121;
-	color: #f5f4f1;
+	background: var(--hx-color-hub-surface);
+	color: var(--hx-color-hub-text);
 	font-size: var(--hx-type-size-sm);
 }
 .duet-confirm-actions button {
 	min-height: 44px;
 	padding: 0 var(--hx-space-15);
 	border-radius: var(--hx-radius-pill);
-	background: #2a2a28;
+	background: var(--hx-color-hub-bubble);
 	color: inherit;
-	border: var(--hx-border-thin) solid #31312e;
+	border: var(--hx-border-thin) solid var(--hx-color-hub-line);
 	font-weight: var(--hx-style-weight-semibold);
 	font-size: var(--hx-type-size-compact-plus);
 	font-family: var(--hx-font-family-body);
 	cursor: pointer;
 }
-[data-theme='light'] .duet-confirm-bar {
-	background: #f1f0ed;
-	color: #191919;
-	border-color: #8d8b84;
-}
-[data-theme='light'] .duet-confirm-actions button {
-	background: #e9e8e4;
-	border-color: #dedcd6;
-}
 .duet-confirm-bar .duet-confirm-actions button.hh-primary {
-	background: #f3c33b;
-	color: #191919;
-	border-color: #f3c33b;
+	background: var(--hx-color-hub-gold);
+	color: var(--hx-color-hub-on-gold);
+	border-color: var(--hx-color-hub-gold);
 }
 .duet-confirm-actions {
 	display: flex;

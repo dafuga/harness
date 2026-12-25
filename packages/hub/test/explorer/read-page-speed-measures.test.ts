@@ -152,7 +152,7 @@ test('enforces positive limits, integer requestCount, and reads BuildBenchmarkBu
 test('catalog passes measured history and build warnings only to the matching page through ProjectsFactory', () => {
 	const historyDir = makeTempDir();
 	const budgetsFile = join(historyDir, 'limits.json');
-	const pageId = 'HubProjectFactoriesPage';
+	const pageId = 'PlansPage';
 	writeFileSync(
 		join(historyDir, 'run.jsonl'),
 		historyLine({ pageId, loadMs: 910, renderMs: 600, bundleBytes: 600000 })

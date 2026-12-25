@@ -15,6 +15,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { assembleMacApp, verifyMacAppLayout } from '../scripts/package-mac-app';
+import { guardedElectron } from '../../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/guard-electron';
 
 const mac = process.platform === 'darwin';
 let root = '';
@@ -68,13 +69,17 @@ function launch(name: string, args: string[]) {
 	const report = join(root, `${name}.json`);
 	const home = join(root, `${name}-home`);
 	mkdirSync(home);
-	execFileSync(join(app, 'Contents/MacOS', plistValue('CFBundleExecutable')), args, {
+	const guarded = guardedElectron({
+		executablePath: join(app, 'Contents/MacOS', plistValue('CFBundleExecutable')),
 		env: {
 			HOME: home,
 			PATH: process.env.PATH,
 			HARNESS_PROBE_PROFILE: join(root, `${name}-profile`),
 			HARNESS_PROBE_REPORT: report
-		},
+		}
+	});
+	execFileSync(guarded.executablePath, args, {
+		env: guarded.env as NodeJS.ProcessEnv,
 		stdio: 'inherit',
 		timeout: 60_000
 	});

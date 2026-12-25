@@ -1,3 +1,4 @@
+import { checkAccess } from '@dafuga01/factory-runtime/modules/checkAccess';
 import {
 	featureDeliveryApi,
 	featureDeliveryDigest,
@@ -7,6 +8,10 @@ import {
 import type { DeliveryDeps } from './deliveryPolicy.types';
 import { deliveryFeed } from './deliveryFeed';
 import { deliveryMedia } from './deliveryMedia';
+
+/** Any session of the owner reads. Refusals carry no body. */
+const reader = checkAccess({ who: 'owner', allow: [{ kind: 'browser' }, { kind: 'native' }] });
+const refusals = { 'not-configured': 404, 'no-session': 401, 'not-owner': 403, 'wrong-scope': 403 };
 
 export async function serveFeatureDeliveries(
 	request: Request,
@@ -25,10 +30,10 @@ export async function serveFeatureDeliveries(
 
 async function dispatch(request: Request, { ownerId, sessions, bucket }: DeliveryDeps) {
 	const url = new URL(request.url);
-	if (!ownerId || url.pathname !== featureDeliveryApi) return new Response(null, { status: 404 });
-	const session = await sessions?.resolve(request);
-	if (!session) return new Response(null, { status: 401 });
-	if (session.actor.id !== ownerId) return new Response(null, { status: 403 });
+	if (!ownerId?.trim() || url.pathname !== featureDeliveryApi)
+		return new Response(null, { status: 404 });
+	const access = reader(await sessions?.resolve(request), ownerId);
+	if (!access.allowed) return new Response(null, { status: refusals[access.reason] });
 	if (request.method !== 'GET' && request.method !== 'HEAD')
 		return new Response(null, { status: 405 });
 	if (url.searchParams.has('project')) return projectResponse(url.searchParams, bucket);

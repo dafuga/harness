@@ -102,7 +102,7 @@ export class TrackerSpokeLoopService {
 			try {
 				const result = await link.pull();
 				if (result.status === 'reset') await link.push();
-				if (result.status === 'applied') this.notePull(result.hub, result.duePolicy);
+				if (result.status === 'applied') this.notePull(result, signal);
 				backoff = initialBackoff;
 			} catch (error) {
 				if (signal.aborted) return;
@@ -113,8 +113,11 @@ export class TrackerSpokeLoopService {
 		}
 	}
 
-	private notePull(hub: string, duePolicy: TrackerWireValue | undefined): void {
-		if (duePolicy !== undefined) this.options.onDuePolicy?.(duePolicy);
+	private notePull(
+		{ hub, duePolicy }: { hub: string; duePolicy?: TrackerWireValue },
+		signal: AbortSignal
+	): void {
+		if (duePolicy !== undefined) this.options.onDuePolicy?.(duePolicy, signal);
 		this.hub = hub;
 		this.state.connected = true;
 		this.state.lastError = null;

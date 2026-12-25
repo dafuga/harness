@@ -111,3 +111,114 @@ test('fast background polls stay quiet without authorizing stale writes', async 
 		vi.useRealTimers();
 	}
 });
+
+test('offline reads keep only the current projection until a refusal or a change of session', async () => {
+	const { receiveHome } = await import('../../src/components/projects-sessions/hubHomeReading');
+	const { readHome } = await import('../../src/components/projects-sessions/hubHomeClient');
+	const { browserApi } = await import('../../src/routes/browserApi');
+	const state = {
+		account: 'ada',
+		page: 'plans',
+		cached: null,
+		fallback: null,
+		home: null,
+		fresh: true,
+		now: 123
+	} as Parameters<typeof receiveHome>[0];
+	const apply = (result: NonNullable<typeof state.home>) =>
+		receiveHome(state, 'ada', 'plans', result);
+	const offline = await readHome(
+		browserApi(async () => {
+			throw new TypeError('offline');
+		}),
+		'plans'
+	);
+	const denied = await readHome(
+		browserApi(async () => new Response(null, { status: 403 })),
+		'plans'
+	);
+	expect(offline.transient).toBe(true);
+	expect(denied.transient).toBeUndefined();
+	apply(offline);
+	expect(state.cached).toBeNull();
+	const answer = await readHome(
+		browserApi(async () =>
+			Response.json({
+				page: 'plans',
+				granted: true,
+				actorId: 'ada',
+				fields: ['plans'],
+				snapshot: { plans: [{ title: 'Review' }], agents: [{ name: 'Unlisted' }] }
+			})
+		),
+		'plans'
+	);
+	apply(answer);
+	const at = state.now;
+	apply(offline);
+	apply(offline);
+	expect(state.fresh).toBe(false);
+	expect(state.cached?.at).toBe(at);
+	expect(state.cached?.snapshot.plans).toEqual([{ title: 'Review' }]);
+	expect(state.cached?.snapshot.agents).toEqual([]);
+	apply(denied);
+	expect(state.cached).toBeNull();
+	expect(state.fallback).toBeNull();
+	apply(offline);
+	expect(state.cached).toBeNull();
+	state.account = 'grace';
+	apply(answer);
+	expect(state.fallback).toBeNull();
+	state.account = 'ada';
+	state.page = 'home';
+	apply(answer);
+	expect(state.fallback).toBeNull();
+});
+
+test.each([
+	[0, true],
+	[429, true],
+	[500, true],
+	[401, false],
+	[403, false],
+	[404, false],
+	[200, false] // Successful read with granted: false.
+] as const)('Home refresh status %i keeps the visible projection: %s', async (status, keep) => {
+	const { receiveHome } = await import('../../src/components/projects-sessions/hubHomeReading');
+	const { readHome } = await import('../../src/components/projects-sessions/hubHomeClient');
+	const { browserApi } = await import('../../src/routes/browserApi');
+	const state = {
+		account: 'ada',
+		page: 'plans',
+		now: 123,
+		cached: null,
+		home: null,
+		fallback: null
+	} as Parameters<typeof receiveHome>[0];
+	const initial = await readHome(
+		browserApi(async () =>
+			Response.json({
+				granted: true,
+				page: 'plans',
+				actorId: 'ada',
+				fields: ['plans'],
+				snapshot: { plans: [{ title: 'Review' }] }
+			})
+		),
+		'plans'
+	);
+	receiveHome(state, 'ada', 'plans', initial);
+	expect(state.fallback?.plans).toEqual([{ title: 'Review' }]);
+	const refresh = await readHome(
+		browserApi(async () => {
+			if (status === 0) throw new TypeError('offline');
+			return Response.json({ granted: false }, { status });
+		}),
+		'plans'
+	);
+	expect(Boolean(refresh.transient)).toBe(keep);
+	receiveHome(state, 'ada', 'plans', refresh);
+	expect(state.fallback).toBeNull();
+	if (keep) expect(state.cached?.snapshot.plans).toEqual([{ title: 'Review' }]);
+	else expect(state.cached).toBeNull();
+});

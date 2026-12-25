@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from 'node:util';
 import {
 	comparisonCss,
 	pageFrames,
@@ -8,6 +9,7 @@ import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test, expect, type Browser } from '../../../../test/support/browserTest';
 import { hubUnits } from '../../../../scripts/shared-checks/checkHubUnits';
+import { screenSizes, withTablet } from '../../../../scripts/shared-checks/TestFactory/pictureSets';
 import { screenshots } from '../../../../scripts/shared-checks/checkUnitJobs';
 import type { Shot, Receipt } from '../../../../scripts/shared-checks/checkUnitProtocol.types';
 import type {
@@ -17,8 +19,7 @@ import type {
 import { renderCandidateOnBrowser } from './renderCandidate';
 import { showState, isolated } from './render';
 const root = resolve(import.meta.dirname, '../../../..');
-const shots = hubUnits(root, []).flatMap(screenshots);
-const sizes = { phone: { width: 390, height: 844 }, desktop: { width: 1440, height: 900 } };
+const shots = withTablet(root, hubUnits(root, []).flatMap(screenshots));
 const broker = process.env.HUB_UNIT_BROKER;
 const candidates = resolve(import.meta.dirname, '../../.cache/unit-candidates');
 
@@ -28,7 +29,7 @@ const frameFor = pageFrames();
 async function capture(browser: Browser, baseURL: string, shot: Shot) {
 	const page = await browser.newPage({
 		baseURL,
-		viewport: sizes[shot.viewport],
+		viewport: screenSizes[shot.viewport],
 		timezoneId: 'UTC',
 		locale: 'en-US',
 		deviceScaleFactor: 1,
@@ -76,6 +77,10 @@ async function capture(browser: Browser, baseURL: string, shot: Shot) {
 				: await page.screenshot(options);
 		if (errors.length) throw Error('Browser error: ' + errors[0]?.slice(0, 120));
 		return { image, frame: layout?.frame };
+	} catch (e) {
+		// A page that broke usually explains why the wait after it timed out, so it goes first.
+		if (!errors.length || String(e).includes('Browser error: ')) throw e;
+		throw Error('Browser error: ' + errors[0]?.slice(0, 120) + '\n' + String(e));
 	} finally {
 		await page.close();
 	}
@@ -91,6 +96,12 @@ function compare(shot: Shot, image: Buffer) {
 	rmSync(path + '.build-diff.png', { force: true });
 	return compareCapture(root, shot, image, path);
 }
+/** The first lines of a failure, which name the locator and what was received, without colours. */
+function failureReason(error: unknown): string {
+	const plain = stripVTControlCharacters(String(error));
+	const lines = plain.split('\n').map((line) => line.trim());
+	return lines.filter(Boolean).slice(0, 6).join(' | ').slice(0, 400) || 'Failed';
+}
 async function verify(browser: Browser, baseURL: string, shot: Shot): Promise<Receipt> {
 	const start = performance.now();
 	const elapsed = () => Math.round(performance.now() - start);
@@ -102,7 +113,7 @@ async function verify(browser: Browser, baseURL: string, shot: Shot): Promise<Re
 		return {
 			id: shot.id,
 			elapsedMs: elapsed(),
-			error: String(e).split('\n')[0]?.slice(0, 180) || 'Failed'
+			error: failureReason(e)
 		};
 	}
 }

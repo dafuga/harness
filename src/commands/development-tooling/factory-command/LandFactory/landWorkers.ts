@@ -1,4 +1,5 @@
 import { minReserveMemoryMiB } from '../../../../../scripts/shared-checks/checkUnitWorkers';
+import { workerCap } from '../../../../../output/built-factories/TestFactory/steps/prepare-env/electron-guard/policy';
 import { mib } from '../../../../core/execution-runtimes/resourceTypes';
 import type { ResourceQueueService } from '../../../../services/execution-runtimes/ResourceQueueService';
 
@@ -21,5 +22,9 @@ export async function landingUnitWorkers(
 	const shared = Number(env.HARNESS_SHARED_CHECK_MAX_WORKERS) || Infinity;
 	const leased = env.HARNESS_RESOURCE_LEASE ? Number(env.HARNESS_RESOURCE_CPUS) || 1 : Infinity;
 	const fits = Math.floor(spare / (2048 * mib));
-	return Math.max(1, Math.min(cap, shared, leased, sample.usableCores - spareCores, fits));
+	const guard =
+		env.GITHUB_ACTIONS === 'true'
+			? Infinity
+			: workerCap(sample.memoryAvailableBytes, sample.memoryTotalBytes);
+	return Math.max(1, Math.min(cap, shared, leased, sample.usableCores - spareCores, fits, guard));
 }

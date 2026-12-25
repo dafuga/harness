@@ -115,7 +115,7 @@ it('climbs the AI model ladder in live mode from Ember to Haiku max on failed ch
 });
 
 it('requires populated planner inventories and preserves additional fields', async () => {
-	const spec = { name: 'PlanFactory', steps: [] };
+	const spec = { name: 'UIPlanFactory', steps: [] };
 	const key = 'element-inventory';
 	const data = { [key]: { artboards: [{ name: 'Inbox', elements: [{ label: 'Review' }] }] } };
 	const inventory = paidStepModel(

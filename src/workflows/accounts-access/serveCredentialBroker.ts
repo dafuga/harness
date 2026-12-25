@@ -10,11 +10,15 @@ import { VaultDeviceRepository } from '../../repositories/accounts-access/VaultD
 import type { VaultDevice } from '../../repositories/accounts-access/VaultDeviceRepository.types';
 import { VaultBrokerService } from '../../services/accounts-access/VaultBrokerService';
 import { VaultLeaseKeeperService } from '../../services/accounts-access/VaultLeaseKeeperService';
-import { PrivateBrowserGateService } from '../../services/execution-runtimes/PrivateBrowserGateService';
 import { PrivateBrowserPhoneService } from '../../services/execution-runtimes/PrivateBrowserPhoneService';
+import type { PrivateBrowserPhoneConfig } from '../../services/execution-runtimes/PrivateBrowserPhoneService.types';
 import { createOfferSigner } from './serve-credential-broker/createOfferSigner';
 import { createPhoneSignIn } from './serve-credential-broker/createPhoneSignIn';
+import { createPrivateGate } from './serve-credential-broker/createPrivateGate';
 import { createPrivateViewer } from './serve-credential-broker/createPrivateViewer';
+import { createViewerStream } from './serve-credential-broker/createViewerStream';
+import type { ViewerStream } from './serve-credential-broker/createViewerStream.types';
+import { lockBrowser } from './serve-credential-broker/lockBrowser';
 import { createProfileUnlock } from './serve-credential-broker/createProfileUnlock';
 import type {
 	CredentialBrokerOptions,
@@ -51,7 +55,8 @@ export async function serveCredentialBroker(options: CredentialBrokerOptions) {
 		? await preparePrivateBrowser(executor, {
 				devices,
 				trusted,
-				signOffer: createOfferSigner(options.state, options.origin)
+				signOffer: createOfferSigner(options.state, options.origin),
+				state: options.state
 			})
 		: undefined;
 	const server = new VaultBrokerServerAdapter({
@@ -87,7 +92,7 @@ function fileTrust(devices: VaultDevice[], executor?: PrivateBrowserExecutorOpti
 
 async function preparePrivateBrowser(
 	options: PrivateBrowserExecutorOptions,
-	{ devices, trusted, signOffer }: PrivateBrowserTrust
+	{ devices, trusted, signOffer, state }: PrivateBrowserTrust
 ): Promise<PrivateBrowserRuntime> {
 	const pinned = trusted.some(
 		({ id, role }) => id === options.agent.deviceId && role === 'approver'
@@ -95,12 +100,10 @@ async function preparePrivateBrowser(
 	if (!options.phoneSignIn && !pinned) {
 		throw new ExpectedCliError('The private browser executor requires an enrolled approver.');
 	}
-	const gate: PrivateBrowserGateService = new PrivateBrowserGateService({
-		...options.cleanup,
-		revokeInput: async () => {
-			await viewer?.service.revoke();
-			await options.cleanup.revokeInput();
-		}
+	let stream: ViewerStream | undefined;
+	const gate = createPrivateGate(options.cleanup, state, async () => {
+		await viewer?.service.revoke();
+		await stream?.release();
 	});
 	const viewer =
 		options.viewer && createPrivateViewer(options.viewer, gate, options.agent.deviceId);
@@ -111,19 +114,50 @@ async function preparePrivateBrowser(
 		devices,
 		signOffer,
 		gate,
-		viewerGrant: viewer?.grant,
+		viewerGrant: viewerGrant(options, viewer?.grant, () => stream),
 		submitField: options.submitField
 	});
-	const { profile, delivery } = createProfileUnlock(options, { devices, signOffer }, entry);
+	const opened = async () => {
+		stream?.opened();
+		// Control of a browser that was lost ends here, and a gate it blocked gets another try.
+		await gate.pause();
+	};
+	const trust = { devices, signOffer };
+	const { profile, delivery } = createProfileUnlock(options, trust, entry, opened);
 	await profile?.recover();
+	stream = await joinViewers(options, { gate, profile, state });
 	const agent = new PrivateBrowserAgentAdapter({
 		...options.agent,
 		gate,
 		nativeEntry: { delivery: entry, reviewedField: options.reviewedField },
 		viewerEntry: viewer,
-		profile
+		profile,
+		viewers: stream?.agent
 	});
-	return { gate, delivery, agent, viewer, profile };
+	return { gate, delivery, agent, viewer, profile, stream };
+}
+
+async function joinViewers(
+	{ viewers }: PrivateBrowserExecutorOptions,
+	{ gate, profile, state }: Pick<PrivateBrowserRuntime, 'gate' | 'profile'> & { state: string }
+): Promise<ViewerStream | undefined> {
+	if (!viewers) return undefined;
+	if (!profile) throw new ExpectedCliError('Viewers need the encrypted browser.');
+	return createViewerStream(viewers, { gate, profile, state });
+}
+
+/** One code entry on the iPhone, for the older viewer and for a device at the relay. */
+function viewerGrant(
+	{ agent, viewers }: PrivateBrowserExecutorOptions,
+	older: PrivateBrowserPhoneConfig['viewerGrant'],
+	stream: () => ViewerStream | undefined
+): PrivateBrowserPhoneConfig['viewerGrant'] {
+	if (!older && !viewers) return undefined;
+	const approve = async (code: string) => {
+		if (await older?.approve(code)) return true;
+		return (await stream()?.approve(code)) === true;
+	};
+	return { deviceId: agent.deviceId, approve };
 }
 
 async function listen(
@@ -142,6 +176,7 @@ async function listen(
 			runtime?.viewer && (await runtime.viewer.service.listen(runtime.viewer.port));
 		const phonePort = port === undefined ? undefined : await server.listenPhone(port);
 		await runtime?.agent.listen();
+		runtime?.stream?.start();
 		return { viewerPort, phonePort };
 	} catch (error) {
 		await close(server, runtime);
@@ -162,15 +197,6 @@ async function close(server: VaultBrokerServerAdapter, runtime?: PrivateBrowserR
 	if (agent.status === 'rejected') throw agent.reason;
 	if (vault.status === 'rejected') throw vault.reason;
 	if (viewer.status === 'rejected') throw viewer.reason;
-}
-
-/** Once the browser's work has drained, encrypt its state and lock it, whatever cleanup said. */
-async function lockBrowser({ gate, profile }: PrivateBrowserRuntime): Promise<boolean> {
-	try {
-		return await gate.close();
-	} finally {
-		await profile?.close();
-	}
 }
 
 export type { CredentialBrokerOptions } from './serveCredentialBroker.types';

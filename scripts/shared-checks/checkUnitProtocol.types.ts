@@ -1,9 +1,11 @@
+import type { PrototypeGap } from './TestFactory/prototypeStates.types';
+
 export interface Shot {
 	id: string;
 	part: string;
 	kind: 'page' | 'component';
 	route: string;
-	viewport: 'phone' | 'desktop';
+	viewport: 'phone' | 'tablet' | 'desktop';
 	state: string;
 }
 export interface UnitJob {
@@ -33,6 +35,8 @@ export interface Receipt {
 	id: string;
 	elapsedMs: number;
 	error?: string;
+	/** The state is not in the prototype: no score, not passed and not blocking. */
+	gap?: PrototypeGap;
 }
 export interface Manifest {
 	schemaVersion: number;

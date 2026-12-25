@@ -1,7 +1,7 @@
 // @harness-uid u_dvhqqgtjas
 import type { Check } from './HostCommandValidator.types';
 import { HostCommandError } from './HostCommandValidator.types';
-import { remotePatterns, SecurePacketValidator } from '../../../../remote/src/index';
+import { browserFacts, remotePatterns, SecurePacketValidator } from '../../../../remote/src/index';
 import type { RelayHostCommand } from '../../../../remote/src/index';
 import { isRecord } from '../../utils/development-tooling/isRecord';
 import { matchesPattern } from '../../utils/development-tooling/matchesPattern';
@@ -34,6 +34,7 @@ const shapes: Record<string, Record<string, Check>> = {
 	'pairing-approve': { ref, pairingId, deviceId, sealed: text(remotePatterns.sealed) },
 	'pairing-deny': { ref, pairingId },
 	'device-revoke': { ref, deviceId },
+	'host-facts': { ref, facts: (value) => browserFacts(value) !== undefined },
 	'device-drop': { deviceId, connectionId, code: closeCode }
 };
 /**
