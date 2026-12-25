@@ -72,8 +72,10 @@ function supervisedTelemetry(
 	{ role, dispatch }: TrackerNativeRuntimeOptions
 ) {
 	if (!tick) return undefined;
+	let inFlight: Promise<void> | undefined;
 	return async (signal: AbortSignal) => {
 		signal.throwIfAborted();
+		if (inFlight) return;
 		const deadline = new AbortController();
 		const lifetime = AbortSignal.any([signal, deadline.signal]);
 		const timer = setTimeout(() => {
@@ -84,8 +86,15 @@ function supervisedTelemetry(
 			cancel = () => reject(lifetime.reason);
 			lifetime.addEventListener('abort', cancel, { once: true });
 		});
+		const running = Promise.resolve().then(() => tick(lifetime));
+		const tracked = running
+			.catch(() => undefined)
+			.finally(() => {
+				if (inFlight === tracked) inFlight = undefined;
+			});
+		inFlight = tracked;
 		try {
-			await Promise.race([tick(lifetime), interrupted]);
+			await Promise.race([running, interrupted]);
 			lifetime.throwIfAborted();
 			if (role === 'hub' && dispatch) assignTrackerLaunches(view);
 		} finally {
